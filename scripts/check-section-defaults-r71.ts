@@ -414,8 +414,10 @@ async function main() {
         } else {
           /* A real page of the theme with these sections added to it, each in a box of its own to measure. */
           const sections: StoredSection[] = chunk.map(({ c, i }) => ({ ...previewSectionFor(c.type, c.preset, c.schema, false), id: `r71-${i}` }))
-          const { html } = drawPage(theme, page, sections, { scripts: false } as never)
-          doc = withoutScripts(html)
+          /* With the theme's own scripts, as the canvas runs them (countdowns, sliders and reveals draw themselves). NOSCRIPT=1: without. */
+          const scripted = process.env.NOSCRIPT !== "1"
+          const { html } = drawPage(theme, page, sections, { scripts: scripted } as never)
+          doc = scripted ? html : withoutScripts(html)
           doc = doc.replace(/<([a-z][a-z0-9-]*)\b([^>]*?)\bid="shopify-section-r71-(\d+)"/g, (_m, tag: string, a: string, n: string) => `<${tag}${a}id="shopify-section-r71-${n}" data-r71="${n}"`)
         }
         doc = doc
@@ -458,6 +460,8 @@ async function main() {
           await Promise.race([Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }) })))), new Promise((r) => setTimeout(r, 15_000))])
           await document.fonts?.ready
         })
+        /* Canvas: the theme's scripts settle (an entrance they play, a carousel's first slide) before anything is read. */
+        if (mode === "canvas") await new Promise((r) => setTimeout(r, 1800))
         const present = new Set(await tab.$$eval("[data-r71]", (l) => l.map((e) => (e as HTMLElement).dataset.r71)))
         const lost = chunk.filter(({ i }) => !present.has(String(i))).map(({ c }) => `${c.type}#${c.preset}`)
         if (lost.length) console.log(`    not in the page at all (drew nothing a box could hold): ${lost.join(", ")}`)

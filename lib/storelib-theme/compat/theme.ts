@@ -25,6 +25,7 @@
  * own scripts, which run on the website's own address and never in the
  * builder, where they could act for the person signed in.
  */
+import { markupLooksEmpty } from "@/lib/website-builder/preview-markup"
 import { compatFilter, escapeHtml } from "./filters"
 import { WRITING_SPOT_TYPE, writingSpotHtml } from "./writing-spot"
 import { CompatSyntaxError } from "./lexer"
@@ -1194,6 +1195,36 @@ export class CompatTheme {
       html = renderTree(tree, child)
     } catch (e) {
       errors.push((e as Error).message)
+    }
+    /*
+      Round 71: AN ADDED SECTION IS NEVER EMPTY ON THE CANVAS. The canvas
+      tells the theme it is the website (themeDesignMode false), so its
+      motion plays. But a theme draws an unfilled section's placeholders only
+      in the editor (`if request.design_mode or block.settings.collection !=
+      blank`): Collection Circles, a countdown, a blog list added to a page
+      drew nothing at all, a gap the creator could not see or select. Drawn
+      for the builder and empty, the section is drawn again told it is in
+      the editor, and that is kept when it has something to show. The live
+      site never draws for the builder, so it is untouched.
+    */
+    if (!errors.length && ctx.globals.storelib_in_builder === true && markupLooksEmpty(html)) {
+      const request = ctx.globals.request as O | undefined
+      if (request && request.design_mode === false) {
+        const again = ctx.child({ section, closest, request: { ...request, design_mode: true } })
+        holder = again
+        again.registers.section = section
+        again.registers.sectionInstance = instance
+        again.registers.closest = closest
+        const at = said.length
+        try {
+          const drawn = renderTree(tree, again)
+          if (!markupLooksEmpty(drawn)) html = drawn
+        } catch {
+          /* The first drawing stands. */
+        }
+        said.length = at
+        again.out.chars = charsBefore
+      }
     }
     errors.push(...said.slice(from, from + 5))
     child.out.chars = charsBefore

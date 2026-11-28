@@ -138,7 +138,7 @@
   @media (min-width: 1200px) { #shopify-section-{{ sid }} .cd1-wrap[data-cd1-width='stretch_width'] .cd1 { padding-inline: max(var(--cd1-px-d), 3rem); } }
 </style>
 
-<div class="cd1-wrap color-{{ color_scheme }}" data-cd-root="countdown-timer1" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="running"{% if request.design_mode %} data-cd-editor{% endif %} data-cd1-width="{{ st.section_width }}" data-cd1-show="{{ st.show_on_device | default: 'all' }}" style="{{ cd1_vars | strip_newlines }}">
+<div class="cd1-wrap color-{{ color_scheme }}" data-cd-root="countdown-timer1" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="running"{% if request.design_mode or storelib_in_builder %} data-cd-editor{% endif %} data-cd1-width="{{ st.section_width }}" data-cd1-show="{{ st.show_on_device | default: 'all' }}" style="{{ cd1_vars | strip_newlines }}">
   <section class="cd1 loudecomz-section gradient"{% if st.enable_countdown_background %} data-cd1-boxed{% endif %}{% if st.enable_timer_gradient %} data-cd1-gradient{% endif %}>
     <div class="cd1__box">
       <div class="cd1__text">

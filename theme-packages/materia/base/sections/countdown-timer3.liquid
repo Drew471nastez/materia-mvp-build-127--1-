@@ -148,7 +148,7 @@
   @media (min-width: 1200px) { #shopify-section-{{ sid }} .cd3[data-cd3-width='stretch_width'] { padding-inline: 3rem; } }
 </style>
 
-<section class="cd3 color-{{ color_scheme }} gradient" data-cd-root="countdown-timer3" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="{{ state }}"{% if request.design_mode %} data-cd-editor{% endif %} data-cd3-width="{{ st.section_width }}" data-cd3-desktop="{{ st.timer_position_desktop | default: 'left' }}" data-cd3-mobile="{{ st.timer_position_mobile | default: 'above' }}"{% if st.hide_section %} data-cd3-hide{% endif %}{% if text_count == 0 %} data-cd3-only-timer{% endif %} aria-label="{{ fb_label | escape }}" style="{{ cd3_vars | strip_newlines }}">
+<section class="cd3 color-{{ color_scheme }} gradient" data-cd-root="countdown-timer3" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="{{ state }}"{% if request.design_mode or storelib_in_builder %} data-cd-editor{% endif %} data-cd3-width="{{ st.section_width }}" data-cd3-desktop="{{ st.timer_position_desktop | default: 'left' }}" data-cd3-mobile="{{ st.timer_position_mobile | default: 'above' }}"{% if st.hide_section %} data-cd3-hide{% endif %}{% if text_count == 0 %} data-cd3-only-timer{% endif %} aria-label="{{ fb_label | escape }}" style="{{ cd3_vars | strip_newlines }}">
   <div class="cd3__container">
     <div class="cd3__row">
       <div class="cd3__content">

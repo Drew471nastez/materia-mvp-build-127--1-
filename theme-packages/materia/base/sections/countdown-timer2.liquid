@@ -159,7 +159,7 @@
   {%- endif -%}
 </style>
 
-<div class="section ti-cd color-{{ color_scheme }} gradient" data-cd-root="countdown-timer2" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="{{ state }}"{% if request.design_mode %} data-cd-editor{% endif %} data-cd2-width="{{ st.section_width }}" style="{{ cd2_vars | strip_newlines }}">
+<div class="section ti-cd color-{{ color_scheme }} gradient" data-cd-root="countdown-timer2" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="{{ state }}"{% if request.design_mode or storelib_in_builder %} data-cd-editor{% endif %} data-cd2-width="{{ st.section_width }}" style="{{ cd2_vars | strip_newlines }}">
   <div class="ti-cd__inner">
     <div class="ti-cd__inner-content"{% if reveal and scroll_animation != 'none' %} data-cd-reveal="{{ scroll_animation }}"{% endif %}>
       <div class="ti-cd__grid">

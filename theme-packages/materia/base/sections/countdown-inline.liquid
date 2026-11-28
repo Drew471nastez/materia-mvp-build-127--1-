@@ -150,7 +150,7 @@
   @media (min-width: 1200px) { #shopify-section-{{ sid }} .cin[data-cin-width='stretch_width'] { padding-inline: 3rem; } }
 </style>
 
-<section class="cin color-{{ color_scheme }} gradient" data-cd-root="countdown-inline" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="{{ state }}"{% if request.design_mode %} data-cd-editor{% endif %} data-cin-width="{{ st.section_width }}" data-cin-show="{{ st.show_section_on | default: 'all' }}" style="{{ cin_vars | strip_newlines }}">
+<section class="cin color-{{ color_scheme }} gradient" data-cd-root="countdown-inline" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="{{ state }}"{% if request.design_mode or storelib_in_builder %} data-cd-editor{% endif %} data-cin-width="{{ st.section_width }}" data-cin-show="{{ st.show_section_on | default: 'all' }}" style="{{ cin_vars | strip_newlines }}">
   <div class="cin__inner">
     <div class="cin__bar">
       {%- for block in section.blocks -%}
