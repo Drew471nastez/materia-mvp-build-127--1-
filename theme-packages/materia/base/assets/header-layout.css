@@ -1184,19 +1184,23 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
   }
   :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar:focus-within { border-color: color-mix(in srgb, currentColor 55%, transparent); }
   :is(#materia-header, .shopify-section.section-header) .hs-search-bar__icon { flex: none; opacity: .7; }
-  :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0 !important;
-    outline: 0;
-    background: transparent !important;
-    box-shadow: none !important;
-    color: inherit;
-    font: inherit;
-    font-size: 14px;
+  /* In the theme's fields layer (base.css, materia-fields), whose !important rules outrank any outside it: the field is the bar, not a box inside it. */
+  @layer materia-fields {
+    :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input {
+      flex: 1 1 auto;
+      min-width: 0 !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      outline: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: inherit !important;
+      font-size: 14px !important;
+    }
   }
   :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input::placeholder { color: inherit; opacity: .6; }
   :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input::-webkit-search-cancel-button { -webkit-appearance: none; }
