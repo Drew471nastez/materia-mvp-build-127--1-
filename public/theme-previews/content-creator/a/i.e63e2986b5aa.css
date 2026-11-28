@@ -1,0 +1,156 @@
+
+    #shopify-section-header.shopify-section,
+    .shopify-section-header-sticky {
+      position: sticky !important;
+      top: 0;
+      z-index: 50;
+      pointer-events: none;
+      background: transparent !important;
+      box-shadow: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      padding-left: 16px !important;
+      padding-right: 16px !important;
+      box-sizing: border-box !important;
+      transition: transform .42s cubic-bezier(.4, 0, .2, 1), z-index 0s .45s, margin-right 0s 0s;
+      animation: none !important;
+    }
+    #shopify-section-header {
+      top: var(--sl-header-offset, 0px) !important;
+    }
+    #shopify-section-header.shopify-section-header-sticky {
+      top: var(--sl-header-offset, 0px) !important;
+      transform: none !important;
+      animation: none !important;
+      opacity: 1 !important;
+    }
+    #shopify-section-header.shopify-section-header-hidden {
+      top: var(--sl-header-offset, 0px) !important;
+      transform: translate3d(0, calc(-116px - var(--sl-header-offset, 0px)), 0) !important;
+      animation: none !important;
+    }
+    #shopify-section-header .header.is-pill,
+    #shopify-section-header .header.is-pill *,
+    .shopify-section-header-sticky .header.is-pill,
+    .shopify-section-header-sticky .header.is-pill * { pointer-events: auto; }
+    #shopify-section-header .header.is-pill,
+    .shopify-section-header-sticky .header.is-pill {
+      position: relative;
+      top: 12px;
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: min(94%, var(--page-width, 1310px));
+      margin: 0 auto !important;
+      border-radius: 9999px !important;
+      overflow: visible;
+      padding: 0px 12px !important;background-color: transparent !important;
+        border: 1px solid #2c2c31 !important;
+      
+      box-shadow: none !important;
+      transition: box-shadow .3s ease, background-color .3s ease;
+    }
+    #shopify-section-header.shopify-section > header.header.is-pill.pill-glass,
+    .shopify-section-header-sticky.shopify-section > header.header.is-pill.pill-glass {
+      border: 1px solid #2c2c31 !important;
+      box-shadow: 0 12px 32px -14px rgba(0, 0, 0, .28), 0 2px 6px -2px rgba(0, 0, 0, .08) !important;
+    }
+    #shopify-section-header .header.is-pill.pill-glass > .header-glass-layer--pill {
+      position: absolute;
+      inset: 0;
+      display: block;
+      border-radius: 9999px;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+    #shopify-section-header .header.is-pill.pill-glass > .header-glass-layer--pill > .header-glass-blur--pill {
+      position: absolute;
+      inset: 0;
+      display: block;
+      background: color-mix(in srgb, var(--color-background, #fff) 78%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      backdrop-filter: blur(18px) saturate(170%);
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      #shopify-section-header .header.is-pill.pill-glass > .header-glass-layer--pill > .header-glass-blur--pill { background: var(--color-background, #fff); }
+    }
+    #shopify-section-header.shopify-section {
+      height: auto !important;
+      padding-top: 12px !important;
+      padding-bottom: 12px !important;
+    }
+    #shopify-section-header .header.is-pill { top: 0 !important; }
+    #shopify-section-header.shopify-section > header.header.is-pill:not(.transparent):not(.transparent-mobile),
+    .shopify-section-header-sticky.shopify-section > header.header.is-pill:not(.transparent):not(.transparent-mobile) {background-color: transparent !important;background-image: none !important;
+    }
+    #shopify-section-header .header.is-pill .header__inner,
+    .shopify-section-header-sticky .header.is-pill .header__inner {
+      background: transparent !important;
+      box-shadow: none !important;
+      border: 0 !important;
+    }
+    #shopify-section-header .header.is-pill .header__inner > div,
+    .shopify-section-header-sticky .header.is-pill .header__inner > div {
+      max-width: none !important;
+      width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    #shopify-section-header .header.is-pill::before,
+    .shopify-section-header-sticky .header.is-pill::before {
+      display: none !important;
+      background: none !important;
+    }
+    @media (max-width: 1024.98px) {
+      #shopify-section-header.shopify-section,
+      .shopify-section-header-sticky {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+      }
+      #shopify-section-header.shopify-section-header-hidden {
+        transform: translate3d(0, calc(-96px - var(--sl-header-offset, 0px)), 0) !important;
+      }
+      #shopify-section-header .header.is-pill,
+      .shopify-section-header-sticky .header.is-pill {
+        top: 8px;
+        max-width: 100% !important;
+        border-radius: 9999px !important;
+      }
+      #shopify-section-header .header.is-pill > .header-glass-layer--pill {
+        border-radius: 9999px;
+      }
+      #shopify-section-header.shopify-section { padding-top: 8px !important; }
+    }
+
+    html.open-search #shopify-section-header,
+    html.open-minicart #shopify-section-header,
+    html.open-drawer:not(.nav-open) #shopify-section-header {
+      z-index: 4 !important;
+      margin-right: var(--mat-sbw, 0px) !important;
+      transition: z-index 0s 0s, margin-right 0s 0s !important;
+    }
+    html.nav-open #shopify-section-header {
+      margin-right: var(--mat-sbw, 0px) !important;
+      transition: margin-right 0s 0s !important;
+    }
+    html.nav-open #shopify-section-header,
+    html.nav-open #shopify-section-header .header.is-pill {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      filter: none !important;
+      transform: none !important;
+      perspective: none !important;
+      will-change: auto !important;
+      contain: none !important;
+    }
+    html.nav-open #shopify-section-header .header.is-pill {
+      transition-delay: 0s !important;
+    }
+  

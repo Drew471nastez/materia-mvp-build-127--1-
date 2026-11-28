@@ -1,0 +1,23 @@
+#shopify-section-header {
+    --hs-mnav-bg: #fdfcfa;
+    --hs-mnav-heading: #1c1b2b;
+    --hs-mnav-text: #55525f;
+    --hs-hover-fill: #ffffff;
+    --hs-logo-width: 166px;
+    --hs-logo-width-mobile: 120px;
+    --hs-logo-max-height: 72px;
+    --hs-logo-box-height: 88px;
+  }#shopify-section-header { --hs-menu-gap: 28px; --hs-icon-gap: 10px; --hs-icon-gap-mobile: 6px; --hs-logo-x: 0px; --hs-logo-x-mobile: 0px; }@media (max-width: 1024.98px) {
+    #shopify-section-header {
+      --hs-logo-max-height: 48px;
+      --hs-logo-box-height: 64px;
+    }
+  }:root { --hs-mnav-title-bg: #242424; --hs-mnav-title-color: #ffffff; }
+  @media (max-width: 1024.98px) {
+    #shopify-section-header .header.is-pill .header__action .header_account,
+    #shopify-section-header .header.is-pill .header__action .header__wishlist,
+    #shopify-section-header .header.is-pill .header__action .lang__currency-desktop,
+    #shopify-section-header .header.is-pill .header__action .lang__currency-on-nav {
+      display: none !important;
+    }
+  }
