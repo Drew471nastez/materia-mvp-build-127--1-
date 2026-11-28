@@ -97,9 +97,10 @@ async function main() {
   console.log("\n3. The gate uses them")
   {
     const gate = readFileSync(join(process.cwd(), "components/native-auth-gate.tsx"), "utf8")
-    check("tries exhausted: asks the server quietly before the screen", /recoveryCount\(\) >= MAX_RECOVERIES\)[\s\S]{0,600}retryQuietly\(async \(\) => \(await askServerState\(\)\) === "authenticated"/.test(gate))
-    check("a renewal that failed is asked again quietly before the screen", /if \(!session && !isSignedOutAnswer\(false, error\)\) \{\s*await retryQuietly/.test(gate))
-    check("while shown: background tries, capped, put back by itself", /attempt >= BACKGROUND_MAX_TRIES/.test(gate) && /backgroundDelayMs\(attempt\+\+\)/.test(gate) && /state === "authenticated"[\s\S]{0,80}window\.location\.reload\(\)/.test(gate))
+    /* Changed on purpose (r70): the gate asks on lib/net/reconnect.ts (30s of quiet tries, then the screen, whose tries never end by themselves); tests/server-reach-r70.test.ts holds the schedule. */
+    check("tries exhausted: asks the server quietly before the screen", /recoveryCount\(\) >= MAX_RECOVERIES\)[\s\S]{0,900}startReconnect\(\{\s*attempt: async \(\) => \{\s*const back = \(await askServerState\(\)\) === "authenticated"/.test(gate))
+    check("a renewal that failed is asked again quietly before the screen", /if \(isSignedOutAnswer\(false, error\)\) return true[\s\S]{0,300}failed\(\)\s*return false/.test(gate) && /startReconnect\(\{\s*immediate: true,\s*attempt,/.test(gate))
+    check("while shown: background tries, capped, put back by itself", /if \(!stuck\) return[\s\S]{0,200}startReconnect\(\{\s*quietMs: 0/.test(gate) && /state === "authenticated"[\s\S]{0,80}window\.location\.reload\(\)/.test(gate))
     check("  no hot loop (no setInterval in the recovery)", !/setInterval\([^)]*askServerState/.test(gate))
     check("  the sync from the background at most once per screen", /!synced && hasStoredSessionToken\(\)/.test(gate) && /synced = true/.test(gate))
   }

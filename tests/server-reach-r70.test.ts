@@ -220,7 +220,7 @@ async function main() {
     check("  every loop wakes on online, visible and resume", (gate.match(/onReconnectChance\(loop\.wake\)/g) ?? []).length >= 4)
     check("  no 16s on the whole check that went straight to the screen", !/16_000/.test(gate) && /SESSION_READ_MS = 12_000/.test(gate))
     check("  the screen only after the quiet tries (onPersistent), with a session on the device", /onPersistent: \(\) => \{\s*loop\.stop\(\)\s*\/\*\*[\s\S]{0,400}?if \(hasStoredSessionToken\(\)\) giveUp\(lastWhy\)/.test(gate))
-    check("  a definite sign out still goes to /login", /if \(isSignedOutAnswer\(false, error\)\) return true/.test(gate) && /if \(!found\) \{\s*router\.replace\("\/login"\)/.test(gate))
+    check("  a definite sign out still goes to /login", /if \(isSignedOutAnswer\(false, error\)\) return true/.test(gate) && /if \(!session\) \{\s*router\.replace\("\/login"\)/.test(gate))
     check("  a refresh the server could not answer keeps the page on screen", /const holding = requireAuth && authChecked/.test(gate) && /if \(holding\) \{[\s\S]{0,200}lastGood\.current/.test(gate) && /startRefresh\(\(\) => router\.refresh\(\)\)/.test(gate))
     check("  the short line says Reconnecting, nothing to press", /data-reconnecting/.test(gate) && /Reconnecting\n/.test(gate))
     check("  the screen's own tries never end by themselves", /if \(!stuck\) return[\s\S]{0,200}startReconnect\(\{\s*quietMs: 0/.test(gate))

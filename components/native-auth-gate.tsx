@@ -206,16 +206,16 @@ export function NativeAuthGate({
     }
 
     /** What the device holds: a session, a definite "nobody", or nothing known yet (the try did not work). */
-    let found: { access_token: string; refresh_token: string } | null = null
+    let session: { access_token: string; refresh_token: string } | null = null
     let lastWhy: StuckWhy = "renewal"
     const attempt = async (): Promise<boolean> => {
       try {
         // Dynamic import so this only runs on the client in Capacitor
         const { createClient } = await import("@/lib/supabase/client")
-        const { session, error } = await readSessionBounded(createClient())
+        const { session: read, error } = await readSessionBounded(createClient())
         if (cancelled) return true
-        if (session) {
-          found = session
+        if (read) {
+          session = read
           return true
         }
         /**
@@ -241,7 +241,7 @@ export function NativeAuthGate({
       attempt,
       onRecovered: () => {
         if (cancelled) return
-        if (!found) {
+        if (!session) {
           router.replace("/login")
           return
         }
@@ -252,7 +252,7 @@ export function NativeAuthGate({
         const currentPath = window.location.pathname + window.location.search
         /** Counted BEFORE navigating, or a reload loop never counts itself. */
         noteRecovery()
-        postSessionSync(found, currentPath)
+        postSessionSync(session, currentPath)
         /* A navigation that never commits leaves this page up: it ends in the retry screen, not a spinner. */
         syncTimer = window.setTimeout(() => giveUp("sync"), SYNC_NAVIGATION_MS)
         // Do not unblock — we are navigating away.
