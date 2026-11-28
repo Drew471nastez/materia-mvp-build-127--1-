@@ -87,7 +87,8 @@ void (async () => {
       const g = groups.find((x) => (x.settings ?? []).some((s) => s.id === id))!
       return visibleFields(g.settings!.filter((s) => s.id) as { id: string; default?: unknown; visible_if?: string }[], saved).some((f) => f.id === id)
     }
-    check("a global logo shows only on a store that still has one (Header > Logo sets it now)", !shown("logo", {}) && shown("logo", { logo: "shopify://shop_images/l.png" }) && !shown("desktop_logo_width", {}) && shown("desktop_logo_width", { logo: "shopify://shop_images/l.png" }))
+    /* Changed on purpose (r71): the owner wants logos only in the Header; the old ids are hidden even while they hold a value, and still read by the header (tests/header-r71.test.ts). */
+    check("a global logo never shows (Header > Logo sets it now)", !shown("logo", {}) && !shown("logo", { logo: "shopify://shop_images/l.png" }) && !shown("desktop_logo_width", {}) && !shown("desktop_logo_width", { logo: "shopify://shop_images/l.png" }))
     check("Radius override hides at -1 (Corner radius is the one)", !shown("storelib_input_radius", {}) && shown("storelib_input_radius", { storelib_input_radius: 6 }))
     check("the earlier X field hides unless it has a link", !shown("social_x", {}) && shown("social_x", { social_x: "https://x.com/a" }) && byId.get("twitter")?.label === "X (Twitter)")
     check("the cart page's own terms text hides while it is the default", !shown("cart_page_cart_terms_label", {}) && shown("cart_page_cart_terms_label", { cart_page_cart_terms_label: "Tick to agree to LINK" }))
