@@ -14,7 +14,7 @@
 %}
 
 <!doctype html>
-<html class="no-js{% if enable_rtl %} rtl{% endif %}{% if request.design_mode %} shopify-design-mode{% endif %}{% if request.visual_preview_mode %} mt-preview{% endif %}" lang="{{ request.locale.iso_code }}" dir="{% if enable_rtl %}rtl{% else %}ltr{% endif %}"{% if settings.theme_button_priority == false %} data-button-priority="off"{% endif %}>
+<html class="no-js{% if enable_rtl %} rtl{% endif %}{% if request.design_mode %} shopify-design-mode{% endif %}{% if request.visual_preview_mode %} mt-preview{% endif %}{% if request.design_mode and settings.animations_in_editor == false %} mt-motion-off{% endif %}"{% if settings.wishlist_provider == 'none' %} data-wishlist="off"{% endif %} lang="{{ request.locale.iso_code }}" dir="{% if enable_rtl %}rtl{% else %}ltr{% endif %}"{% if settings.theme_button_priority == false %} data-button-priority="off"{% endif %}>
   <head>
     {%- comment -%}
       The page's own background on <html>, first thing in the page, before any
@@ -548,6 +548,7 @@
           --transition-popup: transform .35s cubic-bezier(.7,0,.2,1);
         }
       }
+      {%- render 'global-settings-styles' -%}
     {% endstyle %}
     {%- unless use_base_css -%}{{ 'theme.css' | asset_url | stylesheet_tag }}{%- endunless -%}
     {%- comment -%}
@@ -839,6 +840,10 @@
         body > .shopify-section-group-footer-group { flex: 0 0 auto; }
       </style>
     {%- endunless -%}
+    {%- comment -%} Advanced > Custom CSS: after every stylesheet of the theme, so it wins at equal specificity. A closing tag inside it cannot end the style element. {%- endcomment -%}
+    {%- if settings.custom_css != blank -%}
+      <style data-custom-css>{{ settings.custom_css | replace: '</', '<\/' }}</style>
+    {%- endif -%}
   </head>
   <body
     class="gradient{% if request.design_mode %} shopify-design-mode{% endif %}{% if settings.rounded_corner > 1 and settings.enable_rounded %} rounded-style{% endif %}{% if settings.action_after_add_cart == 'show_popup' %} minicart_type-popup{% endif %}{% if enable_rtl %} rtl{% endif %} {% if request.page_type == 'cart'%}template-cart{% endif %} {{ request.page_type }}"
@@ -905,6 +910,11 @@ if(!late&&(cn==null||(dn!==null&&dn!==String(cn))))addEventListener('load',funct
       {%- render 'product-size-chart-data', product: product -%}
       {{ content_for_layout }}
     </main>
+    {%- if settings.section_gap_desktop > 0 or settings.section_gap_mobile > 0 -%}
+      {%- comment -%} Layout and spacing > Space between sections: a section that takes no room (a popup, a script) takes no space between the others either. Read before the first paint. {%- endcomment -%}
+      <script>(function(){function mark(){var l=document.querySelectorAll('#MainContent > .shopify-section');for(var i=0;i<l.length;i++){var s=l[i];if(s.offsetHeight===0)s.setAttribute('data-no-gap','');else s.removeAttribute('data-no-gap')}}mark();document.addEventListener('shopify:section:load',mark);document.addEventListener('shopify:section:unload',function(){setTimeout(mark,0)})})();</script>
+    {%- endif -%}
+    {%- if settings.page_loader_enable and request.design_mode != true -%}{%- render 'page-loader' -%}{%- endif -%}
     {%- comment -%}
       Looping animations (media placeholders, stock pulses, pings) inside a section that is off screen
       are paused and played again when it comes near, so an idle page stops repainting what nobody sees.

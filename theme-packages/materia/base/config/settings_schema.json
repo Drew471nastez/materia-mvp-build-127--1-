@@ -1637,7 +1637,7 @@
         "id": "typo_card_title_custom",
         "label": "Set product title text",
         "default": false,
-        "info": "On product cards and the product page. Off: titles keep the theme's sizes."
+        "info": "On product cards and the product page title. Off: titles keep the theme's own. The product page's Title block keeps its own sizes."
       },
       {
         "type": "select",
@@ -1676,17 +1676,6 @@
         "step": 1,
         "unit": "px",
         "default": 14,
-        "visible_if": "{{ section.settings.typo_card_title_custom }}"
-      },
-      {
-        "type": "range",
-        "id": "typo_product_title_size",
-        "label": "Size on the product page",
-        "min": 18,
-        "max": 56,
-        "step": 1,
-        "unit": "px",
-        "default": 30,
         "visible_if": "{{ section.settings.typo_card_title_custom }}"
       },
       {

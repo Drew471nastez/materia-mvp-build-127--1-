@@ -23,7 +23,8 @@ const zoomObserver = !zoomInCss && 'IntersectionObserver' in window ? new Inters
 }) : null;
 
 function reducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Animations > Play animations while editing, off: the editor shows every section at once (round 70).
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('mt-motion-off');
 }
 
 function initializeScrollZoomAnimationTrigger(root = document) {

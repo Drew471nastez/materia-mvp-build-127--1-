@@ -164,6 +164,9 @@
 .scroll-trigger.blur_up { --reveal-name: revealBlurUp; --reveal-ease: var(--ease-out-expo); --reveal-time: 1.1; }
 .scroll-trigger.blur_in { --reveal-name: revealBlurIn; --reveal-ease: cubic-bezier(0.25, 0.8, 0.25, 1); --reveal-time: 1.1; }
 .scroll-trigger.slide_side { --reveal-name: revealSlideSide; --reveal-ease: var(--ease-out-quint); }
+/* Fade in from the left / right (round 70): a section's parts come 12px from that side; cards rise as every card does. */
+.scroll-trigger.fade_left { --reveal-name: revealSlideSide; --reveal-ease: var(--ease-out-quint); --reveal-dir: 1; --reveal-part: revealPartSide; }
+.scroll-trigger.fade_right { --reveal-name: revealSlideSide; --reveal-ease: var(--ease-out-quint); --reveal-dir: -1; --reveal-part: revealPartSide; }
 :is([dir='rtl'], .rtl) .scroll-trigger.slide_side,
 .scroll-trigger.slide_side:is([dir='rtl'], .rtl) { --reveal-dir: -1; }
 /* Parts types: a card (not a section) with one of these moves as one. */
@@ -202,14 +205,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Waiting below the screen: the first frame of its own animation, so the start is seamless. */
-  .scroll-trigger.scroll-trigger--armed.scroll-trigger--offscreen:is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .mask_reveal, .stagger_up, .split_text, .editorial):not(.reveal-parts) {
+  .scroll-trigger.scroll-trigger--armed.scroll-trigger--offscreen:is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .mask_reveal, .stagger_up, .split_text, .editorial):not(.reveal-parts) {
     animation-name: var(--reveal-name);
     animation-duration: 1s;
     animation-fill-mode: both;
     animation-play-state: paused;
     animation-delay: 0s;
   }
-  .scroll-trigger.scroll-trigger--armed:not(.scroll-trigger--offscreen):is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .mask_reveal, .stagger_up, .split_text, .editorial):not(.reveal-parts) {
+  .scroll-trigger.scroll-trigger--armed:not(.scroll-trigger--offscreen):is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .mask_reveal, .stagger_up, .split_text, .editorial):not(.reveal-parts) {
     animation-name: var(--reveal-name);
     animation-duration: calc(var(--animation-duration, 700ms) * var(--reveal-time));
     animation-timing-function: var(--reveal-ease);
@@ -354,6 +357,10 @@
 @keyframes revealPartFade {
   from { opacity: var(--reveal-from-opacity, 0.2); }
   to { opacity: 1; }
+}
+@keyframes revealPartSide {
+  from { opacity: var(--reveal-from-opacity, 0.2); transform: translate3d(calc(-12px * var(--reveal-dir, 1)), 0, 0); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes revealPartUp {
   from { opacity: var(--reveal-from-opacity, 0.2); transform: translate3d(0, 12px, 0); }

@@ -115,7 +115,15 @@
   {%- endif %}
 {%- endcapture -%}
 
-{% if section.blocks.size > 0 %}
+{%- comment -%}
+  Theme settings > Mobile navigation (round 70): Hide the bar on product
+  pages leaves the bottom of the screen to the product's add to cart bar (no
+  bar, so no space kept for it either); Hide while scrolling down slides it
+  away on the way down and back on the way up.
+{%- endcomment -%}
+{%- assign mnb_off_here = false -%}
+{%- if settings.mobile_nav_hide_on_product and request.page_type == 'product' -%}{%- assign mnb_off_here = true -%}{%- endif -%}
+{% if section.blocks.size > 0 and mnb_off_here == false %}
   {%- comment -%} The builder also gets it inline, so a section it draws again is never shown for a frame before the file applies. {%- endcomment -%}
   {%- if request.design_mode -%}<style>{{ 'mobile-navigation-bar.css' | inline_asset_content }}</style>{%- endif %}
   {{ 'mobile-navigation-bar.css' | asset_url | stylesheet_tag }}
@@ -131,7 +139,7 @@
   <mobile-navigation-bar
     class="mobile-navigation-bar transition flex align-center hidden-md fixed bottom-0 inset-x-0 z-10 px-15 show color-{{ mnb_scheme }}"
     style="{{ style | strip | strip_newlines }}"{% if border_top %} data-mnb-border-top{% endif %}{% if shadow_enabled %} data-mnb-shadow{% endif %}{% unless show_labels %} data-mnb-labels-hidden{% endunless %}
-    data-mnb-section="{{ section.id }}"{% if mnb_font != blank %} data-own-font{% endif %}{% if request.design_mode %} data-mnb-settings="{{ sec_st | json | escape }}"{% endif %}
+    data-mnb-section="{{ section.id }}"{% if mnb_font != blank %} data-own-font{% endif %}{% if settings.mobile_nav_hide_on_scroll %} data-hide-on-scroll{% endif %}{% if request.design_mode %} data-mnb-settings="{{ sec_st | json | escape }}"{% endif %}
   >
   {%- if mnb_font != blank -%}<style>{{ sec_st.label_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
     {% for block in section.blocks %}
@@ -296,6 +304,30 @@
       {% endcase %}
     {% endfor %}
   </mobile-navigation-bar>
+  {%- if settings.mobile_nav_hide_on_scroll -%}
+    <style>
+      mobile-navigation-bar[data-hide-on-scroll] { transition: transform .28s cubic-bezier(.2, .7, .2, 1); }
+      mobile-navigation-bar[data-hide-on-scroll][data-away] { transform: translate3d(0, calc(100% + 12px), 0); }
+      @media (prefers-reduced-motion: reduce) { mobile-navigation-bar[data-hide-on-scroll] { transition: none; } }
+    </style>
+    <script>
+      (function () {
+        var bar = document.querySelector('mobile-navigation-bar[data-hide-on-scroll]');
+        if (!bar || bar.__hideOnScroll) return;
+        bar.__hideOnScroll = true;
+        var last = scrollY, ticking = false;
+        function update() {
+          ticking = false;
+          var y = scrollY, end = y + innerHeight >= document.documentElement.scrollHeight - 8;
+          if (end || y < 80 || y < last - 4) bar.removeAttribute('data-away');
+          else if (y > last + 4) bar.setAttribute('data-away', '');
+          last = y;
+        }
+        addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+        bar.addEventListener('focusin', function () { bar.removeAttribute('data-away'); });
+      })();
+    </script>
+  {%- endif -%}
 {% endif %}
 
 {% schema %}

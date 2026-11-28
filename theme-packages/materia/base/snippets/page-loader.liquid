@@ -1,0 +1,60 @@
+{%- comment -%}
+  Animations > Loading indicator (round 70). A small mark in the middle of
+  the screen while the next page is on its way: only after a link to another
+  page of the store was followed and the new page has not arrived within
+  350ms. It never covers the first page a visitor opens, never holds a
+  picture, a button or the menu back, and is gone the moment the browser
+  leaves the page or brings it back from its history. Not in the editor.
+  The Loading logo when one is picked, else a ring in the Indicator colour
+  (the heading colour when none). Reduced motion: the ring does not spin.
+{%- endcomment -%}
+{%- liquid
+  assign pl_size = settings.loading_size | default: 32
+  assign pl_color = 'var(--color-heading, #111)'
+  if settings.loading_color != blank and settings.loading_color.alpha != 0
+    assign pl_color = settings.loading_color
+  endif
+-%}
+<div class="mt-page-loader" data-page-loader hidden aria-hidden="true" style="--pl-size: {{ pl_size }}px; --pl-color: {{ pl_color }};">
+  {%- if settings.loading_logo != blank -%}
+    <img class="mt-page-loader__logo" src="{{ settings.loading_logo | image_url: width: 192 }}" alt="" width="{{ pl_size }}" height="{{ pl_size }}" decoding="async" fetchpriority="low">
+  {%- else -%}
+    <span class="mt-page-loader__ring"></span>
+  {%- endif -%}
+</div>
+<style>
+  .mt-page-loader { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+  .mt-page-loader[hidden] { display: none; }
+  .mt-page-loader[data-on] { opacity: 1; }
+  .mt-page-loader__logo { width: var(--pl-size); height: var(--pl-size); object-fit: contain; animation: mt-pl-pulse 1.1s ease-in-out infinite; }
+  .mt-page-loader__ring { width: var(--pl-size); height: var(--pl-size); box-sizing: border-box; border-radius: 50%; border: max(2px, calc(var(--pl-size) / 12)) solid color-mix(in srgb, var(--pl-color) 22%, transparent); border-top-color: var(--pl-color); animation: mt-pl-spin .8s linear infinite; }
+  @keyframes mt-pl-spin { to { transform: rotate(360deg); } }
+  @keyframes mt-pl-pulse { 50% { opacity: .55; transform: scale(.94); } }
+  @media (prefers-reduced-motion: reduce) { .mt-page-loader__ring, .mt-page-loader__logo { animation: none; } }
+</style>
+<script>
+  (function () {
+    var el = document.querySelector('[data-page-loader]');
+    if (!el) return;
+    var timer = 0;
+    function off() { clearTimeout(timer); timer = 0; el.removeAttribute('data-on'); el.hidden = true; }
+    function soon() {
+      clearTimeout(timer);
+      timer = setTimeout(function () { el.hidden = false; requestAnimationFrame(function () { el.setAttribute('data-on', ''); }); }, 350);
+    }
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target && a.target !== '_self' || a.hasAttribute('download')) return;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      /* A script that takes over the click (a drawer, a quick view) cancels it after this listener: checked once more before showing. */
+      setTimeout(function () { if (!e.defaultPrevented) soon(); }, 0);
+    });
+    addEventListener('pageshow', off);
+    addEventListener('pagehide', off);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') off(); });
+  })();
+</script>
