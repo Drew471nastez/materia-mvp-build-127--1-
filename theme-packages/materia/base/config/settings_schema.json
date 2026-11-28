@@ -1861,14 +1861,26 @@
           {
             "value": "morden",
             "label": "Modern"
+          },
+          {
+            "value": "compact",
+            "label": "Compact"
+          },
+          {
+            "value": "boxed",
+            "label": "Boxed"
+          },
+          {
+            "value": "reveal",
+            "label": "Reveal"
           }
         ],
-        "info": "Standard: button on the picture. Modern: below the details."
+        "info": "Standard: button on the picture. Modern: under the details. Compact: name and price on one line, a round add button on the picture. Boxed: the details in a frame with the picture. Reveal: the button takes the price's place under the pointer."
       },
       {
         "type": "select",
         "id": "product_alignment",
-        "label": "Text alignment",
+        "label": "Content alignment",
         "default": "start",
         "options": [
           {
@@ -1892,12 +1904,12 @@
       },
       {
         "type": "header",
-        "content": "Image"
+        "content": "Media"
       },
       {
         "type": "select",
         "id": "product_image_ratio",
-        "label": "Image ratio",
+        "label": "Image aspect ratio",
         "default": "adapt",
         "options": [
           {
@@ -1930,24 +1942,16 @@
       },
       {
         "type": "checkbox",
-        "id": "show_secondary_image",
-        "label": "Show second image on hover"
+        "id": "card_smooth_hover",
+        "label": "Smooth hover animation",
+        "default": false,
+        "info": "Plays the hover effect and the second image, easing in and out at the same pace. Off, the picture stays still under the pointer."
       },
       {
         "type": "checkbox",
-        "id": "card_image_slider",
-        "label": "Image slider",
-        "default": true,
-        "info": "Replaces the second image on hover."
-      },
-      {
-        "type": "range",
-        "id": "card_image_slider_max",
-        "label": "Pictures in the slider",
-        "min": 2,
-        "max": 8,
-        "step": 1,
-        "default": 5
+        "id": "show_secondary_image",
+        "label": "Show second image on hover",
+        "visible_if": "{{ settings.card_smooth_hover }}"
       },
       {
         "type": "select",
@@ -1995,11 +1999,91 @@
             "value": "hover_brighten",
             "label": "Brighten"
           }
+        ],
+        "visible_if": "{{ settings.card_smooth_hover }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "card_image_slider",
+        "label": "Image slider",
+        "default": true,
+        "info": "Replaces the second image on hover."
+      },
+      {
+        "type": "range",
+        "id": "card_image_slider_max",
+        "label": "Pictures in the slider",
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_video",
+        "label": "Show video as featured media",
+        "default": true,
+        "info": "A product whose first media is a video plays it on its card, muted. Off, the card shows the video's still."
+      },
+      {
+        "type": "image_picker",
+        "id": "card_default_image",
+        "label": "Default thumbnail",
+        "info": "Shown on cards of products that have no pictures."
+      },
+      {
+        "type": "header",
+        "content": "Variants"
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_options",
+        "label": "Show variant options",
+        "default": false,
+        "info": "Sizes and other options that are not colours, as words under the price."
+      },
+      {
+        "type": "checkbox",
+        "id": "show_variant",
+        "default": true,
+        "label": "Colour swatches"
+      },
+      {
+        "type": "textarea",
+        "id": "card_custom_colors",
+        "label": "Custom variant colours",
+        "placeholder": "Sand: #d8c3a5\nMoss: #5b6b3a",
+        "info": "One a line, name: colour. For colour names a browser does not know."
+      },
+      {
+        "type": "select",
+        "id": "card_variant_image",
+        "label": "Variant image",
+        "default": "click",
+        "options": [
+          {
+            "value": "click",
+            "label": "Changes when a swatch is picked"
+          },
+          {
+            "value": "hover",
+            "label": "Changes when a swatch is pointed at"
+          },
+          {
+            "value": "none",
+            "label": "Stays the product image"
+          }
         ]
       },
       {
         "type": "header",
-        "content": "Content"
+        "content": "Product information"
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_title",
+        "label": "Show product title",
+        "default": true
       },
       {
         "type": "range",
@@ -2058,6 +2142,17 @@
         ]
       },
       {
+        "type": "checkbox",
+        "id": "show_vendor",
+        "label": "Show vendor",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "hidden_price",
+        "label": "Hide prices"
+      },
+      {
         "type": "range",
         "id": "price_size",
         "min": 12,
@@ -2070,13 +2165,9 @@
       },
       {
         "type": "checkbox",
-        "id": "hidden_price",
-        "label": "Hide prices"
-      },
-      {
-        "type": "checkbox",
-        "id": "show_vendor",
-        "label": "Show vendor",
+        "id": "show_rate",
+        "label": "Show rating",
+        "info": "Needs a reviews app.",
         "default": true
       },
       {
@@ -2095,16 +2186,23 @@
       },
       {
         "type": "checkbox",
-        "id": "show_rate",
-        "label": "Show rating",
-        "info": "Needs a reviews app.",
-        "default": true
+        "id": "card_show_inventory",
+        "label": "Show inventory",
+        "default": false,
+        "info": "Only 3 left when the store counts a few, else In stock or Sold out."
       },
       {
         "type": "checkbox",
-        "id": "show_variant",
+        "id": "card_show_countdown",
+        "label": "Show countdown timer",
         "default": true,
-        "label": "Show colour swatches"
+        "info": "The sale countdown set in Product badges."
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_badges",
+        "label": "Show badges",
+        "default": true
       },
       {
         "type": "header",
@@ -2144,12 +2242,12 @@
       {
         "type": "select",
         "id": "card_multi_variant_action",
-        "label": "Add to cart on products with options",
+        "label": "Select options button",
         "default": "quick_view",
         "options": [
           {
             "value": "quick_view",
-            "label": "Select options in quick view"
+            "label": "Open the options popup"
           },
           {
             "value": "add_first",

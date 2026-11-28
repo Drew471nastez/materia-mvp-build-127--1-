@@ -68,6 +68,16 @@
   assign action_when_click_added_wishlist = theme_st.action_when_click_added_wishlist
   assign product_style = theme_st.product_style
   comment
+    Product cards > Style (round 70): five styles. Standard and Modern are
+    the ones every saved store has; Compact, Boxed and Reveal are new. Any
+    other saved value draws as Standard, as it did.
+  endcomment
+  case product_style
+    when 'morden', 'compact', 'boxed', 'reveal'
+    else
+      assign product_style = 'standard'
+  endcase
+  comment
     Product cards > Add to cart button: the theme button it is drawn as.
     Style default: Standard is the primary button, Modern the outline one.
     Primary and Secondary follow Theme settings > Buttons (style, hover,
@@ -79,7 +89,7 @@
     assign card_atc_choice = 'primary'
   endunless
   if card_atc_choice == 'auto'
-    if product_style == 'morden'
+    if product_style == 'morden' or product_style == 'reveal'
       assign card_atc_choice = 'outline'
     else
       assign card_atc_choice = 'primary'
@@ -97,7 +107,22 @@
   if type == 'sticky'
     assign show_rate = section_st.sticky_show_reviews
   endif
-  assign show_secondary_image = theme_st.show_secondary_image
+  comment
+    Product cards > Smooth hover animation (round 70). Off (every store that
+    has not turned it on), the card stays still under the pointer, as the
+    shop's calm rules have drawn it since round 66 (lib/storelib-theme/
+    compat/shop-calm.ts), so the second picture is not even fetched. On, the
+    hover effect and the second picture play, eased the same way in and out
+    (.pc-motion, product-card.css).
+  endcomment
+  assign pc_motion = false
+  if theme_st.card_smooth_hover == true
+    assign pc_motion = true
+  endif
+  assign show_secondary_image = false
+  if pc_motion and theme_st.show_secondary_image
+    assign show_secondary_image = true
+  endif
   assign show_add_cart = theme_st.show_add_cart
   assign show_variant = theme_st.show_variant
   assign product_truncation_title = theme_st.product_truncation_title
@@ -121,7 +146,8 @@
 {% comment %} Case card product has data, handle data {% endcomment %}
 {% if card_product and card_product != empty and card_product.id != blank %}
   <div
-    class="product-item product__item-js {{ class }} style-as-{{ product_style }} pc-reveal--{{ theme_st.card_actions_reveal | default: 'hover' }} pc-layout--{{ theme_st.card_actions_layout | default: 'side' }}{% unless theme_st.show_action_on_mobile %} pc-phones-off{% endunless %}{% if theme_st.card_actions_tooltips == false %} pc-no-tips{% endif %}"
+    class="product-item product__item-js {{ class }} style-as-{{ product_style }}{% if pc_motion %} pc-motion{% endif %} pc-reveal--{{ theme_st.card_actions_reveal | default: 'hover' }} pc-layout--{{ theme_st.card_actions_layout | default: 'side' }}{% unless theme_st.show_action_on_mobile %} pc-phones-off{% endunless %}{% if theme_st.card_actions_tooltips == false %} pc-no-tips{% endif %}"
+    data-pc-variant-image="{{ theme_st.card_variant_image | default: 'click' }}"
     {% if type == 'sticky' %}
       data-section="{{ section_id }}"
       data-color-trigger="{{ settings.color_swatch_trigger }}"
@@ -177,7 +203,13 @@
             assign alt_features = product_media.alt | default: card_product.title | escape
             if product_media.media_type == 'video' or product_media.media_type == 'external_video'
               assign show_secondary_image = false
-              assign type_video = true
+              comment
+                Product cards > Show video as featured media (round 70): off,
+                a product whose first media is a video shows its still.
+              endcomment
+              unless theme_st.card_show_video == false
+                assign type_video = true
+              endunless
             endif
           -%}
           {%- liquid
@@ -351,8 +383,13 @@
             class="product-item__media--ratio rounded block"
             style="--aspect-ratio: {% if search_thumb %}1{% else %}{{ ratio }}{% endif %};"
           >
-            {%- assign pi_ph_index = indexFor | default: card_product.id | default: 1 -%}
-            {% render 'placeholder-render', class: 'rounded', type: 'product', index: pi_ph_index %}
+            {%- if theme_st.card_default_image != blank -%}
+              {%- comment -%} Product cards > Default thumbnail (round 70): a product with no pictures shows the store's own. {%- endcomment -%}
+              {% render 'responsive-image', type: 'product', class: 'product-image first-image pc-default-thumb', image: theme_st.card_default_image, image_alt: card_product.title, container: container, colunm: colunm, colunm_mobile: colunm_mobile, padding: padding, custom_widths: custom_widths, sizes: sizes %}
+            {%- else -%}
+              {%- assign pi_ph_index = indexFor | default: card_product.id | default: 1 -%}
+              {% render 'placeholder-render', class: 'rounded', type: 'product', index: pi_ph_index %}
+            {%- endif -%}
           </a>
         {%- endif -%}
         {%- comment -%}
@@ -377,7 +414,7 @@
           endif
         -%}
         <div class="pc-corner" data-pc-corner>
-        {% if template_enable_product_badges == true %}
+        {% if template_enable_product_badges == true and theme_st.card_show_badges != false %}
           {% render 'product-badges',
             card_product: card_product,
             type: 'product_item',
@@ -507,7 +544,7 @@
           </div>
         {%- endif -%}
         </div>
-        {% if template_enable_product_badges == true %}
+        {% if template_enable_product_badges == true and theme_st.card_show_countdown != false %}
           {% render 'product-badges',
             card_product: card_product,
             type: 'product_item',
@@ -534,7 +571,7 @@
             assign pc_can_buy = true
           endif
           assign pc_place = 'media'
-          if product_style == 'morden'
+          if product_style == 'morden' or product_style == 'boxed' or product_style == 'reveal'
             assign pc_place = 'below'
           elsif template_enable_action != true
             assign pc_can_buy = false
@@ -642,7 +679,7 @@
           <div class="product-item__vendor dark-grey">{{ card_product.vendor }}</div>
         {%- endif -%}
         {% comment %} Product item title {% endcomment %}
-        {% if type != 'product-set' %}
+        {% if type != 'product-set' and theme_st.card_show_title != false %}
           <a
             aria-label="{{ card_product.title }}"
             class="{% if product_truncation_title != 'none' %}product-title__truncate {% endif %}product-item__name {{ settings.product_name_text_transform }} heading-style no-underline fs-custom block lh-normal"
@@ -675,6 +712,16 @@
           {%- endif -%}
         {%- endif -%}
         {% comment %} Product item price {% endcomment %}
+        {%- comment -%}
+          Reveal (round 70): the price and the add button share one cell, and
+          the button takes the price's place under the pointer, so nothing
+          below moves. On a phone both are shown, one under the other.
+        {%- endcomment -%}
+        {%- assign pc_swap = false -%}
+        {%- if product_style == 'reveal' and type != 'list' and type != 'sticky' and pc_atc_html != '' -%}
+          {%- assign pc_swap = true -%}
+          <div class="pc-swap">
+        {%- endif -%}
         {% if template_enable_price == true %}
           {% if hidden_price != true %}
             <div
@@ -685,6 +732,54 @@
             </div>
           {% endif %}
         {% endif %}
+        {%- if pc_swap -%}
+            {{ pc_atc_html }}
+          </div>
+        {%- endif -%}
+        {%- comment -%}
+          Product cards > Show inventory (round 70): the first variant's stock
+          as the store says it. A count only where the store gives one (its
+          low stock line), else In stock or Sold out.
+        {%- endcomment -%}
+        {%- if theme_st.card_show_inventory and type != 'list' and type != 'sticky' -%}
+          {%- assign pc_iv = card_product.selected_or_first_available_variant -%}
+          {%- if pc_iv.available == false or card_product.available == false -%}
+            <p class="pc-stock pc-stock--out">{{ 'products.product.actions.add_to_cart.sold_out.label' | t }}</p>
+          {%- elsif pc_iv.inventory_management != blank and pc_iv.inventory_quantity > 0 and pc_iv.inventory_quantity <= 10 and pc_iv.inventory_policy != 'continue' -%}
+            <p class="pc-stock pc-stock--low">{{ 'products.product.card_stock_left' | t: count: pc_iv.inventory_quantity }}</p>
+          {%- else -%}
+            <p class="pc-stock">{{ 'products.product.instock' | t }}</p>
+          {%- endif -%}
+        {%- endif -%}
+        {%- comment -%}
+          Product cards > Show variant options (round 70): the options that are
+          not colours (sizes, materials), as words. Colours are the swatches.
+        {%- endcomment -%}
+        {%- if theme_st.card_show_options and card_product.has_only_default_variant == false and type != 'list' and type != 'sticky' -%}
+          {%- assign pc_color_names = settings.color_swatch_trigger | downcase | split: ',' -%}
+          {%- for option in card_product.options_with_values -%}
+            {%- liquid
+              assign pc_is_color = false
+              assign pc_first = option.values | first
+              if pc_first.swatch != blank and settings.enable_color_swatches != false and show_variant
+                assign pc_is_color = true
+              endif
+              assign pc_on = option.name | strip | downcase
+              for cn in pc_color_names
+                assign cn_s = cn | strip
+                if cn_s == pc_on and show_variant and template_enable_color_swatches == true
+                  assign pc_is_color = true
+                endif
+              endfor
+            -%}
+            {%- unless pc_is_color -%}
+              <p class="pc-options" aria-label="{{ option.name | escape }}">
+                {%- for value in option.values limit: 6 -%}<span>{{ value | escape }}</span>{%- endfor -%}
+                {%- if option.values.size > 6 -%}<span>+{{ option.values.size | minus: 6 }}</span>{%- endif -%}
+              </p>
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endif -%}
         {% comment %} Product item color swatches {% endcomment %}
         {%- if card_product.metafields.storelib.offers.value.quantityBreaks != blank and template_enable_add_cart -%}
           {%- assign native_card_form = 'quick-add-' | append: section_id | append: card_product.id -%}
@@ -813,7 +908,7 @@
             {% endif %}
           </div>
         {% else %}
-          {%- if pc_place == 'below' and pc_atc_html != '' -%}
+          {%- if pc_place == 'below' and pc_atc_html != '' and pc_swap == false -%}
             {{ pc_atc_html }}
           {%- endif -%}
         {% endif %}

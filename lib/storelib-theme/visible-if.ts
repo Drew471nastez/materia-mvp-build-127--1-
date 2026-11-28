@@ -50,6 +50,7 @@ export function visibleFields<F extends ConditionalField>(
   const own = valuesForConditions(fields, saved)
   const scope = section
     ? { section: { settings: valuesForConditions(section.fields, section.saved) }, block: { settings: own } }
-    : { section: { settings: own }, block: { settings: {} } }
+    : /* Theme settings are read as Shopify writes them ({{ settings.x }}), and as a section's (round 70). */
+      { section: { settings: own }, block: { settings: {} }, settings: own }
   return fields.filter((f) => typeof f.visible_if !== "string" || f.visible_if.trim() === "" || conditionHolds(f.visible_if, scope))
 }
