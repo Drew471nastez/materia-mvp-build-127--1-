@@ -241,19 +241,19 @@ async function pillCheck(browser: Browser) {
   const imported = await importTemplate(`materia/${TEMPLATE}`)
   const rows: unknown[] = []
   for (const w of [1440, 390]) {
-    const { page, close } = await open(browser, imported, { header_style: "pill" }, w)
+    const { page, close } = await open(browser, imported, { header_style: "pill", sticky_header_type: "always" }, w)
     for (const under of ["#ffffff", "#0b0b0b", "photo"]) {
       /* Lay a known background under the pill: a full screen panel at the top of the page. */
       await page.evaluate((under) => {
         document.getElementById("__under")?.remove()
         const d = document.createElement("div")
         d.id = "__under"
-        d.style.cssText = "position:fixed;inset:0;z-index:1;pointer-events:none;" + (under === "photo" ? "background:linear-gradient(90deg,#fff 0 20%,#000 20% 40%,#e33 40% 60%,#3a6 60% 80%,#ffd400 80%);" : "background:" + under)
+        d.style.cssText = "position:fixed;inset:0;z-index:55;pointer-events:none;" + (under === "photo" ? "background:linear-gradient(90deg,#fff 0 20%,#000 20% 40%,#e33 40% 60%,#3a6 60% 80%,#ffd400 80%);" : "background:" + under)
         document.body.appendChild(d)
         const s = document.querySelector("header.header")!.closest(".shopify-section") as HTMLElement
-        s.style.zIndex = "60"
+        s.style.setProperty("z-index", "60", "important")
       }, under)
-      await page.evaluate(() => scrollTo(0, 400)); await sleep(500)
+      await sleep(400)
       const read = await page.evaluate(`(() => {
         const h = document.querySelector('header.header');
         const blur = h.querySelector('.header-glass-blur--pill');
