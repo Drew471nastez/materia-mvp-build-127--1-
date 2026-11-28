@@ -311,7 +311,7 @@ async function logosCheck(browser: Browser) {
     if (w === 1440) {
       const src = await page.evaluate(`document.querySelector('.header__transparent-logo').getAttribute('src')`) as string
       const svg = Buffer.from(src.split(",")[1], "base64").toString("utf8")
-      report("the SVG drawn has no script, foreignObject, event attribute or outside address left", !/<script|<foreignObject|\sonload=|href="https?:/i.test(svg), svg.slice(0, 300))
+      report("the SVG drawn has no script, foreignObject, event attribute or outside address left", !/<script|<foreignObject|\son[a-z]+=|\shref="https?:/i.test(svg), svg.slice(0, 300))
     }
     await close()
   }
