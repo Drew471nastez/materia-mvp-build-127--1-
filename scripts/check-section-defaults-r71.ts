@@ -318,92 +318,97 @@ async function main() {
       const page = mode === "library" ? libraryPage() : canvasPage
       const only = process.env.ONLY ? new RegExp(process.env.ONLY, "i") : null
       const cards = addable(theme, t.files).filter((c) => !only || only.test(`${c.type} ${c.name}`))
-      let doc = ""
-      let markups: string[] = []
       const cardGround = libraryCardBackground(theme) ?? "#fff"
-      if (mode === "library") {
-        const { html: sheet, main } = sheetDocument(theme, page, t.files, WIDTH, HEIGHT)
-        let body = ""
-        markups = []
-        cards.forEach((c, i) => {
-          let markup = ""
-          try {
-            markup = sectionMarkup(theme, page, previewSectionFor(c.type, c.preset, c.schema, false), t.files, WIDTH, HEIGHT)
-          } catch (e) {
-            markup = `<p>Liquid error: ${String(e).slice(0, 120)}</p>`
-          }
-          /*
-            Each card is parsed on its own (innerHTML, after the sheet has loaded), as the library puts each
-            section in its own box: a tag one section leaves open cannot swallow the next card.
-          */
-          markups.push(`${main || "<main>"}${markup.replace(/\sloading=(["'])lazy\1/g, ' loading="eager"')}</main>`)
-          body += `<div data-r71="${i}" style="position:relative;width:${WIDTH}px;overflow:hidden;contain:layout paint;background:${cardGround}"></div>`
-        })
-        /* The sheet's body is empty and last ("<body>" can also be words in an inlined stylesheet's comment). */
-        const end = sheet.lastIndexOf("</body>")
-        doc = `${sheet.slice(0, end)}${body}${sheet.slice(end)}`
-      } else {
-        /* A real page of the theme with every section added to it, each in a box of its own to measure. */
-        const sections: StoredSection[] = cards.map((c, i) => ({ ...previewSectionFor(c.type, c.preset, c.schema, false), id: `r71-${i}` }))
-        const { html } = drawPage(theme, page, sections, { scripts: false } as never)
-        doc = withoutScripts(html)
-        doc = doc.replace(/<div\b([^>]*?)\bid="shopify-section-r71-(\d+)"/g, (_m, a: string, n: string) => `<div${a}id="shopify-section-r71-${n}" data-r71="${n}"`)
-      }
-      doc = doc
-        .replace(/\sloading=(["'])lazy\1/g, ' loading="eager"')
-        /*
-          Library: the library's own rules only (sheetDocument), so a card shows what the library shows. Canvas: the
-          page runs no script here, so what the theme's scripts reveal is shown, and every entrance is at its end.
-        */
-        .replace(/<\/head>/i, () => `<style>*,*::before,*::after{pointer-events:auto!important}${mode === "canvas" ? "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.scroll-trigger,[class*='animate--'],[data-aos],[data-animate],[data-reveal],.reveal,motion-element{opacity:1!important;transform:none!important;visibility:visible!important}" : ""}</style></head>`)
-      if (process.env.DUMP) writeFileSync(process.env.DUMP, doc)
-      const tab = await browser.newPage()
-      await tab.setViewport({ width: WIDTH, height: HEIGHT })
-      await tab.evaluateOnNewDocument("globalThis.__name = (f) => f")
-      await tab.setRequestInterception(true)
-      tab.on("request", (r) => {
-        const u = new URL(r.url())
-        if (u.pathname === "/__r71") return void r.respond({ status: 200, contentType: "text/html", body: doc })
-        const m = u.pathname.match(/^\/api\/site-theme\/assets\/[^/]+\/[^/]+\/(.+)$/)
-        if (m && u.origin === base) return void r.continue({ url: `${base}/__asset/${m[1]}` })
-        if (u.origin !== base && !u.protocol.startsWith("data")) return void r.respond({ status: 404, body: "" })
-        r.continue()
-      })
-      await tab.goto(`${base}/__r71`, { waitUntil: "load", timeout: 180_000 }).catch((e) => console.error("  goto:", String(e).slice(0, 200)))
-      if (markups.length) await tab.evaluate((list: string[]) => list.forEach((m, i) => { const box = document.querySelector(`[data-r71="${i}"]`); if (box) box.innerHTML = m }), markups)
-      await tab.evaluate(async () => {
-        const imgs = Array.from(document.images)
-        await Promise.race([Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }) })))), new Promise((r) => setTimeout(r, 15_000))])
-        await document.fonts?.ready
-      })
-      console.error(`  ${id} ${mode}: drawn, ${cards.length} sections, measuring`)
       const names = cards.map((c) => `${c.type}#${c.preset} ${c.name}`)
-      let at = Date.now()
-      const present = new Set(await tab.$$eval("[data-r71]", (l) => l.map((e) => (e as HTMLElement).dataset.r71)))
-      const lost = cards.map((c, i) => (present.has(String(i)) ? null : `${c.type}#${c.preset}`)).filter(Boolean)
-      if (lost.length) console.log(`    not in the page at all (drew nothing a box could hold): ${lost.join(", ")}`)
-      const measured = await measure(tab, "[data-r71]", names, mode === "library" ? cardGround : "body")
-      console.error(`  measured words in ${Date.now() - at}ms: ${measured.length} cards, ${measured.reduce((n, m) => n + m.checked, 0)} runs of words checked, ${measured.reduce((n, m) => n + m.unknown, 0)} over a picture`)
-      at = Date.now()
       const verdicts: Verdict[] = []
-      for (const m of measured) {
-        const p = await pixels(tab, m.key)
-        const spread = p?.spread ?? 0
-        const band = p?.band ?? 1
-        verdicts.push({ ...m, spread, band, blank: !p || p.h < 8 || spread < 0.006, hollow: !!p && p.h > 320 && band > 0.55 && band * p.h > 320 })
-      }
-      console.error(`  measured pixels in ${Date.now() - at}ms`)
-      await tab.setViewport({ width: WIDTH, height: HEIGHT })
-      if (process.env.SHOTS) {
-        mkdirSync(process.env.SHOTS, { recursive: true })
-        const named = process.env.SHOT_TYPES ? new RegExp(process.env.SHOT_TYPES) : null
-        for (const c of verdicts.filter((x) => (named ? named.test(x.name) : x.faint.length || x.blank || x.hollow)).slice(0, Number(process.env.SHOT_MAX ?? 30))) {
-          const el = await tab.$(`[data-r71="${c.key}"]`)
-          await el?.evaluate((e) => e.scrollIntoView({ block: "start" }))
-          await el?.screenshot({ path: join(process.env.SHOTS, `${id}-${mode}-${c.name.split(" ")[0].replace(/[^a-z0-9#-]/gi, "_")}.png`), captureBeyondViewport: true }).catch(() => {})
+      /* A batch of sections a document: one document of every section was minutes a screenshot. */
+      const BATCH = Number(process.env.BATCH ?? 24)
+      let words = 0
+      let over = 0
+      const started = Date.now()
+      for (let from = 0; from < cards.length; from += BATCH) {
+        const chunk = cards.map((c, i) => ({ c, i })).slice(from, from + BATCH)
+        let doc = ""
+        const markups: { i: number; html: string }[] = []
+        if (mode === "library") {
+          const { html: sheet, main } = sheetDocument(theme, page, t.files, WIDTH, HEIGHT)
+          let body = ""
+          for (const { c, i } of chunk) {
+            let markup = ""
+            try {
+              markup = sectionMarkup(theme, page, previewSectionFor(c.type, c.preset, c.schema, false), t.files, WIDTH, HEIGHT)
+            } catch (e) {
+              markup = `<p>Liquid error: ${String(e).slice(0, 120)}</p>`
+            }
+            /*
+              Each card is parsed on its own (innerHTML, after the sheet has loaded), as the library puts each
+              section in its own box: a tag one section leaves open cannot swallow the next card.
+            */
+            markups.push({ i, html: `${main || "<main>"}${markup.replace(/\sloading=(["'])lazy\1/g, ' loading="eager"')}</main>` })
+            body += `<div data-r71="${i}" style="position:relative;width:${WIDTH}px;overflow:hidden;contain:layout paint;background:${cardGround}"></div>`
+          }
+          /* The sheet's body is empty and last ("<body>" can also be words in an inlined stylesheet's comment). */
+          const end = sheet.lastIndexOf("</body>")
+          doc = `${sheet.slice(0, end)}${body}${sheet.slice(end)}`
+        } else {
+          /* A real page of the theme with these sections added to it, each in a box of its own to measure. */
+          const sections: StoredSection[] = chunk.map(({ c, i }) => ({ ...previewSectionFor(c.type, c.preset, c.schema, false), id: `r71-${i}` }))
+          const { html } = drawPage(theme, page, sections, { scripts: false } as never)
+          doc = withoutScripts(html)
+          doc = doc.replace(/<([a-z][a-z0-9-]*)\b([^>]*?)\bid="shopify-section-r71-(\d+)"/g, (_m, tag: string, a: string, n: string) => `<${tag}${a}id="shopify-section-r71-${n}" data-r71="${n}"`)
         }
+        doc = doc
+          .replace(/\sloading=(["'])lazy\1/g, ' loading="eager"')
+          /*
+            Library: the library's own rules only (sheetDocument), so a card shows what the library shows. Canvas: the
+            page runs no script here, so what the theme's scripts reveal is shown, and every entrance is at its end.
+          */
+          .replace(/<\/head>/i, () => `<style>*,*::before,*::after{pointer-events:auto!important}${mode === "canvas" ? "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.scroll-trigger,[class*='animate--'],[data-aos],[data-animate],[data-reveal],.reveal,motion-element{opacity:1!important;transform:none!important;visibility:visible!important}" : ""}</style></head>`)
+        if (process.env.DUMP) writeFileSync(process.env.DUMP, doc)
+        const tab = await browser.newPage()
+        await tab.setViewport({ width: WIDTH, height: HEIGHT })
+        await tab.evaluateOnNewDocument("globalThis.__name = (f) => f")
+        await tab.setRequestInterception(true)
+        tab.on("request", (r) => {
+          const u = new URL(r.url())
+          if (u.pathname === "/__r71") return void r.respond({ status: 200, contentType: "text/html", body: doc })
+          const m = u.pathname.match(/^\/api\/site-theme\/assets\/[^/]+\/[^/]+\/(.+)$/)
+          if (m && u.origin === base) return void r.continue({ url: `${base}/__asset/${m[1]}` })
+          if (u.origin !== base && !u.protocol.startsWith("data")) return void r.respond({ status: 404, body: "" })
+          r.continue()
+        })
+        await tab.goto(`${base}/__r71`, { waitUntil: "load", timeout: 180_000 }).catch((e) => console.error("  goto:", String(e).slice(0, 200)))
+        if (markups.length) await tab.evaluate((list: { i: number; html: string }[]) => list.forEach((m) => { const box = document.querySelector(`[data-r71="${m.i}"]`); if (box) box.innerHTML = m.html }), markups)
+        await tab.evaluate(async () => {
+          const imgs = Array.from(document.images)
+          await Promise.race([Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }) })))), new Promise((r) => setTimeout(r, 15_000))])
+          await document.fonts?.ready
+        })
+        const present = new Set(await tab.$$eval("[data-r71]", (l) => l.map((e) => (e as HTMLElement).dataset.r71)))
+        const lost = chunk.filter(({ i }) => !present.has(String(i))).map(({ c }) => `${c.type}#${c.preset}`)
+        if (lost.length) console.log(`    not in the page at all (drew nothing a box could hold): ${lost.join(", ")}`)
+        const measured = await measure(tab, "[data-r71]", names, mode === "library" ? cardGround : "body")
+        words += measured.reduce((n, m) => n + m.checked, 0)
+        over += measured.reduce((n, m) => n + m.unknown, 0)
+        for (const m of measured) {
+          const p = await pixels(tab, m.key)
+          const spread = p?.spread ?? 0
+          const band = p?.band ?? 1
+          verdicts.push({ ...m, spread, band, blank: !p || p.h < 8 || spread < 0.006, hollow: !!p && p.h > 320 && band > 0.55 && band * p.h > 320 })
+        }
+        if (process.env.SHOTS) {
+          mkdirSync(process.env.SHOTS, { recursive: true })
+          const named = process.env.SHOT_TYPES ? new RegExp(process.env.SHOT_TYPES) : null
+          const mine = new Set(chunk.map(({ i }) => String(i)))
+          for (const c of verdicts.filter((x) => mine.has(x.key) && (named ? named.test(x.name) : x.faint.length || x.blank || x.hollow))) {
+            const el = await tab.$(`[data-r71="${c.key}"]`)
+            await el?.evaluate((e) => e.scrollIntoView({ block: "start" }))
+            await el?.screenshot({ path: join(process.env.SHOTS, `${id}-${mode}-${c.name.split(" ")[0].replace(/[^a-z0-9#-]/gi, "_")}.png`), captureBeyondViewport: true }).catch(() => {})
+          }
+        }
+        await tab.close()
       }
-      await tab.close()
+      console.error(`  ${id} ${mode}: ${cards.length} sections, ${words} runs of words checked (${over} over a picture), ${Math.round((Date.now() - started) / 1000)}s`)
       const bad = verdicts.filter((c) => c.faint.length || c.blank || c.hollow)
       const row = { sections: verdicts.length, faint: verdicts.filter((c) => c.faint.length).length, blank: verdicts.filter((c) => c.blank).length, hollow: verdicts.filter((c) => c.hollow).length, bad }
       results[id][mode] = row
