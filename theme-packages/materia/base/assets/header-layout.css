@@ -1165,9 +1165,10 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
    Search field radius. */
 :is(#materia-header, .shopify-section.section-header) .hs-search-bar { display: none; }
 @media (min-width: 1025px) {
-  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .top-search-toggle { display: none !important; }
-  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] > .block-search { display: none !important; }
-  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar {
+  :is(#materia-header, .shopify-section.section-header) > header.header:not([data-design="center_split"]) .header_search[data-bar] .top-search-toggle { display: none !important; }
+  :is(#materia-header, .shopify-section.section-header) > header.header:not([data-design="center_split"]) .header_search[data-bar] > .block-search { display: none !important; }
+  /* Split navigation flanks the logo with the menu on both sides: no room for a field, the icon stays. */
+  :is(#materia-header, .shopify-section.section-header) > header.header:not([data-design="center_split"]) .header_search[data-bar] .hs-search-bar {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1182,6 +1183,8 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
     color: inherit;
     transition: border-color .15s ease;
   }
+  /* A centred logo shares the row with the menu on one side and the actions on the other: a narrower field. */
+  :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center"], [data-design="center_below"]) .header_search[data-bar] .hs-search-bar { width: clamp(120px, 11vw, 180px); }
   :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar:focus-within { border-color: color-mix(in srgb, currentColor 55%, transparent); }
   :is(#materia-header, .shopify-section.section-header) .hs-search-bar__icon { flex: none; opacity: .7; }
   /* In the theme's fields layer (base.css, materia-fields), whose !important rules outrank any outside it: the field is the bar, not a box inside it. */

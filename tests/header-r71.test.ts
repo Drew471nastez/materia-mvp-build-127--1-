@@ -134,6 +134,9 @@ const ratios = (h: string) => [...h.matchAll(/--hs-logo-ratio: ([\d.]+);/g)].map
   const bar = await draw({ show_search: true, search_style: "bar" })
   const form = /<form class="hs-search-bar" action="([^"]*)" method="get" role="search">[\s\S]*?<input class="hs-search-bar__input" type="search" name="q"[^>]*>/.exec(bar)
   check("Search bar: a real form to the search page, the icon kept for phones", !!form && /\/search/.test(form[1]) && /<div class="header_search [^"]*"\s*data-bar>/.test(bar) && bar.includes("top-search-toggle"), form?.[0]?.slice(0, 200))
+  const css = code(M + "assets/header-layout.css")
+  check("the field only on desktop, the icon under split navigation (no room beside the logo), narrower beside a centred logo", css.includes(':is(#materia-header, .shopify-section.section-header) .hs-search-bar { display: none; }') && css.includes('> header.header:not([data-design="center_split"]) .header_search[data-bar] .hs-search-bar {') && css.includes('.header_search[data-bar] .hs-search-bar { width: clamp(120px, 11vw, 180px); }'))
+  check("the field is drawn as the bar inside the theme's fields layer (its !important input rules outrank any outside it)", /@layer materia-fields \{\s*:is\(#materia-header, \.shopify-section\.section-header\) \.hs-search-bar__input \{/.test(css))
   const icon = await draw({ show_search: true, search_style: "icon" })
   check("Search style Icon: no form", !icon.includes("hs-search-bar\"") && !icon.includes('class="hs-search-bar"'))
 }
