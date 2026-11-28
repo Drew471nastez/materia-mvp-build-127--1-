@@ -15,6 +15,7 @@ import { isOwnMedia } from "@/lib/storage/media-url"
 import { LFloat, OUTPUT, isBlank, prop, toList, toOutput, truthy, type Ctx, type FilterFn } from "./runtime"
 import { shopifyGlobalAssetUrl } from "./shopify-global-assets"
 import { instantOf, parseStamp } from "../countdown"
+import { sanitizeCustomHtml } from "@/lib/website-builder/sanitize"
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -514,6 +515,16 @@ const F: Record<string, FilterFn> = {
   rstrip: (v) => str(v).replace(/\s+$/, ""),
   strip_html: (v) => str(v).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, "").replace(/<[^>]*>/g, ""),
   strip_newlines: (v) => str(v).replace(/\r?\n/g, ""),
+  /*
+    Storelib's own (round 70): a creator's HTML made safe to print on every
+    page, through the same allow list as Storelib's Custom HTML block
+    (lib/website-builder/sanitize.ts): no script, no inline event handler,
+    no javascript: address, frames only from the video, music and map sites
+    it names. Materia's Custom HTML mega menu prints its setting through it.
+    Shopify has no such filter; in its lax mode an unknown filter returns
+    the value unchanged.
+  */
+  sanitize_html: (v) => sanitizeCustomHtml(str(v)),
   newline_to_br: (v) => str(v).replace(/\r?\n/g, "<br />\n"),
   escape: (v) => (v === null || v === undefined ? "" : escapeHtml(str(v))),
   escape_once: (v) => escapeOnce(str(v)),

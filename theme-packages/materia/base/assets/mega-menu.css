@@ -1,0 +1,243 @@
+/* Materia Themes. Mega menus from the header's mega menu blocks (round 70):
+   Banner, Product list, Collections, Blog posts and Custom HTML
+   (snippets/mega-menu). One piece of markup: the panel under the menu link
+   on a computer, the link's level in the phone drawer. Colours are the
+   panel's colour scheme, type is Theme settings > Typography, the spacing
+   and the picture corner follow Header > Dropdowns & mega menus
+   (--mega-gap, --mega-card-radius). Motion is transform and opacity only. */
+.mm {
+  --mm-gap: var(--mega-gap, 30px);
+  white-space: normal;
+  --mm-radius: var(--mega-card-radius, var(--card-radius, 0px));
+  --mm-muted: color-mix(in srgb, var(--color-text) 68%, transparent);
+  color: var(--color-text);
+}
+.mm__links { min-width: 0; }
+.mm__body { min-width: 0; }
+.mm__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.mm__heading {
+  margin: 0;
+  color: var(--color-heading);
+  font-family: var(--heading-font, inherit);
+  font-weight: var(--heading-weight, 600);
+  font-size: calc(var(--body-font-size, 15px) * .8);
+  letter-spacing: .08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  opacity: .75;
+}
+.mm__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  color: var(--color-heading);
+  font-size: .92em;
+  font-weight: var(--medium-font-weight, 500);
+}
+.mm__all svg { transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+.mm__all:is(:hover, :focus-visible) svg { transform: translateX(3px); }
+.mm__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--mm-cols, 4), minmax(0, 1fr));
+  gap: 24px min(var(--mm-gap), 24px);
+  margin: 0;
+  padding: 0;
+}
+.mm__grid > li { min-width: 0; }
+.mm__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--mm-radius);
+  aspect-ratio: var(--mm-ratio, var(--mm-own-ratio, 1));
+  background: color-mix(in srgb, var(--color-heading) 6%, var(--color-background, #fff));
+}
+.mm__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+}
+.mm__empty {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--card-radius, 8px);
+  font-size: .9em;
+}
+:is(.mm-banner, .mm-tile, .mm-post):focus-visible {
+  outline: 2px solid var(--color-heading);
+  outline-offset: 3px;
+  border-radius: var(--mm-radius);
+}
+
+/* Banner */
+.mm-banner { position: relative; display: grid; gap: 14px; color: inherit; }
+.mm-banner__text { display: grid; gap: 6px; justify-items: start; }
+.mm-banner__sub {
+  color: var(--mm-muted);
+  font-size: .85em;
+  letter-spacing: .04em;
+  line-height: 1.4;
+}
+.mm-banner__heading {
+  color: var(--color-heading);
+  font-family: var(--heading-font, inherit);
+  font-weight: var(--heading-weight, 600);
+  font-size: calc(var(--body-font-size, 15px) * 1.2);
+  line-height: 1.25;
+}
+.mm-banner__cta {
+  margin-top: 4px;
+  color: var(--color-heading);
+  font-weight: var(--medium-font-weight, 500);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .3em;
+}
+.mm-banner:is(.mm-banner--overlay, .mm-banner--center) .mm-banner__text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 22px;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0));
+  border-radius: 0 0 var(--mm-radius) var(--mm-radius);
+}
+.mm-banner--center .mm-banner__text {
+  inset: 0;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  background: rgba(0, 0, 0, .28);
+  border-radius: var(--mm-radius);
+}
+.mm-banner:is(.mm-banner--overlay, .mm-banner--center) :is(.mm-banner__heading, .mm-banner__cta, .mm-banner__sub) { color: #fff; }
+
+/* Collections */
+.mm-tile { position: relative; display: grid; gap: 12px; color: inherit; }
+.mm-tile__initial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-heading);
+  font-family: var(--heading-font, inherit);
+  font-weight: var(--heading-weight, 600);
+  font-size: 1.6em;
+  opacity: .5;
+}
+.mm-tile__text { display: grid; gap: 2px; }
+.mm-tile__title {
+  color: var(--color-heading);
+  font-weight: var(--medium-font-weight, 500);
+  line-height: 1.3;
+}
+.mm-tile__count { color: var(--mm-muted); font-size: .85em; }
+.mm-tile--overlay .mm-tile__text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 16px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0));
+  border-radius: 0 0 var(--mm-radius) var(--mm-radius);
+}
+.mm-tile--overlay :is(.mm-tile__title, .mm-tile__count) { color: #fff; }
+
+/* Blog posts */
+.mm--blog { --mm-ratio-default: 16 / 10; }
+.mm-post { display: grid; gap: 12px; align-content: start; color: inherit; }
+.mm-post .mm__media { aspect-ratio: var(--mm-ratio, 16 / 10); }
+.mm-post__text { display: grid; gap: 6px; }
+.mm-post__meta { color: var(--mm-muted); font-size: .82em; letter-spacing: .02em; }
+.mm-post__title {
+  color: var(--color-heading);
+  font-family: var(--heading-font, inherit);
+  font-weight: var(--heading-weight, 600);
+  font-size: calc(var(--body-font-size, 15px) * 1.05);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mm-post__excerpt {
+  color: var(--mm-muted);
+  font-size: .9em;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Custom HTML */
+.mm-html { max-width: 100%; overflow-wrap: break-word; }
+.mm-html > :first-child { margin-top: 0; }
+.mm-html > :last-child { margin-bottom: 0; }
+.mm-html img, .mm-html video, .mm-html iframe { max-width: 100%; height: auto; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.mm-banner, .mm-tile, .mm-post):hover .mm__img { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm__img, .mm__all svg { transition: none; }
+}
+
+/* ---------- On a computer: the panel ---------- */
+@media (min-width: 1025px) {
+  .mm { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mm-gap); }
+  .mm.mm--links {
+    grid-template-columns: minmax(160px, calc(100% - var(--mm-content, 70%) - var(--mm-gap))) minmax(0, var(--mm-content, 70%));
+  }
+  /* The link column takes its own width, not the older mega menus' split. */
+  .navigation.horizontal .mm .mm__links.menu-list { width: auto; }
+  header[data-mega-dividers] .mm--links .mm__links {
+    padding-inline-end: calc(var(--mm-gap) / 2);
+    border-inline-end: 1px solid var(--color-border);
+  }
+  .mm--html:not(.mm--links) .mm__body { max-width: 960px; }
+  /* Pictures keep a sensible size in a wide panel: the columns stop growing
+     at a card's width and the row starts at the left (products fill, as
+     product grids do elsewhere). */
+  .mm__grid--banners { grid-template-columns: repeat(var(--mm-cols, 3), minmax(0, 400px)); }
+  .mm__grid--collections { grid-template-columns: repeat(var(--mm-cols, 4), minmax(0, 240px)); }
+  .mm__grid--posts { grid-template-columns: repeat(var(--mm-cols, 3), minmax(0, 340px)); }
+  .mm-banner .mm__media { max-height: min(52vh, 460px); }
+  /* A block with its own colour scheme paints the whole panel in it, over
+     the header's tint (Header > Tinted dropdown background, whose rule
+     repeats its attribute) and glass. */
+  :is(.header, header)[class] .navigation.horizontal .menu-parent.mega-menu > .submenu.mm-scheme.gradient {
+    background: var(--gradient-background, var(--color-background)) !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Phones and tablets: the link's level in the drawer ---------- */
+@media (max-width: 1024.98px) {
+  .mm { display: grid; gap: 8px; padding-bottom: 32px; }
+  .mm__body { padding: 16px 30px 0; }
+  .mm--no-drawer .mm__body { display: none; }
+  .mm__grid--banners { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .mm-banner .mm__media { aspect-ratio: 16 / 10; }
+  .mm__grid--products,
+  .mm__grid--collections { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .mm__grid--posts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .mm-post { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .mm-post .mm__media { aspect-ratio: 1; }
+  .mm-post__excerpt { display: none; }
+  /* A link with no sub links whose block hides its picture on phones is a
+     plain link in the drawer: no arrow, no empty level. */
+  .navigation li.mm-no-drawer > menu-item open-children-toggle,
+  .navigation li.mm-no-drawer > .submenu { display: none !important; }
+}

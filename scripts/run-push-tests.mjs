@@ -1371,6 +1371,8 @@ const SUITES = [
   "tests/theme-settings-r70.test.ts",
   /* Round 70: Materia's header in every template: the settings in the owner's order (General, Logo, Navigation, Header icons, Spacing and appearance, Mobile settings), the logos moved into the header with the old Theme settings logos read as fallbacks, SVG logos drawn safely as pictures, six header designs, the glass pill style on every page, round 69's sticky fixes kept. Browser halves: scripts/check-header-r70.ts, scripts/check-header-logos-r70.ts. */
   "tests/header-r70.test.ts",
+  /* Round 70: Materia's header has five mega menu blocks (Banner, Product list, Collections, Blog posts, Custom HTML), each opened by a menu link's title, drawn with real products, collections, posts and cleaned HTML; moving between open panels never shows two, Escape closes, the drawer stacks them. Browser half: scripts/check-mega-menu-r70.ts. */
+  "tests/mega-menu-r70.test.ts",
   /* Round 27: the cover's browser traced into the folded /api/website-builder entry and Add (matched with Next's own picomatch), no browser remembered with the template's picture instead and the page backing off, and one press of Add one website (a press key: replayed, waited for, the older kept) */
   "tests/cover-and-add-r27.test.ts",
   /* Round 27: a website's unchanged theme files kept once in theme_file_blobs behind STORELIB_THEME_FILE_REFS and RUN_PENDING_ROUND_27.sql: an old full-copy website and a new referencing one read the same through the storefront, the builder and the asset reads, copy on write, and the list of readers still to convert before new websites use it */

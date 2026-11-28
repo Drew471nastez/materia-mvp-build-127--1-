@@ -450,6 +450,17 @@ header[data-mega-label='button'] .submenu:not(.submenu-vertical) .collection-inf
       filter var(--dd-t) var(--dd-e),
       visibility 0s linear 0s;
   }
+  /* Round 70: moving from one open dropdown or mega menu to the next swaps
+     the panels at once (theme.js HoverIntent marks both .mm-switch): the one
+     left behind no longer fades out under the one arriving. */
+  .navigation.horizontal .menu-parent.mm-switch > .submenu:not(.submenu-vertical) {
+    transform: none;
+    filter: none;
+    transition: opacity 0.12s linear, visibility 0s linear 0s;
+  }
+  .navigation.horizontal .menu-parent.mm-switch:not(.visible) > .submenu:not(.submenu-vertical) {
+    transition: none;
+  }
   /* The links and pictures inside a panel move with the panel, as one
      piece: they used to walk in one after another and, on close, could
      still be fading after the panel had gone (round 28). */

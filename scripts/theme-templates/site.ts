@@ -38,8 +38,10 @@ export interface ImportedTemplate {
   fileCount: number
 }
 
-export async function importTemplate(id: string): Promise<ImportedTemplate> {
+/** `patch`: a change to the composed files before they are imported (round 70: a header with mega menu blocks, scripts/theme-templates/mega-fixture.ts). */
+export async function importTemplate(id: string, patch?: (files: Map<string, Buffer>) => void): Promise<ImportedTemplate> {
   const composed = composeTemplateFiles(id)
+  patch?.(composed)
   const zip = new JSZip()
   for (const [rel, bytes] of composed) zip.file(rel, bytes)
   const zipBytes = (await zip.generateAsync({ type: "nodebuffer", compression: "STORE" })).byteLength

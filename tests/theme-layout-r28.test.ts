@@ -151,7 +151,8 @@ const noSpeed = folders.filter((f) => existsSync(join(TEMPLATES, f, "sections", 
 check("no template slows its dropdowns past 300ms", noSpeed.length === 0, noSpeed)
 check("panels paint the header scheme's real background, not the transparent header's", /\.header:not\(\.glass-enabled\) \.navigation\.horizontal :is\(\.menu-parent > \.submenu, \.dropdown-menu \.sub-children-menu\):not\(\[class\*="color-"\]\) \{\s*--color-background: var\(--hs-mnav-bg, #ffffff\);\s*--gradient-background: var\(--hs-mnav-bg, #ffffff\);\s*background: var\(--hs-mnav-bg, #ffffff\);/.test(read("assets/header-section.css")))
 const theme = read("assets/theme.js")
-check("the slide-down mega menu moves in 240ms both ways", (theme.match(/ease: \[0\.7, 0, 0\.2, 1\],\s*duration: 0\.24,/g) ?? []).length >= 3 && !/ease: \[0\.7, 0, 0\.2, 1\],\s*duration: 0\.(35|4),/.test(theme))
+/* Changed on purpose (r70): moving from one open panel to the next swaps them at once, so the slide's 240ms reads `targetItem.classList.contains("mm-switch") ? 0 : 0.24` (tests/mega-menu-r70.test.ts). */
+check("the slide-down mega menu moves in 240ms both ways", (theme.match(/ease: \[0\.7, 0, 0\.2, 1\],\s*duration: (targetItem\.classList\.contains\("mm-switch"\) \? 0 : )?0\.24,/g) ?? []).length >= 3 && !/ease: \[0\.7, 0, 0\.2, 1\],\s*duration: 0\.(35|4),/.test(theme))
 /* Changed on purpose (round 28 integration): the drawer motion agent moved the slide onto the shared panel tokens, falling back to 300ms. */
 check("the phone menu drawer slides in 300ms and lets go after 340ms", /transform: translateX\(-105%\);[\s\S]{0,200}transition: transform var\(--mt-panel-out, 0\.3s\)/.test(nav) && /\.nav-open \.navigation\.mobile \{\s*transition: transform var\(--mt-panel-in, 0\.3s\)/.test(nav) && theme.includes("settleTimer = setTimeout(settle, 340);"))
 

@@ -284,7 +284,7 @@
   const RETIRED = ['background', 'slide_up', 'glow', 'double_line', 'uppercase', 'scale', 'subtle_fade'];
   const SHADOWS = {none: 'none', medium: '0 12px 32px -8px rgba(0, 0, 0, 0.16)', strong: '0 22px 48px -12px rgba(0, 0, 0, 0.28)'};
   const BADGES = ['hot', 'new', 'sale', 'popular', 'custom_1', 'custom_2'];
-  const MEGA = ['menu_promotion', 'menu_product', 'menu_collection', 'menu_collections_only', 'menu_categories'];
+  const MEGA = ['menu_promotion', 'menu_product', 'menu_collection', 'menu_collections_only', 'menu_categories', 'mega_banner', 'mega_products', 'mega_collections', 'mega_blog', 'mega_html'];
 
   function headerState(H) {
     if (!H.__lh) {
