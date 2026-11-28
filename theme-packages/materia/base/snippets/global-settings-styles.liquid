@@ -110,14 +110,13 @@
 
 {%- comment -%}
   Typography > Product titles: the title on every product card and on the
-  product page. The product page's Title block keeps its own sizes.
+  product page. Sizes stay where they are set: Product cards > Title size
+  for cards, the Title block on the product page.
 {%- endcomment -%}
 {%- if settings.typo_card_title_custom -%}
   {%- if settings.typo_card_title_font == 'heading_font' -%}{%- assign pt_font = 'var(--heading-font)' -%}{%- else -%}{%- assign pt_font = 'var(--body-font)' -%}{%- endif -%}
   :root {
     --product-title-font: {{ pt_font }};
-    --product-title-size: {{ settings.typo_card_title_size | default: 15 }}px;
-    --product-title-size-mobile: {{ settings.typo_card_title_size_mobile | default: 14 }}px;
     --product-title-letter-spacing: {{ settings.typo_card_title_letter_spacing | default: 0 | divided_by: 10.0 }}px;
     --product-title-line-height: {{ settings.typo_card_title_line_height | default: 130 | divided_by: 100.0 }};
   }
@@ -127,8 +126,6 @@
     line-height: var(--product-title-line-height);
     {%- if settings.typo_card_title_weight != 'theme' and settings.typo_card_title_weight != blank %} font-weight: {{ settings.typo_card_title_weight }};{% endif %}
   }
-  body .product-item__name { font-size: var(--product-title-size-mobile); }
-  @media (min-width: 768px) { body .product-item__name { font-size: var(--product-title-size); } }
 {%- endif -%}
 
 {%- comment -%}

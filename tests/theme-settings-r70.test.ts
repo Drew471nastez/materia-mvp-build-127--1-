@@ -72,7 +72,7 @@ void (async () => {
     const kept = ["show_demo_pictures", "logo", "mobile_logo", "favicon", "logo_on_transparent", "desktop_logo_width", "mobile_logo_width", "color_schemes", "typography_preset", "menu_font", "button_font", "btn_font_size", "btn_font_weight", "btn_text_transform", "btn_letter_spacing", "page_width", "spacing_desktop", "space_mobile", "btn_style", "input_radius", "storelib_input_radius", "product_style", "qv_show_terms", "qv_terms_text", "enable_color_swatches", "show_sale", "cart_bubble_custom", "cart_bubble_bg", "cart_bubble_color", "enable_cart_terms", "cart_terms_label", "cart_terms_link_label", "cart_terms_link_url", "cart_page_enable_cart_terms", "cart_page_cart_terms_label", "cart_page_cart_terms_link_label", "cart_page_cart_terms_link_url", "bubble_bg", "bubble_text", "wishlist_bubble_custom", "wishlist_bubble_bg", "wishlist_bubble_color", "show_message_when_remove", "action_when_click_added_wishlist", "search_type", "store_email", "storelib_show_badge", "twitter", "social_x", "scroll_animation", "page_transition_style", "page_transition_duration", "perf_images", "perf_nav", "preload_image", "enable_browser_tab_notifications", "show_currency_code", "enable_cookies", "cookie_style", "cookie_only_where_required", "cookie_show_in_builder"]
     const missing = kept.filter((i) => !byId.has(i))
     check("every older setting is still there, read as before", missing.length === 0, missing)
-    check(`${ids.length} settings (501 before, 529 now: 28 added)`, ids.length === 529, ids.length)
+    check(`${ids.length} settings (501 before, 527 now: 26 added)`, ids.length === 527, ids.length)
     check("the favicon is in General, with its size", groupOf("favicon") === "General" && /32 x 32/.test(byId.get("favicon")?.info ?? ""))
     check("Product cards stays where s5 fills it (point 10)", groupOf("product_style") === "Product cards")
     check("page transitions are under Animations", groupOf("page_transition_style") === "Animations" && groupOf("page_transition_duration") === "Animations")
@@ -182,8 +182,8 @@ void (async () => {
     check("custom CSS is written, and cannot close its style element", /<style data-custom-css>a\{color:red\}<\\\/style><script>alert\(1\)<\\\/script><\/style>/.test(css))
     const nav = await draw({ typo_nav_custom: true, typo_nav_size: 18, typo_nav_weight: "600" })
     check("Navigation text", /font-size: 18px;\s*font-weight: 600;/.test(nav))
-    const titles = await draw({ typo_card_title_custom: true, typo_card_title_size: 19 })
-    check("Product titles", /--product-title-size: 19px;/.test(titles) && /body \.product-item__name, body \.product-detail__title \{/.test(titles))
+    const titles = await draw({ typo_card_title_custom: true, typo_card_title_letter_spacing: 5 })
+    check("Product titles", /--product-title-letter-spacing: 0\.5px;/.test(titles) && /body \.product-item__name, body \.product-detail__title \{/.test(titles))
     const phones = await draw({ heading_scale_mobile: 80 })
     check("Headings on phones", /@media \(max-width: 767\.98px\) \{ :root \{ --heading-font-scale: 0\.\d+; \} \}/.test(phones))
     const schemes = saved.color_schemes as Record<string, { settings: Record<string, unknown> }>

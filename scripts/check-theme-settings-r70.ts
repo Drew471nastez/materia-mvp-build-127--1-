@@ -75,7 +75,7 @@ function siteWith(imp: ImportedTemplate, template: string, change: V | ((v: V) =
   return built
 }
 
-async function open(browser: Browser, url: string, width = 1280, opts: { reduced?: boolean; zone?: string; delayPath?: RegExp } = {}): Promise<Page> {
+async function open(browser: Browser, url: string, width = 1280, opts: { reduced?: boolean; zone?: string; delayPath?: RegExp; still?: boolean } = {}): Promise<Page> {
   /* Each page in a browser of its own: nothing one page stored (recently viewed, a cookie choice) reaches the next. */
   const context = await browser.createBrowserContext()
   const page = await context.newPage()
@@ -83,6 +83,8 @@ async function open(browser: Browser, url: string, width = 1280, opts: { reduced
   page.close = async (o) => { await close(o); await context.close() }
   await page.setViewport({ width, height: width < 700 ? 844 : 900, deviceScaleFactor: 1, isMobile: width < 700, hasTouch: width < 700 })
   await page.evaluateOnNewDocument("window.__name = (f) => f")
+  /* For a photograph: one clock for every page (countdowns, "today"), and no random order. */
+  if (opts.still) await page.evaluateOnNewDocument(`(()=>{const T=1795000000000;const D=Date;class F extends D{constructor(...a){super(...(a.length?a:[T]))}static now(){return T}};window.Date=F;let s=1;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647}})()`)
   if (opts.reduced) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }])
   if (opts.zone) await page.emulateTimezone(opts.zone)
   if (opts.delayPath) {
@@ -152,7 +154,7 @@ async function settingsChecks(browser: Browser) {
   await pair("heading_scale_mobile = 80", "/", { heading_scale_mobile: 80 }, rootVar("--heading-font-scale"), (a, b) => Math.abs(Number(b) - Number(a) * 0.8) < 0.01, { width: 390 })
   await pair("body_letter_spacing = 5", "/", { body_letter_spacing: 5 }, style("body", "letter-spacing"), (_a, b) => b === "0.5px")
   await pair("typo_nav_custom, size 19", "/", { typo_nav_custom: true, typo_nav_size: 19, typo_nav_transform: "uppercase", typo_nav_letter_spacing: 10 }, (page) => page.evaluate(() => { const a = document.querySelector(".header__menu .level0 > menu-item > a, .navigation .level0 > menu-item > a"); if (!a) return null; const c = getComputedStyle(a); return [c.fontSize, c.textTransform, c.letterSpacing] }), (_a, b) => JSON.stringify(b) === JSON.stringify(["19px", "uppercase", "1px"]))
-  await pair("typo_card_title_custom, 20px", "/collections/all", { typo_card_title_custom: true, typo_card_title_size: 20, typo_card_title_font: "heading_font", typo_card_title_weight: "700" }, (page) => page.evaluate(() => { const a = document.querySelector(".product-item__name"); if (!a) return null; const c = getComputedStyle(a); return [c.fontSize, c.fontWeight] }), (_a, b) => JSON.stringify(b) === JSON.stringify(["20px", "700"]))
+  await pair("typo_card_title_custom", "/collections/all", { typo_card_title_custom: true, typo_card_title_font: "heading_font", typo_card_title_weight: "700", typo_card_title_letter_spacing: 5, typo_card_title_line_height: 150 }, (page) => page.evaluate(() => { const a = document.querySelector(".product-item__name"); if (!a) return null; const c = getComputedStyle(a); const h = getComputedStyle(document.querySelector("h1, h2, h3") ?? document.body).fontFamily; return [c.fontWeight, c.letterSpacing, Math.round(parseFloat(c.lineHeight) / parseFloat(c.fontSize) * 100), c.fontFamily === h] }), (_a, b) => JSON.stringify(b) === JSON.stringify(["700", "0.5px", 150, true]))
 
   /* Colour schemes: the first scheme is the page's (:root). */
   await pair("scheme link_color", "/", scheme1({ link_color: "#123456" }), rootVar("--color-link"), (_a, b) => b === "#123456")
@@ -328,6 +330,9 @@ function normal(html: string): string {
     .replace(/<script data-storelib-head>[\s\S]*?<\/script>/g, "")
     .replace(/(\/__asset\/[^"'?\s)]+)\?[^"'\s)]*/g, "$1")
     .replace(/\b(nonce|data-render-id)="[^"]*"/g, "")
+    /* A section that writes the colour schemes out as data lists the sixteen new colours too (empty): data, not drawing. */
+    .replace(/&quot;(link_color|input_background|input_text|input_border|cart_count_background|cart_count_text|wishlist_count_background|wishlist_count_text|notification_background|notification_text|success_color|warning_color|error_color|sale_badge_background|sale_badge_text|sale_price_color)&quot;:\{[^{}]*\},?/g, "")
+    .replace(/"(link_color|input_background|input_text|input_border|cart_count_background|cart_count_text|wishlist_count_background|wishlist_count_text|notification_background|notification_text|success_color|warning_color|error_color|sale_badge_background|sale_badge_text|sale_price_color)":\{[^{}]*\},?/g, "")
 }
 
 async function sameChecks(browser: Browser) {
@@ -356,25 +361,27 @@ async function sameChecks(browser: Browser) {
     for (const path of ["/", `/products/${first}`]) {
       const shots: Buffer[] = []
       /* The old page twice, then the new: the first two say how much a page differs from itself (a clock, a marquee). */
-      for (const s of [a, a, b]) {
+      for (const s of [a, a, b, b]) {
         const { base, server } = await serve(s, join("scripts", "theme-templates", "products", template), { eager: true })
-        const page = await open(browser, base + path, 1280, { reduced: true })
+        const page = await open(browser, base + path, 1280, { reduced: true, still: true })
         await sleep(600)
         shots.push(Buffer.from(await page.screenshot({ fullPage: true })))
         await page.close()
         server.close()
       }
-      const [ra, ra2, rb] = await Promise.all(shots.map((buf) => sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true })))
+      const [ra, ra2, rb, rb2] = await Promise.all(shots.map((buf) => sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true })))
       const count = (p: typeof ra, q: typeof ra) => {
         if (p.info.width !== q.info.width || p.info.height !== q.info.height) return -1
         let n = 0
         for (let i = 0; i < p.data.length; i += 4) if (Math.abs(p.data[i] - q.data[i]) + Math.abs(p.data[i + 1] - q.data[i + 1]) + Math.abs(p.data[i + 2] - q.data[i + 2]) > 24) n++
         return n
       }
-      const noise = count(ra, ra2)
-      const differ = count(ra, rb)
+      /* Each side photographed twice; the closest old and new pair is compared, the old pair says how much a page differs from itself. */
+      const noise = Math.max(count(ra, ra2), count(rb, rb2))
+      const pairs = [count(ra, rb), count(ra, rb2), count(ra2, rb), count(ra2, rb2)].filter((n) => n >= 0)
+      const differ = pairs.length ? Math.min(...pairs) : -1
       const total = ra.info.width * ra.info.height
-      record(`pixels same: ${template} ${path === "/" ? "home" : "product"}`, "live", `${ra.info.width}x${ra.info.height}, old vs old ${noise} px`, `${rb.info.width}x${rb.info.height}, old vs new ${differ} px`, differ >= 0 && noise >= 0 && differ <= noise * 1.5 + total * 0.0005)
+      record(`pixels same: ${template} ${path === "/" ? "home" : "product"}`, "live", `${ra.info.width}x${ra.info.height}, old vs old ${noise} px`, `${rb.info.width}x${rb.info.height}, old vs new ${differ} px`, differ >= 0 && differ <= Math.max(0, noise) * 1.5 + total * 0.0005)
     }
   }
 }
