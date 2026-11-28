@@ -234,7 +234,12 @@ export function productObject(card: CardLike, extra: { descriptionHtml?: string;
     variants.ts): Shopify's has_only_default_variant, which a theme draws
     with no picker, bought by that variant's own id.
   */
-  const defaultOnly = listed.length === 1 && !(Array.isArray(s.options) && s.options.length) && /^default( title)?$/i.test(String(listed[0].name ?? "").trim())
+  /*
+    Round 71: a lone variant whose name says nothing ("Untitled", the editor's blank, which the shop
+    cards call "Option") is that default too. It drew an "Option: Untitled" picker on a live product page
+    and in the cart's upsell, where storelib.com's own page shows none (components/product/variant-selector).
+  */
+  const defaultOnly = listed.length === 1 && !(Array.isArray(s.options) && s.options.length) && /^(default( title)?|untitled|option)?$/i.test(String(listed[0].name ?? "").trim())
   const rawVariants = defaultOnly ? [] : listed
   /*
     A VARIANT'S PHOTO IS ONE OF THE PRODUCT'S MEDIA, as on Shopify: a theme
