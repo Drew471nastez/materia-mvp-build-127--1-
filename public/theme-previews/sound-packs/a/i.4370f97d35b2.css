@@ -71,7 +71,7 @@
       position: absolute;
       inset: 0;
       display: block;
-      border-radius: 9999px;
+      border-radius: 0;
       overflow: hidden;
       z-index: 0;
       pointer-events: none;
@@ -196,12 +196,7 @@
       .shopify-section-header-sticky .header.glass-enabled .menu-parent.visible .submenu:not(.submenu-vertical) {
         margin-top: calc(var(--section-pb, 10) * 1px);
       }
-    }@media (max-width: 1024.98px) {
-        #shopify-section-header .header.glass-enabled > .header-glass-layer,
-        .shopify-section-header-sticky .header.glass-enabled > .header-glass-layer {
-          border-radius: 9999px;
-        }
-      }@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    }@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       #shopify-section-header .header.glass-enabled > .header-glass-layer {
         background: color-mix(in srgb, #0b0b0c 85%, transparent) !important;
       }
