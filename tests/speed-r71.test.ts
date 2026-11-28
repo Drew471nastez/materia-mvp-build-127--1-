@@ -137,7 +137,7 @@ void (async () => {
   const css = fb.slice(0, fb.indexOf("</style>"))
   check("only opacity moves, the content never fully hidden (no blank frame)", !/transform|visibility|display/.test(css) && /opacity: \.6/.test(css) && !/opacity:\s*0[;\s]/.test(css))
   check("the click is never held: nothing is prevented, navigation is the browser's own", !/preventDefault\(|location\.assign|location\.replace|location\.href\s*=/.test(fb))
-  check("a click a drawer or quick view takes over does not dim the page", fb.includes("if (e.defaultPrevented) return;"))
+  check("a click a drawer or quick view takes over does not dim the page", fb.includes("if (e.defaultPrevented ||") && /addEventListener\('click'/.test(fb) && !/document\.addEventListener\('click'/.test(fb))
   check("a page brought back from history comes back to full", fb.includes("addEventListener('pageshow', back)"))
   check("the dim is short: half the Page change time, 160ms at most", /assign pt_dim = pt_ms \| divided_by: 2/.test(block) && /pt_dim > 160/.test(block))
   const tags = code(M + "snippets/scripts-tag.liquid")

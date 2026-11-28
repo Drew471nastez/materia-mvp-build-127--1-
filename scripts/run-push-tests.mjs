@@ -1375,6 +1375,8 @@ const SUITES = [
   "tests/header-r70.test.ts",
   /* Round 70: Materia's header has five mega menu blocks (Banner, Product list, Collections, Blog posts, Custom HTML), each opened by a menu link's title, drawn with real products, collections, posts and cleaned HTML; moving between open panels never shows two, Escape closes, the drawer stacks them. Browser half: scripts/check-mega-menu-r70.ts. */
   "tests/mega-menu-r70.test.ts",
+  /* Round 71: the live storefront's speed and page changes: a font library stylesheet only for a family the page names (Materia's unused Font library pickers linked Open Sans and Poppins on every page), theme-navigation.js no longer fetches a dozen pages at once beside Storelib's speculation rules (intent only where the browser has none; an installed Materia mended from the asset route), a short dim and lift between pages where the browser has no page to page view transitions. Browser half with the numbers: scripts/check-speed-r71.ts. */
+  "tests/speed-r71.test.ts",
   /* Round 27: the cover's browser traced into the folded /api/website-builder entry and Add (matched with Next's own picomatch), no browser remembered with the template's picture instead and the page backing off, and one press of Add one website (a press key: replayed, waited for, the older kept) */
   "tests/cover-and-add-r27.test.ts",
   /* Round 27: a website's unchanged theme files kept once in theme_file_blobs behind STORELIB_THEME_FILE_REFS and RUN_PENDING_ROUND_27.sql: an old full-copy website and a new referencing one read the same through the storefront, the builder and the asset reads, copy on write, and the list of readers still to convert before new websites use it */
