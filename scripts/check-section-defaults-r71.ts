@@ -344,7 +344,8 @@ async function main() {
       const names = cards.map((c) => `${c.type}#${c.preset} ${c.name}`)
       const verdicts: Verdict[] = []
       /* A batch of sections a document: one document of every section was minutes a screenshot. */
-      const BATCH = Number(process.env.BATCH ?? 24)
+      /* Canvas: each section alone on its page, as a creator adds it (a page-wide section such as XP's desktop paints the whole page, and would paint its neighbours). */
+      const BATCH = mode === "canvas" ? Number(process.env.CANVAS_BATCH ?? 1) : Number(process.env.BATCH ?? 24)
       let words = 0
       let over = 0
       const started = Date.now()
