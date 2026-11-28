@@ -63,7 +63,9 @@ Video sales letter: a row of logos or words under a small label, drifting
   .vsl-logos__view:hover .vsl-logos__track { animation-play-state: paused; }
   .vsl-logos__set { display: flex; align-items: center; gap: 64px; padding-right: 64px; margin: 0; list-style: none; }
   .vsl-logos__item { flex: none; display: flex; align-items: center; color: rgba(var(--vsl-ink-rgb, 255,255,255),.72); font-size: 22px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
-  .vsl-logos__item:nth-child(even) { color: rgba(var(--vsl-ink-rgb, 255,255,255),.42); }
+  .vsl-logos__item:nth-child(even) { color: rgba(var(--vsl-ink-rgb, 255,255,255),.56); }
+  /* On a light page (vsl--scheme) a logo is drawn darker, not brighter: brightened, a light logo vanished into white. */
+  .vsl--scheme .vsl-logos__item img { filter: grayscale(1); opacity: .7; }
   #shopify-section-{{ sid }} .vsl-logos__item img { display: block; height: {{ st.logo_height | default: 28 }}px; width: auto; opacity: .75; filter: grayscale(1) brightness(1.6); }
   .vsl-logos__sep { width: 5px; height: 5px; border-radius: 50%; background: rgba(var(--vsl-ink-rgb, 255,255,255),.3); flex: none; }
   @keyframes vsl-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }

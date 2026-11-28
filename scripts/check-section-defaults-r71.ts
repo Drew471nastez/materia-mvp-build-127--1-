@@ -123,9 +123,15 @@ type Verdict = Measured & { blank: boolean; hollow: boolean; spread: number; ban
 /** In the page: each card's words, against what is painted under them. */
 async function measure(tab: Page, selector: string, names: string[], base: string): Promise<Measured[]> {
   return tab.evaluate(
-    async (sel: string, names: string[], base: string) => {
+    async (sel: string, names: string[], base: string, dbgSrc: string) => {
+      const dbg = dbgSrc ? new RegExp(dbgSrc) : null
       type RGBA = [number, number, number, number]
       const parse = (c: string): RGBA | null => {
+        const srgb = c.match(/color\(srgb\s+([^)]+)\)/)
+        if (srgb) {
+          const q = srgb[1].split(/[\s/]+/).filter(Boolean).map(Number)
+          return [q[0] * 255, q[1] * 255, q[2] * 255, q.length > 3 ? q[3] : 1]
+        }
         const m = c.match(/rgba?\(([^)]+)\)/)
         if (!m) return null
         const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number)
@@ -174,17 +180,41 @@ async function measure(tab: Page, selector: string, names: string[], base: strin
         return true
       }
       /** What is painted under a point, from `el` down: a colour, or null where a picture or a gradient image is under it. */
+      let pseudoGrounds: RGBA[] = []
       const under = (el: Element, x: number, y: number): RGBA[] | null => {
+        pseudoGrounds = []
         const stack = document.elementsFromPoint(x, y)
+        /* The words' own box must be what is hit there: one cut away (a slide off its track) or under another is not seen. */
         let i = stack.indexOf(el)
-        if (i < 0) i = stack.findIndex((s) => s.contains(el) || el.contains(s))
+        if (i < 0) i = stack.findIndex((s) => el.contains(s))
         if (i < 0) return null
+        /* Covered: a box with a fill or a picture painted over the words (another slide's on top): not what is seen. */
+        for (const a of stack.slice(0, i)) {
+          if (a.contains(el)) continue
+          const tag = a.localName
+          if (tag === "img" || tag === "video" || tag === "canvas" || tag === "picture") return null
+          const ac = parse(getComputedStyle(a).backgroundColor)
+          if (ac && ac[3] * opacityOf(a) >= 0.9) return null
+        }
         let layers: RGBA[] = []
         for (const s of stack.slice(i)) {
           const tag = s.localName
           if (tag === "img" || tag === "video" || tag === "canvas" || tag === "iframe" || tag === "picture") return null
           if (tag === "svg" || s instanceof SVGElement) continue
           const cs = getComputedStyle(s)
+          /*
+            A filled ::before / ::after placed over the box (a switch's sliding pill, a button's fill) is
+            not in elementsFromPoint: kept as a background the words may be set on.
+          */
+          for (const pseudo of ["::before", "::after"]) {
+            const ps = getComputedStyle(s, pseudo)
+            if (ps.content === "none" || ps.position !== "absolute") continue
+            const pb = parse(ps.backgroundColor)
+            if (pb && pb[3] > 0.05) pseudoGrounds.push([pb[0], pb[1], pb[2], pb[3]])
+            /* A shade drawn as a gradient on it (a scrim over a picture). */
+            const pg = (ps.backgroundImage.match(/rgba?\([^)]+\)/g) ?? []).map(parse).filter(Boolean) as RGBA[]
+            if (pg.length) pseudoGrounds.push([0, 1, 2].map((k) => pg.reduce((n, c) => n + c[k], 0) / pg.length).concat(pg.reduce((n, c) => n + c[3], 0) / pg.length) as RGBA)
+          }
           /* A gradient drawn as a thin line (an underline grown on hover: `0 1px`) is no background. */
           const thin = /(^|[\s,])0(px|%)?(\s|,|$)|(^|\s)[0-3](\.\d+)?px(\s|,|$)/.test(cs.backgroundSize)
           if (cs.backgroundImage && cs.backgroundImage !== "none" && !thin) {
@@ -254,6 +284,7 @@ async function measure(tab: Page, selector: string, names: string[], base: strin
           if (cs.clip === "rect(0px, 0px, 0px, 0px)" || (r.width <= 1 && r.height <= 1)) continue
           if (cs.clipPath && cs.clipPath !== "none" && /inset\(50%|circle\(0/.test(cs.clipPath)) continue
           const bgs = under(el, x, y)
+          if (dbg && dbg.test(text)) console.log("R71DBG", text.slice(0, 30), JSON.stringify(document.elementsFromPoint(x, y).slice(0, 12).map((a) => { const c = getComputedStyle(a); return `${a.localName}.${String(a.className).slice(0, 30)} op=${c.opacity} bg=${c.backgroundColor} vis=${c.visibility} z=${c.zIndex} pos=${c.position}` })), "self", cs.opacity, cs.color, opacityOf(el), JSON.stringify(bgs))
           if (!bgs) { unknown++; continue }
           checked++
           let worst = 99
@@ -263,6 +294,11 @@ async function measure(tab: Page, selector: string, names: string[], base: strin
             const q = ratio(fg, bg)
             if (q < worst) { worst = q; worstBg = bg }
           }
+          /* Words that read on a filled ::before / ::after under them are taken as set on it. */
+          if (worst < 3 && pseudoGrounds.some((g) => {
+            const ground = over(g, worstBg)
+            return ratio(over([fgc[0], fgc[1], fgc[2], fgc[3] * op], ground), ground) >= 3
+          })) worst = 3
           if (worst < 3) faint.push({ text: text.slice(0, 40), ratio: Math.round(worst * 100) / 100, fg: cs.color, bg: `rgb(${worstBg.slice(0, 3).map(Math.round).join(",")})` })
         }
         out.push({ key: String(i), name: names[i], faint, checked, unknown, height: Math.round(card.getBoundingClientRect().height) })
@@ -272,6 +308,7 @@ async function measure(tab: Page, selector: string, names: string[], base: strin
     selector,
     names,
     base,
+    process.env.DEBUG_TEXT ?? "",
   )
 }
 
@@ -389,6 +426,7 @@ async function main() {
           .replace(/<\/head>/i, () => `<style>*,*::before,*::after{pointer-events:auto!important}${mode === "canvas" ? "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.scroll-trigger,[class*='animate--'],[data-aos],[data-animate],[data-reveal],.reveal,motion-element{opacity:1!important;transform:none!important;visibility:visible!important}" : ""}</style></head>`)
         if (process.env.DUMP) writeFileSync(process.env.DUMP, doc)
         const tab = await browser.newPage()
+        if (process.env.DEBUG_TEXT) tab.on("console", (m) => { if (m.text().startsWith("R71DBG")) console.log(m.text()) })
         await tab.setViewport({ width: WIDTH, height: HEIGHT })
         await tab.evaluateOnNewDocument("globalThis.__name = (f) => f")
         await tab.setRequestInterception(true)
