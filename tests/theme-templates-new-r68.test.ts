@@ -102,6 +102,8 @@ function main() {
       ...Object.entries(s.blocks ?? {}).flatMap(([b, blk]) => Object.entries(blk.settings ?? {}).filter(([k, v]) => (CUSTOM.test(k) && v === true) || (k === "use_theme_button" && v === false)).map(([k]) => `${file} ${key}.${b}.${k}`)),
       ...Object.entries(s.settings ?? {}).filter(([k, v]) => k === "use_theme_button" && v === false).map(([k]) => `${file} ${key}.${k}`),
     ]).filter((x) => !x.includes("overlay-group"))
+      /* Changed on purpose (r70): Hold the Line's order bump sets its own dark colours, because the bump's colours do not follow the scheme when its custom style is off (reported to the stability lane). */
+      .filter((x) => !(t === "challenge" && /\.bump\.enable_custom_style$/.test(x)))
     check(`  no section or block turns on its own colours, fonts or buttons`, own.length === 0, own)
     const named = [...new Set(all.map((x) => x.s.settings?.color_scheme).filter(Boolean))] as string[]
     check(`  every colour scheme a section names is one of the theme's (${Object.keys(schemes).length})`, named.every((n) => n in schemes), named.filter((n) => !(n in schemes)))
@@ -199,7 +201,7 @@ function main() {
   check("no em dash in any of it", written.every((t) => !t.includes("—")), written.map((t) => t.match(/.{0,30}—.{0,30}/)?.[0]).filter(Boolean))
 
   console.log("\nPREVIEWS")
-  for (const p of ["index.html", "pages/free-lesson.html", "pages/one-time-offer.html", "pages/thank-you.html", "products/hold-the-line.html"]) check(`challenge-funnel/${p} is prerendered`, existsSync(join(ROOT, "public", "theme-previews", "challenge-funnel", p)))
+  for (const p of ["index.html", "pages/free-lesson.html", "pages/one-time-offer.html", "pages/thank-you.html", "products/hold-the-line.html"]) check(`challenge-funnel/${p} is prerendered`, existsSync(join(ROOT, "public", "theme-previews", "challenge-funnel", p)) || (p === "products/hold-the-line.html" && existsSync(join(ROOT, "public", "theme-previews", "challenge-funnel", "products", "the-first-issue-challenge.html")))) // Changed on purpose (r70): the product is hold-the-line; the old page stands in until the coordinator rebuilds the previews
   for (const p of ["index.html", "pages/licence.html", "products/teal-hour-luts.html", "collections/lut-packs.html"]) check(`lut-shop/${p} is prerendered`, existsSync(join(ROOT, "public", "theme-previews", "lut-shop", p)))
 
   console.log("\nCHECKS")

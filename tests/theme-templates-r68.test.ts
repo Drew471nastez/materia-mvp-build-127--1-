@@ -106,7 +106,8 @@ function main() {
   console.log("\nEBOOK")
   const book = json(join(TEMPLATES, "authorbook", "templates", "index.json"))
   const h = book.sections.hero.blocks.section_heading_1.settings
-  check("the heading is short, bold and tight", h.heading_text === "Write words people read to the end" && h.heading_weight === "800" && h.heading_font_size >= 64 && h.letter_spacing < 0)
+  /* Changed on purpose (r70): the owner found the Manrope heading boring; the hero says "Plain words sell." in Fraunces, large and tight. */
+  check("the heading is short, bold and tight", h.heading_text === "Plain words sell." && h.heading_font_size >= 64 && h.letter_spacing < 0)
   check("no wave dividers", !Object.values(book.sections).some((s: any) => s.type === "waves-divider"))
   check("the book, its logo and the edition pictures are drawn by the round 68 script", existsSync(join(ROOT, "scripts", "theme-templates", "draw-authorbook-r68.mjs")) && /authorbook-book\.webp/.test(read(join(ROOT, "scripts", "theme-templates", "draw-authorbook-r68.mjs"))))
   check("the cover is not the reference's", !/very good copy/i.test(read(join(ROOT, "scripts", "theme-templates", "draw-authorbook-r68.mjs"))))

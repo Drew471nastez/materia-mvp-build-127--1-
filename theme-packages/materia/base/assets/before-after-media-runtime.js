@@ -23,8 +23,8 @@
   }
   /* The opening sweep (round 70, data-bam-intro="true", the section's
      "Sweep the divider when the page opens"): once per section per page
-     view, when at least half the picture is in view and both pictures are
-     decoded, the divider eases most of the way to one side, across to the
+     view, when at least half the picture is in view, both pictures are
+     decoded and the page has a quiet moment, the divider eases most of the way to one side, across to the
      other and back to where it started. It runs as Web Animations on the
      before layer's clip-path and the handle's transform, so the browser
      plays it off the script's frames; --bam-pos stays where it was. A
@@ -54,7 +54,7 @@
     run.io = new IntersectionObserver(entries => {
       if (!entries.some(e => e.isIntersecting && e.intersectionRatio >= .5)) return;
       run.io.disconnect(); run.io = null;
-      decoded().then(() => { if (state.intro === run) run.wait = setTimeout(go, 280); });
+      decoded().then(() => { if (state.intro === run) run.wait = setTimeout(() => window.requestIdleCallback ? requestIdleCallback(go, {timeout: 1200}) : go(), 280); });
     }, {threshold: [0, .5]});
     run.io.observe(box);
     function go() {

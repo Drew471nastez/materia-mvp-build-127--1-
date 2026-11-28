@@ -94,10 +94,12 @@ function main() {
   const mine = heads.filter((h) => ["newleaf", "authorbook", "vslfunnel", "digistudio"].includes(h.f))
   check("each family changed this round is one the theme loads", mine.every((h) => loadable.has(h.head) && loadable.has(h.body)), mine)
   const book = settings("authorbook")
-  check("the ebook is Manrope at 800", book.font_heading_google_family === "Manrope" && book.heading_font_weight === 800 && book.font_body_google_family === "Manrope")
+  /* Changed on purpose (r70): the ebook's headings are Fraunces over Schibsted Grotesk, a serif with character instead of Manrope. */
+  check("the ebook is Fraunces over Schibsted Grotesk", book.font_heading_google_family === "Fraunces" && book.font_body_google_family === "Schibsted Grotesk")
   const vsl = settings("vslfunnel")
   check("the VSL funnel is Plus Jakarta Sans and Figtree, in sentence case", vsl.font_heading_google_family === "Plus Jakarta Sans" && vsl.font_body_google_family === "Figtree" && vsl.heading_text_transform === "unset")
-  const ours = ["Schibsted Grotesk", "Manrope", "Plus Jakarta Sans"]
+  /* Changed on purpose (r70): Manrope left the ebook; Fraunces (the ebook) and Instrument Serif (the Stoic challenge) are each one template's heading. */
+  const ours = ["Schibsted Grotesk", "Plus Jakarta Sans", "Fraunces", "Instrument Serif"]
   check("the three new heading families are each one template's", ours.every((f) => counts.get(f) === 1), ours.map((f) => [f, counts.get(f)]))
 
   console.log("\nVSL")
