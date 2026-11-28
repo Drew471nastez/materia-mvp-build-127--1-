@@ -579,6 +579,8 @@ const SUITES = [
   "tests/product-pictures-r68.test.ts",
   /* Round 70: Theme settings > Product cards (five styles, media, variants, information, select options) change the cards in every card section, each template drawn as before by default; the Redline garment turns back as smoothly as it turns (scripts/check-product-cards-r70.ts, scripts/check-rail-hover-r70.ts). */
   "tests/product-cards-r70.test.ts",
+  /* Round 71: Discount price retired from every theme; a template's own sections (sound packs, XP, VSL, Retro...) offered by Add section and the AI only on that template's websites, a placed one kept. Browser half: scripts/check-section-library-r71.mjs. */
+  "tests/section-library-r71.test.ts",
   "tests/admin-logic.test.ts",
   "tests/cron-reachable.test.ts",
   "tests/theme-presets.test.ts",
