@@ -26,6 +26,7 @@
  *                        the page and named in the theme's diagnostics, never
  *                        dropped without a word.
  */
+import { CUSTOMER_PRIVACY } from "./customer-privacy"
 import { SITE_PREFETCH_RULES } from "@/lib/website-builder/prefetch-rules"
 
 /** The storefront events module. Plain ES2020; it runs in the visitor's browser. */
@@ -415,7 +416,7 @@ export function shopifyBootstrap(i: BootstrapInput): string {
     storelib: true,
     storelibSignedIn: i.signedIn === true,
   }
-  return `<script data-storelib-head>(function(){var d=${js(data)};var S=window.Shopify=window.Shopify||{};for(var k in d)S[k]=d[k];S.cdnHost="";S.loadFeatures=function(f,cb){if(typeof cb==="function")setTimeout(function(){cb(new Error("This feature is not available on Storelib"))},0)};S.PaymentButton=S.PaymentButton||{init:function(){}};S.analytics=S.analytics||{publish:function(){},visitor:function(){}};var EDITING=${js(i.inBuilder ?? i.designMode)};var SID=${js(i.storeId ?? "")};var CART_AT_DRAW=${js(Math.max(0, Math.floor(i.cartCount ?? 0)))};${HELPERS}${BUY_NOW}${PLAN_GO}${TERMS}${WISHLIST}${ACCOUNT_BUTTON}${FORMS}${PREFETCH}${BACK_FORWARD}${VIEW_TRANSITION}})();</script>`
+  return `<script data-storelib-head>(function(){var d=${js(data)};var S=window.Shopify=window.Shopify||{};for(var k in d)S[k]=d[k];S.cdnHost="";S.loadFeatures=function(f,cb){if(typeof cb==="function")setTimeout(function(){cb(new Error("This feature is not available on Storelib"))},0)};S.PaymentButton=S.PaymentButton||{init:function(){}};S.analytics=S.analytics||{publish:function(){},visitor:function(){}};var EDITING=${js(i.inBuilder ?? i.designMode)};var SID=${js(i.storeId ?? "")};var CART_AT_DRAW=${js(Math.max(0, Math.floor(i.cartCount ?? 0)))};${CUSTOMER_PRIVACY}${HELPERS}${BUY_NOW}${PLAN_GO}${TERMS}${WISHLIST}${ACCOUNT_BUTTON}${FORMS}${PREFETCH}${BACK_FORWARD}${VIEW_TRANSITION}})();</script>`
 }
 
 /** Shopify's CDN and its other hosts, which a page drawn by Storelib never loads. */
