@@ -65,7 +65,8 @@ console.log("\nThe Header's settings, in the owner's order\n")
   const design = schema.settings.find((f) => f.id === "logo_position")!
   check("Header design: the six layouts, with Left and Center keeping their saved values", design.label === "Header design" && JSON.stringify(design.options!.map((o) => o.value)) === JSON.stringify(["left_inline", "left", "center_split", "center_below", "center", "two_rows"]) && design.default === "left", design.options)
   check("Header design names say what they draw", JSON.stringify(design.options!.map((o) => o.label)) === JSON.stringify(["Logo left, navigation alongside", "Logo left, navigation centered", "Logo centered, split navigation", "Logo centered, navigation underneath", "Logo centered with secondary navigation", "Two rows"]))
-  check("Header style: bar by default (every saved header keeps its look), a new header comes as the pill", schema.settings.find((f) => f.id === "header_style")?.default === "bar" && schema.presets.every((p) => p.settings?.header_style === "pill"))
+  /* Changed on purpose (r70): the owner, "not all the themes and headers should be pill shape, only the template I told you" (Cutroom): a new header comes as the bar too; the pill is an option. */
+  check("Header style: bar by default, and a new header comes as the bar too", schema.settings.find((f) => f.id === "header_style")?.default === "bar" && schema.presets.every((p) => p.settings?.header_style !== "pill"))
   const copy = JSON.stringify(schema.settings.map((f) => [f.label, f.info, f.content, f.options?.map((o) => o.label)]))
   check("no AI words or em dashes in the copy", !/\b(unlock|elevate|seamless|powerful|effortless|supercharge|transform)/i.test(copy) && !copy.includes("—"))
   /* The pill block's own switch steps aside under the pill style; its tuning shows for either. */
