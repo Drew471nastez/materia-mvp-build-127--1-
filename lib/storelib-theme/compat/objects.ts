@@ -13,6 +13,7 @@
  *
  * Money is in cents, as Shopify themes expect (`{{ product.price | money }}`).
  */
+import { variantNameSaysNothing } from "@/lib/products/variant-name"
 import { readPersonalization, themeFieldObjects } from "@/lib/products/personalization"
 import { OUTPUT, LFloat } from "./runtime"
 import { handleize, parseColor, toHex } from "./filters"
@@ -236,10 +237,10 @@ export function productObject(card: CardLike, extra: { descriptionHtml?: string;
   */
   /*
     Round 71: a lone variant whose name says nothing ("Untitled", the editor's blank, which the shop
-    cards call "Option") is that default too. It drew an "Option: Untitled" picker on a live product page
-    and in the cart's upsell, where storelib.com's own page shows none (components/product/variant-selector).
+    cards call "Option") is that default too (lib/products/variant-name.ts). It drew an "Option: Untitled"
+    picker on a live product page and in the cart's upsell, where storelib.com's own page shows none.
   */
-  const defaultOnly = listed.length === 1 && !(Array.isArray(s.options) && s.options.length) && /^(default( title)?|untitled|option)?$/i.test(String(listed[0].name ?? "").trim())
+  const defaultOnly = listed.length === 1 && !(Array.isArray(s.options) && s.options.length) && variantNameSaysNothing(listed[0].name)
   const rawVariants = defaultOnly ? [] : listed
   /*
     A VARIANT'S PHOTO IS ONE OF THE PRODUCT'S MEDIA, as on Shopify: a theme

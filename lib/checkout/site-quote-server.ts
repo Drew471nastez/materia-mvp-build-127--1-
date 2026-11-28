@@ -1,5 +1,6 @@
 import { originalCoversOf, withOriginalCoverRow } from "@/lib/products/cover"
 import "server-only"
+import { variantNameSaysNothing } from "@/lib/products/variant-name"
 import { readStoreCurrency } from "@/lib/store/selling-currency-read"
 
 /**
@@ -159,7 +160,8 @@ async function variantNames(db: Db, ids: string[]): Promise<Map<string, string>>
   if (ids.length === 0) return new Map()
   try {
     const { data } = await db.from("product_variants").select("id, name").in("id", ids)
-    return new Map(((data ?? []) as { id: string; name: string | null }[]).map((v) => [v.id, v.name ?? ""]))
+    /* A name that says nothing ("Untitled") is not shown under the product's name (lib/products/variant-name.ts, round 71). */
+    return new Map(((data ?? []) as { id: string; name: string | null }[]).map((v) => [v.id, variantNameSaysNothing(v.name) ? "" : (v.name ?? "")]))
   } catch {
     return new Map()
   }

@@ -19,12 +19,21 @@
  *      (lib/perf/beacon-client.ts) recorded it on every checkout. Same for a
  *      press during a website's own fade (lib/website-builder/live-navigation.ts).
  *      Browser half: scripts/check-bugs-r71.mjs.
+ *
+ *   3. "UNTITLED" UNDER THE PRODUCT AT CHECKOUT   The same lone variant's
+ *      name was printed under the line on the website's checkout ("The
+ *      Skinny To Strong Programme / Untitled"). lib/checkout/site-quote-server.ts
+ *      variantNames now leaves out a name that says nothing
+ *      (lib/products/variant-name.ts), as the product page does.
  */
 import { readFileSync } from "node:fs"
 import vm from "node:vm"
 import { productObject } from "../lib/storelib-theme/compat/objects"
 import { PAGE_SWAP_BOOT } from "../lib/navigation/page-swap-boot"
 import { NAVIGATION_HEAD_SCRIPT } from "../lib/website-builder/live-navigation"
+import { siteQuote } from "../lib/checkout/site-quote-server"
+import { variantNameSaysNothing } from "../lib/products/variant-name"
+import { FakeSupabase } from "./fake-supabase"
 
 let passed = 0
 let failed = 0
@@ -140,6 +149,26 @@ console.log("\n2. A skipped view transition's ready promise is handled before th
   listeners.pagereveal?.forEach((f) => f({ viewTransition: fade.t }))
   docListeners.pointerdown?.forEach((f) => f({}))
   check("a press during a website's fade skips it, ready handled first", fade.seen.skipped && fade.seen.handledBeforeSkip, fade.seen)
+}
+
+/* ------------------------------------------------------------------------ */
+console.log("\n3. The checkout line says no name that says nothing")
+{
+  for (const n of ["Untitled", " untitled ", "", "Option", "Default Title", null]) check(`"${n}" says nothing`, variantNameSaysNothing(n))
+  for (const n of ["Basic", "Pro", "PDF edition", "Untitled Goose Print"]) check(`"${n}" is a real name`, !variantNameSaysNothing(n))
+  const uuid = (n: number) => `${String(n).padStart(8, "0")}-7171-4171-8171-717171717171`
+  const SHOP = uuid(100), FREE = uuid(1), PACK = uuid(2), LONE = uuid(11), PRO = uuid(21)
+  const product = (id: string, title: string, price: number) => ({ id, title, slug: title.toLowerCase(), price_cents: price, pay_what_you_want: false, pwyw_min_price_cents: null, thumbnail_url: null, type: "digital", status: "published", creator_id: SHOP })
+  const variant = (id: string, productId: string, name: string, price: number) => ({ id, product_id: productId, name, price_cents: price, pay_what_you_want: false, pwyw_min_price_cents: null, max_purchases: null })
+  const db = new FakeSupabase()
+    .table("products", {}, [product(FREE, "Skinny To Strong", 0), product(PACK, "Pack", 0)])
+    .table("product_variants", {}, [variant(LONE, FREE, "Untitled", 0), variant(PRO, PACK, "Pro", 3000)])
+  const quote = await siteQuote(db as never, SHOP, { items: [{ productId: FREE, variantId: LONE }, { productId: PACK, variantId: PRO }] })
+  const lines = quote.ok ? quote.quote.lines : []
+  check("the quote prices both lines", quote.ok && lines.length === 2, quote)
+  check("the lone Untitled variant's line has no variant name", lines.find((l) => l.productId === FREE)?.variantName === null, lines.map((l) => l.variantName))
+  check("  and is still that variant", lines.find((l) => l.productId === FREE)?.variantId === LONE)
+  check("a real option keeps its name", lines.find((l) => l.productId === PACK)?.variantName === "Pro")
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)
