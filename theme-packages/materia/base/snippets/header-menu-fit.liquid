@@ -23,7 +23,27 @@
         }
         return hi > lo ? hi - lo : 0;
       };
+      /* Logo centered, split navigation (round 70): each half keeps the links that fit between the logo and its own edge (the icons on the right); the rest wait in the phone menu. No More beside a centred logo. */
+      var fitSplit = function (nav) {
+        var inner = nav.closest('header-inner');
+        var logo = inner && inner.querySelector(':scope > .header__logo');
+        var act = inner && inner.querySelector(':scope > .header__action');
+        var lists = nav.querySelectorAll(':scope > .navigation__menu-content > .horizontal-list');
+        for (var l = 0; l < lists.length; l++) {
+          var kids = lists[l].querySelectorAll(':scope > li[data-hs-i]');
+          for (var k = 0; k < kids.length; k++) kids[k].removeAttribute('data-hs-folded');
+        }
+        if (!wide.matches || !inner || !logo || lists.length < 2) return;
+        var box = inner.getBoundingClientRect(), lr = logo.getBoundingClientRect();
+        var gap = 24;
+        var rooms = [lr.left - box.left - gap, (act ? act.getBoundingClientRect().left : box.right) - lr.right - 2 * gap];
+        for (var n = 0; n < 2; n++) {
+          var items = lists[n].querySelectorAll(':scope > li[data-hs-i]');
+          for (var m = items.length - 1; m > 0 && span(lists[n]) > rooms[n] + 0.5; m--) items[m].setAttribute('data-hs-folded', '');
+        }
+      };
       var fit = function (nav) {
+        if (nav.hasAttribute('data-hs-split')) { fitSplit(nav); return; }
         var ul = nav.querySelector('.horizontal-list');
         if (!ul) return;
         var more = ul.querySelector(':scope > [data-hs-more]');

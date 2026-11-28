@@ -1,0 +1,110 @@
+{%- doc -%}
+  Materia Themes. An SVG logo from the Header's Logo settings, drawn safely.
+
+  The value is either SVG code or an https address of an .svg file. Either
+  way it is drawn as an <img>, never written into the page: a browser draws
+  an SVG picture without running its scripts, its event attributes or its
+  links, and loads nothing it points to. The code is cleaned first all the
+  same (script and foreignObject removed, event attributes and outside
+  references disarmed), then carried as base64, which holds no quote or
+  angle bracket that could leave the attribute.
+
+  @param {string} svg - The setting's value
+  @param {string} class - Classes for the <img>
+  @param {number} width - The width the header draws it at
+  @param {string} alt - Text for screen readers
+{%- enddoc -%}
+{%- capture hs_nl %}
+{% endcapture -%}
+{%- liquid
+  assign raw = svg | strip
+  assign out = ''
+  assign kind = ''
+  assign head = raw | slice: 0, 8 | downcase
+  if head == 'https://'
+    assign lower = raw | downcase | split: '?' | first
+    if lower contains '.svg'
+      unless raw contains '"' or raw contains '<' or raw contains '>' or raw contains ' ' or raw contains "'"
+        assign out = raw
+        assign kind = 'url'
+      endunless
+    endif
+  elsif raw contains '<svg'
+    if raw.size < 120000
+      comment
+        From the first <svg on (no prolog, doctype or comment before it).
+      endcomment
+      assign at = raw | split: '<svg' | first | size
+      assign code = raw | slice: at, raw.size
+      for tag in (1..2)
+        if tag == 1
+          assign open_tag = '<script'
+          assign close_tag = '</script>'
+        else
+          assign open_tag = '<foreignObject'
+          assign close_tag = '</foreignObject>'
+        endif
+        assign parts = code | split: open_tag
+        assign kept = parts | first
+        for part in parts offset: 1
+          assign tail = part | split: close_tag
+          if tail.size > 1
+            assign rest = tail | slice: 1, tail.size | join: close_tag
+            assign kept = kept | append: rest
+          endif
+        endfor
+        assign code = kept
+      endfor
+      assign events = 'onload,onerror,onclick,ondblclick,onmousedown,onmouseup,onmouseover,onmousemove,onmouseout,onmouseenter,onmouseleave,onfocus,onfocusin,onfocusout,onblur,onkeydown,onkeyup,onkeypress,onbegin,onend,onrepeat,onactivate,onanimationstart,onanimationend,onanimationiteration,ontransitionend,onpointerdown,onpointerup,onpointerover,onpointerenter,onwheel,onscroll,onresize,onunload,onabort,oninput,onchange,onsubmit,onreset,onselect,ontoggle,onzoom' | split: ','
+      for ev in events
+        assign ev_on = ' ' | append: ev | append: '='
+        assign ev_off = ' data-x-' | append: ev | append: '='
+        assign code = code | replace: ev_on, ev_off
+        assign ev_on = hs_nl | append: ev | append: '='
+        assign code = code | replace: ev_on, ev_off
+      endfor
+      assign code = code | replace: 'href="http', 'data-x-href="http' | replace: "href='http", "data-x-href='http" | replace: 'href="//', 'data-x-href="//' | replace: "href='//", "data-x-href='//" | replace: 'href="javascript', 'data-x-href="javascript' | replace: "href='javascript", "data-x-href='javascript" | replace: 'url(http', 'url(#x' | replace: 'url(//', 'url(#x' | replace: '@import', '@x-import'
+      unless code contains 'xmlns="http://www.w3.org/2000/svg"' or code contains "xmlns='http://www.w3.org/2000/svg'"
+        assign code = code | replace_first: '<svg', '<svg xmlns="http://www.w3.org/2000/svg"'
+      endunless
+      assign out = code | base64_encode | prepend: 'data:image/svg+xml;base64,'
+      assign kind = 'code'
+      comment
+        The drawing's shape from its viewBox, so the picture holds its height before it decodes.
+      endcomment
+      assign vb = code | split: 'viewBox="'
+      if vb.size < 2
+        assign vb = code | split: "viewBox='"
+      endif
+      if vb.size > 1
+        assign nums = vb[1] | split: '"' | first | split: "'" | first | replace: ',', ' ' | split: ' '
+        assign vb_w = 0
+        assign vb_h = 0
+        assign n_i = 0
+        for n in nums
+          if n != ''
+            assign n_i = n_i | plus: 1
+            if n_i == 3
+              assign vb_w = n | times: 1.0
+            elsif n_i == 4
+              assign vb_h = n | times: 1.0
+            endif
+          endif
+        endfor
+      endif
+    endif
+  endif
+-%}
+{%- if out != blank -%}
+  {%- assign draw_w = width | default: 120 -%}
+  <img
+    src="{{ out }}"
+    class="{{ class }} header__svg-logo"
+    width="{{ draw_w }}"
+    {%- if vb_w > 0 and vb_h > 0 %} height="{{ draw_w | times: vb_h | divided_by: vb_w | round }}"{% endif %}
+    alt="{{ alt | escape }}"
+    loading="eager"
+    decoding="sync"
+    {%- if kind == 'url' %} referrerpolicy="no-referrer"{% endif %}
+  >
+{%- endif -%}
