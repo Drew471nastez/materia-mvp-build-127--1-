@@ -2099,7 +2099,7 @@ function inSight(box: HTMLElement | null): boolean {
 
 /**
  * What a card's box does to its section once it is put in (PreviewSheet.fill): its styles kept to it and what a
- * script would reveal shown. Exported, as parts a page can be handed, so the audit (scripts/check-section-defaults-r71.ts)
+ * script would reveal shown; and whether it then has something to see (PreviewSheet: else its named card). Exported, as parts a page can be handed, so the audit (scripts/check-section-defaults-r71.ts)
  * draws each card as the library does.
  */
-export const LIBRARY_FILL_PARTS = { ROOT_SELECTOR, MOTION_NAME, splitSelectors, retarget, keepStyleTo, keepStylesInside, showRevealed }
+export const LIBRARY_FILL_PARTS = { ROOT_SELECTOR, MOTION_NAME, splitSelectors, retarget, keepStyleTo, keepStylesInside, showRevealed, somethingToSee }

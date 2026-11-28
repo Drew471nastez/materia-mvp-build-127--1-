@@ -28,6 +28,15 @@
  *   hollow   one uniform band, with nothing in it, is over 55% of the card's
  *            height and over 320px (a section whose content never arrived)
  *
+ *   named    (library) a section with nothing to see inline once its card
+ *            is filled (an overlay that opens on a click, a popup): the
+ *            library shows its own named card instead (PreviewFallback), as
+ *            PreviewSheet decides (somethingToSee). Counted, not failed.
+ *
+ * Each card is filled as the library fills it (LIBRARY_FILL_PARTS: its styles
+ * kept to its box, what a script would reveal shown), on the library's page
+ * (libraryPage) and ground (libraryCardBackground).
+ *
  * Exits 1 when any section is faint, blank or hollow.
  */
 import { mkdirSync, readdirSync, existsSync, writeFileSync } from "node:fs"
@@ -51,7 +60,9 @@ ${P.retarget.toString()}
 ${P.keepStyleTo.toString()}
 ${P.keepStylesInside.toString()}
 ${P.showRevealed.toString()}
-window.__r71fill = (w, k) => { keepStylesInside(w, k); showRevealed(w) };`
+${P.somethingToSee.toString()}
+window.__r71fill = (w, k) => { keepStylesInside(w, k); showRevealed(w) };
+window.__r71shows = (w) => { const root = w.querySelector(".shopify-section") || w; const own = Math.max(w.offsetHeight, root.offsetHeight); const h = Math.ceil(own > 8 ? own : w.scrollHeight); return h > 8 && somethingToSee(root) };`
 const ROOT = "theme-packages/materia/templates"
 const ALL = readdirSync(ROOT).filter((d) => existsSync(join(ROOT, d, "config")))
 const TEMPLATES = process.env.TEMPLATES === "all" ? ALL : (process.env.TEMPLATES ?? "default,soundpacks,notionsite,newleaf").split(",")
@@ -107,7 +118,7 @@ export function addable(theme: CompatTheme, rows: Record<string, string>): Addab
 
 type Faint = { text: string; ratio: number; fg: string; bg: string }
 type Measured = { key: string; name: string; faint: Faint[]; height: number; checked: number; unknown: number }
-type Verdict = Measured & { blank: boolean; hollow: boolean; spread: number; band: number }
+type Verdict = Measured & { blank: boolean; hollow: boolean; spread: number; band: number; fallback: boolean }
 
 /** In the page: each card's words, against what is painted under them. */
 async function measure(tab: Page, selector: string, names: string[], base: string): Promise<Measured[]> {
@@ -317,7 +328,7 @@ async function pixels(tab: Page, key: string): Promise<{ spread: number; band: n
 
 async function main() {
   const browser = await puppeteer.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", headless: true, args: ["--no-sandbox"] })
-  const results: Record<string, Record<string, { sections: number; faint: number; blank: number; hollow: number; bad: Verdict[] }>> = {}
+  const results: Record<string, Record<string, { sections: number; faint: number; blank: number; hollow: number; named: number; bad: Verdict[] }>> = {}
   let failing = 0
   for (const id of TEMPLATES) {
     const t = await importTemplate(`materia/${id}`)
@@ -413,11 +424,17 @@ async function main() {
         const measured = await measure(tab, "[data-r71]", names, mode === "library" ? cardGround : "body")
         words += measured.reduce((n, m) => n + m.checked, 0)
         over += measured.reduce((n, m) => n + m.unknown, 0)
+        /* Library: a card whose section has nothing to see is shown as the library's own named card (PreviewFallback), not blank. */
+        const named = mode === "library" ? new Set(await tab.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>("[data-r71]")).filter((b) => { const w = b.querySelector<HTMLElement>("[data-sl-pv]"); return !w || !(window as unknown as { __r71shows: (w: HTMLElement) => boolean }).__r71shows(w) }).map((b) => b.dataset.r71 as string))) : new Set<string>()
         for (const m of measured) {
+          if (named.has(m.key)) {
+            verdicts.push({ ...m, faint: [], spread: 0, band: 0, blank: false, hollow: false, fallback: true })
+            continue
+          }
           const p = await pixels(tab, m.key)
           const spread = p?.spread ?? 0
           const band = p?.band ?? 1
-          verdicts.push({ ...m, spread, band, blank: !p || p.h < 8 || spread < 0.006, hollow: !!p && p.h > 320 && band > 0.55 && band * p.h > 320 })
+          verdicts.push({ ...m, spread, band, blank: !p || p.h < 8 || spread < 0.006, hollow: !!p && p.h > 320 && band > 0.55 && band * p.h > 320, fallback: false })
         }
         if (process.env.SHOTS) {
           mkdirSync(process.env.SHOTS, { recursive: true })
@@ -433,10 +450,12 @@ async function main() {
       }
       console.error(`  ${id} ${mode}: ${cards.length} sections, ${words} runs of words checked (${over} over a picture), ${Math.round((Date.now() - started) / 1000)}s`)
       const bad = verdicts.filter((c) => c.faint.length || c.blank || c.hollow)
-      const row = { sections: verdicts.length, faint: verdicts.filter((c) => c.faint.length).length, blank: verdicts.filter((c) => c.blank).length, hollow: verdicts.filter((c) => c.hollow).length, bad }
+      const fallback = verdicts.filter((c) => c.fallback)
+      const row = { sections: verdicts.length, faint: verdicts.filter((c) => c.faint.length).length, blank: verdicts.filter((c) => c.blank).length, hollow: verdicts.filter((c) => c.hollow).length, named: fallback.length, bad }
       results[id][mode] = row
       failing += bad.length
-      console.log(`${id.padEnd(12)} ${mode.padEnd(8)} sections ${String(row.sections).padStart(3)}  faint ${String(row.faint).padStart(3)}  blank ${String(row.blank).padStart(3)}  hollow ${String(row.hollow).padStart(3)}`)
+      console.log(`${id.padEnd(12)} ${mode.padEnd(8)} sections ${String(row.sections).padStart(3)}  faint ${String(row.faint).padStart(3)}  blank ${String(row.blank).padStart(3)}  hollow ${String(row.hollow).padStart(3)}  named card ${row.named}`)
+      if (fallback.length) console.log(`    shown as the library's named card (nothing to see inline): ${fallback.map((c) => c.name.split(" ")[0]).join(", ")}`)
       for (const c of bad.slice(0, Number(process.env.LIST ?? 200)))
         console.log(`    ${c.name}:${c.blank ? ` blank(${(c.spread * 100).toFixed(2)}%)` : ""}${c.hollow ? ` hollow(${Math.round(c.band * 100)}% of ${c.height}px)` : ""}${c.faint.length ? ` faint ${c.faint.length}: "${c.faint[0].text}" ${c.faint[0].ratio}:1 ${c.faint[0].fg} on ${c.faint[0].bg}` : ""}`)
     }
