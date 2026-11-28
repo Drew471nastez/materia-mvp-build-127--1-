@@ -196,3 +196,30 @@
 
 {%- comment -%} Card buttons (Theme settings > Product cards > Card buttons): size and hover colours. {%- endcomment -%}
 <style>:root { --pc-act-size: {{ settings.card_actions_size | default: 44 }}px;{% if settings.card_actions_hover_bg != blank and settings.card_actions_hover_bg.alpha != 0 %} --pc-act-hover-bg: {{ settings.card_actions_hover_bg }};{% endif %}{% if settings.card_actions_hover_icon != blank and settings.card_actions_hover_icon.alpha != 0 %} --pc-act-hover-icon: {{ settings.card_actions_hover_icon }};{% endif %} }</style>
+
+{%- comment -%}
+  Product cards > Custom variant colours (round 70): one "name: colour" a
+  line, for colour values the browser does not know by name (Sand, Moss).
+  The same class the Custom colors section paints (custom__color-swatches--
+  <name>, on card swatches, the product page and filters); a colour that
+  section sets for the same name comes after this in the page and wins.
+  A value the browser cannot read as a colour is ignored by it.
+{%- endcomment -%}
+{%- if settings.card_custom_colors != blank -%}
+  {%- capture pc_custom_colors -%}
+    {%- assign pc_lines = settings.card_custom_colors | newline_to_br | split: '<br />' -%}
+    {%- for pc_line in pc_lines -%}
+      {%- assign pc_parts = pc_line | strip_newlines | split: ':' -%}
+      {%- if pc_parts.size == 2 -%}
+        {%- assign pc_name = pc_parts[0] | strip | downcase | replace: ' ', '-' | replace: '"', "'" | remove: '<' | remove: '>' | remove: '{' | remove: '}' | remove: ';' | remove: '\' -%}
+        {%- assign pc_value = pc_parts[1] | strip | remove: '<' | remove: '>' | remove: '{' | remove: '}' | remove: ';' | remove: '"' | remove: '\' | remove: '!' -%}
+        {%- assign pc_handle = pc_parts[0] | handleize -%}
+        {%- if pc_name != blank and pc_value != blank -%}
+          [class~="custom__color-swatches--{{ pc_name }}"]{% if pc_handle != pc_name and pc_handle != blank %},.custom__color-swatches--{{ pc_handle }}{% endif %}{background-color:{{ pc_value }} !important;background-image:none !important;--swatch--background:{{ pc_value }} !important}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- assign pc_custom_colors = pc_custom_colors | strip_newlines | strip -%}
+  {%- if pc_custom_colors != blank -%}<style data-card-custom-colors>{{ pc_custom_colors }}</style>{%- endif -%}
+{%- endif -%}

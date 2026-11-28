@@ -2117,3 +2117,111 @@ body .tingle-modal.quickview .tingle-modal__close:focus-visible { outline: 2px s
 .wl-note svg { flex: none; }
 .wl-note__link { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .wl-note, .wl-note.is-shown { transition: opacity .01ms; transform: translate3d(-50%, 0, 0); } }
+
+/* ══════════════════════════════════════════════════════════════════════
+   PRODUCT CARDS, ROUND 70 (Theme settings > Product cards)
+   ══════════════════════════════════════════════════════════════════════ */
+.product-item { --pc-motion-ease: cubic-bezier(.33, 0, .2, 1); }
+
+/* Compact: name and price on one line; the add button is the round icon
+   on the picture's bottom end corner at every width. */
+.product-item.style-as-compact > .product-item__wrapper.product-grid > .product-item__information {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: baseline;
+}
+.product-item.style-as-compact .product-item__information > * { grid-column: 1 / -1; margin-block: 0; }
+.product-item.style-as-compact .product-item__information > .product-item__name { grid-column: 1; min-width: 0; }
+.product-item.style-as-compact .product-item__information > .product-item__name + .product-item__price { grid-column: 2; justify-content: flex-end; white-space: nowrap; }
+@media (min-width: 1025px) {
+  .product-item.style-as-compact .product-item__inner .pc-form--media { inset-inline: auto var(--pc-plus-x, var(--pc-edge)); }
+  .product-item.style-as-compact .product-item__inner .pc-form--media .pc-atc.pc-atc[data-theme-button][data-sl-button] {
+    --mb-padding-x: 0px;
+    --mb-padding-y: 0px;
+    --mb-radius: 50%;
+    box-sizing: border-box !important;
+    width: var(--pc-icon) !important;
+    min-width: var(--pc-icon) !important;
+    max-width: var(--pc-icon) !important;
+    height: var(--pc-icon) !important;
+    min-height: var(--pc-icon) !important;
+    max-height: var(--pc-icon) !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    gap: 0;
+  }
+  .product-item.style-as-compact .pc-form--media .pc-atc .pc-atc__icon { display: block; margin: 0; }
+  .product-item.style-as-compact .pc-form--media .pc-atc .pc-atc__label {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Boxed: the picture and the details in one frame, the button under them. */
+.product-item.style-as-boxed > .product-item__wrapper.product-grid {
+  padding: 10px;
+  border: 1px solid var(--color-border, color-mix(in srgb, var(--color-text, #555) 16%, transparent));
+  border-radius: var(--rounded-radius, 0);
+  background: var(--color-background);
+}
+.product-item.style-as-boxed .product-item__information { padding: 2px 4px 4px; }
+
+
+/* Modern, Boxed and Reveal stack their details on one rhythm. */
+.product-item:is(.style-as-boxed, .style-as-reveal) .product-item__information { gap: 6px; min-width: 0; }
+.product-item:is(.style-as-boxed, .style-as-reveal) .product-item__information > * { margin-block: 0; }
+
+.product-item.style-as-boxed .product-item__information > .pc-form--below { margin-top: auto; padding-top: 12px; }
+
+/* Reveal: the price and the add button share one cell; under the pointer
+   the button takes the price's place (opacity only, so nothing moves). On
+   a phone, or with a keyboard, both show. */
+.product-item .pc-swap { display: grid; align-items: start; }
+.product-item .pc-swap > * { grid-area: 1 / 1; min-width: 0; }
+.product-item .pc-swap > .pc-form--below { margin: 0; padding: 0; }
+.product-item .pc-swap .pc-atc--below { width: 100%; }
+@media (hover: hover) and (pointer: fine) {
+  .product-item .pc-swap > .product-item__price,
+  .product-item .pc-swap > .pc-form--below { transition: opacity .3s var(--pc-motion-ease), visibility 0s linear 0s; }
+  .product-item .pc-swap > .pc-form--below { opacity: 0; visibility: hidden; transition-delay: 0s, .3s; }
+  .product-item .product-grid:is(:hover, :focus-within) .pc-swap > .product-item__price { opacity: 0; }
+  .product-item .product-grid:is(:hover, :focus-within) .pc-swap > .pc-form--below { opacity: 1; visibility: visible; transition-delay: 0s, 0s; }
+}
+@media not ((hover: hover) and (pointer: fine)) {
+  .product-item .pc-swap { gap: 10px; }
+  .product-item .pc-swap > * { grid-area: auto; }
+}
+
+/* Show inventory and Show variant options: one quiet line each, following
+   the card's alignment (inline text, so text-align places it). */
+.product-item .pc-stock,
+.product-item .pc-options {
+  margin: 6px 0 0;
+  font-size: max(12px, calc(var(--body-font-size, 14px) * .86));
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--color-text, #555) 85%, transparent);
+}
+.product-item .pc-stock--low { color: var(--color-heading, #111); font-weight: 600; }
+.product-item .pc-options span + span::before { content: '\00B7'; margin: 0 .45em; opacity: .6; }
+.product-item.style-as-compact .product-item__information > :is(.pc-stock, .pc-options) { margin-top: 2px; }
+
+/* Smooth hover animation (.pc-motion): the hover effect and the second
+   picture play, on one curve that starts and ends at rest, the same in
+   and out, so letting go never snaps the picture back. */
+.product-item.pc-motion .hover-effect :is(img, .placeholder-image, picture) {
+  transition: transform .6s var(--pc-motion-ease), opacity .45s var(--pc-motion-ease), filter .45s var(--pc-motion-ease);
+}
+.product-item.pc-motion .product__media.show_secondary > .secondary-image {
+  transition: opacity .45s var(--pc-motion-ease), transform .6s var(--pc-motion-ease), filter .45s var(--pc-motion-ease);
+}
+.product-item.pc-motion .hover_lift .hover-effect { transition: transform .5s var(--pc-motion-ease), box-shadow .5s var(--pc-motion-ease); }
+@media (prefers-reduced-motion: reduce) {
+  .product-item.pc-motion .hover-effect :is(img, .placeholder-image, picture),
+  .product-item.pc-motion .product__media.show_secondary > :is(.first-image, .secondary-image) { transition: none !important; }
+  .product-item .pc-swap > * { transition: none !important; }
+}

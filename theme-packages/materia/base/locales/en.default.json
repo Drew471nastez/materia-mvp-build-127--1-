@@ -902,6 +902,7 @@
       "buy_it_now": "Buy it Now",
       "barcode": "Barcode",
       "instock": "In stock",
+      "card_stock_left": "Only {{ count }} left",
       "outstock": "Out stock",
       "save": "Save",
       "sale": "{{discount}}% off",

@@ -114,8 +114,9 @@
             endif
           -%}
 
+          {%- comment -%} Product cards > Custom variant colours (round 70): with colours set there, the swatch carries their class even when the product's own swatch colour is set, so the creator's colour wins. {%- endcomment -%}
           <div
-            class="product__color-swatches--js {% if limit_color != "default" and  forloop.index > limit_color and is_compare != true    %} opacity-0 hidden {% endif %} relative tooltip product__color-swatch {{ theme_st.swatch_item_type }} rounded-50 pointer {{ active }}"
+            class="product__color-swatches--js {% if limit_color != "default" and  forloop.index > limit_color and is_compare != true    %} opacity-0 hidden {% endif %} relative tooltip product__color-swatch {{ theme_st.swatch_item_type }} rounded-50 pointer {{ active }}{% if settings.card_custom_colors != blank %} custom__color-swatches--{{ value | downcase | replace: ' ', '-' | replace: '"', "'" }}{% endif %}"
             data-value="{{ value | replace: '"', "'" }}"
             data-color="{{ value | downcase | replace: ' ', '-' | replace: '"', "'" }}"
             data-custom-value="custom__color-swatches--{{ value | downcase | replace: ' ', '-' | replace: '"', "'" }}"

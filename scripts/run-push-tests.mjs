@@ -575,6 +575,8 @@ const SUITES = [
   "tests/commerce-r67.test.ts",
   /* Round 68: a product picture covers its frame in every theme (cards, featured product, main product); only a cut out product of another shape sits whole. Browser half: scripts/check-product-pictures-r68.mjs. */
   "tests/product-pictures-r68.test.ts",
+  /* Round 70: Theme settings > Product cards (five styles, media, variants, information, select options) change the cards in every card section, each template drawn as before by default; the Redline garment turns back as smoothly as it turns (scripts/check-product-cards-r70.ts, scripts/check-rail-hover-r70.ts). */
+  "tests/product-cards-r70.test.ts",
   "tests/admin-logic.test.ts",
   "tests/cron-reachable.test.ts",
   "tests/theme-presets.test.ts",

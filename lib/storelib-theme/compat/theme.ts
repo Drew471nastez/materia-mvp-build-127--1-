@@ -143,6 +143,7 @@ import { SHOP_CALM_HEAD, headerWishlistOn } from "./shop-calm"
 import { SHOP_ROWS_HEAD } from "./shop-rows"
 import { THEME_MOTION_FIX_HEAD } from "./theme-motion-fix"
 import { THEME_STABILITY_FIX_HEAD } from "./theme-stability-fix"
+import { RAIL_TURN_FIX_HEAD } from "./rail-turn-fix"
 import { fixButtonLabels } from "./button-label"
 import { SEALED_NOTE, sealMarkup } from "./seal"
 import { hideAsked, poweredByLink } from "./powered-by"
@@ -1825,6 +1826,8 @@ export class CompatTheme {
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${THEME_MOTION_FIX_HEAD}</head>`) : `${THEME_MOTION_FIX_HEAD}${html}`
     /* Round 70's: a product gallery drawn again lets go of its old sliders (./theme-stability-fix.ts). */
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${THEME_STABILITY_FIX_HEAD}</head>`) : `${THEME_STABILITY_FIX_HEAD}${html}`
+    /* A Redline garment turns back as smoothly as it turns, on the rail files a store already has (./rail-turn-fix.ts, round 70). */
+    html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${RAIL_TURN_FIX_HEAD}</head>`) : `${RAIL_TURN_FIX_HEAD}${html}`
     /* A filled button's label reads on its fill: a template's old orange with a dark label becomes its new pair, a label under 4.5:1 is fixed (./button-label.ts, round 68). */
     html = fixButtonLabels(html)
     if (ctx.registers.slWishlistOff) html = html.replace(/<html\b/i, '<html data-sl-wishlist="off"')
