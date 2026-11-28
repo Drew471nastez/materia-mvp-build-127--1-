@@ -110,6 +110,9 @@ function galleryRatioRules(): string {
 /** Where a picture is a logo, or sits beside one. */
 const LOGO_PLACES = "header img,footer img,.footer img,.header img,.store-info-content img,[class*=logo] img,img[class*=logo]"
 
+/* A card that keeps still: every card but one the creator gave Smooth hover animation (round 70). */
+const CALM_CARD = ".product-item:not(.pc-motion)"
+
 /* The cards' hover effects that move (Materia's Product cards > Hover effect, Dawn's image zoom and lift). */
 const STILL = "transform:none!important;translate:none!important;scale:none!important;rotate:none!important"
 
@@ -132,10 +135,10 @@ export const SHOP_CALM_CSS = [
   "media-gallery :is(.grid-cols,.grid)>.media-gallery__image[style*=--aspect-ratio]{max-width:calc(var(--sl-gallery-h) * (var(--aspect-ratio)));justify-self:center;width:100%;margin-inline:auto}",
   ".drift-zoom-pane,.drift-bounding-box{display:none!important}",
 
-  /* 3. Nothing on a card moves under the pointer or the finger. */
-  `.product-item .hover-effect:is(:hover,[data-pc-press]),.product-item :is(.hover-effect :is(img,picture,video,.placeholder-image),.product__media :is(img,picture),.product-item__media--ratio :is(img,picture)){${STILL}}`,
-  ".product-item .product__media.show_secondary>.secondary-image,.product-item .hover-effect :is(.secondary-image,.hover-effect__alt){opacity:0!important;visibility:hidden!important}",
-  ".product-item .product__media.show_secondary>.first-image,.product-item .hover-effect .first-image{opacity:1!important}",
+  /* 3. Nothing on a card moves under the pointer or the finger, unless the creator turned on Product cards > Smooth hover animation (round 70: Materia marks those cards .pc-motion). */
+  `${CALM_CARD} .hover-effect:is(:hover,[data-pc-press]),${CALM_CARD} :is(.hover-effect :is(img,picture,video,.placeholder-image),.product__media :is(img,picture),.product-item__media--ratio :is(img,picture)){${STILL}}`,
+  `${CALM_CARD} .product__media.show_secondary>.secondary-image,${CALM_CARD} .hover-effect :is(.secondary-image,.hover-effect__alt){opacity:0!important;visibility:hidden!important}`,
+  `${CALM_CARD} .product__media.show_secondary>.first-image,${CALM_CARD} .hover-effect .first-image{opacity:1!important}`,
   `.product-item .pc-actions .pc-action,.product-item .pc-form--media{${STILL}}`,
   /* Dawn: Enable image zoom on hover, the second picture, the card lift. */
   `.card-wrapper .media.media--hover-effect>img{${STILL}}`,

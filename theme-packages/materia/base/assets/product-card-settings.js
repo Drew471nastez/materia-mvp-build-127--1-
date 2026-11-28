@@ -139,3 +139,63 @@ document.addEventListener('keydown', (event) => {
   document.addEventListener('pointerdown', (e) => { downX = e.target.closest?.('[data-pc-slides]') ? e.clientX : null; }, true);
   document.addEventListener('click', (e) => { if (downX != null && e.target.closest?.('[data-pc-slides]') && Math.abs(e.clientX - downX) > 8) { e.preventDefault(); } downX = null; }, true);
 })();
+
+/* Product cards > Variant image (round 70), data-pc-variant-image on each card:
+   click (as before) shows a swatch's picture when it is picked, hover also while
+   it is pointed at, none keeps the product's own picture. */
+(() => {
+  if (window.__pcVariantImage) return;
+  window.__pcVariantImage = true;
+  const NONE = '.product-item[data-pc-variant-image="none"]';
+  const HOVER = '.product-item[data-pc-variant-image="hover"]';
+  if (window.customElements) customElements.whenDefined('variant-radios').then(() => {
+    const C = customElements.get('variant-radios');
+    if (!C || C.prototype.__pcVariantImage || typeof C.prototype.updateMedia !== 'function') return;
+    const update = C.prototype.updateMedia;
+    C.prototype.__pcVariantImage = true;
+    C.prototype.updateMedia = function (...args) {
+      if (this.closest?.(NONE)) return;
+      return update.apply(this, args);
+    };
+  }, () => {});
+  const variantsOf = (group) => {
+    if (group._pcVariants) return group._pcVariants;
+    try { group._pcVariants = JSON.parse(group.querySelector('script[data-variant-data]')?.textContent || '[]'); } catch (_) { group._pcVariants = []; }
+    return group._pcVariants;
+  };
+  const pictureOf = (swatch, group) => {
+    const key = 'option' + (swatch.dataset.position || 1);
+    const value = swatch.dataset.value;
+    const list = variantsOf(group).filter((v) => v && String(v[key]) === value && v.featured_media && v.featured_media.preview_image);
+    const pick = list.find((v) => v.available) || list[0];
+    return pick ? pick.featured_media.preview_image.src : '';
+  };
+  const show = (img, src) => {
+    if (!img || !src) return;
+    if (!img.dataset.origSrc) img.dataset.origSrc = img.currentSrc || img.src;
+    if (typeof window.materiaSwapCardImage === 'function') window.materiaSwapCardImage(img, src);
+    else { img.removeAttribute('srcset'); img.src = src; }
+  };
+  const cardImage = (group) => group.closest('.product-item')?.querySelector('.product__media img');
+  let over = null;
+  document.addEventListener('pointerover', (event) => {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    const swatch = event.target.closest?.(HOVER + ' .product__color-swatches--js');
+    if (!swatch || swatch === over) return;
+    over = swatch;
+    const group = swatch.closest('variant-radios');
+    if (group) show(cardImage(group), pictureOf(swatch, group));
+  });
+  document.addEventListener('pointerout', (event) => {
+    const group = event.target.closest?.(HOVER + ' variant-radios');
+    if (!group || group.contains(event.relatedTarget)) return;
+    over = null;
+    const img = cardImage(group);
+    const picked = group._pcPicked;
+    show(img, (picked && pictureOf(picked, group)) || img?.dataset.origSrc || '');
+  });
+  document.addEventListener('click', (event) => {
+    const swatch = event.target.closest?.(HOVER + ' .product__color-swatches--js');
+    if (swatch) swatch.closest('variant-radios')._pcPicked = swatch;
+  }, true);
+})();
