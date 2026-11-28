@@ -68,6 +68,13 @@ void (async () => {
     check(`${t}: every font library link left names a family the page uses (${linked.join(", ") || "none"})`, linked.every((f) => rest.includes(f.toLowerCase())), linked)
     check(`${t}: the theme's own font stylesheet (data-materia-fonts) or its own font files are still there`, /data-materia-fonts|InstrumentSans-/.test(live))
     if (t === "clothing") check("clothing: Open Sans and Poppins (the unused Font library pickers) are no longer linked", !linked.includes("Open Sans") && !linked.includes("Poppins"), linked)
+    if (t === "clothing") {
+      /* Font source set to Font library: the picker's font is what the page draws in, and it stays linked. */
+      const picked = auditSite(imported, t, false, { own: true })
+      Object.assign(picked.theme.settingsValues as Record<string, unknown>, { font_type_body: "shopify", font_body_system: "poppins_n4", font_body_google_family: "none", typography_preset: "none" })
+      const withPicker = String((await answer(picked.site, { method: "GET", path: "/", query: new URLSearchParams(), body: null, cart: [] })).body)
+      check("clothing with Font source Font library: Poppins, the picked font, is still linked and used", fontLinks(withPicker).includes("Poppins") && /--body-font:[^;]*Poppins/i.test(withPicker), { links: fontLinks(withPicker), body: /--body-font:[^;]*/.exec(withPicker)?.[0] })
+    }
     check(`${t}: the page change style and its fallback are on the live page`, live.includes('id="speed-page-landing"') && live.includes('id="speed-page-fallback"'))
     check(`${t}: theme-navigation.js is loaded on the live page`, /theme-navigation[^"']*\.js/.test(live))
   }
