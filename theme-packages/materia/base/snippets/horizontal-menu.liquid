@@ -62,7 +62,7 @@
   {% comment %} Desktop Menu {% endcomment %}
   <nav
     class="flex flex-column block-1025 navigation horizontal fixed static-1025 visible-1025 inset-0 {{ section_st.dropdowns_animation }}"
-    data-action-mobile="{{ section_st.redirect_to_link }}"
+    data-action-mobile="{{ section_st.redirect_to_link }}"{% if section_st.logo_position == 'center_split' and section_st.mega_menu.links.size > 1 %} data-hs-split{% endif %}
     data-badge-style="{{ badges_st.menu_badge_style | default: 'pill' }}"
     data-badge-shape="{{ badges_st.badge_shape | default: 'style' }}"
     data-badge-font="{{ badges_st.badge_font | default: 'style' }}"
@@ -82,8 +82,47 @@
     <div class="navigation__menu-content word-break">
       {%- comment -%} The menu items are drawn first (captured), so the list can say whether it holds a badge: has-menu-label replaces .horizontal-list:has(.menu_label) in header-section.css / header-layout.css. {%- endcomment -%}
         {%- assign mm_seen = ' ' -%}
-        {%- capture menu_items -%}
-        {%- for link in section_st.mega_menu.links -%}
+        {%- comment -%}
+          Round 70 (sections/header): the same items drawn once per list the header needs. main is
+          every top-level link; first and second are the two halves beside a centred logo (Header
+          design > Logo centered, split navigation); mobile is Navigation > Mobile menu, the
+          drawer's own list when one is chosen.
+        {%- endcomment -%}
+        {%- liquid
+          assign hm_main = section_st.mega_menu
+          assign hm_count = hm_main.links.size
+          assign hm_split = false
+          assign hm_passes = 'main'
+          if section_st.logo_position == 'center_split' and hm_count > 1
+            assign hm_split = true
+            assign hm_half = hm_count | plus: 1 | divided_by: 2
+            assign hm_passes = hm_passes | append: ',first,second'
+          endif
+          assign hm_mobile = section_st.mobile_menu
+          assign hm_own_mobile = false
+          if hm_mobile != blank and hm_mobile.links.size > 0
+            assign hm_own_mobile = true
+            assign hm_passes = hm_passes | append: ',mobile'
+          endif
+          assign hm_passes = hm_passes | split: ','
+        -%}
+        {%- for hm_pass in hm_passes -%}
+        {%- liquid
+          assign hm_links = hm_main.links
+          assign hm_offset = 0
+          assign hm_limit = hm_count
+          case hm_pass
+            when 'first'
+              assign hm_limit = hm_half
+            when 'second'
+              assign hm_offset = hm_half
+            when 'mobile'
+              assign hm_links = hm_mobile.links
+              assign hm_limit = hm_mobile.links.size
+          endcase
+        -%}
+        {%- capture hm_items -%}
+        {%- for link in hm_links limit: hm_limit offset: hm_offset -%}
           {%- capture link_title -%}{%- render 'menu-link-title', title: link.title, mode: 'text' -%}{%- endcapture -%}
           {%- liquid
             comment
@@ -604,7 +643,7 @@
           {% endif %}
         {%- endfor -%}
         {%- comment -%} Builder only: a menu block whose link title is not in the menu draws nothing; this marker lets selecting it say why. {%- endcomment -%}
-        {%- if request.design_mode -%}
+        {%- if request.design_mode and hm_pass == 'main' -%}
           {%- for mm_block in section.blocks -%}
             {%- if mm_block.type contains 'menu_' and mm_block.type != 'menu_badges' -%}
               {%- assign mm_key = ' ' | append: mm_block.id | append: ' ' -%}
@@ -616,19 +655,31 @@
           {%- endfor -%}
         {%- endif -%}
         {%- endcapture -%}
+        {%- case hm_pass -%}
+          {%- when 'main' -%}{%- assign menu_items = hm_items -%}
+          {%- when 'first' -%}{%- assign menu_items_first = hm_items -%}
+          {%- when 'second' -%}{%- assign menu_items_second = hm_items -%}
+          {%- when 'mobile' -%}{%- assign menu_items_mobile = hm_items -%}
+        {%- endcase -%}
+        {%- endfor -%}
       {%- comment -%} The menu shows from the first frame (round 67). It waited unseen (data-hs-wait) for its font on every page, up to 1.5s, then faded in: the owner saw the header's links vanish and pop back on each page change and reload. snippets/header-menu-fit fits the line in the size-matched stand-in font and again when the font arrives. {%- endcomment -%}
       <ul
-        class="horizontal-list{% if menu_items contains 'class="menu_label' %} has-menu-label{% endif %} list-unstyled inline-flex-1025 flex-wrap row-gap-0 horizontal px-30 px-1025-0 show-localization animation-{{ section_st.dropdowns_animation }}"
+        class="horizontal-list{% if hm_split %} hs-split--1{% endif %}{% if menu_items contains 'class="menu_label' %} has-menu-label{% endif %} list-unstyled inline-flex-1025 flex-wrap row-gap-0 horizontal px-30 px-1025-0 show-localization animation-{{ section_st.dropdowns_animation }}"
       >
         <svg hidden>
           <symbol id="icon-arrow-down">
             <path fill="currentColor" d="M1.09 1.822a.52.52 0 0 1-.178-.396c0-.164.06-.306.178-.424A.557.557 0 0 1 1.5.838c.164 0 .3.055.41.164L5 4.092l3.09-3.09A.557.557 0 0 1 8.5.838c.164 0 .3.055.41.164.119.118.178.26.178.424a.52.52 0 0 1-.178.396l-3.5 3.5A.535.535 0 0 1 5 5.5c-.164 0-.3-.06-.41-.178l-3.5-3.5Z"/>
           </symbol>
         </svg>
-        {{- menu_items -}}
+        {%- if hm_split -%}{{- menu_items_first -}}{%- else -%}{{- menu_items -}}{%- endif -%}
         {%- comment -%} Desktop only: when the links do not fit on one line beside the logo and the icons, the last ones fold into More (header-menu-fit below). Its list is every top-level link with its own links, drawn here so it needs no copying; the fit shows only the folded ones. {%- endcomment -%}
-        {%- if section_st.mega_menu.links.size > 1 -%}
+        {%- if section_st.mega_menu.links.size > 1 and hm_split == false -%}
           {%- render 'header-menu-more', menu: section_st.mega_menu, uppercase_first: uppercase_first -%}
+        {%- endif -%}
+        {%- if hm_split -%}
+      </ul>
+      <ul class="horizontal-list hs-split--2{% if menu_items contains 'class="menu_label' %} has-menu-label{% endif %} list-unstyled inline-flex-1025 flex-wrap row-gap-0 horizontal px-30 px-1025-0 show-localization animation-{{ section_st.dropdowns_animation }}">
+        {{- menu_items_second -}}
         {%- endif -%}
         {%- if wishlist -%}
           <li class="level0 hidden-1025">
@@ -749,7 +800,7 @@
           -%}
           {%- case mm_title_type -%}
             {%- when 'theme_logo' -%}
-              {%- assign mm_theme_logo = settings.logo | default: settings.mobile_logo -%}
+              {%- assign mm_theme_logo = section_st.logo_image | default: settings.logo | default: settings.mobile_logo -%}
               {%- if mm_theme_logo != blank -%}
                 {{ mm_theme_logo | image_url: width: 400 | image_tag: loading: 'eager', class: 'menu-mobile-title__logo', style: mm_logo_style, alt: mm_title_text }}
               {%- else -%}
@@ -787,8 +838,13 @@
             <path fill="currentColor" d="M1.09 1.822a.52.52 0 0 1-.178-.396c0-.164.06-.306.178-.424A.557.557 0 0 1 1.5.838c.164 0 .3.055.41.164L5 4.092l3.09-3.09A.557.557 0 0 1 8.5.838c.164 0 .3.055.41.164.119.118.178.26.178.424a.52.52 0 0 1-.178.396l-3.5 3.5A.535.535 0 0 1 5 5.5c-.164 0-.3-.06-.41-.178l-3.5-3.5Z"/>
           </symbol>
         </svg>
-        {{- menu_items -}}
+        {%- if hm_own_mobile -%}{{- menu_items_mobile -}}{%- else -%}{{- menu_items -}}{%- endif -%}
       </ul>
+      {%- if section_st.secondary_menu != blank -%}
+        {%- if section_st.logo_position == 'center' or section_st.logo_position == 'center_below' or section_st.logo_position == 'two_rows' -%}
+          {%- render 'header-secondary-menu', menu: section_st.secondary_menu, place: 'drawer' -%}
+        {%- endif -%}
+      {%- endif -%}
       {% if menu_mobile_tab == 'custom-collections' and collection_list != blank %}
         {%- render 'categories-menu-mobile', section_st: section_st -%}
       {% endif %}

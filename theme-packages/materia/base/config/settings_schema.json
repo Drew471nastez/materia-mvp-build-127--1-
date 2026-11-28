@@ -25,11 +25,13 @@
       {
         "type": "image_picker",
         "id": "logo",
+        "visible_if": "{{ false }}",
         "label": "Logo"
       },
       {
         "type": "image_picker",
         "id": "mobile_logo",
+        "visible_if": "{{ false }}",
         "label": "Logo on phones"
       },
       {
@@ -40,11 +42,13 @@
       {
         "type": "image_picker",
         "id": "logo_on_transparent",
+        "visible_if": "{{ false }}",
         "label": "Logo for transparent header"
       },
       {
         "type": "range",
         "id": "desktop_logo_width",
+        "visible_if": "{{ false }}",
         "min": 28,
         "max": 400,
         "step": 6,
@@ -55,6 +59,7 @@
       {
         "type": "range",
         "id": "mobile_logo_width",
+        "visible_if": "{{ false }}",
         "min": 30,
         "max": 298,
         "step": 4,

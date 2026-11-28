@@ -994,3 +994,153 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
   }
   .hs-more .hs-more__sub .menu_item-link:is(:hover, :focus-visible) { opacity: 1; }
 }
+
+/* ---------------------------------------------------------------------------
+   Header design (round 70). The six layouts of Header > General > Header
+   design, on header-inner.logo-<design> and header[data-design]. Left and
+   Center are the theme's own (above). Each one is a single grid, so the
+   logo, the menu and the icons keep their own cells at every width and
+   nothing moves once the page shows. Below 1025px every design is the phone
+   bar (menu icon, logo, icons), so phones and tablets never change layout.
+   --------------------------------------------------------------------------- */
+:is(#materia-header, .shopify-section.section-header) .hs-secondary { align-items: center; min-width: 0; }
+:is(#materia-header, .shopify-section.section-header) .hs-secondary ul { display: flex; align-items: center; gap: 0 clamp(14px, 1.6vw, 24px); margin: 0; padding: 0; white-space: nowrap; }
+:is(#materia-header, .shopify-section.section-header) .hs-secondary a { font-size: 0.92em; opacity: 0.78; transition: opacity 0.2s ease; }
+:is(#materia-header, .shopify-section.section-header) .hs-secondary a:is(:hover, :focus-visible, [aria-current]) { opacity: 1; }
+:is(#materia-header, .shopify-section.section-header) .hs-secondary--end { margin-inline-end: clamp(8px, 1.2vw, 18px); }
+.hs-secondary-drawer { margin: 0; padding: 16px 30px 8px; display: grid; gap: 4px; }
+.hs-secondary-drawer a { display: flex; align-items: center; min-height: 44px; opacity: 0.8; }
+@media (min-width: 1025px) {
+  /* Logo left, navigation alongside. */
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-position.logo-left_inline {
+    grid-template-areas: "logo menu icon" !important;
+    grid-template-columns: max-content minmax(0, 1fr) max-content !important;
+  }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-left_inline > .header__menu { justify-self: stretch; padding-inline-start: clamp(12px, 2vw, 36px); }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-left_inline > .header__menu .horizontal-list { justify-content: flex-start !important; }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-left_inline > .header__logo { justify-self: start; }
+
+  /* Logo centered, split navigation: one grid of three columns; the menu's
+     two lists sit in the outer columns through subgrid, the logo in the middle. */
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-position.logo-center_split {
+    grid-template-areas: "menu logo icon" !important;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr) !important;
+  }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-center_split > .header__logo { grid-area: logo !important; justify-self: center; z-index: 2; }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-center_split > .header__action { grid-area: icon !important; justify-self: end; z-index: 2; }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-center_split > .header__menu:has(nav[data-hs-split]) {
+    grid-row: 1 !important;
+    grid-column: 1 / -1 !important;
+    display: grid;
+    grid-template-columns: subgrid;
+    pointer-events: none;
+  }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-center_split > .header__menu > nav[data-hs-split]:not(.mobile),
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-center_split > .header__menu > nav[data-hs-split]:not(.mobile) > .navigation__menu-content {
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: subgrid;
+    pointer-events: none;
+  }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-center_split nav[data-hs-split] .horizontal-list { pointer-events: auto; flex-wrap: nowrap !important; }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-center_split nav[data-hs-split] .hs-split--1 { grid-column: 1; justify-self: end; justify-content: flex-end !important; }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-center_split nav[data-hs-split] .hs-split--2 { grid-column: 3; justify-self: start; justify-content: flex-start !important; }
+
+  /* Two row designs: the bar is the header height plus the menu bar. */
+  :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center_below"], [data-design="two_rows"]) {
+    --header-bar-height: calc(var(--header-height-desktop) + var(--hs-row2-h, 48px));
+  }
+  :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center_below"], [data-design="two_rows"]) header-inner.logo-position {
+    grid-template-rows: var(--header-height-desktop) var(--hs-row2-h, 48px) !important;
+    row-gap: 0 !important;
+  }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-position.logo-center_below {
+    grid-template-areas: "secondary logo icon" "menu menu menu" !important;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr) !important;
+  }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-position.logo-two_rows {
+    grid-template-areas: "logo . icon" "menu menu menu" !important;
+    grid-template-columns: max-content minmax(0, 1fr) max-content !important;
+  }
+  :is(#materia-header, .shopify-section.section-header) header-inner:is(.logo-center_below, .logo-two_rows) > .hs-secondary--start { grid-area: secondary; justify-self: start; }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-center_below > .header__logo { grid-area: logo !important; justify-self: center; }
+  :is(#materia-header, .shopify-section.section-header) header-inner.logo-two_rows > .header__logo { grid-area: logo !important; justify-self: start; }
+  :is(#materia-header, .shopify-section.section-header) header-inner:is(.logo-center_below, .logo-two_rows) > .header__action { grid-area: icon !important; justify-self: end; }
+  :is(#materia-header, .shopify-section.section-header) header-inner:is(.logo-center_below, .logo-two_rows) > .header__menu {
+    grid-area: menu !important;
+    justify-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: var(--hs-menu-justify, center);
+    min-width: 0;
+    position: relative;
+  }
+  :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center_below"], [data-design="two_rows"]) :is(.header__menu, .header__menu .navigation.horizontal:not(.mobile), .header__menu > .navigation.horizontal > .navigation__menu-content, .header__menu .horizontal-list, .header__menu .horizontal-list > .level0, .header__menu .horizontal-list > .level0 > menu-item) {
+    height: var(--hs-row2-h, 48px) !important;
+  }
+  :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center_below"], [data-design="two_rows"]) .header__menu .horizontal-list { justify-content: var(--hs-menu-justify, center) !important; }
+  :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center_below"], [data-design="two_rows"]) .header__logo :is(img, svg) {
+    max-height: calc(var(--header-height-desktop) - 8px) !important;
+  }
+  /* The menu bar in its own colour scheme reaches the screen's edges (a shadow, so it never widens the page). */
+  :is(#materia-header, .shopify-section.section-header) .hs-menu-bar.gradient {
+    background: var(--gradient-background, var(--color-background));
+    box-shadow: 0 0 0 100vmax var(--color-background);
+    clip-path: inset(0 -100vmax);
+    color: var(--color-heading);
+  }
+  /* The line between the two rows, across the whole bar. */
+  :is(#materia-header, .shopify-section.section-header) > header.header[data-row-line]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--header-height-desktop);
+    border-top: 1px solid color-mix(in srgb, var(--color-heading, currentColor) 12%, transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+  /* Smaller logo while sticky: a transform, so the bar and the menu never move. */
+  :is(#materia-header, .shopify-section.section-header) > header.header[data-logo-sticky] .header__logo > :is(a, h1) {
+    transform-origin: left center;
+    transition: transform .32s cubic-bezier(.2, .7, .2, 1) !important;
+  }
+  :is(#materia-header, .shopify-section.section-header) > header.header[data-logo-sticky]:is([data-design="center"], [data-design="center_split"], [data-design="center_below"]) .header__logo > :is(a, h1) { transform-origin: center center; }
+  :is(#materia-header, .shopify-section.section-header).header-sticky > header.header[data-logo-sticky] .header__logo > :is(a, h1) {
+    transform: scale(var(--hs-logo-sticky-scale, 1));
+  }
+}
+/* Bottom border: its thickness and colour (Spacing and appearance). */
+:is(#materia-header, .shopify-section.section-header) > header.header[data-sep].border-bottom {
+  border-bottom-width: var(--hs-sep-w, 1px) !important;
+  border-bottom-style: solid !important;
+  border-bottom-color: var(--hs-sep-c, var(--color-border, rgba(0, 0, 0, .1))) !important;
+}
+/* A soft shadow while the bar is stuck to the top. */
+:is(#materia-header, .shopify-section.section-header).header-sticky:not(.shopify-section-header-hidden) > header.header[data-sticky-shadow] {
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, .28), 0 1px 0 color-mix(in srgb, var(--color-heading, #000) 6%, transparent) !important;
+}
+@media (max-width: 1024.98px) {
+  /* Mobile header layout > Logo, icons, menu. */
+  :is(#materia-header, .shopify-section.section-header) > :where(header.header[data-m-layout="logo_first"], header.header[data-m-layout="logo_first"] ~ *) header-inner.logo-position {
+    grid-template-areas: "logo action menu" !important;
+    grid-template-columns: minmax(0, 1fr) max-content max-content !important;
+    column-gap: 6px !important;
+  }
+  :is(#materia-header, .shopify-section.section-header) > :where(header.header[data-m-layout="logo_first"], header.header[data-m-layout="logo_first"] ~ *) header-inner.logo-position > .header__logo {
+    justify-self: start !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    margin-inline: 0 !important;
+  }
+  :is(#materia-header, .shopify-section.section-header) > :where(header.header[data-m-layout="logo_first"], header.header[data-m-layout="logo_first"] ~ *) header-inner.logo-position > .header__menu { justify-self: end !important; }
+  /* Menu opens from the right. */
+  html:not(.nav-open) header.header[data-mm-from="right"] .navigation.mobile { transform: translateX(105%); }
+  /* The word Menu as the menu button. */
+  :is(#materia-header, .shopify-section.section-header) .header__menu .nav-toggle.nav-toggle--text { width: auto !important; min-width: 44px; padding-inline: 4px; }
+  .nav-toggle__text { font-size: 14px; font-weight: 500; letter-spacing: 0.01em; line-height: 1; }
+  :is(#materia-header, .shopify-section.section-header) .hs-secondary { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#materia-header, .shopify-section.section-header) > header.header[data-logo-sticky] .header__logo > :is(a, h1) { transition: none !important; }
+}

@@ -5,7 +5,7 @@
   --height-bar are written before the first paint, so nothing below moves.
 {%- endcomment -%}
 {{ 'header-sticky.css' | asset_url | stylesheet_tag }}
-{%- if pgs.header_pill_mobile %}
+{%- if pill_mobile or pgs.header_pill_mobile %}
 <style>
   #shopify-section-{{ section.id }}:is([data-storelib-sticky="always"], [data-storelib-sticky="on-scroll-up"]):has(header.is-pill) { position: sticky !important; }
 </style>

@@ -1,0 +1,27 @@
+{%- doc -%}
+  Materia Themes. Header > Navigation > Secondary menu (round 70): its
+  top-level links, beside the logo in Logo centered with secondary
+  navigation, Logo centered with navigation underneath and Two rows.
+  Desktop only; on phones and tablets the same links close the menu drawer
+  (place: 'drawer', snippets/horizontal-menu).
+
+  @param {object} menu - The link list
+  @param {string} place - start, end or drawer
+{%- enddoc -%}
+{%- if menu != blank and menu.links.size > 0 -%}
+  {%- if place == 'drawer' -%}
+    <ul class="hs-secondary-drawer list-unstyled hidden-1025" aria-label="{{ menu.title | escape }}">
+      {%- for link in menu.links -%}
+        <li><a class="no-underline" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+      {%- endfor -%}
+    </ul>
+  {%- else -%}
+    <nav class="hs-secondary hs-secondary--{{ place }} hidden flex-1025" aria-label="{{ menu.title | escape }}">
+      <ul class="list-unstyled">
+        {%- for link in menu.links -%}
+          <li><a class="no-underline header-color" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+  {%- endif -%}
+{%- endif -%}
