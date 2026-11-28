@@ -334,6 +334,40 @@ export interface SignInView extends PageLanguage {
   register?: boolean
   /** False for good news ("A new code is on its way"), said as a status rather than an alert. */
   noticeError?: boolean
+  /** /account/register with the theme's terms box on (registerTerms): ticked before the form is sent. */
+  terms?: RegisterTerms | null
+}
+
+/**
+ * THE THEME'S TERMS BOX ON THE REGISTRATION PAGE (round 70). A Materia
+ * store's Theme settings > GDPR and privacy > Show on the registration
+ * page: Storelib draws the registration page itself (the email and its
+ * code), so the box is drawn here, with the theme's shared words: Checkbox
+ * text with LINK replaced by the link (Policy link, else the store's terms
+ * of service). A required box with no name: the browser holds the form
+ * until it is ticked, and nothing about it is sent.
+ */
+export interface RegisterTerms {
+  label: string
+  linkLabel: string
+  /** Already checked: a path on this site or an http(s) address, or empty. */
+  url: string
+}
+
+/** The box, from the theme's saved settings; null when it is off or the theme has no such setting. */
+export function registerTerms(values: Record<string, unknown> | null | undefined, termsPolicyUrl: string | null): RegisterTerms | null {
+  const v = values ?? {}
+  if (v.terms_on_register !== true && v.terms_on_register !== "true") return null
+  const text = (x: unknown, fallback: string) => (typeof x === "string" && x.trim() ? x.trim() : fallback)
+  const link = typeof v.cart_terms_link_url === "string" ? v.cart_terms_link_url.trim() : ""
+  const safe = /^https?:\/\//i.test(link) || /^\/(?!\/)/.test(link) ? link : ""
+  return { label: text(v.cart_terms_label, "I agree with the LINK"), linkLabel: text(v.cart_terms_link_label, "terms & conditions"), url: safe || termsPolicyUrl || "" }
+}
+
+function termsBox(t: RegisterTerms): string {
+  const link = t.url ? `<a class="sl-acc__link" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.linkLabel)}</a>` : esc(t.linkLabel)
+  const words = esc(t.label).split("LINK").join(link)
+  return `<label class="sl-acc__terms" for="sl-acc-terms" style="display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;font-size:.92em;line-height:1.45;cursor:pointer"><input id="sl-acc-terms" type="checkbox" required aria-required="true" style="margin-top:.2em;flex:none;width:18px;height:18px"><span>${words}</span></label>`
 }
 
 /** Sign in, the way every Storelib website does it: an email, then the six digit code sent to it. A new email makes the account. */
@@ -370,7 +404,7 @@ ${notice(v.notice)}
 <input type="hidden" name="return" value="${back}">${lang}
 <label class="sl-acc__label" for="sl-acc-email">${esc(w("email"))}</label>
 <input class="sl-acc__input" id="sl-acc-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required autofocus>
-<button class="${BUTTON_CLASS}" type="submit">${esc(w("acct_continue"))}</button>
+${v.register && v.terms ? termsBox(v.terms) : ""}<button class="${BUTTON_CLASS}" type="submit">${esc(w("acct_continue"))}</button>
 </form>
 <p class="sl-acc__note">${esc(v.register ? w("acct_have_account") : w("acct_new_here"))}</p>
 <p><a class="sl-acc__link" href="/checkout/track${v.root ? `?lang=${esc(langOfRoot(v.root))}` : ""}">${esc(w("acct_track_link"))}</a></p>`)

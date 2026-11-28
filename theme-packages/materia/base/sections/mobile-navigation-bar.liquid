@@ -306,9 +306,10 @@
   </mobile-navigation-bar>
   {%- if settings.mobile_nav_hide_on_scroll -%}
     <style>
-      mobile-navigation-bar[data-hide-on-scroll] { transition: transform .28s cubic-bezier(.2, .7, .2, 1); }
-      mobile-navigation-bar[data-hide-on-scroll][data-away] { transform: translate3d(0, calc(100% + 12px), 0); }
-      @media (prefers-reduced-motion: reduce) { mobile-navigation-bar[data-hide-on-scroll] { transition: none; } }
+      {%- comment -%} Weighed over mobile-navigation-bar.css, which holds the bar at rest with :is(#_, *) and !important. {%- endcomment -%}
+      mobile-navigation-bar[data-hide-on-scroll]:is(#_, *) { transition: transform .28s cubic-bezier(.2, .7, .2, 1) !important; }
+      mobile-navigation-bar[data-hide-on-scroll][data-away]:is(#_, *) { transform: translate3d(0, calc(100% + 12px), 0) !important; }
+      @media (prefers-reduced-motion: reduce) { mobile-navigation-bar[data-hide-on-scroll]:is(#_, *) { transition: none !important; } }
     </style>
     <script>
       (function () {

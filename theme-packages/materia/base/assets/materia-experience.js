@@ -361,9 +361,19 @@
   }
   const syncTermsBoxes = (scope = document) => scope.querySelectorAll?.('input[data-terms-box]').forEach(syncTermsBox);
   document.addEventListener('change', e => { if (e.target?.matches?.('input[data-terms-box]')) syncTermsBox(e.target); });
-  document.addEventListener('submit', e => {
-    const submitter = e.submitter;
-    if (submitter?.closest?.('[data-requires-terms][aria-disabled="true"]')) e.preventDefault();
+  // Held on the window, before any other listener (Storelib's own Buy it now
+  // catches the submit on the document): a product script that turns the
+  // button back on for an available variant still gets nothing through.
+  const held = node => node?.closest?.('[data-requires-terms][aria-disabled="true"]:not(#minicart *, #cart *)');
+  window.addEventListener('submit', e => {
+    if (!held(e.submitter)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  window.addEventListener('click', e => {
+    if (!held(e.target)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
   }, true);
   document.addEventListener('DOMContentLoaded', () => syncTermsBoxes());
   document.addEventListener('shopify:section:load', e => syncTermsBoxes(e.target || document));

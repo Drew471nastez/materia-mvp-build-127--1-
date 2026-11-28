@@ -58,7 +58,7 @@ import { ITEMS_PARAM_MAX, lineProperties, propertiesKey } from "@/lib/physical/c
 import { getMainDomain } from "@/lib/url-helpers"
 import { fixThemeCss } from "./css-fixes"
 import { fixThemeJs } from "./js-fixes"
-import { accountContent, addressesContent, downloadNotice, orderContent, signInContent, themeCustomer, themeSignInFields, type SiteAccount } from "./account"
+import { accountContent, addressesContent, downloadNotice, orderContent, registerTerms, signInContent, themeCustomer, themeSignInFields, type SiteAccount } from "./account"
 import { signInNotice } from "@/lib/website-builder/account-pages"
 import { accountNoticeIn, accountWord, wordedCustomer } from "@/lib/site-accounts/words"
 import { inLang } from "@/lib/site-accounts/lang-path"
@@ -759,7 +759,9 @@ function accountPage(site: SiteData, req: SiteRequest, path: string): Route {
     /* A theme's own form posts to /account/login; the site route sends it on to the code route with the page's language (app/api/site-theme/site). */
     const own = themeAccountTemplate(site, req, register ? "customers/register" : "customers/login", path, title, notice ? { customer_login: notice } : null)
     if (own) return own
-    return shell(site, req, path, title, signInContent({ step: "email", returnTo: back, notice, register, ...lang }), register ? "customers/register" : "customers/login")
+    /* The theme's terms box (Materia: Theme settings > GDPR and privacy > Show on the registration page), round 70. */
+    const terms = register ? registerTerms(site.theme.settingsValues as Record<string, unknown>, site.shop.policies?.some((p) => p.handle === "terms-of-service") ? inLang(root, "/policies/terms-of-service") : null) : null
+    return shell(site, req, path, title, signInContent({ step: "email", returnTo: back, notice, register, terms, ...lang }), register ? "customers/register" : "customers/login")
   }
   if (!customer || !shown) {
     const q = path === "/account" ? "" : `?return=${encodeURIComponent(path)}`

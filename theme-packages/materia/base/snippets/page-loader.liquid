@@ -36,23 +36,38 @@
   (function () {
     var el = document.querySelector('[data-page-loader]');
     if (!el) return;
-    var timer = 0;
-    function off() { clearTimeout(timer); timer = 0; el.removeAttribute('data-on'); el.hidden = true; }
+    var timer = 0, cap = 0;
+    function off() { clearTimeout(timer); clearTimeout(cap); timer = 0; el.removeAttribute('data-on'); el.hidden = true; }
     function soon() {
       clearTimeout(timer);
+      clearTimeout(cap);
       timer = setTimeout(function () { el.hidden = false; requestAnimationFrame(function () { el.setAttribute('data-on', ''); }); }, 350);
+      /* A navigation the browser gave up on (stopped, or answered with a file) never leaves it showing. */
+      cap = setTimeout(off, 12000);
     }
-    document.addEventListener('click', function (e) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      var a = e.target.closest && e.target.closest('a[href]');
-      if (!a || a.target && a.target !== '_self' || a.hasAttribute('download')) return;
-      var url;
-      try { url = new URL(a.href, location.href); } catch (err) { return; }
-      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
-      if (url.pathname === location.pathname && url.search === location.search) return;
-      /* A script that takes over the click (a drawer, a quick view) cancels it after this listener: checked once more before showing. */
-      setTimeout(function () { if (!e.defaultPrevented) soon(); }, 0);
-    });
+    /* Where the browser says so (the Navigation API): every move to another page, a link, a form or a
+       theme's own page fade that sets location afterwards, and never a download or a jump within the page. */
+    if (window.navigation && typeof navigation.addEventListener === 'function') {
+      navigation.addEventListener('navigate', function (e) {
+        if (e.hashChange || e.downloadRequest || !e.destination || e.destination.sameDocument) return;
+        var url;
+        try { url = new URL(e.destination.url); } catch (err) { return; }
+        if (url.origin !== location.origin) return;
+        soon();
+      });
+    } else {
+      document.addEventListener('click', function (e) {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || a.target && a.target !== '_self' || a.hasAttribute('download')) return;
+        var url;
+        try { url = new URL(a.href, location.href); } catch (err) { return; }
+        if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+        if (url.pathname === location.pathname && url.search === location.search) return;
+        /* A script that takes the click over (a drawer, a quick view) cancels it after this listener: looked at once more. */
+        setTimeout(function () { if (!e.defaultPrevented) soon(); }, 0);
+      });
+    }
     addEventListener('pageshow', off);
     addEventListener('pagehide', off);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') off(); });

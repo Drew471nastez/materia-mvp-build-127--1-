@@ -36,6 +36,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const TEMPLATE = process.env.TEMPLATE ?? "clothing"
 const SAME = (process.env.SAME ?? "creator,clothing,rail,newleaf,authorbook").split(",").filter(Boolean)
 const OLD = process.env.OLD ?? ""
+/* CHECKS=terms,loader: only the checks whose name holds one of these words. */
+const CHECKS = process.env.CHECKS ? process.env.CHECKS.split(",") : null
+const wanted = (name: string) => !CHECKS || CHECKS.some((w) => name.includes(w))
 type V = Record<string, unknown>
 type Row = { setting: string; where: string; before: unknown; after: unknown; ok: boolean; note?: string }
 const rows: Row[] = []
@@ -85,7 +88,8 @@ async function open(browser: Browser, url: string, width = 1280, opts: { reduced
   if (opts.delayPath) {
     await page.setRequestInterception(true)
     page.on("request", (req) => {
-      if (req.isNavigationRequest() && req.url() !== url && opts.delayPath!.test(new URL(req.url()).pathname)) { setTimeout(() => void req.continue().catch(() => {}), 2500); return }
+      /* Every request for it, the browser's own prefetch on hover included: the page is slow, however it is asked for. */
+      if (req.url() !== url && opts.delayPath!.test(new URL(req.url()).pathname)) { setTimeout(() => void req.continue().catch(() => {}), 2500); return }
       void req.continue().catch(() => {})
     })
   }
@@ -122,10 +126,15 @@ async function settingsChecks(browser: Browser) {
   console.log(`\n${TEMPLATE}: each setting, live and canvas`)
   const style = (sel: string, prop: string) => (page: Page) => page.evaluate((s, p) => { const el = document.querySelector(s); return el ? getComputedStyle(el).getPropertyValue(p) : null }, sel, prop)
   const rootVar = (name: string) => (page: Page) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name)
-  const pair = async (setting: string, path: string, change: V | ((v: V) => V), read: (page: Page) => Promise<unknown>, want: (before: unknown, after: unknown) => boolean, o: Opts = {}) => {
+  /* The mobile navigation bar is on in Fitness only (every other template switched it off). */
+  const fitness = await importTemplate("materia/fitness")
+  const pair = async (setting: string, path: string, change: V | ((v: V) => V), read: (page: Page) => Promise<unknown>, want: (before: unknown, after: unknown) => boolean, o: Opts & { template?: string } = {}) => {
+    if (!wanted(setting)) return
+    const t = o.template ?? TEMPLATE
+    const from = t === "fitness" ? fitness : imp
     for (const design of [false, true]) {
-      const before = await measure(browser, imp, TEMPLATE, {}, path, read, { ...o, design })
-      const after = await measure(browser, imp, TEMPLATE, change, path, read, { ...o, design })
+      const before = await measure(browser, from, t, {}, path, read, { ...o, design })
+      const after = await measure(browser, from, t, change, path, read, { ...o, design })
       record(setting, design ? "canvas" : "live", before, after, want(before, after))
     }
   }
@@ -161,21 +170,34 @@ async function settingsChecks(browser: Browser) {
   await pair("wishlist_provider = none", "/collections/all", { wishlist_provider: "none" }, (page) => page.evaluate(() => [...document.querySelectorAll("button-wishlist, .product-item__button-wishlist, .header__wishlist")].filter((e) => (e as HTMLElement).getClientRects().length > 0).length), (a, b) => Number(a) > 0 && b === 0)
 
   /* GDPR > terms on the product page: Buy it now waits for the box. */
-  await pair("terms_on_product", "/products/{product}", { terms_on_product: true }, (page) => page.evaluate(async () => {
-    const box = document.querySelector<HTMLInputElement>("input[data-terms-box]")
-    const area = box && document.getElementById(box.getAttribute("aria-controls") || "")
-    if (!box || !area) return { box: !!box, area: !!area }
-    const held = area.getAttribute("aria-disabled")
-    const btn = area.querySelector("button") as HTMLButtonElement | null
-    const before = btn ? btn.disabled : null
-    box.click()
-    await new Promise((r) => setTimeout(r, 50))
-    return { held, before, after: btn ? btn.disabled : null, open: area.getAttribute("aria-disabled") }
-  }), (_a, b) => { const v = (b ?? {}) as V; return v.held === "true" && v.open === "false" && (v.before === null || (v.before === true && v.after === false)) })
-  await pair("terms_on_register", "/account/register", { terms_on_register: true }, (page) => page.evaluate(() => { const box = document.querySelector<HTMLInputElement>("form input[type=checkbox][required].cart-terms__input"); return box ? { required: box.required, named: box.name || null, valid: box.form?.checkValidity() ?? null } : null }), (_a, b) => !!b && (b as V).required === true && (b as V).named === null && (b as V).valid === false)
+  /* GDPR > terms on the product page: while the box is not ticked, Buy it now sends nothing (no add, no checkout); ticked, it does. */
+  if (wanted("terms_on_product")) for (const design of [false]) {
+    const built = siteWith(imp, TEMPLATE, { terms_on_product: true }, { design })
+    const { base, server } = await serve(built, join("scripts", "theme-templates", "products", TEMPLATE))
+    const page = await open(browser, base + `/products/${built.site.products[0]?.settings.slug}`)
+    const sent: string[] = []
+    page.on("request", (r) => { const u = new URL(r.url()); if (/^\/(cart\/add|checkout|cart$)/.test(u.pathname) || r.method() === "POST") sent.push(`${r.method()} ${u.pathname}`) })
+    const state = await page.evaluate(() => {
+      const box = document.querySelector<HTMLInputElement>("input[data-terms-box]")
+      const area = box && document.getElementById(box.getAttribute("aria-controls") || "")
+      return area ? { held: area.getAttribute("aria-disabled"), pointer: getComputedStyle(area.querySelector("button") ?? area).pointerEvents } : null
+    })
+    await page.evaluate(() => document.querySelector<HTMLElement>("[data-requires-terms='product'] button")?.click())
+    await sleep(900)
+    const whileHeld = sent.length
+    await page.evaluate(() => document.querySelector<HTMLInputElement>("input[data-terms-box]")?.click())
+    await sleep(100)
+    const opened = await page.evaluate(() => document.querySelector("[data-requires-terms='product']")?.getAttribute("aria-disabled"))
+    await page.evaluate(() => document.querySelector<HTMLElement>("[data-requires-terms='product'] button")?.click()).catch(() => {})
+    await sleep(1200)
+    record("terms_on_product", "live", { ...state, whileHeld },  { opened, sent: sent.slice(whileHeld) }, state?.held === "true" && state.pointer === "none" && whileHeld === 0 && opened === "false" && sent.length > whileHeld, "held: nothing sent; ticked: Buy it now goes")
+    await page.close().catch(() => {})
+    server.close()
+  }
+  await pair("terms_on_register", "/account/register", { terms_on_register: true }, (page) => page.evaluate(() => { const box = document.querySelector<HTMLInputElement>("#sl-acc-terms, form input[type=checkbox][required].cart-terms__input"); return box ? { required: box.required, named: box.name || null, valid: box.form?.checkValidity() ?? null } : null }), (_a, b) => !!b && (b as V).required === true && (b as V).named === null && (b as V).valid === false)
 
   /* Mobile navigation */
-  await pair("mobile_nav_hide_on_product", "/products/{product}", { mobile_nav_hide_on_product: true }, (page) => page.evaluate(() => document.querySelectorAll("mobile-navigation-bar").length), (a, b) => Number(a) > 0 && b === 0, { width: 390 })
+  await pair("mobile_nav_hide_on_product", "/products/{product}", { mobile_nav_hide_on_product: true }, (page) => page.evaluate(() => document.querySelectorAll("mobile-navigation-bar").length), (a, b) => Number(a) > 0 && b === 0, { width: 390, template: "fitness" })
   const scrollHide = (page: Page) => page.evaluate(async () => {
     const bar = document.querySelector("mobile-navigation-bar")
     if (!bar) return null
@@ -188,7 +210,7 @@ async function settingsChecks(browser: Browser) {
     await new Promise((r) => setTimeout(r, 450))
     return [down, Math.round(t())]
   })
-  await pair("mobile_nav_hide_on_scroll", "/", { mobile_nav_hide_on_scroll: true }, scrollHide, (_a, b) => Array.isArray(b) && b[0] > 20 && b[1] === 0, { width: 390 })
+  await pair("mobile_nav_hide_on_scroll", "/", { mobile_nav_hide_on_scroll: true }, scrollHide, (_a, b) => Array.isArray(b) && b[0] > 20 && b[1] === 0, { width: 390, template: "fitness" })
 
   /* Animations > Play animations while editing */
   const motion = (page: Page) => page.evaluate(async () => {
@@ -197,7 +219,7 @@ async function settingsChecks(browser: Browser) {
     for (let y = 0; y <= 2400; y += 300) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)) }
     return { off: document.documentElement.classList.contains("mt-motion-off"), reveals: seen.length }
   })
-  {
+  if (wanted("animations_in_editor")) {
     const on = { scroll_animation: "fade_up" }
     const off = { scroll_animation: "fade_up", animations_in_editor: false }
     const l0 = await measure(browser, imp, TEMPLATE, on, "/", motion)
@@ -219,6 +241,7 @@ async function settingsChecks(browser: Browser) {
     return seen.length ? [seen.length, Math.min(...seen), Math.max(...seen)] : [0]
   })
   for (const [name, sign] of [["fade_left", -1], ["fade_right", 1]] as const) {
+    if (!wanted(name)) continue
     const live = await measure(browser, imp, TEMPLATE, { scroll_animation: name }, "/", side)
     const far = Math.abs(live[1]) > Math.abs(live[2] ?? 0) ? live[1] : live[2]
     record(`scroll_animation = ${name}`, "live", "-", live, live[0] > 0 && Math.sign(far ?? 0) === sign && Math.abs(live[1]) <= 12 && Math.abs(live[2] ?? 0) <= 12, "parts start at most 12px from that side")
@@ -226,18 +249,35 @@ async function settingsChecks(browser: Browser) {
     record(`scroll_animation = ${name}, reduced`, "live", "-", reduced, reduced[0] === 0, "reduced motion: nothing moves")
   }
   /* Animations > Loading indicator: only while a slow page is on its way. */
-  {
+  if (wanted("page_loader")) {
     const built = siteWith(imp, TEMPLATE, { page_loader_enable: true, loading_size: 48, loading_color: "#ff0066" })
     const { base, server } = await serve(built, join("scripts", "theme-templates", "products", TEMPLATE))
     const page = await open(browser, base + "/", 1280, { delayPath: /^\/pages\/zz-slow/ })
     const before = await page.evaluate(() => { const el = document.querySelector<HTMLElement>("[data-page-loader]"); return el ? { hidden: el.hidden } : null })
-    await page.evaluate(() => { const a = document.createElement("a"); a.href = "/pages/zz-slow"; a.textContent = "go"; a.id = "zz-go"; a.style.cssText = "position:fixed;top:0;left:0;z-index:2147483647;padding:20px;background:#fff"; document.body.append(a) })
-    await page.click("#zz-go").catch(() => {})
-    await sleep(150)
-    const early = await page.evaluate(() => document.querySelector("[data-page-loader]")?.hasAttribute("data-on") ?? null).catch(() => null)
-    await sleep(700)
-    const shown = await page.evaluate(() => { const el = document.querySelector<HTMLElement>("[data-page-loader]"); const ring = el?.querySelector(".mt-page-loader__ring"); return el ? { on: el.hasAttribute("data-on"), opacity: getComputedStyle(el).opacity, size: ring ? getComputedStyle(ring).width : null, color: ring ? getComputedStyle(ring).borderTopColor : null } : null }).catch(() => null)
-    record("page_loader_enable", "live", { before, early }, shown, !!before && before.hidden === true && early === false && !!shown && shown.on === true && shown.size === "48px" && shown.color === "rgb(255, 0, 102)", "hidden on arrival and for 350ms, then the ring")
+    /* A link pressed without a hover first (a hover lets the browser fetch the page ahead, and then it
+       arrives at once and nothing needs showing). While the old page waits for the new one the
+       browser takes no questions, so the old page says what it showed on its console. */
+    const said: string[] = []
+    page.on("console", (m) => { if (m.text().startsWith("zz-loader ")) said.push(m.text().slice(10)) })
+    await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>("[data-page-loader]")!
+      const ring = el.querySelector(".mt-page-loader__ring")
+      let t0 = 0
+      new MutationObserver(() => {
+        if (!el.hasAttribute("data-on")) return
+        const note = () => { console.log("zz-loader " + JSON.stringify({ at: Math.round(performance.now() - t0), size: ring ? getComputedStyle(ring).width : null, color: ring ? getComputedStyle(ring).borderTopColor : null, opacity: getComputedStyle(el).opacity })) }
+        note()
+        setTimeout(note, 300)
+      }).observe(el, { attributes: true })
+      const a = document.createElement("a"); a.href = "/pages/zz-slow"; a.textContent = "go"; document.body.append(a)
+      setTimeout(() => { t0 = performance.now(); a.click() }, 0)
+    })
+    await page.waitForNavigation({ timeout: 15000 }).catch(() => {})
+    await sleep(300)
+    const shown = (() => { try { return JSON.parse(said[said.length - 1] ?? "") as { at: number; size: string; color: string; opacity: string } } catch { return null } })()
+    const first = (() => { try { return JSON.parse(said[0] ?? "") as { at: number } } catch { return null } })()
+    const early = first ? first.at < 340 : null
+    record("page_loader_enable", "live", { before }, shown, !!before && before.hidden === true && early === false && !!shown && shown.size === "48px" && shown.color === "rgb(255, 0, 102)", "hidden on arrival; shown 350ms into a slow page change, in its size and colour")
     await page.close()
     server.close()
     const canvas = await measure(browser, imp, TEMPLATE, { page_loader_enable: true }, "/", (p) => p.evaluate(() => document.querySelectorAll("[data-page-loader]").length), { design: true })
@@ -245,8 +285,8 @@ async function settingsChecks(browser: Browser) {
   }
 
   /* Integrations > Google Maps API key, with a map section that has an address. */
-  {
-    const mapType = Object.keys(imp.files).map((f) => f.match(/sections\/([^/]*google-map)\.liquid$/)?.[1]).find(Boolean)
+  if (wanted("google_maps")) {
+    const mapType = Object.keys(imp.files).map((f) => f.match(/sections\/([^/]*google-map)\.(?:liquid|storelib)$/)?.[1]).find(Boolean)
     if (mapType) {
       const extra = [{ id: "zz-map", type: mapType, settings: { map_address: "10 Downing Street, London" } }]
       const src = (p: Page) => p.evaluate(() => document.querySelector<HTMLIFrameElement>("[data-ct-map] iframe")?.getAttribute("src") ?? null)
@@ -257,7 +297,7 @@ async function settingsChecks(browser: Browser) {
   }
 
   /* GDPR > cookie banner: the Customer Privacy API, the cookie and the region. */
-  {
+  if (wanted("cookie")) {
     const read = async (page: Page, click: boolean) => page.evaluate(async (c) => {
       await new Promise((r) => setTimeout(r, 1500))
       const el = document.querySelector("cookie-consent")
