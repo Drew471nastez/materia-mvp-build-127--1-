@@ -57,13 +57,14 @@ function main() {
   check("  and prints it on the slider only when it is on", section.includes(`{% if st.intro_reveal %} data-bam-intro="true"{% endif %}`))
   const css = read(join(BASE, "snippets", "media-ba-compare-style.liquid"))
   check("the handle moves by transform, not by left", /transform: translate3d\(calc\(var\(--bam-pos, 50%\) - 50%\), 0, 0\)/.test(css) && !/left: var\(--bam-pos/.test(css))
+  check("  --bam-pos is a registered percentage, so it can be animated and the clip and handle share each frame", /@property --bam-pos \{ syntax: '<percentage>'; inherits: true; initial-value: 50%; \}/.test(css))
   check("  and lets the picture take the pointer (the box listens)", /\.bam-compare__handle \{[^}]*pointer-events: none/.test(css))
   for (const f of ["before-after-media-runtime.js", "media-live-before-after.js"]) {
     const js = read(join(BASE, "assets", f))
-    check(`${f}: the sweep animates clip-path and transform only`, /layer\.animate\(frames\(p => \(\{clipPath:/.test(js) && /handle\.animate\(frames\(p => \(\{transform:/.test(js) && !/animate\([^)]*(left|width|margin)/.test(js))
+    check(`${f}: the sweep animates the one registered value the clip and the handle read`, /box\.animate\(frames\(p => \(\{'--bam-pos': p \+ '%'\}\)\)/.test(js) && !/animate\([^)]*(left|width|margin)/.test(js) && /window\.CSSPropertyRule/.test(js))
     check(`  it never plays for reduced motion`, /prefers-reduced-motion: reduce/.test(js))
     check(`  it waits until half the picture is in view and both pictures are decoded`, /intersectionRatio >= \.5/.test(js) && /img\.decode/.test(js))
-    check(`  a pointer or a key stops it where it is`, (js.match(/stopIntro\(state\);\n\s+if \(e\.button > 0/g) ?? []).length === 1 && /on\(handle, 'keydown', e => \{\n\s+stopIntro\(state\);/.test(js) && /DOMMatrixReadOnly\(m\)\.m41/.test(js))
+    check(`  a pointer or a key stops it where it is`, (js.match(/stopIntro\(state\);\n\s+if \(e\.button > 0/g) ?? []).length === 1 && /on\(handle, 'keydown', e => \{\n\s+stopIntro\(state\);/.test(js) && /getPropertyValue\('--bam-pos'\)/.test(js))
     check(`  it plays once (a set of sections that have played)`, /played\.has\(key\)/.test(js) && /played\.add\(key\)/.test(js))
   }
   const live = read(join(BASE, "assets", "media-live-before-after.js"))

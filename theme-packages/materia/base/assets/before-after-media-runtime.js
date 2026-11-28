@@ -25,30 +25,30 @@
      "Sweep the divider when the page opens"): once per section per page
      view, when at least half the picture is in view, both pictures are
      decoded and the page has a quiet moment, the divider eases most of the way to one side, across to the
-     other and back to where it started. It runs as Web Animations on the
-     before layer's clip-path and the handle's transform, so the browser
-     plays it off the script's frames; --bam-pos stays where it was. A
-     pointer or a key on the slider stops it where it is (read back from the
-     handle) and the drag carries on from there; visitors who reduce motion
-     never see it. */
+     other and back to where it started. It is one Web Animation of the
+     registered --bam-pos on the slider (media-ba-compare-style), the value
+     the before layer's clip-path and the handle's transform both read, so
+     the two stay on the same frame and nothing is laid out. A pointer or a
+     key on the slider stops it where it is (read back from the animated
+     value) and the drag carries on from there; visitors who reduce motion,
+     and browsers that cannot animate a registered property, never see it. */
   const SINE = 'cubic-bezier(.37, 0, .63, 1)';
   function stopIntro(state) {
     const run = state.intro;
     if (!run) return;
     state.intro = null;
     run.io?.disconnect(); clearTimeout(run.wait);
-    if (run.anims.length && run.anims[0].playState === 'running') {
-      const box = state.box, handle = state.handle, w = box?.getBoundingClientRect().width, m = handle && getComputedStyle(handle).transform;
-      const x = m && m !== 'none' ? new DOMMatrixReadOnly(m).m41 : 0;
-      if (w) { state.pos = clamp(50 + x / w * 100); position(state, true); }
+    if (run.anims.length && run.anims[0].playState === 'running' && state.box) {
+      const now = parseFloat(getComputedStyle(state.box).getPropertyValue('--bam-pos'));
+      if (Number.isFinite(now)) { state.pos = clamp(now); position(state, true); }
     }
     for (const a of run.anims) a.cancel();
     state.box?.classList.remove('is-intro');
   }
   function intro(state, key) {
-    const box = state.box, layer = box?.querySelector('.bam-compare__before'), handle = state.handle;
-    if (!box || !layer || !handle || box.dataset.bamIntro !== 'true' || state.intro || played.has(key)) return;
-    if (!window.IntersectionObserver || !box.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = state.box;
+    if (!box || box.dataset.bamIntro !== 'true' || state.intro || played.has(key)) return;
+    if (!window.IntersectionObserver || !box.animate || !window.CSSPropertyRule || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const run = state.intro = {wait: 0, io: null, anims: []};
     const decoded = () => Promise.all([...box.querySelectorAll('img')].map(img => img.decode ? img.decode().catch(() => {}) : null));
     run.io = new IntersectionObserver(entries => {
@@ -63,10 +63,7 @@
       box.classList.add('is-intro');
       const home = state.pos, far = home <= 50 ? 86 : 14, near = 100 - far, stops = [[home, 0], [far, 700 / 2700], [near, 1850 / 2700], [home, 1]];
       const frames = f => stops.map(([p, offset]) => ({offset, easing: SINE, ...f(p)}));
-      run.anims = [
-        layer.animate(frames(p => ({clipPath: 'inset(0 ' + (100 - p) + '% 0 0)'})), {duration: 2700}),
-        handle.animate(frames(p => ({transform: 'translate3d(' + (p - 50) + '%, 0, 0)'})), {duration: 2700}),
-      ];
+      run.anims = [box.animate(frames(p => ({'--bam-pos': p + '%'})), {duration: 2700})];
       run.anims[0].onfinish = () => { if (state.intro === run) stopIntro(state); };
     }
   }

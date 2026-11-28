@@ -11,6 +11,8 @@
   {% render 'media-ba-compare-style', sid: section.id %}
 {%- enddoc -%}
 <style>
+  {%- comment -%} Registered so the opening sweep (round 70) can animate the one value both the clip and the handle read, keeping them on the same frame. {%- endcomment %}
+  @property --bam-pos { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
   #shopify-section-{{ sid }} .bam-compare {
     position: relative;
     width: 100%;
