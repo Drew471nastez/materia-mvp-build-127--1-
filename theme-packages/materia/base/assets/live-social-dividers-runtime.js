@@ -9,9 +9,11 @@
   function init(root) {
     if (seen.has(root)) return; seen.add(root);
     const vids = () => [...root.querySelectorAll('video[data-ssg-video]')];
-    const sync = () => { for (const v of vids()) { const go = !reduced.matches && v.__sdOn && !document.hidden; if (go && v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else if (!go && !v.paused) v.pause(); } };
+    let io = null;
+    /* Round 70: a grid the builder drew again is gone from the page; its listeners go with it instead of adding up. */
+    const sync = () => { if (!root.isConnected) { reduced.removeEventListener('change', sync); document.removeEventListener('visibilitychange', sync); if (io) io.disconnect(); return; } for (const v of vids()) { const go = !reduced.matches && v.__sdOn && !document.hidden; if (go && v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else if (!go && !v.paused) v.pause(); } };
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => { for (const e of es) e.target.__sdOn = e.isIntersecting; sync(); }, {threshold: 0.15});
+      io = new IntersectionObserver(es => { for (const e of es) e.target.__sdOn = e.isIntersecting; sync(); }, {threshold: 0.15});
       for (const v of vids()) io.observe(v);
     }
     reduced.addEventListener('change', sync); document.addEventListener('visibilitychange', sync);

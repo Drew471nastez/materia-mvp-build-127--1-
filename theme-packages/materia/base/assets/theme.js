@@ -9968,9 +9968,34 @@ class SlideWithThumbs extends HTMLElement {
   }
 
   connectedCallback() {
+    // Stopped when it left the page (below) and put back: built again.
+    if (this._stopped) {
+      this._stopped = false;
+      this.init();
+      return;
+    }
     if (!this._startOnConnect || this.globalSlide) return;
     this._startOnConnect = false;
     this.init();
+  }
+
+  // Round 70: a gallery the builder draws again is a new element, and the old
+  // one kept both its Swipers, each with eleven document and window listeners
+  // (measured: a featured product drawn again five times left five galleries
+  // listening). Stopped here, a frame later, so one that is only moved keeps
+  // its slides.
+  disconnectedCallback() {
+    requestAnimationFrame(() => {
+      if (this.isConnected) return;
+      for (const key of ["thumbnailSlide", "globalSlide"]) {
+        const slider = this[key];
+        if (slider && !slider.destroyed) {
+          try { slider.destroy(true, false); } catch (e) {}
+        }
+        this[key] = null;
+      }
+      this._stopped = true;
+    });
   }
 
   ensureStarted() {

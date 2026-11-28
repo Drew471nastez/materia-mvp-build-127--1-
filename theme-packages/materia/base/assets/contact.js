@@ -1,4 +1,7 @@
 /* Materia Themes. Developed By Materia Themes. */
+/* Round 70: in a block of its own. main-product.js declares the same class at the top level, and two classic
+   scripts declaring one name stop the second at once (a contact section on a product page). */
+{
 class ProductAddons extends PopupBase {
   constructor() {
     super();
@@ -20,4 +23,5 @@ class ProductAddons extends PopupBase {
     );
   }
 }
-customElements.define("product-addons", ProductAddons);
+if (!customElements.get("product-addons")) customElements.define("product-addons", ProductAddons);
+}

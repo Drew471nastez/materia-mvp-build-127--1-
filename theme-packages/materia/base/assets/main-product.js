@@ -1038,7 +1038,8 @@ class ProductAddons extends PopupBase {
     );
   }
 }
-customElements.define("product-addons", ProductAddons);
+/* Also defined by contact.js; the define throwing here stopped swatch-dropdown and the bundles below from being defined. */
+if (!customElements.get("product-addons")) customElements.define("product-addons", ProductAddons);
 
 class SwatchDropdown extends HTMLElement {
   constructor() {
