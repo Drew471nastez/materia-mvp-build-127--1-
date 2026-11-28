@@ -167,7 +167,8 @@
     unless ph_head contains 'xmlns='
       assign ph_head = ph_head | append: ' xmlns="http://www.w3.org/2000/svg"'
     endunless
-    assign ph_out = ph_head | append: ' fill="' | append: ph_rgb | append: '" fill-opacity=".35"><rect x="-50%" y="-50%" width="200%" height="200%" fill="' | append: ph_ground | append: '" fill-opacity="1"/><g>' | append: ph_body | replace: '</svg>', '</g></svg>'
+    # Round 71: `color` too, so a drawing in currentColor (the engine's) takes the ink: in an <img> it was black, invisible on a dark theme.
+    assign ph_out = ph_head | append: ' fill="' | append: ph_rgb | append: '" fill-opacity=".35" color="' | append: ph_rgb | append: '"><rect x="-50%" y="-50%" width="200%" height="200%" fill="' | append: ph_ground | append: '" fill-opacity="1"/><g>' | append: ph_body | replace: '</svg>', '</g></svg>'
     assign ph_out = ph_out | url_encode | replace: '+', '%20' | replace: '%2F', '/' | replace: '%3D', '=' | replace: '%3A', ':' | replace: '%2C', ','
     echo 'data:image/svg+xml,' | append: ph_out
   -%}
