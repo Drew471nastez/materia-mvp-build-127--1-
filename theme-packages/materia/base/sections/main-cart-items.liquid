@@ -1353,22 +1353,12 @@
                         <div class="cart__ctas mt-25 pt-25 border-top">
                           {%- if theme_st.cart_page_enable_cart_terms -%}
                             {%- liquid
-                              assign terms_link_url = theme_st.cart_page_cart_terms_link_url
-                              if terms_link_url == blank and shop.terms_of_service.url != blank
-                                assign terms_link_url = shop.terms_of_service.url
-                              endif
-                              assign terms_link_label = theme_st.cart_page_cart_terms_link_label | default: 'terms & conditions'
-                              assign terms_label = theme_st.cart_page_cart_terms_label
-                              if terms_label == blank
-                                assign terms_label = 'I agree with the LINK'
-                              endif
-                              assign terms_label_html = terms_label | escape
-                              if terms_link_url != blank
-                                assign terms_link_html = '<a href="' | append: terms_link_url | append: '" class="underline" target="_blank" rel="noopener">' | append: terms_link_label | append: '</a>'
-                              else
-                                assign terms_link_html = terms_link_label
-                              endif
-                              assign terms_label_html = terms_label_html | replace: 'LINK', terms_link_html
+                              comment
+                                The shared text (Theme settings > GDPR and privacy), or this page's own older one (snippets/terms-text).
+                              endcomment
+                              capture terms_label_html
+                                render 'terms-text', label: theme_st.cart_page_cart_terms_label, link_label: theme_st.cart_page_cart_terms_link_label, link_url: theme_st.cart_page_cart_terms_link_url
+                              endcapture
                             -%}
                             <cart-terms class="cart-terms block mb-15">
                               <label class="cart-terms__field flex align-start gap-10 pointer">
@@ -1676,22 +1666,12 @@
                   <div class="cart__ctas mt-25 pt-25 border-top">
                     {%- if theme_st.cart_page_enable_cart_terms -%}
                       {%- liquid
-                        assign terms_link_url = theme_st.cart_page_cart_terms_link_url
-                        if terms_link_url == blank and shop.terms_of_service.url != blank
-                          assign terms_link_url = shop.terms_of_service.url
-                        endif
-                        assign terms_link_label = theme_st.cart_page_cart_terms_link_label | default: 'terms & conditions'
-                        assign terms_label = theme_st.cart_page_cart_terms_label
-                        if terms_label == blank
-                          assign terms_label = 'I agree with the LINK'
-                        endif
-                        assign terms_label_html = terms_label | escape
-                        if terms_link_url != blank
-                          assign terms_link_html = '<a href="' | append: terms_link_url | append: '" class="underline" target="_blank" rel="noopener">' | append: terms_link_label | append: '</a>'
-                        else
-                          assign terms_link_html = terms_link_label
-                        endif
-                        assign terms_label_html = terms_label_html | replace: 'LINK', terms_link_html
+                        comment
+                          The shared text (Theme settings > GDPR and privacy), or this page's own older one (snippets/terms-text).
+                        endcomment
+                        capture terms_label_html
+                          render 'terms-text', label: theme_st.cart_page_cart_terms_label, link_label: theme_st.cart_page_cart_terms_link_label, link_url: theme_st.cart_page_cart_terms_link_url
+                        endcapture
                       -%}
                       <cart-terms class="cart-terms block mb-15">
                         <label class="cart-terms__field flex align-start gap-10 pointer">

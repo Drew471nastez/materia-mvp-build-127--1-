@@ -345,6 +345,40 @@
   document.addEventListener('change', e => {
     if (e.target?.matches?.('#cart-terms-agree-drawer, #cart-terms-agree')) syncTerms();
   });
+  // A terms box that names what it holds back (aria-controls): the product
+  // page's Buy it now (round 70, snippets/buy-buttons) and the registration
+  // form. Until it is ticked the area is aria-disabled and every button in it
+  // disabled, so neither a tap nor a key press gets through.
+  function syncTermsBox(box) {
+    const area = box && document.getElementById(box.getAttribute('aria-controls') || '');
+    if (!area) return;
+    const agreed = Boolean(box.checked);
+    area.setAttribute('aria-disabled', agreed ? 'false' : 'true');
+    for (const b of area.querySelectorAll('button, input[type="submit"]')) {
+      if (!agreed) { if (!b.disabled) { b.disabled = true; b.dataset.termsHeld = '1'; } }
+      else if (b.dataset.termsHeld) { b.disabled = false; delete b.dataset.termsHeld; }
+    }
+  }
+  const syncTermsBoxes = (scope = document) => scope.querySelectorAll?.('input[data-terms-box]').forEach(syncTermsBox);
+  document.addEventListener('change', e => { if (e.target?.matches?.('input[data-terms-box]')) syncTermsBox(e.target); });
+  // Held on the window, before any other listener (Storelib's own Buy it now
+  // catches the submit on the document): a product script that turns the
+  // button back on for an available variant still gets nothing through.
+  const held = node => node?.closest?.('[data-requires-terms][aria-disabled="true"]:not(#minicart *, #cart *)');
+  window.addEventListener('submit', e => {
+    if (!held(e.submitter)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  window.addEventListener('click', e => {
+    if (!held(e.target)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('DOMContentLoaded', () => syncTermsBoxes());
+  document.addEventListener('shopify:section:load', e => syncTermsBoxes(e.target || document));
+  document.addEventListener('variant:changed', () => setTimeout(syncTermsBoxes, 0));
+  if (document.readyState !== 'loading') syncTermsBoxes();
   document.addEventListener('click', e => {
     const action = e.target.closest?.('a[data-requires-terms]');
     if (action && action.getAttribute('aria-disabled') === 'true') e.preventDefault();

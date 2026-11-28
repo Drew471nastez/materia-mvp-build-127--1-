@@ -1073,9 +1073,9 @@ footer .localization-flags{
 }
 .success,
 .message-success {
-  --color-success: #137f24;
-  --border-color-success: #b4deb0;
-  --background-success: #dcf0d8;
+  --color-success: var(--status-success, #137f24);
+  --border-color-success: var(--status-success-border, #b4deb0);
+  --background-success: var(--status-success-bg, #dcf0d8);
   --color-link: var(--color-success);
   margin-bottom: 2rem;
   color: var(--color-success);
@@ -1092,9 +1092,9 @@ footer .localization-flags{
 .error,
 .message-error,
 .dmp_error-message {
-  --color-error: #d0473e;
-  --border-color-error: #eabdbd;
-  --background-error: #fadfdf;
+  --color-error: var(--status-error, #d0473e);
+  --border-color-error: var(--status-error-border, #eabdbd);
+  --background-error: var(--status-error-bg, #fadfdf);
   --color-link: var(--color-error);
   padding: 11px 2rem;
   background: var(--background-error);
@@ -1130,6 +1130,14 @@ footer .localization-flags{
   border-radius: 5px;
   line-height: 1.5;
   font-size: var(--body-font-size);
+}
+/* Colour schemes > Warning (round 70): the scheme's colour when it sets one, the same amber otherwise. */
+.warning {
+  color: var(--status-warning, #907341);
+  --color-link: var(--status-warning, #907341);
+  --btn-link-color: var(--status-warning, #907341);
+  border-color: var(--status-warning-border, #e9d7b8);
+  background: var(--status-warning-bg, #faf0df);
 }
 :is(.message-info, .message-success, .message-error) a {
   color: currentColor;

@@ -102,8 +102,11 @@
   const paint = (el, from) => {
     const cs = from && from.isConnected ? getComputedStyle(from) : null;
     const pick = name => (cs && cs.getPropertyValue(name).trim()) || '';
-    el.style.setProperty('--mt-toast-bg', pick('--color-heading') || '#111111');
-    el.style.setProperty('--mt-toast-text', pick('--color-background') || '#ffffff');
+    // Colour schemes > Notification (round 70): the scheme's own when it sets one, from the form's scheme or the page's.
+    const root = getComputedStyle(document.documentElement);
+    const own = name => pick(name) || root.getPropertyValue(name).trim();
+    el.style.setProperty('--mt-toast-bg', own('--notification-bg') || pick('--color-heading') || '#111111');
+    el.style.setProperty('--mt-toast-text', own('--notification-text') || pick('--color-background') || '#ffffff');
   };
   const navOffset = () => {
     const nav = document.querySelector('mobile-navigation-bar');

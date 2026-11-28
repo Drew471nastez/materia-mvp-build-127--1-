@@ -1,0 +1,166 @@
+{%- comment -%}
+  Round 70: the theme settings added to Colour schemes, Typography and Layout
+  and spacing, written as CSS inside the head's {% style %} (layout/theme).
+  Drawn after every other rule there, so a colour a scheme sets wins over the
+  older store-wide colour it replaces, and only what is set is written: with
+  every new setting at its default this prints nothing, and a store looks
+  exactly as it did.
+
+  Colour schemes: each new colour is empty (clear) until picked. Empty
+  follows what the theme did before, through the variable that part already
+  reads:
+    Links                 --color-link (text links, menus and footers)
+    Field background,     --input-bg, --input-color, --input-border-color
+      text and border       (every input, select and textarea)
+    Cart / wishlist       --count-bubble-bg / -color and
+      count bubble          --count-bubble-wishlist-bg / -color (header,
+                            mobile navigation bar, drawers)
+    Notification          --notification-bg / --notification-text (the
+                            one line toasts, materia-forms.js)
+    Success, warning,     --status-success / -warning / -error and their
+      error                 soft fill and line (form and cart messages,
+                            theme.css .success, .warning, .errors)
+    Sale badge, sale      --bages-sale-bg-color / --bages-sale-color and
+      price                 the sale price (.price--special)
+  A section with its own colour scheme picks these up with the rest of it.
+{%- endcomment -%}
+{%- for scheme in settings.color_schemes -%}
+  {%- liquid
+    assign c = scheme.settings
+    capture own
+      if c.link_color != blank and c.link_color.alpha != 0
+        echo '--color-link:' | append: c.link_color | append: ';'
+      endif
+      if c.input_background != blank and c.input_background.alpha != 0
+        echo '--input-bg:' | append: c.input_background | append: ';'
+      endif
+      if c.input_text != blank and c.input_text.alpha != 0
+        echo '--input-color:' | append: c.input_text | append: ';'
+      endif
+      if c.input_border != blank and c.input_border.alpha != 0
+        echo '--input-border-color:' | append: c.input_border | append: ';'
+      endif
+      if c.cart_count_background != blank and c.cart_count_background.alpha != 0
+        echo '--count-bubble-bg:' | append: c.cart_count_background | append: ';'
+      endif
+      if c.cart_count_text != blank and c.cart_count_text.alpha != 0
+        echo '--count-bubble-color:' | append: c.cart_count_text | append: ';'
+      endif
+      if c.wishlist_count_background != blank and c.wishlist_count_background.alpha != 0
+        echo '--count-bubble-wishlist-bg:' | append: c.wishlist_count_background | append: ';'
+      endif
+      if c.wishlist_count_text != blank and c.wishlist_count_text.alpha != 0
+        echo '--count-bubble-wishlist-color:' | append: c.wishlist_count_text | append: ';'
+      endif
+      if c.notification_background != blank and c.notification_background.alpha != 0
+        echo '--notification-bg:' | append: c.notification_background | append: ';'
+      endif
+      if c.notification_text != blank and c.notification_text.alpha != 0
+        echo '--notification-text:' | append: c.notification_text | append: ';'
+      endif
+      for status in 'success,warning,error' | split: ','
+        assign key = status | append: '_color'
+        assign value = c[key]
+        if value != blank and value.alpha != 0
+          echo '--status-' | append: status | append: ':' | append: value | append: ';'
+          echo '--status-' | append: status | append: '-bg:color-mix(in srgb,' | append: value | append: ' 14%,var(--color-background,#fff));'
+          echo '--status-' | append: status | append: '-border:color-mix(in srgb,' | append: value | append: ' 40%,var(--color-background,#fff));'
+        endif
+      endfor
+      if c.sale_badge_background != blank and c.sale_badge_background.alpha != 0
+        echo '--bages-sale-bg-color:' | append: c.sale_badge_background | append: ';'
+      endif
+      if c.sale_badge_text != blank and c.sale_badge_text.alpha != 0
+        echo '--bages-sale-color:' | append: c.sale_badge_text | append: ';'
+      endif
+    endcapture
+    assign own = own | strip
+  -%}
+  {%- if own != blank -%}
+    {% if forloop.index == 1 %}:root,{% endif %}.color-{{ scheme.id }}{ {{- own -}} }
+  {%- endif -%}
+  {%- if c.sale_price_color != blank and c.sale_price_color.alpha != 0 -%}
+    {% if forloop.index == 1 %}body .card-product-price .price--special,{% endif %}.color-{{ scheme.id }} .card-product-price .price--special{color:{{ c.sale_price_color }}}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- comment -%} Typography > Responsive sizes. 100% leaves the theme's own phone sizes. {%- endcomment -%}
+{%- assign hs_mobile = settings.heading_scale_mobile | default: 100 -%}
+{%- if hs_mobile != 100 -%}
+  @media (max-width: 767.98px) { :root { --heading-font-scale: {{ settings.heading_font_scale | divided_by: 100.0 | times: hs_mobile | divided_by: 100.0 }}; } }
+{%- endif -%}
+{%- assign body_ls = settings.body_letter_spacing | default: 0 -%}
+{%- if body_ls != 0 -%}
+  body { letter-spacing: {{ body_ls | divided_by: 10.0 }}px; }
+{%- endif -%}
+
+{%- comment -%}
+  Typography > Navigation. The menu's links everywhere (the bar, dropdowns,
+  the phone drawer). A header with its own menu text size or weight (Header >
+  Navigation) keeps its own: its rules are more specific (header-section.css).
+{%- endcomment -%}
+{%- if settings.typo_nav_custom -%}
+  body :is(.header__menu .level0 > menu-item > a, .navigation .level0 > menu-item > a, .navigation.mobile .menu_item-link) {
+    font-size: {{ settings.typo_nav_size | default: 15 }}px;
+    {%- if settings.typo_nav_weight != 'theme' and settings.typo_nav_weight != blank %} font-weight: {{ settings.typo_nav_weight }};{% endif %}
+    letter-spacing: {{ settings.typo_nav_letter_spacing | default: 0 | divided_by: 10.0 }}px;
+    text-transform: {{ settings.typo_nav_transform | default: 'none' }};
+  }
+{%- endif -%}
+
+{%- comment -%}
+  Typography > Product titles: the title on every product card and on the
+  product page. Sizes stay where they are set: Product cards > Title size
+  for cards, the Title block on the product page.
+{%- endcomment -%}
+{%- if settings.typo_card_title_custom -%}
+  {%- if settings.typo_card_title_font == 'heading_font' -%}{%- assign pt_font = 'var(--heading-font)' -%}{%- else -%}{%- assign pt_font = 'var(--body-font)' -%}{%- endif -%}
+  :root {
+    --product-title-font: {{ pt_font }};
+    --product-title-letter-spacing: {{ settings.typo_card_title_letter_spacing | default: 0 | divided_by: 10.0 }}px;
+    --product-title-line-height: {{ settings.typo_card_title_line_height | default: 130 | divided_by: 100.0 }};
+  }
+  body .product-item__name, body .product-detail__title {
+    font-family: var(--product-title-font);
+    letter-spacing: var(--product-title-letter-spacing);
+    line-height: var(--product-title-line-height);
+    {%- if settings.typo_card_title_weight != 'theme' and settings.typo_card_title_weight != blank %} font-weight: {{ settings.typo_card_title_weight }};{% endif %}
+  }
+{%- endif -%}
+
+{%- comment -%}
+  Layout and spacing > Space between sections: added between the main
+  content's sections, outside each section (its own padding stays inside it,
+  so the two add up and never count twice). A section that takes no room on
+  the page (a popup, a script) is marked data-no-gap by layout/theme before
+  the first paint and takes no space either. 0 writes nothing. It beats a
+  section's Remove section spacing, which only clears the theme's older
+  margins.
+{%- endcomment -%}
+{%- assign gap_d = settings.section_gap_desktop | default: 0 -%}
+{%- assign gap_m = settings.section_gap_mobile | default: 0 -%}
+{%- if gap_d > 0 or gap_m > 0 -%}
+  :root { --section-gap: {{ gap_m }}px; }
+  @media (min-width: 768px) { :root { --section-gap: {{ gap_d }}px; } }
+  #MainContent > .shopify-section + .shopify-section:not([data-no-gap]) { margin-top: var(--section-gap) !important; }
+{%- endif -%}
+
+{%- comment -%}
+  Animations > Play animations while editing, off (html.mt-motion-off, set
+  by layout/theme in the editor only): every section, its parts and the
+  product page's motion elements show at once, as under reduced motion.
+  animation.js reads the same class and does not arm a reveal.
+{%- endcomment -%}
+{%- if request.design_mode and settings.animations_in_editor == false -%}
+  html.mt-motion-off :is(.scroll-trigger, .scroll-trigger.scroll-trigger--offscreen, .scroll-trigger [data-reveal-part], .scroll-trigger [data-reveal-zoom], .scroll-trigger .mt-word, motion-element, [data-motion]) { opacity: 1 !important; animation: none !important; }
+{%- endif -%}
+
+{%- comment -%}
+  Integrations > Wishlist, Off: every heart (cards, quick view, product
+  page), the header's wishlist icon and count, and the mobile bar's
+  wishlist item are not drawn. A menu link to the wishlist page is the
+  store's own menu and stays.
+{%- endcomment -%}
+{%- if settings.wishlist_provider == 'none' -%}
+  html[data-wishlist="off"] :is(button-wishlist, .product-item__button-wishlist, .pdp-wishlist, .header__wishlist, .wishlist-icon-bubble, #wishlist-icon-bubble-mobile, .mobile-nav-actions__wishlist) { display: none !important; }
+{%- endif -%}

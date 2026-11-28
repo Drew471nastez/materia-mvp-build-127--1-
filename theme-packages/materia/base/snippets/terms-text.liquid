@@ -1,0 +1,33 @@
+{%- doc -%}
+  The words of the terms and conditions checkbox (Theme settings > GDPR and
+  privacy > Terms and conditions checkbox): Checkbox text with LINK replaced
+  by the link, which goes to Policy link, else the store's terms of service.
+  A place with an older text of its own (the cart page's, before round 70)
+  passes it: it is used only while it differs from that setting's default,
+  so a cart page nobody gave words to says what the shared text says.
+
+  @param {string} [label] - The place's own checkbox text
+  @param {string} [link_label] - The place's own link text
+  @param {string} [link_url] - The place's own link
+{%- enddoc -%}
+{%- liquid
+  assign tt_label = settings.cart_terms_label | default: 'I agree with the LINK'
+  if label != blank and label != 'I agree with the LINK'
+    assign tt_label = label
+  endif
+  assign tt_link_label = settings.cart_terms_link_label | default: 'terms & conditions'
+  if link_label != blank and link_label != 'terms & conditions'
+    assign tt_link_label = link_label
+  endif
+  assign tt_url = link_url | default: settings.cart_terms_link_url
+  if tt_url == blank and shop.terms_of_service.url != blank
+    assign tt_url = shop.terms_of_service.url
+  endif
+  assign tt_html = tt_label | escape
+  if tt_url != blank
+    assign tt_link = '<a href="' | append: tt_url | append: '" class="underline" target="_blank" rel="noopener">' | append: tt_link_label | append: '</a>'
+  else
+    assign tt_link = tt_link_label
+  endif
+  echo tt_html | replace: 'LINK', tt_link
+-%}

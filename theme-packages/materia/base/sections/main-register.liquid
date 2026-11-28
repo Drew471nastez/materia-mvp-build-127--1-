@@ -105,6 +105,22 @@
           >
         </div>
         <div class="ap__t ap-form__note" data-ap-rich="privacy_text" data-ap-opt{% if st.privacy_text == blank %} hidden{% endif %}>{{ st.privacy_text }}</div>
+        {%- comment -%}
+          Theme settings > GDPR and privacy > Show on the registration page (round 70).
+          A required box with no name: the browser will not send the form until
+          it is ticked, and nothing about it is sent.
+        {%- endcomment -%}
+        {%- if settings.terms_on_register -%}
+          <cart-terms class="cart-terms block">
+            <label class="cart-terms__field flex align-start gap-10 pointer" for="register-terms-{{ sid }}">
+              <span class="cart-terms__box relative inline-block">
+                <input type="checkbox" class="cart-terms__input" id="register-terms-{{ sid }}" required aria-required="true">
+                <span class="cart-terms__check" aria-hidden="true"></span>
+              </span>
+              <span class="cart-terms__text fs-small">{% render 'terms-text' %}</span>
+            </label>
+          </cart-terms>
+        {%- endif -%}
         <button type="submit" class="btn-primary ap__btn" data-theme-button="primary" data-sl-button><span data-ap-text="button_label">{{ st.button_label | escape }}</span></button>
         <p class="ap-form__alt"><a class="ap__link" href="{{ routes.account_login_url }}" data-ap-text="login_link_label" data-ap-opt{% if st.login_link_label == blank %} hidden{% endif %}>{{ st.login_link_label | escape }}</a></p>
       {%- endform -%}

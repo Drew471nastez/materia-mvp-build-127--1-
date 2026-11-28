@@ -1957,6 +1957,11 @@ body .tingle-modal.quickview .tingle-modal__close:focus-visible { outline: 2px s
 .qv__dynamic[data-requires-terms] { transition: opacity var(--btn-anim-duration, .25s) var(--btn-anim-ease, ease), filter var(--btn-anim-duration, .25s) var(--btn-anim-ease, ease); }
 .qv__dynamic[data-requires-terms][aria-disabled="true"] { opacity: .45; filter: saturate(.75); cursor: not-allowed; }
 .qv__dynamic[data-requires-terms][aria-disabled="true"] > * { pointer-events: none; }
+/* Round 70: the product page's Buy it now waits for the terms box too (snippets/buy-buttons). */
+.btn-checkout-dynamic[data-requires-terms] { transition: opacity var(--btn-anim-duration, .25s) var(--btn-anim-ease, ease); }
+.btn-checkout-dynamic[data-requires-terms][aria-disabled="true"] { opacity: .45; filter: saturate(.75); cursor: not-allowed; }
+.btn-checkout-dynamic[data-requires-terms][aria-disabled="true"] > * { pointer-events: none; }
+.product-terms { margin-top: 4px; }
 /* Benefits (Theme settings > Quick view > Benefits). */
 .qv__benefits { display: grid; gap: 8px; margin: 16px 0 0; padding: 14px 0 0; list-style: none; border-top: 1px solid var(--qv-line); font-family: inherit; }
 .qv__benefit { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; font-size: 13px; line-height: 1.4; color: var(--color-text, inherit); }

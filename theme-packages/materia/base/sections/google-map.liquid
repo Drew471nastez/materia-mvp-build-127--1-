@@ -190,11 +190,25 @@
       <div class="sec__content" data-ct-map>
         {%- if section_st.map_iframe != blank -%}
           {{ section_st.map_iframe }}
+        {%- elsif section_st.map_address != blank -%}
+          {%- comment -%}
+            An address and no embed code (round 70): Google's Maps Embed API with
+            Theme settings > Integrations > Google Maps API key, or Google's
+            keyless embed without one. Loaded lazily, never before the page.
+          {%- endcomment -%}
+          {%- assign gm_q = section_st.map_address | strip | url_encode -%}
+          {%- if settings.google_maps_api_key != blank -%}
+            {%- assign gm_key = settings.google_maps_api_key | strip | url_encode -%}
+            {%- assign gm_src = 'https://www.google.com/maps/embed/v1/place?key=' | append: gm_key | append: '&q=' | append: gm_q -%}
+          {%- else -%}
+            {%- assign gm_src = 'https://maps.google.com/maps?q=' | append: gm_q | append: '&output=embed' -%}
+          {%- endif -%}
+          <iframe src="{{ gm_src }}" title="{{ section_st.map_address | escape }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="border:0;width:100%;height:100%"></iframe>
         {%- elsif request.design_mode -%}
           {%- comment -%} Builder only: where the map goes until an embed code is pasted. {%- endcomment -%}
           <div class="ct-map__empty">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
-            <span>Paste the map's embed code in Map embed code.</span>
+            <span>Type an address, or paste the map's embed code in Map embed code.</span>
           </div>
         {%- endif -%}
       </div>
@@ -279,6 +293,12 @@
       "id": "map_iframe",
       "label": "Map embed code",
       "info": "Google Maps > Share > Embed a map > Copy HTML, then paste it here."
+    },
+    {
+      "type": "text",
+      "id": "map_address",
+      "label": "Address",
+      "info": "Used when there is no embed code. With a Google Maps API key in Theme settings > Integrations the map is drawn through your key."
     },
     {
       "type": "header",
