@@ -30,8 +30,12 @@
             object or id; default: the first scheme) at 35 % on a 4 % ground.
             With `ratio` ('4/3', '900x675') the file has that shape, so an
             <img> keeps the box its width/height attributes promise.
+  - ink, ground: (format 'url') colour settings that replace the scheme's
+            text and background, for a section that paints its own colours.
 
   @param {string} [attrs] - Attrs ('data-cl-ph', 'data-r7s-ph', 'hidden')
+  @param {object} [ink] - format 'url': a colour setting for the lines, in place of the scheme's text colour
+  @param {object} [ground] - format 'url': a colour setting for the ground, in place of the scheme's background
   @param {string} [class] - Extra CSS classes ('placeholder-svg', 'qv__placeholder')
   @param {string} [fit] - Fit
   @param {string} [format] - Format
@@ -117,10 +121,21 @@
       endif
     endif
     if ph_scheme.settings == blank
-      assign ph_scheme = settings.color_schemes | first
+      # The first scheme (`| first` gives nothing for a list of schemes, so it is walked to).
+      for ph_s in settings.color_schemes
+        assign ph_scheme = ph_s
+        break
+      endfor
     endif
     assign ph_c = ph_scheme.settings.text_color
     assign ph_bgc = ph_scheme.settings.background
+    # A section that paints its own colours (not a scheme's) passes them, so the drawing sits on its ground.
+    if ink.red != blank
+      assign ph_c = ink
+    endif
+    if ground.red != blank
+      assign ph_bgc = ground
+    endif
     if ph_c == blank
       assign ph_rgb = 'rgb(51,50,50)'
       assign ph_ground = 'rgb(245,245,245)'

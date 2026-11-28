@@ -30,9 +30,15 @@
       assign vf_own_bg = true
     endif
     if vf_own_bg == false
-      assign vf_page = settings.color_schemes | first
-      assign vf_page_bg = vf_page.settings.background | default: '#ffffff'
-      assign vf_light = vf_page_bg | color_brightness
+      # The page's scheme is the first (layout/theme.liquid paints the body with it).
+      for vf_s in settings.color_schemes
+        assign vf_page = vf_s
+        break
+      endfor
+      assign vf_light = 0
+      if vf_page.settings.background != blank
+        assign vf_light = vf_page.settings.background | color_brightness
+      endif
       if vf_light > 140
         assign vf_on = true
         assign vf_scheme = vf_page.id | default: 'default'

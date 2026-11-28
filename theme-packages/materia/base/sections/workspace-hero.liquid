@@ -74,7 +74,8 @@
         <img src="{{ st.image | image_url: width: 1600 }}" srcset="{{ st.image | image_url: width: 800 }} 800w, {{ st.image | image_url: width: 1200 }} 1200w, {{ st.image | image_url: width: 1600 }} 1600w, {{ st.image | image_url: width: 2000 }} 2000w" sizes="(min-width: 1400px) 1310px, 94vw" width="{{ st.image.width | default: 2000 }}" height="{{ st.image.height | default: 1240 }}" alt="{{ st.image_alt | default: st.image.alt | escape }}" fetchpriority="high" decoding="async">
       {%- else -%}
         {%- comment -%} Round 71: until a picture is picked, the theme's placeholder in the frame (it was an empty box under the buttons). {%- endcomment -%}
-        {%- render 'placeholder-image', type: 'lifestyle', index: 1, class: 'wsh__ph-img', radius: 14 -%}
+        {%- capture wsh_ph_style -%}fill: color-mix(in srgb, {{ st.ink }} 35%, transparent); background-color: color-mix(in srgb, {{ st.ink }} 5%, {{ st.background }});{%- endcapture -%}
+        {%- render 'placeholder-image', type: 'lifestyle', index: 1, class: 'wsh__ph-img', radius: 14, style: wsh_ph_style -%}
       {%- endif -%}
     </div>
   </div>

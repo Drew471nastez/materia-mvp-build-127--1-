@@ -107,7 +107,7 @@
       </picture>
     {%- else -%}
       {%- comment -%} Round 71: no picture yet shows the theme's own placeholder scene, not a flat grey box. {%- endcomment -%}
-      <img src="{% render 'placeholder-image', type: 'hero', format: 'url', ratio: '16/9' %}" data-placeholder width="1600" height="900" alt="">
+      <img src="{% render 'placeholder-image', type: 'hero', format: 'url', ratio: '16/9', ink: st.text_color, ground: st.background %}" data-placeholder width="1600" height="900" alt="">
     {%- endif -%}
   </div>
   <div class="mhero__content" data-v="{{ st.content_position | default: 'bottom' }}">

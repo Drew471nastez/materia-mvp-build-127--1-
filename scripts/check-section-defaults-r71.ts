@@ -164,7 +164,9 @@ async function measure(tab: Page, selector: string, names: string[], base: strin
           if (tag === "img" || tag === "video" || tag === "canvas" || tag === "iframe" || tag === "picture") return null
           if (tag === "svg" || s instanceof SVGElement) continue
           const cs = getComputedStyle(s)
-          if (cs.backgroundImage && cs.backgroundImage !== "none") {
+          /* A gradient drawn as a thin line (an underline grown on hover: `0 1px`) is no background. */
+          const thin = /(^|[\s,])0(px|%)?(\s|,|$)|(^|\s)[0-3](\.\d+)?px(\s|,|$)/.test(cs.backgroundSize)
+          if (cs.backgroundImage && cs.backgroundImage !== "none" && !thin) {
             if (/url\(/.test(cs.backgroundImage)) return null
             /* A gradient: every colour in it is a possible background. */
             const stops = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) ?? []).map(parse).filter(Boolean) as RGBA[]
@@ -253,23 +255,31 @@ async function measure(tab: Page, selector: string, names: string[], base: strin
 
 /**
  * The card's pixels: how much of it differs from its main colour, and its tallest band of one colour.
- * Every other card is put away while one is pictured, so it sits at the top of a tall window and
- * the shot needs no relayout of the whole sheet.
+ * Taken a window at a time, scrolled to (the window never changes size, so nothing is laid out again).
  */
 async function pixels(tab: Page, key: string): Promise<{ spread: number; band: number; h: number } | null> {
-  const [top, h] = await tab.evaluate((k: string) => {
-    window.scrollTo(0, 0)
+  const [top, h, vh] = await tab.evaluate((k: string) => {
     const el = document.querySelector<HTMLElement>(`[data-r71="${k}"]`)
-    if (!el) return [0, -1]
+    if (!el) return [0, -1, 0]
     const r = el.getBoundingClientRect()
-    return [r.top + scrollY, r.height]
+    return [r.top + scrollY, r.height, innerHeight]
   }, key)
   if (h < 0) return null
   if (h < 4) return { spread: 0, band: 1, h }
-  const shot = (await tab.screenshot({ clip: { x: 0, y: top, width: 1200, height: Math.min(h, 3000) }, captureBeyondViewport: true })) as Buffer
-  const { data, info } = await sharp(shot).resize({ width: 300, fit: "inside" }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
-  const w = info.width
-  const rows = info.height
+  const total = Math.min(h, 3000)
+  const slices: Buffer[] = []
+  let width = 0
+  for (let y = top; y < top + total - 0.5; y += vh) {
+    await tab.evaluate((yy: number) => window.scrollTo(0, yy), y)
+    const sh = Math.min(vh, top + total - y)
+    const shot = (await tab.screenshot({ clip: { x: 0, y, width: 1200, height: sh } })) as Buffer
+    const { data, info } = await sharp(shot).resize({ width: 300 }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+    width = info.width
+    slices.push(data)
+  }
+  const data = Buffer.concat(slices)
+  const w = width
+  const rows = data.length / 3 / w
   const counts = new Map<number, number>()
   for (let i = 0; i < data.length; i += 3) {
     const k = ((data[i] >> 3) << 10) | ((data[i + 1] >> 3) << 5) | (data[i + 2] >> 3)
@@ -377,28 +387,12 @@ async function main() {
       at = Date.now()
       const verdicts: Verdict[] = []
       for (const m of measured) {
-        /* Only this card shown: every sibling of it and of its ancestors put away (and put back after). */
-        await tab.evaluate((k: string) => {
-          const w = window as unknown as { __r71hidden?: HTMLElement[] }
-          for (const e of w.__r71hidden ?? []) e.style.removeProperty("display")
-          const hidden: HTMLElement[] = []
-          for (let e: Element | null = document.querySelector(`[data-r71="${k}"]`); e && e !== document.body; e = e.parentElement) {
-            for (const sib of Array.from(e.parentElement?.children ?? [])) {
-              if (sib === e || !(sib instanceof HTMLElement) || sib.localName === "style" || sib.localName === "link") continue
-              if (getComputedStyle(sib).display === "none") continue
-              sib.style.setProperty("display", "none", "important")
-              hidden.push(sib)
-            }
-          }
-          w.__r71hidden = hidden
-        }, m.key)
         const p = await pixels(tab, m.key)
         const spread = p?.spread ?? 0
         const band = p?.band ?? 1
         verdicts.push({ ...m, spread, band, blank: !p || p.h < 8 || spread < 0.006, hollow: !!p && p.h > 320 && band > 0.55 && band * p.h > 320 })
       }
       console.error(`  measured pixels in ${Date.now() - at}ms`)
-      await tab.evaluate(() => { for (const e of (window as unknown as { __r71hidden?: HTMLElement[] }).__r71hidden ?? []) e.style.removeProperty("display") })
       await tab.setViewport({ width: WIDTH, height: HEIGHT })
       if (process.env.SHOTS) {
         mkdirSync(process.env.SHOTS, { recursive: true })
