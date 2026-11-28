@@ -40,7 +40,7 @@ const PARENTS: Record<string, string[]> = {
   card_atc: ["enable_custom_card_actions"], card_wish: ["enable_custom_card_actions"], card_close: ["enable_custom_card_actions"],
   recommend_btn: ["enable_custom_recommend_btn"], cart_page_recommend_btn: ["cart_page_enable_custom_recommend_btn"],
   social_icon: ["enable_custom_social_style"], badges_: ["enable_custom_badges"], quantity_: ["quantity_enable_custom"],
-  cart_bubble: ["cart_bubble_custom"], wishlist_bubble: ["wishlist_bubble_custom"], terms_: ["terms_enable"],
+  cart_bubble: ["cart_bubble_custom"], wishlist_bubble: ["wishlist_bubble_custom"],
   away_favicon: ["enable_away_favicon"], cart_tab: ["enable_cart_tab_message"], idle_: ["enable_idle_message"],
   first_notification: ["enable_browser_tab_notifications"], secondary_notification: ["enable_browser_tab_notifications"], tab_notification: ["enable_browser_tab_notifications"],
   loading_: ["page_loader_enable"], heading_cookies: ["enable_cookies"], content_cookies: ["enable_cookies"], label_: ["enable_cookies", "cookie_show_decline", "cookie_show_preferences"],
