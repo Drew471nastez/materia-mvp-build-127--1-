@@ -56,7 +56,7 @@
     --hs-margin-top-desktop: {{ section.settings.section_margin_top_desktop | default: 0 }}px;
     --hs-margin-bottom-desktop: {{ section.settings.section_margin_bottom_desktop | default: 0 }}px;
   }
-  {%- if section.settings.transparent_header and request.page_type == 'index' -%}
+  {%- if section.settings.transparent_header and request.page_type == 'index' and section.settings.header_style != 'pill' -%}
     {% comment %}Must come after the spacing reset (header-section.css), which zeroes the margin. Pull the
        first section up under the bar so a transparent header shows the hero
        at the top of the page, not a solid white strip.{% endcomment %}
@@ -140,11 +140,66 @@
     so whatever the merchant picks in Sticky header is honoured.
   endcomment
   assign pill_enabled = false
+  assign pill_legacy = false
   if pgs.header_pill_enable and request.page_type == 'index'
     assign pill_enabled = true
+    assign pill_legacy = true
+  endif
+  comment
+    Header style > Floating pill with glass (round 70): the pill on every page
+    and on phones. It floats over the first section only where the header
+    is transparent (the homepage); everywhere else its section keeps the
+    pill's room, so nothing sits under it. Its glass is the colour scheme's
+    own background, translucent over a blur, solid where the browser has no
+    backdrop-filter. The older Pill & Glassmorphism block still tunes it.
+  endcomment
+  assign pill_style = false
+  if section_st.header_style == 'pill'
+    assign pill_style = true
+    assign pill_enabled = true
+  endif
+  assign pill_float = pill_legacy
+  if pill_style and pill_legacy == false and section_st.transparent_header and request.page_type == 'index'
+    assign pill_float = true
+  endif
+  assign pill_float_mobile = pill_float
+  if pill_style and pill_legacy == false and section_st.transparent_on_mobile != true
+    assign pill_float_mobile = false
+  endif
+  assign pill_on_mobile = false
+  if pill_enabled and pgs.header_pill_mobile
+    assign pill_on_mobile = true
+  endif
+  if pill_style
+    assign pill_on_mobile = true
+  endif
+  assign pill_builtin_glass = false
+  if pill_style and pgs.glass_enabled != true
+    assign pill_builtin_glass = true
   endif
   assign color_scheme = section_st.color_scheme.id | default: section_st.color_scheme
   assign logo_position = section_st.logo_position
+  comment
+    Header design (round 70): the six layouts, under the old Logo position id
+    so every saved Left and Center keeps its look. Left is logo left with the
+    menu centred, Center is the menu left of a centred logo.
+  endcomment
+  assign hs_designs = 'left_inline,left,center_split,center_below,center,two_rows' | split: ','
+  assign hs_design = logo_position | default: 'left'
+  unless hs_designs contains hs_design
+    assign hs_design = 'left'
+  endunless
+  assign logo_position = hs_design
+  assign hs_two_rows = false
+  if hs_design == 'center_below' or hs_design == 'two_rows'
+    assign hs_two_rows = true
+  endif
+  assign hs_secondary = blank
+  if hs_design == 'center' or hs_two_rows
+    if section_st.secondary_menu != blank and section_st.secondary_menu.links.size > 0
+      assign hs_secondary = section_st.secondary_menu
+    endif
+  endif
   assign top_search = section_st.show_search
   assign my_account = section_st.show_account_icon
   assign wishlist = section_st.show_wishlist_icon
@@ -164,15 +219,38 @@
   assign show_language = section_st.show_language
   assign transparent_class = ''
   assign transparent_mobile_class = ''
-  if request.page_type == 'index' and transparent
+  if request.page_type == 'index' and transparent and pill_style == false
     assign transparent_class = ' transparent'
     if transparent_mobile
       assign transparent_mobile_class = ' transparent-mobile'
     endif
   endif
+  comment
+    Logos (round 70): the Header's own Logo settings, each read over the one
+    Theme settings > Logos held before, so a store's logo keeps showing until
+    a new one is picked here. An SVG is used instead of the picture beside it.
+    The mobile logo follows the header's own desktop logo once there is one,
+    not a phone logo left in Theme settings.
+  endcomment
+  assign logo_svg_d = section_st.logo_svg | strip
+  assign logo_svg_m = section_st.logo_svg_mobile | strip
+  assign logo_svg_t = section_st.logo_svg_transparent | strip
+  assign logo_img_d = section_st.logo_image | default: settings.logo | default: settings.mobile_logo
+  assign logo_own_d = false
+  if section_st.logo_image != blank or logo_svg_d != blank
+    assign logo_own_d = true
+  endif
+  assign logo_img_m = section_st.logo_image_mobile
+  if logo_img_m == blank and logo_own_d == false
+    assign logo_img_m = settings.mobile_logo
+  endif
+  assign logo_img_t = section_st.logo_image_transparent | default: settings.logo_on_transparent
   assign has_transparent_logo = false
-  if settings.logo_on_transparent != blank
+  if logo_img_t != blank or logo_svg_t != blank
     assign has_transparent_logo = true
+  endif
+  if pill_style
+    assign has_transparent_logo = false
   endif
 -%}
 {%- capture style -%}
@@ -1507,7 +1585,7 @@
     <div class="{{ section_width }}">
       <header-inner class="logo-position grid logo-{{ logo_position }} gap-10 gap-xl-50 header-middle align-center">
         <div class="header__logo text-center text-left-1025 inline-flex align-center">
-          {%- render 'logo', isTransparent: transparent, drawn_desktop: section_st.logo_width_desktop, drawn_mobile: section_st.logo_width_mobile -%}
+          {%- render 'logo', isTransparent: transparent, drawn_desktop: section_st.logo_width_desktop, drawn_mobile: section_st.logo_width_mobile, img_d: logo_img_d, img_m: logo_img_m, img_t: logo_img_t, svg_d: logo_svg_d, svg_m: logo_svg_m, svg_t: logo_svg_t, logo_text: section_st.logo_text, own: true, no_transparent: pill_style -%}
         </div>
         <div class="header__menu">
           {%- render 'toggle-menu' -%}
@@ -1622,17 +1700,228 @@
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "Header color scheme",
       "default": "default"
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_bar_own_scheme",
+      "label": "Own color scheme for the menu bar",
+      "default": false,
+      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}"
+    },
+    {
+      "type": "color_scheme",
+      "id": "menu_color_scheme",
+      "label": "Menu bar color scheme",
+      "default": "default",
+      "visible_if": "{{ section.settings.menu_bar_own_scheme }}"
+    },
+    {
+      "type": "select",
+      "id": "logo_position",
+      "default": "left",
+      "label": "Header design",
+      "options": [
+        {
+          "value": "left_inline",
+          "label": "Logo left, navigation alongside"
+        },
+        {
+          "value": "left",
+          "label": "Logo left, navigation centered"
+        },
+        {
+          "value": "center_split",
+          "label": "Logo centered, split navigation"
+        },
+        {
+          "value": "center_below",
+          "label": "Logo centered, navigation underneath"
+        },
+        {
+          "value": "center",
+          "label": "Logo centered with secondary navigation"
+        },
+        {
+          "value": "two_rows",
+          "label": "Two rows"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "header_style",
+      "label": "Header style",
+      "default": "bar",
+      "options": [
+        {
+          "value": "bar",
+          "label": "Full width bar"
+        },
+        {
+          "value": "pill",
+          "label": "Floating pill with glass"
+        }
+      ],
+      "info": "The pill floats over the first section when the header is transparent, and sits above the page everywhere else."
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Container type",
+      "default": "fluid_container",
+      "info": "How far the logo, menu and icons reach toward the screen edges. Stretched and Full width bring the logo closest to the left edge.",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "sticky_header_type",
+      "default": "on-scroll-up",
+      "label": "Sticky header",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "on-scroll-up",
+          "label": "Show on scroll up"
+        },
+        {
+          "value": "always",
+          "label": "Always sticky"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_header_mobile",
+      "default": true,
+      "label": "Enable sticky on mobile",
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_header",
+      "label": "Transparent on homepage"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_mobile",
+      "label": "Transparent on phones and tablets",
+      "visible_if": "{{ section.settings.transparent_header }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_white_fill_on_hover",
+      "label": "No fill on hover",
+      "default": false,
+      "visible_if": "{{ section.settings.transparent_header }}"
+    },
+    {
+      "type": "color",
+      "id": "transparent_text_icon_color",
+      "label": "Text and icons",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.transparent_header }}"
+    },
+    {
+      "type": "color",
+      "id": "transparent_text_hover_color",
+      "label": "Text and icons on hover",
+      "default": "#131D2E",
+      "visible_if": "{{ section.settings.transparent_header }}"
+    },
+    {
+      "type": "color",
+      "id": "transparent_hover_fill_color",
+      "label": "Fill on hover",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.transparent_header }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_bottom_border",
+      "label": "Show bottom border when transparent",
+      "default": false,
+      "visible_if": "{{ section.settings.transparent_header }}"
+    },
+    {
+      "type": "color",
+      "id": "transparent_bottom_border_color",
+      "label": "Bottom border color",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.transparent_header and section.settings.transparent_bottom_border }}"
     },
     {
       "type": "header",
       "content": "Logo"
     },
     {
+      "type": "paragraph",
+      "content": "Leave a logo empty to keep the one set before in Theme settings. Without any logo the logo text or the store name shows."
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Logo text",
+      "info": "Shown when there is no logo picture or SVG."
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Desktop logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image_mobile",
+      "label": "Mobile logo",
+      "info": "Phones and tablets. Empty uses the desktop logo."
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image_transparent",
+      "label": "Transparent header logo",
+      "info": "While the bar is see-through over the first section. Empty keeps the normal logo."
+    },
+    {
+      "type": "textarea",
+      "id": "logo_svg",
+      "label": "Desktop logo SVG",
+      "info": "Paste SVG code, or an https address of an .svg file. It is drawn as a picture, so scripts and links in it never run. Used instead of the desktop logo picture."
+    },
+    {
+      "type": "textarea",
+      "id": "logo_svg_mobile",
+      "label": "Mobile logo SVG"
+    },
+    {
+      "type": "textarea",
+      "id": "logo_svg_transparent",
+      "label": "Transparent header logo SVG"
+    },
+    {
       "type": "range",
       "id": "logo_width_desktop",
-      "label": "Logo size",
+      "label": "Desktop logo width",
       "min": 30,
       "max": 396,
       "step": 6,
@@ -1640,57 +1929,31 @@
       "default": 120
     },
     {
+      "type": "checkbox",
+      "id": "logo_sticky_resize",
+      "label": "Smaller logo while sticky",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "logo_width_sticky",
+      "label": "Sticky header logo width",
+      "min": 30,
+      "max": 396,
+      "step": 6,
+      "unit": "px",
+      "default": 96,
+      "visible_if": "{{ section.settings.logo_sticky_resize }}"
+    },
+    {
       "type": "range",
       "id": "logo_width_mobile",
-      "label": "Logo size mobile",
+      "label": "Mobile logo width",
       "min": 30,
       "max": 230,
       "step": 2,
       "unit": "px",
       "default": 100
-    },
-    {
-      "type": "select",
-      "id": "logo_position",
-      "default": "left",
-      "label": "Logo position",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "logo_position_mobile",
-      "label": "Logo position on phones",
-      "default": "center",
-      "options": [
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "left",
-          "label": "Left"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "logo_gap_mobile",
-      "label": "Space between menu icon and logo",
-      "min": 0,
-      "max": 40,
-      "step": 2,
-      "unit": "px",
-      "default": 12,
-      "visible_if": "{{ section.settings.logo_position_mobile == 'left' }}"
     },
     {
       "type": "checkbox",
@@ -1723,91 +1986,56 @@
     },
     {
       "type": "header",
-      "content": "Colors & borders"
-    },
-    {
-      "type": "select",
-      "id": "separator_line",
-      "label": "Header bottom border",
-      "default": "unset",
-      "options": [
-        {
-          "value": "unset",
-          "label": "None"
-        },
-        {
-          "value": "homepage",
-          "label": "Homepage only"
-        },
-        {
-          "value": "inner_page",
-          "label": "Inner pages only"
-        },
-        {
-          "value": "all-page",
-          "label": "All pages"
-        }
-      ]
-    },
-    {
-      "type": "header",
-      "content": "Size & layout"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "info": "How far the logo, menu and icons reach toward the screen edges. Stretched and Full width bring the logo closest to the left edge.",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "header_height",
-      "label": "Header height",
-      "min": 48,
-      "max": 160,
-      "step": 2,
-      "unit": "px",
-      "default": 64
-    },
-    {
-      "type": "range",
-      "id": "header_height_mobile",
-      "label": "Header height on mobile",
-      "min": 48,
-      "max": 160,
-      "step": 2,
-      "unit": "px",
-      "default": 64,
-      "info": "Phones and tablets up to 1024px wide. Desktop height is controlled separately."
-    },
-    {
-      "type": "header",
-      "content": "Main navigation"
+      "content": "Navigation"
     },
     {
       "type": "link_list",
       "id": "mega_menu",
       "default": "main-menu",
-      "label": "Menu"
+      "label": "Main menu"
+    },
+    {
+      "type": "link_list",
+      "id": "mobile_menu",
+      "label": "Mobile menu",
+      "info": "Empty uses the main menu."
+    },
+    {
+      "type": "link_list",
+      "id": "secondary_menu",
+      "label": "Secondary menu",
+      "info": "Shown beside the logo in the centered designs and in Two rows.",
+      "visible_if": "{{ section.settings.logo_position == 'center' or section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}"
+    },
+    {
+      "type": "select",
+      "id": "menu_alignment",
+      "label": "Menu alignment",
+      "default": "auto",
+      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}",
+      "options": [
+        {
+          "value": "auto",
+          "label": "As the design"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase_first",
+      "label": "Uppercase top-level items"
     },
     {
       "type": "select",
@@ -1848,47 +2076,73 @@
     },
     {
       "type": "color",
-      "id": "menu_link_color",
-      "label": "Menu link colour",
-      "info": "The top menu links. Leave it empty to follow the colour scheme."
-    },
-    {
-      "type": "color",
-      "id": "icon_color",
-      "label": "Icon colour",
-      "info": "Search, account, wishlist and cart. Leave it empty to follow the colour scheme. The count bubbles keep Theme settings > Count bubble."
-    },
-    {
-      "type": "color",
-      "id": "icon_hover_color",
-      "label": "Icon colour on hover",
-      "info": "Leave it empty to keep the icon colour.",
-      "visible_if": "{{ section.settings.icon_color != blank }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "icon_color_menu_button",
-      "label": "Menu button on phones in the icon colour",
-      "default": true,
-      "visible_if": "{{ section.settings.icon_color != blank }}"
-    },
-    {
-      "type": "color",
       "id": "menu_hover_color",
       "label": "Hover colour",
       "info": "Text, line and highlight colour on hover. Leave it empty to follow the colour scheme.",
       "visible_if": "{{ section.settings.menu_hover_style != 'none' }}"
     },
     {
+      "type": "color",
+      "id": "menu_link_color",
+      "label": "Menu link colour",
+      "info": "The top menu links. Leave it empty to follow the colour scheme."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Custom menu font",
+      "default": false,
+      "info": "Off: the menu follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "menu_custom_font",
+      "label": "Font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
       "type": "range",
-      "id": "menu_link_spacing",
-      "label": "Space between menu links",
-      "min": 0,
-      "max": 80,
-      "step": 2,
+      "id": "menu_font_size",
+      "label": "Top-level text size",
+      "min": 11,
+      "max": 24,
+      "step": 1,
       "unit": "px",
-      "default": 32,
-      "info": "Gap between the top-level links in the desktop menu."
+      "default": 15,
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "select",
+      "id": "menu_font_weight",
+      "label": "Menu weight",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
     },
     {
       "type": "select",
@@ -1946,25 +2200,10 @@
     },
     {
       "type": "checkbox",
-      "id": "uppercase_first",
-      "label": "Uppercase top-level items"
-    },
-    {
-      "type": "checkbox",
-      "id": "redirect_to_link",
-      "label": "Redirect to parent link on tap",
-      "default": true
-    },
-    {
-      "type": "checkbox",
       "id": "menu_dropdown_tinted_bg",
       "label": "Tinted dropdown background",
       "default": false,
       "info": "A soft tint of the header colours behind dropdowns and mega menus."
-    },
-    {
-      "type": "header",
-      "content": "Dropdowns & mega menus"
     },
     {
       "type": "range",
@@ -2093,92 +2332,71 @@
     },
     {
       "type": "header",
-      "content": "Menu font"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_custom_fonts",
-      "label": "Custom menu font",
-      "default": false,
-      "info": "Off: the menu follows Theme settings > Typography."
-    },
-    {
-      "type": "font_picker",
-      "id": "menu_custom_font",
-      "label": "Font",
-      "default": "assistant_n4",
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "range",
-      "id": "menu_font_size",
-      "label": "Top-level text size",
-      "min": 11,
-      "max": 24,
-      "step": 1,
-      "unit": "px",
-      "default": 15,
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "select",
-      "id": "menu_font_weight",
-      "label": "Menu weight",
-      "default": "theme",
-      "options": [
-        {
-          "value": "theme",
-          "label": "Theme"
-        },
-        {
-          "value": "300",
-          "label": "Light"
-        },
-        {
-          "value": "400",
-          "label": "Regular"
-        },
-        {
-          "value": "500",
-          "label": "Medium"
-        },
-        {
-          "value": "600",
-          "label": "Semibold"
-        },
-        {
-          "value": "700",
-          "label": "Bold"
-        }
-      ]
-    },
-    {
-      "type": "header",
-      "content": "Header actions"
+      "content": "Header icons"
     },
     {
       "type": "checkbox",
       "id": "show_search",
-      "label": "Show search icon",
+      "label": "Search",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_account_icon",
-      "label": "Show account icon",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_shopping_cart",
-      "label": "Show cart icon",
+      "label": "Customer account",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_wishlist_icon",
-      "label": "Show wishlist icon",
+      "label": "Wishlist",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shopping_cart",
+      "label": "Shopping cart",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "menu_icon_style",
+      "label": "Mobile menu",
+      "default": "lines",
+      "options": [
+        {
+          "value": "lines",
+          "label": "Three lines"
+        },
+        {
+          "value": "lines_short",
+          "label": "Two lines"
+        },
+        {
+          "value": "text",
+          "label": "The word Menu"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon colour",
+      "info": "Search, account, wishlist and cart. Leave it empty to follow the colour scheme. The count bubbles keep Theme settings > Count bubble."
+    },
+    {
+      "type": "color",
+      "id": "icon_hover_color",
+      "label": "Icon colour on hover",
+      "info": "Leave it empty to keep the icon colour.",
+      "visible_if": "{{ section.settings.icon_color != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "icon_color_menu_button",
+      "label": "Menu button on phones in the icon colour",
+      "default": true,
+      "visible_if": "{{ section.settings.icon_color != blank }}"
     },
     {
       "type": "checkbox",
@@ -2224,31 +2442,6 @@
       ]
     },
     {
-      "type": "range",
-      "id": "icon_spacing",
-      "label": "Space between icons",
-      "min": 0,
-      "max": 48,
-      "step": 2,
-      "unit": "px",
-      "default": 20,
-      "info": "Gap between search, account, wishlist, cart and the country and language pickers on desktop."
-    },
-    {
-      "type": "range",
-      "id": "icon_spacing_mobile",
-      "label": "Space between icons mobile",
-      "min": 0,
-      "max": 32,
-      "step": 2,
-      "unit": "px",
-      "default": 14
-    },
-    {
-      "type": "header",
-      "content": "Country & language"
-    },
-    {
       "type": "checkbox",
       "id": "show_currency",
       "label": "Show country / currency",
@@ -2271,127 +2464,243 @@
     },
     {
       "type": "header",
-      "content": "Sticky header"
+      "content": "Spacing and appearance"
+    },
+    {
+      "type": "range",
+      "id": "header_height",
+      "label": "Header height",
+      "min": 48,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "menu_bar_height",
+      "label": "Menu bar height",
+      "min": 32,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 48,
+      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}"
+    },
+    {
+      "type": "range",
+      "id": "menu_link_spacing",
+      "label": "Menu spacing",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 32,
+      "info": "Gap between the top-level links in the desktop menu."
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing",
+      "label": "Space between icons",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20,
+      "info": "Gap between search, account, wishlist, cart and the country and language pickers on desktop."
     },
     {
       "type": "select",
-      "id": "sticky_header_type",
-      "default": "on-scroll-up",
-      "label": "Sticky header",
+      "id": "separator_line",
+      "label": "Bottom border",
+      "default": "unset",
       "options": [
         {
-          "value": "none",
+          "value": "unset",
           "label": "None"
         },
         {
-          "value": "on-scroll-up",
-          "label": "Show on scroll up"
+          "value": "homepage",
+          "label": "Homepage only"
         },
         {
-          "value": "always",
-          "label": "Always sticky"
+          "value": "inner_page",
+          "label": "Inner pages only"
+        },
+        {
+          "value": "all-page",
+          "label": "All pages"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "separator_width",
+      "label": "Border thickness",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ section.settings.separator_line != 'unset' }}"
+    },
+    {
+      "type": "color",
+      "id": "separator_color",
+      "label": "Border color",
+      "info": "Empty follows the color scheme.",
+      "visible_if": "{{ section.settings.separator_line != 'unset' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_bar_separator",
+      "label": "Line between the two rows",
+      "default": true,
+      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_shadow",
+      "label": "Soft shadow while sticky",
+      "default": false,
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' and section.settings.header_style != 'pill' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_desktop",
+      "label": "Top margin (desktop px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_desktop",
+      "label": "Bottom margin (desktop px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_mobile",
+      "label": "Top margin (mobile px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom margin (mobile px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Mobile settings"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile header layout",
+      "default": "menu_first",
+      "options": [
+        {
+          "value": "menu_first",
+          "label": "Menu, logo, icons"
+        },
+        {
+          "value": "logo_first",
+          "label": "Logo, icons, menu"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "logo_position_mobile",
+      "label": "Mobile logo alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ],
+      "visible_if": "{{ section.settings.mobile_layout != 'logo_first' }}"
+    },
+    {
+      "type": "range",
+      "id": "logo_gap_mobile",
+      "label": "Space between menu icon and logo",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.logo_position_mobile == 'left' and section.settings.mobile_layout != 'logo_first' }}"
+    },
+    {
+      "type": "range",
+      "id": "header_height_mobile",
+      "label": "Header height on mobile",
+      "min": 48,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 64,
+      "info": "Phones and tablets up to 1024px wide. Desktop height is controlled separately."
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing_mobile",
+      "label": "Space between icons mobile",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "mobile_menu_from",
+      "label": "Menu opens from",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
         }
       ]
     },
     {
       "type": "checkbox",
-      "id": "sticky_header_mobile",
-      "default": true,
-      "label": "Enable sticky on mobile",
-      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
-    },
-    {
-      "type": "color",
-      "id": "count_bubble_color",
-      "label": "Cart bubble - text",
-      "info": "Not used: set in Theme settings → Count bubble.",
-      "default": "#ffffff",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "count_bubble_bg",
-      "label": "Cart bubble - background",
-      "info": "Not used: set in Theme settings → Count bubble.",
-      "default": "#353535",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "count_bubble_wishlist_color",
-      "label": "Wishlist bubble - text",
-      "info": "Not used: set in Theme settings → Count bubble.",
-      "default": "#ffffff",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "count_bubble_wishlist_bg",
-      "label": "Wishlist bubble - background",
-      "info": "Not used: set in Theme settings → Count bubble.",
-      "default": "#353535",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Transparent homepage header"
-    },
-    {
-      "type": "checkbox",
-      "id": "transparent_header",
-      "label": "Transparent on homepage"
-    },
-    {
-      "type": "checkbox",
-      "id": "transparent_on_mobile",
-      "label": "Transparent on phones and tablets",
-      "visible_if": "{{ section.settings.transparent_header }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "disable_white_fill_on_hover",
-      "label": "No fill on hover",
-      "default": false,
-      "visible_if": "{{ section.settings.transparent_header }}"
-    },
-    {
-      "type": "color",
-      "id": "transparent_text_icon_color",
-      "label": "Text and icons",
-      "default": "#ffffff",
-      "visible_if": "{{ section.settings.transparent_header }}"
-    },
-    {
-      "type": "color",
-      "id": "transparent_text_hover_color",
-      "label": "Text and icons on hover",
-      "default": "#131D2E",
-      "visible_if": "{{ section.settings.transparent_header }}"
-    },
-    {
-      "type": "color",
-      "id": "transparent_hover_fill_color",
-      "label": "Fill on hover",
-      "default": "#FFFFFF",
-      "visible_if": "{{ section.settings.transparent_header }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "transparent_bottom_border",
-      "label": "Show bottom border when transparent",
-      "default": false,
-      "visible_if": "{{ section.settings.transparent_header }}"
-    },
-    {
-      "type": "color",
-      "id": "transparent_bottom_border_color",
-      "label": "Bottom border color",
-      "default": "#ffffff",
-      "visible_if": "{{ section.settings.transparent_header and section.settings.transparent_bottom_border }}"
-    },
-    {
-      "type": "header",
-      "content": "Mobile menu"
+      "id": "redirect_to_link",
+      "label": "Redirect to parent link on tap",
+      "default": true
     },
     {
       "type": "select",
@@ -2477,54 +2786,36 @@
       "info": "Off, only rows that open a submenu show an arrow."
     },
     {
-      "type": "header",
-      "content": "Advanced spacing"
+      "type": "color",
+      "id": "count_bubble_color",
+      "label": "Cart bubble - text",
+      "info": "Not used: set in Theme settings → Count bubble.",
+      "default": "#ffffff",
+      "visible_if": "{{ false }}"
     },
     {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
+      "type": "color",
+      "id": "count_bubble_bg",
+      "label": "Cart bubble - background",
+      "info": "Not used: set in Theme settings → Count bubble.",
+      "default": "#353535",
+      "visible_if": "{{ false }}"
     },
     {
-      "type": "range",
-      "id": "section_margin_top_desktop",
-      "label": "Top margin (desktop px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
+      "type": "color",
+      "id": "count_bubble_wishlist_color",
+      "label": "Wishlist bubble - text",
+      "info": "Not used: set in Theme settings → Count bubble.",
+      "default": "#ffffff",
+      "visible_if": "{{ false }}"
     },
     {
-      "type": "range",
-      "id": "section_margin_bottom_desktop",
-      "label": "Bottom margin (desktop px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top_mobile",
-      "label": "Top margin (mobile px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom_mobile",
-      "label": "Bottom margin (mobile px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
+      "type": "color",
+      "id": "count_bubble_wishlist_bg",
+      "label": "Wishlist bubble - background",
+      "info": "Not used: set in Theme settings → Count bubble.",
+      "default": "#353535",
+      "visible_if": "{{ false }}"
     },
     {
       "type": "select",
@@ -3877,13 +4168,14 @@
           "type": "checkbox",
           "id": "header_pill_enable",
           "label": "Enable pill-shaped header",
-          "info": "Shown on the homepage only. Other pages keep the normal full-width bar.",
-          "default": false
+          "info": "Header style > Floating pill with glass turns the pill on for every page; this switch is the older homepage only pill.",
+          "default": false,
+          "visible_if": "{{ section.settings.header_style != 'pill' }}"
         },
         {
           "type": "range",
           "id": "header_max_width",
-          "visible_if": "{{ block.settings.header_pill_enable }}",
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable }}",
           "label": "Max pill width",
           "min": 60,
           "max": 100,
@@ -3895,7 +4187,7 @@
         {
           "type": "range",
           "id": "header_top_offset",
-          "visible_if": "{{ block.settings.header_pill_enable }}",
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable }}",
           "label": "Top offset (push down)",
           "min": 0,
           "max": 60,
@@ -3906,7 +4198,7 @@
         {
           "type": "range",
           "id": "header_side_offset",
-          "visible_if": "{{ block.settings.header_pill_enable }}",
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable }}",
           "label": "Side offset (left/right inset)",
           "min": 0,
           "max": 80,
@@ -3917,7 +4209,7 @@
         {
           "type": "range",
           "id": "header_bottom_offset",
-          "visible_if": "{{ block.settings.header_pill_enable }}",
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable }}",
           "label": "Bottom margin",
           "min": 0,
           "max": 60,
@@ -3928,7 +4220,7 @@
         {
           "type": "range",
           "id": "header_padding_x",
-          "visible_if": "{{ block.settings.header_pill_enable }}",
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable }}",
           "label": "Horizontal padding",
           "min": 0,
           "max": 60,
@@ -3939,7 +4231,7 @@
         {
           "type": "range",
           "id": "header_radius",
-          "visible_if": "{{ block.settings.header_pill_enable }}",
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable }}",
           "label": "Border radius",
           "min": 0,
           "max": 50,
@@ -3957,7 +4249,7 @@
         {
           "type": "range",
           "id": "header_pill_border_width",
-          "visible_if": "{{ block.settings.header_pill_enable }}",
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable }}",
           "label": "Border width",
           "min": 0,
           "max": 4,
@@ -3970,7 +4262,7 @@
           "id": "header_pill_border_color",
           "label": "Border color",
           "info": "Empty follows the colour scheme's border colour.",
-          "visible_if": "{{ block.settings.header_pill_enable and block.settings.header_pill_border_width > 0 }}"
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable and block.settings.header_pill_border_width > 0 }}"
         },
         {
           "type": "checkbox",
@@ -4011,7 +4303,7 @@
           "step": 1,
           "unit": "px",
           "default": 8,
-          "visible_if": "{{ block.settings.header_pill_enable and block.settings.header_pill_mobile }}"
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable and block.settings.header_pill_mobile }}"
         },
         {
           "type": "range",
@@ -4022,7 +4314,7 @@
           "step": 1,
           "unit": "px",
           "default": 10,
-          "visible_if": "{{ block.settings.header_pill_enable and block.settings.header_pill_mobile }}"
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable and block.settings.header_pill_mobile }}"
         },
         {
           "type": "range",
@@ -4033,7 +4325,7 @@
           "step": 1,
           "unit": "px",
           "default": 50,
-          "visible_if": "{{ block.settings.header_pill_enable and block.settings.header_pill_mobile }}"
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable and block.settings.header_pill_mobile }}"
         },
         {
           "type": "header",
@@ -4157,7 +4449,7 @@
         {
           "type": "range",
           "id": "header_padding_y",
-          "visible_if": "{{ block.settings.header_pill_enable }}",
+          "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable }}",
           "label": "Inner vertical padding",
           "min": 0,
           "max": 40,
@@ -4514,7 +4806,10 @@
           "type": "menu_promotion"
         }
       ],
-      "category": "18 · Header & announcements"
+      "category": "18 · Header & announcements",
+      "settings": {
+        "header_style": "pill"
+      }
     }
   ]
 }
