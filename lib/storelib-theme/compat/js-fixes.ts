@@ -21,6 +21,14 @@
  *                     right after it loaded, to read the sold count it was
  *                     just drawn with. The page's own count is read from the
  *                     page; the minute's refresh still asks the server.
+ *  theme-navigation.js (round 71) Once the page was read it fetched up to a
+ *                     dozen more pages at once, beside Storelib's own
+ *                     speculation rules (hover and press on a desktop,
+ *                     links in view on a phone): every product in view,
+ *                     the menu's first links and the bottom bar, while the
+ *                     page's own pictures were still coming. That start is
+ *                     no longer called; the intent fetches (hover, focus,
+ *                     touch) for browsers without speculation rules stay.
  */
 
 interface JsFix {
@@ -40,6 +48,11 @@ export const THEME_JS_FIXES: readonly JsFix[] = [
     find: "const id=root.dataset.productCounterId,key=url.href;let entry=cache.get(key);\n    if(!entry||Date.now()-entry.time>60000){",
     replace:
       "const id=root.dataset.productCounterId,key=url.href;let entry=cache.get(key);\n    if(!entry&&url.pathname===location.pathname){entry={time:Date.now(),promise:Promise.resolve(document)};cache.set(key,entry);}\n    if(!entry||Date.now()-entry.time>60000){",
+  },
+  {
+    file: "theme-navigation.js",
+    find: "  if (document.readyState !== 'loading') ready();\n  else document.addEventListener('DOMContentLoaded', ready, {once: true});",
+    replace: "  /* Round 71: no pages fetched ahead at once; Storelib's speculation rules and the intent fetches below do that (lib/storelib-theme/compat/js-fixes.ts). */",
   },
 ]
 
