@@ -1,4 +1,4 @@
-/* Templates round 68: Letterday's contact page, the funnel template's layout in Letterday's words and colour schemes. */
+/* Round 70: writing to Ravi about Hold the Line. */
 {
   "sections": {
     "heading": {
@@ -32,9 +32,9 @@
       "settings": {
         "color_scheme": "default",
         "btn_text": "Send message",
-        "ph_website": "A question about the challenge, an order or a place for two",
+        "ph_website": "A question about the course, an order or a place for two",
         "label_website": "Subject",
-        "success_text": "Thank you. Elise reads every message and replies within two working days."
+        "success_text": "Thank you. Ravi reads every message and replies within two working days."
       },
       "blocks": {
         "heading_1": {
@@ -46,7 +46,7 @@
         "description_2": {
           "type": "description",
           "settings": {
-            "text": "<p>Questions about the challenge, an order, a refund or places for two. Every message is read by a person.</p>"
+            "text": "<p>Questions about the course, an order, a refund or places for two. Every message is read by a person.</p>"
           }
         },
         "info_3": {
@@ -98,7 +98,7 @@
           "type": "faq_item",
           "settings": {
             "question": "Who is it for?",
-            "answer": "<p>Makers, coaches and small business owners who want to start a newsletter and keep it going.</p>"
+            "answer": "<p>Anyone who has read a little Stoicism and wants to practise it, or has read none and wants to start with something they can use.</p>"
           }
         },
         "faq_item_4": {

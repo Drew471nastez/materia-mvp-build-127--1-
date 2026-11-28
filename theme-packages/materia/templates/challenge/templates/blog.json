@@ -1,4 +1,4 @@
-/* Templates round 68: Letterday's blog page, the funnel template's layout in Letterday's words and colour schemes. */
+/* Templates round 68, round 70: Hold the Line's blog page, the funnel template's layout in its words and dark colour schemes. */
 {
   "sections": {
     "heading": {
@@ -29,7 +29,7 @@
         "description_YRWpkt": {
           "type": "description",
           "settings": {
-            "description": "<p>Short notes on writing a newsletter people open: subject lines, first issues and keeping a schedule.</p>",
+            "description": "<p>Short notes on Stoic practice for ordinary weeks: the evening review, hard conversations and what is up to you.</p>",
             "enable_custom_style": false,
             "description_font_size": 16
           }
@@ -151,7 +151,7 @@
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>A twelve minute lesson on picking what your newsletter is about, with a one page worksheet.</p>"
+            "text": "<p>A twelve minute lesson on the one question the Stoics asked first: is this up to me? With a one page worksheet.</p>"
           }
         }
       },

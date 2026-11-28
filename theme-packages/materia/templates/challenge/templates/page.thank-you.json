@@ -1,4 +1,4 @@
-/* Templates round 68: Letterday's thank you page: the order confirmed, three next steps beside a photograph of the host, and what to do if something is missing. */
+/* Round 70: the thank you page after Hold the Line: three next steps and help if something is missing. */
 {
   "sections": {
     "heading": {
@@ -38,7 +38,7 @@
         "image_width_pct": 44,
         "gap_desktop": 72,
         "image": "shopify://shop_images/challenge-host-square.webp",
-        "image_alt": "Elise smiling at her desk, a phone in her hands",
+        "image_alt": "Ravi Anand teaching, seen at the edge of the stage",
         "image_aspect_desktop": "1 / 1",
         "image_radius": 12,
         "step_style": "numbered",
@@ -71,22 +71,22 @@
         "s1": {
           "type": "step",
           "settings": {
-            "title": "Open the email from Elise",
+            "title": "Open the email from Ravi",
             "description": "<p>It has your login, lesson one and the bonuses. Nothing there? Look in promotions or spam, then write to us.</p>"
           }
         },
         "s2": {
           "type": "step",
           "settings": {
-            "title": "Put fifteen minutes in your calendar",
-            "description": "<p>Monday to Friday, the same time each day. Most people pick first thing or lunch.</p>"
+            "title": "Buy a notebook you like",
+            "description": "<p>Every exercise is written by hand. Any notebook works, as long as it stays by your bed for day five.</p>"
           }
         },
         "s3": {
           "type": "step",
           "settings": {
             "title": "Say hello in the group",
-            "description": "<p>Reply to the welcome post with what your newsletter will be about, even if it is only a guess.</p>"
+            "description": "<p>Reply to the welcome post with one thing that rattled you this week. Everyone starts there.</p>"
           }
         },
         "button": {
@@ -151,7 +151,7 @@
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "Where is the Issue Library?",
+            "question": "Where is The Stoic Year?",
             "answer": "<p>If you added it, it is in the same email as lesson one, as a download link.</p>"
           }
         }
