@@ -39,10 +39,15 @@ const SCHEMA = (() => {
   return JSON.parse(s.slice(s.indexOf("{% schema %}") + 12, s.indexOf("{% endschema %}"))) as { settings: Field[] }
 })()
 
+const SAVED = new WeakMap<object, Settings>()
 function built(imported: ImportedTemplate, patch: Settings, globals: Settings = {}) {
   const b = auditSite(imported, TEMPLATE, false, { own: true })
   const pages = b.site.pages as unknown as Record<string, { type: string; settings?: Settings }[]>
-  for (const p of Object.values(pages)) for (const s of p) if (s.type === "theme-header") s.settings = { ...(s.settings ?? {}), ...patch }
+  /* The page rows are shared between builds: each build starts from the saved settings, never from the last patch. */
+  for (const p of Object.values(pages)) for (const s of p) if (s.type === "theme-header") {
+    if (!SAVED.has(s)) SAVED.set(s, { ...(s.settings ?? {}) })
+    s.settings = { ...SAVED.get(s)!, ...patch }
+  }
   if (Object.keys(globals).length) {
     const t = b.theme as unknown as { settings: Settings }
     t.settings = { ...t.settings, ...globals }
@@ -84,6 +89,16 @@ function prerequisites(f: Field, current: Settings): Settings {
   return out
 }
 
+let SCHEMES: string[] = []
+/* What a setting needs on to draw at all, beyond its visible_if: the transparent logos on a transparent home page, the menu bar's scheme in a two row design, the mobile menu in a menu of its own. */
+const NEEDS: Record<string, Settings> = {
+  logo_image_transparent: { transparent_header: true },
+  logo_svg_transparent: { transparent_header: true },
+  menu_color_scheme: { logo_position: "two_rows", menu_bar_own_scheme: true },
+  menu_bar_own_scheme: { logo_position: "two_rows" },
+  localization_in_menu_only: { show_currency: true, show_language: true },
+  collection_list: { menu_tab: "custom-collections" },
+}
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 32"><rect width="120" height="32" rx="6" fill="#123"/></svg>'
 function another(f: Field, now: unknown): unknown {
   switch (f.type) {
@@ -91,10 +106,10 @@ function another(f: Field, now: unknown): unknown {
     case "range": { const v = Number(now ?? f.default); return v === f.max ? f.min : f.max }
     case "select": return f.options!.find((o) => o.value !== String(now ?? f.default))!.value
     case "color": return "#c0392b"
-    case "color_scheme": return String(now ?? f.default) === "scheme-2" ? "scheme-3" : "scheme-2"
+    case "color_scheme": return SCHEMES.find((k) => k !== String(now ?? f.default))
     case "text": return "Northpaper"
     case "textarea": return SVG
-    case "image_picker": return "shopify://shop_images/creator-logo.webp"
+    case "image_picker": return "shopify://shop_images/creator-book.webp"
     case "link_list": return "footer"
     case "font_picker": return "playfair_display_n4"
     case "collection_list": return ["new-in"]
@@ -106,12 +121,15 @@ async function settingsCheck() {
   console.log(`\nEvery header setting changes what is drawn (${TEMPLATE})\n`)
   const imported = await importTemplate(`materia/${TEMPLATE}`)
   const saved = (imported.theme.pages.find((p) => p.page_key === "home")!.sections as unknown as { type: string; settings: Settings }[]).find((s) => s.type === "theme-header")!.settings
+  SCHEMES = Object.keys((JSON.parse(readFileSync(`theme-packages/materia/templates/${TEMPLATE}/config/settings_data.json`, "utf8").replace(/^\s*\/\*[\s\S]*?\*\//, "")) as { current?: { color_schemes?: Record<string, unknown> } }).current?.color_schemes ?? {})
+  if (SCHEMES.length < 2) SCHEMES = ["default", "scheme-2", "scheme-3"]
+  console.log("  colour schemes:", SCHEMES.join(", "))
   const same = steady(await html(imported, {}))
   report("a page drawn twice is the same (the comparison is fair)", same === steady(await html(imported, {})))
   const rows: { id: string; changed: boolean; how: string }[] = []
   for (const f of SCHEMA.settings) {
     if (!f.id || f.visible_if === "{{ false }}") continue
-    const pre = prerequisites(f, saved)
+    const pre = { ...NEEDS[f.id], ...prerequisites(f, saved) }
     const base = { ...pre }
     const now = { ...saved, ...base }[f.id]
     const alt = another(f, now)
@@ -265,6 +283,41 @@ async function pillCheck(browser: Browser) {
   results.pill = rows
 }
 
+const RED = '<svg viewBox="0 0 100 30"><rect width="100" height="30" fill="#d11"/></svg>'
+const BLUE = '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 30" onload="window.__pwned=1"><script>window.__pwned=2</script><foreignObject><iframe src="https://example.com"></iframe></foreignObject><image href="https://example.com/x.png"/><rect width="100" height="30" fill="#14d"/></svg>'
+
+/** Which logo shows, by device and header state; the sticky logo's size; an SVG with a script in it runs nothing. */
+async function logosCheck(browser: Browser) {
+  console.log(`\nEach logo by device and header state (${TEMPLATE})\n`)
+  const imported = await importTemplate(`materia/${TEMPLATE}`)
+  const patch: Settings = { logo_image: "shopify://shop_images/creator-book.webp", logo_svg_mobile: RED, logo_svg_transparent: BLUE, transparent_header: true, transparent_on_mobile: true, logo_sticky_resize: true, logo_width_sticky: 60, logo_width_desktop: 150, sticky_header_type: "always" }
+  const rows: unknown[] = []
+  for (const w of [1440, 768, 390]) {
+    const { page, close } = await open(browser, imported, patch, w)
+    const seen = () => page.evaluate(`(() => {
+      const box = document.querySelector('header-inner > .header__logo');
+      const vis = [...box.querySelectorAll('img, .header__logo-text')].filter((el) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0);
+      const a = box.querySelector(':scope > a, :scope > h1');
+      return { shown: vis.map((el) => el.className.replace('header__svg-logo', 'svg').trim()), scale: getComputedStyle(a).transform, w: Math.round(box.getBoundingClientRect().width), pwned: window.__pwned || 0 };
+    })()`) as Promise<{ shown: string[]; scale: string; pwned: number }>
+    const top = await seen()
+    await page.evaluate(() => scrollTo(0, 900)); await sleep(800)
+    const scrolled = await seen()
+    const wantTop = "header__transparent-logo svg"
+    const wantScrolled = w <= 1024 ? "header__mobile-logo svg" : "header__normal-logo header__normal-logo--desktop-only"
+    rows.push({ w, top, scrolled })
+    report(`${w}: at the top ${top.shown.join(", ")}; scrolled ${scrolled.shown.join(", ")} at ${scrolled.scale}; the SVG's script ran: ${scrolled.pwned ? "yes" : "no"}`, top.shown.length === 1 && top.shown[0] === wantTop && scrolled.shown.length === 1 && scrolled.shown[0] === wantScrolled && !scrolled.pwned && (w <= 1024 ? scrolled.scale === "none" : /matrix\(0\.4/.test(scrolled.scale)), { top, scrolled })
+    if (process.env.SHOTS !== "0") { await page.evaluate(() => scrollTo(0, 0)); await sleep(500); await page.screenshot({ path: join(OUT, `logo-transparent-${w}.png`), clip: { x: 0, y: 0, width: w, height: 120 } }) }
+    if (w === 1440) {
+      const src = await page.evaluate(`document.querySelector('.header__transparent-logo').getAttribute('src')`) as string
+      const svg = Buffer.from(src.split(",")[1], "base64").toString("utf8")
+      report("the SVG drawn has no script, foreignObject, event attribute or outside address left", !/<script|<foreignObject|\sonload=|href="https?:/i.test(svg), svg.slice(0, 300))
+    }
+    await close()
+  }
+  results.logos = rows
+}
+
 void (async () => {
   const mode = process.argv[2] ?? "settings"
   if (mode === "settings") await settingsCheck()
@@ -274,6 +327,7 @@ void (async () => {
       if (mode === "layouts") await layoutsCheck(browser)
       if (mode === "sticky") await stickyCheck(browser)
       if (mode === "pill") await pillCheck(browser)
+      if (mode === "logos") await logosCheck(browser)
     } finally { await browser.close() }
   }
   writeFileSync(join(OUT, `results-${mode}-${TEMPLATE}.json`), JSON.stringify(results, null, 1))

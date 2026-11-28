@@ -46,6 +46,15 @@ void (async () => {
   const out: Record<string, string> = {}
   for (const t of TEMPLATES) {
     const imported = await importTemplate(`materia/${t}`)
+    /* VARIANT=globals: a store that had set every old logo (Theme settings > Logos): a phone logo and a transparent header logo beside the main one, on a header made transparent. */
+    if (process.env.VARIANT === "globals") {
+      const pic = [...imported.media.keys()].find((n) => /\.(webp|png|jpe?g)$/.test(n))!
+      const shop = (imported.theme.settings as unknown as { shopify: { current: Record<string, unknown> } }).shopify
+      const cur = typeof shop.current === "object" ? shop.current : (shop as unknown as Record<string, unknown>)
+      cur.mobile_logo = `shopify://shop_images/${pic}`
+      cur.logo_on_transparent = `shopify://shop_images/${pic}`
+      for (const p of imported.theme.pages) for (const sec of p.sections as unknown as { type: string; settings: Record<string, unknown> }[]) if (sec.type === "theme-header") { sec.settings.transparent_header = true; sec.settings.transparent_on_mobile = true }
+    }
     const built = auditSite(imported, t, false, { own: true })
     for (const path of ["/", "/collections/all"]) {
       const res = await answer(built.site, { method: "GET", path, query: new URLSearchParams(), body: null, cart: [] })
