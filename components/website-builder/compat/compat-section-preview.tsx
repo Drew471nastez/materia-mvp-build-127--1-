@@ -367,6 +367,11 @@ const WINDOW_HEIGHT_PHONE = 844
  * inside it at its top left, the section inside that.
  */
 export const CARD_TAG = "sl-card"
+
+/** The colour a card is painted under its section (null: the library's white). */
+export function libraryCardBackground(_theme: CompatTheme): string | null {
+  return null
+}
 const CARD_LAYER = "storelib-card"
 function sheetRules(width: number): string {
   const card = `body>${CARD_TAG}[data-sl-card]`

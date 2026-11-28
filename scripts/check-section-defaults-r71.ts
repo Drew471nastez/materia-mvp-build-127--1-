@@ -1,0 +1,433 @@
+/**
+ * ===========================================================================
+ *  EVERY SECTION'S DEFAULT STATE: SOMETHING TO SEE, AND WORDS YOU CAN READ (round 71)
+ * ===========================================================================
+ *   npx tsx scripts/check-section-defaults-r71.ts
+ *     TEMPLATES=default,soundpacks   which Materia templates (default: a light, a dark and two with
+ *                                    schemes of their own: default, soundpacks, notionsite, newleaf)
+ *     MODE=library|canvas            library: every card as Add a section draws it (sheetDocument +
+ *                                    sectionMarkup, the theme made with the library's address rules).
+ *                                    canvas: every section added, one under another, to a real page of
+ *                                    the theme drawn whole (drawPage, the canvas's address rules), so
+ *                                    each lands on the page's own background. Default: both.
+ *     OUT=<file>                     the counts as JSON
+ *     SHOTS=<dir>                    a screenshot of each failing card (SHOT_TYPES=<regex> to pick)
+ *
+ * The owner (round 71): sections added from the library show white words on
+ * white (Margin's About: eyebrow and heading invisible until selected), and
+ * some draw nothing at all (Studio hero a grey card, Boutique Rail an empty
+ * rail, "Templates that stay tidy" empty below its buttons, Logo row empty).
+ * This counts, per section preset:
+ *
+ *   faint    a visible run of words whose colour, composited with its opacity
+ *            over what is really painted behind it (elementsFromPoint, down to
+ *            the first opaque fill; skipped over a picture or video), is below
+ *            3:1 contrast
+ *   blank    the card's pixels are near uniform: under 0.6% of them differ
+ *            from its main colour by more than a little
+ *   hollow   one uniform band, with nothing in it, is over 55% of the card's
+ *            height and over 320px (a section whose content never arrived)
+ *
+ * Exits 1 when any section is faint, blank or hollow.
+ */
+import { mkdirSync, readdirSync, existsSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import puppeteer, { type Page } from "puppeteer-core"
+import sharp from "sharp"
+import { importTemplate, serve, siteFor, type ImportedTemplate } from "./theme-templates/site"
+import { drawPage, themeOfInstall, withoutScripts, type StoredSection } from "../lib/storelib-theme/compat/page"
+import { assetAddresses, templateOfPage } from "../lib/storelib-theme/compat/install"
+import type { CompatPage, CompatTheme } from "../lib/storelib-theme/compat/theme"
+import { sheetDocument, sectionMarkup, previewSectionFor, libraryThemeOptions, libraryCardBackground } from "../components/website-builder/compat/compat-section-preview"
+import type { SectionSchema } from "../lib/website-builder/types"
+import { shopImageName } from "../lib/website-builder/picture-address"
+
+const ROOT = "theme-packages/materia/templates"
+const ALL = readdirSync(ROOT).filter((d) => existsSync(join(ROOT, d, "config")))
+const TEMPLATES = process.env.TEMPLATES === "all" ? ALL : (process.env.TEMPLATES ?? "default,soundpacks,notionsite,newleaf").split(",")
+const MODES = (process.env.MODE ?? "library,canvas").split(",") as ("library" | "canvas")[]
+const WIDTH = 1200
+const HEIGHT = 800
+
+const page: CompatPage = {
+  template: templateOfPage("home").template,
+  path: "/",
+  designMode: true,
+  host: "",
+  products: [],
+  collections: [],
+  menus: {},
+  shop: { name: "My store", currency: "USD", moneyFormat: "${{amount}}" },
+  product: null,
+  collection: null,
+  search: null,
+  pageObject: null,
+  groups: { header: [], footer: [] },
+} as unknown as CompatPage
+
+function themeFor(t: ImportedTemplate, mode: "library" | "canvas"): CompatTheme {
+  const rows = t.files
+  const media = assetAddresses(rows)
+  if (mode === "library") return themeOfInstall(rows, t.theme.settings, libraryThemeOptions("probe", rows, () => "probe"))
+  return themeOfInstall(rows, t.theme.settings, {
+    assetUrl: (name) => media[name] ?? `/api/site-theme/assets/probe/probe/${encodeURIComponent(name)}`,
+    assetText: (name) => rows[`shopify/assets/${name}`] ?? null,
+    imageUrl: (v) => (/^https?:\/\//.test(v) || v.startsWith("/") ? v : media[shopImageName(v) ?? ""] ?? ""),
+  })
+}
+
+type Addable = { type: string; preset: number; name: string; schema: SectionSchema }
+/** Every section a creator can add, and each of its presets: what the library lists. */
+export function addable(theme: CompatTheme, rows: Record<string, string>): Addable[] {
+  const types = new Set<string>()
+  for (const path of Object.keys(rows)) {
+    const m = path.match(/^(?:shopify\/)?sections\/([^/]+)\.(?:liquid|storelib)$/)
+    if (m) types.add(m[1])
+  }
+  const out: Addable[] = []
+  for (const type of [...types].sort()) {
+    const schema = theme.schemaOf("sections", type) as unknown as SectionSchema & { presets?: { name?: string }[] }
+    const presets = schema.presets ?? []
+    presets.forEach((p, i) => out.push({ type, preset: i, name: String(p?.name ?? schema.name ?? type), schema }))
+  }
+  return out
+}
+
+type Faint = { text: string; ratio: number; fg: string; bg: string }
+type Measured = { key: string; name: string; faint: Faint[]; height: number; checked: number; unknown: number }
+type Verdict = Measured & { blank: boolean; hollow: boolean; spread: number; band: number }
+
+/** In the page: each card's words, against what is painted under them. */
+async function measure(tab: Page, selector: string, names: string[], base: string): Promise<Measured[]> {
+  return tab.evaluate(
+    async (sel: string, names: string[], base: string) => {
+      type RGBA = [number, number, number, number]
+      const parse = (c: string): RGBA | null => {
+        const m = c.match(/rgba?\(([^)]+)\)/)
+        if (!m) return null
+        const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number)
+        return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]
+      }
+      const over = (top: RGBA, under: RGBA): RGBA => {
+        const a = top[3] + under[3] * (1 - top[3])
+        if (a === 0) return [255, 255, 255, 0]
+        return [0, 1, 2].map((i) => (top[i] * top[3] + under[i] * under[3] * (1 - top[3])) / a).concat(a) as RGBA
+      }
+      const lum = (c: RGBA) => {
+        const f = (v: number) => {
+          v /= 255
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+      }
+      const ratio = (a: RGBA, b: RGBA) => {
+        const x = lum(a)
+        const y = lum(b)
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+      }
+      const probe = document.createElement("i")
+      probe.style.color = base === "body" ? "#fff" : base
+      document.body.appendChild(probe)
+      const given = parse(getComputedStyle(probe).color) ?? [255, 255, 255, 1]
+      probe.remove()
+      const pageBase: RGBA = base === "body" ? (() => {
+        const b = parse(getComputedStyle(document.body).backgroundColor)
+        const h = parse(getComputedStyle(document.documentElement).backgroundColor)
+        let c: RGBA = [255, 255, 255, 1]
+        if (h && h[3] > 0) c = over(h, c)
+        if (b && b[3] > 0) c = over(b, c)
+        return c
+      })() : given
+      const opacityOf = (el: Element) => {
+        let o = 1
+        for (let e: Element | null = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity)
+        return o
+      }
+      const shown = (el: Element) => {
+        for (let e: Element | null = el; e; e = e.parentElement) {
+          const cs = getComputedStyle(e)
+          if (cs.display === "none" || cs.visibility === "hidden") return false
+        }
+        return true
+      }
+      /** What is painted under a point, from `el` down: a colour, or null where a picture or a gradient image is under it. */
+      const under = (el: Element, x: number, y: number): RGBA[] | null => {
+        const stack = document.elementsFromPoint(x, y)
+        let i = stack.indexOf(el)
+        if (i < 0) i = stack.findIndex((s) => s.contains(el) || el.contains(s))
+        if (i < 0) return null
+        let layers: RGBA[] = []
+        for (const s of stack.slice(i)) {
+          const tag = s.localName
+          if (tag === "img" || tag === "video" || tag === "canvas" || tag === "iframe" || tag === "picture") return null
+          if (tag === "svg" || s instanceof SVGElement) continue
+          const cs = getComputedStyle(s)
+          if (cs.backgroundImage && cs.backgroundImage !== "none") {
+            if (/url\(/.test(cs.backgroundImage)) return null
+            /* A gradient: every colour in it is a possible background. */
+            const stops = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) ?? []).map(parse).filter(Boolean) as RGBA[]
+            if (stops.length && stops.every((c) => c[3] >= 0.9)) {
+              const op = opacityOf(s)
+              return stops.map((c) => {
+                let bgc = over([c[0], c[1], c[2], c[3] * op], pageBase)
+                for (const l of [...layers].reverse()) bgc = over(l, bgc)
+                return bgc
+              })
+            }
+          }
+          const bg = parse(cs.backgroundColor)
+          if (bg && bg[3] > 0) {
+            const op = opacityOf(s)
+            layers.push([bg[0], bg[1], bg[2], bg[3] * op])
+            if (bg[3] * op >= 0.98) break
+          }
+        }
+        let c = pageBase
+        for (const l of layers.reverse()) c = over(l, c)
+        layers = []
+        return [c]
+      }
+      const out = []
+      const cards = Array.from(document.querySelectorAll<HTMLElement>(sel))
+      for (const card of cards) {
+        const i = Number(card.dataset.r71)
+        const faint: { text: string; ratio: number; fg: string; bg: string }[] = []
+        let checked = 0
+        let unknown = 0
+        const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT)
+        const seen = new Set<Element>()
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const text = (n.textContent ?? "").replace(/\s+/g, " ").trim()
+          if (text.length < 2) continue
+          const el = n.parentElement
+          if (!el || seen.has(el)) continue
+          seen.add(el)
+          if (["script", "style", "noscript", "template", "title", "option"].includes(el.localName)) continue
+          if (!shown(el)) continue
+          const range = document.createRange()
+          range.selectNodeContents(n)
+          let rects = Array.from(range.getClientRects()).filter((r) => r.width > 2 && r.height > 4)
+          if (!rects.length) continue
+          if (rects[0].top < 0 || rects[0].bottom > innerHeight) {
+            window.scrollBy(0, rects[0].top - 100)
+            rects = Array.from(range.getClientRects()).filter((r) => r.width > 2 && r.height > 4)
+            if (!rects.length) continue
+          }
+          const r = rects[0]
+          const cr = card.getBoundingClientRect()
+          const x = Math.min(Math.max(r.left + r.width / 2, cr.left + 1), cr.right - 1)
+          const y = r.top + r.height / 2
+          if (y < 0 || y > innerHeight || x < 0 || x > innerWidth || y > cr.bottom || y < cr.top) continue
+          const cs = getComputedStyle(el)
+          const fill = cs.webkitTextFillColor
+          const fgc = parse(fill && fill !== cs.color ? fill : cs.color)
+          if (!fgc || fgc[3] === 0) continue
+          const op = opacityOf(el)
+          if (op < 0.05) continue
+          /* Clipped out of sight (a visually hidden label). */
+          if (cs.clip === "rect(0px, 0px, 0px, 0px)" || (r.width <= 1 && r.height <= 1)) continue
+          if (cs.clipPath && cs.clipPath !== "none" && /inset\(50%|circle\(0/.test(cs.clipPath)) continue
+          const bgs = under(el, x, y)
+          if (!bgs) { unknown++; continue }
+          checked++
+          let worst = 99
+          let worstBg = bgs[0]
+          for (const bg of bgs) {
+            const fg = over([fgc[0], fgc[1], fgc[2], fgc[3] * op], bg)
+            const q = ratio(fg, bg)
+            if (q < worst) { worst = q; worstBg = bg }
+          }
+          if (worst < 3) faint.push({ text: text.slice(0, 40), ratio: Math.round(worst * 100) / 100, fg: cs.color, bg: `rgb(${worstBg.slice(0, 3).map(Math.round).join(",")})` })
+        }
+        out.push({ key: String(i), name: names[i], faint, checked, unknown, height: Math.round(card.getBoundingClientRect().height) })
+      }
+      return out
+    },
+    selector,
+    names,
+    base,
+  )
+}
+
+/**
+ * The card's pixels: how much of it differs from its main colour, and its tallest band of one colour.
+ * Every other card is put away while one is pictured, so it sits at the top of a tall window and
+ * the shot needs no relayout of the whole sheet.
+ */
+async function pixels(tab: Page, key: string): Promise<{ spread: number; band: number; h: number } | null> {
+  const [top, h] = await tab.evaluate((k: string) => {
+    window.scrollTo(0, 0)
+    const el = document.querySelector<HTMLElement>(`[data-r71="${k}"]`)
+    if (!el) return [0, -1]
+    const r = el.getBoundingClientRect()
+    return [r.top + scrollY, r.height]
+  }, key)
+  if (h < 0) return null
+  if (h < 4) return { spread: 0, band: 1, h }
+  const shot = (await tab.screenshot({ clip: { x: 0, y: top, width: 1200, height: Math.min(h, 3000) }, captureBeyondViewport: true })) as Buffer
+  const { data, info } = await sharp(shot).resize({ width: 300, fit: "inside" }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+  const w = info.width
+  const rows = info.height
+  const counts = new Map<number, number>()
+  for (let i = 0; i < data.length; i += 3) {
+    const k = ((data[i] >> 3) << 10) | ((data[i + 1] >> 3) << 5) | (data[i + 2] >> 3)
+    counts.set(k, (counts.get(k) ?? 0) + 1)
+  }
+  const mainKey = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0]
+  const main = [(mainKey >> 10) << 3, ((mainKey >> 5) & 31) << 3, (mainKey & 31) << 3]
+  let off = 0
+  let run = 0
+  let band = 0
+  for (let y = 0; y < rows; y++) {
+    let rowOff = 0
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 3
+      const d = Math.abs(data[i] - main[0]) + Math.abs(data[i + 1] - main[1]) + Math.abs(data[i + 2] - main[2])
+      if (d > 24) { off++; rowOff++ }
+    }
+    if (rowOff <= 1) run++
+    else run = 0
+    band = Math.max(band, run)
+  }
+  return { spread: off / (w * rows), band: band / rows, h }
+}
+
+async function main() {
+  const browser = await puppeteer.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium", headless: true, args: ["--no-sandbox"] })
+  const results: Record<string, Record<string, { sections: number; faint: number; blank: number; hollow: number; bad: Verdict[] }>> = {}
+  let failing = 0
+  for (const id of TEMPLATES) {
+    const t = await importTemplate(`materia/${id}`)
+    const built = siteFor(t, { name: "My store", products: [] })
+    const { base, server } = await serve(built, "scripts/theme-templates/products")
+    results[id] = {}
+    for (const mode of MODES) {
+      const theme = themeFor(t, mode)
+      const only = process.env.ONLY ? new RegExp(process.env.ONLY, "i") : null
+      const cards = addable(theme, t.files).filter((c) => !only || only.test(`${c.type} ${c.name}`))
+      let doc = ""
+      let markups: string[] = []
+      const cardGround = libraryCardBackground(theme) ?? "#fff"
+      if (mode === "library") {
+        const { html: sheet, main } = sheetDocument(theme, page, t.files, WIDTH, HEIGHT)
+        let body = ""
+        markups = []
+        cards.forEach((c, i) => {
+          let markup = ""
+          try {
+            markup = sectionMarkup(theme, page, previewSectionFor(c.type, c.preset, c.schema, false), t.files, WIDTH, HEIGHT)
+          } catch (e) {
+            markup = `<p>Liquid error: ${String(e).slice(0, 120)}</p>`
+          }
+          /*
+            Each card is parsed on its own (innerHTML, after the sheet has loaded), as the library puts each
+            section in its own box: a tag one section leaves open cannot swallow the next card.
+          */
+          markups.push(`${main || "<main>"}${markup.replace(/\sloading=(["'])lazy\1/g, ' loading="eager"')}</main>`)
+          body += `<div data-r71="${i}" style="position:relative;width:${WIDTH}px;overflow:hidden;contain:layout paint;background:${cardGround}"></div>`
+        })
+        /* The sheet's body is empty and last ("<body>" can also be words in an inlined stylesheet's comment). */
+        const end = sheet.lastIndexOf("</body>")
+        doc = `${sheet.slice(0, end)}${body}${sheet.slice(end)}`
+      } else {
+        /* A real page of the theme with every section added to it, each in a box of its own to measure. */
+        const sections: StoredSection[] = cards.map((c, i) => ({ ...previewSectionFor(c.type, c.preset, c.schema, false), id: `r71-${i}` }))
+        const { html } = drawPage(theme, page, sections, { scripts: false } as never)
+        doc = withoutScripts(html)
+        doc = doc.replace(/<div\b([^>]*?)\bid="shopify-section-r71-(\d+)"/g, (_m, a: string, n: string) => `<div${a}id="shopify-section-r71-${n}" data-r71="${n}"`)
+      }
+      doc = doc
+        .replace(/\sloading=(["'])lazy\1/g, ' loading="eager"')
+        /*
+          Library: the library's own rules only (sheetDocument), so a card shows what the library shows. Canvas: the
+          page runs no script here, so what the theme's scripts reveal is shown, and every entrance is at its end.
+        */
+        .replace(/<\/head>/i, () => `<style>*,*::before,*::after{pointer-events:auto!important}${mode === "canvas" ? "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.scroll-trigger,[class*='animate--'],[data-aos],[data-animate],[data-reveal],.reveal,motion-element{opacity:1!important;transform:none!important;visibility:visible!important}" : ""}</style></head>`)
+      if (process.env.DUMP) writeFileSync(process.env.DUMP, doc)
+      const tab = await browser.newPage()
+      await tab.setViewport({ width: WIDTH, height: HEIGHT })
+      await tab.evaluateOnNewDocument("globalThis.__name = (f) => f")
+      await tab.setRequestInterception(true)
+      tab.on("request", (r) => {
+        const u = new URL(r.url())
+        if (u.pathname === "/__r71") return void r.respond({ status: 200, contentType: "text/html", body: doc })
+        const m = u.pathname.match(/^\/api\/site-theme\/assets\/[^/]+\/[^/]+\/(.+)$/)
+        if (m && u.origin === base) return void r.continue({ url: `${base}/__asset/${m[1]}` })
+        if (u.origin !== base && !u.protocol.startsWith("data")) return void r.respond({ status: 404, body: "" })
+        r.continue()
+      })
+      await tab.goto(`${base}/__r71`, { waitUntil: "load", timeout: 180_000 }).catch((e) => console.error("  goto:", String(e).slice(0, 200)))
+      if (markups.length) await tab.evaluate((list: string[]) => list.forEach((m, i) => { const box = document.querySelector(`[data-r71="${i}"]`); if (box) box.innerHTML = m }), markups)
+      await tab.evaluate(async () => {
+        const imgs = Array.from(document.images)
+        await Promise.race([Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }) })))), new Promise((r) => setTimeout(r, 15_000))])
+        await document.fonts?.ready
+      })
+      console.error(`  ${id} ${mode}: drawn, ${cards.length} sections, measuring`)
+      const names = cards.map((c) => `${c.type}#${c.preset} ${c.name}`)
+      let at = Date.now()
+      const present = new Set(await tab.$$eval("[data-r71]", (l) => l.map((e) => (e as HTMLElement).dataset.r71)))
+      const lost = cards.map((c, i) => (present.has(String(i)) ? null : `${c.type}#${c.preset}`)).filter(Boolean)
+      if (lost.length) console.log(`    not in the page at all (drew nothing a box could hold): ${lost.join(", ")}`)
+      const measured = await measure(tab, "[data-r71]", names, mode === "library" ? cardGround : "body")
+      console.error(`  measured words in ${Date.now() - at}ms: ${measured.length} cards, ${measured.reduce((n, m) => n + m.checked, 0)} runs of words checked, ${measured.reduce((n, m) => n + m.unknown, 0)} over a picture`)
+      at = Date.now()
+      const verdicts: Verdict[] = []
+      for (const m of measured) {
+        /* Only this card shown: every sibling of it and of its ancestors put away (and put back after). */
+        await tab.evaluate((k: string) => {
+          const w = window as unknown as { __r71hidden?: HTMLElement[] }
+          for (const e of w.__r71hidden ?? []) e.style.removeProperty("display")
+          const hidden: HTMLElement[] = []
+          for (let e: Element | null = document.querySelector(`[data-r71="${k}"]`); e && e !== document.body; e = e.parentElement) {
+            for (const sib of Array.from(e.parentElement?.children ?? [])) {
+              if (sib === e || !(sib instanceof HTMLElement) || sib.localName === "style" || sib.localName === "link") continue
+              if (getComputedStyle(sib).display === "none") continue
+              sib.style.setProperty("display", "none", "important")
+              hidden.push(sib)
+            }
+          }
+          w.__r71hidden = hidden
+        }, m.key)
+        const p = await pixels(tab, m.key)
+        const spread = p?.spread ?? 0
+        const band = p?.band ?? 1
+        verdicts.push({ ...m, spread, band, blank: !p || p.h < 8 || spread < 0.006, hollow: !!p && p.h > 320 && band > 0.55 && band * p.h > 320 })
+      }
+      console.error(`  measured pixels in ${Date.now() - at}ms`)
+      await tab.evaluate(() => { for (const e of (window as unknown as { __r71hidden?: HTMLElement[] }).__r71hidden ?? []) e.style.removeProperty("display") })
+      await tab.setViewport({ width: WIDTH, height: HEIGHT })
+      if (process.env.SHOTS) {
+        mkdirSync(process.env.SHOTS, { recursive: true })
+        const named = process.env.SHOT_TYPES ? new RegExp(process.env.SHOT_TYPES) : null
+        for (const c of verdicts.filter((x) => (named ? named.test(x.name) : x.faint.length || x.blank || x.hollow)).slice(0, Number(process.env.SHOT_MAX ?? 30))) {
+          const el = await tab.$(`[data-r71="${c.key}"]`)
+          await el?.evaluate((e) => e.scrollIntoView({ block: "start" }))
+          await el?.screenshot({ path: join(process.env.SHOTS, `${id}-${mode}-${c.name.split(" ")[0].replace(/[^a-z0-9#-]/gi, "_")}.png`), captureBeyondViewport: true }).catch(() => {})
+        }
+      }
+      await tab.close()
+      const bad = verdicts.filter((c) => c.faint.length || c.blank || c.hollow)
+      const row = { sections: verdicts.length, faint: verdicts.filter((c) => c.faint.length).length, blank: verdicts.filter((c) => c.blank).length, hollow: verdicts.filter((c) => c.hollow).length, bad }
+      results[id][mode] = row
+      failing += bad.length
+      console.log(`${id.padEnd(12)} ${mode.padEnd(8)} sections ${String(row.sections).padStart(3)}  faint ${String(row.faint).padStart(3)}  blank ${String(row.blank).padStart(3)}  hollow ${String(row.hollow).padStart(3)}`)
+      for (const c of bad.slice(0, Number(process.env.LIST ?? 200)))
+        console.log(`    ${c.name}:${c.blank ? ` blank(${(c.spread * 100).toFixed(2)}%)` : ""}${c.hollow ? ` hollow(${Math.round(c.band * 100)}% of ${c.height}px)` : ""}${c.faint.length ? ` faint ${c.faint.length}: "${c.faint[0].text}" ${c.faint[0].ratio}:1 ${c.faint[0].fg} on ${c.faint[0].bg}` : ""}`)
+    }
+    server.close()
+  }
+  await browser.close()
+  if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(results, null, 1))
+  const sum = (k: "sections" | "faint" | "blank" | "hollow") => Object.values(results).flatMap((r) => Object.values(r)).reduce((n, r) => n + r[k], 0)
+  const failed = Object.values(results).flatMap((r) => Object.values(r)).reduce((n, r) => n + r.bad.length, 0)
+  console.log(`\nALL  sections ${sum("sections")}  failing ${failed}  faint ${sum("faint")}  blank ${sum("blank")}  hollow ${sum("hollow")}`)
+  process.exit(failing ? 1 : 0)
+}
+
+if (process.argv[1]?.endsWith("check-section-defaults-r71.ts")) {
+  main().catch((e) => {
+    console.error(e)
+    process.exit(1)
+  })
+}
