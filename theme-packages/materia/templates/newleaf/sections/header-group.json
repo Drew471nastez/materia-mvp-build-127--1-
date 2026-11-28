@@ -53,6 +53,7 @@
     "header": {
       "type": "header",
       "settings": {
+        "header_style": "pill",
         "reveal": false,
         "menu_tab": "unset",
         "show_search": false,
