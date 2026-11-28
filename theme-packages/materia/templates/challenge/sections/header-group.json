@@ -108,7 +108,8 @@
         "transparent_bottom_border_color": "#020202",
         "menu_mobile_background": "#0c0c0b",
         "menu_font_size": 15,
-        "menu_font_weight": "500"
+        "menu_font_weight": "500",
+        "logo_image": "shopify://shop_images/challenge-logo.webp"
       },
       "blocks": {
         "pill_glass_1": {

@@ -114,7 +114,9 @@ function main() {
     check(`  its heading font is no other template's`, folders.filter((f) => settingsOf(f).font_heading_google_family === st.font_heading_google_family).length === 1)
     const pics = [...new Set((copyOf(t).match(/shopify:\/\/shop_images\/[A-Za-z0-9._-]+/g) ?? []).map((u) => u.split("/").pop()!))]
     check(`  every picture a page names is in its assets (${pics.length})`, pics.every((p) => existsSync(join(TEMPLATES, t, "assets", p))), pics.filter((p) => !existsSync(join(TEMPLATES, t, "assets", p))))
-    check(`  a logo and a favicon of its own`, existsSync(join(TEMPLATES, t, "assets", String(st.logo).split("/").pop()!)) && existsSync(join(TEMPLATES, t, "assets", String(st.favicon).split("/").pop()!)) && String(st.logo).includes(t))
+    /* Changed on purpose (r71): a template's logo lives in its Header (sections/header-group.json, logo_image), no longer in Theme settings. */
+    const headerLogo = String((JSON.parse(read(join(TEMPLATES, t, "sections", "header-group.json")).replace(/^\s*\/\*[\s\S]*?\*\/\s*/, "")) as { sections: Record<string, { type: string; settings?: Record<string, unknown> }> }).sections.header?.settings?.logo_image ?? "")
+    check(`  a logo and a favicon of its own`, !st.logo && existsSync(join(TEMPLATES, t, "assets", headerLogo.split("/").pop()!)) && existsSync(join(TEMPLATES, t, "assets", String(st.favicon).split("/").pop()!)) && headerLogo.includes(t))
   }
 
   console.log("\nLUT SHOP")

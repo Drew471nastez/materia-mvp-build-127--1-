@@ -245,8 +245,6 @@
     "card_radius": 12,
     "enable_rounded": true,
     "product_hover_effect": "none",
-    "logo": "shopify://shop_images/notionpage-logo.webp",
-    "desktop_logo_width": 150,
     "twitter": "https://x.com",
     "count_bubble_bg": "#191918",
     "sale_background": "#e5484d",

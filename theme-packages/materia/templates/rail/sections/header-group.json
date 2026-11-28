@@ -117,7 +117,8 @@
         "count_bubble_color": "#ffffff",
         "menu_mobile_background": "#ffffff",
         "dropdown_radius": 0,
-        "dropdown_shadow": "soft"
+        "dropdown_shadow": "soft",
+        "logo_image": "shopify://shop_images/rail-logo.webp"
       },
       "blocks": {
         "pill_glass_1": {

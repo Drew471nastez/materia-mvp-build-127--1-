@@ -206,9 +206,19 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
   :is(#materia-header, .shopify-section.section-header) > header.header:where(header.header:not(.is-pill):not([data-sticky="none"]), header.header:not(.is-pill):not([data-sticky="none"]) ~ *, :has(~ header.header:not(.is-pill):not([data-sticky="none"]))) { transition: none !important; }
 }
 
-/* Header heights and the bar (snippets/header-dimensions). */
+/* Header heights and the bar (snippets/header-dimensions).
+   Round 71, the owner: a wider logo must never be squeezed by a fixed header
+   height, cut off or moved sideways; the header grows with it once the logo
+   needs more room than Header height, and never drops under Header height.
+   The one number every part of the bar reads (--hs-row1-h, and the bar's
+   --header-bar-height from it) is worked out here once: the logo's drawn
+   width (its slider, at most the share of the screen it may take) over its
+   shape (--hs-logo-ratio, written by the section from the logo itself),
+   plus 8px above and below. No shape known: 1000, so Header height wins. */
 :is(#materia-header, .shopify-section.section-header) {
-  --header-bar-height: var(--header-height-desktop);
+  --hs-logo-need: calc(min(var(--hs-logo-width, 120px), 36vw) / var(--hs-logo-ratio, 1000) + 16px);
+  --hs-row1-h: max(var(--header-height-desktop), var(--hs-logo-need));
+  --header-bar-height: var(--hs-row1-h);
   background: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
@@ -252,7 +262,11 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 }
 /* Match the actual mobile navigation breakpoint (phones AND tablets). */
 @media (max-width: 1024.98px) {
-  :is(#materia-header, .shopify-section.section-header) { --header-bar-height: var(--header-height-mobile); }
+  :is(#materia-header, .shopify-section.section-header) {
+    --hs-logo-need: calc(min(var(--hs-logo-width-mobile, 100px), 42vw) / var(--hs-logo-ratio, 1000) + 16px);
+    --hs-row1-h: max(var(--header-height-mobile), var(--hs-logo-need));
+    --header-bar-height: var(--hs-row1-h);
+  }
   :is(#materia-header, .shopify-section.section-header) .header__logo :is(img, svg) {
     width: var(--header-logo-width-mobile) !important;
   }
@@ -1048,10 +1062,10 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 
   /* Two row designs: the bar is the header height plus the menu bar. */
   :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center_below"], [data-design="two_rows"]) {
-    --header-bar-height: calc(var(--header-height-desktop) + var(--hs-row2-h, 48px));
+    --header-bar-height: calc(var(--hs-row1-h) + var(--hs-row2-h, 48px));
   }
   :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center_below"], [data-design="two_rows"]) header-inner.logo-position {
-    grid-template-rows: var(--header-height-desktop) var(--hs-row2-h, 48px) !important;
+    grid-template-rows: var(--hs-row1-h) var(--hs-row2-h, 48px) !important;
     row-gap: 0 !important;
   }
   :is(#materia-header, .shopify-section.section-header) header-inner.logo-position.logo-center_below {
@@ -1080,7 +1094,7 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
   }
   :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center_below"], [data-design="two_rows"]) .header__menu .horizontal-list { justify-content: var(--hs-menu-justify, center) !important; }
   :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center_below"], [data-design="two_rows"]) .header__logo :is(img, svg) {
-    max-height: calc(var(--header-height-desktop) - 8px) !important;
+    max-height: calc(var(--hs-row1-h) - 8px) !important;
   }
   /* The menu bar in its own colour scheme reaches the screen's edges (a shadow, so it never widens the page). */
   :is(#materia-header, .shopify-section.section-header) .hs-menu-bar.gradient {
@@ -1095,7 +1109,7 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
     position: absolute;
     left: 0;
     right: 0;
-    top: var(--header-height-desktop);
+    top: var(--hs-row1-h);
     border-top: 1px solid color-mix(in srgb, var(--color-heading, currentColor) 12%, transparent);
     pointer-events: none;
     z-index: 2;
@@ -1143,4 +1157,57 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 }
 @media (prefers-reduced-motion: reduce) {
   :is(#materia-header, .shopify-section.section-header) > header.header[data-logo-sticky] .header__logo > :is(a, h1) { transition: none !important; }
+}
+
+/* Header > Search style > Search bar (round 71): a search field among the
+   header's actions on desktop, in the header's own colours; phones and
+   tablets keep the icon. The field's corners follow Theme settings > Forms >
+   Search field radius. */
+:is(#materia-header, .shopify-section.section-header) .hs-search-bar { display: none; }
+@media (min-width: 1025px) {
+  :is(#materia-header, .shopify-section.section-header) > header.header:not([data-design="center_split"]) .header_search[data-bar] .top-search-toggle { display: none !important; }
+  :is(#materia-header, .shopify-section.section-header) > header.header:not([data-design="center_split"]) .header_search[data-bar] > .block-search { display: none !important; }
+  /* Split navigation flanks the logo with the menu on both sides: no room for a field, the icon stays. */
+  :is(#materia-header, .shopify-section.section-header) > header.header:not([data-design="center_split"]) .header_search[data-bar] .hs-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: clamp(150px, 16vw, 240px);
+    height: 40px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: var(--search-input-radius, 999px);
+    background: color-mix(in srgb, currentColor 4%, transparent);
+    color: inherit;
+    transition: border-color .15s ease;
+  }
+  /* A centred logo shares the row with the menu on one side and the actions on the other: a narrower field. */
+  :is(#materia-header, .shopify-section.section-header) > header.header:is([data-design="center"], [data-design="center_below"]) .header_search[data-bar] .hs-search-bar { width: clamp(120px, 11vw, 180px); }
+  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar:focus-within { border-color: color-mix(in srgb, currentColor 55%, transparent); }
+  :is(#materia-header, .shopify-section.section-header) .hs-search-bar__icon { flex: none; opacity: .7; }
+  /* In the theme's fields layer (base.css, materia-fields), whose !important rules outrank any outside it: the field is the bar, not a box inside it. */
+  @layer materia-fields {
+    :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input {
+      flex: 1 1 auto;
+      min-width: 0 !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      outline: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: inherit !important;
+      font-size: 14px !important;
+    }
+  }
+  :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input::placeholder { color: inherit; opacity: .6; }
+  :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input::-webkit-search-cancel-button { -webkit-appearance: none; }
+}
+@media (min-width: 1025px) and (prefers-reduced-motion: reduce) {
+  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar { transition: none; }
 }

@@ -138,7 +138,8 @@
         "menu_font_size": 14,
         "menu_font_weight": "500",
         "menu_mobile_background": "#fffdf8",
-        "menu_mobile_dividers": true
+        "menu_mobile_dividers": true,
+        "logo_image": "shopify://shop_images/posters-logo.webp"
       },
       "blocks": {
         "pill_glass_1": {

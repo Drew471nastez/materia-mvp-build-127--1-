@@ -8,6 +8,7 @@
   @param {boolean} as_text - Show actions as text
   @param {string} text_class - Text class
   @param {string} [type] - Type; no current caller passes it
+  @param {boolean} [bar] - Header > Search style > Search bar: a search field on desktop (the icon stays on phones and tablets)
 
   @example
   {% render 'top-search-header', as_text: actions_as_text, text_class: header_text_class %}
@@ -32,7 +33,14 @@
     endif
   endif
 %}
-<div class="header_search {% if type == 'header_mega' %}header_search-mega{% endif %}">
+<div class="header_search {% if type == 'header_mega' %}header_search-mega{% endif %}"{% if bar %} data-bar{% endif %}>
+  {%- if bar -%}
+    {%- comment -%} Round 71: a real search form, so it works with any search type and with scripts still loading; Enter opens the results page. {%- endcomment -%}
+    <form class="hs-search-bar" action="{{ routes.search_url }}" method="get" role="search">
+      <svg class="hs-search-bar__icon" width="15" height="15" viewBox="0 0 17 17" fill="currentColor" aria-hidden="true" focusable="false"><use href="#icon-search" /></svg>
+      <input class="hs-search-bar__input" type="search" name="q" placeholder="{{ 'general.search.search' | t }}" aria-label="{{ 'general.search.search' | t }}" autocomplete="off" enterkeyhint="search">
+    </form>
+  {%- endif -%}
   <div class="block block-quick-search block-search predictive_search_suggest search_{{ search_type }}">
     {%- if search_type == 'none' -%}
       <a

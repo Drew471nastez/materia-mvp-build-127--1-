@@ -64,7 +64,8 @@
         "transparent_text_hover_color": "#ffffff",
         "section_margin_bottom_desktop": 0,
         "transparent_bottom_border_color": "#020202",
-        "menu_mobile_background": "#07080d"
+        "menu_mobile_background": "#07080d",
+        "logo_image": "shopify://shop_images/renaissance-logo.webp"
       },
       "blocks": {
         "pill_glass_1": {

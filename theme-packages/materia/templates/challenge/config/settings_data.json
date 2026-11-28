@@ -154,9 +154,6 @@
     "pinterest": "",
     "show_wishlist": false,
     "page_width": 1200,
-    "logo": "shopify://shop_images/challenge-logo.webp",
-    "desktop_logo_width": 150,
-    "favicon": "shopify://shop_images/challenge-mark.webp",
-    "mobile_logo_width": 124
+    "favicon": "shopify://shop_images/challenge-mark.webp"
   }
 }

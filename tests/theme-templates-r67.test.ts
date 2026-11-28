@@ -67,7 +67,8 @@ function main() {
   const octFiles = filesOf(join(TEMPLATES, "newleaf")).map(read).join("\n")
   check("no orange with dark text is left anywhere in Octavo (#f0b54a)", !/f0b54a/i.test(octFiles))
   check("Octavo's headings are Schibsted Grotesk at 600, its text Albert Sans", oct.font_heading_google_family === "Schibsted Grotesk" && oct.heading_font_weight === 600 && oct.font_body_google_family === "Albert Sans", [oct.font_heading_google_family, oct.heading_font_weight, oct.font_body_google_family])
-  check("Octavo has a logo with a mark and a favicon", oct.logo === "shopify://shop_images/newleaf-logo.webp" && oct.favicon === "shopify://shop_images/newleaf-mark.webp" && existsSync(join(TEMPLATES, "newleaf", "assets", "newleaf-mark.webp")))
+  /* Changed on purpose (r71): the logo lives in Octavo's Header (sections/header-group.json), no longer in Theme settings. */
+  check("Octavo has a logo with a mark and a favicon", read(join(TEMPLATES, "newleaf", "sections", "header-group.json")).includes('"logo_image": "shopify://shop_images/newleaf-logo.webp"') && !oct.logo && oct.favicon === "shopify://shop_images/newleaf-mark.webp" && existsSync(join(TEMPLATES, "newleaf", "assets", "newleaf-mark.webp")))
   const home = json(join(TEMPLATES, "newleaf", "templates", "index.json"))
   check("how it works is the theme's Image with text steps, not the animated scenes", home.sections.how.type === "image-with-text-steps" && !home.order.some((k: string) => home.sections[k].type === "newleaf-steps"))
   check("how it works shows one picture of the templates and four steps", home.sections.how.settings.image === "shopify://shop_images/newleaf-how.webp" && Object.values(home.sections.how.blocks).filter((b: any) => b.type === "step").length === 4 && existsSync(join(TEMPLATES, "newleaf", "assets", "newleaf-how.webp")))

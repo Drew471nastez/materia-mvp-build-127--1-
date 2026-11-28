@@ -142,7 +142,8 @@
         "menu_mobile_dividers": true,
         "icon_color": "#ffffff",
         "icon_hover_color": "#ff4b45",
-        "icon_color_menu_button": true
+        "icon_color_menu_button": true,
+        "logo_image": "shopify://shop_images/space-moon.webp"
       },
       "blocks": {
         "pill_glass_1": {

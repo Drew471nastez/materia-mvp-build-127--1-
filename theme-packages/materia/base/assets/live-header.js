@@ -342,7 +342,8 @@
         case 'logo_position': if (inner && ['left', 'center', 'left_inline'].includes(v) && !H.querySelector('nav[data-hs-split], .hs-secondary, .hs-menu-bar')) { swap(inner, ['logo-left', 'logo-center', 'logo-left_inline', 'logo-center_split', 'logo-center_below', 'logo-two_rows'], 'logo-' + v); attr(H, 'data-design', v); for (const sub of all(H, '.navigation .level0 > .submenu.custom-scrollbar.submenu-horizontal')) cls(sub, 'left-0', v === 'left'); } break;
         case 'color_scheme': if (scheme(v)) swapPrefix(H, 'color-', scheme(v)); break;
         case 'separator_line': cls(H, 'border-bottom', v === 'all-page' || (v === 'homepage' && index) || (v === 'inner_page' && !index)); break;
-        case 'header_height': prop(S, '--hs-logo-max-height', px(num(v, 64) - 16)); prop(S, '--hs-logo-box-height', px(v, 64)); break;
+        /* round 71: the logo's room follows the bar (--hs-row1-h in header-layout.css), which grows with a big logo; only the height itself is set */
+        case 'header_height': prop(S, '--header-height-desktop', px(Math.min(160, Math.max(48, num(v, 64))), 64)); break;
         case 'section_width': if (WIDTHS.includes(v)) swap(widthBox, WIDTHS, v); break;
         case 'menu_hover_style': {
           st.hover = v || 'inherit';
