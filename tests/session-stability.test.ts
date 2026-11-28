@@ -264,9 +264,10 @@ async function main() {
     cookies.clear()
 
     const gate = readCode("components/native-auth-gate.tsx")
-    check("the gate reads getSession's error", /const \{ data: \{ session \}, error \} = await supabase\.auth\.getSession\(\)/.test(gate))
-    check("and a failed renewal is not sent to /login", /if \(!session && !isSignedOutAnswer\(false, error\)\) \{\s*setStuck\(true\)/.test(gate))
-    check("a read that threw keeps a stored session", /catch \{[\s\S]{0,200}if \(hasStoredSessionToken\(\)\) setStuck\(true\)\s*else router\.replace\("\/login"\)/.test(gate))
+    /* Changed on purpose (r70): each read is bounded (readSessionBounded) and asked again on lib/net/reconnect.ts; only a definite sign out goes to /login, and the screen only after the quiet tries with a session on the device. */
+    check("the gate reads getSession's error", /supabase\.auth\.getSession\(\)\.then\(\(\{ data: \{ session \}, error \}\) => \(\{ session, error \}\)\)/.test(gate) && /const \{ session: read, error \} = await readSessionBounded/.test(gate))
+    check("and a failed renewal is not sent to /login", /if \(isSignedOutAnswer\(false, error\)\) return true/.test(gate) && !/if \(!session && !isSignedOutAnswer[^\n]*\n\s*router\.replace/.test(gate))
+    check("a read that threw keeps a stored session", /catch \{[\s\S]{0,200}lastWhy = "threw"/.test(gate) && /if \(hasStoredSessionToken\(\)\) giveUp\(lastWhy\)\s*else if \(!cancelled\) router\.replace\("\/login"\)/.test(gate))
 
     /* The email editor is the composer now (components/email/compose). It
        never sends anybody to /login itself: with no user it waits, and the

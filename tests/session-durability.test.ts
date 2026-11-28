@@ -247,7 +247,8 @@ async function main() {
     check("and cleared when a layout finally renders", /clearRecoveries\(\)/.test(gate))
     check(
       "a slow read with a session on the device does not go to /login",
-      /hasStoredSessionToken\(\)\) setStuck\(true\)/.test(gate),
+      /* Changed on purpose (r70): the screen comes after the quiet tries (onPersistent), and only with a session on the device. */
+      /if \(hasStoredSessionToken\(\)\) giveUp\(lastWhy\)\s*else if \(!cancelled\) router\.replace\("\/login"\)/.test(gate),
     )
     check("and the screen it shows does not claim they were signed out", /You are still signed in/.test(gate))
     check(
