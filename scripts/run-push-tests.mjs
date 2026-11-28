@@ -1373,7 +1373,7 @@ const SUITES = [
   "tests/theme-settings-r70.test.ts",
   /* Round 70: Materia's header in every template: the settings in the owner's order (General, Logo, Navigation, Header icons, Spacing and appearance, Mobile settings), the logos moved into the header with the old Theme settings logos read as fallbacks, SVG logos drawn safely as pictures, six header designs, the glass pill style on every page, round 69's sticky fixes kept. Browser halves: scripts/check-header-r70.ts, scripts/check-header-logos-r70.ts. */
   "tests/header-r70.test.ts",
-  /* Round 71 (t5): major bugs found on the live site and in the code, each pinned (a lone "Untitled" variant drawn as a picker, and the rest listed in the suite's header). */
+  /* Round 71 (t5): bugs found on the live site, each pinned: a lone "Untitled" variant drawn as an Option picker on a website's product page and cart upsell and printed under the product on both checkouts, the receipt and the sale email; an uncaught "Transition was skipped" AbortError on every checkout opened from a website's cart. Browser half: scripts/check-bugs-r71.mjs. */
   "tests/bugs-r71.test.ts",
   /* Round 70: Materia's header has five mega menu blocks (Banner, Product list, Collections, Blog posts, Custom HTML), each opened by a menu link's title, drawn with real products, collections, posts and cleaned HTML; moving between open panels never shows two, Escape closes, the drawer stacks them. Browser half: scripts/check-mega-menu-r70.ts. */
   "tests/mega-menu-r70.test.ts",
