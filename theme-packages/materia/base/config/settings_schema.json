@@ -6808,28 +6808,15 @@
         "type": "text",
         "id": "google_maps_api_key",
         "label": "Google Maps API key",
-        "info": "Map sections then show an interactive Google map. Without a key they show Google's embedded map, which needs none."
+        "info": "Map sections with an address then show Google's map for it through your key. Without a key they use Google's keyless embed. A map's own pasted embed code always wins."
       },
       {
         "type": "header",
         "content": "Product reviews"
       },
       {
-        "type": "select",
-        "id": "review_app",
-        "label": "Reviews shown on cards and product pages",
-        "default": "storelib",
-        "options": [
-          {
-            "value": "storelib",
-            "label": "Storelib Reviews"
-          },
-          {
-            "value": "none",
-            "label": "None"
-          }
-        ],
-        "info": "Storelib Reviews is built in. Shopify review apps (Judge.me, Loox, Stamped, Yotpo) do not run on Storelib, because they read their reviews from Shopify's servers; Storelib can import their review files instead."
+        "type": "paragraph",
+        "content": "Reviews come from Storelib Reviews: the stars on cards and the product page, the Storelib Reviews section, and its Star rating and Reviews blocks. A Judge.me, Loox, Stamped, Yotpo, Okendo or Reviews.io block kept from a Shopify theme is drawn as Storelib Reviews in the same place. Their reviews can be imported on the Reviews page. The apps' own scripts do not run on Storelib, because they read reviews from Shopify's servers."
       },
       {
         "type": "header",
@@ -6850,7 +6837,7 @@
             "label": "Off"
           }
         ],
-        "info": "Off hides every heart and the wishlist page link. Shopify wishlist apps do not run on Storelib."
+        "info": "Off hides every heart, the header's wishlist icon and its count. Shopify wishlist apps do not run on Storelib, because they keep their lists on Shopify's servers."
       }
     ]
   },

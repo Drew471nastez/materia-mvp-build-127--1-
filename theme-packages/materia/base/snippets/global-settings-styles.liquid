@@ -157,3 +157,13 @@
 {%- if request.design_mode and settings.animations_in_editor == false -%}
   html.mt-motion-off :is(.scroll-trigger, .scroll-trigger.scroll-trigger--offscreen, .scroll-trigger [data-reveal-part], .scroll-trigger [data-reveal-zoom], .scroll-trigger .mt-word, motion-element, [data-motion]) { opacity: 1 !important; animation: none !important; }
 {%- endif -%}
+
+{%- comment -%}
+  Integrations > Wishlist, Off: every heart (cards, quick view, product
+  page), the header's wishlist icon and count, and the mobile bar's
+  wishlist item are not drawn. A menu link to the wishlist page is the
+  store's own menu and stays.
+{%- endcomment -%}
+{%- if settings.wishlist_provider == 'none' -%}
+  html[data-wishlist="off"] :is(button-wishlist, .product-item__button-wishlist, .pdp-wishlist, .header__wishlist, .wishlist-icon-bubble, #wishlist-icon-bubble-mobile, .mobile-nav-actions__wishlist) { display: none !important; }
+{%- endif -%}
