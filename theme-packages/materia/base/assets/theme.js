@@ -817,7 +817,9 @@ function HoverIntent(exitTime, elements, userConfig) {
       const item = document.activeElement?.closest?.(".navigation.horizontal:not(.mobile) li.menu-parent.visible");
       if (item) {
         desktopExit(item);
-        item.querySelector(":scope > menu-item > a")?.focus();
+        // The link takes the focus back without opening its panel again.
+        escaped = item;
+        try { item.querySelector(":scope > menu-item > a")?.focus(); } finally { escaped = null; }
       } else {
         // One the pointer opened closes too (round 70).
         document.querySelectorAll(".navigation.horizontal:not(.mobile) li.menu-parent.visible").forEach(desktopExit);
@@ -846,9 +848,10 @@ function HoverIntent(exitTime, elements, userConfig) {
     if (api?.menuExit) api.menuExit(item); else item.classList.remove("visible");
     item.isActive = false;
   }
+  let escaped = null;
   document.addEventListener("focusin", (event) => {
     const item = event.target.closest?.(".navigation.horizontal:not(.mobile) li.menu-parent");
-    if (item && event.target.matches(":focus-visible")) desktopEnter(item);
+    if (item && item !== escaped && event.target.matches(":focus-visible")) desktopEnter(item);
   });
   document.addEventListener("focusout", (event) => {
     const item = event.target.closest?.(".navigation.horizontal:not(.mobile) li.menu-parent.visible");

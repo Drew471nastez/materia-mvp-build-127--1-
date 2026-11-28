@@ -1363,6 +1363,8 @@ const SUITES = [
   "tests/theme-motion-r68.test.ts",
   /* Round 69: the header follows its Sticky header setting after every redraw in the canvas (a section's script run again keeps the listeners it does not add again), a change of width (phone, desktop, full screen) never hides the Show on scroll up bar (installed themes held by the canvas), a section resting far from the screen keeps its height through a switch. Chromium on the controller as shipped and the bridge's own code. Browser half: scripts/check-editor-stability-r69.ts. */
   "tests/editor-stability-r69.test.ts",
+  /* Round 70: Materia's header has five mega menu blocks (Banner, Product list, Collections, Blog posts, Custom HTML), each opened by a menu link's title, drawn with real products, collections, posts and cleaned HTML; moving between open panels never shows two, Escape closes, the drawer stacks them. Browser half: scripts/check-mega-menu-r70.ts. */
+  "tests/mega-menu-r70.test.ts",
   /* Round 27: the cover's browser traced into the folded /api/website-builder entry and Add (matched with Next's own picomatch), no browser remembered with the template's picture instead and the page backing off, and one press of Add one website (a press key: replayed, waited for, the older kept) */
   "tests/cover-and-add-r27.test.ts",
   /* Round 27: a website's unchanged theme files kept once in theme_file_blobs behind STORELIB_THEME_FILE_REFS and RUN_PENDING_ROUND_27.sql: an old full-copy website and a new referencing one read the same through the storefront, the builder and the asset reads, copy on write, and the list of readers still to convert before new websites use it */

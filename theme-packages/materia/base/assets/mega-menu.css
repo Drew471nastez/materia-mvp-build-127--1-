@@ -7,6 +7,7 @@
    (--mega-gap, --mega-card-radius). Motion is transform and opacity only. */
 .mm {
   --mm-gap: var(--mega-gap, 30px);
+  white-space: normal;
   --mm-radius: var(--mega-card-radius, var(--card-radius, 0px));
   --mm-muted: color-mix(in srgb, var(--color-text) 68%, transparent);
   color: var(--color-text);
@@ -204,9 +205,17 @@
     border-inline-end: 1px solid var(--color-border);
   }
   .mm--html:not(.mm--links) .mm__body { max-width: 960px; }
+  /* Pictures keep a sensible size in a wide panel: the columns stop growing
+     at a card's width and the row starts at the left (products fill, as
+     product grids do elsewhere). */
+  .mm__grid--banners { grid-template-columns: repeat(var(--mm-cols, 3), minmax(0, 400px)); }
+  .mm__grid--collections { grid-template-columns: repeat(var(--mm-cols, 4), minmax(0, 240px)); }
+  .mm__grid--posts { grid-template-columns: repeat(var(--mm-cols, 3), minmax(0, 340px)); }
+  .mm-banner .mm__media { max-height: min(52vh, 460px); }
   /* A block with its own colour scheme paints the whole panel in it, over
-     the header's tint and glass. */
-  .navigation.horizontal .menu-parent > .submenu.mm-scheme {
+     the header's tint (Header > Tinted dropdown background, whose rule
+     repeats its attribute) and glass. */
+  :is(.header, header)[class] .navigation.horizontal .menu-parent.mega-menu > .submenu.mm-scheme.gradient {
     background: var(--gradient-background, var(--color-background)) !important;
     background-image: none !important;
     -webkit-backdrop-filter: none;
