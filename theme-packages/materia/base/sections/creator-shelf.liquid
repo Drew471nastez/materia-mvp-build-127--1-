@@ -13,6 +13,7 @@
   assign layout = st.layout | default: 'row'
   assign placeholder = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 300%22%3E%3Crect width=%22480%22 height=%22300%22 fill=%22%23e6e0d5%22/%3E%3Cg fill=%22%23b9b0a2%22%3E%3Ccircle cx=%22200%22 cy=%22128%22 r=%2216%22/%3E%3Cpath d=%22M150 210l56-64 36 38 28-24 56 50z%22/%3E%3C/g%3E%3C/svg%3E'
 -%}
+{%- assign r71_fill = st.card_color | default: '#f4f1ec' -%}
 <style>
   #shopify-section-{{ sid }} .chf {
     --chf-card: {{ st.card_color | default: '#f4f1ec' }};
@@ -105,6 +106,8 @@
     #shopify-section-{{ sid }} .chf__card, #shopify-section-{{ sid }} .chf__media img, #shopify-section-{{ sid }} .chf__frame img, #shopify-section-{{ sid }} .chf__arrow { transition: none; }
     #shopify-section-{{ sid }} .chf__row { scroll-behavior: auto; }
   }
+  /* Round 71: on a dark colour scheme the words over this light fill take a dark ink (readable-ink); a light scheme is unchanged. */
+  #shopify-section-{{ sid }} .chf__card { {% render 'readable-ink', bg: r71_fill, scheme: st.color_scheme %} }
 </style>
 
 {%- capture arrow -%}<svg viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endcapture -%}

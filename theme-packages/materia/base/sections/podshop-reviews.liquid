@@ -12,6 +12,7 @@
   assign per = st.cards_desktop | default: 3
   assign per_t = per | at_most: 2
 -%}
+{%- assign r71_fill = st.card_background | default: '#ffffff' -%}
 <style>
   #shopify-section-{{ sid }} .pdr { padding: {{ st.padding_top_mobile | default: 48 }}px 0 {{ st.padding_bottom_mobile | default: 48 }}px; background: var(--color-background); color: var(--color-text); overflow: hidden; }
   @media (min-width: 990px) { #shopify-section-{{ sid }} .pdr { padding: {{ st.padding_top | default: 64 }}px 0 {{ st.padding_bottom | default: 64 }}px; } }
@@ -47,6 +48,8 @@
   #shopify-section-{{ sid }} .pdr__dot[aria-current="true"]::after { opacity: 1; transform: scale(1.15); }
   #shopify-section-{{ sid }} .pdr__nav[hidden], #shopify-section-{{ sid }} .pdr__arrow[hidden] { display: none; }
   {%- unless st.show_arrows -%}#shopify-section-{{ sid }} .pdr__arrow { display: none; }{%- endunless -%}
+  /* Round 71: on a dark colour scheme the words over this light fill take a dark ink (readable-ink); a light scheme is unchanged. */
+  #shopify-section-{{ sid }} .pdr__card { {% render 'readable-ink', bg: r71_fill, scheme: st.color_scheme %} }
 </style>
 <section class="pdr color-{{ st.color_scheme | default: 'default' }}" style="--pdr-card: {{ st.card_background | default: '#ffffff' }};{% if st.star_color != blank %} --pdr-star: {{ st.star_color }};{% endif %}" data-pdr>
   <div class="pdr__in">

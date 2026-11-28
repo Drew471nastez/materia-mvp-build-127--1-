@@ -11,6 +11,7 @@
   assign sid = section.id
   assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default-color-scheme'
 -%}
+{%- assign r71_fill = st.panel_color | default: '#f4f1ec' -%}
 <style>
   #shopify-section-{{ sid }} .chl {
     --chl-panel: {{ st.panel_color | default: '#f4f1ec' }};
@@ -68,6 +69,8 @@
   #shopify-section-{{ sid }} .chl__note p { margin: 0; }
   #shopify-section-{{ sid }} .chl__vh, #shopify-section-{{ sid }} .chl__hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   #shopify-section-{{ sid }} .chl__msg { margin: 12px 0 0; font-size: 14px; color: var(--color-heading); }
+  /* Round 71: on a dark colour scheme the words over this light fill take a dark ink (readable-ink); a light scheme is unchanged. */
+  #shopify-section-{{ sid }} .chl__panel { {% render 'readable-ink', bg: r71_fill, scheme: st.color_scheme %} }
 </style>
 
 <div class="chl color-{{ color_scheme }}" data-section-id="{{ sid }}">

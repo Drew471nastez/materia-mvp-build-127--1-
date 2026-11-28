@@ -261,6 +261,8 @@ async function measure(tab: Page, selector: string, names: string[], base: strin
           seen.add(el)
           if (["script", "style", "noscript", "template", "title", "option"].includes(el.localName)) continue
           if (!shown(el)) continue
+          /* A control that is switched off (a disabled button) is not held to contrast (WCAG 1.4.3). */
+          if (el.closest(":disabled, [aria-disabled='true']")) continue
           const range = document.createRange()
           range.selectNodeContents(n)
           let rects = Array.from(range.getClientRects()).filter((r) => r.width > 2 && r.height > 4)

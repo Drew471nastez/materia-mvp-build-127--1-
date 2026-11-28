@@ -131,7 +131,8 @@
 </style>
 
 <div class="chh color-{{ color_scheme }}" data-section-id="{{ sid }}">
-  <div class="chh__panel">
+  {%- assign chh_fill = st.panel_color | default: '#f4f1ec' -%}
+  <div class="chh__panel" style="{% render 'readable-ink', bg: chh_fill, scheme: st.color_scheme %}">
     <div class="chh__top">
       <h1 class="chh__heading">
         {%- if st.heading_plain != blank -%}<span class="chh__plain">{{ st.heading_plain | escape }}</span>{%- endif -%}

@@ -14,6 +14,7 @@
   assign cols_m = st.columns_mobile | default: 1
   assign cols_t = cols | at_most: 2
 -%}
+{%- assign r71_fill = st.card_bg | default: '#f0efec' -%}
 <style>
   #shopify-section-{{ sid }} .npc { padding: {{ st.padding_top_mobile | default: 48 }}px 0 {{ st.padding_bottom_mobile | default: 48 }}px; }
   @media (min-width: 990px) { #shopify-section-{{ sid }} .npc { padding: {{ st.padding_top | default: 80 }}px 0 {{ st.padding_bottom | default: 80 }}px; } }
@@ -42,6 +43,8 @@
   #shopify-section-{{ sid }} .npc__card--more { justify-content: center; }
   #shopify-section-{{ sid }} .npc__card--more .npc__btn { align-self: stretch; margin-top: 8px; text-align: center; justify-content: center; }
   #shopify-section-{{ sid }} .npc__link { align-self: flex-start; margin-top: 2px; }
+  /* Round 71: on a dark colour scheme the words over this light fill take a dark ink (readable-ink); a light scheme is unchanged. */
+  #shopify-section-{{ sid }} .npc__card { {% render 'readable-ink', bg: r71_fill, scheme: st.color_scheme %} }
 </style>
 <div class="npc section color-{{ color_scheme }} gradient" data-section-type="notionpage-cards" data-section-id="{{ sid }}">
   <div class="npc__inner">

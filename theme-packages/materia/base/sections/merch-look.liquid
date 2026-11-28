@@ -15,6 +15,7 @@
   assign placeholder = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 500%22%3E%3Crect width=%22400%22 height=%22500%22 fill=%22%23ececec%22/%3E%3C/svg%3E'
   assign all_href = st.link | default: st.collection.url | default: '/collections/all'
 -%}
+{%- assign r71_fill = st.background | default: '#ffffff' -%}
 <style>
   #shopify-section-{{ sid }} .mlook { background: {{ st.background | default: '#ffffff' }}; padding: {{ st.padding_top_mobile | default: 40 }}px 16px {{ st.padding_bottom_mobile | default: 40 }}px; }
   #shopify-section-{{ sid }} .mlook__inner { max-width: 1200px; margin: 0 auto; }
@@ -46,6 +47,8 @@
   @media (prefers-reduced-motion: reduce) {
     #shopify-section-{{ sid }} .mlook__media img, #shopify-section-{{ sid }} .mlook__all span { transition: none; }
   }
+  /* Round 71: on a dark colour scheme the words over this light fill take a dark ink (readable-ink); a light scheme is unchanged. */
+  #shopify-section-{{ sid }} .mlook { {% render 'readable-ink', bg: r71_fill, scheme: st.color_scheme %} }
 </style>
 
 <div class="mlook">
