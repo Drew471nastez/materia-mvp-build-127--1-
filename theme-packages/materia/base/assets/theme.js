@@ -547,12 +547,26 @@ function HoverIntent(exitTime, elements, userConfig) {
     currX = ev.pageX;
     currY = ev.pageY;
   };
+  /* Round 70: moving from one open dropdown or mega menu to the next swaps
+     the panels at once (.mm-switch, assets/mega-menu.css and navigation.css):
+     the one left behind used to fade out for the whole animation under the
+     one arriving, two panels of different heights blended into one. */
+  const anotherOpen = (targetElem) => [...allElems].some((e) => e && e !== targetElem && e.isActive);
+  const markSwitch = (elem) => {
+    elem.classList.add("mm-switch");
+    clearTimeout(elem.__mmSwitchTimer);
+    elem.__mmSwitchTimer = setTimeout(() => elem.classList.remove("mm-switch"), 450);
+  };
   const mouseCompare = function (targetElem) {
     const distX = prevX - currX,
       distY = prevY - currY;
     const distance = Math.sqrt(distX * distX + distY * distY);
     if (distance < config.sensitivity) {
       clearTimeout(exitTimer);
+      if (anotherOpen(targetElem)) {
+        markSwitch(targetElem);
+        for (let elem of allElems) if (elem && elem.isActive) markSwitch(elem);
+      }
       for (let elem of allElems) {
         if (elem.isActive) {
           config.onExit(elem);
@@ -566,7 +580,7 @@ function HoverIntent(exitTime, elements, userConfig) {
       prevY = currY;
       pollTimer = setTimeout(function () {
         mouseCompare(targetElem);
-      }, config.interval);
+      }, anotherOpen(targetElem) ? 40 : config.interval);
     }
   };
   const init = function (exitTime, elements, userConfig) {
@@ -577,6 +591,10 @@ function HoverIntent(exitTime, elements, userConfig) {
     allElems = elements;
     for (let elem of allElems) {
       if (!elem) return;
+      /* A header init that runs twice on the same markup (both section load
+         events) binds an item once. */
+      if (elem.__hoverIntent) continue;
+      elem.__hoverIntent = true;
       elem.isActive = false;
       elem.addEventListener("mousemove", mouseTrack);
       elem.addEventListener("mouseenter", function (ev) {
@@ -586,9 +604,10 @@ function HoverIntent(exitTime, elements, userConfig) {
           clearTimeout(exitTimer);
           return;
         }
+        clearTimeout(pollTimer);
         pollTimer = setTimeout(function () {
           mouseCompare(elem);
-        }, config.interval);
+        }, anotherOpen(elem) ? 40 : config.interval);
       });
       elem.addEventListener("mouseleave", function (ev) {
         clearTimeout(pollTimer);
@@ -799,6 +818,9 @@ function HoverIntent(exitTime, elements, userConfig) {
       if (item) {
         desktopExit(item);
         item.querySelector(":scope > menu-item > a")?.focus();
+      } else {
+        // One the pointer opened closes too (round 70).
+        document.querySelectorAll(".navigation.horizontal:not(.mobile) li.menu-parent.visible").forEach(desktopExit);
       }
       return;
     }
@@ -1099,7 +1121,21 @@ function HoverIntent(exitTime, elements, userConfig) {
     const card = t.closest(".hover-effect");
     if (card && !card.contains(e.relatedTarget)) set(card, "hover-effect--plain", !card.querySelector(".secondary-image, .hover-effect__alt"));
     warmCard(t.closest(".product-item, .collection-item"), true);
+    warmPanel(t.closest(".navigation.horizontal:not(.mobile) li.menu-parent"));
   }, { passive: true });
+  /* Round 70: a dropdown's or mega menu's pictures are fetched and decoded
+     as the pointer or keyboard reaches its link, before the panel opens, so
+     it never opens on empty frames that fill in. */
+  const warmedPanels = new WeakSet();
+  const warmPanel = (li) => {
+    if (!li || warmedPanels.has(li)) return;
+    warmedPanels.add(li);
+    li.querySelectorAll(":scope > .submenu img").forEach((img) => {
+      if (img.loading === "lazy") img.loading = "eager";
+      if (img.decode) img.decode().catch(() => {});
+    });
+  };
+  document.addEventListener("focusin", (e) => warmPanel(e.target?.closest?.(".navigation.horizontal:not(.mobile) li.menu-parent")));
   // The picture a hover shows (the second image, the card slider's next
   // pictures) is hidden until then, so the browser had not decoded it and the
   // first hover could stall on it. It is decoded off the main thread as the
@@ -1271,7 +1307,7 @@ let BlsMainMenuShopify = (function () {
         },
         {
           ease: [0.7, 0, 0.2, 1],
-          duration: 0.24,
+          duration: targetItem.classList.contains("mm-switch") ? 0 : 0.24,
         }
       );
 
@@ -1372,7 +1408,7 @@ let BlsMainMenuShopify = (function () {
         },
         {
           ease: [0.7, 0, 0.2, 1],
-          duration: 0.24,
+          duration: targetItem.classList.contains("mm-switch") ? 0 : 0.24,
         }
       );
 

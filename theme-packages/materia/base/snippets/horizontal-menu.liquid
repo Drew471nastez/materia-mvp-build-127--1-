@@ -11,6 +11,10 @@
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
 {{ 'navigation.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Round 70: the five mega menu blocks (snippets/mega-menu) bring their own sheet, only to a header that has one. {%- endcomment -%}
+{%- for mm_b in section.blocks -%}
+  {%- if mm_b.type contains 'mega_' -%}{{ 'mega-menu.css' | asset_url | stylesheet_tag }}{%- break -%}{%- endif -%}
+{%- endfor -%}
 {%- liquid
   assign section_st = section.settings
   assign theme_st = settings
@@ -156,6 +160,50 @@
               assign has_content = false
               assign full_width = block_st.full_width
               assign mega_custom_width = block_st.mega_custom_width
+              comment
+                Round 70: a mega menu block (snippets/mega-menu) has content
+                when it has something to show; in the builder always, so its
+                note can say what to add. Its own colour scheme paints the
+                panel (mm_scheme_cls); the phone drawer keeps its colours.
+              endcomment
+              assign mm_new = false
+              assign mm_scheme_cls = ''
+              assign mm_no_drawer = false
+              if last_block.type contains 'mega_'
+                assign mm_new = true
+                if request.design_mode
+                  assign has_content = true
+                endif
+                case last_block.type
+                  when 'mega_banner'
+                    if block_st.image_1 != blank or block_st.image_2 != blank or block_st.image_3 != blank
+                      assign has_content = true
+                    endif
+                  when 'mega_products'
+                    if block_st.collection != blank and block_st.collection.products.size > 0
+                      assign has_content = true
+                    endif
+                  when 'mega_collections'
+                    if block_st.collection_list != blank
+                      assign has_content = true
+                    endif
+                  when 'mega_blog'
+                    if block_st.blog != blank and block_st.blog.articles.size > 0
+                      assign has_content = true
+                    endif
+                  when 'mega_html'
+                    if block_st.custom_html != blank
+                      assign has_content = true
+                    endif
+                endcase
+                if block_st.own_scheme and block_st.color_scheme != blank
+                  assign mm_scheme_id = block_st.color_scheme.id | default: block_st.color_scheme
+                  assign mm_scheme_cls = ' mm-scheme color-' | append: mm_scheme_id
+                endif
+                if block_st.show_mobile == false and link.links.size == 0
+                  assign mm_no_drawer = true
+                endif
+              endif
             -%}
             {%- case last_block.type -%}
               {%- when 'menu_promotion' -%}
@@ -231,13 +279,13 @@
             <li
               {{ last_block.shopify_attributes }}
               data-mm-blocks="{{ mm_ids }}" data-hs-i="{{ forloop.index0 }}"
-              class="level0{% if link.links.size or has_content %} menu-parent menu-parent__horizontal mega-menu{% else %} single{% endif %}{% if li_style != blank %} has-link-color{% endif %}"
+              class="level0{% if link.links.size or has_content %} menu-parent menu-parent__horizontal mega-menu{% else %} single{% endif %}{% if li_style != blank %} has-link-color{% endif %}{% if mm_no_drawer %} mm-no-drawer{% endif %}"
               {% if li_style != blank %}style="{{ li_style }}"{% endif %}
             >
               {{ menu_level_0 }}
               {%- if link.links.size > 0 or has_content -%}
                 <div
-                  class="custom-scrollbar submenu submenu-horizontal invisible-1025 absolute{% if section_st.logo_position == 'left' %} left-0{% endif %} gradient p-0 py-1025-40{% if full_width %} full-width inset-x-0{% else %} mega-menu-custom-width{% if block_st.center_submenu %} inset-x-0 mx-auto{% endif %}{% endif %} overflow-x-hidden"
+                  class="custom-scrollbar submenu submenu-horizontal invisible-1025 absolute{% if section_st.logo_position == 'left' %} left-0{% endif %} gradient p-0 py-1025-40{% if full_width %} full-width inset-x-0{% else %} mega-menu-custom-width{% if block_st.center_submenu %} inset-x-0 mx-auto{% endif %}{% endif %} overflow-x-hidden{{ mm_scheme_cls }}"
                   style="--mega_custom_width: {{ mega_custom_width }}px"
                 >
                   <div class="hidden-1025 mm-sub-title-bar grey-bg px-30 border-bottom flex gap-15 align-center justify-between{% if theme_st.menu_font == 'heading_font' %} heading-style{% endif %}" style="background: {{ section_st.menu_mobile_background | default: "#242424" }} !important; --color-heading: {{ section_st.menu_mobile_color | default: "#FFFFFF" }}; color: {{ section_st.menu_mobile_color | default: "#FFFFFF" }};">
@@ -263,6 +311,9 @@
                     </close-menu>
                   </div>
                   <div class="{% if full_width %}{% if section_width == 'container' %}container{% else %}fluid_container{% endif %}{% else %}stretch_width{% endif %}">
+                    {%- if mm_new -%}
+                      {%- render 'mega-menu', block: last_block, link: link -%}
+                    {%- else -%}
                     {%- case last_block.type -%}
                       {%- when 'menu_promotion' -%}
                         {% assign banner_count = 0 %}
@@ -531,6 +582,7 @@
                           {%- endif -%}
                         </div>
                     {%- endcase -%}
+                    {%- endif -%}
                   </div>
                   {%- if banner_block != null -%}{%- render 'menu-mobile-banner', block: banner_block -%}{%- endif -%}
                 </div>
@@ -606,7 +658,7 @@
         {%- comment -%} Builder only: a menu block whose link title is not in the menu draws nothing; this marker lets selecting it say why. {%- endcomment -%}
         {%- if request.design_mode -%}
           {%- for mm_block in section.blocks -%}
-            {%- if mm_block.type contains 'menu_' and mm_block.type != 'menu_badges' -%}
+            {%- if mm_block.type contains 'mega_' or mm_block.type contains 'menu_' and mm_block.type != 'menu_badges' -%}
               {%- assign mm_key = ' ' | append: mm_block.id | append: ' ' -%}
               {%- if mm_block.type == 'menu_mobile_banner' and mm_block.settings.text == blank -%}{%- continue -%}{%- endif -%}
               {%- unless mm_seen contains mm_key -%}
@@ -787,7 +839,8 @@
             <path fill="currentColor" d="M1.09 1.822a.52.52 0 0 1-.178-.396c0-.164.06-.306.178-.424A.557.557 0 0 1 1.5.838c.164 0 .3.055.41.164L5 4.092l3.09-3.09A.557.557 0 0 1 8.5.838c.164 0 .3.055.41.164.119.118.178.26.178.424a.52.52 0 0 1-.178.396l-3.5 3.5A.535.535 0 0 1 5 5.5c-.164 0-.3-.06-.41-.178l-3.5-3.5Z"/>
           </symbol>
         </svg>
-        {{- menu_items -}}
+        {%- comment -%} Round 70: a mega menu with its own colour scheme paints its panel on a computer; in the drawer its level keeps the drawer's colours. {%- endcomment -%}
+        {{- menu_items | replace: ' mm-scheme color-', ' mm-scheme-off mm-was-' -}}
       </ul>
       {% if menu_mobile_tab == 'custom-collections' and collection_list != blank %}
         {%- render 'categories-menu-mobile', section_st: section_st -%}

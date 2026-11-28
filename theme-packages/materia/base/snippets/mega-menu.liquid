@@ -1,0 +1,250 @@
+{%- doc -%}
+  Materia Themes. The body of a mega menu drawn from one of the header's
+  five mega menu blocks (round 70): Banner (mega_banner), Product list
+  (mega_products), Collections (mega_collections), Blog posts (mega_blog)
+  and Custom HTML (mega_html). A block opens under the top-level menu link
+  whose title it names, as every header menu block does
+  (snippets/horizontal-menu). The same markup is the panel on a computer and
+  the link's level in the phone drawer; assets/mega-menu.css lays it out for
+  each. Colours come from the panel's colour scheme (the header's, or the
+  block's own), type from Theme settings > Typography.
+
+  @param {object} block - The mega menu block
+  @param {object} link - The top-level menu link it opens from
+
+  @example
+  {% render 'mega-menu', block: last_block, link: link %}
+{%- enddoc -%}
+{%- liquid
+  assign mm_st = block.settings
+  assign mm_type = block.type | remove: 'mega_'
+  assign mm_links = false
+  if mm_st.show_links != false and link.links.size > 0
+    assign mm_links = true
+  endif
+  assign mm_cols = mm_st.columns | default: 4
+  assign mm_links_cols = mm_st.links_columns | default: 1
+  assign mm_content = mm_st.content_width | default: 70
+  case mm_st.image_ratio
+    when 'square'
+      assign mm_ratio = '1 / 1'
+    when 'portrait'
+      assign mm_ratio = '4 / 5'
+    when 'tall'
+      assign mm_ratio = '2 / 3'
+    when 'landscape'
+      assign mm_ratio = '4 / 3'
+    when 'wide'
+      assign mm_ratio = '16 / 9'
+    else
+      assign mm_ratio = ''
+  endcase
+  assign mm_limit = mm_st.limit | default: 4
+  assign mm_view_label = mm_st.view_all_label | strip
+  assign mm_view_url = mm_st.view_all_url
+  assign mm_count = 0
+  case block.type
+    when 'mega_banner'
+      for i in (1..3)
+        assign mm_key = 'image_' | append: i
+        if mm_st[mm_key] != blank
+          assign mm_count = mm_count | plus: 1
+        endif
+      endfor
+    when 'mega_products'
+      assign mm_collection = mm_st.collection
+      if mm_view_url == blank and mm_collection != blank
+        assign mm_view_url = mm_collection.url
+      endif
+    when 'mega_collections'
+      assign mm_count = mm_st.collection_list.size | default: 0
+    when 'mega_blog'
+      assign mm_blog = mm_st.blog
+      if mm_view_url == blank and mm_blog != blank
+        assign mm_view_url = mm_blog.url
+      endif
+  endcase
+  if mm_view_url == blank
+    assign mm_view_label = ''
+  endif
+  if block.type == 'mega_banner' and mm_count > 0 and mm_count < mm_cols
+    assign mm_cols = mm_count
+  endif
+  capture mm_style
+    echo '--mm-cols: ' | append: mm_cols | append: '; --mm-links-cols: ' | append: mm_links_cols | append: '; --mm-content: ' | append: mm_content | append: '%;'
+    if mm_ratio != blank
+      echo ' --mm-ratio: ' | append: mm_ratio | append: ';'
+    endif
+  endcapture
+-%}
+<div
+  class="mm mm--{{ mm_type }}{% if mm_links %} mm--links{% endif %}{% if mm_st.show_mobile == false %} mm--no-drawer{% endif %}"
+  style="{{ mm_style | strip }}"
+  data-mm-type="{{ mm_type }}"
+>
+  {%- if mm_links -%}
+    <div class="mm__links menu-list" style="--row-gap: 24px; --col-desktop: {{ mm_links_cols }};">
+      {%- render 'submenu-list', link: link -%}
+    </div>
+  {%- endif -%}
+  <div class="mm__body">
+    {%- if mm_st.heading != blank or mm_view_label != blank -%}
+      <div class="mm__head">
+        {%- if mm_st.heading != blank -%}
+          <p class="mm__heading">{{ mm_st.heading | escape }}</p>
+        {%- endif -%}
+        {%- if mm_view_label != blank -%}
+          <a class="mm__all no-underline" href="{{ mm_view_url }}">
+            <span>{{ mm_view_label | escape }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- case block.type -%}
+      {%- when 'mega_banner' -%}
+        {%- if mm_count > 0 -%}
+          <ul class="mm__grid mm__grid--banners list-unstyled" role="list">
+            {%- for i in (1..3) -%}
+              {%- liquid
+                assign mm_k = 'image_' | append: i
+                assign mm_img = mm_st[mm_k]
+                assign mm_k = 'heading_' | append: i
+                assign mm_head = mm_st[mm_k]
+                assign mm_k = 'subheading_' | append: i
+                assign mm_sub = mm_st[mm_k]
+                assign mm_k = 'button_' | append: i
+                assign mm_btn = mm_st[mm_k]
+                assign mm_k = 'link_' | append: i
+                assign mm_url = mm_st[mm_k]
+              -%}
+              {%- if mm_img != blank -%}
+                {%- liquid
+                  assign mm_alt = mm_img.alt | default: mm_head | default: link.title
+                  assign mm_own = mm_img.aspect_ratio | default: 0.8
+                -%}
+                <li>
+                  <a
+                    class="mm-banner mm-banner--{{ mm_st.text_position | default: 'below' }} no-underline"
+                    {% if mm_url != blank %}href="{{ mm_url }}"{% render 'link-target', url: mm_url, new_tab: mm_st.new_tab %}{% else %}role="link" aria-disabled="true"{% endif %}
+                  >
+                    <span class="mm-banner__media mm__media" style="--mm-own-ratio: {{ mm_own }}">
+                      {{ mm_img | image_url: width: 900 | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 1025px) 420px, 90vw', loading: 'lazy', decoding: 'async', fetchpriority: 'low', alt: mm_alt, class: 'mm__img' }}
+                    </span>
+                    {%- if mm_head != blank or mm_sub != blank or mm_btn != blank -%}
+                      <span class="mm-banner__text">
+                        {%- if mm_sub != blank -%}<span class="mm-banner__sub">{{ mm_sub | escape }}</span>{%- endif -%}
+                        {%- if mm_head != blank -%}<span class="mm-banner__heading">{{ mm_head | escape }}</span>{%- endif -%}
+                        {%- if mm_btn != blank -%}<span class="mm-banner__cta">{{ mm_btn | escape }}</span>{%- endif -%}
+                      </span>
+                    {%- endif -%}
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- elsif request.design_mode -%}
+          <p class="mm__empty">Add a picture to Banner 1 to show it here.</p>
+        {%- endif -%}
+      {%- when 'mega_products' -%}
+        {%- if mm_collection != blank and mm_collection.products.size > 0 -%}
+          {%- liquid
+            assign mm_price = true
+            if mm_st.show_price == false
+              assign mm_price = false
+            endif
+          -%}
+          <ul class="mm__grid mm__grid--products list-unstyled" role="list">
+            {%- for mm_product in mm_collection.products limit: mm_limit -%}
+              <li class="mm-product">
+                {% render 'product-item',
+                  card_product: mm_product,
+                  template_enable_price: mm_price,
+                  template_enable_product_vendor: mm_st.show_vendor,
+                  template_enable_rate: false,
+                  template_enable_product_short_description: false,
+                  template_enable_color_swatches: mm_st.show_swatches,
+                  template_enable_add_cart: false,
+                  template_enable_action: mm_st.show_actions,
+                  template_enable_product_badges: true,
+                  type: 'grid',
+                  colunm: mm_cols,
+                  colunm_mobile: 2,
+                  scroll_animation: 'none',
+                  indexFor: forloop.index
+                %}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- elsif request.design_mode -%}
+          <p class="mm__empty">Choose a collection with products to show them here.</p>
+        {%- endif -%}
+      {%- when 'mega_collections' -%}
+        {%- if mm_count > 0 -%}
+          <ul class="mm__grid mm__grid--collections list-unstyled" role="list">
+            {%- for mm_c in mm_st.collection_list limit: 12 -%}
+              {%- assign mm_c_count = mm_c.products_count | default: mm_c.all_products_count | default: 0 -%}
+              <li>
+                <a class="mm-tile mm-tile--{{ mm_st.title_position | default: 'below' }} no-underline" href="{{ mm_c.url }}">
+                  <span class="mm-tile__media mm__media">
+                    {%- if mm_c.featured_image != blank -%}
+                      {{ mm_c.featured_image | image_url: width: 720 | image_tag: widths: '240, 360, 540, 720', sizes: '(min-width: 1025px) 260px, 45vw', loading: 'lazy', decoding: 'async', fetchpriority: 'low', alt: '', class: 'mm__img' }}
+                    {%- else -%}
+                      <span class="mm-tile__initial" aria-hidden="true">{{ mm_c.title | slice: 0 | upcase }}</span>
+                    {%- endif -%}
+                  </span>
+                  <span class="mm-tile__text">
+                    <span class="mm-tile__title">{{ mm_c.title | escape }}</span>
+                    {%- if mm_st.show_count and mm_c_count > 0 -%}
+                      <span class="mm-tile__count">{{ mm_c_count }} {{ mm_st.count_label | default: 'products' | escape }}</span>
+                    {%- endif -%}
+                  </span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- elsif request.design_mode -%}
+          <p class="mm__empty">Choose collections to show them here.</p>
+        {%- endif -%}
+      {%- when 'mega_blog' -%}
+        {%- if mm_blog != blank and mm_blog.articles.size > 0 -%}
+          <ul class="mm__grid mm__grid--posts list-unstyled" role="list">
+            {%- for mm_a in mm_blog.articles limit: mm_limit -%}
+              <li>
+                <a class="mm-post no-underline" href="{{ mm_a.url }}">
+                  {%- if mm_st.show_image != false -%}
+                    <span class="mm-post__media mm__media">
+                      {%- if mm_a.image != blank -%}
+                        {{ mm_a.image | image_url: width: 720 | image_tag: widths: '240, 360, 540, 720', sizes: '(min-width: 1025px) 320px, 96px', loading: 'lazy', decoding: 'async', fetchpriority: 'low', alt: '', class: 'mm__img' }}
+                      {%- else -%}
+                        <span class="mm-tile__initial" aria-hidden="true">{{ mm_a.title | slice: 0 | upcase }}</span>
+                      {%- endif -%}
+                    </span>
+                  {%- endif -%}
+                  <span class="mm-post__text">
+                    {%- if mm_st.show_date != false and mm_a.published_at != blank -%}
+                      <span class="mm-post__meta">{{ mm_a.published_at | date: '%b %-d, %Y' }}</span>
+                    {%- endif -%}
+                    <span class="mm-post__title">{{ mm_a.title | escape }}</span>
+                    {%- if mm_st.show_excerpt -%}
+                      {%- assign mm_ex = mm_a.excerpt | default: mm_a.content | strip_html | strip | truncatewords: 16 -%}
+                      {%- if mm_ex != blank -%}<span class="mm-post__excerpt">{{ mm_ex }}</span>{%- endif -%}
+                    {%- endif -%}
+                  </span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- elsif request.design_mode -%}
+          <p class="mm__empty">Your blog has no posts yet. Its latest posts show here once it has some.</p>
+        {%- endif -%}
+      {%- when 'mega_html' -%}
+        {%- assign mm_html = mm_st.custom_html | sanitize_html -%}
+        {%- if mm_html != blank -%}
+          <div class="mm-html rte">{{ mm_html }}</div>
+        {%- elsif request.design_mode -%}
+          <p class="mm__empty">Add your HTML in this block. Scripts and inline event handlers are removed.</p>
+        {%- endif -%}
+    {%- endcase -%}
+  </div>
+</div>
