@@ -38,10 +38,20 @@ import { importTemplate, serve, siteFor, type ImportedTemplate } from "./theme-t
 import { drawPage, themeOfInstall, withoutScripts, type StoredSection } from "../lib/storelib-theme/compat/page"
 import { assetAddresses, templateOfPage } from "../lib/storelib-theme/compat/install"
 import type { CompatPage, CompatTheme } from "../lib/storelib-theme/compat/theme"
-import { sheetDocument, sectionMarkup, previewSectionFor, libraryThemeOptions, libraryCardBackground, libraryPage } from "../components/website-builder/compat/compat-section-preview"
+import { sheetDocument, sectionMarkup, previewSectionFor, libraryThemeOptions, libraryCardBackground, libraryPage, LIBRARY_FILL_PARTS } from "../components/website-builder/compat/compat-section-preview"
 import type { SectionSchema } from "../lib/website-builder/types"
 import { shopImageName } from "../lib/website-builder/picture-address"
 
+/* The library's own fill, handed to the page as it is written (compat-section-preview.tsx). */
+const P = LIBRARY_FILL_PARTS
+const FILL_SCRIPT = `globalThis.__name = globalThis.__name || ((f) => f);
+const ROOT_SELECTOR = ${P.ROOT_SELECTOR}; const MOTION_NAME = ${P.MOTION_NAME};
+${P.splitSelectors.toString()}
+${P.retarget.toString()}
+${P.keepStyleTo.toString()}
+${P.keepStylesInside.toString()}
+${P.showRevealed.toString()}
+window.__r71fill = (w, k) => { keepStylesInside(w, k); showRevealed(w) };`
 const ROOT = "theme-packages/materia/templates"
 const ALL = readdirSync(ROOT).filter((d) => existsSync(join(ROOT, d, "config")))
 const TEMPLATES = process.env.TEMPLATES === "all" ? ALL : (process.env.TEMPLATES ?? "default,soundpacks,notionsite,newleaf").split(",")
@@ -168,8 +178,9 @@ async function measure(tab: Page, selector: string, names: string[], base: strin
           const thin = /(^|[\s,])0(px|%)?(\s|,|$)|(^|\s)[0-3](\.\d+)?px(\s|,|$)/.test(cs.backgroundSize)
           if (cs.backgroundImage && cs.backgroundImage !== "none" && !thin) {
             if (/url\(/.test(cs.backgroundImage)) return null
-            /* A gradient: every colour in it is a possible background. */
-            const stops = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) ?? []).map(parse).filter(Boolean) as RGBA[]
+            /* A gradient: taken as the mean of its colours (what is behind words set across it). */
+            const all = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) ?? []).map(parse).filter(Boolean) as RGBA[]
+            const stops: RGBA[] = all.length ? [[0, 1, 2].map((k) => all.reduce((n, c) => n + c[k], 0) / all.length).concat(Math.min(...all.map((c) => c[3]))) as RGBA] : []
             if (stops.length && stops.every((c) => c[3] >= 0.9)) {
               const op = opacityOf(s)
               return stops.map((c) => {
@@ -378,7 +389,19 @@ async function main() {
           r.continue()
         })
         await tab.goto(`${base}/__r71`, { waitUntil: "load", timeout: 180_000 }).catch((e) => console.error("  goto:", String(e).slice(0, 200)))
-        if (markups.length) await tab.evaluate((list: { i: number; html: string }[]) => list.forEach((m) => { const box = document.querySelector(`[data-r71="${m.i}"]`); if (box) box.innerHTML = m.html }), markups)
+        /* As the library fills a card: the section in its own wrapper, its styles kept to it, what a script would reveal shown (PreviewSheet.fill). */
+        if (markups.length) {
+          await tab.addScriptTag({ content: FILL_SCRIPT })
+          await tab.evaluate((list: { i: number; html: string }[]) => list.forEach((m) => {
+            const box = document.querySelector(`[data-r71="${m.i}"]`)
+            if (!box) return
+            const w = document.createElement("div")
+            w.setAttribute("data-sl-pv", `c${m.i}`)
+            box.appendChild(w)
+            w.innerHTML = m.html
+            ;(window as unknown as { __r71fill: (w: HTMLElement, k: string) => void }).__r71fill(w, `c${m.i}`)
+          }), markups)
+        }
         await tab.evaluate(async () => {
           const imgs = Array.from(document.images)
           await Promise.race([Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }) })))), new Promise((r) => setTimeout(r, 15_000))])
