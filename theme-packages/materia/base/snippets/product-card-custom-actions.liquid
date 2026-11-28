@@ -215,7 +215,7 @@
         {%- assign pc_value = pc_parts[1] | strip | remove: '<' | remove: '>' | remove: '{' | remove: '}' | remove: ';' | remove: '"' | remove: '\' | remove: '!' -%}
         {%- assign pc_handle = pc_parts[0] | handleize -%}
         {%- if pc_name != blank and pc_value != blank -%}
-          [class~="custom__color-swatches--{{ pc_name }}"]{% if pc_handle != pc_name and pc_handle != blank %},.custom__color-swatches--{{ pc_handle }}{% endif %}{background-color:{{ pc_value }} !important;background-image:none !important;--swatch--background:{{ pc_value }}}
+          [class~="custom__color-swatches--{{ pc_name }}"]{% if pc_handle != pc_name and pc_handle != blank %},.custom__color-swatches--{{ pc_handle }}{% endif %}{background-color:{{ pc_value }} !important;background-image:none !important;--swatch--background:{{ pc_value }} !important}
         {%- endif -%}
       {%- endif -%}
     {%- endfor -%}

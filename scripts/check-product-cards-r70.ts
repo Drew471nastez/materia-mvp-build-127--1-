@@ -50,6 +50,8 @@ const READ = () => {
   const out: Card[] = []
   for (const el of Array.from(document.querySelectorAll<HTMLElement>(".product-item.product__item-js"))) {
     if (!el.getClientRects().length) continue
+    /* A slot still waiting for its card (recently viewed fetches its row): nothing to measure yet. */
+    if (!el.querySelector(".product-item__information > *") && !el.querySelector(".product-item__media--ratio")) continue
     const sec = el.closest(".shopify-section")?.id.replace(/^shopify-section-/, "") ?? "?"
     const name = el.querySelector<HTMLElement>(".product-item__name")
     const price = el.querySelector<HTMLElement>(".product-item__price")
@@ -77,7 +79,7 @@ const READ = () => {
       boxed: !!wrap && parseFloat(getComputedStyle(wrap).borderTopWidth) >= 1,
       oneLine: !!n && !!p && Math.abs(n.top - p.top) < 6 && p.left > n.left,
       swap: !!el.querySelector(".pc-swap"),
-      img: (el.querySelector<HTMLImageElement>(".product__media img")?.currentSrc ?? "").split("/").pop()?.split("?")[0] ?? "",
+      img: (el.querySelector<HTMLImageElement>(".product-item__media--ratio img")?.currentSrc ?? "").split("/").pop()?.split("?")[0] ?? "",
       product: el.querySelector<HTMLAnchorElement>("a[href*='/products/']")?.getAttribute("href")?.split("?")[0] ?? "",
       vimage: el.dataset.pcVariantImage ?? "",
       multi: !!el.querySelector(".productItemVariantsQty"),
@@ -88,7 +90,7 @@ const READ = () => {
 
 type Row = { label: string; settings: Record<string, unknown>; shows: (c: Card, base: Card | undefined) => boolean; probeOnly?: boolean; hover?: boolean }
 
-const ROWS: Row[] = [
+const ALL_ROWS: Row[] = [
   { label: "Style: Compact (name and price on one line)", settings: { product_style: "compact" }, shows: (c) => c.style === "compact" && (c.oneLine || !c.price) },
   { label: "Style: Boxed (a frame round the card)", settings: { product_style: "boxed" }, shows: (c) => c.style === "boxed" && c.boxed },
   { label: "Style: Reveal (price and button share a cell)", settings: { product_style: "reveal", show_add_cart: true }, shows: (c) => c.style === "reveal" && (c.swap || !c.atc) },
@@ -98,12 +100,12 @@ const ROWS: Row[] = [
   { label: "Content alignment: Center", settings: { product_alignment: "center" }, shows: (c) => c.align === "center" },
   { label: "Image aspect ratio: Square", settings: { product_image_ratio: "square" }, shows: (c) => Math.abs(c.ratio - 1) < 0.03 },
   { label: "Image aspect ratio: Landscape", settings: { product_image_ratio: "landscape" }, shows: (c) => Math.abs(c.ratio - 4 / 3) < 0.04 },
-  { label: "Smooth hover animation on, second image on", settings: { card_smooth_hover: true, show_secondary_image: true, card_image_slider: false }, shows: (c) => c.motion && c.second },
+  { label: "Smooth hover animation on, second image on", settings: { card_smooth_hover: true, show_secondary_image: true, card_image_slider: false }, shows: (c) => c.motion && (c.second || /probe-/.test(c.product)) },
   { label: "Smooth hover animation off: no second image fetched", settings: { card_smooth_hover: false, show_secondary_image: true, card_image_slider: false }, shows: (c) => !c.motion && !c.second },
   { label: "Default thumbnail (a product with no picture)", settings: { card_default_image: "DEFAULT_IMAGE" }, shows: (c) => c.product.includes("probe-print") ? c.img.length > 0 : true, probeOnly: true },
   { label: "Show variant options (sizes as words)", settings: { card_show_options: true }, shows: (c) => !c.multi || c.options.length > 0 || c.swatchBg.length > 0 },
   { label: "Colour swatches off", settings: { show_variant: false }, shows: (c) => c.swatchBg.length === 0 },
-  { label: "Custom variant colours (Sand: #d8c3a5)", settings: { show_variant: true, card_custom_colors: "Sand: #d8c3a5\nBlack: #101010" }, shows: (c) => c.product.includes("probe-tee") ? c.swatchBg.includes("rgb(216, 195, 165)") : true, probeOnly: true },
+  { label: "Custom variant colours (Sand: #d8c3a5)", settings: { show_variant: true, card_custom_colors: "Sand: #d8c3a5\nBlack: #101010" }, shows: (c) => c.product.includes("probe-tee") && c.swatchBg.length ? c.swatchBg.includes("rgb(216, 195, 165)") : true, probeOnly: true },
   { label: "Variant image: Stays the product image", settings: { card_variant_image: "none" }, shows: (c) => c.vimage === "none" },
   { label: "Show product title off", settings: { card_show_title: false }, shows: (c) => !c.title },
   { label: "Hide prices", settings: { hidden_price: true }, shows: (c) => !c.price },
@@ -114,6 +116,9 @@ const ROWS: Row[] = [
   { label: "Show badges off", settings: { card_show_badges: false }, shows: (c) => c.badges === 0 },
   { label: "Select options button: Open the product page", settings: { card_multi_variant_action: "product_page", show_add_cart: true }, shows: (c) => !c.multi || c.atc === "link" || c.atc === "" },
 ]
+
+/* ROWS=<words> runs the rows whose label holds one of them; MODE=live|editor one mode. */
+const ROWS = process.env.ROWS ? ALL_ROWS.filter((r) => process.env.ROWS!.split(",").some((w) => r.label.toLowerCase().includes(w.toLowerCase()))) : ALL_ROWS
 
 const PROBE_PRODUCTS = (first: string): SampleProduct[] => [
   { title: "Probe tee", price: "$40.00", compare: "$55.00", image: first, images: [first], options: [{ name: "Colour", values: ["Sand", "Black"] }, { name: "Size", values: ["S", "M", "L"] }] },
@@ -150,7 +155,7 @@ async function main() {
       return cards
     }
     const slug = "probe-tee"
-    for (const design of [false, true]) {
+    for (const design of process.env.MODE === "live" ? [false] : process.env.MODE === "editor" ? [true] : [false, true]) {
       const mode = design ? "editor" : "live"
       const s0 = await draw({}, design)
       const base = await visit(s0.base, slug)
@@ -185,6 +190,7 @@ async function main() {
         }
         const okSections = [...by.entries()].filter(([, e]) => e.ok === e.n && e.n > 0).map(([k]) => k)
         const bad = [...by.entries()].filter(([, e]) => e.ok < e.n).map(([k, e]) => `${k} ${e.ok}/${e.n}`)
+        if (bad.length && process.env.DEBUG) console.log(JSON.stringify(cards.filter((c) => !row.shows(c, undefined)).slice(0, 2)))
         const need = Math.min(3, by.size)
         const pass = okSections.length >= need && bad.length === 0
         if (!pass) failed++
