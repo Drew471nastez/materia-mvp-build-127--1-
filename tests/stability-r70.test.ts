@@ -96,7 +96,7 @@ check("the preview's cart tells it too, and a frame drawn ahead takes a newer ca
 const preview = src("app/(storelib)/app/website-builder/themes/theme-preview.tsx")
 check("the marketplace keeps the state only from the page on show", /const state = key === frontRef\.current \? templatePreviewState\(data\) : null/.test(preview))
 check("  sends it to every other frame (one drawn ahead)", /for \(const \[k, el\] of frames\.current\) if \(k !== key\) el\.contentWindow\?\.postMessage\(\{ type: TEMPLATE_PREVIEW_STATE, name: state \}, "\*"\)/.test(preview))
-check("  and gives each new frame (drawn ahead or asked for) it as its name", (preview.match(/withState\(\{ key: k, src: href/g) ?? []).length === 2 && /name=\{page\.state\}/.test(preview) && /\{ key: p\.key, src: p\.src, state: p\.state \}/.test(preview))
+check("  and gives each new frame (drawn ahead or asked for) it as its name", (preview.match(/\{ key: k, src: href(?:, parked: true)? \}\]\.map\(\(p\) => \(p\.key === k \? withState\(p\) : p\)\)/g) ?? []).length === 2 && /name=\{page\.state\}/.test(preview) && /\{ key: p\.key, src: p\.src, state: p\.state \}/.test(preview))
 
 console.log("\nGALLERY: drawn again, the old one lets go")
 const theme = readFileSync(join(BASE, "assets", "theme.js"), "utf8")

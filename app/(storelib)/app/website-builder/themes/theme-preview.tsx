@@ -673,7 +673,7 @@ function LiveSite({ src, device, name, openedAt, ground, blur }: { src: string; 
           /* Already on its way, parked or asked for: nothing more. */
           if (parked || pagesRef.current.some((p) => p.key > frontRef.current && p.src === href)) return
           const k = nextKey.current++
-          setPages((ps) => [...ps.filter((p) => !p.parked), withState({ key: k, src: href, parked: true })])
+          setPages((ps) => [...ps.filter((p) => !p.parked), { key: k, src: href, parked: true }].map((p) => (p.key === k ? withState(p) : p)))
           return
         }
         if (parked) {
@@ -686,7 +686,7 @@ function LiveSite({ src, device, name, openedAt, ground, blur }: { src: string; 
           return
         }
         const k = nextKey.current++
-        setPages((ps) => [...ps.filter((p) => p.key === frontRef.current), withState({ key: k, src: href })])
+        setPages((ps) => [...ps.filter((p) => p.key === frontRef.current), { key: k, src: href }].map((p) => (p.key === k ? withState(p) : p)))
         return
       }
       const isParked = !pressedKeys.current.has(key) && pagesRef.current.some((p) => p.key === key && p.parked)
