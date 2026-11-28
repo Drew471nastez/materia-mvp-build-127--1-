@@ -5750,10 +5750,10 @@ body .tingle-modal.quickview .tingle-modal__close:focus-visible { outline: 2px s
   background: var(--color-background);
 }
 .product-item.style-as-boxed .product-item__information { padding: 2px 4px 4px; }
-.product-item.style-as-boxed .product-item__information > .pc-form--below { padding-top: 12px; }
 .product-item:is(.style-as-boxed, .style-as-reveal) .product-item__information { gap: 6px; min-width: 0; }
 .product-item:is(.style-as-boxed, .style-as-reveal) .product-item__information > * { margin-block: 0; }
-.product-item .pc-swap { display: grid; align-items: center; }
+.product-item.style-as-boxed .product-item__information > .pc-form--below { margin-top: auto; padding-top: 12px; }
+.product-item .pc-swap { display: grid; align-items: start; }
 .product-item .pc-swap > * { grid-area: 1 / 1; min-width: 0; }
 .product-item .pc-swap > .pc-form--below { margin: 0; padding: 0; }
 .product-item .pc-swap .pc-atc--below { width: 100%; }
