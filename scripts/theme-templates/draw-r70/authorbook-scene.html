@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const P = new URLSearchParams(location.search);
+const W = +(P.get('w') || 1600), H = +(P.get('h') || 1600);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +(P.get('exp') || 1.0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = +(P.get('env') || 0.55);
+const load = u => new Promise(r => new THREE.TextureLoader().load(u, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; r(t) }));
+const [cover, spine, eink] = await Promise.all([load('cover.png'), load('spine.png'), load('eink.png')]);
+// page edge texture: cream with fine horizontal sheets
+function pages(w, h, vertical) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.fillStyle = '#efe8da'; x.fillRect(0, 0, w, h);
+  const n = vertical ? w : h;
+  for (let i = 0; i < n; i += 1) { const a = Math.random() * 0.09; x.fillStyle = `rgba(90,75,55,${a})`; vertical ? x.fillRect(i, 0, 1, h) : x.fillRect(0, i, w, 1) }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
+}
+// book: height 21.6, width 14, thickness 1.6 (cm); covers 0.04 thick, overhang 0.08
+const BH = 2.16, BW = 1.40, BT = 0.16, CT = 0.006, OV = 0.012;
+const book = new THREE.Group(); scene.add(book);
+const coverMat = new THREE.MeshPhysicalMaterial({ map: cover, roughness: 0.62, clearcoat: 0.25, clearcoatRoughness: 0.55 });
+const plain = new THREE.MeshPhysicalMaterial({ color: 0xe9e2d4, roughness: 0.7 });
+const spineMat = new THREE.MeshPhysicalMaterial({ map: spine, roughness: 0.6, clearcoat: 0.25, clearcoatRoughness: 0.55 });
+const backMat = new THREE.MeshPhysicalMaterial({ color: 0xe9e3d7, roughness: 0.65 });
+// page block (slightly smaller than cover)
+const pbH = BH - 2 * OV, pbW = BW - OV, pbT = BT - 2 * CT;
+const sideTex = pages(64, 1024, true), topTex = pages(1024, 64, false);
+const pageSide = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.9 });
+const pageTop = new THREE.MeshStandardMaterial({ map: pages(64, 1024, true), roughness: 0.9 });
+// BoxGeometry face order: +x, -x, +y, -y, +z, -z ; book lies with cover facing +z, spine at -x
+const block = new THREE.Mesh(new THREE.BoxGeometry(pbW, pbH, pbT), [pageSide, plain, pageTop, pageTop, plain, plain]);
+block.position.set(-OV / 2 + OV, 0, 0); block.castShadow = block.receiveShadow = true; book.add(block);
+// front cover
+const front = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, CT), [plain, plain, plain, plain, coverMat, plain]);
+front.position.z = BT / 2 - CT / 2; front.castShadow = true; book.add(front);
+const back = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, CT), [plain, plain, plain, plain, backMat, backMat]);
+back.position.z = -BT / 2 + CT / 2; back.castShadow = true; book.add(back);
+// spine: a slightly rounded strip on -x
+const spineGeo = new THREE.BoxGeometry(CT, BH, BT);
+const sp = new THREE.Mesh(spineGeo, [plain, spineMat, plain, plain, plain, plain]);
+sp.position.x = -BW / 2 + CT / 2; sp.castShadow = true; book.add(sp);
+// fix spine texture orientation on -x face (u runs along z)
+spine.wrapS = THREE.ClampToEdgeWrapping;
+// pose
+if (P.get('nobook')) book.visible = false;
+book.rotation.y = +(P.get('ry') || 0.48); book.rotation.x = +(P.get('rx') || 0); book.rotation.z = +(P.get('rz') || 0);
+book.position.y = BH / 2; book.position.x = +(P.get('bx') || 0); book.position.z = +(P.get('bz') || 0);
+// e-reader (optional): a slab with a matte bezel and the cover on its screen, leaning on the book
+if (P.get('reader')) {
+  const RW = 1.22, RH = 1.70, RT = 0.07;
+  const reader = new THREE.Group();
+  const shell = new THREE.Mesh(new RoundedBoxGeometry(RW, RH, RT, 6, 0.07), new THREE.MeshPhysicalMaterial({ color: 0x232325, roughness: 0.48, clearcoat: 0.4, clearcoatRoughness: 0.35 }));
+  shell.castShadow = true; reader.add(shell);
+  const SW = 1.0, SH = SW * 2160 / 1400;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshPhysicalMaterial({ map: eink, roughness: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.3 }));
+  screen.position.set(0, (RH - SH) / 2 - 0.1, RT / 2 + 0.001); reader.add(screen);
+  const lean = +(P.get('lean') || 0.22);
+  reader.rotation.order = 'YXZ'; reader.rotation.y = +(P.get('rry') || 0.3); reader.rotation.x = -lean;
+  reader.position.set(+(P.get('rx2') || 0.55), RH / 2 * Math.cos(lean) + 0.0, +(P.get('rz2') || 0.75));
+  scene.add(reader);
+}
+// floor shadow catcher
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: +(P.get('sh') || 0.5) }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+// contact shadow blob
+const cc = document.createElement('canvas'); cc.width = cc.height = 256; const cx = cc.getContext('2d');
+const g = cx.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(.5, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+cx.fillStyle = g; cx.fillRect(0, 0, 256, 256);
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(BW * 1.25, BT * 3.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, depthWrite: false, opacity: +(P.get('blob') || 0.75) }));
+blob.rotation.x = -Math.PI / 2; blob.rotation.z = -book.rotation.y; blob.position.y = 0.001; scene.add(blob);
+if (P.get('nofloor')) { scene.remove(floor); blob.visible = false; }
+// lights
+const key = new THREE.SpotLight(0xfff2e2, +(P.get('key') || 60), 0, +(P.get('ang') || 0.42), 1, 2);
+key.position.set(+(P.get('kx') || -2.6), +(P.get('ky') || 5.2), +(P.get('kz') || 3.4)); key.target.position.set(0.2, 0.9, 0); scene.add(key.target);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 16; key.shadow.blurSamples = 25; key.shadow.bias = -0.0003; key.shadow.camera.near = 1; key.shadow.camera.far = 20;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xdfe8ff, +(P.get('rim') || 0.5)); rim.position.set(4, 3, -2); scene.add(rim);
+// camera
+const cam = new THREE.PerspectiveCamera(+(P.get('fov') || 24), W / H, 0.1, 100);
+cam.position.set(0, +(P.get('cy') || 1.75), +(P.get('cz') || 6.2)); cam.lookAt(0, +(P.get('ty') || 1.06), 0);
+renderer.render(scene, cam);
+window.__done = true;
+</script></body></html>
