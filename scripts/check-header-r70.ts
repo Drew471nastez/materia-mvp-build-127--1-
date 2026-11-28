@@ -244,7 +244,7 @@ async function pillCheck(browser: Browser) {
         return { bg: cs.backgroundColor, filter: cs.backdropFilter || cs.webkitBackdropFilter, radius: hs.borderTopLeftRadius, border: hs.borderTopWidth + ' ' + hs.borderTopColor, shadow: hs.boxShadow.slice(0, 80), text: link ? getComputedStyle(link).color : '' };
       })()`) as { bg: string; text: string; filter: string }
       /* The colour behind the words: the glass over the panel's lightest and darkest. */
-      const parse = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number)
+      const parse = (c: string) => { const n = (c.replace(/^color\(srgb/, "").match(/[\d.]+/g) ?? []).map(Number); return c.startsWith("color(srgb") ? [n[0] * 255, n[1] * 255, n[2] * 255, n[3] ?? 1] : n }
       const lum = (r: number, g: number, b: number) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) }
       const glass = parse(read.bg), text = parse(read.text)
       const a = glass[3] ?? 1
