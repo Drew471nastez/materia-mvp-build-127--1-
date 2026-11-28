@@ -367,7 +367,7 @@ export function registerTerms(values: Record<string, unknown> | null | undefined
 function termsBox(t: RegisterTerms): string {
   const link = t.url ? `<a class="sl-acc__link" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.linkLabel)}</a>` : esc(t.linkLabel)
   const words = esc(t.label).split("LINK").join(link)
-  return `<label class="sl-acc__terms" for="sl-acc-terms" style="display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;font-size:.92em;line-height:1.45;cursor:pointer"><input id="sl-acc-terms" type="checkbox" required aria-required="true" style="margin-top:.2em;flex:none;width:18px;height:18px"><span>${words}</span></label>`
+  return `<label class="sl-acc__terms" for="sl-acc-terms" style="display:flex;gap:10px;align-items:center;margin:4px 0 14px;font-size:.92em;line-height:1.45;cursor:pointer"><input id="sl-acc-terms" type="checkbox" required aria-required="true" style="margin:0;flex:none;width:18px;height:18px"><span>${words}</span></label>`
 }
 
 /** Sign in, the way every Storelib website does it: an email, then the six digit code sent to it. A new email makes the account. */
