@@ -1,1 +1,0 @@
-{"compilerOptions":{"outDir":"/tmp/s6b-push-OS0g3J","rootDir":".","target":"es2022","module":"esnext","moduleResolution":"bundler","jsx":"react-jsx","skipLibCheck":true,"strict":false,"baseUrl":".","paths":{"@/*":["./*"]}},"files":["scripts/check-wishlist-live-r70.ts"]}
