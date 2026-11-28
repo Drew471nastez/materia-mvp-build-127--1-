@@ -3588,7 +3588,7 @@ async function createSection(
  * any type with a schema: a sound pack table on a coaching site, or the retired Discount price. Refused with the
  * same words as an unknown type. Anything else goes on to execute as before.
  */
-export function notOfferedHere(name: string, argumentsJson: string, addable: readonly string[]): { output: string; failed: true } | null {
+export function notOfferedHere(name: string, argumentsJson: string, addable: readonly string[]): { output: string; op?: ThemeOp; failed: true } | null {
   if (name !== "add_section") return null
   let type = ""
   try {
