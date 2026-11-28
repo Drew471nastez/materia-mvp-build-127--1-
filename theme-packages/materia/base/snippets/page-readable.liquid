@@ -1,0 +1,27 @@
+{%- doc -%}
+  Materia Themes. A colour a section draws its words in, kept readable on the
+  page it sits on. For a section with no background of its own (the page
+  shows through it) and a colour of its own made for one kind of page, such
+  as white words for a dark template: on a page where that colour cannot be
+  read (under 2:1 against the page's background, the first colour scheme),
+  the page's heading colour is used instead. Anywhere it reads, it is kept.
+
+  @param {string} color - The section's colour (a colour setting or a hex)
+
+  @example
+  {%- capture ink -%}{% render 'page-readable', color: s.text_color %}{%- endcapture -%}
+{%- enddoc -%}
+{%- liquid
+  assign pr_out = color
+  for pr_s in settings.color_schemes
+    assign pr_page = pr_s
+    break
+  endfor
+  if pr_page.settings.background != blank and color != blank
+    assign pr_contrast = color | color_contrast: pr_page.settings.background
+    if pr_contrast < 2
+      assign pr_out = pr_page.settings.heading_color | default: pr_page.settings.text_color | default: color
+    endif
+  endif
+  echo pr_out
+-%}

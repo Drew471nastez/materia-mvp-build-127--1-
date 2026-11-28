@@ -23,8 +23,9 @@
  *            over what is really painted behind it (elementsFromPoint, down to
  *            the first opaque fill; skipped over a picture or video), is below
  *            3:1 contrast
- *   blank    the card's pixels are near uniform: under 0.6% of them differ
- *            from its main colour by more than a little
+ *   blank    the card's pixels are near uniform (under 0.6% of them differ
+ *            from its main colour by more than a little) and it has no
+ *            words that can be read (a divider's one word is a divider)
  *   hollow   one uniform band, with nothing in it, is over 55% of the card's
  *            height and over 320px (a section whose content never arrived)
  *
@@ -473,7 +474,7 @@ async function main() {
           const p = await pixels(tab, m.key)
           const spread = p?.spread ?? 0
           const band = p?.band ?? 1
-          verdicts.push({ ...m, spread, band, blank: !p || p.h < 8 || spread < 0.006, hollow: !!p && p.h > 320 && band > 0.55 && band * p.h > 320, fallback: false })
+          verdicts.push({ ...m, spread, band, blank: !p || p.h < 8 || (spread < 0.006 && m.checked === 0), hollow: !!p && p.h > 320 && band > 0.55 && band * p.h > 320, fallback: false })
         }
         if (process.env.SHOTS) {
           mkdirSync(process.env.SHOTS, { recursive: true })
@@ -487,7 +488,7 @@ async function main() {
         }
         await tab.close()
       }
-      console.error(`  ${id} ${mode}: ${cards.length} sections, ${words} runs of words checked (${over} over a picture), ${Math.round((Date.now() - started) / 1000)}s`)
+      console.error(`  ${id} ${mode}: ${cards.length} sections, ${words} runs of words checked (${over} not measurable: over a picture, or cut away), ${Math.round((Date.now() - started) / 1000)}s`)
       const bad = verdicts.filter((c) => c.faint.length || c.blank || c.hollow)
       const fallback = verdicts.filter((c) => c.fallback)
       const row = { sections: verdicts.length, faint: verdicts.filter((c) => c.faint.length).length, blank: verdicts.filter((c) => c.blank).length, hollow: verdicts.filter((c) => c.hollow).length, named: fallback.length, bad }

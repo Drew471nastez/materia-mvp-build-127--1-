@@ -10,6 +10,13 @@
   assign sid = section.id
   assign color = s.text_color | default: '#ffffff'
   assign mark = s.mark_color | default: '#ffffff'
+  # Round 71: white words made for Space's dark page, kept readable on a light one.
+  capture color
+    render 'page-readable', color: color
+  endcapture
+  capture mark
+    render 'page-readable', color: mark
+  endcapture
   assign mark_weight = s.mark_weight | default: 2
   assign mark_radius = 48 | minus: mark_weight
 -%}
