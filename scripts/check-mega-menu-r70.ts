@@ -236,16 +236,26 @@ async function phone(page: Page, base: string, template: string) {
 }
 
 async function canvas(page: Page, base: string, template: string) {
-  /* The builder: selecting a mega menu block opens its panel and keeps it open. */
+  /* The builder's canvas (the page drawn in design mode): selecting a mega menu block opens its panel on a computer and holds it open; deselecting closes it. */
   await page.setViewport({ width: 1440, height: 900 })
-  await page.goto(base + "/?__design=1", { waitUntil: "networkidle0", timeout: 90000 }).catch(() => {})
+  await page.goto(base + "/", { waitUntil: "networkidle0", timeout: 90000 }).catch(() => {})
   await sleep(300)
-  const r = await page.evaluate((D) => {
-    const li = document.querySelector<HTMLElement>(`${D} li[data-mm-blocks="mm-html"]`)
-    li?.dispatchEvent(new CustomEvent("shopify:block:select", { bubbles: true, detail: { blockId: "mm-html" } }))
-    return new Promise((res) => setTimeout(() => res({ visible: li?.classList.contains("visible") ?? null, design: !!(window as unknown as { Shopify?: { designMode?: boolean } }).Shopify?.designMode || document.documentElement.classList.contains("shopify-design-mode") }), 500))
-  }, DESKTOP)
-  console.log(`  ${template} canvas`, JSON.stringify(r))
+  const shown = await page.evaluate((D) => [...document.querySelectorAll<HTMLElement>(`${D} .horizontal-list > li[data-mm-blocks]`)].filter((li) => li.getClientRects().length).map((li) => li.dataset.mmBlocks!), DESKTOP)
+  const id = shown.includes("mm-blog") ? "mm-blog" : shown[0]
+  const r = await page.evaluate((D, id) => {
+    const li = document.querySelector<HTMLElement>(`${D} li[data-mm-blocks="${id}"]`)!
+    const design = !!(window as unknown as { Shopify?: { designMode?: boolean } }).Shopify?.designMode || document.documentElement.classList.contains("shopify-design-mode")
+    li.dispatchEvent(new CustomEvent("shopify:block:select", { bubbles: true, detail: { blockId: id } }))
+    return new Promise<{ design: boolean; open: boolean; held: boolean; closed: boolean }>((res) => setTimeout(() => {
+      const open = li.classList.contains("visible")
+      setTimeout(() => {
+        const held = li.classList.contains("visible")
+        li.dispatchEvent(new CustomEvent("shopify:block:deselect", { bubbles: true, detail: { blockId: id } }))
+        setTimeout(() => res({ design, open, held, closed: !li.classList.contains("visible") }), 500)
+      }, 1200)
+    }, 500))
+  }, DESKTOP, id)
+  check(`${template} canvas: selecting the ${id} block opens its panel and holds it while selected; deselecting closes it`, r.design && r.open && r.held && r.closed, r)
 }
 
 void (async () => {
@@ -269,6 +279,16 @@ void (async () => {
         await p2.close()
       } finally {
         server.close()
+      }
+      /* The same site in design mode, as the builder's canvas draws it. */
+      const design = await serve({ ...built, site: { ...built.site, designMode: true } }, join("scripts", "theme-templates", "products", t))
+      try {
+        const p3 = await browser.newPage()
+        await p3.evaluateOnNewDocument("window.__name = (f) => f")
+        await canvas(p3, design.base, t)
+        await p3.close()
+      } finally {
+        design.server.close()
       }
     }
   } finally {

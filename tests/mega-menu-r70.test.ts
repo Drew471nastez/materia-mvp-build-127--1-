@@ -117,10 +117,8 @@ void (async () => {
   const h = panel(desk, "mm-html")
   check("  Custom HTML: the markup kept, the script and the onerror gone", /<strong>Tuesday to Saturday<\/strong>/.test(h) && !/<script|onerror|__mmPwned/.test(h))
 
-  /* Builder: nothing chosen yet says what to add; a block for a link not in the menu is marked for the builder's note. */
+  /* Builder: the same header in design mode. */
   const emptySite = { ...built.site, designMode: true }
-  const designed = await importWithMegaMenus("newleaf")
-  void designed
   const dOut = await answer(emptySite, { method: "GET", path: "/", query: new URLSearchParams(), body: null, cart: [] })
   check("in the builder the blocks carry their ids so selecting one opens its panel (theme.js showBlock)", ["mm-banner", "mm-products", "mm-collections", "mm-blog", "mm-html"].every((id) => String(dOut.body).includes(`data-mm-blocks="${id}"`)))
 
