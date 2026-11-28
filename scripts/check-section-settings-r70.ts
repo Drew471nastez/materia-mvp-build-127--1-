@@ -14,7 +14,11 @@
  *
  * A setting that only matters once another is on (a speed under Autoplay) is
  * tried a second time with every checkbox of the section turned on and every
- * empty text filled. One that still changes nothing is listed as dead.
+ * empty text and colour filled, and a third time with every checkbox off (a
+ * margin under "Remove spacing"), and once more with its visible_if met where
+ * that is a plain value. One shown only with a picture, a product or a video
+ * the fixture has none of is listed apart ("conditional"), and so is a
+ * legacy id the panel hides ({{ false }}). What is left is listed as dead.
  *
  * Settings that are not values (header, paragraph), and resources the
  * fixture cannot fill (a product, a collection, a menu, a picture), are
@@ -72,13 +76,13 @@ async function main() {
     /* Without the ids the engine numbers per draw. */
     return (sectionMarkup(String(out.body), ALONE_ID) ?? "").replace(/\b(?:uid|id|for|aria-controls|aria-labelledby|data-id)="[^"]*\d{5,}[^"]*"/g, "")
   }
-  const rows: { type: string; tried: number; skipped: number; dead: string[]; hidden: string[]; unstable?: boolean }[] = []
+  const rows: { type: string; tried: number; skipped: number; dead: string[]; hidden: string[]; conditional: string[]; unstable?: boolean }[] = []
   let tried = 0
   let dead = 0
   for (const type of types) {
     const added = sectionAsAdded(imported, type)
     const fields = (added.schema?.fields ?? []) as SchemaField[]
-    const row = { type, tried: 0, skipped: 0, dead: [] as string[], hidden: [] as string[], unstable: false }
+    const row = { type, tried: 0, skipped: 0, dead: [] as string[], hidden: [] as string[], conditional: [] as string[], unstable: false }
     let base: string
     try {
       base = await draw(added.section)
@@ -96,8 +100,12 @@ async function main() {
     for (const f of fields) {
       if (String(f.type) === "checkbox") on.settings[f.id] = true
       else if (TEXT.has(String(f.type)) && !(on.settings[f.id] ?? f.default)) on.settings[f.id] = otherValue(f, "")
+      else if (/^color(_background)?$/.test(String(f.type)) && !(on.settings[f.id] ?? f.default)) on.settings[f.id] = otherValue(f, "")
     }
+    const off = { ...on, settings: { ...on.settings } }
+    for (const f of fields) if (String(f.type) === "checkbox") off.settings[f.id] = false
     let onBase: string | null = null
+    let offBase: string | null = null
     for (const f of fields) {
       if (SKIP.has(String(f.type)) || !f.id) {
         row.skipped++
@@ -118,6 +126,39 @@ async function main() {
       const nextOn = otherValue(f, nowOn)
       const changedOn = nextOn === undefined ? onBase : await draw({ ...on, settings: { ...on.settings, [f.id]: nextOn } }).catch(() => "threw")
       if (changedOn !== onBase) continue
+      /* And with every checkbox off: a margin is drawn only while "Remove spacing" is off. */
+      offBase ??= await draw(off).catch(() => "")
+      const nextOff = otherValue(f, off.settings[f.id] ?? f.default)
+      const changedOff = nextOff === undefined ? offBase : await draw({ ...off, settings: { ...off.settings, [f.id]: nextOff } }).catch(() => "threw")
+      if (changedOff !== offBase) continue
+      /* Shown only when another setting says so (its visible_if): tried once more with that condition met where it is a plain value. */
+      const cond = String(f.visible_if ?? "")
+      if (cond && !/\{\{\s*false\s*\}\}/.test(cond)) {
+        const meet = { ...added.section, settings: { ...added.section.settings } }
+        let met = 0
+        for (const m of cond.matchAll(/section\.settings\.(\w+)\s*(==|!=)\s*'([^']*)'/g)) {
+          if (m[2] === "==") { meet.settings[m[1]] = m[3]; met++ }
+          else if (meet.settings[m[1]] === m[3]) {
+            const other = fields.find((x) => x.id === m[1])
+            const v = other ? otherValue(other, m[3]) : undefined
+            if (v !== undefined) { meet.settings[m[1]] = v; met++ }
+          }
+        }
+        for (const m of cond.matchAll(/section\.settings\.(\w+)(?!\s*(?:==|!=|\.|\w))/g)) {
+          const other = fields.find((x) => x.id === m[1])
+          if (other && String(other.type) === "checkbox") { meet.settings[m[1]] = true; met++ }
+        }
+        if (met) {
+          const meetBase = await draw(meet).catch(() => "")
+          const nextMeet = otherValue(f, meet.settings[f.id] ?? f.default)
+          if (nextMeet !== undefined && (await draw({ ...meet, settings: { ...meet.settings, [f.id]: nextMeet } }).catch(() => "threw")) !== meetBase) continue
+        }
+        /* A condition on a picture, a product or a menu the fixture has none of: not reached, listed apart. */
+        if (/!= blank|== blank|\.size|\bproduct\b|\bimage\b|\bvideo\b|_image|_video/.test(cond)) {
+          row.conditional.push(`${f.id} (${cond.replace(/[{}]/g, "").trim()})`)
+          continue
+        }
+      }
       /* Hidden from the panel on purpose (a legacy id kept so saved stores read): listed apart. */
       if (/\{\{\s*false\s*\}\}/.test(String(f.visible_if ?? ""))) row.hidden.push(f.id)
       else {
@@ -126,7 +167,7 @@ async function main() {
       }
     }
     rows.push(row)
-    if (row.dead.length || row.unstable) console.log(`${type}: ${row.dead.length} of ${row.tried} do nothing${row.unstable ? " (draws differ run to run)" : ""}${row.dead.length ? `: ${row.dead.join(", ")}` : ""}`)
+    if (row.dead.length || row.unstable) console.log(`${type}: ${row.dead.length} of ${row.tried} do nothing${row.unstable ? " (draws differ run to run)" : ""}${row.dead.length ? `: ${row.dead.join(", ")}` : ""}${row.conditional.length ? ` | ${row.conditional.length} not reached` : ""}`)
   }
   console.log(`\n${types.length} sections, ${tried} settings tried, ${dead} do nothing`)
   if (OUT) writeFileSync(OUT, JSON.stringify(rows, null, 1))

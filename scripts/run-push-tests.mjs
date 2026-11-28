@@ -1363,6 +1363,8 @@ const SUITES = [
   "tests/theme-motion-r68.test.ts",
   /* Round 69: the header follows its Sticky header setting after every redraw in the canvas (a section's script run again keeps the listeners it does not add again), a change of width (phone, desktop, full screen) never hides the Show on scroll up bar (installed themes held by the canvas), a section resting far from the screen keeps its height through a switch. Chromium on the controller as shipped and the bridge's own code. Browser half: scripts/check-editor-stability-r69.ts. */
   "tests/editor-stability-r69.test.ts",
+  /* Round 70: a heart pressed in a template's preview is on the Wishlist page (the marketplace's next-page frames are given the saved state as their name, and a frame drawn ahead is sent it), a product gallery drawn again by the builder destroys its old sliders (theme file and a head fix for installed themes), contact.js and main-product.js run on one page. Browser halves: scripts/check-stability-r70.mjs, scripts/check-section-settings-r70.ts. */
+  "tests/stability-r70.test.ts",
   /* Round 27: the cover's browser traced into the folded /api/website-builder entry and Add (matched with Next's own picomatch), no browser remembered with the template's picture instead and the page backing off, and one press of Add one website (a press key: replayed, waited for, the older kept) */
   "tests/cover-and-add-r27.test.ts",
   /* Round 27: a website's unchanged theme files kept once in theme_file_blobs behind STORELIB_THEME_FILE_REFS and RUN_PENDING_ROUND_27.sql: an old full-copy website and a new referencing one read the same through the storefront, the builder and the asset reads, copy on write, and the list of readers still to convert before new websites use it */
