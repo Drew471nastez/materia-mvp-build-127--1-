@@ -42,7 +42,7 @@ export function logoOf(html: string): string {
   return parts.join("\n")
 }
 
-void (async () => {
+if (/check-header-logos-r70/.test(process.argv[1] ?? "")) void (async () => {
   const out: Record<string, string> = {}
   for (const t of TEMPLATES) {
     const imported = await importTemplate(`materia/${t}`)

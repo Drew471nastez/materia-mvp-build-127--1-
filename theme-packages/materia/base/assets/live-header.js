@@ -338,7 +338,8 @@
       switch (k) {
         case 'logo_width_desktop': prop(S, '--hs-logo-width', px(v, 120)); break;
         case 'logo_width_mobile': prop(S, '--hs-logo-width-mobile', px(v, 100)); break;
-        case 'logo_position': if (inner && ['left', 'center'].includes(v)) { swap(inner, ['logo-left', 'logo-center'], 'logo-' + v); for (const sub of all(H, '.navigation .level0 > .submenu.custom-scrollbar.submenu-horizontal')) cls(sub, 'left-0', v === 'left'); } break;
+        /* Header design (round 70): the three one row designs without markup of their own change at once; split navigation, a secondary menu and the two row designs wait for the redraw that draws their markup. */
+        case 'logo_position': if (inner && ['left', 'center', 'left_inline'].includes(v) && !H.querySelector('nav[data-hs-split], .hs-secondary, .hs-menu-bar')) { swap(inner, ['logo-left', 'logo-center', 'logo-left_inline', 'logo-center_split', 'logo-center_below', 'logo-two_rows'], 'logo-' + v); attr(H, 'data-design', v); for (const sub of all(H, '.navigation .level0 > .submenu.custom-scrollbar.submenu-horizontal')) cls(sub, 'left-0', v === 'left'); } break;
         case 'color_scheme': if (scheme(v)) swapPrefix(H, 'color-', scheme(v)); break;
         case 'separator_line': cls(H, 'border-bottom', v === 'all-page' || (v === 'homepage' && index) || (v === 'inner_page' && !index)); break;
         case 'header_height': prop(S, '--hs-logo-max-height', px(num(v, 64) - 16)); prop(S, '--hs-logo-box-height', px(v, 64)); break;
