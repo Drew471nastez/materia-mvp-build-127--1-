@@ -111,7 +111,7 @@ async function main() {
         row.skipped++
         continue
       }
-      const now = added.section.settings[f.id] ?? f.default
+      const now = added.section.settings?.[f.id] ?? f.default
       const next = otherValue(f, now)
       if (next === undefined) {
         row.skipped++
@@ -124,12 +124,12 @@ async function main() {
       onBase ??= await draw(on).catch(() => "")
       const nowOn = on.settings[f.id] ?? f.default
       const nextOn = otherValue(f, nowOn)
-      const changedOn = nextOn === undefined ? onBase : await draw({ ...on, settings: { ...on.settings, [f.id]: nextOn } }).catch(() => "threw")
+      const changedOn: string = nextOn === undefined ? onBase : await draw({ ...on, settings: { ...on.settings, [f.id]: nextOn } }).catch(() => "threw")
       if (changedOn !== onBase) continue
       /* And with every checkbox off: a margin is drawn only while "Remove spacing" is off. */
       offBase ??= await draw(off).catch(() => "")
       const nextOff = otherValue(f, off.settings[f.id] ?? f.default)
-      const changedOff = nextOff === undefined ? offBase : await draw({ ...off, settings: { ...off.settings, [f.id]: nextOff } }).catch(() => "threw")
+      const changedOff: string = nextOff === undefined ? offBase : await draw({ ...off, settings: { ...off.settings, [f.id]: nextOff } }).catch(() => "threw")
       if (changedOff !== offBase) continue
       /* Shown only when another setting says so (its visible_if): tried once more with that condition met where it is a plain value. */
       const cond = String(f.visible_if ?? "")

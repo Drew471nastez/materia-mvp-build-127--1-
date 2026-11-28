@@ -16,7 +16,8 @@ import { importTemplate, serve } from "./theme-templates/site"
 import { auditSite } from "./theme-templates/fixtures"
 
 const require = createRequire(import.meta.url)
-type PW = typeof import("playwright")
+/* Playwright is not a dependency of the repository: the copy installed on the machine is used. */
+type PW = { chromium: { launch: () => Promise<any> } } // eslint-disable-line @typescript-eslint/no-explicit-any
 let pw: PW
 try {
   pw = require("playwright") as PW
