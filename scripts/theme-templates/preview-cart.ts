@@ -209,7 +209,9 @@ var n=names();if(n&&n.slpv[SLUG])take(dec(n.slpv[SLUG]));
 try{take(dec(W.localStorage.getItem(CK)))}catch(e){}
 return best})();
 function keep(){BAG.t=Date.now();var s=enc(BAG);try{W.localStorage.setItem(CK,s)}catch(e){}
-try{if(!W.name||names()){var n=names()||{slpv:{}};n.slpv[SLUG]=s;W.name=JSON.stringify(n)}}catch(e){}}
+try{if(!W.name||names()){var n=names()||{slpv:{}};n.slpv[SLUG]=s;W.name=JSON.stringify(n);tellState()}}catch(e){}}
+/* Round 70: the page on show changed the cart while this frame was drawn ahead (the shim's state message). */
+function cartReload(){var n=names(),c=n&&n.slpv[SLUG]?dec(n.slpv[SLUG]):null;if(!c||c.t<=BAG.t)return;BAG.t=c.t;BAG.l=DATA?c.l.filter(function(x){return x.e<DATA.e.length}):c.l;paintCount()}
 function carry(u){if(!BAG.t)return u;try{var x=new URL(u,location.href);if(x.pathname.indexOf(ROOT+SLUG+"/")!==0||!/[.]html$/.test(x.pathname))return u;x.searchParams.set("slc",enc(BAG));return x.href}catch(e){return u}}
 D.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a&&!a.hasAttribute("data-preview-inert")){var to=carry(a.href);if(to!==a.href)a.href=to}},true);
 var DATA=null,DP=null;function data(){return DP||(DP=F(CART_DATA).then(function(r){return r.json()}).then(function(d){DATA=d;BAG.l=BAG.l.filter(function(x){return x.e<d.e.length});return d}))}

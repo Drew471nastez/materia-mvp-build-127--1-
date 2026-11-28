@@ -74,7 +74,7 @@ import { SCRIM } from "@/components/ui/scrim"
 import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
 import { TemplateAction, type TemplateCardState } from "@/components/website-builder/theme-template-card"
-import { CODE_TEMPLATES, CODE_THEME_PACKAGE, templatePreviewFrame, templatePreviewPath, type ThemeListing } from "@/lib/themes/marketplace-shared"
+import { CODE_TEMPLATES, CODE_THEME_PACKAGE, TEMPLATE_PREVIEW_STATE, templatePreviewFrame, templatePreviewPath, templatePreviewState, type ThemeListing } from "@/lib/themes/marketplace-shared"
 import { TEMPLATE_PREVIEW_GROUNDS } from "@/lib/themes/template-preview-grounds"
 import { themeImagePathOf } from "@/lib/themes/theme-image-names"
 
@@ -507,7 +507,8 @@ export function framedSteps(): number {
 }
 
 /** One of the website's pages in its own frame (LiveSite: GOING TO ANOTHER PAGE). `parked`: drawn ahead on a hover, not asked for yet (THE NEXT PAGE, STARTED BEFORE THE PRESS). */
-type FramedPage = { key: number; src: string; parked?: boolean }
+/** `state`: what the website had saved when this frame was made, given to it as its name (templatePreviewState). */
+type FramedPage = { key: number; src: string; parked?: boolean; state?: string }
 /** A page that has drawn comes up over the last one in this long. */
 export const PREVIEW_PAGE_MS = 160
 /** A page that has not said it drew by now is shown as it is. */
@@ -621,6 +622,8 @@ function LiveSite({ src, device, name, openedAt, ground, blur }: { src: string; 
   const toldPaths = React.useRef(new Map<number, string>())
   /* Parked pages the press has asked for, known at once: a message from one in the moment before the page list is drawn again is not a parked page's. */
   const pressedKeys = React.useRef(new Set<number>())
+  /* What the page on show last said it had saved (a heart, the cart): each new frame starts with it (templatePreviewState). */
+  const savedState = React.useRef<string | null>(null)
   const show = React.useCallback((key: number) => setFront((f) => Math.max(f, key)), [])
   React.useEffect(() => {
     /* The last page goes once the new one has come up over it; a new one that never says it drew is shown all the same. */
@@ -639,12 +642,21 @@ function LiveSite({ src, device, name, openedAt, ground, blur }: { src: string; 
       for (const [key, el] of frames.current) if (source && el.contentWindow === source) return key
       return null
     }
+    const withState = (page: FramedPage): FramedPage => (savedState.current ? { ...page, state: savedState.current } : page)
     const onMessage = (e: MessageEvent) => {
       const key = keyOf(e.source)
       if (key === null) return
       const data = e.data as { type?: unknown; path?: unknown; background?: unknown; href?: unknown } | null
       if (!data || typeof data.type !== "string") return
       const tell = () => (e.source as Window | null)?.postMessage({ type: "storelib:template-preview-handoff" }, "*")
+      if (data.type === TEMPLATE_PREVIEW_STATE) {
+        /* Only the page on show saves for the website; a frame drawn ahead is told at once, so it is in step when it is shown. */
+        const state = key === frontRef.current ? templatePreviewState(data) : null
+        if (!state || state === savedState.current) return
+        savedState.current = state
+        for (const [k, el] of frames.current) if (k !== key) el.contentWindow?.postMessage({ type: TEMPLATE_PREVIEW_STATE, name: state }, "*")
+        return
+      }
       if (data.type === "storelib:template-preview-background") {
         const c = typeof data.background === "string" ? data.background.trim() : ""
         if (/^rgba?\([\d.,\s/%]+\)$|^#[0-9a-f]{3,8}$/i.test(c)) setSiteBackground(c)
@@ -661,20 +673,20 @@ function LiveSite({ src, device, name, openedAt, ground, blur }: { src: string; 
           /* Already on its way, parked or asked for: nothing more. */
           if (parked || pagesRef.current.some((p) => p.key > frontRef.current && p.src === href)) return
           const k = nextKey.current++
-          setPages((ps) => [...ps.filter((p) => !p.parked), { key: k, src: href, parked: true }])
+          setPages((ps) => [...ps.filter((p) => !p.parked), withState({ key: k, src: href, parked: true })])
           return
         }
         if (parked) {
           /* The press asks for the page drawn ahead: it is the one coming, and shown at once if it has drawn. */
           pressedKeys.current.add(parked.key)
-          setPages((ps) => ps.filter((p) => p.key === frontRef.current || p.key === parked.key).map((p) => (p.key === parked.key ? { key: p.key, src: p.src } : p)))
+          setPages((ps) => ps.filter((p) => p.key === frontRef.current || p.key === parked.key).map((p) => (p.key === parked.key ? { key: p.key, src: p.src, state: p.state } : p)))
           const told = toldPaths.current.get(parked.key)
           if (told) framedPage(told)
           if (drawnKeys.current.has(parked.key)) show(parked.key)
           return
         }
         const k = nextKey.current++
-        setPages((ps) => [...ps.filter((p) => p.key === frontRef.current), { key: k, src: href }])
+        setPages((ps) => [...ps.filter((p) => p.key === frontRef.current), withState({ key: k, src: href })])
         return
       }
       const isParked = !pressedKeys.current.has(key) && pagesRef.current.some((p) => p.key === key && p.parked)
@@ -809,6 +821,7 @@ function LiveSite({ src, device, name, openedAt, ground, blur }: { src: string; 
                       else frames.current.delete(page.key)
                     }}
                     src={frame.src}
+                    name={page.state}
                     title={tt("{name}, live website", { name })}
                     sandbox={frame.sandbox}
                     referrerPolicy="no-referrer"

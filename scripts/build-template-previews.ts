@@ -599,12 +599,18 @@ W.__name=W.__name||function(f){return f};
 var ph=D.createElement("style");ph.textContent="@media (max-width: 767.98px){html{scrollbar-width:none}html::-webkit-scrollbar{display:none}}";(D.head||D.documentElement).appendChild(ph);
 /* Round 28: the frame is sandboxed without storage, so its storage is kept in the frame's window.name (beside the cart's, preview-cart.ts) and lasts from page to page as a browser's would: a heart pressed on one page is still saved on the next, the header count and the Wishlist page show it. */
 function wn(){try{var n=JSON.parse(W.name||"null");return n&&typeof n==="object"&&n.slpv?n:null}catch(e){return null}}
-function mem(scope){var n0=wn(),m=n0&&n0.slls&&n0.slls[scope]&&typeof n0.slls[scope]==="object"?n0.slls[scope]:{};function save(){try{if(W.name&&!wn())return;var n=wn()||{slpv:{}};n.slls=n.slls||{};n.slls[scope]=m;var s=JSON.stringify(n);if(s.length<400000)W.name=s}catch(e){}}
-return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v);save()},removeItem:function(k){delete m[k];save()},clear:function(){m={};save()},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}}
+/* Round 70: the marketplace draws each next page in a new frame, whose name starts empty, so every change is told to it (tellState) and it gives the next frame this name (templatePreviewState in lib/themes/marketplace-shared.ts). */
+var STORES={};function tellState(){try{if(W.parent&&W.parent!==W&&wn())W.parent.postMessage({type:"storelib:template-preview-state",name:W.name},"*")}catch(e){}}
+function mem(scope){var load=function(){var n0=wn();return n0&&n0.slls&&n0.slls[scope]&&typeof n0.slls[scope]==="object"?n0.slls[scope]:{}},m=load();function save(){try{if(W.name&&!wn())return;var n=wn()||{slpv:{}};n.slls=n.slls||{};n.slls[scope]=m;var s=JSON.stringify(n);if(s.length<400000){W.name=s;tellState()}}catch(e){}}
+var st={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v);save()},removeItem:function(k){delete m[k];save()},clear:function(){m={};save()},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};
+STORES[scope]=function(){m=load()};return st}
 /* Round 28 (framing): kept this way always. On storelib.com the frame has www's origin (templatePreviewFrame in lib/themes/marketplace-shared.ts), where storage and cookies would be real ones: the preview keeps to its own, and writes nothing for any Storelib host. */
 ["localStorage","sessionStorage"].forEach(function(n){try{Object.defineProperty(W,n,{value:mem(n),configurable:true})}catch(_){}});
 var jar="";try{Object.defineProperty(D,"cookie",{get:function(){return jar},set:function(v){var kv=String(v).split(";")[0];jar=jar?jar+"; "+kv:kv},configurable:true})}catch(_){}
 try{Object.defineProperty(W,"cookieStore",{value:undefined,configurable:true})}catch(_){}
+/* Round 70: a frame drawn ahead (a link the pointer rests on) is told what the page on show saved since, and its scripts hear it as another tab's change would be heard. */
+W.addEventListener("message",function(e){var d=e.data;if(e.source!==W.parent||!d||d.type!=="storelib:template-preview-state"||typeof d.name!=="string"||d.name===W.name)return;try{var x=JSON.parse(d.name);if(!x||typeof x!=="object"||!x.slpv)return}catch(_){return}
+W.name=d.name;Object.keys(STORES).forEach(function(k){STORES[k]()});if(typeof cartReload==="function")cartReload();try{W.dispatchEvent(new StorageEvent("storage",{key:null}))}catch(_){}});
 var ROOT="${TEMPLATE_PREVIEW_ROOT}/";
 function mine(u){try{var x=new URL(u,location.href);return x.host===location.host&&x.pathname.indexOf(ROOT)===0}catch(e){return false}}
 function path(u){try{return new URL(u,location.href).pathname}catch(e){return""}}

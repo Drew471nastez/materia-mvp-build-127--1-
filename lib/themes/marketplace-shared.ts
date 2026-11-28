@@ -254,6 +254,32 @@ export function templatePreviewFrame(
   if (at && at.hostname.toLowerCase() === TEMPLATE_PREVIEW_MAIN_HOST && path.startsWith(`${TEMPLATE_PREVIEW_ROOT}/`)) return { src: `${at.protocol}//www.${at.host}${path}`, sandbox: "allow-scripts allow-same-origin" }
   return { src: path, sandbox: "allow-scripts" }
 }
+/**
+ * WHAT THE WEBSITE HAS SAVED, FROM ONE OF ITS FRAMES TO THE NEXT (round 70).
+ *
+ * The preview's shim keeps the website's storage (the wishlist, the cart,
+ * a popup already closed) in its frame's window.name, which lasts while one
+ * frame goes from page to page. The marketplace draws each next page in a
+ * new frame (GOING TO ANOTHER PAGE in theme-preview.tsx), and a new frame
+ * starts with an empty name: a heart pressed on one page was gone on the
+ * Wishlist page, which showed 0. So the page on show tells the marketplace
+ * its saved state whenever it changes, and each new frame is given it as
+ * its name (an iframe's name attribute is its window.name); a frame drawn
+ * ahead is sent it as it changes. Only the shim's own shape is taken.
+ */
+export const TEMPLATE_PREVIEW_STATE = "storelib:template-preview-state"
+export const TEMPLATE_PREVIEW_STATE_MAX = 400_000
+export function templatePreviewState(data: unknown): string | null {
+  const name = data && typeof data === "object" ? (data as { type?: unknown; name?: unknown }) : null
+  if (!name || name.type !== TEMPLATE_PREVIEW_STATE || typeof name.name !== "string") return null
+  if (!name.name || name.name.length >= TEMPLATE_PREVIEW_STATE_MAX) return null
+  try {
+    const v = JSON.parse(name.name) as unknown
+    return v && typeof v === "object" && !Array.isArray(v) && (v as { slpv?: unknown }).slpv && typeof (v as { slpv?: unknown }).slpv === "object" ? name.name : null
+  } catch {
+    return null
+  }
+}
 /** The home page of a code template's prerendered website, or null for a listing that is not one. */
 export function templatePreviewPath(l: Pick<ThemeListing, "codePackage">): string | null {
   const t = l.codePackage ? CODE_TEMPLATES.find((c) => `${CODE_THEME_PACKAGE}/${c.template}` === l.codePackage) : null
