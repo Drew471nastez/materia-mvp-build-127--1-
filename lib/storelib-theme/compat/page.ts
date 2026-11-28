@@ -19,6 +19,7 @@ import { SEALED_NOTE, sealMarkup } from "./seal"
 import { withShopifyModules } from "./shims"
 import { withStorelibReviewsSection } from "./storelib-reviews"
 import { withNewTabAnchors } from "@/lib/website-builder/new-tab"
+import { hasLiquidAsset, withUsedFontLinks } from "./font-use"
 
 /** A section as a page row stores it. */
 export interface StoredSection {
@@ -180,6 +181,8 @@ export function drawPage(theme: CompatTheme, page: CompatPage, sections: readonl
   let html = theme.renderDocument(ctx, content, { extraHead: head, extraBodyEnd: tail, layout })
   /* A theme preloads its font files by font_url; a font library's address is a stylesheet, which the head above already loads. */
   html = html.replace(/<link\b[^>]*rel=["']?preload["']?[^>]*as=["']?font["']?[^>]*href=["']https:\/\/fonts\.googleapis\.com[^>]*>|<link\b[^>]*href=["']https:\/\/fonts\.googleapis\.com[^"']*["'][^>]*rel=["']?preload["']?[^>]*>/gi, "")
+  /* Round 71: a font picker the page never uses links no stylesheet, outside the builder (./font-use.ts). */
+  if (fonts && ctx.globals.storelib_in_builder !== true && !hasLiquidAsset(theme.files)) html = withUsedFontLinks(html).html
   if (!opts.scripts) html = withoutScripts(html)
   else html = withShopifyModules(html)
   /* A menu link (or any link) set to open in a new tab prints its address with the mark; here it becomes a real target="_blank" link, live and in the canvas (lib/website-builder/new-tab.ts). */

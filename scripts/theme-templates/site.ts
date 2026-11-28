@@ -179,7 +179,7 @@ export function siteFor(imported: ImportedTemplate, shop: { name: string; produc
 }
 
 /** The site on a local port. `productsDir` holds the sample products' pictures. */
-export async function serve(built: BuiltSite, productsDir: string, opts: { eager?: boolean; cart?: CartEntry[] } = {}): Promise<{ base: string; server: Server; missing: string[] }> {
+export async function serve(built: BuiltSite, productsDir: string, opts: { eager?: boolean; cart?: CartEntry[]; post?: (html: string) => string } = {}): Promise<{ base: string; server: Server; missing: string[] }> {
   const { site, theme, imported } = built
   const missing: string[] = []
   const server = createServer(async (req, res) => {
@@ -219,7 +219,9 @@ export async function serve(built: BuiltSite, productsDir: string, opts: { eager
       if (out.status >= 400 && !/\.(js|json|map)$/.test(url.pathname)) missing.push(`${out.status} ${url.pathname}`)
       /* For a photograph of the whole page at once: no picture waits to be scrolled to. */
       const body = opts.eager && typeof out.body === "string" && /html/.test(out.type) ? out.body.replace(/\sloading=(["'])lazy\1/g, ' loading="eager"') : out.body
-      res.writeHead(out.status, { ...(out.headers ?? {}), "Content-Type": out.type }); res.end(body)
+      /* What the live route does to a page opened as a document after the engine drew it (round 71, scripts/check-speed-r71.ts). */
+      const done = opts.post && typeof body === "string" && /html/.test(out.type) && req.headers["sec-fetch-dest"] !== "empty" ? opts.post(body) : body
+      res.writeHead(out.status, { ...(out.headers ?? {}), "Content-Type": out.type }); res.end(done)
     } catch (e) {
       missing.push(`500 ${url.pathname} ${String(e).slice(0, 200)}`)
       res.writeHead(500); res.end(String(e))
