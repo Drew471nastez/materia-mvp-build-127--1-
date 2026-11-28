@@ -242,6 +242,8 @@
   #shopify-section-{{ sid }} [data-drop] .brail__g { opacity: 0; transform: translateY(-14px); }
   #shopify-section-{{ sid }} [data-drop].is-in .brail__g { opacity: 1; transform: none; transition: opacity .4s ease-out, transform .5s var(--ease); transition-delay: calc(min(var(--i, 0), 8) * 30ms); }
   #shopify-section-{{ sid }} [data-drop].is-in.is-dropped .brail__g { transition-delay: 0s; }
+  /* Round 71: a section preview (Add a section) runs no script, so the drop never comes: the garments simply hang there. */
+  html.mt-preview #shopify-section-{{ sid }} [data-drop] .brail__g { opacity: 1; transform: none; }
 
   /* Arrows (desktop, when the rail is wider than the screen) */
   #shopify-section-{{ sid }} .brail__arrow { position: absolute; top: calc(26px + var(--g-h) / 2); z-index: 4; translate: 0 -50%; display: none; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--color-background) 85%, transparent); color: var(--color-heading); box-shadow: 0 4px 18px rgb(0 0 0 / .12); cursor: pointer; transition: opacity .25s ease, transform .25s ease; }

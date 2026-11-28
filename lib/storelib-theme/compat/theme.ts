@@ -427,6 +427,13 @@ export interface CompatPage {
    * (canvas-bridge.ts) and does not depend on it.
    */
   themeDesignMode?: boolean
+  /**
+   * `request.visual_preview_mode`: true where Shopify sets it, the section
+   * picker's preview of one section (Add a section's cards, compat-section-
+   * preview.tsx). No script runs there, so a theme that reads it shows what
+   * its scripts would reveal (Materia's `mt-preview`). Absent: false.
+   */
+  visualPreview?: boolean
   host?: string
   /** The website's own address, for its canonical (SiteData canonicalHost). */
   canonicalHost?: string
@@ -969,7 +976,7 @@ export class CompatTheme {
       cart,
       /* In another of the website's languages: its prefix on every route, its language as request.locale and in the selector (lib/markets). */
       routes: page.i18n ? routesFor(page.i18n) : SHOPIFY_ROUTES,
-      request: requestObject(page.template, page.path, page.themeDesignMode ?? page.designMode, page.host, this.lang, page.i18n),
+      request: requestObject(page.template, page.path, page.themeDesignMode ?? page.designMode, page.host, this.lang, page.i18n, page.visualPreview === true),
       localization: localizationObject(currency, page.i18n, this.lang),
       template,
       page_title: page.title ?? defaultPageTitle(page),

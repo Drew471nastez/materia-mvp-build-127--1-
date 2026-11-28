@@ -37,6 +37,8 @@ import { freezeViewportInMarkup, inlineStylesheets } from "@/lib/storelib-theme/
 import { SHEET_WAIT_MS, releaseLateSheets } from "@/lib/storelib-theme/compat/sheet-guard"
 import { reportLoadProblem, reportSealed } from "@/lib/website-builder/load-guard"
 import type { SectionSchema } from "@/lib/website-builder/types"
+import { parseColor } from "@/lib/storelib-theme/contrast"
+import { themeSchemeList } from "@/lib/storelib-theme/compat/scheme-list"
 import { markupLooksEmpty, rememberedHeightOk, rememberedHeightsFrom, sampleBlocks, textTag } from "@/lib/website-builder/preview-markup"
 import { PreviewFallback } from "@/components/website-builder/editor/preview-fallback"
 
@@ -176,31 +178,36 @@ export function CompatPreviewProvider({
     }
   }, [files, rows, sources, settings, installId])
 
-  const page = useMemo<CompatPage>(() => {
-    const { template } = templateOfPage("home")
-    return {
-      template,
-      path: "/",
-      designMode: true,
-      host: "",
-      products: [],
-      collections: [],
-      menus: {},
-      /* No products drawn here: the platform's currency, written its way. */
-      shop: { name: "My store", currency: SHOP_CURRENCY, moneyFormat: moneyFormatFor(SHOP_CURRENCY) },
-      product: null,
-      collection: null,
-      search: null,
-      pageObject: null,
-      /* No header and no footer around a preview: only the section asked for. */
-      groups: { header: [], footer: [] },
-    }
-  }, [])
+  const page = useMemo<CompatPage>(() => libraryPage(), [])
 
   /* The version of the theme a card's height belongs to: its files and its settings. */
   const heightsId = useMemo(() => `${installId}:${rows ? filesTag(rows, settings) : "none"}`, [installId, rows, settings])
   const value = useMemo(() => ({ theme, page, installId, heightsId, failed: failed || (!!files && !theme), rows }), [theme, page, installId, heightsId, failed, files, rows])
   return <CompatPreviewContext.Provider value={value}>{children}</CompatPreviewContext.Provider>
+}
+
+/** The page every card is drawn on. Exported so the audits (scripts/check-section-defaults-r71.ts) draw what the library draws. */
+export function libraryPage(): CompatPage {
+  const { template } = templateOfPage("home")
+  return {
+    template,
+    path: "/",
+    designMode: true,
+    /* Shopify's section picker preview: a theme that reads request.visual_preview_mode shows what its scripts would reveal (round 71). */
+    visualPreview: true,
+    host: "",
+    products: [],
+    collections: [],
+    menus: {},
+    /* No products drawn here: the platform's currency, written its way. */
+    shop: { name: "My store", currency: SHOP_CURRENCY, moneyFormat: moneyFormatFor(SHOP_CURRENCY) },
+    product: null,
+    collection: null,
+    search: null,
+    pageObject: null,
+    /* No header and no footer around a preview: only the section asked for. */
+    groups: { header: [], footer: [] },
+  }
 }
 
 /** The addresses a card's theme draws its files and pictures from. Exported so the audit (scripts/check-library-thumbs-r69.ts) makes the theme the cards do. */
@@ -305,7 +312,17 @@ function fullPreview(theme: CompatTheme, page: CompatPage, sections: StoredSecti
     ...(content !== undefined ? { content } : {}),
     scripts: false,
     /* No scrollbar, nothing that moves, and the page as tall as the section. */
-    extraHead: "<style data-storelib-preview>html,body{margin:0!important;overflow:hidden!important;min-height:0!important;height:auto!important;background:#fff}*,*::before,*::after{animation:none!important;transition:none!important}.scroll-trigger,[class*='animate--'],[data-aos],[data-animate],[data-reveal],.reveal,.fade-in,.js-animate,.animate-on-scroll,.wow,.slick-slider,.swiper,.splide,.glide,.flickity-enabled,[x-cloak]{opacity:1!important;transform:none!important;visibility:visible!important;clip-path:none!important}.owl-carousel{display:block!important;opacity:1!important}[x-cloak]{display:revert!important}</style>",
+    /*
+      Round 71: every entrance is at its end, not undone. `animation: none`
+      dropped a "rise in" animation together with the state it ends in, so a
+      section whose words start at opacity 0 and fade in (forwards) stayed
+      at 0: Studio hero's library card was its grey ground and nothing else.
+      A zero length, once, from the start, ends every animation where it
+      would come to rest on the page, and still nothing moves. And Materia's
+      Boutique Rail drops its garments onto the rail from a script: with no
+      script they hung invisible (the owner's empty rail), so they hang.
+    */
+    extraHead: "<style data-storelib-preview>html,body{margin:0!important;overflow:hidden!important;min-height:0!important;height:auto!important;background:#fff}*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.scroll-trigger,[class*='animate--'],[data-aos],[data-animate],[data-reveal],.reveal,.fade-in,.js-animate,.animate-on-scroll,.wow,.slick-slider,.swiper,.splide,.glide,.flickity-enabled,[x-cloak]{opacity:1!important;transform:none!important;visibility:visible!important;clip-path:none!important}.owl-carousel{display:block!important;opacity:1!important}[data-drop] .brail__g{opacity:1!important;transform:none!important}[x-cloak]{display:revert!important}</style>",
   })
   return html
 }
@@ -368,12 +385,37 @@ const WINDOW_HEIGHT_PHONE = 844
  */
 export const CARD_TAG = "sl-card"
 
-/** The colour a card is painted under its section (null: the library's white). */
-export function libraryCardBackground(_theme: CompatTheme): string | null {
+/**
+ * ===========================================================================
+ *  A CARD IS PAINTED IN THE PAGE'S OWN BACKGROUND (round 71)
+ * ===========================================================================
+ * The owner: sections in Add a section show white words on white. A section
+ * with no fill of its own shows the page under it: on the canvas and the
+ * live site that is the theme's page background (its first colour scheme),
+ * dark on a dark theme. The card painted white instead, so a section made
+ * for a dark page (a video sales letter's light words) was invisible in the
+ * library of the very theme it belongs to. The card now paints what the
+ * page would. Exported for the audit (scripts/check-section-defaults-r71.ts).
+ * Null when the theme names no opaque page colour: the library's white.
+ */
+const PAGE_BACKGROUND_KEYS = ["colors_background_1", "color_body_bg", "color_background", "background_color", "color_bg", "body_bg"]
+export function libraryCardBackground(theme: CompatTheme): string | null {
+  const values = (theme.settingsValues ?? {}) as Record<string, unknown>
+  const opaque = (v: unknown) => {
+    if (typeof v !== "string") return null
+    const c = parseColor(v)
+    return c && (c.a ?? 1) >= 0.99 ? `rgb(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)})` : null
+  }
+  const scheme = themeSchemeList(values)[0]
+  if (scheme) return opaque(scheme.background)
+  for (const k of PAGE_BACKGROUND_KEYS) {
+    const c = opaque(values[k])
+    if (c) return c
+  }
   return null
 }
 const CARD_LAYER = "storelib-card"
-function sheetRules(width: number): string {
+function sheetRules(width: number, ground: string | null = null): string {
   const card = `body>${CARD_TAG}[data-sl-card]`
   return [
     `@layer ${CARD_LAYER}{`,
@@ -412,6 +454,8 @@ function sheetRules(width: number): string {
        instead of measuring a short box with its content spilling below it. */
     `${card}>[data-sl-pv]{position:relative!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;float:none!important;transform:none!important;translate:none!important;scale:none!important;rotate:none!important;box-sizing:border-box!important;contain:layout style!important}`,
     `${card}[data-placed]{visibility:visible!important}`,
+    /* The page's own background under every section (libraryCardBackground): what a section with no fill of its own lands on. */
+    ...(ground ? [`${card}{background-color:${ground}!important}`] : []),
     /* Measured: a section away from the screen is neither styled, laid out nor painted again until it nears it, so putting in the next one costs that one alone. */
     `${card}[data-measured]{content-visibility:auto!important}`,
     `${card}[hidden]{display:none!important}`,
@@ -433,7 +477,8 @@ export function sheetDocument(theme: CompatTheme, page: CompatPage, rows: Record
   /* Nothing in the body but what is put there: the layout's drawers and bars are no card's. */
   let html = shell.replace(/(<body\b[^>]*>)[\s\S]*(<\/body>)/i, "$1$2")
   html = freezeViewportInMarkup(inlineStylesheets(html, rows, width, height), width, height)
-  html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => `<style data-storelib-sheet>${sheetRules(width)}</style></head>`) : `<style data-storelib-sheet>${sheetRules(width)}</style>${html}`
+  const rules = sheetRules(width, libraryCardBackground(theme))
+  html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => `<style data-storelib-sheet>${rules}</style></head>`) : `<style data-storelib-sheet>${rules}</style>${html}`
   /* The cards' layer is named before any stylesheet of the theme's, so it is the first layer, and its !important the strongest in the document. */
   const first = `<style data-storelib-layer>@layer ${CARD_LAYER};</style>`
   html = /<head\b[^>]*>/i.test(html) ? html.replace(/<head\b[^>]*>/i, (m) => `${m}${first}`) : `${first}${html}`

@@ -1409,7 +1409,7 @@ function languageObject(code: string, i18n: SiteI18n | undefined): O {
   return { [OUTPUT]: iso, iso_code: iso, name, endonym_name: endonym, primary, root_url: `${localeRoot(i18n, iso)}/` .replace(/^\/\/$/, "/") }
 }
 
-export function requestObject(pageType: string, path: string, designMode: boolean, host = "", lang = "en", i18n?: SiteI18n): O {
+export function requestObject(pageType: string, path: string, designMode: boolean, host = "", lang = "en", i18n?: SiteI18n, visualPreview = false): O {
   const iso = i18n?.locale ?? (/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(lang) ? lang : "en")
   const lo = languageObject(iso, i18n)
   const name = String(lo.name)
@@ -1420,7 +1420,7 @@ export function requestObject(pageType: string, path: string, designMode: boolea
     host,
     origin: host ? `https://${host}` : "",
     design_mode: designMode,
-    visual_preview_mode: false,
+    visual_preview_mode: visualPreview,
     locale: { [OUTPUT]: iso, iso_code: iso, name, endonym_name: endonym, primary: lo.primary, root_url: lo.root_url, direction: /^(ar|he|fa|ur)\b/.test(iso) ? "rtl" : "ltr" },
   }
 }

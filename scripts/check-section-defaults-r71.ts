@@ -38,7 +38,7 @@ import { importTemplate, serve, siteFor, type ImportedTemplate } from "./theme-t
 import { drawPage, themeOfInstall, withoutScripts, type StoredSection } from "../lib/storelib-theme/compat/page"
 import { assetAddresses, templateOfPage } from "../lib/storelib-theme/compat/install"
 import type { CompatPage, CompatTheme } from "../lib/storelib-theme/compat/theme"
-import { sheetDocument, sectionMarkup, previewSectionFor, libraryThemeOptions, libraryCardBackground } from "../components/website-builder/compat/compat-section-preview"
+import { sheetDocument, sectionMarkup, previewSectionFor, libraryThemeOptions, libraryCardBackground, libraryPage } from "../components/website-builder/compat/compat-section-preview"
 import type { SectionSchema } from "../lib/website-builder/types"
 import { shopImageName } from "../lib/website-builder/picture-address"
 
@@ -49,10 +49,12 @@ const MODES = (process.env.MODE ?? "library,canvas").split(",") as ("library" | 
 const WIDTH = 1200
 const HEIGHT = 800
 
-const page: CompatPage = {
+/* The canvas's page: the builder's, with the theme told it is the website (compat-canvas.tsx). The library's is its own (libraryPage). */
+const canvasPage: CompatPage = {
   template: templateOfPage("home").template,
   path: "/",
   designMode: true,
+  themeDesignMode: false,
   host: "",
   products: [],
   collections: [],
@@ -303,6 +305,7 @@ async function main() {
     results[id] = {}
     for (const mode of MODES) {
       const theme = themeFor(t, mode)
+      const page = mode === "library" ? libraryPage() : canvasPage
       const only = process.env.ONLY ? new RegExp(process.env.ONLY, "i") : null
       const cards = addable(theme, t.files).filter((c) => !only || only.test(`${c.type} ${c.name}`))
       let doc = ""

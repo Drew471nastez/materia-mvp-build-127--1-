@@ -118,7 +118,9 @@ async function main() {
         body += `<div data-r3-card="${i}" style="position:relative;width:${WIDTH}px;overflow:hidden;contain:layout paint">${main || "<main>"}${markup}</main></div>`
       })
       /* The sheet's own rules are for <sl-card>; here the cards stack in the body's flow, each its own box. */
-      const doc = sheet.replace(/(<body\b[^>]*>)([\s\S]*?)(<\/body>)/i, (_m, a: string, _b: string, z: string) => `${a}${body}${z}`).replace(/\sloading=(["'])lazy\1/g, ' loading="eager"')
+      /* Round 71: into the sheet's empty body, which is last. The first "<body" can be words in an inlined stylesheet's comment (".shopify-design-mode to <body>"), and every card went into that comment: 0 cards measured. */
+      const end = sheet.lastIndexOf("</body>")
+      const doc = `${sheet.slice(0, end)}${body}${sheet.slice(end)}`.replace(/\sloading=(["'])lazy\1/g, ' loading="eager"')
       const tab = await browser.newPage()
       await tab.setViewport({ width: WIDTH, height: HEIGHT })
       /* tsx names the functions it hands the page (esbuild keepNames): the page needs the helper it calls. */
