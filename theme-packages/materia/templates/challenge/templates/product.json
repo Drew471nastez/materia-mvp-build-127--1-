@@ -87,7 +87,20 @@
             "pad_right_m": 12,
             "margin_top_d": 16,
             "margin_bottom_d": 16,
-            "text_size": 16
+            "text_size": 16,
+            "enable_custom_style": true,
+            "bg_color": "#171715",
+            "border_color": "#2b2a27",
+            "active_border_color": "#c9b48f",
+            "active_border_width": 1,
+            "text_color": "#f1eee8",
+            "price_color": "#c9b48f",
+            "compare_color": "#8a867e",
+            "chk_bg": "#0b0b0a",
+            "chk_bg_checked": "#c9b48f",
+            "chk_check_color": "#0b0b0a",
+            "border_radius": 12,
+            "image_radius": 6
           }
         },
         "buy": {

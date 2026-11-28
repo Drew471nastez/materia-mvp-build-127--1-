@@ -124,7 +124,7 @@
     "font_heading_google_family": "Instrument Serif",
     "heading_font_weight": 400,
     "heading_font_scale": 100,
-    "heading_letter_spacing": "negative",
+    "heading_letter_spacing": "unset",
     "heading_text_transform": "unset",
     "body_font_size": 17,
     "body_font_weight": 400,

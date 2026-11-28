@@ -108,7 +108,7 @@
         "transparent_bottom_border_color": "#020202",
         "menu_mobile_background": "#0c0c0b",
         "menu_font_size": 15,
-        "menu_font_weight": "600"
+        "menu_font_weight": "500"
       },
       "blocks": {
         "pill_glass_1": {
