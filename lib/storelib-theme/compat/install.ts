@@ -54,6 +54,8 @@ export interface CompatSettings {
   chrome_groups?: Record<string, "header" | "footer">
   /** The marketplace listing this website was added from, by its address (lib/themes/marketplace-shared.ts installedListingSlugs). Absent for an uploaded theme. */
   listing?: string
+  /** Round 71: the Storelib template this website was made from (lib/storelib-theme/compat/template-sections.ts). Absent for an uploaded theme and for a website made before round 71. */
+  template?: string
 }
 
 /** The install's compat marker, or null for a theme of Storelib's own. */
@@ -73,6 +75,7 @@ export function compatOf(settings: unknown): CompatSettings | null {
       ? Object.fromEntries(Object.entries(o.chrome_groups as Record<string, unknown>).filter((e): e is [string, "header" | "footer"] => e[1] === "header" || e[1] === "footer"))
       : undefined,
     listing: typeof o.listing === "string" && /^[a-z0-9][a-z0-9-]{0,63}$/.test(o.listing) ? o.listing : undefined,
+    template: typeof o.template === "string" && /^[a-z0-9]{1,32}$/.test(o.template) ? o.template : undefined,
   }
 }
 

@@ -207,6 +207,7 @@ import { faviconFollows, faviconOf } from "@/lib/website-builder/favicon-sync"
 import { themeSchemeList } from "@/lib/storelib-theme/compat/scheme-list"
 import { compatMenus } from "@/lib/storelib-theme/compat/menus"
 import { isCompatSource } from "@/lib/storelib-theme/compat/theme"
+import { isTemplateSection, scopeSectionTypes, siteSectionScope } from "@/lib/storelib-theme/compat/template-sections"
 import type { StoredSection } from "@/lib/storelib-theme/compat/page"
 import { ThemePage } from "@/components/website-builder/theme/ThemePage"
 import { scheduleCoverRefresh, flushCoverRefresh } from "@/lib/website-builder/cover-refresh"
@@ -3303,6 +3304,15 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
           : []),
       ].join("|")
     : ""
+  /*
+    ROUND 71: A TEMPLATE'S OWN SECTIONS ONLY ON ITS OWN WEBSITES (lib/storelib-theme/compat/template-sections.ts).
+    Which template this website came from is read once from what the editor loaded (its settings' note, else what
+    its pages place); a template section already on any page, or on this one since, is still offered here. Retired
+    sections (Discount price) are offered nowhere. One string for this page's, for the reason overlayTypesKey gives.
+  */
+  const loadedScope = useMemo(() => siteSectionScope({ settings: install?.settings?.draft_settings ?? install?.settings?.settings, pages: install?.pages }), [install])
+  const placedHereKey = [...new Set(sections.map((x) => x.type).filter(isTemplateSection))].sort().join("|")
+  const libraryScope = useMemo(() => ({ template: loadedScope.template, placed: new Set([...loadedScope.placed, ...(placedHereKey ? placedHereKey.split("|") : [])]) }), [loadedScope, placedHereKey])
   const libraryAddable = useMemo(() => {
     /*
       Not before the install's files are read (round 1023): until then it is
@@ -3312,10 +3322,10 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       first canvas's task on an imported theme). The library is closed then.
     */
     if (!storelibSourcesRead) return [] as string[]
-    const all = compatInstall ? ownSectionTypes : [
+    const all = scopeSectionTypes(compatInstall ? ownSectionTypes : [
       ...ADDABLE_SECTIONS.filter((t) => (t !== "community_card" || builderCommunities !== null) && (!COLLECTION_SECTIONS.has(t) || builderCollections !== null)),
       ...ownSectionTypes,
-    ]
+    ], libraryScope)
     const groupsOf = (t: string) => sectionGroupsFor(librarySchemas[t] as never, { type: t, kind: kindOfType(t) })
     const missingOwn = missingOwnKey ? missingOwnKey.split("|") : []
     if (addGroup === "template") {
@@ -3339,11 +3349,11 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       return [...new Set([...floats, ...placed])]
     }
     const own = addGroup as "header" | "footer"
-    const ownKinds = Object.keys(customSchemas).filter((t) => (customSchemas[t].presets?.length ?? 0) > 0 && kindOfType(t) === own).sort()
+    const ownKinds = scopeSectionTypes(Object.keys(customSchemas).filter((t) => (customSchemas[t].presets?.length ?? 0) > 0 && kindOfType(t) === own).sort(), libraryScope)
     const fits = all.filter((t) => groupsOf(t).includes(own))
     const ownBack = missingOwn.filter((t) => t.startsWith(`${own}:`)).map((t) => t.slice(own.length + 1))
     return [...new Set([...(compatInstall ? [] : [own]), ...ownBack, ...ownKinds, ...fits])]
-  }, [ownSectionTypes, builderCommunities, builderCollections, addGroup, librarySchemas, kindOfType, customSchemas, compatInstall, overlayTypesKey, storelibSourcesRead, missingOwnKey])
+  }, [ownSectionTypes, builderCommunities, builderCollections, addGroup, librarySchemas, kindOfType, customSchemas, compatInstall, overlayTypesKey, storelibSourcesRead, missingOwnKey, libraryScope])
   /** Whether anything this site can add floats over the page: the Overlay group is shown when it does. */
   const overlayAddable = useMemo(() => {
     /* An imported theme always has the Overlay group: a phone tab bar, a popup or back to top can be added there. */

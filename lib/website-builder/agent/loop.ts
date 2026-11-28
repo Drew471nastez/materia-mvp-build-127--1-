@@ -59,6 +59,7 @@ import { describeHouseStyle, readHouseStyle } from "./house-style"
 import { blockAt, countAll, resolvePath } from "../block-tree"
 import { addableBlocks } from "../storelib-schemas"
 import { materiaEditContext, repairAddableType } from "./materia-context"
+import { RETIRED_SECTION_TYPES, isTemplateSection } from "@/lib/storelib-theme/compat/template-sections"
 import { LIMITS, MAX_BLOCK_DEPTH } from "@/lib/storelib-theme/types"
 import { describeFindings, reviewSections } from "./review"
 import { blockCatalogFor, nameOf as typeName, schemaMapFor, schemaOf, type SchemaMap } from "./schemas"
@@ -2663,7 +2664,7 @@ export async function* themeAgent(
           every setting and block, and Show brings it back. The model is told, so the reply says it was hidden.
         */
         const keepInstead = removalGuard(call.name, call.argumentsJson, intent, input.state)
-        const { output: said, op, failed: refused } = execute(keepInstead ? "set_section_visibility" : call.name, keepInstead ?? call.argumentsJson, state, newId, locked, schemas, follow?.scoped && !input.lockToSelection ? "follow-up" : "lock", themeGroupsNow())
+        const { output: said, op, failed: refused } = notOfferedHere(call.name, call.argumentsJson, input.addable) ?? execute(keepInstead ? "set_section_visibility" : call.name, keepInstead ?? call.argumentsJson, state, newId, locked, schemas, follow?.scoped && !input.lockToSelection ? "follow-up" : "lock", themeGroupsNow())
         const output = keepInstead && op
           ? `HIDDEN, NOT REMOVED: the creator did not ask for anything to be removed, so their section stays on the page, hidden, and can be shown again. ${said} Say in your reply that it is hidden. Only remove it if they ask.`
           : said
@@ -3579,6 +3580,26 @@ async function createSection(
       .filter(Boolean)
       .join("\n\n"),
   }
+}
+
+/**
+ * ROUND 71: ANOTHER TEMPLATE'S SECTION IS NOT ADDED HERE (lib/storelib-theme/compat/template-sections.ts). The tool
+ * lists only what this website is offered (`addable`, scoped by the route as Add section is), but add_section took
+ * any type with a schema: a sound pack table on a coaching site, or the retired Discount price. Refused with the
+ * same words as an unknown type. Anything else goes on to execute as before.
+ */
+export function notOfferedHere(name: string, argumentsJson: string, addable: readonly string[]): { output: string; op?: ThemeOp; failed: true } | null {
+  if (name !== "add_section") return null
+  let type = ""
+  try {
+    const a = JSON.parse(argumentsJson) as { sectionType?: unknown }
+    type = typeof a?.sectionType === "string" ? a.sectionType : ""
+  } catch {
+    return null
+  }
+  if (!type || addable.includes(type)) return null
+  if (!RETIRED_SECTION_TYPES.has(type) && !isTemplateSection(type)) return null
+  return { output: `There is no section type "${type}" on this website. Use one of the types listed on this tool.`, failed: true }
 }
 
 function execute(

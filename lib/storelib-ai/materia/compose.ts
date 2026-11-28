@@ -39,6 +39,7 @@
  *
  * Pure. Server only in practice (it reads the generated catalogue).
  */
+import { sectionOffered } from "@/lib/storelib-theme/compat/template-sections"
 import { MATERIA_CATALOGUE } from "./catalogue.generated"
 import { materiaSection, selectOptionsOf } from "./catalogue"
 import { AI_NEVER_STARTS_FROM, CATEGORY_TEMPLATES, chooseMateriaTemplate, TEMPLATE_KEYWORDS, words } from "./reference"
@@ -537,7 +538,8 @@ export function composeMateriaSite(input: ComposeInput): SiteBlueprint {
       const uses = usedBy.get(s.type) ?? []
       let w = 1 + Math.min(uses.length, 8) * 0.35
       if (uses.some((u) => related.includes(u.template))) w += 2.5
-      if (s.madeFor && !related.includes(s.madeFor)) return 0
+      /* Changed on purpose (r71): only the base template's own sections and the universal ones, as Add section offers (lib/storelib-theme/compat/template-sections.ts). */
+      if (!sectionOffered(s.type, { template: base })) return 0
       if (chosen.includes(s.type)) w *= chosen.filter((t) => t === s.type).length > 1 ? 0 : 0.15
       if (baseHome[i] === s.type) w *= 0.3
       return w
