@@ -6794,7 +6794,7 @@
       },
       {
         "type": "paragraph",
-        "content": "Reviews come from Storelib Reviews: the stars on cards and the product page, the Storelib Reviews section, and its Star rating and Reviews blocks. A Judge.me, Loox, Stamped, Yotpo, Okendo or Reviews.io block kept from a Shopify theme is drawn as Storelib Reviews in the same place. Their reviews can be imported on the Reviews page. The apps' own scripts do not run on Storelib, because they read reviews from Shopify's servers."
+        "content": "Reviews come from Storelib Reviews: the stars on cards and the product page, the Storelib Reviews section, and its Star rating and Reviews blocks. A Judge.me, Loox, Stamped, Yotpo, Okendo or Reviews.io block kept from an imported theme is drawn as Storelib Reviews in the same place, and their reviews can be imported on the Reviews page. The apps' own scripts do not run here: they read their reviews from their own platform."
       },
       {
         "type": "header",
@@ -6815,7 +6815,7 @@
             "label": "Off"
           }
         ],
-        "info": "Off hides every heart, the header's wishlist icon and its count. Shopify wishlist apps do not run on Storelib, because they keep their lists on Shopify's servers."
+        "info": "Off hides every heart, the header's wishlist icon and its count. Wishlist apps made for other platforms do not run here: they keep their lists on that platform."
       }
     ]
   },
