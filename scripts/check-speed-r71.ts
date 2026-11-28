@@ -57,6 +57,8 @@ const OBSERVE = `
   new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true });
   new PerformanceObserver((l) => { for (const e of l.getEntries()) { const n = e.element; window.__lcp = { t: Math.round(e.startTime), size: e.size, what: n ? n.nodeName + (n.className ? '.' + String(n.className).split(' ')[0] : '') + (e.url ? ' ' + e.url.split('/').pop().slice(0, 50) : '') : '?', loading: n && n.getAttribute && n.getAttribute('loading'), fp: n && n.getAttribute && n.getAttribute('fetchpriority') } } }).observe({ type: 'largest-contentful-paint', buffered: true });
   new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__long.push([Math.round(e.startTime), Math.round(e.duration)]) }).observe({ type: 'longtask', buffered: true });
+  window.__loaf = {};
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) for (const s of e.scripts || []) { const k = (s.sourceURL || s.invoker || '?').split('/').pop().split('?')[0].replace(/\\.[0-9a-f]{8,}\\./, '.') + ' ' + (s.invokerType || ''); window.__loaf[k] = (window.__loaf[k] || 0) + Math.round(s.duration) } }).observe({ type: 'long-animation-frame', buffered: true }) } catch (e) {}
 `
 
 type Row = Record<string, unknown>
@@ -78,6 +80,8 @@ async function measure(browser: Browser, base: string, width: number): Promise<R
   const loadMs = Date.now() - t0
   log("loaded", loadMs)
   await sleep(5000)
+  /* LCP as a visitor gets it: read before the page is scrolled (a scroll by script is not input, so the browser would go on counting). */
+  const atRest = await page.evaluate(`(() => { const fold = innerHeight; const imgs = [...document.querySelectorAll('img')].filter((i) => !i.closest('template,noscript')); const below = imgs.filter((i) => i.getAttribute('loading') !== 'lazy' && i.getBoundingClientRect().top > fold * 1.5 && i.currentSrc); return { lcp: window.__lcp, eagerBelow: below.length, eagerBelowBytes: below.reduce((a, i) => { const e = performance.getEntriesByName(i.currentSrc)[0]; return a + (e ? e.decodedBodySize || 0 : 0) }, 0), eagerBelowWho: [...new Set(below.map((i) => (i.closest('[id^=shopify-section]') || {}).id || '?'))].slice(0, 8) } })()`) as { lcp: unknown; eagerBelow: number; eagerBelowBytes: number; eagerBelowWho: string[] }
   /* Scroll once, slowly, the way a visitor reads the page: lazy pictures and lazy scripts arrive. */
   await page.evaluate(`(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } scrollTo(0, 0); })()`)
   await sleep(1500)
@@ -98,9 +102,14 @@ async function measure(browser: Browser, base: string, width: number): Promise<R
     const prio = [...document.querySelectorAll('img[fetchpriority=high]')].length, eagerImgs = [...document.querySelectorAll('img:not([loading=lazy])')].length;
     const prefetchLinks = [...document.querySelectorAll('link[rel=prefetch],link[rel=prerender]')].map((l) => new URL(l.href).pathname);
     const rules = [...document.querySelectorAll('script[type=speculationrules]')].map((s) => s.textContent.slice(0, 300));
-    return { requests: res.length + 1, html: nav.decodedBodySize, by, dup: [...new Set(dup)].length, blocking: blocking.length, blockingFiles: blocking, fcp: Math.round(fcp || 0), dcl: Math.round(nav.domContentLoadedEventEnd), load: Math.round(load), lcp: window.__lcp, tbt, cls: +window.__cls.toFixed(4), dom: { sheets, styles, scripts, inlineJs: inline, inlineCss }, prio, eagerImgs, prefetchLinks, rules };
+    const loaf = Object.entries(window.__loaf).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    return { loaf, requests: res.length + 1, html: nav.decodedBodySize, by, dup: [...new Set(dup)].length, dupFiles: [...new Set(dup)].map((u) => u.split('/').pop()), blocking: blocking.length, blockingFiles: blocking, fcp: Math.round(fcp || 0), dcl: Math.round(nav.domContentLoadedEventEnd), load: Math.round(load), lcp: window.__lcp, tbt, cls: +window.__cls.toFixed(4), dom: { sheets, styles, scripts, inlineJs: inline, inlineCss }, prio, eagerImgs, prefetchLinks, rules };
   })()`) as Row
   r.loadMs = loadMs
+  r.lcp = atRest.lcp
+  r.eagerBelow = atRest.eagerBelow
+  r.eagerBelowBytes = atRest.eagerBelowBytes
+  r.eagerBelowWho = atRest.eagerBelowWho
   log("read")
   r.documentsAhead = docs.slice(1)
   /* A click on a product: the time to the next page's first paint, and whether a frame between is blank. */
@@ -113,21 +122,25 @@ async function measure(browser: Browser, base: string, width: number): Promise<R
     await sleep(mobile ? 1500 : 600)
     const before = docs.length
     const c0 = Date.now()
-    const frames: number[] = []
+    /* Every frame the screen shows while the page changes (a screencast), each read for the spread of its brightness: a blank frame is near 0. */
+    const shots: Promise<number>[] = []
+    const onFrame = (f: { data: string; sessionId: number }) => {
+      cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {})
+      shots.push(sharp(Buffer.from(f.data, "base64")).stats().then((st) => Math.round(st.channels.slice(0, 3).reduce((x, c) => x + c.stdev, 0) / 3)).catch(() => -1))
+    }
+    cdp.on("Page.screencastFrame", onFrame)
+    await cdp.send("Page.startScreencast", { format: "jpeg", quality: 40, maxWidth: 390, maxHeight: 400, everyNthFrame: 1 })
+    await sleep(300)
     if (mobile) await page.tap("[data-speed-probe]").catch(() => page.click("[data-speed-probe]"))
     else await page.click("[data-speed-probe]")
     log("clicked")
-    /* Frames while the page changes: the spread of the pixels' brightness; a blank frame is near 0. */
-    for (let i = 0; i < 5; i++) {
-      try {
-        const shot = await page.screenshot({ type: "png", clip: { x: 0, y: 100, width: Math.min(width, 390), height: 300 } }) as Buffer
-        const st = await sharp(shot).stats()
-        frames.push(Math.round(st.channels.slice(0, 3).reduce((x, c) => x + c.stdev, 0) / 3))
-      } catch { frames.push(-1) }
-    }
+    await sleep(3000)
+    await cdp.send("Page.stopScreencast").catch(() => {})
+    cdp.off("Page.screencastFrame", onFrame)
+    const frames = await Promise.all(shots)
     await page.waitForFunction(`location.pathname.includes('/products/') && document.readyState !== 'loading'`, { timeout: 60000 }).catch(() => {})
     const nav = await page.evaluate(`(() => { const n = performance.getEntriesByType('navigation')[0] || {}; const f = (performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime || 0; return { fcp: Math.round(f), activation: Math.round(n.activationStart || 0), delivery: n.deliveryType || '', transfer: n.transferSize }; })()`) as { fcp: number; activation: number; delivery: string; transfer: number }
-    r.next = { href, wallMs: Date.now() - c0, ...nav, shownAfterClick: Math.max(0, nav.fcp - nav.activation), fetchedAhead: docs.slice(0, before).filter((d) => d.includes(href.split("?")[0])), frames }
+    r.next = { href, wallMs: Date.now() - c0, ...nav, shownAfterClick: Math.max(0, nav.fcp - nav.activation), fetchedAhead: docs.slice(0, before).filter((d) => d.includes(href.split("?")[0])), frames: frames.length, blankFrames: frames.filter((v) => v >= 0 && v < 4).length, flattest: Math.min(...frames.filter((v) => v >= 0)) }
   }
   await page.close()
   return r
@@ -150,8 +163,8 @@ void (async () => {
         const by = r.by as Record<string, { n: number; bytes: number }>
         const kb = (n?: number) => Math.round((n ?? 0) / 1024)
         const lcp = r.lcp as { t: number; what: string; loading: string; fp: string } | null
-        const next = r.next as { shownAfterClick: number; activation: number; fetchedAhead: string[]; frames: number[] } | undefined
-        console.log(`${t}@${w}: ${r.requests} req; css ${by.css?.n ?? 0} files ${kb(by.css?.bytes)}KB; js ${by.js?.n ?? 0} files ${kb(by.js?.bytes)}KB; img ${by.img?.n ?? 0} ${kb(by.img?.bytes)}KB; html ${kb(r.html as number)}KB; blocking ${r.blocking}; dup ${r.dup}; FCP ${r.fcp} LCP ${lcp?.t} (${lcp?.what} loading=${lcp?.loading} fp=${lcp?.fp}); TBT ${r.tbt}; CLS ${r.cls}; ahead ${(r.documentsAhead as string[]).length}; next page shown ${next?.shownAfterClick}ms after the click (${next?.activation ? "prerendered" : next?.fetchedAhead.length ? "prefetched" : "fetched on click"}); frames ${next?.frames.join("/")}`)
+        const next = r.next as { shownAfterClick: number; activation: number; fetchedAhead: string[]; frames: number; blankFrames: number; flattest: number } | undefined
+        console.log(`${t}@${w}: ${r.requests} req; css ${by.css?.n ?? 0} files ${kb(by.css?.bytes)}KB; js ${by.js?.n ?? 0} files ${kb(by.js?.bytes)}KB; img ${by.img?.n ?? 0} ${kb(by.img?.bytes)}KB; html ${kb(r.html as number)}KB; blocking ${r.blocking}; dup ${r.dup}; FCP ${r.fcp} LCP ${lcp?.t} (${lcp?.what} loading=${lcp?.loading} fp=${lcp?.fp}); TBT ${r.tbt}; CLS ${r.cls}; eager pictures far below the fold ${r.eagerBelow} (${kb(r.eagerBelowBytes as number)}KB); ahead ${(r.documentsAhead as string[]).length}; next page shown ${next?.shownAfterClick}ms after the click (${next?.activation ? "prerendered" : next?.fetchedAhead.length ? "prefetched" : "fetched on click"}); ${next?.frames} frames, ${next?.blankFrames} blank (flattest ${next?.flattest}); loaf ${JSON.stringify(r.loaf).slice(0, 160)}`)
       }
       server.close()
     }
