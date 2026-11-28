@@ -110,6 +110,10 @@
     --front-box: calc(var(--g-h) * 0.86);
     --shift: calc((var(--front-box) - var(--side-box)) / 2 + var(--side-gap));
     --ease: cubic-bezier(.22, 1, .36, 1);
+    /* Storelib (r70): the turn's own curve, the same both ways. --ease leaves at full speed (13% of the turn in its first
+       16 ms), so a garment let go snapped back to its side; this one starts and ends at rest (no frame moves more than
+       about a fortieth of the turn) and a turn that is turned round mid-way never jumps. */
+    --turn-ease: cubic-bezier(.33, 0, .2, 1);
     --line: var(--color-border, color-mix(in srgb, var(--color-text) 14%, transparent));
     /* A custom element is inline by default, and an inline box ignores top and
        bottom padding for its content: block, so the padding settings apply. */
@@ -170,7 +174,7 @@
   #shopify-section-{{ sid }} .brail__track[hidden] { display: none; }
   #shopify-section-{{ sid }} .brail__track::-webkit-scrollbar { display: none; }
   @media (min-width: 990px) { #shopify-section-{{ sid }} .brail__track { justify-content: safe center; scroll-snap-type: none; padding-inline: 40px; } }
-  #shopify-section-{{ sid }} .brail__item { flex: 0 0 var(--side-box); scroll-snap-align: center; transition: transform var(--turn) var(--ease); }
+  #shopify-section-{{ sid }} .brail__item { flex: 0 0 var(--side-box); scroll-snap-align: center; transition: transform var(--turn) var(--turn-ease); }
 
   #shopify-section-{{ sid }} .brail__g {
     position: relative; display: block; width: var(--side-box); height: calc(var(--g-h) + 34px);
@@ -188,7 +192,7 @@
   #shopify-section-{{ sid }} .brail__pic { position: absolute; left: 50%; top: 26px; width: var(--front-box); height: var(--g-h); translate: -50% 0; pointer-events: none; perspective: 900px; }
   #shopify-section-{{ sid }} .brail__pic img, #shopify-section-{{ sid }} .brail__pic svg {
     position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0;
-    backface-visibility: hidden; transition: transform var(--turn) var(--ease), opacity var(--fade, calc(var(--turn) * .4)) ease var(--fade-d, 0s), filter .32s ease;
+    backface-visibility: hidden; transition: transform var(--turn) var(--turn-ease), opacity var(--fade, calc(var(--turn) * .4)) ease var(--fade-d, 0s), filter .32s ease;
     filter: drop-shadow(0 10px 12px rgb(0 0 0 / .14));
   }
   /* Storelib (r68): the turn never shows the garment see-through for long. The view coming in is drawn whole first, under
@@ -196,9 +200,12 @@
      comes in at once and the front, already turned most of the way, fades after it; turning to face you, the front (on
      top) comes in and the side goes after it, unseen beneath.
      The rule that applies is the one for where the turn ends, so each pose carries the timing of the turn into it. */
+  /* Storelib (r70): timed for --turn-ease, the swap falls where the two views are turned equally far (about 40% of the way). */
   #shopify-section-{{ sid }} .brail__side { --fade: calc(var(--turn) * .14); --fade-d: 0s; }
-  #shopify-section-{{ sid }} .brail__front { --fade: calc(var(--turn) * .16); --fade-d: calc(var(--turn) * .28); }
-  #shopify-section-{{ sid }} .brail__item.is-facing .brail__side { --fade: calc(var(--turn) * .14); --fade-d: calc(var(--turn) * .3); }
+  #shopify-section-{{ sid }} .brail__front { --fade: calc(var(--turn) * .16); --fade-d: calc(var(--turn) * .22); }
+  /* Let go before the side view had gone, the side is still drawn whole underneath: the front goes at once, so it never hangs edge-on. */
+  #shopify-section-{{ sid }} .brail__item.is-brief .brail__front { --fade-d: 0s; }
+  #shopify-section-{{ sid }} .brail__item.is-facing .brail__side { --fade: calc(var(--turn) * .14); --fade-d: calc(var(--turn) * .42); }
   #shopify-section-{{ sid }} .brail__item.is-facing .brail__front { --fade: calc(var(--turn) * .16); --fade-d: 0s; }
   /* Storelib (r68): the copy that flies back has no shadow, so the garment's shadow comes in softly as it lands, not at once. */
   #shopify-section-{{ sid }} .brail__item.is-landing .brail__pic img { filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0)); transition: none; }
@@ -218,17 +225,17 @@
   @media (hover: hover) and (pointer: fine) {
     #shopify-section-{{ sid }} .brail__item.is-hot .brail__side { transform: rotateY(50deg); opacity: 0; }
     #shopify-section-{{ sid }} .brail__item.is-hot .brail__front { transform: rotateY(0deg); opacity: 1; }
-    #shopify-section-{{ sid }} .brail__item.is-hot .brail__side { --fade: calc(var(--turn) * .14); --fade-d: calc(var(--turn) * .3); }
+    #shopify-section-{{ sid }} .brail__item.is-hot .brail__side { --fade: calc(var(--turn) * .14); --fade-d: calc(var(--turn) * .42); }
     #shopify-section-{{ sid }} .brail__item.is-hot .brail__front { --fade: calc(var(--turn) * .16); --fade-d: 0s; }
     #shopify-section-{{ sid }} .brail__item.is-hot { z-index: 2; position: relative; }
     #shopify-section-{{ sid }} .brail__track:has(.is-hot) .brail__item:has(~ .is-hot) { transform: translateX(calc(-1 * var(--shift))); }
     #shopify-section-{{ sid }} .brail__item.is-hot ~ .brail__item { transform: translateX(var(--shift)); }
-    #shopify-section-{{ sid }} .brail__item.is-hot .brail__tag { translate: calc(-50% + var(--front-box) * .28) 0; transition: translate var(--turn) var(--ease); }
+    #shopify-section-{{ sid }} .brail__item.is-hot .brail__tag { translate: calc(-50% + var(--front-box) * .28) 0; transition: translate var(--turn) var(--turn-ease); }
     #shopify-section-{{ sid }} .brail__item.is-hot .brail__pic { translate: -50% -6px; }
   }
-  #shopify-section-{{ sid }} .brail__tag { transition: translate var(--turn) var(--ease); }
+  #shopify-section-{{ sid }} .brail__tag { transition: translate var(--turn) var(--turn-ease); }
   /* The swing itself is a small damped pendulum run in script (see push()): only the garment pointed at swings, once. */
-  #shopify-section-{{ sid }} .brail__pic { transition: translate var(--turn) cubic-bezier(.22, 1, .36, 1); }
+  #shopify-section-{{ sid }} .brail__pic { transition: translate var(--turn) var(--turn-ease); }
 
   /* Garments settle onto the rail once, when it first comes into view: a short fall with no bounce.
      Storelib (r67): switching Fleece and Jersey no longer replays it; the rail cross-fades (switchTo). */
@@ -404,7 +411,7 @@
 
 {%- capture hanger -%}<svg class="brail__hook" viewBox="0 0 22 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M11 30V16c0-1.7 3.5-2.3 3.5-5.5a3.5 3.5 0 1 0-7 0"/></svg>{%- endcapture -%}
 
-<boutique-rail class="brail color-{{ color_scheme }} gradient{% unless show_hooks %} brail--no-hooks{% endunless %}" data-after-add="{{ st.after_add | default: 'stay' }}" data-focus="{{ st.focus_view }}" aria-label="{{ label_1 | default: st.eyebrow | default: section.name | escape }}">
+<boutique-rail data-turn="2" class="brail color-{{ color_scheme }} gradient{% unless show_hooks %} brail--no-hooks{% endunless %}" data-after-add="{{ st.after_add | default: 'stay' }}" data-focus="{{ st.focus_view }}" aria-label="{{ label_1 | default: st.eyebrow | default: section.name | escape }}">
   {%- comment -%} Backgrounds: 0 is the section's own; 1 and 2 belong to the collection tabs and take over while that tab is open. {%- endcomment -%}
   {%- if section_bg != blank -%}
     <div class="brail__bg{% if bg_1 == blank %} is-on{% endif %}" data-bg="0" aria-hidden="true">{{ section_bg | image_url: width: 2400 | image_tag: widths: '750,1100,1500,1900,2400', sizes: '100vw', loading: 'lazy', alt: '' }}</div>
@@ -882,9 +889,20 @@
       hot(li, vx = 1) {
         if (this._hot === li) return;
         const dir = vx < 0 ? -1 : 1, speed = Math.min(1.25, Math.max(0.6, Math.abs(vx) / 12));
-        if (this._hot) this._hot.classList.remove('is-hot');
+        const was = this._hot;
+        if (was) {
+          // Storelib (r70): let go before its side view had gone (the first 40% of the turn), it turns back with the front
+          // fading at once (is-brief); the class goes when the turn back is over.
+          const turn = parseFloat(getComputedStyle(this).getPropertyValue('--turn')) || 550;
+          if (performance.now() - (was._hotAt || 0) < turn * 0.42) {
+            was.classList.add('is-brief'); clearTimeout(was._brief);
+            was._brief = setTimeout(() => was.classList.remove('is-brief'), turn);
+          }
+          was.classList.remove('is-hot');
+        }
         this._hot = li;
         if (li) {
+          clearTimeout(li._brief); li.classList.remove('is-brief'); li._hotAt = performance.now();
           li.classList.add('is-hot');
           // Storelib (r67): only the garment pointed at swings, once; its neighbours and the one left behind keep still.
           this.push(li, speed * dir);
