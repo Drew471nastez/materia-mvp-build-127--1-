@@ -890,7 +890,7 @@
         var step = e.target.closest('[data-hr-step]');
         if (step) { self.page(+step.getAttribute('data-hr-step')); return; }
         /* A garment that moved aside between press and release turns the click to the row: the one pressed is meant. */
-        var it = self.itemOf(e.target) || (self.downIt && self.track.contains(e.target) && now() - self.downT < 800 ? self.downIt : null);
+        var it = self.itemOf(e.target) || self.liftedAt(e) || (self.downIt && self.track.contains(e.target) && now() - self.downT < 800 ? self.downIt : null);
         if (!it) return;
         if (self.dragged) { e.preventDefault(); self.dragged = false; return; }
         if (self.clickMode !== 'focus') return;
@@ -916,6 +916,8 @@
     }
 
     itemOf(el) { if (!el || !el.closest) return null; var li = el.closest('.hr__item'); if (!li || !this.contains(li)) return null; for (var i = 0; i < this.items.length; i++) if (this.items[i].li === li) return this.items[i]; return null; }
+    /* Round 71: the garment flying back to its hanger after Escape is not under the pointer yet, so a tap on its place hits the bare rail. Its hanger's column still says which one is meant. */
+    liftedAt(e) { if (this.lifted < 0 || !this.items[this.lifted] || !e || e.clientX == null || !this.track.contains(e.target)) return null; var r = this.items[this.lifted].li.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right ? this.items[this.lifted] : null; }
 
     loadFronts() {
       if (this.fronts) return;
