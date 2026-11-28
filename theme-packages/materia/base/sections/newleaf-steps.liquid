@@ -14,6 +14,12 @@
   assign color_scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
   assign steps = section.blocks | where: 'type', 'step'
 -%}
+{%- liquid
+  assign nlw_card = '#ffffff'
+  if s.card_color != blank
+    assign nlw_card = s.card_color
+  endif
+-%}
 <style>
   #shopify-section-{{ sid }} .nlw { --nlw-accent: {% if s.accent != blank %}{{ s.accent }}{% else %}var(--btn-primary-bg-color){% endif %}; --nlw-panel: {% if s.panel_color != blank %}{{ s.panel_color }}{% else %}rgba(var(--color-heading-rgb), .06){% endif %}; padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px; }
   #shopify-section-{{ sid }} .nlw__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid rgba(var(--color-heading-rgb), .12); }
@@ -27,7 +33,8 @@
   #shopify-section-{{ sid }} .nlw__words p { margin: 0; font-size: 15px; line-height: 1.65; color: var(--color-text); }
   #shopify-section-{{ sid }} .nlw__panel { position: relative; border-radius: {{ s.radius | times: 0.7 | round }}px; background: var(--nlw-panel); padding: 18px; min-height: 160px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
   #shopify-section-{{ sid }} .nlw__sheet { position: relative; background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 0 0 1px rgba(0, 0, 0, .05); padding: 16px; }
-  /* Round 71: the white sheet keeps dark words on a dark colour scheme (readable-ink). */
+  /* Round 71: the step cards and the white sheet keep dark words on a dark colour scheme (readable-ink). */
+  #shopify-section-{{ sid }} .nlw__step { {% render 'readable-ink', bg: nlw_card, scheme: s.color_scheme %} }
   #shopify-section-{{ sid }} .nlw__sheet { {% render 'readable-ink', bg: '#ffffff', scheme: s.color_scheme %} }
   #shopify-section-{{ sid }} .nlw__pic { border-radius: 6px; overflow: hidden; aspect-ratio: 3 / 2; max-height: 170px; width: 100%; }
   #shopify-section-{{ sid }} .nlw__pic img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
