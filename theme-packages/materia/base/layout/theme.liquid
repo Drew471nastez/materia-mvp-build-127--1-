@@ -547,8 +547,7 @@
         :root {
           --transition-popup: transform .35s cubic-bezier(.7,0,.2,1);
         }
-      }
-      {%- render 'global-settings-styles' -%}
+      }{% render 'global-settings-styles' %}
     {% endstyle %}
     {%- unless use_base_css -%}{{ 'theme.css' | asset_url | stylesheet_tag }}{%- endunless -%}
     {%- comment -%}
