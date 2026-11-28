@@ -1,0 +1,65 @@
+{%- doc -%}
+  Materia Themes. A logo's shape, its width over its height, for the header
+  to know how tall the logo is drawn at a given width (round 71: a bigger
+  logo makes a taller header, never a squeezed or moved logo).
+
+  An SVG's shape comes from its viewBox, a picture's from its file. Prints
+  nothing when the shape is not known (an SVG given by address, or one with
+  no viewBox): the header then keeps its own height for that logo.
+
+  @param {string} [svg] - The SVG setting's value
+  @param {object} [img] - The picture setting's value
+  @param {boolean} [demo] - The theme's demo logo, drawn when there is no logo at all
+
+  @example
+  {% capture r %}{% render 'logo-ratio', svg: logo_svg_d, img: logo_img_d %}{% endcapture %}
+{%- enddoc -%}
+{%- liquid
+  assign lr_out = ''
+  assign lr_raw = svg | strip
+  if lr_raw != blank
+    if lr_raw contains '<svg'
+      assign lr_at = lr_raw | split: '<svg' | first | size
+      assign lr_code = lr_raw | slice: lr_at, lr_raw.size
+      assign lr_open = lr_code | split: '>' | first
+      assign lr_vb = lr_open | split: 'viewBox="'
+      if lr_vb.size < 2
+        assign lr_vb = lr_open | split: "viewBox='"
+      endif
+      if lr_vb.size > 1
+        assign lr_nums = lr_vb[1] | split: '"' | first | split: "'" | first | replace: ',', ' ' | split: ' '
+        assign lr_w = 0
+        assign lr_h = 0
+        assign lr_i = 0
+        for n in lr_nums
+          if n != ''
+            assign lr_i = lr_i | plus: 1
+            if lr_i == 3
+              assign lr_w = n | times: 1.0
+            elsif lr_i == 4
+              assign lr_h = n | times: 1.0
+            endif
+          endif
+        endfor
+        if lr_w > 0 and lr_h > 0
+          assign lr_out = lr_w | divided_by: lr_h | round: 4
+        endif
+      endif
+    endif
+  elsif img != blank
+    if img.aspect_ratio > 0
+      assign lr_out = img.aspect_ratio | round: 4
+    endif
+  elsif demo
+    capture lr_dims
+      render 'demo-image', key: 'theme_logo', dims: true
+    endcapture
+    assign lr_dims = lr_dims | strip | split: 'x'
+    assign lr_w = lr_dims[0] | times: 1.0
+    assign lr_h = lr_dims[1] | times: 1.0
+    if lr_w > 0 and lr_h > 0
+      assign lr_out = lr_w | divided_by: lr_h | round: 4
+    endif
+  endif
+  echo lr_out
+-%}

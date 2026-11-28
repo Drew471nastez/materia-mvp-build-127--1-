@@ -64,7 +64,8 @@
         "transparent_text_hover_color": "#1a1a1a",
         "section_margin_bottom_desktop": 0,
         "transparent_bottom_border_color": "#020202",
-        "menu_mobile_background": "#fbf8f4"
+        "menu_mobile_background": "#fbf8f4",
+        "logo_image": "shopify://shop_images/coachpro-logo.webp"
       },
       "blocks": {
         "pill_glass_1": {

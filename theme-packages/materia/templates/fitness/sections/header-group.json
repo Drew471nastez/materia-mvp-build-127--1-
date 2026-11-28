@@ -63,7 +63,8 @@
         "transparent_hover_fill_color": "#ffffff",
         "transparent_text_hover_color": "#1a1a1a",
         "section_margin_bottom_desktop": 0,
-        "transparent_bottom_border_color": "#020202"
+        "transparent_bottom_border_color": "#020202",
+        "logo_image": "shopify://shop_images/fitness-logo.webp"
       },
       "blocks": {
         "pill_glass_1": {

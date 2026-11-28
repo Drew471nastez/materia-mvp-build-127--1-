@@ -113,7 +113,8 @@
         "transparent_bottom_border_color": "#020202",
         "menu_mobile_background": "#ffffff",
         "menu_font_size": 15,
-        "menu_font_weight": "500"
+        "menu_font_weight": "500",
+        "logo_image": "shopify://shop_images/digistudio-logo.webp"
       },
       "blocks": {
         "pill_glass_1": {

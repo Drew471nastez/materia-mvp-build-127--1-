@@ -214,8 +214,6 @@
     "cart_page_show_estimate_shipping_rates": false,
     "cart_page_show_delivery_day": false,
     "cart_page_enable_cart_note": false,
-    "enable_cart_note": false,
-    "logo": "shopify://shop_images/workspace-logo.webp",
-    "desktop_logo_width": 132
+    "enable_cart_note": false
   }
 }

@@ -114,7 +114,8 @@
         "menu_mobile_background": "#f8f7f3",
         "menu_font_size": 15,
         "menu_font_weight": "400",
-        "mega_menu": "main-menu"
+        "mega_menu": "main-menu",
+        "logo_image": "shopify://shop_images/newleaf-logo.webp"
       },
       "blocks": {
         "pill_glass_1": {

@@ -252,6 +252,56 @@
   if pill_style
     assign has_transparent_logo = false
   endif
+  comment
+    Round 71: the shape (width over height) of the tallest logo each device
+    can show, the normal one and the transparent one at the top of the home
+    page. header-layout.css works the bar's height out of it and the logo
+    width: never under Header height, and taller when the logo needs it, so
+    a wider logo is never squeezed, cut off or moved sideways. Blank when
+    the shape is not known: the bar then keeps Header height.
+  endcomment
+  assign hs_demo = false
+  if logo_svg_d == blank and logo_img_d == blank and logo_img_m == blank and section_st.logo_text == blank
+    assign hs_demo = true
+  endif
+  capture hs_r_d
+    if logo_svg_d != blank
+      render 'logo-ratio', svg: logo_svg_d
+    elsif logo_img_d != blank
+      render 'logo-ratio', img: logo_img_d
+    elsif logo_img_m != blank
+      render 'logo-ratio', img: logo_img_m
+    else
+      render 'logo-ratio', demo: hs_demo
+    endif
+  endcapture
+  assign hs_r_d = hs_r_d | strip
+  assign hs_r_m = hs_r_d
+  if logo_svg_m != blank or logo_img_m != blank
+    capture hs_r_m
+      render 'logo-ratio', svg: logo_svg_m, img: logo_img_m
+    endcapture
+    assign hs_r_m = hs_r_m | strip
+  endif
+  if has_transparent_logo and transparent_class != ''
+    capture hs_r_t
+      render 'logo-ratio', svg: logo_svg_t, img: logo_img_t
+    endcapture
+    assign hs_r_t = hs_r_t | strip
+    if hs_r_t != blank
+      assign hs_r_tn = hs_r_t | times: 1.0
+      assign hs_r_dn = hs_r_d | times: 1.0
+      if hs_r_d == blank or hs_r_tn < hs_r_dn
+        assign hs_r_d = hs_r_t
+      endif
+      if transparent_mobile_class != ''
+        assign hs_r_mn = hs_r_m | times: 1.0
+        if hs_r_m == blank or hs_r_tn < hs_r_mn
+          assign hs_r_m = hs_r_t
+        endif
+      endif
+    endif
+  endif
 -%}
 {%- capture style -%}
 --section-pt: 0;
@@ -853,8 +903,7 @@
 {%- endcomment -%}
 {%- assign mnav_solid_bg = section_st.color_scheme.settings.background | default: '#ffffff' -%}
 {%- assign mnav_text = section_st.color_scheme.settings.heading_color | default: '#111111' -%}
-{%- comment -%} Logo size from the Header's own sliders, never taller than the bar; the transparent header's hover fill. {%- endcomment -%}
-{%- assign logo_max_h = section_st.header_height | default: 64 | minus: 16 -%}
+{%- comment -%} Logo size from the Header's own sliders; the bar is as tall as the logo needs and never under Header height (--hs-row1-h, header-layout.css); the transparent header's hover fill. {%- endcomment -%}
 {%- style -%}
   #shopify-section-{{ section.id }} {
     --hs-mnav-bg: {{ mnav_solid_bg }};
@@ -863,8 +912,11 @@
     --hs-hover-fill: {{ transparent_hover_fill }};
     --hs-logo-width: {{ section_st.logo_width_desktop | default: 120 }}px;
     --hs-logo-width-mobile: {{ section_st.logo_width_mobile | default: 100 }}px;
-    --hs-logo-max-height: {{ logo_max_h }}px;
-    --hs-logo-box-height: {{ section_st.header_height | default: 64 }}px;
+    --hs-logo-max-height: calc(var(--hs-row1-h, {{ section_st.header_height | default: 64 }}px) - 16px);
+    --hs-logo-box-height: var(--hs-row1-h, {{ section_st.header_height | default: 64 }}px);
+    {%- if hs_r_d != blank %}
+    --hs-logo-ratio: {{ hs_r_d }};
+    {%- endif %}
   }
   {%- comment -%} Spacing and logo nudge: menu link gap, icon gap and the logo's horizontal offset, each a Header setting; a 0 is kept as 0. The offsets act only with Custom logo position on. The rules, and the logo on the left sitting flush, are in header-section.css. {%- endcomment -%}
   {%- liquid
@@ -890,11 +942,13 @@
   #shopify-section-{{ section.id }} { --hs-menu-gap: {{ hs_menu_gap }}px; --hs-icon-gap: {{ hs_icon_gap }}px; --hs-icon-gap-mobile: {{ hs_icon_gap_m }}px; --hs-logo-x: {{ hs_logo_x }}px; --hs-logo-x-mobile: {{ hs_logo_x_m }}px; }
   {%- comment -%} Phones and tablets: the logo fits the mobile bar height, not the desktop one. {%- endcomment -%}
   {%- assign logo_box_h_mobile = section_st.header_height_mobile | default: section_st.header_height | default: 64 -%}
-  {%- assign logo_max_h_mobile = logo_box_h_mobile | minus: 16 -%}
   @media (max-width: 1024.98px) {
     #shopify-section-{{ section.id }} {
-      --hs-logo-max-height: {{ logo_max_h_mobile }}px;
-      --hs-logo-box-height: {{ logo_box_h_mobile }}px;
+      --hs-logo-max-height: calc(var(--hs-row1-h, {{ logo_box_h_mobile }}px) - 16px);
+      --hs-logo-box-height: var(--hs-row1-h, {{ logo_box_h_mobile }}px);
+      {%- if hs_r_m != blank %}
+      --hs-logo-ratio: {{ hs_r_m }};
+      {%- endif %}
     }
   }
   {%- comment -%} Mobile menu title bar colours, on every header: the rules are in header-section.css. {%- endcomment -%}
@@ -1122,7 +1176,7 @@
     {%- comment %}The section is zero tall, so the slide is the pill's own height and offset, not a share of the section.{% endcomment %}
     #shopify-section-{{ section.id }}.shopify-section-header-hidden {
       top: var(--sl-header-offset, 0px) !important;
-      transform: translate3d(0, calc(-{{ section.settings.header_height | default: 80 | plus: pill_top | plus: 24 }}px - var(--sl-header-offset, 0px)), 0) !important;
+      transform: translate3d(0, calc(-1 * var(--header-bar-height, {{ section.settings.header_height | default: 80 }}px) - {{ pill_top | plus: 24 }}px - var(--sl-header-offset, 0px)), 0) !important;
       animation: none !important;
     }
     #shopify-section-{{ section.id }} .header.is-pill,
@@ -1300,7 +1354,7 @@
         padding-right: {{ pill_m_side }}px !important;
       }
       #shopify-section-{{ section.id }}.shopify-section-header-hidden {
-        transform: translate3d(0, calc(-{{ section.settings.header_height_mobile | default: 64 | plus: pill_m_top | plus: 24 }}px - var(--sl-header-offset, 0px)), 0) !important;
+        transform: translate3d(0, calc(-1 * var(--header-bar-height, {{ section.settings.header_height_mobile | default: 64 }}px) - {{ pill_m_top | plus: 24 }}px - var(--sl-header-offset, 0px)), 0) !important;
       }
       #shopify-section-{{ section.id }} .header.is-pill,
       .shopify-section-header-sticky .header.is-pill {
@@ -1982,7 +2036,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Leave a logo empty to keep the one set before in Theme settings. Without any logo the logo text or the store name shows."
+      "content": "A store set up before logos moved here keeps its earlier logo until one is picked here. Without any logo, the logo text or the store name shows."
     },
     {
       "type": "text",

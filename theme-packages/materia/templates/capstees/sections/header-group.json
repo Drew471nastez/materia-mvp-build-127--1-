@@ -140,7 +140,8 @@
         "menu_mobile_background": "#ffffff",
         "dropdown_radius": 0,
         "dropdown_shadow": "none",
-        "localization_in_menu_only": true
+        "localization_in_menu_only": true,
+        "logo_image": "shopify://shop_images/capstees-logo.webp"
       },
       "blocks": {
         "pill_glass_1": {

@@ -303,29 +303,25 @@
         "label": "Suggested collection"
       },
       {
-        "type": "header",
-        "content": "Logo used by older headers"
-      },
-      {
         "type": "image_picker",
         "id": "logo",
         "label": "Logo",
-        "visible_if": "{{ section.settings.logo }}",
-        "info": "Used by a header without a logo of its own. Logos are set in the Header section."
+        "visible_if": "{{ false }}",
+        "info": "Kept for stores set up earlier: the Header reads it while its own logo is empty. Logos are set in the Header section."
       },
       {
         "type": "image_picker",
         "id": "mobile_logo",
         "label": "Logo on phones",
-        "visible_if": "{{ section.settings.mobile_logo }}",
-        "info": "Used by a header without a logo of its own. Logos are set in the Header section."
+        "visible_if": "{{ false }}",
+        "info": "Kept for stores set up earlier: the Header reads it while its own logo is empty. Logos are set in the Header section."
       },
       {
         "type": "image_picker",
         "id": "logo_on_transparent",
         "label": "Logo for transparent header",
-        "visible_if": "{{ section.settings.logo_on_transparent }}",
-        "info": "Used by a header without a logo of its own. Logos are set in the Header section."
+        "visible_if": "{{ false }}",
+        "info": "Kept for stores set up earlier: the Header reads it while its own logo is empty. Logos are set in the Header section."
       },
       {
         "type": "range",
@@ -336,7 +332,7 @@
         "unit": "px",
         "label": "Width on desktop",
         "default": 82,
-        "visible_if": "{{ section.settings.logo or section.settings.mobile_logo }}"
+        "visible_if": "{{ false }}"
       },
       {
         "type": "range",
@@ -347,7 +343,7 @@
         "unit": "px",
         "label": "Width on phones and tablets",
         "default": 82,
-        "visible_if": "{{ section.settings.logo or section.settings.mobile_logo }}"
+        "visible_if": "{{ false }}"
       }
     ]
   },
