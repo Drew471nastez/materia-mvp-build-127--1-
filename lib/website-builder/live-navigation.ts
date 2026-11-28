@@ -86,7 +86,9 @@ export const PAGE_END_ID = "sl-page-end"
 /** How long an arriving page may hold itself back to start, after its first byte. */
 export const HOLD_MS = 250
 /*
-  A PRESS DURING THE FADE ENDS IT, so a tap is never answered late.
+  A PRESS DURING THE FADE ENDS IT, so a tap is never answered late. Its `ready`
+  is handled first (round 71): a skip rejects it, and unheard that was an
+  uncaught AbortError in the page's error log.
 */
 export const NAVIGATION_HEAD_SCRIPT = `(function(){try{
 var ua=navigator.userAgent||"",d=document,root=d.documentElement,head=d.head||root;
@@ -100,7 +102,7 @@ if(blocker){if(!can)blocker.remove();else setTimeout(function(){blocker.remove()
 var started=false,waiting=null;
 d.addEventListener("DOMContentLoaded",function(){setTimeout(function(){started=true;if(waiting)requestAnimationFrame(waiting)},0)});
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;
-var skip=function(){try{t.skipTransition()}catch(x){}};["pointerdown","keydown"].forEach(function(n){d.addEventListener(n,skip,{once:true,capture:true})});
+var skip=function(){try{if(t.ready&&t.ready.catch)t.ready.catch(function(){});t.skipTransition()}catch(x){}};["pointerdown","keydown"].forEach(function(n){d.addEventListener(n,skip,{once:true,capture:true})});
 var go=function(){root.removeAttribute("data-sl-arriving")};
 if(drawnAsText&&!started){root.setAttribute("data-sl-arriving","");waiting=go;setTimeout(go,left())}
 t.finished.then(go,go)});

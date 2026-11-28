@@ -79,6 +79,7 @@ import { siteVerification } from "@/lib/seo/site-verification"
 import { STORELIB_PAGE_LANG } from "@/lib/seo/page-language"
 import { CapturePlatformTouch } from "@/components/attribution/capture-platform-touch"
 import { LiveBeacon } from "@/components/platform/live-beacon"
+import { PAGE_SWAP_BOOT } from "@/lib/navigation/page-swap-boot"
 
 // Primary font — loaded eagerly with display swap for fast text rendering
 const inter = Inter({
@@ -291,7 +292,7 @@ export default function RootLayout({
             in the app; a browser keeps its plain load. Read before the first frame, as pagereveal must be heard. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var _sw=function(){var u=navigator.userAgent||'';return !!((window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||/StorelibApp|Capacitor/.test(u))};addEventListener('pageswap',function(e){if(e.viewTransition&&!_sw())e.viewTransition.skipTransition()});addEventListener('pagereveal',function(e){var t=e.viewTransition;if(!t)return;if(!_sw()||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){t.skipTransition();return}var h=document.documentElement;h.setAttribute('data-page-swap','');t.finished.finally(function(){h.removeAttribute('data-page-swap')})})}catch(e){}`,
+            __html: PAGE_SWAP_BOOT,
           }}
         />
       </head>
