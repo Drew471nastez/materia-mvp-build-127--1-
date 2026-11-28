@@ -270,17 +270,36 @@
               {%- endif -%}
               {%- if wl_display == 'icon' -%}{{ wishlist_markup }}{%- endif -%}
             </div>
+            {%- comment -%}
+              Theme settings > GDPR and privacy > Show on product pages (round 70):
+              Buy it now and the express buttons wait for the box to be ticked.
+              Add to cart does not: the cart and its checkout ask again.
+            {%- endcomment -%}
+            {%- assign pt_terms = false -%}
+            {%- if settings.terms_on_product and show_dynamic_checkout and gift_card_recipient_feature_active == false -%}
+              {%- assign pt_terms = true -%}
+              {%- assign pt_id = 'product-terms-' | append: section_id | append: '-' | append: product.id -%}
+              <cart-terms class="cart-terms product-terms block w-full mb-10">
+                <label class="cart-terms__field flex align-start gap-10 pointer" for="{{ pt_id }}">
+                  <span class="cart-terms__box relative inline-block">
+                    <input type="checkbox" class="cart-terms__input" id="{{ pt_id }}" data-terms-box aria-controls="{{ pt_id }}-buy">
+                    <span class="cart-terms__check" aria-hidden="true"></span>
+                  </span>
+                  <span class="cart-terms__text fs-small">{% render 'terms-text' %}</span>
+                </label>
+              </cart-terms>
+            {%- endif -%}
             {%- if show_dynamic_checkout and bb.buy_now_style != 'theme' and gift_card_recipient_feature_active == false -%}
               {%- comment -%} the platform's own dynamic checkout: Shop Pay, Apple Pay, Google Pay,
                  PayPal… whichever wallets the store has on and the shopper's device supports,
                  else the platform's unbranded "Buy it now". {%- endcomment -%}
-              <div class="btn-checkout-dynamic btn-checkout-express w-full">
+              <div class="btn-checkout-dynamic btn-checkout-express w-full"{% if pt_terms %} id="{{ pt_id }}-buy" data-requires-terms="product" aria-disabled="true"{% endif %}>
                 {{ form | payment_button }}
               </div>
             {%- elsif show_dynamic_checkout -%}
               {%- comment -%} the platform: Buy now is handled by product-offers.js (add, then checkout). {%- endcomment -%}
               <script src="{{ 'product-offers.js' | asset_url }}" defer="defer"></script>
-              <div class="btn-checkout-dynamic w-full">
+              <div class="btn-checkout-dynamic w-full"{% if pt_terms %} id="{{ pt_id }}-buy" data-requires-terms="product" aria-disabled="true"{% endif %}>
                 <div class="shopify-payment-button" data-shopify="payment-button">
                   <button
                     type="submit"
