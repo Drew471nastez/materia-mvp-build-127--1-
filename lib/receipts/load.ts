@@ -1,4 +1,5 @@
 import "server-only"
+import { shownVariantName } from "@/lib/products/variant-name"
 
 /**
  * ===========================================================================
@@ -257,7 +258,8 @@ export async function loadReceiptByToken(admin: SupabaseClient, token: string): 
       slug: product?.slug ?? null,
       thumbnailUrl: product?.thumbnail_url ?? null,
       type,
-      variantName: (r.variant_name as string) || (r.variant_id ? variantNames.get(r.variant_id) ?? null : null),
+      /* A lone variant saved as "Untitled" is not said on the receipt (round 71, lib/products/variant-name.ts). */
+      variantName: shownVariantName((r.variant_name as string) || (r.variant_id ? variantNames.get(r.variant_id) ?? null : null)),
       state,
       subtotalCents: money.subtotalCents,
       tipCents: money.tipCents,

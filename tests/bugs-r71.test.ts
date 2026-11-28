@@ -24,7 +24,11 @@
  *      name was printed under the line on the website's checkout ("The
  *      Skinny To Strong Programme / Untitled"). lib/checkout/site-quote-server.ts
  *      variantNames now leaves out a name that says nothing
- *      (lib/products/variant-name.ts), as the product page does.
+ *      (lib/products/variant-name.ts), as the product page does. The same on
+ *      storelib.com's own checkout for that product (app/(storelib)/checkout/
+ *      parts/order-summary.tsx LineItem printed the lone variant's name), on
+ *      the receipt page (lib/receipts/load.ts) and in the seller's sale email
+ *      (lib/email.tsx saleEmailData). What the order stores is unchanged.
  */
 import { readFileSync } from "node:fs"
 import vm from "node:vm"
@@ -34,6 +38,9 @@ import { NAVIGATION_HEAD_SCRIPT } from "../lib/website-builder/live-navigation"
 import { siteQuote } from "../lib/checkout/site-quote-server"
 import { variantNameSaysNothing } from "../lib/products/variant-name"
 import { FakeSupabase } from "./fake-supabase"
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { LineItem } from "../app/(storelib)/checkout/parts/order-summary"
 
 let passed = 0
 let failed = 0
@@ -169,6 +176,27 @@ console.log("\n3. The checkout line says no name that says nothing")
   check("the lone Untitled variant's line has no variant name", lines.find((l) => l.productId === FREE)?.variantName === null, lines.map((l) => l.variantName))
   check("  and is still that variant", lines.find((l) => l.productId === FREE)?.variantId === LONE)
   check("a real option keeps its name", lines.find((l) => l.productId === PACK)?.variantName === "Pro")
+
+  /* storelib.com's own checkout, one product with its lone variant. */
+  const line = (name: string) => {
+    const v = { id: "v1", name, description: null, priceCents: 0 }
+    return renderToStaticMarkup(createElement(LineItem, { product: { title: "The Skinny To Strong Programme", thumbnail_url: null }, variant: v, variants: [v], onVariant: () => {}, priceCents: 0 }))
+  }
+  check("storelib.com's checkout: no Untitled under the product", !/Untitled/.test(line("Untitled")) && /Skinny/.test(line("Untitled")), line("Untitled").slice(0, 400))
+  check("  a lone variant with a real name is still said", />PDF edition</.test(line("PDF edition")))
+
+  /* The seller's sale email, one order of that product. */
+  process.env.SITE_URL = "https://storelib.test"
+  const { saleEmailData } = await import("../lib/email")
+  const order = (variantName: string) => new FakeSupabase()
+    .table("products", {}, [{ id: FREE, title: "Skinny To Strong", creator_id: SHOP }])
+    .table("orders", {}, [{ id: "o-1", product_id: FREE, amount_cents: 0, tip_cents: 0, fee_cents: 0, currency: "gbp", status: "completed", created_at: "2026-11-28T10:00:00.000Z", stripe_session_id: null, buyer_email: "a@b.test", buyer_first_name: "A", buyer_last_name: "B", variant_name: variantName, seller_notified_at: null }])
+    .table("creators", {}, [{ id: SHOP, user_id: "u1", slug: "shop" }])
+    .table("profiles", {}, [{ id: "u1", email: "s@b.test" }])
+  const sale = (variantName: string) => saleEmailData(order(variantName) as never, { orderId: "o-1", creatorId: SHOP, sellerEmail: "s@b.test", productTitle: "Skinny To Strong", buyerFirstName: "A", buyerLastName: "B", buyerEmail: "a@b.test", amountCents: 0, feeCents: 0, variantName } as never)
+  const lineOf = async (n: string) => ((await sale(n)).data as { lines: { variantName: string | null }[] }).lines[0]?.variantName
+  check("the sale email says no Untitled", (await lineOf("Untitled")) === null, await lineOf("Untitled"))
+  check("  and still names a real option", (await lineOf("Pro")) === "Pro", await lineOf("Pro"))
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)

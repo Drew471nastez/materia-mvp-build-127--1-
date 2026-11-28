@@ -17,6 +17,7 @@
 
 import { FramedPicture } from "@/components/ui/framed-picture"
 import { optimizedImageUrl } from "@/lib/images/optimized-url"
+import { variantNameSaysNothing } from "@/lib/products/variant-name"
 import * as React from "react"
 import { ChevronDown, Tag, X } from "lucide-react"
 import { MissingImage } from "@/components/media/missing-image"
@@ -86,7 +87,8 @@ export function LineItem({
             </select>
             <ChevronDown aria-hidden className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9ca3af]" />
           </div>
-        ) : variant ? (
+        ) : variant && !variantNameSaysNothing(variant.name) ? (
+          /* A lone variant saved as "Untitled" says nothing under the product's name (round 71, lib/products/variant-name.ts). */
           <p className="mt-0.5 truncate text-[13px] text-[#6b7280]">{variant.name}</p>
         ) : null}
         <p className="mt-0.5 text-[12.5px] text-[#6b7280]">{isPwyw ? ct("Your price · Qty 1") : ct("Qty {quantity}", { quantity: 1 })}</p>

@@ -8,3 +8,8 @@
 export function variantNameSaysNothing(name: unknown): boolean {
   return /^(default( title)?|untitled|option)?$/i.test(String(name ?? "").trim())
 }
+
+/** The name to show, or null when it says nothing. */
+export function shownVariantName(name: string | null | undefined): string | null {
+  return name && !variantNameSaysNothing(name) ? name : null
+}

@@ -8,6 +8,7 @@
  * ✅ Reply-To priority: seller email (for purchases) → creator support_email → creator profile email → platform support
  */
 
+import { shownVariantName } from "@/lib/products/variant-name"
 import { CURRENCY_UNKNOWN_HOLD, flagHeldEmail, moneyWithoutCurrency } from "@/lib/money/held-email"
 import { loadBrand } from "@/lib/email-campaigns/brand-server"
 import { emailImageSrc, senderPicture, type SenderPicture } from "@/lib/email-campaigns/sender"
@@ -791,7 +792,7 @@ export async function saleEmailData(admin: any, params: SendSellerEmailParams): 
       const before = amount - rowTip + rowDiscount
       lines.push({
         title: titles.get(r.product_id ?? "") || (r.id === params.orderId ? safeText(params.productTitle) : "") || "Product",
-        variantName: safeText(r.variant_name ?? (r.id === params.orderId ? params.variantName ?? "" : "")) || null,
+        variantName: shownVariantName(safeText(r.variant_name ?? (r.id === params.orderId ? params.variantName ?? "" : ""))),
         quantity: whole(extra?.quantity),
         amountCents: before,
         imageUrl: pictures.get(r.product_id ?? "") ?? null,
@@ -809,7 +810,7 @@ export async function saleEmailData(admin: any, params: SendSellerEmailParams): 
     total = Math.max(0, whole(params.amountCents) ?? 0)
     discount = Math.max(0, whole(sale.discountCents) ?? 0)
     subtotal = total + discount
-    lines = [{ title: safeText(params.productTitle) || "Product", variantName: safeText(params.variantName ?? "") || null, quantity: null, amountCents: subtotal }]
+    lines = [{ title: safeText(params.productTitle) || "Product", variantName: shownVariantName(safeText(params.variantName ?? "")), quantity: null, amountCents: subtotal }]
     fee = whole(params.feeCents) && (params.feeCents as number) > 0 ? (params.feeCents as number) : null
   }
   /* The figures must add up, or the breakdown is left out and the total stands alone. */
