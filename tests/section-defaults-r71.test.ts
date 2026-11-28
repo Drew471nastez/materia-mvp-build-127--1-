@@ -128,6 +128,38 @@ console.log("\nNO EMPTY PICTURE BOXES")
   check("the placeholder snippet finds the first scheme by walking the list", /for ph_s in settings\.color_schemes/.test(read("theme-packages/materia/base/snippets/placeholder-image.liquid")))
 }
 
+console.log("\nWORDS MADE FOR ONE KIND OF PAGE, ON THE OTHER")
+{
+  const dark = await load("soundpacks")
+  const creator = await load("creator")
+  const panel = (h: string) => h.match(/<div class="chh__panel" style="([^"]*)"/)?.[1] ?? null
+  check("a light card on a dark scheme takes a dark ink (Creator hello on soundpacks)", /--color-heading: #141414/.test(panel(card(dark.theme, dark.t.files, "creator-hello")) ?? ""), panel(card(dark.theme, dark.t.files, "creator-hello")))
+  check("in its own light template nothing is printed", panel(card(creator.theme, creator.t.files, "creator-hello")) === "")
+  const ink = (h: string) => h.match(/\.space-clock-[^ ]+ \{[^}]*?color: (#[0-9a-f]{6});/i)?.[1]
+  const light = await load("default")
+  const space = await load("space")
+  check("Space's white clock on a white page takes the page's heading colour", ink(card(light.theme, light.t.files, "space-clock")) === "#111111", ink(card(light.theme, light.t.files, "space-clock")))
+  check("and stays white on Space's own dark page", ink(card(space.theme, space.t.files, "space-clock")) === "#ffffff")
+  const faq = (h: string) => h.match(/pfq__heading \{[^}]*color: (#[0-9a-f]{6})/i)?.[1]
+  check("a poster shop's dark words on a dark page take the page's heading colour (a transparent background is none)", faq(card(dark.theme, dark.t.files, "posters-faq")) === "#f3f3f4")
+  const ph = decodeURIComponent((card(dark.theme, dark.t.files, "image-2").match(/src="data:image\/svg\+xml,([^"]*)"/)?.[1] ?? "").replace(/&quot;/g, '"'))
+  check("a placeholder drawn in currentColor takes the ink in an <img> (it was black on a dark theme)", /fill-opacity="\.35" color="rgb\(161,161,168\)"/.test(ph), ph.slice(0, 260))
+}
+
+console.log("\nAN ADDED SECTION IS NEVER EMPTY ON THE CANVAS")
+{
+  const { t, theme } = await load("default")
+  const base = libraryPage()
+  const canvas = { ...base, visualPreview: undefined, themeDesignMode: false } as CompatPage
+  const site = { ...base, visualPreview: undefined, designMode: false } as CompatPage
+  const words = (h: string) => h.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+  const circlesCanvas = card(theme, t.files, "collection-circles", canvas)
+  check("Collection Circles with no collection: drawn on the canvas (the theme told it is the website drew nothing)", /<img|<svg/.test(circlesCanvas) || words(circlesCanvas).length > 0)
+  check("and still nothing on the live site, as before", words(card(theme, t.files, "collection-circles", site)) === "" && !/<img|<svg/.test(card(theme, t.files, "collection-circles", site).replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, "")))
+  check("a countdown with no end date is shown in the builder (data-cd-editor), hidden on the site", /<section class="cin[^>]*\sdata-cd-editor[\s>]/.test(card(theme, t.files, "countdown-inline", canvas)) && !/<section class="cin[^>]*\sdata-cd-editor[\s>]/.test(card(theme, t.files, "countdown-inline", site)))
+  check("(how) the engine draws an empty builder section again in editor mode, only for the builder", /storelib_in_builder === true && markupLooksEmpty\(html\)/.test(read("lib/storelib-theme/compat/theme.ts")) && /design_mode: true/.test(read("lib/storelib-theme/compat/theme.ts")))
+}
+
 console.log("\nMEASURED")
 {
   const audit = read("scripts/check-section-defaults-r71.ts")
