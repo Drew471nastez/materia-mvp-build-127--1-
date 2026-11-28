@@ -81,7 +81,8 @@ console.log("\nThe logo settings moved, the old ones still read\n")
   const all = global.flatMap((g) => g.settings ?? [])
   for (const id of ["logo", "mobile_logo", "logo_on_transparent", "desktop_logo_width", "mobile_logo_width"]) {
     const f = all.find((x) => x.id === id)
-    check(`Theme settings > ${id}: kept for its saved value, hidden from the panel`, !!f && f.visible_if === "{{ false }}")
+    /* Changed on purpose (r70 merge): the global settings lane shows an old logo setting only on a store that still holds a value in it, so it can be cleared. */
+    check(`Theme settings > ${id}: kept for its saved value, shown only while it holds one`, !!f && (f.visible_if === "{{ false }}" || f.visible_if === `{{ section.settings.${id} }}` || f.visible_if === "{{ section.settings.logo or section.settings.mobile_logo }}"))
   }
   check("the header reads each new logo over the old one", header.includes("assign logo_img_d = section_st.logo_image | default: settings.logo | default: settings.mobile_logo") && header.includes("assign logo_img_t = section_st.logo_image_transparent | default: settings.logo_on_transparent"))
   check("a phone logo left in Theme settings never shows beside a new desktop logo picked in the header", /if logo_img_m == blank and logo_own_d == false\s+assign logo_img_m = settings\.mobile_logo/.test(header))
