@@ -1088,8 +1088,8 @@ Sound packs (round 25, redrawn in rounds 26 and 28): Lowmoth, a sample label mad
 | lutshop | assets/lutshop-ba-palms-before.webp | https://images.unsplash.com/photo-1752330094889-2b1b31d61485 | Unsplash License |
 | lutshop | assets/lutshop-ba-sea-after.webp | https://images.unsplash.com/photo-1772352037989-4c5dcabe88e6 | Unsplash License |
 | lutshop | assets/lutshop-ba-sea-before.webp | https://images.unsplash.com/photo-1772352037989-4c5dcabe88e6 | Unsplash License |
-| lutshop | assets/lutshop-ba-street-after.webp | https://images.unsplash.com/photo-1641071059359-fa5907ae440c | Unsplash License |
-| lutshop | assets/lutshop-ba-street-before.webp | https://images.unsplash.com/photo-1641071059359-fa5907ae440c | Unsplash License |
+| lutshop | assets/lutshop-ba-valley-after.webp | https://images.unsplash.com/photo-1506744038136-46273834b3fb | Unsplash License |
+| lutshop | assets/lutshop-ba-valley-before.webp | https://images.unsplash.com/photo-1506744038136-46273834b3fb | Unsplash License |
 | lutshop | assets/lutshop-buyer-1.webp | https://images.unsplash.com/photo-1780322195200-64e71db074c2 | Unsplash License |
 | lutshop | assets/lutshop-buyer-2.webp | https://images.unsplash.com/photo-1625241152315-4a698f74ceb7 | Unsplash License |
 | lutshop | assets/lutshop-buyer-3.webp | https://images.unsplash.com/photo-1625786682948-2168238883d2 | Unsplash License |

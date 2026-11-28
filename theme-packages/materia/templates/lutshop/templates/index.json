@@ -1,4 +1,4 @@
-/* Templates round 68: Coldframe, a shop of LUT packs and video editing assets by one colourist: a log frame against Teal Hour under a line you drag, the packs, where a LUT goes in each app, three more before and afters, the other kinds of asset, what is inside a pack, bundles, the maker, reviews, questions and a free LUT for signing up, built from the theme's own sections on the theme's colour schemes. */
+/* Templates round 68: Coldframe, a shop of LUT packs and video editing assets by one colourist: a log frame against Teal Hour under a line you drag (round 70: a valley at sunrise, and the divider sweeps once when the page opens), the packs, where a LUT goes in each app, three more before and afters, the other kinds of asset, what is inside a pack, bundles, the maker, reviews, questions and a free LUT for signing up, built from the theme's own sections on the theme's colour schemes. */
 {
   "sections": {
     "hero": {
@@ -17,6 +17,7 @@
         "image_aspect": "16 / 10",
         "image_radius": 8,
         "start_position": 50,
+        "intro_reveal": true,
         "handle_icon": "arrows",
         "handle_size": 44,
         "show_labels": true,
@@ -35,10 +36,10 @@
         "slider": {
           "type": "slider",
           "settings": {
-            "before_image": "shopify://shop_images/lutshop-ba-street-before.webp",
+            "before_image": "shopify://shop_images/lutshop-ba-valley-before.webp",
             "before_label": "Log",
-            "before_alt": "A frame of a street at sunset as it comes off the camera, flat and grey",
-            "after_image": "shopify://shop_images/lutshop-ba-street-after.webp",
+            "before_alt": "A valley at sunrise, pines and a river below a granite wall, as it comes off the camera, flat and grey",
+            "after_image": "shopify://shop_images/lutshop-ba-valley-after.webp",
             "after_label": "Teal Hour",
             "after_alt": "The same frame with Teal Hour applied"
           }
