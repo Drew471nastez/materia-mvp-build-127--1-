@@ -8,10 +8,23 @@
   assign sid = section.id
   assign icon_color = s.icon_color | default: '#1f1f1f'
 -%}
+{%- comment -%} Round 71: with no background of its own, its dark words are kept readable on a dark page (page-readable). {%- endcomment -%}
+{%- liquid
+  assign pfq_text = s.text_color | default: '#2b2b2b'
+  assign pfq_head = s.heading_color | default: '#1f1f1f'
+  if s.background == blank or s.background.alpha == 0 or s.background == 'rgba(0,0,0,0)'
+    capture pfq_text
+      render 'page-readable', color: pfq_text
+    endcapture
+    capture pfq_head
+      render 'page-readable', color: pfq_head
+    endcapture
+  endif
+-%}
 <style>
-  .pfq-{{ sid }} { padding: {{ s.padding_top | default: 64 }}px 0 {{ s.padding_bottom | default: 64 }}px; color: {{ s.text_color | default: '#2b2b2b' }}; {% if s.background != blank and s.background != 'rgba(0,0,0,0)' %}background: {{ s.background }};{% endif %} }
+  .pfq-{{ sid }} { padding: {{ s.padding_top | default: 64 }}px 0 {{ s.padding_bottom | default: 64 }}px; color: {{ pfq_text }}; {% if s.background != blank and s.background != 'rgba(0,0,0,0)' %}background: {{ s.background }};{% endif %} }
   .pfq-{{ sid }} .pfq__inner { max-width: {{ s.max_width | default: 760 }}px; margin: 0 auto; padding: 0 24px; }
-  .pfq-{{ sid }} .pfq__heading { margin: 0 0 10px; text-align: center; font-size: {{ s.heading_size | default: 32 }}px; color: {{ s.heading_color | default: '#1f1f1f' }}; }
+  .pfq-{{ sid }} .pfq__heading { margin: 0 0 10px; text-align: center; font-size: {{ s.heading_size | default: 32 }}px; color: {{ pfq_head }}; }
   .pfq-{{ sid }} .pfq__intro { margin: 0 0 32px; text-align: center; font-size: 15px; opacity: .85; }
   .pfq-{{ sid }} .pfq__intro p { margin: 0; }
   .pfq-{{ sid }} details { border-bottom: 1px solid {{ s.divider_color | default: '#e6e1d8' }}; }

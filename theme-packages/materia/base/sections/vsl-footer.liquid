@@ -70,9 +70,17 @@ Video sales letter: a small footer. The name or logo on the left, a few
   .vsl-foot__pay { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
   .vsl-foot__pay svg { display: block; width: 38px; height: 24px; }
   .vsl-foot__copy { margin: 22px 0 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.42); }
+  /* Round 71: following a light page's scheme (vsl-frame), the white words and mark take the scheme's ink. */
+  .vsl--scheme.vsl-foot .vsl-foot__brand, .vsl--scheme.vsl-foot .vsl-foot__links a:hover { color: rgb(var(--vsl-ink-rgb)); }
+  .vsl--scheme.vsl-foot .vsl-foot__links a { color: rgba(var(--vsl-ink-rgb), .72); }
+  .vsl--scheme.vsl-foot .vsl-foot__pol a { color: rgba(var(--vsl-ink-rgb), .66); }
+  .vsl--scheme.vsl-foot .vsl-foot__copy { color: rgba(var(--vsl-ink-rgb), .62); }
+  .vsl--scheme.vsl-foot .vsl-foot__brand svg [fill="#fff"] { fill: currentColor; }
+  .vsl--scheme.vsl-foot .vsl-foot__brand svg [stroke="#fff"] { stroke: currentColor; }
   @media (max-width: 749px) { .vsl-foot__row { flex-direction: column; align-items: flex-start; } }
 </style>
-<footer data-own-font class="vsl{% if st.line_above %} vsl--line{% endif %} vsl-foot">
+{%- comment -%} Round 71: on a light page it follows the page's colour scheme (vsl-frame), so its words are not white on white. {%- endcomment -%}
+<footer data-own-font class="vsl{% render 'vsl-frame', section: section, part: 'class' %}{% if st.line_above %} vsl--line{% endif %} vsl-foot" style="{% render 'vsl-frame', section: section, part: 'style' %}">
   <div class="vsl__inner">
     <div class="vsl-foot__row">
       <a class="vsl-foot__brand" href="{{ routes.root_url }}">

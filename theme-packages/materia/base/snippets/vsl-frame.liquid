@@ -14,9 +14,37 @@
 {%- liquid
   assign vf = section.settings
   assign vf_scheme = vf.color_scheme.id | default: vf.color_scheme | default: 'default'
+  assign vf_scheme_obj = vf.color_scheme
   assign vf_on = false
   if vf.vsl_colors == 'scheme'
     assign vf_on = true
+  endif
+  # Round 71: "As designed" is light words on a dark page. With no background of its own the section shows the
+  # page's, so on a light page (any other template, a section the AI adds) the words were white on white. There it
+  # follows the page's colour scheme instead; on a dark page, and over its own colour or picture, nothing changes.
+  if vf_on == false
+    assign vf_own_bg = false
+    if vf.background_image != blank
+      assign vf_own_bg = true
+    elsif vf.background_color != blank and vf.background_color.alpha != 0
+      assign vf_own_bg = true
+    endif
+    if vf_own_bg == false
+      # The page's scheme is the first (layout/theme.liquid paints the body with it).
+      for vf_s in settings.color_schemes
+        assign vf_page = vf_s
+        break
+      endfor
+      assign vf_light = 0
+      if vf_page.settings.background != blank
+        assign vf_light = vf_page.settings.background | color_brightness
+      endif
+      if vf_light > 140
+        assign vf_on = true
+        assign vf_scheme = vf_page.id | default: 'default'
+        assign vf_scheme_obj = vf_page
+      endif
+    endif
   endif
 -%}
 {%- case part -%}
@@ -25,7 +53,7 @@
     {%- if vf.background_image != blank %} vsl--picture{% endif -%}
   {%- when 'style' -%}
     {%- if vf_on -%}
-      {%- assign vf_bg = vf.color_scheme.settings.background -%}
+      {%- assign vf_bg = vf_scheme_obj.settings.background -%}
       --vsl-ink-rgb: var(--color-heading-rgb); --vsl-text: var(--color-text); --vsl-head: var(--color-heading);
       {%- if vf_bg.red != blank %} --vsl-surface-rgb: {{ vf_bg.red }}, {{ vf_bg.green }}, {{ vf_bg.blue }};{% endif %} background-color: var(--color-background);
     {%- endif -%}

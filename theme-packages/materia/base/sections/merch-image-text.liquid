@@ -8,6 +8,7 @@
   assign sid = section.id
   assign placeholder = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 500%22%3E%3Crect width=%22400%22 height=%22500%22 fill=%22%23ececec%22/%3E%3C/svg%3E'
 -%}
+{%- assign r71_fill = st.panel_color | default: '#f6f6f6' -%}
 <style>
   #shopify-section-{{ sid }} .mit { background: {{ st.background | default: '#ffffff' }}; padding: {{ st.padding_mobile | default: 40 }}px 16px; }
   #shopify-section-{{ sid }} .mit__inner { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1fr; }
@@ -28,6 +29,8 @@
     #shopify-section-{{ sid }} .mit__inner[data-image="right"] { grid-template-columns: 55% 45%; }
     #shopify-section-{{ sid }} .mit__inner[data-image="right"] .mit__panel { margin-left: 0; margin-right: -40px; }
   }
+  /* Round 71: on a dark colour scheme the words over this light fill take a dark ink (readable-ink); a light scheme is unchanged. */
+  #shopify-section-{{ sid }} .mit__panel { {% render 'readable-ink', bg: r71_fill, scheme: st.color_scheme %} }
 </style>
 
 <div class="mit">

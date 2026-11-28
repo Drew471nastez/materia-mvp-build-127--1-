@@ -10,6 +10,7 @@
   assign sid = section.id
   assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default-color-scheme'
 -%}
+{%- assign r71_fill = st.card_color | default: '#f4f1ec' -%}
 <style>
   #shopify-section-{{ sid }} .chp {
     --chp-card: {{ st.card_color | default: '#f4f1ec' }};
@@ -62,6 +63,8 @@
     #shopify-section-{{ sid }} .chp__card, #shopify-section-{{ sid }} .chp__more svg { transition: none; }
     #shopify-section-{{ sid }} a.chp__card:hover { transform: none; }
   }
+  /* Round 71: on a dark colour scheme the words over this light fill take a dark ink (readable-ink); a light scheme is unchanged. */
+  #shopify-section-{{ sid }} .chp__card { {% render 'readable-ink', bg: r71_fill, scheme: st.color_scheme %} }
 </style>
 
 {%- capture arrow -%}<svg viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endcapture -%}

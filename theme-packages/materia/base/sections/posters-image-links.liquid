@@ -9,11 +9,21 @@
   assign cols = s.columns_desktop | default: 4
   assign cols_m = s.columns_mobile | default: 2
   assign label_color = s.label_color | default: '#1f1f1f'
+  assign pil_head = s.heading_color | default: '#1f1f1f'
+  # Round 71: with no background of its own, its dark words are kept readable on a dark page (page-readable).
+  if s.background == blank or s.background.alpha == 0 or s.background == 'rgba(0,0,0,0)'
+    capture label_color
+      render 'page-readable', color: label_color
+    endcapture
+    capture pil_head
+      render 'page-readable', color: pil_head
+    endcapture
+  endif
 -%}
 <style>
   .pil-{{ sid }} { padding: {{ s.padding_top | default: 48 }}px 0 {{ s.padding_bottom | default: 48 }}px; {% if s.background != blank and s.background != 'rgba(0,0,0,0)' %}background: {{ s.background }};{% endif %} }
   .pil-{{ sid }} .pil__inner { max-width: {{ s.max_width | default: 1240 }}px; margin: 0 auto; padding: 0 32px; }
-  .pil-{{ sid }} .pil__heading { margin: 0 0 28px; font-size: {{ s.heading_size | default: 22 }}px; text-transform: uppercase; letter-spacing: .02em; color: {{ s.heading_color | default: '#1f1f1f' }}; text-align: {{ s.heading_alignment | default: 'left' }}; }
+  .pil-{{ sid }} .pil__heading { margin: 0 0 28px; font-size: {{ s.heading_size | default: 22 }}px; text-transform: uppercase; letter-spacing: .02em; color: {{ pil_head }}; text-align: {{ s.heading_alignment | default: 'left' }}; }
   .pil-{{ sid }} .pil__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat({{ cols }}, minmax(0, 1fr)); gap: {{ s.gap | default: 24 }}px; }
   .pil-{{ sid }} .pil__link { display: block; color: {{ label_color }}; text-decoration: none; position: relative; }
   .pil-{{ sid }} .pil__media { position: relative; overflow: hidden; background: {{ s.image_background | default: '#f1ece3' }}; }

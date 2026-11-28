@@ -1,0 +1,60 @@
+{%- doc -%}
+  Materia Themes. For a box that paints a fill of its own (a light card, a
+  tinted panel) while its words take the section's colour scheme: when the
+  scheme's heading or text colour cannot be read on that fill (under 3:1,
+  as on a dark scheme's light words over a cream card), it prints the
+  scheme variables over again with a readable ink, dark on a light fill and
+  light on a dark one. Where the scheme reads it prints nothing, so a
+  creator's own colours and every light theme stay as they are.
+
+  @param {string} bg - The box's own fill (a colour setting or a hex)
+  @param {string} [scheme] - The section's colour scheme (object or id); default the first
+
+  @example
+  <div class="panel" style="background: {{ st.panel }}; {% render 'readable-ink', bg: st.panel, scheme: section.settings.color_scheme %}">
+{%- enddoc -%}
+{%- liquid
+  assign ri_s = scheme
+  if ri_s.settings == blank
+    assign ri_id = scheme | default: ''
+    if ri_id != blank
+      assign ri_s = settings.color_schemes[ri_id]
+    endif
+  endif
+  if ri_s.settings == blank
+    for ri_x in settings.color_schemes
+      assign ri_s = ri_x
+      break
+    endfor
+  endif
+  assign ri_fill = bg | default: ''
+  assign ri_go = true
+  if ri_fill == blank or ri_s.settings == blank
+    assign ri_go = false
+  endif
+  if ri_go
+  assign ri_light = ri_fill | color_brightness
+  assign ri_heading = ri_s.settings.heading_color | default: ri_s.settings.text_color
+  assign ri_text = ri_s.settings.text_color | default: ri_heading
+  assign ri_hc = ri_heading | color_contrast: ri_fill
+  assign ri_tc = ri_text | color_contrast: ri_fill
+  if ri_hc < 3
+    if ri_light > 140
+      assign ri_heading = '#141414'
+    else
+      assign ri_heading = '#ffffff'
+    endif
+    assign ri_hrgb = ri_heading | color_to_rgb | remove: 'rgb(' | remove: ')'
+    echo '--color-heading: ' | append: ri_heading | append: '; --color-heading-rgb: ' | append: ri_hrgb | append: '; --color-link: ' | append: ri_heading | append: ';'
+  endif
+  if ri_tc < 3
+    if ri_light > 140
+      assign ri_text = '#3a3a3a'
+    else
+      assign ri_text = '#e6e6e6'
+    endif
+    assign ri_trgb = ri_text | color_to_rgb | remove: 'rgb(' | remove: ')'
+    echo ' --color-text: ' | append: ri_text | append: '; --color-text-rgb: ' | append: ri_trgb | append: '; color: ' | append: ri_text | append: ';'
+  endif
+  endif
+-%}

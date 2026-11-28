@@ -161,7 +161,7 @@
   @media (min-width: 1200px) { #shopify-section-{{ sid }} .cdf[data-cdf-width='stretch_width'] { padding-inline: 3rem; } }
 </style>
 
-<section class="cdf color-{{ color_scheme }} gradient" data-cd-root="countdown-flip" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="{{ state }}"{% if request.design_mode %} data-cd-editor{% endif %} data-cdf-width="{{ st.section_width }}" data-cdf-show="{{ st.show_section_on | default: 'all' }}"{% if st.show_highlight %} data-cdf-highlight{% endif %}{% if st.show_separators %} data-cdf-seps{% endif %} style="{{ cdf_vars | strip_newlines }}">
+<section class="cdf color-{{ color_scheme }} gradient" data-cd-root="countdown-flip" data-cd-section="{{ sid }}" data-cd-settings="{{ st | json | escape }}" data-cd-state="{{ state }}"{% if request.design_mode or storelib_in_builder %} data-cd-editor{% endif %} data-cdf-width="{{ st.section_width }}" data-cdf-show="{{ st.show_section_on | default: 'all' }}"{% if st.show_highlight %} data-cdf-highlight{% endif %}{% if st.show_separators %} data-cdf-seps{% endif %} style="{{ cdf_vars | strip_newlines }}">
   <div class="cdf__inner">
     <div class="cdf__header">
       {%- for block in section.blocks -%}

@@ -11,6 +11,7 @@
   assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default-color-scheme'
   assign placeholder = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22%3E%3Crect width=%22400%22 height=%22400%22 fill=%22%23e6e0d5%22/%3E%3Cg fill=%22%23b9b0a2%22%3E%3Ccircle cx=%22170%22 cy=%22170%22 r=%2218%22/%3E%3Cpath d=%22M120 260l56-64 36 38 28-24 56 50z%22/%3E%3C/g%3E%3C/svg%3E'
 -%}
+{%- assign r71_fill = st.panel_color | default: '#f4f1ec' -%}
 <style>
   #shopify-section-{{ sid }} .chs {
     --chs-panel: {{ st.panel_color | default: '#f4f1ec' }};
@@ -84,6 +85,8 @@
     #shopify-section-{{ sid }} .chs__pic { animation: none; opacity: 1; transform: none; }
     #shopify-section-{{ sid }} .chs__btn { transition: none; }
   }
+  /* Round 71: on a dark colour scheme the words over this light fill take a dark ink (readable-ink); a light scheme is unchanged. */
+  #shopify-section-{{ sid }} .chs__panel { {% render 'readable-ink', bg: r71_fill, scheme: st.color_scheme %} }
 </style>
 
 <div class="chs color-{{ color_scheme }}" data-section-id="{{ sid }}">
