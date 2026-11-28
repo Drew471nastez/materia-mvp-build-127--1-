@@ -30,6 +30,7 @@
  * MATERIA_BRIEF_CHARS (about 1,900 tokens) and the knowledge gives way to it.
  */
 import { MATERIA_INSTALL_MIN, materiaInstallTypes } from "@/lib/storelib-ai/materia/install"
+import { inferSiteTemplate, placedSectionTypes, scopeSectionTypes } from "@/lib/storelib-theme/compat/template-sections"
 import {
   catalogueText,
   chooseMateriaTemplate,
@@ -74,6 +75,16 @@ function siteSections(pages: readonly StoredPage[]): string {
 }
 
 /**
+ * Round 71: the install's Materia sections this website is offered: the universal ones, its template's own (the
+ * template the job names, else the one its pages point to) and whatever it already placed; never a retired one.
+ */
+export function offeredOn(own: readonly string[], pages: readonly StoredPage[], template?: string | null): Set<string> {
+  const named = template ? materiaTemplate(template)?.template : undefined
+  const scope = { template: named ?? inferSiteTemplate(pages), placed: placedSectionTypes(pages) }
+  return new Set(scopeSectionTypes(own, scope))
+}
+
+/**
  * The first turn's Materia block for this job, the template it follows (a new website or a full redesign), and
  * whether the install is a Materia site.
  */
@@ -86,7 +97,7 @@ export function materiaBrief(input: { job: AgentJobInput; files: readonly Stored
   const scoped = !!job.edit || job.redesign === "changes"
   if (scoped) {
     if (!install) return { text: "", choice: null, install }
-    const text = [MATERIA_EDIT_RULES, `THIS SITE'S SECTIONS (Materia type [what it does]):\n${siteSections(input.pages)}`, catalogueText({ only: new Set(own), budget: 2_600, detailBudget: 0 })].filter(Boolean).join("\n\n")
+    const text = [MATERIA_EDIT_RULES, `THIS SITE'S SECTIONS (Materia type [what it does]):\n${siteSections(input.pages)}`, catalogueText({ only: offeredOn(own, input.pages, job.options?.template), budget: 2_600, detailBudget: 0 })].filter(Boolean).join("\n\n")
     return { text: text.slice(0, MATERIA_BRIEF_CHARS), choice: null, install }
   }
   const sells = (input.caps?.products ?? []).slice(0, 12).map((p) => p.title).join(" ")
@@ -97,7 +108,8 @@ export function materiaBrief(input: { job: AgentJobInput; files: readonly Stored
   const reference = input.plan ? input.plan.text : templateReferenceText(choice.template, { budget: 2_600, why: choice.matched })
   const how = install ? [imported && !job.redesign ? FROM_TEMPLATE(imported.name) : "", PLACE_ON_MATERIA].filter(Boolean).join("\n") : MODEL_ON_MATERIA
   const used = rules.length + reference.length + how.length + 200
-  const catalogue = catalogueText({ focus: input.plan ? input.plan.focus : referenceFocus(choice.template), ...(install ? { only: new Set(own) } : {}), budget: Math.max(1_500, MATERIA_BRIEF_CHARS - used) })
+  /* Round 71: only this template's own sections and the universal ones (lib/storelib-theme/compat/template-sections.ts). */
+  const catalogue = catalogueText({ focus: input.plan ? input.plan.focus : referenceFocus(choice.template), ...(install ? { only: offeredOn(own, input.pages, imported?.template) } : { template: choice.template.template }), budget: Math.max(1_500, MATERIA_BRIEF_CHARS - used) })
   const text = [rules, how, reference, catalogue].filter(Boolean).join("\n\n")
   return { text: text.slice(0, MATERIA_BRIEF_CHARS), choice, install }
 }

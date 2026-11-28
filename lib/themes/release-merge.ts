@@ -163,6 +163,8 @@ export function mergeSettings(current: unknown, next: NextTheme["settings"], ver
   const curCompat = obj(cur.compat)
   const compat: Record<string, unknown> = { ...curCompat, ...next.compat, release: version }
   if (typeof curCompat.listing === "string") compat.listing = curCompat.listing
+  /* Round 71: the template it was made from (lib/storelib-theme/compat/template-sections.ts), kept like the listing. */
+  if (typeof curCompat.template === "string") compat.template = curCompat.template
   return { ...cur, compat, shopify: { ...obj(next.shopify), ...obj(cur.shopify) } }
 }
 

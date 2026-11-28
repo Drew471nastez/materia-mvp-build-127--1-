@@ -28,6 +28,7 @@ import { CODE_THEME_PACKAGE } from "./marketplace-shared"
 import { composeTemplateFiles, isCodePackageId, templateMenus, templateZipOf } from "./template-packages"
 import { storeImportedTheme, type StoreFailure } from "./imported-theme-store"
 import { readStoreMenus, writeStoreMenus } from "@/lib/website-builder/store-menus-server"
+import { TEMPLATE_SETTINGS_KEY } from "@/lib/storelib-theme/compat/template-sections"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = SupabaseClient<any, any, any>
@@ -162,7 +163,10 @@ export async function installCodeTemplate(
     return { ok: false, status: 500, error: FAILED }
   }
   const converted = opts.blankHome ? { ...theme.theme, pages: homeChromeOnly(theme.theme.pages) } : theme.theme
-  const stored = await (deps.store ?? storeImportedTheme)(admin, who, converted, theme.report, { name: opts.name })
+  /* Round 71: the website remembers its template (compat.template), so Add section and the AI offer that template's own sections and no other's (lib/storelib-theme/compat/template-sections.ts). */
+  const mark = (s: Record<string, unknown>): Record<string, unknown> =>
+    s.compat && typeof s.compat === "object" ? { ...s, compat: { ...(s.compat as Record<string, unknown>), [TEMPLATE_SETTINGS_KEY]: template } } : s
+  const stored = await (deps.store ?? storeImportedTheme)(admin, who, converted, theme.report, { name: opts.name, mark })
   if (stored.ok === false) return stored
   await (deps.menus ?? templateMenusForEmptyStore)(admin, who.creatorId, packageId)
   return { ok: true, installId: stored.installId, name: stored.name, template }

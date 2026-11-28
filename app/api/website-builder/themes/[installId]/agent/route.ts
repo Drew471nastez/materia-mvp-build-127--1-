@@ -21,6 +21,7 @@
  * section (lib/agent-access/protected.ts).
  */
 
+import { placedSectionTypes, scopeSectionTypes, siteSectionScope, type SectionScope } from "@/lib/storelib-theme/compat/template-sections"
 import { BlockInstanceSchema } from "@/lib/website-builder/block-tree-schema"
 import { cleanAgentBody, unreadablePart } from "@/lib/website-builder/agent/request-shape"
 import { THEME_SCHEMA_FILE, builtInSettingsSchemaText, readThemeSettingsSchema } from "@/lib/storelib-theme/theme-config"
@@ -540,6 +541,29 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
          * lib/agent-access/protected.ts, repoMayWrite).
          */
         const importedTheme = isCompatSource(agentSources["layout/theme.storelib"])
+        /*
+          ROUND 71: WHAT THIS WEBSITE IS OFFERED (lib/storelib-theme/compat/template-sections.ts). A Storelib
+          template's own sections only on websites made from that template, a section already placed always, a
+          retired one never: the same as Add section shows. Read only for an imported theme (every template is
+          one); a failed read offers what this page has placed and the universal sections.
+        */
+        const sectionScope: SectionScope = { template: null, placed: placedSectionTypes([{ sections: body.sections }]) }
+        if (importedTheme) {
+          try {
+            const [settingsRead, pagesRead] = await Promise.all([
+              supabase.from("store_theme_settings").select("settings, draft_settings").eq("install_id", installId).maybeSingle(),
+              supabase.from("store_theme_pages").select("sections, draft_sections").eq("install_id", installId),
+            ])
+            const row = (settingsRead.data ?? null) as { settings?: unknown; draft_settings?: unknown } | null
+            const pageRows = ((pagesRead.data ?? []) as { sections?: unknown; draft_sections?: unknown }[]).concat([{ sections: body.sections }])
+            const scope = siteSectionScope({ settings: row?.draft_settings ?? row?.settings, pages: pageRows })
+            sectionScope.template = scope.template
+            sectionScope.placed = scope.placed
+          } catch {
+            /* the universal sections and this page's, as above */
+          }
+        }
+        const offeredSections = (): string[] => scopeSectionTypes([...ADDABLE_SECTIONS, ...customAddableSections(customSectionSchemas(agentSources))], sectionScope)
         const origin = (type: string): SectionOrigin => {
           if (!SECTION_TYPE.test(type)) return "product"
           const path = pathOf(type)
@@ -722,7 +746,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
           selectedId: selected?.id,
           locked: body.lockToSelection === true && !!selected,
           codeFocus: body.codeFocus === true && !!selected,
-          addable: [...ADDABLE_SECTIONS, ...customAddableSections(customSectionSchemas(agentSources))].map((type) => ({ type, name: targetSchemas[type]?.name })),
+          addable: offeredSections().map((type) => ({ type, name: targetSchemas[type]?.name })),
           schema: (type) => {
             const found = targetSchemas[type]
             return found ? { name: found.name, fields: found.fields, blocks: found.blocks } : undefined
@@ -791,7 +815,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
            * beside the theme's thirty, or the assistant can describe it and
            * not put one on the page.
            */
-          addable: [...ADDABLE_SECTIONS, ...customAddableSections(customSectionSchemas(agentSources))],
+          addable: offeredSections(),
           selectedSectionId: selected?.id,
           selected,
           lockToSelection: body.lockToSelection === true && !!selected && body.aim?.kind !== "new" && body.aim?.kind !== "replace",
