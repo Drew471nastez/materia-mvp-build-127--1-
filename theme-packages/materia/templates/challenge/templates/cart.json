@@ -1,4 +1,4 @@
-/* Templates round 68: Letterday's cart page, the funnel template's layout in Letterday's words and colour schemes. */
+/* Templates round 68, round 70: Hold the Line's cart page, the funnel template's layout in its words and dark colour schemes. */
 {
   "sections": {
     "heading": {
@@ -71,7 +71,7 @@
         "faq_3": {
           "type": "faq",
           "settings": {
-            "question": "Writing with a partner?",
+            "question": "Doing it with someone?",
             "answer": "<p>A second place for someone in the same home is half price. Write to us from the contact page.</p>"
           }
         },

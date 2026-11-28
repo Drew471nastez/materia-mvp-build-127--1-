@@ -1,4 +1,4 @@
-/* Templates round 68: Letterday's header: when the next round starts, then the logo, three links and a Join button. */
+/* Templates round 68, round 70: Hold the Line's header: when the next round starts, then Ravi's name, four links and a Join button, on the darkest scheme. */
 {
   "type": "header",
   "name": "t:sections.header.name",
@@ -31,7 +31,7 @@
         "message_1": {
           "type": "message",
           "settings": {
-            "text": "The challenge runs every month. The next round starts on the first Monday.",
+            "text": "Hold the Line runs every month. The next round starts on the first Monday.",
             "text_mobile": "Next round: the first Monday of the month",
             "link": "",
             "open_in_new_tab": false,
@@ -71,12 +71,12 @@
         "menu_custom_font": "assistant_n4",
         "menu_hover_style": "inherit",
         "redirect_to_link": true,
-        "logo_width_mobile": 136,
+        "logo_width_mobile": 124,
         "menu_link_spacing": 30,
-        "menu_mobile_color": "#18201c",
+        "menu_mobile_color": "#f1eee8",
         "show_account_icon": false,
         "action_text_weight": "400",
-        "logo_width_desktop": 172,
+        "logo_width_desktop": 150,
         "show_shopping_cart": false,
         "show_wishlist_icon": false,
         "sticky_header_type": "on-scroll-up",
@@ -106,9 +106,9 @@
         "transparent_text_hover_color": "#1a1a1a",
         "section_margin_bottom_desktop": 0,
         "transparent_bottom_border_color": "#020202",
-        "menu_mobile_background": "#fbf9f5",
+        "menu_mobile_background": "#0c0c0b",
         "menu_font_size": 15,
-        "menu_font_weight": "600"
+        "menu_font_weight": "500"
       },
       "blocks": {
         "pill_glass_1": {

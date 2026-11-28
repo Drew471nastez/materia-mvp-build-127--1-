@@ -845,13 +845,13 @@ export const THEME_SEO: readonly ThemeSeo[] = [
       { q: "How is it different from Digital studio and Sound packs?", a: "Digital studio is a light shop for templates, presets and ebooks. Sound packs is a dark store built around audio previews. LUT shop is built around pictures: before and after sliders, pack covers that show the look, and a section on where the files go in each video editor." },
     ],
   },
-  /* Templates round 68: Challenge funnel, Letterday, a five day challenge sold on a sales page with an opt-in, an order bump, a one time offer and a thank you page. */
+  /* Templates round 68: Challenge funnel, Letterday (round 70: Hold the Line, a Stoic practice course), a five day challenge sold on a sales page with an opt-in, an order bump, a one time offer and a thank you page. */
   {
     slug: "challenge-funnel",
     title: "Five Day Challenge Funnel Template | Storelib",
     description: "A challenge funnel template: a sales page with video and days, a free lesson opt-in, an order step with an order bump, a one time offer and a thank you page.",
     h1: "Five day challenge funnel template",
-    intro: "Challenge funnel sells a paid five day challenge, shown as Letterday's The First Issue, a newsletter challenge. A sales page with a video, the five days and a refund leads to an order step with an order bump, a one time offer and a thank you page, with a free lesson opt-in page beside it.",
+    intro: "Challenge funnel sells a paid five day challenge, shown as Hold the Line, five days of Stoic practice on a dark page. A sales page with a video, the five days and a refund leads to an order step with an order bump, a one time offer and a thank you page, with a free lesson opt-in page beside it.",
     primaryCategory: "courses",
     primaryKeyword: "challenge funnel template",
     secondaryKeywords: ["5 day challenge sales page", "order bump and upsell funnel", "challenge landing page template"],

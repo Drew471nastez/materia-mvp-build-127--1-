@@ -1770,6 +1770,8 @@ const SUITES = [
   "tests/library-thumbs-r69.test.ts",
   /* Round 68, two new templates: Coldframe, a LUT and video editing asset shop (lutshop), and Letterday, a five day challenge funnel (challenge) with an opt-in, an order bump, a one time offer and a thank you page; every colour from the theme's schemes, real credited photographs, no countdowns or income claims. Measured by scripts/check-theme-templates-new-r68.mjs. */
   "tests/theme-templates-new-r68.test.ts",
+  /* Round 70, worker s1: Before/After Slider 2 sweeps its divider once when the page opens (Coldframe), Say It Plainly in Fraunces with a rendered paperback and e-reader, and the challenge funnel as Hold the Line, a dark Stoic practice course. Measured by scripts/check-ba-intro-r70.mjs. */
+  "tests/templates-r70.test.ts",
 ]
 
 /**

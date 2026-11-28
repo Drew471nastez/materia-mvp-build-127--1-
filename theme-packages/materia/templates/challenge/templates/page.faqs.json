@@ -1,4 +1,4 @@
-/* Templates round 68: Letterday's questions page and a last call. */
+/* Round 70: questions about Hold the Line, five days of Stoic practice. */
 {
   "sections": {
     "heading": {
@@ -19,7 +19,7 @@
         "description_2": {
           "type": "description",
           "settings": {
-            "description": "<p>About the five days, the tools, the group and refunds. Something else? Write from the contact page.</p>"
+            "description": "<p>About the five days, the reading, the group and refunds. Something else? Write from the contact page.</p>"
           }
         }
       },
@@ -60,21 +60,21 @@
           "type": "faq_item",
           "settings": {
             "question": "How much time does it take?",
-            "answer": "<p>About fifteen minutes a day for five days: a short video and one task. Day four, writing the first issue, takes most people forty minutes.</p>"
+            "answer": "<p>About fifteen minutes a day for five days: a short video in the morning and one written exercise. The evening review on day five takes five minutes, and you can keep doing it for years.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Do I need a newsletter tool already?",
-            "answer": "<p>No. Day two shows how to set up a free account on the tool you choose, and the lessons work with any of them.</p>"
+            "question": "Do I need to have read the Stoics?",
+            "answer": "<p>No. Every lesson starts from one short passage by Epictetus, Seneca or Marcus Aurelius, read aloud and explained in plain words. You need a notebook and a pen.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "What if I have nobody to send it to yet?",
-            "answer": "<p>That is most people on day one. Day five is about your first readers: who to ask, and the message to send them.</p>"
+            "question": "Is this religion or therapy?",
+            "answer": "<p>Neither. It is a set of old, practical exercises for paying attention to what you can change and letting go of what you cannot. If you are going through something serious, please talk to a doctor or a counsellor as well.</p>"
           }
         },
         "faq_item_4": {
@@ -88,28 +88,28 @@
           "type": "faq_item",
           "settings": {
             "question": "Is it live?",
-            "answer": "<p>The lessons are recorded, so you watch them when it suits you. Elise answers questions in the group every weekday during the round.</p>"
+            "answer": "<p>The lessons are recorded, so you watch them when it suits you. Ravi answers questions in the group every weekday during the round.</p>"
           }
         },
         "faq_item_6": {
           "type": "faq_item",
           "settings": {
             "question": "What if it is not for me?",
-            "answer": "<p>Do the five days. If you did not send your first issue, or it was not worth the money, email within 14 days and you get a full refund.</p>"
+            "answer": "<p>Do the five days. If it was not worth the money, email within 14 days and you get a full refund.</p>"
           }
         },
         "faq_item_7": {
           "type": "faq_item",
           "settings": {
-            "question": "Can I do it with a team?",
-            "answer": "<p>Yes. Each person who writes needs a place, and the second place is half price. Write from the contact page.</p>"
+            "question": "Can I do it with someone?",
+            "answer": "<p>Yes. Each person needs a place, and the second place for someone in the same home is half price. Write from the contact page.</p>"
           }
         },
         "faq_item_8": {
           "type": "faq_item",
           "settings": {
             "question": "Do I keep the lessons?",
-            "answer": "<p>Yes. The lessons, templates and bonuses are yours to keep after the round ends.</p>"
+            "answer": "<p>Yes. The lessons, the workbook and the bonuses are yours to keep after the round ends.</p>"
           }
         }
       },
@@ -153,7 +153,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "Send your first issue this Friday",
+            "text": "Start on Monday. Hold the line by Friday.",
             "size_d": 44,
             "size_m": 32
           }
@@ -161,13 +161,13 @@
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "Five days, fifteen minutes a day, and a refund if you do not send it."
+            "text": "Five days, fifteen minutes a day, and a refund if it was not worth it."
           }
         },
         "button": {
           "type": "button",
           "settings": {
-            "label": "Join the challenge for $29",
+            "label": "Join Hold the Line for $29",
             "link": "/#shopify-section-offer",
             "use_theme_button": true,
             "radius": 8,

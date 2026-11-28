@@ -1,4 +1,4 @@
-/* Templates round 25: an ebook site (Windowsill) with the book on its own dark hero. Round 26: Sit, Stay, Settle, a puppy training ebook. Round 28: Known For It, a LinkedIn playbook. Round 30: Say It Plainly, a copywriting handbook by Hanna Reyes (a sample author), in ink, paper and editor's red, set in Libre Baskerville and Helvetica (round 67: Manrope at 800 for headings and the logo, Manrope for text, so the book no longer shares the serif the other templates use), with a typographic cover drawn for the template (a struck out word) and one Unsplash session of the author: the book on a dark hero, a promise, who it is for, why now and who it is not for beside three open spreads, early reader quotes, what is inside, who it is for, the author, the numbers and questions. Round 68: a bold black and white typographic cover (SAY IT PLAINLY. set to the full measure, a before and after line), the paperback drawn in 3D with its spine and shadow, a logo with a speech mark that ends in a full stop, a shorter heading in Manrope 800, and straight edges in place of the waves. */
+/* Templates round 25: an ebook site (Windowsill) with the book on its own dark hero. Round 26: Sit, Stay, Settle, a puppy training ebook. Round 28: Known For It, a LinkedIn playbook. Round 30: Say It Plainly, a copywriting handbook by Hanna Reyes (a sample author), in ink, paper and editor's red, set in Libre Baskerville and Helvetica (round 67: Manrope at 800 for headings and the logo, Manrope for text, so the book no longer shares the serif the other templates use), with a typographic cover drawn for the template (a struck out word) and one Unsplash session of the author: the book on a dark hero, a promise, who it is for, why now and who it is not for beside three open spreads, early reader quotes, what is inside, who it is for, the author, the numbers and questions. Round 68: a bold black and white typographic cover (SAY IT PLAINLY. set to the full measure, a before and after line), the paperback drawn in 3D with its spine and shadow, a logo with a speech mark that ends in a full stop, a shorter heading in Manrope 800, and straight edges in place of the waves. Round 70: headings in Fraunces (a soft display serif with optical sizes) and text in Schibsted Grotesk (a newspaper sans), a cover typeset in both, and the paperback and an e-reader showing the ebook rendered as one product photograph (scripts/theme-templates/draw-r70); the hero says "Plain words sell." with the formats under the button. */
 {
   "sections": {
     "hero": {
@@ -7,22 +7,22 @@
         "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
         "section_width": "full_width",
         "image_position": "left",
-        "media_width": 44,
-        "media_height": 600,
+        "media_width": 50,
+        "media_height": 620,
         "media_fit": "contain",
         "media_radius": 0,
         "media_radius_mobile": 0,
         "body_bg_image": "shopify://shop_images/authorbook-book.webp",
-        "image_alt": "Say It Plainly by Hanna Reyes, the paperback, with a bold black and white cover",
+        "image_alt": "Say It Plainly by Hanna Reyes: the paperback and the ebook open on an e-reader",
         "content_align_desktop": "left",
         "content_align_mobile": "left",
-        "content_gap": 26,
+        "content_gap": 22,
         "padding_top": 72,
         "padding_bottom": 40,
         "section_padding_x": 64,
-        "section_gap": 56,
+        "section_gap": 40,
         "image_position_mobile": "top",
-        "media_height_mobile": 380,
+        "media_height_mobile": 360,
         "padding_top_mobile": 28,
         "padding_bottom_mobile": 24,
         "section_padding_x_mobile": 20,
@@ -33,14 +33,14 @@
         "section_heading_1": {
           "type": "section_heading",
           "settings": {
-            "heading_text": "Write words people read to the end",
+            "heading_text": "Plain words sell.",
             "enable_custom_style": true,
-            "heading_font_size": 66,
-            "heading_font_size_mobile": 40,
-            "heading_weight": "800",
+            "heading_font_size": 92,
+            "heading_font_size_mobile": 56,
+            "heading_weight": "500",
             "text_case": "none",
-            "line_height": 1.02,
-            "letter_spacing": -2
+            "line_height": 0.98,
+            "letter_spacing": -3
           }
         },
         "section_para_2": {
@@ -50,7 +50,7 @@
             "enable_custom_style": true,
             "p_font_size": 19,
             "p_font_size_mobile": 17,
-            "line_height": 1.6
+            "line_height": 1.55
           }
         },
         "button_3": {
@@ -61,12 +61,24 @@
             "use_theme_button": true,
             "padding_top": 8
           }
+        },
+        "section_para_4": {
+          "type": "section_para",
+          "settings": {
+            "p_text": "Ebook in PDF and EPUB, for any e-reader, tablet or laptop.",
+            "enable_custom_style": true,
+            "p_font_size": 14,
+            "p_font_size_mobile": 14,
+            "line_height": 1.5,
+            "padding_top": 2
+          }
         }
       },
       "block_order": [
         "section_heading_1",
         "section_para_2",
-        "button_3"
+        "button_3",
+        "section_para_4"
       ]
     },
     "promise": {
@@ -80,8 +92,8 @@
         "title_font_size_desktop": 46,
         "subtitle_font_size_desktop": 46,
         "subheading_font_size_desktop": 18,
-        "title_font_weight": "800",
-        "subtitle_font_weight": "700",
+        "title_font_weight": "500",
+        "subtitle_font_weight": "500",
         "enable_custom_style": true,
         "subtitle_text_color": "#c8372d",
         "title_subheading_gap_desktop": 24,

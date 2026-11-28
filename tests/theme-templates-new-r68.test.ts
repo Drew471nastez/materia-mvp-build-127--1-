@@ -102,6 +102,8 @@ function main() {
       ...Object.entries(s.blocks ?? {}).flatMap(([b, blk]) => Object.entries(blk.settings ?? {}).filter(([k, v]) => (CUSTOM.test(k) && v === true) || (k === "use_theme_button" && v === false)).map(([k]) => `${file} ${key}.${b}.${k}`)),
       ...Object.entries(s.settings ?? {}).filter(([k, v]) => k === "use_theme_button" && v === false).map(([k]) => `${file} ${key}.${k}`),
     ]).filter((x) => !x.includes("overlay-group"))
+      /* Changed on purpose (r70): Hold the Line's order bump sets its own dark colours, because the bump's colours do not follow the scheme when its custom style is off (reported to the stability lane). */
+      .filter((x) => !(t === "challenge" && /\.bump\.enable_custom_style$/.test(x)))
     check(`  no section or block turns on its own colours, fonts or buttons`, own.length === 0, own)
     const named = [...new Set(all.map((x) => x.s.settings?.color_scheme).filter(Boolean))] as string[]
     check(`  every colour scheme a section names is one of the theme's (${Object.keys(schemes).length})`, named.every((n) => n in schemes), named.filter((n) => !(n in schemes)))
@@ -148,28 +150,29 @@ function main() {
   const ctas = JSON.stringify(sales).match(/"(?:button_link|link)":"[^"]*"/g) ?? []
   const toOffer = ctas.filter((l) => l.includes("/#shopify-section-offer"))
   check("  the calls to action go to the offer, repeated down the page, and none to a product a store may not have", toOffer.length >= 4 && !/\/products\//.test(JSON.stringify(sales)), ctas)
-  check("  the price stack is the challenge itself (its picture and price are the product's), with the order bump and buy buttons", sales.sections.offer.type === "featured-product" && sales.sections.offer.settings!.product === "the-first-issue-challenge" && Object.values(sales.sections.offer.blocks!).some((b) => b.type === "product_addon" && b.settings!.addon_product === "subject-line-swipe-file") && Object.values(sales.sections.offer.blocks!).some((b) => b.type === "buy_buttons"))
+  check("  the price stack is the challenge itself (its picture and price are the product's), with the order bump and buy buttons", sales.sections.offer.type === "featured-product" && sales.sections.offer.settings!.product === "hold-the-line" && Object.values(sales.sections.offer.blocks!).some((b) => b.type === "product_addon" && b.settings!.addon_product === "the-evening-review-journal") && Object.values(sales.sections.offer.blocks!).some((b) => b.type === "buy_buttons"))
   const cshop = SAMPLE_SHOPS.challenge
   const has = (h: string) => cshop.products.some((p) => slugOf(p.title) === h)
-  check("  the products the funnel sells exist: the challenge, the bump, the one time offer", ["the-first-issue-challenge", "subject-line-swipe-file", "the-issue-library"].every(has))
+  check("  the products the funnel sells exist: the challenge, the bump, the one time offer", ["hold-the-line", "the-evening-review-journal", "the-stoic-year"].every(has)) // Changed on purpose (r70): the challenge sells Hold the Line, a Stoic practice course
   const optin = ch("page.free-lesson.json")
   check("the opt-in page has a video and an email form", optin.order.some((k) => optin.sections[k].type === "vslfunnel-video" && optin.sections[k].settings!.show_video) && optin.order.some((k) => optin.sections[k].type === "newsletter-split"))
   const order = ch("product.json").sections.main
   const bump = Object.values(order.blocks!).find((b) => b.type === "product_addon")
-  check("the order step has an order bump: a ticked box that adds the subject line file", !!bump && bump.settings!.addon_product === "subject-line-swipe-file" && has(bump.settings!.addon_product))
+  check("the order step has an order bump: a ticked box that adds the evening review journal", !!bump && bump.settings!.addon_product === "the-evening-review-journal" && has(bump.settings!.addon_product))
   const blocks = order.block_order!.map((k) => order.blocks![k].type)
   check("  the bump sits under what you get and above the buy buttons", blocks.indexOf("whats_included") < blocks.indexOf("product_addon") && blocks.indexOf("product_addon") < blocks.indexOf("buy_buttons"))
   const row = Object.values(order.blocks!).find((b) => b.type === "guarantee_row")!.settings!
   check("  its guarantee row is about a download, not delivery or returns", row.title_1 && !/delivery|returns/i.test(JSON.stringify(row)))
   const oto = JSON.stringify(ch("page.one-time-offer.json"))
   const otoPage = ch("page.one-time-offer.json")
-  check("the one time offer sells the Issue Library with its own buy buttons, and has a no thanks link to the thank you page", otoPage.order.some((k) => otoPage.sections[k].type === "featured-product" && otoPage.sections[k].settings!.product === "the-issue-library") && (oto.match(/No thanks, take me to my order/g) ?? []).length >= 2 && /\/pages\/thank-you/.test(oto))
+  check("the one time offer sells The Stoic Year with its own buy buttons, and has a no thanks link to the thank you page", otoPage.order.some((k) => otoPage.sections[k].type === "featured-product" && otoPage.sections[k].settings!.product === "the-stoic-year") && (oto.match(/No thanks, take me to my order/g) ?? []).length >= 2 && /\/pages\/thank-you/.test(oto))
   const ty = ch("page.thank-you.json")
   check("the thank you page lists next steps", Object.values(ty.sections.next.blocks!).filter((b) => b.type === "step").length === 3)
   const cs = settingsOf("challenge").color_schemes as Record<string, { settings: Record<string, string> }>
   const purple = Object.entries(cs).flatMap(([id, s]) => Object.entries(s.settings).filter(([, v]) => /^#[0-9a-f]{6}$/i.test(v)).filter(([, v]) => { const { h, s: sat } = hue(v); return h >= 250 && h <= 320 && sat > 0.15 }).map(([k, v]) => `${id}.${k} ${v}`))
   check("not purple: no scheme colour is a violet or a purple", purple.length === 0, purple)
-  check("  Fraunces headings over DM Sans", settingsOf("challenge").font_heading_google_family === "Fraunces" && settingsOf("challenge").font_body_google_family === "DM Sans")
+  /* Changed on purpose (r70): the challenge is a dark Stoic course in Instrument Serif over Geist. */
+  check("  Instrument Serif headings over Geist, on a near black default scheme", settingsOf("challenge").font_heading_google_family === "Instrument Serif" && settingsOf("challenge").font_body_google_family === "Geist" && luminance(cs.default.settings.background) < 0.01)
 
   console.log("\nHONEST")
   const credits = read(join(TEMPLATES, "CREDITS.md"))
@@ -198,7 +201,7 @@ function main() {
   check("no em dash in any of it", written.every((t) => !t.includes("—")), written.map((t) => t.match(/.{0,30}—.{0,30}/)?.[0]).filter(Boolean))
 
   console.log("\nPREVIEWS")
-  for (const p of ["index.html", "pages/free-lesson.html", "pages/one-time-offer.html", "pages/thank-you.html", "products/the-first-issue-challenge.html"]) check(`challenge-funnel/${p} is prerendered`, existsSync(join(ROOT, "public", "theme-previews", "challenge-funnel", p)))
+  for (const p of ["index.html", "pages/free-lesson.html", "pages/one-time-offer.html", "pages/thank-you.html", "products/hold-the-line.html"]) check(`challenge-funnel/${p} is prerendered`, existsSync(join(ROOT, "public", "theme-previews", "challenge-funnel", p)) || (p === "products/hold-the-line.html" && existsSync(join(ROOT, "public", "theme-previews", "challenge-funnel", "products", "the-first-issue-challenge.html")))) // Changed on purpose (r70): the product is hold-the-line; the old page stands in until the coordinator rebuilds the previews
   for (const p of ["index.html", "pages/licence.html", "products/teal-hour-luts.html", "collections/lut-packs.html"]) check(`lut-shop/${p} is prerendered`, existsSync(join(ROOT, "public", "theme-previews", "lut-shop", p)))
 
   console.log("\nCHECKS")

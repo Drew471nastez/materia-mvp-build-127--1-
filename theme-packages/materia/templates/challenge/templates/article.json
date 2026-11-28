@@ -1,4 +1,4 @@
-/* Templates round 68: Letterday's article page, the funnel template's layout in Letterday's words and colour schemes. */
+/* Templates round 68, round 70: Hold the Line's article page, the funnel template's layout in its words and dark colour schemes. */
 {
   "sections": {
     "main": {
@@ -122,7 +122,7 @@
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>A twelve minute lesson on picking what your newsletter is about, with a one page worksheet.</p>"
+            "text": "<p>A twelve minute lesson on the one question the Stoics asked first: is this up to me? With a one page worksheet.</p>"
           }
         }
       },

@@ -1,4 +1,4 @@
-/* Templates round 68: Letterday's order step on the theme's own product page: step one of two, the challenge with its price and what you get, an order bump (the subject line file, ticked to add), buy now, the refund, a reader's quote and payment badges, then the questions people ask before paying. */
+/* Round 70: the order step of Hold the Line, with The Evening Review Journal as the order bump. */
 {
   "sections": {
     "main": {
@@ -57,14 +57,14 @@
           "type": "text",
           "settings": {
             "heading": "",
-            "content": "<p>Five lessons, the templates, the group and three bonuses. The next round starts on the first Monday and lesson one arrives the moment you pay.</p>"
+            "content": "<p>Five lessons, the workbook, the group and three bonuses. The next round starts on the first Monday and lesson one arrives the moment you pay.</p>"
           }
         },
         "included": {
           "type": "whats_included",
           "settings": {
             "heading": "What you get",
-            "items": "Five video lessons, about fifteen minutes each\nThe welcome email and first issue templates\nThe group, with Elise answering every weekday\nThree bonuses: checklist, subject lines, calendar\nA refund within 14 days if it was not worth it",
+            "items": "Five video lessons, about fifteen minutes each\nThe workbook: five exercises and the evening review\nThe group, with Ravi answering every weekday\nThree bonuses: passages, review card, mornings\nA refund within 14 days if it was not worth it",
             "two_columns": false,
             "boxed": true
           }
@@ -73,7 +73,7 @@
           "type": "product_addon",
           "settings": {
             "enable_variant_selector": false,
-            "addon_product": "subject-line-swipe-file",
+            "addon_product": "the-evening-review-journal",
             "section_width_d": 640,
             "section_width_m": 680,
             "image_size": 64,
@@ -87,7 +87,20 @@
             "pad_right_m": 12,
             "margin_top_d": 16,
             "margin_bottom_d": 16,
-            "text_size": 16
+            "text_size": 16,
+            "enable_custom_style": true,
+            "bg_color": "#171715",
+            "border_color": "#2b2a27",
+            "active_border_color": "#c9b48f",
+            "active_border_width": 1,
+            "text_color": "#f1eee8",
+            "price_color": "#c9b48f",
+            "compare_color": "#8a867e",
+            "chk_bg": "#0b0b0a",
+            "chk_bg_checked": "#c9b48f",
+            "chk_check_color": "#0b0b0a",
+            "border_radius": 12,
+            "image_radius": 6
           }
         },
         "buy": {
@@ -113,9 +126,9 @@
             "text_1": "The moment you pay",
             "icon_2": "return",
             "title_2": "14 day refund",
-            "text_2": "If you do not send it",
+            "text_2": "If it was not worth it",
             "icon_3": "chat",
-            "title_3": "Elise in the group",
+            "title_3": "Ravi in the group",
             "text_3": "Every weekday",
             "spacing_top": 12,
             "spacing_bottom": 4
@@ -124,7 +137,7 @@
         "quote": {
           "type": "quote_card",
           "settings": {
-            "quote": "<p>Day four I sent issue one to 38 people, and three of them replied that afternoon.</p>",
+            "quote": "<p>I did the evening review on day five and have not missed a night since.</p>",
             "author": "Priya Nair",
             "detail": "Runs a pottery studio",
             "avatar": "shopify://shop_images/challenge-reader-1.webp",
@@ -192,21 +205,21 @@
           "type": "faq_item",
           "settings": {
             "question": "How much time does it take?",
-            "answer": "<p>About fifteen minutes a day for five days: a short video and one task. Day four, writing the first issue, takes most people forty minutes.</p>"
+            "answer": "<p>About fifteen minutes a day for five days: a short video in the morning and one written exercise. The evening review on day five takes five minutes, and you can keep doing it for years.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Do I need a newsletter tool already?",
-            "answer": "<p>No. Day two shows how to set up a free account on the tool you choose, and the lessons work with any of them.</p>"
+            "question": "Do I need to have read the Stoics?",
+            "answer": "<p>No. Every lesson starts from one short passage by Epictetus, Seneca or Marcus Aurelius, read aloud and explained in plain words. You need a notebook and a pen.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "What if I have nobody to send it to yet?",
-            "answer": "<p>That is most people on day one. Day five is about your first readers: who to ask, and the message to send them.</p>"
+            "question": "Is this religion or therapy?",
+            "answer": "<p>Neither. It is a set of old, practical exercises for paying attention to what you can change and letting go of what you cannot. If you are going through something serious, please talk to a doctor or a counsellor as well.</p>"
           }
         },
         "faq_item_4": {
@@ -220,7 +233,7 @@
           "type": "faq_item",
           "settings": {
             "question": "What if it is not for me?",
-            "answer": "<p>Do the five days. If you did not send your first issue, or it was not worth the money, email within 14 days and you get a full refund.</p>"
+            "answer": "<p>Do the five days. If it was not worth the money, email within 14 days and you get a full refund.</p>"
           }
         }
       },

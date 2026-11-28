@@ -16,7 +16,7 @@
      and End. Its position survives a server redraw of the section. */
 (() => {
   if (window.MateriaBeforeAfterMedia) return;
-  const roots = new Map(), memory = new Map();
+  const roots = new Map(), memory = new Map(), played = new Set();
   const parse = v => { try { return JSON.parse(v || '{}') || {}; } catch (_) { return {}; } };
   const bool = v => v === true || v === 'true';
   const num = (v, d = 0) => v !== '' && v != null && Number.isFinite(+v) ? +v : d;
@@ -138,6 +138,52 @@
     };
     if (now) { cancelAnimationFrame(state.posFrame); apply(); } else if (!state.posFrame) state.posFrame = requestAnimationFrame(apply);
   }
+  /* The opening sweep (round 70, data-bam-intro="true", the section's
+     "Sweep the divider when the page opens"): once per section per page
+     view, when at least half the picture is in view, both pictures are
+     decoded and the page has a quiet moment, the divider eases most of the way to one side, across to the
+     other and back to where it started. It is one Web Animation of the
+     registered --bam-pos on the slider (media-ba-compare-style), the value
+     the before layer's clip-path and the handle's transform both read, so
+     the two stay on the same frame and nothing is laid out. A pointer or a
+     key on the slider stops it where it is (read back from the animated
+     value) and the drag carries on from there; visitors who reduce motion,
+     and browsers that cannot animate a registered property, never see it. */
+  const SINE = 'cubic-bezier(.37, 0, .63, 1)';
+  function stopIntro(state) {
+    const run = state.intro;
+    if (!run) return;
+    state.intro = null;
+    run.io?.disconnect(); clearTimeout(run.wait);
+    if (run.anims.length && run.anims[0].playState === 'running' && state.box) {
+      const now = parseFloat(getComputedStyle(state.box).getPropertyValue('--bam-pos'));
+      if (Number.isFinite(now)) { state.pos = clamp(now); position(state, true); }
+    }
+    for (const a of run.anims) a.cancel();
+    state.box?.classList.remove('is-intro');
+  }
+  function intro(state, key) {
+    const box = state.box;
+    if (!box || box.dataset.bamIntro !== 'true' || state.intro || played.has(key)) return;
+    if (!window.IntersectionObserver || !box.animate || !window.CSSPropertyRule || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const run = state.intro = {wait: 0, io: null, anims: []};
+    const decoded = () => Promise.all([...box.querySelectorAll('img')].map(img => img.decode ? img.decode().catch(() => {}) : null));
+    run.io = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting && e.intersectionRatio >= .5)) return;
+      run.io.disconnect(); run.io = null;
+      decoded().then(() => { if (state.intro === run) run.wait = setTimeout(() => window.requestIdleCallback ? requestIdleCallback(go, {timeout: 1200}) : go(), 280); });
+    }, {threshold: [0, .5]});
+    run.io.observe(box);
+    function go() {
+      if (state.intro !== run || !box.isConnected) return;
+      played.add(key);
+      box.classList.add('is-intro');
+      const home = state.pos, far = home <= 50 ? 86 : 14, near = 100 - far, stops = [[home, 0], [far, 700 / 2700], [near, 1850 / 2700], [home, 1]];
+      const frames = f => stops.map(([p, offset]) => ({offset, easing: SINE, ...f(p)}));
+      run.anims = [box.animate(frames(p => ({'--bam-pos': p + '%'})), {duration: 2700})];
+      run.anims[0].onfinish = () => { if (state.intro === run) stopIntro(state); };
+    }
+  }
   function move(state, pos, now) {
     state.pos = Math.round(clamp(pos) * 10) / 10;
     memory.set(state.id, {pos: state.pos, start: state.start});
@@ -145,6 +191,7 @@
   }
   function startAt(state, start, now) {
     if (state.start === start) return;
+    stopIntro(state);
     state.start = start;
     move(state, start, now);
   }
@@ -155,6 +202,7 @@
     let rect = null, pointer = null;
     const at = x => rect && rect.width ? (x - rect.left) / rect.width * 100 : state.pos;
     on(box, 'pointerdown', e => {
+      stopIntro(state);
       if (e.button > 0 || pointer != null) return;
       rect = box.getBoundingClientRect();
       pointer = e.pointerId;
@@ -169,6 +217,7 @@
     on(box, 'pointerup', end); on(box, 'pointercancel', end); on(box, 'lostpointercapture', end);
     on(box, 'dragstart', e => e.preventDefault());
     on(handle, 'keydown', e => {
+      stopIntro(state);
       const step = e.shiftKey ? 10 : 1, rtl = getComputedStyle(box).direction === 'rtl' ? -1 : 1;
       const by = {ArrowLeft: -step * rtl, ArrowDown: -step, ArrowRight: step * rtl, ArrowUp: step, PageDown: -10, PageUp: 10}[e.key];
       let next;
@@ -299,7 +348,16 @@
     };
     for (const k in vars) put(state, root, k, vars[k]);
     data(root, 'show', s.show_section_on || 'all'); data(root, 'position', s.image_position || 'left'); data(root, 'labels', bool(s.show_labels));
-    if (state.box) { icon(root, state, state.box.querySelector('.bam-compare__knob'), s.handle_icon || 'arrows'); startAt(state, clamp(num(s.start_position, 50)), true); }
+    if (state.box) {
+      icon(root, state, state.box.querySelector('.bam-compare__knob'), s.handle_icon || 'arrows'); startAt(state, clamp(num(s.start_position, 50)), true);
+      /* Switching the sweep on in the editor plays it once more to show it; a redraw never replays it. */
+      const sweep = bool(s.intro_reveal) ? 'true' : 'false';
+      if (state.box.dataset.bamIntro !== sweep) {
+        const was = state.box.dataset.bamIntro === 'true';
+        data(state.box, 'bamIntro', sweep);
+        if (sweep === 'false') stopIntro(state); else if (!was && !state.seeding) { played.delete(state.id || root); requestAnimationFrame(() => intro(state, state.id || root)); }
+      }
+    }
     for (let [el, b] of blocks(root, state)) {
       const type = el.dataset.bamType, own = bool(b.enable_custom_style), bc = (v, f) => col(own, v, f), bf = bool(b.enable_custom_fonts);
       if (type === 'slider') {
@@ -353,9 +411,10 @@
     }
     paint(root, state);
     state.seeding = false;
+    intro(state, id || root);
   }
   function scan() {
-    for (const [root, state] of roots) if (!root.isConnected) { state.abort.abort(); cancelAnimationFrame(state.frame); cancelAnimationFrame(state.posFrame); roots.delete(root); }
+    for (const [root, state] of roots) if (!root.isConnected) { stopIntro(state); state.abort.abort(); cancelAnimationFrame(state.frame); cancelAnimationFrame(state.posFrame); roots.delete(root); }
     for (const root of document.querySelectorAll('[data-bam-root]')) { if (roots.has(root)) roots.get(root).schedule(); else init(root); }
   }
   document.addEventListener('storelib:settings-change', e => {

@@ -1,4 +1,4 @@
-/* Templates round 68: Letterday's about page: the host's story, how a round runs, past writers and a last call. */
+/* Round 70: Ravi Anand, the teacher of Hold the Line (made up for this template): his Tuesday reading group, how a round runs, past students and the next round. */
 {
   "sections": {
     "story": {
@@ -13,7 +13,7 @@
         "content_gap": 18,
         "media_type": "image",
         "image": "shopify://shop_images/challenge-host.webp",
-        "image_alt": "Elise Mora at her desk, looking up from her laptop",
+        "image_alt": "Ravi Anand teaching on a dark stage, mid sentence",
         "aspect_w": 4,
         "aspect_h": 5,
         "image_fit": "cover",
@@ -35,13 +35,13 @@
         "eyebrow": {
           "type": "eyebrow",
           "settings": {
-            "text": "About Letterday"
+            "text": "About Ravi"
           }
         },
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "Six years of Thursday letters",
+            "text": "Nine years of Tuesday evenings",
             "tag": "h2",
             "size_desktop": 42,
             "size_mobile": 30
@@ -50,7 +50,7 @@
         "text": {
           "type": "subheading",
           "settings": {
-            "text": "<p>I am Elise Mora. I write a weekly letter for people who run small shops, and I have sent it every Thursday for six years. Before that I wrote newsletters for other people's businesses: bakeries, a bike shop, two potters and a music teacher.</p><p>Every one of them had put it off for months. Not because writing was hard, but because starting meant a dozen decisions at once. The First Issue breaks those decisions into five days.</p>"
+            "text": "<p>I am Ravi Anand. For nine years I have run a Stoic reading group every Tuesday evening, first in a library back room with six chairs and now online. We read one short passage, talk about where it shows up in our week, and try it.</p><p>The people who came were not looking for a philosophy degree. They wanted to be less rattled by their job, their family and the news. Hold the Line is the five exercises they found most useful, in the order that works.</p>"
           }
         },
         "button": {
@@ -81,7 +81,7 @@
         "content_gap": 18,
         "media_type": "image",
         "image": "shopify://shop_images/challenge-host-wide.webp",
-        "image_alt": "Elise at her desk, typing on a laptop beside an open notebook",
+        "image_alt": "Ravi Anand on stage, explaining a passage with both hands",
         "aspect_w": 4,
         "aspect_h": 3,
         "image_fit": "cover",
@@ -103,7 +103,7 @@
         "eyebrow": {
           "type": "eyebrow",
           "settings": {
-            "text": "How I run it"
+            "text": "How I teach it"
           }
         },
         "heading": {
@@ -118,7 +118,7 @@
         "text": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Each round starts on the first Monday of the month. I am in the group every weekday to answer questions, and I read every first issue people share.</p>"
+            "text": "<p>Each round starts on the first Monday of the month. I am in the group every weekday to answer questions, and I read every evening review people choose to share.</p>"
           }
         },
         "button": {
@@ -176,20 +176,20 @@
           "type": "heading",
           "settings": {
             "enabled": true,
-            "text": "What past writers say"
+            "text": "What past students say"
           }
         },
         "subheading_1": {
           "type": "subheading",
           "settings": {
             "enabled": true,
-            "text": "<p>Sample quotes in the layout this section shows. Replace them with your own readers' words.</p>"
+            "text": "<p>Sample quotes in the layout this section shows. Replace them with your own students' words.</p>"
           }
         },
         "testimonial_1": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>I had put off the newsletter for two years. Day four I sent issue one to 38 people, and three of them replied that afternoon.</p>",
+            "quote": "<p>I did the evening review on day five and have not missed a night since. My temper has a lot less to say.</p>",
             "rating": 5,
             "name": "Priya Nair",
             "role": "Runs a pottery studio",
@@ -199,7 +199,7 @@
         "testimonial_2": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>The welcome email template alone was worth it. I stopped trying to sound like a magazine and wrote like I talk at the shop.</p>",
+            "quote": "<p>Day two sounded grim on paper. Rehearsing the bad meeting meant I walked into the real one calm.</p>",
             "rating": 5,
             "name": "Tom Becker",
             "role": "Bike mechanic",
@@ -209,17 +209,17 @@
         "testimonial_3": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>Fifteen minutes a day was honest. I did every day on my lunch break and had a schedule I could keep by Friday.</p>",
+            "quote": "<p>Fifteen minutes a day was honest. I did every lesson on my lunch break and kept the notebook after.</p>",
             "rating": 5,
             "name": "Hannah Cole",
-            "role": "Illustrator",
+            "role": "",
             "avatar": "shopify://shop_images/challenge-reader-3.webp"
           }
         },
         "testimonial_4": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>I expected tips. It was a checklist with a deadline, which is what I needed. My list is small and it is mine.</p>",
+            "quote": "<p>I expected quotes on a sunset. It was five exercises and a deadline, which is what I needed.</p>",
             "rating": 5,
             "name": "Marcus Lee",
             "role": "Personal trainer",
@@ -229,7 +229,7 @@
         "testimonial_5": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>Elise answered my day two question in the group within the hour. The subject line file is on my desk.</p>",
+            "quote": "<p>Ravi answered my question about day four in the group within the hour. The difficult person was my brother.</p>",
             "rating": 5,
             "name": "Sofia Ruiz",
             "role": "Bakery owner",
@@ -239,7 +239,7 @@
         "testimonial_6": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>The challenge made me pick one day of the week and stick to it. Twelve issues later I still send on Thursday.</p>",
+            "quote": "<p>Sorting things into mine and not mine sounds simple. It took me two days to stop arguing with the traffic.</p>",
             "rating": 5,
             "name": "Jonah Price",
             "role": "Podcast host",
@@ -288,7 +288,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "Send your first issue this Friday",
+            "text": "Start on Monday. Hold the line by Friday.",
             "size_d": 44,
             "size_m": 32
           }
@@ -296,13 +296,13 @@
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "Five days, fifteen minutes a day, and a refund if you do not send it."
+            "text": "Five days, fifteen minutes a day, and a refund if it was not worth it."
           }
         },
         "button": {
           "type": "button",
           "settings": {
-            "label": "Join the challenge for $29",
+            "label": "Join Hold the Line for $29",
             "link": "/#shopify-section-offer",
             "use_theme_button": true,
             "radius": 8,

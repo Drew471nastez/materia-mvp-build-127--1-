@@ -1,28 +1,28 @@
-/* Templates round 68: Letterday, a five day challenge funnel: the sales page. A video with the offer, the problem, what you learn, the five days with a picture each, three bonuses, the host, past writers, everything in one price, the refund, questions and a last call, built from the theme's own sections on the theme's colour schemes. */
+/* Templates round 68: Letterday, a five day challenge funnel. Round 70: the same funnel becomes Hold the Line, five days of Stoic practice taught by Ravi Anand (a made up teacher), on four dark schemes in Instrument Serif and Geist, with Unsplash photographs of a man teaching on a dark stage, graded black and white: the video, the problem, what you learn, the five days, three bonuses, the teacher, past students, everything for one price, a refund and questions. */
 {
   "sections": {
     "hero": {
       "type": "vslfunnel-video",
       "settings": {
         "color_scheme": "default",
-        "eyebrow": "A five day challenge, fifteen minutes a day",
-        "heading": "Write and send your first newsletter in five days",
+        "eyebrow": "Five days of Stoic practice, fifteen minutes a day",
+        "heading": "Hold the line when the day does not go your way",
         "heading_size": 56,
         "heading_size_mobile": 34,
-        "text": "<p>For makers, coaches and small business owners who keep meaning to start one. Watch the video first: it is six minutes and shows what you will send on Friday.</p>",
+        "text": "<p>Five short lessons from Epictetus, Seneca and Marcus Aurelius, and one exercise a day to practise them. Watch the first six minutes: it is the question everything else rests on.</p>",
         "show_video": true,
         "poster": "shopify://shop_images/challenge-video-poster.webp",
-        "poster_alt": "Elise at her desk by the bookshelves, smiling, a phone in her hands",
+        "poster_alt": "Ravi Anand teaching on a dark stage, his hands open as he explains a point",
         "shade": 8,
         "length_label": "6:12",
-        "video_title": "Why your first issue should be short",
+        "video_title": "Is this up to me?",
         "play_label": "Play the video",
-        "caption": "In the video: the three parts of a first issue, how long it should be, and why a small list of people who know you beats a big one.",
+        "caption": "In the video: what the Stoics meant by up to us, why it is not about feeling nothing, and the exercise for Monday morning.",
         "empty_text": "The video plays here once it is added in the editor.",
         "video_width": 960,
         "radius": 14,
         "video_gap": 36,
-        "button_label": "Join the challenge for $29",
+        "button_label": "Join Hold the Line for $29",
         "button_link": "/#shopify-section-offer",
         "button2_label": "Get lesson one free",
         "button2_link": "/pages/free-lesson",
@@ -62,7 +62,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "The newsletter you keep meaning to start",
+            "text": "You already know what to do. Doing it on a bad day is the hard part.",
             "tag": "h2",
             "size_desktop": 44,
             "size_mobile": 30
@@ -71,54 +71,54 @@
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Most first issues are not hard to write. They are hard to start, because every choice feels like it has to be right before you begin.</p>"
+            "text": "<p>Reading about Stoicism is easy. The practice is what changes how you meet a late train, a rude email or a lost deal, and it is learned like any other skill: a little, every day.</p>"
           }
         },
         "us": {
           "type": "card_us",
           "settings": {
-            "title": "Five days with a plan"
+            "title": "Five days of practice"
           }
         },
         "them": {
           "type": "card_them",
           "settings": {
-            "title": "On your own"
+            "title": "Reading about it"
           }
         },
         "r1": {
           "type": "row",
           "settings": {
-            "label_us": "One small task a day",
+            "label_us": "One exercise a day, written down",
             "icon_us": "check",
-            "label_them": "A list of ideas and a blank page",
+            "label_them": "Quotes saved and never used",
             "icon_them": "cross"
           }
         },
         "r2": {
           "type": "row",
           "settings": {
-            "label_us": "Templates for the welcome email and issue one",
+            "label_us": "A passage read aloud and explained",
             "icon_us": "check",
-            "label_them": "Rewriting the first line for a week",
+            "label_them": "Long books abandoned at chapter two",
             "icon_them": "cross"
           }
         },
         "r3": {
           "type": "row",
           "settings": {
-            "label_us": "A tool set up in an hour",
+            "label_us": "A five minute review every evening",
             "icon_us": "check",
-            "label_them": "Comparing tools instead of writing",
+            "label_them": "The same argument replayed at night",
             "icon_them": "cross"
           }
         },
         "r4": {
           "type": "row",
           "settings": {
-            "label_us": "Sent on Friday, to real people",
+            "label_us": "Calm you can use on Monday morning",
             "icon_us": "check",
-            "label_them": "Saved in drafts, again",
+            "label_them": "Calm that lasts until the first email",
             "icon_them": "cross"
           }
         }
@@ -146,7 +146,7 @@
         "content_gap": 18,
         "media_type": "image",
         "image": "shopify://shop_images/challenge-host-wide.webp",
-        "image_alt": "Elise at her desk, typing on a laptop beside an open notebook",
+        "image_alt": "Ravi Anand on stage, explaining a passage with both hands",
         "aspect_w": 4,
         "aspect_h": 3,
         "image_fit": "cover",
@@ -174,7 +174,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "A newsletter you can keep sending",
+            "text": "A practice you keep after Friday",
             "tag": "h2",
             "size_desktop": 42,
             "size_mobile": 30
@@ -183,7 +183,7 @@
         "text": {
           "type": "subheading",
           "settings": {
-            "text": "<ul><li>How to say what your newsletter is about in one sentence</li><li>Which free tool to use and how to set it up without the extras</li><li>A welcome email that new readers actually open</li><li>A shape for every issue, so the next one takes an hour, not a weekend</li><li>Who your first readers are, and what to send them</li></ul>"
+            "text": "<ul><li>How to sort any worry into what is up to you and what is not</li><li>How to rehearse a hard day so it does not surprise you</li><li>The view from above, for when a problem fills the whole room</li><li>What to do with people who make your day worse</li><li>A five minute evening review, the habit that holds the rest together</li></ul>"
           }
         },
         "button": {
@@ -235,7 +235,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "Five days, five small tasks",
+            "text": "Five days, five exercises",
             "size_enable": true,
             "size_desktop": 44,
             "size_mobile": 32
@@ -244,63 +244,63 @@
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Each day is a short video and one task you finish the same day. Monday to Friday, about fifteen minutes each.</p>"
+            "text": "<p>Each day is a short lesson on one passage and one exercise you finish the same day. Monday to Friday, about fifteen minutes each.</p>"
           }
         },
         "day_1": {
           "type": "item",
           "settings": {
             "label": "Day 1",
-            "title": "Pick what it is about",
-            "text": "<p>One topic, one reader, one promise you can keep every issue. You leave with a sentence that explains your newsletter to a stranger.</p>",
+            "title": "Sort what is yours",
+            "text": "<p>Epictetus opens the Handbook with it: some things are up to us and some are not. You list what is bothering you and sort every line into two columns.</p>",
             "image": "shopify://shop_images/challenge-day-1.webp",
-            "image_alt": "An open notebook with a pencil on cream pages"
+            "image_alt": "Sort what is yours"
           }
         },
         "day_2": {
           "type": "item",
           "settings": {
             "label": "Day 2",
-            "title": "Set it up in an hour",
-            "text": "<p>A free account on the tool you choose, a sign up page with your sentence on it, and the sending address people will see.</p>",
+            "title": "Rehearse the hard day",
+            "text": "<p>Seneca rehearsed losses before they came. You picture tomorrow going wrong in three specific ways and write what you would do in each.</p>",
             "image": "shopify://shop_images/challenge-day-2.webp",
-            "image_alt": "A paper calendar for November beside a cup of coffee"
+            "image_alt": "Rehearse the hard day"
           }
         },
         "day_3": {
           "type": "item",
           "settings": {
             "label": "Day 3",
-            "title": "Write the welcome email",
-            "text": "<p>The first thing every new reader gets. A short template that says who you are, what comes next and when.</p>",
+            "title": "Take the view from above",
+            "text": "<p>Marcus Aurelius pictured the whole city from high up. You take the problem that fills your week and see it at the size it really is.</p>",
             "image": "shopify://shop_images/challenge-day-3.webp",
-            "image_alt": "A notebook of handwritten notes on a wooden desk"
+            "image_alt": "Take the view from above"
           }
         },
         "day_4": {
           "type": "item",
           "settings": {
             "label": "Day 4",
-            "title": "Write issue one",
-            "text": "<p>A simple shape for a first issue: one idea, one story, one thing to do. Draft it in the lesson, then cut it in half.</p>",
+            "title": "Meet the difficult person",
+            "text": "<p>Marcus began his day expecting to meet the rude and the ungrateful. You pick one person, write what you expect from them and how you will answer.</p>",
             "image": "shopify://shop_images/challenge-day-4.webp",
-            "image_alt": "A blank notebook and a coffee on a dark table"
+            "image_alt": "Meet the difficult person"
           }
         },
         "day_5": {
           "type": "item",
           "settings": {
             "label": "Day 5",
-            "title": "Send it, and ask",
-            "text": "<p>Press send, then ask your first readers to join with a message you can copy. Pick the day of the week you will send from now on.</p>",
+            "title": "Review the day",
+            "text": "<p>Seneca asked himself three questions every night. You write them in five minutes before bed, and keep the notebook for the weeks after.</p>",
             "image": "shopify://shop_images/challenge-day-5.webp",
-            "image_alt": "A spiral notebook and a coffee cup on a wooden board"
+            "image_alt": "Review the day"
           }
         },
         "button": {
           "type": "button",
           "settings": {
-            "label": "Join the challenge for $29",
+            "label": "Join Hold the Line for $29",
             "link": "/#shopify-section-offer",
             "style": "primary",
             "use_theme_button": true,
@@ -361,24 +361,24 @@
           "type": "column",
           "settings": {
             "label": "Bonus 1",
-            "heading": "Sign up page checklist",
-            "text": "<p>Twelve things to check before you share the link, from the headline to the confirmation email.</p>"
+            "heading": "Thirty passages, read aloud",
+            "text": "<p>The lines from the three Stoics the lessons come back to, each read in under two minutes, for the walk to work.</p>"
           }
         },
         "c2": {
           "type": "column",
           "settings": {
             "label": "Bonus 2",
-            "heading": "Thirty subject lines",
-            "text": "<p>Subject lines from real first issues that got opened, with a note on why each one works.</p>"
+            "heading": "The evening review card",
+            "text": "<p>Seneca's three questions on one card for your desk or your phone, with space to write.</p>"
           }
         },
         "c3": {
           "type": "column",
           "settings": {
             "label": "Bonus 3",
-            "heading": "A ninety day calendar",
-            "text": "<p>Twelve issues planned on one page: a topic and a story for each, so week two is not a blank page.</p>"
+            "heading": "A month of mornings",
+            "text": "<p>Thirty short exercises, one for each morning after the round, so day six is not a blank page.</p>"
           }
         }
       },
@@ -402,7 +402,7 @@
         "content_gap": 18,
         "media_type": "image",
         "image": "shopify://shop_images/challenge-host.webp",
-        "image_alt": "Elise Mora at her desk, looking up from her laptop",
+        "image_alt": "Ravi Anand teaching on a dark stage, mid sentence",
         "aspect_w": 4,
         "aspect_h": 5,
         "image_fit": "cover",
@@ -424,13 +424,13 @@
         "eyebrow": {
           "type": "eyebrow",
           "settings": {
-            "text": "Your host"
+            "text": "Your teacher"
           }
         },
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "Hi, I am Elise",
+            "text": "I am Ravi. I teach the practice, not the quotes.",
             "tag": "h2",
             "size_desktop": 42,
             "size_mobile": 30
@@ -439,13 +439,13 @@
         "text": {
           "type": "subheading",
           "settings": {
-            "text": "<p>I write a weekly letter for people who run small shops, and I have sent it every Thursday for six years. Before that I wrote newsletters for other people's businesses, and most of them took far too long to start.</p><p>The First Issue is the five days I wish I had had. I run it every month and I am in the group every weekday to answer questions.</p>"
+            "text": "<p>I have run a Stoic reading group every week for nine years, first in a library back room and now online. Most people who came had read the books. What they wanted was a way to use them on an ordinary Tuesday.</p><p>Hold the Line is the five days I start everyone on. I run it every month and I am in the group every weekday to answer questions.</p>"
           }
         },
         "button": {
           "type": "button",
           "settings": {
-            "label": "More about Elise",
+            "label": "More about Ravi",
             "link": "/pages/about",
             "button_style": "secondary"
           }
@@ -497,20 +497,20 @@
           "type": "heading",
           "settings": {
             "enabled": true,
-            "text": "What past writers say"
+            "text": "What past students say"
           }
         },
         "subheading_1": {
           "type": "subheading",
           "settings": {
             "enabled": true,
-            "text": "<p>Sample quotes in the layout this section shows. Replace them with your own readers' words.</p>"
+            "text": "<p>Sample quotes in the layout this section shows. Replace them with your own students' words.</p>"
           }
         },
         "testimonial_1": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>I had put off the newsletter for two years. Day four I sent issue one to 38 people, and three of them replied that afternoon.</p>",
+            "quote": "<p>I did the evening review on day five and have not missed a night since. My temper has a lot less to say.</p>",
             "rating": 5,
             "name": "Priya Nair",
             "role": "Runs a pottery studio",
@@ -520,7 +520,7 @@
         "testimonial_2": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>The welcome email template alone was worth it. I stopped trying to sound like a magazine and wrote like I talk at the shop.</p>",
+            "quote": "<p>Day two sounded grim on paper. Rehearsing the bad meeting meant I walked into the real one calm.</p>",
             "rating": 5,
             "name": "Tom Becker",
             "role": "Bike mechanic",
@@ -530,17 +530,17 @@
         "testimonial_3": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>Fifteen minutes a day was honest. I did every day on my lunch break and had a schedule I could keep by Friday.</p>",
+            "quote": "<p>Fifteen minutes a day was honest. I did every lesson on my lunch break and kept the notebook after.</p>",
             "rating": 5,
             "name": "Hannah Cole",
-            "role": "Illustrator",
+            "role": "",
             "avatar": "shopify://shop_images/challenge-reader-3.webp"
           }
         },
         "testimonial_4": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>I expected tips. It was a checklist with a deadline, which is what I needed. My list is small and it is mine.</p>",
+            "quote": "<p>I expected quotes on a sunset. It was five exercises and a deadline, which is what I needed.</p>",
             "rating": 5,
             "name": "Marcus Lee",
             "role": "Personal trainer",
@@ -550,7 +550,7 @@
         "testimonial_5": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>Elise answered my day two question in the group within the hour. The subject line file is on my desk.</p>",
+            "quote": "<p>Ravi answered my question about day four in the group within the hour. The difficult person was my brother.</p>",
             "rating": 5,
             "name": "Sofia Ruiz",
             "role": "Bakery owner",
@@ -560,7 +560,7 @@
         "testimonial_6": {
           "type": "testimonial",
           "settings": {
-            "quote": "<p>The challenge made me pick one day of the week and stick to it. Twelve issues later I still send on Thursday.</p>",
+            "quote": "<p>Sorting things into mine and not mine sounds simple. It took me two days to stop arguing with the traffic.</p>",
             "rating": 5,
             "name": "Jonah Price",
             "role": "Podcast host",
@@ -586,7 +586,7 @@
         "color_scheme": "default",
         "section_width": "container",
         "reset_spacing": true,
-        "product": "the-first-issue-challenge",
+        "product": "hold-the-line",
         "show_view_link": false,
         "desktop_layout": "hidden_thumbnail",
         "desktop_media_width": 50,
@@ -605,7 +605,7 @@
           "type": "text",
           "settings": {
             "heading": "Everything you get",
-            "content": "<p>Five lessons, the templates, the group and three bonuses, for one price. Yours to keep after the round ends.</p>"
+            "content": "<p>Five lessons, the workbook, the group and three bonuses, for one price. Yours to keep after the round ends.</p>"
           }
         },
         "title": {
@@ -627,8 +627,8 @@
         "included": {
           "type": "whats_included",
           "settings": {
-            "heading": "In the challenge",
-            "items": "Five video lessons, about fifteen minutes each\nThe welcome email and first issue templates\nThe group, with Elise answering every weekday\nBonus: the sign up page checklist\nBonus: thirty subject lines that get opened\nBonus: a ninety day sending calendar\nLessons and templates yours to keep",
+            "heading": "In Hold the Line",
+            "items": "Five video lessons, about fifteen minutes each\nThe workbook: five exercises and the evening review\nThe group, with Ravi answering every weekday\nBonus: thirty passages, read aloud\nBonus: the evening review card\nBonus: a month of mornings\nLessons and workbook yours to keep",
             "two_columns": false,
             "boxed": true,
             "spacing_top": 16,
@@ -639,7 +639,7 @@
           "type": "product_addon",
           "settings": {
             "enable_variant_selector": false,
-            "addon_product": "subject-line-swipe-file",
+            "addon_product": "the-evening-review-journal",
             "section_width_d": 640,
             "section_width_m": 680,
             "image_size": 64,
@@ -653,7 +653,20 @@
             "pad_right_m": 12,
             "margin_top_d": 16,
             "margin_bottom_d": 16,
-            "text_size": 16
+            "text_size": 16,
+            "enable_custom_style": true,
+            "bg_color": "#171715",
+            "border_color": "#2b2a27",
+            "active_border_color": "#c9b48f",
+            "active_border_width": 1,
+            "text_color": "#f1eee8",
+            "price_color": "#c9b48f",
+            "compare_color": "#8a867e",
+            "chk_bg": "#0b0b0a",
+            "chk_bg_checked": "#c9b48f",
+            "chk_check_color": "#0b0b0a",
+            "border_radius": 12,
+            "image_radius": 6
           }
         },
         "buy": {
@@ -679,9 +692,9 @@
             "text_1": "The moment you pay",
             "icon_2": "return",
             "title_2": "14 day refund",
-            "text_2": "If you do not send it",
+            "text_2": "If it was not worth it",
             "icon_3": "chat",
-            "title_3": "Elise in the group",
+            "title_3": "Ravi in the group",
             "text_3": "Every weekday",
             "spacing_top": 12,
             "spacing_bottom": 4
@@ -720,13 +733,13 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "text": "Send it, or get your money back"
+            "text": "Do the five days, or get your money back"
           }
         },
         "subheading_2": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Do the five days. If you did not send your first issue, or it was not worth the money, email within 14 days and you get a full refund.</p>"
+            "text": "<p>Do the exercises. If the week was not worth the money, email within 14 days and you get a full refund. No form, no questions about why.</p>"
           }
         },
         "point_3": {
@@ -744,7 +757,7 @@
         "point_5": {
           "type": "point",
           "settings": {
-            "text": "Keep the templates"
+            "text": "Keep the workbook"
           }
         }
       },
@@ -788,21 +801,21 @@
           "type": "faq_item",
           "settings": {
             "question": "How much time does it take?",
-            "answer": "<p>About fifteen minutes a day for five days: a short video and one task. Day four, writing the first issue, takes most people forty minutes.</p>"
+            "answer": "<p>About fifteen minutes a day for five days: a short video in the morning and one written exercise. The evening review on day five takes five minutes, and you can keep doing it for years.</p>"
           }
         },
         "faq_item_2": {
           "type": "faq_item",
           "settings": {
-            "question": "Do I need a newsletter tool already?",
-            "answer": "<p>No. Day two shows how to set up a free account on the tool you choose, and the lessons work with any of them.</p>"
+            "question": "Do I need to have read the Stoics?",
+            "answer": "<p>No. Every lesson starts from one short passage by Epictetus, Seneca or Marcus Aurelius, read aloud and explained in plain words. You need a notebook and a pen.</p>"
           }
         },
         "faq_item_3": {
           "type": "faq_item",
           "settings": {
-            "question": "What if I have nobody to send it to yet?",
-            "answer": "<p>That is most people on day one. Day five is about your first readers: who to ask, and the message to send them.</p>"
+            "question": "Is this religion or therapy?",
+            "answer": "<p>Neither. It is a set of old, practical exercises for paying attention to what you can change and letting go of what you cannot. If you are going through something serious, please talk to a doctor or a counsellor as well.</p>"
           }
         },
         "faq_item_4": {
@@ -816,14 +829,14 @@
           "type": "faq_item",
           "settings": {
             "question": "Is it live?",
-            "answer": "<p>The lessons are recorded, so you watch them when it suits you. Elise answers questions in the group every weekday during the round.</p>"
+            "answer": "<p>The lessons are recorded, so you watch them when it suits you. Ravi answers questions in the group every weekday during the round.</p>"
           }
         },
         "faq_item_6": {
           "type": "faq_item",
           "settings": {
             "question": "What if it is not for me?",
-            "answer": "<p>Do the five days. If you did not send your first issue, or it was not worth the money, email within 14 days and you get a full refund.</p>"
+            "answer": "<p>Do the five days. If it was not worth the money, email within 14 days and you get a full refund.</p>"
           }
         }
       },
@@ -865,7 +878,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "Send your first issue this Friday",
+            "text": "Start on Monday. Hold the line by Friday.",
             "size_d": 44,
             "size_m": 32
           }
@@ -873,13 +886,13 @@
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "Five days, fifteen minutes a day, and a refund if you do not send it."
+            "text": "Five days, fifteen minutes a day, and a refund if it was not worth it."
           }
         },
         "button": {
           "type": "button",
           "settings": {
-            "label": "Join the challenge for $29",
+            "label": "Join Hold the Line for $29",
             "link": "/#shopify-section-offer",
             "use_theme_button": true,
             "radius": 8,

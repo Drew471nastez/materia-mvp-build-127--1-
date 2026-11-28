@@ -11,6 +11,8 @@
   {% render 'media-ba-compare-style', sid: section.id %}
 {%- enddoc -%}
 <style>
+  {%- comment -%} Registered so the opening sweep (round 70) can animate the one value both the clip and the handle read, keeping them on the same frame. {%- endcomment %}
+  @property --bam-pos { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
   #shopify-section-{{ sid }} .bam-compare {
     position: relative;
     width: 100%;
@@ -44,20 +46,29 @@
   }
   #shopify-section-{{ sid }} .bam-compare__label { position: absolute; z-index: 1; pointer-events: none; margin: 0; }
   #shopify-section-{{ sid }} .bam-compare__label[hidden] { display: none; }
+  {%- comment -%}
+    The handle spans the whole box and is moved with a transform, so a drag
+    or the opening sweep repaints the clip and the handle without a layout
+    (round 70). Its translate is relative to its own width, which is the
+    box's width: --bam-pos minus half centres it on the divider.
+  {%- endcomment %}
   #shopify-section-{{ sid }} .bam-compare__handle {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: var(--bam-pos, 50%);
-    width: 44px;
-    margin-left: -22px;
+    left: 0;
+    width: 100%;
     z-index: 3;
     display: flex;
     align-items: center;
     justify-content: center;
     outline: none;
     cursor: ew-resize;
+    pointer-events: none;
+    transform: translate3d(calc(var(--bam-pos, 50%) - 50%), 0, 0);
+    will-change: transform;
   }
+  #shopify-section-{{ sid }} .bam-compare__before { will-change: clip-path; }
   #shopify-section-{{ sid }} .bam-compare__bar {
     position: absolute;
     top: 0;
@@ -89,7 +100,7 @@
   #shopify-section-{{ sid }} .bam-compare__knob svg { width: var(--bam-icon-size, 55%); height: var(--bam-icon-size, 55%); display: block; }
   #shopify-section-{{ sid }} .bam-compare__handle:focus-visible .bam-compare__knob { box-shadow: 0 0 0 3px var(--color-background), 0 0 0 5px var(--color-heading); }
   #shopify-section-{{ sid }} .bam-compare[data-circle="false"] .bam-compare__knob { display: none; }
-  #shopify-section-{{ sid }} .bam-compare[data-circle="false"] .bam-compare__handle:focus-visible { outline: 2px solid var(--color-heading); outline-offset: -2px; }
+  #shopify-section-{{ sid }} .bam-compare[data-circle="false"] .bam-compare__handle:focus-visible .bam-compare__bar { outline: 2px solid var(--color-heading); outline-offset: 2px; }
   #shopify-section-{{ sid }} .bam-compare[data-bar="false"] .bam-compare__bar { display: none; }
   #shopify-section-{{ sid }} .bam-compare.is-dragging, #shopify-section-{{ sid }} .bam-compare.is-dragging .bam-compare__handle { cursor: grabbing; }
   {%- comment -%}

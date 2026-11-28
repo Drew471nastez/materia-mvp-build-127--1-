@@ -7,7 +7,7 @@
         "url": "/#days"
       },
       {
-        "title": "Your host",
+        "title": "Your teacher",
         "url": "/pages/about"
       },
       {
@@ -21,10 +21,10 @@
     ]
   },
   "footer-challenge": {
-    "title": "The challenge",
+    "title": "The course",
     "links": [
       {
-        "title": "Join the challenge",
+        "title": "Join Hold the Line",
         "url": "/#shopify-section-offer"
       },
       {
@@ -38,10 +38,10 @@
     ]
   },
   "footer": {
-    "title": "Letterday",
+    "title": "Ravi Anand",
     "links": [
       {
-        "title": "About Elise",
+        "title": "About Ravi",
         "url": "/pages/about"
       },
       {
