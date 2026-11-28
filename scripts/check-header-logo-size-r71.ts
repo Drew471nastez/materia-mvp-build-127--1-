@@ -8,7 +8,10 @@
  *     STYLES=bar,pill          bar and pill (default both)
  *     WIDTHS=390,768,1280      viewport widths (default 360,390,768,1280,1440)
  *     LOGOS=svg,image          an SVG logo (3:1) and the template's picture logo
- *     OUT=<dir>                results.json and a few screenshots
+ *     OUT=<dir>                results.json
+ *     EXTRA='{...}'            header settings added to every step (e.g. a search bar)
+ *     SWEEP=0 SHIFT=0          skip the sweeps or the layout shift part
+ *     OLD_FILES=1              r71-base's header files (an installed store) through today's compat fix
  *
  * The owner, round 71: as the logo width grows (desktop or phone) the logo
  * must not move left or right or be cut off by a fixed header height; the
@@ -120,7 +123,7 @@ export async function sweep(browser: Browser, imported: ImportedTemplate, opts: 
   const logoPatch: Settings = opts.logo === "svg" ? { logo_svg: SVG3, logo_svg_mobile: "", logo_image: "" } : {}
   const normal = mobile ? 64 : 64
   for (const lw of steps) {
-    const patch: Settings = { logo_position: opts.design, header_style: opts.style, header_height: 64, header_height_mobile: 64, secondary_menu: ["center", "center_below", "two_rows"].includes(opts.design) ? "footer" : "", ...logoPatch, ...(opts.extra ?? {}), [mobile ? "logo_width_mobile" : "logo_width_desktop"]: lw }
+    const patch: Settings = { logo_position: opts.design, header_style: opts.style, header_height: 64, header_height_mobile: 64, secondary_menu: ["center", "center_below", "two_rows"].includes(opts.design) ? "footer" : "", ...logoPatch, ...(process.env.EXTRA ? JSON.parse(process.env.EXTRA) as Settings : {}), ...(opts.extra ?? {}), [mobile ? "logo_width_mobile" : "logo_width_desktop"]: lw }
     const { page, close } = await open(browser, imported, patch, opts.width)
     const read = await page.evaluate(READ) as Read
     rows.push({ lw, ...read })
@@ -188,7 +191,7 @@ void (async () => {
     const widths = (process.env.WIDTHS ?? "360,390,768,1280,1440").split(",").map(Number)
     const logos = (process.env.LOGOS ?? "svg,image").split(",") as ("svg" | "image")[]
     console.log(`\nLogo width sweeps (${TEMPLATE})\n`)
-    for (const style of styles) for (const design of designs) for (const width of widths) for (const logo of logos) {
+    if (process.env.SWEEP !== "0") for (const style of styles) for (const design of designs) for (const width of widths) for (const logo of logos) {
       /* The phone bar is one layout whatever the desktop design: sweep it once per style, plus Logo left and Logo first. */
       if (width <= 1024 && design !== designs[0]) continue
       results.push(await sweep(browser, imported, { design, style, width, logo, extra: width <= 1024 ? { logo_position_mobile: "center", mobile_layout: "menu_first" } : undefined }))
@@ -200,7 +203,7 @@ void (async () => {
     if (process.env.SHIFT !== "0") {
       console.log(`\nLayout shift with a big logo: sticky, transparent, pill (${TEMPLATE})\n`)
       for (const width of [390, 1280]) for (const extra of [{}, { sticky_header_type: "always" }, { transparent_header: true, transparent_on_mobile: true }, { header_style: "pill" }, { logo_sticky_resize: true, logo_width_sticky: 120 }]) {
-        const lw = width <= 1024 ? { logo_width_mobile: 200 } : { logo_width_desktop: 360 }
+        const lw = process.env.SMALL === "1" ? { logo_width_mobile: 60, logo_width_desktop: 90 } : width <= 1024 ? { logo_width_mobile: 200 } : { logo_width_desktop: 360 }
         const s = await shiftCheck(browser, imported, { logo_svg: SVG3, header_height: 64, header_height_mobile: 64, ...lw, ...extra }, width)
         const stuckOk = !s.stuck.clipped || (extra as Settings).header_style === "pill"
         report(`${width} ${JSON.stringify(extra)}: header ${s.before.headerH}px at the top, ${s.stuck.headerH}px scrolled; header CLS ${s.cls.header.toFixed(4)} (page ${s.cls.all.toFixed(4)}); cut off scrolled: ${s.stuck.clipped || "no"}`, s.cls.header === 0 && stuckOk && !s.before.clipped)

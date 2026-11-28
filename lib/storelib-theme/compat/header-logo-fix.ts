@@ -44,7 +44,8 @@ function logosOf(box: string): Logo[] {
     const cls = /\sclass="([^"]*)"/.exec(tag)?.[1] ?? ""
     const w = Number(/\swidth="(\d+(?:\.\d+)?)"/.exec(tag)?.[1])
     const h = Number(/\sheight="(\d+(?:\.\d+)?)"/.exec(tag)?.[1])
-    if (w > 0 && h > 0) out.push({ cls, ratio: w / h })
+    /* The height attribute is rounded to a whole pixel: the shape is taken at the tallest the picture can be, so the logo always has its room. */
+    if (w > 0 && h > 0) out.push({ cls, ratio: w / (h + 0.5) })
   }
   return out
 }
