@@ -299,7 +299,8 @@ section("The panel shows the run and does not invent one")
     (() => {
       const body = loop.slice(loop.indexOf("for (const call of turn.toolCalls)"))
       const named = body.indexOf("const stepLabel = toolStepLabel(")
-      const ran = body.indexOf("} = execute(")
+      /* Changed on purpose (r71): add_section is refused first for a section this site's template does not offer (notOfferedHere ?? execute(...)). */
+      const ran = Math.max(body.indexOf("} = execute("), body.indexOf("?? execute("))
       return named > 0 && ran > 0 && named < ran
     })(),
   )

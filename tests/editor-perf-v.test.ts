@@ -171,7 +171,7 @@ console.log("\nKEYS: a memo keyed by what it reads")
 
   const editor = readCode("app/(storelib)/website-builder/editor/[installId]/page.tsx")
   const addable = editor.slice(editor.indexOf("const libraryAddable = useMemo("), editor.indexOf("const overlayAddable = useMemo("))
-  check("the library's list no longer depends on the page's sections", addable.length > 0 && !/\bsections\b/.test(addable) && /* Changed on purpose (round canvas-1023): and on whether the install's files are read, so the built-in schemas are not all read as the editor opens. */ /* Changed on purpose (round BC): plus missingOwnKey, a string of the page's missing main sections read each render like overlayTypesKey. */ /compatInstall, overlayTypesKey, storelibSourcesRead(, missingOwnKey)?\]\)/.test(addable))
+  check("the library's list no longer depends on the page's sections", addable.length > 0 && !/\bsections\b/.test(addable) && /* Changed on purpose (round canvas-1023): and on whether the install's files are read, so the built-in schemas are not all read as the editor opens. */ /* Changed on purpose (round BC): plus missingOwnKey, a string of the page's missing main sections read each render like overlayTypesKey. */ /compatInstall, overlayTypesKey, storelibSourcesRead(, missingOwnKey)?(, libraryScope)?\]\)/.test(addable)) /* Changed on purpose (r71): plus libraryScope, the template's own sections and those placed, memoised on a key. */
   check("its key is read from the sections each render, cheaply", /const overlayTypesKey = overlayTypesOf\(sections\)/.test(editor))
 }
 
