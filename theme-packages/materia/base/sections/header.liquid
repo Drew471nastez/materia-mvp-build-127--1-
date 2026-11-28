@@ -1783,7 +1783,11 @@
           {% endunless %}{% endif %}
           {%- liquid
             if top_search
-              render 'top-search-header', as_text: actions_as_text, text_class: header_text_class
+              assign hs_search_bar = false
+              if section_st.search_style == 'bar'
+                assign hs_search_bar = true
+              endif
+              render 'top-search-header', as_text: actions_as_text, text_class: header_text_class, bar: hs_search_bar
             endif
             if my_account
               render 'my-account', as_text: actions_as_text, text_class: header_text_class
@@ -2498,6 +2502,18 @@
       "id": "show_search",
       "label": "Search",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "search_style",
+      "label": "Search style",
+      "options": [
+        { "value": "icon", "label": "Icon" },
+        { "value": "bar", "label": "Search bar" }
+      ],
+      "default": "icon",
+      "info": "The search bar shows on desktop. Phones and tablets keep the icon.",
+      "visible_if": "{{ section.settings.show_search }}"
     },
     {
       "type": "checkbox",

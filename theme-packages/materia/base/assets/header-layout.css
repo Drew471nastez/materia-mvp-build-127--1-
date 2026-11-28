@@ -1158,3 +1158,49 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 @media (prefers-reduced-motion: reduce) {
   :is(#materia-header, .shopify-section.section-header) > header.header[data-logo-sticky] .header__logo > :is(a, h1) { transition: none !important; }
 }
+
+/* Header > Search style > Search bar (round 71): a search field among the
+   header's actions on desktop, in the header's own colours; phones and
+   tablets keep the icon. The field's corners follow Theme settings > Forms >
+   Search field radius. */
+:is(#materia-header, .shopify-section.section-header) .hs-search-bar { display: none; }
+@media (min-width: 1025px) {
+  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .top-search-toggle { display: none !important; }
+  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] > .block-search { display: none !important; }
+  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: clamp(150px, 16vw, 240px);
+    height: 40px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: var(--search-input-radius, 999px);
+    background: color-mix(in srgb, currentColor 4%, transparent);
+    color: inherit;
+    transition: border-color .15s ease;
+  }
+  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar:focus-within { border-color: color-mix(in srgb, currentColor 55%, transparent); }
+  :is(#materia-header, .shopify-section.section-header) .hs-search-bar__icon { flex: none; opacity: .7; }
+  :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    outline: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+  }
+  :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input::placeholder { color: inherit; opacity: .6; }
+  :is(#materia-header, .shopify-section.section-header) .hs-search-bar__input::-webkit-search-cancel-button { -webkit-appearance: none; }
+}
+@media (min-width: 1025px) and (prefers-reduced-motion: reduce) {
+  :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar { transition: none; }
+}

@@ -24,6 +24,7 @@
  * read from the browser's own layout-shift entries.
  */
 import { mkdirSync, writeFileSync } from "node:fs"
+import { execFileSync } from "node:child_process"
 import { join } from "node:path"
 import puppeteer, { type Browser } from "puppeteer-core"
 import { importTemplate, serve, type ImportedTemplate } from "./theme-templates/site"
@@ -172,7 +173,13 @@ export async function shiftCheck(browser: Browser, imported: ImportedTemplate, p
 
 void (async () => {
   if (process.argv[1] && !process.argv[1].includes("check-header-logo-size-r71")) return
-  const imported = await importTemplate(`materia/${TEMPLATE}`)
+  /* OLD_FILES=1: the header files of r71-base (what an installed store has), drawn through today's compat engine (its head fix, lib/storelib-theme/compat/header-logo-fix.ts). */
+  const imported = await importTemplate(`materia/${TEMPLATE}`, process.env.OLD_FILES === "1" ? (files) => {
+    for (const rel of ["sections/header.liquid", "assets/header-layout.css", "assets/live-header.js", "snippets/top-search-header.liquid"]) {
+      const key = [...files.keys()].find((k) => k === rel || k.endsWith("/" + rel))
+      if (key) files.set(key, execFileSync("git", ["show", `${process.env.OLD_REF ?? "r71-base"}:theme-packages/materia/base/${rel}`]))
+    }
+  } : undefined)
   const browser = await puppeteer.launch({ executablePath: "/opt/pw-browsers/chromium", headless: true, args: ["--no-sandbox"] })
   const results: unknown[] = []
   try {
