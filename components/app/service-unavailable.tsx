@@ -12,21 +12,27 @@
  * `inline` is Settings' own place; without it, the whole screen, because the
  * shell itself could not be drawn. Try again asks the server again in place
  * (router.refresh), without a reload: whatever the page under it still has
- * stays. It also tries once by itself, a few seconds in, and only once, so a
- * blip clears without a press and an outage is never a loop.
+ * stays.
+ *
+ * Changed on purpose (r70): it tried once by itself, three seconds in, and
+ * never again, so anything longer than a blip stayed until somebody pressed.
+ * Now it asks on the shared schedule (lib/net/reconnect.ts): 1s doubling to
+ * 30s with jitter, one refresh at a time, nothing while the page is hidden,
+ * and at once when the device is back online, the tab is shown again or the
+ * app comes back from the background. It ends when the answer comes back
+ * without this screen in it, which unmounts it.
  */
 import { useEffect, useRef, useState, useTransition } from "react"
+import { onReconnectChance, startReconnect } from "@/lib/net/reconnect"
 import { useRouter } from "next/navigation"
 import { tt } from "@/lib/i18n/text"
-
-/** The one retry it makes by itself, with up to a second of jitter so a crowd that hit the same blip does not come back in step. */
-export const AUTO_RETRY_MS = 3_000
 
 export function ServiceUnavailable({ inline = false }: { inline?: boolean }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [asked, setAsked] = useState(0)
-  const auto = useRef(false)
+  const pendingRef = useRef(pending)
+  pendingRef.current = pending
 
   const retry = () => {
     setAsked((n) => n + 1)
@@ -34,12 +40,20 @@ export function ServiceUnavailable({ inline = false }: { inline?: boolean }) {
   }
 
   useEffect(() => {
-    if (auto.current) return
-    auto.current = true
-    const t = window.setTimeout(retry, AUTO_RETRY_MS + Math.round(Math.random() * 1000))
-    return () => window.clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    const loop = startReconnect({
+      quietMs: 0,
+      attempt: async () => {
+        /* The last refresh is still on its way: never a second one on top of it. */
+        if (!pendingRef.current && navigator.onLine !== false) startTransition(() => router.refresh())
+        return false
+      },
+    })
+    const off = onReconnectChance(loop.wake)
+    return () => {
+      loop.stop()
+      off()
+    }
+  }, [router])
 
   const body = (
     <div className={inline ? "w-full" : "w-full max-w-sm text-center"} role="alert" data-service-unavailable={inline ? "inline" : "screen"}>

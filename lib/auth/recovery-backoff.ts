@@ -16,6 +16,12 @@
  *
  * Jitter so a thousand screens that failed in the same second do not all
  * come back in the same second. Browser safe, no imports.
+ *
+ * ROUND 70: the gate no longer uses the two schedules below. Six seconds
+ * before the screen and ten tries after it were both too short (a cold
+ * function on a weak cell, an outage longer than three minutes), and neither
+ * woke on a tab shown again or the app resumed. The gate asks on
+ * lib/net/reconnect.ts now. These stay for what still reads them.
  */
 
 /** The header on a 503 that means "Supabase Auth did not answer, nothing was done" (lib/auth/route-user, lib/net/request). */
@@ -65,7 +71,8 @@ export async function retryQuietly(
 }
 
 /** What the server says about this person's session, or null when it did not answer (GET /api/auth/state). */
-export async function askServerState(timeoutMs = 8_000): Promise<"authenticated" | "anonymous" | "indeterminate" | null> {
+/* Changed on purpose (r70): 10s, not 8s. A cold function behind a weak cell answers in more than 8, and a late answer is still an answer. */
+export async function askServerState(timeoutMs = 10_000): Promise<"authenticated" | "anonymous" | "indeterminate" | null> {
   const ctl = new AbortController()
   const t = setTimeout(() => ctl.abort(), timeoutMs)
   try {
