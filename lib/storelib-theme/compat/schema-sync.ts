@@ -25,6 +25,7 @@
 import { compatPanelSchema, compatSchemaWords, compatThemeSettingsPanel, parseThemeJson, type SchemaWords } from "../shopify/convert"
 import { validateBlockSchema, validateSectionSchema } from "../schema/validate"
 import type { ThemeError } from "../types"
+import { schemaJsonText } from "../schema-text"
 import { COMPAT_PREFIX } from "./install"
 import { CompatSyntaxError } from "./lexer"
 import { parseCompat } from "./parser"
@@ -140,7 +141,8 @@ function schemaBlock(source: string): { text: string; line: number } | null {
 function withSchema(source: string, schema: O): string {
   const lines = source.split("\n")
   const end = templateEnd(lines)
-  const block = `<schema>\n${JSON.stringify(schema, null, 2)}\n</schema>`
+  /* Written as the import writes it (../schema-text.ts, round 73), so a panel made again reads as the file it came from. */
+  const block = `<schema>\n${schemaJsonText(schema)}\n</schema>`
   if (end < 0) return source
   const head = lines.slice(0, end + 1).join("\n")
   const rest = lines.slice(end + 1).join("\n")

@@ -247,7 +247,8 @@ async function main() {
     const theirs = JSON.parse(JSON.stringify(theirsOf(before))) as Record<string, any>
     theirs.settings.push({ type: "text", id: "kicker", label: "Kicker" })
     const saved = await saveThemeFile(db as never, INSTALL, "sections/slideshow.storelib", withTheirs(before, theirs))
-    check("a save that changed the theme's schema answers with the file as kept, its panel made again", saved.ok === true && typeof saved.source === "string" && /"id": "kicker"/.test(saved.source.split('"shopify": {')[0]))
+    /* Changed on purpose (r73): a panel made again is written as the import writes it, one setting to a line (lib/storelib-theme/schema-text.ts). */
+    check("a save that changed the theme's schema answers with the file as kept, its panel made again", saved.ok === true && typeof saved.source === "string" && /"id": ?"kicker"/.test(saved.source.split(/"shopify": ?\{/)[0]))
     check("  and the code editor shows the file as kept", /typeof saved\?\.stored === "string"/.test(read("app/(storelib)/website-builder/code/[installId]/page.tsx")) && /stored: result\.source/.test(read("app/api/website-builder/themes/[installId]/files/route.ts")))
     const markup = await saveThemeFile(db as never, INSTALL, "sections/slideshow.storelib", text("sections/slideshow.storelib")!.replace('class="slideshow"', 'class="slideshow x"'))
     check("a save of the markup alone keeps the file exactly as sent", markup.ok === true && markup.source === undefined)

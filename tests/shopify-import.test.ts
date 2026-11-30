@@ -243,7 +243,8 @@ async function shopifyZip(): Promise<JSZip> {
   const files = theme.files
   check("the theme's name, version and author", theme.name === "Test Shop Theme" && theme.version === "2.1.0" && theme.author === "Ada")
   check("every section is kept, in the compatible profile", ["feature-list", "blog-only", "quotes", "broken", "bad-json", "product-list", "spotlight"].every((t) => isCompatSource(files[`sections/${t}.storelib`])))
-  check("Shopify's header is kept under a name of its own, as the site's header", !files["sections/header.storelib"] && /"kind": "header"/.test(files["sections/theme-header.storelib"] ?? "") && theme.settings.compat.renamed?.header === "theme-header")
+  /* Changed on purpose (r73): a schema is written one setting to a line (lib/storelib-theme/schema-text.ts), a short one on a single line with no space after its colons. */
+  check("Shopify's header is kept under a name of its own, as the site's header", !files["sections/header.storelib"] && /"kind": ?"header"/.test(files["sections/theme-header.storelib"] ?? "") && theme.settings.compat.renamed?.header === "theme-header")
   check("theme blocks, snippets and the layout are kept", isCompatSource(files["blocks/_quote.storelib"]) && isCompatSource(files["blocks/text.storelib"]) && isCompatSource(files["snippets/badge.storelib"]) && isCompatSource(files["layout/theme.storelib"]))
   check("the markup is the theme's own, every tag in it", (files["sections/feature-list.storelib"] ?? "").includes("{% unless section.settings.show_note %}") && (files["sections/feature-list.storelib"] ?? "").includes("{% increment visits %}"))
   const feature = splitCompatFile(files["sections/feature-list.storelib"]).schema as Record<string, unknown>
