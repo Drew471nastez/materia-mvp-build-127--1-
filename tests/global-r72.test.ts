@@ -17,14 +17,14 @@
  *              materia-settings, skip link, theme colour, favicon switch) with
  *              Storelib's own parts kept: the builder's live Theme settings
  *              (theme-live), the editor's idle runtimes, the page background
- *              on <html>; the export's Shopify licence check is not drawn.
+ *              on <html>; the export's licence check is neither drawn nor shipped.
  *   RUNTIME    Storelib's reveal (rounds 67 to 70), popup motion (round 68)
  *              and speed (round 71) kept, with the export's new reveal types,
  *              fast scroll handling, popup slide part and picture fade.
  *   OVERLAYS   the export's four new overlay sections are offered for the
  *              Overlay group and draw there, live and in the canvas.
  */
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { execFileSync } from "node:child_process"
 import { visibleFields } from "@/lib/storelib-theme/visible-if"
@@ -124,7 +124,7 @@ void (async () => {
     check("charset and viewport first in the head", /<head>\s*<meta charset="utf-8">\s*<meta name="viewport"/.test(layout) && (layout.match(/<meta charset/g) ?? []).length === 1)
     check("the page background on <html> before any stylesheet (no white flash on a dark store)", layout.indexOf("data-page-background") > 0 && layout.indexOf("data-page-background") < layout.indexOf("stylesheet_tag"))
     check("the builder's live Theme settings are drawn in the editor", /\{%- if request\.design_mode -%\}\{% render 'theme-live' %\}\{%- endif -%\}/.test(layout))
-    check("the export's Shopify licence check is not drawn", !/\{%-?\s*render 'materia-guard'/.test(layout))
+    check("the export's licence check is neither drawn nor shipped", !/materia-guard/.test(layout) && !existsSync(join(process.cwd(), M + "snippets/materia-guard.liquid")) && !existsSync(join(process.cwd(), M + "assets/materia-guard.js")))
     check("the editor's section runtimes load when the editor is idle (not document.write)", /Editor speed: the sections already on the page/.test(layout) && !/document\.write\(tags\)/.test(layout))
     check("the export's scripts moved to cached files: reveal, safety net, offscreen pause", ["section-reveal.js", "reveal-failsafe.js", "offscreen-animation-pause.js"].every((f) => layout.includes(`'${f}' | asset_url`)))
     check("materia-settings is drawn, and custom CSS is written once, after it", layout.indexOf("render 'materia-settings'") > 0 && layout.indexOf("render 'materia-settings'") < layout.indexOf("<style data-custom-css>") && !/materia-custom-css/.test(code(M + "snippets/materia-settings.liquid")))

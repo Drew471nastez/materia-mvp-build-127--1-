@@ -1,5 +1,5 @@
 {%- doc -%}
-  Materia Themes. The one empty-image picture of the theme: Shopify's own
+  Materia Themes. The one empty-image picture of the theme: the platform's own
   placeholder line drawings, drawn inline (nothing is fetched), coloured by the
   section's colour scheme (light grey ground, lines in the text colour) and
   cropped to fill their frame like a real picture (object-fit: cover).
@@ -10,7 +10,7 @@
             'product' (product-1…6), 'collection' (collection-1…6),
             'lifestyle' (lifestyle-1…2), 'hero' (wide scenes: lifestyle-1…2),
             'avatar' (a neutral person in a circle). Default 'image'.
-            Only Shopify's one-colour line drawings are used, so every empty
+            Only the platform's one-colour line drawings are used, so every empty
             picture looks alike: the coloured apparel illustrations
             ('hero-apparel-N', 'product-apparel-N', 'detailed-apparel-1') are
             drawn as line-art product / collection / lifestyle drawings.
@@ -162,7 +162,7 @@
     assign ph_known = ',product-1,product-2,product-3,product-4,product-5,product-6,collection-1,collection-2,collection-3,collection-4,collection-5,collection-6,lifestyle-1,lifestyle-2,image,'
     assign ph_key = ',' | append: ph_type | append: ','
     comment
-      Storelib: only where the theme's files are served from the store's own /cdn/ path (Shopify).
+      Storelib: only where the theme's files are served from the store's own /cdn/ path (the platform's own host).
       Elsewhere the files live on another host, where a <use> of them is refused by the browser,
       so the drawing stays inline as before.
     endcomment

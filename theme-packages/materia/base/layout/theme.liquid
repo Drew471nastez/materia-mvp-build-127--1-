@@ -1062,7 +1062,7 @@ if(!late&&(cn==null||(dn!==null&&dn!==String(cn))))addEventListener('load',funct
 </script>
 {%- comment -%} Live preview of Theme settings: it only answers the builder's storelib:settings-change, which a visitor's page never gets. {%- endcomment -%}
 {%- if request.design_mode -%}{% render 'theme-live' %}{%- endif -%}
-{%- comment -%} The export's activation check (snippets/materia-guard) asks a licence server about the store's .myshopify.com domain: it has no meaning on Storelib and is not printed. {%- endcomment -%}
+{%- comment -%} The export's activation check (a licence server keyed on the store's domain on the other platform) has no meaning on Storelib: its snippet and script are not part of this theme. {%- endcomment -%}
     <script>
       /* Nothing below the footer takes room: fixed bars, popups, pixels and
          style carriers placed after it used to leave a white band. */

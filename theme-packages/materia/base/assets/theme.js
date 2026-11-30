@@ -4435,7 +4435,7 @@ class VariantRadiosBundle extends SwatchInit {
     } else if (!this.currentVariant.available) {
       price.classList.add("price--sold-out");
     }
-    // A variant Shopify marks unavailable is sold out, tracked or not.
+    // A variant the platform marks unavailable is sold out, tracked or not.
     if (im === null && av) {
       soldOut = false;
       pre_order = false;
@@ -7356,7 +7356,7 @@ class SwatchFunctions extends SwatchInit {
         percent = compare_at_price - price;
       }
     }
-    // A variant Shopify marks unavailable is sold out, tracked or not.
+    // A variant the platform marks unavailable is sold out, tracked or not.
     if (im === null && av) {
       soldOut = false;
       pre_order = false;
@@ -9043,7 +9043,7 @@ if (!customElements.get("product-form")) {
                 errors: response.errors || response.description,
                 message: response.message,
               });
-              // Shopify's reason is the description ("All 3 … are in your cart."); message is only "Cart Error".
+              // The platform's reason is the description ("All 3 … are in your cart."); message is only "Cart Error".
               const reason = (response.status === 429 || response.status >= 500) ? window.cartStrings?.error : (response.description || response.message);
               this.handleErrorMessage(reason);
               if (this.productItem) {
