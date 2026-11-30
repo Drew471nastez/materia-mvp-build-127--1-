@@ -5,9 +5,15 @@
   border-bottom: solid var(--wd-border) var(--wd-bw);
   margin-top: calc(var(--wd-mt) * 0.75px);
   margin-bottom: calc(var(--wd-mb) * 0.75px);
-  background-color: var(--wd-bg) !important;
+  background-color: var(--wd-match-bg, var(--wd-bg)) !important;
   background-image: var(--wd-gradient);
 }
+/* Match the sections around it (sections/waves-divider.liquid sets --wd-match-*): the band takes the
+   colour of the section above and the wave the colour of the section below. The wave and the band
+   overlap their neighbours by a pixel, so no hairline shows at a fractional edge. */
+:is(div.waves-divider-wrapper,#_)[data-wd-matched] { background-image: none; }
+:is(.shopify-section, [id^="shopify-section-"])[data-wd-matched] { background-color: var(--wd-match-bg) !important; }
+:is(div.waves-divider-wrapper,#_)[data-wd-matched] .wd-item svg { margin-block: -1px; position: relative; }
 :is(div.waves-divider-wrapper,#_) .wd-settings {
   margin: 0 auto;
   max-width: var(--wd-maxw);
@@ -15,7 +21,7 @@
 }
 :is(div.waves-divider-wrapper,#_) .wd-item { transform: var(--wd-rotate); }
 :is(div.waves-divider-wrapper,#_) .wd-item svg {
-  color: var(--wd-wave) !important;
+  color: var(--wd-match-wave, var(--wd-wave)) !important;
   display: block;
   width: 100%;
   height: auto;

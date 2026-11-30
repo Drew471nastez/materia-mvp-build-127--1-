@@ -1,6 +1,6 @@
 {% render 'theme-type' %}
 {%- comment -%}
-  Materia Themes. Sign in (/account/login): Shopify's customer_login form
+  Materia Themes. Sign in (/account/login): the platform's customer_login form
   (email and password) and the recover_customer_password form behind
   "Forgot your password?". The register column links to /account/register. Live edits: shopify/assets/live-account-pages.js.
 {%- endcomment -%}
@@ -85,7 +85,7 @@
               aria-required="true"
             >
           </div>
-          {%- comment -%} Shopify classic customer accounts sign in with a password. {%- endcomment -%}
+          {%- comment -%} classic customer accounts sign in with a password. {%- endcomment -%}
           <div class="ap__field">
             <label for="CustomerPassword-{{ sid }}"><span>{{ 'customer.login_page.password' | t }}</span><span class="ap__req" aria-hidden="true">*</span></label>
             <input
