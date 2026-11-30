@@ -69,7 +69,9 @@
 }
 
 /* Sticky header. Announcement bars stay above the moving header. */
-.shopify-section:has([data-sticky-announcement]){z-index:12;}
+.shopify-section:has([data-sticky-announcement]:not([data-sticky-announcement="false"])){z-index:12;}
+/* A bar placed after the header scrolls under the pinned header, never over it (owner, r72 export). */
+:is(#materia-header, .shopify-section.section-header) ~ .shopify-section:has([data-sticky-announcement]){z-index:auto;}
 /* Native position: sticky under any sticky bar above it, so the bar never
    trails the scroll. "Show on scroll up" only slides it (transform); its
    place in the page never changes. */
@@ -212,4 +214,14 @@ span[data-header-anchor] {
   :is(#materia-header, .shopify-section.section-header)[data-storelib-sticky],
   :is(#materia-header, .shopify-section.section-header) > header.header,
   :is(#materia-header, .shopify-section.section-header) > header.header::before { transition: none !important; }
+}
+
+/* While "show on scroll up" has slid the header out, what is pinned under it
+   moves up to the bars still pinned above it (owner, r72 export). Only these
+   elements take the new value: --header-offset on <html> keeps the header's
+   place, so hiding and showing it never re-styles the whole page. */
+html[data-header-hidden] :is(.facets-toolbar, .zoom-external-area, media-gallery.sticky.top-30, .product-detail__media > .sticky.top-30, .product-detail__information .sticky.top-30, [data-mt-sticky], .sht__header) {
+  --header-offset: var(--header-stack-top, 0px);
+  --sticky-top: var(--header-stack-top, 0px);
+  --product-sticky-top: var(--header-stack-top, 0px);
 }

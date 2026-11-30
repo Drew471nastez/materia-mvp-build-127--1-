@@ -223,7 +223,7 @@ html body .h-count.is-count-bump:not(.header-action-text .h-count) {
   .navigation .submenu > .grey-bg.flex,
   .navigation .submenu .grey-bg.border-bottom,
   .navigation back-menu,
-  .navigation .submenu .border-bottom.flex {
+  .navigation .submenu > .border-bottom.flex {
     background: var(--hs-mnav-title-bg, #242424) !important;
     color: var(--hs-mnav-title-color, #ffffff) !important;
   }

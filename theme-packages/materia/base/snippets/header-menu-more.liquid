@@ -5,7 +5,9 @@
   with its own links under it and starts hidden; snippets/header-menu-fit
   shows the folded ones and hides their places in the line.
   menu: the header's menu. uppercase_first: Header > uppercase menu.
+  label: Header > Menus > "More" label (blank: the translation).
 {%- endcomment -%}
+{%- assign _hm_more = 'main_menu.horizontal.more' | t -%}
 <li class="level0 menu-parent menu-parent__horizontal dropdown-menu hs-more" data-hs-more>
   <menu-item class="relative static-1025 flex justify-between align-center header-color px-15">
     <a
@@ -16,7 +18,7 @@
       aria-expanded="false"
       data-hs-more-toggle
     >
-      <span>{{ 'main_menu.horizontal.more' | t }}</span>
+      <span>{{ label | default: _hm_more }}</span>
       <open-children-toggle class="inline-flex flex-end align-center ms-5">
         <svg class="icon-down" width="10" height="6" aria-hidden="true">
           <use href="#icon-arrow-down" />

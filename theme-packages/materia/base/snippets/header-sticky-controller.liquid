@@ -3,6 +3,17 @@
   above it, the scroll-up slide, the phone menu's top layer) are the cached
   header-sticky.css. The script stays inline: the bar's offsets and the page's
   --height-bar are written before the first paint, so nothing below moves.
+
+  State, written only when it changes:
+    section  [data-storelib-sticky] none | always | on-scroll-up
+             .shopify-section-header-sticky   scrolled (solid, shadow)
+             .shopify-section-header-hidden   slid out of view
+    <html>   [data-header-stuck] [data-header-hidden] [data-header-layout-2]
+             --header-stack-top (also --storelib-header-top, --sl-header-offset)
+             --header-height, --header-offset (also --sticky-top, --product-sticky-top)
+
+  @param {object} pgs - The Pill & Glassmorphism block's settings
+  @param {boolean} [pill_mobile] - The pill shows on phones
 {%- endcomment -%}
 {{ 'header-sticky.css' | asset_url | stylesheet_tag }}
 {%- if pill_mobile or pgs.header_pill_mobile %}
@@ -279,6 +290,14 @@
       const px = top + 'px';
       setVar(html, '--storelib-header-top', px);
       setVar(html, '--sl-header-offset', px);
+      {%- comment %}The names the owner's export reads (r72: collection filters, the boutique rail, blog):
+         --header-stack-top the sticky bars above the header, --header-height the bar,
+         --header-offset the bottom of the pinned header. It keeps the header's place while
+         the header is slid out, so a turn of the scroll never re-styles the page; under
+         [data-header-hidden] only what is pinned under it moves up (header-sticky.css).{% endcomment %}
+      setVar(html, '--header-stack-top', px);
+      if (height) setVar(html, '--header-height', height + 'px');
+      setVar(html, '--header-offset', Math.round(top + (mode !== 'none' ? height : 0)) + 'px');
       {%- comment %}--sticky-top: bottom edge of what is pinned now; sticky columns sit under it.{% endcomment %}
       const pinned = mode !== 'none' && !s.hidden ? height : 0;
       const stickyTop = Math.round(top + pinned) + 'px';
