@@ -562,7 +562,25 @@
                                       image_alt: image_alt,
                                       sizes: '(min-width: 1025px) 300px, 50vw'
                                     %}
-                                  {%- when 'menu_blog', 'menu_html' -%}
+                                  {%- else -%}
+                                    {% render 'placeholder-render', type: 'collection', index: forloop.index %}
+                                  {%- endif -%}
+                                </a>
+                                {%- if block_st.show_titles -%}
+                                  <div class="collection-info absolute bottom-25 inset-x-0 text-center">
+                                    <span
+                                      class="{{ mega_label_cls }}" data-mega-card-label
+                                      style="--btn-color: var(--color-heading);"
+                                    >
+                                      {{- mco_collection.title -}}
+                                    </span>
+                                  </div>
+                                {%- endif -%}
+                              </div>
+                            {%- endfor -%}
+                          </div>
+                        {%- endif -%}
+                      {%- when 'menu_blog', 'menu_html' -%}
                         {%- render 'menu-mega-extra', block_st: block_st, link: link, kind: last_block.type -%}
                       {%- else -%}
                         {% assign product_count = 0 %}
