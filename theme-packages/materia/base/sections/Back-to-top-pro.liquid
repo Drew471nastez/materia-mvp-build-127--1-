@@ -242,6 +242,11 @@
         {%- else -%} right: {{ st.horizontal_dst_to_edge }}px;
       {%- endcase %}
     }
+    {%- comment %}At the very end of the page the button sat over the footer's last line (Terms of
+       service, the payment badges). That line keeps its side clear.{% endcomment %}
+    {%- unless horizontal_position == 'center' %}
+    .footer__bottom .footer_bottom-inner { padding-inline-{% if horizontal_position == 'left' %}start{% else %}end{% endif %}: {{ size_d | plus: 16 }}px; }
+    {%- endunless %}
   }
   {%- if st.hide_on_mobile %}
   @media (max-width: 1023px) {
@@ -656,6 +661,28 @@
       ]
     }
   ],
-  "presets": []
+  "presets": [
+    {
+      "name": "Back To Top Pro",
+      "settings": {
+        "arrow_color": "#000000",
+        "circle_size": 46,
+        "hide_on_mobile": false,
+        "progress_color": "#f5f5f5",
+        "circle_bg_color": "#ffffff",
+        "arrow_hover_color": "#ffffff",
+        "circle_size_mobile": 46,
+        "progress_thickness": 8,
+        "enable_custom_style": true,
+        "horizontal_position": "right",
+        "vertical_dst_to_edge": 110,
+        "circle_bg_hover_color": "#cbbeb0",
+        "progress_active_color": "#000000",
+        "horizontal_dst_to_edge": 30,
+        "vertical_dst_to_edge_mobile": 90,
+        "horizontal_dst_to_edge_mobile": 18
+      }
+    }
+  ]
 }
 {% endschema %}
