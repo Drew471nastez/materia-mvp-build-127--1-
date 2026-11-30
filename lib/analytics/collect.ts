@@ -6,7 +6,7 @@ import { CONSENT_COOKIE, allows, parse } from "@/lib/consent/consent"
 import { ignoreError } from "@/lib/supabase/ignore-error"
 import { anonSession, anonVisitorId, clientIp, dailyKey } from "./anon-visit"
 import { EVENT, EXPLORE_SOURCE, PAGE_VIEW_REPEAT_MS, SESSION_TIMEOUT_MS, normalizeLinkLabel, normalizeLinkUrl, normalizePath, type PropertyType } from "./events"
-import { resolveProperty, type ResolvedProperty } from "./property"
+import { rememberFound, resolveProperty, type ResolvedProperty } from "./property"
 import { categorizeServerSource, detectClientAppFromUA, isInternalReferrer, referrerHost, sourceParamOf } from "./sources"
 import { OWN_MARKER_COOKIE, OWN_MARKER_DOMAIN_COOKIE, consumeOwnHandoff, readOwnToken, signOwnMarker } from "./own-marker"
 import { isBotAgent, osFromPlatformHint, parseUserAgent } from "./user-agent"
@@ -275,12 +275,19 @@ async function run(req: CollectRequest, deps: CollectDeps): Promise<CollectOutco
   if (subject && (await deps.limited(subject))) return { recorded: false, reason: "rate_limited" }
 
   /* 6. A real creator, and a product that is theirs. */
-  const { data: owner } = await db.from("creators").select("id, user_id").eq("id", creatorId).maybeSingle()
+  /*
+    Kept a minute per server once found (property.ts rememberFound): whose
+    account a creator is and which products are theirs do not change between
+    two views, and a busy page asked both, one after the other, on every one.
+  */
+  const [owner, product] = await Promise.all([
+    rememberFound(`creator|${creatorId}`, now, async () => (await db.from("creators").select("id, user_id").eq("id", creatorId).maybeSingle()).data as { id: string; user_id?: string | null } | null),
+    productId
+      ? rememberFound(`product|${creatorId}|${productId}`, now, async () => (await db.from("products").select("id").eq("id", productId).eq("creator_id", creatorId).maybeSingle()).data as { id: string } | null)
+      : Promise.resolve(null),
+  ])
   if (!owner) return { recorded: false, reason: "unknown_creator" }
-  if (productId) {
-    const { data: product } = await db.from("products").select("id").eq("id", productId).eq("creator_id", creatorId).maybeSingle()
-    if (!product) return { recorded: false, reason: "unknown_product" }
-  }
+  if (productId && !product) return { recorded: false, reason: "unknown_product" }
 
   /*
     7. The creator on their own page is not a visitor. On storelib.com that
