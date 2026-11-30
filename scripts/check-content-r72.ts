@@ -1,0 +1,142 @@
+/**
+ * ===========================================================================
+ *  ROUND 72: EVERY NEW SECTION OF THE OWNER'S EXPORT DRAWS ON STORELIB
+ * ===========================================================================
+ *   npx tsx scripts/check-content-r72.ts
+ *     TEMPLATES=default,rail     which Materia templates (default: creator, rail, soundpacks, newleaf)
+ *     TYPES=a,b                  which section types (default: every section the export added, the two
+ *                                Journal blog sections, and the content sections whose conflicts round 72 resolved)
+ *     OUT=<file>                 the result as JSON
+ *
+ * For each section and each of its presets (one draw when it has none), as
+ * Add section makes it (previewSectionFor): drawn by the compat engine on a
+ * page of the template, once as the live site draws it and once as the
+ * builder's canvas does (design mode), and its Liquid errors counted. A
+ * section with no presets is drawn with its schema's defaults. The page
+ * templates the export added (page.size-guide, page.stores,
+ * page.shipping-returns) are drawn whole, live and in the canvas.
+ *
+ * Exits 1 when anything has a Liquid error.
+ */
+import { readFileSync, writeFileSync } from "node:fs"
+import { importTemplate } from "./theme-templates/site"
+import { drawPage, themeOfInstall, type StoredSection } from "../lib/storelib-theme/compat/page"
+import { assetAddresses, templateOfPage } from "../lib/storelib-theme/compat/install"
+import type { CompatPage, CompatTheme } from "../lib/storelib-theme/compat/theme"
+import { previewSectionFor } from "../components/website-builder/compat/compat-section-preview"
+import type { SectionSchema } from "../lib/website-builder/types"
+import { shopImageName } from "../lib/website-builder/picture-address"
+
+const TEMPLATES = (process.env.TEMPLATES ?? "creator,rail,soundpacks,newleaf").split(",")
+const NEW = readFileSync("scripts/content-r72-sections.txt", "utf8").split("\n").map((s) => s.trim()).filter(Boolean)
+const TYPES = process.env.TYPES ? process.env.TYPES.split(",") : NEW
+const PAGES = ["size-guide", "stores", "shipping-returns"]
+
+function pageOf(key: string, designMode: boolean): CompatPage {
+  const { template, suffix } = templateOfPage(key)
+  return {
+    template,
+    suffix,
+    path: key === "home" ? "/" : `/pages/${key}`,
+    designMode,
+    themeDesignMode: designMode,
+    host: "",
+    products: [],
+    collections: [],
+    menus: {},
+    shop: { name: "My store", currency: "USD", moneyFormat: "${{amount}}" },
+    product: null,
+    collection: null,
+    search: null,
+    pageObject: key === "home" ? null : { title: key, content: "", handle: key, url: `/pages/${key}` },
+    groups: { header: [], footer: [] },
+  } as unknown as CompatPage
+}
+
+function themeFor(rows: Record<string, string>, settings: unknown): CompatTheme {
+  const media = assetAddresses(rows)
+  return themeOfInstall(rows, settings, {
+    assetUrl: (name) => media[name] ?? `/api/site-theme/assets/probe/probe/${encodeURIComponent(name)}`,
+    assetText: (name) => rows[`shopify/assets/${name}`] ?? null,
+    imageUrl: (v) => (/^https?:\/\//.test(v) || v.startsWith("/") ? v : media[shopImageName(v) ?? ""] ?? ""),
+  })
+}
+
+/** An error the engine wrote into the page rather than reported ("Liquid error: ...", a missing snippet). */
+function printedErrors(html: string): string[] {
+  return [...html.matchAll(/Liquid (?:syntax )?error[^<]{0,160}|Could not find (?:asset|snippet)[^<]{0,120}/gi)].map((m) => m[0])
+}
+
+type Row = { template: string; type: string; preset: number; mode: "live" | "canvas"; errors: string[]; bytes: number }
+const rows: Row[] = []
+const pageRows: { template: string; page: string; mode: string; errors: string[]; sections: number; bytes: number }[] = []
+
+async function main() {
+  for (const id of TEMPLATES) {
+    const t = await importTemplate(id.includes("/") ? id : `materia/${id}`)
+    const theme = themeFor(t.files, t.theme.settings)
+    for (const own of TYPES) {
+      /* The import gives a few files a name of its own (Faq1 is faq1, footer is the theme's footer type). */
+      const type = theme.typeOf(own)
+      const schema = theme.schemaOf("sections", type) as unknown as (SectionSchema & { presets?: unknown[] }) | null
+      if (!schema) {
+        rows.push({ template: id, type, preset: -1, mode: "live", errors: ["no such section in the install"], bytes: 0 })
+        continue
+      }
+      const n = Math.max(1, (schema.presets ?? []).length)
+      for (let i = 0; i < n; i++) {
+        const section: StoredSection = previewSectionFor(type, i, schema)
+        for (const mode of ["live", "canvas"] as const) {
+          let errors: string[] = []
+          let bytes = 0
+          try {
+            const out = drawPage(theme, pageOf("home", mode === "canvas"), [section], { scripts: true })
+            errors = [...Object.values(out.errors ?? {}).flat(), ...printedErrors(out.html ?? "")]
+            bytes = (out.html ?? "").length
+          } catch (e) {
+            errors = [(e as Error).message]
+          }
+          rows.push({ template: id, type, preset: i, mode, errors, bytes })
+        }
+      }
+    }
+    for (const key of PAGES) {
+      const page = t.theme.pages.find((p) => p.page_key === key)
+      for (const mode of ["live", "canvas"] as const) {
+        if (!page) {
+          pageRows.push({ template: id, page: key, mode, errors: ["no such page in the install"], sections: 0, bytes: 0 })
+          continue
+        }
+        let errors: string[] = []
+        let bytes = 0
+        try {
+          const out = drawPage(theme, pageOf(key, mode === "canvas"), page.sections as unknown as StoredSection[], { scripts: true })
+          errors = [...Object.values(out.errors ?? {}).flat(), ...printedErrors(out.html ?? "")]
+          bytes = (out.html ?? "").length
+        } catch (e) {
+          errors = [(e as Error).message]
+        }
+        pageRows.push({ template: id, page: key, mode, errors, sections: page.sections.length, bytes })
+      }
+    }
+  }
+  const failing = rows.filter((r) => r.errors.length)
+  const failingPages = pageRows.filter((r) => r.errors.length)
+  const summary = {
+    templates: TEMPLATES,
+    sections: TYPES.length,
+    draws: rows.length,
+    failingDraws: failing.length,
+    failing: failing.map((r) => `${r.template} ${r.type}#${r.preset} ${r.mode}: ${r.errors.slice(0, 2).join(" | ").slice(0, 300)}`),
+    pages: pageRows.map((r) => `${r.template} ${r.page} ${r.mode}: ${r.sections} sections, ${r.bytes} bytes, ${r.errors.length} errors`),
+    failingPages: failingPages.map((r) => `${r.template} ${r.page} ${r.mode}: ${r.errors.slice(0, 2).join(" | ").slice(0, 300)}`),
+    empty: rows.filter((r) => !r.errors.length && r.bytes < 200).map((r) => `${r.template} ${r.type}#${r.preset} ${r.mode}: ${r.bytes} bytes`),
+  }
+  if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify({ summary, rows, pageRows }, null, 2))
+  console.log(JSON.stringify(summary, null, 2))
+  process.exit(failing.length || failingPages.length ? 1 : 0)
+}
+main().catch((e) => {
+  console.error(e)
+  process.exit(2)
+})

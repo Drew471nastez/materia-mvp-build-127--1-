@@ -1,0 +1,777 @@
+{%- comment -%}
+  Materia Themes. Main blog: the post grid with a sidebar of blocks (blog
+  categories, popular posts, tags, a promo banner, text / newsletter) and
+  pagination. Cards: snippets/mt-blog-card. Styles: assets/section-mt-blog.css,
+  script: assets/mt-blog.js (load more, sidebar on phones).
+  In the theme editor, while the blog has no posts, sample cards show where
+  the posts go; visitors see the empty-blog note set below.
+{%- endcomment -%}
+{% render 'theme-type' %}
+{{ 'section-mt-blog.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'mt-blog.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign st = section.settings
+  assign scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign per_page = st.posts_per_page | default: 9
+  assign cols = st.columns_desktop | default: '3' | plus: 0
+  assign cols_m = st.columns_mobile | default: '1' | plus: 0
+  assign cols_t = cols
+  if cols_t > 2
+    assign cols_t = 2
+  endif
+  assign sidebar = st.sidebar_position
+  if section.blocks.size == 0
+    assign sidebar = 'none'
+  endif
+
+  assign mt_preview = false
+  if blog.articles_count == 0 or blog == blank
+    if request.design_mode
+      assign mt_preview = true
+    endif
+  endif
+
+  case st.image_ratio
+    when 'square'
+      assign ratio = '1 / 1'
+    when 'landscape'
+      assign ratio = '4 / 3'
+    when 'portrait'
+      assign ratio = '3 / 4'
+    when 'adapt'
+      assign ratio = 'auto'
+    else
+      assign ratio = '16 / 10'
+  endcase
+  assign hover = true
+  if settings.hover_effect == 'none'
+    assign hover = false
+  endif
+-%}
+<style>
+  #shopify-section-{{ section.id }} {
+    --mtb-pt: {{ st.padding_top }}px;
+    --mtb-pb: {{ st.padding_bottom }}px;
+  }
+</style>
+<div
+  class="mtb-blog color-{{ scheme }}"
+  data-mtb-blog
+  style="--mtb-cols: {{ cols }}; --mtb-cols-t: {{ cols_t }}; --mtb-cols-m: {{ cols_m }}; --mtb-col-gap: {{ st.column_gap }}px; --mtb-row-gap: {{ st.row_gap }}px; --mtb-ratio: {{ ratio }}; --mtb-radius: {{ st.image_radius }}px; --mtb-lines: {{ st.excerpt_lines }}; --mtb-title-size: {{ st.title_size }}px; --mtb-sidebar-w: {{ st.sidebar_width }}px; --mtb-align: {{ st.content_alignment }};"
+>
+  <div class="{{ st.section_width }}">
+    {%- if st.show_page_heading -%}
+      <h1 class="visually-hidden">{% if current_tags %}{{ blog.title | escape }} &ndash; {{ current_tags.first | escape }}{% else %}{{ blog.title | escape }}{% endif %}</h1>
+    {%- endif -%}
+    <div class="mtb-layout mtb-layout--sidebar-{{ sidebar }}{% if st.sticky_sidebar %} mtb-layout--sticky{% endif %}">
+      <div class="mtb-layout__main">
+        {%- if blog.articles_count > 0 -%}
+          {%- paginate blog.articles by per_page -%}
+            <div
+              class="mtb-grid mtb-cards--{{ st.card_style }} mtb-align--{{ st.content_alignment }}{% if hover %} mtb-hover{% endif %}"
+              id="MtbGrid-{{ section.id }}"
+              data-mtb-grid
+            >
+              {%- for post in blog.articles -%}
+                {%- render 'mt-blog-card',
+                  article: post,
+                  blog_url: blog.url,
+                  index: forloop.index,
+                  heading_tag: 'h2',
+                  show_image: st.show_image,
+                  show_tag: st.show_tag,
+                  show_excerpt: st.show_excerpt,
+                  show_author: st.show_author,
+                  show_date: st.show_date,
+                  show_comments: st.show_comments,
+                  comments_enabled: blog.comments_enabled?,
+                  columns: cols,
+                  columns_mobile: cols_m,
+                  reveal: true
+                -%}
+              {%- endfor -%}
+            </div>
+            {%- if paginate.pages > 1 -%}
+              {%- render 'mt-blog-pagination', paginate: paginate, style: st.pagination_style, grid_id: section.id -%}
+            {%- endif -%}
+          {%- endpaginate -%}
+        {%- elsif mt_preview -%}
+          <div class="mtb-grid mtb-cards--{{ st.card_style }} mtb-align--{{ st.content_alignment }}{% if hover %} mtb-hover{% endif %}" data-mtb-grid>
+            {%- assign n = per_page | at_most: 6 -%}
+            {%- for i in (1..n) -%}
+              {%- render 'mt-blog-card',
+                preview: true,
+                index: i,
+                heading_tag: 'h2',
+                show_image: st.show_image,
+                show_tag: st.show_tag,
+                show_excerpt: st.show_excerpt,
+                show_author: st.show_author,
+                show_date: st.show_date,
+                show_comments: st.show_comments,
+                comments_enabled: true,
+                columns: cols,
+                columns_mobile: cols_m
+              -%}
+            {%- endfor -%}
+          </div>
+          <nav class="mtb-pagination" aria-label="{{ 'general.pagination.label' | t }}">
+            <ul role="list">
+              <li><span class="mtb-pagination__item is-active" aria-current="page">1</span></li>
+              <li><a class="mtb-pagination__item" href="#">2</a></li>
+              <li><a class="mtb-pagination__item" href="#">3</a></li>
+              <li><a class="mtb-pagination__item mtb-pagination__arrow" href="#" aria-label="{{ 'general.pagination.next' | t }}">{% render 'mt-blog-icon', icon: 'chevron-right' %}</a></li>
+            </ul>
+          </nav>
+        {%- else -%}
+          <div class="mtb-empty">
+            {%- if st.empty_heading != blank -%}<h2 class="mtb-empty__title">{{ st.empty_heading | escape }}</h2>{%- endif -%}
+            {%- if st.empty_text != blank -%}<div class="mtb-empty__text">{{ st.empty_text }}</div>{%- endif -%}
+            {%- if st.empty_button_label != blank -%}
+              <a class="btn btn-primary mtb-empty__btn" data-theme-button="primary" data-sl-button href="{{ st.empty_button_link | default: routes.all_products_collection_url }}">{{ st.empty_button_label | escape }}</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if sidebar != 'none' -%}
+        <aside class="mtb-layout__aside mtb-sidebar" aria-label="{{ 'blogs.article.blog' | t }}">
+          {%- for block in section.blocks -%}
+            {%- render 'mt-blog-sidebar-block', block: block, collapsible: st.collapse_mobile, preview: mt_preview -%}
+          {%- endfor -%}
+        </aside>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Blog posts page: Journal",
+  "tag": "section",
+  "class": "section s-tt mtb-section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_page_heading",
+      "label": "Add a hidden page heading",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "sidebar_position",
+      "label": "Sidebar",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "sidebar_width",
+      "label": "Sidebar width",
+      "min": 220,
+      "max": 380,
+      "step": 10,
+      "unit": "px",
+      "default": 290
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_sidebar",
+      "label": "Keep sidebar in view while scrolling",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "collapse_mobile",
+      "label": "Collapsible sidebar on phones",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "posts_per_page",
+      "label": "Posts per page",
+      "min": 2,
+      "max": 30,
+      "step": 1,
+      "default": 9
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "default": "3",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on phones",
+      "default": "1",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "label": "Row gap",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "select",
+      "id": "pagination_style",
+      "label": "Pagination",
+      "default": "numbers",
+      "options": [
+        {
+          "value": "numbers",
+          "label": "Page numbers"
+        },
+        {
+          "value": "prev_next",
+          "label": "Previous / next"
+        },
+        {
+          "value": "load_more",
+          "label": "Load more button"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Post cards"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card style",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "boxed",
+          "label": "Boxed"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show picture",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Picture shape",
+      "default": "wide",
+      "options": [
+        {
+          "value": "wide",
+          "label": "Wide (16:10)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "adapt",
+          "label": "Adapt to picture"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Picture corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tag",
+      "label": "Show tag",
+      "info": "The post's first tag.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 14,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "excerpt_lines",
+      "label": "Excerpt lines",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_comments",
+      "label": "Show number of comments",
+      "info": "Only when the blog takes comments.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Empty blog"
+    },
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "Heading",
+      "default": "No posts yet"
+    },
+    {
+      "type": "richtext",
+      "id": "empty_text",
+      "label": "Text",
+      "default": "<p>New posts show here as soon as they are published.</p>"
+    },
+    {
+      "type": "text",
+      "id": "empty_button_label",
+      "label": "Button label",
+      "default": "Shop all products"
+    },
+    {
+      "type": "url",
+      "id": "empty_button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "categories",
+      "name": "Blog categories",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Blog Categories"
+        },
+        {
+          "type": "select",
+          "id": "source",
+          "label": "Links",
+          "default": "tags",
+          "options": [
+            {
+              "value": "tags",
+              "label": "The blog's tags"
+            },
+            {
+              "value": "menu",
+              "label": "A menu"
+            }
+          ]
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu",
+          "visible_if": "{{ block.settings.source == 'menu' }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_all",
+          "label": "Show \"All\" link first",
+          "default": true,
+          "visible_if": "{{ block.settings.source == 'tags' }}"
+        },
+        {
+          "type": "range",
+          "id": "limit",
+          "label": "Number of links",
+          "min": 2,
+          "max": 30,
+          "step": 1,
+          "default": 8,
+          "visible_if": "{{ block.settings.source == 'tags' }}"
+        }
+      ]
+    },
+    {
+      "type": "popular_posts",
+      "name": "Popular posts",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Popular Posts"
+        },
+        {
+          "type": "select",
+          "id": "source",
+          "label": "Posts",
+          "default": "latest",
+          "options": [
+            {
+              "value": "latest",
+              "label": "Latest posts"
+            },
+            {
+              "value": "picked",
+              "label": "Picked posts"
+            }
+          ]
+        },
+        {
+          "type": "article",
+          "id": "article_1",
+          "label": "Post 1",
+          "info": "Used with Picked posts."
+        },
+        {
+          "type": "article",
+          "id": "article_2",
+          "label": "Post 2"
+        },
+        {
+          "type": "article",
+          "id": "article_3",
+          "label": "Post 3"
+        },
+        {
+          "type": "article",
+          "id": "article_4",
+          "label": "Post 4"
+        },
+        {
+          "type": "range",
+          "id": "count",
+          "label": "Number of posts",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "default": 3,
+          "visible_if": "{{ block.settings.source == 'latest' }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show date",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Tags",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Tags"
+        },
+        {
+          "type": "range",
+          "id": "limit",
+          "label": "Number of tags",
+          "min": 2,
+          "max": 40,
+          "step": 1,
+          "default": 12
+        }
+      ]
+    },
+    {
+      "type": "promo",
+      "name": "Promo banner",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture",
+          "info": "A tall picture, 600 x 800 px. Empty shows a placeholder."
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Shape",
+          "default": "portrait",
+          "options": [
+            {
+              "value": "portrait",
+              "label": "Portrait (3:4)"
+            },
+            {
+              "value": "tall",
+              "label": "Tall (2:3)"
+            },
+            {
+              "value": "square",
+              "label": "Square"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "label": "Overlay opacity",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "default": 25
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Small label",
+          "default": "TOP SALE"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Here's Your 15% Coupon"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_wave",
+          "label": "Show wave divider",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Discover Now"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "new_tab",
+          "label": "Open link in a new tab",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text / newsletter",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Newsletter"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Get the latest posts and offers in your inbox.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_newsletter",
+          "label": "Show newsletter sign-up",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Sign-up button label",
+          "default": "Subscribe",
+          "visible_if": "{{ block.settings.show_newsletter }}"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "category": "17 · Blog",
+      "name": "t:mt_sections.main-blog.presets.p1",
+      "blocks": [
+        {
+          "type": "categories"
+        },
+        {
+          "type": "popular_posts"
+        },
+        {
+          "type": "tags"
+        },
+        {
+          "type": "promo"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
