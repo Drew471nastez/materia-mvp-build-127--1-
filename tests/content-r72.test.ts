@@ -251,14 +251,17 @@ async function main() {
     }
     const all = ["page.size-guide", "page.stores", "page.shipping-returns", "page.faqs", "page.contact"].map((f) => read(`templates/${f}.json`)).join("")
     check("no page of the base theme names the theme vendor's address", !all.includes("materiathemes.com"))
-    check("Contact bar: an Email item left empty is the store's own address", read("sections/contact-bar.liquid").includes("assign cb_value = shop.email"))
+    check("Contact bar: an Email item left empty is the store's own address, and off the live page while the store has none", read("sections/contact-bar.liquid").includes("assign cb_value = shop.email") && read("sections/contact-bar.liquid").includes("bs.kind == 'mail' and cb_value == blank and href == blank and request.design_mode != true"))
   }
 
   console.log("\n5. Shopify-only plumbing left out\n")
   {
-    check("the licence gate's script is gone", !existsSync(join(BASE, "assets/materia-guard.js")))
-    const guard = read("snippets/materia-guard.liquid")
-    check("its snippet draws nothing (a layout that still renders it shows no error and calls no one)", !/<script|<style|<div/.test(guard) && /\{%- comment -%\}[\s\S]*\{%- endcomment -%\}\s*$/.test(guard))
+    check("the licence gate is gone, its snippet and its script (tests/theme-templates.test.ts: no licence gate)", !existsSync(join(BASE, "assets/materia-guard.js")) && !existsSync(join(BASE, "snippets/materia-guard.liquid")))
+    const layout = read("layout/theme.liquid")
+    check("  and the layout does not ask for it", !layout.includes("materia-guard"))
+    check("the base carries no home, product or collection page and no header or footer group of its own (each template has its own)", !["templates/index.json", "templates/product.json", "templates/collection.json", "sections/header-group.json", "sections/footer-group.json"].some((f) => existsSync(join(BASE, f))))
+    check("the demo pictures from the owner's old store (his store's Files, AI images) are not fetched: demo-image and demo-srcset answer nothing", !read("snippets/demo-image.liquid").includes("cdn.shopify.com") && !read("snippets/demo-srcset.liquid").includes("cdn.shopify.com") && !read("sections/slideshow.liquid").includes("cdn.shopify.com"))
+    check("the product page that shows every theme block keeps the product, not the old store's supplement pages", !/Prime1|L-Citrulline|Beta Alanine|caffeine/i.test(read("templates/product.blocks-test.json")) && read("templates/product.blocks-test.json").includes('"main-product-tb"'))
   }
 
   console.log("\n6. The new sections' defaults read at 3:1 or more\n")

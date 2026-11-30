@@ -1148,10 +1148,8 @@
       "settings": {
         "heading": "People Also Bought",
         "description": "Here’s some of our most similar products people are buying. Click to discover trending style.",
-        "enable_custom_products": true,
-        "custom_products": [
-          "prime1-super-dense-complex"
-        ],
+        "enable_custom_products": false,
+        "custom_products": [],
         "collection": "",
         "intent": "complementary",
         "items_to_show": 4,
