@@ -244,7 +244,8 @@ function main() {
     const spacing = syncCompatFile("sections/hero.storelib", reordered, stored, ctx)
     check("  and key order or spacing in the schema is not a change", spacing.ok === true && !spacing.rebuilt)
     const headline = syncCompatFile("sections/hero.storelib", stored.split("\"Title\"").join("\"Headline\""), stored, ctx)
-    check("a settings change is taken, its panel made again from the theme's schema", headline.ok === true && headline.rebuilt && /"label": "Headline"/.test(headline.source) && !/"Title"/.test(headline.source))
+    /* Changed on purpose (r73): a panel made again is written as the import writes it, one setting to a line (lib/storelib-theme/schema-text.ts). */
+    check("a settings change is taken, its panel made again from the theme's schema", headline.ok === true && headline.rebuilt && /"label": ?"Headline"/.test(headline.source) && !/"Title"/.test(headline.source))
     const nope = syncCompatFile("sections/hero.storelib", stored.replace(/<schema>[\s\S]*<\/schema>/, "<schema>{nope</schema>"), stored, ctx)
     check("a schema that is not JSON is said so, with its line", nope.ok === false && /not valid JSON/.test(nope.errors[0].message) && typeof nope.errors[0].line === "number")
   }

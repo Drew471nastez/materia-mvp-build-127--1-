@@ -232,9 +232,88 @@ export function fixButtonLabels(html: string): string {
   for (const [from, to] of LEGACY_GRADIENTS) if (out.includes(from)) out = out.split(from).join(to)
   out = out.replace(/\{[^{}<]*--btn-(?:primary|secondary)[^{}<]*\}/g, fixVars)
   out = out.replace(/style="[^"]*--hs-cta-bg[^"]*"/g, fixVars)
-  out = out.replace(/(^|[}\s>])([^{}<>]*(?:btn|button)[^{}<>]*)\{([^{}<]*)\}/gi, (m, lead: string, selector: string, body: string, at: number, all: string) => {
-    const next = fixPlainRule(selector, body, all.slice(Math.max(0, at - 6000), at))
+  return fixPlainRules(out)
+}
+
+/*
+  EVERY BUTTON'S OWN RULE, IN ONE PASS (round 73). This was one regular
+  expression over the whole page, /(^|[}\s>])([^{}<>]*(?:btn|button)[^{}<>]*)\{([^{}<]*)\}/gi,
+  and a page's text is long runs with no brace in them: from every space the
+  engine read to the end of the run and back looking for "btn", so the work
+  grew with the square of a run's length. On Materia's home page that was
+  640 ms of the canvas's first draw at a quarter speed
+  (scripts/check-editor-open-r68.mjs PROFILE=1). The same matches, found by
+  walking to each `{` once: what the expression matched, this matches, with
+  the same text before it (tests/editor-speed-r73.test.ts compares the two).
+*/
+const BUTTON_WORD = /btn|button/i
+const isDelim = (c: number) => c === 123 || c === 125 || c === 60 || c === 62 // { } < >
+const isSpace = (ch: string) => /\s/.test(ch)
+
+/** fixPlainRule on every rule whose selector names a button, as the expression above matched them. */
+export function fixPlainRules(all: string): string {
+  let out = ""
+  let copied = 0
+  /* A match's text is used up: the next one cannot begin inside it (its `}` included), as with a global replace. */
+  let free = 0
+  let runStart = 0
+  for (let i = 0; i < all.length; i++) {
+    const c = all.charCodeAt(i)
+    if (!isDelim(c)) continue
+    if (c !== 123) {
+      runStart = i + 1
+      continue
+    }
+    /* A `{`: the run before it, all[runStart, i), is every selector that can end here. */
+    const brace = i
+    const from = runStart
+    runStart = i + 1
+    /* The earliest lead the expression would take: the start of the page, the `}` or `>` the run follows, or else its first space. */
+    let lead = -1
+    let leadText = ""
+    if (from === 0 && free === 0) lead = 0
+    else if (from - 1 >= free && (all[from - 1] === "}" || all[from - 1] === ">")) {
+      lead = from - 1
+      leadText = all[from - 1]
+    } else {
+      for (let k = Math.max(from, free); k < brace; k++) {
+        if (isSpace(all[k])) {
+          lead = k
+          leadText = all[k]
+          break
+        }
+      }
+    }
+    if (lead < 0) continue
+    const selectorStart = lead + leadText.length
+    const selector = all.slice(selectorStart, brace)
+    /* Every later lead gives a shorter selector inside this one: if this one names no button, none does. */
+    if (!BUTTON_WORD.test(selector)) continue
+    /* The body runs to the first `}`; a `{` or a `<` before it means no rule here. */
+    let end = brace + 1
+    while (end < all.length) {
+      const e = all.charCodeAt(end)
+      if (e === 125 || e === 123 || e === 60) break
+      end++
+    }
+    if (end >= all.length || all.charCodeAt(end) !== 125) continue
+    const body = all.slice(brace + 1, end)
+    const next = fixPlainRule(selector, body, all.slice(Math.max(0, lead - 6000), lead))
+    if (next !== body) {
+      out += all.slice(copied, lead) + `${leadText}${selector}{${next}}`
+      copied = end + 1
+    }
+    free = end + 1
+    i = end
+    runStart = end + 1
+  }
+  return copied === 0 ? all : out + all.slice(copied)
+}
+
+/** The expression the pass above replaced, kept for the test that compares them. */
+export function fixPlainRulesByExpression(all: string): string {
+  return all.replace(/(^|[}\s>])([^{}<>]*(?:btn|button)[^{}<>]*)\{([^{}<]*)\}/gi, (m, lead: string, selector: string, body: string, at: number, whole: string) => {
+    const next = fixPlainRule(selector, body, whole.slice(Math.max(0, at - 6000), at))
     return next === body ? m : `${lead}${selector}{${next}}`
   })
-  return out
 }

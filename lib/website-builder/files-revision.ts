@@ -51,7 +51,7 @@ const PAGE = 1000
  * with `extra` (what else the answer depends on). Null when it could not be
  * read: the answer is then worked out from the files, as before.
  */
-export async function filesRevision(db: Db, installId: string, patterns: string[], extra: string): Promise<string | null> {
+export async function filesRevision(db: Db, installId: string, patterns: string[], extra: string, times?: Map<string, string>): Promise<string | null> {
   try {
     const lists = await Promise.all(
       patterns.map(async (pattern) => {
@@ -64,6 +64,7 @@ export async function filesRevision(db: Db, installId: string, patterns: string[
             /* A row without a time could change without saying so: no revision, the files decide. */
             if (!row.updated_at) throw new Error("a row has no updated_at")
             out.push(`${row.path}\t${row.updated_at}`)
+            times?.set(row.path, row.updated_at)
           }
           if (rows.length < PAGE) break
         }
@@ -75,8 +76,18 @@ export async function filesRevision(db: Db, installId: string, patterns: string[
     for (const l of lists) h.update(`${l}\n\n`)
     return h.digest("base64url")
   } catch {
+    times?.clear()
     return null
   }
+}
+
+/*
+  A ROW'S VERSION BY ITS TIME (round 73): what a theme script's address in the editor's canvas carries when its text
+  is not read (files?compat=1&scripts=versions). Every write to a row moves its updated_at (the trigger above), so a
+  new text is a new version, and the same row unchanged is the same version on every read.
+*/
+export function rowVersion(path: string, updatedAt: string): string {
+  return `t${createHash("sha1").update(`${path}\n${updatedAt}`).digest("hex").slice(0, 14)}`
 }
 
 const bodyHash = (body: string) => createHash("sha1").update(body).digest("base64url")

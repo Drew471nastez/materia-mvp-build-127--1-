@@ -14,7 +14,7 @@ import { THEME_DATA_FILE, THEME_SCHEMA_FILE } from "@/lib/storelib-theme/theme-c
 import { settingsDataFor } from "@/lib/website-builder/theme-config-store"
 import { dbFailure } from "@/lib/website-builder/write-retry"
 import { REVALIDATED_CACHE } from "@/lib/website-builder/revalidated-json"
-import { filesRevision, revisionJson, unchangedSince } from "@/lib/website-builder/files-revision"
+import { filesRevision, revisionJson, rowVersion, unchangedSince } from "@/lib/website-builder/files-revision"
 import { createHash } from "node:crypto"
 import { fileCols, isRefRow, refsOn, resolveRef, resolveRefs, withRefColumn, type MaybeRef } from "@/lib/website-builder/theme-file-refs"
 import { partSectionPaths, partTypes, sectionTagNames } from "@/lib/website-builder/source-parts"
@@ -161,18 +161,34 @@ async function handleGET(req: Request, { params }: Params) {
     const pass = draftAssetPass(installId)
     /* Round 68: the editor's read names each plain script by its version, not its text (lib/storelib-theme/compat/script-version.ts). */
     const leanScripts = searchParams.get("scripts") === "versions"
-    const revision = await filesRevision(supabase!, installId, ["shopify/%"], `compat:${createHash("sha1").update(pass).digest("base64url")}${leanScripts ? ":scripts" : ""}`)
+    const times = new Map<string, string>()
+    const revision = await filesRevision(supabase!, installId, ["shopify/%"], `compat:${createHash("sha1").update(pass).digest("base64url")}${leanScripts ? ":scripts:t" : ""}`, times)
     const unchanged = unchangedSince(req, revision)
     if (unchanged) return unchanged
     const files: Record<string, string> = {}
     const scriptVersions: Record<string, string> = {}
+    /*
+      Round 73: A PLAIN SCRIPT'S TEXT IS NOT READ AT ALL. Its version comes from its row's time, which the revision
+      above has just read (files-revision.ts rowVersion): on Materia that is 4.5 MB of the 9.3 MB this read moved
+      from the database, on the way to the canvas's first draw, read only to be hashed. The canvas loads each script
+      by its address; a changed row is a changed address. When the times could not be read, the scripts are read
+      and hashed as before.
+    */
+    const byTime = leanScripts && revision !== null && times.size > 0
+    if (byTime) {
+      for (const [p, at] of times) {
+        const script = PLAIN_SCRIPT.exec(p)
+        if (script) scriptVersions[script[1]] = rowVersion(p, at)
+      }
+    }
     const refCols = withRefColumn("path, content, draft_content", await refsHere())
     for (let from = 0; from < 10_000; from += 1000) {
-      const { data, error: readErr } = await supabase!
+      const page = supabase!
         .from("store_theme_custom_files")
         .select(refCols)
         .eq("install_id", installId)
         .like("path", "shopify/%")
+      const { data, error: readErr } = await (byTime ? page.not("path", "like", "shopify/assets/%.js") : page)
         /*
           A font or picture kept as base64 with no draft is dropped below
           anyway, so it is left in the database (round 54): on an imported
@@ -195,6 +211,18 @@ async function handleGET(req: Request, { params }: Params) {
         else files[r.path] = text
       }
       if (read.length < 1000) break
+    }
+    /* A script in a folder under assets/ is not a plain script (PLAIN_SCRIPT): left out by the read above, so read by name. */
+    const nested = byTime ? [...times.keys()].filter((p) => /^shopify\/assets\/.*\.js$/.test(p) && !PLAIN_SCRIPT.test(p)) : []
+    if (nested.length) {
+      const { data, error: nestedErr } = await supabase!.from("store_theme_custom_files").select(refCols).eq("install_id", installId).in("path", nested)
+      if (nestedErr) return NextResponse.json({ error: "Could not read theme files. Try again." }, { status: 503 })
+      const rows = await resolveHere((data ?? []) as unknown as { path: string; content: string | null; draft_content?: string | null }[])
+      if (!rows) return NextResponse.json({ error: "Could not read theme files. Try again." }, { status: 503 })
+      for (const r of rows) {
+        const text = r.draft_content ?? r.content
+        if (typeof text === "string" && text !== "" && !text.startsWith("base64:")) files[r.path] = text
+      }
     }
     /* The pass the canvas's draft asset addresses carry (lib/storelib-theme/compat/draft-version.ts): only for whoever may read these files. */
     /* Round 27: megabytes on a Materia theme; asked again with what the browser has, unchanged files are a 304 and nothing is sent (revalidated-json.ts). */

@@ -52,7 +52,7 @@ import { BlockPickerHandle, BlockPickerProvider, type BlockPickerRequest } from 
 import { CanvasBlockInserter, canvasAnchorAt, type CanvasBlockPlace } from "@/components/website-builder/editor/canvas-block-insert"
 import { insertIndexFor } from "@/lib/website-builder/block-gaps"
 import { ARRIVAL_MS, ARRIVAL_SCROLL_MS, afterAddSettles, arrivalPlaying, measureSectionTops, playArrival, sheetCoverAbovePeek } from "@/lib/website-builder/section-arrival"
-import { SectionLibrary, deferPreviewsForChange, holdLibraryForCanvas, holdPreviewsForAi, noteCanvasPainted } from "@/components/website-builder/editor/section-library"
+import { SectionLibrary, afterCanvasPainted, deferPreviewsForChange, holdLibraryForCanvas, holdPreviewsForAi, noteCanvasPainted } from "@/components/website-builder/editor/section-library"
 import { SectionsList } from "@/components/website-builder/editor/sections-list"
 import { ResponsiveActionMenu, type ActionMenuItem } from "@/components/ui/responsive-action-menu"
 import { hapticTap } from "@/lib/native-bridge"
@@ -154,7 +154,7 @@ import { FIELD_FLASH_MS, chainFrom, clickTarget, type ClickTarget, type ElementL
 import { watchKeyboard } from "@/lib/website-builder/keyboard-watch"
 import { clearStaleDocumentLocks, watchForStuckLayer } from "@/lib/website-builder/stuck-layer"
 import { FROZEN_ATTRIBUTE, healTouchLeftovers, watchTouchLeftovers } from "@/lib/website-builder/touch-heal"
-import { addableBlocks, blockSchemaIn, customAddableSections, customSectionSchemas, mergeLazy, schemaFor, themeBlockCatalog } from "@/lib/website-builder/storelib-schemas"
+import { addableBlocks, blockSchemaIn, customAddableSections, customSectionSchemas, lazyObject, mergeLazy, schemaFor, themeBlockCatalog } from "@/lib/website-builder/storelib-schemas"
 import { blocksIntoDetails, staysInDetails, PRODUCT_DETAILS_BLOCK } from "@/lib/website-builder/product-details-rule"
 import { blockAt, blockSteps, cloneTree, countAll, depthOf, freshBlocks, insertAt as insertBlockAt, parsePath, pathKey, removeAt, resolvePath, stepBlock, updateAt, withChildren } from "@/lib/website-builder/block-tree"
 import { blockChoices, type BlockChoice } from "@/components/website-builder/editor/add-block-button"
@@ -2786,6 +2786,8 @@ const BODY_MS = 15_000
  * to press for longer than this.
  */
 const OPEN_SLOW_MS = 15_000
+/** Round 73: how long after the canvas paints the + between its blocks is worked out (canvasBlockLevels). */
+const BLOCK_LEVELS_AFTER_PAINT_MS = 600
 /**
  * How long the save in front of a publish may take before the press stops and says so (round 51). The publish
  * itself is a job the editor asks after (lib/website-builder/publish-run.ts PUBLISH_TIMES), never a wait with no end.
@@ -3251,7 +3253,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   /* Round 68: a theme's worth of new section files is read a few at a time between frames (warm-schemas.ts), not in the render that brings them. */
   const { schemas: customSchemas, warm: schemasWarm } = useCustomSchemas(storelibSources)
   /** The theme's blocks (blocks/*.storelib), this install's own files over them: what Add block can offer. */
-  const blockCatalog = useMemo(() => themeBlockCatalog(storelibSources, { builtIn: !isCompatSource(storelibSources["layout/theme.storelib"]) }), [storelibSources])
+  /* Round 73: read the first time something asks (Add block, a block's panel), not in the render that brings the sources (storelib-schemas.ts lazyObject). */
+  const blockCatalog = useMemo(() => lazyObject(() => themeBlockCatalog(storelibSources, { builtIn: !isCompatSource(storelibSources["layout/theme.storelib"]) })), [storelibSources])
   /* Each built-in schema read the first time something asks for it: spread, every one of them was read as the editor opened (storelib-schemas.ts, READ WHEN ASKED FOR). */
   const librarySchemas = useMemo(() => mergeLazy(SECTION_SCHEMAS, customSchemas), [customSchemas])
   const ownSectionTypes = useMemo(() => customAddableSections(customSchemas), [customSchemas])
@@ -6460,8 +6463,27 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   }
   const canvasBlockLevelRef = useRef(canvasBlockLevel)
   canvasBlockLevelRef.current = canvasBlockLevel
+  /*
+    Round 73: THE + BETWEEN BLOCKS IS WORKED OUT ONCE THE CANVAS HAS ITS PAGE. Each level needs its section's schema
+    and the theme's block catalogue; reading them for every section on the page was 299 ms (and the catalogue 219 ms)
+    of the task that draws the canvas first, at a quarter speed on Materia (scripts/check-editor-open-r68.mjs PROFILE=1).
+    The + shows under a pointer over a painted canvas, so it waits for the paint and a moment after it.
+  */
+  const [blockLevelsOn, setBlockLevelsOn] = useState(false)
+  useEffect(() => {
+    if (blockLevelsOn) return
+    let later = 0
+    const cancel = afterCanvasPainted(() => {
+      later = window.setTimeout(() => setBlockLevelsOn(true), BLOCK_LEVELS_AFTER_PAINT_MS)
+    })
+    return () => {
+      cancel()
+      window.clearTimeout(later)
+    }
+  }, [blockLevelsOn])
   const canvasBlockLevels = useMemo(() => {
     const out: Record<string, string[]> = {}
+    if (!blockLevelsOn) return out
     const walk = (section: SectionInstance, blocks: BlockInstance[] | undefined, parent: string[]) => {
       if (canvasBlockLevelRef.current(section, parent)) (out[section.id] ??= []).push(parent.join("/"))
       if (parent.length + 1 >= MAX_BLOCK_DEPTH) return
@@ -6471,7 +6493,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     return out
     // The schemas and the catalogue are read through the ref, as they are when the sections change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sections, storelibSources, librarySchemas, blockCatalog])
+  }, [sections, storelibSources, librarySchemas, blockCatalog, blockLevelsOn])
   /* The block library's opener, from the provider beside the canvas (BlockPickerHandle). */
   const blockPickerRef = useRef<((request: BlockPickerRequest) => void) | null>(null)
   const addBlockAtLatest = useRef<(place: CanvasBlockPlace, anchor: HTMLElement) => void>(() => {})

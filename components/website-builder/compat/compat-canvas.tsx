@@ -372,7 +372,7 @@ export function assetVersionIn(files: Record<string, string>, name: string, inst
   let v = byName.get(name)
   if (v === undefined) {
     const text = files[`shopify/assets/${name}`] ?? files[`shopify/assets/${name}.liquid`]
-    /* A script the editor's read handed by its version alone (round 68, script-version.ts): the same value its text gives. */
+    /* A script the editor's read handed by its version alone (round 68, script-version.ts): since round 73 its row's time (files-revision.ts rowVersion), which moves with every write to it. */
     v = text === undefined ? ((installId ? scriptVersionOf(installId, name) : undefined) ?? textVersion("")) : textVersion(text)
     byName.set(name, v)
   }

@@ -387,7 +387,8 @@ async function main() {
       draws, and the builder's panel is made again from it, so the two can never disagree. A hand edit to the
       panel part alone is replaced by what the theme's schema says.
     */
-    const panelOnly = edited.replace('"label": "Heading"', '"label": "Headline"')
+    /* Changed on purpose (r73): the import writes a schema one setting to a line (lib/storelib-theme/schema-text.ts), with no space after a colon inside a setting. */
+    const panelOnly = edited.replace('"label":"Heading"', '"label":"Headline"')
     const second = await pushAs(gh, db, { "sections/slideshow.storelib": panelOnly })
     const slideRow = () => tables.store_theme_custom_files.find((r) => r.path === "sections/slideshow.storelib")!
     check("a hand edit to only the builder's part of an imported section's schema is made again from the theme's own", panelOnly !== edited && second.outcomes[0].saved.includes("sections/slideshow.storelib") && slideRow().draft_content === edited, JSON.stringify(second.outcomes[0].failed))
