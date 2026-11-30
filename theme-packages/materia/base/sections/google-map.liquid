@@ -152,30 +152,25 @@
   {%- if sec_font and section_st.body_font.family != blank %} --ct-bf: {{ section_st.body_font.family }}, {{ section_st.body_font.fallback_families }};{%- endif -%}
 {%- endcapture -%}
 {%- if sec_font -%}<style>{{ section_st.heading_font | font_face: font_display: 'swap' }}{{ section_st.body_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
+{{ 'section-google-map.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ section.id }} .sec__google-map .sec__content { border-radius: var(--gm-radius, 0px); overflow: hidden; }
-  #shopify-section-{{ section.id }} .sec__google-map .sec__content iframe {
-    width: 100%;
-    height: var(--map-height-m, var(--map-height));
-  }
-  #shopify-section-{{ section.id }} .ct-map__empty {
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: 12px;
-    height: var(--map-height-m, var(--map-height));
-    padding: 24px;
-    text-align: center;
-    color: var(--color-text);
-    background: color-mix(in srgb, var(--color-text) 6%, var(--color-background));
-    border: 1px dashed color-mix(in srgb, var(--color-text) 30%, transparent);
-    box-sizing: border-box;
-  }
-  #shopify-section-{{ section.id }} .ct-map__empty svg { width: 40px; height: 40px; opacity: .6; }
-  @media (min-width: 768px) {
-    #shopify-section-{{ section.id }} .sec__google-map .sec__content iframe,
-    #shopify-section-{{ section.id }} .ct-map__empty { height: var(--map-height); }
-  }
+  
+  
+  /* Address map, picture and info card */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </style>
 <div
   class="section{% if section_st.padding_top < 30 %} pt-min{% endif %}{% if section_st.padding_bottom < 30 %} pb-min{% endif %} sec__google-map color-{{ color_scheme }} gradient{{ reset_spacing }}"
@@ -187,28 +182,78 @@
       <div class="section__header ct-header mb-33 mb-sm-20 text-{{ section_st.header_alignment }}{% if section_st.section_width == 'full_width' %} px-20{% endif %}" data-ct-header{% unless gm_has_header %} hidden{% endunless %}>
         {%- render 'contact-live-header', section: section, anim: scroll_animation, size_class: header_size, sec_font: sec_font -%}
       </div>
-      <div class="sec__content" data-ct-map>
-        {%- if section_st.map_iframe != blank -%}
+      {%- liquid
+        comment
+          Where the map comes from, in order: the pasted embed code (as before), else the address.
+          With a Google Maps key (Theme settings, or this section's own) the address is drawn by the
+          Embed API, or by the JavaScript API for the Silver and Dark styles; without a key, by the
+          keyless embed. No address: the fallback picture.
+        endcomment
+        assign gm_address = section_st.address | default: section_st.map_address | strip
+        assign gm_key = section_st.api_key | default: settings.google_maps_api_key | default: settings.google_map_api_key | strip
+        assign gm_zoom = section_st.zoom | default: 14
+        assign gm_mode = 'none'
+        if section_st.map_iframe != blank
+          assign gm_mode = 'code'
+        elsif gm_address != blank
+          assign gm_mode = 'embed'
+          if gm_key != blank and section_st.map_style != 'standard' and section_st.map_style != blank
+            assign gm_mode = 'js'
+          endif
+        elsif section_st.fallback_image != blank
+          assign gm_mode = 'image'
+        endif
+        assign gm_card = false
+        if section_st.show_card
+          if section_st.card_heading != blank or section_st.card_text != blank or section_st.card_hours != blank or section_st.card_button_label != blank
+            assign gm_card = true
+          endif
+        endif
+        assign gm_dir_url = section_st.card_button_link
+        if gm_dir_url == blank and gm_address != blank
+          assign gm_dir_q = gm_address | url_encode
+          assign gm_dir_url = 'https://www.google.com/maps/dir/?api=1&destination=' | append: gm_dir_q
+        endif
+      -%}
+      <div class="sec__content gmx gmx--card-{{ section_st.card_position | default: 'left' }}{% if gm_card %} gmx--has-card{% endif %}" data-ct-map>
+        {%- if gm_mode == 'code' -%}
           {{ section_st.map_iframe }}
-        {%- elsif section_st.map_address != blank -%}
-          {%- comment -%}
-            An address and no embed code (round 70): Google's Maps Embed API with
-            Theme settings > Integrations > Google Maps API key, or Google's
-            keyless embed without one. Loaded lazily, never before the page.
-          {%- endcomment -%}
-          {%- assign gm_q = section_st.map_address | strip | url_encode -%}
-          {%- if settings.google_maps_api_key != blank -%}
-            {%- assign gm_key = settings.google_maps_api_key | strip | url_encode -%}
-            {%- assign gm_src = 'https://www.google.com/maps/embed/v1/place?key=' | append: gm_key | append: '&q=' | append: gm_q -%}
+        {%- elsif gm_mode == 'embed' -%}
+          {%- if gm_key != blank -%}
+            <iframe class="gmx__frame" title="{{ gm_address | escape }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://www.google.com/maps/embed/v1/place?key={{ gm_key | url_encode }}&q={{ gm_address | url_encode }}&zoom={{ gm_zoom }}"></iframe>
           {%- else -%}
-            {%- assign gm_src = 'https://maps.google.com/maps?q=' | append: gm_q | append: '&output=embed' -%}
+            <iframe class="gmx__frame" title="{{ gm_address | escape }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://www.google.com/maps?q={{ gm_address | url_encode }}&z={{ gm_zoom }}&output=embed"></iframe>
           {%- endif -%}
-          <iframe src="{{ gm_src }}" title="{{ section_st.map_address | escape }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="border:0;width:100%;height:100%"></iframe>
+        {%- elsif gm_mode == 'js' -%}
+          <div class="gmx__canvas" data-gmx-map data-key="{{ gm_key | escape }}" data-address="{{ gm_address | escape }}" data-zoom="{{ gm_zoom }}" data-style="{{ section_st.map_style }}" role="img" aria-label="{{ gm_address | escape }}"></div>
+        {%- elsif gm_mode == 'image' -%}
+          <div class="gmx__image">
+            {{- section_st.fallback_image | image_url: width: 2400 | image_tag: loading: 'lazy', widths: '600, 900, 1200, 1800, 2400', sizes: '100vw', class: 'gmx__img' -}}
+          </div>
+        {%- endif -%}
+        {%- if gm_card and gm_mode != 'none' -%}
+          <div class="gmx__card">
+            {%- if section_st.card_heading != blank -%}<h3 class="gmx__card-title">{{ section_st.card_heading | escape }}</h3>{%- endif -%}
+            {%- if section_st.card_text != blank -%}<div class="gmx__card-text rich__text-m0">{{ section_st.card_text }}</div>{%- endif -%}
+            {%- if section_st.card_hours != blank -%}
+              <div class="gmx__card-hours">
+                {%- if section_st.card_hours_label != blank -%}<span class="gmx__card-label">{{ section_st.card_hours_label | escape }}</span>{%- endif -%}
+                <div class="rich__text-m0">{{ section_st.card_hours }}</div>
+              </div>
+            {%- endif -%}
+            {%- if section_st.card_button_label != blank and gm_dir_url != blank -%}
+              <a class="gmx__card-btn btn {% if section_st.card_button_style == 'secondary' %}btn-outline{% else %}btn-primary{% endif %}" data-theme-button="{{ section_st.card_button_style | default: 'primary' }}" href="{{ gm_dir_url }}"{% if section_st.card_button_link == blank %} target="_blank" rel="noopener"{% endif %}>
+                {{- section_st.card_button_label | escape -}}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        {%- if gm_mode != 'none' -%}
         {%- elsif request.design_mode -%}
           {%- comment -%} Builder only: where the map goes until an embed code is pasted. {%- endcomment -%}
           <div class="ct-map__empty">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
-            <span>Type an address, or paste the map's embed code in Map embed code.</span>
+            <span>Type an address in "Address", or paste the map's embed code in "Map embed code".</span>
           </div>
         {%- endif -%}
       </div>
@@ -216,10 +261,15 @@
   </div>
 </div>
 
+{%- if gm_mode == 'js' -%}
+<script src="{{ 'google-map.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
+{%- endif -%}
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "class": "s-tt",
-"name": "Google map",
+  "class": "s-tt sx-google-map",
+  "name": "t:mt_sections.google-map.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -231,46 +281,6 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Content"
     },
     {
@@ -278,14 +288,12 @@
       "id": "heading",
       "default": "Google map",
       "label": "Heading",
-      "info": "Legacy: used only when the section has no heading block",
       "visible_if": "{{ false }}"
     },
     {
       "type": "richtext",
       "id": "description",
       "label": "Description",
-      "info": "Legacy: used only when the section has no subheading block",
       "visible_if": "{{ false }}"
     },
     {
@@ -296,9 +304,119 @@
     },
     {
       "type": "text",
+      "id": "address",
+      "label": "Address"
+    },
+    {
+      "type": "range",
+      "id": "zoom",
+      "label": "Zoom",
+      "min": 3,
+      "max": 20,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "map_style",
+      "label": "Map style",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "silver",
+          "label": "Silver"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
+      ],
+      "info": "Silver and Dark need a Google Maps API key."
+    },
+    {
+      "type": "text",
+      "id": "api_key",
+      "label": "Google Maps API key (optional)",
+      "info": "Empty: the key from Theme settings."
+    },
+    {
+      "type": "image_picker",
+      "id": "fallback_image",
+      "label": "Picture instead of a map",
+      "info": "Shown when there is no address and no embed code."
+    },
+    {
+      "type": "header",
+      "content": "Info card"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_card",
+      "label": "Show info card",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "card_heading",
+      "label": "Heading",
+      "default": "Visit our store"
+    },
+    {
+      "type": "richtext",
+      "id": "card_text",
+      "label": "Text",
+      "default": "<p>Come by and say hello. We are a short walk from the main square.</p>"
+    },
+    {
+      "type": "text",
+      "id": "card_hours_label",
+      "label": "Hours label",
+      "default": "Opening hours"
+    },
+    {
+      "type": "richtext",
+      "id": "card_hours",
+      "label": "Hours",
+      "default": "<p>Mon to Fri: 9am to 6pm</p><p>Sat: 10am to 4pm</p>"
+    },
+    {
+      "type": "text",
+      "id": "card_button_label",
+      "label": "Button label",
+      "default": "Get directions"
+    },
+    {
+      "type": "url",
+      "id": "card_button_link",
+      "label": "Button link",
+      "info": "Empty: opens directions to the address in Google Maps."
+    },
+    {
+      "type": "select",
+      "id": "card_button_style",
+      "label": "Button style",
+      "default": "primary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "type": "text",
       "id": "map_address",
-      "label": "Address",
-      "info": "Used when there is no embed code. With a Google Maps API key in Theme settings > Integrations the map is drawn through your key."
+      "label": "Address (earlier setting)",
+      "info": "Read when Address above is empty. Move it to Address and clear this one.",
+      "visible_if": "{{ section.settings.map_address != blank }}"
     },
     {
       "type": "header",
@@ -356,6 +474,66 @@
       "default": 0
     },
     {
+      "type": "select",
+      "id": "card_position",
+      "label": "Info card position (desktop)",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Over the map, left"
+        },
+        {
+          "value": "right",
+          "label": "Over the map, right"
+        },
+        {
+          "value": "below",
+          "label": "Below the map"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
       "type": "header",
       "content": "Typography"
     },
@@ -398,16 +576,6 @@
       "id": "body_font",
       "label": "Body font",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
     },
     {
       "type": "header",
@@ -480,12 +648,58 @@
       "default": 0,
       "unit": "px",
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "Map",
-      "category": "15 · Newsletter & contact",
+      "name": "t:mt_sections.google-map.presets.p1",
+      "category": "18 · Newsletter & contact",
       "blocks": [
         {
           "type": "heading"
@@ -493,7 +707,11 @@
         {
           "type": "subheading"
         }
-      ]
+      ],
+      "settings": {
+        "address": "Times Square, New York",
+        "show_card": true
+      }
     }
   ],
   "blocks": [
@@ -513,7 +731,6 @@
           "id": "tag",
           "label": "HTML tag",
           "default": "h2",
-          "info": "Legacy: the heading is always an h2 (the hero holds the page's h1).",
           "options": [
             {
               "value": "h2",

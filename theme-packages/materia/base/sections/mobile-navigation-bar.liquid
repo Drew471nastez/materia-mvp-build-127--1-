@@ -1,18 +1,11 @@
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if request.design_mode != true and settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal="live">
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger') || document.documentElement.classList.contains('shopify-design-mode') || (window.Shopify && window.Shopify.designMode)) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- liquid
   assign __ti_scroll_animation = settings.scroll_animation | default: 'none'
@@ -139,6 +132,7 @@
   <mobile-navigation-bar
     class="mobile-navigation-bar transition flex align-center hidden-md fixed bottom-0 inset-x-0 z-10 px-15 show color-{{ mnb_scheme }}"
     style="{{ style | strip | strip_newlines }}"{% if border_top %} data-mnb-border-top{% endif %}{% if shadow_enabled %} data-mnb-shadow{% endif %}{% unless show_labels %} data-mnb-labels-hidden{% endunless %}
+    data-mnb-style="{{ sec_st.bar_style | default: 'classic' }}"
     data-mnb-section="{{ section.id }}"{% if mnb_font != blank %} data-own-font{% endif %}{% if settings.mobile_nav_hide_on_scroll %} data-hide-on-scroll{% endif %}{% if request.design_mode %} data-mnb-settings="{{ sec_st | json | escape }}"{% endif %}
   >
   {%- if mnb_font != blank -%}<style>{{ sec_st.label_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
@@ -179,7 +173,7 @@
             data-mnb-block="{{ block.id }}" data-mnb-type="{{ block.type }}"
             {{ block.shopify_attributes }}
           >
-            {% render 'mnb-icon', icon: icon_key, fallback: 'home' %}
+            {% render 'mnb-icon', icon: icon_key, fallback: 'home', style: section.settings.icon_style %}
             <span class="block mnb-label heading-style" data-mnb-label data-mnb-std="{{ _std | escape }}">
               {{- _label -}}
             </span>
@@ -197,7 +191,7 @@
             data-mnb-block="{{ block.id }}" data-mnb-type="{{ block.type }}"
             {{ block.shopify_attributes }}
           >
-            {% render 'mnb-icon', icon: icon_key, fallback: 'shop' %}
+            {% render 'mnb-icon', icon: icon_key, fallback: 'shop', style: section.settings.icon_style %}
             <span class="block mnb-label heading-style" data-mnb-label data-mnb-std="{{ _std | escape }}">{{ _label }}</span>
           </a>
         {% when 'account' %}
@@ -209,11 +203,12 @@
           <a
             href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{% endif %}"
             class="no-underline lh-normal inline-flex content-center flex-column text-center px-5{% if request.path == "/account/login" or request.path == "/account" %} active{% endif %}"
+            data-account-panel-open
             aria-label="{{ _label }}"
             data-mnb-block="{{ block.id }}" data-mnb-type="{{ block.type }}"
             {{ block.shopify_attributes }}
           >
-            {% render 'mnb-icon', icon: icon_key, fallback: 'user' %}
+            {% render 'mnb-icon', icon: icon_key, fallback: 'user', style: section.settings.icon_style %}
             <span class="block mnb-label heading-style" data-mnb-label data-mnb-std="{{ _std | escape }}">{{ _label }}</span>
           </a>
         {% when 'cart' %}
@@ -231,9 +226,9 @@
             {{ block.shopify_attributes }}
           >
             <span class="relative inline-flex">
-              {% render 'mnb-icon', icon: icon_key, fallback: 'cart' %}
+              {% render 'mnb-icon', icon: icon_key, fallback: 'cart', style: section.settings.icon_style %}
               {%- if cart != empty -%}
-                <span class="absolute lh-1 cart-count h-count inline-flex align-center justify-content-center rounded-50 overflow-hidden fs-10">
+                <span class="absolute lh-1 cart-count h-count inline-flex align-center justify-content-center rounded-50 overflow-hidden fs-10" aria-hidden="true">
                   {%- if cart.item_count < 100 -%}
                     {{ cart.item_count }}
                   {%- else -%}
@@ -242,8 +237,8 @@
                   <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
                 </span>
               {%- else -%}
-                <span class="absolute lh-1 cart-count h-count inline-flex align-center justify-content-center rounded-50 overflow-hidden fs-10">
-                  <span aria-hidden="true">0</span>
+                <span class="absolute lh-1 cart-count h-count inline-flex align-center justify-content-center rounded-50 overflow-hidden fs-10" aria-hidden="true">
+                  <span>0</span>
                 </span>
               {% endif %}
             </span>
@@ -264,8 +259,8 @@
             {{ block.shopify_attributes }}
           >
             <span class="relative inline-flex">
-              {% render 'mnb-icon', icon: icon_key, fallback: 'heart' %}
-              <span class="absolute lh-1 wishlist-count h-count inline-flex align-center justify-content-center rounded-50 overflow-hidden fs-10">
+              {% render 'mnb-icon', icon: icon_key, fallback: 'heart', style: section.settings.icon_style %}
+              <span class="absolute lh-1 wishlist-count h-count inline-flex align-center justify-content-center rounded-50 overflow-hidden fs-10" aria-hidden="true">
                 0
               </span>
             </span>
@@ -286,7 +281,7 @@
             data-mnb-block="{{ block.id }}" data-mnb-type="{{ block.type }}"
             {{ block.shopify_attributes }}
           >
-            {% render 'mnb-icon', icon: icon_key, fallback: 'search' %}
+            {% render 'mnb-icon', icon: icon_key, fallback: 'search', style: section.settings.icon_style %}
             <span class="block mnb-label heading-style" data-mnb-label data-mnb-std="{{ _std | escape }}">{{ _label }}</span>
           </a>
         {% when 'currency' %}
@@ -333,7 +328,7 @@
 
 {% schema %}
 {
-  "name": "Mobile navigation bar",
+  "name": "t:mt_sections.mobile-navigation-bar.name",
   "tag": "section",
   "limit": 1,
   "enabled_on": {
@@ -350,7 +345,7 @@
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "Color scheme",
-      "default": "scheme-1"
+      "default": "default"
     },
     {
       "type": "select",
@@ -375,7 +370,6 @@
           "label": "Full width"
         }
       ],
-      "info": "Not used: the bar always spans the screen.",
       "visible_if": "{{ false }}"
     },
     {
@@ -383,12 +377,57 @@
       "id": "reset_spacing",
       "label": "Remove space between sections",
       "default": true,
-      "info": "Not used: the bar sits over the page and takes no room of its own.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "paragraph",
       "content": "Shows on phones only, fixed to the bottom of the screen. Each block is one tab."
+    },
+    {
+      "type": "select",
+      "id": "bar_style",
+      "label": "Style",
+      "default": "classic",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Classic bar"
+        },
+        {
+          "value": "floating",
+          "label": "Floating pill"
+        },
+        {
+          "value": "filled",
+          "label": "Filled current page"
+        },
+        {
+          "value": "compact",
+          "label": "Compact, icons only"
+        }
+      ],
+      "info": "Every other setting below still applies."
+    },
+    {
+      "type": "select",
+      "id": "icon_style",
+      "label": "Icon weight",
+      "default": "medium",
+      "options": [
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "line",
+          "label": "Thin line"
+        }
+      ],
+      "info": "Light and Medium match the header icons."
     },
     {
       "type": "header",
@@ -507,7 +546,6 @@
       "type": "checkbox",
       "id": "reveal",
       "label": "Reveal on scroll",
-      "info": "Not used: the bar stays fixed on screen and never animates in.",
       "default": true,
       "visible_if": "{{ false }}"
     },
@@ -519,7 +557,6 @@
       "max": 300,
       "step": 4,
       "default": 0,
-      "info": "Not used: the bar sits over the page and takes no room of its own.",
       "visible_if": "{{ false }}"
     },
     {
@@ -530,7 +567,6 @@
       "max": 300,
       "step": 4,
       "default": 0,
-      "info": "Not used: the bar sits over the page and takes no room of its own.",
       "visible_if": "{{ false }}"
     },
     {
@@ -541,7 +577,6 @@
       "max": 300,
       "step": 4,
       "default": 0,
-      "info": "Not used: the bar sits over the page and takes no room of its own.",
       "visible_if": "{{ false }}"
     },
     {
@@ -552,7 +587,6 @@
       "max": 300,
       "step": 4,
       "default": 0,
-      "info": "Not used: the bar sits over the page and takes no room of its own.",
       "visible_if": "{{ false }}"
     }
   ],
@@ -856,70 +890,7 @@
       "settings": []
     }
   ],
-  "presets": [
-    {
-      "name": "Mobile navigation bar",
-      "settings": {
-        "height": 62,
-        "reveal": true,
-        "icon_size": 22,
-        "border_top": true,
-        "icon_color": "",
-        "radius_top": 0,
-        "label_color": "",
-        "show_labels": true,
-        "active_color": "",
-        "border_color": "",
-        "color_scheme": "default",
-        "reset_spacing": true,
-        "section_width": "full_width",
-        "shadow_enabled": false,
-        "background_color": "",
-        "use_custom_colors": false,
-        "section_margin_top_mobile": 0,
-        "section_margin_top_desktop": 0,
-        "section_margin_bottom_mobile": 0,
-        "section_margin_bottom_desktop": 0
-      },
-      "blocks": [
-        {
-          "type": "homepage",
-          "settings": {
-            "icon": "home",
-            "label": ""
-          }
-        },
-        {
-          "type": "account",
-          "settings": {
-            "icon": "user",
-            "label": ""
-          }
-        },
-        {
-          "type": "shop",
-          "settings": {
-            "icon": "shop",
-            "label": ""
-          }
-        },
-        {
-          "type": "wishlist",
-          "settings": {
-            "icon": "heart",
-            "label": ""
-          }
-        },
-        {
-          "type": "cart",
-          "settings": {
-            "icon": "cart",
-            "label": ""
-          }
-        }
-      ]
-    }
-  ],
+  "presets": [],
   "class": "section-edge-bleed"
 }
 {% endschema %}

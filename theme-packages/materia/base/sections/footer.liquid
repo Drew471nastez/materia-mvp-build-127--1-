@@ -209,7 +209,8 @@
                             </div>
                           {% endif %}
                           {%- liquid
-                            assign ft_ok = block_st.success_text | default: 'Thanks for subscribing.' | escape
+                            assign _mt_t1 = 'newsletter.success' | t
+                            assign ft_ok = block_st.success_text | default: _mt_t1 | escape
                             assign ft_err = block_st.error_text | escape
                           -%}
                           {%- form 'customer', id: 'ContactFooter', class: 'footer__newsletter newsletter-form', data-storelib-form: 'subscribe', data-ft-form: block.id, data-success-message: ft_ok, data-error-message: ft_err -%}
@@ -345,7 +346,7 @@
                                   <li class="pb-8">
                                     <a
                                       href="{{ link.url | remove: '#_blank' }}"
-                                      aria-label="{{ link.title }}"
+                                      aria-label="{{ link.title | escape }}"
                                       class="no-underline word-break reversed-links relative"
                                       {% render 'link-target', link: link %}
                                     >
@@ -401,7 +402,7 @@
                       {%- if block_st.image != blank -%}
                         {%- assign footer_logo = block_st.image -%}
                       {%- elsif block_st.show_logo -%}
-                        {%- assign footer_logo = theme_st.logo -%}
+                        {%- assign footer_logo = theme_st.logo | default: shop.brand.logo -%}
                       {%- else -%}
                         {%- assign footer_logo = blank -%}
                       {%- endif -%}
@@ -644,7 +645,7 @@
         {%- if section_st.copyright_text or shop.policies.size > 0 or powered_by_link != blank -%}
           <div class="footer-bottom__legal">
               {%- if section_st.copyright_text %}
-                <div class="footer__copyright" data-ft-copyright>{{ section_st.copyright_text }}</div>
+                {%- assign ft_year = 'now' | date: '%Y' -%}<div class="footer__copyright" data-ft-copyright>{{ section_st.copyright_text | replace: '[year]', ft_year | replace: '[store]', shop.name }}</div>
               {% endif %}
               {%- comment -%} The store's own policies (refunds, privacy, terms, shipping), each linked once it has been written. A store with none shows no links. {%- endcomment -%}
               {%- if section_st.show_policy_links != false and shop.policies.size > 0 -%}
@@ -696,7 +697,7 @@
 {%- endif -%}{% schema %}
 {
   "class": "s-tt",
-"name": "Footer",
+  "name": "t:mt_sections.footer.name",
   "enabled_on": {
     "groups": [
       "footer"
@@ -705,53 +706,14 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "stretch_width",
-      "label": "Width"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Content"
     },
     {
       "type": "textarea",
       "id": "copyright_text",
       "label": "Copyright text",
-      "default": "© {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved."
+      "default": "© [year] [store]. All rights reserved.",
+      "info": "[year] and [store] fill in the year and your store name."
     },
     {
       "type": "checkbox",
@@ -916,6 +878,46 @@
       "label": "Image brightness",
       "default": 100,
       "visible_if": "{{ section.settings.background_image != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "stretch_width",
+      "label": "Width"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -1123,33 +1125,6 @@
         },
         {
           "type": "header",
-          "content": "Logo"
-        },
-        {
-          "type": "checkbox",
-          "id": "show_logo",
-          "default": false,
-          "label": "Show store logo"
-        },
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Logo image",
-          "info": "Used instead of the store logo"
-        },
-        {
-          "type": "range",
-          "id": "image_width",
-          "min": 50,
-          "max": 200,
-          "step": 2,
-          "unit": "px",
-          "label": "Logo width",
-          "default": 70,
-          "visible_if": "{{ block.settings.show_logo or block.settings.image != blank }}"
-        },
-        {
-          "type": "header",
           "content": "Layout"
         },
         {
@@ -1193,6 +1168,34 @@
           "step": 2,
           "unit": "px",
           "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Logo"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_logo",
+          "default": false,
+          "label": "Show store logo",
+          "info": "The logo from Theme settings > Logo."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Logo image",
+          "info": "Used instead of the store logo"
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "min": 50,
+          "max": 200,
+          "step": 2,
+          "unit": "px",
+          "label": "Logo width",
+          "default": 70,
+          "visible_if": "{{ block.settings.show_logo or block.settings.image != blank }}"
         }
       ]
     },
@@ -1359,52 +1362,6 @@
       "settings": [
         {
           "type": "header",
-          "content": "Badges"
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_visa",
-          "label": "Visa",
-          "default": true
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_mastercard",
-          "label": "Mastercard",
-          "default": true
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_amex",
-          "label": "American Express",
-          "default": true
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_paypal",
-          "label": "PayPal",
-          "default": true
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_apple_pay",
-          "label": "Apple Pay",
-          "default": true
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_google_pay",
-          "label": "Google Pay",
-          "default": true
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_klarna",
-          "label": "Klarna",
-          "default": false
-        },
-        {
-          "type": "header",
           "content": "Layout"
         },
         {
@@ -1455,6 +1412,52 @@
             }
           ],
           "info": "Badges sit on the copyright line. This caps how much of that line they take."
+        },
+        {
+          "type": "header",
+          "content": "Badges"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_visa",
+          "label": "Visa",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_mastercard",
+          "label": "Mastercard",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_amex",
+          "label": "American Express",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_paypal",
+          "label": "PayPal",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_apple_pay",
+          "label": "Apple Pay",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_google_pay",
+          "label": "Google Pay",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_klarna",
+          "label": "Klarna",
+          "default": false
         }
       ]
     },
