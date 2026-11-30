@@ -4,7 +4,8 @@
   --tm-star: #00b67a;
   --tm-accent: var(--color-heading, #111);
   --tm-card: var(--color-background, #fff);
-  --tm-muted: color-mix(in srgb, var(--color-text, #333) 62%, transparent);
+  /* Round 72: dates and roles quieter than the words, and 3:1 or more on a theme with grey text (62% was 2.9:1). */
+  --tm-muted: color-mix(in srgb, var(--color-text, #333) 76%, transparent);
   --tm-r: max(var(--ms-radius, 0px), 14px);
 }
 

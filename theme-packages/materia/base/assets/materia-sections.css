@@ -33,7 +33,7 @@ ms-tabs, ms-hover-list, ms-locator, ms-autoplay { display: block; }
 .ms-tabs__bar[data-align='center'] { justify-content: center; }
 .ms-tabs__list { display: flex; gap: var(--tab-gap, 28px); max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px; }
 .ms-tabs__list::-webkit-scrollbar { display: none; }
-.ms-tab { flex: 0 0 auto; margin: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; color: var(--color-text, #333); font: inherit; font-size: var(--tab-fs, 16px); font-weight: 500; line-height: 1.3; white-space: nowrap; cursor: pointer; opacity: .6; position: relative; transition: opacity .25s ease, background-color .25s ease, color .25s ease, border-color .25s ease; }
+.ms-tab { flex: 0 0 auto; margin: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; color: var(--color-text, #333); font: inherit; font-size: var(--tab-fs, 16px); font-weight: 500; line-height: 1.3; white-space: nowrap; cursor: pointer; opacity: .75; position: relative; transition: opacity .25s ease, background-color .25s ease, color .25s ease, border-color .25s ease; }
 .ms-tab:hover, .ms-tab[aria-selected='true'] { opacity: 1; color: var(--color-heading, #111); }
 .ms-tab:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .ms-tabs[data-style='underline'] .ms-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
@@ -159,7 +159,8 @@ a.ms-contact__item[href]:hover { opacity: .7; }
   .ms-hover__col { min-width: 0; }
   .ms-hover__list { flex-direction: column; gap: 0; overflow: visible; }
   .ms-hover__item { flex: none; display: block; border-bottom: 1px solid var(--ms-line); }
-  .ms-hover__link { padding: 14px 0; font-size: var(--hl-fs-d, 34px); opacity: .45; transition: opacity .35s ease, padding .45s cubic-bezier(.22, 1, .36, 1); }
+  /* Round 72: the names not pointed at stay quieter, and readable (3:1 or more on a grey-text theme; .6 was .45 at 2.9:1). */
+  .ms-hover__link { padding: 14px 0; font-size: var(--hl-fs-d, 34px); opacity: .6; transition: opacity .35s ease, padding .45s cubic-bezier(.22, 1, .36, 1); }
   .ms-hover__item.is-on .ms-hover__link { opacity: 1; padding-inline-start: 12px; }
   .ms-hover__arrow { display: block; margin-inline-start: auto; width: 20px; height: 20px; opacity: 0; transform: translateX(-8px); transition: opacity .3s ease, transform .45s cubic-bezier(.22, 1, .36, 1); }
   [dir='rtl'] .ms-hover__arrow { scale: -1 1; }
