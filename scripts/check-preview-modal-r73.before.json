@@ -1,0 +1,1714 @@
+{
+ "at": "2026-11-30T19:59:21.074Z",
+ "static": {
+  "folderMB": 329.3,
+  "homeBrKB": {
+   "median": 59,
+   "max": 101
+  },
+  "homeRawKB": {
+   "median": 329,
+   "max": 636
+  },
+  "cacheControl": {
+   "/theme-previews/clothing/index.html": "public, max-age=0, must-revalidate",
+   "/theme-previews/_base/a/x.css": "public, max-age=31536000, immutable",
+   "/themes/materia/clothing.webp": "public, max-age=0, must-revalidate",
+   "/themes/materia/seo/clothing/x-card-480.webp": "public, max-age=0, must-revalidate"
+  }
+ },
+ "profiles": {
+  "10mbps": {
+   "rows": [
+    {
+     "slug": "storelib-default",
+     "frameAt": 956,
+     "picture": 237,
+     "live": 2120,
+     "bytes": 669437,
+     "requests": 125,
+     "jank": 183,
+     "timedOut": false,
+     "missing": [],
+     "switch": {
+      "phone": {
+       "back": 533,
+       "jank": 100
+      },
+      "desktop": {
+       "back": 645,
+       "jank": 217
+      }
+     },
+     "scroll": {
+      "jank": 500
+     },
+     "second": {
+      "slug": "clothing",
+      "frameAt": 310,
+      "picture": 363,
+      "live": 4163,
+      "bytes": 466850,
+      "requests": 53,
+      "jank": 867,
+      "timedOut": false,
+      "missing": []
+     },
+     "errors": []
+    },
+    {
+     "slug": "clothing",
+     "frameAt": 323,
+     "picture": 139,
+     "live": 2362,
+     "bytes": 510181,
+     "requests": 67,
+     "jank": 217,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "merch",
+     "frameAt": 332,
+     "picture": 156,
+     "live": 1605,
+     "bytes": 886811,
+     "requests": 127,
+     "jank": 200,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "digital-products",
+     "frameAt": 490,
+     "picture": 512,
+     "live": 1880,
+     "bytes": 879417,
+     "requests": 123,
+     "jank": 217,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "art-books",
+     "frameAt": 600,
+     "picture": 341,
+     "live": 1994,
+     "bytes": 1083622,
+     "requests": 116,
+     "jank": 133,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "ebooks",
+     "frameAt": 295,
+     "picture": 108,
+     "live": 3249,
+     "bytes": 515843,
+     "requests": 11,
+     "jank": 533,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "fitness",
+     "frameAt": 417,
+     "picture": 99,
+     "live": 1528,
+     "bytes": 775720,
+     "requests": 124,
+     "jank": 117,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "landing-page",
+     "frameAt": 441,
+     "picture": 262,
+     "live": 1553,
+     "bytes": 337128,
+     "requests": 60,
+     "jank": 233,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "creator-landing",
+     "frameAt": 361,
+     "picture": 252,
+     "live": 1893,
+     "bytes": 313766,
+     "requests": 52,
+     "jank": 433,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "streetwear",
+     "frameAt": 309,
+     "picture": 372,
+     "live": 1476,
+     "bytes": 591284,
+     "requests": 55,
+     "jank": 200,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "sample-packs",
+     "frameAt": 284,
+     "picture": 357,
+     "live": 1532,
+     "bytes": 277497,
+     "requests": 62,
+     "jank": 217,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "templates-shop",
+     "frameAt": 484,
+     "picture": 175,
+     "live": 1194,
+     "bytes": 677937,
+     "requests": 118,
+     "jank": 183,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "space-clothing",
+     "frameAt": 334,
+     "picture": 177,
+     "live": 1310,
+     "bytes": 687822,
+     "requests": 118,
+     "jank": 267,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "posters",
+     "frameAt": 707,
+     "picture": 729,
+     "live": 2880,
+     "bytes": 735502,
+     "requests": 119,
+     "jank": 600,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "coach",
+     "frameAt": 374,
+     "picture": 353,
+     "live": 2374,
+     "bytes": 205486,
+     "requests": 11,
+     "jank": 367,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "vsl-course",
+     "frameAt": 457,
+     "picture": 568,
+     "live": 2520,
+     "bytes": 193997,
+     "requests": 21,
+     "jank": 717,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "online-course",
+     "frameAt": 402,
+     "picture": 141,
+     "live": 1445,
+     "bytes": 290556,
+     "requests": 58,
+     "jank": 200,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "course-landing",
+     "frameAt": 355,
+     "picture": 350,
+     "live": 2557,
+     "bytes": 310226,
+     "requests": 66,
+     "jank": 483,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "retro-merch",
+     "frameAt": 421,
+     "picture": 491,
+     "live": 1814,
+     "bytes": 223457,
+     "requests": 51,
+     "jank": 167,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "author-book",
+     "frameAt": 345,
+     "picture": 173,
+     "live": 1389,
+     "bytes": 780427,
+     "requests": 123,
+     "jank": 167,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "content-creator",
+     "frameAt": 346,
+     "picture": 224,
+     "live": 1854,
+     "bytes": 211723,
+     "requests": 12,
+     "jank": 267,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "coach-creator",
+     "frameAt": 468,
+     "picture": 115,
+     "live": 2246,
+     "bytes": 366231,
+     "requests": 70,
+     "jank": 317,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "personal-trainer",
+     "frameAt": 463,
+     "picture": 270,
+     "live": 2221,
+     "bytes": 226026,
+     "requests": 46,
+     "jank": 567,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "digital-renaissance",
+     "frameAt": 491,
+     "picture": 402,
+     "live": 2639,
+     "bytes": 254133,
+     "requests": 73,
+     "jank": 433,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "xp-merch",
+     "frameAt": 512,
+     "picture": 421,
+     "live": 4648,
+     "bytes": 416071,
+     "requests": 59,
+     "jank": 1267,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "caps-tees",
+     "frameAt": 691,
+     "picture": 360,
+     "live": 4509,
+     "bytes": 288121,
+     "requests": 74,
+     "jank": 933,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "print-on-demand",
+     "frameAt": 296,
+     "picture": 177,
+     "live": 2310,
+     "bytes": 1044400,
+     "requests": 136,
+     "jank": 300,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "outerwear",
+     "frameAt": 381,
+     "picture": 264,
+     "live": 5536,
+     "bytes": 446734,
+     "requests": 69,
+     "jank": 1933,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "vsl-funnel",
+     "frameAt": 627,
+     "picture": 662,
+     "live": 28897,
+     "bytes": 223681,
+     "requests": 56,
+     "jank": 15599,
+     "timedOut": false,
+     "missing": [
+      "/api/analytics/own/token",
+      "/api/website-builder/themes/s1/cover",
+      "/api/website-builder/themes/s2/cover"
+     ],
+     "errors": []
+    },
+    {
+     "slug": "notion-sales-page",
+     "frameAt": 442,
+     "picture": 334,
+     "live": 3234,
+     "bytes": 152785,
+     "requests": 21,
+     "jank": 400,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "streetwear-drop",
+     "frameAt": 717,
+     "picture": 278,
+     "live": 5729,
+     "bytes": 566354,
+     "requests": 82,
+     "jank": 633,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "notion-creator",
+     "frameAt": 511,
+     "picture": 96,
+     "live": 2275,
+     "bytes": 728955,
+     "requests": 131,
+     "jank": 317,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "sound-packs",
+     "frameAt": 310,
+     "picture": 219,
+     "live": 2617,
+     "bytes": 135333,
+     "requests": 15,
+     "jank": 267,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "digital-studio",
+     "frameAt": 757,
+     "picture": 406,
+     "live": 1843,
+     "bytes": 946915,
+     "requests": 139,
+     "jank": 267,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "notion-template-shop",
+     "frameAt": 430,
+     "picture": 258,
+     "live": 1915,
+     "bytes": 652523,
+     "requests": 60,
+     "jank": 317,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "lut-shop",
+     "frameAt": 363,
+     "picture": 203,
+     "live": 2135,
+     "bytes": 417307,
+     "requests": 48,
+     "jank": 500,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "challenge-funnel",
+     "frameAt": 339,
+     "picture": 162,
+     "live": 2431,
+     "bytes": 440677,
+     "requests": 74,
+     "jank": 650,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    }
+   ],
+   "phone": [
+    {
+     "slug": "storelib-default",
+     "frameAt": 54,
+     "picture": 239,
+     "live": 1696,
+     "bytes": 801874,
+     "requests": 125,
+     "jank": 133,
+     "timedOut": false,
+     "missing": []
+    },
+    {
+     "slug": "clothing",
+     "frameAt": 107,
+     "picture": 618,
+     "live": 3399,
+     "bytes": 479280,
+     "requests": 61,
+     "jank": 683,
+     "timedOut": false,
+     "missing": []
+    },
+    {
+     "slug": "merch",
+     "frameAt": 136,
+     "picture": 168,
+     "live": 2231,
+     "bytes": 1186409,
+     "requests": 136,
+     "jank": 217,
+     "timedOut": false,
+     "missing": []
+    }
+   ],
+   "summary": {
+    "picture": {
+     "median": 262,
+     "p90": 512
+    },
+    "live": {
+     "median": 2221,
+     "p90": 4648
+    },
+    "bytes": {
+     "median": 440677
+    },
+    "jank": {
+     "median": 317,
+     "max": 15599
+    },
+    "second": {
+     "slug": "clothing",
+     "picture": 363,
+     "live": 4163,
+     "bytes": 466850
+    },
+    "phone": {
+     "picture": 239,
+     "live": 2231
+    },
+    "switch": {
+     "phone": {
+      "back": 533,
+      "jank": 100
+     },
+     "desktop": {
+      "back": 645,
+      "jank": 217
+     }
+    },
+    "scroll": {
+     "jank": 500
+    }
+   }
+  },
+  "4g": {
+   "rows": [
+    {
+     "slug": "storelib-default",
+     "frameAt": 320,
+     "picture": 325,
+     "live": 2629,
+     "bytes": 669437,
+     "requests": 125,
+     "jank": 150,
+     "timedOut": false,
+     "missing": [],
+     "switch": {
+      "phone": {
+       "back": 669,
+       "jank": 150
+      },
+      "desktop": {
+       "back": 855,
+       "jank": 217
+      }
+     },
+     "scroll": {
+      "jank": 217
+     },
+     "second": {
+      "slug": "clothing",
+      "frameAt": 338,
+      "picture": 234,
+      "live": 2340,
+      "bytes": 466850,
+      "requests": 52,
+      "jank": 233,
+      "timedOut": false,
+      "missing": []
+     },
+     "errors": []
+    },
+    {
+     "slug": "clothing",
+     "frameAt": 312,
+     "picture": 257,
+     "live": 3483,
+     "bytes": 533208,
+     "requests": 71,
+     "jank": 500,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "merch",
+     "frameAt": 375,
+     "picture": 304,
+     "live": 2776,
+     "bytes": 886811,
+     "requests": 127,
+     "jank": 83,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "digital-products",
+     "frameAt": 329,
+     "picture": 215,
+     "live": 2628,
+     "bytes": 879417,
+     "requests": 123,
+     "jank": 183,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "art-books",
+     "frameAt": 292,
+     "picture": 284,
+     "live": 2539,
+     "bytes": 1106649,
+     "requests": 119,
+     "jank": 383,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "ebooks",
+     "frameAt": 403,
+     "picture": 224,
+     "live": 1993,
+     "bytes": 515843,
+     "requests": 11,
+     "jank": 333,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "fitness",
+     "frameAt": 291,
+     "picture": 187,
+     "live": 2507,
+     "bytes": 775720,
+     "requests": 124,
+     "jank": 167,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "landing-page",
+     "frameAt": 296,
+     "picture": 215,
+     "live": 1363,
+     "bytes": 360155,
+     "requests": 63,
+     "jank": 167,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "creator-landing",
+     "frameAt": 331,
+     "picture": 217,
+     "live": 1145,
+     "bytes": 336793,
+     "requests": 55,
+     "jank": 167,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "streetwear",
+     "frameAt": 363,
+     "picture": 336,
+     "live": 3709,
+     "bytes": 591284,
+     "requests": 56,
+     "jank": 517,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "sample-packs",
+     "frameAt": 444,
+     "picture": 452,
+     "live": 2320,
+     "bytes": 277497,
+     "requests": 62,
+     "jank": 233,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "templates-shop",
+     "frameAt": 328,
+     "picture": 162,
+     "live": 2055,
+     "bytes": 704859,
+     "requests": 119,
+     "jank": 267,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "space-clothing",
+     "frameAt": 348,
+     "picture": 184,
+     "live": 2014,
+     "bytes": 687822,
+     "requests": 118,
+     "jank": 150,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "posters",
+     "frameAt": 337,
+     "picture": 175,
+     "live": 2660,
+     "bytes": 735502,
+     "requests": 118,
+     "jank": 200,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "coach",
+     "frameAt": 304,
+     "picture": 303,
+     "live": 1751,
+     "bytes": 296861,
+     "requests": 63,
+     "jank": 267,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "vsl-course",
+     "frameAt": 294,
+     "picture": 157,
+     "live": 964,
+     "bytes": 264640,
+     "requests": 56,
+     "jank": 150,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "online-course",
+     "frameAt": 458,
+     "picture": 263,
+     "live": 1786,
+     "bytes": 313583,
+     "requests": 61,
+     "jank": 183,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "course-landing",
+     "frameAt": 300,
+     "picture": 235,
+     "live": 1455,
+     "bytes": 333253,
+     "requests": 69,
+     "jank": 167,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "retro-merch",
+     "frameAt": 334,
+     "picture": 195,
+     "live": 1131,
+     "bytes": 223457,
+     "requests": 51,
+     "jank": 150,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "author-book",
+     "frameAt": 299,
+     "picture": 180,
+     "live": 2145,
+     "bytes": 780427,
+     "requests": 123,
+     "jank": 133,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "content-creator",
+     "frameAt": 363,
+     "picture": 347,
+     "live": 2645,
+     "bytes": 292910,
+     "requests": 59,
+     "jank": 383,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "coach-creator",
+     "frameAt": 330,
+     "picture": 325,
+     "live": 1229,
+     "bytes": 343204,
+     "requests": 67,
+     "jank": 83,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "personal-trainer",
+     "frameAt": 303,
+     "picture": 201,
+     "live": 1753,
+     "bytes": 275456,
+     "requests": 65,
+     "jank": 300,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "digital-renaissance",
+     "frameAt": 345,
+     "picture": 195,
+     "live": 1700,
+     "bytes": 277160,
+     "requests": 76,
+     "jank": 300,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "xp-merch",
+     "frameAt": 322,
+     "picture": 227,
+     "live": 2052,
+     "bytes": 525864,
+     "requests": 63,
+     "jank": 267,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "caps-tees",
+     "frameAt": 527,
+     "picture": 364,
+     "live": 3370,
+     "bytes": 288121,
+     "requests": 74,
+     "jank": 550,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "print-on-demand",
+     "frameAt": 895,
+     "picture": 284,
+     "live": 2948,
+     "bytes": 1067427,
+     "requests": 139,
+     "jank": 233,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "outerwear",
+     "frameAt": 353,
+     "picture": 348,
+     "live": 3035,
+     "bytes": 469761,
+     "requests": 72,
+     "jank": 367,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "vsl-funnel",
+     "frameAt": 421,
+     "picture": 376,
+     "live": 2043,
+     "bytes": 246702,
+     "requests": 55,
+     "jank": 300,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "notion-sales-page",
+     "frameAt": 323,
+     "picture": 156,
+     "live": 1323,
+     "bytes": 264739,
+     "requests": 66,
+     "jank": 133,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "streetwear-drop",
+     "frameAt": 296,
+     "picture": 223,
+     "live": 2882,
+     "bytes": 589381,
+     "requests": 85,
+     "jank": 433,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "notion-creator",
+     "frameAt": 308,
+     "picture": 201,
+     "live": 2697,
+     "bytes": 751982,
+     "requests": 134,
+     "jank": 417,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "sound-packs",
+     "frameAt": 292,
+     "picture": 206,
+     "live": 1210,
+     "bytes": 221802,
+     "requests": 65,
+     "jank": 133,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "digital-studio",
+     "frameAt": 316,
+     "picture": 188,
+     "live": 2267,
+     "bytes": 946915,
+     "requests": 139,
+     "jank": 183,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "notion-template-shop",
+     "frameAt": 356,
+     "picture": 206,
+     "live": 1745,
+     "bytes": 624642,
+     "requests": 71,
+     "jank": 133,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "lut-shop",
+     "frameAt": 339,
+     "picture": 212,
+     "live": 2044,
+     "bytes": 451625,
+     "requests": 82,
+     "jank": 233,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    },
+    {
+     "slug": "challenge-funnel",
+     "frameAt": 310,
+     "picture": 167,
+     "live": 1323,
+     "bytes": 449519,
+     "requests": 76,
+     "jank": 167,
+     "timedOut": false,
+     "missing": [],
+     "errors": []
+    }
+   ],
+   "phone": [
+    {
+     "slug": "storelib-default",
+     "frameAt": 40,
+     "picture": 272,
+     "live": 2219,
+     "bytes": 819161,
+     "requests": 126,
+     "jank": 100,
+     "timedOut": false,
+     "missing": []
+    },
+    {
+     "slug": "clothing",
+     "frameAt": 302,
+     "picture": 213,
+     "live": 1447,
+     "bytes": 343042,
+     "requests": 14,
+     "jank": 100,
+     "timedOut": false,
+     "missing": []
+    },
+    {
+     "slug": "merch",
+     "frameAt": 18,
+     "picture": 193,
+     "live": 3009,
+     "bytes": 1163382,
+     "requests": 134,
+     "jank": 233,
+     "timedOut": false,
+     "missing": []
+    }
+   ],
+   "summary": {
+    "picture": {
+     "median": 217,
+     "p90": 348
+    },
+    "live": {
+     "median": 2052,
+     "p90": 3035
+    },
+    "bytes": {
+     "median": 469761
+    },
+    "jank": {
+     "median": 200,
+     "max": 550
+    },
+    "second": {
+     "slug": "clothing",
+     "picture": 234,
+     "live": 2340,
+     "bytes": 466850
+    },
+    "phone": {
+     "picture": 213,
+     "live": 2219
+    },
+    "switch": {
+     "phone": {
+      "back": 669,
+      "jank": 150
+     },
+     "desktop": {
+      "back": 855,
+      "jank": 217
+     }
+    },
+    "scroll": {
+     "jank": 217
+    }
+   }
+  }
+ },
+ "every": [
+  {
+   "slug": "storelib-default",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 74
+  },
+  {
+   "slug": "storelib-default",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 73
+  },
+  {
+   "slug": "clothing",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 82
+  },
+  {
+   "slug": "clothing",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 76
+  },
+  {
+   "slug": "merch",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 78
+  },
+  {
+   "slug": "merch",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 98
+  },
+  {
+   "slug": "digital-products",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 87
+  },
+  {
+   "slug": "digital-products",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 85
+  },
+  {
+   "slug": "art-books",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 85
+  },
+  {
+   "slug": "art-books",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 86
+  },
+  {
+   "slug": "ebooks",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 75
+  },
+  {
+   "slug": "ebooks",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 86
+  },
+  {
+   "slug": "fitness",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 59
+  },
+  {
+   "slug": "fitness",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 69
+  },
+  {
+   "slug": "landing-page",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 69
+  },
+  {
+   "slug": "landing-page",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 71
+  },
+  {
+   "slug": "creator-landing",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 65
+  },
+  {
+   "slug": "creator-landing",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 73
+  },
+  {
+   "slug": "streetwear",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 68
+  },
+  {
+   "slug": "streetwear",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 75
+  },
+  {
+   "slug": "sample-packs",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 48
+  },
+  {
+   "slug": "sample-packs",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 52
+  },
+  {
+   "slug": "templates-shop",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 41
+  },
+  {
+   "slug": "templates-shop",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 52
+  },
+  {
+   "slug": "space-clothing",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 54
+  },
+  {
+   "slug": "space-clothing",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 60
+  },
+  {
+   "slug": "posters",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 56
+  },
+  {
+   "slug": "posters",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 58
+  },
+  {
+   "slug": "coach",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 84
+  },
+  {
+   "slug": "coach",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 94
+  },
+  {
+   "slug": "vsl-course",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 55
+  },
+  {
+   "slug": "vsl-course",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 55
+  },
+  {
+   "slug": "online-course",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 98
+  },
+  {
+   "slug": "online-course",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 89
+  },
+  {
+   "slug": "course-landing",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 71
+  },
+  {
+   "slug": "course-landing",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 71
+  },
+  {
+   "slug": "retro-merch",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 66
+  },
+  {
+   "slug": "retro-merch",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 69
+  },
+  {
+   "slug": "author-book",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 76
+  },
+  {
+   "slug": "author-book",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 78
+  },
+  {
+   "slug": "content-creator",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 81
+  },
+  {
+   "slug": "content-creator",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 82
+  },
+  {
+   "slug": "coach-creator",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 77
+  },
+  {
+   "slug": "coach-creator",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 77
+  },
+  {
+   "slug": "personal-trainer",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 93
+  },
+  {
+   "slug": "personal-trainer",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 91
+  },
+  {
+   "slug": "digital-renaissance",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 55
+  },
+  {
+   "slug": "digital-renaissance",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 59
+  },
+  {
+   "slug": "xp-merch",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 75
+  },
+  {
+   "slug": "xp-merch",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 74
+  },
+  {
+   "slug": "caps-tees",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 79
+  },
+  {
+   "slug": "caps-tees",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 76
+  },
+  {
+   "slug": "print-on-demand",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 103
+  },
+  {
+   "slug": "print-on-demand",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 100
+  },
+  {
+   "slug": "outerwear",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 87
+  },
+  {
+   "slug": "outerwear",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 100
+  },
+  {
+   "slug": "vsl-funnel",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 69
+  },
+  {
+   "slug": "vsl-funnel",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 68
+  },
+  {
+   "slug": "notion-sales-page",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 67
+  },
+  {
+   "slug": "notion-sales-page",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 75
+  },
+  {
+   "slug": "streetwear-drop",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 78
+  },
+  {
+   "slug": "streetwear-drop",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 85
+  },
+  {
+   "slug": "notion-creator",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 70
+  },
+  {
+   "slug": "notion-creator",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 80
+  },
+  {
+   "slug": "sound-packs",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 72
+  },
+  {
+   "slug": "sound-packs",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 76
+  },
+  {
+   "slug": "digital-studio",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 71
+  },
+  {
+   "slug": "digital-studio",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 77
+  },
+  {
+   "slug": "notion-template-shop",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 53
+  },
+  {
+   "slug": "notion-template-shop",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 52
+  },
+  {
+   "slug": "lut-shop",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 72
+  },
+  {
+   "slug": "lut-shop",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 72
+  },
+  {
+   "slug": "challenge-funnel",
+   "device": "desktop",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 58
+  },
+  {
+   "slug": "challenge-funnel",
+   "device": "phone",
+   "errors": [],
+   "missing": [],
+   "blank": false,
+   "spread": 62
+  }
+ ]
+}

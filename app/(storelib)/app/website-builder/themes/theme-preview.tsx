@@ -240,10 +240,10 @@ export function ThemePreview({ listing, state, waiting = false, viewHref = null,
   /* The other size's picture, fetched once the website has had its start, so a switch dips onto it rather than onto the bare ground (round 73). */
   const otherDevice: PreviewDevice = on === "desktop" ? "phone" : "desktop"
   React.useEffect(() => {
-    if (!listing || !live || !canSwitch) return
+    if (!listing || !live || !canSwitch || (otherDevice === "desktop" && drawnCover)) return
     const t = window.setTimeout(() => warmPreviewPicture(listing, otherDevice), OTHER_PICTURE_AFTER_MS)
     return () => window.clearTimeout(t)
-  }, [listing, live, canSwitch, otherDevice])
+  }, [listing, live, canSwitch, otherDevice, drawnCover])
 
   const placed = React.useRef<HTMLDivElement | null>(null)
   const placePanel = React.useCallback((el: HTMLDivElement | null) => {
