@@ -1,1 +1,0 @@
-{"compilerOptions":{"outDir":"/tmp/e4-push-n4EqUA","rootDir":".","target":"es2022","module":"esnext","moduleResolution":"bundler","jsx":"react-jsx","skipLibCheck":true,"strict":false,"baseUrl":".","paths":{"@/*":["./*"]}},"files":["tests/manual.test.ts","tests/developer-hub.test.ts","tests/theme-templates-pages.test.ts"]}
