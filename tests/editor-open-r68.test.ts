@@ -194,8 +194,8 @@ async function main() {
     check("everything else is as before, file for file", Object.keys(f).filter((k) => !PLAIN_SCRIPT.test(k)).every((k) => l.files[k] === f[k]) && Object.keys(l.files).length === Object.keys(f).length - scripts.length)
     /* Changed on purpose (r73): a script's version is its row's time (files-revision.ts rowVersion), so its text is
        not read from the database at all. The text's hash was kept "so the browser's copy is still good", but the
-       canvas draws in a sandboxed frame with no origin, whose loads Chromium never serves from its cache (measured in
-       tests/editor-speed-r73.test.ts): there was no copy to keep. What the canvas needs is an address that moves when
+       canvas draws in a sandboxed frame with no origin, whose loads Chromium never serves from its cache (measured by
+       scripts/check-editor-speed-r73.mjs, "R73 frame cache"): there was no copy to keep. What the canvas needs is an address that moves when
        the script changes, and only then. */
     const rowsAt = new Map(table("store_theme_custom_files").filter((r) => r.install_id === INSTALL).map((r) => [String(r.path), String(r.updated_at)]))
     check("each script has a version, its row's time's (the canvas's ?v=)", scripts.length > 0 && scripts.every((k) => l.script_versions[PLAIN_SCRIPT.exec(k)![1]] === rowVersion(k, rowsAt.get(k)!)))
