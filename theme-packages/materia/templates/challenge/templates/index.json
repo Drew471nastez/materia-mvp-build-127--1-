@@ -1,37 +1,107 @@
-/* Templates round 68: Letterday, a five day challenge funnel. Round 70: the same funnel becomes Hold the Line, five days of Stoic practice taught by Ravi Anand (a made up teacher), on four dark schemes in Instrument Serif and Geist, with Unsplash photographs of a man teaching on a dark stage, graded black and white: the video, the problem, what you learn, the five days, three bonuses, the teacher, past students, everything for one price, a refund and questions. */
+/* Templates round 68: Letterday, a five day challenge funnel. Round 70: Hold the Line, five days of Stoic practice taught by Ravi Anand (a made up teacher). Round 72: redrawn in plaster and ink with an oxblood accent, Cormorant Garamond over Instrument Sans, square corners and no photographs of people: an opening split with a sculpture gallery, the first lesson's video, the problem, what you learn, the five days, three bonuses, the teacher's desk, past students in words only, everything for one price, a refund and questions. */
 {
   "sections": {
     "hero": {
-      "type": "vslfunnel-video",
+      "type": "hero-split-media",
       "settings": {
         "color_scheme": "default",
-        "eyebrow": "Five days of Stoic practice, fifteen minutes a day",
-        "heading": "Hold the line when the day does not go your way",
-        "heading_size": 56,
-        "heading_size_mobile": 34,
-        "text": "<p>Five short lessons from Epictetus, Seneca and Marcus Aurelius, and one exercise a day to practise them. Watch the first six minutes: it is the question everything else rests on.</p>",
-        "show_video": true,
-        "poster": "shopify://shop_images/challenge-video-poster.webp",
-        "poster_alt": "Ravi Anand teaching on a dark stage, his hands open as he explains a point",
-        "shade": 8,
-        "length_label": "6:12",
-        "video_title": "Is this up to me?",
-        "play_label": "Play the video",
-        "caption": "In the video: what the Stoics meant by up to us, why it is not about feeling nothing, and the exercise for Monday morning.",
-        "empty_text": "The video plays here once it is added in the editor.",
-        "video_width": 960,
-        "radius": 14,
-        "video_gap": 36,
-        "button_label": "Join Hold the Line for $29",
-        "button_link": "/#shopify-section-offer",
-        "button2_label": "Get lesson one free",
-        "button2_link": "/pages/free-lesson",
-        "note": "Starts the first Monday, About fifteen minutes a day, 14 day refund",
-        "padding_top": 56,
-        "padding_bottom": 72,
-        "padding_top_mobile": 28,
-        "padding_bottom_mobile": 48
-      }
+        "section_width": "full_width",
+        "reset_spacing": true,
+        "image_position": "right",
+        "media_width_desktop": 46,
+        "content_align": "left",
+        "vertical_align": "center",
+        "content_max_width": 540,
+        "content_gap": 22,
+        "full_height": false,
+        "min_height_desktop": 680,
+        "image": "shopify://shop_images/challenge-hero.webp",
+        "image_alt": "A long gallery of white plaster sculptures under a coffered vault",
+        "image_position_x": 50,
+        "image_position_y": 45,
+        "image_radius": 0,
+        "padding_top_desktop": 0,
+        "padding_bottom_desktop": 0,
+        "side_padding_desktop": 112,
+        "mobile_image_first": false,
+        "media_height_mobile": 380,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 0,
+        "side_padding_mobile": 20
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Five days of Stoic practice",
+            "size_enable": true,
+            "size": 14
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Hold the line when the day does not go your way",
+            "weight_enable": true,
+            "weight": "500",
+            "size_enable": true,
+            "size_desktop": 76,
+            "size_mobile": 46,
+            "line_height": 1.0,
+            "tracking": -1
+          }
+        },
+        "text": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Five short lessons from Epictetus, Seneca and Marcus Aurelius, and one written exercise a day to practise them. Fifteen minutes each, Monday to Friday.</p>",
+            "size_enable": true,
+            "size": 18,
+            "line_height": 1.6
+          }
+        },
+        "join": {
+          "type": "button",
+          "settings": {
+            "text": "Join for $29",
+            "link": "/#shopify-section-offer",
+            "button_style": "primary",
+            "size": 16,
+            "pad_x": 30,
+            "pad_y": 16,
+            "radius": 0
+          }
+        },
+        "free": {
+          "type": "button",
+          "settings": {
+            "text": "Get lesson one free",
+            "link": "/pages/free-lesson",
+            "button_style": "secondary",
+            "size": 16,
+            "pad_x": 30,
+            "pad_y": 16,
+            "radius": 0
+          }
+        },
+        "note": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Next round: the first Monday. 14 day refund.</p>",
+            "size_enable": true,
+            "size": 14,
+            "line_height": 1.5
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "join",
+        "free",
+        "note"
+      ]
     },
     "problem": {
       "type": "comparison-cards",
@@ -44,8 +114,8 @@
         "minus_label": "Partly",
         "header_align": "center",
         "section_max_width_desktop": 1040,
-        "cards_gap_desktop": 20,
-        "card_radius": 16,
+        "cards_gap_desktop": 0,
+        "card_radius": 0,
         "card_padding_desktop": 36,
         "card_padding_x_desktop": 32,
         "row_gap": 16,
@@ -145,12 +215,12 @@
         "content_align": "left",
         "content_gap": 18,
         "media_type": "image",
-        "image": "shopify://shop_images/challenge-host-wide.webp",
-        "image_alt": "Ravi Anand on stage, explaining a passage with both hands",
+        "image": "shopify://shop_images/challenge-temple.webp",
+        "image_alt": "The Parthenon on the Acropolis, a fallen block of marble in front",
         "aspect_w": 4,
         "aspect_h": 3,
         "image_fit": "cover",
-        "image_radius": 12,
+        "image_radius": 0,
         "enable_overlay": false,
         "enable_custom_style": false,
         "gap_desktop": 72,
@@ -254,7 +324,7 @@
             "title": "Sort what is yours",
             "text": "<p>Epictetus opens the Handbook with it: some things are up to us and some are not. You list what is bothering you and sort every line into two columns.</p>",
             "image": "shopify://shop_images/challenge-day-1.webp",
-            "image_alt": "Sort what is yours"
+            "image_alt": "The Parthenon in Athens from below its west end"
           }
         },
         "day_2": {
@@ -264,7 +334,7 @@
             "title": "Rehearse the hard day",
             "text": "<p>Seneca rehearsed losses before they came. You picture tomorrow going wrong in three specific ways and write what you would do in each.</p>",
             "image": "shopify://shop_images/challenge-day-2.webp",
-            "image_alt": "Rehearse the hard day"
+            "image_alt": "Open sea under a low sky"
           }
         },
         "day_3": {
@@ -274,7 +344,7 @@
             "title": "Take the view from above",
             "text": "<p>Marcus Aurelius pictured the whole city from high up. You take the problem that fills your week and see it at the size it really is.</p>",
             "image": "shopify://shop_images/challenge-day-3.webp",
-            "image_alt": "Take the view from above"
+            "image_alt": "Mountain ridges fading into haze"
           }
         },
         "day_4": {
@@ -284,7 +354,7 @@
             "title": "Meet the difficult person",
             "text": "<p>Marcus began his day expecting to meet the rude and the ungrateful. You pick one person, write what you expect from them and how you will answer.</p>",
             "image": "shopify://shop_images/challenge-day-4.webp",
-            "image_alt": "Meet the difficult person"
+            "image_alt": "The outer wall of the Colosseum in Rome"
           }
         },
         "day_5": {
@@ -294,7 +364,7 @@
             "title": "Review the day",
             "text": "<p>Seneca asked himself three questions every night. You write them in five minutes before bed, and keep the notebook for the weeks after.</p>",
             "image": "shopify://shop_images/challenge-day-5.webp",
-            "image_alt": "Review the day"
+            "image_alt": "Three lit candles on a dark table"
           }
         },
         "button": {
@@ -304,7 +374,7 @@
             "link": "/#shopify-section-offer",
             "style": "primary",
             "use_theme_button": true,
-            "radius": 8
+            "radius": 0
           }
         }
       },
@@ -401,12 +471,12 @@
         "content_align": "left",
         "content_gap": 18,
         "media_type": "image",
-        "image": "shopify://shop_images/challenge-host.webp",
-        "image_alt": "Ravi Anand teaching on a dark stage, mid sentence",
+        "image": "shopify://shop_images/challenge-desk.webp",
+        "image_alt": "A fountain pen writing in a lined notebook",
         "aspect_w": 4,
         "aspect_h": 5,
         "image_fit": "cover",
-        "image_radius": 12,
+        "image_radius": 0,
         "enable_overlay": false,
         "enable_custom_style": false,
         "gap_desktop": 72,
@@ -430,7 +500,7 @@
         "heading": {
           "type": "heading",
           "settings": {
-            "text": "I am Ravi. I teach the practice, not the quotes.",
+            "text": "Taught by Ravi Anand, who teaches the practice, not the quotes",
             "tag": "h2",
             "size_desktop": 42,
             "size_mobile": 30
@@ -439,7 +509,7 @@
         "text": {
           "type": "subheading",
           "settings": {
-            "text": "<p>I have run a Stoic reading group every week for nine years, first in a library back room and now online. Most people who came had read the books. What they wanted was a way to use them on an ordinary Tuesday.</p><p>Hold the Line is the five days I start everyone on. I run it every month and I am in the group every weekday to answer questions.</p>"
+            "text": "<p>Ravi has run a Stoic reading group every week for nine years, first in a library back room and now online. Most people who came had read the books. What they wanted was a way to use them on an ordinary Tuesday.</p><p>Hold the Line is the five days he starts everyone on. He runs it every month and is in the group every weekday to answer questions.</p>"
           }
         },
         "button": {
@@ -465,16 +535,16 @@
         "section_width": "container",
         "reset_spacing": true,
         "display_mode": "carousel",
-        "show_quote_mark": false,
-        "show_rating": true,
+        "show_quote_mark": true,
+        "show_rating": false,
         "columns": 3,
-        "column_gap": 20,
-        "header_alignment": "center",
-        "card_style": "boxed",
+        "column_gap": 0,
+        "header_alignment": "left",
+        "card_style": "outline",
         "card_align": "left",
-        "card_padding": 28,
+        "card_padding": 32,
         "card_content_gap": 16,
-        "card_radius": 12,
+        "card_radius": 0,
         "avatar_shape": "circle",
         "avatar_size": 48,
         "carousel_pagination": "show_dots_on_mobile",
@@ -504,7 +574,7 @@
           "type": "subheading",
           "settings": {
             "enabled": true,
-            "text": "<p>Sample quotes in the layout this section shows. Replace them with your own students' words.</p>"
+            "text": "<p>Sample quotes. Replace them with your own students' words.</p>"
           }
         },
         "testimonial_1": {
@@ -514,7 +584,7 @@
             "rating": 5,
             "name": "Priya Nair",
             "role": "Runs a pottery studio",
-            "avatar": "shopify://shop_images/challenge-reader-1.webp"
+            "avatar": ""
           }
         },
         "testimonial_2": {
@@ -524,7 +594,7 @@
             "rating": 5,
             "name": "Tom Becker",
             "role": "Bike mechanic",
-            "avatar": "shopify://shop_images/challenge-reader-2.webp"
+            "avatar": ""
           }
         },
         "testimonial_3": {
@@ -534,7 +604,7 @@
             "rating": 5,
             "name": "Hannah Cole",
             "role": "",
-            "avatar": "shopify://shop_images/challenge-reader-3.webp"
+            "avatar": ""
           }
         },
         "testimonial_4": {
@@ -544,7 +614,7 @@
             "rating": 5,
             "name": "Marcus Lee",
             "role": "Personal trainer",
-            "avatar": "shopify://shop_images/challenge-reader-4.webp"
+            "avatar": ""
           }
         },
         "testimonial_5": {
@@ -554,7 +624,7 @@
             "rating": 5,
             "name": "Sofia Ruiz",
             "role": "Bakery owner",
-            "avatar": "shopify://shop_images/challenge-reader-5.webp"
+            "avatar": ""
           }
         },
         "testimonial_6": {
@@ -564,7 +634,7 @@
             "rating": 5,
             "name": "Jonah Price",
             "role": "Podcast host",
-            "avatar": "shopify://shop_images/challenge-reader-6.webp"
+            "avatar": ""
           }
         }
       },
@@ -655,16 +725,16 @@
             "margin_bottom_d": 16,
             "text_size": 16,
             "enable_custom_style": true,
-            "bg_color": "#171715",
-            "border_color": "#2b2a27",
-            "active_border_color": "#c9b48f",
+            "bg_color": "#fbfaf7",
+            "border_color": "#ddd6ca",
+            "active_border_color": "#8c3a2b",
             "active_border_width": 1,
-            "text_color": "#f1eee8",
-            "price_color": "#c9b48f",
-            "compare_color": "#8a867e",
-            "chk_bg": "#0b0b0a",
-            "chk_bg_checked": "#c9b48f",
-            "chk_check_color": "#0b0b0a",
+            "text_color": "#1c1a17",
+            "price_color": "#8c3a2b",
+            "compare_color": "#6b645a",
+            "chk_bg": "#fbfaf7",
+            "chk_bg_checked": "#8c3a2b",
+            "chk_check_color": "#ffffff",
             "border_radius": 12,
             "image_radius": 6
           }
@@ -718,9 +788,9 @@
         "section_width": "container",
         "reset_spacing": true,
         "layout": "split",
-        "frame": "box",
+        "frame": "lines",
         "content_max_width": 1000,
-        "icon": "shield_check",
+        "icon": "none",
         "icon_size": 52,
         "point_style": "check",
         "enable_custom_style": false,
@@ -780,17 +850,17 @@
         "first_item_open": true,
         "allow_multiple_open": false,
         "open_icon": "plus",
-        "content_alignment": "center",
+        "content_alignment": "left",
         "max_content_width": 780,
         "gap_header_to_items": 36,
-        "gap_between_items": 10,
+        "gap_between_items": 0,
         "item_padding_y": 20,
         "item_padding_x": 24,
-        "item_radius": 12,
-        "show_dividers": false,
+        "item_radius": 0,
+        "show_dividers": true,
         "enable_custom_style": false,
-        "question_size_desktop": 18,
-        "question_size_mobile": 16,
+        "question_size_desktop": 22,
+        "question_size_mobile": 20,
         "answer_size_desktop": 16,
         "answer_size_mobile": 15,
         "padding_top": 96,
@@ -895,7 +965,7 @@
             "label": "Join Hold the Line for $29",
             "link": "/#shopify-section-offer",
             "use_theme_button": true,
-            "radius": 8,
+            "radius": 0,
             "pad_h": 28,
             "pad_v": 15,
             "size_d": 17,
@@ -909,10 +979,43 @@
         "subheading",
         "button"
       ]
+    },
+    "lesson": {
+      "type": "vslfunnel-video",
+      "settings": {
+        "color_scheme": "scheme-5e1b7c3a-2d84-4f60-9b17-c3a8e0d4f921",
+        "eyebrow": "Lesson one, the first six minutes",
+        "heading": "Is this up to me?",
+        "heading_size": 48,
+        "heading_size_mobile": 32,
+        "text": "<p>The question every other lesson rests on. Watch the start of Monday's lesson before you decide.</p>",
+        "show_video": true,
+        "poster": "shopify://shop_images/challenge-lesson-poster.webp",
+        "poster_alt": "The Acropolis of Athens at sunset, seen across the city",
+        "shade": 12,
+        "length_label": "6:12",
+        "video_title": "Is this up to me?",
+        "play_label": "Play the video",
+        "caption": "In the video: what the Stoics meant by up to us, why it is not about feeling nothing, and the exercise for Monday morning.",
+        "empty_text": "The video plays here once it is added in the editor.",
+        "video_width": 960,
+        "radius": 0,
+        "video_gap": 36,
+        "button_label": "Join Hold the Line for $29",
+        "button_link": "/#shopify-section-offer",
+        "button2_label": "",
+        "button2_link": "",
+        "note": "Starts the first Monday, About fifteen minutes a day, 14 day refund",
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      }
     }
   },
   "order": [
     "hero",
+    "lesson",
     "problem",
     "learn",
     "days",

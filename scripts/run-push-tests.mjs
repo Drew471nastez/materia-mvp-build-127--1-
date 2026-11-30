@@ -1792,6 +1792,8 @@ const SUITES = [
   "tests/theme-templates-new-r68.test.ts",
   /* Round 70, worker s1: Before/After Slider 2 sweeps its divider once when the page opens (Coldframe), Say It Plainly in Fraunces with a rendered paperback and e-reader, and the challenge funnel as Hold the Line, a dark Stoic practice course. Measured by scripts/check-ba-intro-r70.mjs. */
   "tests/templates-r70.test.ts",
+  /* Round 72, worker u5: the challenge funnel (Hold the Line) redrawn after the owner's note: no photographs of people, no green, plaster and ink in Cormorant Garamond over Instrument Sans, square corners, a split opening with a sculpture gallery; new cover and marketplace pictures. Measured by scripts/check-challenge-r72.ts. */
+  "tests/challenge-r72.test.ts",
 ]
 
 /**

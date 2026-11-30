@@ -92,10 +92,12 @@ function main() {
   console.log("\nSTOIC")
   const st = settingsOf("challenge")
   const schemes = st.color_schemes as Record<string, { settings: Record<string, string> }>
-  check("every scheme is dark", Object.values(schemes).every((s) => luminance(s.settings.background) < 0.02), Object.fromEntries(Object.entries(schemes).map(([k, s]) => [k, s.settings.background])))
+  /* Changed on purpose (r72): the owner asked for a different look; three plaster schemes and one ink scheme (tests/challenge-r72.test.ts). */
+  check("three light schemes and one ink scheme", Object.values(schemes).filter((s) => luminance(s.settings.background) > 0.7).length === 3 && Object.values(schemes).filter((s) => luminance(s.settings.background) < 0.02).length === 1, Object.fromEntries(Object.entries(schemes).map(([k, s]) => [k, s.settings.background])))
   const low = Object.entries(schemes).flatMap(([id, s]) => [["background", "text_color"], ["background", "heading_color"], ["btn_primary_background", "btn_primary_color"], ["btn_primary_hover_background", "btn_primary_hover_color"]].filter(([a, b]) => contrast(s.settings[a], s.settings[b]) < 4.5).map(([a, b]) => `${id} ${a}/${b}`))
   check("  text and buttons stay 4.5:1 or more", low.length === 0, low)
-  check("Instrument Serif headings over Geist", st.font_heading_google_family === "Instrument Serif" && st.font_body_google_family === "Geist")
+  /* Changed on purpose (r72): Cormorant Garamond over Instrument Sans. */
+  check("Cormorant Garamond headings over Instrument Sans", st.font_heading_google_family === "Cormorant Garamond" && st.font_body_google_family === "Instrument Sans")
   /* The JSON as written, comments (history) left out: the words a visitor can be shown. */
   const copy = copyOf("challenge")
   check("the copy is about Stoic practice", /Epictetus/.test(copy) && /Seneca/.test(copy) && /Marcus Aurelius/.test(copy) && /Hold the Line/.test(copy))
@@ -106,7 +108,8 @@ function main() {
   const has = (h: string) => shop.products.some((p) => slugOf(p.title) === h)
   check("the funnel sells products the sample shop has", sales.sections.offer.settings.product === "hold-the-line" && has("hold-the-line") && has("the-evening-review-journal") && has("the-stoic-year"))
   check("  every product and post picture exists", [...shop.products, ...(shop.posts ?? [])].every((p: any) => existsSync(join(ROOT, "scripts", "theme-templates", "products", "challenge", p.image))))
-  check("the teacher is the photograph of a man teaching on a dark stage, credited", /challenge-host\.webp \| https:\/\/images\.unsplash\.com\/photo-1560439513-74b037a25d84/.test(read(join(TEMPLATES, "CREDITS.md"))))
+  /* Changed on purpose (r72): the owner asked for no photographs of people; the teacher is told in words. */
+  check("no photograph of the teacher is left, and none is credited", !existsSync(join(TEMPLATES, "challenge", "assets", "challenge-host.webp")) && !read(join(TEMPLATES, "CREDITS.md")).includes("photo-1560439513-74b037a25d84"))
   const credits = read(join(TEMPLATES, "CREDITS.md"))
   for (const t of ["challenge", "lutshop", "authorbook"]) {
     const missing = readdirSync(join(TEMPLATES, t, "assets")).filter((a) => !credits.includes(`assets/${a}`))

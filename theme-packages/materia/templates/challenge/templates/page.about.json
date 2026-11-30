@@ -1,4 +1,4 @@
-/* Round 70: Ravi Anand, the teacher of Hold the Line (made up for this template): his Tuesday reading group, how a round runs, past students and the next round. */
+/* Round 70, redrawn in round 72: Ravi Anand, the teacher of Hold the Line (made up for this template), told without his photograph: his Tuesday reading group, how a round runs, past students and the next round. */
 {
   "sections": {
     "story": {
@@ -12,12 +12,12 @@
         "content_align": "left",
         "content_gap": 18,
         "media_type": "image",
-        "image": "shopify://shop_images/challenge-host.webp",
-        "image_alt": "Ravi Anand teaching on a dark stage, mid sentence",
+        "image": "shopify://shop_images/challenge-desk.webp",
+        "image_alt": "A fountain pen writing in a lined notebook",
         "aspect_w": 4,
         "aspect_h": 5,
         "image_fit": "cover",
-        "image_radius": 12,
+        "image_radius": 0,
         "enable_overlay": false,
         "enable_custom_style": false,
         "gap_desktop": 72,
@@ -80,12 +80,12 @@
         "content_align": "left",
         "content_gap": 18,
         "media_type": "image",
-        "image": "shopify://shop_images/challenge-host-wide.webp",
-        "image_alt": "Ravi Anand on stage, explaining a passage with both hands",
+        "image": "shopify://shop_images/challenge-hero.webp",
+        "image_alt": "A long gallery of white plaster sculptures under a coffered vault",
         "aspect_w": 4,
-        "aspect_h": 3,
+        "aspect_h": 5,
         "image_fit": "cover",
-        "image_radius": 12,
+        "image_radius": 0,
         "enable_overlay": false,
         "enable_custom_style": false,
         "gap_desktop": 72,
@@ -144,16 +144,16 @@
         "section_width": "container",
         "reset_spacing": true,
         "display_mode": "carousel",
-        "show_quote_mark": false,
-        "show_rating": true,
+        "show_quote_mark": true,
+        "show_rating": false,
         "columns": 3,
-        "column_gap": 20,
-        "header_alignment": "center",
-        "card_style": "boxed",
+        "column_gap": 0,
+        "header_alignment": "left",
+        "card_style": "outline",
         "card_align": "left",
-        "card_padding": 28,
+        "card_padding": 32,
         "card_content_gap": 16,
-        "card_radius": 12,
+        "card_radius": 0,
         "avatar_shape": "circle",
         "avatar_size": 48,
         "carousel_pagination": "show_dots_on_mobile",
@@ -183,7 +183,7 @@
           "type": "subheading",
           "settings": {
             "enabled": true,
-            "text": "<p>Sample quotes in the layout this section shows. Replace them with your own students' words.</p>"
+            "text": "<p>Sample quotes. Replace them with your own students' words.</p>"
           }
         },
         "testimonial_1": {
@@ -193,7 +193,7 @@
             "rating": 5,
             "name": "Priya Nair",
             "role": "Runs a pottery studio",
-            "avatar": "shopify://shop_images/challenge-reader-1.webp"
+            "avatar": ""
           }
         },
         "testimonial_2": {
@@ -203,7 +203,7 @@
             "rating": 5,
             "name": "Tom Becker",
             "role": "Bike mechanic",
-            "avatar": "shopify://shop_images/challenge-reader-2.webp"
+            "avatar": ""
           }
         },
         "testimonial_3": {
@@ -213,7 +213,7 @@
             "rating": 5,
             "name": "Hannah Cole",
             "role": "",
-            "avatar": "shopify://shop_images/challenge-reader-3.webp"
+            "avatar": ""
           }
         },
         "testimonial_4": {
@@ -223,7 +223,7 @@
             "rating": 5,
             "name": "Marcus Lee",
             "role": "Personal trainer",
-            "avatar": "shopify://shop_images/challenge-reader-4.webp"
+            "avatar": ""
           }
         },
         "testimonial_5": {
@@ -233,7 +233,7 @@
             "rating": 5,
             "name": "Sofia Ruiz",
             "role": "Bakery owner",
-            "avatar": "shopify://shop_images/challenge-reader-5.webp"
+            "avatar": ""
           }
         },
         "testimonial_6": {
@@ -243,7 +243,7 @@
             "rating": 5,
             "name": "Jonah Price",
             "role": "Podcast host",
-            "avatar": "shopify://shop_images/challenge-reader-6.webp"
+            "avatar": ""
           }
         }
       },
@@ -305,7 +305,7 @@
             "label": "Join Hold the Line for $29",
             "link": "/#shopify-section-offer",
             "use_theme_button": true,
-            "radius": 8,
+            "radius": 0,
             "pad_h": 28,
             "pad_v": 15,
             "size_d": 17,

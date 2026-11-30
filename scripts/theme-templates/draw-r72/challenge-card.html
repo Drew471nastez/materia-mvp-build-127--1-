@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>html,body{margin:0}body{width:1200px;height:900px;position:relative;overflow:hidden;background:#f4f1ea;color:#1c1a17;font-family:'Instrument Sans',sans-serif}
+.arch{position:absolute;right:96px;top:96px;bottom:96px;width:460px;border-radius:230px 230px 0 0;background-size:cover;background-position:center}
+.t{position:absolute;left:88px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center}
+.k{font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:#8c3a2b;font-weight:500;margin-bottom:28px}
+h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:104px;line-height:.95;letter-spacing:-.01em;margin:0}
+p{font-size:25px;line-height:1.45;color:#4f4a42;margin:30px 0 0;max-width:460px}
+.n{position:absolute;left:88px;top:72px;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:32px}
+.n i{font-style:normal;color:#8c3a2b}
+.r{position:absolute;left:88px;bottom:72px;width:64px;height:2px;background:#1c1a17}
+</style></head><body><div class="n">Hold the Line<i>.</i></div><div class="arch" id="bg"></div>
+<div class="t"><div class="k" id="k"></div><h1 id="h"></h1><p id="p"></p></div><div class="r"></div>
+<script>const q=new URLSearchParams(location.search);document.getElementById('bg').style.backgroundImage=`url(${q.get('bg')})`;for(const k of ['k','h','p'])document.getElementById(k).innerHTML=q.get(k)||''</script></body></html>

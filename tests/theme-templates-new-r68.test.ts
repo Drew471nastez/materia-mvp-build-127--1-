@@ -144,8 +144,9 @@ function main() {
   for (const f of ["index.json", "page.free-lesson.json", "product.json", "page.one-time-offer.json", "page.thank-you.json"]) check(`the funnel step ${f} is a template of the theme`, existsSync(join(TEMPLATES, "challenge", "templates", f)))
   const sales = ch("index.json")
   const types = sales.order.map((k) => sales.sections[k].type)
-  check("the sales page runs: video, problem, what you learn, the days, bonuses, host, testimonials, price, guarantee, questions, last call",
-    JSON.stringify(types) === JSON.stringify(["vslfunnel-video", "comparison-cards", "Image-and-video-text", "feature-timeline", "text-columns", "Image-and-video-text", "testimonials", "featured-product", "guarantee-banner", "faq", "banner3"]), types)
+  /* Changed on purpose (r72): the owner asked for a different look; the page opens on a split with a sculpture gallery and the video follows it as lesson one. */
+  check("the sales page runs: opening, video, problem, what you learn, the days, bonuses, host, testimonials, price, guarantee, questions, last call",
+    JSON.stringify(types) === JSON.stringify(["hero-split-media", "vslfunnel-video", "comparison-cards", "Image-and-video-text", "feature-timeline", "text-columns", "Image-and-video-text", "testimonials", "featured-product", "guarantee-banner", "faq", "banner3"]), types)
   const days = Object.values(sales.sections.days.blocks!).filter((b) => b.type === "item")
   check("  five days, Day 1 to Day 5, each with a photograph", days.length === 5 && days.every((d, i) => d.settings!.label === `Day ${i + 1}` && /^shopify:\/\/shop_images\/challenge-day-\d\.webp$/.test(d.settings!.image)))
   check("  three bonuses", Object.values(sales.sections.bonuses.blocks!).filter((b) => b.type === "column" && /^Bonus \d$/.test(b.settings!.label)).length === 3)
@@ -173,8 +174,8 @@ function main() {
   const cs = settingsOf("challenge").color_schemes as Record<string, { settings: Record<string, string> }>
   const purple = Object.entries(cs).flatMap(([id, s]) => Object.entries(s.settings).filter(([, v]) => /^#[0-9a-f]{6}$/i.test(v)).filter(([, v]) => { const { h, s: sat } = hue(v); return h >= 250 && h <= 320 && sat > 0.15 }).map(([k, v]) => `${id}.${k} ${v}`))
   check("not purple: no scheme colour is a violet or a purple", purple.length === 0, purple)
-  /* Changed on purpose (r70): the challenge is a dark Stoic course in Instrument Serif over Geist. */
-  check("  Instrument Serif headings over Geist, on a near black default scheme", settingsOf("challenge").font_heading_google_family === "Instrument Serif" && settingsOf("challenge").font_body_google_family === "Geist" && luminance(cs.default.settings.background) < 0.01)
+  /* Changed on purpose (r72): the owner asked for a different, clean look; plaster and ink in Cormorant Garamond over Instrument Sans (r70 was near black in Instrument Serif over Geist). */
+  check("  Cormorant Garamond headings over Instrument Sans, on a light plaster default scheme", settingsOf("challenge").font_heading_google_family === "Cormorant Garamond" && settingsOf("challenge").font_body_google_family === "Instrument Sans" && luminance(cs.default.settings.background) > 0.8)
 
   console.log("\nHONEST")
   const credits = read(join(TEMPLATES, "CREDITS.md"))

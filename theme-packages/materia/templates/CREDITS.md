@@ -1110,28 +1110,22 @@ Sound packs (round 25, redrawn in rounds 26 and 28): Lowmoth, a sample label mad
 | lutshop (sample products) | scripts/theme-templates/products/lutshop/lutshop-post-log.webp, -post-trail.webp, -post-dawn.webp | https://images.unsplash.com/photo-1641071059359-fa5907ae440c, https://images.unsplash.com/photo-1594882645126-14020914d58d, https://images.unsplash.com/photo-1502224562085-639556652f33, graded | Unsplash License |
 
 ## Challenge funnel (challenge, Hold the Line; Letterday until round 70)
-<!-- challenge (templates round 68, remade in round 70): Hold the Line, five days of Stoic practice, its teacher Ravi Anand and every student are made up. The teacher is one Unsplash photograph of a man speaking on a dark stage, cropped several ways with the banner and the projected slide left out, and the one time offer poster is an Unsplash photograph of a speaker in front of a full lecture hall; the five days are Unsplash photographs of the Parthenon, the sea, a mountain range, a city street and three candles. Every photograph is graded the same way for this template: nearly black and white, warm, darker at the edges, with a little grain. The logo (the name set in Instrument Serif, SIL Open Font License), the mark and the product cards (a graded photograph with the product's name) are drawn for it. No picture is AI generated. -->
+<!-- challenge (templates round 68, remade in round 70, redrawn in round 72): Hold the Line, five days of Stoic practice; its teacher Ravi Anand and every student are made up. Round 72: no photograph of a person anywhere in the template (the owner asked): the teacher is told in words, students are quotes without portraits. The pictures are Unsplash photographs of a plaster sculpture gallery under a vault, the Acropolis and the Parthenon, the sea, a mountain range, the Colosseum, three candles, a fountain pen on paper and a library, every one graded the same way for this template onto one warm stone ramp (scripts/theme-templates/draw-r72/challenge-grade.py), so no picture holds green or any colour the page does not use. The logo (the name set in Cormorant Garamond, SIL Open Font License), the arch mark and the product cards (a graded photograph in an arch with the product's name) are drawn for it (scripts/theme-templates/draw-r72/). No picture is AI generated. -->
 | Template | File | Source | License |
 | --- | --- | --- | --- |
 | challenge | assets/challenge-day-1.webp | https://images.unsplash.com/photo-1555993539-1732b0258235 | Unsplash License |
 | challenge | assets/challenge-day-2.webp | https://images.unsplash.com/photo-1439405326854-014607f694d7 | Unsplash License |
 | challenge | assets/challenge-day-3.webp | https://images.unsplash.com/photo-1500534314209-a25ddb2bd429 | Unsplash License |
-| challenge | assets/challenge-day-4.webp | https://images.unsplash.com/photo-1449824913935-59a10b8d2000 | Unsplash License |
+| challenge | assets/challenge-day-4.webp | https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b | Unsplash License |
 | challenge | assets/challenge-day-5.webp | https://images.unsplash.com/photo-1602523961358-f9f03dd557db | Unsplash License |
-| challenge | assets/challenge-host-square.webp | https://images.unsplash.com/photo-1560439513-74b037a25d84 | Unsplash License |
-| challenge | assets/challenge-host-wide.webp | https://images.unsplash.com/photo-1560439513-74b037a25d84 | Unsplash License |
-| challenge | assets/challenge-host.webp | https://images.unsplash.com/photo-1560439513-74b037a25d84 | Unsplash License |
+| challenge | assets/challenge-desk.webp | https://images.unsplash.com/photo-1455390582262-044cdead277a | Unsplash License |
+| challenge | assets/challenge-hero.webp | https://images.unsplash.com/photo-1575223970966-76ae61ee7838 | Unsplash License |
+| challenge | assets/challenge-lesson-poster.webp | https://images.unsplash.com/photo-1603565816030-6b389eeb23cb | Unsplash License |
+| challenge | assets/challenge-library.webp | https://images.unsplash.com/photo-1535905557558-afc4877a26fc | Unsplash License |
+| challenge | assets/challenge-temple.webp | https://images.unsplash.com/photo-1503152394-c571994fd383 | Unsplash License |
 | challenge | assets/challenge-logo.webp | Drawn for this template | Storelib |
 | challenge | assets/challenge-mark.webp | Drawn for this template | Storelib |
-| challenge | assets/challenge-oto-poster.webp | https://images.unsplash.com/photo-1544531586-fde5298cdd40 | Unsplash License |
-| challenge | assets/challenge-reader-1.webp | https://images.unsplash.com/photo-1580489944761-15a19d654956 | Unsplash License |
-| challenge | assets/challenge-reader-2.webp | https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d | Unsplash License |
-| challenge | assets/challenge-reader-3.webp | https://images.unsplash.com/photo-1438761681033-6461ffad8d80 | Unsplash License |
-| challenge | assets/challenge-reader-4.webp | https://images.unsplash.com/photo-1566492031773-4f4e44671857 | Unsplash License |
-| challenge | assets/challenge-reader-5.webp | https://images.unsplash.com/photo-1520813792240-56fc4a3765a7 | Unsplash License |
-| challenge | assets/challenge-reader-6.webp | https://images.unsplash.com/photo-1554151228-14d9def656e4 | Unsplash License |
-| challenge | assets/challenge-video-poster.webp | https://images.unsplash.com/photo-1560439513-74b037a25d84 | Unsplash License |
-| challenge (sample products) | scripts/theme-templates/products/challenge/challenge-hold-the-line.webp | https://images.unsplash.com/photo-1560439513-74b037a25d84, drawn over for this template | Unsplash License |
+| challenge (sample products) | scripts/theme-templates/products/challenge/challenge-hold-the-line.webp | https://images.unsplash.com/photo-1575223970966-76ae61ee7838, drawn over for this template | Unsplash License |
 | challenge (sample products) | scripts/theme-templates/products/challenge/challenge-evening-review.webp | https://images.unsplash.com/photo-1455390582262-044cdead277a, drawn over for this template | Unsplash License |
-| challenge (sample products) | scripts/theme-templates/products/challenge/challenge-stoic-year.webp | https://images.unsplash.com/photo-1535905557558-afc4877a26fc, drawn over for this template | Unsplash License |
-| challenge (sample products) | scripts/theme-templates/products/challenge/challenge-post-review.webp, -post-control.webp, -post-insult.webp | the day 5, day 1 and day 3 photographs above, cropped | Unsplash License |
+| challenge (sample products) | scripts/theme-templates/products/challenge/challenge-stoic-year.webp | https://images.unsplash.com/photo-1503152394-c571994fd383, drawn over for this template | Unsplash License |
+| challenge (sample products) | scripts/theme-templates/products/challenge/challenge-post-review.webp, -post-control.webp, -post-insult.webp | the day 5, day 1 and day 4 photographs above, cropped | Unsplash License |
