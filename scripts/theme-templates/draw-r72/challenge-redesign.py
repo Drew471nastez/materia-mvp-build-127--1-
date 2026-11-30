@@ -128,7 +128,7 @@ head, d = load("templates/product.json")
 m = d["sections"]["main"]["blocks"]
 for b in m.values():
     if b["type"] == "product_addon": upd(b["settings"], bg_color=PAPER, border_color=RULE, active_border_color=OX, text_color=INK, price_color=OX, compare_color=MUTED, chk_bg=PAPER, chk_bg_checked=OX, chk_check_color="#ffffff")
-    if b["type"] == "quote_card": upd(b["settings"], avatar="", star_color=OX)
+    if b["type"] == "quote_card": upd(b["settings"], avatar="", stars=0, star_color=OX)  # no stars, like the quotes on the sales page
     if b["type"] == "payment_badges":
         for k in list(b["settings"]):
             pass
