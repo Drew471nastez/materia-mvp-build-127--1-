@@ -42,7 +42,6 @@ import { join } from "node:path"
 import { importTemplate, siteFor } from "../scripts/theme-templates/site"
 import { SAMPLE_SHOPS } from "../scripts/theme-templates/shops"
 import { answer } from "../lib/storelib-theme/compat/site"
-// @ts-expect-error plain ESM script without types
 import { buildPibOne } from "../scripts/build-materia-pib-one.mjs"
 
 let passed = 0
