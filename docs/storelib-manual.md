@@ -1449,7 +1449,7 @@ CSS that is not scoped to a section.
 | Files per package | 2000 |
 | Sections per template | 60 |
 | Blocks per section | 50 |
-| Settings per schema | 120 |
+| Settings per schema | 160 |
 
 ---
 
