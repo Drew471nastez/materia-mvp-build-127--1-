@@ -1,9 +1,10 @@
 {%- doc -%}
   Materia Themes. Theme settings that apply to the whole store and have no
-  section of their own: the extra gap between sections, the side a "from the
-  side" reveal comes from, the page loading bar, message colours, the wishlist
-  switch, the terms checkbox (product and create-account pages; the cart prints
-  its own) and the store's custom CSS. Rendered last in the head by
+  section of their own: the side a "from the side" reveal comes from, the
+  page loading bar, message colours, the wishlist switch and the terms
+  checkbox (product and create-account pages; the cart prints its own).
+  Storelib: the gap between sections and custom CSS are written elsewhere
+  (global-settings-styles, layout/theme.liquid). Rendered last in the head by
   layout/theme.liquid, so its rules come after the theme's stylesheets.
   With every setting at its default it prints nothing visible.
 
@@ -11,8 +12,6 @@
   {% render 'materia-settings' %}
 {%- enddoc -%}
 {%- liquid
-  assign ms_gap_d = settings.section_gap_desktop | default: 0 | plus: 0
-  assign ms_gap_m = settings.section_gap_mobile | default: 0 | plus: 0
   assign ms_bar = settings.page_loading_bar
   if request.design_mode
     assign ms_bar = false
@@ -90,13 +89,8 @@
   </style>
 {%- endif -%}
 <style id="materia-settings">
-  {%- if request.design_mode %}
-  /* MT-OVERLAY-SCROLL. Theme editor: the overlay group (pop-ups, bottom bar, back to top, order notification) is
-     drawn at the very end of the page. Its section boxes were what the editor scrolled to on select, hide or show,
-     which threw the preview to the bottom of the page. Without a box of their own there is nothing to scroll to;
-     every part inside keeps its own fixed position and layering. The storefront is unchanged. */
-  .shopify-section-group-overlay-group { display: contents !important; }
-  {%- endif %}
+  /* MT-OVERLAY-SCROLL (the export) is not drawn: it kept Shopify's theme editor from scrolling to an
+     overlay section's box. Storelib's editor places and selects overlay sections itself (compat canvas-bridge). */
   /* MT-FOCUS: no focus box after a mouse click or tap; keyboard focus rings are untouched. */
   html[data-mt-modality='pointer'] :focus-visible:not(input:not([type='range'], [type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='image'], [type='color'], [type='file']), textarea, select),
   html[data-mt-modality='pointer'] :focus-visible:not(input, textarea, select) * { outline: none !important; }
@@ -111,13 +105,7 @@
   :is(.ptp, .pfaq):has(> .pib-note:only-child) { display: none !important; }
   /* Sliders never get a box around the whole track: their thumb shows keyboard focus. */
   input[type='range']:focus, input[type='range']:focus-visible { outline: none; }
-  {%- if ms_gap_d > 0 or ms_gap_m > 0 %}
-  /* Theme settings > Layout & spacing > Extra gap between every section. */
-  #MainContent > .shopify-section:not(:first-child):not(:empty) { margin-top: {{ ms_gap_m }}px; }
-  @media (min-width: 768px) {
-    #MainContent > .shopify-section:not(:first-child):not(:empty) { margin-top: {{ ms_gap_d }}px; }
-  }
-  {%- endif %}
+  /* Space between sections (section_gap_desktop, section_gap_mobile) is drawn by snippets/global-settings-styles. */
   {%- if settings.scroll_animation == 'slide_side' and settings.reveal_side == 'right' %}
   /* Fade in right: the side reveal starts from the right (left in right-to-left stores). */
   .scroll-trigger.slide_side { --reveal-dir: -1; }
@@ -239,9 +227,4 @@
 {%- endif -%}
 {%- comment -%} Words the stylesheets show in text-only header mode, in the shopper's language. {%- endcomment -%}
 <style>:root{--mt-label-wishlist: {{ 'mobile_navbar.wishlist' | t | json }};}</style>
-{%- if settings.custom_css != blank -%}
-  {%- comment -%} The store's own CSS. A closing style tag inside it would end the block early, so it is taken out. {%- endcomment -%}
-  <style id="materia-custom-css">
-    {{ settings.custom_css | replace: '</style', '' | replace: '</STYLE', '' | replace: '<script', '' }}
-  </style>
-{%- endif -%}
+{%- comment -%} Advanced > Custom CSS is written by layout/theme.liquid, after this snippet. {%- endcomment -%}

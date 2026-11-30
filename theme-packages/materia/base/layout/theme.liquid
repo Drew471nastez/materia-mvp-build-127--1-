@@ -14,8 +14,10 @@
 %}
 
 <!doctype html>
-<html class="no-js{% if enable_rtl %} rtl{% endif %}{% if request.design_mode %} shopify-design-mode{% endif %}{% if request.visual_preview_mode %} mt-preview{% endif %}{% if request.design_mode and settings.animations_in_editor == false %} mt-motion-off{% endif %}"{% if settings.wishlist_provider == 'none' %} data-wishlist="off"{% endif %} lang="{{ request.locale.iso_code }}" dir="{% if enable_rtl %}rtl{% else %}ltr{% endif %}"{% if settings.theme_button_priority == false %} data-button-priority="off"{% endif %}>
+<html class="no-js{% if enable_rtl %} rtl{% endif %}{% if request.design_mode %} shopify-design-mode{% endif %}{% if request.visual_preview_mode %} mt-preview{% endif %}{% if request.design_mode and settings.animations_in_editor == false %} mt-motion-off{% endif %}"{% if settings.wishlist_provider == 'none' or settings.wishlist_mode == 'off' %} data-wishlist="off"{% endif %} lang="{{ request.locale.iso_code }}" dir="{% if enable_rtl %}rtl{% else %}ltr{% endif %}"{% if settings.theme_button_priority == false %} data-button-priority="off"{% endif %}>
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     {%- comment -%}
       The page's own background on <html>, first thing in the page, before any
       stylesheet: the colour the browser shows between two pages and before
@@ -28,26 +30,53 @@
       {%- break -%}
     {%- endfor -%}
     {%- comment -%}
-      Product pictures inside a .bls-image-js area start at opacity 0.01 (critical.css) while they
-      load, over their skeleton. Each one is shown the moment it arrives (or fails), with no fade:
-      a picture that is there is simply there, so landing on a page never shimmers or flickers.
+      One live copy per stylesheet. A section or block used twice on a page links its stylesheet
+      twice. Chrome shares one parsed sheet between identical copies, and when that sheet holds an
+      @layer (product-offers.css, slideshow.css, ...) every later change to the page's stylesheet
+      list (any <link> added, e.g. the checkout prefetches) reloads all web fonts and re-lays out the
+      whole page: about 3 s of main-thread work on a phone on the home page. Extra copies are
+      disabled (not removed, so the cascade source stays in the markup); when the live copy leaves
+      the page (a section re-rendered or deleted) the next copy is switched back on.
     {%- endcomment -%}
-    <script>
-      (function () {
-        function show(img) {
-          if (!img || img.tagName !== 'IMG' || !img.classList.contains('bls-loading-image')) return;
-          img.classList.remove('bls-loading-image');
-          var wrap = img.closest && img.closest('motion-element.bls-loading-image');
-          if (wrap) wrap.classList.remove('bls-loading-image');
-        }
-        document.addEventListener('load', function (e) { show(e.target); }, true);
-        document.addEventListener('error', function (e) { show(e.target); }, true);
-        document.addEventListener('DOMContentLoaded', function () {
-          var list = document.querySelectorAll('img.bls-loading-image');
-          for (var k = 0; k < list.length; k++) if (list[k].complete) show(list[k]);
-        }, { once: true });
-      })();
-    </script>
+    <script>(function(){if(!window.MutationObserver)return;var reg={};
+function key(l){return l.rel==='stylesheet'&&l.getAttribute('href')?l.getAttribute('href').replace(/^https?:/,''):''}
+function sync(k){var a=reg[k],keep=null,i,l;if(!a)return;for(i=a.length-1;i>=0;i--)if(!a[i].isConnected)a.splice(i,1);if(!a.length){delete reg[k];return}
+for(i=0;i<a.length;i++){l=a[i];if(l.media!=='print'){keep=l;break}}keep=keep||a[0];for(i=0;i<a.length;i++){l=a[i];if(l===keep){if(l.__mtDup){l.__mtDup=0;l.disabled=false}}else if(!l.disabled){l.__mtDup=1;l.disabled=true}}}
+function add(l,dirty){var k=key(l);if(!k)return;var a=reg[k]||(reg[k]=[]);if(a.indexOf(l)<0)a.push(l);if(a.length>1)dirty[k]=1}
+function walk(n,dirty,added){if(n.nodeType!==1)return;if(n.tagName==='LINK'){if(added)add(n,dirty);else{var k=key(n);if(reg[k])dirty[k]=1}return}
+if(n.getElementsByTagName){var ls=n.getElementsByTagName('link');for(var i=0;i<ls.length;i++){if(added)add(ls[i],dirty);else{var k2=key(ls[i]);if(reg[k2])dirty[k2]=1}}}}
+new MutationObserver(function(recs){var dirty={},i,j,r;for(i=0;i<recs.length;i++){r=recs[i];for(j=0;j<r.addedNodes.length;j++)walk(r.addedNodes[j],dirty,true);for(j=0;j<r.removedNodes.length;j++)walk(r.removedNodes[j],dirty,false)}
+for(var k in dirty)sync(k)}).observe(document.documentElement,{childList:true,subtree:true})})();</script>
+    {%- unless request.design_mode -%}
+      {%- comment -%}
+        Sections below the first are styled, laid out and painted only when they come near the
+        screen (content-visibility), which cuts about a fifth of the style work while a phone
+        loads the page; their size is remembered once seen, so nothing jumps. Sections whose
+        schema says they hold fixed-position parts (has-overlay, has-popup, data-no-contain)
+        and the main product (its sticky Add to cart bar) are left as they are. Not in the
+        theme editor, where sections are selected and scrolled to from outside.
+      {%- endcomment -%}
+      <style>main > .shopify-section:nth-child(n+2):not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section) { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 32px; }</style>
+    {%- endunless -%}
+    {%- comment -%}
+      Product pictures inside a .bls-image-js area start at opacity 0.01 (critical.css) until they are
+      loaded. They were shown by global.js, which runs only after every deferred script, so a picture
+      that had already arrived could stay blank and then snap in. Each one is shown the moment it
+      loads: before the first paint it is simply there; later it fades in smoothly over 0.5s while its
+      skeleton fades out beneath it (critical.css .mt-skel-out), the same timing as every other
+      picture (snippets/smooth-media-load).
+    {%- endcomment -%}
+    <script>(function(){var painted=false,rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches;requestAnimationFrame(function(){requestAnimationFrame(function(){painted=true})})}catch(e){painted=true}
+var seen={};function op(e){return parseFloat(getComputedStyle(e).opacity)}
+function busy(i){for(var q=i.parentElement;q&&q!==document.body;q=q.parentElement){var l=q.getAnimations?q.getAnimations():[];for(var n=0;n<l.length;n++){var a=l[n];if(a.playState!=='running')continue;if(a.transitionProperty){if(a.transitionProperty==='opacity')return true;continue}var k=a.effect&&a.effect.getKeyframes?a.effect.getKeyframes():[];for(var j=0;j<k.length;j++)if(k[j].opacity!=null&&k[j].opacity!==''&&+k[j].opacity<0.99)return true}}return false}
+function show(i,fresh){if(!i||i.tagName!=='IMG'||i.__mtShown||!i.classList.contains('bls-loading-image'))return;i.__mtShown=1;var u=i.currentSrc||i.src;seen[u]=1;
+var fade=fresh&&painted&&!rm&&i.animate&&i.naturalWidth>1&&i.style.opacity===''&&!i.hasAttribute('data-no-fade')&&!(i.closest&&i.closest('.scroll-trigger--armed, [data-ct-armed]'))&&!busy(i);var r;if(fade){r=i.getBoundingClientRect();fade=r.width>=48&&r.height>=48&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}
+var m=i.closest&&i.closest('motion-element.bls-loading-image');if(fade){i.classList.add('mt-skel-out');if(m)m.classList.add('mt-skel-out');setTimeout(function(){i.classList.remove('mt-skel-out');if(m)m.classList.remove('mt-skel-out')},560)}
+i.classList.remove('bls-loading-image');if(m)m.classList.remove('bls-loading-image');
+if(fade&&op(i)>0.5)try{i.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease'})}catch(e){}}
+document.addEventListener('load',function(e){show(e.target,true)},true);
+document.addEventListener('error',function(e){show(e.target,false)},true);
+document.addEventListener('DOMContentLoaded',function(){var l=document.querySelectorAll('img.bls-loading-image');for(var k=0;k<l.length;k++)if(l[k].complete&&l[k].naturalWidth>0)show(l[k],false)},{once:true});})();</script>
     <script>
       {%- comment -%} Theme editor: a section the editor draws again after an edit is marked, so
          it shows at once instead of replaying its entrance; everything else animates
@@ -95,11 +124,35 @@
       }, true);
       {%- endif %}
     </script>
-    {%- comment -%} Moving between pages is handled in one place: snippets/speed-optimization (Theme settings > Performance > Page change). {%- endcomment -%}
-    <meta charset="utf-8">
+    {%- comment -%}
+      Moving between pages: the browser cross-fades the old page into the new
+      one (cross-document view transitions), so there is never a blank or white
+      frame between pages. The header and announcement bars hold still. Off for
+      reduced motion; browsers without support simply change page as before.
+    {%- endcomment -%}
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+        ::view-transition-group(root) { animation-duration: .32s; }
+        ::view-transition-old(root) { animation: mtPageOut .2s cubic-bezier(.4, 0, 1, 1) both; }
+        ::view-transition-new(root) { animation: mtPageIn .32s cubic-bezier(.22, .61, .36, 1) both; }
+        header.header[data-sticky] { view-transition-name: mt-header; }
+        ::view-transition-group(mt-header), ::view-transition-old(mt-header), ::view-transition-new(mt-header) { animation: none; }
+      }
+      @keyframes mtPageOut { to { opacity: 0; } }
+      @keyframes mtPageIn { from { opacity: 0; } }
+    </style>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="">
+    {%- liquid
+      comment
+        Browser bar colour on phones: the background of the store's first colour scheme.
+      endcomment
+      assign mt_theme_color = ''
+      for mt_scheme in settings.color_schemes limit: 1
+        assign mt_theme_color = mt_scheme.settings.background
+      endfor
+    -%}
+    {%- if mt_theme_color != blank -%}<meta name="theme-color" content="{{ mt_theme_color }}">{%- endif %}
     {%- liquid
       comment
         The wishlist (snippets/wishlist-url): the theme's own Wishlist template
@@ -133,12 +186,13 @@
       </script>
     {%- endif -%}
     {%- render 'section-link-capture' -%}
-    {%- if settings.favicon != blank -%}
+    {%- if settings.use_favicon != false and settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+      <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
     {%- endif -%}
     <title>
       {% if mt_wishlist_view %}{{ 'templates.wishlist.wishlist' | t }}{% else %}{{ page_title }}{% endif %}
-      {%- if current_tags %} &ndash; {{ 'accessibility.ui.tagged' | t: tags: current_tags | join: ', ' }}{% endif -%}
+      {%- if current_tags %}{% assign mt_tags = current_tags | join: ', ' %} &ndash; {{ 'general.meta.tagged' | t: tags: mt_tags }}{% endif -%}
       {%- if current_page != 1 %} &ndash; {{ 'general.pagination.page' | t: number: current_page }}{% endif -%}
       {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
@@ -268,6 +322,8 @@
       {%- endcomment -%}
       <style>
         html.sl-calm *, html.sl-calm *::before, html.sl-calm *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }
+        {%- comment -%} A scroll reveal that starts while the editor's page is still loading (the merchant scrolls at once) plays at its real length, not in 0s. {%- endcomment %}
+        html.sl-calm .scroll-trigger.scroll-trigger--armed:not(.scroll-trigger--offscreen) { animation-duration: calc(var(--animation-duration, 700ms) * var(--reveal-time, 1) * var(--reveal-fade, .5)), calc(var(--animation-duration, 700ms) * var(--reveal-time, 1)) !important; animation-delay: calc(var(--animation-delay-base, 0ms) + var(--reveal-lead, 0ms) + var(--reveal-order, 0) * var(--reveal-stagger, 70ms)) !important; }
         html.shopify-design-mode .preload-page { display: none !important; }
       </style>
       <script>
@@ -301,60 +357,7 @@
       </script>
     {% endif %}
     {% style %}
-      {% for scheme in settings.color_schemes -%}
-        {% # theme-check-disable UndefinedObject %}
-        {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
-        {% # theme-check-disable UndefinedObject %}
-        {% if forloop.index == 1 -%}
-          :root,
-        {%- endif %}
-        .color-{{ scheme.id }} {
-          --color-background: {{ scheme.settings.background }};
-          --gradient-background: {{ scheme.settings.background }};
-          --color-primary: {{ scheme.settings.primary_color }};
-          --color-primary-rgb: {{ scheme.settings.primary_color.red }}, {{ scheme.settings.primary_color.green }}, {{ scheme.settings.primary_color.blue }};
-          --color-text: {{ scheme.settings.text_color }};
-          --color-text-rgb: {{ scheme.settings.text_color.red }}, {{ scheme.settings.text_color.green }}, {{ scheme.settings.text_color.blue }};
-          --color-heading: {{ scheme.settings.heading_color }};
-          --color-heading-rgb:{{ scheme.settings.heading_color.red }}, {{ scheme.settings.heading_color.green }}, {{ scheme.settings.heading_color.blue }};
-          --color-link: {{ scheme.settings.heading_color }};
-          --color-link-hover: {{ scheme.settings.primary_color }};
-          --color-border: {{ scheme.settings.border_color }};
-          --badge-background: {% render 'scheme-color', color: scheme.settings.badge_background, fallback: 'var(--btn-primary-bg-color)' %};
-          --badge-text: {% render 'scheme-color', color: scheme.settings.badge_text, fallback: 'var(--btn-primary-color)' %};
-          --btn-primary-color: {{ scheme.settings.btn_primary_color | default: scheme.settings.background }};
-          --btn-primary-hover-color: {{ scheme.settings.btn_primary_hover_color | default: scheme.settings.background }};
-          --btn-primary-bg-color: {{ scheme.settings.btn_primary_background | default: scheme.settings.primary_color }};
-          --btn-primary-bg-graident-color: {{ scheme.settings.btn_primary_background | default: scheme.settings.primary_color }};
-          --btn-primary-hover-bg-color: {{ scheme.settings.btn_primary_hover_background | default: scheme.settings.heading_color }};
-          {%- assign sc_fb = scheme.settings.btn_primary_background | default: scheme.settings.primary_color -%}
-          --btn-primary-border-color: {% render 'scheme-color', color: scheme.settings.btn_primary_border_color, fallback: sc_fb %};
-          {%- assign sc_fb = scheme.settings.btn_primary_hover_background | default: scheme.settings.heading_color -%}
-          --btn-primary-hover-border-color: {% render 'scheme-color', color: scheme.settings.btn_primary_hover_border_color, fallback: sc_fb %};
-          --btn-primary-hover-bg-color-graident: {{ scheme.settings.btn_primary_hover_background | default: scheme.settings.heading_color }};
-          --btn-secondary-color: {{ scheme.settings.btn_secondary_color | default: scheme.settings.heading_color }};
-          --btn-secondary-bg-color: {{ scheme.settings.btn_secondary_background | default: scheme.settings.background }};
-          --btn-secondary-border-color: {{ scheme.settings.btn_secondary_border | default: scheme.settings.heading_color }};
-          --btn-secondary-hover-color: {{ scheme.settings.btn_secondary_hover_color | default: scheme.settings.background }};
-          --btn-secondary-hover-bg-color: {{ scheme.settings.btn_secondary_hover_background | default: scheme.settings.heading_color }};
-          {%- assign sc_fb = scheme.settings.btn_secondary_hover_background | default: scheme.settings.heading_color -%}
-          --btn-secondary-hover-border-color: {% render 'scheme-color', color: scheme.settings.btn_secondary_hover_border_color, fallback: sc_fb %};
-          --btn-secondary-bg: var(--btn-secondary-bg-color);
-          --btn-secondary-bg-hover: var(--btn-secondary-hover-bg-color);
-          --btn-secondary-color-hover: var(--btn-secondary-hover-color);
-          --btn-outline-color: {{ scheme.settings.heading_color }};
-          --btn-outline-border-color: {{ scheme.settings.border_color }};
-          --btn-link-color: {{ scheme.settings.heading_color }};
-          --btn-link-hover-color: {{ scheme.settings.primary_color }};
-          --input-color: var(--color-text);
-          --input-placeholder-color: rgba(var(--color-heading-rgb), 0.55);
-          --input-bg: rgba({{ scheme.settings.background.red }}, {{ scheme.settings.background.green }}, {{ scheme.settings.background.blue }}, 0.6);
-        }
-      {% endfor %}
-      {{ scheme_classes | prepend: 'body' }} {
-        color: var(--color-text);
-        background-color: var(--color-background);
-      }
+      {%- render 'color-schemes-css' -%}
       {%- if settings.storelib_link_hover != blank -%}
         a:hover { color: {{ settings.storelib_link_hover }}; }
       {%- endif -%}
@@ -374,9 +377,10 @@
       {%- render 'quantity-style' -%}
       {%- if settings.storelib_input_focus != blank -%}
         :root, body, [class*="color-"] { --input-focus-color: {{ settings.storelib_input_focus }}; }
-        input:focus-visible, textarea:focus-visible, select:focus-visible {
-          outline: 2px solid color-mix(in srgb, {{ settings.storelib_input_focus }} 70%, transparent);
-          outline-offset: 1px;
+        {%- comment -%} Only fields you type into (and selects) get the focus colour; sliders, ticks and radios draw their own focus on the thumb or box. {%- endcomment -%}
+        :is(input:not([type='range'], [type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='image'], [type='color'], [type='file'], [type='hidden']), textarea, select):focus-visible {
+          outline: 2px solid {{ settings.storelib_input_focus }};
+          outline-offset: 2px;
         }
       {%- endif -%}
       {%- if settings.storelib_input_radius != blank and settings.storelib_input_radius >= 0 -%}
@@ -591,6 +595,7 @@
     <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart-drawer-safety.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'section-links.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'discount-links.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'product-counters.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'product-block-runtime.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'product-dialogs.js' | asset_url }}" defer="defer"></script>
@@ -839,6 +844,8 @@
         body > .shopify-section-group-footer-group { flex: 0 0 auto; }
       </style>
     {%- endunless -%}
+    {%- comment -%} Store-wide settings with no section of their own (gap between sections, loading bar, terms, custom CSS). Last, so its rules win. {%- endcomment -%}
+    {%- render 'materia-settings' -%}
     {%- comment -%} Advanced > Custom CSS: after every stylesheet of the theme, so it wins at equal specificity. A closing tag inside it cannot end the style element. {%- endcomment -%}
     {%- if settings.custom_css != blank -%}
       <style data-custom-css>{{ settings.custom_css | replace: '</', '<\/' }}</style>
@@ -850,6 +857,7 @@
     data-btn-secondary-style="{{ settings.btn_secondary_style | default: 'outline' }}"
     data-scroll-animation="{{ settings.scroll_animation | default: 'none' }}"
     data-zoom-image="{% if settings.zoom_image and settings.scroll_animation != 'none' %}true{% else %}false{% endif %}"
+    data-image-zoom="{{ settings.zoom_image | default: false }}"
     data-btn-shape="{{ settings.btn_shape | default: 'rounded' }}"
     data-btn-hover="{{ settings.btn_hover_effect | default: 'fade' }}"
     data-sl-btn-hover="{{ settings.storelib_button_hover_effect | default: 'theme' }}"
@@ -859,6 +867,15 @@
     data-badge-anim="{{ settings.badges_animation | default: 'none' }}"
     data-menu-hover="{{ settings.menu_hover_style | default: 'underline' }}"
   >
+    {%- comment -%}
+      Skip link: the first thing a keyboard or screen-reader visitor reaches,
+      so it can jump past the header and menus. Hidden until it has focus.
+    {%- endcomment -%}
+    <a class="skip-to-content-link" href="#MainContent">{{ 'accessibility.skip_to_text' | t }}</a>
+    <style>
+      .skip-to-content-link { position: absolute; left: 12px; top: 12px; z-index: 2147483647; padding: 12px 18px; border-radius: 4px; background: var(--color-background, #fff); color: var(--color-text, #111); font-weight: 600; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,.2); outline: 2px solid currentColor; outline-offset: 2px; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+      .skip-to-content-link:focus, .skip-to-content-link:focus-visible { clip-path: none; width: auto; height: auto; overflow: visible; }
+    </style>
     {%- comment -%}
       Theme settings > Buttons draws every hover setting Storelib adds (this
       theme declares each id itself). Storelib also writes its own reading of
@@ -889,8 +906,6 @@
     {%- liquid
       sections 'header-group'
     -%}
-    {%- comment -%} The header group (announcement bars and header) holds still while pages change (snippets/speed-optimization). {%- endcomment -%}
-    <script>(function(){var l=document.querySelectorAll('.shopify-section-group-header-group');for(var i=0;i < l.length && i < 6;i++)l[i].setAttribute('data-mt-hold',String(i))})();</script>
     {%- comment -%}
       The count bubbles show the visitor's own numbers before the page is painted: the wishlist
       from its saved list, the cart from the last count this browser saw. A cached page carries 0
@@ -919,18 +934,7 @@ if(!late&&(cn==null||(dn!==null&&dn!==String(cn))))addEventListener('load',funct
       are paused and played again when it comes near, so an idle page stops repainting what nobody sees.
       Only animations that repeat forever are touched; a popup's or a reveal's one-off animation is not.
     {%- endcomment -%}
-    <script>(function(){if(!('IntersectionObserver' in window)||!Element.prototype.getAnimations)return;var seen=new WeakSet();
-function looping(s){var out=[],list;try{list=s.getAnimations({subtree:true})}catch(x){return out}for(var i=0;i < list.length;i++){var a=list[i],t=a.effect&&a.effect.getTiming?a.effect.getTiming():null;if(t&&t.iterations===Infinity)out.push(a)}return out}
-var due=new Set(),frame=0;
-function flush(){frame=0;var jobs=[];due.forEach(function(s){if(s.__slOn===true&&!s.__slHas)return;jobs.push([s,s.__slOn!==false])});due.clear();
-var lists=jobs.map(function(j){return looping(j[0])});
-for(var k=0;k < jobs.length;k++){var on=jobs[k][1],list=lists[k];jobs[k][0].__slHas=0;for(var i=0;i < list.length;i++){var a=list[i];if(on){if(a.__slHeld){a.__slHeld=0;a.play()}}else{if(a.playState==='running'){a.__slHeld=1;a.pause()}if(a.__slHeld)jobs[k][0].__slHas=1}}}}
-function sweep(s){due.add(s);if(!frame)frame=requestAnimationFrame(flush)}
-var io=new IntersectionObserver(function(es){for(var i=0;i < es.length;i++){var e=es[i];e.target.__slOn=e.isIntersecting;sweep(e.target)}},{rootMargin:'200px 0px'});
-function watch(){var ss=document.querySelectorAll('main .shopify-section');for(var i=0;i < ss.length;i++){if(!seen.has(ss[i])){seen.add(ss[i]);io.observe(ss[i])}}}
-watch();document.addEventListener('DOMContentLoaded',watch,{once:true});
-document.addEventListener('animationstart',function(e){var s=e.target&&e.target.closest&&e.target.closest('main .shopify-section');if(s&&s.__slOn===false)sweep(s)},true);
-['storelib:section-load','shopify:section:load'].forEach(function(n){document.addEventListener(n,function(e){var s=e.target&&e.target.closest?e.target.closest('main .shopify-section'):null;if(s){io.unobserve(s);seen.delete(s)}watch()})});})();</script>
+    <script src="{{ 'offscreen-animation-pause.js' | asset_url }}" defer="defer"></script>
     {% sections 'footer-group' %}
     {%- comment -%}
       The overlay group already holds the mobile navigation bar and the custom
@@ -1018,91 +1022,7 @@ document.addEventListener('animationstart',function(e){var s=e.target&&e.target.
            reduced motion are drawn by animation.css for every .scroll-trigger
            (theme-wide sections below and cards inside sections alike). */
       </style>
-      <script>
-        (function() {
-          // The section picker's preview (one section, mt-preview) shows everything at once;
-          // a full page in the editor is never treated as a preview.
-          var html = document.documentElement;
-          if (html.classList.contains('mt-preview')) document.addEventListener('DOMContentLoaded', function () {
-            var main = document.getElementById('MainContent') || document.querySelector('main');
-            if (main && main.querySelectorAll(':scope > .shopify-section').length > 1) html.classList.remove('mt-preview');
-          });
-          var anim = {{ settings.scroll_animation | json }};
-          if (!anim || anim === 'none') return;
-
-          // Runs in the theme editor too, so sections reveal there as on the storefront.
-
-          // Skip these — chrome/utility sections that should never animate-in.
-          var SKIP_PATTERN = /(header|footer|announcement|top[-_]?bar|popup|cookie|gdpr|consent|back[-_]?to[-_]?top|mobile[-_]?navigation|mobile[-_]?nav[-_]?bar|password|age[-_]?verifier|preloader|search[-_]?popup|social[-_]?floating|overlay[-_]?group|header[-_]?group|footer[-_]?group)/i;
-
-          function shouldSkip(s) {
-            if (!s) return true;
-            if (s.dataset.noReveal === '1') return true;
-            if (s.dataset.tiRevealInit === '1') return true;
-            if (s.classList.contains('scroll-trigger')) return true;
-            if (s.querySelector('[data-ti-no-reveal]')) return true;
-            var hay = (s.id || '') + ' ' + (s.className || '');
-            // For static/global sections (id starts with shopify-section-sections--)
-            // also catch theme-template chrome (e.g. main-* are fine, but the wrappers above are not).
-            if (SKIP_PATTERN.test(hay)) return true;
-            var main = document.getElementById('MainContent') || document.querySelector('main');
-            var first = main && main.querySelector(':scope > .shopify-section');
-            if (first && s === first) return true;
-            return false;
-          }
-
-          function applyReveal(root) {
-            root = root || document;
-            var sections = Array.from(root.querySelectorAll('.shopify-section'));
-            if (root.matches && root.matches('.shopify-section')) sections.unshift(root);
-            sections.forEach(function(s) {
-              if (shouldSkip(s)) return;
-              s.classList.add('scroll-trigger', 'ti-section-reveal', anim);
-              s.dataset.tiRevealInit = '1';
-            });
-            if (typeof initializeScrollAnimationTrigger === 'function') initializeScrollAnimationTrigger(root);
-          }
-
-          function boot() {
-            applyReveal(document);
-
-            // Observe future section insertions (theme editor, AJAX, etc.).
-            if ('MutationObserver' in window) {
-              var mo = new MutationObserver(function(muts) {
-                var hit = false;
-                for (var i = 0; i < muts.length; i++) {
-                  var added = muts[i].addedNodes;
-                  for (var j = 0; j < added.length; j++) {
-                    var n = added[j];
-                    if (n && n.nodeType === 1 && (n.classList && n.classList.contains('shopify-section') || (n.querySelector && n.querySelector('.shopify-section')))) {
-                      hit = true; break;
-                    }
-                  }
-                  if (hit) break;
-                }
-                if (hit) applyReveal(document);
-              });
-              mo.observe(document.body, { childList: true, subtree: true });
-            }
-
-            // Theme editor: re-apply on section load/reorder/select.
-            if (window.Shopify && window.Shopify.designMode) {
-              document.addEventListener('shopify:section:load', function(e) {
-                applyReveal(e.target.parentNode || document);
-              });
-              document.addEventListener('shopify:section:reorder', function() {
-                applyReveal(document);
-              });
-            }
-          }
-
-          if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', boot);
-          } else {
-            boot();
-          }
-        })();
-      </script>
+      <script src="{{ 'section-reveal.js' | asset_url }}" defer="defer" data-anim="{{ settings.scroll_animation | escape }}"></script>
     {%- endif -%}
     {%- comment -%}
       Safety net, always on. (1) Content hidden for an entrance animation is
@@ -1131,157 +1051,7 @@ document.addEventListener('animationstart',function(e){var s=e.target&&e.target.
       @media (prefers-reduced-motion: reduce) { motion-element:is(.product-detail__information, .product-single__information) { animation: none; } }
       html.shopify-design-mode motion-element:is(.product-detail__information, .product-single__information) { animation: none; }
     </style>
-    <script>
-      (function () {
-        var html = document.documentElement;
-        function inView(el) {
-          {%- comment -%} The browser's own visibility report: no layout read on the page's main thread. {%- endcomment %}
-          if (window.mtInView) return window.mtInView(el);
-          var r = el.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0;
-        }
-
-        /* (1) and (2) */
-        var pending = typeof WeakMap === 'function' ? new WeakMap() : null;
-        function revealNow(el) {
-          {%- comment -%} An armed reveal that sits in view plays (assets/animation.js), rather than snapping to its end. {%- endcomment %}
-          if (window.MateriaReveal && el.classList.contains('scroll-trigger--offscreen') && window.MateriaReveal.play(el)) return;
-          if (el.classList.contains('scroll-trigger--offscreen') || el.classList.contains('scroll-trigger--armed')) {
-            el.classList.remove('scroll-trigger--offscreen', 'scroll-trigger--armed');
-            el.setAttribute('data-animation-done', '');
-            el.setAttribute('animation-end', '');
-          }
-          if (el.tagName === 'MOTION-ELEMENT') {
-            if (typeof el.finishMotion === 'function') el.finishMotion();
-            else { el.style.opacity = '1'; el.style.removeProperty('transform'); el.classList.remove('opacity-0'); }
-          }
-        }
-        function scan() {
-          var now = Date.now();
-          var hidden = document.querySelectorAll('.scroll-trigger--offscreen, motion-element:not([hold])[style*="opacity"]');
-          for (var i = 0; i < hidden.length; i++) {
-            var el = hidden[i];
-            if (el.tagName === 'MOTION-ELEMENT' && !(parseFloat(el.style.opacity) < 0.5)) continue;
-            if (!inView(el)) { if (pending) pending.delete(el); continue; }
-            if (!pending) { revealNow(el); continue; }
-            var since = pending.get(el);
-            if (!since) pending.set(el, now);
-            // A motion element may wait up to 2s for its image before fading in.
-            else if (now - since > (el.tagName === 'MOTION-ELEMENT' ? 2600 : 900)) { pending.delete(el); revealNow(el); }
-          }
-          var imgs = document.querySelectorAll('img.bls-loading-image');
-          for (var j = 0; j < imgs.length; j++) {
-            var img = imgs[j];
-            if (img.complete && img.naturalWidth > 0) {
-              img.classList.remove('bls-loading-image');
-              var m = img.closest('motion-element');
-              if (m) m.classList.remove('bls-loading-image');
-            }
-          }
-        }
-        var lastScan = 0, scanTimer = 0, settleScan = 0, finalScan = 0;
-        function queueScan() {
-          if (document.hidden) return;
-          if (scanTimer) return;
-          var wait = Math.max(0, 500 - (Date.now() - lastScan));
-          scanTimer = setTimeout(function () {
-            scanTimer = 0; lastScan = Date.now();
-            (window.requestAnimationFrame || setTimeout)(scan);
-            // Keep only two settling checks, not two more for every scroll tick.
-            clearTimeout(settleScan); clearTimeout(finalScan);
-            settleScan = setTimeout(function () { if (!document.hidden) requestAnimationFrame(scan); }, 1000);
-            finalScan = setTimeout(function () { if (!document.hidden) requestAnimationFrame(scan); }, 2800);
-          }, wait);
-        }
-        addEventListener('scroll', queueScan, { passive: true });
-        addEventListener('resize', queueScan, { passive: true });
-        addEventListener('load', queueScan);
-        addEventListener('pageshow', queueScan);
-        addEventListener('pagehide', function () {
-          clearTimeout(scanTimer); clearTimeout(settleScan); clearTimeout(finalScan);
-          scanTimer = settleScan = finalScan = 0;
-        });
-        document.addEventListener('visibilitychange', function () { if (!document.hidden) queueScan(); });
-        document.addEventListener('DOMContentLoaded', function () { setTimeout(queueScan, 1500); });
-
-        /* (3) */
-        var LOCKS = ['open-drawer', 'open-popup', 'nav-open', 'nav-verticalmenu', 'open-search', 'open-minicart', 'open-sidebar', 'open-byl', 'no-scroll'];
-        var OPEN = 'cart-notification.open, .minicart__wrapper.open, #search-form.open, .popup-search.popup-search-show, .overlay_search.open, .bls__drawer.open, .open.overlay, html.nav-open :is(.navigation.mobile, nav.mobile), .tingle-modal--visible, dialog[open], #mt-gate, .pv-overlay.is-open, [aria-modal="true"]:not([hidden])';
-        var lastChange = Date.now();
-        function locked() {
-          var b = document.body;
-          if (!b) return false;
-          for (var i = 0; i < LOCKS.length; i++) if (html.classList.contains(LOCKS[i]) || b.classList.contains(LOCKS[i])) return true;
-          return b.classList.contains('tingle-enabled') || html.style.overflow === 'hidden' || b.style.overflow === 'hidden';
-        }
-        function shown(el) {
-          // On screen (a drawer slid out of view does not count) and painted.
-          var r = el.getBoundingClientRect();
-          if (!(r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0)) return false;
-          var cs = getComputedStyle(el);
-          return cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05;
-        }
-        function somethingOpen() {
-          var list = document.querySelectorAll(OPEN);
-          for (var i = 0; i < list.length; i++) if (shown(list[i])) return true;
-          // Whatever covers the middle of the screen: a fixed layer that large is a drawer, sheet or popup.
-          // Every layer under that point counts (a small fixed modal over a separate backdrop).
-          var stack = document.elementsFromPoint ? document.elementsFromPoint(innerWidth / 2, innerHeight / 2).slice(0, 8) : [document.elementFromPoint(innerWidth / 2, innerHeight / 2)];
-          var area = innerWidth * innerHeight;
-          for (var s = 0; s < stack.length; s++) {
-            for (var el = stack[s]; el && el !== html && el !== document.body; el = el.parentElement) {
-              if (getComputedStyle(el).position !== 'fixed') continue;
-              var r = el.getBoundingClientRect();
-              if (r.width * r.height >= area * 0.25 && !el.closest('header, .section-header')) return true;
-            }
-          }
-          return false;
-        }
-        function release() {
-          var b = document.body;
-          LOCKS.forEach(function (c) { html.classList.remove(c); b.classList.remove(c); });
-          if (b.classList.contains('tingle-enabled')) {
-            var top = parseFloat(b.style.top) || 0;
-            b.classList.remove('tingle-enabled');
-            b.style.top = '';
-            if (top < 0) scrollTo(0, -top);
-          }
-          if (html.style.overflow === 'hidden') html.style.overflow = '';
-          if (b.style.overflow === 'hidden') b.style.overflow = '';
-        }
-        var lastCheck = 0;
-        function check() {
-          var now = Date.now();
-          if (now - lastCheck < 800 || now - lastChange < 1200 || !locked()) return;
-          lastCheck = now;
-          try { if (!somethingOpen()) release(); } catch (e) {}
-        }
-        if ('MutationObserver' in window) {
-          var mark = function () { lastChange = Date.now(); };
-          new MutationObserver(mark).observe(html, { attributes: true, attributeFilter: ['class', 'style'] });
-          var watchBody = function () { if (document.body) new MutationObserver(mark).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] }); };
-          if (document.body) watchBody(); else document.addEventListener('DOMContentLoaded', watchBody);
-        }
-        addEventListener('wheel', check, { passive: true });
-        addEventListener('touchmove', check, { passive: true });
-        addEventListener('keydown', function (e) {
-          if (/^(ArrowDown|ArrowUp|PageDown|PageUp|Space| |Home|End)$/.test(e.key)) check();
-        });
-        addEventListener('pageshow', function () { lastChange = 0; lastCheck = 0; setTimeout(check, 300); });
-        /* Back button: the page comes back as it was left. A search panel that
-           was open keeps its inline position and the header its hidden menu
-           row, over the page, while the lock classes are already removed. */
-        addEventListener('pageshow', function (e) {
-          if (!e.persisted || html.classList.contains('open-search')) return;
-          var q = function (s) { return document.querySelectorAll(s); };
-          q('.popup-search').forEach(function (el) { el.classList.remove('popup-search-show'); el.style.removeProperty('transform'); el.style.removeProperty('visibility'); });
-          q('.overlay_search').forEach(function (el) { el.classList.remove('open'); el.style.removeProperty('opacity'); el.style.removeProperty('visibility'); });
-          q('#search-form.open, .top-search-toggle.open').forEach(function (el) { el.classList.remove('open'); });
-          q('.header-bottom__navigation').forEach(function (el) { el.style.removeProperty('opacity'); el.style.removeProperty('transition'); el.style.removeProperty('display'); });
-          q('header.header').forEach(function (el) { el.style.removeProperty('margin-bottom'); });
-        });
-      })();
-    </script>
+    <script src="{{ 'reveal-failsafe.js' | asset_url }}" defer="defer"></script>
 {%- comment -%} Shipping estimate country picker (materia-experience.js): the visitor's country and the store's Markets countries. Rates come from Shopify. {%- endcomment -%}
 <script id="materia-shipping-data" type="application/json">
   {
@@ -1292,6 +1062,7 @@ document.addEventListener('animationstart',function(e){var s=e.target&&e.target.
 </script>
 {%- comment -%} Live preview of Theme settings: it only answers the builder's storelib:settings-change, which a visitor's page never gets. {%- endcomment -%}
 {%- if request.design_mode -%}{% render 'theme-live' %}{%- endif -%}
+{%- comment -%} The export's activation check (snippets/materia-guard) asks a licence server about the store's .myshopify.com domain: it has no meaning on Storelib and is not printed. {%- endcomment -%}
     <script>
       /* Nothing below the footer takes room: fixed bars, popups, pixels and
          style carriers placed after it used to leave a white band. */
