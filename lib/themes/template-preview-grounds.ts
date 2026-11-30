@@ -42,5 +42,5 @@ export const TEMPLATE_PREVIEW_GROUNDS: Readonly<Record<string, { desktop: string
   "digital-studio": { desktop: "#fdfdfd", phone: "#fdfdfd" },
   "notion-template-shop": { desktop: "#f1f1ee", phone: "#f8f8f6" },
   "lut-shop": { desktop: "#0c0e10", phone: "#0e1012" },
-  "challenge-funnel": { desktop: "#fbf9f5", phone: "#f3f2ee" },
+  "challenge-funnel": { desktop: "#f4f1e9", phone: "#f2efe7" },
 }
