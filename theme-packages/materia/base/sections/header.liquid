@@ -9,42 +9,7 @@
 {%- endcomment -%}
 {{ 'header-section.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'header-section.js' | asset_url }}" defer="defer"></script>
-{%- comment -%}
-  Header > Icons and menu colours (round 21): one colour for the header's
-  icons (search, account, wishlist, cart, and the menu button on phones) and,
-  apart from it, one for the top menu links. Empty follows the colour scheme.
-  The cart and wishlist count bubbles keep Theme settings > Count bubble.
-  A transparent header over a picture keeps its own colour while it is see-through.
-{%- endcomment -%}
-{%- liquid
-  assign hi_icon = section.settings.icon_color
-  assign hi_icon_on = false
-  if hi_icon != blank and hi_icon.alpha != 0
-    assign hi_icon_on = true
-  endif
-  assign hi_icon_hover = section.settings.icon_hover_color
-  if hi_icon_hover == blank or hi_icon_hover.alpha == 0
-    assign hi_icon_hover = hi_icon
-  endif
-  assign hi_link = section.settings.menu_link_color
-  assign hi_link_on = false
-  if hi_link != blank and hi_link.alpha != 0
-    assign hi_link_on = true
-  endif
--%}
-{%- if hi_icon_on or hi_link_on -%}
-<style data-header-colours>
-  {%- if hi_icon_on %}
-  #shopify-section-{{ section.id }} :is(.header__action .header-icon{% if section.settings.icon_color_menu_button != false %}, .nav-toggle{% endif %}) { color: {{ hi_icon }}; transition: color .2s ease; }
-  @media (hover: hover) {
-    #shopify-section-{{ section.id }} :is(.header__action .header-icon{% if section.settings.icon_color_menu_button != false %}, .nav-toggle{% endif %}):hover { color: {{ hi_icon_hover }}; }
-  }
-  {%- endif %}
-  {%- if hi_link_on %}
-  #shopify-section-{{ section.id }} :is(.level0 > menu-item, .level0 > menu-item > a) { color: {{ hi_link }}; }
-  {%- endif %}
-</style>
-{%- endif -%}
+<script src="{{ 'header-menu-fit.js' | asset_url }}" defer="defer"></script>
 {%- liquid
   assign __ti_scroll_animation = settings.scroll_animation | default: 'none'
   assign __ti_reveal = section.settings.reveal
@@ -102,31 +67,6 @@
   endif
   assign transparent_hover_color = section_st.transparent_text_hover_color | default: '#131D2E'
   assign transparent_hover_fill = section_st.transparent_hover_fill_color | default: '#FFFFFF'
-  comment
-    The bar fills on hover, so its words and icons take the solid bar's
-    colours on that fill. A hover colour that does not read on the fill
-    (Ochre Editions had white words on a white fill: the bar went blank)
-    gives way to the colour scheme's heading colour, else to near black or
-    white, whichever reads.
-  endcomment
-  assign hover_contrast = transparent_hover_color | color_contrast: transparent_hover_fill
-  if hover_contrast < 3
-    assign solid_heading = section_st.color_scheme.settings.heading_color
-    assign solid_contrast = 0
-    if solid_heading != blank
-      assign solid_contrast = solid_heading | color_contrast: transparent_hover_fill
-    endif
-    if solid_contrast >= 3
-      assign transparent_hover_color = solid_heading
-    else
-      assign fill_brightness = transparent_hover_fill | color_brightness
-      if fill_brightness > 128
-        assign transparent_hover_color = '#131D2E'
-      else
-        assign transparent_hover_color = '#FFFFFF'
-      endif
-    endif
-  endif
   assign disable_hover_fill = section_st.disable_white_fill_on_hover
   assign sticky_header_type = section_st.sticky_header_type
   assign sticky_mobile = section_st.sticky_header_mobile
@@ -177,6 +117,10 @@
   if pill_style and pgs.glass_enabled != true
     assign pill_builtin_glass = true
   endif
+  assign pill_in_page = false
+  if pill_enabled and pgs.header_pill_place != 'float'
+    assign pill_in_page = true
+  endif
   assign color_scheme = section_st.color_scheme.id | default: section_st.color_scheme
   assign logo_position = section_st.logo_position
   comment
@@ -186,6 +130,21 @@
   endcomment
   assign hs_designs = 'left_inline,left,center_split,center_below,center,two_rows' | split: ','
   assign hs_design = logo_position | default: 'left'
+  comment
+    The export's Header design (r72) names four of these: read when a store
+    saved it (its "auto" keeps Logo position). One selector in the editor:
+    the six layouts above.
+  endcomment
+  case section_st.header_design
+    when 'left_one'
+      assign hs_design = 'left'
+    when 'center_one'
+      assign hs_design = 'center'
+    when 'left_two'
+      assign hs_design = 'two_rows'
+    when 'center_two'
+      assign hs_design = 'center_below'
+  endcase
   unless hs_designs contains hs_design
     assign hs_design = 'left'
   endunless
@@ -194,11 +153,24 @@
   if hs_design == 'center_below' or hs_design == 'two_rows'
     assign hs_two_rows = true
   endif
+  comment
+    Header > Menus > Secondary menu: beside the icons on desktop in every
+    design (owner, r72 export), at the start of the logo row under Logo
+    centered, navigation underneath. The phone drawer lists it too.
+  endcomment
   assign hs_secondary = blank
-  if hs_design == 'center' or hs_two_rows
-    if section_st.secondary_menu != blank and section_st.secondary_menu.links.size > 0
-      assign hs_secondary = section_st.secondary_menu
-    endif
+  if section_st.secondary_menu != blank and section_st.secondary_menu.links.size > 0
+    assign hs_secondary = section_st.secondary_menu
+  endif
+  comment
+    The menu bar of the two row designs, read under the export's names too
+    (Menu bar: own colour scheme, Menu bar colour scheme, Menu bar alignment).
+  endcomment
+  assign hs_bar_own = section_st.menu_bar_own_scheme
+  assign hs_bar_scheme = section_st.menu_color_scheme
+  if hs_bar_own != true and section_st.menu_bar_custom_scheme
+    assign hs_bar_own = true
+    assign hs_bar_scheme = section_st.menu_bar_color_scheme
   endif
   assign top_search = section_st.show_search
   assign my_account = section_st.show_account_icon
@@ -235,16 +207,16 @@
   assign logo_svg_d = section_st.logo_svg | strip
   assign logo_svg_m = section_st.logo_svg_mobile | strip
   assign logo_svg_t = section_st.logo_svg_transparent | strip
-  assign logo_img_d = section_st.logo_image | default: settings.logo | default: settings.mobile_logo
+  assign logo_img_d = section_st.logo_image | default: section_st.header_logo | default: settings.logo | default: settings.mobile_logo
   assign logo_own_d = false
-  if section_st.logo_image != blank or logo_svg_d != blank
+  if section_st.logo_image != blank or section_st.header_logo != blank or logo_svg_d != blank
     assign logo_own_d = true
   endif
-  assign logo_img_m = section_st.logo_image_mobile
+  assign logo_img_m = section_st.logo_image_mobile | default: section_st.header_logo_mobile
   if logo_img_m == blank and logo_own_d == false
     assign logo_img_m = settings.mobile_logo
   endif
-  assign logo_img_t = section_st.logo_image_transparent | default: settings.logo_on_transparent
+  assign logo_img_t = section_st.logo_image_transparent | default: section_st.header_logo_transparent | default: settings.logo_on_transparent
   assign has_transparent_logo = false
   if logo_img_t != blank or logo_svg_t != blank
     assign has_transparent_logo = true
@@ -344,23 +316,6 @@
       assign cb_wish_text = settings.wishlist_bubble_color
     endif
   endif
-  comment
-    A number picked in the same colour as its bubble (black on black) is
-    dropped, and the number is worked out from the bubble instead
-    (header-section.css).
-  endcomment
-  if cb_cart_bg != blank and cb_cart_text != blank
-    assign cb_ratio = cb_cart_bg | color_contrast: cb_cart_text
-    if cb_ratio < 3
-      assign cb_cart_text = ''
-    endif
-  endif
-  if cb_wish_bg != blank and cb_wish_text != blank
-    assign cb_ratio = cb_wish_bg | color_contrast: cb_wish_text
-    if cb_ratio < 3
-      assign cb_wish_text = ''
-    endif
-  endif
   assign cb_border_color = ''
   if settings.bubble_border_color != blank and settings.bubble_border_color.alpha != 0
     assign cb_border_color = settings.bubble_border_color
@@ -388,7 +343,7 @@
     {%- if cb_cart_text != blank %}--count-bubble-color: {{ cb_cart_text }};{% endif -%}
     {%- comment -%} The wishlist never borrows the cart's own colour (the stylesheets fall back from one to the other). {%- endcomment -%}
     {%- if cb_wish_bg != blank %}--count-bubble-wishlist-bg: {{ cb_wish_bg }};{% elsif cb_cart_bg != blank %}--count-bubble-wishlist-bg: var(--color-primary);{% endif -%}
-    {%- if cb_wish_text != blank %}--count-bubble-wishlist-color: {{ cb_wish_text }};{% endif -%}
+    {%- if cb_wish_text != blank %}--count-bubble-wishlist-color: {{ cb_wish_text }};{% elsif cb_cart_text != blank %}--count-bubble-wishlist-color: var(--color-white, #fff);{% endif -%}
     {%- if cb_border_color != blank %}--count-bubble-border-color: {{ cb_border_color }};{% endif %}
     --count-bubble-size: {{ settings.bubble_size | default: 18 }}px;
     --count-bubble-font-size: {{ settings.bubble_font_size | default: 10 }}px;
@@ -733,16 +688,13 @@
         color: var(--color-heading);
       }
     }
-    {%- comment %}The shop's name written as the logo (no logo picture) takes the transparent bar's colour as the icons do: it was the heading colour, dark on a dark hero.{% endcomment %}
     .section-header:not(.shopify-section-header-sticky) .transparent-mobile .header-color,
-    .section-header:not(.shopify-section-header-sticky) .transparent-mobile header-inner .button-localization,
-    .section-header:not(.shopify-section-header-sticky) .transparent-mobile .logo-img {
+    .section-header:not(.shopify-section-header-sticky) .transparent-mobile header-inner .button-localization {
       color: var(--transparent-color);
     }
     @media screen and (min-width: 1025px) {
       .section-header:not(.shopify-section-header-sticky) .transparent .header-color,
-      .section-header:not(.shopify-section-header-sticky) .transparent header-inner .button-localization,
-      .section-header:not(.shopify-section-header-sticky) .transparent .logo-img {
+      .section-header:not(.shopify-section-header-sticky) .transparent header-inner .button-localization {
         color: var(--transparent-color);
       }
       .section-header:not(.shopify-section-header-sticky) .transparent .level0 > menu-item > a {
@@ -802,28 +754,6 @@
       .section-header:not(.shopify-section-header-sticky) .transparent .level0 > menu-item > a {
         transition: color .38s cubic-bezier(.4, 0, .2, 1);
       }
-    }
-    {%- comment %}One pace for the fill and for what sits on it. The bar's own background, its
-       ::before fill, the logo, the menu words and the icons ran on four different
-       timings (0.42s, 0.42s, 0.38s and 0.4s on other curves, the icons not at all),
-       so for a moment the words were the old colour on the new fill. All of them
-       now change over --hs-fill-t from the same frame. The menu's own opacity
-       (Fade the others) keeps its timing through --menu-fade-t.{% endcomment %}
-    #shopify-section-{{ section.id }} {
-      --hs-fill-t: .34s cubic-bezier(.4, 0, .2, 1);
-    }
-    #shopify-section-{{ section.id }} > header.header:is(.transparent, .transparent-mobile),
-    #shopify-section-{{ section.id }} > header.header:is(.transparent, .transparent-mobile)::before {
-      transition: background-color var(--hs-fill-t), opacity var(--hs-fill-t), box-shadow var(--hs-fill-t), border-color var(--hs-fill-t) !important;
-    }
-    #shopify-section-{{ section.id }} > header.header:is(.transparent, .transparent-mobile) :is(.logo-img, .header__logo-text, .header-color, .header__action, header-inner .button-localization) {
-      transition: color var(--hs-fill-t), border-color var(--hs-fill-t), background-color var(--hs-fill-t), var(--menu-fade-t, opacity 0s) !important;
-    }
-    #shopify-section-{{ section.id }} > header.header:is(.transparent, .transparent-mobile) :is(.level0 > menu-item > a, .level0 > menu-item open-children-toggle) {
-      transition: color var(--hs-fill-t), var(--menu-fade-t, opacity 0s) !important;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #shopify-section-{{ section.id }} { --hs-fill-t: 0s linear; }
     }
     {%- comment %}Hover text/icon colour for the transparent header (independent of color scheme,
        so text stays visible when the header fills on hover). Applies at any width.{% endcomment %}
@@ -918,6 +848,20 @@
     --hs-logo-ratio: {{ hs_r_d }};
     {%- endif %}
   }
+  {%- comment -%} SVG-code and text logos: sized like a logo picture, coloured by the header's text colour. {%- endcomment -%}
+  #shopify-section-{{ section.id }} .header__logo-svg { display: inline-flex; align-items: center; line-height: 0; color: inherit; }
+  #shopify-section-{{ section.id }} .header__logo-svg svg { display: block; height: auto; }
+  #shopify-section-{{ section.id }} .header__logo-text { display: inline-block; width: auto !important; max-width: none !important; font-size: clamp(18px, 2vw, 26px); line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: var(--color-heading); }
+  @media (min-width: 1025px) { #shopify-section-{{ section.id }} span.header__mobile-logo { display: none; } }
+  {%- comment -%} Mobile menu / secondary menu (Header > Menus). {%- endcomment -%}
+  @media (min-width: 1025px) { #shopify-section-{{ section.id }} .mm-only-mobile { display: none !important; } }
+  @media (max-width: 1024.98px) { #shopify-section-{{ section.id }} .mm-only-desktop { display: none !important; } }
+  #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-text), #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-text) :is(h1, a, .header__logo) { width: auto !important; min-width: max-content !important; max-width: 60vw !important; }
+  @media (max-width: 1024.98px) { #shopify-section-{{ section.id }} .header__logo-text { font-size: 18px; } }
+  {%- comment -%} Logo + text (Header > Logo > Show text next to the logo): the text takes the header's text colour, the transparent header's colour while transparent. {%- endcomment -%}
+  #shopify-section-{{ section.id }} .header__logo-beside { display: inline-block; flex: 0 0 auto; white-space: nowrap; font-size: var(--logo-beside-size, 20px); font-weight: var(--logo-beside-weight, 600); line-height: 1.1; letter-spacing: -0.01em; color: var(--color-heading); }
+  @media (max-width: 1024.98px) { #shopify-section-{{ section.id }} .header__logo-beside { font-size: var(--logo-beside-size-mobile, 16px); } }
+  #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-beside), #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-beside) :is(h1, a) { width: auto !important; min-width: max-content !important; max-width: 70vw !important; }
   {%- comment -%} Spacing and logo nudge: menu link gap, icon gap and the logo's horizontal offset, each a Header setting; a 0 is kept as 0. The offsets act only with Custom logo position on. The rules, and the logo on the left sitting flush, are in header-section.css. {%- endcomment -%}
   {%- liquid
     assign hs_menu_gap = section_st.menu_link_spacing | default: 32
@@ -1114,29 +1058,17 @@
 {%- unless pill_on_mobile %}
     @media (min-width: 1025px) {
 {% endunless -%}
-    {%- comment %}.shopify-section: one class more than header-layout.css's padding reset, so the offsets reach the bar.
-       NATIVE STICKY, NO HEIGHT (templates round 22, Cutroom: the pill and the
-       announcement bar above it "are not syncing with each other"). The pill
-       was position: fixed, its top written by a script on every scroll frame
-       as the bar's bottom: the bar scrolled on the compositor and the pill
-       followed a frame or more later, so the gap between them shook. Now the
-       section is position: sticky in its place under the bar, zero tall so it
-       takes no room (the pill floats over the page as before), and the pill
-       hangs below it by the top offset. The browser moves bar and pill as one
-       until the pill reaches its offset from the top of the screen, and it
-       stays there.{% endcomment %}
+    {%- comment %}.shopify-section: one class more than header-layout.css's padding reset, so the offsets reach the bar.{% endcomment %}
     #shopify-section-{{ section.id }}.shopify-section,
     .shopify-section-header-sticky {
-      position: sticky !important;
-      top: 0;
+      position: fixed !important;
+      top: 0; left: 0; right: 0;
       z-index: 50;
       pointer-events: none;
       background: transparent !important;
       box-shadow: none !important;
-      height: 0 !important;
-      min-height: 0 !important;
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
+      padding-top: {{ pill_top }}px !important;
+      padding-bottom: {{ pill_bottom }}px !important;
       padding-left: {{ pill_side }}px !important;
       padding-right: {{ pill_side }}px !important;
       box-sizing: border-box !important;
@@ -1161,11 +1093,11 @@
        mobile menu or break the glass backdrop-filter. The theme toggles
        .shopify-section-header-hidden on this very section as you scroll.{% endcomment %}
     #shopify-section-{{ section.id }} {
-      top: var(--sl-header-offset, 0px) !important;
+      top: max(var(--sl-header-offset, 0px), var(--hs-pill-bars, 0px)) !important;
     }
     {%- comment %}At rest / scrolling UP -> resting position, no transform (glass-safe).{% endcomment %}
     #shopify-section-{{ section.id }}.shopify-section-header-sticky {
-      top: var(--sl-header-offset, 0px) !important;
+      top: max(var(--sl-header-offset, 0px), var(--hs-pill-bars, 0px)) !important;
       transform: none !important;
       animation: none !important;
       opacity: 1 !important;
@@ -1173,10 +1105,9 @@
     {%- comment %}Scrolled DOWN past the header -> slide the whole pill up out of view.
        Declared AFTER the resting rule so that at equal specificity it wins when
        both the sticky and hidden classes are present.{% endcomment %}
-    {%- comment %}The section is zero tall, so the slide is the pill's own height and offset, not a share of the section.{% endcomment %}
     #shopify-section-{{ section.id }}.shopify-section-header-hidden {
-      top: var(--sl-header-offset, 0px) !important;
-      transform: translate3d(0, calc(-1 * var(--header-bar-height, {{ section.settings.header_height | default: 80 }}px) - {{ pill_top | plus: 24 }}px - var(--sl-header-offset, 0px)), 0) !important;
+      top: max(var(--sl-header-offset, 0px), var(--hs-pill-bars, 0px)) !important;
+      transform: translate3d(0, calc(-1 * var(--header-bar-height, {{ section.settings.header_height | default: 80 }}px) - {{ pill_top | plus: 24 }}px - max(var(--sl-header-offset, 0px), var(--hs-pill-bars, 0px))), 0) !important;
       animation: none !important;
     }
     #shopify-section-{{ section.id }} .header.is-pill,
@@ -1186,7 +1117,6 @@
     #shopify-section-{{ section.id }} .header.is-pill,
     .shopify-section-header-sticky .header.is-pill {
       position: relative;
-      top: {{ pill_top }}px;
       display: block;
       box-sizing: border-box;
       width: 100%;
@@ -1348,8 +1278,8 @@
     @media (max-width: 1024.98px) {
       #shopify-section-{{ section.id }}.shopify-section,
       .shopify-section-header-sticky {
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
+        padding-top: {{ pill_m_top }}px !important;
+        padding-bottom: {% if pill_bottom > 0 %}{{ pill_bottom }}{% else %}{{ pill_m_top | divided_by: 2 }}{% endif %}px !important;
         padding-left: {{ pill_m_side }}px !important;
         padding-right: {{ pill_m_side }}px !important;
       }
@@ -1358,7 +1288,6 @@
       }
       #shopify-section-{{ section.id }} .header.is-pill,
       .shopify-section-header-sticky .header.is-pill {
-        top: {{ pill_m_top }}px;
         max-width: 100% !important;
         border-radius: {{ pill_m_radius }}px !important;
       }
@@ -1422,52 +1351,80 @@
     html.nav-open #shopify-section-{{ section.id }} .header.is-pill {
       transition-delay: 0s !important;
     }
+    {%- if pill_in_page %}
+    {%- comment %}Pill & Glassmorphism > Pill placement: In the page. The pill acts like
+       the normal header: it sits in the page under the bars above it, the space
+       around it is the page colour (nothing shows through), the page starts
+       under it, and it sticks the same way the normal header does. Double id:
+       outweighs the floating rules above and the sticky stylesheet.{% endcomment %}
+{%- unless pill_on_mobile %}
+    @media (min-width: 1025px) {
+{% endunless -%}
+    #shopify-section-{{ section.id }}#shopify-section-{{ section.id }} {
+      position: relative !important;
+      top: auto !important;
+      left: auto; right: auto;
+      z-index: 11;
+      pointer-events: auto;
+      background: var(--gradient-background, var(--color-background)) !important;
+    }
+    #shopify-section-{{ section.id }}#shopify-section-{{ section.id }}.shopify-section-header-sticky {
+      position: sticky !important;
+      top: var(--header-stack-top, 0px) !important;
+      transform: none !important;
+    }
+    #shopify-section-{{ section.id }}#shopify-section-{{ section.id }}.shopify-section-header-hidden {
+      position: sticky !important;
+      top: var(--header-stack-top, 0px) !important;
+      transform: translate3d(0, calc(-100% - 8px - var(--header-stack-top, 0px)), 0) !important;
+      pointer-events: none;
+    }
+{%- unless pill_on_mobile %}
+    }
+{% endunless -%}
+    {%- endif %}
   </style>
-  <script>
-    (function () {
-      var sec = document.getElementById('shopify-section-{{ section.id }}');
-      if (!sec) return;
-      {%- comment %}Expose the scrollbar width so the pill can offset itself by the exact
-         amount the page reserves when a drawer opens. The theme locks the page
-         with overflow:hidden on <html> AND adds padding-right equal to a forced
-         overflow:scroll probe (see getScrollBarWidth in utils.js). The pill is
-         position:fixed, so when that gutter is removed it would widen/shift to
-         the right; we cancel it 1:1 with margin-right: var(--mat-sbw).
-         
-         We MUST measure the SAME way the theme does — a forced-scroll probe —
-         not `innerWidth - documentElement.clientWidth`. The latter reads 0 when
-         the page scrolls on <body> instead of <html> (a common case), which left
-         the pill uncompensated and is exactly why it still widened to the right.
-         The probe returns the real gutter regardless of which element scrolls,
-         and 0 on overlay-scrollbar devices (most phones) where nothing moves.{% endcomment %}
-      var root = document.documentElement;
-      function isLocked() {
-        return root.classList.contains('open-drawer') || root.classList.contains('open-search') || root.classList.contains('open-minicart') || root.classList.contains('nav-open');
-      }
-      function measureSbw() {
-        var d = document.createElement('div');
-        d.style.cssText = 'position:absolute;top:-9999px;left:-9999px;width:100px;height:100px;overflow:scroll;visibility:hidden;';
-        document.body.appendChild(d);
-        var w = d.offsetWidth - d.clientWidth;
-        document.body.removeChild(d);
-        return w < 0 ? 0 : w;
-      }
-      function setSbw() {
-        if (isLocked()) return; // locked = gutter already removed; would misread
-        root.style.setProperty('--mat-sbw', measureSbw() + 'px');
-      }
-      setSbw();
-      {%- comment %}One set for the page: a builder redraw of the header runs this again.{% endcomment %}
-      if (window.__materiaSbwBound) return;
-      window.__materiaSbwBound = true;
-      window.addEventListener('resize', setSbw, { passive: true });
-      {%- comment %}Capture phase so we win the race against the drawer-opening click and
-         refresh the value the instant before the page is locked.{% endcomment %}
-      document.addEventListener('pointerdown', setSbw, { capture: true, passive: true });
-      document.addEventListener('touchstart', setSbw, { capture: true, passive: true });
-      document.addEventListener('keydown', setSbw, { capture: true, passive: true });
-    })();
-  </script>
+  <script src="{{ 'header-pill-sbw.js' | asset_url }}" defer="defer"></script>
+  {%- unless pgs.header_pill_bars == 'top' or pill_in_page -%}
+    {%- comment %}Pill & Glassmorphism > With announcement bars: Below the bars. The pill is fixed, so the bars above it in the header group would sit under it. --hs-pill-bars is how far down the screen those bars reach right now (0 once they have scrolled away); the pill's top follows it.{% endcomment %}
+    <script>
+      (() => {
+        const sec = document.getElementById('shopify-section-{{ section.id }}');
+        if (!sec || sec.__pillBars) return;
+        sec.__pillBars = true;
+        let frame = null;
+        const above = () => {
+          const out = [];
+          for (let el = sec.previousElementSibling; el; el = el.previousElementSibling) {
+            if (el.matches('.shopify-section, [id^="shopify-section-"]')) out.push(el);
+          }
+          return out;
+        };
+        const update = () => {
+          frame = null;
+          if (!sec.isConnected) return;
+          let bottom = 0;
+          for (const el of above()) {
+            const cs = getComputedStyle(el);
+            if (cs.position === 'fixed' || cs.display === 'none') continue;
+            const r = el.getBoundingClientRect();
+            if (r.height) bottom = Math.max(bottom, r.bottom);
+          }
+          const v = Math.max(0, Math.round(bottom)) + 'px';
+          if (sec.style.getPropertyValue('--hs-pill-bars') !== v) sec.style.setProperty('--hs-pill-bars', v);
+        };
+        const schedule = () => { if (frame == null) frame = requestAnimationFrame(update); };
+        const ro = 'ResizeObserver' in window ? new ResizeObserver(schedule) : null;
+        const observe = () => { if (ro) { ro.disconnect(); above().forEach(el => ro.observe(el)); } schedule(); };
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule, { passive: true });
+        addEventListener('load', observe, { once: true });
+        ['shopify:section:load', 'shopify:section:unload', 'shopify:section:reorder', 'storelib:section-load'].forEach(n => document.addEventListener(n, () => setTimeout(observe, 0)));
+        observe();
+        update();
+      })();
+    </script>
+  {%- endunless -%}
 {%- endif -%}
 {{ 'header-layout.css' | asset_url | stylesheet_tag }}
 {% render 'header-dimensions' %}
@@ -1673,7 +1630,7 @@
     sticky (a transform, so nothing beside it moves), the bottom border.
   endcomment
   assign hs_row2 = section_st.menu_bar_height | default: 48
-  assign hs_align = section_st.menu_alignment | default: 'auto'
+  assign hs_align = section_st.menu_alignment | default: section_st.menu_bar_align | default: 'auto'
   if hs_align == 'auto'
     if hs_design == 'two_rows'
       assign hs_align = 'left'
@@ -1720,6 +1677,11 @@
 <header
   class="header relative section gradient remove_spacing color-{{ color_scheme }}{{ transparent_class }}{{ transparent_mobile_class }}{% if has_transparent_logo %} has-transparent-logo{% endif %}{% if disable_hover_fill %} no-hover-fill{% endif %}{% if request.page_type == 'index' and section_st.separator_line == 'homepage' %} border-bottom{% endif %}{% if section_st.separator_line == 'all-page' %} border-bottom{% endif %}{% if request.page_type != 'index' and section_st.separator_line == 'inner_page' %} border-bottom{% endif %}{% if pgs.glass_enabled %} glass-enabled{% if pgs.glass_border %} glass-border{% endif %}{% endif %}{% if pill_enabled %} is-pill{% endif %}{% if pill_builtin_glass %} pill-glass{% endif %} popup-search-mobile"
   data-section-id="{{ section.id }}"
+  {%- comment -%} Header > Menus > When links don't fit: More is measured before the first paint (snippets/header-menu-fit); Shrink and Wrap are the export's assets/header-menu-fit.js, which only acts on a header with data-menu-overflow. {%- endcomment -%}
+  {%- if section_st.menu_overflow == 'shrink' or section_st.menu_overflow == 'wrap' %}
+  {%- assign _mt_t1 = 'general.ui.more' | t %}{%- assign hs_more_label = section_st.menu_more_label | default: _mt_t1 %}
+  data-menu-overflow="{{ section_st.menu_overflow }}" data-search-narrow="{{ section_st.search_narrow | default: 'icon' }}" data-more-label="{{ hs_more_label | escape }}"
+  {%- endif %}
   data-sticky="{{ sticky_header_type }}"
   data-sticky-mobile="{{ sticky_mobile }}"{% if section_st.reset_spacing %} data-reset-spacing{% endif %}{% if section_st.actions_as_text %} data-actions-text{% endif %}
   data-menu-hover="{{ hover_value }}"{% if mhover == 'inherit' or mhover == blank %} data-menu-hover-theme{% endif %} data-theme-hover="{{ theme_hover }}"{% if request.page_type == 'index' %} data-page-index{% endif %}
@@ -1741,28 +1703,23 @@
           {%- render 'header-secondary-menu', menu: hs_secondary, place: 'start' -%}
         {%- endif -%}
         <div class="header__logo text-center text-left-1025 inline-flex align-center">
-          {%- render 'logo', isTransparent: transparent, drawn_desktop: section_st.logo_width_desktop, drawn_mobile: section_st.logo_width_mobile, img_d: logo_img_d, img_m: logo_img_m, img_t: logo_img_t, svg_d: logo_svg_d, svg_m: logo_svg_m, svg_t: logo_svg_t, logo_text: section_st.logo_text, own: true, no_transparent: pill_style -%}
+          {%- render 'logo', isTransparent: transparent, drawn_desktop: section_st.logo_width_desktop, drawn_mobile: section_st.logo_width_mobile, img_d: logo_img_d, img_m: logo_img_m, img_t: logo_img_t, svg_d: logo_svg_d, svg_m: logo_svg_m, svg_t: logo_svg_t, logo_text: section_st.logo_text, own: true, no_transparent: pill_style, text_beside: section_st.logo_text_beside, beside_size: section_st.logo_beside_size, beside_size_mobile: section_st.logo_beside_size_mobile, beside_weight: section_st.logo_beside_weight, beside_gap: section_st.logo_beside_gap, beside_align: section_st.logo_beside_align -%}
         </div>
-        <div class="header__menu{% if hs_two_rows and section_st.menu_bar_own_scheme %} hs-menu-bar color-{{ section_st.menu_color_scheme.id | default: section_st.menu_color_scheme }} gradient{% elsif hs_two_rows %} hs-menu-bar{% endif %}">
+        <div class="header__menu{% if hs_two_rows and hs_bar_own %} hs-menu-bar color-{{ hs_bar_scheme.id | default: hs_bar_scheme }} gradient{% elsif hs_two_rows %} hs-menu-bar{% endif %}">
           {%- render 'toggle-menu' -%}
           {%- liquid
-            render 'horizontal-menu', show_language: show_language, show_country: show_country
+            render 'horizontal-menu', show_language: show_language, show_country: show_country, logo_position: logo_position
           -%}
         </div>
         <div class="header__action flex flex-end align-center">
           <svg class="hs-sprite" hidden aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;display:none">
-            <symbol id="icon-wishlist-header">
-              <path d="M17.4693 1.46278C16.4831 0.52335 15.178 0 13.8216 0C12.4652 0 11.1601 0.52335 10.1739 1.46278L9.5 2.11096L8.8261 1.46278C7.84238 0.51698 6.53343 -0.00720742 5.17448 0.000442952C3.81807 -0.00598466 2.512 0.518175 1.53069 1.46278C1.04762 1.9183 0.662488 2.46909 0.399178 3.08097C0.135869 3.69285 0 4.35278 0 5.01983C0 5.68687 0.135869 6.3468 0.399178 6.95868C0.662488 7.57057 1.04762 8.12135 1.53069 8.57687L8.96715 15.7858C9.04006 15.8502 9.12189 15.9034 9.21006 15.9439C9.39624 16.0187 9.60376 16.0187 9.78994 15.9439C9.87811 15.9034 9.95994 15.8502 10.0329 15.7858L17.4693 8.57687C17.9524 8.12135 18.3375 7.57057 18.6008 6.95868C18.8641 6.3468 19 5.68687 19 5.01983C19 4.35278 18.8641 3.69285 18.6008 3.08097C18.3375 2.46909 17.9524 1.9183 17.4693 1.46278ZM17.4693 5.00402C17.4715 5.47163 17.3796 5.93483 17.1991 6.36555C17.0186 6.79627 16.7533 7.18553 16.4193 7.50976L9.5 14.2286L2.58856 7.50976C2.24936 7.18822 1.97903 6.80001 1.79425 6.36906C1.60946 5.93811 1.51413 5.47355 1.51413 5.00402C1.51413 4.53448 1.60946 4.06992 1.79425 3.63897C1.97903 3.20802 2.24936 2.81981 2.58856 2.49828C3.28454 1.82749 4.21191 1.45613 5.17448 1.46278C6.14183 1.45534 7.07438 1.82652 7.77606 2.49828L8.96715 3.66025C9.04006 3.72459 9.12189 3.77785 9.21006 3.81834C9.39624 3.89313 9.60376 3.89313 9.78994 3.81834C9.87811 3.77785 9.95994 3.72459 10.0329 3.66025L11.2318 2.49828C11.9277 1.82749 12.8551 1.45613 13.8177 1.46278C14.785 1.45534 15.7176 1.82652 16.4193 2.49828C16.7562 2.82115 17.0244 3.20981 17.2076 3.64059C17.3908 4.07137 17.4852 4.53526 17.485 5.00402H17.4693Z" fill="currentColor"/>
-            </symbol>
+            <symbol id="icon-wishlist-header" {% render 'header-icon', name: 'wishlist', style: section.settings.icon_style, symbol: true %}</symbol>
             <symbol id="icon-recently-view">
               <path d="M16.99 8.495C16.99 7.91538 16.9357 7.34784 16.827 6.79238C16.7062 6.23691 16.5372 5.7056 16.3198 5.19843C16.1145 4.69127 15.8549 4.20826 15.541 3.74939C15.2391 3.29053 14.8949 2.86789 14.5085 2.48148C14.1221 2.10715 13.6995 1.763 13.2406 1.44904C12.7938 1.14716 12.3168 0.887537 11.8097 0.670181C11.3025 0.452825 10.7712 0.289808 10.2157 0.18113C9.66027 0.0603767 9.08669 0 8.495 0C7.90331 0 7.32973 0.0603767 6.77426 0.18113C6.2188 0.289808 5.68748 0.452825 5.18032 0.670181C4.67316 0.887537 4.19618 1.14716 3.74939 1.44904C3.29053 1.763 2.86789 2.10715 2.48148 2.48148C2.09507 2.86789 1.75092 3.29053 1.44904 3.74939C1.13508 4.20826 0.869424 4.69127 0.652068 5.19843C0.446787 5.7056 0.28377 6.23691 0.163017 6.79238C0.054339 7.34784 0 7.91538 0 8.495C0 9.08669 0.054339 9.66027 0.163017 10.2157C0.28377 10.7712 0.446787 11.3025 0.652068 11.8097C0.869424 12.3168 1.13508 12.7999 1.44904 13.2587C1.75092 13.7055 2.09507 14.1221 2.48148 14.5085C2.86789 14.8949 3.29053 15.2391 3.74939 15.541C4.19618 15.8549 4.67316 16.1206 5.18032 16.3379C5.68748 16.5553 6.2188 16.7183 6.77426 16.827C7.32973 16.9477 7.90331 17.0081 8.495 17.0081C9.08669 17.0081 9.66027 16.9477 10.2157 16.827C10.7712 16.7183 11.3025 16.5553 11.8097 16.3379C12.3168 16.1206 12.7938 15.8549 13.2406 15.541C13.6995 15.2391 14.1221 14.8949 14.5085 14.5085C14.8949 14.1221 15.2391 13.7055 15.541 13.2587C15.8549 12.7999 16.1145 12.3168 16.3198 11.8097C16.5372 11.3025 16.7062 10.7712 16.827 10.2157C16.9357 9.66027 16.99 9.08669 16.99 8.495ZM15.4504 8.495C15.4504 9.46103 15.2693 10.3667 14.907 11.212C14.5447 12.0572 14.0497 12.7938 13.4217 13.4217C12.7817 14.0497 12.0391 14.5447 11.1938 14.907C10.3606 15.2693 9.46103 15.4504 8.495 15.4504C7.52897 15.4504 6.62332 15.2693 5.77805 14.907C4.94485 14.5447 4.20826 14.0497 3.56826 13.4217C2.94034 12.7938 2.44526 12.0572 2.083 11.212C1.72074 10.3667 1.53961 9.46103 1.53961 8.495C1.53961 7.54105 1.72074 6.64144 2.083 5.79616C2.44526 4.95089 2.94034 4.21429 3.56826 3.58638C4.20826 2.95846 4.94485 2.46337 5.77805 2.10111C6.62332 1.72677 7.52897 1.53961 8.495 1.53961C9.46103 1.53961 10.3606 1.72677 11.1938 2.10111C12.0391 2.46337 12.7817 2.95846 13.4217 3.58638C14.0497 4.21429 14.5447 4.95089 14.907 5.79616C15.2693 6.64144 15.4504 7.54105 15.4504 8.495ZM7.71614 3.85807V8.495C7.71614 8.65198 7.75237 8.79085 7.82482 8.9116C7.90935 9.03235 8.01802 9.12292 8.15085 9.1833L11.2482 10.741C11.4293 10.8376 11.6225 10.8557 11.8278 10.7954C12.0331 10.7229 12.184 10.5901 12.2806 10.3969C12.3772 10.2037 12.3893 10.0044 12.3168 9.79914C12.2565 9.59386 12.1297 9.44291 11.9365 9.34631L9.27386 8.02406V3.85807C9.27386 3.65279 9.19537 3.4777 9.03839 3.33279C8.89349 3.17581 8.71236 3.09732 8.495 3.09732C8.27764 3.09732 8.09048 3.17581 7.9335 3.33279C7.78859 3.4777 7.71614 3.65279 7.71614 3.85807Z"/>
             </symbol>
-            <symbol id="icon-search">
-             <path fill="currentColor" d="M11.2 11.04c-.094 0-.094 0 0 0l-.094.095c-.47.467-1.035.842-1.788 1.122-.66.281-1.412.375-2.165.375-.753 0-1.506-.188-2.165-.468A5.52 5.52 0 0 1 3.2 10.947 5.993 5.993 0 0 1 1.976 9.17C1.694 8.608 1.6 7.953 1.6 7.205c0-.749.188-1.497.47-2.152.283-.749.66-1.31 1.13-1.872.565-.468 1.13-.842 1.788-1.123.66-.28 1.412-.467 2.165-.467.753 0 1.506.187 2.165.467.658.281 1.317.655 1.788 1.217.47.468.847 1.123 1.223 1.778.283.655.471 1.31.471 2.152 0 .748-.188 1.497-.47 2.152a8.78 8.78 0 0 1-1.13 1.684Zm4.518 3.463-2.918-2.9c.47-.656.847-1.31 1.13-2.06.282-.748.376-1.59.376-2.432 0-1.03-.188-1.965-.565-2.807-.376-.842-.847-1.59-1.506-2.246-.659-.654-1.412-1.122-2.259-1.497C9.13.187 8.188 0 7.153 0 6.212 0 5.27.187 4.329.561c-.847.375-1.6.843-2.258 1.497-.66.655-1.13 1.404-1.506 2.34C.188 5.24 0 6.175 0 7.205c0 .935.188 1.871.565 2.807.376.842.94 1.59 1.6 2.245.659.655 1.411 1.123 2.259 1.591.847.28 1.788.468 2.729.468.847 0 1.694-.094 2.447-.375.753-.28 1.506-.655 2.07-1.122l2.918 2.9c.189.187.377.281.565.281.188 0 .376-.094.565-.28.188-.188.282-.375.282-.562 0-.28-.094-.468-.282-.655Z"/>
-            </symbol>
-            <symbol id="icon-account">
-            <path fill="currentColor" d="M15.899 14.84a9.143 9.143 0 0 0-3.35-3.292 9.203 9.203 0 0 0-9.101 0 9.143 9.143 0 0 0-3.35 3.293.773.773 0 0 0 .067.855c.064.08.145.146.238.193a.784.784 0 0 0 .39.101.737.737 0 0 0 .671-.373 7.57 7.57 0 0 1 2.774-2.727 7.619 7.619 0 0 1 7.537 0 7.57 7.57 0 0 1 2.773 2.727.78.78 0 0 0 1.062.28.716.716 0 0 0 .36-.458.772.772 0 0 0-.071-.598ZM8 9.6a4.777 4.777 0 0 0 3.363-1.387A4.866 4.866 0 0 0 12.8 4.844a4.867 4.867 0 0 0-1.406-3.425A4.778 4.778 0 0 0 8 0C6.727 0 5.506.51 4.606 1.419A4.867 4.867 0 0 0 3.2 4.844a4.866 4.866 0 0 0 1.436 3.369A4.777 4.777 0 0 0 8 9.6ZM4.8 4.844c0-.856.337-1.678.937-2.283A3.185 3.185 0 0 1 8 1.615c.848 0 1.662.34 2.262.946a3.245 3.245 0 0 1 0 4.567c-.6.606-1.414.946-2.262.946-.849 0-1.663-.34-2.263-.946A3.245 3.245 0 0 1 4.8 4.844Z"/>
-              </symbol>
+            <symbol id="icon-search" {% render 'header-icon', name: 'search', style: section.settings.icon_style, symbol: true %}</symbol>
+            <symbol id="icon-account" {% render 'header-icon', name: 'account', style: section.settings.icon_style, symbol: true %}</symbol>
+            <symbol id="icon-close-header" {% render 'header-icon', name: 'close', style: section.settings.icon_style, symbol: true %}</symbol>
               <symbol id="icon-bag">
                 <path d="M12.7518 2.91374L11.6276 1.44835H3.37237L2.24824 2.91374H12.7518ZM14.8419 3.18637V3.20341C14.8419 3.20341 14.8478 3.20341 14.8595 3.20341C14.8946 3.27157 14.9239 3.33972 14.9473 3.40788C14.9824 3.47604 15 3.54988 15 3.62939V13.819C15 14.1143 14.9356 14.3983 14.8068 14.6709C14.6897 14.9322 14.5316 15.1594 14.3326 15.3525C14.1335 15.557 13.8934 15.716 13.6124 15.8296C13.3431 15.9432 13.0562 16 12.7518 16H2.24824C1.94379 16 1.65105 15.9375 1.37002 15.8126C1.1007 15.699 0.866511 15.5456 0.667447 15.3525C0.456674 15.1594 0.29274 14.9322 0.175644 14.6709C0.058548 14.3983 0 14.1143 0 13.819V3.62939C0 3.58395 0.0058548 3.53852 0.0175644 3.49308C0.029274 3.43628 0.0468384 3.37948 0.0702576 3.32268C0.0819672 3.29996 0.0936768 3.27725 0.105386 3.25453C0.128806 3.23181 0.14637 3.20909 0.15808 3.18637L2.40632 0.28967C2.47658 0.198793 2.5644 0.130635 2.66979 0.085197C2.77518 0.028399 2.88642 0 3.00351 0H11.9965C12.1136 0 12.2248 0.028399 12.3302 0.085197C12.4356 0.130635 12.5234 0.198793 12.5937 0.28967L14.8419 3.18637ZM1.51054 4.36209V13.819C1.51054 13.9098 1.5281 14.0007 1.56323 14.0916C1.59836 14.1825 1.65105 14.262 1.72131 14.3301C1.79157 14.3983 1.87354 14.4494 1.96721 14.4835C2.06089 14.5176 2.15457 14.5346 2.24824 14.5346H12.7518C12.8571 14.5346 12.9508 14.5176 13.0328 14.4835C13.1265 14.4494 13.2084 14.3983 13.2787 14.3301C13.3489 14.262 13.4016 14.1825 13.4368 14.0916C13.4719 14.0007 13.4895 13.9098 13.4895 13.819V4.36209H1.51054ZM9.74824 6.54313C9.74824 6.33866 9.8185 6.16826 9.95902 6.03195C10.1112 5.88427 10.2927 5.81044 10.5035 5.81044C10.7026 5.81044 10.8724 5.88427 11.0129 6.03195C11.1651 6.16826 11.2412 6.33866 11.2412 6.54313C11.2412 7.04295 11.1417 7.51438 10.9426 7.9574C10.7553 8.40043 10.4918 8.78665 10.1522 9.11608C9.81265 9.44551 9.41452 9.70678 8.95785 9.89989C8.50117 10.0816 8.01522 10.1725 7.5 10.1725C6.98478 10.1725 6.49883 10.0816 6.04215 9.89989C5.58548 9.70678 5.18735 9.44551 4.84777 9.11608C4.5082 8.78665 4.23888 8.40043 4.03981 7.9574C3.85246 7.51438 3.75878 7.04295 3.75878 6.54313C3.75878 6.33866 3.82904 6.16826 3.96956 6.03195C4.12178 5.88427 4.29742 5.81044 4.49649 5.81044C4.70726 5.81044 4.8829 5.88427 5.02342 6.03195C5.17564 6.16826 5.25176 6.33866 5.25176 6.54313C5.25176 6.84984 5.3103 7.13383 5.4274 7.3951C5.5445 7.65637 5.70843 7.88356 5.9192 8.07668C6.11827 8.28115 6.35246 8.44018 6.62178 8.55378C6.8911 8.66738 7.18384 8.72417 7.5 8.72417C7.81616 8.72417 8.1089 8.66738 8.37822 8.55378C8.64754 8.44018 8.88173 8.28115 9.0808 8.07668C9.29157 7.88356 9.4555 7.65637 9.5726 7.3951C9.6897 7.13383 9.74824 6.84984 9.74824 6.54313Z" fill="currentColor"/>
                   </symbol>
@@ -1771,7 +1728,7 @@
             {%- render 'header-secondary-menu', menu: hs_secondary, place: 'end' -%}
           {%- endif -%}
           {%- if hs_cta_pos == 'before_icons' -%}{{ hs_cta }}{%- endif -%}
-          {% if show_language or show_country %}{% unless section_st.localization_in_menu_only %}
+          {% if show_language or show_country %}
             <div class="lang__currency-desktop hidden flex-1025 align-center">
               {% if show_country %}
                 {% render 'country-switcher', compact: true, static_single: true %}
@@ -1780,7 +1737,7 @@
                 {% render 'language-switcher', static_single: true %}
               {% endif %}
             </div>
-          {% endunless %}{% endif %}
+          {% endif %}
           {%- liquid
             if top_search
               assign hs_search_bar = false
@@ -1791,6 +1748,9 @@
             endif
             if my_account
               render 'my-account', as_text: actions_as_text, text_class: header_text_class
+            endif
+            if section_st.account_opens == 'panel'
+              render 'account-panel', settings: section_st
             endif
             if wishlist
               render 'wishlist', as_text: actions_as_text, text_class: header_text_class
@@ -1817,6 +1777,12 @@
 </header>
 {%- comment -%} Right after the whole bar (logo, menu, icons and button) is in the page, so the menu is fitted against the room the others really leave, before the first paint. {%- endcomment -%}
 {%- render 'header-menu-fit' -%}
+{%- if top_search and settings.search_type == 'input_bar' and settings.search_bar_mobile == 'bar' -%}
+  {%- comment -%} Theme settings > Search > Input bar > On phones and tablets: Full-width bar under the header (hidden from 1025px, where the bar sits in the header). {%- endcomment -%}
+  <div class="msb-mobile-row color-{{ color_scheme }}">
+    <div class="{{ section_width }}">{%- render 'search-bar', placement: 'mobile-row' -%}</div>
+  </div>
+{%- endif -%}
 {% render 'header-sticky-controller', pgs: pgs, pill_mobile: pill_on_mobile %}
 {%- if false -%}
 <script>
@@ -1858,7 +1824,200 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
+      "content": "Logo"
+    },
+    {
+      "type": "paragraph",
+      "content": "A store set up before logos moved here keeps its earlier logo until one is picked here. Without any logo, the logo text or the store name shows."
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Desktop logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image_mobile",
+      "label": "Mobile logo",
+      "info": "Phones and tablets. Empty uses the desktop logo."
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image_transparent",
+      "label": "Transparent header logo",
+      "info": "While the bar is see-through over the first section. Empty keeps the normal logo."
+    },
+    {
+      "type": "textarea",
+      "id": "logo_svg",
+      "label": "Desktop logo SVG",
+      "info": "Paste SVG code, or an https address of an .svg file. It is drawn as a picture, so scripts and links in it never run. Used instead of the desktop logo picture."
+    },
+    {
+      "type": "textarea",
+      "id": "logo_svg_mobile",
+      "label": "Mobile logo SVG"
+    },
+    {
+      "type": "textarea",
+      "id": "logo_svg_transparent",
+      "label": "Transparent header logo SVG"
+    },
+    {
+      "type": "range",
+      "id": "logo_width_desktop",
+      "label": "Desktop logo width",
+      "min": 30,
+      "max": 396,
+      "step": 6,
+      "unit": "px",
+      "default": 120,
+      "visible_if": "{{ section.settings.logo_height == 0 }}"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Desktop logo height",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0,
+      "info": "0 sizes the logo by its width and keeps it inside Header height. A height sizes it by its height instead; taller than Header height less 16px makes the header taller."
+    },
+    {
+      "type": "checkbox",
+      "id": "logo_sticky_resize",
+      "label": "Smaller logo while sticky",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "logo_width_sticky",
+      "label": "Sticky header logo width",
+      "min": 30,
+      "max": 396,
+      "step": 6,
+      "unit": "px",
+      "default": 96,
+      "visible_if": "{{ section.settings.logo_sticky_resize }}"
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "label": "Mobile logo width",
+      "min": 30,
+      "max": 230,
+      "step": 2,
+      "unit": "px",
+      "default": 100,
+      "visible_if": "{{ section.settings.logo_height_mobile == 0 }}"
+    },
+    {
+      "type": "range",
+      "id": "logo_height_mobile",
+      "label": "Mobile logo height",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 0,
+      "info": "Phones and tablets. 0 sizes the logo by its width inside Header height on mobile."
+    },
+    {
+      "type": "checkbox",
+      "id": "logo_text_beside",
+      "label": "Show text next to the logo",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Logo text",
+      "info": "Shown when there is no logo picture or SVG, and beside the logo with Show text next to the logo."
+    },
+    {
+      "type": "range",
+      "id": "logo_beside_size",
+      "label": "Text size",
+      "min": 12,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "visible_if": "{{ section.settings.logo_text_beside }}"
+    },
+    {
+      "type": "range",
+      "id": "logo_beside_size_mobile",
+      "label": "Text size on phones",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.logo_text_beside }}"
+    },
+    {
+      "type": "select",
+      "id": "logo_beside_weight",
+      "label": "Text weight",
+      "default": "600",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "visible_if": "{{ section.settings.logo_text_beside }}"
+    },
+    {
+      "type": "range",
+      "id": "logo_beside_gap",
+      "label": "Space between logo and text",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10,
+      "visible_if": "{{ section.settings.logo_text_beside }}"
+    },
+    {
+      "type": "select",
+      "id": "logo_beside_align",
+      "label": "Text alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ],
+      "visible_if": "{{ section.settings.logo_text_beside }}"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
     },
     {
       "type": "color_scheme",
@@ -1879,6 +2038,106 @@
       "label": "Menu bar color scheme",
       "default": "default",
       "visible_if": "{{ section.settings.menu_bar_own_scheme }}"
+    },
+    {
+      "type": "select",
+      "id": "separator_line",
+      "label": "Bottom border",
+      "default": "unset",
+      "options": [
+        {
+          "value": "unset",
+          "label": "None"
+        },
+        {
+          "value": "homepage",
+          "label": "Homepage only"
+        },
+        {
+          "value": "inner_page",
+          "label": "Inner pages only"
+        },
+        {
+          "value": "all-page",
+          "label": "All pages"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "separator_width",
+      "label": "Border thickness",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1,
+      "visible_if": "{{ section.settings.separator_line != 'unset' }}"
+    },
+    {
+      "type": "color",
+      "id": "separator_color",
+      "label": "Border color",
+      "info": "Empty follows the color scheme.",
+      "visible_if": "{{ section.settings.separator_line != 'unset' }}"
+    },
+    {
+      "type": "color",
+      "id": "menu_link_color",
+      "label": "Menu link colour",
+      "info": "The top menu links. Leave it empty to follow the colour scheme."
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon colour",
+      "info": "Search, account, wishlist and cart. Leave it empty to follow the colour scheme. The count bubbles keep Theme settings > Count bubble."
+    },
+    {
+      "type": "color",
+      "id": "icon_hover_color",
+      "label": "Icon colour on hover",
+      "info": "Leave it empty to keep the icon colour.",
+      "visible_if": "{{ section.settings.icon_color != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "icon_color_menu_button",
+      "label": "Menu button on phones in the icon colour",
+      "default": true,
+      "visible_if": "{{ section.settings.icon_color != blank }}"
+    },
+    {
+      "type": "color",
+      "id": "count_bubble_color",
+      "label": "Cart bubble - text",
+      "default": "#ffffff",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "count_bubble_bg",
+      "label": "Cart bubble - background",
+      "default": "#353535",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "count_bubble_wishlist_color",
+      "label": "Wishlist bubble - text",
+      "default": "#ffffff",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "count_bubble_wishlist_bg",
+      "label": "Wishlist bubble - background",
+      "default": "#353535",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Design & layout"
     },
     {
       "type": "select",
@@ -1930,11 +2189,125 @@
       "info": "The pill floats over the first section when the header is transparent, and sits above the page everywhere else."
     },
     {
+      "type": "range",
+      "id": "menu_bar_height",
+      "label": "Menu bar height",
+      "min": 32,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 48,
+      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}"
+    },
+    {
+      "type": "select",
+      "id": "menu_alignment",
+      "label": "Menu alignment",
+      "default": "auto",
+      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}",
+      "options": [
+        {
+          "value": "auto",
+          "label": "As the design"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_bar_separator",
+      "label": "Line between the two rows",
+      "default": true,
+      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile header layout",
+      "default": "menu_first",
+      "options": [
+        {
+          "value": "menu_first",
+          "label": "Menu, logo, icons"
+        },
+        {
+          "value": "logo_first",
+          "label": "Logo, icons, menu"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "logo_position_mobile",
+      "label": "Mobile logo alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ],
+      "visible_if": "{{ section.settings.mobile_layout != 'logo_first' }}"
+    },
+    {
+      "type": "range",
+      "id": "logo_gap_mobile",
+      "label": "Space between menu icon and logo",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.logo_position_mobile == 'left' and section.settings.mobile_layout != 'logo_first' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "logo_custom_position",
+      "label": "Custom logo position",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "logo_offset_x",
+      "label": "Logo horizontal position",
+      "visible_if": "{{ section.settings.logo_custom_position }}",
+      "min": -100,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "logo_offset_x_mobile",
+      "label": "Logo horizontal position mobile",
+      "visible_if": "{{ section.settings.logo_custom_position }}",
+      "min": -60,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
       "type": "select",
       "id": "section_width",
       "label": "Container type",
       "default": "fluid_container",
-      "info": "How far the logo, menu and icons reach toward the screen edges. Stretched and Full width bring the logo closest to the left edge.",
       "options": [
         {
           "value": "container",
@@ -1953,6 +2326,30 @@
           "label": "Full width"
         }
       ]
+    },
+    {
+      "type": "range",
+      "id": "header_height",
+      "label": "Header height",
+      "min": 48,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "header_height_mobile",
+      "label": "Header height on mobile",
+      "min": 48,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "header",
+      "content": "Sticky header"
     },
     {
       "type": "select",
@@ -1980,6 +2377,17 @@
       "default": true,
       "label": "Enable sticky on mobile",
       "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_shadow",
+      "label": "Soft shadow while sticky",
+      "default": false,
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' and section.settings.header_style != 'pill' }}"
+    },
+    {
+      "type": "header",
+      "content": "Transparent homepage header"
     },
     {
       "type": "checkbox",
@@ -2036,120 +2444,7 @@
     },
     {
       "type": "header",
-      "content": "Logo"
-    },
-    {
-      "type": "paragraph",
-      "content": "A store set up before logos moved here keeps its earlier logo until one is picked here. Without any logo, the logo text or the store name shows."
-    },
-    {
-      "type": "text",
-      "id": "logo_text",
-      "label": "Logo text",
-      "info": "Shown when there is no logo picture or SVG."
-    },
-    {
-      "type": "image_picker",
-      "id": "logo_image",
-      "label": "Desktop logo"
-    },
-    {
-      "type": "image_picker",
-      "id": "logo_image_mobile",
-      "label": "Mobile logo",
-      "info": "Phones and tablets. Empty uses the desktop logo."
-    },
-    {
-      "type": "image_picker",
-      "id": "logo_image_transparent",
-      "label": "Transparent header logo",
-      "info": "While the bar is see-through over the first section. Empty keeps the normal logo."
-    },
-    {
-      "type": "textarea",
-      "id": "logo_svg",
-      "label": "Desktop logo SVG",
-      "info": "Paste SVG code, or an https address of an .svg file. It is drawn as a picture, so scripts and links in it never run. Used instead of the desktop logo picture."
-    },
-    {
-      "type": "textarea",
-      "id": "logo_svg_mobile",
-      "label": "Mobile logo SVG"
-    },
-    {
-      "type": "textarea",
-      "id": "logo_svg_transparent",
-      "label": "Transparent header logo SVG"
-    },
-    {
-      "type": "range",
-      "id": "logo_width_desktop",
-      "label": "Desktop logo width",
-      "min": 30,
-      "max": 396,
-      "step": 6,
-      "unit": "px",
-      "default": 120
-    },
-    {
-      "type": "checkbox",
-      "id": "logo_sticky_resize",
-      "label": "Smaller logo while sticky",
-      "default": false
-    },
-    {
-      "type": "range",
-      "id": "logo_width_sticky",
-      "label": "Sticky header logo width",
-      "min": 30,
-      "max": 396,
-      "step": 6,
-      "unit": "px",
-      "default": 96,
-      "visible_if": "{{ section.settings.logo_sticky_resize }}"
-    },
-    {
-      "type": "range",
-      "id": "logo_width_mobile",
-      "label": "Mobile logo width",
-      "min": 30,
-      "max": 230,
-      "step": 2,
-      "unit": "px",
-      "default": 100
-    },
-    {
-      "type": "checkbox",
-      "id": "logo_custom_position",
-      "label": "Custom logo position",
-      "default": false
-    },
-    {
-      "type": "range",
-      "id": "logo_offset_x",
-      "label": "Logo horizontal position",
-      "visible_if": "{{ section.settings.logo_custom_position }}",
-      "min": -100,
-      "max": 200,
-      "step": 4,
-      "unit": "px",
-      "default": 0,
-      "info": "Moves the logo left (minus) or right (plus) on desktop. 0 keeps it where Logo position puts it."
-    },
-    {
-      "type": "range",
-      "id": "logo_offset_x_mobile",
-      "label": "Logo horizontal position mobile",
-      "visible_if": "{{ section.settings.logo_custom_position }}",
-      "min": -60,
-      "max": 60,
-      "step": 2,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "header",
-      "content": "Navigation"
+      "content": "Menus"
     },
     {
       "type": "link_list",
@@ -2159,46 +2454,15 @@
     },
     {
       "type": "link_list",
-      "id": "mobile_menu",
-      "label": "Mobile menu",
-      "info": "Empty uses the main menu."
+      "id": "secondary_menu",
+      "label": "Secondary menu",
+      "info": "Small links beside the icons on desktop, and at the end of the phone menu."
     },
     {
       "type": "link_list",
-      "id": "secondary_menu",
-      "label": "Secondary menu",
-      "info": "Shown beside the logo in the centered designs and in Two rows.",
-      "visible_if": "{{ section.settings.logo_position == 'center' or section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}"
-    },
-    {
-      "type": "select",
-      "id": "menu_alignment",
-      "label": "Menu alignment",
-      "default": "auto",
-      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}",
-      "options": [
-        {
-          "value": "auto",
-          "label": "As the design"
-        },
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "uppercase_first",
-      "label": "Uppercase top-level items"
+      "id": "mobile_menu",
+      "label": "Mobile menu",
+      "info": "A different menu for the phone drawer. Empty: the main menu."
     },
     {
       "type": "select",
@@ -2234,78 +2498,68 @@
           "value": "highlight",
           "label": "Soft highlight"
         }
-      ],
-      "info": "How top-level links, dropdown links and mega menu columns react to the pointer. Keep previous choice uses the style that was set in Theme settings > Typography before it moved here."
+      ]
     },
     {
       "type": "color",
       "id": "menu_hover_color",
       "label": "Hover colour",
-      "info": "Text, line and highlight colour on hover. Leave it empty to follow the colour scheme.",
       "visible_if": "{{ section.settings.menu_hover_style != 'none' }}"
     },
     {
-      "type": "color",
-      "id": "menu_link_color",
-      "label": "Menu link colour",
-      "info": "The top menu links. Leave it empty to follow the colour scheme."
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_custom_fonts",
-      "label": "Custom menu font",
-      "default": false,
-      "info": "Off: the menu follows Theme settings > Typography."
-    },
-    {
-      "type": "font_picker",
-      "id": "menu_custom_font",
-      "label": "Font",
-      "default": "assistant_n4",
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
       "type": "range",
-      "id": "menu_font_size",
-      "label": "Top-level text size",
-      "min": 11,
-      "max": 24,
-      "step": 1,
+      "id": "menu_link_spacing",
+      "label": "Menu spacing",
+      "min": 0,
+      "max": 80,
+      "step": 2,
       "unit": "px",
-      "default": 15,
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+      "default": 32,
+      "info": "Gap between the top-level links in the desktop menu."
     },
     {
       "type": "select",
-      "id": "menu_font_weight",
-      "label": "Menu weight",
-      "default": "theme",
+      "id": "menu_overflow",
+      "label": "When links don't fit",
+      "default": "more",
       "options": [
         {
-          "value": "theme",
-          "label": "Theme"
+          "value": "more",
+          "label": "Move into \"More\""
         },
         {
-          "value": "300",
-          "label": "Light"
+          "value": "shrink",
+          "label": "Tighten, then \"More\""
         },
         {
-          "value": "400",
-          "label": "Regular"
-        },
-        {
-          "value": "500",
-          "label": "Medium"
-        },
-        {
-          "value": "600",
-          "label": "Semibold"
-        },
-        {
-          "value": "700",
-          "label": "Bold"
+          "value": "wrap",
+          "label": "Second row"
         }
       ]
+    },
+    {
+      "type": "text",
+      "id": "menu_more_label",
+      "label": "\"More\" label",
+      "default": "More",
+      "visible_if": "{{ section.settings.menu_overflow != 'wrap' }}"
+    },
+    {
+      "type": "select",
+      "id": "search_narrow",
+      "label": "Search bar when space is tight",
+      "default": "icon",
+      "options": [
+        {
+          "value": "icon",
+          "label": "Becomes an icon"
+        },
+        {
+          "value": "keep",
+          "label": "Stays a bar"
+        }
+      ],
+      "visible_if": "{{ section.settings.menu_overflow == 'shrink' }}"
     },
     {
       "type": "select",
@@ -2358,15 +2612,28 @@
       "step": 5,
       "unit": "%",
       "label": "Smoothness",
-      "default": 70,
-      "info": "Low moves at an even pace. High starts quickly and settles very softly."
+      "default": 70
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase_first",
+      "label": "Uppercase top-level items"
+    },
+    {
+      "type": "checkbox",
+      "id": "redirect_to_link",
+      "label": "Redirect to parent link on tap",
+      "default": true
     },
     {
       "type": "checkbox",
       "id": "menu_dropdown_tinted_bg",
       "label": "Tinted dropdown background",
-      "default": false,
-      "info": "A soft tint of the header colours behind dropdowns and mega menus."
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Dropdowns & mega menus"
     },
     {
       "type": "range",
@@ -2495,109 +2762,46 @@
     },
     {
       "type": "header",
-      "content": "Header icons"
+      "content": "Menu font"
     },
     {
       "type": "checkbox",
-      "id": "show_search",
-      "label": "Search",
-      "default": true
-    },
-    {
-      "type": "select",
-      "id": "search_style",
-      "label": "Search style",
-      "options": [
-        { "value": "icon", "label": "Icon" },
-        { "value": "bar", "label": "Search bar" }
-      ],
-      "default": "icon",
-      "info": "The search bar shows on desktop. Phones and tablets keep the icon.",
-      "visible_if": "{{ section.settings.show_search }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_account_icon",
-      "label": "Customer account",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_wishlist_icon",
-      "label": "Wishlist",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_shopping_cart",
-      "label": "Shopping cart",
-      "default": true
-    },
-    {
-      "type": "select",
-      "id": "menu_icon_style",
-      "label": "Mobile menu",
-      "default": "lines",
-      "options": [
-        {
-          "value": "lines",
-          "label": "Three lines"
-        },
-        {
-          "value": "lines_short",
-          "label": "Two lines"
-        },
-        {
-          "value": "text",
-          "label": "The word Menu"
-        }
-      ]
-    },
-    {
-      "type": "color",
-      "id": "icon_color",
-      "label": "Icon colour",
-      "info": "Search, account, wishlist and cart. Leave it empty to follow the colour scheme. The count bubbles keep Theme settings > Count bubble."
-    },
-    {
-      "type": "color",
-      "id": "icon_hover_color",
-      "label": "Icon colour on hover",
-      "info": "Leave it empty to keep the icon colour.",
-      "visible_if": "{{ section.settings.icon_color != blank }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "icon_color_menu_button",
-      "label": "Menu button on phones in the icon colour",
-      "default": true,
-      "visible_if": "{{ section.settings.icon_color != blank }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "actions_as_text",
-      "label": "Show actions as text",
+      "id": "enable_custom_fonts",
+      "label": "Custom menu font",
       "default": false
     },
     {
+      "type": "font_picker",
+      "id": "menu_custom_font",
+      "label": "Font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
       "type": "range",
-      "id": "action_text_size",
-      "label": "Action text size",
+      "id": "menu_font_size",
+      "label": "Top-level text size",
       "min": 11,
       "max": 24,
       "step": 1,
       "unit": "px",
       "default": 15,
-      "info": "Search, account, wishlist and cart all use this size, the menu font and the Uppercase setting.",
-      "visible_if": "{{ section.settings.actions_as_text }}"
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
     },
     {
       "type": "select",
-      "id": "action_text_weight",
-      "label": "Action text weight",
-      "default": "500",
-      "visible_if": "{{ section.settings.actions_as_text }}",
+      "id": "menu_font_weight",
+      "label": "Menu weight",
+      "default": "theme",
       "options": [
+        {
+          "value": "theme",
+          "label": "Theme"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
         {
           "value": "400",
           "label": "Regular"
@@ -2617,243 +2821,8 @@
       ]
     },
     {
-      "type": "checkbox",
-      "id": "show_currency",
-      "label": "Show country / currency",
-      "info": "Add markets or languages in Storelib to let shoppers switch.",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_language",
-      "label": "Show language",
-      "info": "Add markets or languages in Storelib to let shoppers switch.",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "localization_in_menu_only",
-      "label": "Only in the phone menu",
-      "info": "Turn on when the announcement bar shows the selectors on desktop, so they are not shown twice.",
-      "default": false
-    },
-    {
       "type": "header",
-      "content": "Spacing and appearance"
-    },
-    {
-      "type": "range",
-      "id": "header_height",
-      "label": "Header height",
-      "min": 48,
-      "max": 160,
-      "step": 2,
-      "unit": "px",
-      "default": 64
-    },
-    {
-      "type": "range",
-      "id": "menu_bar_height",
-      "label": "Menu bar height",
-      "min": 32,
-      "max": 96,
-      "step": 2,
-      "unit": "px",
-      "default": 48,
-      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}"
-    },
-    {
-      "type": "range",
-      "id": "menu_link_spacing",
-      "label": "Menu spacing",
-      "min": 0,
-      "max": 80,
-      "step": 2,
-      "unit": "px",
-      "default": 32,
-      "info": "Gap between the top-level links in the desktop menu."
-    },
-    {
-      "type": "range",
-      "id": "icon_spacing",
-      "label": "Space between icons",
-      "min": 0,
-      "max": 48,
-      "step": 2,
-      "unit": "px",
-      "default": 20,
-      "info": "Gap between search, account, wishlist, cart and the country and language pickers on desktop."
-    },
-    {
-      "type": "select",
-      "id": "separator_line",
-      "label": "Bottom border",
-      "default": "unset",
-      "options": [
-        {
-          "value": "unset",
-          "label": "None"
-        },
-        {
-          "value": "homepage",
-          "label": "Homepage only"
-        },
-        {
-          "value": "inner_page",
-          "label": "Inner pages only"
-        },
-        {
-          "value": "all-page",
-          "label": "All pages"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "separator_width",
-      "label": "Border thickness",
-      "min": 1,
-      "max": 4,
-      "step": 1,
-      "unit": "px",
-      "default": 1,
-      "visible_if": "{{ section.settings.separator_line != 'unset' }}"
-    },
-    {
-      "type": "color",
-      "id": "separator_color",
-      "label": "Border color",
-      "info": "Empty follows the color scheme.",
-      "visible_if": "{{ section.settings.separator_line != 'unset' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "menu_bar_separator",
-      "label": "Line between the two rows",
-      "default": true,
-      "visible_if": "{{ section.settings.logo_position == 'center_below' or section.settings.logo_position == 'two_rows' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "sticky_shadow",
-      "label": "Soft shadow while sticky",
-      "default": false,
-      "visible_if": "{{ section.settings.sticky_header_type != 'none' and section.settings.header_style != 'pill' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top_desktop",
-      "label": "Top margin (desktop px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom_desktop",
-      "label": "Bottom margin (desktop px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top_mobile",
-      "label": "Top margin (mobile px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom_mobile",
-      "label": "Bottom margin (mobile px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "header",
-      "content": "Mobile settings"
-    },
-    {
-      "type": "select",
-      "id": "mobile_layout",
-      "label": "Mobile header layout",
-      "default": "menu_first",
-      "options": [
-        {
-          "value": "menu_first",
-          "label": "Menu, logo, icons"
-        },
-        {
-          "value": "logo_first",
-          "label": "Logo, icons, menu"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "logo_position_mobile",
-      "label": "Mobile logo alignment",
-      "default": "center",
-      "options": [
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "left",
-          "label": "Left"
-        }
-      ],
-      "visible_if": "{{ section.settings.mobile_layout != 'logo_first' }}"
-    },
-    {
-      "type": "range",
-      "id": "logo_gap_mobile",
-      "label": "Space between menu icon and logo",
-      "min": 0,
-      "max": 40,
-      "step": 2,
-      "unit": "px",
-      "default": 12,
-      "visible_if": "{{ section.settings.logo_position_mobile == 'left' and section.settings.mobile_layout != 'logo_first' }}"
-    },
-    {
-      "type": "range",
-      "id": "header_height_mobile",
-      "label": "Header height on mobile",
-      "min": 48,
-      "max": 160,
-      "step": 2,
-      "unit": "px",
-      "default": 64,
-      "info": "Phones and tablets up to 1024px wide. Desktop height is controlled separately."
-    },
-    {
-      "type": "range",
-      "id": "icon_spacing_mobile",
-      "label": "Space between icons mobile",
-      "min": 0,
-      "max": 32,
-      "step": 2,
-      "unit": "px",
-      "default": 14
+      "content": "Mobile menu"
     },
     {
       "type": "select",
@@ -2872,10 +2841,24 @@
       ]
     },
     {
-      "type": "checkbox",
-      "id": "redirect_to_link",
-      "label": "Redirect to parent link on tap",
-      "default": true
+      "type": "select",
+      "id": "menu_icon_style",
+      "label": "Menu icon",
+      "default": "lines",
+      "options": [
+        {
+          "value": "lines",
+          "label": "Three lines"
+        },
+        {
+          "value": "lines_short",
+          "label": "Two lines"
+        },
+        {
+          "value": "text",
+          "label": "The word Menu"
+        }
+      ]
     },
     {
       "type": "select",
@@ -2957,47 +2940,257 @@
       "type": "checkbox",
       "id": "menu_mobile_chevrons",
       "label": "Arrow on every row",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Header actions"
+    },
+    {
+      "type": "select",
+      "id": "icon_style",
+      "label": "Icon weight",
+      "default": "medium",
+      "options": [
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "line",
+          "label": "Thin line"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Search",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "search_style",
+      "label": "Search style",
+      "options": [
+        {
+          "value": "icon",
+          "label": "Icon"
+        },
+        {
+          "value": "bar",
+          "label": "Search bar"
+        }
+      ],
+      "default": "icon",
+      "info": "The search bar shows on desktop. Phones and tablets keep the icon.",
+      "visible_if": "{{ section.settings.show_search }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account_icon",
+      "label": "Customer account",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "account_opens",
+      "label": "Account icon opens",
+      "default": "page",
+      "options": [
+        {
+          "value": "page",
+          "label": "Account page"
+        },
+        {
+          "value": "panel",
+          "label": "Account panel"
+        },
+        {
+          "value": "popup",
+          "label": "Sign-in popup"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "account_panel_title",
+      "label": "Account panel title",
+      "default": "Sign in or create account",
+      "visible_if": "{{ section.settings.account_opens == 'panel' }}"
+    },
+    {
+      "type": "text",
+      "id": "account_panel_button",
+      "label": "Sign in button label",
+      "visible_if": "{{ section.settings.account_opens == 'panel' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "account_panel_shop_style",
+      "label": "Shop-style sign in button",
       "default": false,
-      "info": "Off, only rows that open a submenu show an arrow."
+      "info": "Sign-in with Shop needs new customer accounts.",
+      "visible_if": "{{ section.settings.account_opens == 'panel' }}"
     },
     {
-      "type": "color",
-      "id": "count_bubble_color",
-      "label": "Cart bubble - text",
-      "info": "Not used: set in Theme settings → Count bubble.",
-      "default": "#ffffff",
-      "visible_if": "{{ false }}"
+      "type": "checkbox",
+      "id": "show_shopping_cart",
+      "label": "Shopping cart",
+      "default": true
     },
     {
-      "type": "color",
-      "id": "count_bubble_bg",
-      "label": "Cart bubble - background",
-      "info": "Not used: set in Theme settings → Count bubble.",
-      "default": "#353535",
-      "visible_if": "{{ false }}"
+      "type": "checkbox",
+      "id": "show_wishlist_icon",
+      "label": "Wishlist",
+      "default": true
     },
     {
-      "type": "color",
-      "id": "count_bubble_wishlist_color",
-      "label": "Wishlist bubble - text",
-      "info": "Not used: set in Theme settings → Count bubble.",
-      "default": "#ffffff",
-      "visible_if": "{{ false }}"
+      "type": "checkbox",
+      "id": "actions_as_text",
+      "label": "Show actions as text",
+      "default": false
     },
     {
-      "type": "color",
-      "id": "count_bubble_wishlist_bg",
-      "label": "Wishlist bubble - background",
-      "info": "Not used: set in Theme settings → Count bubble.",
-      "default": "#353535",
-      "visible_if": "{{ false }}"
+      "type": "range",
+      "id": "action_text_size",
+      "label": "Action text size",
+      "min": 11,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.actions_as_text }}"
+    },
+    {
+      "type": "select",
+      "id": "action_text_weight",
+      "label": "Action text weight",
+      "default": "500",
+      "visible_if": "{{ section.settings.actions_as_text }}",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing",
+      "label": "Space between icons",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing_mobile",
+      "label": "Space between icons mobile",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Country & language"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_currency",
+      "label": "Show country / currency",
+      "info": "Add markets or languages in Storelib to let shoppers switch.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language",
+      "label": "Show language",
+      "info": "Add markets or languages in Storelib to let shoppers switch.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "localization_in_menu_only",
+      "label": "Only in the phone menu",
+      "info": "Turn on when the announcement bar shows the selectors on desktop, so they are not shown twice.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Advanced spacing"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_desktop",
+      "label": "Top margin (desktop px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_desktop",
+      "label": "Bottom margin (desktop px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_mobile",
+      "label": "Top margin (mobile px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom margin (mobile px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
     },
     {
       "type": "select",
       "id": "header_layout",
       "default": "stretch_width",
       "label": "Header layout (legacy)",
-      "info": "Not used: Section width sets the header's width.",
       "options": [
         {
           "value": "narrow_container",
@@ -3030,7 +3223,6 @@
       "type": "checkbox",
       "id": "transparent_mobile",
       "label": "Mobile transparency (legacy)",
-      "info": "Not used: see Transparent on phones and tablets.",
       "visible_if": "{{ false }}"
     },
     {
@@ -3089,8 +3281,7 @@
               "value": "button_secondary",
               "label": "Secondary button"
             }
-          ],
-          "info": "Primary button and Secondary button follow Theme settings > Buttons: colours, hover, corners, border and font. The badge colours below are for the other styles."
+          ]
         },
         {
           "type": "header",
@@ -3207,8 +3398,7 @@
               "value": "inline",
               "label": "Beside the link"
             }
-          ],
-          "info": "Top-level links. In dropdowns and on phones a badge sits beside its link."
+          ]
         },
         {
           "type": "checkbox",
@@ -3361,8 +3551,7 @@
         {
           "type": "text",
           "id": "text",
-          "label": "Top-level menu link title",
-          "info": "The top-level menu link this dropdown opens from, for example Shop."
+          "label": "Top-level menu link title"
         },
         {
           "type": "select",
@@ -3428,8 +3617,7 @@
           "type": "checkbox",
           "id": "promotion_link_newtab_1",
           "label": "Open in a new tab",
-          "default": false,
-          "info": "Opens this link in a new tab, on this site or another. Off, it opens in the same tab. A menu link set to open in a new tab in Navigation opens in one either way."
+          "default": false
         },
         {
           "type": "text",
@@ -3451,8 +3639,7 @@
           "type": "checkbox",
           "id": "promotion_link_newtab_2",
           "label": "Open in a new tab",
-          "default": false,
-          "info": "Opens this link in a new tab, on this site or another. Off, it opens in the same tab. A menu link set to open in a new tab in Navigation opens in one either way."
+          "default": false
         },
         {
           "type": "text",
@@ -3514,8 +3701,7 @@
           "type": "checkbox",
           "id": "open_link_newtab",
           "label": "Open in a new tab",
-          "default": false,
-          "info": "Opens this link in a new tab, on this site or another. Off, it opens in the same tab. A menu link set to open in a new tab in Navigation opens in one either way."
+          "default": false
         },
         {
           "type": "checkbox",
@@ -3537,8 +3723,7 @@
         {
           "type": "text",
           "id": "text",
-          "label": "Top-level menu link title",
-          "info": "The top-level menu link this dropdown opens from, for example Shop."
+          "label": "Top-level menu link title"
         },
         {
           "type": "select",
@@ -3649,8 +3834,7 @@
           "type": "checkbox",
           "id": "open_link_newtab",
           "label": "Open in a new tab",
-          "default": false,
-          "info": "Opens this link in a new tab, on this site or another. Off, it opens in the same tab. A menu link set to open in a new tab in Navigation opens in one either way."
+          "default": false
         },
         {
           "type": "checkbox",
@@ -3672,8 +3856,7 @@
         {
           "type": "text",
           "id": "text",
-          "label": "Top-level menu link title",
-          "info": "The top-level menu link this dropdown opens from, for example Shop."
+          "label": "Top-level menu link title"
         },
         {
           "type": "select",
@@ -3716,6 +3899,13 @@
           "content": "Collections"
         },
         {
+          "type": "collection_list",
+          "id": "collection_list",
+          "label": "Collections",
+          "info": "Or pick up to 3 below.",
+          "limit": 8
+        },
+        {
           "type": "collection",
           "id": "collection_1",
           "label": "Collection 1"
@@ -3731,8 +3921,53 @@
           "label": "Collection 3"
         },
         {
+          "type": "checkbox",
+          "id": "show_titles",
+          "label": "Show collection titles",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "image_ratio",
+          "label": "Image ratio",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Image's own"
+            },
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "show_links",
+          "label": "Show the link's sub links",
+          "default": true
+        },
+        {
           "type": "header",
           "content": "Layout & spacing"
+        },
+        {
+          "type": "range",
+          "id": "card_columns",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "label": "Collection columns (desktop)",
+          "default": 3
         },
         {
           "type": "range",
@@ -3778,8 +4013,7 @@
           "type": "checkbox",
           "id": "open_link_newtab",
           "label": "Open in a new tab",
-          "default": false,
-          "info": "Opens this link in a new tab, on this site or another. Off, it opens in the same tab. A menu link set to open in a new tab in Navigation opens in one either way."
+          "default": false
         },
         {
           "type": "checkbox",
@@ -3930,8 +4164,7 @@
         {
           "type": "text",
           "id": "text",
-          "label": "Top-level menu link title",
-          "info": "The top-level menu link this dropdown opens from, for example Shop."
+          "label": "Top-level menu link title"
         },
         {
           "type": "text",
@@ -3943,15 +4176,13 @@
           "type": "collection_list",
           "id": "collection_list",
           "label": "Categories",
-          "limit": 12,
-          "info": "Each collection is a category: its picture, title and product count."
+          "limit": 12
         },
         {
           "type": "checkbox",
           "id": "show_links",
           "label": "Show the link's own sub links",
-          "default": true,
-          "info": "The links under this menu link in Navigation, beside the categories."
+          "default": true
         },
         {
           "type": "header",
@@ -4167,6 +4398,320 @@
       ]
     },
     {
+      "type": "menu_blog",
+      "name": "Mega menu + blog posts",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Top-level menu link title"
+        },
+        {
+          "type": "blog",
+          "id": "blog",
+          "label": "Blog"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "From the journal"
+        },
+        {
+          "type": "range",
+          "id": "posts_limit",
+          "label": "Posts to show",
+          "min": 2,
+          "max": 4,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "checkbox",
+          "id": "show_image",
+          "label": "Show post pictures",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show date",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_excerpt",
+          "label": "Show excerpt",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Link to the blog",
+          "default": "Read all posts"
+        },
+        {
+          "type": "header",
+          "content": "Layout & spacing"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_links",
+          "label": "Show the menu's sub-links",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "menu_columns",
+          "label": "Sub-link columns",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 2,
+          "visible_if": "{{ block.settings.show_links }}"
+        },
+        {
+          "type": "range",
+          "id": "content_width",
+          "label": "Posts column width",
+          "min": 30,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "default": 60,
+          "visible_if": "{{ block.settings.show_links }}"
+        },
+        {
+          "type": "select",
+          "id": "content_position",
+          "label": "Posts position",
+          "default": "right",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "visible_if": "{{ block.settings.show_links }}"
+        },
+        {
+          "type": "range",
+          "id": "mega_custom_width",
+          "visible_if": "{{ block.settings.full_width == false }}",
+          "min": 600,
+          "max": 1600,
+          "unit": "px",
+          "step": 10,
+          "label": "Dropdown max width",
+          "default": 1030
+        },
+        {
+          "type": "checkbox",
+          "id": "full_width",
+          "label": "Full width dropdown",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Advanced"
+        },
+        {
+          "type": "select",
+          "id": "item_label",
+          "default": "unset",
+          "label": "Badge label",
+          "options": [
+            {
+              "value": "unset",
+              "label": "No badge"
+            },
+            {
+              "value": "hot",
+              "label": "Hot"
+            },
+            {
+              "value": "new",
+              "label": "New"
+            },
+            {
+              "value": "sale",
+              "label": "Sale"
+            },
+            {
+              "value": "popular",
+              "label": "Popular"
+            },
+            {
+              "value": "custom_1",
+              "label": "Custom 1"
+            },
+            {
+              "value": "custom_2",
+              "label": "Custom 2"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "center_submenu",
+          "label": "Center dropdown",
+          "default": true,
+          "visible_if": "{{ block.settings.full_width == false }}"
+        }
+      ]
+    },
+    {
+      "type": "menu_html",
+      "name": "Mega menu + custom HTML",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Top-level menu link title"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "html",
+          "id": "html",
+          "label": "HTML"
+        },
+        {
+          "type": "liquid",
+          "id": "liquid",
+          "label": "Liquid",
+          "info": "Drawn after the HTML."
+        },
+        {
+          "type": "header",
+          "content": "Layout & spacing"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_links",
+          "label": "Show the menu's sub-links",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "menu_columns",
+          "label": "Sub-link columns",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 2,
+          "visible_if": "{{ block.settings.show_links }}"
+        },
+        {
+          "type": "range",
+          "id": "content_width",
+          "label": "Content column width",
+          "min": 30,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "default": 50,
+          "visible_if": "{{ block.settings.show_links }}"
+        },
+        {
+          "type": "select",
+          "id": "content_position",
+          "label": "Content position",
+          "default": "right",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "visible_if": "{{ block.settings.show_links }}"
+        },
+        {
+          "type": "range",
+          "id": "mega_custom_width",
+          "visible_if": "{{ block.settings.full_width == false }}",
+          "min": 600,
+          "max": 1600,
+          "unit": "px",
+          "step": 10,
+          "label": "Dropdown max width",
+          "default": 1030
+        },
+        {
+          "type": "checkbox",
+          "id": "full_width",
+          "label": "Full width dropdown",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Advanced"
+        },
+        {
+          "type": "select",
+          "id": "item_label",
+          "default": "unset",
+          "label": "Badge label",
+          "options": [
+            {
+              "value": "unset",
+              "label": "No badge"
+            },
+            {
+              "value": "hot",
+              "label": "Hot"
+            },
+            {
+              "value": "new",
+              "label": "New"
+            },
+            {
+              "value": "sale",
+              "label": "Sale"
+            },
+            {
+              "value": "popular",
+              "label": "Popular"
+            },
+            {
+              "value": "custom_1",
+              "label": "Custom 1"
+            },
+            {
+              "value": "custom_2",
+              "label": "Custom 2"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "center_submenu",
+          "label": "Center dropdown",
+          "default": true,
+          "visible_if": "{{ block.settings.full_width == false }}"
+        }
+      ]
+    },
+    {
       "type": "menu_link_style",
       "name": "Menu link: badge & colour",
       "settings": [
@@ -4241,8 +4786,7 @@
         {
           "type": "text",
           "id": "text",
-          "label": "Show under menu link",
-          "info": "A top-level link title, for example Shop: the banner shows in that submenu on phones. Empty shows it at the end of the main menu."
+          "label": "Show under menu link"
         },
         {
           "type": "image_picker",
@@ -5470,6 +6014,23 @@
           "visible_if": "{{ section.settings.header_style != 'pill' }}"
         },
         {
+          "type": "select",
+          "id": "header_pill_place",
+          "label": "Pill placement",
+          "options": [
+            {
+              "value": "page",
+              "label": "In the page"
+            },
+            {
+              "value": "float",
+              "label": "Floating over the page"
+            }
+          ],
+          "default": "page",
+          "visible_if": "{{ block.settings.header_pill_enable }}"
+        },
+        {
           "type": "range",
           "id": "header_max_width",
           "visible_if": "{{ section.settings.header_style == 'pill' or block.settings.header_pill_enable }}",
@@ -5478,8 +6039,7 @@
           "max": 100,
           "step": 1,
           "unit": "%",
-          "default": 94,
-          "info": "A share of the screen, never wider than the page width (Theme settings > Layout & spacing), so the bar lines up with the page."
+          "default": 94
         },
         {
           "type": "range",
@@ -5491,6 +6051,23 @@
           "step": 1,
           "unit": "px",
           "default": 12
+        },
+        {
+          "type": "select",
+          "id": "header_pill_bars",
+          "visible_if": "{{ block.settings.header_pill_enable and block.settings.header_pill_place == 'float' }}",
+          "label": "With announcement bars",
+          "default": "below",
+          "options": [
+            {
+              "value": "below",
+              "label": "Pill below the bars"
+            },
+            {
+              "value": "top",
+              "label": "Pill over the bars"
+            }
+          ]
         },
         {
           "type": "range",
@@ -5588,7 +6165,6 @@
           "id": "header_pill_mobile",
           "visible_if": "{{ block.settings.header_pill_enable }}",
           "label": "Enable pill on mobile devices",
-          "info": "On phones and tablets the pill shows the menu, logo, search and cart only. The account, wishlist, country and language icons are hidden there.",
           "default": false
         },
         {
@@ -5774,8 +6350,7 @@
         {
           "type": "url",
           "id": "button_link",
-          "label": "Link",
-          "info": "Pick a page, a product or a section on this page. Empty goes to all products."
+          "label": "Link"
         },
         {
           "type": "checkbox",
@@ -5828,8 +6403,7 @@
               "value": "below",
               "label": "Own bar under the header"
             }
-          ],
-          "info": "Under the header gives the button its own row, so it never crowds the logo or the icons."
+          ]
         },
         {
           "type": "select",
@@ -5867,8 +6441,7 @@
               "value": "account_wishlist_search",
               "label": "Hide search"
             }
-          ],
-          "info": "Phones and tablets, while the button shows in the icon row. Account and wishlist never show on phones; the menu and the cart always stay."
+          ]
         },
         {
           "type": "checkbox",
@@ -5896,8 +6469,7 @@
           "max": 80,
           "step": 2,
           "unit": "px",
-          "default": 20,
-          "info": "Gap between the button and the icon or text beside it on desktop. Space between icons is set in Header actions."
+          "default": 20
         },
         {
           "type": "range",
@@ -5918,8 +6490,7 @@
           "max": 60,
           "step": 2,
           "unit": "px",
-          "default": 0,
-          "info": "Desktop. Minus moves it left, plus moves it right. 0 keeps it where Position puts it."
+          "default": 0
         },
         {
           "type": "range",
@@ -5941,7 +6512,6 @@
           "id": "button_style",
           "label": "Button style",
           "default": "primary",
-          "info": "Primary and Secondary are your theme's buttons: colours from the header's colour scheme, and shape, size, font and hover from Theme settings > Buttons. Custom uses the settings below.",
           "options": [
             {
               "value": "primary",
