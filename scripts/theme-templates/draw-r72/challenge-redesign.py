@@ -66,6 +66,8 @@ BUY = "/#shopify-section-offer"
 # The sales page.
 head, d = load("templates/index.json")
 S = d["sections"]
+# Runs once on round 70's JSON (git checkout r72-base -- the template's folders first): the old opening video becomes the lesson.
+assert S["hero"]["type"] == "vslfunnel-video", "already applied: check out the template's JSON from r72-base first"
 S["lesson"] = copy.deepcopy(S["hero"])
 upd(S["lesson"]["settings"], color_scheme="scheme-5e1b7c3a-2d84-4f60-9b17-c3a8e0d4f921", eyebrow="Lesson one, the first six minutes",
     heading="Is this up to me?", heading_size=48, heading_size_mobile=32,
@@ -84,12 +86,12 @@ S["hero"] = {
         "mobile_image_first": False, "media_height_mobile": 380, "padding_top_mobile": 32, "padding_bottom_mobile": 0, "side_padding_mobile": 20,
     },
     "blocks": {
-        "eyebrow": {"type": "eyebrow", "settings": {"text": "Five days of Stoic practice", "enable_custom_style": True, "color": OX, "size_enable": True, "size": 14}},
+        "eyebrow": {"type": "eyebrow", "settings": {"text": "Five days of Stoic practice", "size_enable": True, "size": 14}},
         "heading": {"type": "heading", "settings": {"text": "Hold the line when the day does not go your way", "weight_enable": True, "weight": "500", "size_enable": True, "size_desktop": 76, "size_mobile": 46, "line_height": 1.0, "tracking": -1}},
         "text": {"type": "subheading", "settings": {"text": "<p>Five short lessons from Epictetus, Seneca and Marcus Aurelius, and one written exercise a day to practise them. Fifteen minutes each, Monday to Friday.</p>", "size_enable": True, "size": 18, "line_height": 1.6}},
         "join": {"type": "button", "settings": {"text": "Join for $29", "link": BUY, "button_style": "primary", "size": 16, "pad_x": 30, "pad_y": 16, "radius": 0}},
         "free": {"type": "button", "settings": {"text": "Get lesson one free", "link": "/pages/free-lesson", "button_style": "secondary", "size": 16, "pad_x": 30, "pad_y": 16, "radius": 0}},
-        "note": {"type": "eyebrow", "settings": {"text": "Next round: the first Monday. 14 day refund.", "enable_custom_style": True, "color": MUTED, "size_enable": True, "size": 13}},
+        "note": {"type": "subheading", "settings": {"text": "<p>Next round: the first Monday. 14 day refund.</p>", "size_enable": True, "size": 14, "line_height": 1.5}},
     },
     "block_order": ["eyebrow", "heading", "text", "join", "free", "note"],
 }

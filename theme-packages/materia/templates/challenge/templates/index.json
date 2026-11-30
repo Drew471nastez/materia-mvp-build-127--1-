@@ -34,8 +34,6 @@
           "type": "eyebrow",
           "settings": {
             "text": "Five days of Stoic practice",
-            "enable_custom_style": true,
-            "color": "#8c3a2b",
             "size_enable": true,
             "size": 14
           }
@@ -87,13 +85,12 @@
           }
         },
         "note": {
-          "type": "eyebrow",
+          "type": "subheading",
           "settings": {
-            "text": "Next round: the first Monday. 14 day refund.",
-            "enable_custom_style": true,
-            "color": "#6b645a",
+            "text": "<p>Next round: the first Monday. 14 day refund.</p>",
             "size_enable": true,
-            "size": 13
+            "size": 14,
+            "line_height": 1.5
           }
         }
       },
