@@ -34,6 +34,11 @@
 {%- enddoc -%}
 {%- assign pib_drawn = '' -%}
 {%- for block in section.blocks -%}
+{%- if block.type == '@app' -%}
+  {%- comment -%} An app's block (reviews, bundles, upsells...) where the merchant placed it among the product information. {%- endcomment -%}
+  <div class="pib-app">{% render block %}</div>
+  {%- continue -%}
+{%- endif -%}
 {%- assign block_st = block.settings -%}
 {%- liquid
   assign pib_gate = false
@@ -72,9 +77,18 @@
   </style>
 {%- endif -%}
 <div class="pib-own" data-pib-block="{{ block.id }}" data-pib-type="{{ block.type }}"{% if block_st.enable_custom_fonts %} data-own-font data-own-weight data-own-size{% endif %}{% if request.design_mode %} data-pib-own="{&quot;enable_custom_style&quot;:{% if block_st.enable_custom_style %}true{% else %}false{% endif %},&quot;custom_style&quot;:{% if block_st.custom_style %}true{% else %}false{% endif %},&quot;own_text_color&quot;:{{ block_st.own_text_color | append: '' | json | escape }},&quot;own_heading_color&quot;:{{ block_st.own_heading_color | append: '' | json | escape }},&quot;enable_custom_fonts&quot;:{% if block_st.enable_custom_fonts %}true{% else %}false{% endif %},&quot;heading_font&quot;:{{ pib_hf | json | escape }},&quot;body_font&quot;:{{ pib_bf | json | escape }}}"{% endif %} style="display: contents">
+          {%- capture pib_out -%}
           {%- case block.type -%}
             {%- when 'title' -%}
               {% comment %} Title {% endcomment %}
+              {%- liquid
+                assign title_fs_d = 24
+                assign title_fs_m = 20
+                if type == 'single'
+                  assign title_fs_d = 32
+                  assign title_fs_m = 27
+                endif
+              -%}
    
               {% if block_st.show_vendor and product.vendor != blank %}
                 <p class="product-detail__meta-value heading-color mt-0 mb-2 no-underline {% if enable_skeleton_loading %} skeleton-loading{% endif %}">
@@ -89,7 +103,7 @@
               <h{% if type == 'single' %}2{% else %}1{% endif %}
                 class="product-detail__title heading-letter-spacing fs-26 mt-0 mb-10{% if enable_skeleton_loading %} skeleton-loading{% endif %}"
                 {{ block.shopify_attributes }}
-                style="font-size: {{ block_st.title_font_size_mobile | default: 20 }}px;"
+                style="font-size: {{ block_st.title_font_size_mobile | default: title_fs_m }}px;"
               >
                 {%- if product.title != blank -%}
                   {{ product.title | escape }}
@@ -100,7 +114,7 @@
               <style>
                 @media (min-width: 1024px) {
                   #shopify-section-{{ section.id }} .product-detail__title {
-                    font-size: {{ block_st.title_font_size_desktop | default: 24 }}px !important;
+                    font-size: {{ block_st.title_font_size_desktop | default: title_fs_d }}px !important;
                   }
                 }
               </style>
@@ -150,11 +164,19 @@
                 assign pf_floor_m = pf_title_m | times: 0.55 | round | at_least: 18
                 assign pf_floor_d = pf_title_d | times: 0.55 | round | at_least: 20
               -%}
+              {%- liquid
+                assign price_fs_d = 20
+                assign price_fs_m = 18
+                if type == 'single'
+                  assign price_fs_d = 30
+                  assign price_fs_m = 22
+                endif
+              -%}
               <div
                 id="price-{{ section.id }}"
                 class="product-detail__price mb-10{% if enable_skeleton_loading %} skeleton-loading{% endif %}"
                 {{ block.shopify_attributes }}
-                style="--mp-price-floor-m: calc({{ pf_floor_m }}px * var(--sl-text-scale, 1)); --mp-price-floor-d: calc({{ pf_floor_d }}px * var(--sl-text-scale, 1)); font-size: max({{ block_st.price_font_size_mobile | default: 18 }}px, var(--mp-price-floor-m)); font-weight: {{ block_st.price_font_weight | default: 600 }};"
+                style="--mp-price-floor-m: calc({{ pf_floor_m }}px * var(--sl-text-scale, 1)); --mp-price-floor-d: calc({{ pf_floor_d }}px * var(--sl-text-scale, 1)); font-size: max({{ block_st.price_font_size_mobile | default: price_fs_m }}px, var(--mp-price-floor-m)); font-weight: {{ block_st.price_font_weight | default: 600 }};"
               >
                 {%- render 'price', scope: 'detail', product: product, class: 'price-large' -%}
               </div>
@@ -165,7 +187,7 @@
                 #price-{{ section.id }} .price-regular *,
                 #price-{{ section.id }} .price-item--last,
                 #price-{{ section.id }} .price-item:not(.compare-price):not(.price-item--compare) {
-                  font-size: max({{ block_st.price_font_size_mobile | default: 18 }}px, var(--mp-price-floor-m, 0px)) !important;
+                  font-size: max({{ block_st.price_font_size_mobile | default: price_fs_m }}px, var(--mp-price-floor-m, 0px)) !important;
                   font-weight: {{ block_st.price_font_weight | default: 600 }} !important;
                 }
                 /* Compare-at price — actual class is .compare-price (also <s>). */
@@ -186,7 +208,7 @@
                   #price-{{ section.id }} .price-regular *,
                   #price-{{ section.id }} .price-item--last,
                   #price-{{ section.id }} .price-item:not(.compare-price):not(.price-item--compare) {
-                    font-size: max({{ block_st.price_font_size_desktop | default: 20 }}px, var(--mp-price-floor-d, 0px)) !important;
+                    font-size: max({{ block_st.price_font_size_desktop | default: price_fs_d }}px, var(--mp-price-floor-d, 0px)) !important;
                   }
                   #price-{{ section.id }} .compare-price,
                   #price-{{ section.id }} .compare-price *,
@@ -279,6 +301,14 @@
               {%- render 'upsell-pro', block: block, current_product: product, product_form_id: product_form_id -%}
             {%- when 'benefits_stack' -%}
               {%- render 'benefits-stack', block: block -%}
+            {%- when 'product_tabs' -%}
+              {%- render 'product-tabs-block', block: block, product: product -%}
+            {%- when 'usage_steps' -%}
+              {%- render 'pib-convert', block: block, kind: block.type -%}
+            {%- when 'compare_us', 'as_seen_in', 'ingredient_spotlight', 'trust_rating', 'gift_callout', 'story_videos', 'feature_grid', 'product_countdown', 'social_proof' -%}
+              {%- render 'pib-pro', block: block, kind: block.type, product: product -%}
+            {%- when 'review_card' -%}
+              {%- render 'review-card-block', block: block -%}
             {%- when 'specs_badge' -%}
               {%- render 'specs-badge', block: block -%}
             {%- when 'happy_customers' -%}
@@ -290,7 +320,7 @@
             {%- when 'low_stock_badge' -%}
               {%- render 'low-stock-badge', block: block -%}
             {%- when 'in_stock' -%}
-              {%- render 'in-stock-badge', block: block -%}
+              {%- render 'in-stock-badge', block: block, product: product, product_form_id: product_form_id -%}
             {%- when 'benefits_pills' -%}
               {%- render 'benefits-pills', block: block -%}
             {%- when 'delivery_pills' -%}
@@ -298,6 +328,9 @@
             {%- when 'benefits_tab' -%}
               {%- render 'benefits-tab', block: block -%}
 {%- when 'money_back_guarantee' -%}
+              {%- assign mbg_primary = block_st.primary_text -%}
+              {%- assign mbg_secondary = block_st.secondary_text -%}
+              {%- if request.design_mode and mbg_primary == blank and mbg_secondary == blank -%}{%- assign mbg_primary = '30-day money-back guarantee' -%}{%- endif -%}
               {%- assign mbg_icon = block_st.icon | default: 'shield_check' -%}
               {%- assign mbg_sec_icon = block_st.secondary_icon | default: 'check' -%}
               {%- assign mbg_align = block_st.alignment | default: 'left' -%}
@@ -322,7 +355,7 @@
                 {% endif %}
               {%- endcapture -%}
               <div
-                class="product-detail__guarantee lh-normal{% if block_st.enable_container %} product-detail__guarantee--boxed{% endif %}"{% if block_st.primary_text == blank and block_st.secondary_text == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %}
+                class="product-detail__guarantee lh-normal{% if block_st.enable_container %} product-detail__guarantee--boxed{% endif %}"{% if mbg_primary == blank and mbg_secondary == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %}
                 {{ block.shopify_attributes }}
                 style="padding-top: {{ block_st.padding_top | default: 8 }}px; padding-bottom: {{ block_st.padding_bottom | default: 8 }}px; font-size: {{ block_st.text_size | default: 14 }}px; text-align: {{ mbg_align }};{% if block_st.text_color != blank %} color: {{ block_st.text_color }} !important;{% endif %}{% if mbg_align == 'center' %} display: flex; justify-content: center;{% elsif mbg_align == 'right' %} display: flex; justify-content: flex-end;{% endif %}"
               >
@@ -333,8 +366,8 @@
                       {%- render 'guarantee-icon', icon: mbg_icon, stroke: mbg_stroke -%}
                     </span>
                   {%- endif -%}
-                  <span>{{ block_st.primary_text }}</span>
-                  {%- if block_st.secondary_text != blank and mbg_sec_pos == 'inline' -%}
+                  {%- if mbg_primary != blank -%}<span>{{ mbg_primary }}</span>{%- endif -%}
+                  {%- if mbg_secondary != blank and mbg_sec_pos == 'inline' -%}
                     <span class="guarantee-secondary inline-flex align-center gap-10" style="margin-left: 6px;">
                       <span aria-hidden="true" style="opacity: 0.5;">·</span>
                       {%- if mbg_sec_icon != 'none' -%}
@@ -342,18 +375,18 @@
                           {%- render 'guarantee-icon', icon: mbg_sec_icon, stroke: mbg_stroke -%}
                         </span>
                       {%- endif -%}
-                      <span>{{ block_st.secondary_text }}</span>
+                      <span>{{ mbg_secondary }}</span>
                     </span>
                   {%- endif -%}
                 </div>
-                {%- if block_st.secondary_text != blank and mbg_sec_pos == 'below' -%}
+                {%- if mbg_secondary != blank and mbg_sec_pos == 'below' -%}
                   <div class="guarantee-row guarantee-row--secondary flex align-center gap-10" style="justify-content: {{ mbg_justify }}; margin-top: 4px;">
                     {%- if mbg_sec_icon != 'none' -%}
                       <span class="guarantee-secondary-icon inline-flex" style="width: {{ mbg_sec_size }}px; height: {{ mbg_sec_size }}px; flex: 0 0 auto;{% if block_st.secondary_icon_color != blank %} color: {{ block_st.secondary_icon_color }} !important;{% elsif block_st.icon_color != blank %} color: {{ block_st.icon_color }} !important;{% endif %}">
                         {%- render 'guarantee-icon', icon: mbg_sec_icon, stroke: mbg_stroke -%}
                       </span>
                     {%- endif -%}
-                    <span>{{ block_st.secondary_text }}</span>
+                    <span>{{ mbg_secondary }}</span>
                   </div>
                 {%- endif -%}
                 </div>
@@ -367,6 +400,12 @@
                 {%- assign pib_drawn = pib_drawn | append: 'variants,' -%}
               {%- endif -%}
             {%- comment -%} delivery_return + trust_badge blocks — DELETED {%- endcomment -%}
+            {%- when 'faq' -%}
+              {%- render 'pib-faq', block: block, product: product -%}
+            {%- when 'trust_panel' -%}
+              {%- render 'pib-trust-panel', block: block -%}
+            {%- when 'visitors_counter' -%}
+              {%- render 'pib-visitors', block: block -%}
             {%- when 'collapsible_row' -%}
               {%- comment -%} Expandable info row: a native <details>, animated by product-page-ui. {%- endcomment -%}
               {%- liquid
@@ -389,13 +428,23 @@
                     assign pib_drawn = pib_drawn | append: 'description,'
                   endif
                 endif
+                assign cr_heading = block_st.heading
+                if request.design_mode
+                  if cr_heading == blank
+                    assign cr_heading = 'FAQ row'
+                  endif
+                  assign cr_t = cr_body | strip_html | strip
+                  if cr_t == blank
+                    assign cr_body = '<p>Use this row to share shipping details, materials, care instructions or anything else your customers should know before they buy.</p>'
+                  endif
+                endif
               -%}
               {%- if cr_twice -%}
                 {%- if request.design_mode -%}<p class="pib-note" {{ block.shopify_attributes }}>Hidden: another block already shows the description.</p>{%- endif -%}
               {%- else -%}
               <details class="mt-acc product-detail__collapsible" data-mt-acc-key="{{ block.id }}" {{ block.shopify_attributes }}{% if block_st.open == true %} open{% endif %}>
                 <summary>
-                  <h3 class="mt-acc__title">{{- block_st.heading -}}</h3>
+                  <h3 class="mt-acc__title">{{- cr_heading -}}</h3>
                   <svg class="mt-acc__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </summary>
                 <div class="mt-acc__body">
@@ -407,6 +456,8 @@
               {%- render 'product-countdown-timer', product: product, block: block -%}
             {%- when 'product_addons' -%}
               {%- render 'product-addon-actions', product: product, block: block, section: section -%}
+            {%- when 'ask_question' -%}
+              {%- render 'pib-ask-question', block: block, product: product, section: section -%}
             {%- when 'short_description' -%}
               {%- comment -%}
                 Short description: the block's own text when filled in, else the
@@ -438,6 +489,10 @@
                 elsif product.description != blank
                   assign sd_source = product.description
                   assign sd_from_desc = true
+                endif
+                if sd_html == blank and sd_source == blank and request.visual_preview_mode
+                  assign sd_source = 'A lightweight everyday essential, made to feel good and built to last.'
+                  assign sd_skipped = false
                 endif
                 if sd_source != blank
                   assign sd_text = sd_source | replace: '</p>', ' </p>' | replace: '<br', ' <br' | replace: '</li>', ' </li>' | replace: '</h', ' </h' | replace: '</div>', ' </div>' | strip_html | strip_newlines | replace: '&nbsp;', ' ' | strip
@@ -566,39 +621,69 @@
               {%- if products_group == blank -%}{%- render 'product-personalization', block: block, section: section, product_form_id: product_form_id -%}{%- endif -%}
             {%- when 'stock_countdown' -%}
               {%- if products_group == blank -%}
-                {% liquid
-                  assign items_left = block_st.stock_items | default: 0
-                  assign progress = 0
-                  assign pr = product.selected_or_first_available_variant.inventory_quantity | times: 1.0 | divided_by: items_left | times: 100 | round: 2
-                  if pr > 100
-                    assign progress = 100
-                  else
-                    assign progress = pr
+                {%- liquid
+                  assign sc_thr = block_st.stock_items | default: 30 | at_least: 1
+                  assign sc_src = block_st.source | default: 'auto'
+                  assign sc_fixed = block_st.fixed_count | default: 9 | at_least: 1
+                  assign sc_style = block_st.style | default: 'bar'
+                  assign sc_v = product.selected_or_first_available_variant
+                  assign sc_count = 0
+                  assign sc_data = '['
+                  for v in product.variants
+                    assign v_tracked = false
+                    if v.inventory_management == 'shopify'
+                      assign v_tracked = true
+                    endif
+                    assign sc_data = sc_data | append: '{"id":' | append: v.id | append: ',"q":' | append: v.inventory_quantity | append: ',"t":' | append: v_tracked | append: ',"a":' | append: v.available | append: '}'
+                    unless forloop.last
+                      assign sc_data = sc_data | append: ','
+                    endunless
+                    if v.id == sc_v.id
+                      if v.available
+                        if sc_src == 'fixed'
+                          assign sc_count = sc_fixed
+                        elsif v_tracked and v.inventory_quantity > 0 and v.inventory_quantity <= sc_thr
+                          assign sc_count = v.inventory_quantity
+                        elsif v_tracked == false and sc_src == 'auto'
+                          assign sc_count = sc_fixed
+                        endif
+                      endif
+                    endif
+                  endfor
+                  assign sc_data = sc_data | append: ']'
+                  assign sc_shown = sc_count
+                  if sc_shown < 1 and request.design_mode
+                    assign sc_shown = sc_fixed
                   endif
-                %}
+                  assign sc_pct = sc_shown | times: 100 | divided_by: sc_thr
+                  if sc_pct > 100
+                    assign sc_pct = 100
+                  endif
+                  if sc_pct < 4
+                    assign sc_pct = 4
+                  endif
+                  assign _mt_t1 = 'general.ui.hurry_left' | t
+                  assign sc_msg = block_st.message | default: _mt_t1 | replace: '{count}', '[count]'
+                  assign sc_num = '<span class="sc__num" data-sc-num>' | append: sc_shown | append: '</span>'
+                -%}
+                {{ 'stock-countdown.css' | asset_url | stylesheet_tag }}
+                <script src="{{ 'stock-countdown.js' | asset_url }}" defer="defer"></script>
                 <stock-countdown
-                  data-items-left="{{ items_left }}"
-                  data-message="{{ block_st.message }}"
-                  class="heading-color mb-25 {% if product.selected_or_first_available_variant.inventory_quantity > items_left or product.selected_or_first_available_variant.inventory_quantity < 1 or block_st.message == blank %}hidden {% else %} block {% endif %}{% if enable_skeleton_loading %} skeleton-loading{% endif %}"
+                  class="sc sc--{{ sc_style }}{% if enable_skeleton_loading %} skeleton-loading{% endif %}"
+                  data-src="{{ sc_src }}"
+                  data-threshold="{{ sc_thr }}"
+                  data-fixed="{{ sc_fixed }}"
+                  data-editor="{{ request.design_mode }}"
+                  {% if sc_count < 1 and request.design_mode == false %}hidden{% endif %}
+                  style="--sc-pct: {{ sc_pct }}%;{% if block_st.enable_custom_style and block_st.bar_color != blank %} --sc-accent: {{ block_st.bar_color }};{% endif %}"
+                  {{ block.shopify_attributes }}
                 >
-                  <div class="product-stock-countdow ">
-                    <div class="product_progress_countdow">
-                      <p class="mb-10">
-                        {{
-                          block_st.message
-                          | replace: '[count]',
-                            '<span class="count primary-color medium-weight">product_qty item(s)</span>'
-                          | replace: 'product_qty', product.selected_or_first_available_variant.inventory_quantity
-                        }}
-                      </p>
-                      <div class="progressbar h-5 grey-bg rounded relative">
-                        <progress-stock-bar
-                          data-progress = "{{ progress }}"
-                          class="progressbar-stock block absolute roudned inset-0"
-                        ></progress-stock-bar>
-                      </div>
-                    </div>
-                  </div>
+                  <script type="application/json" data-sc-variants>{{ sc_data }}</script>
+                  {%- if sc_style == 'pill' or sc_style == 'card' -%}<span class="sc__dot" aria-hidden="true"></span>{%- endif -%}
+                  <p class="sc__msg">{{ sc_msg | replace: '[count]', sc_num }}</p>
+                  {%- if sc_style != 'minimal' and sc_style != 'pill' -%}
+                    <div class="sc__track" aria-hidden="true"><span class="sc__fill"></span></div>
+                  {%- endif -%}
                 </stock-countdown>
               {%- endif -%}
             {%- when 'text' -%}
@@ -619,7 +704,7 @@
                   {%- endif -%}
                 </div>
               {%- else -%}
-                {%- render 'editor-block-preview', block: block, title: 'Text', message: 'Add a heading or text in this block.' -%}
+                {%- render 'editor-block-preview', block: block, type: block.type, title: 'Text', message: 'Add a heading or text in this block.' -%}
               {% endif %}
             {%- when 'product_grouped' -%}
               {%- comment -%}
@@ -674,7 +759,7 @@
                 </product-group>
                 {% if enable_skeleton_loading %}</div>{% endif %}
               {%- elsif request.design_mode -%}
-                <p class="pib-note" {{ block.shopify_attributes }}>Product grouped: list products in the product metafield custom.product_grouped.</p>
+                <p class="pib-note" {{ block.shopify_attributes }}>Product grouped: this product has no list yet. Give the product the metafield custom.product_grouped (a list of products), then pick products on this product. Only you see this note.</p>
               {% endif %}
             {%- when 'description' -%}
               {% comment %} Description {% endcomment %}
@@ -715,7 +800,7 @@
                 {{ block_st.custom_liquid }}
               </div>
               {%- elsif request.design_mode -%}
-                <p class="pib-note" {{ block.shopify_attributes }}>Custom code: paste your HTML or Liquid here.</p>
+                <p class="pib-note" {{ block.shopify_attributes }}>Custom code: paste the HTML from your app or your own markup in this block. Only you see this note.</p>
               {%- endif -%}
             {%- when 'more_colors' -%}
               {%- comment -%}
@@ -775,7 +860,7 @@
                   </div>
                 </div>
               {%- elsif request.design_mode -%}
-                <p class="pib-note" {{ block.shopify_attributes }}>More colors: list products in the product metafield custom.more_colors.</p>
+                <p class="pib-note" {{ block.shopify_attributes }}>More colors: this product has no list yet. Give the product the metafield custom.more_colors (a list of products), then pick the other colours on this product. Only you see this note.</p>
               {% endif %}
             {%- when '@app' -%}
               {% render block %}
@@ -837,7 +922,7 @@
                         {% for collection in product.collections %}
                           <a
                             href="{{ collection.url }}"
-                            aria-label="{{- collection.title -}}"
+                            aria-label="{{- collection.title | escape -}}"
                             class="no-underline"
                           >
                             {{- collection.title -}}
@@ -885,28 +970,12 @@
 {% comment %} --- Ported product-info blocks from Lumora --- {% endcomment %}
 
 {%- when 'product_videos' -%}
-{%- assign s = block.settings -%}
-{%- assign vids = '' -%}
-{%- for i in (1..6) -%}
-{%- assign en = 'v' | append: i | append: '_enable' -%}
-{%- if s[en] -%}{%- assign vids = vids | append: i | append: ',' -%}{%- endif -%}
-{%- endfor -%}
-{%- assign vids = vids | split: ',' | compact -%}
-{%- if vids.size > 0 -%}
-
-{{ 'block-pv.css' | asset_url | stylesheet_tag }}
-<style> #PV-{{ block.id }}{ --pv-mt: {{ s.mt_d | default: 16 }}px; --pv-mb: {{ s.mb_d | default: 16 }}px; --pv-pl: {{ s.pl_d | default: 0 }}px; --pv-pr: {{ s.pr_d | default: 0 }}px; --pv-mt-m: {{ s.mt_m | default: 12 }}px; --pv-mb-m: {{ s.mb_m | default: 12 }}px; --pv-pl-m: {{ s.pl_m | default: 0 }}px; --pv-pr-m: {{ s.pr_m | default: 0 }}px; --pv-gap-d: {{ s.gap_d | default: 16 }}px; --pv-gap-m: {{ s.gap_m | default: 12 }}px; --pv-bg: {{ s.bg | default: '#F5EFE8' }}; --pv-radius: {{ s.section_radius | default: 24 }}px; --pv-play-color: {{ s.play_color | default: '#d08b2e' }} !important; --pv-card-radius: {{ s.video_radius | default: 16 }}px; --pv-w: {{ s.video_w | default: 280 }}px; --pv-h: {{ s.video_h | default: 158 }}px; }         .pv-card{ position:relative; flex:0 0 auto; overflow:hidden; border-radius:var(--pv-card-radius); background:#ddd; {% if s.enable_custom_size %} width:var(--pv-w); height:var(--pv-h); {% else %} width:300px; aspect-ratio:16/9; {% endif %} } .pv-thumb{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; } .pv-play{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; transition:opacity .18s ease, visibility .18s ease; opacity:1; visibility:visible; }      .pv-hit{ position:absolute; inset:0; cursor:pointer; z-index:9; }   .pv-modal{ position:relative; max-width:92vw; max-height:92vh; overflow:hidden; border-radius:16px; background:#000; display:block; z-index:2147483646 !important; transform: translateY(6px) scale(.985); opacity:.98; transition: transform .24s ease, opacity .24s ease; }   .pv-close{ position:absolute; top:8px; right:8px; width:36px; height:36px; border:0; border-radius:999px; display:grid; place-items:center; background:rgba(255,255,255,.9); cursor:pointer; z-index:2147483647 !important; transition: opacity .18s ease, transform .18s ease; }   .pv-inline{ position:absolute; inset:0; z-index:2; }   .pv-slider-wrap{ display:none; padding:12px 6px 4px; } @media (min-width:750px){ .pv-slider-wrap{ display:block; } } .pv-slider{ -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:999px; background:#e5e5e5; outline:none; }    </style> <div id="PV-{{ block.id }}" {{ block.shopify_attributes }}> <div class="pv-inner"> <div class="pv-wrap" data-wrap> <div class="pv-row" role="list" data-row> {%- for _i in vids -%} {%- assign i = _i | plus: 0 -%} {%- assign vid_key = 'v' | append: i -%} {%- assign url_key = 'v' | append: i | append: '_url' -%} {%- assign vid_obj = s[vid_key] -%} {%- assign url_val = s[url_key] | strip -%} {%- assign thumb = '' -%} {%- if vid_obj != blank and vid_obj.preview_image -%} {%- assign thumb = vid_obj.preview_image | image_url: width: 900 -%} {%- endif -%} <div class="pv-card" role="listitem" data-item {% if vid_obj and vid_obj.aspect_ratio %}data-aspect="{{ vid_obj.aspect_ratio | times: 1000 | round | divided_by: 1000.0 }}"{% endif %}> {%- if thumb != blank -%} <img class="pv-thumb" src="{{ thumb }}" alt="{{ 'accessibility.video_thumbnail' | t }}" width="{{ vid_obj.preview_image.width | default: 900 }}" height="{{ vid_obj.preview_image.height | default: 506 }}"> {%- else -%} <div class="pv-thumb" style="background:#d7d7d7;"></div> {%- endif -%} <span class="pv-play" aria-hidden="true"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> </span> {%- if vid_obj != blank -%} <template data-hosted> {{ vid_obj | video_tag: autoplay: s.autoplay, controls: true, loop: false, muted: s.autoplay, playsinline: true, preload: 'metadata', image_size: '1440x' }} </template> {%- endif -%} <span class="pv-hit" data-hit {% if url_val != blank %}data-url="{{ url_val | escape }}"{% endif %} {% if vid_obj != blank %}data-type="hosted"{% else %}data-type="external"{% endif %} role="button" tabindex="0" aria-label="{{ 'accessibility.play_video' | t }}"></span> </div> {%- endfor -%} </div> <div class="pv-slider-wrap"> <input class="pv-slider" type="range" min="0" value="0" step="1" data-slider> </div> </div> </div>
-
-{% if s.enable_popup %}
-
-<div class="pv-overlay" data-overlay> <div class="pv-modal" data-modal> <button class="pv-close" type="button" data-close aria-label="{{ 'accessibility.close' | t }}"> <svg viewBox="0 0 24 24"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3 10.6 10.6 16.9 4.3z" fill="#111"/></svg> </button> </div> </div> {% endif %} </div> <script> (function(){ var root = document.getElementById('PV-{{ block.id }}'); if(!root) return; var POPUP = {{ s.enable_popup | json }}; var AUTOPLAY = {{ s.autoplay | json }}; function yt(u){ var m=(u||'').match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{6,})/i); return m?m[1]:null; } function vim(u){ var m=(u||'').match(/vimeo\.com\/(?:video\/)?(\d+)/i); return m?m[1]:null; } function buildIframe(url, auto){ var id = yt(url), src=null; if(id){ src = 'https://www.youtube.com/embed/'+id+'?autoplay='+(auto?1:0)+'&mute='+(auto?1:0)+'&rel=0&playsinline=1'; } if(!src){ var vid = vim(url); if(vid){ src = 'https://player.vimeo.com/video/'+vid+'?autoplay='+(auto?1:0)+'&muted='+(auto?1:0)+'&title=0&byline=0&portrait=0'; } } if(!src) return null; var ifr = document.createElement('iframe'); ifr.src = src; ifr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; ifr.referrerPolicy = 'strict-origin-when-cross-origin'; ifr.setAttribute('allowfullscreen',''); ifr.style.display='block'; ifr.style.width='100%'; ifr.style.height='100%'; return ifr; } function getOverlay(){ return document.querySelector('body > .pv-overlay[data-overlay]') || root.querySelector('.pv-overlay[data-overlay]'); } function getModal(overlay){ return overlay ? overlay.querySelector('[data-modal]') : null; } function bindOverlayOnce(overlay){ if(!overlay || overlay.dataset.bound) return; overlay.addEventListener('click', function(e){ if(e.target === overlay) closePopup(); }); var closeBtn = overlay.querySelector('[data-close]'); closeBtn && closeBtn.addEventListener('click', closePopup); document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closePopup(); }); overlay.dataset.bound = '1'; } function openPopupWith(node, aspect){ var overlay = getOverlay(); if(!overlay) return; var modal = getModal(overlay); if(!modal) return; if(overlay.parentElement !== document.body){ document.body.appendChild(overlay); } bindOverlayOnce(overlay); Array.from(modal.children).forEach(function(ch){ if(ch.matches && ch.matches('[data-close]')) return; if(ch.tagName === 'IFRAME'){ try{ ch.src = ch.src; }catch(e){} } if(ch.tagName === 'VIDEO'){ try{ ch.pause(); }catch(e){} } ch.remove(); }); modal.style.aspectRatio = aspect ? String(aspect) : '16 / 9'; modal.appendChild(node); overlay.classList.add('is-open'); document.documentElement.classList.add('no-scroll'); } function closePopup(){ var overlay = getOverlay(); if(!overlay) return; var modal = getModal(overlay); if(!modal) return; function cleanup(){ Array.from(modal.children).forEach(function(ch){ if(ch.matches && ch.matches('[data-close]')) return; if(ch.tagName === 'IFRAME'){ try{ ch.src = ch.src; }catch(e){} } if(ch.tagName === 'VIDEO'){ try{ ch.pause(); }catch(e){} } ch.remove(); }); document.documentElement.classList.remove('no-scroll'); } overlay.classList.remove('is-open'); var done = false; var tidy = function(){ if(done) return; done = true; cleanup(); }; overlay.addEventListener('transitionend', function(e){ if(e.target === overlay && (e.propertyName === 'opacity' || e.propertyName === 'visibility')) tidy(); }, { once:true }); setTimeout(tidy, 320); } function destroyInline(card){ var container = card.querySelector('.pv-inline'); if(!container) return; var media = container.querySelector('video,iframe'); if(media && media.tagName === 'VIDEO'){ try{ media.pause(); }catch(e){} } container.remove(); var play = card.querySelector('.pv-play'); var thumb = card.querySelector('.pv-thumb'); if(play){ play.classList.remove('is-hidden'); } if(thumb){ thumb.style.visibility = ''; } } function playInline(card){ if(card.querySelector('.pv-inline')) return; var aspect = card.getAttribute('data-aspect') || '16 / 9'; var thumb = card.querySelector('.pv-thumb'); var play = card.querySelector('.pv-play'); if(thumb) thumb.style.visibility = 'hidden'; var holder = document.createElement('div'); holder.className = 'pv-inline'; holder.style.aspectRatio = aspect; var tpl = card.querySelector('template[data-hosted]'); if(tpl){ var frag = document.createElement('div'); frag.innerHTML = tpl.innerHTML.trim(); var vid = frag.querySelector('video'); if(vid){ vid.autoplay = AUTOPLAY; if(AUTOPLAY){ vid.muted = true; } vid.playsInline = true; vid.controls = true; vid.style.display='block'; vid.style.width='100%'; vid.style.height='100%'; holder.appendChild(vid); card.appendChild(holder); function sync(){ if(!vid.paused && !vid.ended){ if(play) play.classList.add('is-hidden'); } else { if(play) play.classList.remove('is-hidden'); } } vid.addEventListener('play', sync); vid.addEventListener('pause', sync); vid.addEventListener('ended', sync); vid.addEventListener('click', function(){ if(vid.paused) vid.play(); else vid.pause(); }); sync(); return; } } var url = card.querySelector('[data-hit]').getAttribute('data-url'); var ifr = buildIframe(url, AUTOPLAY); if(ifr){ holder.appendChild(ifr); card.appendChild(holder); if(play) play.classList.add('is-hidden'); } } function handleCardOpen(card){ root.__pvLast = Date.now(); var aspect = card.getAttribute('data-aspect') || '16 / 9'; if(POPUP){ var tpl = card.querySelector('template[data-hosted]'); if(tpl){ var wrap = document.createElement('div'); wrap.innerHTML = tpl.innerHTML.trim(); var vid = wrap.querySelector('video'); if(vid){ vid.autoplay = AUTOPLAY; if(AUTOPLAY){ vid.muted = true; } vid.playsInline = true; vid.controls = true; vid.style.display='block'; vid.style.width='100%'; vid.style.height='100%'; openPopupWith(vid, aspect); return; } } var hit = card.querySelector('[data-hit]'); var url = hit && hit.getAttribute('data-url'); var ifr = url ? buildIframe(url, AUTOPLAY) : null; if(ifr){ openPopupWith(ifr, aspect); } } else { var inline = card.querySelector('.pv-inline'); if(inline){ var video = inline.querySelector('video'); if(video){ if(video.paused) video.play(); else video.pause(); return; } destroyInline(card); return; } playInline(card); } } var wrap = root.querySelector('[data-wrap]'); var row = root.querySelector('[data-row]'); var slider = root.querySelector('[data-slider]'); if(row){ row.querySelectorAll('[data-item]').forEach(function(card){ card.__pvOpen = function(){ handleCardOpen(card); }; var hit = card.querySelector('[data-hit]'); if(hit){ hit.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); handleCardOpen(card); }, {passive:false}); hit.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); handleCardOpen(card); } }); } card.addEventListener('click', function(e){ if(e.target.closest('.pv-inline')) return; handleCardOpen(card); }); }); function updateSliderLimits(){ if(!slider) return; var max = Math.max(0, row.scrollWidth - row.clientWidth); slider.max = String(max); slider.value = String(row.scrollLeft); } function onRowScroll(){ if(!slider) return; slider.value = String(row.scrollLeft); } function onSliderInput(){ var val = parseFloat(slider.value || '0'); row.scrollTo({ left: val, behavior: 'smooth' }); } row.addEventListener('scroll', onRowScroll, {passive:true}); slider && slider.addEventListener('input', onSliderInput); var ro; if('ResizeObserver' in window){ ro = new ResizeObserver(function(){ updateSliderLimits(); }); ro.observe(row); } window.addEventListener('resize', updateSliderLimits); updateSliderLimits(); var isDown=false, startX=0, startScroll=0; row.addEventListener('mousedown', function(e){ isDown=true; startX=e.pageX; startScroll=row.scrollLeft; row.style.cursor='grabbing'; }); window.addEventListener('mousemove', function(e){ if(!isDown) return; var dx=e.pageX-startX; row.scrollLeft=startScroll-dx; }); window.addEventListener('mouseup', function(){ if(!isDown) return; isDown=false; row.style.cursor=''; }); row.addEventListener('touchstart', function(e){ if(!e.touches||!e.touches[0]) return; isDown=true; startX=e.touches[0].pageX; startScroll=row.scrollLeft; }, {passive:true}); row.addEventListener('touchmove', function(e){ if(!isDown||!e.touches||!e.touches[0]) return; var dx=e.touches[0].pageX-startX; row.scrollLeft=startScroll-dx; }, {passive:true}); row.addEventListener('touchend', function(){ isDown=false; }, {passive:true}); row.addEventListener('touchcancel',function(){ isDown=false; }, {passive:true}); } })(); </script>
-
-{%- elsif request.design_mode -%}
-  <p class="pib-note" {{ block.shopify_attributes }}>Product videos: add a video file or a YouTube/Vimeo link.</p>
-{%- endif -%}
+{% render 'pib-videos', block: block, product: product %}
 
 {%- when 'lod_rating_badge' -%}
 {%- assign bs = block.settings -%}
+{%- assign lr_label = bs.label_text -%}
+{%- if request.design_mode and lr_label == blank -%}{%- assign lr_label = '<strong>4.9</strong> from 2,000+ reviews' -%}{%- endif -%}
 
 
 {%- assign rating_times = bs.rating | times: 10 -%}
@@ -988,11 +1057,11 @@ margin-top: {{ bs.section_mt_d }}px !important;
       {%- endfor -%}
     </div>
     {%- endif -%}
-    {%- if bs.label_text != blank -%}<p class="lod-rating__text">{{ bs.label_text }}</p>{%- endif -%}
+    {%- if lr_label != blank -%}<p class="lod-rating__text">{{ lr_label }}</p>{%- endif -%}
   </div>
 {%- endcapture -%}
 
-<div id="LodRatingBadge-{{ block.id }}"{% if bs.label_text == blank %}{% unless bs.rating > 0 or request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}>
+<div id="LodRatingBadge-{{ block.id }}"{% if lr_label == blank %}{% unless bs.rating > 0 or request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}>
   {%- if bs.enable_link and bs.link_url != blank -%}
     <a href="{{ bs.link_url }}" style="text-decoration:none!important;color:inherit!important;display:inline-block!important;">{{ _badge }}</a>
   {%- else -%}
@@ -1000,18 +1069,71 @@ margin-top: {{ bs.section_mt_d }}px !important;
   {%- endif -%}
 </div>
 
-<script>
-
-(function(){
-  var root=document.getElementById('LodRatingBadge-{{ block.id }}'); if(!root) return;
-  var wrap=root.querySelector('.lod-rating__wrap'); if(!wrap) return;
-  var href=wrap.getAttribute('data-lod-link');
-  if(href){ wrap.addEventListener('click', function(){ window.location.href = href; }); }
-})();
-</script>
+<script src="{{ 'pib-rating-badge.js' | asset_url }}" defer="defer" data-bid="{{ block.id }}"></script>
 
 {%- when 'lod_donation_badge' -%}
 {%- assign bs = block.settings -%}
+{%- assign db_text_d = bs.badge_text_d -%}
+{%- assign db_text_m = bs.badge_text_m -%}
+{%- if request.design_mode and db_text_d == blank and db_text_m == blank -%}{%- assign db_text_d = 'We donate <strong>1% of every order</strong> to environmental causes' -%}{%- assign db_text_m = '<strong>1% of every order</strong> goes to charity' -%}{%- endif -%}
+
+{%- liquid
+  comment
+    Ready-made badges: each sets the icon, colours and (unless "own text" is on) the text.
+  endcomment
+  assign db_preset = bs.preset | default: 'custom'
+  assign db_bg = bs.badge_bg
+  assign db_fg = bs.text_color
+  assign db_bd = bs.border_color
+  assign db_ic = bs.icon_color
+  assign db_icon = ''
+  assign db_p_text = ''
+  case db_preset
+    when 'eco'
+      assign db_icon = 'leaf'
+      assign db_bg = '#E6F7EA'
+      assign db_fg = '#0F3B2E'
+      assign db_bd = '#CFEBD8'
+      assign db_p_text = 'products.info_badge.eco_html' | t
+    when 'made_to_order'
+      assign db_icon = 'clock'
+      assign db_bg = '#FBF3E4'
+      assign db_fg = '#5A3E0B'
+      assign db_bd = '#F0DFBF'
+      assign db_p_text = 'products.info_badge.made_to_order_html' | t
+    when 'warranty'
+      assign db_icon = 'shield_check'
+      assign db_bg = '#E8F1FD'
+      assign db_fg = '#0B3A75'
+      assign db_bd = '#CADDF8'
+      assign db_p_text = 'products.info_badge.warranty_html' | t
+    when 'secure'
+      assign db_icon = 'lock'
+      assign db_bg = '#F1F3F5'
+      assign db_fg = '#1F2933'
+      assign db_bd = '#DDE2E7'
+      assign db_p_text = 'products.info_badge.secure_html' | t
+    when 'small_batch'
+      assign db_icon = 'award'
+      assign db_bg = '#FCEBEC'
+      assign db_fg = '#6B1420'
+      assign db_bd = '#F5D0D4'
+      assign db_p_text = 'products.info_badge.small_batch_html' | t
+    when 'support'
+      assign db_icon = 'phone'
+      assign db_bg = '#F0ECFD'
+      assign db_fg = '#35207A'
+      assign db_bd = '#DAD1F8'
+      assign db_p_text = 'products.info_badge.support_html' | t
+  endcase
+  if db_icon != ''
+    assign db_ic = db_fg
+    unless bs.preset_own_text
+      assign db_text_d = db_p_text
+      assign db_text_m = db_p_text
+    endunless
+  endif
+-%}
 
 {% style %}
 #DonationBadge-{{ block.id }}{
@@ -1029,9 +1151,9 @@ margin-top: {{ bs.section_mt_d }}px !important;
   display: flex !important;
   align-items: center !important;
   gap: {{ bs.icon_gap }}px !important; 
-  background: {{ bs.badge_bg }} !important;
-  color: {{ bs.text_color }} !important; 
-  border: {{ bs.border_weight }}px solid {{ bs.border_color }} !important;
+  background: {{ db_bg }} !important;
+  color: {{ db_fg }} !important; 
+  border: {{ bs.border_weight }}px solid {{ db_bd }} !important;
   border-radius: 12px !important;
   padding: {{ bs.pad_top_d }}px {{ bs.badge_pr_d }}px {{ bs.pad_bottom_d }}px {{ bs.badge_pl_d }}px !important; /* desktop badge padding */
   line-height: 1.4 !important;
@@ -1046,7 +1168,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
   place-items: center !important;
   width: {{ bs.icon_size_d }}px !important;
   height: {{ bs.icon_size_d }}px !important;
-  color: {{ bs.icon_color }} !important; 
+  color: {{ db_ic }} !important; 
 }
 
 #DonationBadge-{{ block.id }} .lod-badge__icon svg{
@@ -1068,7 +1190,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
 
 #DonationBadge-{{ block.id }} .lod-badge__text{
   font-size: {{ bs.text_size_d }}px !important; 
-  color: {{ bs.text_color }} !important;
+  color: {{ db_fg }} !important;
   margin: 0 !important;
 }
 
@@ -1103,13 +1225,17 @@ margin-top: {{ bs.section_mt_d }}px !important;
   #DonationBadge-{{ block.id }} .lod-badge__text--d{ display:none !important; }
   #DonationBadge-{{ block.id }} .lod-badge__text--m{ display:inline !important; }
 }
+#DonationBadge-{{ block.id }} .lod-badge__icon--line svg{ fill: none !important; }
+{% if db_icon != '' %}#DonationBadge-{{ block.id }} .lod-badge__text strong{ color: inherit !important; }{% endif %}
 {% endstyle %}
 
-<div id="DonationBadge-{{ block.id }}"{% if bs.badge_text_d == blank and bs.badge_text_m == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}>
+<div id="DonationBadge-{{ block.id }}"{% if db_text_d == blank and db_text_m == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}>
   <div class="lod-badge__wrap">
     <div class="lod-badge">
-      <div class="lod-badge__icon" aria-hidden="true">
-        {%- if bs.use_image and bs.icon_image != blank -%}
+      <div class="lod-badge__icon{% if db_icon != '' %} lod-badge__icon--line{% endif %}" aria-hidden="true">
+        {%- if db_icon != '' -%}
+          {%- render 'guarantee-icon', icon: db_icon, stroke: 1.6 -%}
+        {%- elsif bs.use_image and bs.icon_image != blank -%}
           {{ bs.icon_image | image_url: width: bs.image_size_d | image_tag: loading: 'lazy', class: 'lod-badge__img', alt: '' }}
         {%- else -%}
           {%- if bs.icon_svg != blank -%}
@@ -1130,8 +1256,8 @@ margin-top: {{ bs.section_mt_d }}px !important;
       </div>
 
    
-      {%- if bs.badge_text_d != blank -%}<p class="lod-badge__text lod-badge__text--d">{{ bs.badge_text_d }}</p>{%- endif -%}
-      {%- if bs.badge_text_m != blank -%}<p class="lod-badge__text lod-badge__text--m">{{ bs.badge_text_m }}</p>{%- endif -%}
+      {%- if db_text_d != blank -%}<p class="lod-badge__text lod-badge__text--d">{{ db_text_d }}</p>{%- endif -%}
+      {%- if db_text_m != blank -%}<p class="lod-badge__text lod-badge__text--m">{{ db_text_m }}</p>{%- endif -%}
     </div>
   </div>
 </div>
@@ -1158,7 +1284,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
 {%- assign selected_products = selected_products | split: ',' | compact -%}
 
 {%- if selected_products.size == 0 -%}
-  {%- render 'editor-block-preview', block: block, title: 'Pair With Upsell', message: 'Pick up to five products in this block to show them with an Add button.', commerce: true -%}
+  {%- render 'editor-block-preview', block: block, type: block.type, title: 'Pair With Upsell', message: 'Pick up to five products in this block to show them with an Add button.', commerce: true -%}
 {%- endif -%}
 {%- if selected_products.size > 0 -%}
 {{ 'block-pairwith.css' | asset_url | stylesheet_tag }}
@@ -1255,7 +1381,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
               {%- assign featured = product_ref.featured_image -%}
               {%- assign pw_v0 = product_ref.selected_or_first_available_variant -%}
               <div class="pw-card" data-product-id="{{ product_ref.id }}" data-variant-id="{{ pw_v0.id }}">
-                {% if s.purchase_action == 'main' or s.purchase_action == 'both' %}<label class="pw-main-pick"><input type="checkbox" data-pw-picked{% if s.main_preselect %} checked{% endif %}{% unless pw_v0.available %} disabled{% endunless %}>{{ s.main_selection_label | default: 'Include' | escape }} {{ product_ref.title | escape }}</label>{% endif %}
+                {% if s.purchase_action == 'main' or s.purchase_action == 'both' %}<label class="pw-main-pick"><input type="checkbox" data-pw-picked{% if s.main_preselect %} checked{% endif %}{% unless pw_v0.available %} disabled{% endunless %}>{% assign _mt_t2 = 'general.ui.include' | t %}{{ s.main_selection_label | default: _mt_t2 | escape }} {{ product_ref.title | escape }}</label>{% endif %}
                 <div class="pw-top">
                   {%- if featured -%}
                     <img class="pw-img" src="{{ featured | image_url: width: 300 }}" alt="{{ featured.alt | default: product_ref.title | escape }}" width="{{ s.image_size | default: 88 }}" height="{{ s.image_size | default: 88 }}" loading="lazy" decoding="async">
@@ -1308,40 +1434,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
   </div>
 </pair-with>
 
-<script>
-(function(){
-  var root  = document.getElementById('PairWith-{{ block.id }}');
-  if(!root) return;
-
-  /* Prices, options and adding: shopify/assets/product-offers.js (pair-with). */
-  {% if s.layout == 'slider' %}
-
-  var track = document.getElementById('pw-track-{{ block.id }}');
-  var prev  = root.querySelector('[data-prev]');
-  var next  = root.querySelector('[data-next]');
-  if(track && prev && next){
-    function itemWidth(){
-      var first = track.querySelector('.pw-card'); var gap = parseInt(getComputedStyle(track).gap || '0',10);
-      return first ? first.getBoundingClientRect().width + gap : 0;
-    }
-    prev.addEventListener('click', function(){ track.scrollBy({left:-itemWidth(), behavior:'smooth'}); });
-    next.addEventListener('click', function(){ track.scrollBy({left: itemWidth(), behavior:'smooth'}); });
-  }
-
-
-  (function(){
-    var wrap = root.querySelector('[data-fade-wrap]'); if(!wrap) return;
-    function parseRGB(str){ var m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i); if(!m) return [255,255,255]; return [parseInt(m[1],10), parseInt(m[2],10), parseInt(m[3],10)]; }
-    function luminance(r,g,b){ r/=255; g/=255; b/=255; return 0.2126*r + 0.7152*g + 0.0722*b; }
-    var bg = getComputedStyle(root).backgroundColor; if(!bg || bg==='rgba(0, 0, 0, 0)' || bg==='transparent'){ bg = getComputedStyle(document.body).backgroundColor; }
-    var rgb = parseRGB(bg); var L = luminance(rgb[0], rgb[1], rgb[2]);
-    wrap.classList.remove('fade-white','fade-black');
-    if(L >= 0.92){ wrap.classList.add('fade-white'); }
-    else if(L <= 0.08){ wrap.classList.add('fade-black'); }
-  })();
-  {% endif %}
-})();
-</script>
+<script src="{{ 'pib-pair-with.js' | asset_url }}" defer="defer" data-bid="{{ block.id }}" data-slider="{% if s.layout == 'slider' %}true{% else %}false{% endif %}"></script>
 
 
 {%- endif -%}
@@ -1362,6 +1455,15 @@ margin-top: {{ bs.section_mt_d }}px !important;
   {%- endif -%}
 {%- endfor -%}
 
+{%- comment -%} Theme editor only: with every testimonial empty, sample reviews stand in. {%- endcomment -%}
+{%- assign tm_sample = false -%}
+{%- if request.design_mode and has_testimonial_content == false -%}
+  {%- assign tm_sample = true -%}
+  {%- assign has_testimonial_content = true -%}
+{%- endif -%}
+{%- assign tm_titles = 'Impressed right away|Will order again|Great value|Highly recommended|Exactly what I wanted' | split: '|' -%}
+{%- assign tm_texts = 'The quality is even better than I expected. It arrived quickly and was very well packed.|I have tried a lot of similar products and this is the one I keep coming back to.|Works exactly as described. Customer service answered my question within hours.|Fast shipping and excellent quality. I have already recommended it to friends.|Matches the description perfectly and looks even better in person.' | split: '|' -%}
+{%- assign tm_authors = 'Emma R.|Daniel K.|Sofia M.|James P.|Olivia T.' | split: '|' -%}
 {%- if _has_any -%}
 {% style %}
 .lod-testimonial-section-{{ block.id }}{
@@ -1551,6 +1653,15 @@ margin-top: {{ bs.section_mt_d }}px !important;
           {%- assign key_text   = 't' | append: idx | append: '_text'   -%}
           {%- assign key_author = 't' | append: idx | append: '_author' -%}
           {%- assign key_rating = 't' | append: idx | append: '_rating' -%}
+          {%- assign tm_title = bs[key_title] -%}
+          {%- assign tm_text = bs[key_text] -%}
+          {%- assign tm_author = bs[key_author] -%}
+          {%- if tm_sample -%}
+            {%- assign tm_i = idx | plus: 0 | minus: 1 -%}
+            {%- assign tm_title = tm_titles[tm_i] -%}
+            {%- assign tm_text = tm_texts[tm_i] -%}
+            {%- assign tm_author = tm_authors[tm_i] -%}
+          {%- endif -%}
 
           {%- assign rating_int = bs[key_rating] | default: 5 | plus: 0 -%}
           {%- if rating_int < 2 -%}{%- assign rating_int = 2 -%}{%- endif -%}
@@ -1578,12 +1689,12 @@ margin-top: {{ bs.section_mt_d }}px !important;
 
             <div class="lod-testimonial-content-{{ block.id }}">
               {% unless has_testimonial_content %}<span class="mt-testimonial-sample" aria-hidden="true">“<span></span><span></span><span></span></span>{% endunless %}
-              <div class="lod-testimonial-title-{{ block.id }}">{{ bs[key_title] }}</div>
-              <div class="lod-testimonial-text-{{ block.id }}">{{ bs[key_text] }}</div>
+              <div class="lod-testimonial-title-{{ block.id }}">{{ tm_title }}</div>
+              <div class="lod-testimonial-text-{{ block.id }}">{{ tm_text }}</div>
             </div>
 
             <div class="lod-testimonial-author-wrapper-{{ block.id }}" style="display:flex!important;align-items:baseline!important;gap:10px!important;">
-              <div class="lod-testimonial-author-{{ block.id }}">{{ bs[key_author] }}</div>
+              <div class="lod-testimonial-author-{{ block.id }}">{{ tm_author }}</div>
               <div class="lod-testimonial-verified-{{ block.id }}"><span>{{ bs.verified_text }}</span></div>
             </div>
           </div>
@@ -1629,7 +1740,9 @@ margin-top: {{ bs.section_mt_d }}px !important;
 {%- endif -%}
 
 
-{%- assign line = s.text_template -%}
+{%- assign spn_template = s.text_template -%}
+{%- if request.design_mode and spn_template == blank -%}{%- assign spn_template = 'High demand: selling fast, order soon' -%}{%- endif -%}
+{%- assign line = spn_template -%}
 {%- if auto_enabled -%}
   {%- assign line = line | replace: '{{qty}}', init_qty -%}
 {%- endif -%}
@@ -1641,7 +1754,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
   {%- endfor -%}
 }{%- endcapture -%}
 
-<div id="SPN-{{ block.id }}" class="spn"{% if s.text_template == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}
+<div id="SPN-{{ block.id }}" class="spn"{% if spn_template == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}
      style="
       /* colors & pulse */
       --spn-color: {{ s.dot_color | default: '#F3B233' }} !important;
@@ -1667,7 +1780,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
   <div class="spn__wrap" role="status" aria-live="polite">
     <span class="spn__dot" aria-hidden="true"><i></i></span>
     <span class="spn__text"
-          data-template="{{ s.text_template | escape }}"
+          data-template="{{ spn_template | escape }}"
           data-auto="{{ auto_enabled }}"
           data-source="{{ auto_source }}"
           data-fixedqty="{% if auto_enabled and auto_source == 'specific' %}{{ init_qty | default: 0 }}{% else %}{% endif %}">{{ line }}</span>
@@ -1699,66 +1812,12 @@ margin-top: {{ bs.section_mt_d }}px !important;
   }
 </style>
 
-<script>
-(function(){
-  const root  = document.getElementById('SPN-{{ block.id }}');
-  if(!root) return;
-
-  const text  = root.querySelector('.spn__text');
-  const cfgEl = document.getElementById('SPNMap-{{ block.id }}');
-  const cfg = cfgEl ? JSON.parse(cfgEl.textContent) : {auto:false, source:'manual', qtyMap:{}};
-
-  function render(qty){
-    const tpl = text.dataset.template || '';
-    const auto = text.dataset.auto === 'true';
-    if (!auto){
-     
-      text.textContent = tpl;
-      return;
-    }
- 
-    text.textContent = tpl.replace('{{qty}}', qty ?? 0);
-  }
-
-  function updateFromCurrentVariant(variantId){
-    const q = (cfg.qtyMap && typeof cfg.qtyMap[variantId] !== 'undefined') ? cfg.qtyMap[variantId] : 0;
-    render(q);
-  }
-
-
-  if (cfg.auto){
-    if (cfg.source === 'specific'){
-      const fixed = parseInt(text.dataset.fixedqty || '0', 10);
-      render(isNaN(fixed) ? 0 : fixed);
-    } else {
-      updateFromCurrentVariant(parseInt(cfg.currentVariantId || 0, 10));
-    }
-  } else {
-    render(); 
-  }
-
-
-  if (cfg.auto && cfg.source === 'current'){
-
-    document.addEventListener('variant:change', function(e){
-      const v = e.detail && (e.detail.variant || e.detail);
-      if (!v || !v.id) return;
-      updateFromCurrentVariant(v.id);
-    });
-
-    const select = document.querySelector('form[action*="/cart/add"] select[name="id"]');
-    if (select){
-      select.addEventListener('change', function(){
-        const vid = parseInt(this.value, 10);
-        if (!isNaN(vid)) updateFromCurrentVariant(vid);
-      });
-    }
-  }
-})();
-</script>
+<script src="{{ 'pib-sold-now.js' | asset_url }}" defer="defer" data-bid="{{ block.id }}"></script>
 
 {%- when 'social_proof_inline' -%}
 {%- assign s = block.settings -%}
+{%- assign sp_label = s.label_text -%}
+{%- if request.design_mode and sp_label == blank -%}{%- assign sp_label = 'Loved by <strong>10,000+</strong> customers' -%}{%- endif -%}
 
 {%- assign r_times = s.rating | times: 10 -%}
 {%- assign r_round = r_times | round -%}
@@ -1874,7 +1933,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
 
 {%- assign ph_url = 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201600%201000%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F1F5F9%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23E2E8F0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20fill%3D%22url(%23g)%22%20width%3D%221600%22%20height%3D%221000%22/%3E%3Ccircle%20cx%3D%22800%22%20cy%3D%22500%22%20r%3D%22120%22%20fill%3D%22%23CBD5E1%22%20opacity%3D%220.6%22/%3E%3C/svg%3E' -%}
 
-<div id="SP-{{ block.id }}"{% if s.label_text == blank %}{% unless s.show_stars and s.rating > 0 %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endunless %}{% endif %} {{ block.shopify_attributes }}>
+<div id="SP-{{ block.id }}"{% if sp_label == blank %}{% unless s.show_stars and s.rating > 0 %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endunless %}{% endif %} {{ block.shopify_attributes }}>
   <div class="sp-wrap">
     {%- if s.show_avatars -%}
       <div class="sp-avatars" aria-hidden="true">
@@ -1917,7 +1976,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
       </div>
     {%- endif -%}
 
-    {%- if s.label_text != blank -%}<p class="sp-text">{{ s.label_text }}</p>{%- endif -%}
+    {%- if sp_label != blank -%}<p class="sp-text">{{ sp_label }}</p>{%- endif -%}
 
     {%- if s.show_stars and s.rating > 0 -%}
       <span class="sp-stars" aria-hidden="true">
@@ -2014,11 +2073,11 @@ margin-top: {{ bs.section_mt_d }}px !important;
 
   <div class="pa__card" data-card>
     <label class="pa__left">
-      <input type="checkbox" class="pa__chk" data-addon-check aria-label="{{ 'accessibility.ui.add' | t }} {{ addon.title | default: fb_accessibility_product_label }}">
+      <input type="checkbox" class="pa__chk" data-addon-check aria-label="Add {{ addon.title | default: fb_accessibility_product_label | escape }}"{% unless addon.available %} disabled{% endunless %}>
       <span class="pa__box" aria-hidden="true"></span>
       <span class="pa__texts">
         <span class="pa__title">
-          <strong class="pa__add">{{ 'accessibility.ui.add' | t }}</strong>
+          <strong class="pa__add">{% if addon.available %}{% assign _mt_t3 = 'accessibility.add' | t %}{{ 'accessibility.add' | t | default: _mt_t3 }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</strong>
           <span class="pa__name">{{ addon.title }}</span>
 
           {%- if as.show_verified -%}
@@ -2067,88 +2126,21 @@ margin-top: {{ bs.section_mt_d }}px !important;
       </select>
     </div>
   {%- endif -%}
+  <p class="pa__message po-message" data-tone="error" role="alert" data-addon-message hidden></p>
+  {%- if request.design_mode -%}
+    {%- if addon.id == product.id -%}<p class="po-setup-note" role="note">The add-on is this product. Pick a different product. (Only you see this note, in the theme editor.)</p>
+    {%- elsif addon.available == false -%}<p class="po-setup-note" role="note">{{ addon.title | escape }} is sold out, so shoppers cannot tick it. (Only you see this note, in the theme editor.)</p>{%- endif -%}
+  {%- endif -%}
 </div>
 
 {{ 'block-pa.css' | asset_url | stylesheet_tag }}
+{{ 'product-offers.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-offers.js' | asset_url }}" defer="defer"></script>
 
-<script>
-(function(){
-  const root = document.getElementById('PA-{{ block.id }}');
-  if(!root) return;
-
-  /* Ticking adds the add-on to the cart, unticking takes it out, and a new
-     option swaps the line. Variant ids stay strings (Storelib ids are not
-     numbers). The tick alone adds it, so the product form does not add it
-     a second time. */
-  const checkbox = root.querySelector('[data-addon-check]');
-  const card     = root.querySelector('[data-card]');
-  const selectEl = root.querySelector('[data-variant]');
-  const variantId  = {{ display_variant.id | json }};
-  let addedId = null;
-
-  function getVariantId(){
-    if (selectEl && selectEl.value) return String(selectEl.value);
-    return variantId == null ? null : String(variantId);
-  }
-
-  async function ajax(url, payload){
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json().catch(()=> ({}));
-    if (!res.ok) throw new Error((data && (data.description || data.message)) || 'HTTP ' + res.status);
-    return data;
-  }
-
-  function refreshed(){
-    dispatchEvent(new CustomEvent('cart:refresh', {bubbles:true}));
-    document.dispatchEvent(new CustomEvent('cart:updated', {detail: {source: 'product-addon'}}));
-  }
-
-  async function addAddon(){
-    const vid = getVariantId();
-    if(!vid) return;
-    card.classList.add('is-active');
-    checkbox.setAttribute('aria-busy','true');
-    try {
-      await ajax('/cart/add.js', { items: [{ id: vid, quantity: 1, properties: { _sl_offer: 'addon', _sl_block: {{ block.id | json }}, _sl_source: {{ product.id | json }} } }] });
-      addedId = vid;
-    } catch (_) { checkbox.checked = false; card.classList.remove('is-active'); }
-    checkbox.removeAttribute('aria-busy');
-    refreshed();
-  }
-
-  async function removeAddon(){
-    const vid = addedId || getVariantId();
-    if(!vid) return;
-    card.classList.remove('is-active');
-    checkbox.setAttribute('aria-busy','true');
-    try { await ajax('/cart/change.js', { id: vid, quantity: 0 }); addedId = null; } catch (_) {}
-    checkbox.removeAttribute('aria-busy');
-    refreshed();
-  }
-
-  async function onVariantChange(){
-    if(!checkbox.checked) return;
-    await removeAddon();
-    await addAddon();
-  }
-
-  checkbox.addEventListener('change', (e)=>{
-    if(e.target.checked){ addAddon(); }
-    else { removeAddon(); }
-  });
-
-  if(selectEl){
-    selectEl.addEventListener('change', onVariantChange);
-  }
-})();
-</script>
+<script src="{{ 'pib-addon.js' | asset_url }}" defer="defer" data-bid="{{ block.id }}" data-variant="{{ display_variant.id }}" data-pid="{{ product.id }}"></script>
 
 {%- else -%}
-  {%- render 'editor-block-preview', block: block, title: 'Product Add-On', message: 'Pick a product in this block to offer it as an add-on.', commerce: true -%}
+  {%- render 'editor-block-preview', block: block, type: block.type, title: 'Product Add-On', message: 'Pick a product in this block to offer it as an add-on.', commerce: true -%}
 {%- endif -%}
 
 {%- when 'size_guide' -%}
@@ -2223,13 +2215,16 @@ margin-top: {{ bs.section_mt_d }}px !important;
           {%- endif -%}
         </div>
         <div class="it-text">
-          <span class="it-lead">{{ bs.row1_lead | default: 'Product details' }}</span>
+          <span class="it-lead">{% assign _mt_t4 = 'general.ui.product_details' | t %}{{ bs.row1_lead | default: _mt_t4 }}</span>
           <span class="it-strong it-strong-1">{{ bs.row1_strong }}</span>
         </div>
       </div>
       {%- endif -%}
 
-      {%- if bs.row2_enable -%}
+      {%- comment -%} Row 2 needs its code; the editor shows a sample code until one is entered. {%- endcomment -%}
+      {%- assign it_code = bs.row2_code | strip -%}
+      {%- if request.design_mode and it_code == blank -%}{%- assign it_code = 'YOURCODE' -%}{%- endif -%}
+      {%- if bs.row2_enable and it_code != blank -%}
       <div class="it-row it-row-2" role="listitem">
         <div class="it-icon" aria-hidden="true">
           {%- if bs.row2_custom_icon and bs.row2_svg != blank -%}
@@ -2246,7 +2241,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
         </div>
         <div class="it-text">
           <span class="it-lead">{{ bs.row2_lead | default: fb_accessibility_use_code }}</span>
-          <span class="it-strong it-strong-2">“{{ bs.row2_code }}”</span>
+          <span class="it-strong it-strong-2">“{{ it_code }}”</span>
           <span class="it-tail">{{ bs.row2_tail }}</span>
         </div>
       </div>
@@ -2286,6 +2281,15 @@ margin-top: {{ bs.section_mt_d }}px !important;
 {%- assign bs = block.settings -%}
 {%- capture badge_end -%}{%- render 'countdown-schedule', controls: bs -%}{%- endcapture -%}
 {%- assign badge_end = badge_end | strip -%}
+{%- comment -%} Theme editor only: with no end date yet, the timer previews a countdown three days ahead, with a note. Visitors never see an invented deadline. {%- endcomment -%}
+{%- assign cd_preview = false -%}
+{%- if request.design_mode and badge_end == blank -%}
+  {%- assign cd_preview = true -%}
+  {%- assign cd_z = 'now' | date: '%z' -%}
+  {%- assign cd_zm = cd_z | slice: 3, 2 -%}
+  {%- assign cd_zone = cd_z | slice: 0, 3 | append: ':' | append: cd_zm -%}
+  {%- assign badge_end = 'now' | date: '%s' | plus: 259200 | date: '%Y-%m-%dT%H:%M:%S' | append: cd_zone -%}
+{%- endif -%}
 {%- assign cd_hours = bs.restart_hours | times: 3600 -%}
 {%- assign cd_minutes = bs.restart_minutes | times: 60 -%}
 {%- assign cd_restart = bs.restart_days | times: 86400 | plus: cd_hours | plus: cd_minutes | plus: bs.restart_seconds -%}
@@ -2367,7 +2371,8 @@ margin-top: {{ bs.section_mt_d }}px !important;
 
     <div class="cd-ended" hidden>{{ bs.ended_text }}</div>
   </div>
-<p data-countdown-status>{{ bs.invalid_date_label | default: 'Choose a valid end date and time.' | escape }}</p>
+{%- if cd_preview -%}<p class="mt-countdown-preview-note" style="margin:6px 0 0;font-size:12px;opacity:.7;">Preview: set an end date in this block to show the countdown in your store.</p>{%- endif -%}
+<p data-countdown-status>{% assign _mt_t5 = 'general.ui.invalid_end_date' | t %}{{ bs.invalid_date_label | default: _mt_t5 | escape }}</p>
 </product-countdown-badge>
 
 {{ 'block-countdownbadge.css' | asset_url | stylesheet_tag }}
@@ -2439,6 +2444,16 @@ Pick the source:
 {%- elsif pd_custom != blank -%}
   {%- comment -%} No product description: the custom text fills in. {%- endcomment -%}
   {%- assign pd_source = bs.custom_description -%}
+{%- endif -%}
+{%- comment -%}
+  Add block preview: Shopify draws the block with no description to hand, so it would
+  come out empty ("No preview available"). The preview shows sample copy instead.
+{%- endcomment -%}
+{%- if request.visual_preview_mode -%}
+  {%- assign pd_try = pd_source | strip_html | strip -%}
+  {%- if pd_try == '' -%}
+    {%- capture pd_source -%}<p>Made from carefully chosen materials and finished by hand, it's built to look good and last for years.</p><ul><li>Soft, breathable and easy to care for</li><li>Designed to fit the way you live</li><li>Backed by our 30-day guarantee</li></ul>{%- endcapture -%}
+  {%- endif -%}
 {%- endif -%}
 
 {%- assign pd_plain = pd_source | strip_html | strip -%}
@@ -2835,6 +2850,20 @@ Pick the source:
   "
 >
   <div class="hb__inner">
+    {%- liquid
+      comment
+        Theme editor only: with all three items empty, sample benefits stand in.
+      endcomment
+      assign hb_sample = false
+      if request.design_mode
+        assign hb_fill = bs.item1_title | append: bs.item1_subtitle | append: bs.item1_svg | append: bs.item2_title | append: bs.item2_subtitle | append: bs.item2_svg | append: bs.item3_title | append: bs.item3_subtitle | append: bs.item3_svg | strip
+        if hb_fill == blank and bs.item1_image == blank and bs.item2_image == blank and bs.item3_image == blank
+          assign hb_sample = true
+        endif
+      endif
+      assign hb_sample_t = 'Free Shipping|Easy Returns|Secure Payment' | split: '|'
+      assign hb_sample_s = 'On every order|30-day returns|Secure checkout' | split: '|'
+    -%}
     <ul class="hb__row" role="list">
       {%- assign idxs = '1,2,3' | split: ',' -%}
       {%- for i in idxs -%}
@@ -2853,6 +2882,7 @@ Pick the source:
         {%- assign title = bs[t_key] -%}
         {%- assign sub = bs[s_key] -%}
         {%- assign icon_color_override = bs[ic_key] -%}
+        {%- if hb_sample -%}{%- assign title = hb_sample_t[forloop.index0] -%}{%- assign sub = hb_sample_s[forloop.index0] -%}{%- endif -%}
 
         {%- if title != blank or sub != blank or svg != blank or img != blank -%}
         <li class="hb__item{{ boxed_class }}">
@@ -2864,11 +2894,17 @@ Pick the source:
             {%- else -%}
               <span class="hb__svg">
                 {%- if svg != blank -%}{{ svg }}{%- else -%}
-                  <!-- default small card icon -->
+                  {%- comment -%} Default icons: a truck, a return arrow, a card. {%- endcomment -%}
+                  {%- if i == '1' -%}
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect x="2.5" y="7" width="11" height="9" rx="1.5" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M13.5 10.5h4.2c.4 0 .7.18.93.49l2.3 3.05c.18.24.27.53.27.83V15.5a1 1 0 0 1-1 1h-1.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="17.25" r="1.75" stroke="currentColor" stroke-width="1.75"/><circle cx="17.5" cy="17.25" r="1.75" stroke="currentColor" stroke-width="1.75"/></svg>
+                  {%- elsif i == '2' -%}
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><path d="M4 9h11a5 5 0 0 1 0 10H9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 5 4 9l4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  {%- else -%}
                   <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
                     <rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.75"/>
                     <path d="M3 10H21" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
                   </svg>
+                  {%- endif -%}
                 {%- endif -%}
               </span>
             {%- endif -%}
@@ -3004,6 +3040,19 @@ Pick the source:
     }
   </style>
   <div class="vb__inner" style="max-width:var(--vb-maxw);padding-left:var(--vb-pl);padding-right:var(--vb-pr);">
+    {%- liquid
+      comment
+        Theme editor only: with all three items empty, sample benefits stand in.
+      endcomment
+      assign vb_sample = false
+      if request.design_mode
+        assign vb_fill = bs.item1_title | append: bs.item1_svg | append: bs.item2_title | append: bs.item2_svg | append: bs.item3_title | append: bs.item3_svg | strip
+        if vb_fill == blank and bs.item1_image == blank and bs.item2_image == blank and bs.item3_image == blank
+          assign vb_sample = true
+        endif
+      endif
+      assign vb_sample_t = 'Natural ingredients|Visible results|Quality guaranteed' | split: '|'
+    -%}
     <ul class="vb__list" role="list" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--vb-space);">
       {%- assign idxs = '1,2,3' | split: ',' -%}
       {%- for i in idxs -%}
@@ -3014,6 +3063,7 @@ Pick the source:
         {%- capture img_key -%}item{{ i }}_image{%- endcapture -%}
 
         {%- assign item_title = bs[t_key] -%}
+        {%- if vb_sample -%}{%- assign item_title = vb_sample_t[forloop.index0] -%}{%- endif -%}
         {%- assign use_img = bs[useimg_key] -%}
         {%- assign item_img = bs[img_key] -%}
         {%- assign item_svg = bs[svg_key] -%}
@@ -3158,7 +3208,7 @@ Pick the source:
     {%- if bs.enable_left_icon -%}
       <span class="mt-acc__icon mcr__icon" aria-hidden="true"><span class="mcr__icon-inner">{{- icon_svg -}}</span></span>
     {%- endif -%}
-    <h3 class="mt-acc__title mcr__title">{{- bs.heading -}}</h3>
+    <h3 class="mt-acc__title mcr__title">{%- if bs.heading != blank -%}{{- bs.heading -}}{%- elsif request.design_mode -%}Materials{%- endif -%}</h3>
     <svg class="mt-acc__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
   </summary>
   {%- liquid
@@ -3168,6 +3218,12 @@ Pick the source:
       assign mcr_body = product.description
       assign mcr_desc = true
       assign pib_drawn = pib_drawn | append: 'description,'
+    endif
+    if request.design_mode
+      assign mcr_t = mcr_body | strip_html | strip
+      if mcr_t == blank
+        assign mcr_body = '<p>Describe the materials, ingredients or fabric of this product, where it is made and how to look after it.</p>'
+      endif
     endif
   -%}
   <div class="mt-acc__body">
@@ -3189,8 +3245,32 @@ Pick the source:
 </details>
 {%- endif -%}
 
-{%- when 'delivery_estimate', 'stock_level', 'offer_timer', 'guarantee_row', 'whats_included', 'comparison_table', 'faq_accordion', 'quote_card', 'link_button' -%}
-  {%- comment -%} The extras: snippets/product-info-extras, included so its stylesheet is written once per section. {%- endcomment -%}
-  {%- include 'product-info-extras' -%}
 {%- endcase -%}
+{%- endcapture -%}
+{{- pib_out -}}
+{%- comment -%}
+  Editor safety net: a block whose output has nothing to see (no text, picture,
+  icon or control) gets a short note in the theme editor, so an added block is
+  never an empty box. Visitors never see it.
+{%- endcomment -%}
+{%- if request.design_mode -%}
+  {%- liquid
+    assign pib_skip = ',divider_pro,@app,custom_liquid,buy_buttons,variant_picker,pickup_avaiability,'
+    assign pib_key = ',' | append: block.type | append: ','
+    assign pib_empty = false
+    unless pib_skip contains pib_key
+      assign pib_vis = pib_out | strip_html | strip
+      if pib_vis == blank
+        assign pib_empty = true
+        if pib_out contains '<img' or pib_out contains '<svg' or pib_out contains '<input' or pib_out contains '<select' or pib_out contains '<button' or pib_out contains '<iframe' or pib_out contains '<video' or pib_out contains '<table'
+          assign pib_empty = false
+        endif
+      endif
+    endunless
+  -%}
+  {%- if pib_empty -%}
+    {%- assign pib_title = block.type | replace: 'lod_', '' | replace: '_block', '' | replace: '_', ' ' | capitalize -%}
+    {%- render 'editor-block-preview', block: block, type: block.type, title: pib_title, message: 'This block has no content yet. Add text or pick content in its settings to show it here.' -%}
+  {%- endif -%}
+{%- endif -%}
 </div>{%- endfor -%}

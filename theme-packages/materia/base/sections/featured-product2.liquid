@@ -93,40 +93,26 @@
   {%- if s.enable_custom_fonts and s.heading_font.family != blank -%}--heading-font: {{ s.heading_font.family }}, {{ s.heading_font.fallback_families | default: 'sans-serif' }};{%- endif -%}
   {%- if s.enable_custom_fonts and s.body_font.family != blank -%}--body-font: {{ s.body_font.family }}, {{ s.body_font.fallback_families | default: 'sans-serif' }};{%- endif -%}
 {%- endcapture -%}
+{{ 'section-featured-product2.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} { isolation: isolate; position: relative; }
+  
   {%- if s.enable_custom_fonts -%}
     {{ s.heading_font | font_face: font_display: 'swap' }}
     {{ s.body_font | font_face: font_display: 'swap' }}
   {%- endif -%}
-  #shopify-section-{{ sid }} .psh-root { box-sizing: border-box; font-family: var(--body-font); color: var(--color-text); }
-  #shopify-section-{{ sid }} .psh-root[data-width='container'] { max-width: calc(var(--page-width, 1300px) + 3rem); margin-inline: auto; padding-inline: 1.5rem; }
-  #shopify-section-{{ sid }} .psh-root[data-width='fluid_container'] { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); margin-inline: auto; padding-inline: 1.5rem; }
-  #shopify-section-{{ sid }} .psh-root[data-width='stretch_width'] { padding-inline: 1.5rem; }
-  @media (min-width: 1200px) { #shopify-section-{{ sid }} .psh-root[data-width='stretch_width'] { padding-inline: 3rem; } }
-  #shopify-section-{{ sid }} .psh {
-    container-type: inline-size; container-name: psh;
-    padding: var(--psh-pt) var(--psh-px-m) var(--psh-pb);
-    background: var(--psh-bg, transparent);
-  }
-  @media (min-width: 760px) { #shopify-section-{{ sid }} .psh { padding-left: var(--psh-px-d); padding-right: var(--psh-px-d); } }
-  #shopify-section-{{ sid }} .psh__inner { max-width: var(--page-width, 1300px); margin-inline: auto; display: flex; flex-direction: column; gap: var(--psh-gap-m); }
-  #shopify-section-{{ sid }} .psh__media {
-    flex: 0 0 100%; width: 100%; min-width: 0; position: relative; overflow: hidden;
-    border-radius: var(--psh-r); aspect-ratio: var(--psh-ar-m);
-    background: var(--psh-img-bg, color-mix(in srgb, var(--color-heading) 6%, var(--color-background)));
-  }
-  #shopify-section-{{ sid }} .psh__media img, #shopify-section-{{ sid }} .psh__media svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-  #shopify-section-{{ sid }} .psh__media svg.psh__ph { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .psh__info {
-    flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column;
-    gap: var(--psh-tgap); align-items: var(--psh-align); text-align: var(--psh-talign);
-  }
-  @container psh (min-width: 760px) {
-    #shopify-section-{{ sid }} .psh__inner { flex-direction: var(--psh-dir); gap: var(--psh-gap-d); align-items: var(--psh-valign); }
-    #shopify-section-{{ sid }} .psh__media { flex: 0 0 calc(var(--psh-img-w) - var(--psh-gap-d) / 2); max-width: calc(var(--psh-img-w) - var(--psh-gap-d) / 2); aspect-ratio: var(--psh-ar-d); }
-    #shopify-section-{{ sid }} .psh__info { flex: 1 1 0; }
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   {%- if sticky %}
   /* Sticky media: side by side, the shorter column stays in view under the
      sticky header while the other scrolls (product-page-ui.js lets a column
@@ -143,36 +129,34 @@
     #shopify-section-{{ sid }} [data-mt-sticky] { transition: none; }
   }
   {%- endif %}
-  #shopify-section-{{ sid }} .psh__eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .22em; color: var(--pb-c, var(--color-text)); font-size: var(--pb-fs, 12px); }
-  #shopify-section-{{ sid }} .psh__heading { margin: 0; font-weight: var(--heading-weight, 700); line-height: 1.05; color: var(--pb-c, var(--color-heading)); font-size: var(--pb-fs-m, 32px); }
-  @container psh (min-width: 760px) { #shopify-section-{{ sid }} .psh__heading { font-size: var(--pb-fs-d, 52px); } }
-  #shopify-section-{{ sid }} .psh__sub { margin: 0; line-height: 1.55; max-width: var(--psh-sub-max); color: var(--pb-c, var(--color-text)); font-size: var(--pb-fs, 16px); }
-  #shopify-section-{{ sid }} .psh__sub p { margin: 0 0 .5em; }
-  #shopify-section-{{ sid }} .psh__sub p:last-child { margin: 0; }
-  #shopify-section-{{ sid }} .psh__price { margin: 0; font-weight: 600; display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; color: var(--pb-c, var(--color-primary)); font-size: var(--pb-fs, 22px); }
-  #shopify-section-{{ sid }} .psh__price del { color: var(--psh-compare, color-mix(in srgb, var(--color-text) 55%, transparent)); font-weight: 400; }
-  #shopify-section-{{ sid }} .psh__price-badge, #shopify-section-{{ sid }} .psh__soldout {
-    display: inline-block; padding: 2px 8px; border-radius: 999px;
-    font-size: 11px; text-transform: uppercase; letter-spacing: .1em; font-weight: 700;
-  }
-  #shopify-section-{{ sid }} .psh__price-badge { background: var(--psh-badge-bg, var(--color-primary)); color: var(--psh-badge-c, var(--btn-primary-color)); }
-  #shopify-section-{{ sid }} .psh__soldout { border: 1px solid currentColor; color: var(--color-text); }
-  #shopify-section-{{ sid }} .psh__skeleton { display: inline-block; width: 6em; height: .9em; border-radius: 4px; background: currentColor; opacity: .15; }
-  #shopify-section-{{ sid }} .psh__desc { margin: 0; line-height: 1.55; max-width: var(--psh-desc-max); color: var(--pb-c, var(--color-text)); font-size: var(--pb-fs, 15px); }
-  #shopify-section-{{ sid }} .psh__desc p { margin: 0 0 .6em; }
-  #shopify-section-{{ sid }} .psh__desc p:last-child { margin: 0; }
-  #shopify-section-{{ sid }} .psh__note { margin: 0 0 .6em; padding: 6px 10px; border: 1px dashed color-mix(in srgb, currentColor 22%, transparent); border-radius: 4px; font-size: 12px; font-weight: 400; line-height: 1.4; color: color-mix(in srgb, currentColor 76%, transparent); }
-  #shopify-section-{{ sid }} .psh__cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: var(--psh-cta-mt); justify-content: var(--psh-align); }
-  #shopify-section-{{ sid }} .psh__cta-row form, #shopify-section-{{ sid }} .psh__cta-row product-form { display: contents; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Buttons are theme buttons (theme-button-contract.css). The section's
      colours, when custom styling is on, reach them as --mb-* tokens. */
-  #shopify-section-{{ sid }} .psh__cta:not(.psh__cta--secondary) { --mb-bg: var(--psh-cta-bg); --mb-border: var(--psh-cta-bg); --mb-text: var(--psh-cta-c); --mb-hover-bg: var(--psh-cta-hbg); --mb-hover-border: var(--psh-cta-hbg); }
+  
   /* Its own size and shape also with Theme settings > Buttons > Use shared button size and shape off (the contract's rule is then layered and loses to critical.css). */
-  #shopify-section-{{ sid }} .psh__cta[data-own-shape] { font-size: var(--mb-font-size); padding: var(--mb-padding-y) var(--mb-padding-x); border-radius: var(--mb-radius); }
-  #shopify-section-{{ sid }} .psh__cta--secondary { --mb-text: var(--psh-cta2-c); --mb-border: var(--psh-cta2-b); --mb-hover-bg: var(--psh-cta2-hbg); --mb-hover-border: var(--psh-cta2-b); --mb-hover-text: var(--psh-cta2-c); }
-  #shopify-section-{{ sid }} .psh__rating { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--psh-rating-fs); color: var(--psh-rating-c, var(--color-text)); }
+  
+  
+  
   #shopify-section-{{ sid }} .psh__stars { position: relative; display: inline-block; letter-spacing: .04em; white-space: nowrap; }
-  #shopify-section-{{ sid }} .psh__stars-base { color: color-mix(in srgb, var(--psh-star, var(--color-primary)) 30%, transparent); }
+  
   #shopify-section-{{ sid }} .psh__stars-fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: var(--psh-star, var(--color-primary)); }
   #shopify-section-{{ sid }} :is(.psh__eyebrow, .psh__heading, .psh__sub, .psh__rating, .psh__price-badge, .psh__desc, .psh__cta)[hidden] { display: none !important; }
 </style>
@@ -231,6 +215,9 @@
           {%- capture battrs -%}data-pb-block="{{ block.id }}" data-pb-type="{{ block.type }}" data-pb-settings="{{ pb_bjson | escape }}" {{ block.shopify_attributes }}{%- endcapture -%}
           {%- capture bcolor -%}{%- if bs.enable_custom_style -%}--pb-c: {% if block.type == 'heading' %}{% render 'scheme-color', color: bs.color, fallback: 'var(--color-heading)' %}{% elsif block.type == 'price' %}{% render 'scheme-color', color: bs.color, fallback: 'var(--color-primary)' %}{% else %}{% render 'scheme-color', color: bs.color, fallback: 'var(--color-text)' %}{% endif %};{%- endif -%}{%- endcapture -%}
           {%- case block.type -%}
+
+            {%- when '@app' -%}
+              <div class="psh__app">{% render block %}</div>
 
             {%- when 'eyebrow' -%}
               <p class="psh__eyebrow" {{ battrs }} style="{{ bcolor }}--pb-fs: {{ bs.size | default: 12 }}px;"{% if bs.text == blank %} hidden{% endif %}>{{ bs.text | escape }}</p>
@@ -316,17 +303,32 @@
                 <a class="psh__cta psh__cta--secondary" data-theme-button="secondary" data-sl-button{% if s.use_theme_button == false %} data-own-shape{% endif %} data-pb-secondary href="{% if bs.secondary_url != blank %}{{ bs.secondary_url }}{% else %}{{ feat.url | default: routes.all_products_collection_url | default: '/collections/all' }}{% endif %}"{% if bs.secondary_label == blank %} hidden{% endif %}>{{ bs.secondary_label | escape }}</a>
               </div>
 
+            {%- comment -%} Blocks shared with Product information (same snippets, same settings). {%- endcomment -%}
+            {%- when 'trust_panel' -%}
+              <div class="psh__extra">{%- render 'pib-trust-panel', block: block -%}</div>
+            {%- when 'faq' -%}
+              <div class="psh__extra">{%- render 'pib-faq', block: block, product: feat -%}</div>
+            {%- when 'visitors_counter' -%}
+              <div class="psh__extra">{%- render 'pib-visitors', block: block -%}</div>
+            {%- when 'in_stock' -%}
+              <div class="psh__extra">{%- assign psh_stock_form = 'psh-form-' | append: sid -%}{%- render 'in-stock-badge', block: block, product: feat, product_form_id: psh_stock_form -%}</div>
+            {%- when 'countdown_timer' -%}
+              <div class="psh__extra">{%- render 'product-countdown-timer', product: feat, block: block -%}</div>
+            {%- when 'product_videos' -%}
+              <div class="psh__extra">{%- render 'pib-videos', block: block, product: feat -%}</div>
+
           {%- endcase -%}
         {%- endfor -%}
       </div>
 
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
   "name": "Product Spotlight Hero",
   "tag": "section",
-  "class": "section s-tt",
+  "class": "section s-tt sx-featured-product2",
   "settings": [
     {
       "type": "header",
@@ -387,7 +389,6 @@
       "type": "url",
       "id": "placeholder_url",
       "label": "Fallback image URL",
-      "info": "Legacy: a picture address saved before the Image setting. Used only when no image or product picture is set.",
       "visible_if": "{{ false }}"
     },
     {
@@ -464,8 +465,7 @@
       "type": "checkbox",
       "id": "enable_sticky_content_on_desktop",
       "label": "Sticky media",
-      "default": true,
-      "info": "On a computer, the shorter column stays in view while the other one scrolls."
+      "default": true
     },
     {
       "type": "range",
@@ -805,9 +805,52 @@
       "step": 2,
       "unit": "px",
       "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
+    {
+      "type": "@app"
+    },
     {
       "type": "eyebrow",
       "name": "Eyebrow",
@@ -873,7 +916,6 @@
               "label": "H3"
             }
           ],
-          "info": "The heading is an h2; the page title is the h1.",
           "visible_if": "{{ false }}"
         },
         {
@@ -1019,7 +1061,6 @@
           "type": "text",
           "id": "fallback_price",
           "label": "Fallback price",
-          "info": "Legacy: prices come from the product.",
           "visible_if": "{{ false }}"
         },
         {
@@ -1027,7 +1068,6 @@
           "id": "offer_unit_price_label",
           "label": "Product price label",
           "default": "Product price (per item)",
-          "info": "Legacy label, kept only to preserve saved settings. Offer totals belong to the offer block, not the product price.",
           "visible_if": "{{ false }}"
         },
         {
@@ -1035,7 +1075,6 @@
           "id": "selected_offer_total_label",
           "label": "Selected offer total label",
           "default": "Selected total",
-          "info": "Legacy label, kept only to preserve saved settings. Offer totals belong to the offer block, not the product price.",
           "visible_if": "{{ false }}"
         }
       ]
@@ -1136,12 +1175,2684 @@
           "label": "Secondary button link"
         }
       ]
+    },
+    {
+      "type": "trust_panel",
+      "name": "Trust panel",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Rating row"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_rating",
+          "label": "Show rating row",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "rating_value",
+          "label": "Rating",
+          "min": 3,
+          "max": 5,
+          "step": 0.1,
+          "default": 4.8
+        },
+        {
+          "type": "text",
+          "id": "rating_label",
+          "label": "Rating text",
+          "default": "Rated [rating]/5 by customers",
+          "info": "[rating] is replaced by the rating above."
+        },
+        {
+          "type": "select",
+          "id": "star_style",
+          "label": "Star style",
+          "default": "tiles",
+          "options": [
+            {
+              "value": "tiles",
+              "label": "Tiles"
+            },
+            {
+              "value": "plain",
+              "label": "Stars only"
+            }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "star_color",
+          "label": "Star colour",
+          "default": "#1e9b63"
+        },
+        {
+          "type": "range",
+          "id": "star_size",
+          "label": "Star size",
+          "min": 14,
+          "max": 32,
+          "step": 1,
+          "default": 22,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Highlight row"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_highlight",
+          "label": "Show highlight row",
+          "default": true
+        },
+        {
+          "type": "inline_richtext",
+          "id": "highlight_text",
+          "label": "Text",
+          "default": "<strong>Free shipping</strong> when you spend $75 or more"
+        },
+        {
+          "type": "select",
+          "id": "highlight_icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "shield_check",
+              "label": "Shield"
+            },
+            {
+              "value": "check_circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "badge_check",
+              "label": "Verified badge"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "credit_card",
+              "label": "Card"
+            },
+            {
+              "value": "refresh",
+              "label": "Returns"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "thumbs_up",
+              "label": "Thumbs up"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "header",
+          "content": "Expandable rows"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_details",
+          "label": "Show expandable rows",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "details_heading",
+          "label": "Row 1 heading",
+          "default": "Shipping details"
+        },
+        {
+          "type": "richtext",
+          "id": "details_content",
+          "label": "Row 1 content",
+          "default": "<p>Orders are packed within 1 to 2 working days and sent with tracking. Delivery times and costs for your address are shown at checkout.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "details_open",
+          "label": "Row 1 starts open",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "details_heading_2",
+          "label": "Row 2 heading",
+          "info": "Leave empty to hide the second row."
+        },
+        {
+          "type": "richtext",
+          "id": "details_content_2",
+          "label": "Row 2 content"
+        },
+        {
+          "type": "header",
+          "content": "Payment icons"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_payments",
+          "label": "Show payment icons",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "payments_source",
+          "label": "Icons",
+          "default": "shop",
+          "options": [
+            {
+              "value": "shop",
+              "label": "Your store's payment methods"
+            },
+            {
+              "value": "custom",
+              "label": "Custom list"
+            }
+          ],
+          "info": "From your payment settings in Storelib."
+        },
+        {
+          "type": "text",
+          "id": "payments_custom",
+          "label": "Custom list",
+          "default": "visa, master, american_express, paypal, apple_pay, google_pay",
+          "info": "Comma-separated, for example: visa, master, paypal, klarna.",
+          "visible_if": "{{ block.settings.payments_source == 'custom' }}"
+        },
+        {
+          "type": "range",
+          "id": "payment_icon_height",
+          "label": "Icon height",
+          "min": 18,
+          "max": 36,
+          "step": 1,
+          "default": 24,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "checkbox",
+          "id": "use_theme_radius",
+          "label": "Use the theme corner radius",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "border_radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 28,
+          "step": 1,
+          "default": 12,
+          "unit": "px",
+          "visible_if": "{{ block.settings.use_theme_radius == false }}"
+        },
+        {
+          "type": "range",
+          "id": "border_width",
+          "label": "Border thickness",
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "default": 1,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "row_padding",
+          "label": "Row padding",
+          "min": 10,
+          "max": 28,
+          "step": 1,
+          "default": 16,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Top spacing",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "default": 16,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Bottom spacing",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "default": 16,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Font size (desktop)",
+          "min": 13,
+          "max": 20,
+          "step": 1,
+          "default": 15,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "font_size_mobile",
+          "label": "Font size (mobile)",
+          "min": 12,
+          "max": 18,
+          "step": 1,
+          "default": 14,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Custom colours"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false,
+          "info": "Off follows the colour scheme."
+        },
+        {
+          "type": "color",
+          "id": "own_heading_color",
+          "label": "Heading colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "own_text_color",
+          "label": "Text colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "panel_bg",
+          "label": "Panel background",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "panel_border",
+          "label": "Border colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "FAQ",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "question_1",
+          "label": "Question 1",
+          "default": "How long does delivery take?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer_1",
+          "label": "Answer 1",
+          "default": "<p>Orders leave our warehouse within 1 to 2 working days. You get a tracking link by email as soon as yours is on its way.</p>"
+        },
+        {
+          "type": "select",
+          "id": "icon_1",
+          "label": "Icon 1",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "shield_check",
+              "label": "Shield"
+            },
+            {
+              "value": "check_circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "badge_check",
+              "label": "Verified badge"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "credit_card",
+              "label": "Card"
+            },
+            {
+              "value": "refresh",
+              "label": "Returns"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "thumbs_up",
+              "label": "Thumbs up"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "question_2",
+          "label": "Question 2",
+          "default": "Can I return it?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer_2",
+          "label": "Answer 2",
+          "default": "<p>Yes. If it is not right, send it back within 30 days of delivery, unused and in its original packaging, for a refund.</p>"
+        },
+        {
+          "type": "select",
+          "id": "icon_2",
+          "label": "Icon 2",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "shield_check",
+              "label": "Shield"
+            },
+            {
+              "value": "check_circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "badge_check",
+              "label": "Verified badge"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "credit_card",
+              "label": "Card"
+            },
+            {
+              "value": "refresh",
+              "label": "Returns"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "thumbs_up",
+              "label": "Thumbs up"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "question_3",
+          "label": "Question 3",
+          "default": "How do I look after it?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer_3",
+          "label": "Answer 3",
+          "default": "<p>Add your care or usage instructions here so customers know how to keep the product at its best.</p>"
+        },
+        {
+          "type": "select",
+          "id": "icon_3",
+          "label": "Icon 3",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "shield_check",
+              "label": "Shield"
+            },
+            {
+              "value": "check_circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "badge_check",
+              "label": "Verified badge"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "credit_card",
+              "label": "Card"
+            },
+            {
+              "value": "refresh",
+              "label": "Returns"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "thumbs_up",
+              "label": "Thumbs up"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "question_4",
+          "label": "Question 4",
+          "info": "Leave a question empty to hide its row."
+        },
+        {
+          "type": "richtext",
+          "id": "answer_4",
+          "label": "Answer 4"
+        },
+        {
+          "type": "select",
+          "id": "icon_4",
+          "label": "Icon 4",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "shield_check",
+              "label": "Shield"
+            },
+            {
+              "value": "check_circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "badge_check",
+              "label": "Verified badge"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "credit_card",
+              "label": "Card"
+            },
+            {
+              "value": "refresh",
+              "label": "Returns"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "thumbs_up",
+              "label": "Thumbs up"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "question_5",
+          "label": "Question 5"
+        },
+        {
+          "type": "richtext",
+          "id": "answer_5",
+          "label": "Answer 5"
+        },
+        {
+          "type": "select",
+          "id": "icon_5",
+          "label": "Icon 5",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "shield_check",
+              "label": "Shield"
+            },
+            {
+              "value": "check_circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "badge_check",
+              "label": "Verified badge"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "credit_card",
+              "label": "Card"
+            },
+            {
+              "value": "refresh",
+              "label": "Returns"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "thumbs_up",
+              "label": "Thumbs up"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "question_6",
+          "label": "Question 6"
+        },
+        {
+          "type": "richtext",
+          "id": "answer_6",
+          "label": "Answer 6"
+        },
+        {
+          "type": "select",
+          "id": "icon_6",
+          "label": "Icon 6",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "shield_check",
+              "label": "Shield"
+            },
+            {
+              "value": "check_circle",
+              "label": "Check circle"
+            },
+            {
+              "value": "badge_check",
+              "label": "Verified badge"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "package",
+              "label": "Package"
+            },
+            {
+              "value": "credit_card",
+              "label": "Card"
+            },
+            {
+              "value": "refresh",
+              "label": "Returns"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "tag",
+              "label": "Tag"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "thumbs_up",
+              "label": "Thumbs up"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "header",
+          "content": "Options"
+        },
+        {
+          "type": "checkbox",
+          "id": "first_open",
+          "label": "Open the first question",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "allow_multiple",
+          "label": "Allow several open at once",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "use_product_description",
+          "label": "Answer 1 shows the product description",
+          "default": false,
+          "info": "Falls back to Answer 1 when the product has no description."
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select",
+          "id": "faq_style",
+          "label": "Style",
+          "default": "lines",
+          "options": [
+            {
+              "value": "lines",
+              "label": "Lines"
+            },
+            {
+              "value": "cards",
+              "label": "Cards"
+            },
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "row_padding",
+          "label": "Row padding",
+          "min": 6,
+          "max": 28,
+          "step": 1,
+          "default": 14,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "icon_size",
+          "label": "Icon size",
+          "min": 14,
+          "max": 32,
+          "step": 1,
+          "default": 20,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Top spacing",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "default": 8,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Bottom spacing",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "default": 8,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "range",
+          "id": "question_size",
+          "label": "Question size (desktop)",
+          "min": 13,
+          "max": 24,
+          "step": 1,
+          "default": 16,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "question_size_mobile",
+          "label": "Question size (mobile)",
+          "min": 12,
+          "max": 22,
+          "step": 1,
+          "default": 15,
+          "unit": "px"
+        },
+        {
+          "type": "select",
+          "id": "question_weight",
+          "label": "Question weight",
+          "default": "500",
+          "options": [
+            {
+              "value": "400",
+              "label": "Regular (400)"
+            },
+            {
+              "value": "500",
+              "label": "Medium (500)"
+            },
+            {
+              "value": "600",
+              "label": "Semibold (600)"
+            },
+            {
+              "value": "700",
+              "label": "Bold (700)"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "answer_size",
+          "label": "Answer size",
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "default": 14,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Custom colours"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false,
+          "info": "Off follows the colour scheme."
+        },
+        {
+          "type": "color",
+          "id": "own_heading_color",
+          "label": "Heading colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "own_text_color",
+          "label": "Text colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "faq_border_color",
+          "label": "Line / border colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "faq_bg",
+          "label": "Card background",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "faq_icon_color",
+          "label": "Icon colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        }
+      ]
+    },
+    {
+      "type": "visitors_counter",
+      "name": "Visitors counter",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "[count] people are viewing this right now",
+          "info": "[count] is replaced by the number."
+        },
+        {
+          "type": "range",
+          "id": "count_min",
+          "label": "Lowest number",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "count_max",
+          "label": "Highest number",
+          "min": 5,
+          "max": 300,
+          "step": 5,
+          "default": 25
+        },
+        {
+          "type": "range",
+          "id": "refresh_seconds",
+          "label": "Update every",
+          "min": 3,
+          "max": 60,
+          "step": 1,
+          "default": 8,
+          "unit": "s"
+        },
+        {
+          "type": "header",
+          "content": "Icons"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "eye",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "eye",
+              "label": "Eye"
+            },
+            {
+              "value": "people",
+              "label": "People"
+            },
+            {
+              "value": "flame",
+              "label": "Flame"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "show_dot",
+          "label": "Show live dot",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "dot_color",
+          "label": "Live dot colour",
+          "default": "#22a559",
+          "visible_if": "{{ block.settings.show_dot }}"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select",
+          "id": "counter_style",
+          "label": "Style",
+          "default": "plain",
+          "options": [
+            {
+              "value": "plain",
+              "label": "Plain"
+            },
+            {
+              "value": "pill",
+              "label": "Pill"
+            },
+            {
+              "value": "boxed",
+              "label": "Boxed"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Top spacing",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "default": 8,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Bottom spacing",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "default": 8,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Font size (desktop)",
+          "min": 11,
+          "max": 20,
+          "step": 1,
+          "default": 14,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "font_size_mobile",
+          "label": "Font size (mobile)",
+          "min": 11,
+          "max": 18,
+          "step": 1,
+          "default": 13,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Custom colours"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false,
+          "info": "Off follows the colour scheme."
+        },
+        {
+          "type": "color",
+          "id": "own_heading_color",
+          "label": "Heading colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "own_text_color",
+          "label": "Text colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Number and icon colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "box_bg",
+          "label": "Background",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "box_border",
+          "label": "Border colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        }
+      ]
+    },
+    {
+      "type": "in_stock",
+      "name": "Stock & delivery date",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_dot",
+          "label": "Show status dot",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_container",
+          "label": "Wrap in styled container",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "label_text",
+          "default": "In stock,",
+          "label": "Label text"
+        },
+        {
+          "type": "text",
+          "id": "middle_text",
+          "default": "order today to get it by",
+          "label": "Middle text"
+        },
+        {
+          "type": "header",
+          "content": "Stock status"
+        },
+        {
+          "type": "checkbox",
+          "id": "use_inventory",
+          "label": "Follow the chosen variant's stock",
+          "default": true,
+          "info": "Needs \"Track quantity\" on the product."
+        },
+        {
+          "type": "range",
+          "id": "low_stock_threshold",
+          "label": "Low stock from",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "default": 5,
+          "info": "0 switches the low stock label off.",
+          "visible_if": "{{ block.settings.use_inventory }}"
+        },
+        {
+          "type": "text",
+          "id": "low_text",
+          "label": "Low stock label",
+          "default": "Only [count] left,",
+          "info": "[count] is the number left.",
+          "visible_if": "{{ block.settings.use_inventory }}"
+        },
+        {
+          "type": "text",
+          "id": "backorder_text",
+          "label": "Backorder label",
+          "default": "On backorder,",
+          "info": "Shown when a product keeps selling at zero stock.",
+          "visible_if": "{{ block.settings.use_inventory }}"
+        },
+        {
+          "type": "text",
+          "id": "out_text",
+          "label": "Sold out label",
+          "default": "Sold out",
+          "visible_if": "{{ block.settings.use_inventory }}"
+        },
+        {
+          "type": "color",
+          "id": "low_color",
+          "label": "Low stock colour",
+          "default": "#b45309",
+          "visible_if": "{{ block.settings.use_inventory }}"
+        },
+        {
+          "type": "color",
+          "id": "out_color",
+          "label": "Sold out colour",
+          "default": "#b91c1c",
+          "visible_if": "{{ block.settings.use_inventory }}"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "gap",
+          "label": "Gap between dot and text",
+          "min": 0,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "label": "Top padding",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "label": "Bottom padding",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "container_padding_x",
+          "label": "Container horizontal padding",
+          "min": 8,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "default": 18,
+          "visible_if": "{{ block.settings.enable_container }}"
+        },
+        {
+          "type": "range",
+          "id": "container_padding_y",
+          "label": "Container vertical padding",
+          "min": 4,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 8,
+          "visible_if": "{{ block.settings.enable_container }}"
+        },
+        {
+          "type": "range",
+          "id": "dot_size",
+          "label": "Dot size",
+          "min": 6,
+          "max": 16,
+          "step": 1,
+          "unit": "px",
+          "default": 9
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "select",
+          "id": "font_weight",
+          "label": "Body weight",
+          "default": "500",
+          "options": [
+            {
+              "value": "400",
+              "label": "Regular"
+            },
+            {
+              "value": "500",
+              "label": "Medium"
+            },
+            {
+              "value": "600",
+              "label": "Semibold"
+            },
+            {
+              "value": "700",
+              "label": "Bold"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "font_size_desktop",
+          "label": "Font size (desktop)",
+          "min": 10,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "font_size_mobile",
+          "label": "Font size (mobile)",
+          "min": 9,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "select",
+          "id": "label_weight",
+          "label": "Label weight",
+          "default": "700",
+          "options": [
+            {
+              "value": "400",
+              "label": "Regular"
+            },
+            {
+              "value": "500",
+              "label": "Medium"
+            },
+            {
+              "value": "600",
+              "label": "Semibold"
+            },
+            {
+              "value": "700",
+              "label": "Bold"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "date_weight",
+          "label": "Date weight",
+          "default": "700",
+          "options": [
+            {
+              "value": "400",
+              "label": "Regular"
+            },
+            {
+              "value": "500",
+              "label": "Medium"
+            },
+            {
+              "value": "600",
+              "label": "Semibold"
+            },
+            {
+              "value": "700",
+              "label": "Bold"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Colours"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Middle text color"
+        },
+        {
+          "type": "color",
+          "id": "dot_color",
+          "label": "Dot color",
+          "default": "#10b981"
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Label color",
+          "default": "#10b981"
+        },
+        {
+          "type": "color",
+          "id": "date_color",
+          "label": "Date color"
+        },
+        {
+          "type": "color",
+          "id": "container_bg",
+          "label": "Container background color",
+          "visible_if": "{{ block.settings.enable_container }}"
+        },
+        {
+          "type": "color",
+          "id": "container_border_color",
+          "label": "Border color",
+          "visible_if": "{{ block.settings.enable_container }}"
+        },
+        {
+          "type": "header",
+          "content": "Style"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_pulse",
+          "label": "Enable pulse animation",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "container_border_style",
+          "label": "Border style",
+          "default": "dashed",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "solid",
+              "label": "Solid"
+            },
+            {
+              "value": "dashed",
+              "label": "Dashed"
+            },
+            {
+              "value": "dotted",
+              "label": "Dotted"
+            }
+          ],
+          "visible_if": "{{ block.settings.enable_container }}"
+        },
+        {
+          "type": "range",
+          "id": "container_border_width",
+          "label": "Border width",
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1,
+          "visible_if": "{{ block.settings.enable_container }}"
+        },
+        {
+          "type": "range",
+          "id": "container_radius",
+          "label": "Container border radius",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "default": 24,
+          "visible_if": "{{ block.settings.enable_container }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "container_shadow",
+          "label": "Container shadow",
+          "default": false,
+          "visible_if": "{{ block.settings.enable_container }}"
+        },
+        {
+          "type": "header",
+          "content": "Options"
+        },
+        {
+          "type": "range",
+          "id": "offset_days",
+          "label": "Delivery in (working days)",
+          "min": 1,
+          "max": 21,
+          "step": 1,
+          "unit": "d",
+          "default": 5
+        },
+        {
+          "type": "range",
+          "id": "offset_days_max",
+          "label": "Up to (working days)",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "cutoff_hour",
+          "label": "Order-by time",
+          "min": 0,
+          "max": 23,
+          "step": 1,
+          "default": 0,
+          "unit": "h"
+        },
+        {
+          "type": "text",
+          "id": "cutoff_text",
+          "label": "Order-by text",
+          "default": "Order within [time] to ship today",
+          "info": "[time] is the time left today."
+        },
+        {
+          "type": "text",
+          "id": "holidays",
+          "label": "Days off",
+          "info": "YYYY-MM-DD, separated by commas.",
+          "placeholder": "2026-12-25, 2027-01-01"
+        },
+        {
+          "type": "select",
+          "id": "skip_mode",
+          "label": "Skip non-business days",
+          "default": "weekends",
+          "options": [
+            {
+              "value": "none",
+              "label": "Count every day"
+            },
+            {
+              "value": "sundays",
+              "label": "Skip Sundays only"
+            },
+            {
+              "value": "weekends",
+              "label": "Skip weekends (Sat + Sun)"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "date_format",
+          "label": "Date format",
+          "default": "long",
+          "options": [
+            {
+              "value": "short",
+              "label": "Short (e.g. Apr 24)"
+            },
+            {
+              "value": "long",
+              "label": "Long (e.g. April 24)"
+            },
+            {
+              "value": "long_year",
+              "label": "Long with year (e.g. April 24, 2026)"
+            },
+            {
+              "value": "full",
+              "label": "Full with weekday (e.g. Friday, April 24)"
+            },
+            {
+              "value": "numeric",
+              "label": "Numeric (e.g. 4/24/2026)"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Custom colours"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false,
+          "info": "Off follows the colour scheme."
+        },
+        {
+          "type": "color",
+          "id": "own_heading_color",
+          "label": "Heading colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "own_text_color",
+          "label": "Text colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        }
+      ]
+    },
+    {
+      "type": "countdown_timer",
+      "name": "Countdown timer",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Schedule"
+        },
+        {
+          "type": "select",
+          "id": "timing_input",
+          "label": "Date setup",
+          "default": "parts",
+          "options": [
+            {
+              "value": "parts",
+              "label": "Date and time"
+            },
+            {
+              "value": "iso",
+              "label": "Advanced ISO"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "end_date",
+          "label": "End date",
+          "visible_if": "{{ block.settings.timing_input == 'parts' }}"
+        },
+        {
+          "type": "range",
+          "id": "end_hour",
+          "label": "Hour (24-hour clock)",
+          "min": 0,
+          "max": 23,
+          "step": 1,
+          "default": 23,
+          "visible_if": "{{ block.settings.timing_input == 'parts' }}"
+        },
+        {
+          "type": "range",
+          "id": "end_minute",
+          "label": "Minute",
+          "min": 0,
+          "max": 59,
+          "step": 1,
+          "default": 59,
+          "visible_if": "{{ block.settings.timing_input == 'parts' }}"
+        },
+        {
+          "type": "text",
+          "id": "utc_offset",
+          "label": "UTC offset",
+          "default": "+00:00",
+          "visible_if": "{{ block.settings.timing_input == 'parts' }}"
+        },
+        {
+          "type": "text",
+          "id": "end_iso",
+          "label": "End date and time",
+          "visible_if": "{{ block.settings.timing_input == 'iso' }}"
+        },
+        {
+          "type": "select",
+          "id": "date_source",
+          "label": "Date source",
+          "default": "block",
+          "options": [
+            {
+              "value": "block",
+              "label": "This block"
+            },
+            {
+              "value": "product",
+              "label": "Product field"
+            }
+          ],
+          "info": "Metafield: custom.countdown_timer"
+        },
+        {
+          "type": "select",
+          "id": "on_end",
+          "label": "When the countdown ends",
+          "default": "zeros",
+          "options": [
+            {
+              "value": "zeros",
+              "label": "Show zeros"
+            },
+            {
+              "value": "ended",
+              "label": "Show message"
+            },
+            {
+              "value": "hide",
+              "label": "Hide timer"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "🔥 Hurry Up! Sale ends in:"
+        },
+        {
+          "type": "text",
+          "id": "ended_text",
+          "label": "Ended message",
+          "default": "Countdown ended",
+          "visible_if": "{{ block.settings.on_end == 'ended' }}"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select",
+          "id": "timer_style",
+          "label": "Style",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Boxed"
+            },
+            {
+              "value": "filled",
+              "label": "Filled"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "tiles",
+              "label": "Tiles (full width)"
+            },
+            {
+              "value": "highlight",
+              "label": "Card"
+            },
+            {
+              "value": "urgent",
+              "label": "Urgent (red)"
+            },
+            {
+              "value": "minimal",
+              "label": "Minimal (text only)"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "item_gap",
+          "label": "Gap between units",
+          "min": 0,
+          "max": 24,
+          "step": 1,
+          "default": 8,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "label": "Top spacing",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "default": 8,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "label": "Bottom spacing",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "default": 20,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Custom styling"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "custom_bg",
+          "label": "Background",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "custom_heading_color",
+          "label": "Heading",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "custom_number_color",
+          "label": "Numbers",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "custom_label_color",
+          "label": "Unit labels",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "custom_border",
+          "label": "Border",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "range",
+          "id": "number_size",
+          "label": "Number size",
+          "min": 12,
+          "max": 40,
+          "step": 1,
+          "default": 20,
+          "unit": "px",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "range",
+          "id": "custom_radius",
+          "label": "Corners",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "default": 6,
+          "unit": "px",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "range",
+          "id": "custom_padding",
+          "label": "Inner padding",
+          "min": 0,
+          "max": 32,
+          "step": 1,
+          "default": 12,
+          "unit": "px",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "text",
+          "id": "invalid_date_label",
+          "label": "Date setup hint",
+          "default": "Choose a valid end date and time."
+        },
+        {
+          "type": "header",
+          "content": "Custom colours"
+        },
+        {
+          "type": "color",
+          "id": "own_heading_color",
+          "label": "Heading colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "own_text_color",
+          "label": "Text colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        }
+      ]
+    },
+    {
+      "type": "product_videos",
+      "limit": 1,
+      "name": "Product videos",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Add up to 6 videos: a Shopify file or a YouTube/Vimeo link."
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "header",
+          "content": "Video 1"
+        },
+        {
+          "type": "checkbox",
+          "id": "v1_enable",
+          "label": "Show video 1",
+          "default": true
+        },
+        {
+          "type": "video",
+          "id": "v1",
+          "label": "Video file",
+          "visible_if": "{{ block.settings.v1_enable }}"
+        },
+        {
+          "type": "text",
+          "id": "v1_url",
+          "label": "Or a YouTube / Vimeo link",
+          "visible_if": "{{ block.settings.v1_enable }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "v1_poster",
+          "label": "Cover picture"
+        },
+        {
+          "type": "header",
+          "content": "Video 2"
+        },
+        {
+          "type": "checkbox",
+          "id": "v2_enable",
+          "label": "Show video 2",
+          "default": true
+        },
+        {
+          "type": "video",
+          "id": "v2",
+          "label": "Video file",
+          "visible_if": "{{ block.settings.v2_enable }}"
+        },
+        {
+          "type": "text",
+          "id": "v2_url",
+          "label": "Or a YouTube / Vimeo link",
+          "visible_if": "{{ block.settings.v2_enable }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "v2_poster",
+          "label": "Cover picture"
+        },
+        {
+          "type": "header",
+          "content": "Video 3"
+        },
+        {
+          "type": "checkbox",
+          "id": "v3_enable",
+          "label": "Show video 3",
+          "default": true
+        },
+        {
+          "type": "video",
+          "id": "v3",
+          "label": "Video file",
+          "visible_if": "{{ block.settings.v3_enable }}"
+        },
+        {
+          "type": "text",
+          "id": "v3_url",
+          "label": "Or a YouTube / Vimeo link",
+          "visible_if": "{{ block.settings.v3_enable }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "v3_poster",
+          "label": "Cover picture"
+        },
+        {
+          "type": "header",
+          "content": "Video 4"
+        },
+        {
+          "type": "checkbox",
+          "id": "v4_enable",
+          "label": "Show video 4",
+          "default": false
+        },
+        {
+          "type": "video",
+          "id": "v4",
+          "label": "Video file",
+          "visible_if": "{{ block.settings.v4_enable }}"
+        },
+        {
+          "type": "text",
+          "id": "v4_url",
+          "label": "Or a YouTube / Vimeo link",
+          "visible_if": "{{ block.settings.v4_enable }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "v4_poster",
+          "label": "Cover picture"
+        },
+        {
+          "type": "header",
+          "content": "Video 5"
+        },
+        {
+          "type": "checkbox",
+          "id": "v5_enable",
+          "label": "Show video 5",
+          "default": false
+        },
+        {
+          "type": "video",
+          "id": "v5",
+          "label": "Video file",
+          "visible_if": "{{ block.settings.v5_enable }}"
+        },
+        {
+          "type": "text",
+          "id": "v5_url",
+          "label": "Or a YouTube / Vimeo link",
+          "visible_if": "{{ block.settings.v5_enable }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "v5_poster",
+          "label": "Cover picture"
+        },
+        {
+          "type": "header",
+          "content": "Video 6"
+        },
+        {
+          "type": "checkbox",
+          "id": "v6_enable",
+          "label": "Show video 6",
+          "default": false
+        },
+        {
+          "type": "video",
+          "id": "v6",
+          "label": "Video file",
+          "visible_if": "{{ block.settings.v6_enable }}"
+        },
+        {
+          "type": "text",
+          "id": "v6_url",
+          "label": "Or a YouTube / Vimeo link",
+          "visible_if": "{{ block.settings.v6_enable }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "v6_poster",
+          "label": "Cover picture"
+        },
+        {
+          "type": "header",
+          "content": "Playback"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_popup",
+          "label": "Open in a large player",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "autoplay",
+          "label": "Start playing when opened",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "autoplay_in_view",
+          "label": "Silent preview while on screen",
+          "default": false,
+          "info": "Video files only."
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select",
+          "id": "per_row_d",
+          "label": "Videos in view (desktop)",
+          "default": "3",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "1.2",
+              "label": "1.2"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "2.5",
+              "label": "2.5"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            },
+            {
+              "value": "4",
+              "label": "4"
+            },
+            {
+              "value": "4.5",
+              "label": "4.5"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "per_row_m",
+          "label": "Videos in view (mobile)",
+          "default": "2.5",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "1.1",
+              "label": "1.1"
+            },
+            {
+              "value": "1.2",
+              "label": "1.2"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "2.5",
+              "label": "2.5"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Card shape",
+          "default": "9/16",
+          "options": [
+            {
+              "value": "9/16",
+              "label": "Portrait 9:16"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "16/9",
+              "label": "Landscape 16:9"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "gap_d",
+          "label": "Gap between videos",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 12,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "gap_m",
+          "label": "Gap between videos (mobile)",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 10,
+          "unit": "px"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_arrows",
+          "label": "Show arrows",
+          "default": true,
+          "info": "Only appear when there are more videos than fit."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_dots",
+          "label": "Show dots",
+          "default": true,
+          "info": "Only appear when there are more videos than fit."
+        },
+        {
+          "type": "header",
+          "content": "Style"
+        },
+        {
+          "type": "select",
+          "id": "play_show",
+          "label": "Play button",
+          "default": "always",
+          "options": [
+            {
+              "value": "always",
+              "label": "Always visible"
+            },
+            {
+              "value": "hover",
+              "label": "On hover (always on touch screens)"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "play_size",
+          "label": "Play button size",
+          "min": 28,
+          "max": 72,
+          "step": 2,
+          "default": 44,
+          "unit": "px"
+        },
+        {
+          "type": "color",
+          "id": "play_color",
+          "label": "Play icon colour",
+          "default": "#111111"
+        },
+        {
+          "type": "range",
+          "id": "video_radius",
+          "label": "Video corner radius",
+          "min": 0,
+          "max": 36,
+          "step": 1,
+          "default": 12,
+          "unit": "px"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_bg",
+          "label": "Show a background panel",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "bg",
+          "label": "Panel colour",
+          "default": "#F7F7F7",
+          "visible_if": "{{ block.settings.show_bg }}"
+        },
+        {
+          "type": "range",
+          "id": "section_radius",
+          "label": "Panel corner radius",
+          "min": 0,
+          "max": 64,
+          "step": 2,
+          "default": 16,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "mt_d",
+          "label": "Top margin",
+          "min": 0,
+          "max": 120,
+          "step": 2,
+          "default": 16,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "mb_d",
+          "label": "Bottom margin",
+          "min": 0,
+          "max": 120,
+          "step": 2,
+          "default": 16,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "pl_d",
+          "label": "Left padding",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "pr_d",
+          "label": "Right padding",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "mt_m",
+          "label": "Top margin (mobile)",
+          "min": 0,
+          "max": 120,
+          "step": 2,
+          "default": 12,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "mb_m",
+          "label": "Bottom margin (mobile)",
+          "min": 0,
+          "max": 120,
+          "step": 2,
+          "default": 12,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "pl_m",
+          "label": "Left padding (mobile)",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "pr_m",
+          "label": "Right padding (mobile)",
+          "min": 0,
+          "max": 80,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Custom colours"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false,
+          "info": "Off follows the colour scheme."
+        },
+        {
+          "type": "color",
+          "id": "own_heading_color",
+          "label": "Heading colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        }
+      ]
     }
   ],
   "presets": [
     {
       "name": "Featured Product – Spotlight",
-      "category": "03 · Products",
+      "category": "04 · Products",
       "blocks": [
         {
           "type": "eyebrow",

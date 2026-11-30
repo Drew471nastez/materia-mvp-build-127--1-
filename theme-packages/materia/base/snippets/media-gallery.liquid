@@ -108,7 +108,11 @@
   assign mst_block = nil
   if type != 'quickview' and section.blocks.size > 0
     for mst_candidate in section.blocks
-      if mst_candidate.type == 'media_side_tiles'
+      comment
+        On theme blocks (sections/main-product-tb) Shopify reports a block's type as "@theme",
+        so the tiles block is recognised by its own settings there.
+      endcomment
+      if mst_candidate.type == 'media_side_tiles' or mst_candidate.type == '@theme' and mst_candidate.settings.tile_width != nil and mst_candidate.settings.tile_width_mobile != nil
         assign mst_block = mst_candidate
         break
       endif

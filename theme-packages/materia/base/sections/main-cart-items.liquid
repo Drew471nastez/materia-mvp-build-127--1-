@@ -26,19 +26,14 @@
     #shopify-section-{{ section.id }} + .shopify-section { margin-top: 0 !important; }
   {%- endif -%}
 </style>
+{{ 'section-main-cart-items.css' | asset_url | stylesheet_tag }}
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
@@ -49,92 +44,73 @@
   cart's scheme until a block's custom styling is on.
 {%- endcomment -%}
 <style>
-  #shopify-section-{{ section.id }} .lcs-block { color: var(--lcs-text, var(--color-text)); }
-  #shopify-section-{{ section.id }} :is(.lcs-block, [data-lcs-block])[hidden] { display: none !important; }
-  #shopify-section-{{ section.id }} .lcs-block[data-own-font],
-  #shopify-section-{{ section.id }} .lcs-block[data-own-font] :is(p, li, span, div, summary, label) { font-family: var(--lcs-ff, inherit); }
-  #shopify-section-{{ section.id }} .lcs-block [hidden] { display: none !important; }
-  #shopify-section-{{ section.id }} .lcs-stars { display: inline-flex; align-items: center; gap: 2px; }
-  #shopify-section-{{ section.id }} .lcs-star { position: relative; display: inline-block; flex: 0 0 auto; width: var(--lcs-star, 18px); height: var(--lcs-star, 18px); color: var(--lcs-star-off, color-mix(in srgb, var(--color-text) 22%, transparent)); }
-  #shopify-section-{{ section.id }} .lcs-star svg { display: block; width: 100%; height: 100%; }
-  #shopify-section-{{ section.id }} .lcs-star.is-filled { color: var(--lcs-star-on, var(--color-heading)); }
-  #shopify-section-{{ section.id }} .lcs-star.is-half::before {
-    content: ""; position: absolute; inset: 0; width: 50%; background: var(--lcs-star-on, var(--color-heading)); pointer-events: none;
-    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/></svg>") left center / var(--lcs-star, 18px) var(--lcs-star, 18px) no-repeat;
-            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/></svg>") left center / var(--lcs-star, 18px) var(--lcs-star, 18px) no-repeat;
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Simple rating */
-  #shopify-section-{{ section.id }} .lcs-rating { padding-top: var(--lcs-pt); padding-bottom: var(--lcs-pb); text-align: var(--lcs-align, left); }
-  #shopify-section-{{ section.id }} .lcs-rating .lcs-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  #shopify-section-{{ section.id }} :is(.lcs-rating .lcs-text, .lcs-customers .lcs-heading) { font-size: var(--lcs-fs-m); font-weight: var(--lcs-fw); line-height: 1.2; color: var(--lcs-text, inherit); }
+  
+  
+  
   /* Happy customers */
-  #shopify-section-{{ section.id }} .lcs-customers { padding-top: var(--lcs-pt); padding-bottom: var(--lcs-pb); }
-  #shopify-section-{{ section.id }} .lcs-customers .lcs-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  #shopify-section-{{ section.id }} .lcs-customers .lcs-heading { color: var(--lcs-text, var(--color-heading)); }
-  #shopify-section-{{ section.id }} .lcs-avatars { display: inline-flex; align-items: center; flex: 0 0 auto; }
-  #shopify-section-{{ section.id }} .lcs-avatars:empty { display: none; }
-  #shopify-section-{{ section.id }} .lcs-avatar { display: block; width: var(--lcs-av); height: var(--lcs-av); border-radius: 50%; overflow: hidden; border: 2px solid var(--color-background); box-sizing: border-box; background: color-mix(in srgb, var(--color-text) 12%, var(--color-background)); flex: 0 0 auto; }
-  #shopify-section-{{ section.id }} .lcs-avatar ~ .lcs-avatar { margin-inline-start: calc(-1 * var(--lcs-av) * var(--lcs-av-overlap) / 100); }
-  #shopify-section-{{ section.id }} .lcs-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  #shopify-section-{{ section.id }} .lcs-text-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  #shopify-section-{{ section.id }} .lcs-stars-row { display: inline-flex; align-items: center; gap: 6px; }
-  #shopify-section-{{ section.id }} .lcs-rating-text { font-size: calc(var(--lcs-fs-m) - 2px); font-weight: 600; color: var(--lcs-text, inherit); }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Benefits pills */
-  #shopify-section-{{ section.id }} .lcs-pills { padding-top: var(--lcs-pt); padding-bottom: var(--lcs-pb); }
-  #shopify-section-{{ section.id }} .lcs-pills__heading { margin: 0 0 var(--lcs-h-mb); font-size: var(--lcs-h-fs-m); font-weight: var(--lcs-h-fw); color: var(--lcs-head, var(--color-heading)); text-align: var(--lcs-h-align, left); line-height: 1.3; }
-  #shopify-section-{{ section.id }} .lcs-pills__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: var(--lcs-justify); gap: var(--lcs-gap-y) var(--lcs-gap-x); }
-  #shopify-section-{{ section.id }} .lcs-pill { display: inline-flex; align-items: center; gap: var(--lcs-icon-gap); padding: var(--lcs-py) var(--lcs-px); border-radius: var(--lcs-radius); border: var(--lcs-border, 0 none) var(--lcs-pill-border, var(--color-border)); background: var(--lcs-pill-bg-i, var(--lcs-pill-bg, color-mix(in srgb, var(--color-text) 6%, var(--color-background)))); color: var(--lcs-pill-text-i, var(--lcs-pill-text, var(--color-text))); font-size: var(--lcs-fs-m); font-weight: var(--lcs-fw); line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
-  #shopify-section-{{ section.id }} .lcs-pills[data-lcs-shadow] .lcs-pill { box-shadow: 0 2px 6px -2px rgba(0, 0, 0, .08); }
-  #shopify-section-{{ section.id }} .lcs-pill__icon { display: inline-flex; flex: 0 0 auto; width: var(--lcs-icon-m); height: var(--lcs-icon-m); color: var(--lcs-pill-icon-i, var(--lcs-pill-icon, currentColor)); }
-  #shopify-section-{{ section.id }} .lcs-pill__icon :is(svg, img) { display: block; width: 100%; height: 100%; object-fit: contain; }
-  #shopify-section-{{ section.id }} .lcs-pill__icon svg :is(path, circle, rect, polygon, line, polyline) { stroke: currentColor; }
-  @media (max-width: 749px) {
-    #shopify-section-{{ section.id }} .lcs-pills[data-lcs-layout="stack"] .lcs-pills__list { flex-direction: column; flex-wrap: nowrap; align-items: var(--lcs-justify); }
-    #shopify-section-{{ section.id }} .lcs-pills[data-lcs-layout="two"] .lcs-pill { flex: 0 1 calc(50% - var(--lcs-gap-x)); justify-content: center; }
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Info box: the shared info-box-block, on the cart's scheme until custom styling is on */
-  #shopify-section-{{ section.id }} .lcs-info .ib { --ib-bg: var(--lcs-ib-bg) !important; --ib-border: var(--lcs-ib-border) !important; --ib-text: var(--lcs-ib-text) !important; --ib-muted: var(--lcs-ib-muted) !important; }
-  #shopify-section-{{ section.id }} .lcs-info .ib__top-icon { color: var(--lcs-ib-icon) !important; }
-  #shopify-section-{{ section.id }} .lcs-info[data-own-font] .ib { font-family: var(--lcs-ff) !important; }
+  
+  
+  
   /* the accordion look of product-page-ui.css, which the cart page does not load */
-  #shopify-section-{{ section.id }} .lcs-info .mt-acc > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; color: var(--mt-acc-title, var(--color-heading)); font-weight: var(--subheading-weight, 500); line-height: 1.35; }
-  #shopify-section-{{ section.id }} .lcs-info .mt-acc > summary::-webkit-details-marker { display: none; }
-  #shopify-section-{{ section.id }} .lcs-info .mt-acc > summary::marker { content: ""; }
-  #shopify-section-{{ section.id }} .lcs-info .mt-acc > summary:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }
-  #shopify-section-{{ section.id }} .lcs-info .mt-acc__title { flex: 1 1 auto; min-width: 0; color: inherit; }
-  #shopify-section-{{ section.id }} .lcs-info .mt-acc__chev { flex: 0 0 auto; width: 18px; height: 18px; margin-inline-start: auto; transition: transform .32s cubic-bezier(.4, 0, .2, 1); }
-  #shopify-section-{{ section.id }} .lcs-info .mt-acc[open] > summary .mt-acc__chev { transform: rotate(180deg); }
-  #shopify-section-{{ section.id }} .lcs-info .mt-acc__body { color: var(--mt-acc-text, var(--color-text)); line-height: var(--body-line-height, 1.6); }
+  
+  
+  
+  
+  
+  
+  
+  
   /* Divider */
-  #shopify-section-{{ section.id }} hr.lcs-divider { border: 0; border-top: var(--lcs-thick) solid var(--lcs-line); margin: var(--lcs-mt) 0 var(--lcs-mb); height: 0; background: none; }
+  
   /* Guarantee badge */
-  #shopify-section-{{ section.id }} .lcs-guarantee { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: var(--lcs-justify); margin-top: var(--lcs-mt); margin-bottom: var(--lcs-mb); font-size: var(--lcs-fs); font-weight: var(--lcs-fw); color: var(--lcs-text, var(--color-text)); }
-  #shopify-section-{{ section.id }} .lcs-guarantee__icon { display: inline-flex; flex: 0 0 auto; width: var(--lcs-icon); height: var(--lcs-icon); color: var(--lcs-icon-c, currentColor); }
-  #shopify-section-{{ section.id }} .lcs-guarantee__icon svg { display: block; width: 100%; height: 100%; }
+  
+  
+  
   /* Social proof avatars */
-  #shopify-section-{{ section.id }} .lcs-spa { display: flex; align-items: center; flex-wrap: wrap; gap: var(--lcs-gap-m); margin-top: var(--lcs-mt); margin-bottom: var(--lcs-mb-m); --lcs-star: var(--lcs-star-m); }
-  #shopify-section-{{ section.id }} .lcs-spa__avatars { display: inline-flex; align-items: center; }
-  #shopify-section-{{ section.id }} .lcs-spa__avatars:empty { display: none; }
-  #shopify-section-{{ section.id }} .lcs-spa__avatars img { display: block; width: var(--lcs-av-m); height: var(--lcs-av-m); border-radius: 50%; object-fit: cover; border: var(--lcs-ring-w) solid var(--lcs-ring, var(--color-background)); box-sizing: border-box; }
-  #shopify-section-{{ section.id }} .lcs-spa__avatars img + img { margin-inline-start: calc(-1 * var(--lcs-ov-m)); }
-  #shopify-section-{{ section.id }} .lcs-spa__message { font-size: var(--lcs-fs-m); line-height: 1.4; color: var(--lcs-text, var(--color-text)); }
-  #shopify-section-{{ section.id }} .lcs-spa__accent { color: var(--lcs-accent, var(--color-heading)); font-weight: 600; }
-  @media (min-width: 750px) {
-    #shopify-section-{{ section.id }} :is(.lcs-rating .lcs-text, .lcs-customers .lcs-heading, .lcs-pill) { font-size: var(--lcs-fs-d); }
-    #shopify-section-{{ section.id }} .lcs-rating-text { font-size: calc(var(--lcs-fs-d) - 2px); }
-    #shopify-section-{{ section.id }} .lcs-pills__heading { font-size: var(--lcs-h-fs-d); }
-    #shopify-section-{{ section.id }} .lcs-pill__icon { width: var(--lcs-icon-d); height: var(--lcs-icon-d); }
-    #shopify-section-{{ section.id }} .lcs-spa { gap: var(--lcs-gap-d); margin-bottom: var(--lcs-mb-d); --lcs-star: var(--lcs-star-d); }
-    #shopify-section-{{ section.id }} .lcs-spa__avatars img { width: var(--lcs-av-d); height: var(--lcs-av-d); }
-    #shopify-section-{{ section.id }} .lcs-spa__avatars img + img { margin-inline-start: calc(-1 * var(--lcs-ov-d)); }
-    #shopify-section-{{ section.id }} .lcs-spa__message { font-size: var(--lcs-fs-d); }
-  }
-  #shopify-section-{{ section.id }} .lcs-badges .lcs-badge { display: inline-flex; line-height: 0; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Spacing of the cart's own blocks (shipping bar, note, estimate, coupon, subtotal) */
-  #shopify-section-{{ section.id }} [data-lcs-margins] { margin-top: var(--lcs-mt, 0px); margin-bottom: var(--lcs-mb, 0px); }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ section.id }} :is(.cart-faq__panel, .cart-faq__toggle-icon, .ib__coll *) { transition: none !important; animation: none !important; }
-  }
+  
+  
 </style>
 
 {%- comment -%}
@@ -154,13 +130,7 @@
     3. Force the +/- quantity SVG paths to inherit `currentColor`.
 {%- endcomment -%}
 <style>
-  .template-cart .cart-form,
-  .template-cart .cart-right,
-  .template-cart .totals,
-  .template-cart .cart-info {
-    --grey-color: #f5f5f5;
-    --grey-color: color-mix(in srgb, var(--color-background, #ffffff) 94%, var(--color-text, #111111) 6%);
-  }
+  
 
   /* Right sidebar: order note, coupon, free-ship bar, subtotal, totals.
      The `:not(...)` exclusions are CRITICAL — without them, every
@@ -171,70 +141,29 @@
      etc.) unreadable on dark schemes. Buttons must always derive
      their text colour from the Button primary/secondary/outline
      customisers, NEVER from the scheme Text colour. */
-  .template-cart .cart-info,
-  .template-cart .cart-info :is(label, span, p, .heading-color, .cart_shipping, .cart-discount__title):not(.btn *):not(.btn-primary *):not(.btn-secondary *):not(.btn-outline *):not(.btn-white *):not(.btn-checkout *):not(.btn-save *):not(.btn-cancel *):not(.viewcart *):not(button *):not(a.btn *):not(.shopify-payment-button__button--unbranded *):not(.shopify-payment-button__more-options *) {
-    color: var(--color-text, #111111);
-  }
-  .template-cart .cart-info :is(h1, h2, h3, h4, h5, h6, .totals__subtotal, .totals__total):not(.btn *):not(.btn-primary *):not(.btn-secondary *):not(.btn-outline *):not(.btn-white *):not(.btn-checkout *):not(.btn-save *):not(.btn-cancel *):not(.viewcart *):not(button *):not(a.btn *) {
-    color: var(--color-heading, var(--color-text, #111111)) !important;
-  }
-  .template-cart .cart-info input[type="text"],
-  .template-cart .cart-info textarea,
-  .template-cart .cart-info input[type="email"] {
-    color: var(--color-text, #111111);
-    background: var(--color-background, #ffffff);
-    border-color: color-mix(in srgb, var(--color-text, #111111) 20%, transparent);
-  }
-  .template-cart .cart-info input::placeholder,
-  .template-cart .cart-info textarea::placeholder {
-    color: color-mix(in srgb, var(--color-text, #111111) 50%, transparent);
-  }
+  
+  
+  
+  
 
   /* Left side: quantity selector +/- glyphs + digit. */
-  .template-cart .quantity .quantity-input,
-  .template-cart .quantity .quantity__button {
-    color: var(--color-text, #111111) !important;
-  }
-  .template-cart .quantity__button svg,
-  .template-cart .quantity__button svg path {
-    color: var(--color-text, #111111);
-    fill: currentColor !important;
-  }
+  
+  
 
   /* Variant / properties text on each cart line. Bumped from 75% to
      ~95% opacity so it reads clearly on both light and dark schemes
      (was looking ~30% too faint per merchant feedback). */
-  .template-cart .cart-item .product-options,
-  .template-cart .cart-item .product-options *,
-  .template-cart .cart-item .selling-plan,
-  .template-cart .cart-item .properties,
-  .template-cart .cart-item .properties * {
-    color: color-mix(in srgb, var(--color-text, #111111) 95%, transparent) !important;
-    opacity: 1 !important;
-  }
-  .template-cart .cart-item .product-title,
-  .template-cart .cart-item .cart-item__title {
-    color: var(--color-heading, var(--color-text, #111111));
-  }
+  
+  
   /* Remove / Edit links — were running at low opacity / muted colour. */
-  .template-cart .cart-item :is(.cart-remove-button, .underline, [data-cart-remove], a.no-underline-hover) {
-    color: var(--color-text, #111111) !important;
-    opacity: 1 !important;
-  }
+  
 
   /* Apply / Remove / Update buttons inside sidebar follow scheme primary. */
-  .template-cart .cart-info .btn,
-  .template-cart .cart-info button[type="submit"]:not([name="discount"]) {
-    color: var(--btn-primary-color, #ffffff);
-    background: var(--btn-primary-bg-color, var(--color-text, #111111));
-  }
+  
 
   /* Cart addons buttons (truck / coupon / note icons) — give them a
      scheme-aware `color` so the now-currentColor SVG strokes show. */
-  .template-cart .cart-addons .mini_cart_addon_btn,
-  .template-cart .cart-addons .mini_cart_addon_btn svg {
-    color: var(--color-text, #111111);
-  }
+  
 
   /* Estimate Shipping inputs / dropdowns. The select dropdown chevron
      is rendered by the browser via background-image; we re-skin via
@@ -242,41 +171,16 @@
      soft tint (same 8% mix used by the cart drawer panels) so the
      fields read clearly against the cart-page sidebar on every
      scheme. */
-  .template-cart cart-estimate :is(input, select, textarea, .mcp-trigger) {
-    color: var(--color-text, #111111);
-    background-color: color-mix(in srgb, var(--color-background, #ffffff) 92%, var(--color-text, #111111) 8%);
-    border: 1px solid color-mix(in srgb, var(--color-text, #111111) 22%, transparent);
-  }
-  .template-cart cart-estimate select:not(.mcp-native) {
-    /* Replace the browser default chevron with a scheme-aware one. */
-    appearance: none;
-    -webkit-appearance: none;
-    background-image:
-      linear-gradient(45deg, transparent 50%, currentColor 50%),
-      linear-gradient(135deg, currentColor 50%, transparent 50%);
-    background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
-    background-size: 6px 6px, 6px 6px;
-    background-repeat: no-repeat;
-    padding-right: 36px;
-  }
-  .template-cart cart-estimate label {
-    color: var(--color-text, #111111);
-  }
-  .template-cart cart-estimate input::placeholder {
-    color: color-mix(in srgb, var(--color-text, #111111) 50%, transparent);
-  }
+  
+  
+  
+  
   /* Estimate Shipping submit — scheme primary. */
-  .template-cart cart-estimate .addon-actions .btn-save {
-    background: var(--btn-primary-bg-color, var(--color-text, #111111)) !important;
-    color: var(--btn-primary-color, var(--color-background, #ffffff)) !important;
-    border: 0 !important;
-  }
+  
 
   /* Free-shipping bar truck icon (cart page) — fallback for the
      SVG circle variant of the truck icon. */
-  .template-cart .cart_shipping .ship-icon-bg {
-    fill: var(--color-background, #ffffff);
-  }
+  
 
   /* Cart-page free-shipping bar — scheme-aware fill colour. The
      existing CSS in `assets/minicart.css` declares
@@ -306,26 +210,7 @@
 
   /* Tighter side padding on mobile so the cart uses more of the
      viewport width. Desktop is unaffected. */
-  @media (max-width: 1024px) {
-    .template-cart .page-cart > .container,
-    .template-cart .page-cart > .fluid_container,
-    .template-cart .page-cart > .stretch_width {
-      padding-inline: 12px !important;
-    }
-    .template-cart .main-cart {
-      gap: 24px !important;
-    }
-    .template-cart .cart-info {
-      padding: 18px !important;
-    }
-    .template-cart .cart-left .px-30,
-    .template-cart .cart-left .px-25,
-    .template-cart .cart-right .px-30,
-    .template-cart .cart-right .px-25 {
-      padding-left: 12px !important;
-      padding-right: 12px !important;
-    }
-  }
+  
 
   /* Cart-line quantity pill — uses a soft tint of the scheme bg
      (mixed with a hint of text colour) so the pill is always
@@ -333,25 +218,25 @@
      scheme bg this resolves to "slightly lighter black"; on a
      white scheme bg it resolves to "very light grey". Merchant
      asked for natural depth across every scheme. */
-  .template-cart .cart-item .quantity,
-  .template-cart .cart-form .quantity,
-  .template-cart .quantity.grey-bg {
-    background: color-mix(in srgb, var(--color-background, #ffffff) 92%, var(--color-text, #111111) 8%) !important;
-    border: 1px solid color-mix(in srgb, var(--color-text, #111111) 22%, transparent) !important;
-    box-shadow:
-      0 1px 0 0 color-mix(in srgb, var(--color-text, #111111) 10%, transparent),
-      0 2px 6px -3px color-mix(in srgb, var(--color-text, #111111) 14%, transparent);
-  }
+  
   /* Keep the inner +/- buttons transparent so the pill bg shows
      through. */
-  .template-cart .quantity .quantity__button {
-    background: transparent !important;
-  }
+  
 </style>
 {%- liquid
   assign theme_st = settings
+  # Checkout agreement: the Shopping Cart setting, or the store-wide one (Cookies & consent > terms) set to show here.
+  assign cart_page_terms_on = false
+  if theme_st.cart_page_enable_cart_terms
+    assign cart_page_terms_on = true
+  elsif theme_st.terms_enable and theme_st.terms_on_cart_page != false
+    assign cart_page_terms_on = true
+  endif
   assign section_st = section.settings
   assign free_shipping = theme_st.cart_page_show_on_minicart_cart_page
+  if settings.free_shipping_placement == 'drawer'
+    assign free_shipping = false
+  endif
   assign show_currency_code = theme_st.show_currency_code
   assign shipping_rate = theme_st.cart_page_free_shipping_minimum | times: 1 | default: 0
   assign shipping_rate_cents = shipping_rate | times: 100
@@ -557,52 +442,7 @@
         in a fixed-width pill on the right (tabular digits, so nothing shifts as
         the seconds change). On a phone the words wrap; the time keeps its place.
       {%- endcomment -%}
-      <style>
-        #main-cart-items .cart-reserve {
-          display: flex !important;
-          align-items: center !important;
-          flex-wrap: nowrap !important;
-          gap: 12px;
-          margin-top: 20px;
-          width: fit-content;
-          max-width: min(100%, 640px);
-          box-sizing: border-box;
-          padding: 12px 14px;
-          border-radius: var(--card-radius, 8px);
-          background: color-mix(in srgb, var(--color-primary, currentColor) 6%, var(--color-background, #fff));
-          border: 1px solid color-mix(in srgb, var(--color-primary, currentColor) 16%, transparent);
-          color: var(--color-heading);
-          font-size: 14px;
-          line-height: 1.35;
-        }
-        #main-cart-items .cart-reserve::before {
-          content: '';
-          flex: 0 0 18px;
-          width: 18px;
-          height: 18px;
-          background: currentColor;
-          -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat;
-        }
-        #main-cart-items .cart-reserve > .cart-reserve__text { flex: 0 1 auto; min-width: 0; margin: 0 !important; }
-        #main-cart-items .cart-reserve .countdown-inner {
-          flex: 0 0 auto;
-          display: inline-flex !important;
-          align-items: baseline;
-          gap: .3em;
-          padding: 4px 10px;
-          border-radius: 999px;
-          background: var(--color-background, #fff);
-          border: 1px solid color-mix(in srgb, var(--color-primary, currentColor) 16%, transparent);
-          font-weight: 600;
-          font-variant-numeric: tabular-nums;
-          white-space: nowrap;
-        }
-        #main-cart-items .cart-reserve .countdown--container { display: inline-flex; align-items: baseline; gap: 1px; margin: 0 !important; padding: 0 !important; }
-        #main-cart-items .cart-reserve .countdown--container > .count-timer { min-width: 2ch; text-align: end; }
-        #main-cart-items .cart-reserve .timer_announcementbar--text { font-weight: 500; opacity: .7; }
-        @media (min-width: 768px) { #main-cart-items .cart-reserve { font-size: 15px; padding: 12px 16px; } }
-      </style>
+      
       <countdown-timer data-minutes-left="{{ cart_duration }}" data-timeout-message="{{ 'general.cart.timeout_message' | t }}" class="cart-reserve" role="timer">
         <span class="cart-reserve__text">{{ 'general.cart.countdown_message_html' | t }}</span>
         <span class="countdown-inner inline-flex align-center"></span>
@@ -614,7 +454,8 @@
           <cart-items class="js-contents{% if cart == empty %} is-empty{% endif %}">
             {% if cart == empty %}
               <div class="cart__warnings text-center">
-                <h2 class="h1 heading-letter-spacing cart__empty-title mb-20">{{ 'general.cart.empty' | t }}</h2>
+                {%- comment -%} The page heading is hidden while the cart is empty, so this is the page's title. {%- endcomment -%}
+                <h1 class="h1 heading-letter-spacing cart__empty-title mb-20">{{ 'general.cart.empty' | t }}</h1>
                 <a href="{{ routes.all_products_collection_url }}" class="btn-primary no-underline inline-block" data-theme-button="primary" data-sl-button>
                   {{ 'general.continue_shopping' | t }}
                 </a>
@@ -729,7 +570,9 @@
                                 {%- endfor -%}
                                 {%- if item.properties.size != 0 -%}</div>{% endif %}
                               </dl>
-                              <p class="product-option my-0">{{ item.selling_plan_allocation.selling_plan.name }}</p>
+                              {%- if item.selling_plan_allocation != nil -%}
+                                <p class="cart-item__plan fs-small dark-grey my-0">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+                              {%- endif -%}
                             {% endif %}
                             {%- render 'cart-page-variant-editor', item: item -%}
                             <ul
@@ -748,9 +591,8 @@
                                   >
                                     <path fill-rule="evenodd" clip-rule="evenodd" d="M7 0h3a2 2 0 012 2v3a1 1 0 01-.3.7l-6 6a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4l6-6A1 1 0 017 0zm2 2a1 1 0 102 0 1 1 0 00-2 0z" fill="currentColor">
                                   </svg>
-                                  {{ discount.discount_application.title }}
-                                    (−{{ discount.amount | money }})
-                                  (-{{ discount.amount | money }})
+                                  {{ discount.discount_application.title | escape }}
+                                  (−{% if settings.show_currency_code %}{{ discount.amount | money_with_currency }}{% else %}{{ discount.amount | money }}{% endif %})
                                 </li>
                               {%- endfor -%}
                             </ul>
@@ -790,11 +632,11 @@
                                   {{ 'products.product.price.regular_price' | t }}
                                 </span>
                                 <s class="cart-item__old-price product-option">
-                                  {% if settings.show_currency_code %}
-                                    {{ item.original_price | money_with_currency }}
-                                  {% else %}
-                                    {{ item.original_price | money }}
-                                  {% endif %}
+                                  {%- if settings.show_currency_code -%}
+                                    {{- item.original_price | money_with_currency -}}
+                                  {%- else -%}
+                                    {{- item.original_price | money -}}
+                                  {%- endif -%}
                                 </s>
                                 <span class="visually-hidden">
                                   {{ 'products.product.price.sale_price' | t }}
@@ -831,16 +673,18 @@
                                   type="button"
                                   data-id="{{- item.key -}}"
                                   style="--custom-width: 4rem"
-                                  arial-label="minus"
+                                  aria-label="{{ 'products.product.quantity.decrease' | t: product: item.product.title | escape }}"
+                                  aria-controls="CartQty-{{ section.id }}-{{ item.index | plus: 1 }}"
                                 >
                                   <svg width="11" height="12" viewBox="0 0 11 2" fill="none">
                                     <path d="M11 0.5L11 1.5L-4.37114e-08 1.5L0 0.5L11 0.5Z" fill="currentColor"></path>
                                   </svg>
                                 </button>
-                                <label class="visually-hidden" for="{{- item.quantity -}}">
-                                  {{ 'general.cart.headings.quantity' | t }}
+                                <label class="visually-hidden" for="CartQty-{{ section.id }}-{{ item.index | plus: 1 }}">
+                                  {{ 'products.product.quantity.input_label' | t: product: item.product.title }}
                                 </label>
                                 <input
+                                  id="CartQty-{{ section.id }}-{{ item.index | plus: 1 }}"
                                   class="quantity-input bg-unset text-center appearance-none p-0-important w-custom"
                                   type="number"
                                   name="updates[]"
@@ -857,7 +701,8 @@
                                   type="button"
                                   data-id="{{- item.key -}}"
                                   style="--custom-width: 4rem"
-                                  arial-label="plus"
+                                  aria-label="{{ 'products.product.quantity.increase' | t: product: item.product.title | escape }}"
+                                  aria-controls="CartQty-{{ section.id }}-{{ item.index | plus: 1 }}"
                                 >
                                   <svg width="11" height="12" viewBox="0 0 11 12" fill="none">
                                     <path fill-rule="evenodd" clip-rule="evenodd" d="M5 11.5H6L6 6.5H11V5.5H6L6 0.5H5L5 5.5H0V6.5H5L5 11.5Z" fill="currentColor"></path>
@@ -1120,7 +965,7 @@
                           assign fsb_done = 'general.cart.free_shipping_avaiable' | t | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&quot;', '"' | replace: '&#34;', '"' | replace: '&#39;', "'" | replace: '&amp;', '&'
                           assign fsb_now = fsb_tpl | replace: '[[amount]]', fsb_left_price
                         -%}
-                        {%- render 'free-shipping-bar', order: cart.total_price, threshold: shipping_rate, money_sample: fsb_sample, msg_tpl: fsb_tpl, msg_done: fsb_done, msg_now: fsb_now, reached: fsb_reached, percent: fsb_percent, class: 'border-0 border-bottom mt-15 pb-25' -%}
+                        {%- render 'free-shipping-bar', placement: 'page', order: cart.total_price, threshold: shipping_rate, money_sample: fsb_sample, msg_tpl: fsb_tpl, msg_done: fsb_done, msg_now: fsb_now, reached: fsb_reached, percent: fsb_percent, class: 'border-0 border-bottom mt-15 pb-25' -%}
                       </div>
                     {%- endif -%}
                   {%- when 'order_note' -%}
@@ -1189,6 +1034,7 @@
                                   id="address_province"
                                   class="form-control"
                                   name="address[province]"
+            data-search-label="{{ 'general.search.search' | t | escape }}" data-empty-label="{{ 'general.search.no_matches' | t | escape }}"
                                   data-default="{{ form.province }}"
                                 ></select>
                                 {% # theme-check-disable UndefinedObject %}
@@ -1351,7 +1197,7 @@
                       </div>
                       {%- if theme_st.enable_catalog_mode == false -%}
                         <div class="cart__ctas mt-25 pt-25 border-top">
-                          {%- if theme_st.cart_page_enable_cart_terms -%}
+                          {%- if cart_page_terms_on -%}
                             {%- liquid
                               comment
                                 The shared text (Theme settings > GDPR and privacy), or this page's own older one (snippets/terms-text).
@@ -1359,6 +1205,13 @@
                               capture terms_label_html
                                 render 'terms-text', label: theme_st.cart_page_cart_terms_label, link_label: theme_st.cart_page_cart_terms_link_label, link_url: theme_st.cart_page_cart_terms_link_url
                               endcapture
+                              if theme_st.cart_page_enable_cart_terms != true and theme_st.terms_text != blank
+                                assign terms_label_html = theme_st.terms_text
+                              endif
+                              assign terms_hint = 'general.cart.terms_required' | t
+                              if terms_hint contains 'translation missing'
+                                assign terms_hint = 'Please tick the box to agree before you check out.'
+                              endif
                             -%}
                             <cart-terms class="cart-terms block mb-15">
                               <label class="cart-terms__field flex align-start gap-10 pointer">
@@ -1374,6 +1227,7 @@
                                 </span>
                                 <span class="cart-terms__text fs-small">{{ terms_label_html }}</span>
                               </label>
+<p class="cart-terms__hint" id="cart-terms-hint" role="alert" hidden>{{ terms_hint }}</p>
                             </cart-terms>
                           {%- endif -%}
                           <button
@@ -1382,7 +1236,7 @@
                             class="btn-checkout cart__checkout-button button w-full btn-primary" data-theme-button="primary" data-sl-button
                             name="checkout"
                             {% if cart == empty %}disabled{% endif %}
-                            {% if theme_st.cart_page_enable_cart_terms %}data-requires-terms="page" aria-disabled="true" disabled{% endif %}
+                            {% if cart_page_terms_on %}data-requires-terms="page" aria-disabled="true" aria-describedby="cart-terms-hint" disabled{% endif %}
                             form="cart"
                           >
                             <span id="cart-live-region-text" aria-live="polite" role="status">
@@ -1390,7 +1244,7 @@
                             </span>
                           </button>
                         </div>
-                        {%- if theme_st.cart_page_enable_cart_terms -%}
+                        {%- if cart_page_terms_on -%}
                           <script>
                             (function () {
                               if (window.__cartTermsInit) return;
@@ -1428,7 +1282,7 @@
                           </script>
                         {%- endif -%}
                         {%- if additional_checkout_buttons -%}
-                          <div class="cart__dynamic-checkout-buttons mt-10 additional-checkout-buttons">
+                          <div class="cart__dynamic-checkout-buttons mt-10 additional-checkout-buttons"{% if cart_page_terms_on %} data-terms-gated="page" inert aria-disabled="true"{% endif %}>
                             {{ content_for_additional_checkout_buttons }}
                           </div>
                         {% endif %}
@@ -1469,7 +1323,7 @@
                     assign fsb_done = 'general.cart.free_shipping_avaiable' | t | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&quot;', '"' | replace: '&#34;', '"' | replace: '&#39;', "'" | replace: '&amp;', '&'
                     assign fsb_now = fsb_tpl | replace: '[[amount]]', fsb_left_price
                   -%}
-                  {%- render 'free-shipping-bar', order: cart.total_price, threshold: shipping_rate, money_sample: fsb_sample, msg_tpl: fsb_tpl, msg_done: fsb_done, msg_now: fsb_now, reached: fsb_reached, percent: fsb_percent, class: 'border-0 border-bottom mt-15 pb-25' -%}
+                  {%- render 'free-shipping-bar', placement: 'page', order: cart.total_price, threshold: shipping_rate, money_sample: fsb_sample, msg_tpl: fsb_tpl, msg_done: fsb_done, msg_now: fsb_now, reached: fsb_reached, percent: fsb_percent, class: 'border-0 border-bottom mt-15 pb-25' -%}
                 {% endif %}
               {%- endunless -%}
               {%- unless has_order_note_block -%}
@@ -1522,6 +1376,7 @@
                             id="address_province"
                             class="form-control"
                             name="address[province]"
+            data-search-label="{{ 'general.search.search' | t | escape }}" data-empty-label="{{ 'general.search.no_matches' | t | escape }}"
                             data-default="{{ form.province }}"
                           ></select>
                           {% # theme-check-disable UndefinedObject %}
@@ -1664,7 +1519,7 @@
                 </div>
                 {%- if theme_st.enable_catalog_mode == false -%}
                   <div class="cart__ctas mt-25 pt-25 border-top">
-                    {%- if theme_st.cart_page_enable_cart_terms -%}
+                    {%- if cart_page_terms_on -%}
                       {%- liquid
                         comment
                           The shared text (Theme settings > GDPR and privacy), or this page's own older one (snippets/terms-text).
@@ -1672,6 +1527,13 @@
                         capture terms_label_html
                           render 'terms-text', label: theme_st.cart_page_cart_terms_label, link_label: theme_st.cart_page_cart_terms_link_label, link_url: theme_st.cart_page_cart_terms_link_url
                         endcapture
+                        if theme_st.cart_page_enable_cart_terms != true and theme_st.terms_text != blank
+                          assign terms_label_html = theme_st.terms_text
+                        endif
+                        assign terms_hint = 'general.cart.terms_required' | t
+                        if terms_hint contains 'translation missing'
+                          assign terms_hint = 'Please tick the box to agree before you check out.'
+                        endif
                       -%}
                       <cart-terms class="cart-terms block mb-15">
                         <label class="cart-terms__field flex align-start gap-10 pointer">
@@ -1687,6 +1549,7 @@
                           </span>
                           <span class="cart-terms__text fs-small">{{ terms_label_html }}</span>
                         </label>
+<p class="cart-terms__hint" id="cart-terms-hint" role="alert" hidden>{{ terms_hint }}</p>
                       </cart-terms>
                     {%- endif -%}
                     <button
@@ -1695,7 +1558,7 @@
                       class="btn-checkout cart__checkout-button button w-full btn-primary" data-theme-button="primary" data-sl-button
                       name="checkout"
                       {% if cart == empty %}disabled{% endif %}
-                      {% if theme_st.cart_page_enable_cart_terms %}data-requires-terms="page" aria-disabled="true" disabled{% endif %}
+                      {% if cart_page_terms_on %}data-requires-terms="page" aria-disabled="true" aria-describedby="cart-terms-hint" disabled{% endif %}
                       form="cart"
                     >
                       <span id="cart-live-region-text" aria-live="polite" role="status">
@@ -1703,7 +1566,7 @@
                       </span>
                     </button>
                   </div>
-                  {%- if theme_st.cart_page_enable_cart_terms -%}
+                  {%- if cart_page_terms_on -%}
                     <script>
                       (function () {
                         if (window.__cartTermsInit) return;
@@ -1741,7 +1604,7 @@
                     </script>
                   {%- endif -%}
                   {%- if additional_checkout_buttons -%}
-                    <div class="cart__dynamic-checkout-buttons mt-10 additional-checkout-buttons">
+                    <div class="cart__dynamic-checkout-buttons mt-10 additional-checkout-buttons"{% if cart_page_terms_on %} data-terms-gated="page" inert aria-disabled="true"{% endif %}>
                       {{ content_for_additional_checkout_buttons }}
                     </div>
                   {% endif %}
@@ -1789,6 +1652,12 @@
               -%}
               {%- if pb_block -%}
                 <div class="cart-payment-badges flex flex-wrap gap-8 mt-15 align-center lcs-block lcs-badges" data-lcs-block="{{ pb_block.id }}" data-lcs-type="payment_badges"{% if request.design_mode %} data-lcs-settings="{{ pb_block.settings | json | escape }}"{% endif %}{% unless pb_enable %} hidden{% endunless %} {{ pb_attrs }}>
+                  {%- if pb_block.settings.badge_source == 'shop' and shop.enabled_payment_types.size > 0 -%}
+                    {%- comment -%} The store's own payment methods (Settings > Payments), always up to date. {%- endcomment -%}
+                    {%- for pb_type in shop.enabled_payment_types -%}
+                      <span class="lcs-badge">{{ pb_type | payment_type_svg_tag: class: 'pb-svg' }}</span>
+                    {%- endfor -%}
+                  {%- else -%}
                   <span class="lcs-badge" data-lcs-badge="show_visa"{% unless pb_visa %} hidden{% endunless %}>
                     <svg class="pb-svg" viewBox="0 0 38 24" xmlns="http://www.w3.org/2000/svg" role="img" width="38" height="24">
                       <title>{{ 'payment.methods.visa' | t }}</title>
@@ -1863,6 +1732,7 @@
                   <span class="lcs-badge" data-lcs-badge="show_amazon"{% unless pb_amazon %} hidden{% endunless %}>
                     <svg class="pb-svg" width="38" height="24" viewBox="0 0 38 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Amazon"><title>Amazon</title><path opacity=".07" d="M35 0H3C1.3 0 0 1.3 0 3v18c0 1.7 1.4 3 3 3h32c1.7 0 3-1.3 3-3V3c0-1.7-1.4-3-3-3Z"/><path fill="#fff" d="M35 1c1.1 0 2 .9 2 2v18c0 1.1-.9 2-2 2H3c-1.1 0-2-.9-2-2V3c0-1.1.9-2 2-2h32"/><text x="19" y="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="700" font-size="7" fill="#221F1F" text-anchor="middle">amazon</text><path fill="#F90" d="M25.95 17c-2.04 1.5-5 2.3-7.55 2.3-3.57 0-6.79-1.32-9.22-3.52-.19-.17-.02-.41.21-.28 2.62 1.52 5.86 2.44 9.21 2.44 2.27 0 4.76-.47 7.05-1.44.35-.15.64.22.3.5z"/></svg>
                   </span>
+                  {%- endif -%}
                 </div>
               {%- endif -%}
               <div id="cart-errors"></div>
@@ -1887,6 +1757,8 @@
               {%- endcomment -%}
               {%- if block.settings.render_in_sidebar -%}{%- continue -%}{%- endif -%}
               {%- case block.type -%}
+                {%- when '@app' -%}
+                  <div class="cart-app-block">{% render block %}</div>
                 {%- when 'simple_rating', 'happy_customers', 'benefits_pills', 'info_box', 'divider', 'social_proof_avatars', 'guarantee_badge' -%}
                   {%- render 'cart-page-block', block: block -%}
               {%- endcase -%}
@@ -1944,65 +1816,7 @@
                     {%- endfor -%}
                   </div>
                 </cart-faq>
-                <script>
-                  (function () {
-                    if (customElements.get('cart-faq')) return;
-                    class CartFaq extends HTMLElement {
-                      connectedCallback() {
-                        this.querySelectorAll('.cart-faq__question').forEach((btn) => {
-                          btn.addEventListener('click', (e) => this.toggle(e, btn));
-                        });
-                      }
-                      closeItem(item) {
-                        if (!item || !item.classList.contains('is-open')) return;
-                        const panel = item.querySelector('.cart-faq__panel');
-                        const btn = item.querySelector('.cart-faq__question');
-                        // Pin current height, then drop to 0 next frame so the
-                        // transition has a concrete start value (auto/none -> 0
-                        // would otherwise skip the animation).
-                        if (panel) {
-                          panel.style.maxHeight = panel.scrollHeight + 'px';
-                          // force reflow
-                          void panel.offsetHeight;
-                          requestAnimationFrame(() => {
-                            panel.style.maxHeight = '0px';
-                          });
-                        }
-                        item.classList.remove('is-open');
-                        btn?.setAttribute('aria-expanded', 'false');
-                      }
-                      openItem(item) {
-                        const panel = item.querySelector('.cart-faq__panel');
-                        const btn = item.querySelector('.cart-faq__question');
-                        item.classList.add('is-open');
-                        btn?.setAttribute('aria-expanded', 'true');
-                        if (!panel) return;
-                        panel.style.maxHeight = panel.scrollHeight + 'px';
-                        const onEnd = (ev) => {
-                          if (ev.propertyName !== 'max-height') return;
-                          if (item.classList.contains('is-open')) {
-                            // Release to natural height so dynamic content grows.
-                            panel.style.maxHeight = 'none';
-                          }
-                          panel.removeEventListener('transitionend', onEnd);
-                        };
-                        panel.addEventListener('transitionend', onEnd);
-                      }
-                      toggle(e, btn) {
-                        e.preventDefault();
-                        const item = btn.closest('.cart-faq__item');
-                        const isOpen = item.classList.contains('is-open');
-                        // One-at-a-time: close any other open item
-                        this.querySelectorAll('.cart-faq__item.is-open').forEach((openItem) => {
-                          if (openItem !== item) this.closeItem(openItem);
-                        });
-                        if (isOpen) this.closeItem(item);
-                        else this.openItem(item);
-                      }
-                    }
-                    if (!customElements.get('cart-faq')) customElements.define('cart-faq', CartFaq);
-                  })();
-                </script>
+                <script src="{{ 'cart-faq.js' | asset_url }}" defer="defer"></script>
               {%- endif -%}
             {%- endif -%}
           </div>
@@ -2014,8 +1828,8 @@
 
 {% schema %}
 {
-  "class": "s-tt",
-"name": "Shopping cart",
+  "class": "s-tt sx-main-cart-items",
+  "name": "t:mt_sections.main-cart-items.name",
   "enabled_on": {
     "templates": [
       "cart"
@@ -2030,7 +1844,7 @@
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "Color scheme",
-      "info": "Empty: the cart scheme from Theme settings > Cart & checkout."
+      "info": "Empty: the cart scheme from Theme settings."
     },
     {
       "type": "select",
@@ -2090,7 +1904,6 @@
       "type": "checkbox",
       "id": "enable_cart_note",
       "label": "Cart note",
-      "info": "Legacy, not used: this follows Theme settings > Shopping Cart.",
       "default": true,
       "visible_if": "{{ false }}"
     },
@@ -2098,7 +1911,6 @@
       "type": "checkbox",
       "id": "enable_discount_code",
       "label": "Discount code",
-      "info": "Legacy, not used: this follows Theme settings > Shopping Cart.",
       "default": false,
       "visible_if": "{{ false }}"
     },
@@ -2106,12 +1918,14 @@
       "type": "checkbox",
       "id": "show_estimate_shipping",
       "label": "Estimate shipping",
-      "info": "Legacy, not used: this follows Theme settings > Shopping Cart.",
       "default": true,
       "visible_if": "{{ false }}"
     }
   ],
   "blocks": [
+    {
+      "type": "@app"
+    },
     {
       "type": "shipping_progress",
       "name": "Free shipping bar",
@@ -2119,7 +1933,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "The free shipping bar. Shows while the cart is below the threshold in Theme settings → Shopping Cart."
+          "content": "Threshold set in Theme settings > Shopping Cart."
         },
         {
           "type": "header",
@@ -2154,7 +1968,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "The order note. Turn it on in Theme settings → Shopping Cart."
+          "content": "Turn it on in Theme settings > Shopping Cart."
         },
         {
           "type": "header",
@@ -2189,7 +2003,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "The shipping estimate. Turn it on in Theme settings → Shopping Cart."
+          "content": "Turn it on in Theme settings > Shopping Cart."
         },
         {
           "type": "header",
@@ -2224,7 +2038,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "The discount code box. Turn it on in Theme settings → Shopping Cart."
+          "content": "Turn it on in Theme settings > Shopping Cart."
         },
         {
           "type": "header",
@@ -2303,67 +2117,84 @@
           "default": true
         },
         {
+          "type": "select",
+          "id": "badge_source",
+          "label": "Badges shown",
+          "default": "manual",
+          "options": [
+            {
+              "value": "shop",
+              "label": "The store's payment methods"
+            },
+            {
+              "value": "manual",
+              "label": "Choose below"
+            }
+          ],
+          "visible_if": "{{ block.settings.show_payment_badges }}"
+        },
+        {
           "type": "checkbox",
           "id": "show_visa",
           "label": "Visa",
           "default": true,
-          "visible_if": "{{ block.settings.show_payment_badges }}"
+          "visible_if": "{{ block.settings.show_payment_badges and block.settings.badge_source == 'manual' }}"
         },
         {
           "type": "checkbox",
           "id": "show_mastercard",
           "label": "Mastercard",
           "default": true,
-          "visible_if": "{{ block.settings.show_payment_badges }}"
+          "visible_if": "{{ block.settings.show_payment_badges and block.settings.badge_source == 'manual' }}"
         },
         {
           "type": "checkbox",
           "id": "show_amex",
           "label": "American Express",
           "default": true,
-          "visible_if": "{{ block.settings.show_payment_badges }}"
+          "visible_if": "{{ block.settings.show_payment_badges and block.settings.badge_source == 'manual' }}"
         },
         {
           "type": "checkbox",
           "id": "show_paypal",
           "label": "PayPal",
-          "default": false,
-          "visible_if": "{{ block.settings.show_payment_badges }}"
+          "default": true,
+          "visible_if": "{{ block.settings.show_payment_badges and block.settings.badge_source == 'manual' }}"
         },
         {
           "type": "checkbox",
           "id": "show_apple_pay",
           "label": "Apple Pay",
           "default": true,
-          "visible_if": "{{ block.settings.show_payment_badges }}"
+          "visible_if": "{{ block.settings.show_payment_badges and block.settings.badge_source == 'manual' }}"
         },
         {
           "type": "checkbox",
           "id": "show_google_pay",
           "label": "Google Pay",
           "default": true,
-          "visible_if": "{{ block.settings.show_payment_badges }}"
+          "visible_if": "{{ block.settings.show_payment_badges and block.settings.badge_source == 'manual' }}"
         },
         {
           "type": "checkbox",
           "id": "show_klarna",
           "label": "Klarna",
           "default": false,
-          "visible_if": "{{ block.settings.show_payment_badges }}"
+          "visible_if": "{{ block.settings.show_payment_badges and block.settings.badge_source == 'manual' }}"
         },
         {
           "type": "checkbox",
           "id": "show_discover",
           "label": "Discover",
           "default": false,
-          "visible_if": "{{ block.settings.show_payment_badges }}"
+          "visible_if": "{{ block.settings.show_payment_badges and block.settings.badge_source == 'manual' }}"
         },
         {
           "type": "checkbox",
           "id": "show_amazon",
           "label": "Amazon Pay",
           "default": false,
-          "visible_if": "{{ block.settings.show_payment_badges }}"
+          "visible_if": "{{ block.settings.show_payment_badges and block.settings.badge_source == 'manual' }}"
         }
       ]
     },
@@ -2387,7 +2218,6 @@
           "id": "faq_heading",
           "label": "Heading",
           "default": "Frequently asked questions",
-          "info": "Add FAQ items as separate \"FAQ item\" blocks: each block has an editable question and answer.",
           "visible_if": "{{ block.settings.show_faq }}"
         }
       ]
@@ -2434,8 +2264,7 @@
           "type": "checkbox",
           "id": "render_in_sidebar",
           "label": "Show in the order summary",
-          "default": false,
-          "info": "On: in the order summary column. Off: below the cart."
+          "default": false
         },
         {
           "type": "select",
@@ -2475,8 +2304,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colours follow the cart's colour scheme."
+          "default": false
         },
         {
           "type": "color",
@@ -2700,8 +2528,7 @@
           "type": "checkbox",
           "id": "render_in_sidebar",
           "label": "Show in the order summary",
-          "default": false,
-          "info": "On: in the order summary column. Off: below the cart."
+          "default": false
         },
         {
           "type": "range",
@@ -2744,8 +2571,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colours follow the cart's colour scheme."
+          "default": false
         },
         {
           "type": "color",
@@ -3856,8 +3682,7 @@
           "type": "checkbox",
           "id": "render_in_sidebar",
           "label": "Show in the order summary",
-          "default": false,
-          "info": "On: in the order summary column. Off: below the cart."
+          "default": false
         },
         {
           "type": "select",
@@ -3897,8 +3722,7 @@
               "value": "wrap",
               "label": "Auto wrap (fit as many as fit)"
             }
-          ],
-          "info": "How the pills arrange on mobile. 'Auto wrap' fits 2 per row when there's space, else 1."
+          ]
         },
         {
           "type": "range",
@@ -4061,8 +3885,7 @@
           "type": "checkbox",
           "id": "custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colours follow the cart's colour scheme."
+          "default": false
         },
         {
           "type": "color",
@@ -4245,8 +4068,7 @@
           "type": "checkbox",
           "id": "render_in_sidebar",
           "label": "Show in the order summary",
-          "default": false,
-          "info": "On: in the order summary column. Off: below the cart."
+          "default": false
         },
         {
           "type": "range",
@@ -4266,8 +4088,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colours follow the cart's colour scheme."
+          "default": false
         },
         {
           "type": "color",
@@ -4353,8 +4174,7 @@
           "type": "checkbox",
           "id": "render_in_sidebar",
           "label": "Show in the order summary",
-          "default": false,
-          "info": "On: in the order summary column. Off: below the cart."
+          "default": false
         },
         {
           "type": "select",
@@ -4394,8 +4214,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colours follow the cart's colour scheme."
+          "default": false
         },
         {
           "type": "color",
@@ -4548,8 +4367,7 @@
           "type": "checkbox",
           "id": "render_in_sidebar",
           "label": "Show in the order summary",
-          "default": false,
-          "info": "On: in the order summary column. Off: below the cart."
+          "default": false
         },
         {
           "type": "range",
@@ -4626,8 +4444,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colours follow the cart's colour scheme."
+          "default": false
         },
         {
           "type": "color",
@@ -4891,7 +4708,7 @@
           "type": "checkbox",
           "id": "badge_paypal",
           "label": "PayPal",
-          "default": false,
+          "default": true,
           "visible_if": "{{ block.settings.show_badges }}"
         },
         {
@@ -4923,8 +4740,7 @@
           "type": "checkbox",
           "id": "render_in_sidebar",
           "label": "Show in the order summary",
-          "default": false,
-          "info": "On: in the order summary column. Off: below the cart."
+          "default": false
         },
         {
           "type": "range",
@@ -4975,8 +4791,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colours follow the cart's colour scheme."
+          "default": false
         },
         {
           "type": "color",
@@ -4997,7 +4812,6 @@
           "id": "text_color",
           "label": "Title color",
           "default": "rgba(0,0,0,0)",
-          "info": "Leave transparent to inherit the active color scheme's text colour. Pick a colour to override.",
           "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
@@ -5005,7 +4819,6 @@
           "id": "muted_color",
           "label": "Body text color",
           "default": "rgba(0,0,0,0)",
-          "info": "Leave transparent to inherit the active color scheme. Pick a colour to override.",
           "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {

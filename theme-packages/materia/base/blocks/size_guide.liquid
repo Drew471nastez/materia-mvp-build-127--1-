@@ -1,40 +1,82 @@
-{%- assign preview_product = product | default: page.product -%}
-{%- render 'size-guide-sheet', block: block, product: preview_product, section: section -%}{% schema %}
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'size_guide', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
 {
-  "type": "size_guide",
-  "name": "Size guide",
-  "limit": 1,
+  "name": "Size chart (popup)",
   "settings": [
     {
       "type": "header",
-      "content": "Sizes"
+      "content": "Chart"
     },
     {
-      "type": "paragraph",
-      "content": "Shows the size chart you gave this product in Storelib (Products > Size charts), so each product gets its own. A product without one shows your Size rows, then the text or page below."
+      "type": "select",
+      "id": "chart_source",
+      "label": "Source",
+      "options": [
+        {
+          "value": "page",
+          "label": "Page"
+        },
+        {
+          "value": "table",
+          "label": "Custom table"
+        },
+        {
+          "value": "metafield",
+          "label": "Product metafield"
+        }
+      ],
+      "default": "table",
+      "info": "Metafield: custom.size_chart"
     },
     {
-      "type": "checkbox",
-      "id": "use_storelib_chart",
-      "label": "Use the product's Storelib size chart",
-      "default": true
+      "type": "page",
+      "id": "size_guide_page",
+      "label": "Page",
+      "info": "Used when Chart source is Page."
     },
     {
       "type": "textarea",
       "id": "table_data",
-      "label": "Size rows",
-      "placeholder": "Size | Chest | Waist\nS | 86-91 | 71-76\nM | 92-97 | 77-82",
-      "info": "First line: the column names. Then one size per line, cells split by |, for example Size | Chest | Waist, then S | 86-91 | 71-76."
+      "default": "Size | Chest (cm) | Waist (cm) | Hips (cm)\nXS | 82–86 | 66–70 | 88–92\nS | 87–91 | 71–75 | 93–97\nM | 92–96 | 76–80 | 98–102\nL | 97–102 | 81–86 | 103–108\nXL | 103–108 | 87–92 | 109–114",
+      "label": "Rows",
+      "placeholder": "Size | Chest | Waist\nS | 86-91 | 71-76\nM | 96-101 | 81-86",
+      "info": "One row per line. Separate cells with | or commas.",
+      "visible_if": "{{ block.settings.chart_source == 'table' }}"
     },
     {
       "type": "select",
       "id": "table_unit",
-      "label": "Size rows are in",
-      "default": "none",
+      "label": "Unit",
       "options": [
         {
           "value": "none",
-          "label": "No switch"
+          "label": "None"
         },
         {
           "value": "cm",
@@ -45,7 +87,22 @@
           "label": "in"
         }
       ],
-      "info": "Pick the unit you typed to give visitors a cm / in switch."
+      "default": "none",
+      "info": "cm or in adds a cm / in switch.",
+      "visible_if": "{{ block.settings.chart_source == 'table' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_storelib_chart",
+      "label": "Product metafield first",
+      "default": true,
+      "info": "A product's own chart replaces the source above.",
+      "visible_if": "{{ block.settings.chart_source != 'metafield' }}"
+    },
+    {
+      "type": "richtext",
+      "id": "size_guide_content",
+      "label": "Note"
     },
     {
       "type": "header",
@@ -54,56 +111,72 @@
     {
       "type": "text",
       "id": "size_guide_label",
-      "label": "Link or button label",
-      "default": "Size guide"
-    },
-    {
-      "type": "select",
-      "id": "size_guide_display",
-      "label": "Opens as",
-      "default": "modal",
-      "options": [
-        {
-          "value": "modal",
-          "label": "Pop-up"
-        },
-        {
-          "value": "collapsible",
-          "label": "Row"
-        }
-      ]
+      "label": "Text",
+      "default": "Size chart"
     },
     {
       "type": "select",
       "id": "size_guide_appearance",
       "label": "Style",
-      "default": "link",
       "options": [
         {
           "value": "link",
-          "label": "Text link"
+          "label": "Link"
         },
         {
           "value": "button",
           "label": "Button"
         }
-      ]
+      ],
+      "default": "link"
     },
     {
       "type": "header",
-      "content": "More"
+      "content": "Custom colours"
     },
     {
-      "type": "richtext",
-      "id": "size_guide_content",
-      "label": "Text under the sizes",
-      "info": "Shown under your Size rows, or on its own when there are none."
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false,
+      "info": "Off follows the colour scheme."
     },
     {
-      "type": "page",
-      "id": "size_guide_page",
-      "label": "Page",
-      "info": "Shown when there is nothing above."
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
     },
     {
       "type": "header",
@@ -128,6 +201,11 @@
       "step": 2,
       "unit": "px",
       "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Size chart (popup)"
     }
   ]
 }

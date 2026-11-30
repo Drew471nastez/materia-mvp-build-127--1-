@@ -35,5 +35,5 @@
   <img class="ttl__sample-img" src="{{ file | asset_url }}" width="320" height="320" alt="" loading="lazy" decoding="async">
 {%- else -%}
   {%- assign file = 'ttl-sample-model-' | append: i | append: '.webp' -%}
-  <img class="ttl__sample-img" src="{{ file | asset_url }}" width="{{ w }}" height="1000" alt="" loading="lazy" decoding="async" draggable="false">
+  <img class="ttl__sample-img" src="{{ file | asset_url }}" width="{{ w }}" height="1000" alt="" loading="lazy" decoding="async" draggable="false" data-no-fade>
 {%- endif -%}

@@ -48,7 +48,7 @@
 :is(.sx-featured-product2, #sx-featured-product2) .psh__desc { margin: 0; line-height: 1.55; max-width: var(--psh-desc-max); color: var(--pb-c, var(--color-text)); font-size: var(--pb-fs, 15px); }
 :is(.sx-featured-product2, #sx-featured-product2) .psh__desc p { margin: 0 0 .6em; }
 :is(.sx-featured-product2, #sx-featured-product2) .psh__desc p:last-child { margin: 0; }
-:is(.sx-featured-product2, #sx-featured-product2) .psh__note { margin: 0 0 .6em; padding: 6px 10px; border: 1px dashed color-mix(in srgb, currentColor 22%, transparent); border-radius: 4px; font-size: 12px; font-weight: 400; line-height: 1.4; color: color-mix(in srgb, currentColor 62%, transparent); }
+:is(.sx-featured-product2, #sx-featured-product2) .psh__note { margin: 0 0 .6em; padding: 6px 10px; border: 1px dashed color-mix(in srgb, currentColor 22%, transparent); border-radius: 4px; font-size: 12px; font-weight: 400; line-height: 1.4; color: color-mix(in srgb, currentColor 76%, transparent); }
 :is(.sx-featured-product2, #sx-featured-product2) .psh__cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: var(--psh-cta-mt); justify-content: var(--psh-align); }
 :is(.sx-featured-product2, #sx-featured-product2) .psh__cta-row form, :is(.sx-featured-product2, #sx-featured-product2) .psh__cta-row product-form { display: contents; }
 :is(.sx-featured-product2, #sx-featured-product2) .psh__cta:not(.psh__cta--secondary) { --mb-bg: var(--psh-cta-bg); --mb-border: var(--psh-cta-bg); --mb-text: var(--psh-cta-c); --mb-hover-bg: var(--psh-cta-hbg); --mb-hover-border: var(--psh-cta-hbg); }
