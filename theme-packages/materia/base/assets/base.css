@@ -4070,14 +4070,14 @@ nav.mobile {
 .scroll-trigger:has(> .footer) { animation: none !important; opacity: 1 !important; }
 [id*="footer"].scroll-trigger :is([data-reveal-part], [data-reveal-zoom], .mt-word) { animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
-  .scroll-trigger.scroll-trigger--armed.scroll-trigger--offscreen:is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .mask_reveal, .stagger_up, .split_text, .editorial, .soft_zoom, .spring_up):not(.reveal-parts) {
+  .scroll-trigger.scroll-trigger--armed.scroll-trigger--offscreen:is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .soft_zoom, .spring_up, .mask_reveal, .stagger_up, .split_text, .editorial):not(.reveal-parts) {
     animation-name: var(--reveal-name);
     animation-duration: 1s;
     animation-fill-mode: both;
     animation-play-state: paused;
     animation-delay: 0s;
   }
-  .scroll-trigger.scroll-trigger--armed:not(.scroll-trigger--offscreen):is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .mask_reveal, .stagger_up, .split_text, .editorial, .soft_zoom, .spring_up):not(.reveal-parts) {
+  .scroll-trigger.scroll-trigger--armed:not(.scroll-trigger--offscreen):is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .soft_zoom, .spring_up, .mask_reveal, .stagger_up, .split_text, .editorial):not(.reveal-parts) {
     animation-name: var(--reveal-name);
     animation-duration: calc(var(--animation-duration, 700ms) * var(--reveal-time));
     animation-timing-function: var(--reveal-ease);
