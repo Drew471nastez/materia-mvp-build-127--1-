@@ -137,7 +137,13 @@
                 assign items = b.collection.products
               endif
               assign limit = b.limit | default: 3
+              assign has_items = false
+              for p in items limit: 1
+                assign has_items = true
+              endfor
             -%}
+            {%- comment -%}Storelib: with no product picked (or an empty collection) the sample cards, "Example product title" at 19.99, are the editor's only. A buyer never sees a product the store does not sell.{%- endcomment -%}
+            {%- if has_items or request.design_mode -%}
             <div class="eo__products" {{ block.shopify_attributes }}>
               {%- if b.title != blank -%}<p class="eo__products-title">{{ b.title | escape }}</p>{%- endif -%}
               <ul class="eo__plist" role="list" style="--eo-cols: {{ limit }};">
@@ -182,6 +188,7 @@
                 {%- endif -%}
               </ul>
             </div>
+            {%- endif -%}
           {%- when 'button' -%}
             {%- if b.label != blank -%}
               {%- liquid

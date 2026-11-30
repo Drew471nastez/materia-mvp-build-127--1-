@@ -209,7 +209,7 @@ export function CountdownControl({
           {hint ? ` ${tt("{city} is on {zone} on that date.", hint)}` : ""}
         </p>
       )}
-      {state.zone === "utc" && <p className={NOTE}>{tt("Saved in UTC.")}</p>}
+      {(state.zone === "utc" || state.zone === "store") && <p className={NOTE}>{tt("Saved in UTC.")}</p>}
     </div>
   )
 }

@@ -42,6 +42,17 @@
   if phone == blank or phone_rest != blank or phone.size < 8 or phone.size > 15
     assign phone_ok = false
   endif
+  # Storelib: the sample number the section arrives with is nobody's; until the store's own is typed in, buyers see no chat button.
+  if phone == '15551234567'
+    assign phone_ok = false
+  endif
+  assign wac_on = false
+  if show_here and phone_ok
+    assign wac_on = true
+  endif
+  if request.design_mode
+    assign wac_on = true
+  endif
   assign msg = s.message | replace: '{page_title}', page_title | replace: '{page_url}', canonical_url
   assign msg_enc = msg | strip | url_encode | replace: '+', '%20'
   assign wa_href = 'https://wa.me/' | append: phone
@@ -71,7 +82,7 @@
   assign t_chat = s.button_aria | default: 'WhatsApp'
   assign t_close = 'accessibility.close' | t
 -%}
-{%- if show_here or request.design_mode -%}
+{%- if wac_on -%}
   {{ 'whatsapp-chat.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'whatsapp-chat.js' | asset_url }}" defer="defer"></script>
   <div
@@ -122,7 +133,7 @@
     {%- endif -%}
 
     {%- if request.design_mode and phone_ok == false -%}
-      <span class="wac__warn">Add your WhatsApp number with country code, e.g. 15551234567</span>
+      <span class="wac__warn">Add your WhatsApp number with country code, e.g. 447700900123. Buyers see the button once it is there.</span>
     {%- endif -%}
     {%- if s.label != blank and s.style != 'pill' and s.show_label -%}
       <span class="wac__label" aria-hidden="true">{{ s.label | escape }}</span>
@@ -161,7 +172,7 @@
       "id": "phone",
       "label": "WhatsApp number",
       "default": "15551234567",
-      "info": "Country code and number, e.g. 40751048522. Opens on your store and preview link, not in the editor."
+      "info": "Country code and number, e.g. 447700900123. Opens on your store and preview link, not in the editor."
     },
     {
       "type": "select",

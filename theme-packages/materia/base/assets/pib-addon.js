@@ -7,8 +7,9 @@
   var __bid = __s.getAttribute('data-bid');
   var __variantRaw = __s.getAttribute('data-variant');
   var __pidRaw = __s.getAttribute('data-pid');
-  var __variant = __variantRaw ? Number(__variantRaw) : null;
-  var __pid = __pidRaw ? Number(__pidRaw) : null;
+  /* Kept as the store wrote them: Storelib's ids are uuids, which Number() turned into NaN (sent as "NaN" and null). */
+  var __variant = __variantRaw || null;
+  var __pid = __pidRaw || null;
   (function () {
 (function(){
   const root = document.getElementById('PA-' + __bid + '');

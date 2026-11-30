@@ -29,6 +29,10 @@
  *                     page's own pictures were still coming. That start is
  *                     no longer called; the intent fetches (hover, focus,
  *                     touch) for browsers without speculation rules stay.
+ *  materia-blocks.js  (round 73) Bundle builder, Custom content, Exit offer
+ *  pib-addon.js       and Shop the look sent each Storelib id through
+ *                     Number(), so every add was refused; the add-on block
+ *                     sent "NaN". Ids are sent as the page wrote them.
  */
 
 interface JsFix {
@@ -53,6 +57,27 @@ export const THEME_JS_FIXES: readonly JsFix[] = [
     file: "theme-navigation.js",
     find: "  if (document.readyState !== 'loading') ready();\n  else document.addEventListener('DOMContentLoaded', ready, {once: true});",
     replace: "  /* Round 71: no pages fetched ahead at once; Storelib's speculation rules and the intent fetches below do that (lib/storelib-theme/compat/js-fixes.ts). */",
+  },
+  /*
+    Round 73: Storelib's variant and product ids are uuids. Materia 1.3.2.3
+    read them with Number(), which made each one NaN, sent as null: Add to
+    cart on Bundle builder, Custom content, Exit offer and Shop the look
+    answered "could not be added", and a ticked product add-on sent "NaN".
+  */
+  {
+    file: "materia-blocks.js",
+    find: "map(id => ({ id: Number(id), quantity: 1 }))",
+    replace: "map(id => ({ id: /^\\d+$/.test(id) ? Number(id) : id, quantity: 1 }))",
+  },
+  {
+    file: "materia-blocks.js",
+    find: "items = [{ id: Number(v.value), quantity: 1 }]",
+    replace: "items = [{ id: /^\\d+$/.test(v.value) ? Number(v.value) : v.value, quantity: 1 }]",
+  },
+  {
+    file: "pib-addon.js",
+    find: "  var __variant = __variantRaw ? Number(__variantRaw) : null;\n  var __pid = __pidRaw ? Number(__pidRaw) : null;",
+    replace: "  var __variant = __variantRaw || null;\n  var __pid = __pidRaw || null;",
   },
 ]
 

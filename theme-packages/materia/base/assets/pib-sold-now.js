@@ -37,7 +37,7 @@
       const fixed = parseInt(text.dataset.fixedqty || '0', 10);
       render(isNaN(fixed) ? 0 : fixed);
     } else {
-      updateFromCurrentVariant(parseInt(cfg.currentVariantId || 0, 10));
+      updateFromCurrentVariant(String(cfg.currentVariantId || ''));
     }
   } else {
     render(); 
@@ -49,14 +49,14 @@
     document.addEventListener('variant:change', function(e){
       const v = e.detail && (e.detail.variant || e.detail);
       if (!v || !v.id) return;
-      updateFromCurrentVariant(v.id);
+      updateFromCurrentVariant(String(v.id));
     });
 
     const select = document.querySelector('form[action*="/cart/add"] select[name="id"]');
     if (select){
       select.addEventListener('change', function(){
-        const vid = parseInt(this.value, 10);
-        if (!isNaN(vid)) updateFromCurrentVariant(vid);
+        /* Storelib's variant ids are uuids: read as they are, never as numbers. */
+        if (this.value) updateFromCurrentVariant(String(this.value));
       });
     }
   }
