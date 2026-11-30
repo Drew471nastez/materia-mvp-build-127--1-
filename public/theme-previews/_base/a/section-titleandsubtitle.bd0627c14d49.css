@@ -1,0 +1,69 @@
+/* titleandsubtitle: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-titleandsubtitle (the section wrapper class) inside :is(..., #sx-titleandsubtitle) to keep id-level specificity. */
+:where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo {
+    text-align: center;
+    /* Desktop padding defaults */
+    padding: var(--top-padding-desktop, 40px) 15px var(--bottom-padding-desktop, 40px);
+  }
+:where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo .title strong,
+  :where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo .subtitle strong {
+    font-weight: inherit;
+  }
+:where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo .title {
+    /* Use desktop custom property; fallback 37px if not set */
+    font-size: var(--title-font-size-desktop, 37px);
+    font-weight: var(--title-font-weight, 700);
+    /* Fix overlapping letters like “g” by increasing line-height */
+    line-height: 1.2 !important;
+    margin: 0;
+    color: var(--title-text-color, var(--color-heading));
+  }
+:where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo .subtitle {
+    font-size: var(--subtitle-font-size-desktop, 36px) !important;
+    font-weight: var(--subtitle-font-weight, 700) !important;
+    line-height: 1.2 !important;
+    margin: var(--title-subtitle-gap-desktop, 10px) 0 var(--title-subheading-gap-desktop, 30px);
+    color: var(--subtitle-text-color, var(--color-heading));
+  }
+:where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo p {
+    padding-left: var(--subheading-padding-left-desktop, 20px);
+    padding-right: var(--subheading-padding-right-desktop, 20px);
+    font-size: var(--subheading-font-size-desktop, 16px);
+    line-height: var(--subheading-line-height-desktop, 1.6);
+    margin: 0 auto;
+    max-width: 1000px;
+    color: var(--subheading-text-color, var(--color-text));
+  }
+:where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo .gradient-text {
+    display: block;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+@media (max-width: 768px) {
+    :where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo {
+      padding-top: var(--top-padding-mobile, 32px);
+      padding-bottom: var(--bottom-padding-mobile, 32px);
+    }
+
+    :where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo .title {
+      font-size: var(--title-mobile-font-size, 35px) !important;
+      line-height: 1.2 !important;
+      margin: 0;
+    }
+
+    :where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo .subtitle {
+      font-size: var(--subtitle-mobile-font-size, 31px) !important;
+      line-height: 1.2 !important;
+      margin-top: var(--title-subtitle-gap-mobile, 10px) !important;
+      margin-bottom: var(--title-subheading-gap-mobile, 20px) !important;
+    }
+
+    :where(:is(.sx-titleandsubtitle, #sx-titleandsubtitle)) .no-monthly-fees-promo p {
+      font-size: var(--subheading-font-size-mobile, 15px);
+      line-height: var(--subheading-line-height-mobile, 1.4);
+      padding-left: var(--subheading-padding-left-mobile, 20px);
+      padding-right: var(--subheading-padding-right-mobile, 10px);
+    }
+  }

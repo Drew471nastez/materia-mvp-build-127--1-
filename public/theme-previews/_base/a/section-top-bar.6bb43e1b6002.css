@@ -1,0 +1,19 @@
+/* top-bar: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-top-bar (the section wrapper class) inside :is(..., #sx-top-bar) to keep id-level specificity. */
+[data-announcement-three][data-color-live="true"] a{transition:none!important}
+/* Three columns on desktop: what comes before the messages on the left, what comes after on the right,
+   the messages in the true centre of the bar whether or not the sides have anything in them.
+   :is(.topbar, #_tb) keeps id-level weight over the section's per-id rules. */
+:is(.topbar, #_tb) .tb-side { display: contents; }
+@media (min-width: 1025px) {
+  :is(.topbar, #_tb) .topbar__section-inner:has(> .tb-side) {
+    display: grid !important;
+    grid-template-columns: minmax(max-content, 1fr) fit-content(760px) minmax(max-content, 1fr);
+    align-items: center;
+  }
+  :is(.topbar, #_tb) .topbar__section-inner:has(> .tb-side) > .tb-side { display: flex; align-items: center; gap: 12px 24px; min-width: 0; }
+  :is(.topbar, #_tb) .topbar__section-inner:has(> .tb-side) > .tb-side--start { grid-column: 1; justify-self: start; justify-content: flex-start; }
+  :is(.topbar, #_tb) .topbar__section-inner:has(> .tb-side) > .tb-side--end { grid-column: 3; justify-self: end; justify-content: flex-end; }
+  :is(.topbar, #_tb) .topbar__section-inner:has(> .tb-side) > .text-slide { grid-column: 2; grid-row: 1; width: 100%; max-width: 100%; margin-inline: 0; justify-self: center; flex: none; }
+  :is(.topbar, #_tb) .topbar__section-inner:has(> .tb-side) > .text-slide.topbar-has-arrows { max-width: min(100%, 690px); }
+}

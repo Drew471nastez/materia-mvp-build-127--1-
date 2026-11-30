@@ -1,0 +1,16 @@
+/* main-list-collections: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-main-list-collections (the section wrapper class) inside :is(..., #sx-main-list-collections) to keep id-level specificity. */
+:is(.sx-main-list-collections, #sx-main-list-collections) { font-weight: var(--body-weight, inherit); isolation: isolate; position: relative; }
+:where(:is(.sx-main-list-collections, #sx-main-list-collections)) :is(h1, h2, h3, h4, h5, h6) { font-weight: var(--heading-weight, inherit); }
+/* The collection title is a real theme button (Title button style: primary, outline or white): its
+   colours, border and hover come from Theme settings > Buttons. The forced primary colours that
+   used to sit here made every style look primary, so they stay out (Storelib, kept in r72). */
+:is(.sx-main-list-collections, #sx-main-list-collections) .collection-item__name,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item__name-inner {
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: auto;
+  }
+@media (max-width: 767px) {
+    :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item__name { --mb-padding-x: 12px; }
+  }

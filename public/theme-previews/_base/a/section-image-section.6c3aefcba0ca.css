@@ -1,0 +1,41 @@
+/* image-section: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-image-section (the section wrapper class) inside :is(..., #sx-image-section) to keep id-level specificity. */
+:is(.sx-image-section, #sx-image-section) { isolation: isolate; position: relative; }
+:is(.sx-image-section, #sx-image-section) .iv-img, :is(.sx-image-section, #sx-image-section) .iv-img * { box-sizing: border-box; }
+:is(.sx-image-section, #sx-image-section) .iv-img { display: block; position: relative; line-height: 1.5; background: var(--iv-bg); padding: var(--iv-pt-m) 0 var(--iv-pb-m); }
+:is(.sx-image-section, #sx-image-section) .iv-img__container { width: 100%; max-width: var(--iv-max); margin-inline: auto; padding-inline: var(--iv-px-m); }
+:is(.sx-image-section, #sx-image-section) .iv-img--full .iv-img__container { max-width: none; padding-inline: 0; }
+:is(.sx-image-section, #sx-image-section) .iv-img__media { position: relative; overflow: hidden; min-height: calc(var(--sl-vh, 1vh) * var(--iv-h-m)); margin: var(--iv-mt) 0 var(--iv-mb); border-radius: var(--iv-radius); }
+:is(.sx-image-section, #sx-image-section) .iv-img__media > :is(img, .iv-img__ph, .iv-img__video) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; display: block; border-radius: inherit; }
+:is(.sx-image-section, #sx-image-section) .iv-img__media > img { object-fit: cover; object-position: var(--iv-pos-m); }
+:is(.sx-image-section, #sx-image-section) .iv-img__media > [hidden] { display: none !important; }
+:is(.sx-image-section, #sx-image-section) .iv-img--auto-m .iv-img__media > img { position: relative; height: auto; }
+:is(.sx-image-section, #sx-image-section) .iv-img--auto-m .iv-img__media > .iv-img__ph { position: relative; height: auto; aspect-ratio: 4 / 3; }
+:is(.sx-image-section, #sx-image-section) .iv-img--auto-m .iv-img__media > .iv-img__video { position: relative; height: auto; aspect-ratio: 16 / 9; }
+:is(.sx-image-section, #sx-image-section) .iv-img__media > .iv-img__ph { display: grid; place-items: center; }
+:is(.sx-image-section, #sx-image-section) .iv-img__ph svg { width: 100%; height: 100%; }
+:is(.sx-image-section, #sx-image-section) .iv-img__video .ivp__video { object-position: var(--iv-pos-m); }
+:is(.sx-image-section, #sx-image-section) .iv-img__caption { position: absolute; z-index: 3; bottom: 30px; max-width: min(90%, calc(100% - var(--iv-cap-x-m) - 16px)); padding: 10px 15px; text-align: center; color: var(--iv-cap); font-family: var(--iv-cap-font); font-size: var(--iv-cap-fz-m); border-radius: var(--iv-cap-radius); isolation: isolate; left: var(--iv-cap-x-m); }
+:is(.sx-image-section, #sx-image-section) .iv-img__caption[hidden] { display: none; }
+:is(.sx-image-section, #sx-image-section) .iv-img__caption p { margin: 0; }
+:is(.sx-image-section, #sx-image-section) .iv-img__caption::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--iv-cap-bg); opacity: var(--iv-cap-o); display: none; }
+:is(.sx-image-section, #sx-image-section) .iv-img__caption--bg::before { display: block; }
+:is(.sx-image-section, #sx-image-section) .iv-img__caption.position-bottom-center { left: 50%; transform: translateX(-50%); max-width: 90%; }
+:is(.sx-image-section, #sx-image-section) .iv-img__caption.position-bottom-right { left: auto; right: var(--iv-cap-x-m); }
+:is(.sx-image-section, #sx-image-section) .iv-img[data-iv-show="none"] { display: none; }
+@media (max-width: 749px) { :is(.sx-image-section, #sx-image-section) .iv-img[data-iv-show="desktop"] { display: none; } }
+@media (min-width: 750px) {
+    :is(.sx-image-section, #sx-image-section) .iv-img[data-iv-show="mobile"] { display: none; }
+    :is(.sx-image-section, #sx-image-section) .iv-img { padding: var(--iv-pt-d) 0 var(--iv-pb-d); }
+    :is(.sx-image-section, #sx-image-section) .iv-img__container { padding-inline: var(--iv-px-d); }
+    :is(.sx-image-section, #sx-image-section) .iv-img--full .iv-img__container { padding-inline: 0; }
+    :is(.sx-image-section, #sx-image-section) .iv-img__media { min-height: calc(var(--sl-vh, 1vh) * var(--iv-h-d)); }
+    :is(.sx-image-section, #sx-image-section) .iv-img__media > img, :is(.sx-image-section, #sx-image-section) .iv-img__video .ivp__video { object-position: var(--iv-pos-d); }
+    :is(.sx-image-section, #sx-image-section) .iv-img--auto-m .iv-img__media > :is(img, .iv-img__ph, .iv-img__video) { position: absolute; height: 100%; aspect-ratio: auto; }
+    :is(.sx-image-section, #sx-image-section) .iv-img--auto-d .iv-img__media > :is(img, .iv-img__ph, .iv-img__video) { position: relative; height: auto; }
+    :is(.sx-image-section, #sx-image-section) .iv-img--auto-d .iv-img__media > .iv-img__ph { aspect-ratio: 4 / 3; }
+    :is(.sx-image-section, #sx-image-section) .iv-img--auto-d .iv-img__media > .iv-img__video { aspect-ratio: 16 / 9; }
+    :is(.sx-image-section, #sx-image-section) .iv-img__caption { bottom: 50px; font-size: var(--iv-cap-fz-d); left: var(--iv-cap-x-d); max-width: min(90%, calc(100% - var(--iv-cap-x-d) - 16px)); }
+    :is(.sx-image-section, #sx-image-section) .iv-img__caption.position-bottom-center { left: 50%; max-width: 90%; }
+    :is(.sx-image-section, #sx-image-section) .iv-img__caption.position-bottom-right { left: auto; right: var(--iv-cap-x-d); }
+  }

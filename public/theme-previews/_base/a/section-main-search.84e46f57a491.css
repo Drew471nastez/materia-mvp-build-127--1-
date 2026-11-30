@@ -1,0 +1,9 @@
+/* main-search: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-main-search (the section wrapper class) inside :is(..., #sx-main-search) to keep id-level specificity. */
+:is(.sx-main-search, #sx-main-search) {
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-main-search, #sx-main-search)) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--heading-weight, inherit);
+  }
+:is(.sx-main-search, #sx-main-search) { isolation: isolate; position: relative; }

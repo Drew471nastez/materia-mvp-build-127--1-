@@ -1,0 +1,68 @@
+/* sticky-heading-text: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-sticky-heading-text (the section wrapper class) inside :is(..., #sx-sticky-heading-text) to keep id-level specificity. */
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+  }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht .sht__heading { --size: clamp(3.2rem, calc(3.2rem + 12 * var(--responsive-rate, 0px)), 4.4rem); }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht__list { min-width: 0; counter-reset: sht-n; }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht__item {
+    counter-increment: sht-n;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: baseline;
+  }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht__item + .sht__item { margin-top: calc(var(--sht-item-gap) * 0.75); }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht[data-dividers="true"] .sht__item + .sht__item {
+    padding-top: calc(var(--sht-item-gap) * 0.75);
+    border-top: 1px solid var(--sht-divider);
+  }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht[data-numbers="true"] .sht__item { row-gap: 6px; }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht__num {
+    display: none;
+    font-size: 14px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--subheading-weight, 500);
+    color: var(--sht-num-ink);
+  }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht[data-numbers="true"] .sht__num { display: block; }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht__num::before { content: counter(sht-n, decimal-leading-zero); }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+  }
+:is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht .sht__title {
+    margin: 0;
+    max-width: 100%;
+    font-family: var(--r7t-heading-font);
+    font-size: var(--sht-title-m);
+    color: var(--sht-title-ink);
+    overflow-wrap: anywhere;
+  }
+@media (min-width: 768px) {
+    :is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht[data-numbers="true"] .sht__item { grid-template-columns: 2.4em minmax(0, 1fr); }
+    :is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht .sht__title { font-size: var(--sht-title-d); }
+    :is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht__item + .sht__item { margin-top: var(--sht-item-gap); }
+    :is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht[data-dividers="true"] .sht__item + .sht__item { padding-top: var(--sht-item-gap); }
+  }
+@media (min-width: 990px) {
+    :is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht__inner {
+      grid-template-columns: var(--sht-cols);
+      column-gap: var(--sht-col-gap);
+      align-items: start;
+    }
+    :is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht[data-side="right"] .sht__header { order: 2; }
+  }
+@media (min-width: 990px) and (min-height: 560px) {
+    :is(.sx-sticky-heading-text, #sx-sticky-heading-text) .sht[data-sticky="true"] .sht__header {
+      position: sticky;
+      top: calc(var(--sticky-top, 0px) + var(--sht-offset));
+      transition: top 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+  }

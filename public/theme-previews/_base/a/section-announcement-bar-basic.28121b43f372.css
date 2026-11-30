@@ -1,0 +1,29 @@
+/* announcement-bar-basic: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-announcement-bar-basic (the section wrapper class) inside :is(..., #sx-announcement-bar-basic) to keep id-level specificity. */
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar { position: relative; display: flex; align-items: center; justify-content: var(--ab-justify); gap: var(--ab-gap); flex-wrap: wrap; padding: 8px var(--ab-px-m); min-height: var(--ab-h-m); font-size: var(--ab-fs-m); row-gap: 6px; text-align: var(--ab-ta); letter-spacing: var(--ab-ls); text-transform: var(--ab-tt); font-family: var(--ab-ff); font-weight: var(--ab-fw); background: var(--ab-bg); color: var(--ab-text); border-bottom: var(--ab-bw) solid var(--ab-border); }
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar a:not([data-theme-button]) { color: var(--b-c, var(--ab-text)) !important; text-decoration: none; }
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar a:not([data-theme-button]):hover { text-decoration: underline; }
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar .ab-msg { flex: 0 1 auto; margin: 0; transition: none; color: var(--b-c, var(--ab-text)); font-family: var(--b-f, inherit); font-weight: var(--b-w, var(--ab-fw)); }
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar .ab-msg__d { display: none; }
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar .ab-button { white-space: nowrap; flex-shrink: 0; }
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar .close-button { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; background: none; border: none; box-shadow: none; color: var(--ab-text) !important; font-size: 20px; font-family: inherit; cursor: pointer; padding: 0; line-height: 1; z-index: 1; border-radius: 4px; }
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar[data-close-m='false'] .close-button { display: none; }
+@media (max-width: 767px) {
+    :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar [data-vis='desktop'], :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar[data-show='display_only_desktop'] { display: none !important; }
+  }
+@media (min-width: 768px) {
+    :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar { min-height: var(--ab-h-d); font-size: var(--ab-fs-d); padding: 0 var(--ab-px); row-gap: var(--ab-gap); }
+    :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar .ab-msg__d { display: inline; }
+    :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar .ab-msg__m { display: none; }
+    :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar .close-button { inset-inline-end: 20px; margin-inline-end: -14px; }
+    :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar[data-close-m] .close-button { display: inline-flex; }
+    :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar[data-close-d='false'] .close-button { display: none; }
+    :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar [data-vis='mobile'], :is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar[data-show='display_mobile'] { display: none !important; }
+  }
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar[data-show='display_none'] { display: none; }
+:is(.sx-announcement-bar-basic, #sx-announcement-bar-basic) .unique-announcement-bar .close-button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+/* Soft, underline and text buttons take the bar's text colour unless the button is customised. */
+.unique-announcement-bar .ab-button[data-theme-button]:is([data-button-appearance='soft'], [data-button-appearance='underline'], [data-button-appearance='ghost']) { --mb-text: var(--ab-text, currentColor); --mb-border: var(--ab-text, currentColor); }
+.unique-announcement-bar .ab-button[data-theme-button][data-button-appearance='ghost'] { text-decoration: underline; text-underline-offset: 3px; padding-inline: 2px !important; }
+/* Theme-shaped buttons are sized for a slim bar. */
+.unique-announcement-bar .ab-button[data-theme-button]:not([data-own-shape]) { --mb-padding-y: min(var(--btn-padding-y, 14px), 8px); --mb-padding-x: min(var(--btn-padding-x, 26px), 18px); --mb-font-size: min(var(--btn-font-size, 14px), 13px); line-height: 1.2; }

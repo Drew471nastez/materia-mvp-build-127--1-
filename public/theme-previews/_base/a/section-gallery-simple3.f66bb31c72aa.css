@@ -1,0 +1,80 @@
+/* gallery-simple3: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-gallery-simple3 (the section wrapper class) inside :is(..., #sx-gallery-simple3) to keep id-level specificity. */
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3 { color: var(--mga-text-color); }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__frame { max-width: var(--mga-max); margin-inline: auto; padding-inline: var(--mga-gap); background: var(--mga-bg); }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__head {
+    display: grid;
+    gap: 12px;
+    justify-items: var(--mga-align);
+    margin: 0 0 40px;
+    text-align: var(--mga-align);
+  }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__head:not(:has(> :not([hidden]))) { display: none; }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__sub {
+    max-width: 640px;
+    color: var(--mga-sub-color, var(--mga-text-color));
+    font-family: var(--mga-sub-font, var(--body-font));
+    font-weight: var(--body-weight, 400);
+    font-size: var(--mga-sub-size, var(--body-font-size, 16px));
+    line-height: var(--body-line-height, 1.5);
+    overflow-wrap: anywhere;
+  }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__sub > :first-child { margin-top: 0; }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__sub > :last-child { margin-bottom: 0; }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__title {
+    margin: 0;
+    color: var(--mga-heading-color);
+    font-family: var(--mga-heading-font);
+    font-weight: var(--mga-heading-weight);
+    font-size: var(--mga-heading-size-m);
+    line-height: var(--heading-line-height, 1.2);
+    text-align: var(--mga-align);
+    overflow-wrap: anywhere;
+  }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--mga-cols-m), minmax(0, 1fr));
+    gap: var(--mga-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__media {
+    aspect-ratio: 100 / var(--mga-ratio);
+    border-radius: var(--mga-radius);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__media .mga-fill { transition: transform 0.3s ease, opacity 0.3s ease; }
+@media (prefers-reduced-motion: no-preference) {
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3[data-mga-hover="fade"] .mga-s3__media:hover .mga-fill { opacity: 0.7; }
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3[data-mga-hover="smooth-zoomin-long"] .mga-s3__media .mga-fill { transition-duration: 0.8s; }
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3[data-mga-hover="smooth-zoomin-long"] .mga-s3__media:hover .mga-fill { transform: scale(1.1); }
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3[data-mga-hover="smooth-zoomin"] .mga-s3__media:hover .mga-fill { transform: scale(1.03); }
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3[data-mga-hover="smooth-shadow"] .mga-s3__media:hover { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3[data-mga-hover="smooth-fade-up"] .mga-s3__media:hover { transform: translateY(-8px); }
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3[data-mga-hover="smooth-fade-up"] .mga-s3__media:hover .mga-fill { opacity: 0.8; }
+  }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 15px;
+    background: color-mix(in srgb, var(--color-background) 45%, transparent);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__media:is(:hover, :focus-within) .mga-s3__overlay { opacity: 1; }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__overlay:focus-visible { outline: none; }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__overlay:focus-visible .mga-s3__btn { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+:is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__btn { pointer-events: auto; }
+@media (hover: none) {
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__overlay { opacity: 1; background: none; align-items: flex-end; }
+  }
+@media (min-width: 750px) {
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__title { font-size: var(--mga-heading-size-d); }
+    :is(.sx-gallery-simple3, #sx-gallery-simple3) .mga-s3__grid { grid-template-columns: repeat(var(--mga-cols-d), minmax(0, 1fr)); }
+  }

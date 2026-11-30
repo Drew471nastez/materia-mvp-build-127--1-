@@ -1,7 +1,7 @@
 
 <!doctype html>
 <html class="no-js" lang="en" dir="ltr">
-<head><script data-template-preview>(function(){var W=window,D=document;W.__slTemplatePreview=true;var CART_DATA="/theme-previews/vsl-course/a/cart.d9b112811f0c.json",WISH_DATA="",QV_DATA="/theme-previews/vsl-course/a/quickview.eea321ff1333.json",RV_DATA="/theme-previews/vsl-course/a/recent.68ebe77392e6.json";
+<head><script data-template-preview>(function(){var W=window,D=document;W.__slTemplatePreview=true;var CART_DATA="/theme-previews/vsl-course/a/cart.cebf13b31fdc.json",WISH_DATA="",QV_DATA="/theme-previews/vsl-course/a/quickview.d24609b53a23.json",RV_DATA="/theme-previews/vsl-course/a/recent.5e56aa526a4f.json";
 /* What this script's own build (tsx) leaves in the functions the engine writes into a page. */
 W.__name=W.__name||function(f){return f};
 /* A phone's scrollbar floats over the page; in the 390px frame a computer's would take 15px of it. */
@@ -188,26 +188,22 @@ var IT=0,ITH="";function intent(a){if(!a||a.hasAttribute("download"))return;var 
 D.addEventListener("pointerover",function(e){if(!HAND||e.pointerType==="touch")return;var a=e.target&&e.target.closest&&e.target.closest("a[href]");clearTimeout(IT);if(a)IT=setTimeout(function(){intent(a)},80)},{passive:true});
 D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.target.closest&&e.target.closest("a[href]"))},{passive:true});
 
-})();</script><script type="importmap">{"imports":{"@shopify/events":"data:text/javascript;charset=utf-8,const%20StandardEvents%20%3D%20Object.freeze(%7B%0A%20%20pageView%3A%20%22shopify%3Apage%3Aview%22%2C%0A%20%20productView%3A%20%22shopify%3Aproduct%3Aview%22%2C%0A%20%20productSelect%3A%20%22shopify%3Aproduct%3Aselect%22%2C%0A%20%20cartView%3A%20%22shopify%3Acart%3Aview%22%2C%0A%20%20cartError%3A%20%22shopify%3Acart%3Aerror%22%2C%0A%20%20cartLinesUpdate%3A%20%22shopify%3Acart%3Alines-update%22%2C%0A%20%20cartNoteUpdate%3A%20%22shopify%3Acart%3Anote-update%22%2C%0A%20%20cartDiscountUpdate%3A%20%22shopify%3Acart%3Adiscount-update%22%2C%0A%20%20searchUpdate%3A%20%22shopify%3Asearch%3Aupdate%22%2C%0A%20%20collectionView%3A%20%22shopify%3Acollection%3Aview%22%2C%0A%20%20collectionUpdate%3A%20%22shopify%3Acollection%3Aupdate%22%2C%0A%7D)%3B%0Afunction%20createGid(type%2C%20id)%20%7B%0A%20%20const%20s%20%3D%20String(id)%3B%0A%20%20return%20s.startsWith(%22gid%3A%2F%2F%22)%20%3F%20s%20%3A%20%22gid%3A%2F%2Fshopify%2F%22%20%2B%20type%20%2B%20%22%2F%22%20%2B%20s%3B%0A%7D%0Afunction%20money(cents%2C%20code)%20%7B%20return%20%7B%20amount%3A%20((Number(cents)%20%7C%7C%200)%20%2F%20100).toFixed(2)%2C%20currencyCode%3A%20code%20%7C%7C%20%22USD%22%20%7D%3B%20%7D%0Afunction%20fromAjaxCart(cart)%20%7B%0A%20%20const%20c%20%3D%20cart%20%7C%7C%20%7B%7D%3B%0A%20%20const%20code%20%3D%20c.currency%20%7C%7C%20%22USD%22%3B%0A%20%20return%20%7B%0A%20%20%20%20id%3A%20createGid(%22Cart%22%2C%20c.token%20%7C%7C%20%22storelib%22)%2C%0A%20%20%20%20totalQuantity%3A%20Number(c.item_count)%20%7C%7C%200%2C%0A%20%20%20%20cost%3A%20%7B%20totalAmount%3A%20money(c.total_price%2C%20code)%20%7D%2C%0A%20%20%20%20lines%3A%20(c.items%20%7C%7C%20%5B%5D).map((l)%20%3D%3E%20(%7B%20id%3A%20createGid(%22CartLine%22%2C%20l.key)%2C%20quantity%3A%20Number(l.quantity)%20%7C%7C%200%2C%20cost%3A%20%7B%20totalAmount%3A%20money(l.final_line_price%2C%20code)%20%7D%20%7D))%2C%0A%20%20%20%20discountCodes%3A%20%5B%5D%2C%0A%20%20%7D%3B%0A%7D%0Afunction%20parseProductFilters(searchParams)%20%7B%0A%20%20const%20p%20%3D%20searchParams%20%7C%7C%20new%20URLSearchParams(location.search)%3B%0A%20%20const%20out%20%3D%20%5B%5D%3B%0A%20%20for%20(const%20%5Bk%2C%20v%5D%20of%20p.entries())%20%7B%0A%20%20%20%20if%20(!k.startsWith(%22filter.%22))%20continue%3B%0A%20%20%20%20if%20(k%20%3D%3D%3D%20%22filter.v.availability%22)%20out.push(%7B%20available%3A%20v%20%3D%3D%3D%20%221%22%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.gte%22)%20out.push(%7B%20price%3A%20%7B%20min%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.lte%22)%20out.push(%7B%20price%3A%20%7B%20max%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.product_type%22)%20out.push(%7B%20productType%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.vendor%22)%20out.push(%7B%20productVendor%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.tag%22)%20out.push(%7B%20tag%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k.startsWith(%22filter.v.option.%22))%20out.push(%7B%20variantOption%3A%20%7B%20name%3A%20k.slice(16)%2C%20value%3A%20v%20%7D%20%7D)%3B%0A%20%20%7D%0A%20%20return%20out.length%20%3F%20out%20%3A%20undefined%3B%0A%7D%0Afunction%20sortKey(searchParams%2C%20search)%20%7B%0A%20%20const%20v%20%3D%20(searchParams%20%7C%7C%20new%20URLSearchParams(location.search)).get(%22sort_by%22)%20%7C%7C%20%22%22%3B%0A%20%20if%20(v.startsWith(%22price%22))%20return%20%22PRICE%22%3B%0A%20%20if%20(search)%20return%20%22RELEVANCE%22%3B%0A%20%20if%20(v.startsWith(%22title%22))%20return%20%22TITLE%22%3B%0A%20%20if%20(v.startsWith(%22created%22))%20return%20%22CREATED%22%3B%0A%20%20if%20(v%20%3D%3D%3D%20%22best-selling%22)%20return%20%22BEST_SELLING%22%3B%0A%20%20return%20v%20%3F%20%22MANUAL%22%20%3A%20%22COLLECTION_DEFAULT%22%3B%0A%7D%0Afunction%20deferred()%20%7B%0A%20%20let%20resolve%2C%20reject%3B%0A%20%20const%20promise%20%3D%20new%20Promise((a%2C%20b)%20%3D%3E%20%7B%20resolve%20%3D%20a%3B%20reject%20%3D%20b%3B%20%7D)%3B%0A%20%20promise.catch(()%20%3D%3E%20%7B%7D)%3B%0A%20%20return%20%7B%20promise%2C%20resolve%2C%20reject%20%7D%3B%0A%7D%0Aclass%20SlThemeStandardEvent%20extends%20Event%20%7B%0A%20%20constructor(type%2C%20payload%2C%20options)%20%7B%0A%20%20%20%20super(type%2C%20Object.assign(%7B%20bubbles%3A%20true%2C%20composed%3A%20true%20%7D%2C%20options%20%7C%7C%20%7B%7D))%3B%0A%20%20%20%20const%20p%20%3D%20payload%20%7C%7C%20%7B%7D%3B%0A%20%20%20%20for%20(const%20k%20of%20Object.keys(p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20k%2C%20%7B%20value%3A%20p%5Bk%5D%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%2C%20writable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%20%20if%20(!(%22promise%22%20in%20p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20%22promise%22%2C%20%7B%20value%3A%20Promise.resolve(%7B%20detail%3A%20p.detail%20%7D)%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D%0ASlThemeStandardEvent.createGid%20%3D%20createGid%3B%0Aconst%20make%20%3D%20(name%2C%20extra)%20%3D%3E%20%7B%0A%20%20const%20C%20%3D%20class%20extends%20SlThemeStandardEvent%20%7B%20constructor(payload)%20%7B%20super(StandardEvents%5Bname%5D%2C%20payload)%3B%20%7D%20%7D%3B%0A%20%20C.eventName%20%3D%20StandardEvents%5Bname%5D%3B%0A%20%20C.createPromise%20%3D%20deferred%3B%0A%20%20Object.assign(C%2C%20extra%20%7C%7C%20%7B%7D)%3B%0A%20%20return%20C%3B%0A%7D%3B%0Aexport%20const%20PageViewEvent%20%3D%20make(%22pageView%22)%3B%0Aexport%20const%20ProductViewEvent%20%3D%20make(%22productView%22)%3B%0Aexport%20const%20ProductSelectEvent%20%3D%20make(%22productSelect%22)%3B%0Aexport%20const%20CartViewEvent%20%3D%20make(%22cartView%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartErrorEvent%20%3D%20make(%22cartError%22)%3B%0Aexport%20const%20CartLinesUpdateEvent%20%3D%20make(%22cartLinesUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartNoteUpdateEvent%20%3D%20make(%22cartNoteUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartDiscountUpdateEvent%20%3D%20make(%22cartDiscountUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20SearchUpdateEvent%20%3D%20make(%22searchUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20true)%20%7D)%3B%0Aexport%20const%20CollectionViewEvent%20%3D%20make(%22collectionView%22)%3B%0Aexport%20const%20CollectionUpdateEvent%20%3D%20make(%22collectionUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20false)%20%7D)%3B%0Aconst%20VIEW_EVENTS%20%3D%20%7B%20%22product-component%22%3A%20ProductViewEvent%2C%20%22collection-component%22%3A%20CollectionViewEvent%20%7D%3B%0Aexport%20function%20createViewEventElement(Base%2C%20options)%20%7B%0A%20%20const%20B%20%3D%20Base%20%7C%7C%20HTMLElement%3B%0A%20%20const%20opts%20%3D%20options%20%7C%7C%20%7B%7D%3B%0A%20%20return%20class%20extends%20B%20%7B%0A%20%20%20%20connectedCallback()%20%7B%0A%20%20%20%20%20%20if%20(super.connectedCallback)%20super.connectedCallback()%3B%0A%20%20%20%20%20%20const%20trigger%20%3D%20this.getAttribute(%22view-event-trigger%22)%20%7C%7C%20opts.defaultTrigger%20%7C%7C%20%22connect%22%3B%0A%20%20%20%20%20%20if%20(trigger%20%3D%3D%3D%20%22connect%22)%20this.dispatchViewEvent()%3B%0A%20%20%20%20%20%20else%20if%20(trigger%20%3D%3D%3D%20%22intersect%22%20%26%26%20%22IntersectionObserver%22%20in%20window)%20%7B%0A%20%20%20%20%20%20%20%20const%20io%20%3D%20new%20IntersectionObserver((entries)%20%3D%3E%20%7B%20if%20(entries.some((e)%20%3D%3E%20e.isIntersecting))%20%7B%20io.disconnect()%3B%20this.dispatchViewEvent()%3B%20%7D%20%7D)%3B%0A%20%20%20%20%20%20%20%20io.observe(this)%3B%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20dispatchViewEvent()%20%7B%0A%20%20%20%20%20%20let%20payload%20%3D%20null%3B%0A%20%20%20%20%20%20const%20raw%20%3D%20this.getAttribute(%22view-event-payload%22)%20%7C%7C%20this.querySelector(%22script%5Bdata-view-event-payload%5D%22)%3F.textContent%3B%0A%20%20%20%20%20%20try%20%7B%20payload%20%3D%20raw%20%3F%20JSON.parse(raw)%20%3A%20null%3B%20%7D%20catch%20(e)%20%7B%20payload%20%3D%20null%3B%20%7D%0A%20%20%20%20%20%20if%20(!payload)%20return%3B%0A%20%20%20%20%20%20const%20Kind%20%3D%20payload.cart%20%3F%20CartViewEvent%20%3A%20payload.collection%20%3F%20CollectionViewEvent%20%3A%20payload.product%20%3F%20ProductViewEvent%20%3A%20VIEW_EVENTS%5Bthis.localName%5D%3B%0A%20%20%20%20%20%20if%20(Kind)%20this.dispatchEvent(new%20Kind(payload))%3B%0A%20%20%20%20%7D%0A%20%20%7D%3B%0A%7D%0Aexport%20const%20ViewEventElement%20%3D%20createViewEventElement(HTMLElement)%3B%0Aexport%20%7B%20StandardEvents%2C%20SlThemeStandardEvent%20%7D%3B","@shopify/partial-rendering":"data:text/javascript;charset=utf-8,async%20function%20refresh(name)%20%7B%0A%20%20const%20res%20%3D%20await%20fetch(location.href%2C%20%7B%20headers%3A%20%7B%20Accept%3A%20%22text%2Fhtml%22%20%7D%2C%20credentials%3A%20%22same-origin%22%20%7D)%3B%0A%20%20if%20(!res.ok)%20throw%20new%20Error(%22The%20page%20could%20not%20be%20drawn%20again%22)%3B%0A%20%20const%20doc%20%3D%20new%20DOMParser().parseFromString(await%20res.text()%2C%20%22text%2Fhtml%22)%3B%0A%20%20const%20sel%20%3D%20'%5Bdata-shopify-partial%3D%22'%20%2B%20CSS.escape(String(name))%20%2B%20'%22%5D'%3B%0A%20%20const%20fresh%20%3D%20doc.querySelector(sel)%3B%0A%20%20const%20here%20%3D%20document.querySelector(sel)%3B%0A%20%20if%20(fresh%20%26%26%20here)%20here.replaceWith(document.importNode(fresh%2C%20true))%3B%0A%7D%0Aexport%20const%20partials%20%3D%20%7B%20refresh%20%7D%3B%0Aexport%20default%20partials%3B"}}</script><style data-page-background>html{background-color:#050506}</style><script>
-      (function () {
-        function show(img) {
-          if (!img || img.tagName !== 'IMG' || !img.classList.contains('bls-loading-image')) return;
-          img.classList.remove('bls-loading-image');
-          var wrap = img.closest && img.closest('motion-element.bls-loading-image');
-          if (wrap) wrap.classList.remove('bls-loading-image');
-        }
-        document.addEventListener('load', function (e) { show(e.target); }, true);
-        document.addEventListener('error', function (e) { show(e.target); }, true);
-        document.addEventListener('DOMContentLoaded', function () {
-          var list = document.querySelectorAll('img.bls-loading-image');
-          for (var k = 0; k < list.length; k++) if (list[k].complete) show(list[k]);
-        }, { once: true });
-      })();
-    </script>
-<script src="/theme-previews/vsl-course/a/i.59a2755e14fa.js"></script><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content=""><script src="/theme-previews/vsl-course/a/i.5802c928e030.js"></script><title>Your cart | Hookline</title>
+})();</script><script type="importmap">{"imports":{"@shopify/events":"data:text/javascript;charset=utf-8,const%20StandardEvents%20%3D%20Object.freeze(%7B%0A%20%20pageView%3A%20%22shopify%3Apage%3Aview%22%2C%0A%20%20productView%3A%20%22shopify%3Aproduct%3Aview%22%2C%0A%20%20productSelect%3A%20%22shopify%3Aproduct%3Aselect%22%2C%0A%20%20cartView%3A%20%22shopify%3Acart%3Aview%22%2C%0A%20%20cartError%3A%20%22shopify%3Acart%3Aerror%22%2C%0A%20%20cartLinesUpdate%3A%20%22shopify%3Acart%3Alines-update%22%2C%0A%20%20cartNoteUpdate%3A%20%22shopify%3Acart%3Anote-update%22%2C%0A%20%20cartDiscountUpdate%3A%20%22shopify%3Acart%3Adiscount-update%22%2C%0A%20%20searchUpdate%3A%20%22shopify%3Asearch%3Aupdate%22%2C%0A%20%20collectionView%3A%20%22shopify%3Acollection%3Aview%22%2C%0A%20%20collectionUpdate%3A%20%22shopify%3Acollection%3Aupdate%22%2C%0A%7D)%3B%0Afunction%20createGid(type%2C%20id)%20%7B%0A%20%20const%20s%20%3D%20String(id)%3B%0A%20%20return%20s.startsWith(%22gid%3A%2F%2F%22)%20%3F%20s%20%3A%20%22gid%3A%2F%2Fshopify%2F%22%20%2B%20type%20%2B%20%22%2F%22%20%2B%20s%3B%0A%7D%0Afunction%20money(cents%2C%20code)%20%7B%20return%20%7B%20amount%3A%20((Number(cents)%20%7C%7C%200)%20%2F%20100).toFixed(2)%2C%20currencyCode%3A%20code%20%7C%7C%20%22USD%22%20%7D%3B%20%7D%0Afunction%20fromAjaxCart(cart)%20%7B%0A%20%20const%20c%20%3D%20cart%20%7C%7C%20%7B%7D%3B%0A%20%20const%20code%20%3D%20c.currency%20%7C%7C%20%22USD%22%3B%0A%20%20return%20%7B%0A%20%20%20%20id%3A%20createGid(%22Cart%22%2C%20c.token%20%7C%7C%20%22storelib%22)%2C%0A%20%20%20%20totalQuantity%3A%20Number(c.item_count)%20%7C%7C%200%2C%0A%20%20%20%20cost%3A%20%7B%20totalAmount%3A%20money(c.total_price%2C%20code)%20%7D%2C%0A%20%20%20%20lines%3A%20(c.items%20%7C%7C%20%5B%5D).map((l)%20%3D%3E%20(%7B%20id%3A%20createGid(%22CartLine%22%2C%20l.key)%2C%20quantity%3A%20Number(l.quantity)%20%7C%7C%200%2C%20cost%3A%20%7B%20totalAmount%3A%20money(l.final_line_price%2C%20code)%20%7D%20%7D))%2C%0A%20%20%20%20discountCodes%3A%20%5B%5D%2C%0A%20%20%7D%3B%0A%7D%0Afunction%20parseProductFilters(searchParams)%20%7B%0A%20%20const%20p%20%3D%20searchParams%20%7C%7C%20new%20URLSearchParams(location.search)%3B%0A%20%20const%20out%20%3D%20%5B%5D%3B%0A%20%20for%20(const%20%5Bk%2C%20v%5D%20of%20p.entries())%20%7B%0A%20%20%20%20if%20(!k.startsWith(%22filter.%22))%20continue%3B%0A%20%20%20%20if%20(k%20%3D%3D%3D%20%22filter.v.availability%22)%20out.push(%7B%20available%3A%20v%20%3D%3D%3D%20%221%22%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.gte%22)%20out.push(%7B%20price%3A%20%7B%20min%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.lte%22)%20out.push(%7B%20price%3A%20%7B%20max%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.product_type%22)%20out.push(%7B%20productType%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.vendor%22)%20out.push(%7B%20productVendor%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.tag%22)%20out.push(%7B%20tag%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k.startsWith(%22filter.v.option.%22))%20out.push(%7B%20variantOption%3A%20%7B%20name%3A%20k.slice(16)%2C%20value%3A%20v%20%7D%20%7D)%3B%0A%20%20%7D%0A%20%20return%20out.length%20%3F%20out%20%3A%20undefined%3B%0A%7D%0Afunction%20sortKey(searchParams%2C%20search)%20%7B%0A%20%20const%20v%20%3D%20(searchParams%20%7C%7C%20new%20URLSearchParams(location.search)).get(%22sort_by%22)%20%7C%7C%20%22%22%3B%0A%20%20if%20(v.startsWith(%22price%22))%20return%20%22PRICE%22%3B%0A%20%20if%20(search)%20return%20%22RELEVANCE%22%3B%0A%20%20if%20(v.startsWith(%22title%22))%20return%20%22TITLE%22%3B%0A%20%20if%20(v.startsWith(%22created%22))%20return%20%22CREATED%22%3B%0A%20%20if%20(v%20%3D%3D%3D%20%22best-selling%22)%20return%20%22BEST_SELLING%22%3B%0A%20%20return%20v%20%3F%20%22MANUAL%22%20%3A%20%22COLLECTION_DEFAULT%22%3B%0A%7D%0Afunction%20deferred()%20%7B%0A%20%20let%20resolve%2C%20reject%3B%0A%20%20const%20promise%20%3D%20new%20Promise((a%2C%20b)%20%3D%3E%20%7B%20resolve%20%3D%20a%3B%20reject%20%3D%20b%3B%20%7D)%3B%0A%20%20promise.catch(()%20%3D%3E%20%7B%7D)%3B%0A%20%20return%20%7B%20promise%2C%20resolve%2C%20reject%20%7D%3B%0A%7D%0Aclass%20SlThemeStandardEvent%20extends%20Event%20%7B%0A%20%20constructor(type%2C%20payload%2C%20options)%20%7B%0A%20%20%20%20super(type%2C%20Object.assign(%7B%20bubbles%3A%20true%2C%20composed%3A%20true%20%7D%2C%20options%20%7C%7C%20%7B%7D))%3B%0A%20%20%20%20const%20p%20%3D%20payload%20%7C%7C%20%7B%7D%3B%0A%20%20%20%20for%20(const%20k%20of%20Object.keys(p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20k%2C%20%7B%20value%3A%20p%5Bk%5D%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%2C%20writable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%20%20if%20(!(%22promise%22%20in%20p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20%22promise%22%2C%20%7B%20value%3A%20Promise.resolve(%7B%20detail%3A%20p.detail%20%7D)%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D%0ASlThemeStandardEvent.createGid%20%3D%20createGid%3B%0Aconst%20make%20%3D%20(name%2C%20extra)%20%3D%3E%20%7B%0A%20%20const%20C%20%3D%20class%20extends%20SlThemeStandardEvent%20%7B%20constructor(payload)%20%7B%20super(StandardEvents%5Bname%5D%2C%20payload)%3B%20%7D%20%7D%3B%0A%20%20C.eventName%20%3D%20StandardEvents%5Bname%5D%3B%0A%20%20C.createPromise%20%3D%20deferred%3B%0A%20%20Object.assign(C%2C%20extra%20%7C%7C%20%7B%7D)%3B%0A%20%20return%20C%3B%0A%7D%3B%0Aexport%20const%20PageViewEvent%20%3D%20make(%22pageView%22)%3B%0Aexport%20const%20ProductViewEvent%20%3D%20make(%22productView%22)%3B%0Aexport%20const%20ProductSelectEvent%20%3D%20make(%22productSelect%22)%3B%0Aexport%20const%20CartViewEvent%20%3D%20make(%22cartView%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartErrorEvent%20%3D%20make(%22cartError%22)%3B%0Aexport%20const%20CartLinesUpdateEvent%20%3D%20make(%22cartLinesUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartNoteUpdateEvent%20%3D%20make(%22cartNoteUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartDiscountUpdateEvent%20%3D%20make(%22cartDiscountUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20SearchUpdateEvent%20%3D%20make(%22searchUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20true)%20%7D)%3B%0Aexport%20const%20CollectionViewEvent%20%3D%20make(%22collectionView%22)%3B%0Aexport%20const%20CollectionUpdateEvent%20%3D%20make(%22collectionUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20false)%20%7D)%3B%0Aconst%20VIEW_EVENTS%20%3D%20%7B%20%22product-component%22%3A%20ProductViewEvent%2C%20%22collection-component%22%3A%20CollectionViewEvent%20%7D%3B%0Aexport%20function%20createViewEventElement(Base%2C%20options)%20%7B%0A%20%20const%20B%20%3D%20Base%20%7C%7C%20HTMLElement%3B%0A%20%20const%20opts%20%3D%20options%20%7C%7C%20%7B%7D%3B%0A%20%20return%20class%20extends%20B%20%7B%0A%20%20%20%20connectedCallback()%20%7B%0A%20%20%20%20%20%20if%20(super.connectedCallback)%20super.connectedCallback()%3B%0A%20%20%20%20%20%20const%20trigger%20%3D%20this.getAttribute(%22view-event-trigger%22)%20%7C%7C%20opts.defaultTrigger%20%7C%7C%20%22connect%22%3B%0A%20%20%20%20%20%20if%20(trigger%20%3D%3D%3D%20%22connect%22)%20this.dispatchViewEvent()%3B%0A%20%20%20%20%20%20else%20if%20(trigger%20%3D%3D%3D%20%22intersect%22%20%26%26%20%22IntersectionObserver%22%20in%20window)%20%7B%0A%20%20%20%20%20%20%20%20const%20io%20%3D%20new%20IntersectionObserver((entries)%20%3D%3E%20%7B%20if%20(entries.some((e)%20%3D%3E%20e.isIntersecting))%20%7B%20io.disconnect()%3B%20this.dispatchViewEvent()%3B%20%7D%20%7D)%3B%0A%20%20%20%20%20%20%20%20io.observe(this)%3B%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20dispatchViewEvent()%20%7B%0A%20%20%20%20%20%20let%20payload%20%3D%20null%3B%0A%20%20%20%20%20%20const%20raw%20%3D%20this.getAttribute(%22view-event-payload%22)%20%7C%7C%20this.querySelector(%22script%5Bdata-view-event-payload%5D%22)%3F.textContent%3B%0A%20%20%20%20%20%20try%20%7B%20payload%20%3D%20raw%20%3F%20JSON.parse(raw)%20%3A%20null%3B%20%7D%20catch%20(e)%20%7B%20payload%20%3D%20null%3B%20%7D%0A%20%20%20%20%20%20if%20(!payload)%20return%3B%0A%20%20%20%20%20%20const%20Kind%20%3D%20payload.cart%20%3F%20CartViewEvent%20%3A%20payload.collection%20%3F%20CollectionViewEvent%20%3A%20payload.product%20%3F%20ProductViewEvent%20%3A%20VIEW_EVENTS%5Bthis.localName%5D%3B%0A%20%20%20%20%20%20if%20(Kind)%20this.dispatchEvent(new%20Kind(payload))%3B%0A%20%20%20%20%7D%0A%20%20%7D%3B%0A%7D%0Aexport%20const%20ViewEventElement%20%3D%20createViewEventElement(HTMLElement)%3B%0Aexport%20%7B%20StandardEvents%2C%20SlThemeStandardEvent%20%7D%3B","@shopify/partial-rendering":"data:text/javascript;charset=utf-8,async%20function%20refresh(name)%20%7B%0A%20%20const%20res%20%3D%20await%20fetch(location.href%2C%20%7B%20headers%3A%20%7B%20Accept%3A%20%22text%2Fhtml%22%20%7D%2C%20credentials%3A%20%22same-origin%22%20%7D)%3B%0A%20%20if%20(!res.ok)%20throw%20new%20Error(%22The%20page%20could%20not%20be%20drawn%20again%22)%3B%0A%20%20const%20doc%20%3D%20new%20DOMParser().parseFromString(await%20res.text()%2C%20%22text%2Fhtml%22)%3B%0A%20%20const%20sel%20%3D%20'%5Bdata-shopify-partial%3D%22'%20%2B%20CSS.escape(String(name))%20%2B%20'%22%5D'%3B%0A%20%20const%20fresh%20%3D%20doc.querySelector(sel)%3B%0A%20%20const%20here%20%3D%20document.querySelector(sel)%3B%0A%20%20if%20(fresh%20%26%26%20here)%20here.replaceWith(document.importNode(fresh%2C%20true))%3B%0A%7D%0Aexport%20const%20partials%20%3D%20%7B%20refresh%20%7D%3B%0Aexport%20default%20partials%3B"}}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style data-page-background>html{background-color:#050506}</style><script src="/theme-previews/vsl-course/a/i.dc9f8f1621d5.js"></script><style>main > .shopify-section:nth-child(n+2):not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section) { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 32px; }</style><script src="/theme-previews/vsl-course/a/i.51f51ab92168.js"></script>
+<script src="/theme-previews/vsl-course/a/i.59a2755e14fa.js"></script><style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+        ::view-transition-group(root) { animation-duration: .32s; }
+        ::view-transition-old(root) { animation: mtPageOut .2s cubic-bezier(.4, 0, 1, 1) both; }
+        ::view-transition-new(root) { animation: mtPageIn .32s cubic-bezier(.22, .61, .36, 1) both; }
+        header.header[data-sticky] { view-transition-name: mt-header; }
+        ::view-transition-group(mt-header), ::view-transition-old(mt-header), ::view-transition-new(mt-header) { animation: none; }
+      }
+      @keyframes mtPageOut { to { opacity: 0; } }
+      @keyframes mtPageIn { from { opacity: 0; } }
+    </style>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="theme-color" content="#050506"><script src="/theme-previews/vsl-course/a/i.5802c928e030.js"></script><title>Your cart | Hookline</title>
 <meta property="og:site_name" content="Hookline">
 <meta property="og:title" content="Your cart | Hookline">
 <meta property="og:type" content="website">
@@ -231,7 +227,7 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
   .shopify-section[data-perf-offscreen] *,
   .shopify-section[data-perf-offscreen] *::before,
   .shopify-section[data-perf-offscreen] *::after { animation-play-state: paused !important; }
-</style><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.91e49e396991.css" id="speed-page-landing"><script src="/theme-previews/vsl-course/a/i.0bd6d5139503.js"></script><style id="speed-page-fallback">
+</style><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.12cfc3106e16.css" id="speed-page-landing"><script src="/theme-previews/vsl-course/a/i.0bd6d5139503.js"></script><style id="speed-page-fallback">
     @media (prefers-reduced-motion: no-preference) {
       html[data-mt-leaving] #MainContent { opacity: .6; transition: opacity 120ms ease-out; }
       html[data-mt-arriving] #MainContent { animation: mt-page-up 120ms ease-out both; }
@@ -244,16 +240,16 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
         try {
           var l = document.createElement('link');
           l.rel = 'modulepreload';
-          l.href = new URL('/theme-previews/_base/a/cart-components.b6711c3796ec.js', new URL("/theme-previews/_base/a/theme.af83318c44cc.js", location.href)).href;
+          l.href = new URL('/theme-previews/_base/a/cart-components.2b5d4edb38a6.js', new URL("/theme-previews/_base/a/theme.8eeb7fae1f7d.js", location.href)).href;
           l.fetchPriority = 'low';
           document.head.appendChild(l);
         } catch (e) {}
       })();
-    </script><link href="/theme-previews/_base/a/base.ff305f6171a0.css" rel="stylesheet" type="text/css" media="all"><script type="application/json" data-card-style-settings>{ "enable_custom_card_actions":"","card_atc_button":"outline","product_size":13,"price_size":12,"product_name_text_transform":"unset","card_atc_bg":"","card_atc_color":"","card_atc_hover_bg":"","card_atc_hover_color":"#343434","card_wish_bg":"#f1f1f1","card_wish_color":"#1f1f1f","card_wish_border":"","card_wish_active_bg":"#ff2d2d","card_wish_active_color":"#ffffff","card_wish_active_border":"","card_wish_hover_bg":"#fae4e4","card_wish_hover_color":"","card_close_bg":"#ffffff","card_close_color":"#f56464","card_close_hover_bg":"#efdcdc","card_close_hover_color":"#e9e9e9" }</script>
+    </script><link href="/theme-previews/_base/a/base.f04ac7e28233.css" rel="stylesheet" type="text/css" media="all"><script type="application/json" data-card-style-settings>{ "enable_custom_card_actions":"","card_atc_button":"outline","product_size":13,"price_size":12,"product_name_text_transform":"unset","card_atc_bg":"","card_atc_color":"","card_atc_hover_bg":"","card_atc_hover_color":"#343434","card_wish_bg":"#f1f1f1","card_wish_color":"#1f1f1f","card_wish_border":"","card_wish_active_bg":"#ff2d2d","card_wish_active_color":"#ffffff","card_wish_active_border":"","card_wish_hover_bg":"#fae4e4","card_wish_hover_color":"","card_close_bg":"#ffffff","card_close_color":"#f56464","card_close_hover_bg":"#efdcdc","card_close_hover_color":"#e9e9e9" }</script>
 <style>html:not([data-card-custom='true']) .product-item .product-item__name { font-size:var(--body-font-size, 16px); text-transform:var(--heading-text-transform, none) !important; } html:not([data-card-custom='true']) .product-item .product-item__price { font-size:var(--body-font-size, 16px); }</style>
 <script>document.documentElement.dataset.cardCustom = false === true ? 'true' : 'false';</script>
 <script type="application/json" data-badge-style-settings>true</script>
-<script>document.documentElement.dataset.badgeCustom = 'true';</script><script src="/theme-previews/vsl-course/a/i.1ce91c58da38.js"></script><style>:root { --pc-act-size: 44px; }</style><script>(function(u){var done=false;function go(){if(done)return;done=true;for(var i=0;u.length>i;i++){if(document.querySelector('link[href="'+u[i]+'"]'))continue;var l=document.createElement('link');l.rel='stylesheet';l.href=u[i];document.head.appendChild(l)}}
+<script>document.documentElement.dataset.badgeCustom = 'true';</script><script src="/theme-previews/_base/a/card-press.bc44f41ea0ae.js" defer="defer"></script><style>:root { --pc-act-size: 44px; }</style><script>(function(u){var done=false;function go(){if(done)return;done=true;for(var i=0;u.length>i;i++){if(document.querySelector('link[href="'+u[i]+'"]'))continue;var l=document.createElement('link');l.rel='stylesheet';l.href=u[i];document.head.appendChild(l)}}
     window.MateriaLateCss={now:go};if(document.readyState==='complete')setTimeout(go,0);else{addEventListener('load',function(){setTimeout(go,0)},{once:true});
     document.addEventListener('DOMContentLoaded',function(){setTimeout(go,4000)},{once:true})}
     ['pointerdown','click','keydown','scroll','touchstart'].forEach(function(n){addEventListener(n,go,{once:true,passive:true,capture:true})})})(["/theme-previews/_base/a/popup.537a49cfcb3e.css","/theme-previews/_base/a/tingle-min.ed947d9dd1c7.css"]);</script><link rel="stylesheet" href="/theme-previews/_base/a/judgeme-reviews.05736c345115.css" media="print" onload="this.media='all'">
@@ -270,21 +266,22 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
     --font-heading-family: var(--heading-font);
   }
 </style>
-<link rel="stylesheet" href="/theme-previews/vsl-course/a/i.3a4cdb80f1bb.css" data-shopify><noscript><link href="/theme-previews/_base/a/popup.537a49cfcb3e.css" rel="stylesheet" type="text/css" media="all"></noscript><link rel="preload" as="style" href="/theme-previews/_base/a/header-section.dd60d09e9528.css">
-<link rel="preload" as="style" href="/theme-previews/_base/a/header-layout.9ae06556ab4f.css">
+<link rel="stylesheet" href="/theme-previews/vsl-course/a/i.ed13faa2c5e9.css" data-shopify><noscript><link href="/theme-previews/_base/a/popup.537a49cfcb3e.css" rel="stylesheet" type="text/css" media="all"></noscript><link rel="preload" as="style" href="/theme-previews/_base/a/header-section.30553dd93e20.css">
+<link rel="preload" as="style" href="/theme-previews/_base/a/header-layout.2f73fc718084.css">
 <link rel="preload" as="style" href="/theme-previews/_base/a/navigation.56c90dc21834.css">
-<link rel="preload" as="style" href="/theme-previews/_base/a/minicart.679b4fb18845.css" fetchpriority="low">
-<link rel="preload" as="style" href="/theme-previews/_base/a/materia-experience.6a68b7e13653.css" fetchpriority="low">
-<link rel="stylesheet" href="/theme-previews/vsl-course/a/i.2a5708d77d79.css"><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.26a616e16ff2.css"><link rel="modulepreload" href="/theme-previews/_base/a/theme.af83318c44cc.js" fetchpriority="low"><script data-storelib-head src="/theme-previews/vsl-course/a/i.cf3f0d1f3cc5.js"></script>
+<link rel="preload" as="style" href="/theme-previews/_base/a/minicart.e37291aa7913.css" fetchpriority="low">
+<link rel="preload" as="style" href="/theme-previews/_base/a/materia-experience.589e6d0c6538.css" fetchpriority="low">
+<link rel="stylesheet" href="/theme-previews/vsl-course/a/i.9b5e26522cb0.css"><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.26a616e16ff2.css"><link rel="modulepreload" href="/theme-previews/_base/a/theme.8eeb7fae1f7d.js" fetchpriority="low"><script data-storelib-head src="/theme-previews/vsl-course/a/i.cf3f0d1f3cc5.js"></script>
 <script src="/theme-previews/_base/a/swiper-bundle-min.31d164f7367d.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/motion-min.d1f8eb312b47.js" type="module" defer="defer" fetchpriority="low"></script>
-<script src="/theme-previews/_base/a/utils.3e8a73beb3e9.js" defer="defer" data-cart-count="0"></script>
-<script src="/theme-previews/_base/a/global.6afcb611d270.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/cart-drawer-safety.b8d627a0381e.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/utils.4ddf7b7c5b66.js" defer="defer" data-cart-count="0"></script>
+<script src="/theme-previews/_base/a/global.3f80984d8077.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/cart-drawer-safety.017e5f2e5d18.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/section-links.83dcb60cec8e.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/discount-links.4ee71a709422.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/product-counters.548ccb31d8a0.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/product-block-runtime.6868605d527a.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/product-dialogs.f42edf25d068.js" defer="defer"></script><script src="/theme-previews/_base/a/hero-image-one.08df0947b170.js" defer="defer"></script><script src="/theme-previews/vsl-course/a/i.a7a69b92a5bb.js"></script><link rel="stylesheet" href="/theme-previews/_base/a/drift-basic-min.ae15d5c0ab03.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/drift-basic-min.ae15d5c0ab03.css" rel="stylesheet" type="text/css" media="all"></noscript>
+<script src="/theme-previews/_base/a/product-dialogs.f42edf25d068.js" defer="defer"></script><script src="/theme-previews/_base/a/hero-image-one.a259ad0c1708.js" defer="defer"></script><script src="/theme-previews/vsl-course/a/i.9a59527df061.js"></script><link rel="stylesheet" href="/theme-previews/_base/a/drift-basic-min.ae15d5c0ab03.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/drift-basic-min.ae15d5c0ab03.css" rel="stylesheet" type="text/css" media="all"></noscript>
 <script src="/theme-previews/_base/a/drift.eaae124afa1e.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/photoswipe-init.7fe034915110.js" type="module"></script>
 <script src="/theme-previews/vsl-course/a/i.69f67d6283fa.js"></script><script>(function(){try{var d=document.createElement('div');d.style.cssText='position:absolute;top:-99px;width:60px;height:60px;overflow:scroll;visibility:hidden';document.documentElement.appendChild(d);if(d.offsetWidth-d.clientWidth>0)document.documentElement.classList.add('sl-sb-room');d.remove()}catch(e){}})();</script><style>
@@ -304,13 +301,14 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
         body > #shopify-section-footer-group,
         body > #shopify-section-sections--footer-group,
         body > .shopify-section-group-footer-group { flex: 0 0 auto; }
-      </style><style data-sl-focus>[tabindex="-1"]:focus,dialog:focus,[role="dialog"]:focus,[aria-modal="true"]:focus,details-modal:focus,modal-dialog:focus{outline:none!important}</style><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.7102a93928a0.css" data-sl-busy-buttons><style data-sl-missing-image>img[data-sl-missing]{background-color:#f3f4f6!important;background-image:none!important;object-fit:contain!important;object-position:50% 50%!important;color:transparent!important}html[data-sl-dark] img[data-sl-missing],[data-community-theme="dark"] img[data-sl-missing]{background-color:#26282c!important}</style><script data-sl-missing-image src="/theme-previews/vsl-course/a/i.278d1b345d3f.js"></script><script data-sl-cover-trim src="/theme-previews/vsl-course/a/i.315c4631a93a.js"></script><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.65d350cf34ed.css" data-sl-shop-calm><script data-sl-logo-shape>try{(function installLogoShape(doc){var SEL="header img,footer img,.footer img,.header img,.store-info-content img,[class*=logo] img,img[class*=logo]";var fix=__name(function(i){try{if(!i.naturalWidth||!i.naturalHeight||!i.matches(SEL))return;var w=Number(i.getAttribute("width"));var h=Number(i.getAttribute("height"));if(!w||!h)return;if(Math.abs(w/h/(i.naturalWidth/i.naturalHeight)-1)>.02)i.style.aspectRatio=i.naturalWidth+" / "+i.naturalHeight}catch{}},"fix");doc.addEventListener("load",function(e){var t=e.target;if(t&&t.tagName==="IMG")fix(t)},true);var all=__name(function(){for(var k=0;k<doc.images.length;k++)if(doc.images[k].complete)fix(doc.images[k])},"all");if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",all);else all()})(document)}catch(e){}</script><script data-sl-shop-rows src="/theme-previews/vsl-course/a/i.d6477bf332cb.js"></script><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.5123826471d7.css" data-sl-motion-fix><style data-sl-faq-fix>[data-faq-root][data-faq-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}html.xp-js .xp [data-motion]:not([data-xp-armed]),html.r98-js .r98 [data-motion]:not([data-r98-armed]),html.vsl-js .vsl [data-motion]:not([data-vsl-armed]){opacity:1!important;transform:none!important}</style><style data-sl-pill-sticky>@media (max-width:1024.98px){:where(.shopify-section.section-header[data-storelib-sticky="always"],.shopify-section.section-header[data-storelib-sticky="on-scroll-up"]):has(>header.header.is-pill){position:sticky!important;top:var(--storelib-header-top,0px)!important;z-index:11}:where(.shopify-section.section-header[data-storelib-sticky="on-scroll-up"].shopify-section-header-hidden):has(>header.header.is-pill){transform:translate3d(0,calc(-100% - var(--storelib-header-top,0px) - 4px),0)!important;pointer-events:none}}</style><script data-sl-popup-rest>try{(function installPopupRestOpacity(win){const proto=win.Element&&win.Element.prototype;if(!proto||typeof proto.animate!=="function"||proto.animate.__slRest)return;const animate=proto.animate;const bare=__name((k,v)=>!!k&&typeof k==="object"&&Object.keys(k).length===1&&k.opacity===v,"bare");const patched=__name(function(keyframes,options){try{if(Array.isArray(keyframes)&&keyframes.length===2&&this.closest&&this.closest("[data-mp-motion]")){const inward=bare(keyframes[0],0)&&bare(keyframes[1],1);const outward=bare(keyframes[0],1)&&bare(keyframes[1],0);if(inward||outward){const rest=parseFloat(win.getComputedStyle(this).opacity);if(rest>.05&&rest<.999)keyframes=inward?[{opacity:0},{opacity:rest}]:[{opacity:rest},{opacity:0}]}}}catch{}return animate.call(this,keyframes,options)},"patched");patched.__slRest=true;proto.animate=patched})(window)}catch(e){}</script><script data-sl-popup-handoff src="/theme-previews/vsl-course/a/i.f33c4f958b7d.js"></script><script data-sl-gallery-release>try{(function installGalleryRelease(w){const ce=w.customElements;if(!ce||ce.__slGalleryRelease)return;ce.__slGalleryRelease=true;const define=ce.define.bind(ce);ce.define=function(name,ctor,options){try{const proto=ctor&&ctor.prototype;if(name==="slide-with-thumbs"&&proto&&!Object.prototype.hasOwnProperty.call(proto,"disconnectedCallback")){const connected=proto.connectedCallback;proto.connectedCallback=function(){if(this._slStopped){this._slStopped=false;if(typeof this.init==="function")this.init();return}if(connected)connected.call(this)};proto.disconnectedCallback=function(){w.requestAnimationFrame(()=>{if(this.isConnected)return;for(const key of["thumbnailSlide","globalSlide"]){const slider=this[key];if(slider&&!slider.destroyed&&typeof slider.destroy==="function"){try{slider.destroy(true,false)}catch{}}this[key]=null}this._slStopped=true})}}}catch{}return define(name,ctor,options)}})(window)}catch(e){}</script><style data-sl-rail-turn>boutique-rail:not([data-turn="2"]) .brail__item{transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__pic :is(img,svg){transition-timing-function:cubic-bezier(.33,0,.2,1),ease,ease!important}boutique-rail:not([data-turn="2"]) :is(.brail__tag,.brail__pic){transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__item:not(.is-hot):not(.is-facing):not(.is-brief) .brail__front{--fade-d:calc(var(--turn) * .22)!important}boutique-rail:not([data-turn="2"]) .brail__item.is-brief:not(.is-hot) .brail__front{--fade-d:0s!important}boutique-rail:not([data-turn="2"]) .brail__item.is-facing .brail__side{--fade-d:calc(var(--turn) * .42)!important}@media (hover:hover) and (pointer:fine){boutique-rail:not([data-turn="2"]) .brail__item.is-hot .brail__side{--fade-d:calc(var(--turn) * .42)!important}}</style><script data-sl-rail-turn>try{(function installRailBrief(win){var ce=win.customElements;if(!ce||typeof ce.whenDefined!=="function")return;ce.whenDefined("boutique-rail").then(function(){var C=ce.get("boutique-rail");if(!C||C.prototype.__slBrief||typeof C.prototype.hot!=="function")return;var hot=C.prototype.hot;C.prototype.__slBrief=true;C.prototype.hot=function(li,vx){if(this.getAttribute("data-turn")==="2")return hot.call(this,li,vx);var was=this._hot;var item=li;if(was&&was!==li){var turn=parseFloat(win.getComputedStyle(this).getPropertyValue("--turn"))||550;if(win.performance.now()-(was._hotAt||0)<turn*.42){var w=was;w.classList.add("is-brief");win.clearTimeout(w._brief);w._brief=win.setTimeout(function(){w.classList.remove("is-brief")},turn)}}if(item&&item!==was){win.clearTimeout(item._brief);item.classList.remove("is-brief");item._hotAt=win.performance.now()}return hot.call(this,li,vx)}},function(){})})(window)}catch(e){}</script><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.17f73b1756bd.css" data-storelib-bundle><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.0016b90be953.css" data-storelib-overrides><link rel="icon" href="data:,"></head>
+      </style><script src="/theme-previews/vsl-course/a/i.a402dc2d1b6c.js"></script><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.8e3ac750db8e.css" id="materia-settings"><style>:root{--mt-label-wishlist: "Wishlist";}</style><style data-sl-focus>[tabindex="-1"]:focus,dialog:focus,[role="dialog"]:focus,[aria-modal="true"]:focus,details-modal:focus,modal-dialog:focus{outline:none!important}</style><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.7102a93928a0.css" data-sl-busy-buttons><style data-sl-missing-image>img[data-sl-missing]{background-color:#f3f4f6!important;background-image:none!important;object-fit:contain!important;object-position:50% 50%!important;color:transparent!important}html[data-sl-dark] img[data-sl-missing],[data-community-theme="dark"] img[data-sl-missing]{background-color:#26282c!important}</style><script data-sl-missing-image src="/theme-previews/vsl-course/a/i.278d1b345d3f.js"></script><script data-sl-cover-trim src="/theme-previews/vsl-course/a/i.315c4631a93a.js"></script><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.65d350cf34ed.css" data-sl-shop-calm><script data-sl-logo-shape>try{(function installLogoShape(doc){var SEL="header img,footer img,.footer img,.header img,.store-info-content img,[class*=logo] img,img[class*=logo]";var fix=__name(function(i){try{if(!i.naturalWidth||!i.naturalHeight||!i.matches(SEL))return;var w=Number(i.getAttribute("width"));var h=Number(i.getAttribute("height"));if(!w||!h)return;if(Math.abs(w/h/(i.naturalWidth/i.naturalHeight)-1)>.02)i.style.aspectRatio=i.naturalWidth+" / "+i.naturalHeight}catch{}},"fix");doc.addEventListener("load",function(e){var t=e.target;if(t&&t.tagName==="IMG")fix(t)},true);var all=__name(function(){for(var k=0;k<doc.images.length;k++)if(doc.images[k].complete)fix(doc.images[k])},"all");if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",all);else all()})(document)}catch(e){}</script><script data-sl-shop-rows src="/theme-previews/vsl-course/a/i.d6477bf332cb.js"></script><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.5123826471d7.css" data-sl-motion-fix><style data-sl-faq-fix>[data-faq-root][data-faq-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}html.xp-js .xp [data-motion]:not([data-xp-armed]),html.r98-js .r98 [data-motion]:not([data-r98-armed]),html.vsl-js .vsl [data-motion]:not([data-vsl-armed]){opacity:1!important;transform:none!important}</style><style data-sl-pill-sticky>@media (max-width:1024.98px){:where(.shopify-section.section-header[data-storelib-sticky="always"],.shopify-section.section-header[data-storelib-sticky="on-scroll-up"]):has(>header.header.is-pill){position:sticky!important;top:var(--storelib-header-top,0px)!important;z-index:11}:where(.shopify-section.section-header[data-storelib-sticky="on-scroll-up"].shopify-section-header-hidden):has(>header.header.is-pill){transform:translate3d(0,calc(-100% - var(--storelib-header-top,0px) - 4px),0)!important;pointer-events:none}}</style><script data-sl-popup-rest>try{(function installPopupRestOpacity(win){const proto=win.Element&&win.Element.prototype;if(!proto||typeof proto.animate!=="function"||proto.animate.__slRest)return;const animate=proto.animate;const bare=__name((k,v)=>!!k&&typeof k==="object"&&Object.keys(k).length===1&&k.opacity===v,"bare");const patched=__name(function(keyframes,options){try{if(Array.isArray(keyframes)&&keyframes.length===2&&this.closest&&this.closest("[data-mp-motion]")){const inward=bare(keyframes[0],0)&&bare(keyframes[1],1);const outward=bare(keyframes[0],1)&&bare(keyframes[1],0);if(inward||outward){const rest=parseFloat(win.getComputedStyle(this).opacity);if(rest>.05&&rest<.999)keyframes=inward?[{opacity:0},{opacity:rest}]:[{opacity:rest},{opacity:0}]}}}catch{}return animate.call(this,keyframes,options)},"patched");patched.__slRest=true;proto.animate=patched})(window)}catch(e){}</script><script data-sl-popup-handoff src="/theme-previews/vsl-course/a/i.f33c4f958b7d.js"></script><script data-sl-gallery-release>try{(function installGalleryRelease(w){const ce=w.customElements;if(!ce||ce.__slGalleryRelease)return;ce.__slGalleryRelease=true;const define=ce.define.bind(ce);ce.define=function(name,ctor,options){try{const proto=ctor&&ctor.prototype;if(name==="slide-with-thumbs"&&proto&&!Object.prototype.hasOwnProperty.call(proto,"disconnectedCallback")){const connected=proto.connectedCallback;proto.connectedCallback=function(){if(this._slStopped){this._slStopped=false;if(typeof this.init==="function")this.init();return}if(connected)connected.call(this)};proto.disconnectedCallback=function(){w.requestAnimationFrame(()=>{if(this.isConnected)return;for(const key of["thumbnailSlide","globalSlide"]){const slider=this[key];if(slider&&!slider.destroyed&&typeof slider.destroy==="function"){try{slider.destroy(true,false)}catch{}}this[key]=null}this._slStopped=true})}}}catch{}return define(name,ctor,options)}})(window)}catch(e){}</script><style data-sl-rail-turn>boutique-rail:not([data-turn="2"]) .brail__item{transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__pic :is(img,svg){transition-timing-function:cubic-bezier(.33,0,.2,1),ease,ease!important}boutique-rail:not([data-turn="2"]) :is(.brail__tag,.brail__pic){transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__item:not(.is-hot):not(.is-facing):not(.is-brief) .brail__front{--fade-d:calc(var(--turn) * .22)!important}boutique-rail:not([data-turn="2"]) .brail__item.is-brief:not(.is-hot) .brail__front{--fade-d:0s!important}boutique-rail:not([data-turn="2"]) .brail__item.is-facing .brail__side{--fade-d:calc(var(--turn) * .42)!important}@media (hover:hover) and (pointer:fine){boutique-rail:not([data-turn="2"]) .brail__item.is-hot .brail__side{--fade-d:calc(var(--turn) * .42)!important}}</style><script data-sl-rail-turn>try{(function installRailBrief(win){var ce=win.customElements;if(!ce||typeof ce.whenDefined!=="function")return;ce.whenDefined("boutique-rail").then(function(){var C=ce.get("boutique-rail");if(!C||C.prototype.__slBrief||typeof C.prototype.hot!=="function")return;var hot=C.prototype.hot;C.prototype.__slBrief=true;C.prototype.hot=function(li,vx){if(this.getAttribute("data-turn")==="2")return hot.call(this,li,vx);var was=this._hot;var item=li;if(was&&was!==li){var turn=parseFloat(win.getComputedStyle(this).getPropertyValue("--turn"))||550;if(win.performance.now()-(was._hotAt||0)<turn*.42){var w=was;w.classList.add("is-brief");win.clearTimeout(w._brief);w._brief=win.setTimeout(function(){w.classList.remove("is-brief")},turn)}}if(item&&item!==was){win.clearTimeout(item._brief);item.classList.remove("is-brief");item._hotAt=win.performance.now()}return hot.call(this,li,vx)}},function(){})})(window)}catch(e){}</script><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.10e846e7876f.css" data-storelib-bundle><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.0016b90be953.css" data-storelib-overrides><link rel="icon" href="data:,"></head>
 <body
 class="gradient rounded-style template-cart cart"
 data-btn-style="solid"
 data-btn-secondary-style="outline"
 data-scroll-animation="fade_in"
 data-zoom-image="false"
+data-image-zoom="false"
 data-btn-shape="pill"
 data-btn-hover="fade"
 data-sl-btn-hover="none"
@@ -319,7 +317,11 @@ data-badge-size="small"
 data-badge-position="top_start"
 data-badge-anim="none"
 data-menu-hover="underline"
-><script>
+><a class="skip-to-content-link" href="#MainContent">Skip to content</a>
+<style>
+      .skip-to-content-link { position: absolute; left: 12px; top: 12px; z-index: 2147483647; padding: 12px 18px; border-radius: 4px; background: var(--color-background, #fff); color: var(--color-text, #111); font-weight: 600; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,.2); outline: 2px solid currentColor; outline-offset: 2px; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+      .skip-to-content-link:focus, .skip-to-content-link:focus-visible { clip-path: none; width: auto; height: auto; overflow: visible; }
+    </style><script>
       (function () {
         function release() {
           var list = document.querySelectorAll('style[data-storelib-overrides]');
@@ -368,24 +370,17 @@ data-menu-hover="underline"
     update();
   })();
 </script>
-</section><script>(function(){var l=document.querySelectorAll('.shopify-section-group-header-group');for(var i=0;i < l.length && i < 6;i++)l[i].setAttribute('data-mt-hold',String(i))})();</script><script src="/theme-previews/vsl-course/a/i.0235c8b1fe44.js"></script>
-<main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1"><section id="shopify-section-heading" class="shopify-section page-title s-tt" data-section-id="heading" data-section-type="page-heading"><style>
+</section><script src="/theme-previews/vsl-course/a/i.0235c8b1fe44.js"></script>
+<main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1"><section id="shopify-section-heading" class="shopify-section page-title s-tt sx-page-heading" data-section-id="heading" data-section-type="page-heading"><style>
   :where(html:not([data-font-priority='off'])) #shopify-section-heading :where(.subheading, .sub-heading, [class*='__subheading']) {
     font-weight: var(--subheading-weight, 500);
   }
-</style><style>
+</style><style data-mt-reveal>
   #shopify-section-heading.scroll-trigger {
     --animation-duration: 500ms;
     --animation-delay: 0ms;
   }
-</style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-heading');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', "fade_in");
-  })();
-</script><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
+</style><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
     #shopify-section-heading,
     #shopify-section-heading > .section,
     #shopify-section-heading > section,
@@ -402,15 +397,29 @@ data-menu-hover="underline"
 <style>
   /* reset_spacing toggle — remove vertical margin between sections */#shopify-section-heading { margin-top: 0 !important; margin-bottom: 0 !important; }
     #shopify-section-heading + .shopify-section { margin-top: 0 !important; }</style>
+<link href="/theme-previews/_base/a/section-page-heading.6bc582466ab2.css" rel="stylesheet" type="text/css" media="all">
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-heading {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-heading) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
-</style><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.c279ddbe4948.css"><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.27917ccd36ec.css"><div
+  
+  
+</style><style>
+  
+  /* Height: Adapt to image keeps the picture's shape; the picture fills it. */
+  
+  
+  /* Overlay opacity: a dark layer over the background image. */
+  /* Text on the picture: White (round 61) turns the heading, text and breadcrumbs white while a picture is behind them, and only then: with no picture (or Show demo pictures off) the colour scheme's colours come back. */
+  #shopify-section-heading .sec__page-heading.ph-on-image--light { --color-heading: #ffffff; --color-text: rgba(255, 255, 255, 0.88); --color-link: #ffffff; }
+  #shopify-section-heading .sec__page-heading.ph-on-image--light :is(h1, .heading-title) { color: #ffffff; }
+  /* Top and bottom padding: applied here too, at zero specificity so the theme's own spacing rule still wins where it exists. */
+  
+  /* Custom heading size, a little smaller on phones. */
+  
+  /* Description size reaches the paragraphs inside the rich text. */
+  
+  
+  
+</style><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.27917ccd36ec.css"><div
 class="section remove_spacing sec__page-heading color-default gradient align-center justify-content-center hidden"
 style="--section-pt: 80; --section-pb: 0;--overlay-opacity: 0%;"
 data-lcp="page-heading"
@@ -452,7 +461,7 @@ style="margin-bottom: 8px;"
 </motion-element></div>
 </div>
 </div>
-</section><div id="shopify-section-cart-items" class="shopify-section s-tt" data-section-id="cart-items" data-section-type="main-cart-items"><style>
+</section><div id="shopify-section-cart-items" class="shopify-section s-tt sx-main-cart-items" data-section-id="cart-items" data-section-type="main-cart-items"><style>
   :where(html:not([data-font-priority='off'])) #shopify-section-cart-items :where(.subheading, .sub-heading, [class*='__subheading']) {
     font-weight: var(--subheading-weight, 500);
   }
@@ -474,111 +483,81 @@ style="margin-bottom: 8px;"
 <style>
   /* reset_spacing toggle — remove vertical margin between sections */#shopify-section-cart-items { margin-top: 0 !important; margin-bottom: 0 !important; }
     #shopify-section-cart-items + .shopify-section { margin-top: 0 !important; }</style>
+<link href="/theme-previews/_base/a/section-main-cart-items.7eb9d46addf3.css" rel="stylesheet" type="text/css" media="all">
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-cart-items {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-cart-items) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
-</style><style>
-  #shopify-section-cart-items { isolation: isolate; position: relative; }
-</style><link href="/theme-previews/_base/a/cart-page.fafa6d7933e4.css" rel="stylesheet" type="text/css" media="all"><style>
-  #shopify-section-cart-items .lcs-block { color: var(--lcs-text, var(--color-text)); }
-  #shopify-section-cart-items :is(.lcs-block, [data-lcs-block])[hidden] { display: none !important; }
-  #shopify-section-cart-items .lcs-block[data-own-font],
-  #shopify-section-cart-items .lcs-block[data-own-font] :is(p, li, span, div, summary, label) { font-family: var(--lcs-ff, inherit); }
-  #shopify-section-cart-items .lcs-block [hidden] { display: none !important; }
-  #shopify-section-cart-items .lcs-stars { display: inline-flex; align-items: center; gap: 2px; }
-  #shopify-section-cart-items .lcs-star { position: relative; display: inline-block; flex: 0 0 auto; width: var(--lcs-star, 18px); height: var(--lcs-star, 18px); color: var(--lcs-star-off, color-mix(in srgb, var(--color-text) 22%, transparent)); }
-  #shopify-section-cart-items .lcs-star svg { display: block; width: 100%; height: 100%; }
-  #shopify-section-cart-items .lcs-star.is-filled { color: var(--lcs-star-on, var(--color-heading)); }
-  #shopify-section-cart-items .lcs-star.is-half::before {
-    content: ""; position: absolute; inset: 0; width: 50%; background: var(--lcs-star-on, var(--color-heading)); pointer-events: none;
-    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/></svg>") left center / var(--lcs-star, 18px) var(--lcs-star, 18px) no-repeat;
-            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/></svg>") left center / var(--lcs-star, 18px) var(--lcs-star, 18px) no-repeat;
-  }
+  
+  
+</style><link href="/theme-previews/_base/a/cart-page.ba09b38251a7.css" rel="stylesheet" type="text/css" media="all"><style>
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Simple rating */
-  #shopify-section-cart-items .lcs-rating { padding-top: var(--lcs-pt); padding-bottom: var(--lcs-pb); text-align: var(--lcs-align, left); }
-  #shopify-section-cart-items .lcs-rating .lcs-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  #shopify-section-cart-items :is(.lcs-rating .lcs-text, .lcs-customers .lcs-heading) { font-size: var(--lcs-fs-m); font-weight: var(--lcs-fw); line-height: 1.2; color: var(--lcs-text, inherit); }
+  
+  
+  
   /* Happy customers */
-  #shopify-section-cart-items .lcs-customers { padding-top: var(--lcs-pt); padding-bottom: var(--lcs-pb); }
-  #shopify-section-cart-items .lcs-customers .lcs-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  #shopify-section-cart-items .lcs-customers .lcs-heading { color: var(--lcs-text, var(--color-heading)); }
-  #shopify-section-cart-items .lcs-avatars { display: inline-flex; align-items: center; flex: 0 0 auto; }
-  #shopify-section-cart-items .lcs-avatars:empty { display: none; }
-  #shopify-section-cart-items .lcs-avatar { display: block; width: var(--lcs-av); height: var(--lcs-av); border-radius: 50%; overflow: hidden; border: 2px solid var(--color-background); box-sizing: border-box; background: color-mix(in srgb, var(--color-text) 12%, var(--color-background)); flex: 0 0 auto; }
-  #shopify-section-cart-items .lcs-avatar ~ .lcs-avatar { margin-inline-start: calc(-1 * var(--lcs-av) * var(--lcs-av-overlap) / 100); }
-  #shopify-section-cart-items .lcs-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  #shopify-section-cart-items .lcs-text-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  #shopify-section-cart-items .lcs-stars-row { display: inline-flex; align-items: center; gap: 6px; }
-  #shopify-section-cart-items .lcs-rating-text { font-size: calc(var(--lcs-fs-m) - 2px); font-weight: 600; color: var(--lcs-text, inherit); }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Benefits pills */
-  #shopify-section-cart-items .lcs-pills { padding-top: var(--lcs-pt); padding-bottom: var(--lcs-pb); }
-  #shopify-section-cart-items .lcs-pills__heading { margin: 0 0 var(--lcs-h-mb); font-size: var(--lcs-h-fs-m); font-weight: var(--lcs-h-fw); color: var(--lcs-head, var(--color-heading)); text-align: var(--lcs-h-align, left); line-height: 1.3; }
-  #shopify-section-cart-items .lcs-pills__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: var(--lcs-justify); gap: var(--lcs-gap-y) var(--lcs-gap-x); }
-  #shopify-section-cart-items .lcs-pill { display: inline-flex; align-items: center; gap: var(--lcs-icon-gap); padding: var(--lcs-py) var(--lcs-px); border-radius: var(--lcs-radius); border: var(--lcs-border, 0 none) var(--lcs-pill-border, var(--color-border)); background: var(--lcs-pill-bg-i, var(--lcs-pill-bg, color-mix(in srgb, var(--color-text) 6%, var(--color-background)))); color: var(--lcs-pill-text-i, var(--lcs-pill-text, var(--color-text))); font-size: var(--lcs-fs-m); font-weight: var(--lcs-fw); line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
-  #shopify-section-cart-items .lcs-pills[data-lcs-shadow] .lcs-pill { box-shadow: 0 2px 6px -2px rgba(0, 0, 0, .08); }
-  #shopify-section-cart-items .lcs-pill__icon { display: inline-flex; flex: 0 0 auto; width: var(--lcs-icon-m); height: var(--lcs-icon-m); color: var(--lcs-pill-icon-i, var(--lcs-pill-icon, currentColor)); }
-  #shopify-section-cart-items .lcs-pill__icon :is(svg, img) { display: block; width: 100%; height: 100%; object-fit: contain; }
-  #shopify-section-cart-items .lcs-pill__icon svg :is(path, circle, rect, polygon, line, polyline) { stroke: currentColor; }
-  @media (max-width: 749px) {
-    #shopify-section-cart-items .lcs-pills[data-lcs-layout="stack"] .lcs-pills__list { flex-direction: column; flex-wrap: nowrap; align-items: var(--lcs-justify); }
-    #shopify-section-cart-items .lcs-pills[data-lcs-layout="two"] .lcs-pill { flex: 0 1 calc(50% - var(--lcs-gap-x)); justify-content: center; }
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Info box: the shared info-box-block, on the cart's scheme until custom styling is on */
-  #shopify-section-cart-items .lcs-info .ib { --ib-bg: var(--lcs-ib-bg) !important; --ib-border: var(--lcs-ib-border) !important; --ib-text: var(--lcs-ib-text) !important; --ib-muted: var(--lcs-ib-muted) !important; }
-  #shopify-section-cart-items .lcs-info .ib__top-icon { color: var(--lcs-ib-icon) !important; }
-  #shopify-section-cart-items .lcs-info[data-own-font] .ib { font-family: var(--lcs-ff) !important; }
+  
+  
+  
   /* the accordion look of product-page-ui.css, which the cart page does not load */
-  #shopify-section-cart-items .lcs-info .mt-acc > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; color: var(--mt-acc-title, var(--color-heading)); font-weight: var(--subheading-weight, 500); line-height: 1.35; }
-  #shopify-section-cart-items .lcs-info .mt-acc > summary::-webkit-details-marker { display: none; }
-  #shopify-section-cart-items .lcs-info .mt-acc > summary::marker { content: ""; }
-  #shopify-section-cart-items .lcs-info .mt-acc > summary:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }
-  #shopify-section-cart-items .lcs-info .mt-acc__title { flex: 1 1 auto; min-width: 0; color: inherit; }
-  #shopify-section-cart-items .lcs-info .mt-acc__chev { flex: 0 0 auto; width: 18px; height: 18px; margin-inline-start: auto; transition: transform .32s cubic-bezier(.4, 0, .2, 1); }
-  #shopify-section-cart-items .lcs-info .mt-acc[open] > summary .mt-acc__chev { transform: rotate(180deg); }
-  #shopify-section-cart-items .lcs-info .mt-acc__body { color: var(--mt-acc-text, var(--color-text)); line-height: var(--body-line-height, 1.6); }
+  
+  
+  
+  
+  
+  
+  
+  
   /* Divider */
-  #shopify-section-cart-items hr.lcs-divider { border: 0; border-top: var(--lcs-thick) solid var(--lcs-line); margin: var(--lcs-mt) 0 var(--lcs-mb); height: 0; background: none; }
+  
   /* Guarantee badge */
-  #shopify-section-cart-items .lcs-guarantee { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: var(--lcs-justify); margin-top: var(--lcs-mt); margin-bottom: var(--lcs-mb); font-size: var(--lcs-fs); font-weight: var(--lcs-fw); color: var(--lcs-text, var(--color-text)); }
-  #shopify-section-cart-items .lcs-guarantee__icon { display: inline-flex; flex: 0 0 auto; width: var(--lcs-icon); height: var(--lcs-icon); color: var(--lcs-icon-c, currentColor); }
-  #shopify-section-cart-items .lcs-guarantee__icon svg { display: block; width: 100%; height: 100%; }
+  
+  
+  
   /* Social proof avatars */
-  #shopify-section-cart-items .lcs-spa { display: flex; align-items: center; flex-wrap: wrap; gap: var(--lcs-gap-m); margin-top: var(--lcs-mt); margin-bottom: var(--lcs-mb-m); --lcs-star: var(--lcs-star-m); }
-  #shopify-section-cart-items .lcs-spa__avatars { display: inline-flex; align-items: center; }
-  #shopify-section-cart-items .lcs-spa__avatars:empty { display: none; }
-  #shopify-section-cart-items .lcs-spa__avatars img { display: block; width: var(--lcs-av-m); height: var(--lcs-av-m); border-radius: 50%; object-fit: cover; border: var(--lcs-ring-w) solid var(--lcs-ring, var(--color-background)); box-sizing: border-box; }
-  #shopify-section-cart-items .lcs-spa__avatars img + img { margin-inline-start: calc(-1 * var(--lcs-ov-m)); }
-  #shopify-section-cart-items .lcs-spa__message { font-size: var(--lcs-fs-m); line-height: 1.4; color: var(--lcs-text, var(--color-text)); }
-  #shopify-section-cart-items .lcs-spa__accent { color: var(--lcs-accent, var(--color-heading)); font-weight: 600; }
-  @media (min-width: 750px) {
-    #shopify-section-cart-items :is(.lcs-rating .lcs-text, .lcs-customers .lcs-heading, .lcs-pill) { font-size: var(--lcs-fs-d); }
-    #shopify-section-cart-items .lcs-rating-text { font-size: calc(var(--lcs-fs-d) - 2px); }
-    #shopify-section-cart-items .lcs-pills__heading { font-size: var(--lcs-h-fs-d); }
-    #shopify-section-cart-items .lcs-pill__icon { width: var(--lcs-icon-d); height: var(--lcs-icon-d); }
-    #shopify-section-cart-items .lcs-spa { gap: var(--lcs-gap-d); margin-bottom: var(--lcs-mb-d); --lcs-star: var(--lcs-star-d); }
-    #shopify-section-cart-items .lcs-spa__avatars img { width: var(--lcs-av-d); height: var(--lcs-av-d); }
-    #shopify-section-cart-items .lcs-spa__avatars img + img { margin-inline-start: calc(-1 * var(--lcs-ov-d)); }
-    #shopify-section-cart-items .lcs-spa__message { font-size: var(--lcs-fs-d); }
-  }
-  #shopify-section-cart-items .lcs-badges .lcs-badge { display: inline-flex; line-height: 0; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Spacing of the cart's own blocks (shipping bar, note, estimate, coupon, subtotal) */
-  #shopify-section-cart-items [data-lcs-margins] { margin-top: var(--lcs-mt, 0px); margin-bottom: var(--lcs-mb, 0px); }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-cart-items :is(.cart-faq__panel, .cart-faq__toggle-icon, .ib__coll *) { transition: none !important; animation: none !important; }
-  }
+  
+  
 </style><style>
-  .template-cart .cart-form,
-  .template-cart .cart-right,
-  .template-cart .totals,
-  .template-cart .cart-info {
-    --grey-color: #f5f5f5;
-    --grey-color: color-mix(in srgb, var(--color-background, #ffffff) 94%, var(--color-text, #111111) 6%);
-  }
+  
 
   /* Right sidebar: order note, coupon, free-ship bar, subtotal, totals.
      The `:not(...)` exclusions are CRITICAL — without them, every
@@ -589,70 +568,29 @@ style="margin-bottom: 8px;"
      etc.) unreadable on dark schemes. Buttons must always derive
      their text colour from the Button primary/secondary/outline
      customisers, NEVER from the scheme Text colour. */
-  .template-cart .cart-info,
-  .template-cart .cart-info :is(label, span, p, .heading-color, .cart_shipping, .cart-discount__title):not(.btn *):not(.btn-primary *):not(.btn-secondary *):not(.btn-outline *):not(.btn-white *):not(.btn-checkout *):not(.btn-save *):not(.btn-cancel *):not(.viewcart *):not(button *):not(a.btn *):not(.shopify-payment-button__button--unbranded *):not(.shopify-payment-button__more-options *) {
-    color: var(--color-text, #111111);
-  }
-  .template-cart .cart-info :is(h1, h2, h3, h4, h5, h6, .totals__subtotal, .totals__total):not(.btn *):not(.btn-primary *):not(.btn-secondary *):not(.btn-outline *):not(.btn-white *):not(.btn-checkout *):not(.btn-save *):not(.btn-cancel *):not(.viewcart *):not(button *):not(a.btn *) {
-    color: var(--color-heading, var(--color-text, #111111)) !important;
-  }
-  .template-cart .cart-info input[type="text"],
-  .template-cart .cart-info textarea,
-  .template-cart .cart-info input[type="email"] {
-    color: var(--color-text, #111111);
-    background: var(--color-background, #ffffff);
-    border-color: color-mix(in srgb, var(--color-text, #111111) 20%, transparent);
-  }
-  .template-cart .cart-info input::placeholder,
-  .template-cart .cart-info textarea::placeholder {
-    color: color-mix(in srgb, var(--color-text, #111111) 50%, transparent);
-  }
+  
+  
+  
+  
 
   /* Left side: quantity selector +/- glyphs + digit. */
-  .template-cart .quantity .quantity-input,
-  .template-cart .quantity .quantity__button {
-    color: var(--color-text, #111111) !important;
-  }
-  .template-cart .quantity__button svg,
-  .template-cart .quantity__button svg path {
-    color: var(--color-text, #111111);
-    fill: currentColor !important;
-  }
+  
+  
 
   /* Variant / properties text on each cart line. Bumped from 75% to
      ~95% opacity so it reads clearly on both light and dark schemes
      (was looking ~30% too faint per merchant feedback). */
-  .template-cart .cart-item .product-options,
-  .template-cart .cart-item .product-options *,
-  .template-cart .cart-item .selling-plan,
-  .template-cart .cart-item .properties,
-  .template-cart .cart-item .properties * {
-    color: color-mix(in srgb, var(--color-text, #111111) 95%, transparent) !important;
-    opacity: 1 !important;
-  }
-  .template-cart .cart-item .product-title,
-  .template-cart .cart-item .cart-item__title {
-    color: var(--color-heading, var(--color-text, #111111));
-  }
+  
+  
   /* Remove / Edit links — were running at low opacity / muted colour. */
-  .template-cart .cart-item :is(.cart-remove-button, .underline, [data-cart-remove], a.no-underline-hover) {
-    color: var(--color-text, #111111) !important;
-    opacity: 1 !important;
-  }
+  
 
   /* Apply / Remove / Update buttons inside sidebar follow scheme primary. */
-  .template-cart .cart-info .btn,
-  .template-cart .cart-info button[type="submit"]:not([name="discount"]) {
-    color: var(--btn-primary-color, #ffffff);
-    background: var(--btn-primary-bg-color, var(--color-text, #111111));
-  }
+  
 
   /* Cart addons buttons (truck / coupon / note icons) — give them a
      scheme-aware `color` so the now-currentColor SVG strokes show. */
-  .template-cart .cart-addons .mini_cart_addon_btn,
-  .template-cart .cart-addons .mini_cart_addon_btn svg {
-    color: var(--color-text, #111111);
-  }
+  
 
   /* Estimate Shipping inputs / dropdowns. The select dropdown chevron
      is rendered by the browser via background-image; we re-skin via
@@ -660,41 +598,16 @@ style="margin-bottom: 8px;"
      soft tint (same 8% mix used by the cart drawer panels) so the
      fields read clearly against the cart-page sidebar on every
      scheme. */
-  .template-cart cart-estimate :is(input, select, textarea, .mcp-trigger) {
-    color: var(--color-text, #111111);
-    background-color: color-mix(in srgb, var(--color-background, #ffffff) 92%, var(--color-text, #111111) 8%);
-    border: 1px solid color-mix(in srgb, var(--color-text, #111111) 22%, transparent);
-  }
-  .template-cart cart-estimate select:not(.mcp-native) {
-    /* Replace the browser default chevron with a scheme-aware one. */
-    appearance: none;
-    -webkit-appearance: none;
-    background-image:
-      linear-gradient(45deg, transparent 50%, currentColor 50%),
-      linear-gradient(135deg, currentColor 50%, transparent 50%);
-    background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
-    background-size: 6px 6px, 6px 6px;
-    background-repeat: no-repeat;
-    padding-right: 36px;
-  }
-  .template-cart cart-estimate label {
-    color: var(--color-text, #111111);
-  }
-  .template-cart cart-estimate input::placeholder {
-    color: color-mix(in srgb, var(--color-text, #111111) 50%, transparent);
-  }
+  
+  
+  
+  
   /* Estimate Shipping submit — scheme primary. */
-  .template-cart cart-estimate .addon-actions .btn-save {
-    background: var(--btn-primary-bg-color, var(--color-text, #111111)) !important;
-    color: var(--btn-primary-color, var(--color-background, #ffffff)) !important;
-    border: 0 !important;
-  }
+  
 
   /* Free-shipping bar truck icon (cart page) — fallback for the
      SVG circle variant of the truck icon. */
-  .template-cart .cart_shipping .ship-icon-bg {
-    fill: var(--color-background, #ffffff);
-  }
+  
 
   /* Cart-page free-shipping bar — scheme-aware fill colour. The
      existing CSS in `assets/minicart.css` declares
@@ -709,26 +622,7 @@ style="margin-bottom: 8px;"
       background: var(--color-text, var(--color-heading, #111111)) !important;
     }/* Tighter side padding on mobile so the cart uses more of the
      viewport width. Desktop is unaffected. */
-  @media (max-width: 1024px) {
-    .template-cart .page-cart > .container,
-    .template-cart .page-cart > .fluid_container,
-    .template-cart .page-cart > .stretch_width {
-      padding-inline: 12px !important;
-    }
-    .template-cart .main-cart {
-      gap: 24px !important;
-    }
-    .template-cart .cart-info {
-      padding: 18px !important;
-    }
-    .template-cart .cart-left .px-30,
-    .template-cart .cart-left .px-25,
-    .template-cart .cart-right .px-30,
-    .template-cart .cart-right .px-25 {
-      padding-left: 12px !important;
-      padding-right: 12px !important;
-    }
-  }
+  
 
   /* Cart-line quantity pill — uses a soft tint of the scheme bg
      (mixed with a hint of text colour) so the pill is always
@@ -736,22 +630,12 @@ style="margin-bottom: 8px;"
      scheme bg this resolves to "slightly lighter black"; on a
      white scheme bg it resolves to "very light grey". Merchant
      asked for natural depth across every scheme. */
-  .template-cart .cart-item .quantity,
-  .template-cart .cart-form .quantity,
-  .template-cart .quantity.grey-bg {
-    background: color-mix(in srgb, var(--color-background, #ffffff) 92%, var(--color-text, #111111) 8%) !important;
-    border: 1px solid color-mix(in srgb, var(--color-text, #111111) 22%, transparent) !important;
-    box-shadow:
-      0 1px 0 0 color-mix(in srgb, var(--color-text, #111111) 10%, transparent),
-      0 2px 6px -3px color-mix(in srgb, var(--color-text, #111111) 14%, transparent);
-  }
+  
   /* Keep the inner +/- buttons transparent so the pill bg shows
      through. */
-  .template-cart .quantity .quantity__button {
-    background: transparent !important;
-  }
+  
 </style>
-<script src="/theme-previews/_base/a/cart.368d639a1f0c.js" defer="defer"></script><style>
+<script src="/theme-previews/_base/a/cart.bd9db2a1baea.js" defer="defer"></script><style>
   /* HARD PAINT — standalone Shopping Cart page is forced to the
      Cart & checkout scheme's actual hex values. No CSS variable
      inheritance dependency. */
@@ -804,8 +688,7 @@ style="--section-pt: 40; --section-pb: 60;--col-gap-desktop: 5rem;--col-width: 4
 <div class="cart-left w-full">
 <div class="sticky-1025 top-30">
 <cart-items class="js-contents is-empty">
-<div class="cart__warnings text-center">
-<h2 class="h1 heading-letter-spacing cart__empty-title mb-20">Your cart is empty</h2>
+<div class="cart__warnings text-center"><h1 class="h1 heading-letter-spacing cart__empty-title mb-20">Your cart is empty</h1>
 <a href="/theme-previews/vsl-course/collections/all.html" class="btn-primary no-underline inline-block" data-theme-button="primary" data-sl-button>
 Continue Shopping
 </a><h2 class="heading-letter-spacing cart__login-title">Have an account?</h2>
@@ -820,7 +703,7 @@ Continue Shopping
 </div>
 </div>
 </div>
-</main><script src="/theme-previews/vsl-course/a/i.4b7055612832.js"></script>
+</main><script src="/theme-previews/_base/a/offscreen-animation-pause.1bdaeacd3f5e.js" defer="defer"></script>
 <section id="shopify-section-footer" class="shopify-section shopify-section-group-footer-group vsl-footer-section" data-section-id="footer" data-section-type="vsl-footer"><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.8923db8c667c.css"><footer data-own-font class="vsl vsl--line vsl-foot" style="">
 <div class="vsl__inner">
 <div class="vsl-foot__row">
@@ -909,7 +792,7 @@ viewBox="0 0 165.521 105.965">
     /* Round 69: what is in the first screen is simply there; only what starts below it waits (armed). */
     root.querySelectorAll('[data-motion]:not(.is-in)').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { el.classList.add('is-in'); return; } el.setAttribute('data-vsl-armed', ''); window.__vslSeen.observe(el); });
   })();
-</script></section><script>window.__mtFillCounts&&window.__mtFillCounts(true)</script><link rel="stylesheet" href="/theme-previews/_base/a/search-type-default.7a56178b1228.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/search-type-default.7a56178b1228.css" rel="stylesheet" type="text/css" media="all"></noscript>
+</script></section><script>window.__mtFillCounts&&window.__mtFillCounts(true)</script><link rel="stylesheet" href="/theme-previews/_base/a/search-type-default.28185cb89274.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/search-type-default.28185cb89274.css" rel="stylesheet" type="text/css" media="all"></noscript>
 <header-search class="header_search search_type_popup">
 <div class="block block-quick-search block-search predictive_search_suggest search_popup"><div
 id="search-form"
@@ -957,7 +840,7 @@ spellcheck="false"
 <input type="hidden" name="options[unavailable_products]" value="last">
 <input type="hidden" name="options[prefix]" value="last">
 <input type="hidden" name="options[fields]" value="title,vendor,product_type,variants.title">
-<input type="hidden" name="type" value="products">
+<input type="hidden" name="type" value="product">
 <span class="search__type-popup-loading" aria-hidden="true">
 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" class="spin">
 <use href="#icon-load"></use>
@@ -980,11 +863,11 @@ class="search__type-popup-close btn-search-close"
 aria-label="Close"
 >
 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-<use href="#icon-close" />
+<use href="#icon-close-header" />
 </svg>
 </button>
 </div><div id="predictive-search" class="predictive-search--header mt-25">
-<div class="predictive-search__results" data-predictive-search></div>
+<div class="predictive-search__results" id="predictive-search-results" role="listbox" aria-label="Search" data-predictive-search></div>
 <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
 </div>
 <div class="search__loading-state mt-15 "><link href="/theme-previews/_base/a/skeleton.0c1ea714db3c.css" rel="stylesheet" type="text/css" media="all">
@@ -1047,32 +930,24 @@ style=" ;--col-number: 1;--col-tablet: 1;--col-desktop-small:3;--col-desktop: 5;
 </div>
 </div>
 </header-search>
-<div class="overlay_search" popover="manual" aria-hidden="true"></div><script type="application/json" id="materia-country-options" data-current="US">[["US","United States","USD","$","/flags/US.svg"],["GB","United Kingdom","GBP","£","/flags/GB.svg"],["CA","Canada","CAD","$","/flags/CA.svg"],["AU","Australia","AUD","$","/flags/AU.svg"],["DE","Germany","EUR","€","/flags/DE.svg"],["FR","France","EUR","€","/flags/FR.svg"]]</script><link href="/theme-previews/_base/a/minicart.679b4fb18845.css" rel="stylesheet" type="text/css" media="all"><link href="/theme-previews/_base/a/materia-experience.6a68b7e13653.css" rel="stylesheet" type="text/css" media="all"><style data-cart-drawer-style="size">
+<div class="overlay_search" popover="manual" aria-hidden="true"></div><script type="application/json" id="materia-country-options" data-current="US">[["US","United States","USD","$","/flags/US.svg"],["GB","United Kingdom","GBP","£","/flags/GB.svg"],["CA","Canada","CAD","$","/flags/CA.svg"],["AU","Australia","AUD","$","/flags/AU.svg"],["DE","Germany","EUR","€","/flags/DE.svg"],["FR","France","EUR","€","/flags/FR.svg"]]</script><link href="/theme-previews/_base/a/minicart.e37291aa7913.css" rel="stylesheet" type="text/css" media="all"><link href="/theme-previews/_base/a/materia-experience.589e6d0c6538.css" rel="stylesheet" type="text/css" media="all"><style data-cart-drawer-style="size">
   #minicart_wrapper.open_drawer .minicart__wrapper {
     --materia-cart-width: 500px;
     --materia-cart-gap: 12px;
     --materia-cart-control: 40px;
     --materia-cart-recommend-gap: 12px;
   }
-</style><link href="/theme-previews/_base/a/cart-drawer-scheme.6d6ce63ac976.css" rel="stylesheet" type="text/css" media="all"><style data-cart-drawer-style="scheme"></style><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.308b5f8096fc.css" data-cart-drawer-style="paint">
-<div id="shopify-section-custom-colors" class="shopify-section" data-section-id="custom-colors" data-section-type="custom-colors"><style>
-  #shopify-section-custom-colors {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-custom-colors) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
-  #shopify-section-custom-colors { isolation: isolate; position: relative; }
-</style>
-</div><script src="/theme-previews/vsl-course/a/i.7878e9c8a781.js"></script>
-<script src="/theme-previews/_base/a/animation.a1fe981a8c8f.js" defer="defer"></script>
+</style><link href="/theme-previews/_base/a/cart-drawer-scheme.cd8799e56e85.css" rel="stylesheet" type="text/css" media="all"><style data-cart-drawer-style="scheme"></style><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.308b5f8096fc.css" data-cart-drawer-style="paint">
+<div id="shopify-section-custom-colors" class="shopify-section sx-custom-colors" data-section-id="custom-colors" data-section-type="custom-colors"><link href="/theme-previews/_base/a/section-custom-colors.2a6bcf813989.css" rel="stylesheet" type="text/css" media="all">
+</div>
+<script src="/theme-previews/_base/a/animation.19521baad9c8.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/tingle-min.2433104e28fc.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/cart-discount.31276c74b980.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/theme.af83318c44cc.js"  defer="defer" type="module"></script>
-<script src="/theme-previews/_base/a/materia-experience.83ceb515c3d3.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/product-card-settings.1d6a1a41ce04.js" defer="defer"></script><script>(window.mtLazy||function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)})("/theme-previews/_base/a/size-chart.cbff3f8443f7.js")</script>
-<script src="/theme-previews/_base/a/theme-navigation.1aba384aeea5.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/cart-variant-edit.8299a1d91738.js" defer="defer"></script><svg aria-hidden="true" focusable="false" role="presentation" xmlns="http://www.w3.org/2000/svg" class="hidden" hidden>
+<script src="/theme-previews/_base/a/cart-discount.627472d9c8ab.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/theme.8eeb7fae1f7d.js"  defer="defer" type="module"></script>
+<script src="/theme-previews/_base/a/materia-experience.7872d84211ba.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/product-card-settings.1d6a1a41ce04.js" defer="defer"></script><script>(window.mtLazy||function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)})("/theme-previews/_base/a/size-chart.83c44b04acda.js")</script>
+<script src="/theme-previews/_base/a/theme-navigation.038b3345ba05.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/cart-variant-edit.4e43be98d9d8.js" defer="defer"></script><svg aria-hidden="true" focusable="false" role="presentation" xmlns="http://www.w3.org/2000/svg" class="hidden" hidden>
 <symbol id="icon-close" viewBox="0 0 13 14" fill="none">
 <path d="M0.282609 2.06784C0.0942029 1.89363 0 1.68314 0 1.43635C0 1.17504 0.0942029 0.950028 0.282609 0.761307C0.456522 0.587102 0.673913 0.5 0.934783 0.5C1.19565 0.5 1.41304 0.587102 1.58696 0.761307L6.5 5.68258L11.413 0.761307C11.587 0.587102 11.8043 0.5 12.0652 0.5C12.3261 0.5 12.5435 0.587102 12.7174 0.761307C12.9058 0.950028 13 1.17504 13 1.43635C13 1.68314 12.9058 1.89363 12.7174 2.06784L7.80435 6.98911L12.7174 11.9104C12.9058 12.0991 13 12.3241 13 12.5854C13 12.8322 12.9058 13.0427 12.7174 13.2169C12.5435 13.4056 12.3261 13.5 12.0652 13.5C11.8043 13.5 11.587 13.4056 11.413 13.2169L6.5 8.31742L1.58696 13.2169C1.41304 13.4056 1.19565 13.5 0.934783 13.5C0.673913 13.5 0.456522 13.4056 0.282609 13.2169C0.0942029 13.0427 0 12.8322 0 12.5854C0 12.3241 0.0942029 12.0991 0.282609 11.9104L5.19565 6.98911L0.282609 2.06784Z" fill="currentColor"/>
 </symbol>
@@ -1119,21 +994,25 @@ style=" ;--col-number: 1;--col-tablet: 1;--col-desktop-small:3;--col-desktop: 5;
 </symbol>
 </svg>
 <noscript><link href="/theme-previews/_base/a/tingle-min.ed947d9dd1c7.css" rel="stylesheet" type="text/css" media="all"></noscript>
-<a class="skip-to-content-link no-underline visually-hidden" href="#MainContent">
-Skip to content
-</a>
 <ul hidden>
 <li id="a11y-refresh-page-message">Choosing a selection results in a full page refresh.</li>
 <li id="a11y-new-window-message">Opens in a new window.</li>
-</ul><link rel="stylesheet" href="/theme-previews/_base/a/materia-forms.2772768a5535.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/materia-forms.2772768a5535.css" rel="stylesheet" type="text/css" media="all"></noscript><script>(function(u){var load=window.mtLazy||function(x){var s=document.createElement('script');s.src=x;document.head.appendChild(s)};
-window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(location.search+' '+(window.__mtPostedUrl||'')))(load.now||load)(u);else load(u)})("/theme-previews/_base/a/materia-forms.f416e87deac0.js")</script><script src="/theme-previews/vsl-course/a/i.46ae589d856d.js"></script><script src="/theme-previews/vsl-course/a/i.ba16972b7db0.js"></script><style>
+</ul><script>window.materiaFormWords={"subscribed":"Thanks for subscribing","contacted":"Thanks for contacting us. We&#39;ll get back to you as soon as possible.","invalid":"Please enter a valid email address, like name@example.com.","failedSubscribe":"Invalid email or already subscribed","failedSend":"Try again"};</script>
+<link rel="stylesheet" href="/theme-previews/_base/a/materia-forms.2772768a5535.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/materia-forms.2772768a5535.css" rel="stylesheet" type="text/css" media="all"></noscript><script>(function(u){var load=window.mtLazy||function(x){var s=document.createElement('script');s.src=x;document.head.appendChild(s)};
+window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(location.search+' '+(window.__mtPostedUrl||'')))(load.now||load)(u);else load(u)})("/theme-previews/_base/a/materia-forms.387dceb6efda.js")</script><script src="/theme-previews/vsl-course/a/i.8f8075971b05.js"></script><script src="/theme-previews/_base/a/browser-tab-notify.c615515e7584.js" defer="defer"></script><style>
   html.mt-img-reveal img.media-fade-wait {
     background-color: rgb(var(--text-color, 0 0 0) / 0.05);
-    background-color: color-mix(in srgb, var(--color-text, #000) 5%, transparent);
+    background-image: linear-gradient(100deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.28) 50%, rgb(255 255 255 / 0) 70%);
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    animation: mtImgShimmer 1.8s cubic-bezier(.4, 0, .2, 1) infinite;
   }
-  html.mt-img-reveal img.media-fade-hold { opacity: 0 !important; }
+  @keyframes mtImgShimmer { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    html.mt-img-reveal img.media-fade-wait { animation: none; background-image: none; }
+  }
 </style>
-<script src="/theme-previews/vsl-course/a/i.fa9b81399080.js"></script>
+<script src="/theme-previews/_base/a/smooth-media-load.cb6fdea5122a.js" data-scroll-animation="fade_in" defer="defer"></script>
 <style>
         :root {
           /* Wire the user's Animations & motion settings to the keyframe vars used by animation.css */
@@ -1148,16 +1027,14 @@ window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(
            reduced motion are drawn by animation.css for every .scroll-trigger
            (theme-wide sections below and cards inside sections alike). */
       </style>
-<script src="/theme-previews/vsl-course/a/i.e42afa345eee.js"></script><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.7c52d5318a5a.css">
-<script src="/theme-previews/vsl-course/a/i.c9b8b9c1028c.js"></script><script id="materia-shipping-data" type="application/json">
+<script src="/theme-previews/_base/a/section-reveal.4cd26470dde1.js" defer="defer" data-anim="fade_in"></script><link rel="stylesheet" href="/theme-previews/vsl-course/a/i.7c52d5318a5a.css">
+<script src="/theme-previews/_base/a/reveal-failsafe.6007b269e7a5.js" defer="defer"></script><script id="materia-shipping-data" type="application/json">
   {
     "country": "US",
     "available": ["US","GB","CA","AU","DE","FR"],
     "text": { "choose": "Choose your country" }
   }
-</script><script src="/theme-previews/vsl-course/a/i.f5316e84d1bf.js"></script><div id="shopify-section-cart-drawer-live" class="shopify-section shopify-section-group-overlay-group" data-section-id="cart-drawer-live" data-section-type="cart-drawer-live"><style>
-  #shopify-section-cart-drawer-live { display: none !important; }
-</style><div data-ti-no-reveal data-no-image-carry hidden><template data-cart-drawer-source><style data-cart-drawer-style="size">
+</script><script src="/theme-previews/vsl-course/a/i.f5316e84d1bf.js"></script><div id="shopify-section-cart-drawer-live" class="shopify-section shopify-section-group-overlay-group sx-cart-drawer-live" data-section-id="cart-drawer-live" data-section-type="cart-drawer-live"><link href="/theme-previews/_base/a/section-cart-drawer-live.0f774533c1c6.css" rel="stylesheet" type="text/css" media="all"><div data-ti-no-reveal data-no-image-carry hidden><template data-cart-drawer-source><style data-cart-drawer-style="size">
   #minicart_wrapper.open_drawer .minicart__wrapper {
     --materia-cart-width: 500px;
     --materia-cart-gap: 12px;

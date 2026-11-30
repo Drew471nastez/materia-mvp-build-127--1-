@@ -1,0 +1,9 @@
+/* brand-logo: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-brand-logo (the section wrapper class) inside :is(..., #sx-brand-logo) to keep id-level specificity. */
+:is(.sx-brand-logo, #sx-brand-logo) .bl__link { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; color: inherit; text-decoration: none; border-radius: var(--rounded-radius, 8px); }
+:is(.sx-brand-logo, #sx-brand-logo) .bl__frame { display: flex; align-items: center; justify-content: center; width: min(100%, var(--bl-w)); aspect-ratio: var(--bl-ar); opacity: var(--bl-op); color: var(--lg-text); border-radius: var(--rounded-radius, 8px); overflow: hidden; transition: opacity var(--btn-anim-duration, .3s) ease; }
+:is(.sx-brand-logo, #sx-brand-logo) .bl[data-framed='true'] .bl__frame { border: 1px solid var(--color-border); padding: 12px; }
+:is(.sx-brand-logo, #sx-brand-logo) .bl__link:hover .bl__frame, :is(.sx-brand-logo, #sx-brand-logo) .bl__link:focus-visible .bl__frame { opacity: 1; }
+:is(.sx-brand-logo, #sx-brand-logo) .bl__frame > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+:is(.sx-brand-logo, #sx-brand-logo) .bl__frame > svg { display: block; width: 100%; height: auto; max-height: 100%; }
+@media (prefers-reduced-motion: reduce) { :is(.sx-brand-logo, #sx-brand-logo) .bl__frame { transition: none; } }

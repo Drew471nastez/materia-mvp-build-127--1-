@@ -1,7 +1,7 @@
 
 <!doctype html>
 <html data-sl-wishlist="off" class="no-js" lang="en" dir="ltr">
-<head><script data-template-preview>(function(){var W=window,D=document;W.__slTemplatePreview=true;var CART_DATA="/theme-previews/sample-packs/a/cart.82e220e7dfdd.json",WISH_DATA="",QV_DATA="/theme-previews/sample-packs/a/quickview.061fff0b2926.json",RV_DATA="/theme-previews/sample-packs/a/recent.9a5f3accb4a1.json";
+<head><script data-template-preview>(function(){var W=window,D=document;W.__slTemplatePreview=true;var CART_DATA="/theme-previews/sample-packs/a/cart.a236eb7e9946.json",WISH_DATA="",QV_DATA="/theme-previews/sample-packs/a/quickview.57d37f53d651.json",RV_DATA="/theme-previews/sample-packs/a/recent.4f4bb5e2ed36.json";
 /* What this script's own build (tsx) leaves in the functions the engine writes into a page. */
 W.__name=W.__name||function(f){return f};
 /* A phone's scrollbar floats over the page; in the 390px frame a computer's would take 15px of it. */
@@ -188,26 +188,22 @@ var IT=0,ITH="";function intent(a){if(!a||a.hasAttribute("download"))return;var 
 D.addEventListener("pointerover",function(e){if(!HAND||e.pointerType==="touch")return;var a=e.target&&e.target.closest&&e.target.closest("a[href]");clearTimeout(IT);if(a)IT=setTimeout(function(){intent(a)},80)},{passive:true});
 D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.target.closest&&e.target.closest("a[href]"))},{passive:true});
 
-})();</script><script type="importmap">{"imports":{"@shopify/events":"data:text/javascript;charset=utf-8,const%20StandardEvents%20%3D%20Object.freeze(%7B%0A%20%20pageView%3A%20%22shopify%3Apage%3Aview%22%2C%0A%20%20productView%3A%20%22shopify%3Aproduct%3Aview%22%2C%0A%20%20productSelect%3A%20%22shopify%3Aproduct%3Aselect%22%2C%0A%20%20cartView%3A%20%22shopify%3Acart%3Aview%22%2C%0A%20%20cartError%3A%20%22shopify%3Acart%3Aerror%22%2C%0A%20%20cartLinesUpdate%3A%20%22shopify%3Acart%3Alines-update%22%2C%0A%20%20cartNoteUpdate%3A%20%22shopify%3Acart%3Anote-update%22%2C%0A%20%20cartDiscountUpdate%3A%20%22shopify%3Acart%3Adiscount-update%22%2C%0A%20%20searchUpdate%3A%20%22shopify%3Asearch%3Aupdate%22%2C%0A%20%20collectionView%3A%20%22shopify%3Acollection%3Aview%22%2C%0A%20%20collectionUpdate%3A%20%22shopify%3Acollection%3Aupdate%22%2C%0A%7D)%3B%0Afunction%20createGid(type%2C%20id)%20%7B%0A%20%20const%20s%20%3D%20String(id)%3B%0A%20%20return%20s.startsWith(%22gid%3A%2F%2F%22)%20%3F%20s%20%3A%20%22gid%3A%2F%2Fshopify%2F%22%20%2B%20type%20%2B%20%22%2F%22%20%2B%20s%3B%0A%7D%0Afunction%20money(cents%2C%20code)%20%7B%20return%20%7B%20amount%3A%20((Number(cents)%20%7C%7C%200)%20%2F%20100).toFixed(2)%2C%20currencyCode%3A%20code%20%7C%7C%20%22USD%22%20%7D%3B%20%7D%0Afunction%20fromAjaxCart(cart)%20%7B%0A%20%20const%20c%20%3D%20cart%20%7C%7C%20%7B%7D%3B%0A%20%20const%20code%20%3D%20c.currency%20%7C%7C%20%22USD%22%3B%0A%20%20return%20%7B%0A%20%20%20%20id%3A%20createGid(%22Cart%22%2C%20c.token%20%7C%7C%20%22storelib%22)%2C%0A%20%20%20%20totalQuantity%3A%20Number(c.item_count)%20%7C%7C%200%2C%0A%20%20%20%20cost%3A%20%7B%20totalAmount%3A%20money(c.total_price%2C%20code)%20%7D%2C%0A%20%20%20%20lines%3A%20(c.items%20%7C%7C%20%5B%5D).map((l)%20%3D%3E%20(%7B%20id%3A%20createGid(%22CartLine%22%2C%20l.key)%2C%20quantity%3A%20Number(l.quantity)%20%7C%7C%200%2C%20cost%3A%20%7B%20totalAmount%3A%20money(l.final_line_price%2C%20code)%20%7D%20%7D))%2C%0A%20%20%20%20discountCodes%3A%20%5B%5D%2C%0A%20%20%7D%3B%0A%7D%0Afunction%20parseProductFilters(searchParams)%20%7B%0A%20%20const%20p%20%3D%20searchParams%20%7C%7C%20new%20URLSearchParams(location.search)%3B%0A%20%20const%20out%20%3D%20%5B%5D%3B%0A%20%20for%20(const%20%5Bk%2C%20v%5D%20of%20p.entries())%20%7B%0A%20%20%20%20if%20(!k.startsWith(%22filter.%22))%20continue%3B%0A%20%20%20%20if%20(k%20%3D%3D%3D%20%22filter.v.availability%22)%20out.push(%7B%20available%3A%20v%20%3D%3D%3D%20%221%22%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.gte%22)%20out.push(%7B%20price%3A%20%7B%20min%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.lte%22)%20out.push(%7B%20price%3A%20%7B%20max%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.product_type%22)%20out.push(%7B%20productType%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.vendor%22)%20out.push(%7B%20productVendor%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.tag%22)%20out.push(%7B%20tag%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k.startsWith(%22filter.v.option.%22))%20out.push(%7B%20variantOption%3A%20%7B%20name%3A%20k.slice(16)%2C%20value%3A%20v%20%7D%20%7D)%3B%0A%20%20%7D%0A%20%20return%20out.length%20%3F%20out%20%3A%20undefined%3B%0A%7D%0Afunction%20sortKey(searchParams%2C%20search)%20%7B%0A%20%20const%20v%20%3D%20(searchParams%20%7C%7C%20new%20URLSearchParams(location.search)).get(%22sort_by%22)%20%7C%7C%20%22%22%3B%0A%20%20if%20(v.startsWith(%22price%22))%20return%20%22PRICE%22%3B%0A%20%20if%20(search)%20return%20%22RELEVANCE%22%3B%0A%20%20if%20(v.startsWith(%22title%22))%20return%20%22TITLE%22%3B%0A%20%20if%20(v.startsWith(%22created%22))%20return%20%22CREATED%22%3B%0A%20%20if%20(v%20%3D%3D%3D%20%22best-selling%22)%20return%20%22BEST_SELLING%22%3B%0A%20%20return%20v%20%3F%20%22MANUAL%22%20%3A%20%22COLLECTION_DEFAULT%22%3B%0A%7D%0Afunction%20deferred()%20%7B%0A%20%20let%20resolve%2C%20reject%3B%0A%20%20const%20promise%20%3D%20new%20Promise((a%2C%20b)%20%3D%3E%20%7B%20resolve%20%3D%20a%3B%20reject%20%3D%20b%3B%20%7D)%3B%0A%20%20promise.catch(()%20%3D%3E%20%7B%7D)%3B%0A%20%20return%20%7B%20promise%2C%20resolve%2C%20reject%20%7D%3B%0A%7D%0Aclass%20SlThemeStandardEvent%20extends%20Event%20%7B%0A%20%20constructor(type%2C%20payload%2C%20options)%20%7B%0A%20%20%20%20super(type%2C%20Object.assign(%7B%20bubbles%3A%20true%2C%20composed%3A%20true%20%7D%2C%20options%20%7C%7C%20%7B%7D))%3B%0A%20%20%20%20const%20p%20%3D%20payload%20%7C%7C%20%7B%7D%3B%0A%20%20%20%20for%20(const%20k%20of%20Object.keys(p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20k%2C%20%7B%20value%3A%20p%5Bk%5D%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%2C%20writable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%20%20if%20(!(%22promise%22%20in%20p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20%22promise%22%2C%20%7B%20value%3A%20Promise.resolve(%7B%20detail%3A%20p.detail%20%7D)%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D%0ASlThemeStandardEvent.createGid%20%3D%20createGid%3B%0Aconst%20make%20%3D%20(name%2C%20extra)%20%3D%3E%20%7B%0A%20%20const%20C%20%3D%20class%20extends%20SlThemeStandardEvent%20%7B%20constructor(payload)%20%7B%20super(StandardEvents%5Bname%5D%2C%20payload)%3B%20%7D%20%7D%3B%0A%20%20C.eventName%20%3D%20StandardEvents%5Bname%5D%3B%0A%20%20C.createPromise%20%3D%20deferred%3B%0A%20%20Object.assign(C%2C%20extra%20%7C%7C%20%7B%7D)%3B%0A%20%20return%20C%3B%0A%7D%3B%0Aexport%20const%20PageViewEvent%20%3D%20make(%22pageView%22)%3B%0Aexport%20const%20ProductViewEvent%20%3D%20make(%22productView%22)%3B%0Aexport%20const%20ProductSelectEvent%20%3D%20make(%22productSelect%22)%3B%0Aexport%20const%20CartViewEvent%20%3D%20make(%22cartView%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartErrorEvent%20%3D%20make(%22cartError%22)%3B%0Aexport%20const%20CartLinesUpdateEvent%20%3D%20make(%22cartLinesUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartNoteUpdateEvent%20%3D%20make(%22cartNoteUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartDiscountUpdateEvent%20%3D%20make(%22cartDiscountUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20SearchUpdateEvent%20%3D%20make(%22searchUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20true)%20%7D)%3B%0Aexport%20const%20CollectionViewEvent%20%3D%20make(%22collectionView%22)%3B%0Aexport%20const%20CollectionUpdateEvent%20%3D%20make(%22collectionUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20false)%20%7D)%3B%0Aconst%20VIEW_EVENTS%20%3D%20%7B%20%22product-component%22%3A%20ProductViewEvent%2C%20%22collection-component%22%3A%20CollectionViewEvent%20%7D%3B%0Aexport%20function%20createViewEventElement(Base%2C%20options)%20%7B%0A%20%20const%20B%20%3D%20Base%20%7C%7C%20HTMLElement%3B%0A%20%20const%20opts%20%3D%20options%20%7C%7C%20%7B%7D%3B%0A%20%20return%20class%20extends%20B%20%7B%0A%20%20%20%20connectedCallback()%20%7B%0A%20%20%20%20%20%20if%20(super.connectedCallback)%20super.connectedCallback()%3B%0A%20%20%20%20%20%20const%20trigger%20%3D%20this.getAttribute(%22view-event-trigger%22)%20%7C%7C%20opts.defaultTrigger%20%7C%7C%20%22connect%22%3B%0A%20%20%20%20%20%20if%20(trigger%20%3D%3D%3D%20%22connect%22)%20this.dispatchViewEvent()%3B%0A%20%20%20%20%20%20else%20if%20(trigger%20%3D%3D%3D%20%22intersect%22%20%26%26%20%22IntersectionObserver%22%20in%20window)%20%7B%0A%20%20%20%20%20%20%20%20const%20io%20%3D%20new%20IntersectionObserver((entries)%20%3D%3E%20%7B%20if%20(entries.some((e)%20%3D%3E%20e.isIntersecting))%20%7B%20io.disconnect()%3B%20this.dispatchViewEvent()%3B%20%7D%20%7D)%3B%0A%20%20%20%20%20%20%20%20io.observe(this)%3B%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20dispatchViewEvent()%20%7B%0A%20%20%20%20%20%20let%20payload%20%3D%20null%3B%0A%20%20%20%20%20%20const%20raw%20%3D%20this.getAttribute(%22view-event-payload%22)%20%7C%7C%20this.querySelector(%22script%5Bdata-view-event-payload%5D%22)%3F.textContent%3B%0A%20%20%20%20%20%20try%20%7B%20payload%20%3D%20raw%20%3F%20JSON.parse(raw)%20%3A%20null%3B%20%7D%20catch%20(e)%20%7B%20payload%20%3D%20null%3B%20%7D%0A%20%20%20%20%20%20if%20(!payload)%20return%3B%0A%20%20%20%20%20%20const%20Kind%20%3D%20payload.cart%20%3F%20CartViewEvent%20%3A%20payload.collection%20%3F%20CollectionViewEvent%20%3A%20payload.product%20%3F%20ProductViewEvent%20%3A%20VIEW_EVENTS%5Bthis.localName%5D%3B%0A%20%20%20%20%20%20if%20(Kind)%20this.dispatchEvent(new%20Kind(payload))%3B%0A%20%20%20%20%7D%0A%20%20%7D%3B%0A%7D%0Aexport%20const%20ViewEventElement%20%3D%20createViewEventElement(HTMLElement)%3B%0Aexport%20%7B%20StandardEvents%2C%20SlThemeStandardEvent%20%7D%3B","@shopify/partial-rendering":"data:text/javascript;charset=utf-8,async%20function%20refresh(name)%20%7B%0A%20%20const%20res%20%3D%20await%20fetch(location.href%2C%20%7B%20headers%3A%20%7B%20Accept%3A%20%22text%2Fhtml%22%20%7D%2C%20credentials%3A%20%22same-origin%22%20%7D)%3B%0A%20%20if%20(!res.ok)%20throw%20new%20Error(%22The%20page%20could%20not%20be%20drawn%20again%22)%3B%0A%20%20const%20doc%20%3D%20new%20DOMParser().parseFromString(await%20res.text()%2C%20%22text%2Fhtml%22)%3B%0A%20%20const%20sel%20%3D%20'%5Bdata-shopify-partial%3D%22'%20%2B%20CSS.escape(String(name))%20%2B%20'%22%5D'%3B%0A%20%20const%20fresh%20%3D%20doc.querySelector(sel)%3B%0A%20%20const%20here%20%3D%20document.querySelector(sel)%3B%0A%20%20if%20(fresh%20%26%26%20here)%20here.replaceWith(document.importNode(fresh%2C%20true))%3B%0A%7D%0Aexport%20const%20partials%20%3D%20%7B%20refresh%20%7D%3B%0Aexport%20default%20partials%3B"}}</script><style data-page-background>html{background-color:#0b0b0e}</style><script>
-      (function () {
-        function show(img) {
-          if (!img || img.tagName !== 'IMG' || !img.classList.contains('bls-loading-image')) return;
-          img.classList.remove('bls-loading-image');
-          var wrap = img.closest && img.closest('motion-element.bls-loading-image');
-          if (wrap) wrap.classList.remove('bls-loading-image');
-        }
-        document.addEventListener('load', function (e) { show(e.target); }, true);
-        document.addEventListener('error', function (e) { show(e.target); }, true);
-        document.addEventListener('DOMContentLoaded', function () {
-          var list = document.querySelectorAll('img.bls-loading-image');
-          for (var k = 0; k < list.length; k++) if (list[k].complete) show(list[k]);
-        }, { once: true });
-      })();
-    </script>
-<script src="/theme-previews/sample-packs/a/i.59a2755e14fa.js"></script><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content=""><script src="/theme-previews/sample-packs/a/i.5802c928e030.js"></script><title>Serum Presets Vol 1 | Loudlib</title>
+})();</script><script type="importmap">{"imports":{"@shopify/events":"data:text/javascript;charset=utf-8,const%20StandardEvents%20%3D%20Object.freeze(%7B%0A%20%20pageView%3A%20%22shopify%3Apage%3Aview%22%2C%0A%20%20productView%3A%20%22shopify%3Aproduct%3Aview%22%2C%0A%20%20productSelect%3A%20%22shopify%3Aproduct%3Aselect%22%2C%0A%20%20cartView%3A%20%22shopify%3Acart%3Aview%22%2C%0A%20%20cartError%3A%20%22shopify%3Acart%3Aerror%22%2C%0A%20%20cartLinesUpdate%3A%20%22shopify%3Acart%3Alines-update%22%2C%0A%20%20cartNoteUpdate%3A%20%22shopify%3Acart%3Anote-update%22%2C%0A%20%20cartDiscountUpdate%3A%20%22shopify%3Acart%3Adiscount-update%22%2C%0A%20%20searchUpdate%3A%20%22shopify%3Asearch%3Aupdate%22%2C%0A%20%20collectionView%3A%20%22shopify%3Acollection%3Aview%22%2C%0A%20%20collectionUpdate%3A%20%22shopify%3Acollection%3Aupdate%22%2C%0A%7D)%3B%0Afunction%20createGid(type%2C%20id)%20%7B%0A%20%20const%20s%20%3D%20String(id)%3B%0A%20%20return%20s.startsWith(%22gid%3A%2F%2F%22)%20%3F%20s%20%3A%20%22gid%3A%2F%2Fshopify%2F%22%20%2B%20type%20%2B%20%22%2F%22%20%2B%20s%3B%0A%7D%0Afunction%20money(cents%2C%20code)%20%7B%20return%20%7B%20amount%3A%20((Number(cents)%20%7C%7C%200)%20%2F%20100).toFixed(2)%2C%20currencyCode%3A%20code%20%7C%7C%20%22USD%22%20%7D%3B%20%7D%0Afunction%20fromAjaxCart(cart)%20%7B%0A%20%20const%20c%20%3D%20cart%20%7C%7C%20%7B%7D%3B%0A%20%20const%20code%20%3D%20c.currency%20%7C%7C%20%22USD%22%3B%0A%20%20return%20%7B%0A%20%20%20%20id%3A%20createGid(%22Cart%22%2C%20c.token%20%7C%7C%20%22storelib%22)%2C%0A%20%20%20%20totalQuantity%3A%20Number(c.item_count)%20%7C%7C%200%2C%0A%20%20%20%20cost%3A%20%7B%20totalAmount%3A%20money(c.total_price%2C%20code)%20%7D%2C%0A%20%20%20%20lines%3A%20(c.items%20%7C%7C%20%5B%5D).map((l)%20%3D%3E%20(%7B%20id%3A%20createGid(%22CartLine%22%2C%20l.key)%2C%20quantity%3A%20Number(l.quantity)%20%7C%7C%200%2C%20cost%3A%20%7B%20totalAmount%3A%20money(l.final_line_price%2C%20code)%20%7D%20%7D))%2C%0A%20%20%20%20discountCodes%3A%20%5B%5D%2C%0A%20%20%7D%3B%0A%7D%0Afunction%20parseProductFilters(searchParams)%20%7B%0A%20%20const%20p%20%3D%20searchParams%20%7C%7C%20new%20URLSearchParams(location.search)%3B%0A%20%20const%20out%20%3D%20%5B%5D%3B%0A%20%20for%20(const%20%5Bk%2C%20v%5D%20of%20p.entries())%20%7B%0A%20%20%20%20if%20(!k.startsWith(%22filter.%22))%20continue%3B%0A%20%20%20%20if%20(k%20%3D%3D%3D%20%22filter.v.availability%22)%20out.push(%7B%20available%3A%20v%20%3D%3D%3D%20%221%22%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.gte%22)%20out.push(%7B%20price%3A%20%7B%20min%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.v.price.lte%22)%20out.push(%7B%20price%3A%20%7B%20max%3A%20Number(v)%20%7D%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.product_type%22)%20out.push(%7B%20productType%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.vendor%22)%20out.push(%7B%20productVendor%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k%20%3D%3D%3D%20%22filter.p.tag%22)%20out.push(%7B%20tag%3A%20v%20%7D)%3B%0A%20%20%20%20else%20if%20(k.startsWith(%22filter.v.option.%22))%20out.push(%7B%20variantOption%3A%20%7B%20name%3A%20k.slice(16)%2C%20value%3A%20v%20%7D%20%7D)%3B%0A%20%20%7D%0A%20%20return%20out.length%20%3F%20out%20%3A%20undefined%3B%0A%7D%0Afunction%20sortKey(searchParams%2C%20search)%20%7B%0A%20%20const%20v%20%3D%20(searchParams%20%7C%7C%20new%20URLSearchParams(location.search)).get(%22sort_by%22)%20%7C%7C%20%22%22%3B%0A%20%20if%20(v.startsWith(%22price%22))%20return%20%22PRICE%22%3B%0A%20%20if%20(search)%20return%20%22RELEVANCE%22%3B%0A%20%20if%20(v.startsWith(%22title%22))%20return%20%22TITLE%22%3B%0A%20%20if%20(v.startsWith(%22created%22))%20return%20%22CREATED%22%3B%0A%20%20if%20(v%20%3D%3D%3D%20%22best-selling%22)%20return%20%22BEST_SELLING%22%3B%0A%20%20return%20v%20%3F%20%22MANUAL%22%20%3A%20%22COLLECTION_DEFAULT%22%3B%0A%7D%0Afunction%20deferred()%20%7B%0A%20%20let%20resolve%2C%20reject%3B%0A%20%20const%20promise%20%3D%20new%20Promise((a%2C%20b)%20%3D%3E%20%7B%20resolve%20%3D%20a%3B%20reject%20%3D%20b%3B%20%7D)%3B%0A%20%20promise.catch(()%20%3D%3E%20%7B%7D)%3B%0A%20%20return%20%7B%20promise%2C%20resolve%2C%20reject%20%7D%3B%0A%7D%0Aclass%20SlThemeStandardEvent%20extends%20Event%20%7B%0A%20%20constructor(type%2C%20payload%2C%20options)%20%7B%0A%20%20%20%20super(type%2C%20Object.assign(%7B%20bubbles%3A%20true%2C%20composed%3A%20true%20%7D%2C%20options%20%7C%7C%20%7B%7D))%3B%0A%20%20%20%20const%20p%20%3D%20payload%20%7C%7C%20%7B%7D%3B%0A%20%20%20%20for%20(const%20k%20of%20Object.keys(p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20k%2C%20%7B%20value%3A%20p%5Bk%5D%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%2C%20writable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%20%20if%20(!(%22promise%22%20in%20p))%20%7B%0A%20%20%20%20%20%20try%20%7B%20Object.defineProperty(this%2C%20%22promise%22%2C%20%7B%20value%3A%20Promise.resolve(%7B%20detail%3A%20p.detail%20%7D)%2C%20enumerable%3A%20true%2C%20configurable%3A%20true%20%7D)%3B%20%7D%20catch%20(e)%20%7B%7D%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D%0ASlThemeStandardEvent.createGid%20%3D%20createGid%3B%0Aconst%20make%20%3D%20(name%2C%20extra)%20%3D%3E%20%7B%0A%20%20const%20C%20%3D%20class%20extends%20SlThemeStandardEvent%20%7B%20constructor(payload)%20%7B%20super(StandardEvents%5Bname%5D%2C%20payload)%3B%20%7D%20%7D%3B%0A%20%20C.eventName%20%3D%20StandardEvents%5Bname%5D%3B%0A%20%20C.createPromise%20%3D%20deferred%3B%0A%20%20Object.assign(C%2C%20extra%20%7C%7C%20%7B%7D)%3B%0A%20%20return%20C%3B%0A%7D%3B%0Aexport%20const%20PageViewEvent%20%3D%20make(%22pageView%22)%3B%0Aexport%20const%20ProductViewEvent%20%3D%20make(%22productView%22)%3B%0Aexport%20const%20ProductSelectEvent%20%3D%20make(%22productSelect%22)%3B%0Aexport%20const%20CartViewEvent%20%3D%20make(%22cartView%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartErrorEvent%20%3D%20make(%22cartError%22)%3B%0Aexport%20const%20CartLinesUpdateEvent%20%3D%20make(%22cartLinesUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartNoteUpdateEvent%20%3D%20make(%22cartNoteUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20CartDiscountUpdateEvent%20%3D%20make(%22cartDiscountUpdate%22%2C%20%7B%20createCartFromAjaxResponse%3A%20fromAjaxCart%20%7D)%3B%0Aexport%20const%20SearchUpdateEvent%20%3D%20make(%22searchUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20true)%20%7D)%3B%0Aexport%20const%20CollectionViewEvent%20%3D%20make(%22collectionView%22)%3B%0Aexport%20const%20CollectionUpdateEvent%20%3D%20make(%22collectionUpdate%22%2C%20%7B%20parseProductFilters%2C%20getSortKey%3A%20(p)%20%3D%3E%20sortKey(p%2C%20false)%20%7D)%3B%0Aconst%20VIEW_EVENTS%20%3D%20%7B%20%22product-component%22%3A%20ProductViewEvent%2C%20%22collection-component%22%3A%20CollectionViewEvent%20%7D%3B%0Aexport%20function%20createViewEventElement(Base%2C%20options)%20%7B%0A%20%20const%20B%20%3D%20Base%20%7C%7C%20HTMLElement%3B%0A%20%20const%20opts%20%3D%20options%20%7C%7C%20%7B%7D%3B%0A%20%20return%20class%20extends%20B%20%7B%0A%20%20%20%20connectedCallback()%20%7B%0A%20%20%20%20%20%20if%20(super.connectedCallback)%20super.connectedCallback()%3B%0A%20%20%20%20%20%20const%20trigger%20%3D%20this.getAttribute(%22view-event-trigger%22)%20%7C%7C%20opts.defaultTrigger%20%7C%7C%20%22connect%22%3B%0A%20%20%20%20%20%20if%20(trigger%20%3D%3D%3D%20%22connect%22)%20this.dispatchViewEvent()%3B%0A%20%20%20%20%20%20else%20if%20(trigger%20%3D%3D%3D%20%22intersect%22%20%26%26%20%22IntersectionObserver%22%20in%20window)%20%7B%0A%20%20%20%20%20%20%20%20const%20io%20%3D%20new%20IntersectionObserver((entries)%20%3D%3E%20%7B%20if%20(entries.some((e)%20%3D%3E%20e.isIntersecting))%20%7B%20io.disconnect()%3B%20this.dispatchViewEvent()%3B%20%7D%20%7D)%3B%0A%20%20%20%20%20%20%20%20io.observe(this)%3B%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%20%20dispatchViewEvent()%20%7B%0A%20%20%20%20%20%20let%20payload%20%3D%20null%3B%0A%20%20%20%20%20%20const%20raw%20%3D%20this.getAttribute(%22view-event-payload%22)%20%7C%7C%20this.querySelector(%22script%5Bdata-view-event-payload%5D%22)%3F.textContent%3B%0A%20%20%20%20%20%20try%20%7B%20payload%20%3D%20raw%20%3F%20JSON.parse(raw)%20%3A%20null%3B%20%7D%20catch%20(e)%20%7B%20payload%20%3D%20null%3B%20%7D%0A%20%20%20%20%20%20if%20(!payload)%20return%3B%0A%20%20%20%20%20%20const%20Kind%20%3D%20payload.cart%20%3F%20CartViewEvent%20%3A%20payload.collection%20%3F%20CollectionViewEvent%20%3A%20payload.product%20%3F%20ProductViewEvent%20%3A%20VIEW_EVENTS%5Bthis.localName%5D%3B%0A%20%20%20%20%20%20if%20(Kind)%20this.dispatchEvent(new%20Kind(payload))%3B%0A%20%20%20%20%7D%0A%20%20%7D%3B%0A%7D%0Aexport%20const%20ViewEventElement%20%3D%20createViewEventElement(HTMLElement)%3B%0Aexport%20%7B%20StandardEvents%2C%20SlThemeStandardEvent%20%7D%3B","@shopify/partial-rendering":"data:text/javascript;charset=utf-8,async%20function%20refresh(name)%20%7B%0A%20%20const%20res%20%3D%20await%20fetch(location.href%2C%20%7B%20headers%3A%20%7B%20Accept%3A%20%22text%2Fhtml%22%20%7D%2C%20credentials%3A%20%22same-origin%22%20%7D)%3B%0A%20%20if%20(!res.ok)%20throw%20new%20Error(%22The%20page%20could%20not%20be%20drawn%20again%22)%3B%0A%20%20const%20doc%20%3D%20new%20DOMParser().parseFromString(await%20res.text()%2C%20%22text%2Fhtml%22)%3B%0A%20%20const%20sel%20%3D%20'%5Bdata-shopify-partial%3D%22'%20%2B%20CSS.escape(String(name))%20%2B%20'%22%5D'%3B%0A%20%20const%20fresh%20%3D%20doc.querySelector(sel)%3B%0A%20%20const%20here%20%3D%20document.querySelector(sel)%3B%0A%20%20if%20(fresh%20%26%26%20here)%20here.replaceWith(document.importNode(fresh%2C%20true))%3B%0A%7D%0Aexport%20const%20partials%20%3D%20%7B%20refresh%20%7D%3B%0Aexport%20default%20partials%3B"}}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style data-page-background>html{background-color:#0b0b0e}</style><script src="/theme-previews/sample-packs/a/i.dc9f8f1621d5.js"></script><style>main > .shopify-section:nth-child(n+2):not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section) { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 32px; }</style><script src="/theme-previews/sample-packs/a/i.51f51ab92168.js"></script>
+<script src="/theme-previews/sample-packs/a/i.59a2755e14fa.js"></script><style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+        ::view-transition-group(root) { animation-duration: .32s; }
+        ::view-transition-old(root) { animation: mtPageOut .2s cubic-bezier(.4, 0, 1, 1) both; }
+        ::view-transition-new(root) { animation: mtPageIn .32s cubic-bezier(.22, .61, .36, 1) both; }
+        header.header[data-sticky] { view-transition-name: mt-header; }
+        ::view-transition-group(mt-header), ::view-transition-old(mt-header), ::view-transition-new(mt-header) { animation: none; }
+      }
+      @keyframes mtPageOut { to { opacity: 0; } }
+      @keyframes mtPageIn { from { opacity: 0; } }
+    </style>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="theme-color" content="#0b0b0e"><script src="/theme-previews/sample-packs/a/i.5802c928e030.js"></script><title>Serum Presets Vol 1 | Loudlib</title>
 <meta name="description" content="26 ready to use bass presets for Xfer Serum, made for tech house, deep house, melodic house and afro house. Needs Serum 1.368 or later, which is not included. Also part of the Tech House Master Bundle and the Deep House Production Suite.">
 <meta property="og:site_name" content="Loudlib">
 <meta property="og:title" content="Serum Presets Vol 1 | Loudlib">
@@ -233,7 +229,7 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
   .shopify-section[data-perf-offscreen] *,
   .shopify-section[data-perf-offscreen] *::before,
   .shopify-section[data-perf-offscreen] *::after { animation-play-state: paused !important; }
-</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.91e49e396991.css" id="speed-page-landing"><script src="/theme-previews/sample-packs/a/i.0bd6d5139503.js"></script><style id="speed-page-fallback">
+</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.12cfc3106e16.css" id="speed-page-landing"><script src="/theme-previews/sample-packs/a/i.0bd6d5139503.js"></script><style id="speed-page-fallback">
     @media (prefers-reduced-motion: no-preference) {
       html[data-mt-leaving] #MainContent { opacity: .6; transition: opacity 120ms ease-out; }
       html[data-mt-arriving] #MainContent { animation: mt-page-up 120ms ease-out both; }
@@ -246,16 +242,16 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
         try {
           var l = document.createElement('link');
           l.rel = 'modulepreload';
-          l.href = new URL('/theme-previews/_base/a/cart-components.b6711c3796ec.js', new URL("/theme-previews/_base/a/theme.af83318c44cc.js", location.href)).href;
+          l.href = new URL('/theme-previews/_base/a/cart-components.2b5d4edb38a6.js', new URL("/theme-previews/_base/a/theme.8eeb7fae1f7d.js", location.href)).href;
           l.fetchPriority = 'low';
           document.head.appendChild(l);
         } catch (e) {}
       })();
-    </script><link href="/theme-previews/_base/a/base.ff305f6171a0.css" rel="stylesheet" type="text/css" media="all"><script type="application/json" data-card-style-settings>{ "enable_custom_card_actions":true,"card_atc_button":"primary","product_size":16,"price_size":15,"product_name_text_transform":"unset","card_atc_bg":"#7c3aed","card_atc_color":"#ffffff","card_atc_hover_bg":"#8b5cf6","card_atc_hover_color":"#ffffff","card_wish_bg":"#f1f1f1","card_wish_color":"#1f1f1f","card_wish_border":"","card_wish_active_bg":"#ff2d2d","card_wish_active_color":"#ffffff","card_wish_active_border":"","card_wish_hover_bg":"#fae4e4","card_wish_hover_color":"","card_close_bg":"#ffffff","card_close_color":"#f56464","card_close_hover_bg":"#efdcdc","card_close_hover_color":"#e9e9e9" }</script>
+    </script><link href="/theme-previews/_base/a/base.f04ac7e28233.css" rel="stylesheet" type="text/css" media="all"><script type="application/json" data-card-style-settings>{ "enable_custom_card_actions":true,"card_atc_button":"primary","product_size":16,"price_size":15,"product_name_text_transform":"unset","card_atc_bg":"#7c3aed","card_atc_color":"#ffffff","card_atc_hover_bg":"#8b5cf6","card_atc_hover_color":"#ffffff","card_wish_bg":"#f1f1f1","card_wish_color":"#1f1f1f","card_wish_border":"","card_wish_active_bg":"#ff2d2d","card_wish_active_color":"#ffffff","card_wish_active_border":"","card_wish_hover_bg":"#fae4e4","card_wish_hover_color":"","card_close_bg":"#ffffff","card_close_color":"#f56464","card_close_hover_bg":"#efdcdc","card_close_hover_color":"#e9e9e9" }</script>
 <style>html:not([data-card-custom='true']) .product-item .product-item__name { font-size:var(--body-font-size, 16px); text-transform:var(--heading-text-transform, none) !important; } html:not([data-card-custom='true']) .product-item .product-item__price { font-size:var(--body-font-size, 16px); }</style>
 <script>document.documentElement.dataset.cardCustom = true === true ? 'true' : 'false';</script>
 <script type="application/json" data-badge-style-settings>false</script>
-<script>document.documentElement.dataset.badgeCustom = 'false';</script><script src="/theme-previews/sample-packs/a/i.1ce91c58da38.js"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.9c94c646f4ba.css" data-pc-custom-actions><style>:root { --pc-act-size: 44px; }</style><script>(function(u){var done=false;function go(){if(done)return;done=true;for(var i=0;u.length>i;i++){if(document.querySelector('link[href="'+u[i]+'"]'))continue;var l=document.createElement('link');l.rel='stylesheet';l.href=u[i];document.head.appendChild(l)}}
+<script>document.documentElement.dataset.badgeCustom = 'false';</script><script src="/theme-previews/_base/a/card-press.bc44f41ea0ae.js" defer="defer"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.9c94c646f4ba.css" data-pc-custom-actions><style>:root { --pc-act-size: 44px; }</style><script>(function(u){var done=false;function go(){if(done)return;done=true;for(var i=0;u.length>i;i++){if(document.querySelector('link[href="'+u[i]+'"]'))continue;var l=document.createElement('link');l.rel='stylesheet';l.href=u[i];document.head.appendChild(l)}}
     window.MateriaLateCss={now:go};if(document.readyState==='complete')setTimeout(go,0);else{addEventListener('load',function(){setTimeout(go,0)},{once:true});
     document.addEventListener('DOMContentLoaded',function(){setTimeout(go,4000)},{once:true})}
     ['pointerdown','click','keydown','scroll','touchstart'].forEach(function(n){addEventListener(n,go,{once:true,passive:true,capture:true})})})(["/theme-previews/_base/a/popup.537a49cfcb3e.css","/theme-previews/_base/a/tingle-min.ed947d9dd1c7.css"]);</script><link rel="stylesheet" href="/theme-previews/_base/a/judgeme-reviews.05736c345115.css" media="print" onload="this.media='all'">
@@ -272,22 +268,23 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
     --font-heading-family: var(--heading-font);
   }
 </style>
-<link rel="stylesheet" href="/theme-previews/sample-packs/a/i.5ed6aeea8f8c.css" data-shopify><noscript><link href="/theme-previews/_base/a/popup.537a49cfcb3e.css" rel="stylesheet" type="text/css" media="all"></noscript><link rel="preload" as="style" href="/theme-previews/_base/a/header-section.dd60d09e9528.css">
-<link rel="preload" as="style" href="/theme-previews/_base/a/header-layout.9ae06556ab4f.css">
+<link rel="stylesheet" href="/theme-previews/sample-packs/a/i.8b8fe6ddf94c.css" data-shopify><noscript><link href="/theme-previews/_base/a/popup.537a49cfcb3e.css" rel="stylesheet" type="text/css" media="all"></noscript><link rel="preload" as="style" href="/theme-previews/_base/a/header-section.30553dd93e20.css">
+<link rel="preload" as="style" href="/theme-previews/_base/a/header-layout.2f73fc718084.css">
 <link rel="preload" as="style" href="/theme-previews/_base/a/navigation.56c90dc21834.css">
-<link rel="preload" as="style" href="/theme-previews/_base/a/minicart.679b4fb18845.css" fetchpriority="low">
-<link rel="preload" as="style" href="/theme-previews/_base/a/materia-experience.6a68b7e13653.css" fetchpriority="low">
-<link rel="stylesheet" href="/theme-previews/sample-packs/a/i.28cfcd9bf59c.css"><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.82e20d1f8890.css"><link rel="modulepreload" href="/theme-previews/_base/a/theme.af83318c44cc.js" fetchpriority="low"><link rel="preload" as="style" href="/theme-previews/_base/a/main-product.52153be4f17d.css">
+<link rel="preload" as="style" href="/theme-previews/_base/a/minicart.e37291aa7913.css" fetchpriority="low">
+<link rel="preload" as="style" href="/theme-previews/_base/a/materia-experience.589e6d0c6538.css" fetchpriority="low">
+<link rel="stylesheet" href="/theme-previews/sample-packs/a/i.982ac0a0e3ef.css"><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.82e20d1f8890.css"><link rel="modulepreload" href="/theme-previews/_base/a/theme.8eeb7fae1f7d.js" fetchpriority="low"><link rel="preload" as="style" href="/theme-previews/_base/a/main-product.e62d270a1f1d.css">
 <link rel="preload" as="style" href="/theme-previews/_base/a/product-page-ui.731e72eb9b03.css"><script data-storelib-head src="/theme-previews/sample-packs/a/i.b3b4e28851c3.js"></script>
 <script src="/theme-previews/_base/a/swiper-bundle-min.31d164f7367d.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/motion-min.d1f8eb312b47.js" type="module" defer="defer" fetchpriority="low"></script>
-<script src="/theme-previews/_base/a/utils.3e8a73beb3e9.js" defer="defer" data-cart-count="0"></script>
-<script src="/theme-previews/_base/a/global.6afcb611d270.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/cart-drawer-safety.b8d627a0381e.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/utils.4ddf7b7c5b66.js" defer="defer" data-cart-count="0"></script>
+<script src="/theme-previews/_base/a/global.3f80984d8077.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/cart-drawer-safety.017e5f2e5d18.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/section-links.83dcb60cec8e.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/discount-links.4ee71a709422.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/product-counters.548ccb31d8a0.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/product-block-runtime.6868605d527a.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/product-dialogs.f42edf25d068.js" defer="defer"></script><script src="/theme-previews/_base/a/hero-image-one.08df0947b170.js" defer="defer"></script><script src="/theme-previews/sample-packs/a/i.a7a69b92a5bb.js"></script><link rel="stylesheet" href="/theme-previews/_base/a/drift-basic-min.ae15d5c0ab03.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/drift-basic-min.ae15d5c0ab03.css" rel="stylesheet" type="text/css" media="all"></noscript>
+<script src="/theme-previews/_base/a/product-dialogs.f42edf25d068.js" defer="defer"></script><script src="/theme-previews/_base/a/hero-image-one.a259ad0c1708.js" defer="defer"></script><script src="/theme-previews/sample-packs/a/i.9a59527df061.js"></script><link rel="stylesheet" href="/theme-previews/_base/a/drift-basic-min.ae15d5c0ab03.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/drift-basic-min.ae15d5c0ab03.css" rel="stylesheet" type="text/css" media="all"></noscript>
 <script src="/theme-previews/_base/a/drift.eaae124afa1e.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/photoswipe-init.7fe034915110.js" type="module"></script>
 <script src="/theme-previews/sample-packs/a/i.69f67d6283fa.js"></script><script>(function(){try{var d=document.createElement('div');d.style.cssText='position:absolute;top:-99px;width:60px;height:60px;overflow:scroll;visibility:hidden';document.documentElement.appendChild(d);if(d.offsetWidth-d.clientWidth>0)document.documentElement.classList.add('sl-sb-room');d.remove()}catch(e){}})();</script><style>
@@ -307,13 +304,14 @@ D.addEventListener("touchstart",function(e){if(!HAND)return;intent(e.target&&e.t
         body > #shopify-section-footer-group,
         body > #shopify-section-sections--footer-group,
         body > .shopify-section-group-footer-group { flex: 0 0 auto; }
-      </style><style data-sl-focus>[tabindex="-1"]:focus,dialog:focus,[role="dialog"]:focus,[aria-modal="true"]:focus,details-modal:focus,modal-dialog:focus{outline:none!important}</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.7102a93928a0.css" data-sl-busy-buttons><style data-sl-missing-image>img[data-sl-missing]{background-color:#f3f4f6!important;background-image:none!important;object-fit:contain!important;object-position:50% 50%!important;color:transparent!important}html[data-sl-dark] img[data-sl-missing],[data-community-theme="dark"] img[data-sl-missing]{background-color:#26282c!important}</style><script data-sl-missing-image src="/theme-previews/sample-packs/a/i.278d1b345d3f.js"></script><script data-sl-cover-trim src="/theme-previews/sample-packs/a/i.315c4631a93a.js"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.65d350cf34ed.css" data-sl-shop-calm><script data-sl-logo-shape>try{(function installLogoShape(doc){var SEL="header img,footer img,.footer img,.header img,.store-info-content img,[class*=logo] img,img[class*=logo]";var fix=__name(function(i){try{if(!i.naturalWidth||!i.naturalHeight||!i.matches(SEL))return;var w=Number(i.getAttribute("width"));var h=Number(i.getAttribute("height"));if(!w||!h)return;if(Math.abs(w/h/(i.naturalWidth/i.naturalHeight)-1)>.02)i.style.aspectRatio=i.naturalWidth+" / "+i.naturalHeight}catch{}},"fix");doc.addEventListener("load",function(e){var t=e.target;if(t&&t.tagName==="IMG")fix(t)},true);var all=__name(function(){for(var k=0;k<doc.images.length;k++)if(doc.images[k].complete)fix(doc.images[k])},"all");if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",all);else all()})(document)}catch(e){}</script><script data-sl-shop-rows src="/theme-previews/sample-packs/a/i.d6477bf332cb.js"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.5123826471d7.css" data-sl-motion-fix><style data-sl-faq-fix>[data-faq-root][data-faq-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}html.xp-js .xp [data-motion]:not([data-xp-armed]),html.r98-js .r98 [data-motion]:not([data-r98-armed]),html.vsl-js .vsl [data-motion]:not([data-vsl-armed]){opacity:1!important;transform:none!important}</style><style data-sl-pill-sticky>@media (max-width:1024.98px){:where(.shopify-section.section-header[data-storelib-sticky="always"],.shopify-section.section-header[data-storelib-sticky="on-scroll-up"]):has(>header.header.is-pill){position:sticky!important;top:var(--storelib-header-top,0px)!important;z-index:11}:where(.shopify-section.section-header[data-storelib-sticky="on-scroll-up"].shopify-section-header-hidden):has(>header.header.is-pill){transform:translate3d(0,calc(-100% - var(--storelib-header-top,0px) - 4px),0)!important;pointer-events:none}}</style><script data-sl-popup-rest>try{(function installPopupRestOpacity(win){const proto=win.Element&&win.Element.prototype;if(!proto||typeof proto.animate!=="function"||proto.animate.__slRest)return;const animate=proto.animate;const bare=__name((k,v)=>!!k&&typeof k==="object"&&Object.keys(k).length===1&&k.opacity===v,"bare");const patched=__name(function(keyframes,options){try{if(Array.isArray(keyframes)&&keyframes.length===2&&this.closest&&this.closest("[data-mp-motion]")){const inward=bare(keyframes[0],0)&&bare(keyframes[1],1);const outward=bare(keyframes[0],1)&&bare(keyframes[1],0);if(inward||outward){const rest=parseFloat(win.getComputedStyle(this).opacity);if(rest>.05&&rest<.999)keyframes=inward?[{opacity:0},{opacity:rest}]:[{opacity:rest},{opacity:0}]}}}catch{}return animate.call(this,keyframes,options)},"patched");patched.__slRest=true;proto.animate=patched})(window)}catch(e){}</script><script data-sl-popup-handoff src="/theme-previews/sample-packs/a/i.f33c4f958b7d.js"></script><script data-sl-gallery-release>try{(function installGalleryRelease(w){const ce=w.customElements;if(!ce||ce.__slGalleryRelease)return;ce.__slGalleryRelease=true;const define=ce.define.bind(ce);ce.define=function(name,ctor,options){try{const proto=ctor&&ctor.prototype;if(name==="slide-with-thumbs"&&proto&&!Object.prototype.hasOwnProperty.call(proto,"disconnectedCallback")){const connected=proto.connectedCallback;proto.connectedCallback=function(){if(this._slStopped){this._slStopped=false;if(typeof this.init==="function")this.init();return}if(connected)connected.call(this)};proto.disconnectedCallback=function(){w.requestAnimationFrame(()=>{if(this.isConnected)return;for(const key of["thumbnailSlide","globalSlide"]){const slider=this[key];if(slider&&!slider.destroyed&&typeof slider.destroy==="function"){try{slider.destroy(true,false)}catch{}}this[key]=null}this._slStopped=true})}}}catch{}return define(name,ctor,options)}})(window)}catch(e){}</script><style data-sl-rail-turn>boutique-rail:not([data-turn="2"]) .brail__item{transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__pic :is(img,svg){transition-timing-function:cubic-bezier(.33,0,.2,1),ease,ease!important}boutique-rail:not([data-turn="2"]) :is(.brail__tag,.brail__pic){transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__item:not(.is-hot):not(.is-facing):not(.is-brief) .brail__front{--fade-d:calc(var(--turn) * .22)!important}boutique-rail:not([data-turn="2"]) .brail__item.is-brief:not(.is-hot) .brail__front{--fade-d:0s!important}boutique-rail:not([data-turn="2"]) .brail__item.is-facing .brail__side{--fade-d:calc(var(--turn) * .42)!important}@media (hover:hover) and (pointer:fine){boutique-rail:not([data-turn="2"]) .brail__item.is-hot .brail__side{--fade-d:calc(var(--turn) * .42)!important}}</style><script data-sl-rail-turn>try{(function installRailBrief(win){var ce=win.customElements;if(!ce||typeof ce.whenDefined!=="function")return;ce.whenDefined("boutique-rail").then(function(){var C=ce.get("boutique-rail");if(!C||C.prototype.__slBrief||typeof C.prototype.hot!=="function")return;var hot=C.prototype.hot;C.prototype.__slBrief=true;C.prototype.hot=function(li,vx){if(this.getAttribute("data-turn")==="2")return hot.call(this,li,vx);var was=this._hot;var item=li;if(was&&was!==li){var turn=parseFloat(win.getComputedStyle(this).getPropertyValue("--turn"))||550;if(win.performance.now()-(was._hotAt||0)<turn*.42){var w=was;w.classList.add("is-brief");win.clearTimeout(w._brief);w._brief=win.setTimeout(function(){w.classList.remove("is-brief")},turn)}}if(item&&item!==was){win.clearTimeout(item._brief);item.classList.remove("is-brief");item._hotAt=win.performance.now()}return hot.call(this,li,vx)}},function(){})})(window)}catch(e){}</script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.17f73b1756bd.css" data-storelib-bundle><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.0016b90be953.css" data-storelib-overrides><link rel="icon" href="data:,"></head>
+      </style><script src="/theme-previews/sample-packs/a/i.a402dc2d1b6c.js"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.8e3ac750db8e.css" id="materia-settings"><style>:root{--mt-label-wishlist: "Wishlist";}</style><style data-sl-focus>[tabindex="-1"]:focus,dialog:focus,[role="dialog"]:focus,[aria-modal="true"]:focus,details-modal:focus,modal-dialog:focus{outline:none!important}</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.7102a93928a0.css" data-sl-busy-buttons><style data-sl-missing-image>img[data-sl-missing]{background-color:#f3f4f6!important;background-image:none!important;object-fit:contain!important;object-position:50% 50%!important;color:transparent!important}html[data-sl-dark] img[data-sl-missing],[data-community-theme="dark"] img[data-sl-missing]{background-color:#26282c!important}</style><script data-sl-missing-image src="/theme-previews/sample-packs/a/i.278d1b345d3f.js"></script><script data-sl-cover-trim src="/theme-previews/sample-packs/a/i.315c4631a93a.js"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.65d350cf34ed.css" data-sl-shop-calm><script data-sl-logo-shape>try{(function installLogoShape(doc){var SEL="header img,footer img,.footer img,.header img,.store-info-content img,[class*=logo] img,img[class*=logo]";var fix=__name(function(i){try{if(!i.naturalWidth||!i.naturalHeight||!i.matches(SEL))return;var w=Number(i.getAttribute("width"));var h=Number(i.getAttribute("height"));if(!w||!h)return;if(Math.abs(w/h/(i.naturalWidth/i.naturalHeight)-1)>.02)i.style.aspectRatio=i.naturalWidth+" / "+i.naturalHeight}catch{}},"fix");doc.addEventListener("load",function(e){var t=e.target;if(t&&t.tagName==="IMG")fix(t)},true);var all=__name(function(){for(var k=0;k<doc.images.length;k++)if(doc.images[k].complete)fix(doc.images[k])},"all");if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",all);else all()})(document)}catch(e){}</script><script data-sl-shop-rows src="/theme-previews/sample-packs/a/i.d6477bf332cb.js"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.5123826471d7.css" data-sl-motion-fix><style data-sl-faq-fix>[data-faq-root][data-faq-reveal]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}html.xp-js .xp [data-motion]:not([data-xp-armed]),html.r98-js .r98 [data-motion]:not([data-r98-armed]),html.vsl-js .vsl [data-motion]:not([data-vsl-armed]){opacity:1!important;transform:none!important}</style><style data-sl-pill-sticky>@media (max-width:1024.98px){:where(.shopify-section.section-header[data-storelib-sticky="always"],.shopify-section.section-header[data-storelib-sticky="on-scroll-up"]):has(>header.header.is-pill){position:sticky!important;top:var(--storelib-header-top,0px)!important;z-index:11}:where(.shopify-section.section-header[data-storelib-sticky="on-scroll-up"].shopify-section-header-hidden):has(>header.header.is-pill){transform:translate3d(0,calc(-100% - var(--storelib-header-top,0px) - 4px),0)!important;pointer-events:none}}</style><script data-sl-popup-rest>try{(function installPopupRestOpacity(win){const proto=win.Element&&win.Element.prototype;if(!proto||typeof proto.animate!=="function"||proto.animate.__slRest)return;const animate=proto.animate;const bare=__name((k,v)=>!!k&&typeof k==="object"&&Object.keys(k).length===1&&k.opacity===v,"bare");const patched=__name(function(keyframes,options){try{if(Array.isArray(keyframes)&&keyframes.length===2&&this.closest&&this.closest("[data-mp-motion]")){const inward=bare(keyframes[0],0)&&bare(keyframes[1],1);const outward=bare(keyframes[0],1)&&bare(keyframes[1],0);if(inward||outward){const rest=parseFloat(win.getComputedStyle(this).opacity);if(rest>.05&&rest<.999)keyframes=inward?[{opacity:0},{opacity:rest}]:[{opacity:rest},{opacity:0}]}}}catch{}return animate.call(this,keyframes,options)},"patched");patched.__slRest=true;proto.animate=patched})(window)}catch(e){}</script><script data-sl-popup-handoff src="/theme-previews/sample-packs/a/i.f33c4f958b7d.js"></script><script data-sl-gallery-release>try{(function installGalleryRelease(w){const ce=w.customElements;if(!ce||ce.__slGalleryRelease)return;ce.__slGalleryRelease=true;const define=ce.define.bind(ce);ce.define=function(name,ctor,options){try{const proto=ctor&&ctor.prototype;if(name==="slide-with-thumbs"&&proto&&!Object.prototype.hasOwnProperty.call(proto,"disconnectedCallback")){const connected=proto.connectedCallback;proto.connectedCallback=function(){if(this._slStopped){this._slStopped=false;if(typeof this.init==="function")this.init();return}if(connected)connected.call(this)};proto.disconnectedCallback=function(){w.requestAnimationFrame(()=>{if(this.isConnected)return;for(const key of["thumbnailSlide","globalSlide"]){const slider=this[key];if(slider&&!slider.destroyed&&typeof slider.destroy==="function"){try{slider.destroy(true,false)}catch{}}this[key]=null}this._slStopped=true})}}}catch{}return define(name,ctor,options)}})(window)}catch(e){}</script><style data-sl-rail-turn>boutique-rail:not([data-turn="2"]) .brail__item{transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__pic :is(img,svg){transition-timing-function:cubic-bezier(.33,0,.2,1),ease,ease!important}boutique-rail:not([data-turn="2"]) :is(.brail__tag,.brail__pic){transition-timing-function:cubic-bezier(.33,0,.2,1)!important}boutique-rail:not([data-turn="2"]) .brail__item:not(.is-hot):not(.is-facing):not(.is-brief) .brail__front{--fade-d:calc(var(--turn) * .22)!important}boutique-rail:not([data-turn="2"]) .brail__item.is-brief:not(.is-hot) .brail__front{--fade-d:0s!important}boutique-rail:not([data-turn="2"]) .brail__item.is-facing .brail__side{--fade-d:calc(var(--turn) * .42)!important}@media (hover:hover) and (pointer:fine){boutique-rail:not([data-turn="2"]) .brail__item.is-hot .brail__side{--fade-d:calc(var(--turn) * .42)!important}}</style><script data-sl-rail-turn>try{(function installRailBrief(win){var ce=win.customElements;if(!ce||typeof ce.whenDefined!=="function")return;ce.whenDefined("boutique-rail").then(function(){var C=ce.get("boutique-rail");if(!C||C.prototype.__slBrief||typeof C.prototype.hot!=="function")return;var hot=C.prototype.hot;C.prototype.__slBrief=true;C.prototype.hot=function(li,vx){if(this.getAttribute("data-turn")==="2")return hot.call(this,li,vx);var was=this._hot;var item=li;if(was&&was!==li){var turn=parseFloat(win.getComputedStyle(this).getPropertyValue("--turn"))||550;if(win.performance.now()-(was._hotAt||0)<turn*.42){var w=was;w.classList.add("is-brief");win.clearTimeout(w._brief);w._brief=win.setTimeout(function(){w.classList.remove("is-brief")},turn)}}if(item&&item!==was){win.clearTimeout(item._brief);item.classList.remove("is-brief");item._hotAt=win.performance.now()}return hot.call(this,li,vx)}},function(){})})(window)}catch(e){}</script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.10e846e7876f.css" data-storelib-bundle><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.0016b90be953.css" data-storelib-overrides><link rel="icon" href="data:,"></head>
 <body
 class="gradient rounded-style  product"
 data-btn-style="solid"
 data-btn-secondary-style="solid"
 data-scroll-animation="zoom_in"
 data-zoom-image="false"
+data-image-zoom="false"
 data-btn-shape="rounded"
 data-btn-hover="fade"
 data-sl-btn-hover="none"
@@ -322,7 +320,11 @@ data-badge-size="medium"
 data-badge-position="bottom_start"
 data-badge-anim="none"
 data-menu-hover="none"
-><script>
+><a class="skip-to-content-link" href="#MainContent">Skip to content</a>
+<style>
+      .skip-to-content-link { position: absolute; left: 12px; top: 12px; z-index: 2147483647; padding: 12px 18px; border-radius: 4px; background: var(--color-background, #fff); color: var(--color-text, #111); font-weight: 600; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,.2); outline: 2px solid currentColor; outline-offset: 2px; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+      .skip-to-content-link:focus, .skip-to-content-link:focus-visible { clip-path: none; width: auto; height: auto; overflow: visible; }
+    </style><script>
       (function () {
         function release() {
           var list = document.querySelectorAll('style[data-storelib-overrides]');
@@ -338,19 +340,13 @@ data-menu-hover="none"
           later = setTimeout(release, 120);
         });
       })();
-    </script><div id="shopify-section-top_bar" class="shopify-section shopify-section-group-header-group section-top-bar section-edge-bleed" data-section-id="top_bar" data-section-type="top-bar"><script src="/theme-previews/_base/a/live-header-runtime.f500b4b039b8.js" defer="defer"></script><script src="/theme-previews/_base/a/announcement-three-colors.dc351a0da9b4.js" defer="defer"></script><style>[data-announcement-three][data-color-live="true"] a{transition:none!important}</style><style>
+    </script><div id="shopify-section-top_bar" class="shopify-section shopify-section-group-header-group section-top-bar section-edge-bleed sx-top-bar" data-section-id="top_bar" data-section-type="top-bar"><script src="/theme-previews/_base/a/live-header-runtime.b6fb8ddfde3d.js" defer="defer"></script><script src="/theme-previews/_base/a/announcement-three-colors.dc351a0da9b4.js" defer="defer"></script><link href="/theme-previews/_base/a/section-top-bar.6bb43e1b6002.css" rel="stylesheet" type="text/css" media="all">
+<link href="/theme-previews/_base/a/bar-mobile.2c8f388594c8.css" rel="stylesheet" type="text/css" media="all"><style data-mt-reveal="live">
   #shopify-section-top_bar.scroll-trigger {
     --animation-duration: 480ms;
     --animation-delay: 0ms;
   }
-</style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-top_bar');
-    if (!el || el.classList.contains('scroll-trigger') || document.documentElement.classList.contains('shopify-design-mode') || (window.SlTheme && window.SlTheme.designMode)) return;
-    el.classList.add('scroll-trigger', "zoom_in");
-  })();
-</script><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
+</style><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
     #shopify-section-top_bar,
     #shopify-section-top_bar > .section,
     #shopify-section-top_bar > section,
@@ -365,10 +361,10 @@ data-menu-hover="none"
       margin-top: 0 !important;
     }</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.8ca5eca54d18.css">
 <!-- ti-theme:start --><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.6f0d4277a153.css" data-shopify><div
-id="topbar-top_bar" data-tb-width="full_width" data-announcement-three="top_bar" data-pro-three-settings="{&quot;color_scheme&quot;:{&quot;id&quot;:&quot;scheme-tr-violet&quot;,&quot;settings&quot;:{&quot;background&quot;:{&quot;red&quot;:109,&quot;green&quot;:40,&quot;blue&quot;:217,&quot;alpha&quot;:1,&quot;hue&quot;:263,&quot;saturation&quot;:70,&quot;lightness&quot;:50,&quot;rgb&quot;:&quot;109 40 217&quot;,&quot;rgba&quot;:&quot;109 40 217 / 1&quot;,&quot;hex&quot;:&quot;#6d28d9&quot;},&quot;background_gradient&quot;:&quot;&quot;,&quot;text_color&quot;:{&quot;red&quot;:233,&quot;green&quot;:227,&quot;blue&quot;:251,&quot;alpha&quot;:1,&quot;hue&quot;:255,&quot;saturation&quot;:75,&quot;lightness&quot;:94,&quot;rgb&quot;:&quot;233 227 251&quot;,&quot;rgba&quot;:&quot;233 227 251 / 1&quot;,&quot;hex&quot;:&quot;#e9e3fb&quot;},&quot;heading_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;link_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;primary_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;border_color&quot;:{&quot;red&quot;:124,&quot;green&quot;:58,&quot;blue&quot;:237,&quot;alpha&quot;:1,&quot;hue&quot;:262,&quot;saturation&quot;:83,&quot;lightness&quot;:58,&quot;rgb&quot;:&quot;124 58 237&quot;,&quot;rgba&quot;:&quot;124 58 237 / 1&quot;,&quot;hex&quot;:&quot;#7c3aed&quot;},&quot;badge_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;badge_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_primary_background&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_primary_color&quot;:{&quot;red&quot;:27,&quot;green&quot;:11,&quot;blue&quot;:58,&quot;alpha&quot;:1,&quot;hue&quot;:260,&quot;saturation&quot;:68,&quot;lightness&quot;:14,&quot;rgb&quot;:&quot;27 11 58&quot;,&quot;rgba&quot;:&quot;27 11 58 / 1&quot;,&quot;hex&quot;:&quot;#1b0b3a&quot;},&quot;btn_primary_border_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_primary_hover_background&quot;:{&quot;red&quot;:244,&quot;green&quot;:244,&quot;blue&quot;:245,&quot;alpha&quot;:1,&quot;hue&quot;:240,&quot;saturation&quot;:5,&quot;lightness&quot;:96,&quot;rgb&quot;:&quot;244 244 245&quot;,&quot;rgba&quot;:&quot;244 244 245 / 1&quot;,&quot;hex&quot;:&quot;#f4f4f5&quot;},&quot;btn_primary_hover_color&quot;:{&quot;red&quot;:27,&quot;green&quot;:11,&quot;blue&quot;:58,&quot;alpha&quot;:1,&quot;hue&quot;:260,&quot;saturation&quot;:68,&quot;lightness&quot;:14,&quot;rgb&quot;:&quot;27 11 58&quot;,&quot;rgba&quot;:&quot;27 11 58 / 1&quot;,&quot;hex&quot;:&quot;#1b0b3a&quot;},&quot;btn_primary_hover_border_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_secondary_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_secondary_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_secondary_border&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_secondary_hover_background&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_secondary_hover_color&quot;:{&quot;red&quot;:109,&quot;green&quot;:40,&quot;blue&quot;:217,&quot;alpha&quot;:1,&quot;hue&quot;:263,&quot;saturation&quot;:70,&quot;lightness&quot;:50,&quot;rgb&quot;:&quot;109 40 217&quot;,&quot;rgba&quot;:&quot;109 40 217 / 1&quot;,&quot;hex&quot;:&quot;#6d28d9&quot;},&quot;btn_secondary_hover_border_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;input_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;input_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;input_border&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;cart_count_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;cart_count_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;wishlist_count_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;wishlist_count_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;notification_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;notification_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;success_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;warning_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;error_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;sale_badge_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;sale_badge_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;sale_price_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_primary_gradient&quot;:&quot;&quot;,&quot;btn_primary_hover_background_gradient&quot;:&quot;&quot;,&quot;btn_secondary_hover_border&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_outline_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_outline_border_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;button_link_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;button_link_hover_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;}}},&quot;section_width&quot;:&quot;full_width&quot;,&quot;sticky_top&quot;:false,&quot;show_mobile&quot;:true,&quot;text_align&quot;:&quot;center&quot;,&quot;uppercase&quot;:false,&quot;font_size&quot;:13,&quot;font_weight&quot;:&quot;body_weight&quot;,&quot;letter_spacing&quot;:0,&quot;enable_custom_fonts&quot;:false,&quot;font&quot;:{&quot;family&quot;:&quot;Assistant&quot;,&quot;fallback_families&quot;:&quot;sans-serif&quot;,&quot;weight&quot;:&quot;400&quot;,&quot;style&quot;:&quot;normal&quot;,&quot;system&quot;:false,&quot;baseline_ratio&quot;:0.8,&quot;variants&quot;:[],&quot;handle&quot;:&quot;assistant_n4&quot;},&quot;enable_custom_colors&quot;:false,&quot;custom_bg_color&quot;:null,&quot;custom_text_color&quot;:null,&quot;custom_link_color&quot;:null,&quot;custom_arrow_color&quot;:null,&quot;border_position&quot;:&quot;bottom&quot;,&quot;border_width&quot;:0,&quot;border_color&quot;:{&quot;red&quot;:229,&quot;green&quot;:229,&quot;blue&quot;:229,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:90,&quot;rgb&quot;:&quot;229 229 229&quot;,&quot;rgba&quot;:&quot;229 229 229 / 1&quot;,&quot;hex&quot;:&quot;#e5e5e5&quot;},&quot;reveal&quot;:true,&quot;show_arrows&quot;:false,&quot;show_arrows_mobile&quot;:false,&quot;transition_type&quot;:&quot;slide&quot;,&quot;slide_speed&quot;:380,&quot;transition_speed&quot;:700,&quot;change_every&quot;:5,&quot;padding_top&quot;:8,&quot;padding_bottom&quot;:8,&quot;enable_custom_position&quot;:false,&quot;desktop_horizontal_offset&quot;:0,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0,&quot;reset_spacing&quot;:true}"
+id="topbar-top_bar" data-tb-width="full_width" data-announcement-three="top_bar" data-pro-three-settings="{&quot;padding_top&quot;:8,&quot;padding_bottom&quot;:8,&quot;enable_custom_position&quot;:false,&quot;desktop_horizontal_offset&quot;:0,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0,&quot;color_scheme&quot;:{&quot;id&quot;:&quot;scheme-tr-violet&quot;,&quot;settings&quot;:{&quot;background&quot;:{&quot;red&quot;:109,&quot;green&quot;:40,&quot;blue&quot;:217,&quot;alpha&quot;:1,&quot;hue&quot;:263,&quot;saturation&quot;:70,&quot;lightness&quot;:50,&quot;rgb&quot;:&quot;109 40 217&quot;,&quot;rgba&quot;:&quot;109 40 217 / 1&quot;,&quot;hex&quot;:&quot;#6d28d9&quot;},&quot;background_gradient&quot;:&quot;&quot;,&quot;text_color&quot;:{&quot;red&quot;:233,&quot;green&quot;:227,&quot;blue&quot;:251,&quot;alpha&quot;:1,&quot;hue&quot;:255,&quot;saturation&quot;:75,&quot;lightness&quot;:94,&quot;rgb&quot;:&quot;233 227 251&quot;,&quot;rgba&quot;:&quot;233 227 251 / 1&quot;,&quot;hex&quot;:&quot;#e9e3fb&quot;},&quot;heading_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;link_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;primary_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;border_color&quot;:{&quot;red&quot;:124,&quot;green&quot;:58,&quot;blue&quot;:237,&quot;alpha&quot;:1,&quot;hue&quot;:262,&quot;saturation&quot;:83,&quot;lightness&quot;:58,&quot;rgb&quot;:&quot;124 58 237&quot;,&quot;rgba&quot;:&quot;124 58 237 / 1&quot;,&quot;hex&quot;:&quot;#7c3aed&quot;},&quot;badge_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;badge_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_primary_background&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_primary_color&quot;:{&quot;red&quot;:27,&quot;green&quot;:11,&quot;blue&quot;:58,&quot;alpha&quot;:1,&quot;hue&quot;:260,&quot;saturation&quot;:68,&quot;lightness&quot;:14,&quot;rgb&quot;:&quot;27 11 58&quot;,&quot;rgba&quot;:&quot;27 11 58 / 1&quot;,&quot;hex&quot;:&quot;#1b0b3a&quot;},&quot;btn_primary_border_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_primary_hover_background&quot;:{&quot;red&quot;:244,&quot;green&quot;:244,&quot;blue&quot;:245,&quot;alpha&quot;:1,&quot;hue&quot;:240,&quot;saturation&quot;:5,&quot;lightness&quot;:96,&quot;rgb&quot;:&quot;244 244 245&quot;,&quot;rgba&quot;:&quot;244 244 245 / 1&quot;,&quot;hex&quot;:&quot;#f4f4f5&quot;},&quot;btn_primary_hover_color&quot;:{&quot;red&quot;:27,&quot;green&quot;:11,&quot;blue&quot;:58,&quot;alpha&quot;:1,&quot;hue&quot;:260,&quot;saturation&quot;:68,&quot;lightness&quot;:14,&quot;rgb&quot;:&quot;27 11 58&quot;,&quot;rgba&quot;:&quot;27 11 58 / 1&quot;,&quot;hex&quot;:&quot;#1b0b3a&quot;},&quot;btn_primary_hover_border_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_secondary_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_secondary_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_secondary_border&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_secondary_hover_background&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_secondary_hover_color&quot;:{&quot;red&quot;:109,&quot;green&quot;:40,&quot;blue&quot;:217,&quot;alpha&quot;:1,&quot;hue&quot;:263,&quot;saturation&quot;:70,&quot;lightness&quot;:50,&quot;rgb&quot;:&quot;109 40 217&quot;,&quot;rgba&quot;:&quot;109 40 217 / 1&quot;,&quot;hex&quot;:&quot;#6d28d9&quot;},&quot;btn_secondary_hover_border_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;input_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;input_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;input_border&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;cart_count_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;cart_count_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;wishlist_count_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;wishlist_count_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;notification_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;notification_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;success_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;warning_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;error_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;sale_badge_background&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;sale_badge_text&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;sale_price_color&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_primary_gradient&quot;:&quot;&quot;,&quot;btn_primary_hover_background_gradient&quot;:&quot;&quot;,&quot;btn_secondary_hover_border&quot;:{&quot;red&quot;:0,&quot;green&quot;:0,&quot;blue&quot;:0,&quot;alpha&quot;:0,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:0,&quot;rgb&quot;:&quot;0 0 0&quot;,&quot;rgba&quot;:&quot;0 0 0 / 0&quot;,&quot;hex&quot;:&quot;#000000&quot;},&quot;btn_outline_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;btn_outline_border_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;button_link_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;},&quot;button_link_hover_color&quot;:{&quot;red&quot;:255,&quot;green&quot;:255,&quot;blue&quot;:255,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:100,&quot;rgb&quot;:&quot;255 255 255&quot;,&quot;rgba&quot;:&quot;255 255 255 / 1&quot;,&quot;hex&quot;:&quot;#ffffff&quot;}}},&quot;section_width&quot;:&quot;full_width&quot;,&quot;sticky_top&quot;:false,&quot;show_mobile&quot;:true,&quot;bar_style&quot;:&quot;plain&quot;,&quot;style_source&quot;:&quot;theme&quot;,&quot;enable_custom_colors&quot;:false,&quot;custom_bg_color&quot;:null,&quot;custom_text_color&quot;:null,&quot;custom_link_color&quot;:null,&quot;custom_arrow_color&quot;:null,&quot;border_position&quot;:&quot;bottom&quot;,&quot;border_width&quot;:0,&quot;border_color&quot;:{&quot;red&quot;:229,&quot;green&quot;:229,&quot;blue&quot;:229,&quot;alpha&quot;:1,&quot;hue&quot;:0,&quot;saturation&quot;:0,&quot;lightness&quot;:90,&quot;rgb&quot;:&quot;229 229 229&quot;,&quot;rgba&quot;:&quot;229 229 229 / 1&quot;,&quot;hex&quot;:&quot;#e5e5e5&quot;},&quot;text_align&quot;:&quot;center&quot;,&quot;uppercase&quot;:false,&quot;font_size&quot;:13,&quot;font_weight&quot;:&quot;body_weight&quot;,&quot;letter_spacing&quot;:0,&quot;enable_custom_fonts&quot;:false,&quot;font&quot;:{&quot;family&quot;:&quot;Assistant&quot;,&quot;fallback_families&quot;:&quot;sans-serif&quot;,&quot;weight&quot;:&quot;400&quot;,&quot;style&quot;:&quot;normal&quot;,&quot;system&quot;:false,&quot;baseline_ratio&quot;:0.8,&quot;variants&quot;:[],&quot;handle&quot;:&quot;assistant_n4&quot;},&quot;reset_spacing&quot;:true,&quot;reveal&quot;:true,&quot;show_arrows&quot;:false,&quot;show_arrows_mobile&quot;:false,&quot;transition_type&quot;:&quot;slide&quot;,&quot;slide_speed&quot;:380,&quot;transition_speed&quot;:700,&quot;change_every&quot;:5,&quot;mobile_layout&quot;:&quot;compact&quot;}"
 data-sticky-announcement="false"
 data-tb-blocks="text_slider_1:text_slider " data-tb-border="bottom:0" data-tb-pos="false:0"
-class="topbar gradient pt-min pb-min section remove_spacing color-scheme-tr-violet"
+data-bar-look="plain" data-m="compact" class="topbar gradient pt-min pb-min section remove_spacing color-scheme-tr-violet"
 style="--section-pt: 8; --section-pb: 8;--swiper-navigation-color: var(--color-text);--tb-justify: center;--tb-align: center;"
 >
 <div class="full_width">
@@ -394,8 +390,9 @@ data-transition="slide"
 </div>
 </div>
 </div>
-</div><div id="shopify-section-header" class="shopify-section shopify-section-group-header-group section-header has-popup" data-section-id="header" data-section-type="theme-header"><link href="/theme-previews/_base/a/header-section.dd60d09e9528.css" rel="stylesheet" type="text/css" media="all">
-<script src="/theme-previews/_base/a/header-section.529bac1525b9.js" defer="defer"></script><style>
+</div><div id="shopify-section-header" class="shopify-section shopify-section-group-header-group section-header has-popup" data-section-id="header" data-section-type="theme-header"><link href="/theme-previews/_base/a/header-section.30553dd93e20.css" rel="stylesheet" type="text/css" media="all">
+<script src="/theme-previews/_base/a/header-section.529bac1525b9.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/header-menu-fit.e032d0924015.js" defer="defer"></script><style>
   #shopify-section-header {
     --hs-margin-top: 0px;
     --hs-margin-bottom: 0px;
@@ -412,23 +409,7 @@ data-transition="slide"
     --count-bubble-offset-y: 0px;
     --count-bubble-animation: mt-count-pop;
   }
-</style><style data-shopify>#shopify-section-header {
-    --hs-mnav-bg: #0b0b0e;
-    --hs-mnav-heading: #f4f4f5;
-    --hs-mnav-text: #a1a1aa;
-    --hs-hover-fill: #ffffff;
-    --hs-logo-width: 72px;
-    --hs-logo-width-mobile: 60px;
-    --hs-logo-max-height: calc(var(--hs-row1-h, 76px) - 16px);
-    --hs-logo-box-height: var(--hs-row1-h, 76px);
-    --hs-logo-ratio: 1.933;
-  }#shopify-section-header { --hs-menu-gap: 8px; --hs-icon-gap: 10px; --hs-icon-gap-mobile: 6px; --hs-logo-x: 0px; --hs-logo-x-mobile: 0px; }@media (max-width: 1024.98px) {
-    #shopify-section-header {
-      --hs-logo-max-height: calc(var(--hs-row1-h, 64px) - 16px);
-      --hs-logo-box-height: var(--hs-row1-h, 64px);
-      --hs-logo-ratio: 1.933;
-    }
-  }:root { --hs-mnav-title-bg: #242424; --hs-mnav-title-color: #ffffff; }</style><link href="/theme-previews/_base/a/header-layout.9ae06556ab4f.css" rel="stylesheet" type="text/css" media="all">
+</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.e680c1fdc2e4.css" data-shopify><link href="/theme-previews/_base/a/header-layout.2f73fc718084.css" rel="stylesheet" type="text/css" media="all">
 <style>
   #shopify-section-header {
     --header-height-desktop: 76px;
@@ -467,8 +448,7 @@ class="header__normal-logo"
 width="208"
 height="108"
 alt="Loudlib"
-></span>
-</a>
+></span></a>
 </div>
 <div class="header__menu"><button
 type="button"
@@ -476,9 +456,7 @@ data-action="toggle-nav"
 aria-expanded="false"
 aria-label="Menu"
 class="action nav-toggle overlay inline-flex pointer w-44 h-44 hidden-1025 header-color align-center"
-><svg width="22" height="14" viewBox="0 0 22 14" fill="currentColor" aria-hidden="true" focusable="false">
-<path d="M2 8H20C20.2812 8 20.5156 7.90625 20.7031 7.71875C20.9062 7.51562 21.0078 7.27344 21.0078 6.99219C21.0078 6.72656 20.9062 6.5 20.7031 6.3125C20.5156 6.10938 20.2812 6.00781 20 6.00781H2C1.71875 6.00781 1.47656 6.10938 1.27344 6.3125C1.08594 6.5 0.992188 6.72656 0.992188 6.99219C0.992188 7.27344 1.08594 7.51562 1.27344 7.71875C1.47656 7.90625 1.71875 8 2 8ZM2 2H20C20.2812 2 20.5156 1.90625 20.7031 1.71875C20.9062 1.51563 21.0078 1.27344 21.0078 0.992188C21.0078 0.726562 20.9062 0.5 20.7031 0.3125C20.5156 0.109375 20.2812 0.0078125 20 0.0078125H2C1.71875 0.0078125 1.47656 0.109375 1.27344 0.3125C1.08594 0.5 0.992188 0.726562 0.992188 0.992188C0.992188 1.27344 1.08594 1.51563 1.27344 1.71875C1.47656 1.90625 1.71875 2 2 2ZM2 14H20C20.2812 14 20.5156 13.9062 20.7031 13.7188C20.9062 13.5156 21.0078 13.2734 21.0078 12.9922C21.0078 12.7266 20.9062 12.5 20.7031 12.3125C20.5156 12.1094 20.2812 12.0078 20 12.0078H2C1.71875 12.0078 1.47656 12.1094 1.27344 12.3125C1.08594 12.5 0.992188 12.7266 0.992188 12.9922C0.992188 13.2734 1.08594 13.5156 1.27344 13.7188C1.47656 13.9062 1.71875 14 2 14Z" fill="currentColor"/>
-</svg></button>
+><svg width="22" height="22" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" d="M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128ZM40,70H216a6,6,0,0,0,0-12H40a6,6,0,0,0,0,12ZM216,186H40a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12Z"/></svg></button>
 <link href="/theme-previews/_base/a/navigation.56c90dc21834.css" rel="stylesheet" type="text/css" media="all">
 <nav
 class="flex flex-column block-1025 navigation horizontal fixed static-1025 visible-1025 inset-0 down-to-up"
@@ -647,7 +625,7 @@ fill="none"
 class="heading-color"
 style="color: #ffffff !important; --color-heading: #ffffff;"
 >
-<use href="#icon-close" />
+<use href="#icon-close-header" />
 </svg>
 </close-menu>
 <div class="navigation__menu-content navigation__menu-content-mobile word-break">
@@ -826,18 +804,13 @@ United States
 </div></nav></div>
 <div class="header__action flex flex-end align-center">
 <svg class="hs-sprite" hidden aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;display:none">
-<symbol id="icon-wishlist-header">
-<path d="M17.4693 1.46278C16.4831 0.52335 15.178 0 13.8216 0C12.4652 0 11.1601 0.52335 10.1739 1.46278L9.5 2.11096L8.8261 1.46278C7.84238 0.51698 6.53343 -0.00720742 5.17448 0.000442952C3.81807 -0.00598466 2.512 0.518175 1.53069 1.46278C1.04762 1.9183 0.662488 2.46909 0.399178 3.08097C0.135869 3.69285 0 4.35278 0 5.01983C0 5.68687 0.135869 6.3468 0.399178 6.95868C0.662488 7.57057 1.04762 8.12135 1.53069 8.57687L8.96715 15.7858C9.04006 15.8502 9.12189 15.9034 9.21006 15.9439C9.39624 16.0187 9.60376 16.0187 9.78994 15.9439C9.87811 15.9034 9.95994 15.8502 10.0329 15.7858L17.4693 8.57687C17.9524 8.12135 18.3375 7.57057 18.6008 6.95868C18.8641 6.3468 19 5.68687 19 5.01983C19 4.35278 18.8641 3.69285 18.6008 3.08097C18.3375 2.46909 17.9524 1.9183 17.4693 1.46278ZM17.4693 5.00402C17.4715 5.47163 17.3796 5.93483 17.1991 6.36555C17.0186 6.79627 16.7533 7.18553 16.4193 7.50976L9.5 14.2286L2.58856 7.50976C2.24936 7.18822 1.97903 6.80001 1.79425 6.36906C1.60946 5.93811 1.51413 5.47355 1.51413 5.00402C1.51413 4.53448 1.60946 4.06992 1.79425 3.63897C1.97903 3.20802 2.24936 2.81981 2.58856 2.49828C3.28454 1.82749 4.21191 1.45613 5.17448 1.46278C6.14183 1.45534 7.07438 1.82652 7.77606 2.49828L8.96715 3.66025C9.04006 3.72459 9.12189 3.77785 9.21006 3.81834C9.39624 3.89313 9.60376 3.89313 9.78994 3.81834C9.87811 3.77785 9.95994 3.72459 10.0329 3.66025L11.2318 2.49828C11.9277 1.82749 12.8551 1.45613 13.8177 1.46278C14.785 1.45534 15.7176 1.82652 16.4193 2.49828C16.7562 2.82115 17.0244 3.20981 17.2076 3.64059C17.3908 4.07137 17.4852 4.53526 17.485 5.00402H17.4693Z" fill="currentColor"/>
-</symbol>
+<symbol id="icon-wishlist-header" viewBox="0 0 256 256"><path fill="currentColor" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" d="M178,42c-21,0-39.26,9.47-50,25.34C117.26,51.47,99,42,78,42a60.07,60.07,0,0,0-60,60c0,29.2,18.2,59.59,54.1,90.31a334.68,334.68,0,0,0,53.06,37,6,6,0,0,0,5.68,0,334.68,334.68,0,0,0,53.06-37C219.8,161.59,238,131.2,238,102A60.07,60.07,0,0,0,178,42ZM128,217.11C111.59,207.64,30,157.72,30,102A48.05,48.05,0,0,1,78,54c20.28,0,37.31,10.83,44.45,28.27a6,6,0,0,0,11.1,0C140.69,64.83,157.72,54,178,54a48.05,48.05,0,0,1,48,48C226,157.72,144.41,207.64,128,217.11Z"/></symbol>
 <symbol id="icon-recently-view">
 <path d="M16.99 8.495C16.99 7.91538 16.9357 7.34784 16.827 6.79238C16.7062 6.23691 16.5372 5.7056 16.3198 5.19843C16.1145 4.69127 15.8549 4.20826 15.541 3.74939C15.2391 3.29053 14.8949 2.86789 14.5085 2.48148C14.1221 2.10715 13.6995 1.763 13.2406 1.44904C12.7938 1.14716 12.3168 0.887537 11.8097 0.670181C11.3025 0.452825 10.7712 0.289808 10.2157 0.18113C9.66027 0.0603767 9.08669 0 8.495 0C7.90331 0 7.32973 0.0603767 6.77426 0.18113C6.2188 0.289808 5.68748 0.452825 5.18032 0.670181C4.67316 0.887537 4.19618 1.14716 3.74939 1.44904C3.29053 1.763 2.86789 2.10715 2.48148 2.48148C2.09507 2.86789 1.75092 3.29053 1.44904 3.74939C1.13508 4.20826 0.869424 4.69127 0.652068 5.19843C0.446787 5.7056 0.28377 6.23691 0.163017 6.79238C0.054339 7.34784 0 7.91538 0 8.495C0 9.08669 0.054339 9.66027 0.163017 10.2157C0.28377 10.7712 0.446787 11.3025 0.652068 11.8097C0.869424 12.3168 1.13508 12.7999 1.44904 13.2587C1.75092 13.7055 2.09507 14.1221 2.48148 14.5085C2.86789 14.8949 3.29053 15.2391 3.74939 15.541C4.19618 15.8549 4.67316 16.1206 5.18032 16.3379C5.68748 16.5553 6.2188 16.7183 6.77426 16.827C7.32973 16.9477 7.90331 17.0081 8.495 17.0081C9.08669 17.0081 9.66027 16.9477 10.2157 16.827C10.7712 16.7183 11.3025 16.5553 11.8097 16.3379C12.3168 16.1206 12.7938 15.8549 13.2406 15.541C13.6995 15.2391 14.1221 14.8949 14.5085 14.5085C14.8949 14.1221 15.2391 13.7055 15.541 13.2587C15.8549 12.7999 16.1145 12.3168 16.3198 11.8097C16.5372 11.3025 16.7062 10.7712 16.827 10.2157C16.9357 9.66027 16.99 9.08669 16.99 8.495ZM15.4504 8.495C15.4504 9.46103 15.2693 10.3667 14.907 11.212C14.5447 12.0572 14.0497 12.7938 13.4217 13.4217C12.7817 14.0497 12.0391 14.5447 11.1938 14.907C10.3606 15.2693 9.46103 15.4504 8.495 15.4504C7.52897 15.4504 6.62332 15.2693 5.77805 14.907C4.94485 14.5447 4.20826 14.0497 3.56826 13.4217C2.94034 12.7938 2.44526 12.0572 2.083 11.212C1.72074 10.3667 1.53961 9.46103 1.53961 8.495C1.53961 7.54105 1.72074 6.64144 2.083 5.79616C2.44526 4.95089 2.94034 4.21429 3.56826 3.58638C4.20826 2.95846 4.94485 2.46337 5.77805 2.10111C6.62332 1.72677 7.52897 1.53961 8.495 1.53961C9.46103 1.53961 10.3606 1.72677 11.1938 2.10111C12.0391 2.46337 12.7817 2.95846 13.4217 3.58638C14.0497 4.21429 14.5447 4.95089 14.907 5.79616C15.2693 6.64144 15.4504 7.54105 15.4504 8.495ZM7.71614 3.85807V8.495C7.71614 8.65198 7.75237 8.79085 7.82482 8.9116C7.90935 9.03235 8.01802 9.12292 8.15085 9.1833L11.2482 10.741C11.4293 10.8376 11.6225 10.8557 11.8278 10.7954C12.0331 10.7229 12.184 10.5901 12.2806 10.3969C12.3772 10.2037 12.3893 10.0044 12.3168 9.79914C12.2565 9.59386 12.1297 9.44291 11.9365 9.34631L9.27386 8.02406V3.85807C9.27386 3.65279 9.19537 3.4777 9.03839 3.33279C8.89349 3.17581 8.71236 3.09732 8.495 3.09732C8.27764 3.09732 8.09048 3.17581 7.9335 3.33279C7.78859 3.4777 7.71614 3.65279 7.71614 3.85807Z"/>
 </symbol>
-<symbol id="icon-search">
-<path fill="currentColor" d="M11.2 11.04c-.094 0-.094 0 0 0l-.094.095c-.47.467-1.035.842-1.788 1.122-.66.281-1.412.375-2.165.375-.753 0-1.506-.188-2.165-.468A5.52 5.52 0 0 1 3.2 10.947 5.993 5.993 0 0 1 1.976 9.17C1.694 8.608 1.6 7.953 1.6 7.205c0-.749.188-1.497.47-2.152.283-.749.66-1.31 1.13-1.872.565-.468 1.13-.842 1.788-1.123.66-.28 1.412-.467 2.165-.467.753 0 1.506.187 2.165.467.658.281 1.317.655 1.788 1.217.47.468.847 1.123 1.223 1.778.283.655.471 1.31.471 2.152 0 .748-.188 1.497-.47 2.152a8.78 8.78 0 0 1-1.13 1.684Zm4.518 3.463-2.918-2.9c.47-.656.847-1.31 1.13-2.06.282-.748.376-1.59.376-2.432 0-1.03-.188-1.965-.565-2.807-.376-.842-.847-1.59-1.506-2.246-.659-.654-1.412-1.122-2.259-1.497C9.13.187 8.188 0 7.153 0 6.212 0 5.27.187 4.329.561c-.847.375-1.6.843-2.258 1.497-.66.655-1.13 1.404-1.506 2.34C.188 5.24 0 6.175 0 7.205c0 .935.188 1.871.565 2.807.376.842.94 1.59 1.6 2.245.659.655 1.411 1.123 2.259 1.591.847.28 1.788.468 2.729.468.847 0 1.694-.094 2.447-.375.753-.28 1.506-.655 2.07-1.122l2.918 2.9c.189.187.377.281.565.281.188 0 .376-.094.565-.28.188-.188.282-.375.282-.562 0-.28-.094-.468-.282-.655Z"/>
-</symbol>
-<symbol id="icon-account">
-<path fill="currentColor" d="M15.899 14.84a9.143 9.143 0 0 0-3.35-3.292 9.203 9.203 0 0 0-9.101 0 9.143 9.143 0 0 0-3.35 3.293.773.773 0 0 0 .067.855c.064.08.145.146.238.193a.784.784 0 0 0 .39.101.737.737 0 0 0 .671-.373 7.57 7.57 0 0 1 2.774-2.727 7.619 7.619 0 0 1 7.537 0 7.57 7.57 0 0 1 2.773 2.727.78.78 0 0 0 1.062.28.716.716 0 0 0 .36-.458.772.772 0 0 0-.071-.598ZM8 9.6a4.777 4.777 0 0 0 3.363-1.387A4.866 4.866 0 0 0 12.8 4.844a4.867 4.867 0 0 0-1.406-3.425A4.778 4.778 0 0 0 8 0C6.727 0 5.506.51 4.606 1.419A4.867 4.867 0 0 0 3.2 4.844a4.866 4.866 0 0 0 1.436 3.369A4.777 4.777 0 0 0 8 9.6ZM4.8 4.844c0-.856.337-1.678.937-2.283A3.185 3.185 0 0 1 8 1.615c.848 0 1.662.34 2.262.946a3.245 3.245 0 0 1 0 4.567c-.6.606-1.414.946-2.262.946-.849 0-1.663-.34-2.263-.946A3.245 3.245 0 0 1 4.8 4.844Z"/>
-</symbol>
+<symbol id="icon-search" viewBox="0 0 256 256"><path fill="currentColor" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" d="M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z"/></symbol>
+<symbol id="icon-account" viewBox="0 0 256 256"><path fill="currentColor" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" d="M229.19,213c-15.81-27.32-40.63-46.49-69.47-54.62a70,70,0,1,0-63.44,0C67.44,166.5,42.62,185.67,26.81,213a6,6,0,1,0,10.38,6C56.4,185.81,90.34,166,128,166s71.6,19.81,90.81,53a6,6,0,1,0,10.38-6ZM70,96a58,58,0,1,1,58,58A58.07,58.07,0,0,1,70,96Z"/></symbol>
+<symbol id="icon-close-header" viewBox="0 0 256 256"><path fill="currentColor" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></symbol>
 <symbol id="icon-bag">
 <path d="M12.7518 2.91374L11.6276 1.44835H3.37237L2.24824 2.91374H12.7518ZM14.8419 3.18637V3.20341C14.8419 3.20341 14.8478 3.20341 14.8595 3.20341C14.8946 3.27157 14.9239 3.33972 14.9473 3.40788C14.9824 3.47604 15 3.54988 15 3.62939V13.819C15 14.1143 14.9356 14.3983 14.8068 14.6709C14.6897 14.9322 14.5316 15.1594 14.3326 15.3525C14.1335 15.557 13.8934 15.716 13.6124 15.8296C13.3431 15.9432 13.0562 16 12.7518 16H2.24824C1.94379 16 1.65105 15.9375 1.37002 15.8126C1.1007 15.699 0.866511 15.5456 0.667447 15.3525C0.456674 15.1594 0.29274 14.9322 0.175644 14.6709C0.058548 14.3983 0 14.1143 0 13.819V3.62939C0 3.58395 0.0058548 3.53852 0.0175644 3.49308C0.029274 3.43628 0.0468384 3.37948 0.0702576 3.32268C0.0819672 3.29996 0.0936768 3.27725 0.105386 3.25453C0.128806 3.23181 0.14637 3.20909 0.15808 3.18637L2.40632 0.28967C2.47658 0.198793 2.5644 0.130635 2.66979 0.085197C2.77518 0.028399 2.88642 0 3.00351 0H11.9965C12.1136 0 12.2248 0.028399 12.3302 0.085197C12.4356 0.130635 12.5234 0.198793 12.5937 0.28967L14.8419 3.18637ZM1.51054 4.36209V13.819C1.51054 13.9098 1.5281 14.0007 1.56323 14.0916C1.59836 14.1825 1.65105 14.262 1.72131 14.3301C1.79157 14.3983 1.87354 14.4494 1.96721 14.4835C2.06089 14.5176 2.15457 14.5346 2.24824 14.5346H12.7518C12.8571 14.5346 12.9508 14.5176 13.0328 14.4835C13.1265 14.4494 13.2084 14.3983 13.2787 14.3301C13.3489 14.262 13.4016 14.1825 13.4368 14.0916C13.4719 14.0007 13.4895 13.9098 13.4895 13.819V4.36209H1.51054ZM9.74824 6.54313C9.74824 6.33866 9.8185 6.16826 9.95902 6.03195C10.1112 5.88427 10.2927 5.81044 10.5035 5.81044C10.7026 5.81044 10.8724 5.88427 11.0129 6.03195C11.1651 6.16826 11.2412 6.33866 11.2412 6.54313C11.2412 7.04295 11.1417 7.51438 10.9426 7.9574C10.7553 8.40043 10.4918 8.78665 10.1522 9.11608C9.81265 9.44551 9.41452 9.70678 8.95785 9.89989C8.50117 10.0816 8.01522 10.1725 7.5 10.1725C6.98478 10.1725 6.49883 10.0816 6.04215 9.89989C5.58548 9.70678 5.18735 9.44551 4.84777 9.11608C4.5082 8.78665 4.23888 8.40043 4.03981 7.9574C3.85246 7.51438 3.75878 7.04295 3.75878 6.54313C3.75878 6.33866 3.82904 6.16826 3.96956 6.03195C4.12178 5.88427 4.29742 5.81044 4.49649 5.81044C4.70726 5.81044 4.8829 5.88427 5.02342 6.03195C5.17564 6.16826 5.25176 6.33866 5.25176 6.54313C5.25176 6.84984 5.3103 7.13383 5.4274 7.3951C5.5445 7.65637 5.70843 7.88356 5.9192 8.07668C6.11827 8.28115 6.35246 8.44018 6.62178 8.55378C6.8911 8.66738 7.18384 8.72417 7.5 8.72417C7.81616 8.72417 8.1089 8.66738 8.37822 8.55378C8.64754 8.44018 8.88173 8.28115 9.0808 8.07668C9.29157 7.88356 9.4555 7.65637 9.5726 7.3951C9.6897 7.13383 9.74824 6.84984 9.74824 6.54313Z" fill="currentColor"/>
 </symbol>
@@ -940,7 +913,7 @@ aria-label="Español"
 <button
 class="btn-reset top-search-toggle header-icon header-color w-44 h-44 inline-flex content-center header-color overlay pointer transition"
 aria-label="Search"
-><svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor">
+><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
 <use href="#icon-search" />
 </svg></button>
 </div></div>
@@ -950,7 +923,7 @@ aria-label="Search"
 href="/theme-previews/sample-packs/account/login.html"
 aria-label="Account"
 class="btn-reset pointer header-icon transition header-color w-44 h-44 inline-flex content-center header__icon-account header-color lh-1"
-><svg width="16" height="16" fill="none">
+><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
 <use href="#icon-account" />
 </svg></a></div>
 <div class="minicart">
@@ -962,13 +935,10 @@ class="header__minicart  "
 <a
 id="cart-icon-bubble"
 href="/theme-previews/sample-packs/cart.html"
-arial-label="Cart"
+aria-label="Cart"
 class="no-underline minicart__action header-icon header-color w-44 h-44 inline-flex content-center  overlayminicart"
 ><h-count class="relative lh-1 fs-0">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<path d="M5 8.5h14l-1.1 10.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8L5 8.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M8.5 11V7.5a3.5 3.5 0 1 1 7 0V11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-</svg>
+<svg width="20" height="20" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round" d="M234.47,70.73A14.09,14.09,0,0,0,223.92,66H174V64a46,46,0,0,0-92,0v2H32.08a14,14,0,0,0-14,15.64l14.25,120a14.06,14.06,0,0,0,14,12.36H209.67a14.06,14.06,0,0,0,14-12.36l14.25-120A14,14,0,0,0,234.47,70.73ZM94,64a34,34,0,0,1,68,0v2H94ZM211.73,200.23a2,2,0,0,1-2.06,1.77H46.33a2,2,0,0,1-2.06-1.77L30,80.23a1.92,1.92,0,0,1,.49-1.53,2.07,2.07,0,0,1,1.58-.7H82v26a6,6,0,0,0,12,0V78h68v26a6,6,0,0,0,12,0V78h49.92a2.07,2.07,0,0,1,1.58.7,1.92,1.92,0,0,1,.49,1.53Z"/></svg>
 <span class="absolute lh-1 cart-count h-count inline-flex align-center justify-content-center rounded-50 overflow-hidden fs-10">0
 <span class="visually-hidden">0 items</span>
 </span>
@@ -981,9 +951,9 @@ class="no-underline minicart__action header-icon header-color w-44 h-44 inline-f
 </header-inner>
 </div>
 </div></header><script src="/theme-previews/sample-packs/a/i.fbf11b007354.js"></script>
-<link href="/theme-previews/_base/a/header-sticky.32aa86be887a.css" rel="stylesheet" type="text/css" media="all">
-<script src="/theme-previews/sample-packs/a/i.0d2c887db8f1.js"></script><script src="/theme-previews/_base/a/header-sticky-extras.08c1323ecff8.js" defer="defer"></script></div><script>(function(){var l=document.querySelectorAll('.shopify-section-group-header-group');for(var i=0;i < l.length && i < 6;i++)l[i].setAttribute('data-mt-hold',String(i))})();</script><script src="/theme-previews/sample-packs/a/i.0235c8b1fe44.js"></script>
-<main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1"><div data-size-chart-data data-product="00000000-0000-4000-8000-000000000010" hidden></div><div id="shopify-section-breadcrumb" class="shopify-section s-tt s-breadcrumb" data-section-id="breadcrumb" data-section-type="breadcrumb"><style>
+<link href="/theme-previews/_base/a/header-sticky.4627e697880e.css" rel="stylesheet" type="text/css" media="all">
+<script src="/theme-previews/sample-packs/a/i.dc27963abe80.js"></script><script src="/theme-previews/_base/a/header-sticky-extras.08c1323ecff8.js" defer="defer"></script></div><script src="/theme-previews/sample-packs/a/i.0235c8b1fe44.js"></script>
+<main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1"><div data-size-chart-data data-product="00000000-0000-4000-8000-000000000010" hidden></div><div id="shopify-section-breadcrumb" class="shopify-section s-tt s-breadcrumb sx-breadcrumb" data-section-id="breadcrumb" data-section-type="breadcrumb"><style>
   :where(html:not([data-font-priority='off'])) #shopify-section-breadcrumb :where(.subheading, .sub-heading, [class*='__subheading']) {
     font-weight: var(--subheading-weight, 500);
   }
@@ -1003,18 +973,13 @@ class="no-underline minicart__action header-icon header-color w-44 h-44 inline-f
     }</style><style>
     #shopify-section-breadcrumb { margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
     #shopify-section-breadcrumb + .shopify-section { margin-top: 0 !important; }
-  </style><style>
+  </style><link href="/theme-previews/_base/a/section-breadcrumb-2.4d5336f9574f.css" rel="stylesheet" type="text/css" media="all">
+<style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-breadcrumb {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-breadcrumb) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
-</style><style>
-  #shopify-section-breadcrumb { isolation: isolate; position: relative; z-index: 6; overflow: visible; }
+  
+  
 </style><link href="/theme-previews/_base/a/section-breadcrumb.576539730cf0.css" rel="stylesheet" type="text/css" media="all">
-<link rel="stylesheet" href="/theme-previews/sample-packs/a/i.998d59438f56.css"><nav
+<link rel="stylesheet" href="/theme-previews/sample-packs/a/i.c75b99cdeb5e.css"><nav
 class="bc color-default gradient"
 aria-label="Home"
 data-lcp="breadcrumb"
@@ -1051,7 +1016,7 @@ style="--bc-link: color-mix(in srgb, var(--color-text) 72%, transparent); --bc-c
   }
 </style>
 <link rel="stylesheet" href="/theme-previews/sample-packs/a/i.52c1725a5810.css" data-mp-sticky>
-<script src="/theme-previews/sample-packs/a/i.48df8cb51523.js"></script><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
+<script src="/theme-previews/_base/a/main-product-sticky.d0d8e95dae32.js" defer="defer" data-sid="main" data-sticky="true"></script><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
     #shopify-section-main,
     #shopify-section-main > .section,
     #shopify-section-main > section,
@@ -1079,9 +1044,9 @@ style="--bc-link: color-mix(in srgb, var(--color-text) 72%, transparent); --bc-c
         #shopify-section-main .full_width {
           max-width: var(--fluid-container-width, 1500px) !important;
           padding-inline: 1.5rem !important;
-        }}</style><link href="/theme-previews/_base/a/main-product.52153be4f17d.css" rel="stylesheet" type="text/css" media="all">
+        }}</style><link href="/theme-previews/_base/a/main-product.e62d270a1f1d.css" rel="stylesheet" type="text/css" media="all">
 <link href="/theme-previews/_base/a/product-page-ui.731e72eb9b03.css" rel="stylesheet" type="text/css" media="all">
-<script src="/theme-previews/_base/a/product-page-ui.e34430f60fd0.js" defer="defer"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.4bb9b3cb43c2.css"><style data-mp-own="main">
+<script src="/theme-previews/_base/a/product-page-ui.5b58613c6237.js" defer="defer"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.4bb9b3cb43c2.css"><style data-mp-own="main">
     #MainProduct-main sticky-add-cart .product-item__media--ratio { border-radius: 8px !important; }
     sticky-add-cart[data-section-id="main"] {
       --sticky-pad-y: 12px;
@@ -1190,47 +1155,46 @@ data-pane-container
 </media-gallery>
 </div>
 <motion-element  class="product-detail__information col-md-remaining w-full  opacity-0 " data-motion="fade-up-sm">
-<div class="sticky top-30"><div class="pib-own" data-pib-block="specs_1" data-pib-type="specs_badge" style="display: contents"><style>
+<div class="sticky top-30"><div class="pib-own" data-pib-block="specs_1" data-pib-type="specs_badge" style="display: contents"><link href="/theme-previews/_base/a/specs-badge.457a96c6b7b1.css" rel="stylesheet" type="text/css" media="all">
+<style>
   #specs-badge-specs_1 {
-    padding-top: 0px;
-    padding-bottom: 10px;
-    text-align: left;
-  }
-  #specs-badge-specs_1 .specs-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 12px;
-    border-radius: 100px;
-    border: 1px solid rgba(124, 58, 237, 0.4);
-    background: rgba(124, 58, 237, 0.14);
-    color: #c4b5fd;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.3;
-    white-space: nowrap;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  @media (max-width: 749px) {
-    #specs-badge-specs_1 .specs-badge {
-      font-size: 12px;
-    }
+    --sb-pt: 0px;
+    --sb-pb: 10px;
+    --sb-px: 12px;
+    --sb-py: 6px;
+    --sb-radius: 100px;
+    --sb-bw: 1px;
+    --sb-fs: 12px;
+    --sb-fs-m: 12px;
+    --sb-fw: 600;
   }
 </style>
-<div id="specs-badge-specs_1" class="specs-badge-block" data-block-id="specs_1">
-<span class="specs-badge">Instant download · WAV · Royalty free</span>
-</div>
+<div id="specs-badge-specs_1" class="specs-badge-block sb--soft sb-align--left" data-block-id="specs_1"><span class="specs-badge"><span class="specs-badge__icon" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+</span><span class="specs-badge__text">Instant download · WAV · Royalty free</span>
+</span></div>
 </div><div class="pib-own" data-pib-block="pp23_rating" data-pib-type="product_reviews" style="display: contents"><div
 class="review_sold rs rs--stars"
 id="review-sold-pp23_rating"
 data-block-id="pp23_rating"
 style="--rs-size-m:max(calc(14px * var(--sl-text-scale, 1)), calc(var(--body-font-size,16px) * .94)); --rs-size-d:max(calc(14px * var(--sl-text-scale, 1)), calc(var(--body-font-size,16px) * .94)); --rs-pt: 0px; --rs-pb: 10px;"
-><span class="product-reviews rs__rating"><span class="rs__stars" style="--rs-fill: 98%;" aria-hidden="true"><span class="rs__stars-on">★★★★★</span>★★★★★</span><span class="visually-hidden">4.9 / 5,</span>
+><a class="rs__link" href="#product-reviews" data-rs-reviews-link><span class="product-reviews rs__rating"><span class="rs__stars" style="--rs-fill: 98%;" aria-hidden="true"><span class="rs__stars-on">★★★★★</span>★★★★★</span><span class="visually-hidden">4.9 / 5,</span>
 <span class="rs__value" aria-hidden="true">4.9</span>
 <span class="rs__sep" aria-hidden="true"></span>
 <span class="rs__count">14 reviews</span>
-</span></div><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.b4f34e9faa6e.css"></div><div class="pib-own" data-pib-block="title_1" data-pib-type="title" style="display: contents">
+</span></a></div><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.f2fff12b5bac.css"><script>
+  (() => {
+    if (window.MateriaReviewsLink) return; window.MateriaReviewsLink = true;
+    // The stars jump to the reviews on the page: a reviews app's widget, the theme's reviews section, or #reviews.
+    const sel = '#product-reviews, #judgeme_product_reviews, .jdgm-review-widget, #shopify-product-reviews, .okeReviews-reviewsWidget, [data-oke-widget], #looxReviews, .yotpo-main-widget, .stamped-main-widget, [id*="reviews" i].shopify-section, [id*="review" i][id^="shopify-section"], #reviews';
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-rs-reviews-link]'); if (!a) return;
+      const t = document.querySelector(sel); if (!t) { e.preventDefault(); return; }
+      e.preventDefault();
+      t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  })();
+</script></div><div class="pib-own" data-pib-block="title_1" data-pib-type="title" style="display: contents">
 <motion-element
 data-motion="fade-up"
 data-motion-delay="50"
@@ -1287,22 +1251,7 @@ style="--mp-price-floor-m: calc(18px * var(--sl-text-scale, 1)); --mp-price-floo
   align-self: center;
 }
 </style>
-<script>
-(function() {
-  var move = function() {
-    var badge = document.querySelector('#shopify-section-main .product-detail__information .sale_badge[data-block-id="badges_1"]');
-    var priceWrap = document.querySelector('#shopify-section-main .product-detail__information #price-main');
-    if (!badge || !priceWrap) return;
-    if (priceWrap.contains(badge)) return;
-    priceWrap.classList.add('has-inline-badge');
-    priceWrap.appendChild(badge);
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', move);
-  else move();
-  document.addEventListener('variant:change', move);
-  var n = 0; var i = setInterval(function(){ move(); if (++n >= 20) clearInterval(i); }, 150);
-})();
-</script><div
+<script src="/theme-previews/_base/a/product-badge-inline.6e3ba2afc2d6.js" defer="defer" data-sid="main" data-bid="badges_1"></script><div
 class="sale_badge sale_badge--next-to-price"
 data-block-id="badges_1"
 data-block-id="badges_1"
@@ -1338,7 +1287,7 @@ data-block-id="pp23_sold"
 data-live-sold-source="product" data-sold-window="24h" data-product-counter-id="00000000-0000-4000-8000-000000000010" data-product-counter-url="/products/serum-presets-vol-1"
 style="--rs-size-m:max(calc(14px * var(--sl-text-scale, 1)), calc(var(--body-font-size,16px) * .94)); --rs-size-d:max(calc(14px * var(--sl-text-scale, 1)), calc(var(--body-font-size,16px) * .94)); --rs-pt: 2px; --rs-pb: 16px;"
 ><span class="product-sold rs__sold"><span class="product-sold__dot rs__dot" aria-hidden="true"></span><span data-verified-sold-count>3 sold in the last 24 hours</span>
-</span></div><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.b4f34e9faa6e.css"></div><div class="pib-own" data-pib-block="short_1" data-pib-type="short_description" style="display: contents"><div
+</span></div><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.f2fff12b5bac.css"></div><div class="pib-own" data-pib-block="short_1" data-pib-type="short_description" style="display: contents"><div
 data-block-id="short_1"
 class="product_detail-des rte mb-22"
 data-product-short-description
@@ -1499,20 +1448,8 @@ style="--btn-padding-x: 2.5rem;"
 <use href="#icon-load"></use>
 </svg>
 </button>
-</div></div><script src="/theme-previews/_base/a/product-offers.21c9720fafa2.js" defer="defer"></script>
-<div class="btn-checkout-dynamic w-full">
-<div class="shopify-payment-button" data-shopify="payment-button">
-<button
-type="submit"
-name="checkout"
-value="1"
-formnovalidate
-class="shopify-payment-button__button shopify-payment-button__button--unbranded"
-data-storelib-buy-now
-data-sl-button data-button-role="secondary" data-theme-button="secondary"
-><span class="btn-label" data-btn-label>Buy it Now</span>
-</button>
-</div>
+</div></div><div class="btn-checkout-dynamic btn-checkout-express w-full">
+<style data-storelib-payment-button>:where(.shopify-payment-button){display:block;width:100%;flex:1 1 100%;grid-column:1/-1}:where(.shopify-payment-button__button){display:block;width:100%;box-sizing:border-box;cursor:pointer;line-height:1;text-align:center;border-radius:4px}:where(.shopify-payment-button__button--unbranded){padding:1em 2em;font-weight:500}</style><div class="shopify-payment-button" data-shopify="payment-button"><button type="submit" name="checkout" value="1" formnovalidate class="shopify-payment-button__button shopify-payment-button__button--unbranded" data-storelib-buy-now>Buy it now</button></div>
 </div></div></form></product-form>
 </div>
 </div>
@@ -1683,8 +1620,7 @@ data-color-trigger="Color,Colour,Cor"
 data-desktop-layout="thumbnail_bottom"
 data-mobile-layout="show_thumbnails"
 data-zoom="open_lightbox"
->
-<motion-element
+><motion-element
 class="product-item__wrapper block  hover_zoom flex gap-custom align-center "
 data-motion="fade-up-lg"
 hold
@@ -1843,32 +1779,7 @@ style="--btn-padding-x: 2.5rem;"
   {"00000000-0000-4000-8000-001000000001": { "id": "", "src": "" },"00000000-0000-4000-8000-001000000002": { "id": "", "src": "" }}
 </script><script type="application/json" class="productVariantsQty">
       [{ "id": "00000000-0000-4000-8000-001000000001", "option": "ZIP", "qty": 11, "available": true, "mamagement": "", "incoming": false, "incoming_date": "" },{ "id": "00000000-0000-4000-8000-001000000002", "option": "RAR", "qty": 11, "available": true, "mamagement": "", "incoming": false, "incoming_date": "" }]
-    </script><script>
-    document.addEventListener('DOMContentLoaded', function () {
-      function isIE() {
-        const ua = window.navigator.userAgent;
-        const msie = ua.indexOf('MSIE ');
-        const trident = ua.indexOf('Trident/');
-
-        return msie > 0 || trident > 0;
-      }
-
-      if (!isIE()) return;
-      const hiddenInput = document.querySelector('#sticky-addcart-form-main input[name="id"]');
-      const noScriptInputWrapper = document.createElement('div');
-      const variantSwitcher =
-        document.querySelector('variant-radios[data-section="main"]') ||
-        document.querySelector('variant-selects[data-section="main"]');
-      noScriptInputWrapper.innerHTML = document.querySelector(
-        '.product-form__noscript-wrapper-main mt-15 d-block'
-      ).textContent;
-      variantSwitcher.outerHTML = noScriptInputWrapper.outerHTML;
-
-      document.querySelector('#Variants-main').addEventListener('change', function (event) {
-        hiddenInput.value = event.currentTarget.value;
-      });
-    });
-  </script>
+    </script>
 </div>
 </div>
 </section><section id="shopify-section-hear" class="shopify-section section" data-section-id="hear" data-section-type="samples-audio-tracks"><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.281cb4ec6f58.css">
@@ -2044,19 +1955,12 @@ style="--btn-padding-x: 2.5rem;"
   :where(html:not([data-font-priority='off'])) #shopify-section-licence :where(.subheading, .sub-heading, [class*='__subheading']) {
     font-weight: var(--subheading-weight, 500);
   }
-</style><style>
+</style><style data-mt-reveal>
   #shopify-section-licence.scroll-trigger {
     --animation-duration: 480ms;
     --animation-delay: 0ms;
   }
-</style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-licence');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', "zoom_in");
-  })();
-</script><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
+</style><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
     #shopify-section-licence,
     #shopify-section-licence > .section,
     #shopify-section-licence > section,
@@ -2114,19 +2018,12 @@ style="--btn-padding-x: 2.5rem;"
   :where(html:not([data-font-priority='off'])) #shopify-section-faq :where(.subheading, .sub-heading, [class*='__subheading']) {
     font-weight: var(--subheading-weight, 500);
   }
-</style><style>
+</style><style data-mt-reveal>
   #shopify-section-faq.scroll-trigger {
     --animation-duration: 480ms;
     --animation-delay: 0ms;
   }
-</style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-faq');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', "zoom_in");
-  })();
-</script><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
+</style><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
     #shopify-section-faq,
     #shopify-section-faq > .section,
     #shopify-section-faq > section,
@@ -2139,7 +2036,7 @@ style="--btn-padding-x: 2.5rem;"
     #shopify-section-faq + section,
     .shopify-section + #shopify-section-faq {
       margin-top: 0 !important;
-    }</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.7d6c24a3ebf0.css"><section class="fqt color-default gradient" id="fqt-faq" data-faq-root="faq-tabs" data-faq-section="faq"  data-fqt-width="full_width" data-fqt-show="all" style="--fqt-bg:var(--color-background);--fqt-pt-m:56px;--fqt-pb-m:56px;--fqt-pt-d:88px;--fqt-pb-d:88px;--fqt-w-m:560px;--fqt-w-t:800px;--fqt-w-d:920px;--fqt-align:center;--fqt-flex:center;--fqt-hgap-m:12px;--fqt-hgap-d:16px;--fqt-gap-tabs-m:24px;--fqt-gap-tabs-d:32px;--fqt-gap-list:32px;--fqt-track:var(--color-background);--fqt-shadow:0 4px 16px -8px rgba(15, 23, 42, .08);--fqt-active-bg:var(--btn-primary-bg-color);--fqt-active:var(--btn-primary-color);--fqt-inactive:var(--color-text);--fqt-tab-w:600;--fqt-tab-s:15px;--fqt-divider:var(--color-border);--fqt-py:22px;--fqt-plus:var(--color-heading);--fqt-q-color:var(--color-heading);--fqt-q-w:700;--fqt-q-s:17px;--fqt-a-color:var(--color-text);--fqt-a-s:15px;">
+    }</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.fe6dd5570bae.css"><section class="fqt color-default gradient" id="fqt-faq" data-faq-root="faq-tabs" data-faq-section="faq"  data-fqt-width="full_width" data-fqt-show="all" style="--fqt-bg:var(--color-background);--fqt-pt-m:56px;--fqt-pb-m:56px;--fqt-pt-d:88px;--fqt-pb-d:88px;--fqt-w-m:560px;--fqt-w-t:800px;--fqt-w-d:920px;--fqt-align:center;--fqt-flex:center;--fqt-hgap-m:12px;--fqt-hgap-d:16px;--fqt-gap-tabs-m:24px;--fqt-gap-tabs-d:32px;--fqt-gap-list:32px;--fqt-track:var(--color-background);--fqt-shadow:0 4px 16px -8px rgba(15, 23, 42, .08);--fqt-active-bg:var(--btn-primary-bg-color);--fqt-active:var(--btn-primary-color);--fqt-inactive:var(--color-text);--fqt-tab-w:600;--fqt-tab-s:15px;--fqt-divider:var(--color-border);--fqt-py:22px;--fqt-plus:var(--color-heading);--fqt-q-color:var(--color-heading);--fqt-q-w:700;--fqt-q-s:17px;--fqt-a-color:var(--color-text);--fqt-a-s:15px;">
 <div class="fqt__inner" data-faq-list data-multiple="false">
 <div class="fqt__header"><h2 id="block-heading_1" class="fqt__heading" data-faq-block="heading_1" data-faq-type="heading"  data-own-size style="--fb-fs-d:40px;--fb-fs-m:30px;--fb-lh:1.2;--fb-ls:0px;" data-block-id="heading_1">Questions</h2><div id="block-subheading_1" class="fqt__sub" data-faq-block="subheading_1" data-faq-type="subheading"  style="--fb-fs:16px;--fb-mw:540px;" data-block-id="subheading_1"><p>The licence, the files and paying.</p></div></div><input class="fqt__tab-radio fqt__r--1" type="radio" name="fqt-faq" id="fqt-faq-1" value="1" data-fqt-radio="1" checked><input class="fqt__tab-radio fqt__r--2" type="radio" name="fqt-faq" id="fqt-faq-2" value="2" data-fqt-radio="2"><input class="fqt__tab-radio fqt__r--3" type="radio" name="fqt-faq" id="fqt-faq-3" value="3" data-fqt-radio="3"><div class="fqt__shell">
 <div class="fqt__tabs-wrap">
@@ -2204,8 +2101,8 @@ style="--btn-padding-x: 2.5rem;"
 <div
 class="product-item product__item-js  style-as-standard pc-reveal--hover pc-layout--side"
 data-pc-variant-image="click"
->
-<motion-element
+><link href="/theme-previews/_base/a/product-card-styles.e5ef9f518e4a.css" rel="stylesheet" type="text/css" media="all">
+<script src="/theme-previews/_base/a/product-card-styles.6e85884da4e0.js" defer="defer"></script><motion-element
 class="product-item__wrapper block  hover_zoom product-grid  scroll-trigger zoom_in "
 data-cascade
 data-motion="fade-up-lg"
@@ -2288,8 +2185,7 @@ style="--font-size: 15; --gap: 3px;"
 <div
 class="product-item product__item-js  style-as-standard pc-reveal--hover pc-layout--side"
 data-pc-variant-image="click"
->
-<motion-element
+><motion-element
 class="product-item__wrapper block  hover_zoom product-grid  scroll-trigger zoom_in "
 data-cascade
 data-motion="fade-up-lg"
@@ -2372,8 +2268,7 @@ style="--font-size: 15; --gap: 3px;"
 <div
 class="product-item product__item-js  style-as-standard pc-reveal--hover pc-layout--side"
 data-pc-variant-image="click"
->
-<motion-element
+><motion-element
 class="product-item__wrapper block  hover_zoom product-grid  scroll-trigger zoom_in "
 data-cascade
 data-motion="fade-up-lg"
@@ -2449,8 +2344,7 @@ Free
 <div
 class="product-item product__item-js  style-as-standard pc-reveal--hover pc-layout--side"
 data-pc-variant-image="click"
->
-<motion-element
+><motion-element
 class="product-item__wrapper block  hover_zoom product-grid  scroll-trigger zoom_in "
 data-cascade
 data-motion="fade-up-lg"
@@ -2527,23 +2421,16 @@ Free
 <a class="button inline-block btn-primary" data-theme-button="primary" href="/theme-previews/sample-packs/collections/all.html">Shop every pack</a>
 </div></div>
 </div>
-</section><section id="shopify-section-recently_viewed" class="shopify-section s-tt" data-section-id="recently_viewed" data-section-type="recently-viewed"><script src="/theme-previews/_base/a/r7-products-runtime.3199eb482550.js" defer="defer"></script><style>
+</section><section id="shopify-section-recently_viewed" class="shopify-section s-tt sx-recently-viewed" data-section-id="recently_viewed" data-section-type="recently-viewed"><script src="/theme-previews/_base/a/r7-products-runtime.fb140e8c1927.js" defer="defer"></script><style>
   :where(html:not([data-font-priority='off'])) #shopify-section-recently_viewed :where(.subheading, .sub-heading, [class*='__subheading']) {
     font-weight: var(--subheading-weight, 500);
   }
-</style><style>
+</style><style data-mt-reveal>
   #shopify-section-recently_viewed.scroll-trigger {
     --animation-duration: 480ms;
     --animation-delay: 0ms;
   }
-</style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-recently_viewed');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', "zoom_in");
-  })();
-</script><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
+</style><style data-rs-bulletproof>/* reset_spacing: bulletproof override of ALL section spacing mechanisms */
     #shopify-section-recently_viewed,
     #shopify-section-recently_viewed > .section,
     #shopify-section-recently_viewed > section,
@@ -2556,8 +2443,9 @@ Free
     #shopify-section-recently_viewed + section,
     .shopify-section + #shopify-section-recently_viewed {
       margin-top: 0 !important;
-    }</style><link href="/theme-previews/_base/a/r7-products.997b904247eb.css" rel="stylesheet" type="text/css" media="all"><style>
-  #shopify-section-recently_viewed { isolation: isolate; position: relative; }
+    }</style><link href="/theme-previews/_base/a/r7-products.997b904247eb.css" rel="stylesheet" type="text/css" media="all"><link href="/theme-previews/_base/a/section-recently-viewed.0a1710804f95.css" rel="stylesheet" type="text/css" media="all">
+<style>
+  
   #shopify-section-recently_viewed, .shopify-section + #shopify-section-recently_viewed {
     margin-top: 0px !important;
     margin-bottom: 0px !important;
@@ -2568,15 +2456,14 @@ Free
       margin-bottom: 0px !important;
     }
   }
-  /* Nothing viewed yet: the section takes no space at all. */
-  #shopify-section-recently_viewed:has(> .r7rv[hidden]) { display: none !important; }</style>
+  /* Nothing viewed yet: the section takes no space at all. */</style>
 <div
 class="section r7k r7rv color-default gradient remove_spacing"
 data-r7k-root="recently-viewed" data-r7k-section="recently_viewed"
 data-align="left" data-width="container"
 data-arrows="true" data-progress="true"
 data-over-d="false" data-over-m="false"
-data-rv-state="wait" data-rv-limit="8" data-rv-cols="4" data-rv-cols-m="2" data-rv-current="00000000-0000-4000-8000-000000000010" data-rv-url="/search"
+data-rv-state="wait" data-rv-limit="8" data-rv-cols="4" data-rv-cols-m="2" data-rv-current="00000000-0000-4000-8000-000000000010" data-rv-handle="serum-presets-vol-1" data-rv-url="/search"
 style="--section-pt: 40;--section-pb: 56;--r7k-hgap: 32px;--rv-cols: 4;--rv-cols-m: 2;--rv-gap: 20px;--rv-gap-m: 15px;--rv-f-d: 1;--rv-f-m: 1;" hidden
 >
 <div class="r7k-inner container" data-r7k-width>
@@ -2598,7 +2485,7 @@ aria-labelledby="r7k-heading-recently_viewed"
 <div class="r7rv__progress" data-r7k-progress aria-hidden="true"><span class="r7rv__thumb"></span></div>
 </div>
 </div></section>
-</main><script src="/theme-previews/sample-packs/a/i.4b7055612832.js"></script>
+</main><script src="/theme-previews/_base/a/offscreen-animation-pause.1bdaeacd3f5e.js" defer="defer"></script>
 <div id="shopify-section-footer" class="shopify-section shopify-section-group-footer-group s-tt" data-section-id="footer" data-section-type="theme-footer"><style>
   :where(html:not([data-font-priority='off'])) #shopify-section-footer :where(.subheading, .sub-heading, [class*='__subheading']) {
     font-weight: var(--subheading-weight, 500);
@@ -2968,8 +2855,7 @@ viewBox="0 0 165.521 105.965">
 </div>
 </div>
 <div class="footer-bottom__row footer-bottom__row--legal">
-<div class="footer-bottom__legal">
-<div class="footer__copyright" data-ft-copyright>© 2026 Loudlib. team@loudlib.net</div>
+<div class="footer-bottom__legal"><div class="footer__copyright" data-ft-copyright>© 2026 Loudlib. team@loudlib.net</div>
 <ul class="footer__policies list-unstyled flex flex-wrap" data-ft-policies><li><a href="/theme-previews/sample-packs/policies/refund-policy.html">Refund policy</a></li><li><a href="/theme-previews/sample-packs/policies/privacy-policy.html">Privacy policy</a></li><li><a href="/theme-previews/sample-packs/policies/terms-of-service.html">Terms of service</a></li></ul><div class="footer__powered" data-ft-powered><a href="#" data-preview-inert data-storelib-badge="" style="display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;vertical-align:middle"><svg data-storelib-badge-mark="" aria-hidden="true" focusable="false" viewBox="0 0 200 200" width="14" height="14" style="display:block;flex:none;width:1.2em;height:1.2em;overflow:visible"><mask id="sl-pb-s" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><path transform="translate(48.97 38.44) scale(1.08) translate(-54 -43) translate(134.125,52.875)" d="M0 0 C0.99749268 0.36665771 0.99749268 0.36665771 2.01513672 0.74072266 C6.62777473 2.59663113 6.62777473 2.59663113 7.68823242 4.86303711 C7.94652165 7.99120666 7.02705902 10.04467511 5.85546875 12.94921875 C5.41009766 14.05974609 4.96472656 15.17027344 4.50585938 16.31445312 C4.02955078 17.46880859 3.55324219 18.62316406 3.0625 19.8125 C2.59779297 20.97845703 2.13308594 22.14441406 1.65429688 23.34570312 C-1.85471661 31.98985831 -1.85471661 31.98985831 -4.125 33.125 C-6.02961204 32.43054915 -7.90085447 31.64344514 -9.75 30.8125 C-19.66422998 26.58368153 -27.26609106 25.85047702 -38.125 26.125 C-38.455 27.115 -38.785 28.105 -39.125 29.125 C-38.14402344 29.36734375 -37.16304687 29.6096875 -36.15234375 29.859375 C-33.31305776 30.56236873 -30.47635159 31.27497918 -27.640625 31.9921875 C-24.80213536 32.70970135 -21.95989766 33.40235421 -19.109375 34.0703125 C-6.69949938 37.1089446 3.02755655 40.84926977 9.875 52.125 C13.29151905 58.95803811 12.61307566 67.23479967 10.625 74.4375 C7.53029491 83.45189328 1.37513276 90.18616729 -7.02734375 94.67578125 C-26.20884362 103.04454374 -49.04415352 101.90170642 -68.5 94.625 C-72.25964144 93.07749587 -75.67848864 91.2806362 -79.125 89.125 C-78.55593823 84.90468545 -77.56543969 81.39586411 -75.83984375 77.5078125 C-75.39189453 76.48945313 -74.94394531 75.47109375 -74.48242188 74.421875 C-73.77956055 72.85179688 -73.77956055 72.85179688 -73.0625 71.25 C-72.59005859 70.18007812 -72.11761719 69.11015625 -71.63085938 68.0078125 C-70.46832699 65.3774362 -69.29955398 62.75002483 -68.125 60.125 C-63.80181734 61.13483216 -60.07150265 62.96083682 -56.07421875 64.87109375 C-49.32009515 67.74271451 -43.48344492 68.41757298 -36.25 68.3125 C-35.38375 68.31185547 -34.5175 68.31121094 -33.625 68.31054688 C-29.55080641 68.64235092 -29.55080641 68.64235092 -26.125 67.125 C-32.43853708 64.84703882 -38.66045093 62.93279428 -45.25 61.625 C-56.73505022 59.25968679 -67.31315991 55.21661495 -74.125 45.125 C-77.1608836 40.09281577 -77.67121961 36.10082917 -77.625 30.375 C-77.62072998 29.57876221 -77.61645996 28.78252441 -77.61206055 27.9621582 C-77.37730644 19.82208022 -74.95520496 14.3797357 -69.625 8.25 C-68.8 7.54875 -67.975 6.8475 -67.125 6.125 C-66.403125 5.465 -65.68125 4.805 -64.9375 4.125 C-46.69751714 -8.84565448 -20.22397968 -7.61423584 0 0 Z" fill="#000"/></mask><rect width="200" height="200" rx="48" fill="currentColor" mask="url(#sl-pb-s)"/></svg><span>Powered by Storelib</span></a></div></div>
 </div></div>
 </div>
@@ -2979,26 +2865,107 @@ viewBox="0 0 165.521 105.965">
   :where(html:not([data-font-priority='off'])) #shopify-section-back_to_top_pro :where(.subheading, .sub-heading, [class*='__subheading']) {
     font-weight: var(--subheading-weight, 500);
   }
-</style><style></style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.a9151cb18418.css" data-shopify><div class="buttontoppro full_width" data-pg-root="back-to-top-pro" data-pg-section="back_to_top_pro">
-<button type="button" class="top-back_to_top_pro" data-back-to-top="back_to_top_pro" data-show-after="300" aria-label="Back to top">
-<span class="top-circle-back_to_top_pro color-default" data-pg-scheme>
-<svg class="top-progress-circle-back_to_top_pro" width="100%" height="100%" viewBox="-1 -1 102 102" aria-hidden="true" focusable="false">
-<path class="progress-path-back_to_top_pro" d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98" pathLength="100" style="stroke-dasharray: 100; stroke-dashoffset: 100;"></path>
-</svg>
-<svg class="top-arrow-back_to_top_pro" width="100%" height="100%" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-<path d="M17 18L12 13L7 18M17 11L12 6L7 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-</span>
-</button>
+</style><style></style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.8d73391f64be.css" data-shopify><div class="buttontoppro full_width" data-pg-root="back-to-top-pro" data-pg-section="back_to_top_pro">
+<button
+type="button"
+class="btt-back_to_top_pro btt btt--circle btt--fill color-default"
+data-pg-scheme
+data-back-to-top="back_to_top_pro"
+data-show-unit="px"
+data-show-after="300"
+data-btt-size="42"
+aria-label="Back to top"
+><span class="btt__fill" aria-hidden="true"></span><span class="btt__icons" aria-hidden="true"><span class="btt__icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M17 18L12 13L7 18M17 11L12 6L7 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="btt__icon btt__icon--on"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M17 18L12 13L7 18M17 11L12 6L7 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>
 </div>
-<script src="/theme-previews/_base/a/materia-popups.161bd5117dbd.js" defer="defer"></script>
-<script src="/theme-previews/sample-packs/a/i.f4b585a5b120.js"></script>
-</div><section id="shopify-section-coupon_promotion_newsletter_popup" class="shopify-section shopify-section-group-overlay-group cpnb-section s-tt has-overlay" data-section-id="coupon_promotion_newsletter_popup" data-section-type="coupon-promotion-newsletter-popup"><script src="/theme-previews/_base/a/live-page-popups-runtime.8ade52702ae7.js" defer="defer"></script><style>
+<script src="/theme-previews/_base/a/materia-popups.2772d26457fe.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/back-to-top-pro.1501ed425a28.js" defer="defer" data-sid="back_to_top_pro"></script>
+</div><section id="shopify-section-coupon_promotion_newsletter_popup" class="shopify-section shopify-section-group-overlay-group cpnb-section s-tt has-overlay sx-coupon-promotion-newsletter-popup" data-section-id="coupon_promotion_newsletter_popup" data-section-type="coupon-promotion-newsletter-popup"><script src="/theme-previews/_base/a/live-page-popups-runtime.8ade52702ae7.js" defer="defer"></script><style>
   :where(html:not([data-font-priority='off'])) #shopify-section-coupon_promotion_newsletter_popup :where(.subheading, .sub-heading, [class*='__subheading']) {
     font-weight: var(--subheading-weight, 500);
   }
-</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.81ecb019cba2.css"><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.d86a72bda699.css">
-<section class="cpnb-coupon_promotion_newsletter_popup color-default" data-pg-root="coupon-promotion-newsletter-popup" data-pg-section="coupon_promotion_newsletter_popup"
+</style><link href="/theme-previews/_base/a/section-coupon-promotion-newsletter-popup.232ef76b56db.css" rel="stylesheet" type="text/css" media="all">
+<style>
+  
+  
+  
+  
+
+  
+  
+
+  
+  
+  
+
+  /* Two columns on desktop, the picture on the chosen side */
+  
+  
+  
+  
+  
+
+  
+  
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+
+  
+  
+  
+  
+
+  /* The code: at once, or only after signing up (gated) */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+  
+
+  
+  
+  
+  
+  
+  /* The submit is a theme button (theme-button-contract.css); with the
+     theme's button style off, its own shape arrives as --mb-* tokens. */
+  
+  
+  
+  
+  
+
+  
+
+  
+  
+  
+</style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.d86a72bda699.css">
+<section class="cpnb-coupon_promotion_newsletter_popup cpnb-sx color-default" data-pg-root="coupon-promotion-newsletter-popup" data-pg-section="coupon_promotion_newsletter_popup"
 data-cpnb-side="image-right" data-cpnb-mobile-image="above" data-cpnb-ratio="auto" data-cpnb-mh="fixed" data-cpnb-align="left" data-cpnb-gate="true"
 data-cpnb-section="coupon_promotion_newsletter_popup"
 data-section-id="coupon_promotion_newsletter_popup" data-popup-root="coupon_promotion_newsletter_popup"
@@ -3006,20 +2973,20 @@ data-popup-config="{&quot;design&quot;: false, &quot;preview&quot;: false, &quot
 style="--cpnb-overlay-o: 0.45; --cpnb-gutter: 16px; --cpnb-w: 760px; --cpnb-radius: 12px; --cpnb-pad-v: 40px; --cpnb-pad-h: 40px; --cpnb-fit: cover; --cpnb-pos: center; --cpnb-mh-px: 170px; --cpnb-dismiss-align: left;"
 aria-hidden="true">
 <dialog class="pg-dialog" data-pg-dialog aria-labelledby="cpnb-title-coupon_promotion_newsletter_popup">
-<div class="cpnb-overlay-coupon_promotion_newsletter_popup" data-pg-backdrop aria-hidden="true"></div>
-<div class="cpnb-card-coupon_promotion_newsletter_popup" data-pg-card tabindex="-1">
-<button type="button" class="cpnb-close-coupon_promotion_newsletter_popup" data-popup-close aria-label="Close popup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-<div class="cpnb-grid-coupon_promotion_newsletter_popup">
-<div class="cpnb-text-coupon_promotion_newsletter_popup"><div class="cpnb-eyebrow-coupon_promotion_newsletter_popup" data-pg-block="eyebrow" data-pg-type="eyebrow"
+<div class="cpnb-overlay-coupon_promotion_newsletter_popup cpnb-overlay-sx" data-pg-backdrop aria-hidden="true"></div>
+<div class="cpnb-card-coupon_promotion_newsletter_popup cpnb-card-sx" data-pg-card tabindex="-1">
+<button type="button" class="cpnb-close-coupon_promotion_newsletter_popup cpnb-close-sx" data-popup-close aria-label="Close popup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="cpnb-grid-coupon_promotion_newsletter_popup cpnb-grid-sx">
+<div class="cpnb-text-coupon_promotion_newsletter_popup cpnb-text-sx"><div class="cpnb-eyebrow-coupon_promotion_newsletter_popup cpnb-eyebrow-sx" data-pg-block="eyebrow" data-pg-type="eyebrow"
 style="font-size: 12px; color: var(--color-text);"
-data-block-id="eyebrow">Free sounds</div><h2 class="cpnb-headline-coupon_promotion_newsletter_popup" id="cpnb-title-coupon_promotion_newsletter_popup" data-pg-block="headline" data-pg-type="headline"
+data-block-id="eyebrow">Free sounds</div><h2 class="cpnb-headline-coupon_promotion_newsletter_popup cpnb-headline-sx" id="cpnb-title-coupon_promotion_newsletter_popup" data-pg-block="headline" data-pg-type="headline"
 style="--cpnb-size: 32px; font-size: var(--cpnb-size); color: var(--color-heading); font-weight: var(--heading-weight, 800);"
-data-block-id="headline">15% off your first pack</h2><p class="cpnb-subheading-coupon_promotion_newsletter_popup" data-pg-block="subheading" data-pg-type="subheading"
+data-block-id="headline">15% off your first pack</h2><p class="cpnb-subheading-coupon_promotion_newsletter_popup cpnb-subheading-sx" data-pg-block="subheading" data-pg-type="subheading"
 style="--cpnb-size: 15px; font-size: var(--cpnb-size); color: var(--color-text);"
-data-block-id="subheading">A free pack each month and new releases first. Sign up and your code appears here.</p><div class="cpnb-prepane-coupon_promotion_newsletter_popup"><div class="cpnb-code-row-coupon_promotion_newsletter_popup cpnb-coupon-coupon_promotion_newsletter_popup cpnb-coupon-ungated" data-pg-block="coupon" data-pg-type="coupon" data-block-id="coupon">
-<span class="cpnb-code-label-coupon_promotion_newsletter_popup">Your code</span>
-<button type="button" class="cpnb-code-coupon_promotion_newsletter_popup" data-code="LOUD15" aria-label="Copy coupon code">LOUD15</button>
-</div><div class="cpnb-form-coupon_promotion_newsletter_popup" data-pg-block="form" data-pg-type="form" data-pg-i18n='{"placeholder":&quot;Enter your email&quot;,"submit":&quot;Subscribe&quot;}' data-block-id="form"><form id="cpnb-form-coupon_promotion_newsletter_popup" accept-charset="UTF-8" class="cpnb-formel-coupon_promotion_newsletter_popup" data-storelib-form="subscribe" data-storelib-form="subscribe" data-preview-form><input type="hidden" name="form_type" value="customer"><input type="hidden" name="utf8" value="✓"><input type="hidden" name="storelib_placement" value="newsletter"><input type="hidden" name="contact[tags]" value="newsletter">
+data-block-id="subheading">A free pack each month and new releases first. Sign up and your code appears here.</p><div class="cpnb-prepane-coupon_promotion_newsletter_popup cpnb-prepane-sx"><div class="cpnb-code-row-coupon_promotion_newsletter_popup cpnb-code-row-sx cpnb-coupon-coupon_promotion_newsletter_popup cpnb-coupon-sx cpnb-coupon-ungated" data-pg-block="coupon" data-pg-type="coupon" data-block-id="coupon">
+<span class="cpnb-code-label-coupon_promotion_newsletter_popup cpnb-code-label-sx">Your code</span>
+<button type="button" class="cpnb-code-coupon_promotion_newsletter_popup cpnb-code-sx" data-code="LOUD15" aria-label="Copy coupon code">LOUD15</button>
+</div><div class="cpnb-form-coupon_promotion_newsletter_popup cpnb-form-sx" data-pg-block="form" data-pg-type="form" data-pg-i18n='{"placeholder":&quot;Enter your email&quot;,"submit":&quot;Subscribe&quot;}' data-block-id="form"><form id="cpnb-form-coupon_promotion_newsletter_popup" accept-charset="UTF-8" class="cpnb-formel-coupon_promotion_newsletter_popup" data-storelib-form="subscribe" data-storelib-form="subscribe" data-preview-form><input type="hidden" name="form_type" value="customer"><input type="hidden" name="utf8" value="✓"><input type="hidden" name="storelib_placement" value="newsletter"><input type="hidden" name="contact[tags]" value="newsletter">
 <input type="hidden" name="contact[accepts_marketing]" value="true">
 <span hidden data-mt-words data-success-message="Thanks. Your code:" data-already-message="Thanks. Your code:" data-invalid-message="Invalid email or already subscribed" data-error-message="Invalid email or already subscribed"></span>
 <label class="visually-hidden" for="cpnb-form-coupon_promotion_newsletter_popup-email">Email address</label>
@@ -3040,25 +3007,25 @@ disabled
 </div><input type="hidden" data-cpnb-phone-combined value="">
 </div>
 <link rel="stylesheet" href="/theme-previews/sample-packs/a/i.60316b876483.css">
-<script src="/theme-previews/sample-packs/a/i.81808ac17d27.js"></script>
+<script src="/theme-previews/_base/a/phone-field.3ce76cce9643.js" defer="defer"></script>
 <button type="submit" class="btn-primary" data-theme-button="primary" data-sl-button
 style="">
 Sign up
-</button></form></div><div class="cpnb-dismiss-wrap-coupon_promotion_newsletter_popup" data-pg-block="dismiss" data-pg-type="dismiss" data-block-id="dismiss">
-<button type="button" class="cpnb-dismiss-coupon_promotion_newsletter_popup" data-popup-close>No thanks</button>
+</button></form></div><div class="cpnb-dismiss-wrap-coupon_promotion_newsletter_popup cpnb-dismiss-wrap-sx" data-pg-block="dismiss" data-pg-type="dismiss" data-block-id="dismiss">
+<button type="button" class="cpnb-dismiss-coupon_promotion_newsletter_popup cpnb-dismiss-sx" data-popup-close>No thanks</button>
 </div></div>
-<div class="cpnb-postpane-coupon_promotion_newsletter_popup" aria-live="polite"><p class="cpnb-success-coupon_promotion_newsletter_popup" data-pg-block="form" data-pg-type="form">Thanks. Your code:</p><div class="cpnb-code-row-coupon_promotion_newsletter_popup cpnb-coupon-coupon_promotion_newsletter_popup cpnb-coupon-gated" data-pg-block="coupon" data-pg-type="coupon" data-block-id="coupon">
-<span class="cpnb-code-label-coupon_promotion_newsletter_popup">Your code</span>
-<button type="button" class="cpnb-code-coupon_promotion_newsletter_popup" data-code="LOUD15" aria-label="Copy coupon code">LOUD15</button>
+<div class="cpnb-postpane-coupon_promotion_newsletter_popup cpnb-postpane-sx" aria-live="polite"><p class="cpnb-success-coupon_promotion_newsletter_popup cpnb-success-sx" data-pg-block="form" data-pg-type="form">Thanks. Your code:</p><div class="cpnb-code-row-coupon_promotion_newsletter_popup cpnb-code-row-sx cpnb-coupon-coupon_promotion_newsletter_popup cpnb-coupon-sx cpnb-coupon-gated" data-pg-block="coupon" data-pg-type="coupon" data-block-id="coupon">
+<span class="cpnb-code-label-coupon_promotion_newsletter_popup cpnb-code-label-sx">Your code</span>
+<button type="button" class="cpnb-code-coupon_promotion_newsletter_popup cpnb-code-sx" data-code="LOUD15" aria-label="Copy coupon code">LOUD15</button>
 </div></div>
-</div><div class="cpnb-image-coupon_promotion_newsletter_popup" data-pg-block="image" data-pg-type="image" data-pg-i18n="Promotion image" data-block-id="image">
+</div><div class="cpnb-image-coupon_promotion_newsletter_popup cpnb-image-sx" data-pg-block="image" data-pg-type="image" data-pg-i18n="Promotion image" data-block-id="image">
 <template data-pg-ph><svg class="cpnb-placeholder" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 525.5 525.5" preserveAspectRatio="xMidYMid slice" role="img" aria-label="image"><rect width="525.5" height="525.5" fill="currentColor" opacity=".06"/><path d="M175 200h175v125H175z M200 300l35-45 30 35 25-25 35 35z" fill="none" stroke="currentColor" stroke-width="6" opacity=".35"/><circle cx="305" cy="235" r="14" fill="currentColor" opacity=".25"/></svg></template><img src="/theme-previews/sample-packs/a/samples-studio.f7acda0a8dca.webp" srcset="/theme-previews/sample-packs/a/samples-studio-400.48c19eb0767b.webp 360w, /theme-previews/sample-packs/a/samples-studio-800.bfccb2009032.webp 540w, /theme-previews/sample-packs/a/samples-studio-800.bfccb2009032.webp 720w, /theme-previews/sample-packs/a/samples-studio.f7acda0a8dca.webp 900w" alt="Mixing desk and synths in a studio" loading="lazy" sizes="(min-width: 750px) 50vw, 100vw"></div></div>
 </div>
 </dialog>
 </section>
-<script src="/theme-previews/_base/a/materia-popups.161bd5117dbd.js" defer="defer"></script>
-<script src="/theme-previews/sample-packs/a/i.c5bec8068a88.js"></script>
-</section><script>window.__mtFillCounts&&window.__mtFillCounts(true)</script><link rel="stylesheet" href="/theme-previews/_base/a/search-type-default.7a56178b1228.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/search-type-default.7a56178b1228.css" rel="stylesheet" type="text/css" media="all"></noscript>
+<script src="/theme-previews/_base/a/materia-popups.2772d26457fe.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/coupon-newsletter-popup.2643582aa7cb.js" defer="defer" data-sid="coupon_promotion_newsletter_popup" data-copied="Copied!"></script>
+</section><script>window.__mtFillCounts&&window.__mtFillCounts(true)</script><link rel="stylesheet" href="/theme-previews/_base/a/search-type-default.28185cb89274.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/search-type-default.28185cb89274.css" rel="stylesheet" type="text/css" media="all"></noscript>
 <header-search class="header_search search_type_popup">
 <div class="block block-quick-search block-search predictive_search_suggest search_popup"><div
 id="search-form"
@@ -3106,7 +3073,7 @@ spellcheck="false"
 <input type="hidden" name="options[unavailable_products]" value="last">
 <input type="hidden" name="options[prefix]" value="last">
 <input type="hidden" name="options[fields]" value="title,vendor,product_type,variants.title">
-<input type="hidden" name="type" value="products">
+<input type="hidden" name="type" value="product">
 <span class="search__type-popup-loading" aria-hidden="true">
 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" class="spin">
 <use href="#icon-load"></use>
@@ -3129,11 +3096,11 @@ class="search__type-popup-close btn-search-close"
 aria-label="Close"
 >
 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-<use href="#icon-close" />
+<use href="#icon-close-header" />
 </svg>
 </button>
 </div><div id="predictive-search" class="predictive-search--header mt-25">
-<div class="predictive-search__results" data-predictive-search></div>
+<div class="predictive-search__results" id="predictive-search-results" role="listbox" aria-label="Search" data-predictive-search></div>
 <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
 </div>
 <div class="search__loading-state mt-15 "><link href="/theme-previews/_base/a/skeleton.0c1ea714db3c.css" rel="stylesheet" type="text/css" media="all">
@@ -3196,14 +3163,14 @@ style=" ;--col-number: 1;--col-tablet: 1;--col-desktop-small:3;--col-desktop: 5;
 </div>
 </div>
 </header-search>
-<div class="overlay_search" popover="manual" aria-hidden="true"></div><script type="application/json" id="materia-country-options" data-current="US">[["US","United States","USD","$","/flags/US.svg"],["GB","United Kingdom","GBP","£","/flags/GB.svg"],["CA","Canada","CAD","$","/flags/CA.svg"],["AU","Australia","AUD","$","/flags/AU.svg"],["DE","Germany","EUR","€","/flags/DE.svg"],["FR","France","EUR","€","/flags/FR.svg"]]</script><link rel="stylesheet" href="/theme-previews/_base/a/minicart.679b4fb18845.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/minicart.679b4fb18845.css" rel="stylesheet" type="text/css" media="all"></noscript><link rel="stylesheet" href="/theme-previews/_base/a/materia-experience.6a68b7e13653.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/materia-experience.6a68b7e13653.css" rel="stylesheet" type="text/css" media="all"></noscript><style data-cart-drawer-style="size">
+<div class="overlay_search" popover="manual" aria-hidden="true"></div><script type="application/json" id="materia-country-options" data-current="US">[["US","United States","USD","$","/flags/US.svg"],["GB","United Kingdom","GBP","£","/flags/GB.svg"],["CA","Canada","CAD","$","/flags/CA.svg"],["AU","Australia","AUD","$","/flags/AU.svg"],["DE","Germany","EUR","€","/flags/DE.svg"],["FR","France","EUR","€","/flags/FR.svg"]]</script><link rel="stylesheet" href="/theme-previews/_base/a/minicart.e37291aa7913.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/minicart.e37291aa7913.css" rel="stylesheet" type="text/css" media="all"></noscript><link rel="stylesheet" href="/theme-previews/_base/a/materia-experience.589e6d0c6538.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/materia-experience.589e6d0c6538.css" rel="stylesheet" type="text/css" media="all"></noscript><style data-cart-drawer-style="size">
   #minicart_wrapper.open_drawer .minicart__wrapper {
     --materia-cart-width: 500px;
     --materia-cart-gap: 12px;
     --materia-cart-control: 40px;
     --materia-cart-recommend-gap: 12px;
   }
-</style><link rel="stylesheet" href="/theme-previews/_base/a/cart-drawer-scheme.6d6ce63ac976.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/cart-drawer-scheme.6d6ce63ac976.css" rel="stylesheet" type="text/css" media="all"></noscript><style data-cart-drawer-style="scheme"></style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.c8a121effb67.css" data-cart-drawer-style="paint">
+</style><link rel="stylesheet" href="/theme-previews/_base/a/cart-drawer-scheme.cd8799e56e85.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/cart-drawer-scheme.cd8799e56e85.css" rel="stylesheet" type="text/css" media="all"></noscript><style data-cart-drawer-style="scheme"></style><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.c8a121effb67.css" data-cart-drawer-style="paint">
 <cart-notification data-cart-drawer-version="20261021-2"
 data-show-quantity="true"
 data-show-shipping-estimator="false"
@@ -3236,7 +3203,7 @@ data-preview-form><div class="cart-body"><div class="cart-empty text-center p-30
 <svg class="cart-empty__icon" width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <path d="M5.25 8.25h13.5l-1 11.4a2.5 2.5 0 0 1-2.49 2.28H8.74a2.5 2.5 0 0 1-2.49-2.28l-1-11.4Z" stroke="#C9CCD1" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M8.75 11V8a3.25 3.25 0 0 1 6.5 0v3" stroke="#C9CCD1" stroke-width="1.5" stroke-linecap="round"/>
-</svg><div class="fs-18 h6 mt-15 mb-20">Your cart is empty.</div>
+</svg><div class="fs-18 h6 mt-15 mb-20">Your cart is currently empty!.</div>
 <p class="empty description mt-0 mb-20 max-w-custom mx-auto" style="--max-width: 85%;">
 You may check out all the available products and buy some in the shop.
 </p>
@@ -3245,28 +3212,20 @@ Continue Shopping
 </button>
 </div></div></form>
 </div>
-</div></div><link rel="stylesheet" href="/theme-previews/_base/a/cart-drawer.f00274b6fc4e.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/cart-drawer.f00274b6fc4e.css" rel="stylesheet" type="text/css" media="all"></noscript>
-<script src="/theme-previews/_base/a/cart-drawer.579386a6ba85.js" defer="defer"></script></cart-notification>
+</div></div><link rel="stylesheet" href="/theme-previews/_base/a/cart-drawer.68cb2fea7ad9.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/cart-drawer.68cb2fea7ad9.css" rel="stylesheet" type="text/css" media="all"></noscript>
+<script src="/theme-previews/_base/a/cart-drawer.e11df29c030e.js" defer="defer"></script></cart-notification>
 <div class="overlayminicart">
 </div>
-<div id="shopify-section-custom-colors" class="shopify-section" data-section-id="custom-colors" data-section-type="custom-colors"><style>
-  #shopify-section-custom-colors {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-custom-colors) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
-  #shopify-section-custom-colors { isolation: isolate; position: relative; }
-</style>
-</div><script src="/theme-previews/sample-packs/a/i.7878e9c8a781.js"></script>
-<script src="/theme-previews/_base/a/animation.a1fe981a8c8f.js" defer="defer"></script>
+<div id="shopify-section-custom-colors" class="shopify-section sx-custom-colors" data-section-id="custom-colors" data-section-type="custom-colors"><link href="/theme-previews/_base/a/section-custom-colors.2a6bcf813989.css" rel="stylesheet" type="text/css" media="all">
+</div>
+<script src="/theme-previews/_base/a/animation.19521baad9c8.js" defer="defer"></script>
 <script src="/theme-previews/_base/a/tingle-min.2433104e28fc.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/cart-discount.31276c74b980.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/theme.af83318c44cc.js"  defer="defer" type="module"></script>
-<script src="/theme-previews/_base/a/materia-experience.83ceb515c3d3.js" defer="defer"></script>
-<script src="/theme-previews/_base/a/product-card-settings.1d6a1a41ce04.js" defer="defer"></script><script>(window.mtLazy||function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)})("/theme-previews/_base/a/size-chart.cbff3f8443f7.js")</script>
-<script src="/theme-previews/_base/a/theme-navigation.1aba384aeea5.js" defer="defer"></script>
-<script>(window.mtLazy||function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)})("/theme-previews/_base/a/cart-variant-edit.8299a1d91738.js")</script><script src="/theme-previews/_base/a/main-product.1cffe88a56a6.js" defer="defer"></script><svg aria-hidden="true" focusable="false" role="presentation" xmlns="http://www.w3.org/2000/svg" class="hidden" hidden>
+<script src="/theme-previews/_base/a/cart-discount.627472d9c8ab.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/theme.8eeb7fae1f7d.js"  defer="defer" type="module"></script>
+<script src="/theme-previews/_base/a/materia-experience.7872d84211ba.js" defer="defer"></script>
+<script src="/theme-previews/_base/a/product-card-settings.1d6a1a41ce04.js" defer="defer"></script><script>(window.mtLazy||function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)})("/theme-previews/_base/a/size-chart.83c44b04acda.js")</script>
+<script src="/theme-previews/_base/a/theme-navigation.038b3345ba05.js" defer="defer"></script>
+<script>(window.mtLazy||function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)})("/theme-previews/_base/a/cart-variant-edit.4e43be98d9d8.js")</script><script src="/theme-previews/_base/a/main-product.937d9143a616.js" defer="defer"></script><svg aria-hidden="true" focusable="false" role="presentation" xmlns="http://www.w3.org/2000/svg" class="hidden" hidden>
 <symbol id="icon-close" viewBox="0 0 13 14" fill="none">
 <path d="M0.282609 2.06784C0.0942029 1.89363 0 1.68314 0 1.43635C0 1.17504 0.0942029 0.950028 0.282609 0.761307C0.456522 0.587102 0.673913 0.5 0.934783 0.5C1.19565 0.5 1.41304 0.587102 1.58696 0.761307L6.5 5.68258L11.413 0.761307C11.587 0.587102 11.8043 0.5 12.0652 0.5C12.3261 0.5 12.5435 0.587102 12.7174 0.761307C12.9058 0.950028 13 1.17504 13 1.43635C13 1.68314 12.9058 1.89363 12.7174 2.06784L7.80435 6.98911L12.7174 11.9104C12.9058 12.0991 13 12.3241 13 12.5854C13 12.8322 12.9058 13.0427 12.7174 13.2169C12.5435 13.4056 12.3261 13.5 12.0652 13.5C11.8043 13.5 11.587 13.4056 11.413 13.2169L6.5 8.31742L1.58696 13.2169C1.41304 13.4056 1.19565 13.5 0.934783 13.5C0.673913 13.5 0.456522 13.4056 0.282609 13.2169C0.0942029 13.0427 0 12.8322 0 12.5854C0 12.3241 0.0942029 12.0991 0.282609 11.9104L5.19565 6.98911L0.282609 2.06784Z" fill="currentColor"/>
 </symbol>
@@ -3313,21 +3272,25 @@ Continue Shopping
 </symbol>
 </svg>
 <noscript><link href="/theme-previews/_base/a/tingle-min.ed947d9dd1c7.css" rel="stylesheet" type="text/css" media="all"></noscript>
-<a class="skip-to-content-link no-underline visually-hidden" href="#MainContent">
-Skip to content
-</a>
 <ul hidden>
 <li id="a11y-refresh-page-message">Choosing a selection results in a full page refresh.</li>
 <li id="a11y-new-window-message">Opens in a new window.</li>
-</ul><link rel="stylesheet" href="/theme-previews/_base/a/materia-forms.2772768a5535.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/materia-forms.2772768a5535.css" rel="stylesheet" type="text/css" media="all"></noscript><script>(function(u){var load=window.mtLazy||function(x){var s=document.createElement('script');s.src=x;document.head.appendChild(s)};
-window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(location.search+' '+(window.__mtPostedUrl||'')))(load.now||load)(u);else load(u)})("/theme-previews/_base/a/materia-forms.f416e87deac0.js")</script><script src="/theme-previews/sample-packs/a/i.8a19b64c3f6f.js"></script><script src="/theme-previews/sample-packs/a/i.ba16972b7db0.js"></script><style>
+</ul><script>window.materiaFormWords={"subscribed":"Thanks for subscribing","contacted":"Thanks for contacting us. We&#39;ll get back to you as soon as possible.","invalid":"Please enter a valid email address, like name@example.com.","failedSubscribe":"Invalid email or already subscribed","failedSend":"Try again"};</script>
+<link rel="stylesheet" href="/theme-previews/_base/a/materia-forms.2772768a5535.css" media="print" onload="this.media='all'"><noscript><link href="/theme-previews/_base/a/materia-forms.2772768a5535.css" rel="stylesheet" type="text/css" media="all"></noscript><script>(function(u){var load=window.mtLazy||function(x){var s=document.createElement('script');s.src=x;document.head.appendChild(s)};
+window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(location.search+' '+(window.__mtPostedUrl||'')))(load.now||load)(u);else load(u)})("/theme-previews/_base/a/materia-forms.387dceb6efda.js")</script><script src="/theme-previews/sample-packs/a/i.6ad15ccc1d01.js"></script><script src="/theme-previews/_base/a/browser-tab-notify.c615515e7584.js" defer="defer"></script><style>
   html.mt-img-reveal img.media-fade-wait {
     background-color: rgb(var(--text-color, 0 0 0) / 0.05);
-    background-color: color-mix(in srgb, var(--color-text, #000) 5%, transparent);
+    background-image: linear-gradient(100deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.28) 50%, rgb(255 255 255 / 0) 70%);
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    animation: mtImgShimmer 1.8s cubic-bezier(.4, 0, .2, 1) infinite;
   }
-  html.mt-img-reveal img.media-fade-hold { opacity: 0 !important; }
+  @keyframes mtImgShimmer { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    html.mt-img-reveal img.media-fade-wait { animation: none; background-image: none; }
+  }
 </style>
-<script src="/theme-previews/sample-packs/a/i.fa9b81399080.js"></script>
+<script src="/theme-previews/_base/a/smooth-media-load.cb6fdea5122a.js" data-scroll-animation="zoom_in" defer="defer"></script>
 <style>
         :root {
           /* Wire the user's Animations & motion settings to the keyframe vars used by animation.css */
@@ -3342,16 +3305,14 @@ window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(
            reduced motion are drawn by animation.css for every .scroll-trigger
            (theme-wide sections below and cards inside sections alike). */
       </style>
-<script src="/theme-previews/sample-packs/a/i.e70820e68a69.js"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.7c52d5318a5a.css">
-<script src="/theme-previews/sample-packs/a/i.c9b8b9c1028c.js"></script><script id="materia-shipping-data" type="application/json">
+<script src="/theme-previews/_base/a/section-reveal.4cd26470dde1.js" defer="defer" data-anim="zoom_in"></script><link rel="stylesheet" href="/theme-previews/sample-packs/a/i.7c52d5318a5a.css">
+<script src="/theme-previews/_base/a/reveal-failsafe.6007b269e7a5.js" defer="defer"></script><script id="materia-shipping-data" type="application/json">
   {
     "country": "US",
     "available": ["US","GB","CA","AU","DE","FR"],
     "text": { "choose": "Choose your country" }
   }
-</script><script src="/theme-previews/sample-packs/a/i.f5316e84d1bf.js"></script><template data-product-counter-source="00000000-0000-4000-8000-000000000010" data-sold="6" data-sold-day="3" data-sold-week="3" data-sold-month="6"></template><div id="shopify-section-cart-drawer-live" class="shopify-section shopify-section-group-overlay-group" data-section-id="cart-drawer-live" data-section-type="cart-drawer-live"><style>
-  #shopify-section-cart-drawer-live { display: none !important; }
-</style><div data-ti-no-reveal data-no-image-carry hidden><template data-cart-drawer-source><style data-cart-drawer-style="size">
+</script><script src="/theme-previews/sample-packs/a/i.f5316e84d1bf.js"></script><template data-product-counter-source="00000000-0000-4000-8000-000000000010" data-sold="6" data-sold-day="3" data-sold-week="3" data-sold-month="6"></template><div id="shopify-section-cart-drawer-live" class="shopify-section shopify-section-group-overlay-group sx-cart-drawer-live" data-section-id="cart-drawer-live" data-section-type="cart-drawer-live"><link href="/theme-previews/_base/a/section-cart-drawer-live.0f774533c1c6.css" rel="stylesheet" type="text/css" media="all"><div data-ti-no-reveal data-no-image-carry hidden><template data-cart-drawer-source><style data-cart-drawer-style="size">
   #minicart_wrapper.open_drawer .minicart__wrapper {
     --materia-cart-width: 500px;
     --materia-cart-gap: 12px;
@@ -3408,7 +3369,7 @@ autocomplete="off"
 autocapitalize="characters"
 enterkeyhint="done"
 aria-label="Coupon code"
-class="bls__discount_code discount_code w-full bg-white mb-20 cart-coupon"
+class="bls__discount_code discount_code w-full mb-20 cart-coupon"
 >
 <ul class="cart-discount__codes list-unstyled flex gap-10  fs-14 heading-color">
 </ul>

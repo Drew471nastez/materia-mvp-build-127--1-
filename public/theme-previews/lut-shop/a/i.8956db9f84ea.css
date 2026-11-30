@@ -1,0 +1,43 @@
+
+/* Section margin sliders (mobile-first) */#shopify-section-newsletter {
+    margin-top: 0px;
+    margin-bottom: 0px;
+  }
+  @media (min-width: 768px) {
+    #shopify-section-newsletter {
+      margin-top: 0px;
+      margin-bottom: 0px;
+    }
+  }
+/* Section width — universal selector that works regardless of inner
+     markup. Targets both:
+       1) Theme container classes (.container/.fluid_container/etc.) — for
+          sections that have an inner wrapper with that class
+       2) The section's first-child div — for sections that don't have a
+          named inner wrapper. The padding-inline sets the max content
+          area while the wrapper itself stays 100% wide so any background
+          stays edge-to-edge. */#shopify-section-newsletter .container {
+    max-width: calc(var(--page-width, 1300px) + 3rem) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+  #shopify-section-newsletter .fluid_container {
+    max-width: calc(var(--fluid-container-width, 1500px) + 3rem) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+  @media (min-width: 1200px) {
+    #shopify-section-newsletter .stretch_width {
+      padding-inline: 3rem;
+    }
+  }/* Reset spacing */#shopify-section-newsletter { margin-bottom: 0 !important; margin-top: 0 !important; }
+    #shopify-section-newsletter + .shopify-section { margin-top: 0 !important; }/* A margin slider above 0 wins over Remove default space (which is on by default). */#shopify-section-newsletter, .shopify-section + #shopify-section-newsletter {
+  }
+  @media (min-width: 768px) {
+    #shopify-section-newsletter, .shopify-section + #shopify-section-newsletter {
+    }
+  }
+#shopify-section-newsletter .nl-spinner { width:18px; height:18px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; visibility:hidden; animation: nl-spin-newsletter .7s linear infinite; }
+  @keyframes nl-spin-newsletter { to { transform: rotate(360deg); } }
+#shopify-section-newsletter .newsletter-button-measure { visibility:hidden; pointer-events:none; }
+  #shopify-section-newsletter [data-nl-result] { min-height:1.5em; margin:6px 0 0; width:100%; }

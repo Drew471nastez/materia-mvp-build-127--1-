@@ -1,0 +1,32 @@
+/* brand-info: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-brand-info (the section wrapper class) inside :is(..., #sx-brand-info) to keep id-level specificity. */
+:is(.sx-brand-info, #sx-brand-info) .bi { margin-top: var(--bi-mt); margin-bottom: var(--bi-mb); }
+:is(.sx-brand-info, #sx-brand-info) .bi-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--bi-cgap); row-gap: var(--bi-rgap-m); align-items: stretch; }
+:is(.sx-brand-info, #sx-brand-info) .bi-col { display: flex; flex-direction: column; min-width: 0; align-items: flex-start; text-align: left; }
+:is(.sx-brand-info, #sx-brand-info) .bi[data-ta-l-m='center'] .bi-col--left, :is(.sx-brand-info, #sx-brand-info) .bi[data-ta-r-m='center'] .bi-col--right { align-items: center; text-align: center; }
+:is(.sx-brand-info, #sx-brand-info) .bi[data-ta-l-m='right'] .bi-col--left, :is(.sx-brand-info, #sx-brand-info) .bi[data-ta-r-m='right'] .bi-col--right { align-items: flex-end; text-align: right; }
+:is(.sx-brand-info, #sx-brand-info) .bi[data-order-m='right_first'] .bi-col--left { order: 2; }
+:is(.sx-brand-info, #sx-brand-info) .bi-b { margin: var(--b-mt, 0px) 0 var(--b-mb, 0px); padding: 0; max-width: 100%; }
+:is(.sx-brand-info, #sx-brand-info) .bi-eyebrow { color: var(--b-c); font-size: var(--b-fs-m); font-weight: var(--b-fw, var(--subheading-weight, 500)); letter-spacing: var(--b-ls, 1px); text-transform: uppercase; line-height: 1.4; }
+:is(.sx-brand-info, #sx-brand-info) .bi-heading { color: var(--b-c); font-size: var(--b-fs-m); overflow-wrap: break-word; }
+:is(.sx-brand-info, #sx-brand-info) .bi-heading[data-own-weight] { font-weight: var(--b-fw); }
+:is(.sx-brand-info, #sx-brand-info) .bi-heading[data-own-size] { letter-spacing: var(--bi-hls); line-height: var(--heading-line-height, 1.2); }
+:is(.sx-brand-info, #sx-brand-info) .bi-paragraph { color: var(--b-c); font-size: var(--b-fs-m); font-weight: var(--b-fw, inherit); line-height: var(--bi-plh); }
+:is(.sx-brand-info, #sx-brand-info) .bi-paragraph p { margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; }
+:is(.sx-brand-info, #sx-brand-info) .bi-paragraph p + p { margin-top: 1em; }
+:is(.sx-brand-info, #sx-brand-info) .bi-paragraph a { color: var(--lg-link); text-decoration: underline; }
+:is(.sx-brand-info, #sx-brand-info) .bi-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--b-c); font-size: var(--b-fs-m); font-weight: var(--b-fw, 600); text-transform: var(--b-tt, none); letter-spacing: var(--b-ls, 0px); line-height: 1.3; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; transition: color var(--btn-anim-duration, .2s) ease; }
+:is(.sx-brand-info, #sx-brand-info) .bi-link a:hover { color: var(--b-ch); }
+:is(.sx-brand-info, #sx-brand-info) .bi-divider { border: 0; border-top: var(--b-th, 1px) solid var(--lg-rule); width: 100%; max-width: var(--b-w, 100%); height: 0; }
+:is(.sx-brand-info, #sx-brand-info) .bi-spacer { height: var(--b-h, 24px); }
+@media (min-width: 769px) {
+    :is(.sx-brand-info, #sx-brand-info) .bi-grid { grid-template-columns: minmax(0, var(--bi-lw)) minmax(0, var(--bi-rw)); row-gap: var(--bi-rgap-d); align-items: var(--bi-va); }
+    :is(.sx-brand-info, #sx-brand-info) .bi .bi-col { order: 0; align-items: flex-start; text-align: left; }
+    :is(.sx-brand-info, #sx-brand-info) .bi[data-ta-l='center'] .bi-col--left, :is(.sx-brand-info, #sx-brand-info) .bi[data-ta-r='center'] .bi-col--right { align-items: center; text-align: center; }
+    :is(.sx-brand-info, #sx-brand-info) .bi[data-ta-l='right'] .bi-col--left, :is(.sx-brand-info, #sx-brand-info) .bi[data-ta-r='right'] .bi-col--right { align-items: flex-end; text-align: right; }
+    :is(.sx-brand-info, #sx-brand-info) .bi-b { font-size: var(--b-fs-d, var(--b-fs-m)); }
+    :is(.sx-brand-info, #sx-brand-info) .bi-link a { font-size: var(--b-fs-d); }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-brand-info, #sx-brand-info) .bi-link a { transition: none; }
+  }

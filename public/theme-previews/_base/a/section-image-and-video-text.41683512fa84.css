@@ -1,0 +1,3 @@
+/* Image-and-video-text: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-image-and-video-text (the section wrapper class) inside :is(..., #sx-image-and-video-text) to keep id-level specificity. */
+:is(.sx-image-and-video-text, #sx-image-and-video-text) .ivt[data-overlay='true'] .ivt__media::after { content: ''; position: absolute; inset: 0; background: var(--ivt-ov); opacity: calc(var(--ivt-ov-op) / 100); pointer-events: none; }

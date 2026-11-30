@@ -1,0 +1,3 @@
+/* cart-drawer-live: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-cart-drawer-live (the section wrapper class) inside :is(..., #sx-cart-drawer-live) to keep id-level specificity. */
+:is(.sx-cart-drawer-live, #sx-cart-drawer-live) { display: none !important; }

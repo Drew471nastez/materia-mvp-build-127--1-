@@ -1,0 +1,35 @@
+
+  
+  #shopify-section-plans, .shopify-section + #shopify-section-plans {
+    margin-top: 0px !important;
+    margin-bottom: 0px !important;
+  }
+  @media (min-width: 768px) {
+    #shopify-section-plans, .shopify-section + #shopify-section-plans {
+      margin-top: 0px !important;
+      margin-bottom: 0px !important;
+    }
+  }#shopify-section-plans .pl-header { margin-bottom: 30px; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  #shopify-section-plans .pl-bottom { justify-content: center; margin-top: 30px; }
+  #shopify-section-plans .pb-eyebrow { margin: 0; font-size: var(--pb-fs, 13px); color: var(--pb-c, var(--color-text)); text-transform: uppercase; letter-spacing: .12em; font-weight: var(--subheading-weight, 500); }
+  #shopify-section-plans .pb-heading { margin: 0; font-size: var(--pb-fs-m, 26px); color: var(--pb-c, var(--color-heading)); line-height: var(--heading-line-height, 1.2); }
+  #shopify-section-plans .pb-sub { margin: 0; font-size: var(--pb-fs, 16px); color: var(--pb-c, var(--color-text)); }
+  #shopify-section-plans .pb-sub p { margin: 0 0 .5em; }
+  #shopify-section-plans .pb-sub p:last-child { margin: 0; }
+  
+  /* Its own size and shape also with Theme settings > Buttons > Use shared button size and shape off (the contract's rule is then layered and loses to critical.css). */
+  #shopify-section-plans .pl-btn[data-own-shape] { font-size: var(--mb-font-size); padding: var(--mb-padding-y) var(--mb-padding-x); border-radius: var(--mb-radius); }
+  @media (min-width: 768px) {
+    #shopify-section-plans .pl-grid { grid-template-columns: repeat(var(--pl-cols), minmax(0, 1fr)); }
+    #shopify-section-plans .pl-header { margin-bottom: 40px; }
+    #shopify-section-plans .pb-heading { font-size: var(--pb-fs-d, 32px); }
+  }

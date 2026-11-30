@@ -1,0 +1,89 @@
+.buttontoppro .btt-back_to_top_pro {
+    --btt-size: 46px;
+    --btt-radius: 50%;
+    --btt-bg: #f7f3ec;
+    --btt-bg-hover: #1d1b2a;
+    --btt-track: #e4dccd;
+    --btt-fill: #1d1b2a;
+    --btt-icon: #1d1b2a;
+    --btt-icon-on: #ffffff;
+    --btt-ring: 2px;
+    --p: 0;
+    position: fixed;
+    z-index: 100;
+    bottom: 90px;
+    translate: 0 calc(0px - max(0px, var(--materia-bottom-inset, 0px) + 12px + env(safe-area-inset-bottom, 0px) - 90px));right: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: var(--btt-size);
+    min-height: 44px;
+    width: var(--btt-size);
+    min-width: 44px;
+    margin: 0;
+    padding-block: 0;
+    border: 0;
+    border-radius: var(--btt-radius);
+    background: var(--btt-bg);
+    color: var(--btt-icon);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    cursor: pointer;
+    isolation: isolate;
+    overflow: hidden;
+    box-shadow: 0 6px 22px -6px rgb(0 0 0 / .22), 0 2px 6px -2px rgb(0 0 0 / .12);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;transform: scale(.4);
+    transition: opacity .32s ease, transform .42s cubic-bezier(.2, .9, .25, 1.15), visibility 0s linear .42s, translate .3s ease, background-color .25s ease, color .25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .buttontoppro .btt-back_to_top_pro.is-visible,
+  .buttontoppro .btt-back_to_top_pro.is-preview {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+  @media (hover: hover) {
+    .buttontoppro .btt-back_to_top_pro.is-visible:hover { transform: translateY(-3px); }
+  }
+  .buttontoppro .btt-back_to_top_pro:hover { background: var(--btt-bg-hover); }
+  .buttontoppro .btt-back_to_top_pro:active { transform: scale(.94); }
+  .buttontoppro .btt-back_to_top_pro:focus-visible { outline: 2px solid var(--btt-icon); outline-offset: 3px; }
+
+  .buttontoppro .btt-back_to_top_pro .btt__icons { position: relative; display: block; width: calc(var(--btt-size) * 0.4); min-width: 12px; aspect-ratio: 1; flex: 0 0 auto; z-index: 2; }
+  .buttontoppro .btt-back_to_top_pro .btt__icon { position: absolute; inset: 0; display: grid; place-items: center; color: var(--btt-icon); transition: color .25s ease; }
+  .buttontoppro .btt-back_to_top_pro .btt__icon svg, .buttontoppro .btt-back_to_top_pro .btt__icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .buttontoppro .btt-back_to_top_pro .btt__text { position: relative; z-index: 2; white-space: nowrap; color: var(--btt-icon); }
+  .buttontoppro .btt-back_to_top_pro .btt__fill { position: absolute; inset: 0; z-index: 1; background: var(--btt-fill); transform: scaleY(var(--p)); transform-origin: 50% 100%; will-change: transform; }
+  .buttontoppro .btt-back_to_top_pro .btt__icon--on { color: var(--btt-icon-on); clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); }
+  .buttontoppro .btt-back_to_top_pro .btt__label-on { position: absolute; inset: 0; z-index: 3; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-inline: inherit; color: var(--btt-icon-on); clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); pointer-events: none; }
+  .buttontoppro .btt-back_to_top_pro .btt__label-on .btt__icon, .buttontoppro .btt-back_to_top_pro .btt__label-on .btt__text { color: var(--btt-icon-on); }
+  .buttontoppro .btt-back_to_top_pro.btt--ring { overflow: visible; }
+  .buttontoppro .btt-back_to_top_pro .btt__ring { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .buttontoppro .btt-back_to_top_pro .btt__ring circle { fill: none; stroke-width: calc(var(--btt-ring) * 100 / var(--btt-size-n, 46)); }
+  .buttontoppro .btt-back_to_top_pro .btt__ring .btt__track { stroke: var(--btt-track); }
+  .buttontoppro .btt-back_to_top_pro .btt__ring .btt__prog { stroke: var(--btt-fill); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p) * 100); transform: rotate(-90deg); transform-origin: 50% 50%; }
+  .buttontoppro .btt-back_to_top_pro .btt__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: var(--btt-ring); background: var(--btt-track); }
+  .buttontoppro .btt-back_to_top_pro .btt__bar::after { content: ""; position: absolute; inset: 0; background: var(--btt-fill); transform: scaleX(var(--p)); transform-origin: 0 50%; }
+
+  @media (min-width: 1024px) {
+    .buttontoppro .btt-back_to_top_pro {
+      --btt-size: 40px;
+      bottom: 32px;
+      translate: 0 calc(0px - max(0px, var(--materia-bottom-inset, 0px) + 12px - 32px));right: 24px;
+    }
+    .footer__bottom .footer_bottom-inner { padding-inline-end: 56px; }
+  }
+  @media (max-width: 1023px) {
+    .buttontoppro .btt-back_to_top_pro { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .buttontoppro .btt-back_to_top_pro { transition: opacity .01s linear, visibility 0s; }
+    .buttontoppro .btt-back_to_top_pro.is-visible:hover, .buttontoppro .btt-back_to_top_pro:active { transform: none; }
+  }

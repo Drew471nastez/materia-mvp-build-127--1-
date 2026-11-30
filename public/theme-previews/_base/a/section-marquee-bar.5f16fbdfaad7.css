@@ -1,0 +1,103 @@
+/* marquee-bar: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-marquee-bar (the section wrapper class) inside :is(..., #sx-marquee-bar) to keep id-level specificity. */
+/* Base marquee styles (were a {% stylesheet %} block; kept first so the rules below still win). */
+.scrolling-marquee-1 .scrolling__marquee {
+  overflow: hidden;
+  padding-block: var(--scrolling-padding-top, 14px) var(--scrolling-padding-bottom, 14px);
+  gap: var(--scrolling-item-gap, 40px);
+  background: var(--scrolling-background-color, transparent);
+  display: flex;
+  margin-inline: auto;
+  max-width: var(--scrolling-section-width, 1920px);
+  width: 100%;
+}
+
+.scrolling-marquee-1 .scrolling__marquee a { color: inherit; }
+
+.scrolling-marquee-1 .scrolling__marquee-wrapper {
+  animation: scrollingMarqueeRightToLeft var(--scrolling-animation-duration, 30s) linear infinite;
+  gap: var(--scrolling-item-gap, 40px);
+  width: max-content;
+  flex-shrink: 0;
+  display: flex;
+  animation-direction: var(--scrolling-animation-direction, reverse);
+}
+
+.scrolling-marquee-1 .scrolling__marquee:hover .scrolling__marquee-wrapper {
+  animation-play-state: var(--scrolling-pause-on-hover, paused);
+}
+
+@keyframes scrollingMarqueeRightToLeft {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(calc((-100% - var(--scrolling-item-gap)))); }
+}
+
+.scrolling-marquee-1 .scrolling__marquee-item {
+  font-size: var(--scrolling-text-size, 48px);
+  font-weight: var(--scrolling-font-weight, 400);
+  color: var(--scrolling-text-color, currentColor);
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.scrolling-marquee-1 .scrolling__marquee-item a { text-decoration: none; }
+
+.scrolling-marquee-1 .scrolling__marquee-img {
+  width: 60px;
+}
+
+/* SVG support (per-block size, optional colorize, vertical offset) */
+.scrolling-marquee-1 .scrolling__marquee-item--icon {
+  transform: translateY(var(--svg-icon-offset-y, 0px)); /* why: allow per-block vertical positioning */
+  will-change: transform;
+}
+
+.scrolling-marquee-1 .scrolling__marquee-svg-wrap svg {
+  width: var(--svg-size-mobile, 24px);
+  height: auto;
+}
+@media screen and (min-width: 768px) {
+  .scrolling-marquee-1 .scrolling__marquee-svg-wrap svg {
+    width: var(--svg-size-desktop, 24px);
+  }
+}
+
+/* Only recolor when explicitly enabled; never force fills */
+.scrolling-marquee-1 .scrolling__marquee-svg-wrap[data-colorize="true"] svg:not([fill="none"]),
+.scrolling-marquee-1 .scrolling__marquee-svg-wrap[data-colorize="true"] svg [fill]:not([fill="none"]) {
+  fill: var(--svg-color, currentColor) !important;
+}
+.scrolling-marquee-1 .scrolling__marquee-svg-wrap[data-colorize="true"] svg[stroke]:not([stroke="none"]),
+.scrolling-marquee-1 .scrolling__marquee-svg-wrap[data-colorize="true"] svg [stroke]:not([stroke="none"]) {
+  stroke: var(--svg-color, currentColor) !important;
+}
+.scrolling-marquee-1 .scrolling__marquee-svg-wrap { display: flex; align-items: center; justify-content: center; line-height: 0; }
+:is([data-sx="marquee-bar-1"], #sx-marquee-bar) { --scrolling-item-gap: var(--an-gap-m); --scrolling-padding-top: var(--an-pt-m); --scrolling-padding-bottom: var(--an-pb-m); --scrolling-text-size: var(--an-fs-m); font-family: var(--an-bf); font-weight: var(--scrolling-font-weight); }
+:is([data-sx="marquee-bar-1"], #sx-marquee-bar) .scrolling__marquee-block { display: contents; }
+:is([data-sx="marquee-bar-1"], #sx-marquee-bar) .scrolling__marquee-block > .scrolling__marquee-item { font-family: var(--an-b-f, inherit); }
+:is([data-sx="marquee-bar-1"], #sx-marquee-bar) .scrolling__marquee-item :is(p, strong, em, a, span) { font: inherit; color: inherit; margin: 0; }
+:is([data-sx="marquee-bar-1"], #sx-marquee-bar) .scrolling__marquee-img { height: auto; display: block; }
+:is([data-sx="marquee-bar-1"], #sx-marquee-bar)[data-paused] .scrolling__marquee-wrapper { animation-play-state: paused !important; }
+@media screen and (min-width: 768px) {
+    :is([data-sx="marquee-bar-1"], #sx-marquee-bar) { --scrolling-item-gap: var(--an-gap-d); --scrolling-padding-top: var(--an-pt-d); --scrolling-padding-bottom: var(--an-pb-d); --scrolling-text-size: var(--an-fs-d); }
+  }
+:is([data-sx="marquee-bar-1"], #sx-marquee-bar)[data-own-reveal='true'] { animation: scrollingMarqueeReveal 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@supports (animation-timeline: view()) {
+    :is([data-sx="marquee-bar-1"], #sx-marquee-bar)[data-own-reveal='true'] { animation-duration: auto; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is([data-sx="marquee-bar-1"], #sx-marquee-bar), :is([data-sx="marquee-bar-1"], #sx-marquee-bar)[data-own-reveal='true'] { animation: none; }
+    :is([data-sx="marquee-bar-1"], #sx-marquee-bar) .scrolling__marquee { overflow-x: auto; }
+    :is([data-sx="marquee-bar-1"], #sx-marquee-bar) .scrolling__marquee-wrapper { animation: none; }
+    :is([data-sx="marquee-bar-1"], #sx-marquee-bar) .scrolling__marquee-wrapper[aria-hidden='true'] { display: none; }
+  }
+
+/* Add section preview: the strip shows at once, without the reveal. */
+[data-an-preview], [data-an-preview] .scrolling__marquee-wrapper { opacity: 1 !important; }
+[data-an-preview] { animation: none !important; }

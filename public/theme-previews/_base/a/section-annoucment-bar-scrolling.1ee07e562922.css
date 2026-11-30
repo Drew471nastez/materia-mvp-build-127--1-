@@ -1,0 +1,34 @@
+/* Annoucment-Bar-Scrolling: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-annoucment-bar-scrolling (the section wrapper class) inside :is(..., #sx-annoucment-bar-scrolling) to keep id-level specificity. */
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling).announcement-bar-container { position: relative; z-index: 0; width: 100%; overflow: hidden; display: flex; align-items: center; height: calc(var(--ab1-h) - 5px); color: var(--ab1-text); background: var(--ab1-bg); transition: transform 0.3s ease, filter 0.3s ease; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .announcement-bar-link { display: flex; width: 100%; height: 100%; align-items: center; text-decoration: none; color: inherit; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .announcement-bar { display: flex; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-autoplay='true'] .announcement-bar { animation: announcementScroll var(--ab1-dur) linear infinite; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-pause-hover='true'] .announcement-bar:hover, :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-paused] .announcement-bar, :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-paused] { animation-play-state: paused; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .announcement-content { display: flex; align-items: center; white-space: nowrap; flex-shrink: 0; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .announcement-message { display: inline-block; font-size: calc(var(--ab1-fs) - 2px); margin-inline-end: var(--ab1-gap); line-height: 1.2; color: var(--b-c, var(--ab1-text)); font-weight: var(--b-w, var(--ab1-fw)); font-family: var(--b-f, var(--ab1-ff)); text-transform: var(--ab1-tt); }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .announcement-message :is(p, strong, em, a, span) { font-family: inherit; color: inherit; margin: 0; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .separator-icon { display: inline-flex; align-items: center; vertical-align: middle; margin-inline-end: var(--ab1-gap); color: var(--ab1-sep); font-size: calc(var(--ab1-fs) - 2px); line-height: 1; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .separator-icon:has(+ .announcement-message[hidden]), :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .announcement-message[hidden] + .separator-icon { display: none; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .repetition-spacing { margin-inline-end: var(--ab1-rep); }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-bg-anim='animation1'] { animation: announcementPulse 5s infinite; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-bg-anim='animation6'] { animation: announcementBlurTransition 7s infinite; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-bg-anim='animation7'] { animation: announcementZoomInOut 9s infinite; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-bg-anim='animation10'] { animation: announcementOpacityChange 4s infinite; }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-hover='grow']:hover { transform: scale(1.05); }
+:is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling)[data-hover='color_change']:hover { filter: brightness(1.2); }
+@keyframes announcementPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes announcementBlurTransition { 0%, 100% { filter: blur(0px); } 50% { filter: blur(2px); } }
+@keyframes announcementZoomInOut { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes announcementOpacityChange { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes announcementScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@media (min-width: 769px) {
+    :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling).announcement-bar-container { height: var(--ab1-h); }
+    :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .announcement-message, :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .separator-icon { font-size: var(--ab1-fs); }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling).announcement-bar-container, :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .announcement-bar { animation: none !important; transition: none; }
+    :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling).announcement-bar-container { overflow-x: auto; }
+    :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling) .announcement-content[aria-hidden='true'] { display: none; }
+    :is([data-sx="annoucment-bar-scrolling-1"], #sx-annoucment-bar-scrolling):hover { transform: none; }
+  }

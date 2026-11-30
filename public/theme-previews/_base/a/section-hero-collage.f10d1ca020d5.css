@@ -1,0 +1,53 @@
+/* hero-collage: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-hero-collage (the section wrapper class) inside :is(..., #sx-hero-collage) to keep id-level specificity. */
+:is(.sx-hero-collage, #sx-hero-collage) .hcl{padding-block:calc(var(--r7h-pt-m,40px)*var(--sl-space-scale,1)) calc(var(--r7h-pb-m,40px)*var(--sl-space-scale,1))}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__grid{display:flex;flex-direction:column;gap:calc(32px*var(--sl-space-scale,1))}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__content{display:flex;justify-content:var(--r7h-items,flex-start);min-width:0}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__media{min-width:0}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__media[hidden]{display:none}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__track{display:flex;gap:var(--hcl-gap,16px);margin:0;padding:0;list-style:none}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__tile{position:relative;display:block;min-width:0;aspect-ratio:var(--hcl-ratio,1 / 1);overflow:hidden;border-radius:var(--hcl-radius,var(--rounded-radius,0px));background:color-mix(in srgb,var(--color-heading) 7%,var(--color-background));color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;transition:transform .35s ease}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__img[data-r7h-empty]{object-fit:cover}
+:is(.sx-hero-collage, #sx-hero-collage) a.hcl__tile:active{opacity:.85}
+:is(.sx-hero-collage, #sx-hero-collage) a.hcl__tile:focus-visible{outline:2px solid var(--color-heading);outline-offset:-2px}
+@media (hover:hover){
+    :is(.sx-hero-collage, #sx-hero-collage) a.hcl__tile:hover .hcl__img{transform:scale(1.04)}
+  }
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__nav{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__nav[hidden]{display:none}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__arrow{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;border:1px solid var(--color-border);border-radius:var(--btn-radius,0px);background:transparent;color:var(--color-heading);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s ease}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__arrow:active{opacity:.6}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__arrow:focus-visible{outline:2px solid var(--color-heading);outline-offset:2px}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__arrow:disabled{opacity:.35;cursor:default}
+:is(.sx-hero-collage, #sx-hero-collage) .hcl__frame:dir(rtl) .hcl__arrow svg{transform:scaleX(-1)}
+@media (max-width:767px){
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__frame{padding-inline:1.5rem}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl[data-media-first] .hcl__media{order:-1}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__track{overflow-x:auto;overflow-y:hidden;margin-inline:-1.5rem;padding-inline:1.5rem;scroll-padding-inline:1.5rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__track::-webkit-scrollbar{display:none}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__track:focus-visible{outline:2px solid var(--color-heading);outline-offset:-2px}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__tile{flex:0 0 var(--hcl-tile-m,75%);scroll-snap-align:start}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl[data-count="1"] .hcl__tile{flex-basis:100%}
+  }
+@media (min-width:768px){
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl{padding-block:calc(var(--r7h-pt-d,80px)*var(--sl-space-scale,1)) calc(var(--r7h-pb-d,80px)*var(--sl-space-scale,1))}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__frame.stretch_width{padding-inline:3rem}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__frame.full_width .hcl__content{padding-inline-start:3rem}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl[data-side="left"] .hcl__frame.full_width .hcl__content{padding-inline:0 3rem}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--hcl-media,45%));align-items:center;gap:calc(48px*var(--sl-space-scale,1))}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl[data-side="left"] .hcl__grid{grid-template-columns:minmax(0,var(--hcl-media,45%)) minmax(0,1fr)}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl[data-side="left"] .hcl__media{order:-1}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl[data-count="0"] .hcl__grid{grid-template-columns:minmax(0,1fr)}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding-bottom:var(--hcl-offset,32px)}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__tile:nth-child(even){top:var(--hcl-offset,32px)}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl[data-count="1"] .hcl__track{grid-template-columns:minmax(0,1fr);padding-bottom:0}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl[data-count="3"] .hcl__tile:nth-child(1){grid-column:1;grid-row:1 / span 2;aspect-ratio:auto;height:100%}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl[data-count="3"] .hcl__tile:nth-child(n+2){grid-column:2;top:var(--hcl-offset,32px)}
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__nav{display:none}
+  }
+@media (prefers-reduced-motion:reduce){
+    :is(.sx-hero-collage, #sx-hero-collage) .hcl__img,:is(.sx-hero-collage, #sx-hero-collage) .hcl__arrow{transition:none}
+    :is(.sx-hero-collage, #sx-hero-collage) a.hcl__tile:hover .hcl__img{transform:none}
+  }
