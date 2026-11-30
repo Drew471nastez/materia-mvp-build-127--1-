@@ -1,5 +1,15 @@
 /* Materia Themes. Moved out of layout/theme.liquid so browsers cache it. */
 (function() {
+          // The section picker's preview (one section, mt-preview) shows everything at once;
+          // a full page in the editor is never treated as a preview.
+          var html = document.documentElement;
+          if (html.classList.contains('mt-preview')) {
+            var notPreview = function () {
+              var main = document.getElementById('MainContent') || document.querySelector('main');
+              if (main && main.querySelectorAll(':scope > .shopify-section').length > 1) html.classList.remove('mt-preview');
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notPreview); else notPreview();
+          }
           var me = document.currentScript;
           var anim = me && me.getAttribute('data-anim');
           if (!anim || anim === 'none') return;

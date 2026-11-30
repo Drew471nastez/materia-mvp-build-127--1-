@@ -84,10 +84,12 @@ console.log("\nSCRIPTS")
 let parses = true
 try { new Function(js) } catch { parses = false }
 check("animation.js parses", parses)
-check("it replays only for the Animations settings", /REVEAL_SETTINGS = \['scroll_animation', 'animation_duration', 'animation_delay', 'reveal_stagger', 'zoom_image'\]/.test(js) && /addEventListener\('storelib:theme-change'/.test(js))
+/* Changed on purpose (r72): the owner's export adds Side reveal comes from (reveal_side). */
+check("it replays only for the Animations settings", /REVEAL_SETTINGS = \['scroll_animation', 'animation_duration', 'animation_delay', 'reveal_stagger', 'reveal_side', 'zoom_image'\]/.test(js) && /addEventListener\('storelib:theme-change'/.test(js))
 check("a done reveal takes off its parts, words and zoom marks", /function markDone[\s\S]{0,300}clearParts\(el\)/.test(js) && /unsplitWords\(part\)/.test(js) && /removeAttribute\('data-reveal-zoom'\)/.test(js))
 check("the observer measures the frame's own screen inside a frame", /root: document, threshold: 0, rootMargin: margin/.test(js))
-check("the safety net plays an armed reveal rather than snapping it", /window\.MateriaReveal\.play\(el\)/.test(readFileSync(join(BASE, "layout", "theme.liquid"), "utf8")))
+/* Changed on purpose (r72): the owner's export moved the safety net out of the layout into assets/reveal-failsafe.js. */
+check("the safety net plays an armed reveal rather than snapping it", /window\.MateriaReveal\.play\(el\)/.test(readFileSync(join(BASE, "assets", "reveal-failsafe.js"), "utf8")) && /'reveal-failsafe\.js' \| asset_url/.test(readFileSync(join(BASE, "layout", "theme.liquid"), "utf8")))
 
 console.log("\nCANVAS")
 check("the guard runs first in the canvas head", CANVAS_HEAD.startsWith(CANVAS_DESIGN_GUARD))

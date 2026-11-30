@@ -150,7 +150,62 @@
       assign ph_bb = ph_c.blue | times: 0.04 | plus: ph_bb | round
       assign ph_ground = 'rgb(' | append: ph_br | append: ',' | append: ph_bg | append: ',' | append: ph_bb | append: ')'
     endif
-    if ph_type == 'avatar'
+    comment
+      A picture address that is a cached file instead of a 5-50 KB data: URI repeated in the page:
+      assets/ph-<type>-img.svg draws the lines in #0f0f0f at 35 % on an opaque #f5f5f5 ground, the
+      same picture as the data: URI (within 3 levels) whenever the scheme's text is a near-black
+      neutral on white (other schemes, the theme editor and unknown types keep the data: URI). The
+      frame's shape comes from a #svgView(viewBox(...)) crop of the drawing, centred like
+      "slice", so the <img> keeps the box the ratio promises. Same-origin path, as above.
+    endcomment
+    assign ph_cached = false
+    assign ph_known = ',product-1,product-2,product-3,product-4,product-5,product-6,collection-1,collection-2,collection-3,collection-4,collection-5,collection-6,lifestyle-1,lifestyle-2,image,'
+    assign ph_key = ',' | append: ph_type | append: ','
+    comment
+      Storelib: only where the theme's files are served from the store's own /cdn/ path (the platform's own host).
+      Elsewhere the files live on another host, where a <use> of them is refused by the browser,
+      so the drawing stays inline as before.
+    endcomment
+    assign ph_probe = 'ph-image.svg' | asset_url
+    assign ph_same_origin = false
+    if ph_probe contains '/cdn/shop/'
+      assign ph_same_origin = true
+    endif
+    if ph_same_origin and request.design_mode != true and ph_c != blank and ph_known contains ph_key
+      assign ph_lo = ph_c.red | at_most: ph_c.green | at_most: ph_c.blue
+      assign ph_hi = ph_c.red | at_least: ph_c.green | at_least: ph_c.blue
+      assign ph_spread = ph_hi | minus: ph_lo
+      assign ph_blo = ph_bgc.red | default: 255 | at_most: ph_bgc.green | at_most: ph_bgc.blue
+      if ph_hi <= 24 and ph_spread <= 8 and ph_blo >= 252
+        assign ph_cached = true
+      endif
+    endif
+    if ph_cached
+      assign ph_vw = 525.5
+      assign ph_vh = 525.5
+      if ph_type contains 'lifestyle'
+        assign ph_vw = 1052.0
+        assign ph_vh = 400.0
+      endif
+      assign ph_view = ''
+      if ratio != blank
+        assign ph_wh = ratio | append: '' | replace: ':', '/' | replace: 'x', '/' | split: '/'
+        assign ph_rw = ph_wh[0] | strip | times: 1.0
+        assign ph_rh = ph_wh[1] | default: 1 | strip | times: 1.0
+        assign ph_cw = ph_vw
+        assign ph_ch = ph_vw | times: ph_rh | divided_by: ph_rw
+        if ph_ch > ph_vh
+          assign ph_ch = ph_vh
+          assign ph_cw = ph_vh | times: ph_rw | divided_by: ph_rh
+        endif
+        assign ph_cx = ph_vw | minus: ph_cw | divided_by: 2 | round: 2
+        assign ph_cy = ph_vh | minus: ph_ch | divided_by: 2 | round: 2
+        assign ph_cw = ph_cw | round: 2
+        assign ph_ch = ph_ch | round: 2
+        assign ph_view = '#svgView(viewBox(' | append: ph_cx | append: ',' | append: ph_cy | append: ',' | append: ph_cw | append: ',' | append: ph_ch | append: '))'
+      endif
+      echo 'ph-' | append: ph_type | append: '-img.svg' | asset_url | split: '/cdn/' | last | prepend: '/cdn/' | append: ph_view
+    elsif ph_type == 'avatar'
       assign ph_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="39" r="17"/><path d="M17 88c3-17 17-27 33-27s30 10 33 27c-9 7-21 12-33 12s-24-5-33-12z"/></svg>'
     else
       assign ph_svg = ph_type | placeholder_svg_tag
@@ -169,11 +224,34 @@
     endunless
     # Round 71: `color` too, so a drawing in currentColor (the engine's) takes the ink: in an <img> it was black, invisible on a dark theme.
     assign ph_out = ph_head | append: ' fill="' | append: ph_rgb | append: '" fill-opacity=".35" color="' | append: ph_rgb | append: '"><rect x="-50%" y="-50%" width="200%" height="200%" fill="' | append: ph_ground | append: '" fill-opacity="1"/><g>' | append: ph_body | replace: '</svg>', '</g></svg>'
-    assign ph_out = ph_out | url_encode | replace: '+', '%20' | replace: '%2F', '/' | replace: '%3D', '=' | replace: '%3A', ':' | replace: '%2C', ','
-    echo 'data:image/svg+xml,' | append: ph_out
+    unless ph_cached
+      assign ph_out = ph_out | url_encode | replace: '+', '%20' | replace: '%2F', '/' | replace: '%3D', '=' | replace: '%3A', ':' | replace: '%2C', ','
+      echo 'data:image/svg+xml,' | append: ph_out
+    endunless
   -%}
 {%- elsif ph_type == 'avatar' -%}
   {{- '<svg class="placeholder-image placeholder-image--avatar ' | append: class | strip | append: '" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="39" r="17"/><path d="M17 88c3-17 17-27 33-27s30 10 33 27c-9 7-21 12-33 12s-24-5-33-12z"/></svg>' | replace_first: '<svg', ph_attrs -}}
 {%- else -%}
-  {{- ph_type | placeholder_svg_tag: ph_class | replace_first: '<svg', ph_attrs -}}
+  {%- liquid
+    comment
+      The platform's drawings (5-80 KB each) were printed inline in every slot, repeated per card,
+      slide and section. Each is now one cached file (assets/ph-<type>.svg, the drawing as
+      <g id="d"> with no colours of its own) drawn through <use>: the <svg> keeps its viewBox,
+      classes, aspect ratio and radius, and the lines take the fill the CSS gives it, as before.
+      The address is the path only (/cdn/shop/...), served by every storefront host, so the
+      file is always same-origin. The theme editor keeps the inline drawing (it is redrawn and
+      cloned by the live scripts there); unknown types too.
+    endcomment
+    assign ph_svg = ph_type | placeholder_svg_tag: ph_class | replace_first: '<svg', ph_attrs
+    assign ph_known = ',product-1,product-2,product-3,product-4,product-5,product-6,collection-1,collection-2,collection-3,collection-4,collection-5,collection-6,lifestyle-1,lifestyle-2,image,'
+    assign ph_key = ',' | append: ph_type | append: ','
+    assign ph_probe = 'ph-image.svg' | asset_url
+    if ph_probe contains '/cdn/shop/' and request.design_mode != true and ph_known contains ph_key
+      assign ph_file = 'ph-' | append: ph_type | append: '.svg' | asset_url | split: '/cdn/' | last | prepend: '/cdn/'
+      assign ph_head = ph_svg | split: '>' | first
+      echo ph_head | append: '><use href="' | append: ph_file | append: '#d"></use></svg>'
+    else
+      echo ph_svg
+    endif
+  -%}
 {%- endif -%}

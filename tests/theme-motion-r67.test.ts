@@ -41,7 +41,8 @@ const M = "theme-packages/materia/base/"
 const bridge = code("lib/storelib-theme/compat/canvas-bridge.ts")
 const animation = code(M + "assets/animation.js")
 const global = code(M + "assets/global.js")
-const media = code(M + "snippets/smooth-media-load.liquid")
+/* Changed on purpose (r72): the owner's export moved the picture fade into assets/smooth-media-load.js. */
+const media = code(M + "snippets/smooth-media-load.liquid") + code(M + "assets/smooth-media-load.js")
 const popups = code(M + "assets/materia-popups.js")
 const fit = code(M + "snippets/header-menu-fit.liquid")
 const menu = code(M + "snippets/horizontal-menu.liquid")

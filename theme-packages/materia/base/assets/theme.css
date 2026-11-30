@@ -287,10 +287,10 @@ input[type='checkbox']:checked + .checkmark:before {
      the pointer reaches the card, a moment before the picture itself): a
      standing will-change kept a layer for every card picture on the page and
      rastered them at their resting size, so a zoomed picture stayed soft. */
-  /* Round 27: one calm curve for every hover. A picture eases its scale over
-     0.7s (a zoom that settles, never a snap), opacity and colour over 0.4s. */
+  /* Only compositor properties ease (never `all`): the zoom, tilt and slide glide out on a soft
+     spring-like curve and settle back the same way, the fades are quicker. */
   .hover-effect :is(img, .placeholder-image, picture) {
-    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s ease, filter 0.5s ease;
+    transition: transform .7s cubic-bezier(.16, 1, .3, 1), opacity .45s cubic-bezier(.22, .61, .36, 1), filter .45s ease;
   }
   :is(.product-item, .collection-item):hover .hover-effect :is(img, .placeholder-image, picture),
   .hover-effect:hover :is(img, .placeholder-image, picture) {
@@ -329,7 +329,7 @@ input[type='checkbox']:checked + .checkmark:before {
     transform: rotateX(2deg) rotateY(-3deg) scale(1.04);
   }
   .hover_lift .hover-effect {
-    transition: transform .45s cubic-bezier(.2,.7,.2,1), box-shadow .45s cubic-bezier(.2,.7,.2,1);
+    transition: transform .5s cubic-bezier(.16, 1, .3, 1), box-shadow .5s cubic-bezier(.16, 1, .3, 1);
   }
   .hover_lift .hover-effect:hover {
     transform: translateY(-6px);
@@ -350,7 +350,7 @@ input[type='checkbox']:checked + .checkmark:before {
   .hover_reveal .hover-effect .secondary-image,
   .hover_reveal .hover-effect .hover-effect__alt {
     opacity: 0;
-    transition: opacity .45s cubic-bezier(.33, 0, .2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: opacity .45s cubic-bezier(.22, .61, .36, 1), transform .7s cubic-bezier(.16, 1, .3, 1);
   }
   .hover_reveal .hover-effect:hover .secondary-image,
   .hover_reveal .hover-effect:hover .hover-effect__alt {

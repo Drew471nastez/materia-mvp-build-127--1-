@@ -73,7 +73,8 @@ void (async () => {
     const missing = kept.filter((i) => !byId.has(i))
     check("every older setting is still there, read as before", missing.length === 0, missing)
     /* Changed on purpose (r70 merge): the product cards lane adds 10 card settings. */
-    check(`${ids.length} settings (501 before, 537 now: 26 here, 10 product cards)`, ids.length === 537, ids.length)
+    /* Changed on purpose (r72): the owner's export adds 60 settings (tests/global-r72.test.ts lists them). */
+    check(`${ids.length} settings (501 before, 537 in r70, 597 with the owner's r72 export)`, ids.length === 597, ids.length)
     check("the favicon is in General, with its size", groupOf("favicon") === "General" && /32 x 32/.test(byId.get("favicon")?.info ?? ""))
     check("Product cards stays where s5 fills it (point 10)", groupOf("product_style") === "Product cards")
     check("page transitions are under Animations", groupOf("page_transition_style") === "Animations" && groupOf("page_transition_duration") === "Animations")

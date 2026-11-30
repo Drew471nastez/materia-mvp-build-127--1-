@@ -11,6 +11,8 @@
         /* (1) and (2) */
         var pending = typeof WeakMap === 'function' ? new WeakMap() : null;
         function revealNow(el) {
+          /* An armed reveal that sits in view plays (assets/animation.js), rather than snapping to its end. */
+          if (window.MateriaReveal && el.classList.contains('scroll-trigger--offscreen') && window.MateriaReveal.play(el)) return;
           if (el.classList.contains('scroll-trigger--offscreen') || el.classList.contains('scroll-trigger--armed')) {
             el.classList.remove('scroll-trigger--offscreen', 'scroll-trigger--armed');
             el.setAttribute('data-animation-done', '');
@@ -26,7 +28,7 @@
           var hidden = document.querySelectorAll('.scroll-trigger--offscreen, motion-element:not([hold])[style*="opacity"]');
           for (var i = 0; i < hidden.length; i++) {
             var el = hidden[i];
-            if (el.tagName === 'MOTION-ELEMENT' && parseFloat(el.style.opacity) !== 0) continue;
+            if (el.tagName === 'MOTION-ELEMENT' && !(parseFloat(el.style.opacity) < 0.5)) continue;
             if (!inView(el)) { if (pending) pending.delete(el); continue; }
             if (!pending) { revealNow(el); continue; }
             var since = pending.get(el);

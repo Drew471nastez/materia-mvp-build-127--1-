@@ -85,7 +85,9 @@ async function main() {
   /* ── The Overlay group ──────────────────────────────────────────────── */
   console.log("\nThe Overlay group, whole\n")
   const base = readJson(join(ROOT, "base", "sections", "overlay-group.json"))
-  check("the theme's Overlay group has the ten sections it was sold with, in its order", JSON.stringify(base.order) === JSON.stringify(OVERLAY.map(([id]) => id)) && OVERLAY.every(([id, type]) => base.sections[id]?.type === type), base.order)
+  /* Changed on purpose (r72): the owner's export adds four overlay sections after the ten (scratch card, exit offer, age check, WhatsApp chat), switched off in the base. */
+  const R72_OVERLAY: [string, string][] = [["scratch_card_popup", "scratch-card-popup"], ["exit_offer_popup", "exit-offer-popup"], ["age_verifier", "age-verifier"], ["whatsapp_chat_xzPTdc", "whatsapp-chat"]]
+  check("the theme's Overlay group has the ten sections it was sold with, in its order, then the export's four, switched off", JSON.stringify(base.order) === JSON.stringify([...OVERLAY, ...R72_OVERLAY].map(([id]) => id)) && [...OVERLAY, ...R72_OVERLAY].every(([id, type]) => base.sections[id]?.type === type) && R72_OVERLAY.every(([id]) => base.sections[id].disabled === true), base.order)
   check("  its eight popups ship switched off; the phone tab bar and back to top are on", OVERLAY.every(([id]) => (base.sections[id].disabled === true) === !ALWAYS_ON.has(id)))
   const words = JSON.stringify(base)
   check("  its words name no vendor and no old store, and carry no dash or banned word", !/materia|prime ?clarity|shopify|red-light/i.test(words) && !/[—–]|\b(unlock|elevate|seamless|powerful|effortless|supercharge|transform|amazing)\b/i.test(words))

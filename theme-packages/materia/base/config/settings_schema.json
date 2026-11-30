@@ -15,10 +15,32 @@
         "content": "Favicon"
       },
       {
+        "type": "checkbox",
+        "id": "use_favicon",
+        "label": "Use favicon",
+        "default": true
+      },
+      {
         "type": "image_picker",
         "id": "favicon",
-        "label": "Favicon",
+        "label": "Favicon image",
         "info": "32 x 32 pixels, square. Shown in the browser tab on every page of the store."
+      },
+      {
+        "type": "header",
+        "content": "Right-to-left"
+      },
+      {
+        "type": "checkbox",
+        "id": "rtl",
+        "label": "Right-to-left layout",
+        "default": false
+      },
+      {
+        "type": "textarea",
+        "id": "language_rtl",
+        "label": "Right-to-left languages",
+        "default": "ar,iw,he,ur,ug"
       },
       {
         "type": "header",
@@ -70,7 +92,6 @@
         "type": "checkbox",
         "id": "show_currency_code",
         "label": "Show currency code",
-        "info": "Cart and checkout prices always show currency codes. Example: $1.00 USD.",
         "default": false
       },
       {
@@ -185,6 +206,10 @@
             "label": "Centered popup"
           },
           {
+            "value": "input_bar",
+            "label": "Input bar in the header"
+          },
+          {
             "value": "none",
             "label": "Search page only"
           }
@@ -213,6 +238,83 @@
             "label": "Blur"
           }
         ]
+      },
+      {
+        "type": "header",
+        "content": "Input bar"
+      },
+      {
+        "type": "text",
+        "id": "search_bar_placeholder",
+        "label": "Placeholder text",
+        "default": "I'm looking for…",
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
+      },
+      {
+        "type": "range",
+        "id": "search_bar_width",
+        "label": "Bar width (desktop)",
+        "min": 200,
+        "max": 640,
+        "step": 10,
+        "unit": "px",
+        "default": 320,
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
+      },
+      {
+        "type": "select",
+        "id": "search_bar_shape",
+        "label": "Bar shape",
+        "options": [
+          {
+            "value": "pill",
+            "label": "Pill"
+          },
+          {
+            "value": "rounded",
+            "label": "Rounded"
+          },
+          {
+            "value": "square",
+            "label": "Square"
+          }
+        ],
+        "default": "pill",
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
+      },
+      {
+        "type": "select",
+        "id": "search_bar_fill",
+        "label": "Bar style",
+        "options": [
+          {
+            "value": "filled",
+            "label": "Filled"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined"
+          }
+        ],
+        "default": "filled",
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
+      },
+      {
+        "type": "select",
+        "id": "search_bar_mobile",
+        "label": "On phones and tablets",
+        "options": [
+          {
+            "value": "icon",
+            "label": "Search icon (opens the search popup)"
+          },
+          {
+            "value": "bar",
+            "label": "Full-width bar under the header"
+          }
+        ],
+        "default": "icon",
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
       },
       {
         "type": "header",
@@ -368,7 +470,7 @@
             "type": "color_background",
             "id": "background_gradient",
             "label": "Background gradient",
-            "info": "Optional. Used instead of the background color where a section supports gradients."
+            "info": "Optional. Pick a gradient to paint sections that use this scheme. Plain colours are ignored here; set those in Background."
           },
           {
             "type": "color",
@@ -1764,7 +1866,7 @@
         "id": "section_gap_desktop",
         "label": "On desktop",
         "min": 0,
-        "max": 120,
+        "max": 160,
         "step": 4,
         "unit": "px",
         "default": 0,
@@ -1775,7 +1877,7 @@
         "id": "section_gap_mobile",
         "label": "On phones",
         "min": 0,
-        "max": 80,
+        "max": 100,
         "step": 4,
         "unit": "px",
         "default": 0
@@ -1933,22 +2035,6 @@
       },
       {
         "type": "header",
-        "content": "Reading direction"
-      },
-      {
-        "type": "checkbox",
-        "id": "rtl",
-        "label": "Right-to-left layout",
-        "default": false
-      },
-      {
-        "type": "textarea",
-        "id": "language_rtl",
-        "label": "Right-to-left languages",
-        "default": "ar,iw,he,ur,ug"
-      },
-      {
-        "type": "header",
         "content": "Scale"
       },
       {
@@ -2015,7 +2101,6 @@
         "step": 1,
         "unit": "%",
         "label": "Spacing and widths",
-        "info": "Space between sections, side padding, gaps, button and field sizes, content width.",
         "default": 100
       }
     ]
@@ -2027,7 +2112,6 @@
         "type": "checkbox",
         "id": "theme_button_priority",
         "label": "Use shared button size and shape",
-        "info": "Off: a section that sets its own button text size, padding or corners keeps them.",
         "default": true
       },
       {
@@ -2246,8 +2330,7 @@
       {
         "type": "color",
         "id": "storelib_button_hover_bg",
-        "label": "Hover background for every button",
-        "info": "Leave empty to use each colour scheme's own button hover colours (Colours). A colour here replaces them on every primary and secondary button, in every scheme."
+        "label": "Hover background for every button"
       },
       {
         "type": "color",
@@ -2335,8 +2418,7 @@
             "value": "underline",
             "label": "Underline"
           }
-        ],
-        "info": "Sets the border, fill and corners. The settings below fine-tune it."
+        ]
       },
       {
         "type": "header",
@@ -2411,26 +2493,22 @@
       {
         "type": "color",
         "id": "field_background",
-        "label": "Background",
-        "info": "Optional. Empty follows the section color scheme and field style. Applies only to field backgrounds."
+        "label": "Background"
       },
       {
         "type": "color",
         "id": "field_text",
-        "label": "Text",
-        "info": "Optional. Empty follows the section text color. Unreadable choices fall back to readable scheme text; choose a contrasting field background to use a light text color."
+        "label": "Text"
       },
       {
         "type": "color",
         "id": "storelib_input_border",
-        "label": "Border",
-        "info": "Optional. Empty follows scheme lines (or no border for Filled)."
+        "label": "Border"
       },
       {
         "type": "color",
         "id": "storelib_input_focus",
-        "label": "Focus ring",
-        "info": "Optional. Empty follows the scheme accent color."
+        "label": "Focus ring"
       },
       {
         "type": "header",
@@ -2470,6 +2548,21 @@
         "step": 1,
         "unit": "px",
         "default": 4
+      },
+      {
+        "type": "header",
+        "content": "Messages"
+      },
+      {
+        "type": "color",
+        "id": "notify_success_color",
+        "label": "Success message colour"
+      },
+      {
+        "type": "color",
+        "id": "notify_error_color",
+        "label": "Error message colour",
+        "info": "Empty: the theme's red."
       }
     ]
   },
@@ -2479,6 +2572,34 @@
       {
         "type": "header",
         "content": "Layout"
+      },
+      {
+        "type": "select",
+        "id": "card_design",
+        "label": "Card design",
+        "default": "classic",
+        "options": [
+          {
+            "value": "classic",
+            "label": "Classic: buttons on the picture"
+          },
+          {
+            "value": "minimal",
+            "label": "Minimal: text link under the details"
+          },
+          {
+            "value": "boxed",
+            "label": "Boxed: bordered card"
+          },
+          {
+            "value": "overlay",
+            "label": "Overlay: details over the picture"
+          },
+          {
+            "value": "editorial",
+            "label": "Editorial: name and price on one line"
+          }
+        ]
       },
       {
         "type": "select",
@@ -2554,7 +2675,11 @@
           },
           {
             "value": "portrait",
-            "label": "Portrait"
+            "label": "Portrait (3:4)"
+          },
+          {
+            "value": "portrait_4_5",
+            "label": "Portrait (4:5)"
           },
           {
             "value": "landscape",
@@ -2584,6 +2709,27 @@
         "id": "show_secondary_image",
         "label": "Show second image on hover",
         "visible_if": "{{ settings.card_smooth_hover }}"
+      },
+      {
+        "type": "select",
+        "id": "secondary_image_effect",
+        "label": "Second image: transition",
+        "default": "fade",
+        "options": [
+          {
+            "value": "fade",
+            "label": "Fade"
+          },
+          {
+            "value": "slide",
+            "label": "Slide"
+          },
+          {
+            "value": "zoom",
+            "label": "Soft zoom"
+          }
+        ],
+        "visible_if": "{{ settings.show_secondary_image }}"
       },
       {
         "type": "select",
@@ -2656,6 +2802,14 @@
         "label": "Show video as featured media",
         "default": true,
         "info": "A product whose first media is a video plays it on its card, muted. Off, the card shows the video's still."
+      },
+      {
+        "type": "checkbox",
+        "id": "card_video_featured",
+        "label": "Play the product video on the card",
+        "default": true,
+        "visible_if": "{{ settings.card_video_featured == false }}",
+        "info": "Kept from the owner's export. Show video as featured media above is the one to use."
       },
       {
         "type": "image_picker",
@@ -2824,6 +2978,24 @@
         "info": "Only 3 left when the store counts a few, else In stock or Sold out."
       },
       {
+        "type": "range",
+        "id": "card_inventory_threshold",
+        "label": "Low stock: show at or below",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5,
+        "visible_if": "{{ settings.card_show_inventory }}"
+      },
+      {
+        "type": "text",
+        "id": "card_inventory_text",
+        "label": "Low stock: text",
+        "default": "Only [count] left",
+        "info": "[count] is replaced by the units left.",
+        "visible_if": "{{ settings.card_show_inventory }}"
+      },
+      {
         "type": "checkbox",
         "id": "card_show_countdown",
         "label": "Show countdown timer",
@@ -2835,6 +3007,13 @@
         "id": "card_show_badges",
         "label": "Show badges",
         "default": true
+      },
+      {
+        "type": "text",
+        "id": "badge_tag_prefix",
+        "label": "Badges from product tags: prefix",
+        "default": "badge:",
+        "info": "Tag products like badge:Bestseller."
       },
       {
         "type": "header",
@@ -3008,8 +3187,7 @@
         "type": "checkbox",
         "id": "enable_custom_card_actions",
         "label": "Enable custom card styling",
-        "default": false,
-        "info": "Off: cards follow the theme's fonts, buttons and colours."
+        "default": false
       },
       {
         "type": "header",
@@ -3146,8 +3324,7 @@
         "type": "checkbox",
         "id": "qv_show_rating",
         "label": "Show rating",
-        "default": true,
-        "info": "Uses the standard reviews rating metafields. Hidden without reviews."
+        "default": true
       },
       {
         "type": "checkbox",
@@ -3423,14 +3600,12 @@
         "type": "checkbox",
         "id": "enable_color_swatches",
         "label": "Show colour options as swatches",
-        "default": true,
-        "info": "On the product page and quick view a colour option is drawn as round swatches; off, as buttons with the colour's name. Product cards: Product cards > Show colour swatches."
+        "default": true
       },
       {
         "type": "select",
         "id": "swatch_item_type",
         "label": "Swatch fill",
-        "info": "Colour: the swatch colour or picture set on the option value, or the colour its name says. Variant image: a small picture of that variant, when it has one.",
         "default": "color_swatches",
         "options": [
           {
@@ -3480,14 +3655,14 @@
         "type": "text",
         "id": "color_swatch_trigger",
         "label": "Colour options",
-        "info": "The option names drawn as colour swatches, as written on your products, separated by commas.",
+        "info": "Option names, separated by commas.",
         "default": "Color,Colour,Cor"
       },
       {
         "type": "text",
         "id": "size_trigger",
         "label": "Size options",
-        "info": "The option names that are sizes (size guide, size filter and size buttons), separated by commas.",
+        "info": "Option names, separated by commas.",
         "default": "Size, Taglia"
       },
       {
@@ -3498,7 +3673,6 @@
         "type": "checkbox",
         "id": "show_message_when_remove",
         "label": "Show a message when removed",
-        "info": "On the wishlist page. The words are the wishlist page section's.",
         "default": false
       },
       {
@@ -3527,8 +3701,7 @@
         "type": "checkbox",
         "id": "enable_custom_badges",
         "label": "Customize badge colours and typography",
-        "default": false,
-        "info": "Off: badges inherit the section colour scheme and theme typography. On: use the badge colour and text overrides. Position, visibility and product rules always remain adjustable."
+        "default": false
       },
       {
         "type": "header",
@@ -3670,7 +3843,6 @@
       {
         "type": "select",
         "id": "badges_font_weight",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Font weight",
         "default": "600",
         "options": [
@@ -3695,14 +3867,12 @@
       {
         "type": "checkbox",
         "id": "badges_uppercase",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Uppercase text",
         "default": true
       },
       {
         "type": "range",
         "id": "badges_letter_spacing",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "min": 0,
         "max": 6,
         "step": 1,
@@ -3780,14 +3950,12 @@
       {
         "type": "color",
         "id": "sale_color",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Text color",
         "default": "#fff"
       },
       {
         "type": "color",
         "id": "sale_background",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Background color",
         "default": "#353535"
       },
@@ -3835,7 +4003,6 @@
         "type": "select",
         "id": "countdown_style",
         "label": "Countdown add-on: style",
-        "info": "For a product with a countdown_timer custom field, while Sale badge add-on is Countdown.",
         "default": "normal",
         "options": [
           {
@@ -3861,14 +4028,12 @@
       {
         "type": "color",
         "id": "new_color",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Color",
         "default": "#fff"
       },
       {
         "type": "color",
         "id": "new_background",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Background color",
         "default": "#353535"
       },
@@ -3880,8 +4045,7 @@
         "step": 1,
         "unit": "day",
         "default": 5,
-        "label": "New badge display period",
-        "info": "How many days after a product is created it shows the New badge."
+        "label": "New badge display period"
       },
       {
         "type": "header",
@@ -3896,14 +4060,12 @@
       {
         "type": "color",
         "id": "pre_order_color",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Color",
         "default": "#fff"
       },
       {
         "type": "color",
         "id": "pre_order_background",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Background color",
         "default": "#353535"
       },
@@ -3920,14 +4082,12 @@
       {
         "type": "color",
         "id": "sold_out_color",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Color",
         "default": "#fff"
       },
       {
         "type": "color",
         "id": "sold_out_background",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Background color",
         "default": "#353535"
       },
@@ -3939,14 +4099,12 @@
       {
         "type": "color",
         "id": "custom_badge_color",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Color",
         "default": "#fff"
       },
       {
         "type": "color",
         "id": "custom_badge_background",
-        "info": "Used only when custom badge colours and typography are enabled.",
         "label": "Background color",
         "default": "#353535"
       }
@@ -4155,10 +4313,234 @@
           {
             "value": "minimal",
             "label": "Minimal"
+          },
+          {
+            "value": "card",
+            "label": "Soft card"
+          },
+          {
+            "value": "steps",
+            "label": "Steps"
+          },
+          {
+            "value": "glow",
+            "label": "Glow"
+          },
+          {
+            "value": "marker",
+            "label": "Marker with amounts"
+          },
+          {
+            "value": "milestones",
+            "label": "Reward milestones card"
+          },
+          {
+            "value": "milestones_line",
+            "label": "Reward milestones line"
           }
         ],
         "default": "truck",
         "info": "Also used on the cart page."
+      },
+      {
+        "type": "select",
+        "id": "free_shipping_placement",
+        "label": "Show progress in",
+        "options": [
+          {
+            "value": "both",
+            "label": "Cart drawer and cart page"
+          },
+          {
+            "value": "drawer",
+            "label": "Cart drawer only"
+          },
+          {
+            "value": "page",
+            "label": "Cart page only"
+          }
+        ],
+        "default": "both"
+      },
+      {
+        "type": "text",
+        "id": "fsb_marker_label",
+        "label": "Marker label",
+        "default": "You",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'marker' }}"
+      },
+      {
+        "type": "text",
+        "id": "fsb_goal_label",
+        "label": "Goal label",
+        "default": "Free shipping",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'marker' }}"
+      },
+      {
+        "type": "text",
+        "id": "fsb_tier1_label",
+        "label": "Tier 1 label",
+        "default": "Free shipping",
+        "info": "Tier 1 is the free-shipping amount.",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'milestones' or settings.free_shipping_bar_style == 'milestones_line' }}"
+      },
+      {
+        "type": "text",
+        "id": "fsb_tier2_amount",
+        "label": "Tier 2 amount",
+        "default": "100",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'milestones' or settings.free_shipping_bar_style == 'milestones_line' }}"
+      },
+      {
+        "type": "text",
+        "id": "fsb_tier2_label",
+        "label": "Tier 2 label",
+        "default": "10% off",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'milestones' or settings.free_shipping_bar_style == 'milestones_line' }}"
+      },
+      {
+        "type": "select",
+        "id": "fsb_tier2_icon",
+        "label": "Tier 2 icon",
+        "options": [
+          {
+            "value": "discount",
+            "label": "Discount"
+          },
+          {
+            "value": "gift",
+            "label": "Gift"
+          },
+          {
+            "value": "star",
+            "label": "Star"
+          },
+          {
+            "value": "truck",
+            "label": "Truck"
+          }
+        ],
+        "default": "discount",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'milestones' or settings.free_shipping_bar_style == 'milestones_line' }}"
+      },
+      {
+        "type": "select",
+        "id": "fsb_tier3_source",
+        "label": "Tier 3",
+        "options": [
+          {
+            "value": "own",
+            "label": "Own amount"
+          },
+          {
+            "value": "gift",
+            "label": "Free gift settings"
+          },
+          {
+            "value": "none",
+            "label": "None"
+          }
+        ],
+        "default": "own",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'milestones' or settings.free_shipping_bar_style == 'milestones_line' }}"
+      },
+      {
+        "type": "text",
+        "id": "fsb_tier3_amount",
+        "label": "Tier 3 amount",
+        "default": "150",
+        "visible_if": "{{ settings.fsb_tier3_source == 'own' and settings.free_shipping_bar_style contains 'milestones' }}"
+      },
+      {
+        "type": "text",
+        "id": "fsb_tier3_label",
+        "label": "Tier 3 label",
+        "default": "Free gift",
+        "visible_if": "{{ settings.fsb_tier3_source != 'none' and settings.free_shipping_bar_style contains 'milestones' }}"
+      },
+      {
+        "type": "select",
+        "id": "fsb_tier3_icon",
+        "label": "Tier 3 icon",
+        "options": [
+          {
+            "value": "discount",
+            "label": "Discount"
+          },
+          {
+            "value": "gift",
+            "label": "Gift"
+          },
+          {
+            "value": "star",
+            "label": "Star"
+          },
+          {
+            "value": "truck",
+            "label": "Truck"
+          }
+        ],
+        "default": "gift",
+        "visible_if": "{{ settings.fsb_tier3_source != 'none' and settings.free_shipping_bar_style contains 'milestones' }}"
+      },
+      {
+        "type": "text",
+        "id": "fsb_tier_message",
+        "label": "Message",
+        "default": "You're only {amount} away from {reward}!",
+        "info": "{amount} and {reward} are filled in.",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'milestones' or settings.free_shipping_bar_style == 'milestones_line' }}"
+      },
+      {
+        "type": "text",
+        "id": "fsb_tier_done",
+        "label": "Message when all unlocked",
+        "default": "You've unlocked every reward!",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'milestones' or settings.free_shipping_bar_style == 'milestones_line' }}"
+      },
+      {
+        "type": "product_list",
+        "id": "fsb_reward_products",
+        "label": "Products under the milestones",
+        "limit": 8,
+        "info": "Shown in the Reward milestones card."
+      },
+      {
+        "type": "text",
+        "id": "fsb_reward_button",
+        "label": "Product button",
+        "default": "Add to cart",
+        "visible_if": "{{ settings.free_shipping_bar_style == 'milestones' }}"
+      },
+      {
+        "type": "select",
+        "id": "free_shipping_text_align",
+        "label": "Message alignment",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          },
+          {
+            "value": "right",
+            "label": "Right"
+          }
+        ],
+        "default": "left"
+      },
+      {
+        "type": "range",
+        "id": "free_shipping_text_size",
+        "label": "Message size",
+        "min": 11,
+        "max": 18,
+        "step": 1,
+        "unit": "px",
+        "default": 13
       },
       {
         "type": "checkbox",
@@ -4407,7 +4789,7 @@
       {
         "type": "checkbox",
         "id": "cd_trust_use_svg",
-        "label": "Use custom SVG icons",
+        "label": "Enable custom badge SVGs",
         "default": false
       },
       {
@@ -4454,7 +4836,7 @@
         "type": "textarea",
         "id": "cd_trust1_svg",
         "label": "Badge 1: custom SVG",
-        "info": "Replaces the icon when custom SVG icons are on."
+        "visible_if": "{{ settings.cd_trust_use_svg }}"
       },
       {
         "type": "text",
@@ -4505,7 +4887,8 @@
       {
         "type": "textarea",
         "id": "cd_trust2_svg",
-        "label": "Badge 2: custom SVG"
+        "label": "Badge 2: custom SVG",
+        "visible_if": "{{ settings.cd_trust_use_svg }}"
       },
       {
         "type": "text",
@@ -4556,7 +4939,8 @@
       {
         "type": "textarea",
         "id": "cd_trust3_svg",
-        "label": "Badge 3: custom SVG"
+        "label": "Badge 3: custom SVG",
+        "visible_if": "{{ settings.cd_trust_use_svg }}"
       },
       {
         "type": "text",
@@ -4609,9 +4993,53 @@
         "default": "Order in {time} to ship today"
       },
       {
+        "type": "select",
+        "id": "cd_urgency_style",
+        "label": "Style",
+        "options": [
+          {
+            "value": "bar",
+            "label": "Bar with dot"
+          },
+          {
+            "value": "pill",
+            "label": "Pill"
+          },
+          {
+            "value": "boxes",
+            "label": "Digit boxes"
+          },
+          {
+            "value": "minimal",
+            "label": "Minimal text"
+          },
+          {
+            "value": "progress",
+            "label": "Bar with time line"
+          }
+        ],
+        "default": "bar"
+      },
+      {
+        "type": "select",
+        "id": "cd_urgency_after",
+        "label": "After the cutoff",
+        "options": [
+          {
+            "value": "hide",
+            "label": "Hide the bar"
+          },
+          {
+            "value": "tomorrow",
+            "label": "Count to tomorrow's cutoff"
+          }
+        ],
+        "default": "hide"
+      },
+      {
         "type": "text",
         "id": "cd_urgency_cutoff",
-        "label": "Daily cutoff time (24h, store timezone)",
+        "label": "Daily cutoff (24h, store time)",
         "default": "16:00"
       },
       {
@@ -4660,7 +5088,7 @@
       },
       {
         "type": "header",
-        "content": "Announcement bar (gift / promo)"
+        "content": "Announcement bar and free gift"
       },
       {
         "type": "checkbox",
@@ -4763,6 +5191,39 @@
         "step": 1,
         "unit": "px",
         "default": 8
+      },
+      {
+        "type": "checkbox",
+        "id": "cd_gift_enable",
+        "label": "Add a free gift automatically",
+        "default": false
+      },
+      {
+        "type": "product",
+        "id": "cd_gift_product",
+        "label": "Gift product",
+        "info": "Price it at 0, or make it free with an automatic discount."
+      },
+      {
+        "type": "text",
+        "id": "cd_gift_threshold",
+        "label": "Spend at least",
+        "default": "75",
+        "visible_if": "{{ settings.cd_gift_enable }}"
+      },
+      {
+        "type": "text",
+        "id": "cd_gift_progress_text",
+        "label": "Message before",
+        "default": "Spend {amount} more to get {gift} free",
+        "visible_if": "{{ settings.cd_gift_enable }}"
+      },
+      {
+        "type": "text",
+        "id": "cd_gift_done_text",
+        "label": "Message once added",
+        "default": "🎁 {gift} is in your cart, free",
+        "visible_if": "{{ settings.cd_gift_enable }}"
       },
       {
         "type": "header",
@@ -4895,10 +5356,45 @@
         ]
       },
       {
+        "type": "select",
+        "id": "cd_savings_style",
+        "label": "Style",
+        "options": [
+          {
+            "value": "banner",
+            "label": "Banner"
+          },
+          {
+            "value": "badge",
+            "label": "Badge"
+          },
+          {
+            "value": "pill",
+            "label": "Pill"
+          },
+          {
+            "value": "inline",
+            "label": "Inline text"
+          },
+          {
+            "value": "ribbon",
+            "label": "Ribbon"
+          }
+        ],
+        "default": "banner"
+      },
+      {
+        "type": "checkbox",
+        "id": "cd_savings_include_discounts",
+        "label": "Count discounts too",
+        "default": true
+      },
+      {
         "type": "text",
         "id": "cd_savings_text",
         "label": "Message",
-        "default": "🎉 You're saving {amount} today"
+        "default": "🎉 You're saving {amount} today",
+        "info": "Use {amount} and {percent}."
       },
       {
         "type": "color",
@@ -4978,6 +5474,30 @@
       },
       {
         "type": "select",
+        "id": "cd_loyalty_style",
+        "label": "Style",
+        "options": [
+          {
+            "value": "banner",
+            "label": "Banner"
+          },
+          {
+            "value": "card",
+            "label": "Card with icon"
+          },
+          {
+            "value": "pill",
+            "label": "Pill"
+          },
+          {
+            "value": "inline",
+            "label": "Inline text"
+          }
+        ],
+        "default": "banner"
+      },
+      {
+        "type": "select",
         "id": "cd_loyalty_mode",
         "label": "Calculation mode",
         "default": "points",
@@ -5009,7 +5529,32 @@
         "type": "text",
         "id": "cd_loyalty_text",
         "label": "Message",
-        "default": "🎁 You'll earn {value} on this order"
+        "default": "🎁 You'll earn {value} on this order",
+        "info": "Use {value}."
+      },
+      {
+        "type": "url",
+        "id": "cd_loyalty_link",
+        "label": "Rewards page"
+      },
+      {
+        "type": "text",
+        "id": "cd_loyalty_link_label",
+        "label": "Link text",
+        "default": "How it works"
+      },
+      {
+        "type": "text",
+        "id": "cd_loyalty_balance_metafield",
+        "label": "Points balance metafield",
+        "placeholder": "loyalty.points",
+        "info": "Customer metafield your rewards app fills (namespace.key)."
+      },
+      {
+        "type": "text",
+        "id": "cd_loyalty_balance_text",
+        "label": "Balance message",
+        "default": "You have {balance} points"
       },
       {
         "type": "color",
@@ -5089,6 +5634,30 @@
       },
       {
         "type": "select",
+        "id": "cd_eta_style",
+        "label": "Style",
+        "options": [
+          {
+            "value": "pill",
+            "label": "Pill"
+          },
+          {
+            "value": "card",
+            "label": "Card"
+          },
+          {
+            "value": "minimal",
+            "label": "Minimal line"
+          },
+          {
+            "value": "banner",
+            "label": "Banner"
+          }
+        ],
+        "default": "pill"
+      },
+      {
+        "type": "select",
         "id": "cd_eta_mode",
         "label": "Calculation mode",
         "default": "static",
@@ -5100,6 +5669,10 @@
           {
             "value": "threshold",
             "label": "Free over threshold (else fixed)"
+          },
+          {
+            "value": "live",
+            "label": "Live rates from your shipping settings"
           }
         ]
       },
@@ -5185,12 +5758,41 @@
       },
       {
         "type": "header",
-        "content": "Express payment methods"
+        "content": "Express checkout and payment icons"
+      },
+      {
+        "type": "select",
+        "id": "cd_express_mode",
+        "label": "Express checkout buttons",
+        "options": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "below",
+            "label": "Below checkout button"
+          },
+          {
+            "value": "above",
+            "label": "Above checkout button"
+          },
+          {
+            "value": "beside",
+            "label": "Next to checkout button"
+          },
+          {
+            "value": "instead",
+            "label": "Instead of checkout button"
+          }
+        ],
+        "default": "below",
+        "info": "Express payment buttons show only where the checkout offers them."
       },
       {
         "type": "checkbox",
         "id": "cd_payments_enable",
-        "label": "Show payment methods reminder",
+        "label": "Show payment icons",
         "default": false
       },
       {
@@ -5692,7 +6294,6 @@
         "type": "checkbox",
         "id": "cart_bubble_custom",
         "label": "Custom bubble style",
-        "info": "Off: uses Theme settings > Count bubble.",
         "default": false,
         "visible_if": "{{ section.settings.cart_bubble_custom }}"
       },
@@ -5714,7 +6315,6 @@
         "type": "checkbox",
         "id": "wishlist_bubble_custom",
         "label": "Custom bubble style",
-        "info": "Off: follows Theme settings > Count bubble. An empty colour also follows it.",
         "default": false,
         "visible_if": "{{ section.settings.wishlist_bubble_custom }}"
       },
@@ -5810,9 +6410,34 @@
           {
             "value": "editorial",
             "label": "Editorial (slow, one part after another)"
+          },
+          {
+            "value": "soft_zoom",
+            "label": "Soft zoom"
+          },
+          {
+            "value": "spring_up",
+            "label": "Spring up"
           }
         ],
         "info": "Plays once, as each section reaches the screen. Pictures, buttons and the menu on the first screen show at once."
+      },
+      {
+        "type": "select",
+        "id": "reveal_side",
+        "label": "Side reveal comes from",
+        "default": "left",
+        "options": [
+          {
+            "value": "left",
+            "label": "The left (Fade in left)"
+          },
+          {
+            "value": "right",
+            "label": "The right (Fade in right)"
+          }
+        ],
+        "visible_if": "{{ settings.scroll_animation == 'slide_side' }}"
       },
       {
         "type": "range",
@@ -6003,6 +6628,47 @@
         "default": "rgba(0,0,0,0)",
         "info": "Empty uses the heading colour.",
         "visible_if": "{{ section.settings.page_loader_enable }}"
+      },
+      {
+        "type": "header",
+        "content": "Page loading bar"
+      },
+      {
+        "type": "checkbox",
+        "id": "page_loading_bar",
+        "label": "Show a loading bar while the next page loads",
+        "default": false
+      },
+      {
+        "type": "color",
+        "id": "page_loading_bar_color",
+        "label": "Bar colour",
+        "info": "Empty: the heading colour."
+      },
+      {
+        "type": "range",
+        "id": "page_loading_bar_height",
+        "label": "Bar thickness",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "unit": "px",
+        "default": 3
+      },
+      {
+        "type": "image_picker",
+        "id": "page_loading_logo",
+        "label": "Logo while loading (optional)"
+      },
+      {
+        "type": "range",
+        "id": "page_loading_logo_width",
+        "label": "Logo width",
+        "min": 40,
+        "max": 200,
+        "step": 10,
+        "unit": "px",
+        "default": 80
       }
     ]
   },
@@ -6016,14 +6682,12 @@
       {
         "type": "text",
         "id": "facebook",
-        "label": "Facebook",
-        "info": "Paste your Facebook URL."
+        "label": "Facebook"
       },
       {
         "type": "text",
         "id": "instagram",
-        "label": "Instagram",
-        "info": "Paste your Instagram URL."
+        "label": "Instagram"
       },
       {
         "type": "text",
@@ -6034,50 +6698,42 @@
       {
         "type": "text",
         "id": "youtube",
-        "label": "YouTube",
-        "info": "Paste your YouTube URL."
+        "label": "YouTube"
       },
       {
         "type": "text",
         "id": "tiktok",
-        "label": "TikTok",
-        "info": "Paste your TikTok URL."
+        "label": "TikTok"
       },
       {
         "type": "text",
         "id": "pinterest",
-        "label": "Pinterest",
-        "info": "Paste your Pinterest URL."
+        "label": "Pinterest"
       },
       {
         "type": "text",
         "id": "vimeo",
-        "label": "Vimeo",
-        "info": "Paste your Vimeo URL."
+        "label": "Vimeo"
       },
       {
         "type": "text",
         "id": "linkedin",
-        "label": "LinkedIn",
-        "info": "Paste your LinkedIn URL."
+        "label": "LinkedIn"
       },
       {
         "type": "text",
         "id": "whatsapp",
-        "label": "WhatsApp",
-        "info": "Paste your WhatsApp share link."
+        "label": "WhatsApp"
       },
       {
         "type": "text",
         "id": "tumblr",
-        "label": "Tumblr",
-        "info": "Paste your Tumblr URL."
+        "label": "Tumblr"
       },
       {
         "type": "text",
         "id": "snapchat",
-        "label": "Snapchat",
-        "info": "Paste your Snapchat URL."
+        "label": "Snapchat"
       },
       {
         "type": "text",
@@ -6291,11 +6947,53 @@
     "settings": [
       {
         "type": "header",
-        "content": "Terms and conditions checkbox"
+        "content": "Terms and conditions"
       },
       {
         "type": "paragraph",
-        "content": "A box the visitor ticks before going to checkout or creating an account."
+        "content": "One checkbox shoppers tick before they continue. Choose where it appears below."
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_enable",
+        "label": "Ask shoppers to agree to the terms",
+        "default": false
+      },
+      {
+        "type": "inline_richtext",
+        "id": "terms_text",
+        "label": "Checkbox text",
+        "default": "I agree to the <a href=\"/policies/terms-of-service\">terms and conditions</a>",
+        "info": "Select a word and add a link to your terms page."
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_on_cart_page",
+        "label": "Show on the cart page",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_on_cart_drawer",
+        "label": "Show in the cart drawer",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_on_product_page",
+        "label": "Show on the product page",
+        "default": false,
+        "info": "Shown above the buy buttons."
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_on_register",
+        "label": "Show on the create account page",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Earlier terms settings"
       },
       {
         "type": "checkbox",
@@ -6334,12 +7032,6 @@
         "label": "Show on product pages",
         "default": false,
         "info": "Above Buy it now and the express payment buttons."
-      },
-      {
-        "type": "checkbox",
-        "id": "terms_on_register",
-        "label": "Show on the registration page",
-        "default": false
       },
       {
         "type": "checkbox",
@@ -6445,14 +7137,12 @@
         "type": "checkbox",
         "id": "cookie_modal_backdrop",
         "label": "Dim the page behind",
-        "info": "Shades the page while the banner is open, at every position. A click on the shade closes it, unless visitors must choose.",
         "default": true
       },
       {
         "type": "checkbox",
         "id": "cookie_require_choice",
         "label": "Visitors must choose",
-        "info": "Escape, the close button and a click on the shade do not dismiss it: only Accept, Decline or Save do.",
         "default": false
       },
       {
@@ -6519,8 +7209,7 @@
             "value": "dark",
             "label": "Dark"
           }
-        ],
-        "info": "The style only; Position decides where it sits. Colours come from the colour scheme below; Dark and Frosted glass paint their own."
+        ]
       },
       {
         "type": "range",
@@ -6530,8 +7219,7 @@
         "max": 24,
         "step": 1,
         "unit": "px",
-        "default": 14,
-        "info": "Cards, the centred modal and the bottom centre bar. Full-width bars stay square."
+        "default": 14
       },
       {
         "type": "range",
@@ -6582,7 +7270,6 @@
             "label": "Standard (top bar)"
           }
         ],
-        "info": "Kept so a look saved before is read: its placement looks (bar, card, top bar) still place the banner while Position is Bottom centre bar.",
         "visible_if": "{{ section.settings.cookie_style != 'bar-center' }}"
       },
       {
@@ -6622,7 +7309,6 @@
         "type": "checkbox",
         "id": "cookie_show_preferences",
         "label": "Show preferences button",
-        "info": "Lets visitors choose analytics, marketing and personalisation cookies one by one.",
         "default": true
       },
       {
@@ -6777,8 +7463,7 @@
         "type": "checkbox",
         "id": "cookie_custom_styling",
         "label": "Use custom colours",
-        "default": false,
-        "info": "Off: the banner and its buttons follow the colour scheme and Theme settings > Buttons."
+        "default": false
       },
       {
         "type": "color",
@@ -6834,8 +7519,7 @@
         "type": "checkbox",
         "id": "cookie_custom_text_sizes",
         "label": "Custom text sizes",
-        "default": false,
-        "info": "Off: sizes follow Theme settings > Typography and Buttons."
+        "default": false
       },
       {
         "type": "range",
@@ -6887,6 +7571,27 @@
         "content": "Product reviews"
       },
       {
+        "type": "select",
+        "id": "reviews_app",
+        "label": "Review stars come from",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Automatic (recommended)"
+          },
+          {
+            "value": "shopify",
+            "label": "Storelib Reviews"
+          },
+          {
+            "value": "none",
+            "label": "None (hide stars)"
+          }
+        ],
+        "info": "Stars on cards and the product page."
+      },
+      {
         "type": "paragraph",
         "content": "Reviews come from Storelib Reviews: the stars on cards and the product page, the Storelib Reviews section, and its Star rating and Reviews blocks. A Judge.me, Loox, Stamped, Yotpo, Okendo or Reviews.io block kept from an imported theme is drawn as Storelib Reviews in the same place, and their reviews can be imported on the Reviews page. The apps' own scripts do not run here: they read their reviews from their own platform."
       },
@@ -6910,6 +7615,24 @@
           }
         ],
         "info": "Off hides every heart, the header's wishlist icon and its count. Wishlist apps made for other platforms do not run here: they keep their lists on that platform."
+      },
+      {
+        "type": "select",
+        "id": "wishlist_mode",
+        "label": "Wishlist",
+        "default": "builtin",
+        "options": [
+          {
+            "value": "builtin",
+            "label": "Built into the theme"
+          },
+          {
+            "value": "off",
+            "label": "Off (or handled by an app)"
+          }
+        ],
+        "info": "Kept from the owner's export. Off here also hides every heart; Wishlist above is the one to use.",
+        "visible_if": "{{ settings.wishlist_mode == 'off' }}"
       }
     ]
   },
@@ -6956,8 +7679,7 @@
         "type": "checkbox",
         "id": "perf_thirdparty",
         "label": "Defer third-party scripts",
-        "default": false,
-        "info": "Chat, review and other outside scripts wait for the first tap, scroll or key press."
+        "default": false
       },
       {
         "type": "image_picker",

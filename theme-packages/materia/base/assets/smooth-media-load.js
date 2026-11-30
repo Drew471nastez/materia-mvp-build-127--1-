@@ -2,6 +2,9 @@
    animation setting comes from the script tag's data-scroll-animation). */
 (function () {
   var root = document.documentElement;
+  // Once per page, even when the snippet is drawn twice (Storelib).
+  if (window.__mtMediaLoad) return;
+  window.__mtMediaLoad = true;
   if (!root.classList.contains('mt-img-reveal')) root.classList.add('mt-img-reveal');
   var rm = false;
   try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -24,6 +27,8 @@
     if (el.getAttribute('fetchpriority') === 'high') { return false; }
     var cn = (typeof el.className === 'string') ? el.className : '';
     if (cn && SKIP.test(cn)) { return false; }
+    // A dialog's own gallery (the quick view) shows its pictures itself: no fade (Storelib).
+    if (el.closest && el.closest('[data-mt-instant]')) { return false; }
     // Product pictures inside a .bls-image-js area have the skeleton reveal.
     if (cn.indexOf('bls-loaded-image') !== -1 && el.closest && el.closest('.bls-image-js')) { return false; }
     return true;

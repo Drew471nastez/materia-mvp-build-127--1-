@@ -764,7 +764,7 @@ function HoverIntent(exitTime, elements, userConfig) {
         if (text) el.setAttribute("aria-label", text);
       }
     } else if (tag === "CLOSE-MENU") {
-      if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.dataset.label || "Close");
+      if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.dataset.label || (window.mtUiStrings||{}).close || "Close");
     } else if (tag !== "BACK-MENU") return;
     if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
     if (el.getAttribute("role") !== "button") el.setAttribute("role", "button");
@@ -854,8 +854,18 @@ function HoverIntent(exitTime, elements, userConfig) {
     if (item && item !== escaped && event.target.matches(":focus-visible")) desktopEnter(item);
   });
   document.addEventListener("focusout", (event) => {
+    const left = event.target.closest?.(".navigation.horizontal:not(.mobile) li.menu-parent");
+    if (left && !left.contains(event.relatedTarget)) left._mmEscaped = false;
     const item = event.target.closest?.(".navigation.horizontal:not(.mobile) li.menu-parent.visible");
     if (item && !item.contains(event.relatedTarget) && !item.matches(":hover")) desktopExit(item);
+  });
+  // Arrow down on a top link opens its dropdown again after Escape.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown") return;
+    const item = event.target.closest?.(".navigation.horizontal:not(.mobile) li.menu-parent");
+    if (!item || event.target !== item.querySelector(":scope > menu-item > a")) return;
+    item._mmEscaped = false;
+    if (!item.classList.contains("visible")) { event.preventDefault(); desktopEnter(item); }
   });
 
   function resetAll() {
@@ -913,8 +923,13 @@ function HoverIntent(exitTime, elements, userConfig) {
     const li = itemFor(ids);
     if (!li) {
       if (banner) {
-        if (phone.matches) open();
-        else builderNote("This banner shows at the foot of the menu on phones and tablets.");
+        if (phone.matches) {
+          // Kept as shown, so deselecting the banner closes the drawer again.
+          shown = { ids, banner };
+          open();
+          return true;
+        }
+        builderNote("This banner shows at the foot of the menu on phones and tablets.");
       }
       return false;
     }
@@ -1006,7 +1021,7 @@ function HoverIntent(exitTime, elements, userConfig) {
       modal: true,
       // Only the phone drawer is hidden off screen; never touch a desktop menu.
       canInert: phone.matches,
-      label: () => nav.querySelector('[data-menu="horizontal-list"]')?.textContent || "Menu",
+      label: () => nav.querySelector('[data-menu="horizontal-list"]')?.textContent || (window.mtUiStrings||{}).menu || "Menu",
       first: () => nav.querySelector("close-menu"),
       fallback: () => [...document.querySelectorAll('.nav-toggle, [data-action="toggle-nav"]')].find(visible),
     });
@@ -1249,15 +1264,30 @@ let BlsMainMenuShopify = (function () {
         const link = item.querySelector(":scope > menu-item > a");
         if (link && item.querySelector(".submenu, .sub-children-menu")) link.setAttribute("aria-expanded", String(open));
       };
+      // Moving straight from one open dropdown to the next swaps them at
+      // once (header-layout.css .mm-swap): the old panel doesn't fade out
+      // under the new one sliding in, which read as a flicker.
+      let lastExit = null;
+      const swapIn = (item) => {
+        const nav = item.closest(".navigation");
+        if (!nav || !lastExit || lastExit.item === item || performance.now() - lastExit.t > 500) return;
+        nav.classList.add("mm-swap");
+        clearTimeout(nav._mmSwap);
+        nav._mmSwap = setTimeout(() => nav.classList.remove("mm-swap"), 120);
+      };
+      const noteExit = (item) => { lastExit = { item, t: performance.now() }; };
       if (!fadeInDown) {
         // Simple hover intent for non-fade-in menus
-        this.menuEnter = (item) => { item.classList.add("visible"); expanded(item, true); };
-        this.menuExit = (item) => { item.classList.remove("visible"); expanded(item, false); };
-        this.setupSimpleHoverIntent(180, ".menu-parent__horizontal");
+        this.menuEnter = (item) => { swapIn(item); item.classList.add("visible"); expanded(item, true); };
+        this.menuExit = (item) => { noteExit(item); item.classList.remove("visible"); expanded(item, false); };
+        HoverIntent(180, document.querySelectorAll(".menu-parent__horizontal"), {
+          onEnter: (targetItem) => this.menuEnter(targetItem),
+          onExit: (targetItem) => this.menuExit(targetItem),
+        });
         return;
       }
-      this.menuEnter = (item) => { this.handleMenuEnter(item, header, sectionPbValue); expanded(item, true); };
-      this.menuExit = (item) => { this.handleMenuExit(item, header); expanded(item, false); };
+      this.menuEnter = (item) => { swapIn(item); this.handleMenuEnter(item, header, sectionPbValue); expanded(item, true); };
+      this.menuExit = (item) => { noteExit(item); this.handleMenuExit(item, header); expanded(item, false); };
 
       HoverIntent(180, document.querySelectorAll(".menu-parent__horizontal"), {
         onEnter: (targetItem) => this.menuEnter(targetItem),
@@ -2015,7 +2045,7 @@ var BlsSearchShopify = (function () {
       });
       // Basic search type: a plain form, no requests while typing.
       if (!f.querySelector("#predictive-search")) return;
-      input.addEventListener("input", this.debounce(() => this.onChange(), 250));
+      input.addEventListener("input", this.debounce(() => this.onChange(), 180));
       input.addEventListener("focus", () => this.onFocus());
       input.addEventListener("keydown", (e) => this.onInputKeydown(e));
     },
@@ -2156,6 +2186,9 @@ var BlsSearchShopify = (function () {
       const predictive = document.querySelector("#search-form #predictive-search");
       if (!target || !predictive) return;
       target.innerHTML = resultsMarkup;
+      // New results: nothing is highlighted until the arrow keys move again.
+      const field = this.input();
+      if (field) field.setAttribute("aria-activedescendant", "");
       // Nothing matched: "No results for ..." where the results go, with the
       // trending searches and the suggested collection kept under it.
       const empty = target.querySelector("[data-search-empty]");
@@ -2728,7 +2761,7 @@ class LocalizationForm extends HTMLElement {
     const items = [...list.querySelectorAll(".disclosure__item")];
     // A search field for long lists (more than 10 countries or languages).
     if (items.length > 10) {
-      const label = list.dataset.searchLabel || "Search";
+      const label = list.dataset.searchLabel || (window.mtUiStrings||{}).search || "Search";
       const field = document.createElement("label");
       field.className = "loc-sheet-search";
       // The pill is the field: the theme's field layer leaves [data-sheet-search] inputs bare.
@@ -2752,7 +2785,7 @@ class LocalizationForm extends HTMLElement {
           this._sheetEmpty = document.createElement("p");
           this._sheetEmpty.className = "loc-sheet-empty";
           this._sheetEmpty.setAttribute("role", "status");
-          this._sheetEmpty.textContent = list.dataset.emptyLabel || "No matches";
+          this._sheetEmpty.textContent = list.dataset.emptyLabel || (window.mtUiStrings||{}).no_matches || "No matches";
           (this.elements.panel || list).after(this._sheetEmpty);
         }
         this._sheetEmpty.hidden = shown > 0;
@@ -4402,7 +4435,8 @@ class VariantRadiosBundle extends SwatchInit {
     } else if (!this.currentVariant.available) {
       price.classList.add("price--sold-out");
     }
-    if (im === null) {
+    // A variant the platform marks unavailable is sold out, tracked or not.
+    if (im === null && av) {
       soldOut = false;
       pre_order = false;
       if (avaiable) {
@@ -4763,7 +4797,7 @@ if (!customElements.get("product-form-bundle")) {
         const productHandle = this.dataset.handle || this.dataset.productHandle;
 
         fetch(
-          `/products/${productHandle}?section_id=bundle-item&variant=${variantId}`
+          `${(window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/'}products/${productHandle}?section_id=bundle-item&variant=${variantId}`
         )
           .then((response) => response.text())
           .then((responseText) => {
@@ -4948,7 +4982,7 @@ if (!customElements.get("product-form-bundle")) {
           })
           .catch((error) => {
             console.error("Error adding product to bundle:", error);
-            this.handleErrorMessage("Could not add product to bundle");
+            this.handleErrorMessage(((window.cartStrings && window.cartStrings.error) || "Could not add product to bundle"));
           })
           .finally(() => {
             // this.submitButton.classList.remove('disabled');
@@ -5191,7 +5225,7 @@ class ButtonSubmitBundle extends HTMLElement {
       .then((response) => {
         answered = true;
         if (response.status) {
-          this.handleErrorMessagePopup(response.message || response.description);
+          this.handleErrorMessagePopup((response.status === 429 || response.status >= 500) ? window.cartStrings?.error : (response.description || response.message));
           return;
         } else if (response.errors) {
           this.handleErrorMessagePopup(response.errors);
@@ -5222,7 +5256,7 @@ class ButtonSubmitBundle extends HTMLElement {
   }
 
   updateCartCount() {
-    fetch("/cart.json")
+    fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+"cart.json")
       .then((res) => res.json())
       .then((cart) => {
         if (cart.item_count !== undefined) {
@@ -5339,7 +5373,7 @@ class ButtonSubmitBundle extends HTMLElement {
     this.classList.remove("loading");
     this.removeAttribute("disabled");
     this.querySelector("span").textContent =
-      window.variantStrings?.addAllToCart || "Add all to cart";
+      window.variantStrings?.addAllToCart || (window.mtUiStrings||{}).add_all || "Add all to cart";
     this.updateButtonStatus();
   }
 
@@ -5478,7 +5512,7 @@ if (!customElements.get("product-form-quick-edit")) {
           .then((state) => {
             this.submitButton.setAttribute("disabled", true);
             this.submitButton.querySelector("span").classList.add("hidden");
-            fetch("/cart.json")
+            fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+"cart.json")
               .then((res) => res.json())
               .then((cart) => {
                 if (cart.item_count != undefined) {
@@ -5748,7 +5782,7 @@ class MiniCartRemoveButton extends HTMLElement {
           );
           // Fallback: post directly so the line is removed even if the
           // cart-notification element isn't reachable for any reason.
-          fetch("/cart/change.js", {
+          fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+"cart/change.js", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -6400,9 +6434,9 @@ class ButtonWishlist extends HTMLElement {
     super();
     this.productId = this.dataset.productId;
     this.action = this.dataset.action || "remove";
-    this.addTooltip = this.dataset.tooltipAdd || "Add to wishlist";
-    this.removeTooltip = this.dataset.tooltipRemove || "Remove from wishlist";
-    this.redirectTooltip = this.dataset.tooltipRedirect || "Browse wishlist";
+    this.addTooltip = this.dataset.tooltipAdd || (window.mtUiStrings||{}).wishlist_add || "Add to wishlist";
+    this.removeTooltip = this.dataset.tooltipRemove || (window.mtUiStrings||{}).wishlist_remove || "Remove from wishlist";
+    this.redirectTooltip = this.dataset.tooltipRedirect || (window.mtUiStrings||{}).wishlist_browse || "Browse wishlist";
     this.tooltipDiv = this.querySelector(".pc-tip, .tooltip-content");
     this.init();
   }
@@ -6499,9 +6533,9 @@ class ButtonCompare extends HTMLElement {
     super();
     this.productId = this.dataset.productId;
     this.action = this.dataset.action || "remove";
-    this.addTooltip = this.dataset.tooltipAdd || "Compare";
-    this.removeTooltip = this.dataset.tooltipRemove || "Remove from compare";
-    this.redirectTooltip = this.dataset.tooltipRedirect || "Browse compare";
+    this.addTooltip = this.dataset.tooltipAdd || (window.mtUiStrings||{}).compare_add || "Compare";
+    this.removeTooltip = this.dataset.tooltipRemove || (window.mtUiStrings||{}).compare_remove || "Remove from compare";
+    this.redirectTooltip = this.dataset.tooltipRedirect || (window.mtUiStrings||{}).compare_browse || "Browse compare";
     this.tooltipDiv = this.querySelector(".tooltip-content");
     this.action = this.dataset.action || "remove";
     this.init();
@@ -6772,6 +6806,7 @@ class SwatchFunctions extends SwatchInit {
     } else {
       this.groupFunctionsAvailable(variantQtyData, target);
     }
+    this.syncPurchaseState();
     this.dispatchEvent(
       new CustomEvent("variant:change", {
         bubbles: true,
@@ -6782,6 +6817,33 @@ class SwatchFunctions extends SwatchInit {
         },
       })
     );
+  }
+  /* Buttons outside the section's own form follow the chosen variant too:
+     the sticky bar's Add to cart, the theme's Buy now, and the In stock
+     badge, which hides while the choice is sold out or does not exist. */
+  syncPurchaseState() {
+    const section = this.dataset.section;
+    if (!section) return;
+    const variant = this.currentVariant;
+    const ok = !!(variant && variant.available);
+    const strings = window.variantStrings || {};
+    const sticky = document.getElementById(`sticky-addcart-form-${section}`);
+    sticky?.querySelectorAll(".product_submit_button").forEach((btn) => {
+      btn.disabled = !ok;
+      const label = btn.querySelector(".btn-label");
+      const text = ok ? strings.addToCart : (variant ? strings.soldOut : strings.unavailable);
+      if (label && text && !btn.dataset.customLabel) label.textContent = text;
+    });
+    const form = document.getElementById(`product-form-${section}`);
+    form?.querySelectorAll("[data-storelib-buy-now], [data-offer-buy-now], .shopify-payment-button__button").forEach((btn) => {
+      btn.disabled = !ok;
+      btn.setAttribute("aria-disabled", String(!ok));
+    });
+    const scope = this.productTarget || document.getElementById(`shopify-section-${section}`);
+    scope?.querySelectorAll(".in-stock-badge-block").forEach((badge) => {
+      if (badge.dataset.stockHidden === undefined) badge.dataset.stockHidden = badge.hidden ? "1" : "0";
+      badge.hidden = badge.dataset.stockHidden === "1" || !ok;
+    });
   }
   // Writes the chosen value next to each option name ("Size: M").
   updateOptionLabels(target) {
@@ -7279,34 +7341,10 @@ class SwatchFunctions extends SwatchInit {
       }
     });
 
-    const countdown = document.querySelector("stock-countdown");
-    if (countdown) {
-      const itemsLeft = countdown.dataset.itemsLeft;
-      const message = countdown.dataset.message;
-      if (itemsLeft >= qty && message && qty >= 1) {
-        countdown.classList.add("block");
-        countdown.classList.remove("hidden");
-        const qt = countdown.querySelector("span.count");
-        const progressbar = countdown.querySelector(".progressbar-stock");
-        let widthProgress;
-        if ((qty / itemsLeft) * 100 > 100) {
-          widthProgress = 100;
-        } else {
-          widthProgress = (qty / itemsLeft) * 100;
-        }
-        progressbar.style.setProperty("--percent", `100%`);
-
-        setTimeout(() => {
-          progressbar.style.setProperty("--percent", `${widthProgress}%`);
-        }, 850);
-        if (qt) {
-          qt.innerHTML = qty;
-        }
-      } else {
-        countdown.classList.remove("block");
-        countdown.classList.add("hidden");
-      }
-    }
+    // Stock countdown blocks in this product (assets/stock-countdown.js) follow the variant themselves.
+    productTarget.querySelectorAll("stock-countdown").forEach((countdown) => {
+      if (typeof countdown.update === "function") countdown.update(this.currentVariant);
+    });
 
     const typePercent =
       productTarget.querySelector(".product__badges")?.dataset.saleBadgeType;
@@ -7318,7 +7356,8 @@ class SwatchFunctions extends SwatchInit {
         percent = compare_at_price - price;
       }
     }
-    if (im === null) {
+    // A variant the platform marks unavailable is sold out, tracked or not.
+    if (im === null && av) {
       soldOut = false;
       pre_order = false;
       if (avaiable) {
@@ -7535,7 +7574,7 @@ class SwatchFunctions extends SwatchInit {
     );
     btns_add_cart.forEach((btn_add_cart) => {
       if (btn_add_cart.querySelector(".btn-label")) {
-        if (im === null) {
+        if (im === null && av) {
           btn_add_cart.querySelector(".btn-label").innerHTML =
             window.variantStrings.addToCart;
           btn_add_cart.disabled = false;
@@ -7678,7 +7717,9 @@ class SwatchFunctions extends SwatchInit {
     copySpan.innerHTML = `${window.shopUrl}${this.dataset.url}?variant=${this.currentVariant.id}`;
   }
   updatePickupAvailability() {
-    const pickUpAvailability = document.querySelector("pickup-availability");
+    // This product's own pickup block: a page can hold several products (featured product, quick view).
+    const scope = this.closest(".shopify-section") || (this.dataset.section && document.getElementById(`shopify-section-${this.dataset.section}`)) || document;
+    const pickUpAvailability = scope.querySelector("pickup-availability");
     if (!pickUpAvailability) return;
     if (typeof pickUpAvailability.fetchAvailability !== "function") return;
 
@@ -8352,7 +8393,7 @@ class VariantGroupDetail extends VariantRadiosDetail {
       desktopLayout !== "grid_2_column" &&
       desktopLayout !== "stack"
     ) {
-      fetch(`/products/${productHandle}?section_id=media-gallery-slide`)
+      fetch(`${(window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/'}products/${productHandle}?section_id=media-gallery-slide`)
         .then((response) => response.text())
         .then((text) => {
           const html = parser.parseFromString(text, "text/html");
@@ -8525,7 +8566,7 @@ class VariantGroupDetail extends VariantRadiosDetail {
           console.error(e);
         });
     } else {
-      fetch(`/products/${productHandle}?section_id=media-gallery-grid`)
+      fetch(`${(window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/'}products/${productHandle}?section_id=media-gallery-grid`)
         .then((response) => response.text())
         .then((text) => {
           const html = parser.parseFromString(text, "text/html");
@@ -9002,9 +9043,11 @@ if (!customElements.get("product-form")) {
                 errors: response.errors || response.description,
                 message: response.message,
               });
-              this.handleErrorMessage(response.message || response.description);
+              // The platform's reason is the description ("All 3 … are in your cart."); message is only "Cart Error".
+              const reason = (response.status === 429 || response.status >= 500) ? window.cartStrings?.error : (response.description || response.message);
+              this.handleErrorMessage(reason);
               if (this.productItem) {
-                this.handleErrorMessagePopup(response.message || response.description);
+                this.handleErrorMessagePopup(reason);
               }
               return;
             } else if (response.sections) {
@@ -9017,7 +9060,7 @@ if (!customElements.get("product-form")) {
               return;
             }
 
-            fetch("/cart.json")
+            fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+"cart.json")
               .then((res) => res.json())
               .then((cart) => {
                 if (cart.item_count != undefined) {
