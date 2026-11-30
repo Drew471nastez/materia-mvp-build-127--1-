@@ -81,7 +81,7 @@ import { tt } from "@/lib/i18n/text"
 import { ThemeCover, coverSpecFromDefinition } from "@/components/website-builder/theme-cover"
 import { getThemeDefinition } from "@/lib/website-builder/theme-registry"
 import { tierLabel, type ThemeListing } from "@/lib/themes/marketplace-shared"
-import { WARM_AFTER_MS, warmTemplatePreview } from "@/lib/themes/warm-template-preview"
+import { WARM_AFTER_MS, warmPreviewPicture, warmTemplatePreview } from "@/lib/themes/warm-template-preview"
 import { SITE_PICTURE_QUALITY, isOptimizableImage, optimizedImageUrl, optimizedSrcSet } from "@/lib/images/optimized-url"
 
 /** Pixels a second the page slides at: about a screen of a long page in a second and a half. */
@@ -98,6 +98,10 @@ const PAN_EASE = "cubic-bezier(0.37, 0, 0.25, 1)"
 export const HOVER_MS = 240
 const HOVER_EASE = "cubic-bezier(0.33, 1, 0.68, 1)"
 const HOVER_TIMING: React.CSSProperties = { transitionDuration: `${HOVER_MS}ms`, transitionTimingFunction: HOVER_EASE }
+
+/** A card must stay on a phone's screen this long before the picture its preview opens on is fetched. */
+const PICTURE_DWELL_MS = 400
+const phoneScreen = () => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 767.98px)").matches
 
 /** Where the picture is now, mid slide included. */
 function offsetOf(img: HTMLElement): number {
@@ -308,6 +312,36 @@ export const ThemeTemplateCard = React.memo(function ThemeTemplateCard({
 
   React.useEffect(() => () => slide.current?.cancel(), [])
 
+  /*
+    ROUND 73: ON A PHONE, THE PICTURE THE PREVIEW OPENS ON, BEFORE THE PRESS.
+    There the window shows the phone's first screen, a picture the card does
+    not draw. A card that stays on the screen for a moment has it fetched, at
+    a low priority and once; a card scrolled past, or hidden by a category,
+    asks for nothing.
+  */
+  const previewable = !!onPreview
+  React.useEffect(() => {
+    const el = box.current
+    if (!previewable || !el || typeof IntersectionObserver === "undefined" || !phoneScreen()) return
+    let t = 0
+    const io = new IntersectionObserver(
+      (entries) => {
+        window.clearTimeout(t)
+        if (!entries.some((e) => e.isIntersecting)) return
+        t = window.setTimeout(() => {
+          io.disconnect()
+          warmPreviewPicture(listing, "phone")
+        }, PICTURE_DWELL_MS)
+      },
+      { threshold: 0.6 },
+    )
+    io.observe(el)
+    return () => {
+      window.clearTimeout(t)
+      io.disconnect()
+    }
+  }, [previewable, listing])
+
   /* The page slides from wherever it is to the foot (on) or the top (off), never from a fixed start. */
   const pan = (on: boolean) => {
     const f = frame.current
@@ -418,9 +452,14 @@ export const ThemeTemplateCard = React.memo(function ThemeTemplateCard({
             aria-haspopup="dialog"
             aria-label={tt("Preview {name}", { name: listing.name })}
             data-template-preview=""
-            /* A finger on the cover: the website is fetched from the press, a moment before the click. */
-            onPointerDown={(e) => {
-              if (e.pointerType !== "mouse") warmTemplatePreview(listing)
+            /*
+              The press, a moment before the click: the website is fetched now, at a high priority, whether or not
+              a hover had (round 73: a mouse that presses within WARM_AFTER_MS had fetched nothing), and on a phone
+              the phone's first screen the window opens on.
+            */
+            onPointerDown={() => {
+              warmTemplatePreview(listing, true)
+              if (phoneScreen()) warmPreviewPicture(listing, "phone", true)
             }}
             onClick={(e) => onPreview(e.currentTarget)}
             /* A key's focus shows what a mouse's hover does; a click's focus changes nothing. */

@@ -136,7 +136,7 @@ try {
     const t0 = Date.now()
     if (hover) await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     else await handle.evaluate((a) => a.click())
-    await p.waitForFunction((h) => (document.querySelector("[data-preview-page='front']")?.getAttribute("src") ?? "").endsWith(h), { timeout: 30_000 }, href)
+    await p.waitForFunction((h) => (document.querySelector("[data-preview-page='front']")?.getAttribute("src") ?? "").replace(/[?&]v=[0-9a-f]{12}(?=#|$)/, "").endsWith(h), { timeout: 30_000 }, href)
     const ms = Date.now() - t0
     await sleep(1500)
     return { ms, asked: host.asked.slice(at) }

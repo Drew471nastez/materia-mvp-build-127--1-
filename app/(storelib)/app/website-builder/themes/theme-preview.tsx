@@ -74,9 +74,9 @@ import { SCRIM } from "@/components/ui/scrim"
 import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
 import { TemplateAction, type TemplateCardState } from "@/components/website-builder/theme-template-card"
-import { CODE_TEMPLATES, CODE_THEME_PACKAGE, TEMPLATE_PREVIEW_STATE, templatePreviewFrame, templatePreviewPath, templatePreviewState, type ThemeListing } from "@/lib/themes/marketplace-shared"
+import { TEMPLATE_PREVIEW_STATE, templatePreviewFrame, templatePreviewPath, templatePreviewState, type ThemeListing } from "@/lib/themes/marketplace-shared"
 import { TEMPLATE_PREVIEW_GROUNDS } from "@/lib/themes/template-preview-grounds"
-import { themeImagePathOf } from "@/lib/themes/theme-image-names"
+import { drawnCoverOf, previewPictureOf, warmPreviewPicture } from "@/lib/themes/warm-template-preview"
 
 /** In the address while a preview is open: &preview=slug, one history entry over the grid or the page. */
 export const PREVIEW_PARAM = "preview"
@@ -91,6 +91,10 @@ export const PREVIEW_SINK_MS = 200
 export const PREVIEW_SWAP_MS = 240
 /** The website fading in, out of its own ground, once it has drawn: long enough to read as a settle, not a cut. */
 export const PREVIEW_LIVE_FADE_MS = 340
+/** How far into the window's arrival the website's frame is asked for (LiveSite, ASKED FOR AS THE WINDOW LANDS). */
+export const PREVIEW_FRAME_AT = 0
+/** After this, the other size's picture is fetched (the switch's placeholder). */
+const OTHER_PICTURE_AFTER_MS = 2500
 /** Before this, a wait for the website shows nothing at all; after it, a faint line. */
 export const PREVIEW_QUIET_MS = 500
 /** How far the placeholder is blurred: the page's colours and shapes, none of its words. */
@@ -138,14 +142,12 @@ export function previewShots(l: Pick<ThemeListing, "cover" | "screenshots">): { 
 /**
  * The picture under the website while it loads, blurred (NEVER A BLANK): a
  * built template's first screen (the marketplace card's picture for a
- * computer, the phone's first screen for a phone), or an uploaded one's own
+ * computer, the phone's first screen for a phone), by its content's address
+ * (round 73: kept a year, so fetched once), or an uploaded one's own
  * screenshots.
  */
 export function blurPictureOf(l: Pick<ThemeListing, "codePackage" | "cover" | "screenshots">, device: PreviewDevice): string | null {
-  const t = l.codePackage ? CODE_TEMPLATES.find((c) => `${CODE_THEME_PACKAGE}/${c.template}` === l.codePackage) : null
-  if (t) return themeImagePathOf(t.slug, device === "phone" ? "phone" : "card-480")
-  const shots = previewShots(l)
-  return device === "phone" ? (shots.phone ?? shots.desktop) : shots.desktop
+  return previewPictureOf(l, device)
 }
 
 const phoneScreen = () => typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 767.98px)").matches
@@ -209,11 +211,23 @@ export function ThemePreview({ listing, state, waiting = false, viewHref = null,
   const [device, setDevice] = React.useState<PreviewDevice>("desktop")
   /* Where the window grows from: the middle of the cover that was pressed, read before anything of the window is in the page. */
   const [origin, setOrigin] = React.useState<string | undefined>(undefined)
+  /*
+    THE WINDOW OPENS ON THE CARD'S OWN PICTURE (round 73, the owner: "the
+    previews appear too slow in the modal"). The blurred first screen under
+    the website was a picture of its own, asked for on the press, so the
+    window's first 100 to 700ms were its bare ground. The card that was
+    pressed has the template's home page drawn already, from its top: on a
+    computer that picture, as the card drew it, is the placeholder, there on
+    the window's first frame.
+  */
+  const [drawnCover, setDrawnCover] = React.useState<string | null>(null)
   if ((listing?.slug ?? null) !== openedFor) {
     setOpenedFor(listing?.slug ?? null)
     if (listing) {
+      const opener = returnFocus?.() ?? null
       setDevice(phoneScreen() && (!!templatePreviewPath(listing) || !!previewShots(listing).phone) ? "phone" : "desktop")
-      setOrigin(originFrom(returnFocus?.() ?? null))
+      setOrigin(originFrom(opener))
+      setDrawnCover(drawnCoverOf(opener))
     }
   }
   const panel = React.useRef<HTMLDivElement | null>(null)
@@ -222,6 +236,14 @@ export function ThemePreview({ listing, state, waiting = false, viewHref = null,
   const openedAt = React.useRef(0)
 
   const on: PreviewDevice = canSwitch ? device : shots.desktop || live ? "desktop" : "phone"
+
+  /* The other size's picture, fetched once the website has had its start, so a switch dips onto it rather than onto the bare ground (round 73). */
+  const otherDevice: PreviewDevice = on === "desktop" ? "phone" : "desktop"
+  React.useEffect(() => {
+    if (!listing || !live || !canSwitch || (otherDevice === "desktop" && drawnCover)) return
+    const t = window.setTimeout(() => warmPreviewPicture(listing, otherDevice), OTHER_PICTURE_AFTER_MS)
+    return () => window.clearTimeout(t)
+  }, [listing, live, canSwitch, otherDevice, drawnCover])
 
   const placed = React.useRef<HTMLDivElement | null>(null)
   const placePanel = React.useCallback((el: HTMLDivElement | null) => {
@@ -347,7 +369,7 @@ export function ThemePreview({ listing, state, waiting = false, viewHref = null,
             {/* ── The website, or the home page's pictures when there is none ── */}
             <div data-preview-stage="" className="relative min-h-0 flex-1 bg-[#eef0f3]">
               {shown && live ? (
-                <LiveSite key={live} src={live} device={on} name={shown.name} openedAt={openedAt} ground={TEMPLATE_PREVIEW_GROUNDS[shown.slug]?.[on] ?? null} blur={blurPictureOf(shown, on)} />
+                <LiveSite key={live} src={live} device={on} name={shown.name} openedAt={openedAt} ground={TEMPLATE_PREVIEW_GROUNDS[shown.slug]?.[on] ?? null} blur={(on === "desktop" && drawnCover) || blurPictureOf(shown, on)} />
               ) : shown ? (
                 (["desktop", "phone"] as const).map((d) => {
                   const src = shots[d]
@@ -563,11 +585,19 @@ function LiveSite({ src, device, name, openedAt, ground, blur }: { src: string; 
     speed its first 300ms drew 4 frames. The address is set once the
     arrival's 240 to 260ms are over (at once with reduced motion), so the
     window moves on a free thread and the website starts right behind it.
+
+    Round 73 (the owner: "the previews load too slow"): those 260ms were a
+    wait added to every open, and the website's own start (its page parsed,
+    some sixty stylesheets and scripts run) is most of what is left after
+    them. The window's arrival is a transform and an opacity, which the
+    compositor runs without this thread, so the frame is now asked for once
+    the window's first frame is drawn (PREVIEW_FRAME_AT of the arrival: at
+    once). scripts/check-preview-modal-r73.mjs measures the open with it.
   */
   const [asked, setAsked] = React.useState(false)
   React.useEffect(() => {
     const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    const arrival = still ? 0 : phoneScreen() ? PREVIEW_RISE_MS : PREVIEW_IN_MS
+    const arrival = still ? 0 : (phoneScreen() ? PREVIEW_RISE_MS : PREVIEW_IN_MS) * PREVIEW_FRAME_AT
     const t = window.setTimeout(() => setAsked(true), Math.max(0, arrival - (performance.now() - (openedAt.current ?? 0))))
     return () => window.clearTimeout(t)
   }, [openedAt])
