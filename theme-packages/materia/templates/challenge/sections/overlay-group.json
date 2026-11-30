@@ -584,7 +584,7 @@
           "type": "prize",
           "settings": {
             "code": "FREESHIP",
-            "color": "#e0ffd6",
+            "color": "#e8e1d4",
             "label": "FREE",
             "weight": 1,
             "text_color": "#111111"

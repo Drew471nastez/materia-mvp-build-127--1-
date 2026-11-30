@@ -100,7 +100,8 @@ function main() {
   const vsl = settings("vslfunnel")
   check("the VSL funnel is Plus Jakarta Sans and Figtree, in sentence case", vsl.font_heading_google_family === "Plus Jakarta Sans" && vsl.font_body_google_family === "Figtree" && vsl.heading_text_transform === "unset")
   /* Changed on purpose (r70): Manrope left the ebook; Fraunces (the ebook) and Instrument Serif (the Stoic challenge) are each one template's heading. */
-  const ours = ["Schibsted Grotesk", "Plus Jakarta Sans", "Fraunces", "Instrument Serif"]
+  /* Changed on purpose (r72): the Stoic challenge's heading is Cormorant Garamond now, still one template's. */
+  const ours = ["Schibsted Grotesk", "Plus Jakarta Sans", "Fraunces", "Cormorant Garamond"]
   check("the three new heading families are each one template's", ours.every((f) => counts.get(f) === 1), ours.map((f) => [f, counts.get(f)]))
 
   console.log("\nVSL")

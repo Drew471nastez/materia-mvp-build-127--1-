@@ -179,7 +179,18 @@ save("sections/footer-group.json", head, d)
 # Back to top: ink, oxblood on hover and for the progress ring (it was orange).
 head, d = load("sections/overlay-group.json")
 upd(d["sections"]["back_to_top_pro"]["settings"], circle_bg_color=INK, arrow_color=PLASTER, arrow_hover_color="#ffffff", circle_bg_hover_color=OX, progress_color="#8a8378", progress_active_color=OX)
+# The spin wheel (switched off) had one light green prize slice: stone instead, so switching it on brings no green.
+for b in d["sections"]["spin_wheel_popup"]["blocks"].values():
+    if b["settings"].get("color", "").lower() == "#e0ffd6": b["settings"]["color"] = "#e8e1d4"
 save("sections/overlay-group.json", head, d)
+
+# Blog and the questions page: square corners like the rest.
+head, d = load("templates/blog.json")
+upd(d["sections"]["main"]["settings"], image_radius=0, badge_border_radius=0)
+save("templates/blog.json", head, d)
+head, d = load("templates/page.faqs.json")
+upd(d["sections"]["faq"]["settings"], item_radius=0, show_dividers=True, gap_between_items=0, question_size_desktop=22, question_size_mobile=20)
+save("templates/page.faqs.json", head, d)
 
 menus = json.load(open(ROOT + "menus.json"))
 for l in menus["main-menu"]["links"]:
