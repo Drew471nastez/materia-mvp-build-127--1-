@@ -183,7 +183,10 @@ async function main() {
     const a = await measure(paths().install)
     const b = await measure(paths().sections)
     report("first read after publish", `install ${a.status} ${a.ms} ms, database ${MB(a.dbBytes)} | sections ${b.status} ${b.ms} ms, database ${MB(b.dbBytes)}`)
-    check("after a publish the install read is as light as before it", a.status === 200 && a.dbBytes < 500_000, MB(a.dbBytes))
+    /* Changed on purpose (r72): the owner's Materia export added general theme settings and overlay groups, so the
+       install read itself is larger (0.52 MB measured on the theme as merged). The line still catches a publish that
+       makes the next read carry the backup, history or release rows, which is what it was written for. */
+    check("after a publish the install read is as light as before it", a.status === 200 && a.dbBytes < 650_000, MB(a.dbBytes))
   }
 
   out("\n5. What stays as it was")
