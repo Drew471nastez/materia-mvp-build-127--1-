@@ -1,4 +1,4 @@
-/* Round 70: the opt-in page of Hold the Line: the start of lesson one, the email form and what is in the lesson. */
+/* Round 70, redrawn in round 72: the opt-in page of Hold the Line: the start of lesson one, the email form and what is in the lesson. */
 {
   "sections": {
     "video": {
@@ -11,16 +11,16 @@
         "heading_size_mobile": 34,
         "text": "<p>A twelve minute lesson on the first question the Stoics asked: is this up to me? With a one page worksheet. Watch the start here, then get the whole lesson by email.</p>",
         "show_video": true,
-        "poster": "shopify://shop_images/challenge-host-square.webp",
-        "poster_alt": "Ravi Anand teaching on a dark stage",
+        "poster": "shopify://shop_images/challenge-day-1.webp",
+        "poster_alt": "The Parthenon in Athens from below its west end",
         "shade": 8,
         "length_label": "12:04",
-        "video_title": "Lesson one: one topic, one reader, one promise",
+        "video_title": "Lesson one: is this up to me?",
         "play_label": "Play the video",
         "caption": "You leave with a page sorted into two columns, and a lighter list of things to worry about.",
         "empty_text": "The video plays here once it is added in the editor.",
         "video_width": 960,
-        "radius": 14,
+        "radius": 0,
         "video_gap": 36,
         "button_label": "Send me lesson one",
         "button_link": "#signup",
@@ -52,11 +52,11 @@
         "image_width": 44,
         "column_gap": 64,
         "image": "shopify://shop_images/challenge-day-3.webp",
-        "image_alt": "A notebook of handwritten notes on a wooden desk",
+        "image_alt": "Mountain ridges fading into haze",
         "image_ratio": "square",
         "button_style": "primary",
         "use_theme_button": true,
-        "button_radius": 8,
+        "button_radius": 0,
         "button_size": 16,
         "button_pad_x": 28,
         "button_pad_y": 14,

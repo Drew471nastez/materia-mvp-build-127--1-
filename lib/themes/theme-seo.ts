@@ -851,7 +851,7 @@ export const THEME_SEO: readonly ThemeSeo[] = [
     title: "Five Day Challenge Funnel Template | Storelib",
     description: "A challenge funnel template: a sales page with video and days, a free lesson opt-in, an order step with an order bump, a one time offer and a thank you page.",
     h1: "Five day challenge funnel template",
-    intro: "Challenge funnel sells a paid five day challenge, shown as Hold the Line, five days of Stoic practice on a dark page. A sales page with a video, the five days and a refund leads to an order step with an order bump, a one time offer and a thank you page, with a free lesson opt-in page beside it.",
+    intro: "Challenge funnel sells a paid five day challenge, shown as Hold the Line, five days of Stoic practice on a quiet plaster and ink page. A sales page with a video, the five days and a refund leads to an order step with an order bump, a one time offer and a thank you page, with a free lesson opt-in page beside it.",
     primaryCategory: "courses",
     primaryKeyword: "challenge funnel template",
     secondaryKeywords: ["5 day challenge sales page", "order bump and upsell funnel", "challenge landing page template"],

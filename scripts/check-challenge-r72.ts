@@ -53,7 +53,7 @@ async function main() {
       await page.goto(base + path, { waitUntil: "networkidle", timeout: 60000 })
       await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)) } scrollTo(0, 0); await new Promise((r) => setTimeout(r, 400)) })
       const m = await page.evaluate(() => {
-        const parse = (c: string) => { const n = c.match(/[\d.]+/g)?.map(Number) ?? []; return n.length >= 3 ? { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 } : null }
+        const parse = (c: string) => { const n = c.match(/[\d.]+/g)?.map(Number) ?? []; if (n.length < 3) return null; const k = /^color\(srgb/.test(c) ? 255 : 1; return { r: n[0] * k, g: n[1] * k, b: n[2] * k, a: n.length > 3 ? n[3] : 1 } }
         const hsl = ({ r, g, b }: { r: number; g: number; b: number }) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; const d = mx - mn; if (!d) return { h: 0, s: 0, l }; const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; return { h, s, l } }
         const isGreen = (c: string) => { const p = parse(c); if (!p || p.a < 0.05) return false; const { h, s, l } = hsl(p); return h >= 75 && h <= 165 && s > 0.12 && l > 0.04 && l < 0.97 }
         const greens: string[] = []

@@ -89,16 +89,16 @@
             "margin_bottom_d": 16,
             "text_size": 16,
             "enable_custom_style": true,
-            "bg_color": "#171715",
-            "border_color": "#2b2a27",
-            "active_border_color": "#c9b48f",
+            "bg_color": "#fbfaf7",
+            "border_color": "#ddd6ca",
+            "active_border_color": "#8c3a2b",
             "active_border_width": 1,
-            "text_color": "#f1eee8",
-            "price_color": "#c9b48f",
-            "compare_color": "#8a867e",
-            "chk_bg": "#0b0b0a",
-            "chk_bg_checked": "#c9b48f",
-            "chk_check_color": "#0b0b0a",
+            "text_color": "#1c1a17",
+            "price_color": "#8c3a2b",
+            "compare_color": "#6b645a",
+            "chk_bg": "#fbfaf7",
+            "chk_bg_checked": "#8c3a2b",
+            "chk_check_color": "#ffffff",
             "border_radius": 12,
             "image_radius": 6
           }
@@ -140,8 +140,9 @@
             "quote": "<p>I did the evening review on day five and have not missed a night since.</p>",
             "author": "Priya Nair",
             "detail": "Runs a pottery studio",
-            "avatar": "shopify://shop_images/challenge-reader-1.webp",
-            "stars": 5
+            "avatar": "",
+            "stars": 5,
+            "star_color": "#8c3a2b"
           }
         },
         "pay": {
@@ -155,7 +156,8 @@
             "toggle_icons": true,
             "show_amex": true,
             "show_visa": true,
-            "show_paypal": true
+            "show_paypal": true,
+            "show_google_pay": false
           }
         }
       },
@@ -187,14 +189,14 @@
         "content_alignment": "center",
         "max_content_width": 780,
         "gap_header_to_items": 36,
-        "gap_between_items": 10,
+        "gap_between_items": 0,
         "item_padding_y": 20,
         "item_padding_x": 24,
-        "item_radius": 12,
-        "show_dividers": false,
+        "item_radius": 0,
+        "show_dividers": true,
         "enable_custom_style": false,
-        "question_size_desktop": 18,
-        "question_size_mobile": 16,
+        "question_size_desktop": 22,
+        "question_size_mobile": 20,
         "answer_size_desktop": 16,
         "answer_size_mobile": 15,
         "padding_top": 88,

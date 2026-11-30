@@ -16,7 +16,7 @@
         "show_policy_links": true,
         "separator_line": "unset",
         "heading_weight": "700",
-        "footer_heading_size": 15
+        "footer_heading_size": 20
       },
       "blocks": {
         "store_info_1": {
@@ -69,7 +69,7 @@
             "enable_klarna": false,
             "enable_paypal": true,
             "enable_apple_pay": true,
-            "enable_google_pay": true,
+            "enable_google_pay": false,
             "enable_mastercard": true
           }
         }
