@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "और",
       "close": "बंद करें",
       "title": "मेनू"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "संग्रह सूची छवि"
     },
     "collection_template": {
+      "empty_collection": "यहाँ अभी कोई उत्पाद नहीं है",
       "empty": "कोई उत्पाद नहीं मिला",
       "title": "कलेक्शन",
       "use_fewer_filters_html": " कम फ़िल्टर का उपयोग करें या <a class=\"{{ class }}\" href=\"{{ link }}\">सभी हटाएं</a>"

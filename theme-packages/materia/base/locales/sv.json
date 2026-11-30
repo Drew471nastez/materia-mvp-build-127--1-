@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "Mer",
       "close": "Stäng",
       "title": "Meny"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "Samlingslista bild"
     },
     "collection_template": {
+      "empty_collection": "Inga produkter här ännu",
       "empty": "Inga produkter hittades",
       "title": "Kollektion",
       "use_fewer_filters_html": " Använd färre filter eller <a class=\"{{ class }}\" href=\"{{ link }}\">ta bort alla</a>"

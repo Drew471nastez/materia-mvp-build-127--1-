@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "Meer",
       "close": "Sluiten",
       "title": "Menu"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "Afbeelding collectielijst"
     },
     "collection_template": {
+      "empty_collection": "Hier zijn nog geen producten",
       "empty": "Geen producten gevonden",
       "title": "Collectie",
       "use_fewer_filters_html": " Gebruik minder filters of <a class=\"{{ class }}\" href=\"{{ link }}\">verwijder alles</a>"

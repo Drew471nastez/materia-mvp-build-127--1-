@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "Mere",
       "close": "Luk",
       "title": "Menu"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "Samlingslistebillede"
     },
     "collection_template": {
+      "empty_collection": "Ingen produkter her endnu",
       "empty": "Ingen produkter fundet",
       "title": "Kollektion",
       "use_fewer_filters_html": " Brug færre filtre eller <a class=\"{{ class }}\" href=\"{{ link }}\">fjerne alle</a>"

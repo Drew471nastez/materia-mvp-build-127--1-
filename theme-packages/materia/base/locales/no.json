@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "Mer",
       "close": "Lukk",
       "title": "Meny"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "Samlingslistebilde"
     },
     "collection_template": {
+      "empty_collection": "Ingen produkter her ennå",
       "empty": "Ingen produkter funnet",
       "title": "Kolleksjon",
       "use_fewer_filters_html": " Bruk færre filtre eller <a class=\"{{ class }}\" href=\"{{ link }}\">fjerne alle</a>"

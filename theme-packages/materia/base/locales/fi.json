@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "Lisää",
       "close": "Sulje",
       "title": "Valikko"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "Kokoelmaluettelon kuva"
     },
     "collection_template": {
+      "empty_collection": "Täällä ei ole vielä tuotteita",
       "empty": "Tuotteita ei löytynyt",
       "title": "Kokoelma",
       "use_fewer_filters_html": " Käytä vähemmän suodattimia tai <a class=\"{{ class }}\" href=\"{{ link }}\">poista kaikki</a>"

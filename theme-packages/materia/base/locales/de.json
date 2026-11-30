@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "Mehr",
       "close": "Schließen",
       "title": "Speisekarte"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "Bild der Sammlungsliste"
     },
     "collection_template": {
+      "empty_collection": "Hier gibt es noch keine Produkte",
       "empty": "Keine Produkte gefunden",
       "title": "Kollektion",
       "use_fewer_filters_html": " Verwenden Sie weniger Filter oder <a class=\"{{ class }}\" href=\"{{ link }}\">alles entfernen</a>"

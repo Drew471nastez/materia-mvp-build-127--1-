@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "Ещё",
       "close": "Закрыть",
       "title": "Меню"
     },
@@ -1156,6 +1157,7 @@
       "collection_list_image": "Изображение списка коллекций"
     },
     "collection_template": {
+      "empty_collection": "Здесь пока нет товаров",
       "empty": "Товары не найдены",
       "title": "Коллекция",
       "use_fewer_filters_html": " Используйте меньше фильтров или <a class=\"{{ class }}\" href=\"{{ link }}\">удалить все</a>"

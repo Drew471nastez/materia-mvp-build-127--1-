@@ -322,8 +322,8 @@
                     <h2 class="facets-empty__title h4">{{ 'sections.collection_template.empty' | t }}</h2>
                     <a class="facets-empty__action" href="{{ clear_url }}" data-facets-link data-theme-button="secondary">{{ 'collections.sidebar.clear_all' | t }}</a>
                   {%- else -%}
-                    <h2 class="facets-empty__title h4">{{ 'templates.search.no_products_found' | t }}</h2>
-                    {%- if section_st.empty_link_label != blank -%}
+                    <h2 class="facets-empty__title h4">{{ 'sections.collection_template.empty_collection' | t }}</h2>
+                    {%- if section_st.empty_link_label != blank and collection.handle != 'all' -%}
                       <a class="facets-empty__action" href="{{ section_st.empty_link_url | default: routes.all_products_collection_url }}" data-theme-button="secondary">{{ section_st.empty_link_label | escape }}</a>
                     {%- endif -%}
                     <a class="facets-empty__clear" href="{{ clear_url }}" data-facets-link data-facets-clear-fallback hidden>{{ 'collections.sidebar.clear_all' | t }}</a>

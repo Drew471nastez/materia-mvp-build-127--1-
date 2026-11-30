@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "더보기",
       "close": "닫기",
       "title": "메뉴"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "컬렉션 목록 이미지"
     },
     "collection_template": {
+      "empty_collection": "아직 상품이 없습니다",
       "empty": "제품을 찾을 수 없습니다",
       "title": "컬렉션",
       "use_fewer_filters_html": " 더 적은 수의 필터를 사용하거나 <a class=\"{{ class }}\" href=\"{{ link }}\">모두 제거</a>"

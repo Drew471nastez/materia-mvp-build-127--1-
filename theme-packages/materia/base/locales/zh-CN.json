@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "更多",
       "close": "关闭",
       "title": "菜单"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "收藏列表图片"
     },
     "collection_template": {
+      "empty_collection": "这里还没有商品",
       "empty": "没有找到产品",
       "title": "系列",
       "use_fewer_filters_html": " 使用更少的过滤器或 <a class=\"{{ class }}\" href=\"{{ link }}\">全部删除</a>"

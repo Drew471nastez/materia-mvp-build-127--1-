@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "その他",
       "close": "閉じる",
       "title": "メニュー"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "コレクション一覧画像"
     },
     "collection_template": {
+      "empty_collection": "まだ商品がありません",
       "empty": "製品が見つかりませんでした",
       "title": "コレクション",
       "use_fewer_filters_html": " 使用するフィルターを減らすか、 <a class=\"{{ class }}\" href=\"{{ link }}\">すべて削除する</a>"

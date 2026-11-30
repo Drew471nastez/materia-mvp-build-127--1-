@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "Daha fazla",
       "close": "Kapat",
       "title": "Menü"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "Koleksiyon listesi resmi"
     },
     "collection_template": {
+      "empty_collection": "Burada henüz ürün yok",
       "empty": "Ürün bulunamadı",
       "title": "Koleksiyon",
       "use_fewer_filters_html": " Daha az filtre kullanın veya <a class=\"{{ class }}\" href=\"{{ link }}\">hepsini kaldır</a>"

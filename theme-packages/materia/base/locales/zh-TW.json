@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "更多",
       "close": "關閉",
       "title": "選單"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "收藏清單圖片"
     },
     "collection_template": {
+      "empty_collection": "這裡還沒有商品",
       "empty": "沒有找到產品",
       "title": "商品系列",
       "use_fewer_filters_html": " 使用更少的過濾器或 <a class=\"{{ class }}\" href=\"{{ link }}\">全部刪除</a>"

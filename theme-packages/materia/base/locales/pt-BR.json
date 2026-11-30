@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "Mais",
       "close": "Fechar",
       "title": "Menu"
     },
@@ -1154,6 +1155,7 @@
       "collection_list_image": "Imagem da lista de coleções"
     },
     "collection_template": {
+      "empty_collection": "Ainda não há produtos aqui",
       "empty": "Nenhum produto encontrado",
       "title": "Coleção",
       "use_fewer_filters_html": " Use menos filtros ou <a class=\"{{ class }}\" href=\"{{ link }}\">remover tudo</a>"

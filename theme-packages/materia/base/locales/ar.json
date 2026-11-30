@@ -730,6 +730,7 @@
   },
   "main_menu": {
     "horizontal": {
+      "more": "المزيد",
       "close": "إغلاق",
       "title": "قائمة طعام"
     },
@@ -1158,6 +1159,7 @@
       "collection_list_image": "صورة قائمة المجموعة"
     },
     "collection_template": {
+      "empty_collection": "لا توجد منتجات هنا بعد",
       "empty": "لم يتم العثور على منتجات",
       "title": "المجموعة",
       "use_fewer_filters_html": " استخدم عددًا أقل من المرشحات أو <a class=\"{{ class }}\" href=\"{{ link }}\">إزالة الكل</a>"
