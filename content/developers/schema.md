@@ -22,7 +22,7 @@ This is the schema of the library's Accordion FAQ, `sections/faq_accordion.store
 | --- | --- | --- |
 | `type` | yes | The section type: lowercase letters, digits, `-` and `_`, starting with a letter. The file name is what counts, `sections/<type>.storelib`; keep the two the same. |
 | `name` | yes | What the builder calls it, 1 to 80 characters. No two sections on a website may share a name. |
-| `settings` | no, none | The settings, in panel order. At most 120. |
+| `settings` | no, none | The settings, in panel order. At most 160. |
 | `schema_version` | no, 1 | The schema format. A file asking for a newer one than the engine reads is refused rather than misread. |
 | `language_version` | no, 1 | The template language the file is written in. A file that says nothing is version 1 for good. |
 | `category` | no | Which group of Add Section lists it: `hero`, `products`, `features`, `content`, `social-proof`, `cta`, `media`, `about`, `faq` or `marketing`. A section you write is listed under Created, whatever it says. |
@@ -342,7 +342,7 @@ Each refusal names the path, such as `settings[3].default`, and the line in the 
 - a `visible_if` that does not parse, or reads a setting that is not declared,
 - a `product_list` whose `limit` is not a whole number from 1 to 24, a `video_url` that accepts a host Storelib does not play, or a `focal_point` whose `image` is not an `image_picker` beside it,
 - a `schema_version` or `language_version` newer than the engine,
-- more than 120 settings,
+- more than 160 settings,
 - an `enabled_on` or `disabled_on` group that is not `header`, `footer`, `template` or `"*"`, both of them at once, or a `kind` other than `header` or `footer`.
 
 A schema that is not JSON is refused with the line and what was expected there. A key that is missing or of the wrong kind is said in words, such as `"name" is missing` or `"settings" should be an array, not an object`.

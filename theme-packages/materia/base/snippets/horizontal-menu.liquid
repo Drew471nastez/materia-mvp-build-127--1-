@@ -3,6 +3,7 @@
 
   @param {boolean} show_country - Show country / currency
   @param {boolean} show_language - Show language
+  @param {string} [logo_position] - Resolved logo position (left / center) from Header design
 
   @example
   {% render 'horizontal-menu', class: 'min-h-1025-50', show_language: show_language, show_country: show_country %}
@@ -19,6 +20,8 @@
   assign section_st = section.settings
   assign theme_st = settings
   assign section_width = section_st.section_width
+  # Header design (sections/header passes the resolved one: the export's Header design mapped onto the six layouts).
+  assign nav_logo_pos = logo_position | default: section_st.logo_position
   assign show_my_account = section_st.show_account_icon
   assign account_signed_in = customer
   if template.name == 'account' or request.page_type == 'customers/account'
@@ -66,7 +69,7 @@
   {% comment %} Desktop Menu {% endcomment %}
   <nav
     class="flex flex-column block-1025 navigation horizontal fixed static-1025 visible-1025 inset-0 {{ section_st.dropdowns_animation }}"
-    data-action-mobile="{{ section_st.redirect_to_link }}"{% if section_st.logo_position == 'center_split' and section_st.mega_menu.links.size > 1 %} data-hs-split{% endif %}
+    data-action-mobile="{{ section_st.redirect_to_link }}"{% if nav_logo_pos == 'center_split' and section_st.mega_menu.links.size > 1 %} data-hs-split{% endif %}
     data-badge-style="{{ badges_st.menu_badge_style | default: 'pill' }}"
     data-badge-shape="{{ badges_st.badge_shape | default: 'style' }}"
     data-badge-font="{{ badges_st.badge_font | default: 'style' }}"
@@ -97,7 +100,7 @@
           assign hm_count = hm_main.links.size
           assign hm_split = false
           assign hm_passes = 'main'
-          if section_st.logo_position == 'center_split' and hm_count > 1
+          if nav_logo_pos == 'center_split' and hm_count > 1
             assign hm_split = true
             assign hm_half = hm_count | plus: 1 | divided_by: 2
             assign hm_passes = hm_passes | append: ',first,second'
@@ -255,6 +258,11 @@
                   -%}
                 {%- endfor -%}
               {%- when 'menu_collection' -%}
+                {%- liquid
+                  if block_st.collection_list != blank
+                    assign has_content = true
+                  endif
+                -%}
                 {%- for i in (1..3) -%}
                   {%- capture collection -%}collection_{{ i }}{%- endcapture -%}
                   {%- liquid
@@ -272,6 +280,18 @@
               {%- when 'menu_categories' -%}
                 {%- liquid
                   if block_st.collection_list != blank or block_st.banner_image != blank or request.design_mode
+                    assign has_content = true
+                  endif
+                -%}
+              {%- when 'menu_blog' -%}
+                {%- liquid
+                  if block_st.blog != blank or blogs.news.articles_count > 0 or request.design_mode
+                    assign has_content = true
+                  endif
+                -%}
+              {%- when 'menu_html' -%}
+                {%- liquid
+                  if block_st.html != blank or block_st.liquid != blank or request.design_mode
                     assign has_content = true
                   endif
                 -%}
@@ -324,7 +344,7 @@
               {{ menu_level_0 }}
               {%- if link.links.size > 0 or has_content -%}
                 <div
-                  class="custom-scrollbar submenu submenu-horizontal invisible-1025 absolute{% if section_st.logo_position == 'left' %} left-0{% endif %} gradient p-0 py-1025-40{% if full_width %} full-width inset-x-0{% else %} mega-menu-custom-width{% if block_st.center_submenu %} inset-x-0 mx-auto{% endif %}{% endif %} overflow-x-hidden{{ mm_scheme_cls }}"
+                  class="custom-scrollbar submenu submenu-horizontal invisible-1025 absolute{% if nav_logo_pos == 'left' %} left-0{% endif %} gradient p-0 py-1025-40{% if full_width %} full-width inset-x-0{% else %} mega-menu-custom-width{% if block_st.center_submenu %} inset-x-0 mx-auto{% endif %}{% endif %} overflow-x-hidden{{ mm_scheme_cls }}"
                   style="--mega_custom_width: {{ mega_custom_width }}px"
                 >
                   <div class="hidden-1025 mm-sub-title-bar grey-bg px-30 border-bottom flex gap-15 align-center justify-between{% if theme_st.menu_font == 'heading_font' %} heading-style{% endif %}" style="background: {{ section_st.menu_mobile_background | default: "#242424" }} !important; --color-heading: {{ section_st.menu_mobile_color | default: "#FFFFFF" }}; color: {{ section_st.menu_mobile_color | default: "#FFFFFF" }};">
@@ -345,7 +365,7 @@
                     </back-menu>
                     <close-menu aria-label="{{ 'main_menu.horizontal.close' | t }}" class="close-menu lh-1 ms-10">
                       <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                        <use href="#icon-close" />
+                        <use href="#icon-close-header" />
                       </svg>
                     </close-menu>
                   </div>
@@ -435,18 +455,46 @@
                           {%- endif -%}
                         </div>
                       {%- when 'menu_collection' -%}
-                        {% assign collection_count = 0 %}
-                        {% for i in (1..3) %}
-                          {%- capture collection -%}collection_{{i}}{%- endcapture -%}
-                          {%- if block_st[collection] != blank -%}
-                            {% assign collection_count = collection_count | plus: 1 %}
-                          {%- endif -%}
-                        {% endfor %}
+                        {%- liquid
+                          assign mcl_list = block_st.collection_list
+                          assign collection_count = 0
+                          if mcl_list != blank
+                            assign collection_count = mcl_list.size
+                          else
+                            for i in (1..3)
+                              capture collection
+                                echo 'collection_' | append: i
+                              endcapture
+                              if block_st[collection] != blank
+                                assign collection_count = collection_count | plus: 1
+                              endif
+                            endfor
+                          endif
+                          assign mcl_cols = collection_count
+                          assign mcl_max = block_st.card_columns | default: 3
+                          if mcl_cols > mcl_max
+                            assign mcl_cols = mcl_max
+                          endif
+                          case block_st.image_ratio
+                            when 'square'
+                              assign mcl_ratio = 1
+                            when 'portrait'
+                              assign mcl_ratio = 0.75
+                            when 'landscape'
+                              assign mcl_ratio = 1.333
+                            else
+                              assign mcl_ratio = ''
+                          endcase
+                          assign mcl_links = false
+                          if block_st.show_links != false and link.links.size > 0
+                            assign mcl_links = true
+                          endif
+                        -%}
                         <div
                           class="flex flex-column gap-30 flex-1025-row"
-                          style="--col-mega-width: {{ block_st.collection_width }}%"
+                          style="--col-mega-width: {% if mcl_links %}{{ block_st.collection_width }}{% else %}100{% endif %}%"
                         >
-                          {% if link.links.size > 0 %}
+                          {% if mcl_links %}
                             <div
                               class="menu-list"
                               style="--row-gap: 40px; --col-desktop:{{ block_st.collection_menu_column }};"
@@ -458,60 +506,27 @@
                             <div class="col-mega">
                               <div
                                 class="grid grid-cols gap-20 px-30 px-1025-0"
-                                style="--col-number: {{ collection_count }}"
+                                style="--col-number: {{ collection_count }}; --col-desktop: {{ mcl_cols }};"
                               >
-                                {%- for i in (1..3) -%}
-                                  {%- capture collection -%}collection_{{i}}{%- endcapture -%}
-                                  {%- liquid
-                                    assign collection_value = block_st[collection]
-                                  -%}
-                                  {%- if collection_value != blank -%}
-                                    {%- liquid
-                                      assign p_url = collection_value.url
-                                      assign p_img = collection_value.featured_image
-                                      assign ratio = collection_value.featured_image.aspect_ratio | default: 0.8
-                                    -%}
-                                    {%- if p_url != blank -%}
-                                      <div class="collection-items align-self-start menu-collection rounded overflow-hidden relative  {{ settings.hover_effect }}">
-                                        {%- assign banner_alt = p_img.alt | default: collection_value.title | escape -%}
-                                        <a
-                                          role="link"
-                                          aria-label="{{ collection_value.title }}"
-                                          href="{{ p_url }}"
-                                          class="banner__media collection-media p-0 hover-effect block rounded"
-                                          style="--aspect-ratio: {{ ratio }}"
-                                        >
-                                          {%- if p_img != blank -%}
-                                            {%- assign image_alt = p_img.alt | default: 'Images' | escape -%}
-                                            {% render 'responsive-image',
-                                              hidden_at_load: true,
-                                              type: 'other',
-                                              image: p_img,
-                                              image_alt: image_alt,
-                                              sizes: '(min-width: 1025px) 320px, 50vw'
-                                            %}
-                                          {%- else -%}
-                                            {% render 'placeholder-render', type: 'collection', index: forloop.index %}
-                                          {%- endif -%}
-                                        </a>
-                                        <div class="collection-info absolute bottom-25 inset-x-0 text-center">
-                                          <span
-                                            class="{{ mega_label_cls }}" data-mega-card-label
-                                            style="--btn-color: var(--color-heading);"
-                                          >
-                                            {{- collection_value.title -}}
-                                          </span>
-                                        </div>
-                                      </div>
+                                {%- if mcl_list != blank -%}
+                                  {%- for collection_value in mcl_list -%}
+                                    {%- render 'mega-collection-card', c: collection_value, ratio: mcl_ratio, show_title: block_st.show_titles, label_cls: mega_label_cls, index: forloop.index -%}
+                                  {%- endfor -%}
+                                {%- else -%}
+                                  {%- for i in (1..3) -%}
+                                    {%- capture collection -%}collection_{{ i }}{%- endcapture -%}
+                                    {%- if block_st[collection] != blank -%}
+                                      {%- render 'mega-collection-card', c: block_st[collection], ratio: mcl_ratio, show_title: block_st.show_titles, label_cls: mega_label_cls, index: i -%}
                                     {%- endif -%}
-                                  {%- endif -%}
-                                {%- endfor -%}
+                                  {%- endfor -%}
+                                {%- endif -%}
                               </div>
                             </div>
                           {%- endif -%}
                         </div>
                       {%- when 'menu_categories' -%}
                         {%- render 'menu-categories', block_st: block_st, link: link -%}
+                      {%- comment -%} Collections only: the export folds it into Collection images (Collections list); blocks already saved as it keep drawing. {%- endcomment -%}
                       {%- when 'menu_collections_only' -%}
                         {%- liquid
                           assign mco_columns = block_st.columns | default: 4
@@ -565,6 +580,8 @@
                             {%- endfor -%}
                           </div>
                         {%- endif -%}
+                      {%- when 'menu_blog', 'menu_html' -%}
+                        {%- render 'menu-mega-extra', block_st: block_st, link: link, kind: last_block.type -%}
                       {%- else -%}
                         {% assign product_count = 0 %}
                         {% for i in (1..3) %}
@@ -683,7 +700,7 @@
                     </back-menu>
                     <close-menu aria-label="{{ 'main_menu.horizontal.close' | t }}" class="close-menu lh-1 ms-10">
                       <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                        <use href="#icon-close" />
+                        <use href="#icon-close-header" />
                       </svg>
                     </close-menu>
                   </div>
@@ -725,8 +742,9 @@
         </svg>
         {%- if hm_split -%}{{- menu_items_first -}}{%- else -%}{{- menu_items -}}{%- endif -%}
         {%- comment -%} Desktop only: when the links do not fit on one line beside the logo and the icons, the last ones fold into More (header-menu-fit below). Its list is every top-level link with its own links, drawn here so it needs no copying; the fit shows only the folded ones. {%- endcomment -%}
-        {%- if section_st.mega_menu.links.size > 1 and hm_split == false -%}
-          {%- render 'header-menu-more', menu: section_st.mega_menu, uppercase_first: uppercase_first -%}
+        {%- comment -%} Header > Menus > When links don't fit: More (this, measured before the first paint by snippets/header-menu-fit); Shrink and Wrap are the export's assets/header-menu-fit.js, on a header carrying data-menu-overflow. {%- endcomment -%}
+        {%- if section_st.mega_menu.links.size > 1 and hm_split == false and section_st.menu_overflow != 'shrink' and section_st.menu_overflow != 'wrap' -%}
+          {%- render 'header-menu-more', menu: section_st.mega_menu, uppercase_first: uppercase_first, label: section_st.menu_more_label -%}
         {%- endif -%}
         {%- if hm_split -%}
       </ul>
@@ -828,7 +846,7 @@
         class="heading-color"
         style="color: {{ mm_title_color }} !important; --color-heading: {{ mm_title_color }};"
       >
-        <use href="#icon-close" />
+        <use href="#icon-close-header" />
       </svg>
     </close-menu>
     <div class="navigation__menu-content navigation__menu-content-mobile word-break">
@@ -852,7 +870,7 @@
           -%}
           {%- case mm_title_type -%}
             {%- when 'theme_logo' -%}
-              {%- assign mm_theme_logo = section_st.logo_image | default: settings.logo | default: settings.mobile_logo -%}
+              {%- assign mm_theme_logo = section_st.logo_image | default: section_st.header_logo | default: settings.logo | default: settings.mobile_logo | default: shop.brand.logo -%}
               {%- if mm_theme_logo != blank -%}
                 {{ mm_theme_logo | image_url: width: 400 | image_tag: loading: 'eager', class: 'menu-mobile-title__logo', style: mm_logo_style, alt: mm_title_text }}
               {%- else -%}
@@ -893,10 +911,9 @@
         {%- comment -%} Round 70: a mega menu with its own colour scheme paints its panel on a computer; in the drawer its level keeps the drawer's colours. {%- endcomment -%}
         {%- if hm_own_mobile -%}{{- menu_items_mobile | replace: ' mm-scheme color-', ' mm-scheme-off mm-was-' -}}{%- else -%}{{- menu_items | replace: ' mm-scheme color-', ' mm-scheme-off mm-was-' -}}{%- endif -%}
       </ul>
+      {%- comment -%} Header > Menus > Secondary menu: its links close the phone drawer's list, whatever the design (owner, r72 export). {%- endcomment -%}
       {%- if section_st.secondary_menu != blank -%}
-        {%- if section_st.logo_position == 'center' or section_st.logo_position == 'center_below' or section_st.logo_position == 'two_rows' -%}
-          {%- render 'header-secondary-menu', menu: section_st.secondary_menu, place: 'drawer' -%}
-        {%- endif -%}
+        {%- render 'header-secondary-menu', menu: section_st.secondary_menu, place: 'drawer' -%}
       {%- endif -%}
       {% if menu_mobile_tab == 'custom-collections' and collection_list != blank %}
         {%- render 'categories-menu-mobile', section_st: section_st -%}

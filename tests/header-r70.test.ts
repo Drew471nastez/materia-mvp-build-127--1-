@@ -44,19 +44,26 @@ const groupOf = (id: string) => { let g = ""; for (const f of schema.settings) {
 console.log("\nThe Header's settings, in the owner's order\n")
 {
   const heads = schema.settings.filter((f) => f.type === "header").map((f) => f.content)
-  check("six groups: General, Logo, Navigation, Header icons, Spacing and appearance, Mobile settings", JSON.stringify(heads) === JSON.stringify(["General", "Logo", "Navigation", "Header icons", "Spacing and appearance", "Mobile settings"]), heads)
+  /* Changed on purpose (r72): the owner's export organises the Header in twelve groups; every setting of round 70 sits in the one that names it. */
+  check("the export's groups: Logo, Colours, Design & layout, Sticky header, Transparent homepage header, Menus, Dropdowns & mega menus, Menu font, Mobile menu, Header actions, Country & language, Advanced spacing", JSON.stringify(heads) === JSON.stringify(["Logo", "Colours", "Design & layout", "Sticky header", "Transparent homepage header", "Menus", "Dropdowns & mega menus", "Menu font", "Mobile menu", "Header actions", "Country & language", "Advanced spacing"]), heads)
   check("no id twice", new Set(ids).size === ids.length)
   /* Every id the header had before round 70 is still there: a saved value is never dropped. */
   const before = ["color_scheme", "logo_width_desktop", "logo_width_mobile", "logo_position", "logo_position_mobile", "logo_gap_mobile", "logo_custom_position", "logo_offset_x", "logo_offset_x_mobile", "separator_line", "section_width", "header_height", "header_height_mobile", "mega_menu", "menu_hover_style", "menu_link_color", "icon_color", "icon_hover_color", "icon_color_menu_button", "menu_hover_color", "menu_link_spacing", "dropdowns_animation", "dropdowns_speed", "dropdowns_smoothness", "uppercase_first", "redirect_to_link", "menu_dropdown_tinted_bg", "dropdown_width", "dropdown_padding", "dropdown_link_spacing", "dropdown_radius", "dropdown_shadow", "mega_column_gap", "mega_column_dividers", "mega_card_radius", "mega_card_label", "mega_card_label_bg", "mega_card_label_color", "enable_custom_fonts", "menu_custom_font", "menu_font_size", "menu_font_weight", "show_search", "show_account_icon", "show_shopping_cart", "show_wishlist_icon", "actions_as_text", "action_text_size", "action_text_weight", "icon_spacing", "icon_spacing_mobile", "show_currency", "show_language", "localization_in_menu_only", "sticky_header_type", "sticky_header_mobile", "transparent_header", "transparent_on_mobile", "disable_white_fill_on_hover", "transparent_text_icon_color", "transparent_text_hover_color", "transparent_hover_fill_color", "transparent_bottom_border", "transparent_bottom_border_color", "menu_tab", "collection_list", "menu_mobile_title_type", "menu_mobile_custom_logo", "menu_mobile_logo_height", "menu_mobile_color", "menu_mobile_background", "menu_mobile_dividers", "menu_mobile_chevrons", "reset_spacing", "section_margin_top_desktop", "section_margin_bottom_desktop", "section_margin_top_mobile", "section_margin_bottom_mobile"]
   const lost = before.filter((id) => !ids.includes(id))
   check(`all ${before.length} ids from before are kept`, lost.length === 0, lost)
+  /* Changed on purpose (r72): the groups of the owner's export. */
   const want: Record<string, string[]> = {
-    General: ["color_scheme", "menu_color_scheme", "logo_position", "header_style", "section_width", "sticky_header_type", "transparent_header"],
-    Logo: ["logo_text", "logo_image", "logo_image_mobile", "logo_image_transparent", "logo_svg", "logo_svg_mobile", "logo_svg_transparent", "logo_width_desktop", "logo_width_sticky", "logo_width_mobile"],
-    Navigation: ["mega_menu", "mobile_menu", "secondary_menu", "menu_alignment", "menu_custom_font", "mega_column_gap"],
-    "Header icons": ["show_search", "show_account_icon", "show_wishlist_icon", "show_shopping_cart", "menu_icon_style"],
-    "Spacing and appearance": ["header_height", "menu_link_spacing", "separator_line", "separator_width", "separator_color", "reset_spacing"],
-    "Mobile settings": ["mobile_layout", "logo_position_mobile", "mobile_menu_from", "redirect_to_link", "menu_mobile_title_type"],
+    Logo: ["logo_text", "logo_image", "logo_image_mobile", "logo_image_transparent", "logo_svg", "logo_svg_mobile", "logo_svg_transparent", "logo_width_desktop", "logo_height", "logo_width_sticky", "logo_width_mobile", "logo_height_mobile", "logo_text_beside"],
+    Colours: ["color_scheme", "menu_color_scheme", "separator_line", "separator_width", "separator_color"],
+    "Design & layout": ["logo_position", "header_style", "menu_alignment", "menu_bar_height", "section_width", "header_height", "header_height_mobile", "mobile_layout", "logo_position_mobile"],
+    "Sticky header": ["sticky_header_type", "sticky_header_mobile", "sticky_shadow"],
+    "Transparent homepage header": ["transparent_header", "transparent_on_mobile"],
+    Menus: ["mega_menu", "mobile_menu", "secondary_menu", "menu_overflow", "menu_more_label", "redirect_to_link"],
+    "Dropdowns & mega menus": ["dropdown_width", "mega_column_gap"],
+    "Menu font": ["enable_custom_fonts", "menu_custom_font"],
+    "Mobile menu": ["mobile_menu_from", "menu_icon_style", "menu_mobile_title_type"],
+    "Header actions": ["icon_style", "show_search", "search_style", "show_account_icon", "account_opens", "show_wishlist_icon", "show_shopping_cart"],
+    "Advanced spacing": ["reset_spacing"],
   }
   for (const [g, list] of Object.entries(want)) {
     const wrong = list.filter((id) => groupOf(id) !== g)
@@ -84,7 +91,8 @@ console.log("\nThe logo settings moved, the old ones still read\n")
     /* Changed on purpose (r70 merge): the global settings lane shows an old logo setting only on a store that still holds a value in it, so it can be cleared. */
     check(`Theme settings > ${id}: kept for its saved value, shown only while it holds one`, !!f && (f.visible_if === "{{ false }}" || f.visible_if === `{{ section.settings.${id} }}` || f.visible_if === "{{ section.settings.logo or section.settings.mobile_logo }}"))
   }
-  check("the header reads each new logo over the old one", header.includes("assign logo_img_d = section_st.logo_image | default: settings.logo | default: settings.mobile_logo") && header.includes("assign logo_img_t = section_st.logo_image_transparent | default: settings.logo_on_transparent"))
+  /* Changed on purpose (r72): the export's own logo ids (header_logo, header_logo_mobile, header_logo_transparent) are read too, between the round 70 ones and Theme settings. */
+  check("the header reads each new logo over the old one", header.includes("assign logo_img_d = section_st.logo_image | default: section_st.header_logo | default: settings.logo | default: settings.mobile_logo") && header.includes("assign logo_img_t = section_st.logo_image_transparent | default: section_st.header_logo_transparent | default: settings.logo_on_transparent"))
   check("a phone logo left in Theme settings never shows beside a new desktop logo picked in the header", /if logo_img_m == blank and logo_own_d == false\s+assign logo_img_m = settings\.mobile_logo/.test(header))
   const svg = code(M + "snippets/logo-svg.liquid")
   check("SVG logos are drawn as pictures, carried as base64 (nothing can leave the attribute)", svg.includes("assign out = code | base64_encode | prepend: 'data:image/svg+xml;base64,'") && !/\{\{\s*svg\s*\}\}|\{\{\s*code\s*\}\}|\{\{\s*raw\s*\}\}/.test(svg))

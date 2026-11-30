@@ -207,16 +207,20 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 }
 
 /* Header heights and the bar (snippets/header-dimensions).
-   Round 71, the owner: a wider logo must never be squeezed by a fixed header
-   height, cut off or moved sideways; the header grows with it once the logo
-   needs more room than Header height, and never drops under Header height.
-   The one number every part of the bar reads (--hs-row1-h, and the bar's
-   --header-bar-height from it) is worked out here once: the logo's drawn
-   width (its slider, at most the share of the screen it may take) over its
-   shape (--hs-logo-ratio, written by the section from the logo itself),
-   plus 8px above and below. No shape known: 1000, so Header height wins. */
+   Round 72, the owner: round 71's header grew with every wide logo setting
+   ("the headers are too fat for no reason"). The bar is Header height. The
+   logo's room is Header height less 8px above and below (--hs-logo-cap), or
+   its own Logo height when one is set. It is drawn at its width slider (at
+   most the share of the screen it may take) or narrower, so that its shape
+   (--hs-logo-ratio, from the logo itself) fits that room: the box is the
+   drawn logo, so a wider setting never slides it sideways or cuts it off.
+   Only a Logo height taller than the room makes the bar taller
+   (--hs-logo-grow: 1, written by the section with Logo height): the logo's
+   height plus 8px above and below. No shape known: 1000, the old width. */
 :is(#materia-header, .shopify-section.section-header) {
-  --hs-logo-need: calc(min(var(--hs-logo-width, 120px), 36vw) / var(--hs-logo-ratio, 1000) + 16px);
+  --hs-logo-cap: var(--hs-logo-height, calc(var(--header-height-desktop) - 16px));
+  --hs-logo-draw-w: min(var(--hs-logo-width, 120px), 36vw, calc(var(--hs-logo-cap) * var(--hs-logo-ratio, 1000)));
+  --hs-logo-need: calc((var(--hs-logo-draw-w) / var(--hs-logo-ratio, 1000) + 16px) * var(--hs-logo-grow, 0));
   --hs-row1-h: max(var(--header-height-desktop), var(--hs-logo-need));
   --header-bar-height: var(--hs-row1-h);
   background: transparent !important;
@@ -263,7 +267,9 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 /* Match the actual mobile navigation breakpoint (phones AND tablets). */
 @media (max-width: 1024.98px) {
   :is(#materia-header, .shopify-section.section-header) {
-    --hs-logo-need: calc(min(var(--hs-logo-width-mobile, 100px), 42vw) / var(--hs-logo-ratio, 1000) + 16px);
+    --hs-logo-cap: var(--hs-logo-height-mobile, calc(var(--header-height-mobile) - 16px));
+    --hs-logo-draw-w: min(var(--hs-logo-width-mobile, 100px), 42vw, calc(var(--hs-logo-cap) * var(--hs-logo-ratio, 1000)));
+    --hs-logo-need: calc((var(--hs-logo-draw-w) / var(--hs-logo-ratio, 1000) + 16px) * var(--hs-logo-grow-mobile, 0));
     --hs-row1-h: max(var(--header-height-mobile), var(--hs-logo-need));
     --header-bar-height: var(--hs-row1-h);
   }
@@ -328,8 +334,8 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
   justify-content: center;
   justify-self: center;
   min-width: 0;
-  width: min(var(--hs-logo-width), 36vw);
-  max-width: min(var(--hs-logo-width), 36vw);
+  width: var(--hs-logo-draw-w, min(var(--hs-logo-width), 36vw));
+  max-width: var(--hs-logo-draw-w, min(var(--hs-logo-width), 36vw));
 }
 :is(#materia-header, .shopify-section.section-header) .header__logo a,
 :is(#materia-header, .shopify-section.section-header) .header__logo picture,
@@ -356,8 +362,8 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 @media (max-width: 1024.98px) {
   :is(#materia-header, .shopify-section.section-header) .header__logo,
   .shopify-section-header-sticky .header__logo {
-    width: min(var(--hs-logo-width-mobile), 42vw);
-    max-width: min(var(--hs-logo-width-mobile), 42vw);
+    width: var(--hs-logo-draw-w, min(var(--hs-logo-width-mobile), 42vw));
+    max-width: var(--hs-logo-draw-w, min(var(--hs-logo-width-mobile), 42vw));
     margin-inline: auto;
   }
   :is(#materia-header, .shopify-section.section-header) .header__logo img,
@@ -817,9 +823,8 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
   }
   :is(#materia-header, .shopify-section.section-header) header-inner.logo-position > .header__action > * { flex: none; }
   :is(#materia-header, .shopify-section.section-header) .header__action > a.hs-cta { align-self: center !important; left: 0 !important; top: 0 !important; }
-  /* a.hs-cta.hs-cta--… so the hide outranks the Custom style's own display (a.hs-cta:where(.hs-cta--custom)): Show on mobile off, or the button in its own bar below, hides it from the phone row whatever its style. */
-  :is(#materia-header, .shopify-section.section-header) .header__action > a.hs-cta.hs-cta--desktop { display: none !important; }
-  :is(#materia-header, .shopify-section.section-header) .header__action > a.hs-cta.hs-cta--m-below { display: none !important; }
+  :is(#materia-header, .shopify-section.section-header) .header__action > .hs-cta--desktop { display: none !important; }
+  :is(#materia-header, .shopify-section.section-header) .header__action > a.hs-cta--m-below { display: none !important; }
   :is(#materia-header, .shopify-section.section-header) :is(.header__action, .hs-cta-bar__in) > a.hs-cta { min-height: 44px !important; white-space: nowrap; }
   /* Size on phones: hs-cta--ms-compact or hs-cta--ms-small on the button. */
   :is(#materia-header, .shopify-section.section-header) :is(.header__action, .hs-cta-bar__in) > a.hs-cta:where(.hs-cta--ms-compact) {
@@ -1007,6 +1012,125 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
     transition: opacity 0.2s ease;
   }
   .hs-more .hs-more__sub .menu_item-link:is(:hover, :focus-visible) { opacity: 1; }
+}
+
+/* Header > Menus > When links don't fit, Shrink or Wrap (the export's assets/header-menu-fit.js, on a
+   header with data-menu-overflow): its own More, scoped to those headers. More (the default) is
+   snippets/header-menu-fit and header-menu-more, below, measured before the first paint. */
+@media (min-width: 1025px) {
+  header.header[data-menu-overflow]:not(.hs-menu-wrap) .header__menu .horizontal-list { flex-wrap: nowrap !important; }
+  header.header[data-menu-overflow] .header__menu { min-width: 0; }
+  header.header[data-menu-overflow] .horizontal-list > li.hs-fit-hide { display: none !important; }
+  :is(#materia-header, .shopify-section.section-header) header.header.hs-fit-1 .horizontal-list { column-gap: calc(var(--hs-menu-gap, 32px) * 0.6) !important; }
+  :is(#materia-header, .shopify-section.section-header) header.header.hs-fit-2 .horizontal-list { column-gap: calc(var(--hs-menu-gap, 32px) * 0.35) !important; }
+  header.header.hs-fit-2 .header__menu .horizontal-list > li > menu-item > :is(a, button) { font-size: 0.93em; }
+  header.header .horizontal-list > li > menu-item > a { white-space: nowrap; }
+  /* Search bar on narrow screens: Icon. */
+  header.header.hs-search-icon search-bar.msb--header { display: none !important; }
+  header.header.hs-search-icon .msb-toggle-mobile { display: block !important; }
+
+  header.header[data-menu-overflow] .hs-more { position: relative; }
+  header.header[data-menu-overflow] .hs-more:not([hidden]) { display: list-item; }
+  header.header[data-menu-overflow] .hs-more__btn { gap: 6px; color: inherit; font: inherit; background: none; border: 0; white-space: nowrap; }
+  header.header[data-menu-overflow] .hs-more__chev { transition: transform 0.25s ease; }
+  header.header[data-menu-overflow] .hs-more.is-open .hs-more__chev { transform: rotate(180deg); }
+  header.header[data-menu-overflow] .hs-more__list {
+    position: absolute; top: 100%; inset-inline-end: 0; z-index: 12;
+    min-width: 220px; max-height: min(70vh, 520px); overflow-y: auto;
+    padding: 12px 0; margin: 0;
+    background: var(--color-background); color: var(--color-foreground);
+    border-radius: var(--dd-radius, 8px);
+    box-shadow: var(--dd-shadow, 0 12px 32px -8px rgba(0, 0, 0, 0.16));
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s;
+  }
+  header.header[data-menu-overflow] .hs-more:is(:hover, :focus-within, .is-open) > .hs-more__list {
+    opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s;
+  }
+  header.header[data-menu-overflow] .hs-more__link { display: block; padding: 8px 20px; color: inherit; white-space: nowrap; line-height: 1.35; }
+  header.header[data-menu-overflow] .hs-more__link:hover, header.header[data-menu-overflow] .hs-more__link:focus-visible { background: rgba(var(--color-foreground-rgb, 0, 0, 0), 0.05); }
+  header.header[data-menu-overflow] .hs-more__link[aria-current] { font-weight: 600; }
+  header.header[data-menu-overflow] .hs-more__sub { padding-bottom: 4px; }
+  header.header[data-menu-overflow] .hs-more__link--sub { padding-block: 5px; padding-inline-start: 32px; font-size: 0.92em; opacity: 0.8; }
+}
+@media (max-width: 1024.98px) {
+  header.header[data-menu-overflow] .hs-more { display: none !important; }
+}
+/* Header > Menu > When links don't fit: Second row. The bar grows to hold the
+   wrapped links instead of letting them spill out under it. */
+@media (min-width: 1025px) {
+  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap { height: auto !important; min-height: var(--header-bar-height) !important; }
+  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap :is(.header__inner, .header__inner > div, header-inner) { height: auto; min-height: var(--header-bar-height) !important; }
+  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap header-inner { grid-template-rows: auto; padding-block: 6px !important; }
+  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap :is(.header__menu, .header__menu .navigation.horizontal, .header__menu > .navigation.horizontal > .navigation__menu-content, .header__menu .horizontal-list) { height: auto; }
+  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap .header__menu :is(.horizontal-list > .level0, .horizontal-list > .level0 > menu-item, .min-h-1025-50) { height: 44px; }
+  header.header.hs-menu-wrap .header__menu .horizontal-list { flex-wrap: wrap !important; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  header.header[data-menu-overflow] .hs-more__list, header.header[data-menu-overflow] .hs-more__chev { transition: none !important; }
+}
+
+/* Signed in (snippets/my-account): a small initial on the account icon, and a
+   menu under it on hover or keyboard focus: greeting, orders, details or
+   addresses, log out. */
+.header_account.is-signed-in { position: relative; }
+.hs-acc-badge {
+  position: absolute; top: 4px; inset-inline-end: 2px; pointer-events: none;
+  display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px;
+  border-radius: 999px; font-size: 9px; font-weight: 700; line-height: 1; letter-spacing: 0;
+  background: var(--count-bubble-bg, var(--color-heading, #111)); color: var(--count-bubble-color, var(--color-background, #fff));
+  box-shadow: 0 0 0 2px var(--color-background, #fff);
+}
+.hs-acc-menu {
+  position: absolute; top: calc(100% + 6px); inset-inline-end: -8px; z-index: 20;
+  min-width: 220px; padding: 14px 0 8px;
+  background: var(--color-background); color: var(--color-foreground);
+  border-radius: var(--dd-radius, 10px);
+  box-shadow: var(--dd-shadow, 0 12px 32px -8px rgba(0, 0, 0, 0.18));
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translate3d(0, 8px, 0);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+.hs-acc-menu::before { content: ''; position: absolute; inset-inline: 0; bottom: 100%; height: 10px; }
+.header_account.has-acc-menu:is(:hover, :focus-within) .hs-acc-menu {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+.hs-acc-menu__hi { margin: 0 20px 8px; font-weight: 600; color: var(--color-heading); white-space: nowrap; }
+.hs-acc-menu__link { display: block; padding: 8px 20px; color: inherit; white-space: nowrap; }
+.hs-acc-menu__link:hover, .hs-acc-menu__link:focus-visible { background: rgba(var(--color-foreground-rgb, 0, 0, 0), 0.05); }
+.hs-acc-menu__link--out { margin-top: 6px; border-top: 1px solid rgba(var(--color-foreground-rgb, 0, 0, 0), 0.08); padding-top: 12px; }
+@media (max-width: 1024.98px) { .hs-acc-menu { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hs-acc-menu { transition: none !important; } }
+
+/* Moving straight from one open dropdown to the next (theme.js .mm-swap): the panels swap at once instead of
+   one fading out under the other. Links and pictures inside still walk in. */
+.navigation.horizontal.mm-swap .menu-parent > .submenu:not(.submenu-vertical) { transition: none !important; }
+
+/* The "More" button takes the same Menu hover style as the other top-level links (navigation.css). */
+@media (min-width: 1025px) {
+  header[data-menu-hover] .hs-more__btn { transition: color 0.3s cubic-bezier(0.3, 1, 0.3, 1), opacity 0.3s cubic-bezier(0.3, 1, 0.3, 1); }
+  header[data-menu-hover] .hs-more__btn > span { position: relative; display: inline-block; }
+  header:is([data-menu-hover='color'], [data-menu-hover='underline'], [data-menu-hover='underline_reverse'], [data-menu-hover='highlight']) .hs-more:is(:hover, .is-open) > menu-item > .hs-more__btn,
+  header:is([data-menu-hover='color'], [data-menu-hover='underline'], [data-menu-hover='underline_reverse'], [data-menu-hover='highlight']) .hs-more__btn:focus-visible { color: var(--menu-hover-color, currentColor); }
+  header:is([data-menu-hover='underline'], [data-menu-hover='underline_reverse']) .hs-more__btn > span::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -0.25em; height: 1px;
+    background-color: var(--menu-hover-color, currentColor);
+    transform: scaleX(0); transform-origin: 100% 50%;
+    transition: transform 0.45s cubic-bezier(0.3, 1, 0.3, 1); pointer-events: none;
+  }
+  header[data-menu-hover='underline_reverse'] .hs-more__btn > span::after { transform-origin: 0 50%; }
+  header:is([data-menu-hover='underline'], [data-menu-hover='underline_reverse']) .hs-more:is(:hover, .is-open) > menu-item > .hs-more__btn > span::after,
+  header:is([data-menu-hover='underline'], [data-menu-hover='underline_reverse']) .hs-more__btn:focus-visible > span::after { transform: scaleX(1); transform-origin: 0 50%; }
+  header[data-menu-hover='fade'] .horizontal-list.is-level0-hover.is-level0-hover > .hs-more:not(:hover) > menu-item > .hs-more__btn { opacity: 0.42; }
+  header[data-menu-hover='highlight'] .hs-more__btn > span::before {
+    content: ''; position: absolute; inset: -0.5em -0.85em; z-index: -1; border-radius: 999px;
+    background-color: color-mix(in srgb, var(--menu-hover-color, currentColor) 10%, transparent);
+    opacity: 0; transform: scale(0.9); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.3, 1, 0.3, 1); pointer-events: none;
+  }
+  header[data-menu-hover='highlight'] .hs-more:is(:hover, .is-open) > menu-item > .hs-more__btn > span::before,
+  header[data-menu-hover='highlight'] .hs-more__btn:focus-visible > span::before { opacity: 1; transform: none; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1210,122 +1334,4 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 }
 @media (min-width: 1025px) and (prefers-reduced-motion: reduce) {
   :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar { transition: none; }
-/* Header > Menu > When links don't fit (assets/header-menu-fit.js). From
-   1025px the menu stays on one line: links that don't fit go into "More". */
-@media (min-width: 1025px) {
-  header.header[data-menu-overflow]:not(.hs-menu-wrap) .header__menu .horizontal-list { flex-wrap: nowrap !important; }
-  header.header[data-menu-overflow] .header__menu { min-width: 0; }
-  header.header[data-menu-overflow] .horizontal-list > li.hs-fit-hide { display: none !important; }
-  :is(#materia-header, .shopify-section.section-header) header.header.hs-fit-1 .horizontal-list { column-gap: calc(var(--hs-menu-gap, 32px) * 0.6) !important; }
-  :is(#materia-header, .shopify-section.section-header) header.header.hs-fit-2 .horizontal-list { column-gap: calc(var(--hs-menu-gap, 32px) * 0.35) !important; }
-  header.header.hs-fit-2 .header__menu .horizontal-list > li > menu-item > :is(a, button) { font-size: 0.93em; }
-  header.header .horizontal-list > li > menu-item > a { white-space: nowrap; }
-  /* Search bar on narrow screens: Icon. */
-  header.header.hs-search-icon search-bar.msb--header { display: none !important; }
-  header.header.hs-search-icon .msb-toggle-mobile { display: block !important; }
-
-  .hs-more { position: relative; }
-  .hs-more__btn { gap: 6px; color: inherit; font: inherit; background: none; border: 0; white-space: nowrap; }
-  .hs-more__chev { transition: transform 0.25s ease; }
-  .hs-more.is-open .hs-more__chev { transform: rotate(180deg); }
-  /* Scoped to the owner's overflow menu (data-menu-overflow): Storelib's own
-     More (snippets/header-menu-more, data-hs-fold) puts its list inside a
-     dropdown, and an unscoped rule kept that list hidden (r72). */
-  header.header[data-menu-overflow] .hs-more__list {
-    position: absolute; top: 100%; inset-inline-end: 0; z-index: 12;
-    min-width: 220px; max-height: min(70vh, 520px); overflow-y: auto;
-    padding: 12px 0; margin: 0;
-    background: var(--color-background); color: var(--color-foreground);
-    border-radius: var(--dd-radius, 8px);
-    box-shadow: var(--dd-shadow, 0 12px 32px -8px rgba(0, 0, 0, 0.16));
-    opacity: 0; visibility: hidden; pointer-events: none;
-    transform: translate3d(0, 10px, 0);
-    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s;
-  }
-  header.header[data-menu-overflow] .hs-more:is(:hover, :focus-within, .is-open) > .hs-more__list {
-    opacity: 1; visibility: visible; pointer-events: auto; transform: none;
-    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s;
-  }
-  .hs-more__link { display: block; padding: 8px 20px; color: inherit; white-space: nowrap; line-height: 1.35; }
-  .hs-more__link:hover, .hs-more__link:focus-visible { background: rgba(var(--color-foreground-rgb, 0, 0, 0), 0.05); }
-  .hs-more__link[aria-current] { font-weight: 600; }
-  .hs-more__sub { padding-bottom: 4px; }
-  .hs-more__link--sub { padding-block: 5px; padding-inline-start: 32px; font-size: 0.92em; opacity: 0.8; }
-}
-@media (max-width: 1024.98px) {
-  .hs-more { display: none !important; }
-}
-/* Header > Menu > When links don't fit: Second row. The bar grows to hold the
-   wrapped links instead of letting them spill out under it. */
-@media (min-width: 1025px) {
-  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap { height: auto !important; min-height: var(--header-bar-height) !important; }
-  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap :is(.header__inner, .header__inner > div, header-inner) { height: auto; min-height: var(--header-bar-height) !important; }
-  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap header-inner { grid-template-rows: auto; padding-block: 6px !important; }
-  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap :is(.header__menu, .header__menu .navigation.horizontal, .header__menu > .navigation.horizontal > .navigation__menu-content, .header__menu .horizontal-list) { height: auto; }
-  :is(#materia-header, .shopify-section.section-header) header.header.hs-menu-wrap .header__menu :is(.horizontal-list > .level0, .horizontal-list > .level0 > menu-item, .min-h-1025-50) { height: 44px; }
-  header.header.hs-menu-wrap .header__menu .horizontal-list { flex-wrap: wrap !important; justify-content: center; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hs-more__list, .hs-more__chev { transition: none !important; }
-}
-
-/* Signed in (snippets/my-account): a small initial on the account icon, and a
-   menu under it on hover or keyboard focus: greeting, orders, details or
-   addresses, log out. */
-.header_account.is-signed-in { position: relative; }
-.hs-acc-badge {
-  position: absolute; top: 4px; inset-inline-end: 2px; pointer-events: none;
-  display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px;
-  border-radius: 999px; font-size: 9px; font-weight: 700; line-height: 1; letter-spacing: 0;
-  background: var(--count-bubble-bg, var(--color-heading, #111)); color: var(--count-bubble-color, var(--color-background, #fff));
-  box-shadow: 0 0 0 2px var(--color-background, #fff);
-}
-.hs-acc-menu {
-  position: absolute; top: calc(100% + 6px); inset-inline-end: -8px; z-index: 20;
-  min-width: 220px; padding: 14px 0 8px;
-  background: var(--color-background); color: var(--color-foreground);
-  border-radius: var(--dd-radius, 10px);
-  box-shadow: var(--dd-shadow, 0 12px 32px -8px rgba(0, 0, 0, 0.18));
-  opacity: 0; visibility: hidden; pointer-events: none; transform: translate3d(0, 8px, 0);
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
-}
-.hs-acc-menu::before { content: ''; position: absolute; inset-inline: 0; bottom: 100%; height: 10px; }
-.header_account.has-acc-menu:is(:hover, :focus-within) .hs-acc-menu {
-  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
-}
-.hs-acc-menu__hi { margin: 0 20px 8px; font-weight: 600; color: var(--color-heading); white-space: nowrap; }
-.hs-acc-menu__link { display: block; padding: 8px 20px; color: inherit; white-space: nowrap; }
-.hs-acc-menu__link:hover, .hs-acc-menu__link:focus-visible { background: rgba(var(--color-foreground-rgb, 0, 0, 0), 0.05); }
-.hs-acc-menu__link--out { margin-top: 6px; border-top: 1px solid rgba(var(--color-foreground-rgb, 0, 0, 0), 0.08); padding-top: 12px; }
-@media (max-width: 1024.98px) { .hs-acc-menu { display: none; } }
-@media (prefers-reduced-motion: reduce) { .hs-acc-menu { transition: none !important; } }
-
-/* Moving straight from one open dropdown to the next (theme.js .mm-swap): the panels swap at once instead of
-   one fading out under the other. Links and pictures inside still walk in. */
-.navigation.horizontal.mm-swap .menu-parent > .submenu:not(.submenu-vertical) { transition: none !important; }
-
-/* The "More" button takes the same Menu hover style as the other top-level links (navigation.css). */
-@media (min-width: 1025px) {
-  header[data-menu-hover] .hs-more__btn { transition: color 0.3s cubic-bezier(0.3, 1, 0.3, 1), opacity 0.3s cubic-bezier(0.3, 1, 0.3, 1); }
-  header[data-menu-hover] .hs-more__btn > span { position: relative; display: inline-block; }
-  header:is([data-menu-hover='color'], [data-menu-hover='underline'], [data-menu-hover='underline_reverse'], [data-menu-hover='highlight']) .hs-more:is(:hover, .is-open) > menu-item > .hs-more__btn,
-  header:is([data-menu-hover='color'], [data-menu-hover='underline'], [data-menu-hover='underline_reverse'], [data-menu-hover='highlight']) .hs-more__btn:focus-visible { color: var(--menu-hover-color, currentColor); }
-  header:is([data-menu-hover='underline'], [data-menu-hover='underline_reverse']) .hs-more__btn > span::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: -0.25em; height: 1px;
-    background-color: var(--menu-hover-color, currentColor);
-    transform: scaleX(0); transform-origin: 100% 50%;
-    transition: transform 0.45s cubic-bezier(0.3, 1, 0.3, 1); pointer-events: none;
-  }
-  header[data-menu-hover='underline_reverse'] .hs-more__btn > span::after { transform-origin: 0 50%; }
-  header:is([data-menu-hover='underline'], [data-menu-hover='underline_reverse']) .hs-more:is(:hover, .is-open) > menu-item > .hs-more__btn > span::after,
-  header:is([data-menu-hover='underline'], [data-menu-hover='underline_reverse']) .hs-more__btn:focus-visible > span::after { transform: scaleX(1); transform-origin: 0 50%; }
-  header[data-menu-hover='fade'] .horizontal-list.is-level0-hover.is-level0-hover > .hs-more:not(:hover) > menu-item > .hs-more__btn { opacity: 0.42; }
-  header[data-menu-hover='highlight'] .hs-more__btn > span::before {
-    content: ''; position: absolute; inset: -0.5em -0.85em; z-index: -1; border-radius: 999px;
-    background-color: color-mix(in srgb, var(--menu-hover-color, currentColor) 10%, transparent);
-    opacity: 0; transform: scale(0.9); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.3, 1, 0.3, 1); pointer-events: none;
-  }
-  header[data-menu-hover='highlight'] .hs-more:is(:hover, .is-open) > menu-item > .hs-more__btn > span::before,
-  header[data-menu-hover='highlight'] .hs-more__btn:focus-visible > span::before { opacity: 1; transform: none; }
 }

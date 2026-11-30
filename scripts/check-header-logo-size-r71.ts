@@ -13,6 +13,12 @@
  *     SWEEP=0 SHIFT=0          skip the sweeps or the layout shift part
  *     OLD_FILES=1              r71-base's header files (an installed store) through today's compat fix
  *
+ * Round 72: the bar no longer grows with the logo's width (the owner: "now
+ * the headers are too fat for no reason"). The sweep now asks for a bar of
+ * Header height, the logo painted at its width until it fills Header height
+ * less 16px, its box exactly the painted logo; EXTRA='{"logo_height":100}'
+ * sweeps a Logo height, the one way to a taller bar.
+ *
  * The owner, round 71: as the logo width grows (desktop or phone) the logo
  * must not move left or right or be cut off by a fixed header height; the
  * header grows with it once the logo needs more room than the header's
@@ -112,6 +118,7 @@ const READ = `(() => {
 
 type Read = { room: number | null; headerH: number; headerTop: number; logo: null | { x: number; y: number; w: number; h: number; paintX: number; paintW: number; paintH: number; ratio: number }; clipped: boolean | string; overlaps: string[]; scrollW: number }
 
+const EXTRA_SETTINGS: Settings = process.env.EXTRA ? JSON.parse(process.env.EXTRA) as Settings : {}
 const DESIGNS = ["left_inline", "left", "center_split", "center_below", "center", "two_rows"]
 /* A 3:1 wordmark: at the desktop slider's top (396px) it needs 132px of height, far over the 64px bar. */
 const SVG3 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"><rect width="300" height="100" fill="#1d3557"/><rect x="10" y="10" width="40" height="80" fill="#e63946"/></svg>'
@@ -138,13 +145,17 @@ export async function sweep(browser: Browser, imported: ImportedTemplate, opts: 
   const base = twoRow ? 64 + 48 : normal
   for (const r of rows) {
     if (!r.logo) { problems.push(`${r.lw}: no logo drawn`); continue }
-    const cap = mobile ? Math.min(r.lw, opts.width * 0.42) : Math.min(r.lw, opts.width * 0.36)
-    /* The picture is painted at the width asked for (or the screen's cap), never squeezed by a fixed height. */
-    if (r.logo.paintW < cap - 1.5) problems.push(`${r.lw}: painted ${r.logo.paintW}px wide, asked ${Math.round(cap)}`)
+    /* Changed on purpose (r72): the owner, "now the headers are too fat for no reason". The bar stays Header height; the logo is painted at the width asked (or the screen's cap) until it fills Header height less 16px, then at that height, in its own shape (its box is what is painted). A Logo height (EXTRA) is the only way to a taller bar. */
+    const room = (EXTRA_SETTINGS.logo_height_mobile && mobile ? Number(EXTRA_SETTINGS.logo_height_mobile) : EXTRA_SETTINGS.logo_height && !mobile ? Number(EXTRA_SETTINGS.logo_height) : 64 - 16)
+    const grows = mobile ? !!EXTRA_SETTINGS.logo_height_mobile : !!EXTRA_SETTINGS.logo_height
+    const lw = grows ? Infinity : r.lw
+    const cap = Math.min(mobile ? Math.min(lw, opts.width * 0.42) : Math.min(lw, opts.width * 0.36), room * r.logo.ratio)
+    if (Math.abs(r.logo.paintW - cap) > 1.5) problems.push(`${r.lw}: painted ${r.logo.paintW}px wide, want ${Math.round(cap)}`)
+    if (Math.abs(r.logo.w - r.logo.paintW) > 1.5) problems.push(`${r.lw}: its box ${r.logo.w}px is wider than the logo painted in it (${r.logo.paintW}px)`)
     if (r.clipped) problems.push(`${r.lw}: cut off by ${r.clipped === true ? "the header" : r.clipped}`)
     if (r.headerH < base - 0.5) problems.push(`${r.lw}: header ${r.headerH}px under its normal ${base}`)
-    const need = r.logo.paintH + 16 + (twoRow ? 48 : 0)
-    if (r.headerH > Math.max(base, need) + 1.5) problems.push(`${r.lw}: header ${r.headerH}px, taller than the logo needs (${Math.round(Math.max(base, need))})`)
+    const need = grows ? Math.max(base, r.logo.paintH + 16 + (twoRow ? 48 : 0)) : base
+    if (Math.abs(r.headerH - need) > 1.5) problems.push(`${r.lw}: header ${r.headerH}px, want ${Math.round(need)}`)
     if (r.overlaps.length) problems.push(`${r.lw}: overlaps ${r.overlaps.join(",")}`)
     if (r.scrollW > 0) problems.push(`${r.lw}: page ${r.scrollW}px wider than the screen`)
     /* Sideways: a left logo keeps its left edge, a centred one keeps its centre. */

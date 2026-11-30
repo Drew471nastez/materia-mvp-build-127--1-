@@ -8,9 +8,9 @@
       its transparent state on the homepage.
 
   Fallback chains:
-    Normal      :  settings.logo → settings.mobile_logo → placeholder
-    Phone       :  settings.mobile_logo (shown below 1025px)
-    Transparent :  settings.logo_on_transparent only. When that image is
+    Normal      :  logo → logo_mobile → logo text / shop name → demo logo
+    Phone       :  logo_mobile (shown below 1025px)
+    Transparent :  logo_transparent only. When that image is
                    empty, the normal logo (and the phone logo on small
                    screens) stays visible.
 
@@ -24,6 +24,20 @@
   @param {number} drawn_desktop - Logo size
   @param {number} drawn_mobile - Logo size mobile
   @param {boolean} isTransparent - Transparent on homepage
+  @param {boolean} [own] - The header hands its resolved logos (img_d, img_m, img_t, svg_d, svg_m, svg_t, logo_text)
+  @param {object} [logo] - Header's own logo picture (the export's name for img_d)
+  @param {object} [logo_mobile] - Header's own phone logo picture
+  @param {object} [logo_transparent] - Header's own logo for the transparent header
+  @param {string} [svg] - SVG code for the logo (the export's name for svg_d)
+  @param {string} [svg_mobile] - SVG code for the phone logo
+  @param {string} [svg_transparent] - SVG code for the transparent header logo
+  @param {string} [text] - Logo text, shown when there is no picture and no SVG
+  @param {boolean} [text_beside] - Also show the logo text (or store name) to the right of a logo picture or SVG
+  @param {number} [beside_size] - Text size beside the logo, desktop (px)
+  @param {number} [beside_size_mobile] - Text size beside the logo, phones (px)
+  @param {string} [beside_weight] - Font weight of the text beside the logo
+  @param {number} [beside_gap] - Space between the logo and its text (px)
+  @param {string} [beside_align] - Vertical alignment of the text: top, center or bottom
 
   @example
   {% render 'logo', isTransparent: transparent, isTransparentMobile: transparent_mobile, drawn_desktop: section_st.logo_width_desktop, drawn_mobile: section_st.logo_width_mobile %}
@@ -39,6 +53,24 @@
     SVGs (drawn by snippets/logo-svg), logo_text. Called without them, the
     old Theme settings logos are read as before.
   endcomment
+  comment
+    The export's own parameter names (logo, svg, text and their phone and
+    transparent twins) mean the same: read them when the round 70 ones are
+    not given. SVG code is always drawn by snippets/logo-svg (a picture,
+    sanitised), never printed inline.
+  endcomment
+  if own != true
+    if logo != blank or logo_mobile != blank or logo_transparent != blank or svg != blank or svg_mobile != blank or svg_transparent != blank or text != blank
+      assign own = true
+      assign img_d = logo | default: logo_mobile
+      assign img_m = logo_mobile
+      assign img_t = logo_transparent
+      assign svg_d = svg | strip
+      assign svg_m = svg_mobile | strip
+      assign svg_t = svg_transparent | strip
+      assign logo_text = text
+    endif
+  endif
   if own
     assign logo_image          = img_d
     assign mobile_logo_image   = img_m
@@ -120,6 +152,25 @@
     assign demo_logo_h = demo_logo_wh[1] | default: 83
     assign demo_logo_height = logo_width | times: demo_logo_h | divided_by: demo_logo_w | round
   endif
+  comment
+    Logo + text (owner, r72 export): the text (Logo text, or the store name)
+    sits to the right of a real logo picture or SVG. With no picture and no
+    SVG the text-only logo shows as before, so it is never printed twice.
+  endcomment
+  assign beside_on = false
+  if text_beside
+    if normal_src != blank or has_svg_d or has_svg_m
+      assign beside_on = true
+    endif
+  endif
+  assign beside_text = logo_text | strip | default: shop_name
+  assign beside_items = 'center'
+  case beside_align
+    when 'top'
+      assign beside_items = 'flex-start'
+    when 'bottom'
+      assign beside_items = 'flex-end'
+  endcase
   assign desktop_only_class = ''
   if has_mobile
     assign desktop_only_class = ' header__normal-logo--desktop-only'
@@ -133,6 +184,7 @@
   class="logo-img no-underline inline-flex align-center{% if request.page_type != 'index' %} h1 my-0{% endif %}"
   href="{{ routes.root_url }}"
   aria-label="{{ logo_alt_text | escape }}"
+  {%- if beside_on %} style="gap: {{ beside_gap | default: 10 }}px; align-items: {{ beside_items }};"{% endif %}
   {{ block.shopify_attributes }}
 >
   <span
@@ -225,6 +277,13 @@
       {%- endif -%}
     {%- endif -%}
   </span>
+  {%- if beside_on -%}
+    <span
+      class="header__logo-beside header-color heading-style"
+      style="--logo-beside-size: {{ beside_size | default: 20 }}px; --logo-beside-size-mobile: {{ beside_size_mobile | default: 16 }}px; --logo-beside-weight: {{ beside_weight | default: 600 }};"
+      aria-hidden="true"
+    >{{ beside_text | escape }}</span>
+  {%- endif -%}
 </a>
 {% if request.page_type == 'index' %}
   </h1>

@@ -767,5 +767,6 @@ export const LIMITS = {
   filesPerPackage: 2000,
   sectionsPerTemplate: 60,
   blocksPerSection: 50,
-  settingsPerSchema: 120,
+  /** Round 72: 120 cut Materia's header (the owner's export merged with ours: 126 settings and 12 group headings) short in the builder. */
+  settingsPerSchema: 160,
 } as const
