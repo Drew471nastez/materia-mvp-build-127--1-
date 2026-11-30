@@ -35,6 +35,24 @@
       "mobile-navigation-bar": {
         "type": "mobile-navigation-bar",
         "settings": {}
+      },
+      "cart-drawer-live": {
+        "type": "cart-drawer-live",
+        "settings": {}
+      },
+      "page-wishlist": {
+        "type": "page-wishlist",
+        "settings": {
+          "empty_text": "",
+          "empty_button_label": "",
+          "empty_button_url": "",
+          "removed_message": "Removed from your wishlist",
+          "color_scheme": "default",
+          "section_width": "fluid_container",
+          "reset_spacing": true,
+          "padding_top": 0,
+          "padding_bottom": 0
+        }
       }
     },
     "show_new": true,
