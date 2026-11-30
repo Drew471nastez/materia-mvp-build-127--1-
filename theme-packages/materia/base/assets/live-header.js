@@ -338,6 +338,9 @@
       switch (k) {
         case 'logo_width_desktop': prop(S, '--hs-logo-width', px(v, 120)); break;
         case 'logo_width_mobile': prop(S, '--hs-logo-width-mobile', px(v, 100)); break;
+        /* Logo height (round 72): sizes the logo by its height, and only then may the bar grow (header-layout.css). */
+        case 'logo_height': { const h = num(v, 0); prop(S, '--hs-logo-height', h > 0 ? h + 'px' : ''); prop(S, '--hs-logo-grow', h > 0 ? '1' : ''); if (h > 0) prop(S, '--hs-logo-width', '9999px'); break; }
+        case 'logo_height_mobile': { const h = num(v, 0); prop(S, '--hs-logo-height-mobile', h > 0 ? h + 'px' : ''); prop(S, '--hs-logo-grow-mobile', h > 0 ? '1' : ''); if (h > 0) prop(S, '--hs-logo-width-mobile', '9999px'); break; }
         /* Header design (round 70): the three one row designs without markup of their own change at once; split navigation, a secondary menu and the two row designs wait for the redraw that draws their markup. */
         case 'logo_position': if (inner && ['left', 'center', 'left_inline'].includes(v) && !H.querySelector('nav[data-hs-split], .hs-secondary, .hs-menu-bar')) { swap(inner, ['logo-left', 'logo-center', 'logo-left_inline', 'logo-center_split', 'logo-center_below', 'logo-two_rows'], 'logo-' + v); attr(H, 'data-design', v); for (const sub of all(H, '.navigation .level0 > .submenu.custom-scrollbar.submenu-horizontal')) cls(sub, 'left-0', v === 'left'); } break;
         case 'color_scheme': if (scheme(v)) swapPrefix(H, 'color-', scheme(v)); break;

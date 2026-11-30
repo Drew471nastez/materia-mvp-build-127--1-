@@ -207,16 +207,20 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 }
 
 /* Header heights and the bar (snippets/header-dimensions).
-   Round 71, the owner: a wider logo must never be squeezed by a fixed header
-   height, cut off or moved sideways; the header grows with it once the logo
-   needs more room than Header height, and never drops under Header height.
-   The one number every part of the bar reads (--hs-row1-h, and the bar's
-   --header-bar-height from it) is worked out here once: the logo's drawn
-   width (its slider, at most the share of the screen it may take) over its
-   shape (--hs-logo-ratio, written by the section from the logo itself),
-   plus 8px above and below. No shape known: 1000, so Header height wins. */
+   Round 72, the owner: round 71's header grew with every wide logo setting
+   ("the headers are too fat for no reason"). The bar is Header height. The
+   logo's room is Header height less 8px above and below (--hs-logo-cap), or
+   its own Logo height when one is set. It is drawn at its width slider (at
+   most the share of the screen it may take) or narrower, so that its shape
+   (--hs-logo-ratio, from the logo itself) fits that room: the box is the
+   drawn logo, so a wider setting never slides it sideways or cuts it off.
+   Only a Logo height taller than the room makes the bar taller
+   (--hs-logo-grow: 1, written by the section with Logo height): the logo's
+   height plus 8px above and below. No shape known: 1000, the old width. */
 :is(#materia-header, .shopify-section.section-header) {
-  --hs-logo-need: calc(min(var(--hs-logo-width, 120px), 36vw) / var(--hs-logo-ratio, 1000) + 16px);
+  --hs-logo-cap: var(--hs-logo-height, calc(var(--header-height-desktop) - 16px));
+  --hs-logo-draw-w: min(var(--hs-logo-width, 120px), 36vw, calc(var(--hs-logo-cap) * var(--hs-logo-ratio, 1000)));
+  --hs-logo-need: calc((var(--hs-logo-draw-w) / var(--hs-logo-ratio, 1000) + 16px) * var(--hs-logo-grow, 0));
   --hs-row1-h: max(var(--header-height-desktop), var(--hs-logo-need));
   --header-bar-height: var(--hs-row1-h);
   background: transparent !important;
@@ -263,7 +267,9 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 /* Match the actual mobile navigation breakpoint (phones AND tablets). */
 @media (max-width: 1024.98px) {
   :is(#materia-header, .shopify-section.section-header) {
-    --hs-logo-need: calc(min(var(--hs-logo-width-mobile, 100px), 42vw) / var(--hs-logo-ratio, 1000) + 16px);
+    --hs-logo-cap: var(--hs-logo-height-mobile, calc(var(--header-height-mobile) - 16px));
+    --hs-logo-draw-w: min(var(--hs-logo-width-mobile, 100px), 42vw, calc(var(--hs-logo-cap) * var(--hs-logo-ratio, 1000)));
+    --hs-logo-need: calc((var(--hs-logo-draw-w) / var(--hs-logo-ratio, 1000) + 16px) * var(--hs-logo-grow-mobile, 0));
     --hs-row1-h: max(var(--header-height-mobile), var(--hs-logo-need));
     --header-bar-height: var(--hs-row1-h);
   }
@@ -328,8 +334,8 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
   justify-content: center;
   justify-self: center;
   min-width: 0;
-  width: min(var(--hs-logo-width), 36vw);
-  max-width: min(var(--hs-logo-width), 36vw);
+  width: var(--hs-logo-draw-w, min(var(--hs-logo-width), 36vw));
+  max-width: var(--hs-logo-draw-w, min(var(--hs-logo-width), 36vw));
 }
 :is(#materia-header, .shopify-section.section-header) .header__logo a,
 :is(#materia-header, .shopify-section.section-header) .header__logo picture,
@@ -356,8 +362,8 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 @media (max-width: 1024.98px) {
   :is(#materia-header, .shopify-section.section-header) .header__logo,
   .shopify-section-header-sticky .header__logo {
-    width: min(var(--hs-logo-width-mobile), 42vw);
-    max-width: min(var(--hs-logo-width-mobile), 42vw);
+    width: var(--hs-logo-draw-w, min(var(--hs-logo-width-mobile), 42vw));
+    max-width: var(--hs-logo-draw-w, min(var(--hs-logo-width-mobile), 42vw));
     margin-inline: auto;
   }
   :is(#materia-header, .shopify-section.section-header) .header__logo img,

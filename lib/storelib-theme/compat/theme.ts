@@ -1867,7 +1867,7 @@ export class CompatTheme {
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${THEME_STABILITY_FIX_HEAD}</head>`) : `${THEME_STABILITY_FIX_HEAD}${html}`
     /* A Redline garment turns back as smoothly as it turns, on the rail files a store already has (./rail-turn-fix.ts, round 70). */
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${RAIL_TURN_FIX_HEAD}</head>`) : `${RAIL_TURN_FIX_HEAD}${html}`
-    /* A bigger logo makes a taller header, never a squeezed or moved logo, on the header files a store already has (./header-logo-fix.ts, round 71). */
+    /* The header at its normal height with the logo fitted in it, never moved sideways, on the header files a store already has (./header-logo-fix.ts, rounds 71 and 72). */
     html = withHeaderLogoFix(html)
     /* A filled button's label reads on its fill: a template's old orange with a dark label becomes its new pair, a label under 4.5:1 is fixed (./button-label.ts, round 68). */
     html = fixButtonLabels(html)

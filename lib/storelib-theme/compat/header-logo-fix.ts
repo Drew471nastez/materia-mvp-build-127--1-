@@ -1,39 +1,39 @@
 /**
  * ===========================================================================
- *  A BIGGER LOGO MAKES A TALLER HEADER, IN THEMES STORES ALREADY HAVE
+ *  THE HEADER IS ITS NORMAL HEIGHT, IN THEMES STORES ALREADY HAVE
  * ===========================================================================
- * Round 71, the owner: "if I increase the logo size more on mobile ... it
- * should not move the logo left and right, it should automatically increase
- * the header height ... a fixed header height blocks it". Materia's header
- * was exactly Header height tall and the logo was capped at that height less
- * 16px: past that point a wider logo setting drew a box that grew while the
- * picture in it (object-fit: contain) stayed the same size and slid along
- * inside it, sideways, and a two row header capped it tighter still
- * (scripts/check-header-logo-size-r71.ts measured it: a 3:1 logo set to
- * 396px was drawn 144px wide and 66px to the right of where it started).
+ * Round 71 made Materia's bar grow with its logo (the logo's drawn width over
+ * its shape, plus 16px), here for installed themes and in the theme files.
+ * Round 72, the owner: "now the headers are too fat for no reason. Fully fix
+ * it." A wide wordmark or a wide width setting made the bar taller than its
+ * Header height on almost every template.
  *
- * The theme files now work the bar's height out of the logo (header-layout
- * .css, --hs-row1-h: Header height, or the logo's height plus 8px above and
- * below when that is more). A website keeps the theme files it was installed
- * with, so this does the same for the files a store already has, over every
- * page an installed Materia theme draws (theme.ts renderDocument), live and
- * on the builder's canvas:
+ * The theme files now keep the bar at Header height, fit the logo inside it
+ * (Header height less 8px above and below) and grow only for a Logo height
+ * the merchant sets taller than that (header-layout.css, --hs-logo-cap). A
+ * website keeps the theme files it was installed with, so this gives those
+ * files the same, over every page an installed Materia theme draws
+ * (theme.ts renderDocument), live and on the builder's canvas:
  *
- *  - The logo's shape is read from the pictures the header drew: each logo
- *    <img> carries its width and height (snippets/logo, logo-svg). The
- *    tallest one each device can show (the normal or phone logo, and the
- *    transparent one when the home page's header is transparent) is used.
- *  - One <style> in the head gives the header section the same variables
- *    the new files compute, with enough weight to win over the old rules;
- *    every rule that read the bar's height reads the new one.
- *  - The pill's slide out of view on scroll down went up by Header height
- *    in pixels; it goes up by the bar's real height.
+ *  - Files from before round 71 (no var(--hs-row1-h, ...)): the bar already
+ *    is Header height. Nothing about the height is touched.
+ *  - Round 71's files: --hs-logo-need is 0, so the bar is Header height
+ *    again (and a two row bar Header height plus its menu bar).
+ *  - Both: the logo's box is as wide as the logo drawn in that room
+ *    (the width slider, the share of the screen, or the room times the
+ *    logo's shape, whichever is least), so a wide setting never leaves the
+ *    picture sliding sideways inside a wider box. The shape is read from the
+ *    pictures the header drew (each logo <img> carries its width and height,
+ *    snippets/logo and logo-svg); the tallest one each device can show is
+ *    used (the normal or phone logo, and the transparent one when the home
+ *    page's header is transparent).
  *
- * Nothing happens on the new files (they print var(--hs-row1-h, ...) into
- * the section's own style) or on a page without a Materia header.
+ * Nothing happens on the round 72 files (they print --hs-logo-cap into the
+ * section's own style) or on a page without a Materia header.
  */
 
-const NEW_FILES = "var(--hs-row1-h,"
+const NEW_FILES = "--hs-logo-cap"
+const R71_FILES = "var(--hs-row1-h,"
 
 type Logo = { cls: string; ratio: number }
 
@@ -72,44 +72,24 @@ export function headerLogoShapes(html: string): { id: string; desktop: number | 
   return { id: open[1], desktop, mobile, pill: /(^|\s)is-pill(\s|$)/.test(cls) }
 }
 
-/** The page with the header growing with its logo, on the theme files a store already has. */
+/** The page with the header at its normal height and the logo fitted in it, on the theme files a store already has. */
 export function withHeaderLogoFix(html: string): string {
   if (!html.includes("header__logo") || !html.includes("<header-inner") || html.includes(NEW_FILES)) return html
   const shape = headerLogoShapes(html)
-  if (!shape || (shape.desktop === null && shape.mobile === null)) return html
+  if (!shape) return html
   const { id } = shape
   if (!/^[\w-]+$/.test(id)) return html
   const S = `html body #shopify-section-${id}`
-  const two = `${S} > header.header:is([data-design="center_below"], [data-design="two_rows"])`
-  const vars = (ratio: number, width: string, cap: string, height: string) =>
-    `--hs-logo-ratio: ${fmt(ratio)} !important;` +
-    `--hs-logo-need: calc(min(var(${width}, 120px), ${cap}) / var(--hs-logo-ratio) + 16px) !important;` +
-    `--hs-row1-h: max(var(${height}), var(--hs-logo-need)) !important;` +
-    `--header-bar-height: var(--hs-row1-h) !important;` +
-    `--hs-logo-max-height: calc(var(--hs-row1-h) - 16px) !important;` +
-    `--hs-logo-box-height: var(--hs-row1-h) !important;`
+  const r71 = html.includes(R71_FILES)
+  const box = (ratio: number, width: string, fallback: string, cap: string, height: string) => {
+    const w = `min(var(${width}, ${fallback}), ${cap}, calc((var(${height}) - 16px) * ${fmt(ratio)}))`
+    return `${S} .header__logo{width: ${w} !important;max-width: ${w} !important;}`
+  }
   let css = ""
-  if (shape.desktop !== null) {
-    css += `${S}{${vars(shape.desktop, "--hs-logo-width", "36vw", "--header-height-desktop")}}`
-    css += `@media (min-width: 1025px){`
-    css += `${two}{--header-bar-height: calc(var(--hs-row1-h) + var(--hs-row2-h, 48px)) !important;}`
-    css += `${two} header-inner.logo-position{grid-template-rows: var(--hs-row1-h) var(--hs-row2-h, 48px) !important;}`
-    css += `${two} .header__logo :is(img, svg){max-height: calc(var(--hs-row1-h) - 8px) !important;}`
-    css += `${S} > header.header[data-row-line]::after{top: var(--hs-row1-h) !important;}`
-    css += `}`
-  }
-  if (shape.mobile !== null) css += `@media (max-width: 1024.98px){${S}{${vars(shape.mobile, "--hs-logo-width-mobile", "42vw", "--header-height-mobile")}}}`
-  let out = html
-  /* The pill's slide out of view: Header height in pixels becomes the bar's height (first the desktop rule, then the phone one). */
-  if (shape.pill) {
-    const heights = [/--header-height-desktop:\s*(\d+)px/.exec(html)?.[1], /--header-height-mobile:\s*(\d+)px/.exec(html)?.[1]].map(Number)
-    let n = 0
-    out = out.replace(new RegExp(`(#shopify-section-${id}\\.shopify-section-header-hidden\\s*\\{[^}]*?translate3d\\(0, )calc\\(-(\\d+)px - var\\(--sl-header-offset, 0px\\)\\)`, "g"), (m, lead: string, px: string) => {
-      const h = heights[Math.min(n++, 1)]
-      if (!(h > 0) || Number(px) < h) return m
-      return `${lead}calc(-1 * var(--header-bar-height, ${h}px) - ${Number(px) - h}px - var(--sl-header-offset, 0px))`
-    })
-  }
+  if (r71) css += `${S}{--hs-logo-need: 0px !important;}`
+  if (shape.desktop !== null) css += box(shape.desktop, "--hs-logo-width", "120px", "36vw", "--header-height-desktop")
+  if (shape.mobile !== null) css += `@media (max-width: 1024.98px){${r71 ? `${S}{--hs-logo-need: 0px !important;}` : ""}${box(shape.mobile, "--hs-logo-width-mobile", "100px", "42vw", "--header-height-mobile")}}`
+  if (!css) return html
   const style = `<style data-sl-header-logo>${css}</style>`
-  return /<\/head>/i.test(out) ? out.replace(/<\/head>/i, `${style}</head>`) : `${style}${out}`
+  return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${style}</head>`) : `${style}${html}`
 }

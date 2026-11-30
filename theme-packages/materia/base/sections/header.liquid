@@ -833,16 +833,44 @@
 {%- endcomment -%}
 {%- assign mnav_solid_bg = section_st.color_scheme.settings.background | default: '#ffffff' -%}
 {%- assign mnav_text = section_st.color_scheme.settings.heading_color | default: '#111111' -%}
-{%- comment -%} Logo size from the Header's own sliders; the bar is as tall as the logo needs and never under Header height (--hs-row1-h, header-layout.css); the transparent header's hover fill. {%- endcomment -%}
+{%- comment -%}
+  Logo size (round 72, the owner: "the headers are too fat for no reason"):
+  the bar is Header height. The logo is sized by its width slider and kept
+  inside Header height less 8px above and below, shrinking in proportion
+  (its box is the drawn logo, so it never slides sideways). A Logo height
+  sizes it by its height instead, and only a Logo height taller than that
+  room makes the bar taller (--hs-logo-grow). header-layout.css works the
+  numbers out once (--hs-logo-cap, --hs-logo-draw-w, --hs-row1-h).
+{%- endcomment -%}
+{%- liquid
+  assign hs_lh = section_st.logo_height | default: 0
+  assign hs_lh_m = section_st.logo_height_mobile | default: 0
+  assign hs_lw = section_st.logo_width_desktop | default: 120
+  assign hs_lw_m = section_st.logo_width_mobile | default: 100
+  if hs_lh > 0
+    assign hs_lw = 9999
+  endif
+  if hs_lh_m > 0
+    assign hs_lw_m = 9999
+  endif
+-%}
 {%- style -%}
   #shopify-section-{{ section.id }} {
     --hs-mnav-bg: {{ mnav_solid_bg }};
     --hs-mnav-heading: {{ mnav_text }};
     --hs-mnav-text: {{ section_st.color_scheme.settings.text_color | default: mnav_text }};
     --hs-hover-fill: {{ transparent_hover_fill }};
-    --hs-logo-width: {{ section_st.logo_width_desktop | default: 120 }}px;
-    --hs-logo-width-mobile: {{ section_st.logo_width_mobile | default: 100 }}px;
-    --hs-logo-max-height: calc(var(--hs-row1-h, {{ section_st.header_height | default: 64 }}px) - 16px);
+    --hs-logo-width: {{ hs_lw }}px;
+    --hs-logo-width-mobile: {{ hs_lw_m }}px;
+    {%- if hs_lh > 0 %}
+    --hs-logo-height: {{ hs_lh }}px;
+    --hs-logo-grow: 1;
+    {%- endif %}
+    {%- if hs_lh_m > 0 %}
+    --hs-logo-height-mobile: {{ hs_lh_m }}px;
+    --hs-logo-grow-mobile: 1;
+    {%- endif %}
+    --hs-logo-max-height: var(--hs-logo-cap, {{ section_st.header_height | default: 64 | minus: 16 }}px);
     --hs-logo-box-height: var(--hs-row1-h, {{ section_st.header_height | default: 64 }}px);
     {%- if hs_r_d != blank %}
     --hs-logo-ratio: {{ hs_r_d }};
@@ -888,7 +916,7 @@
   {%- assign logo_box_h_mobile = section_st.header_height_mobile | default: section_st.header_height | default: 64 -%}
   @media (max-width: 1024.98px) {
     #shopify-section-{{ section.id }} {
-      --hs-logo-max-height: calc(var(--hs-row1-h, {{ logo_box_h_mobile }}px) - 16px);
+      --hs-logo-max-height: var(--hs-logo-cap, {{ logo_box_h_mobile | minus: 16 }}px);
       --hs-logo-box-height: var(--hs-row1-h, {{ logo_box_h_mobile }}px);
       {%- if hs_r_m != blank %}
       --hs-logo-ratio: {{ hs_r_m }};
@@ -1649,6 +1677,9 @@
   assign hs_design_vars = '--hs-row2-h: ' | append: hs_row2 | append: 'px;--hs-menu-justify: ' | append: hs_justify | append: ';'
   if section_st.logo_sticky_resize
     assign hs_desk_w = section_st.logo_width_desktop | default: 120 | times: 1.0
+    if hs_lh > 0 and hs_r_d != blank
+      assign hs_desk_w = hs_r_d | times: hs_lh
+    endif
     assign hs_sticky_scale = section_st.logo_width_sticky | default: 96 | divided_by: hs_desk_w | at_most: 1 | round: 3
     assign hs_design_vars = hs_design_vars | append: '--hs-logo-sticky-scale: ' | append: hs_sticky_scale | append: ';'
   endif
