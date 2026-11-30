@@ -63,9 +63,9 @@ export function isPaidPlan(v: unknown): v is PaidPlanId {
 /** The paid plan a Stripe price is, or null for a price this code does not know. Never "free". */
 export function paidPlanFromPrice(priceId: string | null | undefined): PaidPlanId | null {
   /*
-    Every Grow price is `growth`: the $14 one (PRICE_GROWTH_MONTHLY) and the $29 one subscribers keep until
-    scripts/migrate-grow-price.mjs moves them (PRICE_GROWTH_MONTHLY_LEGACY, and the old id this code always knew),
-    so the webhook's sync (lib/billing/subscription-sync) keeps them on Grow before, during and after the move.
+    Every Grow price is `growth`: the $19 one (PRICE_GROWTH_MONTHLY) and the older $14 and $29 ones their
+    subscribers keep (PRICE_GROWTH_MONTHLY_LEGACY, and the old id this code always knew), so the webhook's sync
+    (lib/billing/subscription-sync) keeps every one of them on Grow.
     The ids are lib/billing/stripe-prices.
   */
   return planFromPriceId(priceId)

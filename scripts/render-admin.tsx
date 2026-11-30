@@ -562,7 +562,7 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     return new Response(JSON.stringify(liveAnswer(q.get("part"), q.get("area"), missing)), { status: 200, headers: { "Content-Type": "application/json" } })
   }
   if (url.includes("/api/admin/plan") || url.includes("/api/admin/creators/plan")) {
-    return new Response(JSON.stringify({ plan: "free", status: "none", override: null, available: true, plans: [{ id: "free", label: "Free" }, { id: "growth", label: "Grow, $14" }, { id: "pro", label: "Pro, $99" }] }), { status: 200, headers: { "Content-Type": "application/json" } })
+    return new Response(JSON.stringify({ plan: "free", status: "none", override: null, available: true, plans: [{ id: "free", label: "Free" }, { id: "growth", label: "Grow, $19" }, { id: "pro", label: "Pro, $99" }] }), { status: 200, headers: { "Content-Type": "application/json" } })
   }
   if (url.includes("/api/admin/payment-domains")) {
     const done = new URLSearchParams(location.search).get("wallets") === "done"

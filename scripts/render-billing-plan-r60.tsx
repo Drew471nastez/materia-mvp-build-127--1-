@@ -26,7 +26,7 @@ const currentPlanId = q.get("current") || "free"
 const active = q.get("active") === "1"
 const plans = [
   { id: "free", name: "Free", price_cents: 0, billing_period: null },
-  { id: "growth", name: "Growth", price_cents: 1400, billing_period: "month" },
+  { id: "growth", name: "Growth", price_cents: 1900, billing_period: "month" },
   { id: "pro", name: "Pro", price_cents: 9900, billing_period: "month" },
 ]
 

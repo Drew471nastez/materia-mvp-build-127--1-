@@ -131,7 +131,7 @@ export const translations = {
     "settings.paymentMethods": "Payment Methods",
     "settings.noPaymentMethods": "No payment methods added yet.",
     "settings.addPaymentMethod": "Add Payment Method",
-    "settings.billingHistory": "Billing History",
+    "settings.billingHistory": "Billing history",
     "settings.noBillingHistory": "No billing history available.",
 
     // Settings - Payments

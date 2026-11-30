@@ -26,7 +26,7 @@ const FREE_PLAN = {
 
 const GROWTH_PLAN = {
   id: "growth",
-  // Sold as "Grow" (pricing round 5; it was "Pro"). The id stays "growth": the Grow Stripe price, $14.
+  // Sold as "Grow" (pricing round 5; it was "Pro"). The id stays "growth": the Grow Stripe price, $19.
   name: "Grow",
   price_cents: PRO_PRICE_CENTS,
   billing_period: "month",

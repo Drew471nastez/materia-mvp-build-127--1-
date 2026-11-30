@@ -1,9 +1,9 @@
 /**
  * The plans Storelib sells, and how every screen names them.
  *
- * Three plans are offered: Free, Grow at $14 a month and Pro at $99 a month.
- * Grow is the internal plan id `growth` (the Grow Stripe price, $14 since the
- * Grow price round; it was $29) and Pro is the
+ * Three plans are offered: Free, Grow at $19 a month and Pro at $99 a month.
+ * Grow is the internal plan id `growth` (the Grow Stripe price, $19 since
+ * round 73; it was $29, then $14) and Pro is the
  * internal plan id `pro` (the $99 Stripe price). The ids stay as they are
  * everywhere money moves (checkout, webhooks, fees, limits, Stripe metadata);
  * only the names a person reads changed (pricing round 5: the Grow plan was
@@ -26,7 +26,7 @@ import { appLocale } from "@/lib/i18n/format"
 export type PlanId = "free" | "growth" | "pro"
 export type OfferedPlanId = "free" | "growth" | "pro"
 
-/** The plan id a Grow checkout sends (the $14 plan). Never "pro": that is the $99 plan, sold as Pro. */
+/** The plan id a Grow checkout sends (the $19 plan). Never "pro": that is the $99 plan, sold as Pro. */
 export const PRO_CHECKOUT_PLAN_ID = "growth" as const
 
 /** The plan id a Pro checkout sends: the $99 plan and its Stripe price. */
@@ -35,21 +35,21 @@ export const SCALE_CHECKOUT_PLAN_ID = "pro" as const
 export const OFFERED_PLAN_IDS: readonly OfferedPlanId[] = ["free", PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID]
 
 /**
- * What the Stripe price for `growth` charges, in cents. $14 a month (the
- * owner, Grow price round; it was $29). The Stripe price itself is
+ * What the Stripe price for `growth` charges, in cents. $19 a month (the
+ * owner, round 73; it was $29, then $14). The Stripe price itself is
  * PRICE_GROWTH_MONTHLY (lib/billing/stripe-prices.ts), and a Grow checkout
  * refuses to start while that price charges anything else, so no card is
  * charged a price the page did not show.
  */
-export const PRO_PRICE_CENTS = 1400
+export const PRO_PRICE_CENTS = 1900
 
 /** What the Stripe price for `pro` (sold as Pro) charges, in cents. */
 export const SCALE_PRICE_CENTS = 9900
 
 /**
  * PAYING YEARLY, the way Shopify offers it: the same plan, paid once a
- * year, for less per month. Grow yearly is $11 a month, $132 once a year,
- * against $14 a month: 21% less (YEARLY_SAVING_PERCENT, worked out below).
+ * year, for less per month. Grow yearly is $15 a month, $180 once a year,
+ * against $19 a month: 21% less (YEARLY_SAVING_PERCENT, worked out below).
  *
  * NOT ON SALE YET. There is no yearly price in Stripe, so a yearly Pro
  * checkout would charge the monthly price. Until one exists the cards show
@@ -59,7 +59,7 @@ export const SCALE_PRICE_CENTS = 9900
  * checkout, and set YEARLY_BILLING_LIVE to true.
  */
 export type BillingInterval = "monthly" | "yearly"
-export const PRO_YEARLY_MONTHLY_CENTS = 1100
+export const PRO_YEARLY_MONTHLY_CENTS = 1500
 export const PRO_YEARLY_TOTAL_CENTS = PRO_YEARLY_MONTHLY_CENTS * 12
 export const YEARLY_SAVING_PERCENT = Math.round((1 - PRO_YEARLY_MONTHLY_CENTS / PRO_PRICE_CENTS) * 100)
 export const YEARLY_BILLING_LIVE = false
@@ -78,7 +78,7 @@ export function planDisplayName(id: string | null | undefined): string {
   return DISPLAY_NAMES[key as PlanId] ?? DISPLAY_NAMES.free
 }
 
-/** $14 rather than $14.00, and $14.90 only if a price really has cents. */
+/** $19 rather than $19.00, and $19.90 only if a price really has cents. */
 export function formatPlanPrice(cents: number): string {
   const dollars = cents / 100
   return `$${cents % 100 === 0 ? dollars.toFixed(0) : dollars.toFixed(2)}`
@@ -95,6 +95,27 @@ export function withCodePrice<T extends { id?: string; price_cents?: number } | 
   if (plan.id === PRO_CHECKOUT_PLAN_ID) return { ...plan, price_cents: PRO_PRICE_CENTS }
   if (plan.id === SCALE_CHECKOUT_PLAN_ID) return { ...plan, price_cents: SCALE_PRICE_CENTS }
   return plan
+}
+
+/**
+ * THE PRICE A SUBSCRIBER REALLY PAYS (round 73). Grow went from $14 to $19
+ * for new subscriptions only: nobody already on Grow is moved, so Stripe
+ * keeps billing them the price they signed up at. Their Current plan card
+ * says that price, read from the subscription's own Stripe price, rather
+ * than the $19 on sale. Only a monthly US dollar price on the same plan is
+ * taken; anything else (no price on the subscription, another currency or
+ * interval, a different plan) leaves the row as it was.
+ */
+export function withSubscribedPrice<T extends { id?: string; price_cents?: number } | null | undefined>(
+  plan: T,
+  subscribed: { planId: string | null | undefined; price?: { unit_amount?: number | null; currency?: string | null; recurring?: { interval?: string | null; interval_count?: number | null } | null } | null } | null | undefined,
+): T {
+  if (!plan || !plan.id || !subscribed || subscribed.planId !== plan.id) return plan
+  const price = subscribed.price
+  if (!price || typeof price.unit_amount !== "number" || price.unit_amount <= 0) return plan
+  if (String(price.currency ?? "").toLowerCase() !== "usd") return plan
+  if (price.recurring?.interval !== "month" || (price.recurring?.interval_count ?? 1) !== 1) return plan
+  return price.unit_amount === plan.price_cents ? plan : { ...plan, price_cents: price.unit_amount }
 }
 
 /** Copies a plan row with the name people should read. */

@@ -76,7 +76,7 @@ console.log("\nCommerce: the figures are Storelib's")
   check("a month of $19 downloads, 5 a day: 150 orders, $2,850, $180 fees, $2,670 kept", m.orders === 150 && m.revenue === 285000 && m.fees === 18000 && m.keep === 267000, m)
   const mp = commerceMonth("tee", 30, 10, "pro")
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-  check("Grow takes its $14 off the month, merch its production", mp.keep === 300 * 3000 - 300 * 70 - 300 * 1250 - 1400 && mp.planCost === 1400, mp)
+  /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("Grow takes its $19 off the month, merch its production", mp.keep === 300 * 3000 - 300 * 70 - 300 * 1250 - 1900 && mp.planCost === 1900, mp)
   check("every product's default price is inside its slider", COMMERCE_PRODUCTS.every((p) => p.min <= p.price && p.price <= p.max))
   check("every merch default leaves a profit", COMMERCE_PRODUCTS.every((p) => commerceSale(p.price * 100, p.id).profitCents > 0))
   check("money reads $15.75 and $2,850", commerceUsd(1575) === "$15.75" && commerceUsd(285000) === "$2,850")

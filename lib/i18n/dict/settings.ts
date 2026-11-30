@@ -317,7 +317,7 @@ export const settingsEn: Record<string, string> = {
 
     // invoices-list.tsx
     "settings.invPaid": "Paid",
-    "settings.billingHistory": "Billing History",
+    "settings.billingHistory": "Billing history",
     "settings.invNoInvoices": "No invoices yet",
     "settings.invHistoryHere": "Your billing history will appear here",
     "settings.invBillingPeriod": "Billing period:",
@@ -432,7 +432,7 @@ export const settingsEn: Record<string, string> = {
     "settings.blFailedBillingPortal": "Failed to open billing portal",
     "settings.blFailedPaymentSetup": "Failed to open payment setup",
     "settings.blFailedPreview": "Failed to preview plan change",
-    "settings.blSubOverview": "Subscription Overview",
+    "settings.blSubOverview": "Subscription overview",
     "settings.blSwitchingTo": "Switching to",
     "settings.blOn": "on",
     "settings.blCancelsOn": "Cancels on",

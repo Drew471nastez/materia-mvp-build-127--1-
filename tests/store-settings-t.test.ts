@@ -8,6 +8,7 @@ import { join } from "node:path"
 import { DEFAULT_CHECKOUT, checkoutConfig, fieldSatisfied, mergeCheckout } from "@/lib/store/checkout-config"
 import { readAddress } from "@/lib/physical/address"
 import { cleanPhone } from "@/lib/store/phone-rule"
+import { digitsFromKept, fullNumber, nationalDigits } from "@/lib/account/phone"
 import { untt } from "./i18n-source"
 
 let passed = 0
@@ -55,6 +56,11 @@ console.log("\nThe store's phone\n")
   check("a number under another country's code is refused", cleanPhone("+44 751 048 522", "RO") === "bad")
   check("too short, letters, no plus: refused", cleanPhone("+40 12", "RO") === "bad" && cleanPhone("+40 7a1 048 522", "RO") === "bad" && cleanPhone("0751048522", "RO") === "bad")
   check("nothing is nothing", cleanPhone("", "RO") === null && cleanPhone(null, "RO") === null)
+  /* Round 73, the owner: a US number could not be saved. The field writes it "+1 (415) 555-0132" (lib/account/phone). */
+  check("a US number as the field writes it is kept", cleanPhone(fullNumber(nationalDigits("(415) 555-0132", "US"), "US"), "US") === "+1 (415) 555-0132")
+  check("  pasted with its +1, or typed with spaces, the same", cleanPhone(fullNumber(nationalDigits("+1 415 555 0132", "US"), "US"), "US") === "+1 (415) 555-0132" && cleanPhone("+1 415 555 0132", "US") === "+1 415 555 0132")
+  check("  read back into the field as the same ten digits", digitsFromKept("+1 (415) 555-0132", "US") === "4155550132")
+  check("  under another country's code, or with letters, still refused", cleanPhone("+1 (415) 555-0132", "RO") === "bad" && cleanPhone("+1 (415) CALL-NOW", "US") === "bad")
 }
 
 console.log("\nBoth checkouts read the settings, and the routes check them\n")

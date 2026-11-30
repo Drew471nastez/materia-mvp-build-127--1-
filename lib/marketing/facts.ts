@@ -64,7 +64,7 @@ export interface PlanFact {
   name: string
   /** What a month costs, in US cents (lib/billing/plans PRO_PRICE_CENTS). */
   monthlyCents: number
-  /** "$14", "$0". */
+  /** "$19", "$0". */
   price: string
   /** Storelib's rate on a digital order at or above the small order line (lib/payments/fees/defaults). */
   rate: number
@@ -171,7 +171,7 @@ export function saleBreakdown(priceCents: number, plan: FactPlanId, currency = "
   return { priceCents, currency, plan, storelibFeeCents: fee.totalStorelibFeeMinor, afterStorelibCents: fee.creatorProceedsMinor, tier: fee.pricingTier }
 }
 
-/** "$14", "$1.45": whole dollars without cents. */
+/** "$19", "$1.45": whole dollars without cents. */
 export function usdText(cents: number): string {
   const d = cents / 100
   return Number.isInteger(d) ? `$${d.toLocaleString("en-US")}` : `$${d.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`

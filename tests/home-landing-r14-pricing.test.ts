@@ -157,7 +157,7 @@ console.log("\n3d. The compare table's sticky row: one compact row")
 {
   const cmp = renderToStaticMarkup(createElement(ComparePlans, { actions }))
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-  check("name and price share one line, the button beside them", /<div role="columnheader" class="pz-cmp-plan" data-pz-plan="growth"><span class="pz-cmp-id"><span class="pz-cmp-name">Grow<\/span><span class="pz-cmp-price">\$14<span class="pz-cmp-per">\/month<\/span><\/span><\/span><a [^>]*class="pz-cmp-btn pz-cmp-btn-on"[^>]*><span class="pz-cmp-btn-t">Get Grow<\/span>/.test(cmp))
+  check("name and price share one line, the button beside them", /<div role="columnheader" class="pz-cmp-plan" data-pz-plan="growth"><span class="pz-cmp-id"><span class="pz-cmp-name">Grow<\/span><span class="pz-cmp-price">\$19<span class="pz-cmp-per">\/month<\/span><\/span><\/span><a [^>]*class="pz-cmp-btn pz-cmp-btn-on"[^>]*><span class="pz-cmp-btn-t">Get Grow<\/span>/.test(cmp))
   /* Changed on purpose (landing round 15): the owner wants each plan's button on a second line under its name and price in the row that sticks. */
   check("the button on a second line under the name and price", /\.pz-cmp-plan\{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:8px\}/.test(COMPARE_CSS))
   check("little padding (10px, 12px from 768px)", /\.pz-cmp-plans\{padding:10px 0\}/.test(COMPARE_CSS) && /\.pz-cmp-plans\{padding:12px 0\}/.test(COMPARE_CSS))

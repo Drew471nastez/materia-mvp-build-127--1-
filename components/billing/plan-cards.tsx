@@ -18,7 +18,7 @@
  * icon. Under the three cards, a wide white bar with "Contact sales" where
  * the page asks for it. The price is one step heavier than the reference.
  *
- * The plan names people read are Free, Grow ($14, id `growth`) and Pro ($99,
+ * The plan names people read are Free, Grow ($19, id `growth`) and Pro ($99,
  * id `pro`); the ids, the Stripe prices and the checkout never changed
  * (lib/billing/plans.ts).
  *
@@ -307,7 +307,7 @@ function PlanCard({
       } ${pick ? "cursor-pointer" : ""}`}
     >
       {/* Landing round 12, the owner: no light grey on the cards either. The top panel is white, set off from the lines by a hairline. */}
-      <div data-plan-panel="" className={`flex flex-col rounded-t-[18px] border-b border-[#ececef] bg-white ${compact ? "px-4 pb-4 pt-4" : "px-5 pb-5 pt-5 sm:px-6 sm:pb-6"}`}>
+      <div data-plan-panel="" className={`flex flex-col rounded-t-[18px] border-b border-[#ececef] bg-white ${compact ? "px-4 pb-4 pt-4" : fit && FIT[fit].panel ? FIT[fit].panel : "px-5 pb-5 pt-5 sm:px-6 sm:pb-6"}`}>
         <div className="flex items-center justify-between gap-3">
           {/* Landing round 14, the owner: the faintest Polaris-like depth, no gradient. A white highlight along the inside top, a hair of shade along the inside foot, one pixel of shadow under it, on the same hairline ring. */}
           <span data-plan-pill="" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white pl-2.5 pr-3 ring-1 ring-[#e4e4e7] shadow-[inset_0_1px_0_#fff,inset_0_-1px_0_rgba(24,24,27,0.05),0_1px_1px_rgba(24,24,27,0.05)]">
@@ -318,17 +318,17 @@ function PlanCard({
         </div>
         <p data-plan-price="" className={`${compact ? "mt-4" : "mt-5"} flex items-baseline gap-1.5 text-[#09090b]`}>
           {/* Never broken: the changing digit is its own box, which a narrow card (three across at 768px) wrapped onto a row of its own ("$1" over "4"). */}
-          <span className={`${compact ? "text-[36px]" : "text-[42px] sm:text-[44px]"} whitespace-nowrap font-semibold leading-none tracking-[-0.035em] tabular-nums`}>
+          <span className={`${compact ? "text-[36px]" : fit && FIT[fit].price ? FIT[fit].price : "text-[42px] sm:text-[44px]"} whitespace-nowrap font-semibold leading-none tracking-[-0.035em] tabular-nums`}>
             <TextSwap value={interval} items={{ monthly: monthly.price, yearly: yearly.price }} />
           </span>
-          <span className="text-[14.5px] font-normal leading-none text-[#6b7280]">
+          <span className={`${fit && FIT[fit].period ? FIT[fit].period : "text-[14.5px]"} font-normal leading-none text-[#6b7280]`}>
             <TextSwap value={interval} items={{ monthly: tt("/month"), yearly: yearlyPeriod }} />
           </span>
         </p>
         <p data-plan-summary="" className={`${compact ? "mt-3 text-[14px]" : "mt-4 text-[15px]"} max-w-[250px] min-h-[44px] text-balance leading-[22px] text-[#52525b]`}>
           {plan.summary}
         </p>
-        <div className={compact ? "mt-4" : "mt-5"}>
+        <div className={`${compact ? "mt-4" : "mt-5"} ${fit && FIT[fit].button ? FIT[fit].button : ""}`}>
           {/*
             ONE BUTTON WHEN BOTH INTERVALS DO THE SAME THING, two in one cell
             when they differ (a yearly price is shown before it is sold). Each
@@ -351,7 +351,7 @@ function PlanCard({
         </div>
       </div>
 
-      <ul data-plan-lines="" className={`flex flex-col ${compact ? "gap-3 px-4 pb-5 pt-5" : "gap-[15px] px-5 pb-6 pt-6 sm:px-6"}`}>
+      <ul data-plan-lines="" className={`flex flex-col ${compact ? "gap-3 px-4 pb-5 pt-5" : fit && FIT[fit].lines ? `gap-[15px] ${FIT[fit].lines} ${FIT[fit].list ?? ""}` : "gap-[15px] px-5 pb-6 pt-6 sm:px-6"}`}>
         {PLAN_LINES[plan.id].map((line) => {
           const LineIcon = LINE_ICON[line.icon]
           return (
@@ -409,10 +409,9 @@ function ContactSalesBar({ compact }: { compact?: boolean }) {
  * 149px at 768, "Downgrade to Fr..."). With `fit` the row is laid out by its
  * own width (a container query on the ground):
  *
- *   sheet   three across only where each gets /pricing's computer card,
- *           380px (1180px of row, /pricing's own); under that, /pricing's
- *           phone row: sideways, snapping, each card /pricing's phone card
- *           (82% of the window less /pricing's 16px sides), at most 380px.
+ *   sheet   Settings > Plan (round 73): never a sideways row. Three
+ *           across from 760px of row, one under another below that, every
+ *           card as wide as its column.
  *   page    the plans page in the app: /pricing's layout, except where three
  *           across would cut an app label ("Downgrade to Free" wants a card
  *           of about 245px): under 780px of row it is the sideways row.
@@ -420,15 +419,37 @@ function ContactSalesBar({ compact }: { compact?: boolean }) {
  * The cards, lines, prices and buttons are the same component either way.
  */
 export type PlanFit = "sheet" | "page"
-const FIT: Record<PlanFit, { row: string; slot: string; lead: string; raise: string }> = {
+const FIT: Record<PlanFit, { row: string; scroller: boolean; slot: string; lead: string; raise: string; panel?: string; lines?: string; list?: string; price?: string; period?: string; button?: string }> = {
+  /*
+    ROUND 73, THE OWNER: in Settings > Plan the third card was cut on the
+    right, a scroll bar showed under the row and at some widths a card was cut
+    on the left. "I don't want a horizontal scroll bar there." The settings
+    column is 856px at most (the sheet's width less the section list), so
+    /pricing's 380px cards never fitted three across and the row always
+    scrolled. Now it never scrolls: three columns from 760px of row, one card
+    under another below that, each as wide as the column, so the cards, the
+    overview and the history share one left and one right edge. Three across
+    the paddings and the price are a step smaller (scripts/check-plans-layout-r73.mjs
+    measures every label and line inside its card); stacked and wide, the
+    lines take two columns instead of one long list and the button keeps a
+    button's width rather than running the whole card.
+  */
   sheet: {
-    row: "flex snap-x snap-mandatory overflow-x-auto -mt-2 pb-7 -mb-6 @min-[1180px]:grid @min-[1180px]:grid-cols-3 @min-[1180px]:overflow-visible @min-[1180px]:mt-0 @min-[1180px]:pb-0 @min-[1180px]:mb-0 @min-[1180px]:mx-0 @min-[1180px]:px-0",
-    slot: "shrink-0 snap-start w-[min(calc((100vw-32px)*0.82),380px)] @min-[1180px]:w-auto",
-    lead: "order-first @min-[1180px]:order-none",
-    raise: "@min-[1180px]:-translate-y-2",
+    row: "grid grid-cols-1 gap-3 @min-[760px]:grid-cols-3",
+    scroller: false,
+    slot: "min-w-0",
+    lead: "order-first @min-[760px]:order-none",
+    raise: "@min-[760px]:-translate-y-2",
+    panel: "px-5 pb-5 pt-5 @min-[760px]:px-4 @min-[760px]:pb-5",
+    lines: "px-5 pb-6 pt-6 @min-[760px]:px-4",
+    list: "@min-[520px]:grid @min-[520px]:grid-cols-2 @min-[520px]:gap-x-6 @min-[760px]:flex",
+    price: "text-[42px] @min-[760px]:text-[36px]",
+    period: "text-[14.5px] @min-[760px]:text-[13px]",
+    button: "@min-[520px]:max-w-[320px] @min-[760px]:max-w-none",
   },
   page: {
     row: "flex snap-x snap-mandatory overflow-x-auto -mt-2 pb-7 -mb-6 @min-[780px]:grid @min-[780px]:grid-cols-3 @min-[780px]:overflow-visible @min-[780px]:mt-0 @min-[780px]:pb-0 @min-[780px]:mb-0 @min-[780px]:mx-0 @min-[780px]:px-0",
+    scroller: true,
     slot: "shrink-0 snap-start w-[min(calc((100vw-32px)*0.82),380px)] @min-[780px]:w-auto",
     lead: "order-first @min-[780px]:order-none",
     raise: "@min-[780px]:-translate-y-2",
@@ -533,7 +554,9 @@ export function PlanCards({
           shadow are not clipped. From 768px it is the three columns again.
         */}
         <div data-plan-cards className={fit
-          ? `${FIT[fit].row} items-stretch -mx-[var(--plan-bleed,0px)] overscroll-x-contain scroll-px-[var(--plan-bleed,0px)] px-[var(--plan-bleed,0px)] pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? "gap-2.5 sm:gap-3" : "gap-3 lg:gap-5"}`
+          ? FIT[fit].scroller
+            ? `${FIT[fit].row} items-stretch -mx-[var(--plan-bleed,0px)] overscroll-x-contain scroll-px-[var(--plan-bleed,0px)] px-[var(--plan-bleed,0px)] pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? "gap-2.5 sm:gap-3" : "gap-3 lg:gap-5"}`
+            : `${FIT[fit].row} items-stretch pt-2`
           : `flex w-full items-stretch max-md:-mx-[var(--plan-bleed,0px)] max-md:w-auto max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto max-md:overscroll-x-contain max-md:scroll-px-[var(--plan-bleed,0px)] max-md:px-[var(--plan-bleed,0px)] max-md:-mt-2 max-md:pt-2 max-md:pb-7 max-md:-mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-3 ${compact ? "gap-2.5 sm:gap-3" : "gap-3 lg:gap-5"} md:pt-2`}>
           {OFFERED_PLANS.map((plan) => (
             <div key={plan.id} data-plan-slot={plan.id} className={fit

@@ -3,7 +3,7 @@
  * Every screen says PRO_PRICE_CENTS. Before a Grow checkout or an upgrade to
  * Grow, Stripe is asked what the Grow price charges; while it is anything
  * but PRO_PRICE_CENTS a month in US dollars (PRICE_GROWTH_MONTHLY not yet
- * set to the $14 price, or set to the wrong one) the change is refused and
+ * set to the $19 price, or set to the wrong one) the change is refused and
  * nothing is charged.
  */
 import { PRO_PRICE_CENTS } from "@/lib/billing/plans"
@@ -43,7 +43,7 @@ export async function growPriceMatchesShown(stripe: { prices: { retrieve(id: str
   try {
     const ok = priceChargesShownGrow(await stripe.prices.retrieve(priceId))
     checked = { id: priceId, ok, at: now }
-    if (!ok) console.error("[billing] The Grow Stripe price does not charge what the cards show. Set PRICE_GROWTH_MONTHLY to the $14 monthly price.", { priceId, shownCents: PRO_PRICE_CENTS })
+    if (!ok) console.error("[billing] The Grow Stripe price does not charge what the cards show. Set PRICE_GROWTH_MONTHLY to the $19 monthly price.", { priceId, shownCents: PRO_PRICE_CENTS })
     return ok
   } catch (error) {
     console.error("[billing] Could not read the Grow Stripe price:", (error as Error)?.message)

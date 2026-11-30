@@ -12,7 +12,7 @@ import { trustedReturnUrl } from "@/lib/billing/return-url"
 import { growthPriceId, proPriceId } from "@/lib/billing/stripe-prices"
 import { GROW_PRICE_NOT_READY, growPriceMatchesShown } from "@/lib/billing/grow-price-guard"
 
-// LIVE Stripe Price IDs (lib/billing/stripe-prices): Grow is the $14 price in PRICE_GROWTH_MONTHLY.
+// LIVE Stripe Price IDs (lib/billing/stripe-prices): Grow is the $19 price in PRICE_GROWTH_MONTHLY.
 const PRICE_GROWTH = growthPriceId()
 const PRICE_PRO = proPriceId()
 

@@ -12,7 +12,7 @@ import { PricingBento } from "./pricing-bento"
 /* The compare table and its link are shared with the plans page in the app (components/app/billing/upgrade-page-client.tsx, round 58). */
 import { ComparePlans, CompareLink } from "./compare-plans"
 
-/** Pro checkout sends the internal plan id "growth" (the Grow Stripe price, $14), Scale sends SCALE_CHECKOUT_PLAN_ID (the existing $99 price). */
+/** Pro checkout sends the internal plan id "growth" (the Grow Stripe price, $19), Scale sends SCALE_CHECKOUT_PLAN_ID (the existing $99 price). */
 type CheckoutPlanId = PaidCheckoutPlanId
 
 /** Signed in, as the header last knew it (the footer and the tab bar read the same record). */

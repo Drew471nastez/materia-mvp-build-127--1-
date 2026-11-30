@@ -40,7 +40,7 @@ export const SMALL_ORDER_LINE = `$${(CURRENCY_FEE_RULES.USD.microThresholdMinor 
 /** "$0.25": the fixed part of the fee, in US dollars. */
 export const FIXED_FEE = fixedFeeLabel()
 
-/** What a plan costs a month, as the pricing page says it: "$0", "$14", "$99". */
+/** What a plan costs a month, as the pricing page says it: "$0", "$19", "$99". */
 export function planPrice(id: OfferedPlanId): string {
   if (id === "growth") return formatPlanPrice(PRO_PRICE_CENTS)
   if (id === "pro") return formatPlanPrice(SCALE_PRICE_CENTS)
@@ -51,7 +51,7 @@ export interface FeeRow {
   id: OfferedPlanId
   /** "Free", "Grow", "Pro". */
   name: string
-  /** "$0", "$14 a month". */
+  /** "$0", "$19 a month". */
   price: string
   digital: string
   physical: string
@@ -74,7 +74,7 @@ export function feeRows(): FeeRow[] {
   }))
 }
 
-/** "Grow ($14 a month) and Pro ($99 a month)": the paid plans, named with their prices. */
+/** "Grow ($19 a month) and Pro ($99 a month)": the paid plans, named with their prices. */
 export function paidPlansSentence(): string {
   const paid = OFFERED_PLAN_IDS.filter((id) => id !== "free").map((id) => `${planDisplayName(id)} (${planPrice(id)} a month)`)
   return paid.length > 1 ? `${paid.slice(0, -1).join(", ")} and ${paid[paid.length - 1]}` : paid[0] ?? ""

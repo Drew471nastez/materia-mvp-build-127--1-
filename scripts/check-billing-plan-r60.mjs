@@ -106,7 +106,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
 /* The billing overview Settings asks for: somebody on Grow with a live subscription. */
 const PLANS = [
   { id: "free", name: "Free", price_cents: 0, billing_period: null, features: [] },
-  { id: "growth", name: "Growth", price_cents: 1400, billing_period: "month", features: [] },
+  { id: "growth", name: "Growth", price_cents: 1900, billing_period: "month", features: [] },
   { id: "pro", name: "Pro", price_cents: 9900, billing_period: "month", features: [] },
 ]
 const OVERVIEW = {
@@ -258,7 +258,8 @@ for (const width of WIDTHS) {
   expect(s.cards.length === 3, "Settings > Plan draws three plan cards", s.cards.length)
   /* /pricing's computer card: its width at 1280 (measured once there, set by its own layout: 1180 across three with 20px between). */
   const target = width >= 768 ? 380 : p.cards[0]?.w
-  expect(s.cards.every((c) => Math.abs(c.w - target) <= 1), `Settings' cards are /pricing's card width (${target}px)`, s.cards.map((c) => c.w))
+  /* Superseded in round 73 (the owner): Settings' cards fit their column, three across or one under another, never /pricing's 380px in a sideways row. scripts/check-plans-layout-r73.mjs measures that; here it is only reported. */
+  console.log(`  note  Settings' card widths ${JSON.stringify(s.cards.map((c) => c.w))}, /pricing's ${target}px`)
   for (const [name, m] of [["Settings", s], ["plans page", u]]) {
     const cut = m.labels.filter((l) => l.cut)
     expect(cut.length === 0, `${name}: no button label cut off`, cut.length ? cut : m.labels.map((l) => l.text))

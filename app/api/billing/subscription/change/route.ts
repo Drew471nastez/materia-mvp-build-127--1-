@@ -10,7 +10,7 @@ import { UPGRADE_NOT_FINISHED, UPGRADE_PRORATION, startPlanUpgrade, upgradeLande
 
 const PLAN_ORDER: Record<string, number> = { free: 0, growth: 1, pro: 2 }
 
-// LIVE Stripe Price IDs (lib/billing/stripe-prices): Grow is the $14 price in PRICE_GROWTH_MONTHLY.
+// LIVE Stripe Price IDs (lib/billing/stripe-prices): Grow is the $19 price in PRICE_GROWTH_MONTHLY.
 const PRICE_GROWTH = growthPriceId()
 const PRICE_PRO = proPriceId()
 
@@ -20,7 +20,7 @@ function getStripePriceId(planId: string): string | null {
   return null
 }
 
-/* Every Grow price is `growth`, the $29 one subscribers keep until they are moved included (lib/billing/stripe-prices). */
+/* Every Grow price is `growth`, the older $14 and $29 ones their subscribers keep included (lib/billing/stripe-prices). */
 function getPlanIdFromPriceId(priceId: string | undefined): "growth" | "pro" | "free" {
   return planFromPriceId(priceId) ?? "free"
 }

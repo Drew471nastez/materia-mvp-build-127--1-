@@ -59,17 +59,22 @@ const actions: Record<OfferedPlanId, PlanCardAction> = {
 section("1. Settings > Plan: /pricing's cards, laid out by the room they have")
 {
   check("PricingTiers draws PlanCards with fit=\"sheet\", not the compact cards", /<PlanCards\s+fit="sheet"/.test(tiers) && !/\n\s*compact\n/.test(tiers))
-  check("the plans take the panel's width; the overview and the history keep the 720px column", /data-billing-column="" className="w-full space-y-10 sm:space-y-12"/.test(billing) && /data-billing-overview="" className=\{PLAN_COLUMN\}/.test(billing) && /data-billing-history="" className=\{cn\(PLAN_COLUMN, CARD/.test(billing))
-  check("on a phone the row runs to the screen's edges (the gutter is the bleed)", /data-billing-plans="" className="\[--plan-bleed:var\(--app-gutter\)\] lg:\[--plan-bleed:0px\]"/.test(billing))
+  /* Changed on purpose (round 73, the owner): the overview and the history are as wide as the plan cards, one left and one right edge for all three (scripts/check-plans-layout-r73.mjs). */
+  check("the plans take the panel's width, and so do the overview and the history", /data-billing-column="" className="w-full space-y-10 sm:space-y-12"/.test(billing) && /const PLAN_COLUMN = "mx-auto w-full max-w-\[1180px\]"/.test(billing) && /data-billing-overview="" className=\{cn\(PLAN_COLUMN, "@container"\)\}/.test(billing) && /data-billing-history="" className=\{cn\(PLAN_COLUMN, CARD/.test(billing))
+  /* Changed on purpose (round 73, the owner): no sideways row, so nothing bleeds past the column. */
+  check("the row stays inside the column: no bleed", /data-billing-plans="">/.test(billing) && !/--plan-bleed/.test(billing))
 
   const html = renderToStaticMarkup(createElement(PlanCards, { actions, fit: "sheet" }))
   check("the ground is a container, so the row follows its own width", /data-plan-fit="sheet"/.test(html) && /@container/.test(html))
-  check("three across only from 1180px of row (380px each, /pricing's computer card)", /@min-\[1180px\]:grid @min-\[1180px\]:grid-cols-3/.test(html))
-  check("under that, /pricing's sideways snapping row", /snap-x snap-mandatory overflow-x-auto/.test(html) && (html.match(/shrink-0 snap-start w-\[min\(calc\(\(100vw-32px\)\*0\.82\),380px\)\]/g) ?? []).length === 3)
+  /* Changed on purpose (round 73, the owner): "I don't want a horizontal scroll bar there", the third card was cut. Three across from 760px of row, else one under another. */
+  const row = html.slice(html.indexOf("data-plan-cards"), html.indexOf("data-plan-slot"))
+  check("three across from 760px of row, one under another below that", /grid grid-cols-1 gap-3 @min-\[760px\]:grid-cols-3/.test(row))
+  check("never a sideways scroller", !/overflow-x-auto|snap-x|snap-start|plan-bleed/.test(row) && !/snap-start/.test(html))
   check("no window rule left on a fitted row", !/max-md:|md:grid/.test(html.slice(html.indexOf("data-plan-cards"), html.indexOf("data-plan-card="))))
-  check("/pricing's full size cards, not the compact ones", /text-\[42px\] sm:text-\[44px\]/.test(html) && !/text-\[36px\]/.test(html))
+  /* Changed on purpose (round 73): three across in the settings column the price is a step smaller, so it stays on one line. */
+  check("/pricing's full cards, not the compact ones; the price a step smaller three across", /text-\[42px\] @min-\[760px\]:text-\[36px\]/.test(html) && !/class="text-\[36px\]/.test(html))
   check("the current plan's button keeps its fill and says so", /data-plan-button="settled"[^>]*data-plan-current=""/.test(html) && /bg-\[#7c3aed\] font-semibold text-white opacity-70/.test(html))
-  check("a mouse sees the row's thin scrollbar", /@media \(hover:hover\) and \(pointer:fine\)\{\s*\[data-plan-fit\] \[data-plan-cards\]\{scrollbar-width:thin/.test(cards))
+  check("a mouse sees the plans page's row thin scrollbar", /@media \(hover:hover\) and \(pointer:fine\)\{\s*\[data-plan-fit\] \[data-plan-cards\]\{scrollbar-width:thin/.test(cards))
 
   const plain = renderToStaticMarkup(createElement(PlanCards, { actions }))
   check("/pricing (no fit) is untouched: three from md, the phone row by the window", /md:grid md:grid-cols-3/.test(plain) && (plain.match(/max-md:w-\[82%\] max-md:shrink-0 max-md:snap-start/g) ?? []).length === 3 && !/data-plan-fit="/.test(plain))

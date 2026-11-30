@@ -84,7 +84,8 @@ console.log("\nThe small print and the layout")
   check("the public pricing has none either, and the constant is gone", !/footnote|Prices in US dollars/.test(read("components/marketing/pricing-section.tsx")) && !("PLAN_FOOTNOTE" in plans))
   const billing = code(BILLING)
   check("the plans, the overview and the history share one column", /const PLAN_COLUMN = "/.test(billing) && (billing.match(/PLAN_COLUMN/g) ?? []).length >= 2)
-  check("the overview's two cards pair up where the plan cards do (md)", /grid grid-cols-1 gap-5 md:grid-cols-2/.test(billing))
+  /* Changed on purpose (round 73): the overview is as wide as the plan row, so its two cards pair up by its own width (a container query), not the window's. */
+  check("the overview's two cards pair up from 600px of its own width", /grid grid-cols-1 gap-5 @min-\[600px\]:grid-cols-2/.test(billing) && /data-billing-overview="" className=\{cn\(PLAN_COLUMN, "@container"\)\}/.test(billing))
 }
 
 console.log("\nSQL part 128")

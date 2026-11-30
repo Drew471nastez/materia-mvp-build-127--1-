@@ -3,6 +3,14 @@
  * ===========================================================================
  *  MOVE GROW SUBSCRIBERS FROM THE $29 PRICE TO THE $14 ONE (DRY RUN FIRST)
  * ===========================================================================
+ * ROUND 73: GROW IS $19 FOR NEW SUBSCRIPTIONS, AND THIS SCRIPT IS NOT FOR
+ * THAT. It was written to LOWER a price ($29 to $14). Nobody is moved to $19:
+ * a subscriber keeps the price they signed up at. So this script still only
+ * moves to a $14.00 price (NEW_GROW_PRICE_CENTS stays 1400, not
+ * PRO_PRICE_CENTS), and run with its default --new (PRICE_GROWTH_MONTHLY,
+ * the $19 price from round 73 on) it refuses and changes nothing. Raising
+ * anyone's price is not something to do from here.
+ *
  * Grow went from $29 to $14 a month (lib/billing/plans PRO_PRICE_CENTS). A
  * Stripe price's amount cannot be changed, so the $14 price is a new price on
  * the same Grow product, and every subscriber still on the old one is moved
@@ -48,7 +56,7 @@ import { pathToFileURL } from "node:url"
 
 /** The $29 Grow price (lib/billing/stripe-prices LEGACY_GROWTH_PRICE_ID). */
 export const LEGACY_GROWTH_PRICE_ID = "price_1SzBWaBYevnBVyznNCTOXDoS"
-/** What the new price must charge: lib/billing/plans PRO_PRICE_CENTS. */
+/** What the new price must charge: $14, the price this move lowered $29 subscribers to. Not PRO_PRICE_CENTS ($19 since round 73): this never raises a price. */
 export const NEW_GROW_PRICE_CENTS = 1400
 export const MIGRATED_STATUSES = ["active", "trialing"]
 

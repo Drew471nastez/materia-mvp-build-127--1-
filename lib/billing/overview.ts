@@ -18,10 +18,10 @@ import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { stripe } from "@/lib/stripe"
 import { FREE_STANDARD_RATE, PAID_STANDARD_RATE, SCALE_STANDARD_RATE, ratePercentLabel } from "@/lib/payments/fees/config"
-import { PRO_PRICE_CENTS, withCodePrice } from "@/lib/billing/plans"
+import { PRO_PRICE_CENTS, withCodePrice, withSubscribedPrice } from "@/lib/billing/plans"
 import { subscriptionReader } from "@/lib/billing/subscription-reader"
 import { billingCreatorFor, billingPlanOverrideFor, billingSubscriptionRowFor } from "@/lib/billing/request-reads"
-import { resolveSubscriptionView, STRIPE_READ_TIMEOUT_MS, type SubscriptionsRead } from "@/lib/billing/subscription-state"
+import { preferredSubscription, resolveSubscriptionView, STRIPE_READ_TIMEOUT_MS, type SubscriptionsRead } from "@/lib/billing/subscription-state"
 import { routeUser } from "@/lib/auth/route-user"
 
 const FREE_PLAN = {
@@ -37,7 +37,7 @@ const FREE_PLAN = {
 
 const GROWTH_PLAN = {
   id: "growth",
-  // Sold as "Grow" (pricing round 5; it was "Pro"). The id stays "growth": the Grow Stripe price, $14.
+  // Sold as "Grow" (pricing round 5; it was "Pro"). The id stays "growth": the Grow Stripe price, $19.
   name: "Grow",
   price_cents: PRO_PRICE_CENTS,
   billing_period: "month",
@@ -229,6 +229,12 @@ export async function loadBillingOverview(store?: { creatorId: string }): Promis
   /* Stripe's answer when there is one, the stored plan when there is not. Never Free because a read failed. */
   const view = resolveSubscriptionView({ planId: creator.subscription_plan_id ?? null, status: creator.subscription_status ?? null, row }, subscriptionsRead)
   currentPlan = (plans as { id?: string }[]).find((p) => p?.id === view.planId) ?? FALLBACK_PLANS.find((p) => p.id === view.planId) ?? FREE_PLAN
+  /* Round 73: a subscriber who joined Grow at $14 still pays $14 (nobody is moved to $19); their Current plan says what Stripe bills them. */
+  if (subscriptionsRead?.ok && view.source === "stripe") {
+    const paying = preferredSubscription(subscriptionsRead.subscriptions)
+    const price = paying?.items?.data?.[0]?.price as { unit_amount?: number | null; currency?: string | null; recurring?: { interval?: string | null; interval_count?: number | null } | null } | null | undefined
+    currentPlan = withSubscribedPrice(currentPlan, { planId: view.planId, price })
+  }
   subscription = view.subscription
     ? { ...view.subscription, ...(view.subscription.status === "canceled" ? {} : { subscription_plans: currentPlan }) }
     : null

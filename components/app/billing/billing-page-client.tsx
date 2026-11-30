@@ -76,8 +76,15 @@ interface BillingPageClientProps {
  * and the settings panel beside the sections is 856px at 1440, so a column
  * held to the left put the centred "Plans and pricing" title 68px left of the
  * panel's middle (scripts/check-settings-switch.mjs measures it).
+ *
+ * ROUND 73, THE OWNER: "billing history and subscription overview should be
+ * the same width as the other elements, the pricing cards ... all the same
+ * width". The overview and the history now take the plan cards' own column
+ * (the cards' ground: the panel's width, at most 1180px, centred), so the
+ * three share one left and one right edge at every width
+ * (scripts/check-plans-layout-r73.mjs measures it).
  */
-const PLAN_COLUMN = "mx-auto w-full max-w-[720px]"
+const PLAN_COLUMN = "mx-auto w-full max-w-[1180px]"
 
 export function BillingPageClient({ initialData, embedded = false }: BillingPageClientProps) {
   const readOnly = initialData.canManage === false
@@ -412,7 +419,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
 
           {/* ---- FIRST: the plans, the same cards the plans page shows. What you could be on comes before what you are on (the owner's order: plans, then the overview, the card and the history). ---- */}
           {readOnly ? (
-            <p data-billing-read-only="" className="mx-auto w-full max-w-[720px] rounded-xl border border-[#e5e7eb]/60 bg-white px-4 py-3 text-[13px] leading-5 text-[#6b7280]">
+            <p data-billing-read-only="" className={cn(PLAN_COLUMN, "rounded-xl border border-[#e5e7eb]/60 bg-white px-4 py-3 text-[13px] leading-5 text-[#6b7280]")}>
               {tt("You can see this store's plan. Changing it is for the owner, or someone they give Change billing.")}
             </p>
           ) : null}
@@ -438,9 +445,9 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
             forward and white for the rest. No uppercase labels, no badge
             for a plan that is simply on.
           */}
-          <div data-billing-overview="" className={PLAN_COLUMN}>
+          <div data-billing-overview="" className={cn(PLAN_COLUMN, "@container")}>
             {/* Centred on a phone, under the centred plans (round 22); on the left beside the cards from 640. */}
-            <h2 className="mb-4 text-center text-[17px] font-bold text-[#1a1a2e] sm:text-left">{tt("Subscription Overview")}</h2>
+            <h2 className="mb-4 text-center text-[17px] font-bold text-[#1a1a2e] sm:text-left">{tt("Subscription overview")}</h2>
             {/* Stripe did not answer: the plan below is the last one known and nothing about it changed. A line, not an error: the creator has nothing to do. */}
             {liveStale ? (
               <p data-billing-stale="" role="status" className="mb-4 rounded-xl border border-[#e5e7eb]/60 bg-white px-4 py-3 text-[13px] leading-5 text-[#6b7280]">
@@ -448,7 +455,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
               </p>
             ) : null}
             {/* Side by side from 768px, where the plan cards pair up too, with the same 20px between them. */}
-            <div data-billing-overview-grid="" className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div data-billing-overview-grid="" className="grid grid-cols-1 gap-5 @min-[600px]:grid-cols-2">
 
               {/* Left: Current Plan */}
               <div data-billing-plan="" className={cn(CARD, "flex flex-col app-card-x py-5")}>
@@ -591,7 +598,7 @@ export function BillingPageClient({ initialData, embedded = false }: BillingPage
           */}
           <div data-billing-history="" className={cn(PLAN_COLUMN, CARD, "overflow-hidden")}>
             <div className="flex items-center justify-between gap-3 app-card-x pb-2 pt-5">
-              <h2 className="text-[17px] font-bold text-[#1a1a2e]">{tt("Billing History")}</h2>
+              <h2 className="text-[17px] font-bold text-[#1a1a2e]">{tt("Billing history")}</h2>
               {liveInvoices.length > 0 && !readOnly && (
                 <button type="button" onClick={openCustomerPortal} disabled={portalLoading} className={cn(secondaryDepth, "h-8 rounded-lg px-3 text-[13px]")}>
                   {tt("View all")}
@@ -1065,7 +1072,7 @@ function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, s
   }
 
   return (
-    <div data-billing-plans="" className="[--plan-bleed:var(--app-gutter)] lg:[--plan-bleed:0px]">
+    <div data-billing-plans="">
       {/*
         A CENTRED HEADER OVER THE PLANS (round R1). "The left aligned Plans
         heading goes." It now reads like the plans page (upgrade-page-client
@@ -1076,10 +1083,9 @@ function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, s
         ROUND 60, THE OWNER: "render /pricing's cards exactly as /pricing
         does". /pricing's own cards (not the onboarding's compact ones), laid
         out by the room they have here (fit="sheet", FIT in
-        components/billing/plan-cards): each card /pricing's width, a sideways
-        row where three of those do not fit, never three squeezed in. On a
-        phone the row runs to the screen's edges, as /pricing's does
-        (--plan-bleed is the gutter). The buttons' actions are unchanged.
+        components/billing/plan-cards). The buttons' actions are unchanged.
+        Round 73, the owner: no sideways row any more. Three across where
+        they fit, else one under another, always inside the column.
       */}
       <PlanCards
         fit="sheet"

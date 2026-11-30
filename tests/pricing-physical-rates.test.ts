@@ -1,5 +1,5 @@
 /**
- * GROW IS $14, AND PHYSICAL PRODUCTS HAVE THEIR OWN CARD RATES (the owner).
+ * GROW IS $19 (round 73; it was $14), AND PHYSICAL PRODUCTS HAVE THEIR OWN CARD RATES (the owner).
  *
  *   plan   digital        physical       under $4.00 (no fixed part)
  *   Free   5% + $0.25     3% + $0.25     digital 11.25%, physical 9.25% (PAID_MICRO_RATE)
@@ -9,7 +9,7 @@
  * This file holds: the engine for each plan and kind at $3, $10 and $100 in
  * USD and EUR; a basket with both kinds; a database fee version without the
  * physical rates falling back to the code's; the plan card lines and the
- * comparison; the $14 price and both Grow Stripe prices read as `growth`;
+ * comparison; the $19 price and every Grow Stripe price read as `growth`;
  * and scripts/migrate-grow-price.mjs in a dry run (and a real one) against a
  * stubbed Stripe client.
  */
@@ -24,7 +24,7 @@ import { clearActiveFeeConfigCache, loadActiveFeeConfig } from "@/lib/payments/f
 import type { StorelibFeeConfig, StorelibProductKind, StorelibSellerPlan } from "@/lib/payments/fees/types"
 import { cardRateLabel, computeApplicationFee, getFeeDescription, getFeePreview, lowestRateKind, physicalPartCents, productKindOf, sameRateForBothKinds, smallOrderThresholdLabel } from "@/lib/billing/fee-calculator"
 import { MAX_PLAN_LINES, planLineText, publicPlanLines } from "@/components/marketing/pricing-lines"
-import { OFFERED_PLANS, PRO_PRICE_CENTS, PRO_YEARLY_MONTHLY_CENTS, PRO_YEARLY_TOTAL_CENTS, YEARLY_SAVING_PERCENT, formatPlanPrice, planComparison, planQuestions, pricedFor, withCodePrice } from "@/lib/billing/plans"
+import { OFFERED_PLANS, PRO_PRICE_CENTS, PRO_YEARLY_MONTHLY_CENTS, PRO_YEARLY_TOTAL_CENTS, YEARLY_SAVING_PERCENT, formatPlanPrice, planComparison, planQuestions, pricedFor, withCodePrice, withSubscribedPrice } from "@/lib/billing/plans"
 import { LEGACY_GROWTH_PRICE_ID, growthPriceId, growthPriceIds, legacyGrowthPriceIds, planFromPriceId } from "@/lib/billing/stripe-prices"
 import { priceChargesShownGrow, growPriceMatchesShown, clearGrowPriceCheck } from "@/lib/billing/grow-price-guard"
 import { paidPlanFromPrice, paidPlanFromSubscription } from "@/lib/billing/subscription-state"
@@ -193,42 +193,50 @@ console.log("\n4. The card lines and the comparison")
   check("facts carry the physical labels", PLANS.free.physicalFeeLabel === "3% + $0.25" && PLANS.pro.physicalFeeLabel === "1.5% + $0.25" && saleBreakdown(1000, "free", "USD", "physical").storelibFeeCents === 55)
 }
 
-console.log("\n5. Grow is $14, and both Grow prices are Grow")
+/* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. Yearly is $15 a month, still 21% less. */
+console.log("\n5. Grow is $19, and every Grow price is Grow")
 {
-  check("PRO_PRICE_CENTS is 1400, written $14", PRO_PRICE_CENTS === 1400 && formatPlanPrice(PRO_PRICE_CENTS) === "$14")
-  check("the cards say $0, $14, $99", OFFERED_PLANS.map((p) => p.price).join() === "$0,$14,$99")
+  check("PRO_PRICE_CENTS is 1900, written $19", PRO_PRICE_CENTS === 1900 && formatPlanPrice(PRO_PRICE_CENTS) === "$19")
+  check("the cards say $0, $19, $99", OFFERED_PLANS.map((p) => p.price).join() === "$0,$19,$99")
   const grow = OFFERED_PLANS.find((p) => p.id === "growth")!
-  check("yearly is $11 a month, $132 a year, 21% less, and still not on sale", PRO_YEARLY_MONTHLY_CENTS === 1100 && PRO_YEARLY_TOTAL_CENTS === 13200 && YEARLY_SAVING_PERCENT === 21 && pricedFor(grow, "yearly").price === "$11", pricedFor(grow, "yearly"))
-  check("a stored plan row still at $29 is read at $14", withCodePrice({ id: "growth", price_cents: 2900 }).price_cents === 1400 && withCodePrice({ id: "pro", price_cents: 9900 }).price_cents === 9900)
+  check("yearly is $15 a month, $180 a year, 21% less, and still not on sale", PRO_YEARLY_MONTHLY_CENTS === 1500 && PRO_YEARLY_TOTAL_CENTS === 18000 && YEARLY_SAVING_PERCENT === 21 && pricedFor(grow, "yearly").price === "$15", pricedFor(grow, "yearly"))
+  check("a stored plan row still at $29 or $14 is read at $19", withCodePrice({ id: "growth", price_cents: 2900 }).price_cents === 1900 && withCodePrice({ id: "growth", price_cents: 1400 }).price_cents === 1900 && withCodePrice({ id: "pro", price_cents: 9900 }).price_cents === 9900)
+  const usd = (unit_amount: number) => ({ unit_amount, currency: "usd", recurring: { interval: "month", interval_count: 1 } })
+  check("a subscriber who joined Grow at $14 is shown the $14 they pay, not $19", withSubscribedPrice({ id: "growth", price_cents: 1900 }, { planId: "growth", price: usd(1400) }).price_cents === 1400)
+  check("  and someone on $19 is shown $19; no price, another plan, currency or interval changes nothing", withSubscribedPrice({ id: "growth", price_cents: 1900 }, { planId: "growth", price: usd(1900) }).price_cents === 1900 && withSubscribedPrice({ id: "growth", price_cents: 1900 }, { planId: "growth", price: null }).price_cents === 1900 && withSubscribedPrice({ id: "growth", price_cents: 1900 }, { planId: "pro", price: usd(1400) }).price_cents === 1900 && withSubscribedPrice({ id: "growth", price_cents: 1900 }, { planId: "growth", price: { ...usd(1400), currency: "eur" } }).price_cents === 1900 && withSubscribedPrice({ id: "growth", price_cents: 1900 }, { planId: "growth", price: { ...usd(14000), recurring: { interval: "year", interval_count: 1 } } }).price_cents === 1900)
+  const overview = read("lib/billing/overview.ts")
+  check("  the billing overview reads it from the subscription Stripe answered with", /withSubscribedPrice\(currentPlan, \{ planId: view\.planId, price \}\)/.test(overview) && /view\.source === "stripe"/.test(overview))
 
-  const env = { PRICE_GROWTH_MONTHLY: "price_NEW14", PRICE_GROWTH_MONTHLY_LEGACY: "price_OLDER, price_OLD29b" }
-  check("the new price is the checkout's", growthPriceId(env) === "price_NEW14")
-  check("every Grow price is known", growthPriceIds(env).join() === ["price_NEW14", "price_OLDER", "price_OLD29b", LEGACY_GROWTH_PRICE_ID].join())
-  check("the old ones are what the migration moves", legacyGrowthPriceIds(env).join() === ["price_OLDER", "price_OLD29b", LEGACY_GROWTH_PRICE_ID].join())
-  check("both read as growth", planFromPriceId("price_NEW14", env) === "growth" && planFromPriceId(LEGACY_GROWTH_PRICE_ID, env) === "growth" && planFromPriceId("price_OLDER", env) === "growth")
+  const env = { PRICE_GROWTH_MONTHLY: "price_NEW19", PRICE_GROWTH_MONTHLY_LEGACY: "price_OLD14, price_OLD29b" }
+  check("the new price is the checkout's", growthPriceId(env) === "price_NEW19")
+  check("every Grow price is known", growthPriceIds(env).join() === ["price_NEW19", "price_OLD14", "price_OLD29b", LEGACY_GROWTH_PRICE_ID].join())
+  check("the old ones are the legacy list", legacyGrowthPriceIds(env).join() === ["price_OLD14", "price_OLD29b", LEGACY_GROWTH_PRICE_ID].join())
+  check("all read as growth", planFromPriceId("price_NEW19", env) === "growth" && planFromPriceId(LEGACY_GROWTH_PRICE_ID, env) === "growth" && planFromPriceId("price_OLD14", env) === "growth")
   check("Pro is still pro, an unknown price is nobody's", planFromPriceId("price_1SzBXSBYevnBVyznYjXfOOXX", env) === "pro" && planFromPriceId("price_other", env) === null)
   check("with no env the old price is still Grow", growthPriceId({}) === LEGACY_GROWTH_PRICE_ID && planFromPriceId(LEGACY_GROWTH_PRICE_ID, {}) === "growth")
   const saved = { a: process.env.PRICE_GROWTH_MONTHLY, b: process.env.PRICE_GROWTH_MONTHLY_LEGACY }
-  process.env.PRICE_GROWTH_MONTHLY = "price_NEW14"
+  process.env.PRICE_GROWTH_MONTHLY = "price_NEW19"
   delete process.env.PRICE_GROWTH_MONTHLY_LEGACY
-  check("the webhook's reading: a subscription on either price is growth", paidPlanFromPrice("price_NEW14") === "growth" && paidPlanFromPrice(LEGACY_GROWTH_PRICE_ID) === "growth" && paidPlanFromSubscription({ id: "sub_1", status: "active", customer: "cus_1", items: { data: [{ price: { id: "price_NEW14" } }] } }) === "growth" && paidPlanFromSubscription({ id: "sub_2", status: "active", customer: "cus_2", items: { data: [{ price: { id: LEGACY_GROWTH_PRICE_ID } }] } }) === "growth")
+  check("the webhook's reading: a subscription on either price is growth", paidPlanFromPrice("price_NEW19") === "growth" && paidPlanFromPrice(LEGACY_GROWTH_PRICE_ID) === "growth" && paidPlanFromSubscription({ id: "sub_1", status: "active", customer: "cus_1", items: { data: [{ price: { id: "price_NEW19" } }] } }) === "growth" && paidPlanFromSubscription({ id: "sub_2", status: "active", customer: "cus_2", items: { data: [{ price: { id: LEGACY_GROWTH_PRICE_ID } }] } }) === "growth")
   if (saved.a === undefined) delete process.env.PRICE_GROWTH_MONTHLY
   else process.env.PRICE_GROWTH_MONTHLY = saved.a
   if (saved.b !== undefined) process.env.PRICE_GROWTH_MONTHLY_LEGACY = saved.b
 
-  const p14 = { unit_amount: 1400, currency: "usd", recurring: { interval: "month", interval_count: 1 }, active: true }
-  check("the guard takes only $14.00 a month in dollars", priceChargesShownGrow(p14) && !priceChargesShownGrow({ ...p14, unit_amount: 2900 }) && !priceChargesShownGrow({ ...p14, currency: "eur" }) && !priceChargesShownGrow({ ...p14, recurring: { interval: "year" } }) && !priceChargesShownGrow(null))
+  const p19 = { unit_amount: 1900, currency: "usd", recurring: { interval: "month", interval_count: 1 }, active: true }
+  check("the guard takes only $19.00 a month in dollars", priceChargesShownGrow(p19) && !priceChargesShownGrow({ ...p19, unit_amount: 1400 }) && !priceChargesShownGrow({ ...p19, unit_amount: 2900 }) && !priceChargesShownGrow({ ...p19, currency: "eur" }) && !priceChargesShownGrow({ ...p19, recurring: { interval: "year" } }) && !priceChargesShownGrow(null))
   clearGrowPriceCheck()
-  const stub = (amount: number) => ({ prices: { retrieve: async () => ({ ...p14, unit_amount: amount }) } })
+  const stub = (amount: number) => ({ prices: { retrieve: async () => ({ ...p19, unit_amount: amount }) } })
   const quiet = console.error
   console.error = () => {}
   const old29 = await growPriceMatchesShown(stub(2900), "price_A")
   clearGrowPriceCheck()
-  const new14 = await growPriceMatchesShown(stub(1400), "price_B")
+  const old14 = await growPriceMatchesShown(stub(1400), "price_D")
+  clearGrowPriceCheck()
+  const new19 = await growPriceMatchesShown(stub(1900), "price_B")
   clearGrowPriceCheck()
   const failing = await growPriceMatchesShown({ prices: { retrieve: async () => Promise.reject(new Error("down")) } }, "price_C")
   console.error = quiet
-  check("a checkout is refused while the Grow price is $29, allowed at $14, refused when Stripe cannot say", !old29 && new14 && !failing)
+  check("a checkout is refused while the Grow price is $29 or $14, allowed at $19, refused when Stripe cannot say", !old29 && !old14 && new19 && !failing)
   const create = read("app/api/billing/subscription/create/route.ts")
   const change = read("app/api/billing/subscription/change/route.ts")
   check("checkout and the upgrade both ask before charging", /planId === "growth" && !\(await growPriceMatchesShown\(stripe, stripePriceId\)\)/.test(create) && create.indexOf("growPriceMatchesShown(") < create.indexOf("stripe.checkout.sessions.create") && /newPlanId === "growth" && !\(await growPriceMatchesShown\(stripe, stripePriceId\)\)/.test(change))
@@ -291,6 +299,15 @@ console.log("\n6. scripts/migrate-grow-price.mjs")
     refused = (e as Error).message
   }
   check("a new price that is not $14.00 a month moves nobody", /not \$14\.00 a month/.test(refused) && s4.calls.update.length === 0 && s4.calls.list.length === 0, refused)
+  /* Round 73: Grow is $19 for new subscriptions only. The move never raises anyone: pointed at a $19 price it refuses. */
+  const s5 = stubStripe([make(10)], { newAmount: 1900 })
+  let raised = ""
+  try {
+    await migrateGrowPrice({ stripe: s5, oldPriceIds: [OLD], newPriceId: NEW, log: () => {} })
+  } catch (e) {
+    raised = (e as Error).message
+  }
+  check("pointed at the $19 price, it refuses and moves nobody up", /not \$14\.00 a month/.test(raised) && s5.calls.update.length === 0 && s5.calls.list.length === 0, raised)
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)

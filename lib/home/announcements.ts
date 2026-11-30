@@ -221,7 +221,7 @@ export const NO_SALES: SalesSummary = { count: 0, cents: 0, first: null, last30:
 
 /* ─── Words ────────────────────────────────────────────────────────────── */
 
-/** $14, $14.50, $1,240: cents only when there are some, and never on $1,000 or more, where they are noise. */
+/** $19, $19.50, $1,240: cents only when there are some, and never on $1,000 or more, where they are noise. */
 export function money(cents: number, currency = "USD"): string {
   const whole = Math.round(cents) % 100 === 0 || Math.abs(cents) >= 100_000
   const dollars = whole ? Math.round(cents / 100) : cents / 100

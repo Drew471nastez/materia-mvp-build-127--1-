@@ -100,10 +100,10 @@ function main() {
   /* Changed on purpose (pricing round 5): the $29 plan is named Grow and the $99 plan Pro; the ids are unchanged. */
   check("named Free, Grow and Pro", OFFERED_PLANS.map((p) => p.name).join() === "Free,Grow,Pro", OFFERED_PLANS.map((p) => p.name).join())
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-  check("priced $0, $14 and $99", OFFERED_PLANS.map((p) => p.price).join() === "$0,$14,$99", OFFERED_PLANS.map((p) => p.price).join())
+/* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("priced $0, $19 and $99", OFFERED_PLANS.map((p) => p.price).join() === "$0,$19,$99", OFFERED_PLANS.map((p) => p.price).join())
   check("Scale checks out as the existing pro plan, at the $99 the Stripe price charges", SCALE_CHECKOUT_PLAN_ID === "pro" && SCALE_PRICE_CENTS === 9900 && OFFERED_PLANS[2].period === "/month")
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-  check("Grow is $14 a month, not $14.00", PRO_PRICE_CENTS === 1400 && formatPlanPrice(PRO_PRICE_CENTS) === "$14")
+/* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("Grow is $19 a month, not $19.00", PRO_PRICE_CENTS === 1900 && formatPlanPrice(PRO_PRICE_CENTS) === "$19")
   check("and says so per month", OFFERED_PLANS[1].period === "/month")
   check("Pro checks out as the growth plan", PRO_CHECKOUT_PLAN_ID === "growth")
 
@@ -364,7 +364,7 @@ function main() {
     const free = OFFERED_PLANS.find((p) => p.id === "free")!
     const y = pricedFor(pro, "yearly")
     /* Changed on purpose (pricing: Grow $14, physical rates). */
-    check("yearly Grow is $11 a month, $132 a year, 21% less than monthly", y.price === "$11" && PRO_YEARLY_TOTAL_CENTS === 13200 && PRO_YEARLY_MONTHLY_CENTS * 12 === 13200 && YEARLY_SAVING_PERCENT === 21, JSON.stringify(y))
+    /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("yearly Grow is $15 a month, $180 a year, 21% less than monthly", y.price === "$15" && PRO_YEARLY_TOTAL_CENTS === 18000 && PRO_YEARLY_MONTHLY_CENTS * 12 === 18000 && YEARLY_SAVING_PERCENT === 21, JSON.stringify(y))
     check("monthly is the plan as it always was", JSON.stringify(pricedFor(pro, "monthly")) === JSON.stringify({ price: pro.price, priceNote: pro.priceNote, note: pro.note }))
     check("Free is the same either way", pricedFor(free, "yearly").price === "$0")
     const cards = readCode("components/billing/plan-cards.tsx")
@@ -389,8 +389,9 @@ function main() {
   console.log("\nThe Billing tab, the switch and the pictures")
   {
     const billing = readCode("components/app/billing/billing-page-client.tsx")
-    const overview = billing.indexOf(">Subscription Overview</h2>")
-    const history = billing.indexOf(">Billing History</h2>")
+    /* Changed on purpose (round 73): sentence case, as the rest of /app writes its headings. */
+    const overview = billing.indexOf(">Subscription overview</h2>")
+    const history = billing.indexOf(">Billing history</h2>")
     const plansAt = billing.indexOf("<PricingTiers")
     /* Changed on purpose (round U): the owner's order is the plans first, then the overview, then the history. */
     check("the Billing tab reads Plans, then Subscription Overview, then Billing History", plansAt > 0 && overview > plansAt && history > overview, JSON.stringify({ overview, history, plansAt }))
@@ -398,8 +399,8 @@ function main() {
     check("the plans have a centred header in the plans page's type, handed to the cards' row",
       /data-plans-header=""/.test(billing) && /className="mx-auto max-w-\[560px\] pt-1 text-center/.test(billing) && /tracking-\[-0\.02em\] text-\[#1a1a2e\] sm:text-\[24px\]">Plans and pricing<\/h2>/.test(billing) && /<PlanCards\s+fit="sheet"/.test(billing) /* Changed on purpose (r60): /pricing's full cards laid out by their row, not the compact ones. */ && !/>Plans<\/h2>/.test(billing)
         /* Round 22: centred on a phone under the centred plans, on the left from 640. */
-        && /<h2 className="mb-4 text-center text-\[17px\] font-bold text-\[#1a1a2e\] sm:text-left">Subscription Overview<\/h2>/.test(billing)
-        && /<h2 className="text-\[17px\] font-bold text-\[#1a1a2e\]">Billing History<\/h2>/.test(billing))
+        && /<h2 className="mb-4 text-center text-\[17px\] font-bold text-\[#1a1a2e\] sm:text-left">Subscription overview<\/h2>/.test(billing)
+        && /<h2 className="text-\[17px\] font-bold text-\[#1a1a2e\]">Billing history<\/h2>/.test(billing))
     check("inside Settings the tab adds no second column, gutter or clip of its own", /<div className=\{embedded \? "" : "max-w-4xl mx-auto/.test(billing))
 
     /* Changed on purpose: beside the heading the pill wrapped flush left on a phone and the cards stretched the section's width. */
