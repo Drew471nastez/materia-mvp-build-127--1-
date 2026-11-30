@@ -432,6 +432,8 @@ async function main() {
       for (let at = 0; at < sections.length; at++) {
         const s = sections[at]
         if (s.hidden || edits[s.type]?.text === "ok" && edits[s.type]?.blocks !== "none" && edits[s.type]?.colour !== "none") continue
+        /* Changed on purpose (r72): every page wears the home page's header, footer and overlay (sectionsOf in lib/storelib-theme/compat/site.ts), so a page's own copy of one is not what it draws and is edited on home instead. Object.keys puts "404" before "home", and the challenge template's header button (Join for $29) is the first header block with words: its 404 page's copy, edited, still drew home's button. */
+        if (key !== "home" && (s.group === "header" || s.group === "footer" || s.group === "overlay") && (built.site.pages.home ?? []).some((h) => h.group === s.group)) continue
         const r = await editsOf(built, key, at)
         const had = edits[s.type]
         /* The fullest answer for a type wins: a later page may place it with blocks the first did not. */
