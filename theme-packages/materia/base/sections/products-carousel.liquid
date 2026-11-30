@@ -200,9 +200,11 @@
      wasn't being top-anchored. This block fixes both:
 
      1. All slides share the wrapper's tallest height (align-items: stretch).
-     2. All slides are forced to start at the TOP (align-self: flex-start +
-        the inner wrapper uses justify-content: flex-start so the image is
-        anchored to the top of the card, never the middle).
+     2. Every slide takes the row's height (align-self: stretch, r25) and its
+        content starts at the TOP (justify-content: flex-start), so the image
+        is anchored to the top and a card's Add to cart bar (pushed down by
+        margin-top: auto) lines up with its neighbours' even when one card
+        has a swatch row or a longer title.
      3. The image container is forced to a consistent aspect ratio so the
         first card can't render at a different height than the others.
      4. Title/price/actions get pushed to share the remaining space below
@@ -219,7 +221,7 @@
     height: auto !important;
     display: flex !important;
     flex-direction: column;
-    align-self: flex-start !important;
+    align-self: stretch !important;
     justify-content: flex-start !important;
     vertical-align: top !important;
   }
@@ -353,14 +355,20 @@
           {%- render 'swiper-navigation' -%}
         {%- endif -%}
         <div class="swiper-wrapper">
+          {%- comment -%} On a product's own page the carousel is "more like this": the product being looked at is left out. With no collection chosen it shows the shop's products. {%- endcomment -%}
           {%- liquid
             assign pc_collection = s.collection
             if pc_collection == blank
               assign pc_collection = collections.all
             endif
+            assign pc_current_id = ''
+            if template.name == 'product'
+              assign pc_current_id = product.id
+            endif
           -%}
           {%- if pc_collection.products.size > 0 -%}
             {%- for product in pc_collection.products limit: items_to_show -%}
+              {%- if pc_current_id != blank and product.id == pc_current_id and pc_collection.products.size > 1 -%}{%- continue -%}{%- endif -%}
               {% render 'product-item',
                 card_product: product,
                 section_id: sid,
@@ -456,7 +464,7 @@
               endif
             endfor
           -%}
-          <video class="rounded w-full" controls playsinline preload="none"{% if s.video_autoplay %} muted autoplay loop data-pb-autoplay{% endif %} src="{{ source_url }}" poster="{{ local_video.preview_image | image_url: width: 1100 }}"></video>
+          <video class="rounded w-full" controls playsinline preload="none"{% if s.video_autoplay %} muted autoplay loop data-pb-autoplay{% endif %} src="{{ source_url }}" poster="{% if s.video_poster != blank %}{{ s.video_poster | image_url: width: 1600 }}{% else %}{{ local_video.preview_image | image_url: width: 1100 }}{% endif %}"></video>
         {%- elsif s.banner_type == 'video' and video_url != blank -%}
           {%- if video_url.type == 'youtube' -%}
             <div style="--aspect-ratio: 16/9">
@@ -770,6 +778,13 @@
         "vimeo"
       ],
       "label": "YouTube or Vimeo link",
+      "visible_if": "{{ section.settings.show_banner and section.settings.banner_type == 'video' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "video_poster",
+      "label": "Poster image",
+      "info": "Shown until the video plays.",
       "visible_if": "{{ section.settings.show_banner and section.settings.banner_type == 'video' }}"
     },
     {
@@ -1345,7 +1360,25 @@
     }
   ],
   "presets": [
-    {"name": "★ Products Carousel", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}, {"type": "view_all", "settings": {"label": "View all", "position": "header"}}]},
+    {
+      "name": "★ Products Carousel",
+      "category": "01 · Popular picks",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "subheading"
+        },
+        {
+          "type": "view_all",
+          "settings": {
+            "label": "View all",
+            "position": "header"
+          }
+        }
+      ]
+    },
     {
       "name": "t:mt_sections.products-carousel.presets.p1",
       "category": "04 · Products",
