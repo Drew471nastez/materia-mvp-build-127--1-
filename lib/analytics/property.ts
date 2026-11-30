@@ -96,6 +96,23 @@ async function remember<T>(key: string, now: number, ask: () => Promise<T>): Pro
   return value
 }
 
+/**
+ * The same, for an answer worth keeping only when it is found: a creator
+ * that exists, a product that is theirs. A miss is not kept, so a creator
+ * made a moment ago is counted on their first view, and made up ids cost a
+ * read each as they always did (the rate limit is in front). Round 73: these
+ * two reads were on every view, unkept, beside the property kept above.
+ */
+export async function rememberFound<T>(key: string, now: number, ask: () => Promise<T | null>): Promise<T | null> {
+  const hit = cache.get(key)
+  if (hit && now - hit.at < CACHE_MS) return hit.value as T
+  const value = await ask()
+  if (value === null || value === undefined) return null
+  if (cache.size >= CACHE_MAX) cache.clear()
+  cache.set(key, { at: now, value })
+  return value
+}
+
 /** For tests: forget every kept answer. */
 export function clearPropertyCache(): void {
   cache.clear()

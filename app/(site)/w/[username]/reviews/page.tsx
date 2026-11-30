@@ -9,6 +9,19 @@ import { renderAccountPage } from "../render-account"
 /** Reviews change as they come in; the shop's reviews are held a minute on their own (lib/reviews/storefront-server). */
 export const revalidate = 3600
 
+/**
+ * Empty on purpose, as on every other held page of the website (../page.tsx):
+ * without it this route was drawn for every visitor and sent `private,
+ * no-store` whatever `revalidate` said (round 73, scripts/check-live-cache-r73.mjs).
+ * It reads no cookie or header, so one copy serves everybody. Switching
+ * Storelib Reviews on or off expires it by tag (lib/reviews/app-server.ts
+ * forgetReviewsApp); a review approved shows within the minute its reviews
+ * are held (lib/reviews/storefront-server), which is this page's lifetime too.
+ */
+export function generateStaticParams() {
+  return []
+}
+
 interface PageProps {
   params: Promise<{ username: string }>
 }
