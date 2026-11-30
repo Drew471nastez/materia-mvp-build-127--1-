@@ -137,6 +137,7 @@ function storelibFixes() {
   const rel = read("sections/related-products.liquid")
   check("recommendations drawn with the page (recommendations.prerendered_products)", rel.includes("assign auto_cards = recommendations.prerendered_products") && rel.includes("{%- if use_drawn -%}"))
   check("  with the owner's collection source", rel.includes("assign rp_list = s.collection.products"))
+  check("  an empty Collection (Storelib reads it as all products) keeps the recommendations", rel.includes("s.collection.handle != 'all'"))
   const cartItems = read("sections/main-cart-items.liquid")
   check("cart page terms: the shared text (round 70) and the owner's hint", (cartItems.match(/render 'terms-text'/g) ?? []).length === 2 && cartItems.includes("assign terms_hint = 'general.cart.terms_required' | t"))
   const rating = schemaOf(cartItems).blocks?.flatMap((b) => b.settings ?? []).find((x) => x.id === "rating_value" || (x.info ?? "").includes("half stars"))

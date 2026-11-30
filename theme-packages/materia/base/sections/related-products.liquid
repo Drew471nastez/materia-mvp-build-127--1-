@@ -69,8 +69,9 @@
   assign rp_limit = 12
   if s.enable_custom_products and s.custom_products != blank and s.custom_products.size > 0
     assign use_custom = true
-  elsif s.enable_custom_products != true and s.collection != blank and s.collection.products_count > 0
+  elsif s.enable_custom_products != true and s.collection != blank and s.collection.handle != 'all' and s.collection.products_count > 0
     # A chosen collection: its products, in the collection's own order, up to "Products to show".
+    # Storelib: an empty Collection reads as all products (compat shopDefault), so "all" keeps the recommendations.
     assign use_custom = true
     assign rp_list = s.collection.products
     assign rp_limit = items_to_show

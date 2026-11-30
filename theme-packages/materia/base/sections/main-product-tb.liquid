@@ -394,11 +394,6 @@
   {%- if first_3_d_model -%}
     {{ 'component-product-model.css' | asset_url | stylesheet_tag }}
     <link
-      id="ModelViewerStyle"
-      rel="stylesheet"
-      href="https://cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css"
-    >
-    <link
       id="ModelViewerOverride"
       rel="stylesheet"
       href="{{ 'component-model-viewer-ui.css' | asset_url }}"
