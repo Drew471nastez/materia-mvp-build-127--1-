@@ -122,7 +122,9 @@
               endcase
             -%}
             <li class="bss__card" {{ block.shopify_attributes }}>
-              {%- if b.icon != 'none' -%}<span class="bss__icon" aria-hidden="true">{% render 'features-a-fa-icon', name: icon %}</span>{%- endif -%}
+              {%- if b.icon_image != blank -%}
+                <span class="bss__icon" aria-hidden="true">{{ b.icon_image | image_url: width: 88 | image_tag: loading: 'lazy', alt: '' }}</span>
+              {%- elsif b.icon != 'none' -%}<span class="bss__icon" aria-hidden="true">{% render 'features-a-fa-icon', name: icon %}</span>{%- endif -%}
               <span class="bss__card-body">
                 {%- if b.title != blank -%}<h3 class="bss__card-title">{{ b.title | escape }}</h3>{%- endif -%}
                 {%- if b.text != blank -%}<p class="bss__card-text">{{ b.text | escape }}</p>{%- endif -%}
@@ -613,6 +615,12 @@
               "label": "Globe"
             }
           ]
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Custom icon image",
+          "info": "Shown in place of the icon."
         },
         {
           "type": "text",

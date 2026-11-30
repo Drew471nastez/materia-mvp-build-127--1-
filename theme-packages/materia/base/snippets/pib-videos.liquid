@@ -27,6 +27,14 @@
   assign per_d = s.per_row_d | default: '3'
   assign per_m = s.per_row_m | default: '1.2'
   assign ratio = s.ratio | default: '9/16'
+  comment
+    Storelib: a block saved before Card shape existed carries its own card
+    width and height; their proportion stays its shape until another shape
+    is picked.
+  endcomment
+  if ratio == '9/16' and s.enable_custom_size and s.video_w > 0 and s.video_h > 0
+    assign ratio = s.video_w | append: '/' | append: s.video_h
+  endif
   assign play_size = s.play_size | default: 44
   assign pv_title = product.title | default: shop.name
 -%}
