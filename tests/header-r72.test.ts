@@ -25,6 +25,7 @@ import { join } from "node:path"
 import { execFileSync } from "node:child_process"
 import { importTemplate, serve } from "../scripts/theme-templates/site"
 import { auditSite } from "../scripts/theme-templates/fixtures"
+import { editorSchemaOf } from "../scripts/theme-templates/sections"
 import { answer } from "@/lib/storelib-theme/compat/site"
 import { withHeaderLogoFix } from "@/lib/storelib-theme/compat/header-logo-fix"
 import { conditionHolds } from "@/lib/storelib-theme/storelib/template"
@@ -123,6 +124,9 @@ function built(patch: Record<string, unknown>) {
 }
 const draw = async (patch: Record<string, unknown>) => String((await answer(built(patch).site, { method: "GET", path: "/", query: new URLSearchParams(), body: null, cart: [] })).body)
 {
+  /* Round 72: the merged header has 126 settings and 12 group headings; the builder used to keep the first 120 entries (LIMITS.settingsPerSchema), which cut off Header actions, Country & language and Advanced spacing. */
+  const panel = editorSchemaOf(imported, "theme-header").schema?.fields.map((f) => f.id) ?? []
+  check("the builder's Header panel holds every setting, the last group included", ["reveal", "icon_spacing_mobile", "show_language", "section_margin_bottom_mobile"].every((id) => panel.includes(id)) && panel.length >= ids.length, { panel: panel.length, ids: ids.length })
   const plain = await draw({})
   check("saved settings: no Logo height printed, the width slider's own width", !plain.includes("--hs-logo-height:") && !plain.includes("--hs-logo-grow:") && /--hs-logo-width: \d+px;/.test(plain) && plain.includes("--hs-logo-cap"))
   const tall = await draw({ logo_height: 90, logo_height_mobile: 60 })
