@@ -1,12 +1,3 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "divider_zDJB6F": {
@@ -34,7 +25,7 @@
         "heading_6nj4md": {
           "type": "heading",
           "settings": {
-            "heading": "Oops...That link is broken.",
+            "heading": "This page is not here",
             "font_size": 36,
             "uppercase": false,
             "font_weight": "heading_weight",
@@ -46,7 +37,7 @@
           "settings": {
             "font_size": 15,
             "uppercase": false,
-            "subheading": "Sorry for the inconvenience. Go to our homepage or check out our latest collections.",
+            "subheading": "The link may be old, or the page may have moved.",
             "font_weight": "body_weight",
             "spacing_bottom": 40
           }
@@ -58,7 +49,7 @@
             "spacing_bottom": 0,
             "first_button_link": "/",
             "first_button_type": "primary",
-            "first_button_label": "Back to Homepage"
+            "first_button_label": "Go to the home page"
           }
         }
       },

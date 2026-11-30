@@ -252,6 +252,8 @@ async function main() {
     const all = ["page.size-guide", "page.stores", "page.shipping-returns"].map((f) => read(`templates/${f}.json`)).join("")
     check("the export's About, Contact and FAQ pages are not the base theme's: every template has its own, and his were a supplement store's", !["page.about", "page.contact", "page.faqs"].some((f) => existsSync(join(BASE, `templates/${f}.json`))))
     check("no page of the base theme names the theme vendor's address", !all.includes("materiathemes.com"))
+    const shared = ["404", "cart", "list-collections", "password"].map((f) => read(`templates/${f}.json`)).join("")
+    check("the pages every template shares keep Storelib's words: no placeholder question, no made up countdown, no shop's own collections (the export brought all three back)", !/Question goes here|Answer goes here|countdown_date|Oops|"sweaters"|"handbags"/.test(shared) && read("templates/cart.json").includes("When will my order arrive?"))
     check("Contact bar: an Email item left empty is the store's own address, and off the live page while the store has none", read("sections/contact-bar.liquid").includes("assign cb_value = shop.email") && read("sections/contact-bar.liquid").includes("bs.kind == 'mail' and cb_value == blank and href == blank and request.design_mode != true"))
   }
 
