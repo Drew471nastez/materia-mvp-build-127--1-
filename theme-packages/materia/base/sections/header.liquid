@@ -1677,8 +1677,19 @@
   assign hs_design_vars = '--hs-row2-h: ' | append: hs_row2 | append: 'px;--hs-menu-justify: ' | append: hs_justify | append: ';'
   if section_st.logo_sticky_resize
     assign hs_desk_w = section_st.logo_width_desktop | default: 120 | times: 1.0
-    if hs_lh > 0 and hs_r_d != blank
-      assign hs_desk_w = hs_r_d | times: hs_lh
+    comment
+      Round 72: the scale is of the logo as drawn, which fits its room (Logo height,
+      or Header height less 16px), not of a width setting it never reaches.
+    endcomment
+    if hs_r_d != blank
+      assign hs_room = section_st.header_height | default: 64 | minus: 16
+      if hs_lh > 0
+        assign hs_room = hs_lh
+      endif
+      assign hs_fit_w = hs_r_d | times: hs_room
+      if hs_lh > 0 or hs_fit_w < hs_desk_w
+        assign hs_desk_w = hs_fit_w
+      endif
     endif
     assign hs_sticky_scale = section_st.logo_width_sticky | default: 96 | divided_by: hs_desk_w | at_most: 1 | round: 3
     assign hs_design_vars = hs_design_vars | append: '--hs-logo-sticky-scale: ' | append: hs_sticky_scale | append: ';'
