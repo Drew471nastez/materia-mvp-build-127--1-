@@ -50,11 +50,43 @@ if (zoomObserver) window.addEventListener('scroll', () => {
       reads.push([el, el.getBoundingClientRect()]);
     });
     reads.forEach(([el, rect]) => {
-      const progress = Math.max(0, Math.min(1, (height - rect.top) / (height + rect.height)));
-      el.style.setProperty('--zoom-in-ratio', (1 + 0.2 * progress).toFixed(4));
+      // Settles from 1.08 to 1 as it comes into view (the CSS scroll timeline's range; the owner's r72 export).
+      const progress = Math.max(0, Math.min(1, (height - rect.top) / Math.max(1, (height + rect.height) * 0.45)));
+      el.style.setProperty('--zoom-in-ratio', (1.08 - 0.08 * progress).toFixed(4));
     });
   });
 }, {passive: true});
+
+/* ── How the visitor is moving (the owner's r72 export) ──────────────────
+   Read on scroll (no layout: scrollY only). A jump (an anchor link, the
+   restored position of a reload or of the back button, Home/End) or a fast
+   fling shows what lands on screen at once: no cascade to wait for. Content
+   scrolled back into view from above was skipped over: it shows at once too. */
+let scrollLastY = window.scrollY, scrollLastT = 0, scrollSpeed = 0, scrollJumpAt = -1e9;
+window.addEventListener('scroll', () => {
+  const t = performance.now(), y = window.scrollY, dy = Math.abs(y - scrollLastY);
+  if (dy > window.innerHeight * 1.2) scrollJumpAt = t;
+  const dt = t - scrollLastT;
+  scrollSpeed = dt > 150 ? 0 : scrollSpeed * 0.6 + (dy / Math.max(8, dt)) * 0.4;
+  scrollLastY = y; scrollLastT = t;
+}, {passive: true});
+window.addEventListener('hashchange', () => { scrollJumpAt = performance.now(); });
+// Back-forward cache: the page comes back exactly as it was left. Anything still waiting in view is shown.
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  scrollJumpAt = performance.now();
+  document.querySelectorAll('.scroll-trigger--armed.scroll-trigger--offscreen').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) { revealObserver?.unobserve(el); markDone(el); }
+  });
+});
+function movingFast() {
+  const t = performance.now();
+  if (t - scrollJumpAt < 350) return true;
+  return t - scrollLastT < 120 && scrollSpeed > Math.max(2.4, window.innerHeight / 330);
+}
+// Shared with the picture fade (snippets/smooth-media-load), so a jump shows pictures at once too.
+window.__mtMovingFast = movingFast;
 
 /* ── Parts: what of a section arrives one after another ─────────────────── */
 const PART_SELECTOR = [
@@ -301,8 +333,13 @@ const revealObserver = makeObserver((entries) => {
   // Things of one section that come into view together (a row of cards) play
   // in reading order, a short stagger apart; the order comes from the
   // observer's own boxes. Another section never waits for them.
-  const entering = entries.filter(entry => entry.isIntersecting)
-    .sort((a, b) => (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left));
+  // A jump or a fling, or content coming back from above: shown at once (the owner's r72 export).
+  const fast = movingFast();
+  const entering = entries.filter(entry => {
+    if (!entry.isIntersecting) return false;
+    if (fast || entry.boundingClientRect.top < (entry.rootBounds ? entry.rootBounds.top : 0) - 1) { revealObserver.unobserve(entry.target); markDone(entry.target); return false; }
+    return true;
+  }).sort((a, b) => (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left));
   const now = [];
   const groups = new Map();
   entering.forEach(({target}) => {
@@ -394,7 +431,7 @@ function initializeScrollAnimationTrigger(root = document, editorEvent = false) 
   screen then plays its reveal once, with the new settings, so the change can
   be seen without scrolling away and back. The storefront never sends it.
 */
-const REVEAL_SETTINGS = ['scroll_animation', 'animation_duration', 'animation_delay', 'reveal_stagger', 'zoom_image'];
+const REVEAL_SETTINGS = ['scroll_animation', 'animation_duration', 'animation_delay', 'reveal_stagger', 'reveal_side', 'zoom_image'];
 function replayInView() {
   if (reducedMotion() || !revealObserver) return;
   revealTimingCache = null;

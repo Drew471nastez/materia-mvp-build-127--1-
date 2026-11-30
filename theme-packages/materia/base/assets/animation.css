@@ -105,9 +105,10 @@
       transition: none;
       animation: zoomInOnScroll linear both;
       animation-timeline: view();
+      animation-range: entry 0% cover 45%;
     }
   }
-  @keyframes zoomInOnScroll { from { scale: 1; } to { scale: 1.2; } }
+  @keyframes zoomInOnScroll { from { scale: 1.08; } to { scale: 1; } }
 }
 /* ──────────────────────────────────────────────────────────────────────
    SCROLL REVEAL (round 27): Theme settings > Animations > "When a section
@@ -164,6 +165,10 @@
 .scroll-trigger.blur_up { --reveal-name: revealBlurUp; --reveal-ease: var(--ease-out-expo); --reveal-time: 1.1; }
 .scroll-trigger.blur_in { --reveal-name: revealBlurIn; --reveal-ease: cubic-bezier(0.25, 0.8, 0.25, 1); --reveal-time: 1.1; }
 .scroll-trigger.slide_side { --reveal-name: revealSlideSide; --reveal-ease: var(--ease-out-quint); }
+/* Soft zoom and Spring up (the owner's r72 export): a section's parts settle from a slight scale, or rise
+   with a small overshoot; on the same fine line as the other types (round 68). */
+.scroll-trigger.soft_zoom { --reveal-name: revealZoom; --reveal-ease: var(--ease-out-expo); --reveal-part: revealPartZoom; --reveal-time: 1.2; }
+.scroll-trigger.spring_up { --reveal-name: revealSlideUp; --reveal-ease: cubic-bezier(0.33, 1, 0.68, 1); --reveal-part: revealPartSpring; }
 /* Fade in from the left / right (round 70): a section's parts come 12px from that side; cards rise as every card does. */
 .scroll-trigger.fade_left { --reveal-name: revealSlideSide; --reveal-ease: var(--ease-out-quint); --reveal-dir: 1; --reveal-part: revealPartSide; }
 .scroll-trigger.fade_right { --reveal-name: revealSlideSide; --reveal-ease: var(--ease-out-quint); --reveal-dir: -1; --reveal-part: revealPartSide; }
@@ -205,14 +210,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Waiting below the screen: the first frame of its own animation, so the start is seamless. */
-  .scroll-trigger.scroll-trigger--armed.scroll-trigger--offscreen:is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .mask_reveal, .stagger_up, .split_text, .editorial):not(.reveal-parts) {
+  .scroll-trigger.scroll-trigger--armed.scroll-trigger--offscreen:is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .mask_reveal, .stagger_up, .split_text, .editorial, .soft_zoom, .spring_up):not(.reveal-parts) {
     animation-name: var(--reveal-name);
     animation-duration: 1s;
     animation-fill-mode: both;
     animation-play-state: paused;
     animation-delay: 0s;
   }
-  .scroll-trigger.scroll-trigger--armed:not(.scroll-trigger--offscreen):is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .mask_reveal, .stagger_up, .split_text, .editorial):not(.reveal-parts) {
+  .scroll-trigger.scroll-trigger--armed:not(.scroll-trigger--offscreen):is(.fade_in, .fade_up, .slide_in, .zoom_in, .subtle_rise, .cinematic, .blur_up, .blur_in, .slide_side, .fade_left, .fade_right, .mask_reveal, .stagger_up, .split_text, .editorial, .soft_zoom, .spring_up):not(.reveal-parts) {
     animation-name: var(--reveal-name);
     animation-duration: calc(var(--animation-duration, 700ms) * var(--reveal-time));
     animation-timing-function: var(--reveal-ease);
@@ -360,6 +365,15 @@
 }
 @keyframes revealPartSide {
   from { opacity: var(--reveal-from-opacity, 0.2); transform: translate3d(calc(-12px * var(--reveal-dir, 1)), 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes revealPartZoom {
+  from { opacity: var(--reveal-from-opacity, 0.2); transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes revealPartSpring {
+  from { opacity: var(--reveal-from-opacity, 0.2); transform: translate3d(0, 12px, 0); }
+  62% { transform: translate3d(0, -2px, 0); }
   to { opacity: 1; transform: none; }
 }
 @keyframes revealPartUp {

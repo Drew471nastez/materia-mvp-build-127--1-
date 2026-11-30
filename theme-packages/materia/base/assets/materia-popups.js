@@ -158,6 +158,14 @@
     return v > 0.02 && v <= 1 ? v : 1;
   }
   function canAnimate(el) { return !!(el && typeof el.animate === 'function') && !reduced(); }
+  // The shade's own resting opacity (each section dims the page by its own setting, e.g. 0.6 over solid black).
+  // The shade fades between 0 and that value: fading it to or from 1 turned the page fully black for an
+  // instant on close (and briefly on open) before it settled. Read while the section's transitions are held
+  // ([data-mp-motion]) and after settle(), so it is the section's value, not a frame of an earlier fade.
+  function shadeRest(el) {
+    var v = parseFloat(getComputedStyle(el).opacity);
+    return isNaN(v) ? 1 : Math.max(0, Math.min(1, v));
+  }
   function settle(entry) {
     var m = entry.motion;
     if (!m) return;
@@ -253,6 +261,14 @@
   // (takeOver) and the new card comes in. One reopened while it was still
   // closing starts from what it had kept, and one closed while it was still
   // opening fades out from what it had reached, never from full.
+  // A section can hand the manager its own moving part (entry.slide() -> { el, off }), e.g. a side drawer:
+  // then that element slides in from its off-screen spot as one piece (no fade or scale on the content), in step with
+  // the shade, and slides back out on close.
+  var SLIDE_IN_MS = 440, SLIDE_OUT_MS = 300, EASE_SLIDE = 'cubic-bezier(.22,1,.36,1)', EASE_SLIDE_OUT = 'cubic-bezier(.55,0,.75,.06)';
+  function slidePart(entry) {
+    if (typeof entry.slide !== 'function') return null;
+    try { var s = entry.slide(); return s && s.el && typeof s.el.animate === 'function' && s.off ? s : null; } catch (e) { return null; }
+  }
   function moveIn(entry, from) {
     from = from || {};
     settle(entry);
@@ -260,6 +276,25 @@
     if (!canAnimate(p.card)) return;
     var root = entry.root;
     root.setAttribute('data-mp-motion', 'in');
+    var sp = slidePart(entry);
+    if (sp) {
+      var so = { duration: SLIDE_IN_MS, easing: EASE_SLIDE, fill: 'both' };
+      var sAnims = [sp.el.animate([{ transform: sp.off }, { transform: 'translate3d(0,0,0)' }], so)];
+      if (p.shade) sAnims.push(p.shade.animate([{ opacity: 0 }, { opacity: shadeRest(p.shade) }], { duration: SLIDE_IN_MS, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }));
+      sAnims.forEach(function (a) { a.pause(); });
+      var sEls = [sp.el].concat(p.shade ? [p.shade] : []);
+      var sm = entry.motion = { anims: sAnims, els: sEls, shadeAnim: null, after: [] };
+      decodeIn(sp.el, 250).then(function () {
+        if (entry.motion !== sm) return;
+        requestAnimationFrame(function () {
+          if (entry.motion !== sm) return;
+          sEls.forEach(function (el) { el.style.willChange = 'transform, opacity'; });
+          sAnims.forEach(function (a) { a.play(); });
+          sAnims[0].finished.then(function () { if (entry.motion === sm) settle(entry); }, function () {});
+        });
+      });
+      return;
+    }
     var r = p.card.getBoundingClientRect();
     var sheet = window.innerWidth <= 640 && r.height > 0 && window.innerHeight - r.bottom < 4;
     var start = sheet ? 'translate3d(0,100%,0)' : 'translate3d(0,16px,0) scale(.98)';
@@ -350,6 +385,17 @@
     if (!canAnimate(p.card)) { done(); return; }
     var root = entry.root;
     root.setAttribute('data-mp-motion', 'out');
+    var sp = slidePart(entry);
+    if (sp) {
+      var so = { duration: SLIDE_OUT_MS, easing: EASE_SLIDE_OUT, fill: 'forwards' };
+      var sEls = [sp.el].concat(p.shade ? [p.shade] : []);
+      sEls.forEach(function (el) { el.style.willChange = 'transform, opacity'; });
+      var sAnims = [sp.el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: sp.off }], so)];
+      if (p.shade) sAnims.push(p.shade.animate([{ opacity: shadeRest(p.shade) }, { opacity: 0 }], { duration: SLIDE_OUT_MS, easing: 'ease-in', fill: 'forwards' }));
+      var sMotion = entry.motion = { anims: sAnims, els: sEls, finish: null, shadeAnim: null, after: [] };
+      leaving = entry;
+      return finishOut(entry, sAnims, sEls, sMotion, done);
+    }
     var r = p.card.getBoundingClientRect();
     var sheet = window.innerWidth <= 640 && r.height > 0 && window.innerHeight - r.bottom < 4;
     var to = sheet ? 'translate3d(0,100%,0)' : 'translate3d(0,16px,0) scale(.98)';
@@ -384,6 +430,10 @@
       m.release = function () { m.release = null; clearTimeout(m.wait); anims.forEach(function (a) { try { a.play(); } catch (e) {} }); };
       m.wait = setTimeout(function () { if (m.release) m.release(); }, 400);
     }
+    finishOut(entry, anims, els, m, done);
+  }
+  function finishOut(entry, anims, els, m, done) {
+    var root = entry.root;
     var finished = false;
     var close = function () {
       done();
@@ -631,6 +681,9 @@
     };
     document.addEventListener('click', entry.onOpener);
 
+    // The theme editor's "Add section" preview (html.mt-preview, from request.visual_preview_mode):
+    // nobody can select or trigger the popup there, so it is drawn open.
+    if (document.documentElement.classList.contains('mt-preview')) { design = true; entry.preview = true; }
     if (design) {
       if (wasSelected || wasOpen) { entry.selected = !!wasSelected; show(entry, { force: true, instant: true, preview: true }); }
       else if (entry.preview) show(entry, { force: true, instant: true, preview: true });
@@ -742,7 +795,7 @@
 
   // ---- what sits at the bottom of the screen ----------------------------
   // The mobile navigation bar and an open cookie banner take the bottom of
-  // the screen; --materia-bottom-inset on <html> says how much, so floating
+  // the screen; --materia-bottom-inset (on the floating elements) says how much, so floating
   // buttons and notifications sit above them instead of over them.
   var insetFrame = 0;
   function bottomInset() {
@@ -766,24 +819,34 @@
     }
     return Math.round(inset);
   }
-  // Every rule reads it as var(--materia-bottom-inset, 0px), so while nothing
-  // sits at the bottom it stays unset: writing 0px on <html> re-styled the
-  // whole page during load. The event still fires once for it.
-  var insetSaid = null;
+  // The value is written only on the few elements that read it (floating
+  // buttons and notifications), never on <html>: a custom property changed on
+  // <html> re-styles every element of the page (100-300ms on a phone while
+  // the page loads, forced at once by the listeners of the event below).
+  // While nothing sits at the bottom it stays unset (the rules fall back to 0px).
+  var INSET_USERS = 'back-to-top, .buttontoppro, [class*="bls-fake-order-section-"], .pbs';
+  var insetSaid = null, insetValue = '';
+  function applyInset() {
+    var users = document.querySelectorAll(INSET_USERS);
+    for (var i = 0; i < users.length; i++) {
+      var st = users[i].style;
+      if (st.getPropertyValue('--materia-bottom-inset') === insetValue) continue;
+      if (insetValue) st.setProperty('--materia-bottom-inset', insetValue);
+      else st.removeProperty('--materia-bottom-inset');
+    }
+  }
   function measureInset() {
     insetFrame = 0;
     var v = bottomInset() + 'px';
-    var style = document.documentElement.style;
-    var now = style.getPropertyValue('--materia-bottom-inset');
-    if (now === v) return;
-    if (now === '' && v === '0px') {
-      if (insetSaid === v) return;
-    } else {
-      style.setProperty('--materia-bottom-inset', v);
-    }
+    if (v === insetSaid) return;
+    insetValue = v === '0px' ? '' : v;
+    applyInset();
     insetSaid = v;
     emit('materia:bottom-inset', { inset: parseInt(v, 10) });
   }
+  // A re-drawn section (theme editor) gets the current value back.
+  document.addEventListener('shopify:section:load', applyInset);
+  document.addEventListener('storelib:section-load', applyInset);
   function queueInset() { if (!insetFrame) insetFrame = requestAnimationFrame(measureInset); }
   window.addEventListener('resize', queueInset, { passive: true });
   // A scroll only matters once it has settled: the sticky Add to cart says
