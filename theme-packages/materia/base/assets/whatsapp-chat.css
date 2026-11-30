@@ -174,9 +174,10 @@
 }
 /* The (1,x,x) :is(.wac,#_) weight keeps theme-wide link and button hovers from repainting the button. */
 :is(.wac,#_) {
-  --wac-start-bg: var(--wac-green);
+  /* Round 72: white words on WhatsApp's light green read at 1.98:1; its deeper teal green reads at 4.1:1. */
+  --wac-start-bg: #128c7e;
   --wac-start-fg: #fff;
-  --wac-start-bg-h: #1ebe5b;
+  --wac-start-bg-h: #0f7a6e;
   --wac-start-fg-h: var(--wac-start-fg);
 }
 :is(.wac,#_)[data-style='scheme'], :is(.wac,#_)[data-style='dark'] { --wac-start-bg: var(--wac-bg); --wac-start-fg: var(--wac-fg); --wac-start-bg-h: color-mix(in srgb, var(--wac-bg) 88%, #fff); }

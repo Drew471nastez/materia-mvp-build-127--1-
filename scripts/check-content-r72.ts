@@ -16,10 +16,17 @@
  * templates the export added (page.size-guide, page.stores,
  * page.shipping-returns) are drawn whole, live and in the canvas.
  *
+ * SERVED=1 also answers, on a local port as the website does, every
+ * alternate template the export added (product.<name> and collection.<name>
+ * through ?view=<name>, the only way Storelib reaches one today), the footer
+ * pages, the wishlist and the blog, and counts the status and the errors.
+ *
  * Exits 1 when anything has a Liquid error.
  */
 import { readFileSync, writeFileSync } from "node:fs"
-import { importTemplate } from "./theme-templates/site"
+import { importTemplate, serve, siteFor } from "./theme-templates/site"
+import { SAMPLE_SHOPS } from "./theme-templates/shops"
+import { join } from "node:path"
 import { drawPage, themeOfInstall, type StoredSection } from "../lib/storelib-theme/compat/page"
 import { assetAddresses, templateOfPage } from "../lib/storelib-theme/compat/install"
 import type { CompatPage, CompatTheme } from "../lib/storelib-theme/compat/theme"
@@ -69,6 +76,7 @@ function printedErrors(html: string): string[] {
 
 type Row = { template: string; type: string; preset: number; mode: "live" | "canvas"; errors: string[]; bytes: number }
 const rows: Row[] = []
+const served: { template: string; path: string; status: number; errors: string[]; bytes: number; view: boolean }[] = []
 const pageRows: { template: string; page: string; mode: string; errors: string[]; sections: number; bytes: number }[] = []
 
 async function main() {
@@ -100,6 +108,40 @@ async function main() {
         }
       }
     }
+    if (process.env.SERVED === "1") {
+      const shop = SAMPLE_SHOPS[id] ?? { name: "My store", products: [] }
+      const built = siteFor(t, { name: shop.name, products: shop.products })
+      const { base, server } = await serve(built, join("scripts", "theme-templates", "products", id))
+      const first = (built.site.products[0] as unknown as { settings?: { slug?: string } } | undefined)?.settings?.slug ?? "sample"
+      const alternates = Object.keys(t.files)
+        .map((f) => f.match(/^(?:shopify\/)?templates\/(product|collection)\.([a-z0-9_-]+)\.json$/))
+        .filter((m): m is RegExpMatchArray => !!m)
+      const paths = [
+        ...alternates.map((m) => (m[1] === "product" ? `/products/${first}?view=${m[2]}` : `/collections/all?view=${m[2]}`)),
+        ...PAGES.map((k) => `/pages/${k}`),
+        "/pages/wishlist",
+        "/blogs/news",
+      ]
+      for (const path of paths) {
+        try {
+          const r = await fetch(base + path)
+          const html = await r.text()
+          /* Whether the alternate's own sections were drawn: its first section's type is on the page. */
+          const m = path.match(/view=([a-z0-9_-]+)/)
+          let view = true
+          if (m) {
+            const kind = path.startsWith("/products") ? "product" : "collection"
+            const own = t.files[`shopify/templates/${kind}.${m[1]}.json`] ?? t.files[`templates/${kind}.${m[1]}.json`] ?? ""
+            const firstType = own.match(/"type"\s*:\s*"([^"]+)"/)?.[1]
+            view = !!firstType && html.includes(`section-${firstType}`) || html.includes(`data-section-type="${firstType}"`) || html.includes(firstType ?? "\u0000")
+          }
+          served.push({ template: id, path, status: r.status, errors: printedErrors(html), bytes: html.length, view })
+        } catch (e) {
+          served.push({ template: id, path, status: 0, errors: [(e as Error).message], bytes: 0, view: false })
+        }
+      }
+      server.close()
+    }
     for (const key of PAGES) {
       const page = t.theme.pages.find((p) => p.page_key === key)
       for (const mode of ["live", "canvas"] as const) {
@@ -130,11 +172,13 @@ async function main() {
     failing: failing.map((r) => `${r.template} ${r.type}#${r.preset} ${r.mode}: ${r.errors.slice(0, 2).join(" | ").slice(0, 300)}`),
     pages: pageRows.map((r) => `${r.template} ${r.page} ${r.mode}: ${r.sections} sections, ${r.bytes} bytes, ${r.errors.length} errors`),
     failingPages: failingPages.map((r) => `${r.template} ${r.page} ${r.mode}: ${r.errors.slice(0, 2).join(" | ").slice(0, 300)}`),
+    served: served.map((r) => `${r.template} ${r.path}: ${r.status}, ${r.bytes} bytes, ${r.errors.length} errors${r.view ? "" : ", alternate not drawn"}`),
+    failingServed: served.filter((r) => r.status !== 200 || r.errors.length).map((r) => `${r.template} ${r.path}: ${r.status} ${r.errors.slice(0, 2).join(" | ").slice(0, 300)}`),
     empty: rows.filter((r) => !r.errors.length && r.bytes < 200).map((r) => `${r.template} ${r.type}#${r.preset} ${r.mode}: ${r.bytes} bytes`),
   }
   if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify({ summary, rows, pageRows }, null, 2))
   console.log(JSON.stringify(summary, null, 2))
-  process.exit(failing.length || failingPages.length ? 1 : 0)
+  process.exit(failing.length || failingPages.length || served.some((r) => r.status !== 200 || r.errors.length) ? 1 : 0)
 }
 main().catch((e) => {
   console.error(e)

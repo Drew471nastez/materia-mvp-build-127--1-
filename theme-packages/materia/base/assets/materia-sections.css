@@ -204,6 +204,8 @@ a.ms-contact__item[href]:hover { opacity: .7; }
 .ms-cf__banner > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.22, 1, .36, 1); }
 .ms-cf__banner:hover > img { transform: scale(1.04); }
 .ms-cf__banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / calc(var(--cf-overlay, .45) * 1.4)), rgb(0 0 0 / var(--cf-overlay, .45)) 45%, transparent 85%); opacity: var(--cf-shade, 1); }
+/* Round 72: no picture yet, so the light placeholder is under white words: the shade reads them at 4.5:1 or more. */
+.ms-cf__banner:not(:has(> img)) { --cf-overlay: .5; }
 .ms-cf__banner-text { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px; }
 .ms-cf__banner-title { display: block; margin: 0; color: inherit; font-size: 26px; line-height: 1.15; }
 .ms-cf__banner-sub { margin: 0; font-size: 15px; opacity: .9; }
@@ -224,6 +226,8 @@ a.ms-contact__item[href]:hover { opacity: .7; }
 a.ms-tile[href]:hover > img { transform: scale(1.04); }
 .ms-tile::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(0 0 0 / var(--pt-overlay, .25)); }
 .ms-tile[data-tone='dark']::after { background: rgb(255 255 255 / var(--pt-overlay, .25)); }
+/* Round 72: no picture yet, so the light placeholder is under white words: a shade deep enough to read them (was about 2:1). */
+.ms-tile:not([data-tone='dark']):not(:has(> img))::after { background: rgb(0 0 0 / max(var(--pt-overlay, .25), .55)); }
 .ms-tile[data-tone='dark'] { --pt-text: #111; }
 .ms-tile__body { display: flex; flex-direction: column; align-items: var(--pt-x, flex-start); gap: 8px; padding: 20px; max-width: 100%; }
 .ms-tile__label { display: inline-block; padding: 4px 10px; border-radius: 99px; background: var(--pt-text, #fff); color: var(--pt-label, #111); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
