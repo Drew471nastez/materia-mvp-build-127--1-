@@ -650,7 +650,7 @@ class CartNotification extends HTMLElement {
           target.removeAttribute("aria-busy");
         });
     }
-    // The shipping estimate is answered by cart-drawer.js (Shopify's own rates).
+    // The shipping estimate is answered by cart-drawer.js (the platform's own rates).
   }
 
   addGiftwrapClick(event) {
@@ -1062,7 +1062,7 @@ class CartNotification extends HTMLElement {
   updateMessageErrors(line, message, target) {
     /* `target` is the qty input that triggered the change. When the
        caller is MiniCartRemoveButton (trash icon) there's no qty input
-       — target is undefined. Guard so an error response from Shopify
+       so target is undefined. Guard so an error response from the platform
        (e.g. "no valid id or line parameter" after a stale line key)
        doesn't blow up the whole drawer flow. */
     if (target && target.dataset) {

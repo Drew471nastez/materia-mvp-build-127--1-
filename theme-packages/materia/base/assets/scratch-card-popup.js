@@ -197,7 +197,7 @@
       });
 
       // Back from the customer form: open on the code (sent) or on the form with its error.
-      // The form's #id brings the shopper back to it; if that is lost (Shopify's challenge page,
+      // The form's #id brings the shopper back to it; if that is lost (the platform's challenge page,
       // another redirect), the note left at submit plus ?customer_posted=true still counts.
       var back = form && !design && P.posted ? P.posted(form) : '';
       if (!back && form && !design && P.store.get(PENDING + id, true)) {

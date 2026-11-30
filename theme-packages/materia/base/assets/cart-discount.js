@@ -220,9 +220,9 @@ class MinicartDiscount extends HTMLElement {
           String(discount.code || "").toLowerCase() === wanted
       );
       if (!applied || applied.applicable === false) {
-        // Shopify keeps a code it cannot apply to this cart yet (a free
+        // The platform keeps a code it cannot apply to this cart yet (a free
         // shipping code, a minimum not reached yet): it is shown on the cart,
-        // can be removed, and Shopify applies it at checkout if it qualifies.
+        // can be removed, and the platform applies it at checkout if it qualifies.
         discountCode.value = "";
         this.#updateCartUI(data);
         this.#handleDiscountError();
@@ -395,7 +395,7 @@ class MinicartDiscount extends HTMLElement {
 }
 
 /* Code labels (drawer and cart page) drawn from the cart's own list of codes,
-   so they always match what Shopify holds: applied, or kept for checkout. */
+   so they always match what the platform holds: applied, or kept for checkout. */
 window.materiaSyncDiscountPills = function (codes) {
   if (!Array.isArray(codes)) return;
   const strings = window.cartStrings || {};

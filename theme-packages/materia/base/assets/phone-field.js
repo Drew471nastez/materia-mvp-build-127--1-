@@ -1,5 +1,5 @@
 /* Materia Themes. Phone field with country code (snippets/cpnb-phone-field): joins the code and the number
-   into the contact[phone] field Shopify saves, and sends nothing when the number is empty. Moved out of the snippet;
+   into the contact[phone] field the platform saves, and sends nothing when the number is empty. Moved out of the snippet;
    wires every field once, also fields drawn again by the editor. */
 (function () {
   function wire(scope) {
@@ -13,7 +13,7 @@
       function update() {
         var localValue = (local.value || '').replace(/\D+/g, '').replace(/^0+/, '');
         if (localValue.length === 0) {
-          // An empty phone isn't sent: without a name Shopify ignores the field.
+          // An empty phone isn't sent: without a name the platform ignores the field.
           combined.removeAttribute('name');
           combined.value = '';
         } else {

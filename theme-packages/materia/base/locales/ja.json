@@ -2,7 +2,7 @@
  * ------------------------------------------------------------
  * IMPORTANT: The contents of this file are auto-generated.
  *
- * This file may be updated by the Shopify admin language editor
+ * This file may be updated by the store's language editor
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
@@ -60,7 +60,6 @@
     "split_right_image": "分割画像（右）",
     "image_over_text": "テキスト上の画像",
     "scrolling_image": "スクロール画像",
-    "shopify": "Shopify",
     "video_thumbnail": "動画のサムネイル",
     "play_video": "動画を再生",
     "product_benefits_placeholder": "商品のメリットのプレースホルダー",

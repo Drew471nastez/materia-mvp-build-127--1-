@@ -612,7 +612,7 @@ class CartEstimate extends HTMLElement {
         const row = document.createElement('p'), name = document.createElement('span'), price = document.createElement('span');
         row.className = 'cart-shipping-rate';
         name.textContent = String(rate.name || '');
-        // Shopify gives the rate in units ("8.00"); formatMoney takes cents.
+        // The platform gives the rate in units ("8.00"); formatMoney takes cents.
         price.innerHTML = Shopify.formatMoney(Math.round(Number(rate.price) * 100), window.cartStrings?.money_format);
         row.append(name,price); message.appendChild(row);
         const days = Array.isArray(rate.delivery_days) ? rate.delivery_days : [];
@@ -862,7 +862,7 @@ class CartDiscount extends HTMLElement {
           String(discount.code || "").toLowerCase() === wanted
       );
       if (!applied || applied.applicable === false) {
-        // Kept by Shopify for checkout (free shipping code, minimum not met
+        // Kept by the platform for checkout (free shipping code, minimum not met
         // yet): show it on the cart, removable, with the reason.
         discountCode.value = "";
         this.#updateCartUI(data);

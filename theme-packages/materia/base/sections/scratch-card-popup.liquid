@@ -2,7 +2,7 @@
   Materia Themes. Scratch card popup (overlay group). The shopper scratches a textured card
   (finger or mouse) to reveal a prize; past the reveal threshold the card clears itself and the
   popup asks for an email (or shows the code at once, see "Show the code"). The email goes to
-  Shopify's customer form with the newsletter tag; after it is sent the page reloads with the
+  the platform's customer form with the newsletter tag; after it is sent the page reloads with the
   popup open on the code, a copy button and "Apply and shop" (/discount/CODE?redirect=...).
   Looks: the colour scheme (on the card only: the wrapper must stay see-through so the page
   shows under the shade), theme fonts, heading scale, buttons, fields and corner radius; the
@@ -145,7 +145,7 @@
             <a class="btn btn-primary scp__apply" data-theme-button="primary" href="{{ routes.root_url | append: '/' | replace: '//', '/' }}discount/{{ code | url_encode }}?redirect={{ apply_to }}">{{ st.apply_label | escape }}</a>
           {%- endif -%}
         {%- elsif request.design_mode -%}
-          <p class="scp__note">Add a discount code in the section settings (create it first in Shopify admin › Discounts).</p>
+          <p class="scp__note">Add a discount code in the section settings (create it first under Discounts in the store admin).</p>
         {%- endif -%}
       </div>
     </div>
@@ -166,7 +166,7 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "Create the discount in Shopify admin > Discounts. Link to #scratch to open it."
+      "content": "Create the discount under Discounts in the store admin. Link to #scratch to open it."
     },
     {
       "type": "header",
@@ -264,7 +264,7 @@
           "label": "In the popup, right after scratching (no email)"
         }
       ],
-      "info": "Shopify can email it via Marketing > Automations."
+      "info": "The store can email it from Marketing > Automations."
     },
     {
       "type": "text",

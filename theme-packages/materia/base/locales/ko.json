@@ -2,7 +2,7 @@
  * ------------------------------------------------------------
  * IMPORTANT: The contents of this file are auto-generated.
  *
- * This file may be updated by the Shopify admin language editor
+ * This file may be updated by the store's language editor
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
@@ -60,7 +60,6 @@
     "split_right_image": "분할 오른쪽 이미지",
     "image_over_text": "텍스트 위 이미지",
     "scrolling_image": "스크롤 이미지",
-    "shopify": "Shopify",
     "video_thumbnail": "동영상 썸네일",
     "play_video": "동영상 재생",
     "product_benefits_placeholder": "제품 혜택 자리표시자",

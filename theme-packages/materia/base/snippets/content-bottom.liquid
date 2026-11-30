@@ -262,7 +262,7 @@ if(v&&typeof v.accepted==='boolean'&&+v.expires>Date.now())load(u);else(load.now
 <link rel="stylesheet" href="{{ 'materia-forms.css' | asset_url }}" media="print" onload="this.media='all'"><noscript>{{ 'materia-forms.css' | asset_url | stylesheet_tag }}</noscript>
 {%- comment -%} Sending forms needs this only once the shopper reaches a form: queued for the
   first tap, key or focus, or idle (layout/theme mtLazy). A submit before it has run is held
-  by snippets/section-link-capture and given again once it has. A page Shopify drew after a
+  by snippets/section-link-capture and given again once it has. A page the platform drew after a
   post (its toast) and the builder load it at once. {%- endcomment -%}
 {%- if request.design_mode -%}
 <script src="{{ 'materia-forms.js' | asset_url }}" defer="defer"></script>

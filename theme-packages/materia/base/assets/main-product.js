@@ -448,8 +448,8 @@ customElements.define("sold-product", SoldProduct);
   }, 200);
 })();
 
-/* Replace Shopify's locale-driven "Buy it now" label on the dynamic checkout
-   button with a shorter "Buy Now". Re-runs whenever Shopify lazily renders
+/* Replace the platform's locale-driven "Buy it now" label on the dynamic checkout
+   button with a shorter "Buy Now". Re-runs whenever the platform lazily renders
    or re-renders the payment button (variant change, drawer reopen, etc.). */
 (function renameBuyNow() {
   const TARGET = "Buy Now";
@@ -480,7 +480,7 @@ customElements.define("sold-product", SoldProduct);
   } else {
     run();
   }
-  // Re-apply on DOM mutations (Shopify often renders the button asynchronously).
+  // Re-apply on DOM mutations (the platform often renders the button asynchronously).
   if ("MutationObserver" in window) {
     const mo = new MutationObserver((muts) => {
       for (const m of muts) {
@@ -491,7 +491,7 @@ customElements.define("sold-product", SoldProduct);
     });
     mo.observe(document.documentElement, { subtree: true, childList: true });
   }
-  // Last-resort polling for ~3s after load to catch slow Shopify hydration.
+  // Last-resort polling for ~3s after load to catch a slow render of the button.
   let count = 0;
   const interval = setInterval(() => {
     run();
@@ -1333,7 +1333,7 @@ class ProductBoughtTogether extends HTMLElement {
         let data = null;
         try { data = JSON.parse(text); } catch (_) {}
         if (!response.ok || !data || (data.status && Number(data.status) >= 400)) {
-          // Shopify's own reason (such as "All 2 … are in your cart."), else a friendly line.
+          // The platform's own reason (such as "All 2 … are in your cart."), else a friendly line.
           throw new Error(
             response.status === 429 || response.status >= 500 || !data
               ? "Too many requests right now. Please try again in a moment."

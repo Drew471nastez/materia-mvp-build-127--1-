@@ -1016,7 +1016,7 @@ variant-radios-detail fieldset:last-of-type {
    "7% mix depth" treatment so the pill always reads against the
    surrounding scheme background regardless of light/dark.
 
-   IMPORTANT: We DON'T use `body.template-product` — Shopify's body
+   IMPORTANT: We DON'T use `body.template-product`: the platform's body
    class for product pages is just `product` (set from
    `request.page_type`), not `template-product`. The previous
    selector was a no-op. We now scope by `.sec__featured-product`

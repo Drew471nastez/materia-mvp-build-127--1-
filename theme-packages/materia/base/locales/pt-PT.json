@@ -2,7 +2,7 @@
  * ------------------------------------------------------------
  * IMPORTANT: The contents of this file are auto-generated.
  *
- * This file may be updated by the Shopify admin language editor
+ * This file may be updated by the store's language editor
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
@@ -60,7 +60,6 @@
     "split_right_image": "Imagem dividida à direita",
     "image_over_text": "Imagem sobre o texto",
     "scrolling_image": "Imagem em deslocamento",
-    "shopify": "Shopify",
     "video_thumbnail": "Miniatura do vídeo",
     "play_video": "Reproduzir vídeo",
     "product_benefits_placeholder": "Benefícios do produto de exemplo",

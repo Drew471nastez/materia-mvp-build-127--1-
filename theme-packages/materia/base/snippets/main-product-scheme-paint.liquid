@@ -2,7 +2,7 @@
   Hard-paint snippet for the product info section. Resolves the section's
   active scheme to actual hex values and pins the lightbox + sticky add-to-cart
   bar to those colours. Lives in a snippet (not inline in main-product.liquid)
-  so the section file stays under Shopify's 256 KB template-content cap.
+  so the section file stays under the platform's 256 KB template-content cap.
 
   Inputs:
     pinfo_bg, pinfo_text, pinfo_heading, pinfo_btn_primary_color,
@@ -105,7 +105,7 @@
      quantity pill: scheme background + 8 % text tint, scheme-text glyphs
      and number. After `<sticky-add-cart>` portals to <body>, we scope
      via `[data-section-id]` (the ancestor `#MainProduct-…` no longer
-     applies). The selector union covers every form Shopify renders the
+     applies). The selector union covers every form the platform renders the
      pill in (.quantity, quantity-input.quantity, .grey-bg variants…). */
   sticky-add-cart[data-section-id="{{ section_id }}"] :is(.quantity, quantity-input.quantity, .quantity.grey-bg, .product-form__quantity .quantity, .product-form__quantity quantity-input.quantity, .product-detail__buy-buttons .quantity, .product-detail__buy-buttons quantity-input.quantity) {
     background-color: color-mix(in srgb, {{ pinfo_bg }} 92%, {{ pinfo_text }} 8%) !important;

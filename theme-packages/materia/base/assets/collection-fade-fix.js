@@ -45,7 +45,7 @@
     });
   }
 
-  // Fire ONLY on Shopify editor section reload event. Added once per section: the editor runs this
+  // Fire ONLY on the theme editor section reload event. Added once per section: the editor runs this
   // script again on every redraw, and each run used to add one more page-wide listener.
   var RL = window.__mtSectionReload = window.__mtSectionReload || {};
   if (!RL['grid:' + SID]) {

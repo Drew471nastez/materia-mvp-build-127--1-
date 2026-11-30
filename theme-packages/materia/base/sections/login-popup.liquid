@@ -15,7 +15,7 @@
 {%- comment -%}
   The header's account icon opens this in a modal when the header asks for
   it (assets/theme.js asks for ?section_id=login-popup and shows #login-popup).
-  Three Shopify forms (classic customer accounts): customer_login (email and
+  Three platform forms (classic customer accounts): customer_login (email and
   password), create_customer for a new account and recover_customer_password
   behind "Forgot your password?". theme.js switches the tabs with
   data-login-show / data-login-hidden and puts the tab's name in the heading.
@@ -33,7 +33,7 @@
           <label for="PopupEmail-{{ sid }}" data-ap-text="email_label">{{ st.email_label | escape }}</label>
           <input id="PopupEmail-{{ sid }}" type="email" name="customer[email]" autocomplete="email" autocapitalize="off" spellcheck="false" required aria-required="true" placeholder="{{ st.email_placeholder | escape }}" data-ap-attr-placeholder="email_placeholder">
         </div>
-        {%- comment -%} Shopify classic customer accounts sign in with a password. {%- endcomment -%}
+        {%- comment -%} Classic customer accounts sign in with a password. {%- endcomment -%}
         <div class="ap__field">
           <label for="PopupPassword-{{ sid }}">{{ 'customer.login_page.password' | t }}</label>
           <input id="PopupPassword-{{ sid }}" type="password" name="customer[password]" autocomplete="current-password" required aria-required="true">

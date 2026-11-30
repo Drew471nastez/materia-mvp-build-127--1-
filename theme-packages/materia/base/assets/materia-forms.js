@@ -21,11 +21,11 @@
    its [data-nl-msg="done"|"error"] get the form's words, and done is cleared
    after data-success-ms so the button reads its label again. An address it
    cannot take sets aria-invalid on the field, which shows its [data-nl-hint].
-   On Shopify there is no platform script that sends these forms, so this
-   file does: every form goes to Shopify's /contact endpoint (form_type
+   On the platform there is no platform script that sends these forms, so this
+   file does: every form goes to the platform's /contact endpoint (form_type
    customer with the tag newsletter for sign-ups, contact for messages), as
-   AJAX, and the answer is read from where Shopify sends the browser
-   (customer_posted / contact_posted). A form Shopify asks to verify (its
+   AJAX, and the answer is read from where the platform sends the browser
+   (customer_posted / contact_posted). A form the platform asks to verify (its
    /challenge page) is sent the ordinary way so the visitor can finish it.
    Editor inline forms send real requests unless preview-only is selected; it redraws field colours live when
    Theme settings > Forms and fields change (snippets/field-colors does the
@@ -160,8 +160,8 @@
   const remember = key => { try { const v = seen().filter(x => x !== key); v.push(key); localStorage.setItem(SEEN, JSON.stringify(v.slice(-20))); } catch (_) {} };
   const emailOf = form => (form && form.querySelector('input[type="email"]')?.value || '').trim();
 
-  /* Shopify transport. Plain sign-up forms name their fields email / phone;
-     Shopify wants contact[email] etc. and a form_type. */
+  /* Platform transport. Plain sign-up forms name their fields email / phone;
+     the platform wants contact[email] etc. and a form_type. */
   const IS_SHOPIFY = Boolean(window.Shopify && window.Shopify.shop);
   const shopifyType = form => {
     const own = form.querySelector('input[name="form_type"]')?.value;
@@ -201,9 +201,9 @@
     }
     return body;
   };
-  /* Sends a form the ordinary way (full page): used when Shopify asks the
+  /* Sends a form the ordinary way (full page): used when the platform asks the
      visitor to prove they are not a bot. A plain form gets a copy that
-     carries Shopify's field names. */
+     carries the platform's field names. */
   const shopifyNative = form => {
     const action = shopifyAction(form);
     if (form.querySelector('input[name="form_type"]')) { try { HTMLFormElement.prototype.submit.call(form); return; } catch (_) {} }
@@ -223,14 +223,14 @@
     try { final = new URL(response.url || location.href, location.href); } catch (_) { final = new URL(location.href); }
     if (/\/challenge\/?$/.test(final.pathname)) return { ok: false, challenge: true };
     /* A bot check in front of the store (403/429, or Cloudflare's cf-mitigated) answered instead of
-       Shopify: the ordinary submit lets the browser show it and finish the sign-up. */
+       the platform: the ordinary submit lets the browser show it and finish the sign-up. */
     if (response.status === 403 || response.status === 429 || response.headers.get('cf-mitigated')) return { ok: false, challenge: true };
     if (/[?&](customer_posted|contact_posted)=true/.test(final.search)) return { ok: true };
     let text = '';
     try { text = await response.text(); } catch (_) {}
     if (/[?&](customer_posted|contact_posted)=true/.test(text.slice(0, 2000))) return { ok: true };
-    /* The page Shopify drew again holds the form with its errors: this form by its id, else any
-       form's [data-mt-form-errors] (Shopify's own words) or error box. */
+    /* The page the platform drew again holds the form with its errors: this form by its id, else any
+       form's [data-mt-form-errors] (the platform's own words) or error box. */
     let message = '';
     try {
       const doc = new DOMParser().parseFromString(text, 'text/html');
@@ -244,7 +244,7 @@
     const already = /taken|already|exist/i.test(message);
     return { ok: false, already, invalid: !already && /email|invalid/i.test(message), message };
   };
-  /* What Storelib's own form script did on its platform, done here on Shopify
+  /* What Storelib's own form script did on its platform, done here
      for forms posted without a page load: data-storelib-sending while it goes,
      then data-state done (and the form's own success element) or a note. */
   const shopifyRuntime = async form => {
@@ -255,9 +255,9 @@
     try { result = await shopifySend(form); } catch (_) { result = { ok: false }; }
     form.removeAttribute('data-storelib-sending');
     form.removeAttribute('aria-busy');
-    /* Anything Shopify did not clearly answer (a network hiccup, a redirect, a page without its
+    /* Anything the platform did not clearly answer (a network hiccup, a redirect, a page without its
        usual markers) is sent the ordinary way, so the sign-up still reaches Shopify; only a
-       refusal Shopify words itself (an invalid address) is shown here as an error. */
+       refusal the platform words itself (an invalid address) is shown here as an error. */
     if (result.challenge || (!result.ok && !result.already && !result.message)) { shopifyNative(form); return; }
     const parent = form.parentNode;
     parent?.querySelectorAll(':scope > .storelib-form-note').forEach(el => el.remove());
@@ -279,11 +279,11 @@
     form.insertAdjacentElement('afterend', note);
   };
   /* Forms that on Storelib were sent by the platform's script: no form_type
-     (not a Shopify form tag) but marked data-storelib-form. */
-  /* Also a Shopify form tag marked data-mt-ajax (the popups): sent here without a page load, and
-     sent the ordinary way only when Shopify or a bot check asks the visitor to verify. */
-  /* A real Shopify form ({% form %}, it carries form_type) is always sent the ordinary way:
-     Shopify's spam protection (hCaptcha) adds its token on that submit, so a form posted from
+     (not a platform form tag) but marked data-storelib-form. */
+  /* Also a platform form tag marked data-mt-ajax (the popups): sent here without a page load, and
+     sent the ordinary way only when the platform or a bot check asks the visitor to verify. */
+  /* A real platform form ({% form %}, it carries form_type) is always sent the ordinary way:
+     the platform's spam protection (hCaptcha) adds its token on that submit, so a form posted from
      a script, in the background or by form.submit(), is refused with "Missing CAPTCHA token".
      The section shows its result when the page comes back (form.posted_successfully?). */
   const shopifyForm = form => IS_SHOPIFY && !!form?.querySelector?.('input[name="form_type"]');
@@ -445,7 +445,7 @@
       if(IS_SHOPIFY){
         let sent;
         try{sent=await shopifySend(form);}catch(_){sent={ok:false};}
-        // Not clearly answered by Shopify (see shopifyRuntime): send it the ordinary way.
+        // Not clearly answered by the platform (see shopifyRuntime): send it the ordinary way.
         if(sent.challenge || (!sent.ok && !sent.already && !sent.message)){pending(form,button,false);if(own(form))setState(form,'');shopifyNative(form);return;}
         if(sent.already)already=true;
         else if(!sent.ok)throw Object.assign(new Error(say(form).errorMessage || W().failedSubscribe || (window.mtUiStrings||{}).subscribe_failed || 'Unable to subscribe.'),{code:sent.invalid?'email':''});
@@ -560,7 +560,7 @@
       if(design()&&form.hasAttribute('data-mt-inline-subscribe')&&(form.querySelector('[data-preview-mode]')?.dataset.previewMode||form.dataset.previewSubmit)!=='live'){
         event.preventDefault();event.stopImmediatePropagation();previewSubscribe(form,event.submitter||form.querySelector('[type=submit]'));return;
       }
-      /* A real Shopify form: its CAPTCHA script may take the first submit (preventDefault), get its
+      /* A real platform form: its CAPTCHA script may take the first submit (preventDefault), get its
          token and submit again, so only a submit that already left the page (not prevented) is held. */
       const busy = shopifyForm(form) ? form.__mtGone === true : (form.hasAttribute('data-mt-sending') || form.hasAttribute('data-storelib-sending') || form.dataset.state === 'sending');
       if (busy) {
@@ -602,7 +602,7 @@
     // A page drawn after a full post (no script on the way there) still gets the toast.
     const init = () => {
       armAll();
-      /* Shopify marks every form of the posted type as posted (or failed); the result belongs to the
+      /* The platform marks every form of the posted type as posted (or failed); the result belongs to the
          form the page came back on (its #id), so the others' [data-mt-result] messages are hidden. */
       try {
         const back = new URL(window.__mtPostedUrl || location.href);
@@ -633,7 +633,7 @@
   const onPreviewSubmit = event => {
     if(handleInline(event))return;
     const form = event.target;
-    /* Shopify editor: a plain sign-up form is not sent; it shows its done state. */
+    /* The theme editor: a plain sign-up form is not sent; it shows its done state. */
     if (isForm(form) && needsRuntime(form)) {
       event.preventDefault();
       if (!form.reportValidity()) return;
@@ -646,7 +646,7 @@
     if (!isForm(form) || ownSuccess(form)) return;
     if(form.hasAttribute('data-mt-inline-subscribe')){
       const live=(form.querySelector('[data-preview-mode]')?.dataset.previewMode||form.dataset.previewSubmit)==='live';
-      // Live in the editor: a real Shopify form goes the ordinary way (its CAPTCHA needs the real submit).
+      // Live in the editor: a real platform form goes the ordinary way (its CAPTCHA needs the real submit).
       if(live&&shopifyForm(form))return;
       event.preventDefault();event.stopImmediatePropagation();if(!form.reportValidity())return;
       const button=event.submitter||form.querySelector('[type=submit]');
@@ -663,7 +663,7 @@
       return;
     }
     form.querySelectorAll('[data-mt-error]').forEach(clearFieldError);
-    const preview = typeOf(form) === 'contact' ? '' : ' Sign-ups are saved to Customers in Shopify on your live store.';
+    const preview = typeOf(form) === 'contact' ? '' : ' Sign-ups are saved to Customers on your live store.';
     toast(say(form).successMessage + preview, form, say(form).successMs);
   };
   window.materiaForms.handleSubmit=onPreviewSubmit;

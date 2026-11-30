@@ -354,9 +354,9 @@
         assign is_free = true
       endif
       comment
-        Live: cart-drawer.js asks Shopify for the real rates (the address from the shipping estimate, the
+        Live: cart-drawer.js asks the platform for the real rates (the address from the shipping estimate, the
         customer's default address, or the visitor's country) and shows the cheapest; until then, or when
-        Shopify has none, the fixed amount below shows.
+        the platform has none, the fixed amount below shows.
       endcomment
       assign eta_addr = customer.default_address
     -%}

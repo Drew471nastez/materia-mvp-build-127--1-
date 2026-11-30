@@ -54,7 +54,7 @@
     {% endform %}
   </localization-form>
 {%- elsif static_single and localization.language -%}
-  {%- comment -%} One language only (the header passes static_single): the current language as a quiet label. Languages in Shopify admin turn it into the selector above. {%- endcomment -%}
+  {%- comment -%} One language only (the header passes static_single): the current language as a quiet label. Languages in the store admin turn it into the selector above. {%- endcomment -%}
   <div class="hs-loc-static flex align-center{% if type == 'mobile-navigation' %} hs-loc-static--nav{% endif %}" data-loc-static="language">
     <span>{{ localization.language.endonym_name | capitalize }}</span>
   </div>

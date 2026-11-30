@@ -1,6 +1,6 @@
 /* Materia Themes · inline cart variant editing.
    Add first, remove second: an out-of-stock or network error never destroys the original cart line.
-   Uses the existing Shopify-compatible cart section endpoint and keeps the drawer mounted. */
+   Uses the existing standard cart section endpoint and keeps the drawer mounted. */
 (() => {
   if (window.__materiaVariantEditorLoaded) return;
   window.__materiaVariantEditorLoaded = true;

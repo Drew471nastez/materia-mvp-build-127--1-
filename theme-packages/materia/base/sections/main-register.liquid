@@ -1,6 +1,6 @@
 {% render 'theme-type' %}
 {%- comment -%}
-  Materia Themes. Create account (/account/register): Shopify's create_customer form with name, email and password.
+  Materia Themes. Create account (/account/register): the platform's create_customer form with name, email and password.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
   <style data-mt-reveal>
@@ -79,7 +79,7 @@
             aria-required="true"
           >
         </div>
-        {%- comment -%} Shopify classic customer accounts need a password. {%- endcomment -%}
+        {%- comment -%} Classic customer accounts need a password. {%- endcomment -%}
         <div class="ap__field">
           <label for="password-{{ sid }}"><span>{{ 'customer.register.password' | t }}</span><span class="ap__req" aria-hidden="true">*</span></label>
           <input

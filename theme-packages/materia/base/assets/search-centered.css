@@ -311,7 +311,7 @@
   #search-form.search-overlay--centered.open { transform: none; }
 }
 
-/* Suggestions: Shopify marks the suggested completion; what the shopper typed stays unmarked and is bold. */
+/* Suggestions: the platform marks the suggested completion; what the shopper typed stays unmarked and is bold. */
 .sc-link--query { font-weight: 600; }
 .sc-link--query mark { background: none; color: inherit; font-weight: 400; opacity: .75; }
 

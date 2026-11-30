@@ -19,7 +19,7 @@
   # (it still works with scripts off) and assets/account-panel.js opens the panel instead.
   assign ap_attr = ''
   # "Account icon opens: Sign-in popup": classic customer accounts open the sign in / create account popup
-  # (sections/login-popup); new customer accounts sign in on Shopify's own page, so the icon stays a link.
+  # (sections/login-popup); new customer accounts sign in on the platform's own page, so the icon stays a link.
   if section_st.account_opens == 'popup'
     assign enable_login_popup = true
   endif
@@ -81,7 +81,7 @@
             assign acc_classic = true
           endif
         -%}
-        {%- comment -%} Signed in: the icon shows a small initial, and a menu under it (hover or keyboard focus) greets the customer with Orders, Account details or Addresses, and Log out. New customer accounts: the links go to Shopify's own account pages. {%- endcomment -%}
+        {%- comment -%} Signed in: the icon shows a small initial, and a menu under it (hover or keyboard focus) greets the customer with Orders, Account details or Addresses, and Log out. New customer accounts: the links go to the platform's own account pages. {%- endcomment -%}
         <span class="hs-acc-badge" aria-hidden="true">{{ acc_initial }}</span>
         <div class="hs-acc-menu">
           <p class="hs-acc-menu__hi">{{ 'customer.account.welcome' | t }}{% if customer.first_name != blank %}, {{ customer.first_name | escape }}{% endif %}</p>

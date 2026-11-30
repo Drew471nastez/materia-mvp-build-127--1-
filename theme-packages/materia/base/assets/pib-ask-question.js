@@ -3,7 +3,7 @@
      fades between 0 and its resting shade, never darker, so there is no black flash.
    - Desktop: a centred card. Phones: a bottom sheet (drag the handle down to close) or full screen.
    - The message and hidden fields follow the chosen variant each time the modal opens.
-   - After Shopify posts the form and reloads the page with #<form id>, the modal opens again on
+   - After the platform posts the form and reloads the page with #<form id>, the modal opens again on
      its thank-you message (or its errors). Validation, honeypot and single send come from
      assets/contact-form-guard.js. */
 (function () {
@@ -110,7 +110,7 @@
       handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
     }
 
-    // Shopify reloads the page after a contact post. Only this form's own post reopens the modal;
+    // The platform reloads the page after a contact post. Only this form's own post reopens the modal;
     // another contact form's post on the same page must not leave a thank-you note in this one.
     afterPost() {
       const mine = location.hash === '#' + this.dataset.formId;

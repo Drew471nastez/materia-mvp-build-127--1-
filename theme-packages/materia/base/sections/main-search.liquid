@@ -59,7 +59,7 @@
   assign scroll_animation = settings.scroll_animation
   assign search_result = settings.search_result
   comment
-    Theme settings > Search stores "products" for products only; Shopify's search
+    Theme settings > Search stores "products" for products only; the platform's search
     type parameter is "product" (or article, page), so the page sends that.
   endcomment
   assign ms_fixed_type = search_result
@@ -103,7 +103,7 @@
 
   comment
     Type tabs (All / Products / Articles / Pages): only when Theme settings > Search
-    doesn't already fix one type. The current tab comes from the types Shopify searched.
+    doesn't already fix one type. The current tab comes from the types the platform searched.
   endcomment
   assign ms_type = 'all'
   if search.types.size == 1

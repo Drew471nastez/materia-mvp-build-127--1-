@@ -93,7 +93,7 @@
   to the wrapper classes — never touches inner action/hover elements.
 
   PART B — JS (editor re-render only):
-  When `shopify:section:load` fires (Shopify editor's event when it
+  When `shopify:section:load` fires (the editor's event when it
   swaps section HTML after an edit), walk the cards and clear any
   inline opacity / transform / visibility styles. This is the moment
   the fade happens in the editor — so we only fix it then. We do NOT

@@ -396,7 +396,7 @@ const PUB_SUB_EVENTS = {
 let subscribers = {};
 var root = document.body;
 
-// The helpers below hang off a global `Shopify` object. Make sure it exists so
+// The helpers below hang off a global object (window.Shopify). Make sure it exists so
 // a page without it does not stop this file before getScrollBarWidth,
 // subscribe/publish and formatMoney are defined (theme.js relies on them).
 window.Shopify = window.Shopify || {};

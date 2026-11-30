@@ -20,14 +20,14 @@
    A discount code set on a block is applied after the add with the cart's
    own discount request (POST /cart/update.js with "discount").
 
-   On Shopify there is no offers endpoint: blocks use their own settings. A
+   On the platform there is no offers endpoint: blocks use their own settings. A
    saving is shown only where the block names a discount code (created in
-   Shopify admin > Discounts) together with the saving that code gives, and the
+   the store admin under Discounts) together with the saving that code gives, and the
    code is applied to the cart with the add. Image fields are sent with the add
-   as multipart form data, the way Shopify stores line item files. */
+   as multipart form data, the way the platform stores line item files. */
 (function () {
   if (window.MateriaProductOffers) return;
-  /* Shopify storefronts (and the Shopify theme editor) have no /api/offers or
+  /* Storefronts on the platform (and its theme editor) have no /api/offers or
      /cart/upload: offers come from block settings, files go with the add. */
   const IS_SHOPIFY = !!(window.Shopify && window.Shopify.shop);
 
@@ -38,7 +38,7 @@
     if (window.Shopify && typeof window.Shopify.formatMoney === 'function') {
       try { const text=document.createElement('textarea');text.innerHTML=window.Shopify.formatMoney(value, format || window.cartStrings?.money_format);return text.value; } catch (_) {}
     }
-    // Storelib/Shopify formats hundredths, including zero-decimal currencies.
+    // Storelib formats hundredths, including zero-decimal currencies.
     // Never guess a currency or perform another conversion here.
     return '';
   };
@@ -88,7 +88,7 @@
   /* Items are in the cart but the block's discount code was refused. */
   const codeRefusedText = code => `Added to cart, but the discount code ${code} could not be applied, so the saving shown is not included.`;
   const friendlyError = status => status === 429 ? ((window.cartStrings && window.cartStrings.error) || 'Too many requests right now. Please try again in a moment.') : ((window.cartStrings && window.cartStrings.error) || 'This item could not be added. Please try again.');
-  /* A refused add: Shopify's reason ("All 3 … are in your cart.") is the
+  /* A refused add: the platform's reason ("All 3 … are in your cart.") is the
      description; message is only "Cart Error". Too fast, busy or no answer at
      all gets the friendly sentence instead of "Failed to fetch". */
   const cartReason = (data, status) => (status === 429 || status >= 500) ? friendlyError(status) : ((data && ((typeof data.description === 'string' && data.description.trim()) || (typeof data.errors === 'string' && data.errors) || data.message)) || '');
@@ -106,7 +106,7 @@
     return data || {};
   }
 
-  /* Shopify's product recommendations, once per address per visit. */
+  /* The platform's product recommendations, once per address per visit. */
   const recCache = new Map();
   function readRecommendations(url) {
     if (!recCache.has(url)) {
@@ -179,7 +179,7 @@
 
   /** Adds every line in one request, applies an optional code, redraws the
       drawer and opens it unless open is false. */
-  /* Lines with an image field go one by one as multipart form data (Shopify
+  /* Lines with an image field go one by one as multipart form data (the platform
      keeps the file on the line item); the rest go together as JSON. */
   async function postFileLine(item, ids) {
     const form = new FormData();
@@ -218,7 +218,7 @@
       if (ids.length) { update.sections = ids; update.sections_url = window.location.pathname; }
       try {
         data = await post(updateUrl(), update);
-        /* Shopify answers an unknown or ineligible code with applicable:false.
+        /* The platform answers an unknown or ineligible code with applicable:false.
            Say so, so a saving the block showed is never silently missing. */
         const wanted = options.discountCode.toLowerCase().split(',').map(code => code.trim()).filter(Boolean);
         const refused = (data.discount_codes || []).filter(d => d && d.applicable === false && wanted.includes(String(d.code).toLowerCase())).map(d => d.code);
@@ -437,7 +437,7 @@
         if (this.dataset.currency && this.dataset.storeCurrency && this.dataset.currency!==this.dataset.storeCurrency) return 0;
         return total === this.offer.fullCents ? this.offer.amountCents : 0;
       }
-      // Shopify: the block's discount code takes the saving off; the block
+      // The platform: the block's discount code takes the saving off; the block
       // shows the saving that code gives the full set.
       const pct = Math.min(100, Math.max(0, Number(this.dataset.discount) || 0));
       if (IS_SHOPIFY && pct > 0 && (this.dataset.discountCode || this.dataset.discountMode === 'automatic')) return Math.round(total * pct / 100);
@@ -617,8 +617,8 @@
     /* What a tier costs for this variant: paid units at the tier's price, free units at nothing. */
     priceOf(radio, variant) {
       const paid = this.paidOf(radio); const free = this.freeOf(radio); const units = paid + free;
-      // Shopify: a tier with its own discount code is priced as that code prices it.
-      // Automatic mode: the store's automatic discount in Shopify admin gives it.
+      // The platform: a tier with its own discount code is priced as that code prices it.
+      // Automatic mode: the store's automatic discount in the store admin gives it.
       const coded = IS_SHOPIFY && !radio.dataset.offerId && (!!radio.dataset.discountCode || this.dataset.discountMode === 'automatic') && ((Number(radio.dataset.configuredDiscount) || 0) > 0 || free > 0);
       const authorized = !!radio.dataset.offerId || coded;
       const percent = authorized ? Math.min(100, Math.max(0, Number(coded ? radio.dataset.configuredDiscount : radio.dataset.discount) || 0)) : 0;
@@ -789,9 +789,9 @@
       if (this.dataset.source === 'auto') this.loadRecommendations();
     }
     /* Product source "Picked, then recommended": the slots after the picked
-       products show Shopify's own recommendations for this product. The
+       products show the platform's own recommendations for this product. The
        server draws products from the product's collection first, so the
-       block is never empty; they are swapped only when Shopify recommends
+       block is never empty; they are swapped only when the platform recommends
        others. Never this product, a picked one, or (Hide unavailable) a sold
        out one. */
     async loadRecommendations() {
@@ -1542,9 +1542,9 @@
     event.preventDefault();event.stopImmediatePropagation();
     submitMainOffers(form,button,button.hasAttribute('data-offer-buy-now')||button.hasAttribute('data-storelib-buy-now')||button.name==='checkout');
   },true);
-  /* Shopify: the product's own Buy now ([data-storelib-buy-now], no offer
+  /* The platform: the product's own Buy now ([data-storelib-buy-now], no offer
      block linked to the form) adds this item, with its quantity, options and
-     personalisation fields, and goes straight to Shopify checkout. */
+     personalisation fields, and goes straight to the checkout. */
   async function shopifyBuyNow(form, button) {
     if (mainBusy.has(form)) return;
     const scope = form.closest('.product-detail__information') || document;

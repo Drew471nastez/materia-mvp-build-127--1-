@@ -1,6 +1,6 @@
 {% render 'theme-type' %}
 {%- comment -%}
-  Materia Themes. Activate account (Shopify classic customer accounts): the customer chooses a password, typed twice, or declines the invitation.
+  Materia Themes. Activate account (classic customer accounts): the customer chooses a password, typed twice, or declines the invitation.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
   <style data-mt-reveal>
@@ -47,7 +47,7 @@
             </div>
           </div>
         {%- endif -%}
-        {%- comment -%} Shopify: a new password, typed twice. {%- endcomment -%}
+        {%- comment -%} The platform: a new password, typed twice. {%- endcomment -%}
         <div class="ap__field">
           <label for="password-{{ sid }}"><span>{{ 'customer.activate_account.password' | t }}</span><span class="ap__req" aria-hidden="true">*</span></label>
           <input type="password" name="customer[password]" id="password-{{ sid }}" autocomplete="new-password" required aria-required="true">

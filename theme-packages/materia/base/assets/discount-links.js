@@ -1,5 +1,5 @@
 /* Materia Themes. "Apply code" buttons (popups, promo banner) link to /discount/CODE?redirect=PATH.
-   Opening that link directly leaves a theme preview (Shopify then shows "Theme cannot be previewed")
+   Opening that link directly leaves a theme preview (the platform then shows "Theme cannot be previewed")
    and breaks inside the theme editor, whose canvas runs on another host. So the code is applied in the
    background and the visitor goes to PATH on the same page context, preview included. */
 (() => {

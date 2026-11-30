@@ -44,7 +44,7 @@
     document.dispatchEvent(new CustomEvent('materia:consent', { detail: { accepted, stored: Boolean(stored), prefs: prefs || prefsOf(accepted) } }));
   };
 
-  /* Shopify's Customer Privacy API (window.Shopify.customerPrivacy), loaded
+  /* The platform's Customer Privacy API (window.Shopify.customerPrivacy), loaded
      on demand. cb(api or null); never waits more than `wait` ms. */
   const withPrivacy = (cb, wait = 2500) => {
     const S = window.Shopify;
@@ -56,7 +56,7 @@
     setTimeout(() => finish(null), wait);
     try { S.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], error => finish(error ? null : S.customerPrivacy)); } catch (_) { finish(null); }
   };
-  /* Does this visitor still need to be asked? Not where Shopify says the
+  /* Does this visitor still need to be asked? Not where the platform says the
      region needs no banner, nor when a choice is already on record there. */
   const needsBanner = (el, cb) => {
     if (el.dataset.region === 'false') return cb(true);
@@ -444,8 +444,8 @@
 
   customElements.define('cookie-consent', CookieConsent);
 
-  /* Shopify: the visitor's choice is also given to Shopify's Customer Privacy
-     API, so Shopify analytics, pixels and apps follow it. */
+  /* The platform: the visitor's choice is also given to the platform's Customer Privacy
+     API, so platform analytics, pixels and apps follow it. */
   const shopifyConsent = prefs => {
     const S = window.Shopify;
     if (!S || S.designMode || !prefs) return;

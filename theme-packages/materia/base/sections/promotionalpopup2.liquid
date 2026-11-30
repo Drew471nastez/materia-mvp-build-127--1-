@@ -187,7 +187,7 @@
         {%- if block_description != blank %}
           <p class="loudz__description" data-pg-block="{{ block_description.id }}" data-pg-type="description"{% if request.design_mode %} data-pg-settings="{{ db | json | escape }}"{% endif %}{% if db.text == blank %} hidden{% endif %} {{ block_description.shopify_attributes }}>{{ db.text }}</p>
         {%- endif %}
-        {%- comment -%} The store's customer form (tag newsletter), posted the ordinary way so Shopify's spam check (CAPTCHA) can add its token; the page comes back on the form's #id and the popup reopens on the result. {%- endcomment -%}
+        {%- comment -%} The store's customer form (tag newsletter), posted the ordinary way so the platform's spam check (CAPTCHA) can add its token; the page comes back on the form's #id and the popup reopens on the result. {%- endcomment -%}
         {%- liquid
           assign pp2_form_id = 'PromoPopupForm-' | append: sid
           assign pp2_success = fb.success_text | strip

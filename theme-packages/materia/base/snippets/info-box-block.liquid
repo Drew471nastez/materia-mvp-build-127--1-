@@ -100,8 +100,8 @@
             Render each badge as a direct inline SVG, gated by its own
             checkbox. Avoids both `payment_type_svg_tag` (which silently
             returns nothing for payment types the merchant hasn't enabled
-            in Shopify Payments) and the `concat: 'string'` pattern (which
-            doesn't work in Shopify Liquid — `concat` requires an array).
+            in the payment provider) and the `concat: 'string'` pattern (which
+            doesn't work in Liquid, as `concat` requires an array).
             Each <svg> carries explicit width/height attributes so it
             renders even before CSS loads or when intrinsic-size logic
             misbehaves.

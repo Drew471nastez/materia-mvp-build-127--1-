@@ -309,7 +309,7 @@ localization-form .disclosure__list { max-width: min(94vw, 360px); }
 }
 
 /* Shipping estimate: country, then state/province (shown only for countries that
-   have them) and postal code, which Shopify's shipping rate service needs. */
+   have them) and postal code, which the platform's shipping rate service needs. */
 [data-address="root"] select[name="address[country]"] { width: 100%; min-height: var(--input-height, 48px); }
 /* Shipping estimate country picker: the select stays in the form, hidden,
    and this draws it like the theme's own country and language selector.

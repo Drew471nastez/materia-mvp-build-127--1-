@@ -73,7 +73,7 @@ try {
     }
     function escapeHtml(v){ var d = document.createElement('div'); d.textContent = v; return d.innerHTML; }
     /* Each tick (and every redraw) also wakes the parts that need a fresh element: live shipping rates and
-       Shopify's express checkout buttons. Both only act on elements they haven't handled yet. */
+       the platform's express checkout buttons. Both only act on elements they haven't handled yet. */
     var cdaTickTimers = cdaTick;
     cdaTick = function(){ cdaTickTimers(); try { window.cdaAfterRender && window.cdaAfterRender(); } catch (e) {} };
     /* Always run a tick on each render so newly-injected addons refresh
@@ -399,8 +399,8 @@ try {
       country.addEventListener('change', syncProvinces);
     }
     if (!province?.options.length) syncProvinces();
-    // Another script (Shopify's country/province helper) can hide the state
-    // row; Shopify needs the state for countries that have them.
+    // Another script (the platform's country/province helper) can hide the state
+    // row; the platform needs the state for countries that have them.
     else if (box) { box.hidden = false; box.style.display = ''; }
   }
   document.addEventListener('click', async event => {
@@ -414,7 +414,7 @@ try {
     const country = panel.querySelector('#address_country');
     const selected = country?.selectedOptions[0];
     const params = new URLSearchParams();
-    // Shopify-style rates expect the country name; a filled list carries the code.
+    // Standard rates expect the country name; a filled list carries the code.
     params.set('shipping_address[zip]', panel.querySelector('#AddressZip')?.value.trim() || '');
     params.set('shipping_address[country]', country?.dataset.filled ? (selected?.textContent || '') : (country?.value || ''));
     params.set('shipping_address[country_code]', selected?.dataset.code || '');
@@ -433,7 +433,7 @@ try {
       try { data = await response.json(); } catch (_) {}
       if (!data || response.status === 404 || response.status === 405 || (response.ok && !Array.isArray(data.shipping_rates))) { showFallback(); return; }
       if (!response.ok) {
-        // Shopify says what is wrong with the address, field by field
+        // The platform says what is wrong with the address, field by field
         // ({"zip":["is not valid for United States"]}): show that, readably.
         const field = key => ({zip: panel.querySelector('label[for="AddressZip"]')?.textContent.trim() || 'Zip', country: panel.querySelector('label[for="address_country"]')?.textContent.trim() || 'Country', province: panel.querySelector('label[for="address_province"]')?.textContent.trim() || (window.mtUiStrings||{}).province || 'Province'}[key] || '');
         const text = Object.entries(data).map(([key, value]) => [field(key), [].concat(value).join(', ')].filter(Boolean).join(' ')).join('. ');
@@ -748,10 +748,10 @@ try {
   sync();
 })();
 
-/* == Cart boosters that talk to Shopify (snippets/cart-drawer-addons, minicart-form-body) ==
+/* == Cart boosters that talk to the platform (snippets/cart-drawer-addons, minicart-form-body) ==
    Free gift: added to the cart once the order reaches the amount, removed when it drops below.
    Live shipping: the cheapest real rate for the visitor's address.
-   Express checkout: Shopify's buttons start again after the drawer is redrawn. */
+   Express checkout: the platform's buttons start again after the drawer is redrawn. */
 try {
   (function(){
     if (window.__cdaShopify) return;
@@ -867,7 +867,7 @@ try {
       const q = new URLSearchParams();
       q.set('shipping_address[zip]', addr.zip || ''); q.set('shipping_address[country]', addr.country || ''); q.set('shipping_address[country_code]', addr.country || ''); q.set('shipping_address[province]', addr.province || '');
       const base = root() + 'cart/';
-      // Shopify works the rates out in the background: ask, then collect (202 = still working).
+      // The platform works the rates out in the background: ask, then collect (202 = still working).
       const prep = await fetch(base + 'prepare_shipping_rates.json?' + q, {method: 'POST', credentials: 'same-origin', headers: {Accept: 'application/json'}});
       if (prep.ok || prep.status === 202) {
         for (let i = 0; i < 8; i++) {
@@ -922,7 +922,7 @@ try {
       document.querySelectorAll('[data-cd-eta-live]:not([data-eta-done])').forEach(etaRun);
       expressInit();
     };
-    // The first express buttons were started by Shopify with the page.
+    // The first express buttons were started by the platform with the page.
     document.querySelectorAll('[data-cda-express]').forEach(el => el.setAttribute('data-cda-init', ''));
     window.cdaAfterRender();
   })();

@@ -39,8 +39,8 @@
   assign heading_level = 'h2'
   assign po_style = bs.style | default: 'cards'
   comment
-    Shopify cannot take a saving off from the theme. A saving is shown only
-    when Shopify will give it: a discount code the add applies, or (Discount
+    The platform cannot take a saving off from the theme. A saving is shown only
+    when the platform will give it: a discount code the add applies, or (Discount
     method: Automatic) an automatic discount the merchant made in Storelib under Discounts.
   endcomment
   assign po_auto = false
@@ -152,7 +152,7 @@
   {%- if picked > 0 -%}
     {%- liquid
       comment
-        Shopify: the saving is shown only with a discount code, which the add applies.
+        The platform: the saving is shown only with a discount code, which the add applies.
       endcomment
       assign saving = 0
       assign pct = 0
@@ -357,7 +357,7 @@
               endif
             endif
             comment
-              A verified offer, or on Shopify the tier's own discount code, authorizes a saving.
+              A verified offer, or on the platform the tier's own discount code, authorizes a saving.
             endcomment
             assign full_total = v0.price | times: units
             assign tier_auth = false

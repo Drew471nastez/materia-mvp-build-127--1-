@@ -21,7 +21,7 @@
   // Browsers that animate <details> in CSS (::details-content + interpolate-size).
   var cssAccordion = supports("interpolate-size: allow-keywords") && supports("selector(::details-content)");
 
-  // The builder canvas (an iframe, or Shopify-style design mode).
+  // The builder canvas (an iframe, or standard design mode).
   var editor = (function () {
     try {
       return !!(window.Shopify && window.Shopify.designMode) ||

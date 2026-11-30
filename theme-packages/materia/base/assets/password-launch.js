@@ -38,7 +38,7 @@
 })();
 
 /* Password entry (Coming soon page): the link opens a panel that slides open, or a pop-up.
-   A wrong password comes back from Shopify with an error: the entry is open again on load
+   A wrong password comes back from the platform with an error: the entry is open again on load
    and the field has focus. One set of listeners on the document, so editor redraws add none. */
 (() => {
   if (window.MateriaPasswordEntry) return;

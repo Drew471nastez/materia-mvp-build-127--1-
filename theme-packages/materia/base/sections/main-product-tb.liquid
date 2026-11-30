@@ -393,7 +393,7 @@
   {%- assign first_3_d_model = product.media | where: 'media_type', 'model' | first -%}
   {%- if first_3_d_model -%}
     {{ 'component-product-model.css' | asset_url | stylesheet_tag }}
-    {%- comment -%} Storelib (round 72): Shopify's hosted 3D viewer stylesheet is left out; Storelib products have no 3D models. {%- endcomment -%}
+    {%- comment -%} Storelib (round 72): the hosted 3D viewer stylesheet is left out; Storelib products have no 3D models. {%- endcomment -%}
     <link
       id="ModelViewerOverride"
       rel="stylesheet"
