@@ -15,7 +15,7 @@
 
   /* ---------- cart ---------- */
   const addUrl = () => String((window.routes && window.routes.cart_add_url) || '/cart/add').replace(/\.js$/, '') + '.js';
-  /* A variant id as the store gives it: a number on Shopify, a uuid on Storelib (Number() made it NaN, sent as null). */
+  /* A variant id as the store gives it: a uuid on Storelib, so it is sent as written (Number() made it NaN, sent as null). */
   const toId = v => (/^\d+$/.test(String(v)) ? Number(v) : String(v));
   const findCart = () => document.querySelector('cart-notification') || document.querySelector('cart-drawer');
   const sectionIds = cart => (cart && typeof cart.getSectionsToRender === 'function') ? cart.getSectionsToRender().map(s => s.id || s.section).filter(Boolean) : [];
