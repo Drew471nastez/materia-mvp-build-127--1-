@@ -7,6 +7,8 @@
  *     WIDTHS=390,768,1440      viewport widths
  *     MODES=pre,installed,base,now
  *     OUT=<dir>                heights.json and heights.md
+ *     EXTRA='{...}'            header settings over every template's own (e.g. wide logo sliders:
+ *                              '{"logo_width_desktop":300,"logo_width_mobile":200}')
  *
  * The owner, about round 71's "header grows with the logo": "now the
  * headers are too fat for no reason". Every template's header, with its own
@@ -15,7 +17,7 @@
  *   installed  the same old files with today's compat head fix
  *              (lib/storelib-theme/compat/header-logo-fix.ts): what a store
  *              installed before round 71 is served
- *   r71        the header files of r72-base (round 71's grow formula)
+ *   r71        the header files of r72-base (round 71's grow formula), no head fix
  *   now        this worktree's files
  * Each row: the header's height and the drawn logo (width x height).
  */
@@ -73,6 +75,7 @@ void (async () => {
         let imported
         try { imported = await importTemplate(`materia/${t}`, swapper(REF[mode] ?? null)) } catch (e) { console.log(`  ${t} ${mode}: import failed ${String(e).slice(0, 120)}`); continue }
         const b = auditSite(imported, t, false, { own: true })
+        if (process.env.EXTRA) for (const p of Object.values(b.site.pages as unknown as Record<string, { type: string; settings?: Record<string, unknown> }[]>)) for (const s of p) if (s.type === "theme-header") s.settings = { ...(s.settings ?? {}), ...JSON.parse(process.env.EXTRA) }
         const { base, server } = await serve(b, join("scripts", "theme-templates", "products", t))
         const page = await browser.newPage()
         try {
@@ -80,7 +83,7 @@ void (async () => {
             await page.setViewport({ width, height: 900, deviceScaleFactor: 1, isMobile: width < 700, hasTouch: width < 700 })
             await page.goto(base + "/", { waitUntil: "load", timeout: 60000 }).catch(() => {})
             await new Promise((r) => setTimeout(r, 400))
-            if (mode === "pre") await page.evaluate(() => document.querySelectorAll("style[data-sl-header-logo]").forEach((s) => s.remove()))
+            if (mode === "pre" || mode === "r71") await page.evaluate(() => document.querySelectorAll("style[data-sl-header-logo]").forEach((s) => s.remove()))
             await new Promise((r) => setTimeout(r, 100))
             const r = (await page.evaluate(READ)) as Omit<Row, "template" | "mode" | "width"> | null
             rows.push({ template: t, mode, width, h: r?.h ?? null, logo: r?.logo ?? null, fix: r?.fix ?? false })
