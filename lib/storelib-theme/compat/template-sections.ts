@@ -37,8 +37,9 @@ export const RETIRED_SECTION_TYPES: ReadonlySet<string> = new Set(["dynamic-pric
 
 /** The two sample and sound pack stores. */
 const SOUND = ["samples", "soundpacks"] as const
-/** The clothing stores, which a garment rail is for. */
-const CLOTHING = ["capstees", "clothing", "merch", "outerwear", "podshop", "rail", "space", "streetwear"] as const
+/** The clothing stores, which a garment rail is for (and the base theme's size guide and store pages, lib/themes/template-packages.ts). */
+export const CLOTHING_TEMPLATES = ["capstees", "clothing", "merch", "outerwear", "podshop", "rail", "space", "streetwear"] as const
+const CLOTHING = CLOTHING_TEMPLATES
 
 /** Each template's own sections, by the template's folder (CODE_TEMPLATES `template`). */
 export const TEMPLATE_SECTIONS: Readonly<Record<string, readonly string[]>> = {

@@ -41,5 +41,6 @@ export function readCatalogueInput(root = process.cwd()): CatalogueInput {
     marketplaceSharedText: readFileSync(join(root, "lib", "themes", "marketplace-shared.ts"), "utf8"),
     templateFiles,
     shops: SAMPLE_SHOPS as CatalogueInput["shops"],
+    schemaLocale: existsSync(join(pkg, "base", "locales", "en.default.schema.json")) ? readFileSync(join(pkg, "base", "locales", "en.default.schema.json"), "utf8") : undefined,
   }
 }

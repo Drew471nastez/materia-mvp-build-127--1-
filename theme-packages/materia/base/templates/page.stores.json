@@ -48,7 +48,7 @@
             "address": "12 Market Street, London W1 2AB",
             "hours": "<p>Mon to Sat 10am to 7pm, Sun 11am to 5pm</p>",
             "phone": "+44 123 654 7890",
-            "email": "example@materiathemes.com",
+            "email": "",
             "map_query": "12 Market Street London"
           }
         },
@@ -89,7 +89,7 @@
           "settings": {
             "kind": "mail",
             "label": "Email",
-            "value": "example@materiathemes.com"
+            "value": ""
           }
         },
         "item_2": {

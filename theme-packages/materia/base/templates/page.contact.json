@@ -270,7 +270,7 @@
           "type": "info",
           "settings": {
             "icon": "mail",
-            "line1": "example@materiathemes.com",
+            "line1": "",
             "line2": "Send us an email.",
             "line1_size_mobile": 14,
             "line2_size_mobile": 12,

@@ -31,22 +31,29 @@
       {%- for block in section.blocks -%}
         {%- liquid
           assign bs = block.settings
+          comment
+            Storelib (round 72): an Email item left empty shows the store's own address.
+          endcomment
+          assign cb_value = bs.value
+          if cb_value == blank and bs.kind == 'mail'
+            assign cb_value = shop.email
+          endif
           assign href = bs.link
-          if href == blank and bs.value != blank
+          if href == blank and cb_value != blank
             if bs.kind == 'phone'
-              assign href = bs.value | remove: ' ' | prepend: 'tel:'
+              assign href = cb_value | remove: ' ' | prepend: 'tel:'
             elsif bs.kind == 'mail'
-              assign href = bs.value | strip | prepend: 'mailto:'
+              assign href = cb_value | strip | prepend: 'mailto:'
             endif
           endif
         -%}
-        {%- if bs.value == blank and bs.label == blank -%}{%- continue -%}{%- endif -%}
+        {%- if cb_value == blank and bs.label == blank -%}{%- continue -%}{%- endif -%}
         <li {{ block.shopify_attributes }}>
           <a class="ms-contact__item"{% if href != blank %} href="{{ href }}"{% endif %}>
             {%- if s.show_icons -%}<span class="ms-contact__icon">{%- render 'ms-icon', name: bs.kind -%}</span>{%- endif -%}
             <span class="ms-contact__text">
               {%- if s.show_labels and bs.label != blank -%}<span class="ms-contact__label">{{ bs.label | escape }}</span>{%- endif -%}
-              {%- if bs.value != blank -%}<span class="ms-contact__value">{{ bs.value | escape }}</span>{%- endif -%}
+              {%- if cb_value != blank -%}<span class="ms-contact__value">{{ cb_value | escape }}</span>{%- endif -%}
             </span>
           </a>
         </li>

@@ -1,133 +1,217 @@
 {
   "sections": {
-    "heading": {
-      "type": "page-heading",
+    "featured_blog_header_fF4ac9": {
+      "type": "Featured-Blog-Header",
       "settings": {
-        "height": "adapt",
-        "alignment": "center",
-        "padding_top": 72,
-        "color_scheme": "",
+        "reveal": true,
+        "title_font": "assistant_n4",
+        "button_text": "Read more",
         "reset_spacing": true,
-        "section_width": "stretch_width",
-        "padding_bottom": 64,
-        "overlay_opacity": 25
+        "button_bg_color": "rgba(0,0,0,0)",
+        "description_font": "assistant_n4",
+        "section_bg_color": "#ffffff",
+        "button_text_color": "#ffffff",
+        "button_border_color": "#e7e7e7",
+        "enable_custom_style": true,
+        "section_top_padding": 30,
+        "button_border_radius": 5,
+        "button_bg_hover_color": "#343434",
+        "hide_read_more_button": false,
+        "read_more_font_weight": 500,
+        "featured_article_label": "New Article",
+        "section_bottom_padding": 0,
+        "remove_description_text": true,
+        "article_image_brightness": 0.6,
+        "button_border_hover_color": "rgba(0,0,0,0)",
+        "featured_title_text_color": "#ffffff",
+        "section_margin_top_mobile": 0,
+        "article_image_ratio_mobile": "2-3",
+        "description_maintext_color": "#ffffff",
+        "mobile_article_image_width": 100,
+        "read_more_font_size_mobile": 14,
+        "section_margin_top_desktop": 0,
+        "article_image_border_radius": 14,
+        "desktop_article_image_width": 110,
+        "mobile_article_image_height": 240,
+        "read_more_font_size_desktop": 14,
+        "article_image_y_index_mobile": 20,
+        "article_image_z_index_mobile": 0,
+        "desktop_article_image_height": 360,
+        "section_margin_bottom_mobile": 0,
+        "article_image_y_index_desktop": 20,
+        "section_margin_bottom_desktop": 0,
+        "read_more_button_border_weight": 1,
+        "featured_title_font_size_mobile": 33,
+        "featured_title_font_size_desktop": 40,
+        "custom_article_image_border_radius": 0
       },
+      "name": "Hero  Banner 2",
       "blocks": {
-        "breadcrumb_bl": {
-          "type": "breadcrumb",
+        "article_KEiBVb": {
+          "type": "article",
           "settings": {
-            "separator": "dot",
-            "font_size": 13,
-            "uppercase": false
-          }
-        },
-        "heading_xwFKKa": {
-          "type": "heading",
-          "settings": {
-            "page_title": "",
-            "header_size": "medium",
-            "vertical_gap": 12,
-            "heading_font_size": 40,
-            "enable_heading_color": false
-          }
-        },
-        "description_YRWpkt": {
-          "type": "description",
-          "settings": {
-            "description": "",
-            "enable_custom_style": false,
-            "description_font_size": 16
+            "article": ""
           }
         }
       },
       "block_order": [
-        "breadcrumb_bl",
-        "heading_xwFKKa",
-        "description_YRWpkt"
+        "article_KEiBVb"
       ]
     },
-    "main": {
-      "type": "main-blog",
+    "blog_banner": {
+      "type": "main-blog-banner",
+      "name": "Blog banner",
       "settings": {
-        "card_style": "editorial",
+        "section_width": "full",
+        "radius": 0,
+        "show_image": true,
+        "overlay_opacity": 35,
+        "text_color": "#ffffff",
+        "height": "medium",
+        "alignment": "center",
+        "show_breadcrumb": true,
+        "heading": "Latest blog posts",
+        "heading_size": 48,
+        "show_description": true,
+        "description": "Notes from the studio, new arrivals and how we make things.",
+        "margin_top": 0,
+        "margin_bottom": 60
+      }
+    },
+    "main": {
+      "type": "main-blog-journal",
+      "name": "Blog posts grid",
+      "settings": {
+        "section_width": "fluid_container",
+        "show_page_heading": false,
         "sidebar_position": "left",
-        "layout": "grid",
-        "row_gap": 56,
-        "show_date": true,
-        "show_author": true,
-        "column_gap": 24,
-        "padding_top": 56,
-        "padding_bottom": 72,
-        "padding_top_mobile": 36,
-        "padding_bottom_mobile": 48,
-        "title_size": 19,
-        "image_ratio": "custom",
-        "custom_ratio": "16:10",
-        "title_hover": "underline",
-        "hover_effect": "zoom",
-        "image_radius": 10,
-        "show_excerpt": true,
-        "excerpt_lines": 3,
-        "items_per_row": 3,
-        "items_to_show": 9,
-        "readmore_text": "Read article",
-        "reset_spacing": true,
-        "section_width": "container",
-        "show_category": true,
-        "show_readmore": false,
+        "sidebar_width": 290,
+        "sticky_sidebar": false,
+        "collapse_mobile": true,
+        "posts_per_page": 9,
+        "columns_desktop": "3",
+        "columns_mobile": "1",
+        "column_gap": 30,
+        "row_gap": 50,
+        "pagination_style": "numbers",
+        "card_style": "standard",
         "content_alignment": "left",
-        "items_per_row_mobile": 1,
-        "card_entrance": true,
-        "pagination": "default"
+        "show_image": true,
+        "image_ratio": "wide",
+        "image_radius": 12,
+        "show_tag": true,
+        "title_size": 20,
+        "show_excerpt": true,
+        "excerpt_lines": 4,
+        "show_author": true,
+        "show_date": true,
+        "show_comments": false,
+        "empty_heading": "No posts yet",
+        "empty_text": "<p>New posts show here as soon as they are published.</p>",
+        "empty_button_label": "Shop all products",
+        "padding_top": 0,
+        "padding_bottom": 80
       },
       "blocks": {
-        "categories_bl": {
+        "categories_mt": {
           "type": "categories",
           "settings": {
-            "heading": "Blog categories",
-            "show_count": false
+            "title": "Blog Categories",
+            "source": "tags",
+            "show_all": true,
+            "limit": 8
           }
         },
-        "recent_bl": {
-          "type": "recent",
+        "popular_mt": {
+          "type": "popular_posts",
           "settings": {
-            "heading": "Popular posts",
+            "title": "Popular Posts",
+            "source": "latest",
             "count": 3,
-            "show_image": true,
             "show_date": true
           }
         },
-        "topics_bl": {
-          "type": "topics",
+        "tags_mt": {
+          "type": "tags",
           "settings": {
-            "heading": "Tags",
-            "all_label": ""
+            "title": "Tags",
+            "limit": 12
           }
         },
-        "promo_bl": {
+        "promo_mt": {
           "type": "promo",
           "settings": {
             "ratio": "portrait",
-            "overlay": 30,
-            "subheading": "From the shop",
-            "heading": "Pieces from this season",
-            "button_label": "Shop now",
-            "link": "/collections/all",
-            "button_style": "light"
+            "overlay_opacity": 25,
+            "text_color": "#ffffff",
+            "label": "TOP SALE",
+            "heading": "Here's Your 15% Coupon",
+            "show_wave": true,
+            "button_label": "Discover Now",
+            "link": "shopify://collections/all",
+            "new_tab": false
           }
         }
       },
       "block_order": [
-        "categories_bl",
-        "recent_bl",
-        "topics_bl",
-        "promo_bl"
-      ],
-      "name": "Main blog"
+        "categories_mt",
+        "popular_mt",
+        "tags_mt",
+        "promo_mt"
+      ]
+    },
+    "blog-posts-1793646112970": {
+      "type": "blog-posts",
+      "settings": {
+        "heading": "",
+        "image_ratio": "adapt",
+        "padding_top": 28,
+        "show_author": true,
+        "items_per_row": 3,
+        "items_to_show": 5,
+        "show_view_all": true,
+        "padding_bottom": 28,
+        "header_alignment": "left",
+        "enable_custom_heading_size": false
+      },
+      "name": "Featured Blog Posts",
+      "blocks": {
+        "subheading-1793646900643-cnlpg": {
+          "type": "subheading",
+          "settings": {
+            "text": "From the blog",
+            "style": "caption"
+          }
+        },
+        "heading-1793646900644-3jfku": {
+          "type": "heading",
+          "settings": {
+            "tag": "h2",
+            "size": "theme",
+            "heading": "Latest posts",
+            "custom_size": 36
+          }
+        },
+        "text-1793646900644-pt2yu": {
+          "type": "text",
+          "settings": {
+            "size": "base",
+            "text": "<p>Guides, news and the stories behind what we make.</p>",
+            "max_width": "medium"
+          }
+        }
+      },
+      "block_order": [
+        "subheading-1793646900643-cnlpg",
+        "heading-1793646900644-3jfku",
+        "text-1793646900644-pt2yu"
+      ]
     }
   },
   "order": [
-    "heading",
-    "main"
+    "featured_blog_header_fF4ac9",
+    "blog_banner",
+    "main",
+    "blog-posts-1793646112970"
   ]
 }

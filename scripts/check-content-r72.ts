@@ -14,18 +14,25 @@
  * builder's canvas does (design mode), and its Liquid errors counted. A
  * section with no presets is drawn with its schema's defaults. The page
  * templates the export added (page.size-guide, page.stores,
- * page.shipping-returns) are drawn whole, live and in the canvas.
+ * page.shipping-returns) are drawn whole, live and in the canvas, on the
+ * templates that take them (lib/themes/template-packages.ts BASE_PAGES_FOR).
  *
  * SERVED=1 also answers, on a local port as the website does, every
  * alternate template the export added (product.<name> and collection.<name>
  * through ?view=<name>, the only way Storelib reaches one today), the footer
  * pages, the wishlist and the blog, and counts the status and the errors.
  *
+ * JOURNAL=1 draws the base theme's Blog and Post pages (the owner's new blog
+ * design, sections main-blog-journal and main-article-journal) and a
+ * template's own (main-blog and main-article, every template's today), with
+ * three live posts, and checks each post's title and words are on the page.
+ *
  * Exits 1 when anything has a Liquid error.
  */
 import { readFileSync, writeFileSync } from "node:fs"
 import { importTemplate, serve, siteFor } from "./theme-templates/site"
 import { SAMPLE_SHOPS } from "./theme-templates/shops"
+import { baseFileFor } from "../lib/themes/template-packages"
 import { join } from "node:path"
 import { drawPage, themeOfInstall, type StoredSection } from "../lib/storelib-theme/compat/page"
 import { assetAddresses, templateOfPage } from "../lib/storelib-theme/compat/install"
@@ -79,6 +86,67 @@ const rows: Row[] = []
 const served: { template: string; path: string; status: number; errors: string[]; bytes: number; view: boolean }[] = []
 const pageRows: { template: string; page: string; mode: string; errors: string[]; sections: number; bytes: number }[] = []
 
+const journalRows: { which: string; path: string; status: number; errors: string[]; found: string; ok: boolean }[] = []
+const NOW = Date.now()
+const POSTS = [1, 2, 3].map((i) => ({
+  id: `id-${i}`,
+  slug: `post-${i}`,
+  path: `/blogs/news/post-${i}`,
+  title: `Field notes ${i}`,
+  excerpt: `What we learned in week ${i}`,
+  summaryHtml: `<p>What we learned in week ${i}</p>`,
+  coverImageUrl: "",
+  coverAlt: "",
+  category: null,
+  tags: ["News"],
+  author: { id: "a1", slug: "ana", name: "Ana Lopez", role: "", bio: "", avatarUrl: "", links: [] },
+  publishedAt: new Date(NOW - i * 86_400_000).toISOString(),
+  updatedAt: new Date(NOW - i * 86_400_000).toISOString(),
+  readingMinutes: 3,
+  featured: i === 1,
+}))
+const fullPost = (c: (typeof POSTS)[number]) => ({ ...c, blocks: [], html: `<p>The body of ${c.title}.</p>`, wordCount: 200, seo: { title: "", description: "", canonicalUrl: "", ogTitle: "", ogDescription: "", ogImageUrl: "", noindex: false } })
+
+/** The Blog and Post pages with three live posts: the base theme's (the owner's Journal design) and a template's own. */
+async function journal() {
+  const id = TEMPLATES[0]
+  for (const which of ["base", "template"] as const) {
+    const t = await importTemplate(`materia/${id}`, (files) => {
+      if (which !== "base") return
+      for (const f of ["templates/article.json", "templates/blog.json", "templates/page.shipping-returns.json"]) files.set(f, readFileSync(`theme-packages/materia/base/${f}`))
+    })
+    const shop = SAMPLE_SHOPS[id] ?? { name: "My store", products: [] }
+    const built = siteFor(t, { name: shop.name, products: shop.products })
+    built.site.blog = {
+      settings: { handle: "news", previousHandles: [], title: "News", description: "", postsPerPage: 9, seoTitle: "", seoDescription: "", ogImageUrl: "" },
+      cards: POSTS,
+      post: async (slug: string) => {
+        const c = POSTS.find((p) => p.slug === slug)
+        return c ? fullPost(c) : null
+      },
+      preview: async () => null,
+      redirect: async () => null,
+    } as never
+    const { base, server } = await serve(built, join("scripts", "theme-templates", "products", id))
+    if (which === "base") {
+      /* The base theme's shipping and returns page, which no template takes today, drawn as the plain theme would. */
+      const r = await fetch(base + "/pages/shipping-returns")
+      const html = await r.text()
+      const ok = html.includes("contact-bar") || html.includes("ms-contact")
+      journalRows.push({ which: "base (page.shipping-returns)", path: "/pages/shipping-returns", status: r.status, errors: printedErrors(html), found: ok ? "its sections there" : "its sections missing", ok })
+    }
+    for (const path of ["/blogs/news", "/blogs/news/post-2"]) {
+      const r = await fetch(base + path)
+      const html = await r.text()
+      const want = path === "/blogs/news" ? POSTS.map((p) => p.title) : ["Field notes 2", "The body of Field notes 2."]
+      const missing = want.filter((w) => !html.includes(w))
+      const main = which === "base" ? (path === "/blogs/news" ? "main-blog-journal" : "main-article-journal") : path === "/blogs/news" ? "main-blog" : "main-article"
+      journalRows.push({ which: `${which} (${main})`, path, status: r.status, errors: printedErrors(html), found: missing.length ? `missing ${missing.join(", ")}` : "every title and word there", ok: missing.length === 0 })
+    }
+    server.close()
+  }
+}
+
 async function main() {
   for (const id of TEMPLATES) {
     const t = await importTemplate(id.includes("/") ? id : `materia/${id}`)
@@ -118,7 +186,7 @@ async function main() {
         .filter((m): m is RegExpMatchArray => !!m)
       const paths = [
         ...alternates.map((m) => (m[1] === "product" ? `/products/${first}?view=${m[2]}` : `/collections/all?view=${m[2]}`)),
-        ...PAGES.map((k) => `/pages/${k}`),
+        ...PAGES.filter((k) => t.theme.pages.some((p) => p.page_key === k)).map((k) => `/pages/${k}`),
         "/pages/wishlist",
         "/blogs/news",
       ]
@@ -146,7 +214,9 @@ async function main() {
       const page = t.theme.pages.find((p) => p.page_key === key)
       for (const mode of ["live", "canvas"] as const) {
         if (!page) {
-          pageRows.push({ template: id, page: key, mode, errors: ["no such page in the install"], sections: 0, bytes: 0 })
+          /* The base theme's size guide and store pages reach only the clothing templates (BASE_PAGES_FOR). */
+          const meant = baseFileFor(`templates/page.${key}.json`, id)
+          pageRows.push({ template: id, page: key, mode, errors: meant ? ["no such page in the install"] : [], sections: 0, bytes: 0 })
           continue
         }
         let errors: string[] = []
@@ -162,6 +232,7 @@ async function main() {
       }
     }
   }
+  if (process.env.JOURNAL === "1") await journal()
   const failing = rows.filter((r) => r.errors.length)
   const failingPages = pageRows.filter((r) => r.errors.length)
   const summary = {
@@ -174,11 +245,12 @@ async function main() {
     failingPages: failingPages.map((r) => `${r.template} ${r.page} ${r.mode}: ${r.errors.slice(0, 2).join(" | ").slice(0, 300)}`),
     served: served.map((r) => `${r.template} ${r.path}: ${r.status}, ${r.bytes} bytes, ${r.errors.length} errors${r.view ? "" : ", alternate not drawn"}`),
     failingServed: served.filter((r) => r.status !== 200 || r.errors.length).map((r) => `${r.template} ${r.path}: ${r.status} ${r.errors.slice(0, 2).join(" | ").slice(0, 300)}`),
+    journal: journalRows.map((r) => `${r.which} ${r.path}: ${r.status}, ${r.errors.length} errors, ${r.found}`),
     empty: rows.filter((r) => !r.errors.length && r.bytes < 200).map((r) => `${r.template} ${r.type}#${r.preset} ${r.mode}: ${r.bytes} bytes`),
   }
   if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify({ summary, rows, pageRows }, null, 2))
   console.log(JSON.stringify(summary, null, 2))
-  process.exit(failing.length || failingPages.length || served.some((r) => r.status !== 200 || r.errors.length) ? 1 : 0)
+  process.exit(failing.length || failingPages.length || journalRows.some((r) => r.status !== 200 || r.errors.length || !r.ok) || served.some((r) => r.status !== 200 || r.errors.length) ? 1 : 0)
 }
 main().catch((e) => {
   console.error(e)

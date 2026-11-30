@@ -29,6 +29,7 @@
 .mtb-banner__media { position: absolute; inset: 0; z-index: -1; }
 .mtb-banner__media img, .mtb-banner__media svg, .mtb-banner__media picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .mtb-banner__media::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--mtb-overlay, .35); }
+.mtb-banner__media:not(:has(img))::after { opacity: max(var(--mtb-overlay, .35), .5); }
 .mtb-banner__content { position: relative; width: 100%; padding: 56px var(--container-gutter, 16px); max-width: calc(860px + var(--container-gutter, 16px) * 2); margin-inline: auto; }
 .mtb-banner--center .mtb-banner__content { text-align: center; }
 .mtb-banner--center .mtb-crumbs ol { justify-content: center; }
@@ -151,6 +152,8 @@ details.mtb-widget > .mtb-widget__body { margin-top: 22px; }
 .mtb-promo__media :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--mtb-ease); }
 .mtb-promo:hover .mtb-promo__media :is(img, svg) { transform: scale(1.05); }
 .mtb-promo__media::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--mtb-promo-overlay, .25); }
+/* Round 72: no picture yet, so the light placeholder is under the white words: a shade deep enough to read them. */
+.mtb-promo__media:not(:has(img))::after { opacity: max(var(--mtb-promo-overlay, .25), .5); }
 .mtb-promo__content { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 44px 24px; }
 .mtb-promo__label { margin: 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: var(--subheading-weight, 500); }
 .mtb-section .mtb-promo__title { margin: 10px 0 0; font-family: var(--heading-font, inherit); font-weight: var(--heading-weight, 600); font-size: clamp(24px, 2.2vw, 30px); line-height: 1.2; color: inherit; max-width: 12em; }

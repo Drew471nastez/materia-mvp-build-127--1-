@@ -227,8 +227,19 @@ export function liquidSchema(text: string): RawSchema | null {
   return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as RawSchema) : null
 }
 
+/** A `t:` key's words in the theme's schema locale, or "" (round 72: the owner's export names its sections that way). */
+let schemaWords: (key: string) => string = () => ""
+function localeWords(text: string | undefined): (key: string) => string {
+  const tree = text ? parseCommentedJson(text) : null
+  return (key) => {
+    let at: unknown = tree
+    for (const part of key.replace(/^t:/, "").split(".")) at = at && typeof at === "object" ? (at as Record<string, unknown>)[part] : undefined
+    return typeof at === "string" ? at : ""
+  }
+}
+
 const nameText = (v: unknown, fallback: string): string => {
-  if (typeof v === "string") return v.startsWith("t:") ? fallback : v
+  if (typeof v === "string") return v.startsWith("t:") ? schemaWords(v) || fallback : v
   if (v && typeof v === "object") {
     const en = (v as Record<string, unknown>).en
     if (typeof en === "string") return en
@@ -396,11 +407,14 @@ export interface CatalogueInput {
   templateFiles: Record<string, Record<string, string>>
   /** The sample shop on each template's cover (scripts/theme-templates/shops.ts SAMPLE_SHOPS). */
   shops: Record<string, { name: string; products: { title: string }[] }>
+  /** locales/en.default.schema.json of the base theme: a schema name written as a `t:` key ("t:mt_sections.faq.name") is its words there (round 72). */
+  schemaLocale?: string
 }
 
 const typeOfFile = (file: string) => file.replace(/^.*\//, "").replace(/\.liquid$/, "")
 
 export function buildMateriaCatalogue(input: CatalogueInput): MateriaCatalogue {
+  schemaWords = localeWords(input.schemaLocale)
   const templateIds = input.codeTemplates.map((t) => t.template)
   const briefs = codeTemplateBriefs(input.marketplaceSharedText)
 
