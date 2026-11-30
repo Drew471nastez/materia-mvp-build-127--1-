@@ -48,6 +48,8 @@
           endif
         -%}
         {%- if cb_value == blank and bs.label == blank -%}{%- continue -%}{%- endif -%}
+        {%- comment -%} A store with no email yet: the empty Email item is left off the live page, kept in the builder to fill in. {%- endcomment -%}
+        {%- if bs.kind == 'mail' and cb_value == blank and href == blank and request.design_mode != true -%}{%- continue -%}{%- endif -%}
         <li {{ block.shopify_attributes }}>
           <a class="ms-contact__item"{% if href != blank %} href="{{ href }}"{% endif %}>
             {%- if s.show_icons -%}<span class="ms-contact__icon">{%- render 'ms-icon', name: bs.kind -%}</span>{%- endif -%}

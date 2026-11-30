@@ -1,36 +1,6 @@
-{%- doc -%}
-  Demo image srcset
-  -----------------
-  Demo pictures (snippets/demo-image) are single Shopify-CDN URLs, often the
-  full-size original (1400px+, ~140 KB) for a box a few hundred pixels wide.
-  This turns one into a srcset at the given widths, so the browser picks the
-  file that fits the box (with the img's `sizes`), exactly as image_url does
-  for a merchant's own picture. Outputs nothing for a URL that is not on the
-  Shopify CDN (a placeholder, a data: URI), so callers can write
-  srcset="..." only when it is not blank.
-
-    {%- capture ss -%}{%- render 'demo-srcset', url: demo_src, widths: '360, 540, 720, 900' -%}{%- endcapture -%}
-
-  @param {string} url - URL
-  @param {string} widths - Widths
-
-  @example
-  {%- render 'demo-srcset', url: demo_src, widths: '360, 540, 720, 900' -%}
-{%- enddoc -%}
-{%- liquid
-  if url contains 'cdn.shopify.com' or url contains '/cdn/shop/'
-    assign ds_base = url | split: '&width=' | first | split: '?width=' | first
-    assign ds_sep = '?width='
-    if ds_base contains '?'
-      assign ds_sep = '&width='
-    endif
-    assign ds_widths = widths | default: '360, 540, 720, 900, 1200' | split: ','
-    for ds_w in ds_widths
-      assign ds_n = ds_w | strip
-      echo ds_base | append: ds_sep | append: ds_n | append: ' ' | append: ds_n | append: 'w'
-      unless forloop.last
-        echo ', '
-      endunless
-    endfor
-  endif
--%}
+{%- comment -%}
+  Demo image srcset. Returns nothing: demo pictures (snippets/demo-image) are
+  not used on Storelib, every picture is the one chosen in its section, so
+  there is no demo address to size. Sections still call this, so the file
+  stays, and a caller writes srcset="..." only when it is not blank.
+{%- endcomment -%}
