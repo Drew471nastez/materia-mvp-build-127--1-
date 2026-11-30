@@ -26,6 +26,7 @@
  * admin form all read this file.
  */
 import { THEME_INDUSTRIES } from "@/lib/website-builder/theme-registry"
+import { versionedPreviewUrl } from "./template-preview-version"
 
 export type ThemeTier = "free" | "paid" | "pro"
 export const THEME_TIERS: readonly ThemeTier[] = ["free", "paid", "pro"]
@@ -228,12 +229,20 @@ export const TEMPLATE_PREVIEW_ROOT = "/theme-previews"
  * frame is as it was: the same address, no origin.
  */
 export const TEMPLATE_PREVIEW_MAIN_HOST = "storelib.com"
+/*
+  Round 73: the address carries ?v=, the hash of the template's pages
+  (lib/themes/template-preview-version.ts), and next.config.mjs keeps such
+  an address a year: a frame opened on a page the card's hover already
+  fetched (lib/themes/warm-template-preview.ts) takes it from the browser
+  without asking the CDN again, and so does a second open of the same one.
+*/
 export function templatePreviewFrame(
   path: string,
   at: Pick<Location, "hostname" | "host" | "protocol"> | null = typeof window !== "undefined" ? window.location : null,
 ): { src: string; sandbox: string } {
-  if (at && at.hostname.toLowerCase() === TEMPLATE_PREVIEW_MAIN_HOST && path.startsWith(`${TEMPLATE_PREVIEW_ROOT}/`)) return { src: `${at.protocol}//www.${at.host}${path}`, sandbox: "allow-scripts allow-same-origin" }
-  return { src: path, sandbox: "allow-scripts" }
+  const src = path.startsWith(`${TEMPLATE_PREVIEW_ROOT}/`) ? versionedPreviewUrl(path) : path
+  if (at && at.hostname.toLowerCase() === TEMPLATE_PREVIEW_MAIN_HOST && path.startsWith(`${TEMPLATE_PREVIEW_ROOT}/`)) return { src: `${at.protocol}//www.${at.host}${src}`, sandbox: "allow-scripts allow-same-origin" }
+  return { src, sandbox: "allow-scripts" }
 }
 /**
  * WHAT THE WEBSITE HAS SAVED, FROM ONE OF ITS FRAMES TO THE NEXT (round 70).

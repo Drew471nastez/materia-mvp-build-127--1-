@@ -59,6 +59,7 @@ import { importTemplate, MEDIA_PREFIX, type BuiltSite } from "./theme-templates/
 import { auditSite } from "./theme-templates/fixtures"
 import { PREVIEW_CART_SHIM, diffMarkup, patchMarkup, previewCartData } from "./theme-templates/preview-cart"
 import { PREVIEW_INTENT_SHIM, PREVIEW_NAVIGATION_SHIM, keepNavigationInPreview, keepPageNavigationInPreview } from "./theme-templates/preview-navigation"
+import { writeTemplatePreviewVersions } from "./template-preview-versions.mjs"
 
 const OUT = join("public", TEMPLATE_PREVIEW_ROOT.replace(/^\//, ""))
 const FONT_CACHE = join("node_modules", ".cache", "template-previews-fonts")
@@ -778,6 +779,8 @@ async function main() {
   const made = []
   for (const t of chosen) made.push(await buildTemplate(t))
   writeGrounds(made)
+  /* Round 73: the Preview frames each page by its content (?v=, lib/themes/template-preview-version.ts): record the new versions. */
+  writeTemplatePreviewVersions()
   const baseSize = [...walkSizes(join(OUT, "_base"))].reduce((a, b) => a + b, 0)
   const all = [...walkSizes(OUT)].reduce((a, b) => a + b, 0)
   console.log(`\n_base: ${(baseSize / 1048576).toFixed(2)} MB; everything under ${OUT}: ${(all / 1048576).toFixed(2)} MB`)

@@ -11,6 +11,7 @@ import { jsonLdScript } from "@/lib/seo/json-ld"
 import { MarketplaceCard } from "@/components/themes/marketplace-card"
 import { Breadcrumbs, FaqList, MARKET_CONTAINER } from "@/components/themes/marketplace-shell"
 import { TEMPLATE_PREVIEW_GROUNDS } from "@/lib/themes/template-preview-grounds"
+import { versionedPreviewUrl } from "@/lib/themes/template-preview-version"
 import { ThemeActions } from "./theme-detail"
 import { ThemeLivePreview } from "./theme-live"
 
@@ -117,13 +118,13 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
               desktop={
                 img.hero ? (
                   // eslint-disable-next-line @next/next/no-img-element -- cut to size and WebP already (scripts/build-theme-seo-images.mjs)
-                  <img src={img.hero.src} width={img.hero.width} height={img.hero.height} alt={themeAlt(listing, "hero", copy.h1)} fetchPriority="high" decoding="async" />
+                  <img src={versionedPreviewUrl(img.hero.src)} width={img.hero.width} height={img.hero.height} alt={themeAlt(listing, "hero", copy.h1)} fetchPriority="high" decoding="async" />
                 ) : null
               }
               phone={
                 img.phone ? (
                   // eslint-disable-next-line @next/next/no-img-element -- cut to size and WebP already
-                  <img src={img.phone.src} width={img.phone.width} height={img.phone.height} alt={themeAlt(listing, "phone", copy.h1)} loading="lazy" decoding="async" />
+                  <img src={versionedPreviewUrl(img.phone.src)} width={img.phone.width} height={img.phone.height} alt={themeAlt(listing, "phone", copy.h1)} loading="lazy" decoding="async" />
                 ) : null
               }
               links={

@@ -39,6 +39,7 @@ import { pathToFileURL } from "node:url"
 import { build } from "esbuild"
 import sharp from "sharp"
 import puppeteer from "puppeteer-core"
+import { writeTemplatePreviewVersions } from "./template-preview-versions.mjs"
 
 const root = process.cwd()
 const tmp = mkdtempSync(join(tmpdir(), "theme-seo-images-"))
@@ -154,4 +155,6 @@ const merged = { ...before, ...written }
 const known = new Set(CODE_TEMPLATES.map((t) => t.slug))
 writeFileSync(stemsFile, `${JSON.stringify(Object.fromEntries(Object.entries(merged).filter(([k]) => known.has(k)).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`)
 console.log(report.join("\n"))
+/* Round 73: the preview asks for these by their content (lib/themes/template-preview-version.ts): record the new versions. */
+writeTemplatePreviewVersions(root)
 writeFileSync(join(outDir, "README.txt"), "Cut from ../<template>.webp by scripts/build-theme-seo-images.mjs into a folder per template address, each file named for what the template is. Run it again after the covers change.\n")

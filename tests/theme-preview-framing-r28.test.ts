@@ -35,6 +35,7 @@ import vm from "node:vm"
 import { CODE_TEMPLATES, templatePreviewFrame } from "../lib/themes/marketplace-shared"
 import { CONTENT_SECURITY_POLICY, ENFORCED_CONTENT_SECURITY_POLICY, NATIVE_FRAME_POLICY } from "../lib/security/csp"
 import { previewFilesOf } from "../lib/themes/warm-template-preview"
+import { versionedPreviewUrl } from "../lib/themes/template-preview-version"
 import { keepNavigationInPreview, keepPageNavigationInPreview, PREVIEW_INTENT_SHIM, PREVIEW_NAVIGATION_SHIM } from "../scripts/theme-templates/preview-navigation"
 
 let passed = 0
@@ -71,11 +72,14 @@ console.log("\nheaders")
 console.log("\nan origin of its own: www on storelib.com")
 {
   const on = (hostname: string, port = "") => ({ hostname, host: hostname + port, protocol: "https:" })
+  /* Changed on purpose (round 73): the address carries the version of the template's pages (?v=, lib/themes/template-preview-version.ts), so it is kept a year. */
+  const home = versionedPreviewUrl("/theme-previews/clothing/index.html")
+  check("  (the home page's address carries its version)", /^\/theme-previews\/clothing\/index\.html\?v=[0-9a-f]{12}$/.test(home), home)
   const www = templatePreviewFrame("/theme-previews/clothing/index.html", on("storelib.com"))
-  check("on storelib.com the website is framed from www, with www's origin", www.src === "https://www.storelib.com/theme-previews/clothing/index.html" && www.sandbox === "allow-scripts allow-same-origin", www)
+  check("on storelib.com the website is framed from www, with www's origin", www.src === `https://www.storelib.com${home}` && www.sandbox === "allow-scripts allow-same-origin", www)
   for (const h of ["www.storelib.com", "localhost", "my-branch.vercel.app", "shop.example.com", "storelib.com.evil.io"]) {
     const f = templatePreviewFrame("/theme-previews/clothing/index.html", on(h))
-    check(`  on ${h}: the same address, no origin (as before round 28)`, f.src === "/theme-previews/clothing/index.html" && f.sandbox === "allow-scripts", f)
+    check(`  on ${h}: the same address, no origin (as before round 28)`, f.src === home && f.sandbox === "allow-scripts", f)
   }
   check("  only the preview folder is ever given an origin", templatePreviewFrame("/app/settings", on("storelib.com")).sandbox === "allow-scripts")
   check("  and never allow-forms, popups or top navigation", !/allow-(forms|popups|top-navigation|modals)/.test(read("lib/themes/marketplace-shared.ts").slice(read("lib/themes/marketplace-shared.ts").indexOf("export function templatePreviewFrame"), read("lib/themes/marketplace-shared.ts").indexOf("export function templatePreviewFrame") + 600)))

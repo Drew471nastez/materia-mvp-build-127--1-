@@ -526,6 +526,23 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       /*
+        ROUND 73: A PAGE OR A PREVIEW PICTURE ASKED FOR BY ITS CONTENT. The preview frames a template's pages and
+        waits on its first screen pictures with ?v=<hash of the folder> (lib/themes/template-preview-version.ts,
+        recorded by scripts/template-preview-versions.mjs). A new build is a new hash and a new address, so such an
+        address is kept a year and never asked about again: the page a card's hover fetched opens from the browser.
+        Without a v they stay as above, checked each time.
+      */
+      {
+        source: '/theme-previews/:path*',
+        has: [{ type: 'query', key: 'v', value: '[0-9a-f]{12}' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: '/themes/materia/seo/:path*',
+        has: [{ type: 'query', key: 'v', value: '[0-9a-f]{12}' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      /*
         ROUND 28: ON www.storelib.com THE WEBSITE HAS AN ORIGIN OF ITS OWN. A frame with no origin keeps no file between
         two pages (Chromium measured: 96 of 104 files asked for again on the second page), so on storelib.com the
         marketplace and the theme's page frame the website from www (lib/themes/marketplace-shared.ts,
