@@ -15,170 +15,20 @@
 {%- if c.enable_custom_fonts -%}<style>{% if c.heading_font.family %}{{ c.heading_font | font_face: font_display: 'swap' }}{% endif %}{% if c.body_font.family %}{{ c.body_font | font_face: font_display: 'swap' }}{% endif %}</style>{%- endif -%}
 <section id="hi1-{{ section.id }}" class="hi1-shell color-{{ scheme }}" data-hero-image-one="{{ section.id }}" data-hi1-placeholder="{{ hi1_placeholder | escape }}" data-hi1-editor="{% if request.design_mode or page.in_editor %}true{% else %}false{% endif %}" data-hi1-button-font="{{ settings.button_font | default: 'body_font' }}" data-hi1-settings="{{ c | json | escape }}" data-hi1-motion="{{ settings.scroll_animation | default: 'none' }}" data-hi1-duration="{{ settings.animation_duration | default: 700 }}" data-hi1-delay="{{ settings.animation_delay | default: 0 }}" style="{% render 'hero-image-one-vars', controls: c, kind: 'section' %}">
   <div class="hi1"><div class="hi1__bg"{% if c.use_background_color %} hidden{% endif %}>
-    <picture{% if hi1_video_url != blank %} hidden{% endif %}>{% if c.image_mobile != blank %}<source media="(max-width:767px)" srcset="{% render 'offer-image-url', image: c.image_mobile, escaped: true %}">{% endif %}<img{% if c.image != blank %} src="{% render 'offer-image-url', image: c.image, escaped: true %}"{% elsif c.image_mobile != blank %} src="{% render 'offer-image-url', image: c.image_mobile, escaped: true %}"{% else %} src="{{ hi1_placeholder | escape }}"{% endif %} alt="{{ c.image_alt | default: c.image.alt | escape }}" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async"></picture>
+    <picture{% if hi1_video_url != blank %} hidden{% endif %}>{% if c.image_mobile != blank %}<source media="(max-width:767px)" srcset="{% render 'offer-image-url', image: c.image_mobile, escaped: true %}">{% endif %}<img{% if c.image != blank %} src="{% render 'offer-image-url', image: c.image, escaped: true %}"{% elsif c.image_mobile != blank %} src="{% render 'offer-image-url', image: c.image_mobile, escaped: true %}"{% else %} src="{{ hi1_placeholder | escape }}"{% endif %} alt="{{ c.image_alt | default: c.image.alt | escape }}" width="1920" height="1080" {% if section.index == blank or section.index <= 2 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async"></picture>
     <video{% if hi1_video_url != blank and c.use_background_color != true %} src="{{ hi1_video_url | escape }}"{% else %} hidden{% endif %}{% if c.video_poster != blank %} poster="{{ c.video_poster | image_url: width: 1920 }}"{% endif %} muted playsinline{% unless c.video_autoplay == false or c.use_background_color %} autoplay{% endunless %}{% unless c.video_loop == false %} loop{% endunless %}{% if c.video_controls %} controls{% endif %}></video>
     <span class="hi1__overlay" aria-hidden="true"{% if c.enable_overlay == false %} hidden{% endif %}></span>
   </div><div class="hi1__content">
   {% for block in section.blocks %}{% unless block.hidden %}{% capture block_inner %}{% render 'hero-image-one-block', block: block %}{% endcapture %}<div class="hi1__block" data-hi1-block="{{ block.id }}"{% if block_inner contains 'data-hi1-empty' %} hidden{% endif %} data-hi1-kind="{{ block.type }}" data-hi1-block-settings="{{ block.settings | json | escape }}" style="{% render 'hero-image-one-vars', controls: block.settings, kind: block.type %}" {{ block.shopify_attributes }}>{{ block_inner }}</div>{% endunless %}{% endfor %}
   </div></div>
   {% assign icon_names = 'badge_check,check_circle,check,shield_check,star,heart,leaf,lock,truck,package,credit_card,refresh,globe,tag,gift,thumbs_up,award,clock,phone,none' | split: ',' %}{% for icon in icon_names %}<template data-hi1-icon="{{ icon }}">{% render 'guarantee-icon', icon: icon, stroke: 1.8 %}</template>{% endfor %}
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Hero Image 1",
+  "name": "t:mt_sections.hero-image1.name",
   "tag": "section",
   "class": "section sec__hero-image-1",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove section spacing",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "select",
-      "id": "content_align",
-      "label": "Content alignment (horizontal)",
-      "default": "center",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "vertical_align",
-      "label": "Content alignment (vertical)",
-      "default": "center",
-      "options": [
-        {
-          "value": "top",
-          "label": "Top"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "bottom",
-          "label": "Bottom"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "content_max_width",
-      "label": "Content max-width",
-      "min": 320,
-      "max": 1100,
-      "step": 20,
-      "unit": "px",
-      "default": 720
-    },
-    {
-      "type": "range",
-      "id": "content_gap",
-      "label": "Vertical gap (between blocks)",
-      "min": 0,
-      "max": 60,
-      "step": 2,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "header",
-      "content": "Style & Colors"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_custom_style",
-      "label": "Enable custom styling",
-      "default": false
-    },
-    {
-      "type": "color",
-      "id": "section_bg",
-      "label": "Section background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "range",
-      "id": "card_radius",
-      "label": "Section corner radius",
-      "min": 0,
-      "max": 32,
-      "step": 1,
-      "unit": "px",
-      "default": 0,
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_custom_fonts",
-      "label": "Enable custom fonts",
-      "default": false
-    },
-    {
-      "type": "font_picker",
-      "id": "heading_font",
-      "label": "Heading font",
-      "default": "assistant_n4",
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "font_picker",
-      "id": "body_font",
-      "label": "Body font",
-      "default": "assistant_n4",
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
     {
       "type": "header",
       "content": "Content"
@@ -187,8 +37,7 @@
       "type": "checkbox",
       "id": "use_background_color",
       "label": "Use background color",
-      "default": false,
-      "info": "Hide background images and video. Uses the color scheme, or your custom section background when custom styling is enabled."
+      "default": false
     },
     {
       "type": "image_picker",
@@ -208,8 +57,7 @@
     {
       "type": "video",
       "id": "video",
-      "label": "Background video",
-      "info": "Choose or upload a video. Takes priority over the video URL. Turn off Use background color to display media."
+      "label": "Background video"
     },
     {
       "type": "url",
@@ -285,55 +133,67 @@
     },
     {
       "type": "header",
-      "content": "Animation & Behavior"
+      "content": "Layout"
     },
     {
       "type": "select",
-      "id": "animation",
-      "label": "Entrance animation",
+      "id": "content_align",
+      "label": "Content alignment (horizontal)",
+      "default": "center",
       "options": [
         {
-          "value": "theme",
-          "label": "Theme"
+          "value": "left",
+          "label": "Left"
         },
         {
-          "value": "none",
-          "label": "None"
+          "value": "center",
+          "label": "Center"
         },
         {
-          "value": "fade",
-          "label": "Fade"
-        },
-        {
-          "value": "fade_up",
-          "label": "Fade up"
-        },
-        {
-          "value": "zoom",
-          "label": "Zoom"
+          "value": "right",
+          "label": "Right"
         }
-      ],
-      "default": "theme",
-      "info": "Follows Theme settings by default. Editor controls do not replay entrance motion on every change."
+      ]
     },
     {
-      "type": "checkbox",
-      "id": "video_autoplay",
-      "label": "Autoplay muted video",
-      "default": true
+      "type": "select",
+      "id": "vertical_align",
+      "label": "Content alignment (vertical)",
+      "default": "center",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
     },
     {
-      "type": "checkbox",
-      "id": "video_loop",
-      "label": "Loop video",
-      "default": true
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content max-width",
+      "min": 320,
+      "max": 1100,
+      "step": 20,
+      "unit": "px",
+      "default": 720
     },
     {
-      "type": "checkbox",
-      "id": "video_controls",
-      "label": "Show video controls",
-      "default": false,
-      "info": "Autoplay stays muted. Use controls to let visitors play, pause, or enable sound."
+      "type": "range",
+      "id": "content_gap",
+      "label": "Vertical gap (between blocks)",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 16
     },
     {
       "type": "header",
@@ -411,6 +271,93 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove section spacing",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Style & Colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Section corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "header",
       "content": "Mobile"
     },
     {
@@ -472,6 +419,92 @@
       "step": 4,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation & Behavior"
+    },
+    {
+      "type": "select",
+      "id": "animation",
+      "label": "Entrance animation",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade up"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom"
+        }
+      ],
+      "default": "theme"
+    },
+    {
+      "type": "checkbox",
+      "id": "video_autoplay",
+      "label": "Autoplay muted video",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "video_loop",
+      "label": "Loop video",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "video_controls",
+      "label": "Show video controls",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -495,6 +528,10 @@
           "id": "icon",
           "label": "Icon (emoji or symbol)",
           "default": "✨"
+        },
+        {
+          "type": "header",
+          "content": "Layout & Spacing"
         },
         {
           "type": "header",
@@ -654,10 +691,6 @@
           "default": 8,
           "unit": "px",
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout & Spacing"
         }
       ]
     },
@@ -675,6 +708,10 @@
           "id": "text",
           "label": "Text",
           "default": "Brand deal of the month"
+        },
+        {
+          "type": "header",
+          "content": "Layout & Spacing"
         },
         {
           "type": "header",
@@ -817,10 +854,6 @@
           "default": 14,
           "unit": "px",
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout & Spacing"
         }
       ]
     },
@@ -838,6 +871,31 @@
           "id": "text",
           "label": "Heading",
           "default": "New season styles"
+        },
+        {
+          "type": "header",
+          "content": "Layout & Spacing"
+        },
+        {
+          "type": "select",
+          "id": "tag",
+          "label": "Legacy HTML tag (unused)",
+          "default": "h1",
+          "options": [
+            {
+              "value": "h1",
+              "label": "H1"
+            },
+            {
+              "value": "h2",
+              "label": "H2"
+            },
+            {
+              "value": "h3",
+              "label": "H3"
+            }
+          ],
+          "visible_if": "{{ false }}"
         },
         {
           "type": "header",
@@ -980,32 +1038,6 @@
           "step": 0.1,
           "default": 1.2,
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout & Spacing"
-        },
-        {
-          "type": "select",
-          "id": "tag",
-          "label": "Legacy HTML tag (unused)",
-          "default": "h1",
-          "options": [
-            {
-              "value": "h1",
-              "label": "H1"
-            },
-            {
-              "value": "h2",
-              "label": "H2"
-            },
-            {
-              "value": "h3",
-              "label": "H3"
-            }
-          ],
-          "visible_if": "{{ false }}",
-          "info": "The heading level follows the page outline; the saved choice is kept."
         }
       ]
     },
@@ -1023,6 +1055,10 @@
           "id": "text",
           "label": "Subheading",
           "default": "<p>A short tagline to support the headline above.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Layout & Spacing"
         },
         {
           "type": "header",
@@ -1165,10 +1201,6 @@
           "default": 16,
           "unit": "px",
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout & Spacing"
         }
       ]
     },
@@ -1194,6 +1226,16 @@
         },
         {
           "type": "header",
+          "content": "Layout & Spacing"
+        },
+        {
+          "type": "checkbox",
+          "id": "full_width",
+          "label": "Full-width button",
+          "default": false
+        },
+        {
+          "type": "header",
           "content": "Style & Colors"
         },
         {
@@ -1310,16 +1352,6 @@
           ],
           "default": "theme",
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout & Spacing"
-        },
-        {
-          "type": "checkbox",
-          "id": "full_width",
-          "label": "Full-width button",
-          "default": false
         }
       ]
     },
@@ -1345,6 +1377,16 @@
         },
         {
           "type": "header",
+          "content": "Layout & Spacing"
+        },
+        {
+          "type": "checkbox",
+          "id": "full_width",
+          "label": "Full-width button",
+          "default": false
+        },
+        {
+          "type": "header",
           "content": "Style & Colors"
         },
         {
@@ -1461,16 +1503,6 @@
           ],
           "default": "theme",
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout & Spacing"
-        },
-        {
-          "type": "checkbox",
-          "id": "full_width",
-          "label": "Full-width button",
-          "default": false
         }
       ]
     },
@@ -2047,79 +2079,6 @@
         },
         {
           "type": "header",
-          "content": "Style & Colors"
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_custom_style",
-          "label": "Enable custom styling",
-          "default": false
-        },
-        {
-          "type": "color",
-          "id": "text_color",
-          "label": "Text color",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "range",
-          "id": "font_size_desktop",
-          "label": "Font size (desktop)",
-          "min": 11,
-          "max": 22,
-          "step": 1,
-          "unit": "px",
-          "default": 14,
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "range",
-          "id": "font_size_mobile",
-          "label": "Font size (mobile)",
-          "min": 10,
-          "max": 20,
-          "step": 1,
-          "unit": "px",
-          "default": 13,
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "select",
-          "id": "font_weight",
-          "label": "Font weight",
-          "default": "500",
-          "options": [
-            {
-              "value": "300",
-              "label": "Light (300)"
-            },
-            {
-              "value": "400",
-              "label": "Regular (400)"
-            },
-            {
-              "value": "500",
-              "label": "Medium (500)"
-            },
-            {
-              "value": "600",
-              "label": "Semibold (600)"
-            },
-            {
-              "value": "700",
-              "label": "Bold (700)"
-            }
-          ],
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "color",
-          "id": "icon_color",
-          "label": "Icon color",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
           "content": "Layout & Spacing"
         },
         {
@@ -2191,6 +2150,79 @@
           "step": 1,
           "unit": "px",
           "default": 20
+        },
+        {
+          "type": "header",
+          "content": "Style & Colors"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "range",
+          "id": "font_size_desktop",
+          "label": "Font size (desktop)",
+          "min": 11,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "range",
+          "id": "font_size_mobile",
+          "label": "Font size (mobile)",
+          "min": 10,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 13,
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "select",
+          "id": "font_weight",
+          "label": "Font weight",
+          "default": "500",
+          "options": [
+            {
+              "value": "300",
+              "label": "Light (300)"
+            },
+            {
+              "value": "400",
+              "label": "Regular (400)"
+            },
+            {
+              "value": "500",
+              "label": "Medium (500)"
+            },
+            {
+              "value": "600",
+              "label": "Semibold (600)"
+            },
+            {
+              "value": "700",
+              "label": "Bold (700)"
+            }
+          ],
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         }
       ]
     },
@@ -2283,6 +2315,69 @@
         },
         {
           "type": "header",
+          "content": "Layout & Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "label": "Top padding",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "label": "Bottom padding",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "avatar_count",
+          "label": "Number of avatars",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "type": "range",
+          "id": "avatar_size",
+          "label": "Avatar size",
+          "min": 24,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "default": 40
+        },
+        {
+          "type": "range",
+          "id": "avatar_overlap",
+          "label": "Avatar overlap",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "default": 35
+        },
+        {
+          "type": "range",
+          "id": "star_size",
+          "label": "Star size",
+          "min": 10,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "header",
           "content": "Style & Colors"
         },
         {
@@ -2361,69 +2456,6 @@
           "label": "Unfilled star color",
           "default": "#e5e7eb",
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout & Spacing"
-        },
-        {
-          "type": "range",
-          "id": "padding_top",
-          "label": "Top padding",
-          "min": 0,
-          "max": 60,
-          "step": 1,
-          "unit": "px",
-          "default": 12
-        },
-        {
-          "type": "range",
-          "id": "padding_bottom",
-          "label": "Bottom padding",
-          "min": 0,
-          "max": 60,
-          "step": 1,
-          "unit": "px",
-          "default": 12
-        },
-        {
-          "type": "range",
-          "id": "avatar_count",
-          "label": "Number of avatars",
-          "min": 1,
-          "max": 6,
-          "step": 1,
-          "default": 4
-        },
-        {
-          "type": "range",
-          "id": "avatar_size",
-          "label": "Avatar size",
-          "min": 24,
-          "max": 80,
-          "step": 2,
-          "unit": "px",
-          "default": 40
-        },
-        {
-          "type": "range",
-          "id": "avatar_overlap",
-          "label": "Avatar overlap",
-          "min": 0,
-          "max": 80,
-          "step": 5,
-          "unit": "%",
-          "default": 35
-        },
-        {
-          "type": "range",
-          "id": "star_size",
-          "label": "Star size",
-          "min": 10,
-          "max": 30,
-          "step": 1,
-          "unit": "px",
-          "default": 14
         }
       ]
     },
@@ -2460,6 +2492,60 @@
           "step": 0.5,
           "default": 5,
           "info": "Supports half stars (e.g., 4.5)."
+        },
+        {
+          "type": "header",
+          "content": "Layout & Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "label": "Top padding",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "label": "Bottom padding",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "star_size",
+          "label": "Star size",
+          "min": 12,
+          "max": 36,
+          "step": 1,
+          "unit": "px",
+          "default": 18
         },
         {
           "type": "header",
@@ -2537,60 +2623,6 @@
           "label": "Unfilled star color",
           "default": "#e5e7eb",
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout & Spacing"
-        },
-        {
-          "type": "range",
-          "id": "padding_top",
-          "label": "Top padding",
-          "min": 0,
-          "max": 60,
-          "step": 1,
-          "unit": "px",
-          "default": 8
-        },
-        {
-          "type": "range",
-          "id": "padding_bottom",
-          "label": "Bottom padding",
-          "min": 0,
-          "max": 60,
-          "step": 1,
-          "unit": "px",
-          "default": 8
-        },
-        {
-          "type": "select",
-          "id": "alignment",
-          "label": "Alignment",
-          "default": "left",
-          "options": [
-            {
-              "value": "left",
-              "label": "Left"
-            },
-            {
-              "value": "center",
-              "label": "Center"
-            },
-            {
-              "value": "right",
-              "label": "Right"
-            }
-          ]
-        },
-        {
-          "type": "range",
-          "id": "star_size",
-          "label": "Star size",
-          "min": 12,
-          "max": 36,
-          "step": 1,
-          "unit": "px",
-          "default": 18
         }
       ]
     },
@@ -2627,91 +2659,6 @@
           "max": 5,
           "step": 0.5,
           "default": 5
-        },
-        {
-          "type": "header",
-          "content": "Style & Colors"
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_custom_style",
-          "label": "Enable custom styling",
-          "default": false
-        },
-        {
-          "type": "color",
-          "id": "text_color",
-          "label": "Text Color",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "select",
-          "id": "font_weight",
-          "label": "Font Weight",
-          "default": "600",
-          "options": [
-            {
-              "value": "400",
-              "label": "400"
-            },
-            {
-              "value": "500",
-              "label": "500"
-            },
-            {
-              "value": "600",
-              "label": "600"
-            },
-            {
-              "value": "650",
-              "label": "650"
-            },
-            {
-              "value": "700",
-              "label": "700"
-            },
-            {
-              "value": "750",
-              "label": "750"
-            }
-          ],
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "range",
-          "id": "text_size",
-          "label": "Font Size",
-          "min": 10,
-          "max": 42,
-          "step": 1,
-          "default": 16,
-          "unit": "px",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "color",
-          "id": "stars_color",
-          "label": "Stars (Tile) Color",
-          "default": "#36A45C",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "color",
-          "id": "star_icon_color",
-          "label": "Star Icon Color",
-          "default": "#FFFFFF",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "range",
-          "id": "star_radius",
-          "label": "Square Border Radius",
-          "min": 0,
-          "max": 10,
-          "step": 1,
-          "default": 0,
-          "unit": "px",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
           "type": "header",
@@ -2836,14 +2783,100 @@
           "step": 2,
           "default": 0,
           "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Style & Colors"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text Color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "select",
+          "id": "font_weight",
+          "label": "Font Weight",
+          "default": "600",
+          "options": [
+            {
+              "value": "400",
+              "label": "400"
+            },
+            {
+              "value": "500",
+              "label": "500"
+            },
+            {
+              "value": "600",
+              "label": "600"
+            },
+            {
+              "value": "650",
+              "label": "650"
+            },
+            {
+              "value": "700",
+              "label": "700"
+            },
+            {
+              "value": "750",
+              "label": "750"
+            }
+          ],
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Font Size",
+          "min": 10,
+          "max": 42,
+          "step": 1,
+          "default": 16,
+          "unit": "px",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "stars_color",
+          "label": "Stars (Tile) Color",
+          "default": "#36A45C",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "star_icon_color",
+          "label": "Star Icon Color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "range",
+          "id": "star_radius",
+          "label": "Square Border Radius",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "default": 0,
+          "unit": "px",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         }
       ]
     }
   ],
   "presets": [
+    {"name": "★ Hero – Image or Video", "category": "01 · Popular picks", "blocks": [{"type": "eyebrow", "settings": {"text": "Brand deal of the month"}}, {"type": "heading", "settings": {"text": "New season styles"}}, {"type": "subheading", "settings": {"text": "<p>A short tagline to support the headline above.</p>"}}, {"type": "primary_button", "settings": {"label": "Shop now"}}]},
     {
-      "name": "Hero – Image or Video",
-      "category": "01 · Hero & slideshows",
+      "name": "t:mt_sections.hero-image1.presets.p1",
+      "category": "03 · Hero & slideshows",
       "blocks": [
         {
           "type": "eyebrow",

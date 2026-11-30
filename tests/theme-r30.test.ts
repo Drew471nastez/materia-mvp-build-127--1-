@@ -57,7 +57,8 @@ async function main() {
   check("the sort list is a popover (the top layer, above everything)", /popover/.test(read(join(BASE, "snippets", "facets-toolbar.liquid"))))
 
   console.log("\nGLUE")
-  const hsm = read(join(BASE, "sections", "hero-split-media.liquid"))
+  /* Changed on purpose (r72): the owner's export moved the section's fixed styles to assets/section-hero-split-media.css; the rule is read from both. */
+  const hsm = read(join(BASE, "sections", "hero-split-media.liquid")) + read(join(BASE, "assets", "section-hero-split-media.css"))
   check("stacked on a phone, the text keeps 24px or more toward the picture below it", /\.hsm:not\(\[data-empty-text\]\) \.hsm__content\{padding-bottom:max\(24px,/.test(hsm))
   check("and toward the picture above it when the picture comes first", /\.hsm\[data-media-first\]:not\(\[data-empty-text\]\) \.hsm__content\{padding-top:max\(24px,/.test(hsm))
 

@@ -1050,7 +1050,7 @@
                     {%- liquid
                       assign demo_srcset = ''
                       assign demo_srcset_mobile = ''
-                      if demo_src contains 'cdn.shopify.com' and demo_src contains '&width='
+                      if demo_src contains '&width='
                         assign demo_parts = demo_src | split: '&width='
                         assign demo_max = demo_parts[1] | split: '&' | first | plus: 0
                         if demo_max > 800
@@ -1063,7 +1063,7 @@
                           assign demo_srcset = demo_srcset | append: demo_src | append: ' ' | append: demo_max | append: 'w'
                         endif
                       endif
-                      if demo_src_mobile contains 'cdn.shopify.com' and demo_src_mobile contains '&width='
+                      if demo_src_mobile contains '&width='
                         assign demo_parts = demo_src_mobile | split: '&width='
                         assign demo_max = demo_parts[1] | split: '&' | first | plus: 0
                         if demo_max > 800

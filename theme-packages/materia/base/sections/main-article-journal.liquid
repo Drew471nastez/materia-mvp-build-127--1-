@@ -1,0 +1,510 @@
+{%- comment -%}
+  Materia Themes. Blog post: breadcrumb, wide picture, tag, title (the page's
+  h1), "Post by · date · comments", the post's text in a narrow reading column
+  (quotes and pictures styled; pictures next to each other form a 2-up grid),
+  tags and share links, previous / next post. Comments: sections/article-comments.
+  Styles: assets/section-mt-blog.css, script: assets/mt-blog.js.
+{%- endcomment -%}
+{% render 'theme-type' %}
+{{ 'section-mt-blog.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'mt-blog.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign st = section.settings
+  assign scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign anim = settings.scroll_animation | default: 'none'
+
+  assign has_article = false
+  if article.title != blank
+    assign has_article = true
+  endif
+  assign mt_preview = false
+  if has_article == false
+    if request.design_mode
+      assign mt_preview = true
+    endif
+  endif
+
+  if has_article
+    assign a_title = article.title | escape
+    assign a_author = article.author
+    assign a_date = article.published_at
+    assign a_tag = article.tags.first
+    assign a_comments = article.comments_count
+    assign share_url = request.origin | append: article.url
+  else
+    assign a_title = 'Your blog post title goes here'
+    assign a_author = 'Author name'
+    assign a_date = 'now'
+    assign a_tag = 'Life style'
+    assign a_comments = 0
+    assign share_url = request.origin | append: blog.url
+  endif
+  if st.tag_source == 'blog'
+    assign a_tag = blog.title
+  endif
+  assign a_tag_url = blog.url
+  if st.tag_source != 'blog' and has_article and a_tag != blank
+    assign a_tag_handle = a_tag | handle
+    assign a_tag_url = blog.url | append: '/tagged/' | append: a_tag_handle
+  endif
+
+  case st.hero_ratio
+    when 'wide'
+      assign hero_ratio = '16 / 9'
+    when 'cinema'
+      assign hero_ratio = '21 / 9'
+    when 'landscape'
+      assign hero_ratio = '3 / 2'
+    else
+      assign hero_ratio = 'auto'
+      if has_article == false or article.image == blank
+        assign hero_ratio = '21 / 9'
+      endif
+  endcase
+-%}
+<style>
+  #shopify-section-{{ section.id }} {
+    --mtb-pt: {{ st.padding_top }}px;
+    --mtb-pb: {{ st.padding_bottom }}px;
+  }
+</style>
+{%- if has_article or mt_preview -%}
+<div
+  class="mtb-article color-{{ scheme }} mtb-bq--{{ st.blockquote_style }}{% if st.image_grid %} mtb-rte-grid{% endif %}"
+  data-mtb-article
+  style="--mtb-content-w: {{ st.content_width }}px; --mtb-hero-ratio: {{ hero_ratio }}; --mtb-radius: {{ st.image_radius }}px; --mtb-rte-radius: {{ st.content_image_radius }}px; --mtb-article-title: {{ st.title_size }}px;"
+>
+  <div class="{{ st.section_width }}">
+    {%- if st.show_breadcrumb -%}
+      <nav class="mtb-crumbs mtb-crumbs--chevron mtb-article__crumbs" aria-label="{{ 'accessibility.ui.breadcrumb' | t | escape }}">
+        <ol>
+          <li><a href="{{ routes.root_url }}">{{ 'general.breadcrumb.home' | t }}</a></li>
+          <li><a href="{{ blog.url }}">{% assign _mt_t1 = 'blogs.article.blog' | t %}{{ blog.title | default: _mt_t1 | escape }}</a></li>
+          <li><span aria-current="page">{{ a_title }}</span></li>
+        </ol>
+      </nav>
+    {%- endif -%}
+
+    {%- if st.show_hero and has_article == false or st.show_hero and article.image != blank -%}
+      <div class="mtb-article__hero mtb-article__hero--{{ st.hero_width }}">
+        {%- if article.image != blank -%}
+          {%- assign hero_alt = article.image.alt | default: article.title | escape -%}
+          {{ article.image | image_url: width: 2400 | image_tag: widths: '750, 1100, 1500, 1920, 2400', sizes: '(min-width: 1400px) 1310px, calc(100vw - 32px)', loading: 'eager', fetchpriority: 'high', alt: hero_alt, class: 'mtb-article__hero-img' }}
+        {%- else -%}
+          {%- render 'placeholder-image', type: 'lifestyle-1', class: 'mtb-article__hero-img' -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <header class="mtb-article__head{% if anim != 'none' %} scroll-trigger {{ anim }}{% endif %}">
+      {%- if st.show_tag and a_tag != blank -%}
+        <a class="mtb-pill" href="{{ a_tag_url }}">{{ a_tag | escape }}</a>
+      {%- endif -%}
+      <h1 class="mtb-article__title">{{ a_title }}</h1>
+      {%- if st.show_author or st.show_date or st.show_comments -%}
+        <div class="mtb-meta mtb-meta--dots mtb-article__meta">
+          {%- if st.show_author and a_author != blank -%}
+            <span class="mtb-meta__item">{{ 'blog_post.post_by' | t }} <span class="mtb-meta__author">{{ a_author | escape }}</span></span>
+          {%- endif -%}
+          {%- if st.show_date -%}
+            <time class="mtb-meta__item" datetime="{{ a_date | date: '%Y-%m-%d' }}">{{ a_date | date: format: 'abbreviated_date' }}</time>
+          {%- endif -%}
+          {%- if st.show_comments and blog.comments_enabled? or st.show_comments and mt_preview -%}
+            <a class="mtb-meta__item mtb-meta__link" href="#comments">{{ 'blogs.article.comments' | t: count: a_comments }}</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </header>
+
+    <div class="mtb-article__content rte mtb-rte" data-mtb-rte>
+      {%- if has_article -%}
+        {{ article.content }}
+      {%- else -%}
+        <p>This is where the text of a blog post shows. Write posts in Online Store &gt; Blog posts; their paragraphs, headings, quotes and pictures are styled here, in a column that is easy to read.</p>
+        <p>Pictures placed one after another sit side by side, and a quote stands out in its own box. Change the column width, the quote style and the picture corners in this section's settings.</p>
+        <blockquote><p>Style is a way to say who you are without having to speak.</p><cite>Author name</cite></blockquote>
+        <h2>A heading inside the post</h2>
+        <p>Everything here follows the theme's fonts, colour schemes and button styles, so the blog feels like the rest of the store.</p>
+        <p>{% render 'placeholder-image', type: 'lifestyle-1', ratio: '4/3' %}</p>
+        <p>{% render 'placeholder-image', type: 'lifestyle-2', ratio: '4/3' %}</p>
+        <p>Close a post with a short summary or an invitation to keep reading.</p>
+      {%- endif -%}
+    </div>
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}
+        <div class="mtb-article__app">{% render block %}</div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- liquid
+      assign show_tags_row = false
+      if st.show_tags
+        if article.tags.size > 0 or mt_preview
+          assign show_tags_row = true
+        endif
+      endif
+    -%}
+    {%- if show_tags_row or st.show_share -%}
+      <div class="mtb-article__foot">
+        {%- if show_tags_row -%}
+          <div class="mtb-article__tags">
+            <span class="mtb-article__foot-label">{{ 'blogs.article.tags' | t }}:</span>
+            <ul class="mtb-tags" role="list">
+              {%- if has_article -%}
+                {%- for tag in article.tags -%}
+                  {%- assign t_handle = tag | handle -%}
+                  <li><a class="mtb-tag" href="{{ blog.url }}/tagged/{{ t_handle }}">{{ tag | escape }}</a></li>
+                {%- endfor -%}
+              {%- else -%}
+                <li><a class="mtb-tag" href="#">Fashion</a></li>
+                <li><a class="mtb-tag" href="#">Life style</a></li>
+              {%- endif -%}
+            </ul>
+          </div>
+        {%- endif -%}
+        {%- if st.show_share -%}
+          {%- liquid
+            assign enc_url = share_url | url_encode
+            assign enc_title = a_title | url_encode
+            assign enc_img = ''
+            if article.image != blank
+              assign enc_img = article.image | image_url: width: 1200 | prepend: 'https:' | url_encode
+            endif
+          -%}
+          <div class="mtb-article__share">
+            <span class="mtb-article__foot-label">{{ 'blogs.article.sharing.share' | t }}:</span>
+            <ul class="mtb-share" role="list">
+              <li><a class="mtb-share__link" href="https://www.facebook.com/sharer/sharer.php?u={{ enc_url }}" target="_blank" rel="noopener" aria-label="{{ 'blogs.article.sharing.facebook' | t }}">{% render 'mt-blog-icon', icon: 'facebook' %}</a></li>
+              <li><a class="mtb-share__link" href="https://twitter.com/intent/tweet?text={{ enc_title }}&amp;url={{ enc_url }}" target="_blank" rel="noopener" aria-label="X">{% render 'mt-blog-icon', icon: 'x' %}</a></li>
+              <li><a class="mtb-share__link" href="https://pinterest.com/pin/create/button/?url={{ enc_url }}&amp;media={{ enc_img }}&amp;description={{ enc_title }}" target="_blank" rel="noopener" aria-label="{{ 'blogs.article.sharing.pinterest' | t }}">{% render 'mt-blog-icon', icon: 'pinterest' %}</a></li>
+              <li><a class="mtb-share__link" href="mailto:?subject={{ enc_title }}&amp;body={{ enc_url }}" aria-label="{{ 'accessibility.ui.share_email' | t | escape }}">{% render 'mt-blog-icon', icon: 'email' %}</a></li>
+              <li><button type="button" class="mtb-share__link" data-mtb-copy="{{ share_url | escape }}" aria-label="{{ 'accessibility.share_link' | t | escape }}">{% render 'mt-blog-icon', icon: 'link' %}<span class="mtb-share__done" role="status"></span></button></li>
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if st.show_prev_next -%}
+      {%- liquid
+        assign prev_a = blog.previous_article
+        assign next_a = blog.next_article
+      -%}
+      {%- if prev_a or next_a or mt_preview -%}
+        <nav class="mtb-prevnext" aria-label="{{ 'blogs.article.previous_post' | t }} / {{ 'blogs.article.next_post' | t }}">
+          {%- if prev_a or mt_preview -%}
+            <a class="mtb-prevnext__link mtb-prevnext__link--prev" href="{% if prev_a %}{{ prev_a.url }}{% else %}#{% endif %}" rel="prev">
+              <span class="mtb-prevnext__label">{% render 'mt-blog-icon', icon: 'chevron-left' %}{{ 'blogs.article.previous_post' | t }}</span>
+              <span class="mtb-prevnext__title">{% if prev_a %}{{ prev_a.title | escape }}{% else %}Previous post title{% endif %}</span>
+            </a>
+          {%- else -%}<span></span>
+          {%- endif -%}
+          {%- if next_a or mt_preview -%}
+            <a class="mtb-prevnext__link mtb-prevnext__link--next" href="{% if next_a %}{{ next_a.url }}{% else %}#{% endif %}" rel="next">
+              <span class="mtb-prevnext__label">{{ 'blogs.article.next_post' | t }}{% render 'mt-blog-icon', icon: 'chevron-right' %}</span>
+              <span class="mtb-prevnext__title">{% if next_a %}{{ next_a.title | escape }}{% else %}Next post title{% endif %}</span>
+            </a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+
+{%- if has_article -%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": {{ request.origin | append: article.url | json }}
+    },
+    "url": {{ request.origin | append: article.url | json }},
+    "headline": {{ article.title | json }},
+    {%- if article.excerpt != blank %}
+    "description": {{ article.excerpt | strip_html | strip | truncate: 300 | json }},
+    {%- endif %}
+    "articleBody": {{ article.content | strip_html | strip | json }},
+    {%- if article.image %}
+    "image": [{{ article.image | image_url: width: 1920 | prepend: 'https:' | json }}],
+    {%- endif %}
+    {%- if article.tags.size > 0 %}
+    "keywords": {{ article.tags | join: ', ' | json }},
+    {%- endif %}
+    "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+    "dateCreated": {{ article.created_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+    "dateModified": {{ article.updated_at | default: article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+    "author": {
+      "@type": "Person",
+      "name": {{ article.author | json }}
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": {{ shop.name | json }}
+      {%- if shop.brand.logo != blank -%},
+      "logo": {
+        "@type": "ImageObject",
+        "url": {{ shop.brand.logo | image_url: width: 600 | prepend: 'https:' | json }}
+      }
+      {%- endif %}
+    }
+  }
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Blog post: Journal",
+  "tag": "section",
+  "class": "section s-tt mtb-section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "label": "Show breadcrumb",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tag",
+      "label": "Show tag",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "tag_source",
+      "label": "Tag shows",
+      "default": "tag",
+      "options": [
+        {
+          "value": "tag",
+          "label": "The post's first tag"
+        },
+        {
+          "value": "blog",
+          "label": "The blog's name"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 46
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_comments",
+      "label": "Show number of comments",
+      "info": "Only when the blog takes comments.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Text column width",
+      "min": 560,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "default": 720
+    },
+    {
+      "type": "select",
+      "id": "blockquote_style",
+      "label": "Quote style",
+      "default": "boxed",
+      "options": [
+        {
+          "value": "boxed",
+          "label": "Grey box"
+        },
+        {
+          "value": "line",
+          "label": "Line on the side"
+        },
+        {
+          "value": "plain",
+          "label": "Plain"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "image_grid",
+      "label": "Show pictures that follow each other side by side",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "content_image_radius",
+      "label": "Corner radius of pictures in the text",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Below the text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share",
+      "label": "Show share links",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_prev_next",
+      "label": "Show previous / next post",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Picture"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_hero",
+      "label": "Show the post's picture",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "hero_ratio",
+      "label": "Picture shape",
+      "default": "cinema",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to picture"
+        },
+        {
+          "value": "cinema",
+          "label": "Extra wide (21:9)"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (16:9)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (3:2)"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "hero_width",
+      "label": "Picture width",
+      "default": "full",
+      "options": [
+        {
+          "value": "full",
+          "label": "Section width"
+        },
+        {
+          "value": "content",
+          "label": "Text column width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Picture corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

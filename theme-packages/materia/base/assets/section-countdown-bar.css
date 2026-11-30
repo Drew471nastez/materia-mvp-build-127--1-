@@ -229,7 +229,8 @@ countdown-bar.cdb[hidden] { display: none !important; }
   --cdb-bbg: #fff; --cdb-btx: #b52a22;
 }
 .cdb[data-design="flash"] {
-  --cdb-bg: linear-gradient(90deg, #e9806b, #f3a48a 50%, #e9806b);
+  /* Round 72: the same coral, deep enough for its white words (3.4:1 at the lightest, was 2:1). */
+  --cdb-bg: linear-gradient(90deg, #cf5a40, #d96a52 50%, #cf5a40);
   --cdb-dbg: #fff; --cdb-dtx: #d4593f; --cdb-drad: 5px;
   --cdb-hfw: 800; --cdb-hsh: 0 1px 2px rgba(120, 30, 10, .25);
   --cdb-pattern: linear-gradient(105deg, rgba(120, 30, 20, .16) 0 11%, transparent 11.2% 88.8%, rgba(120, 30, 20, .16) 89%), repeating-conic-gradient(from 0deg at 50% 140%, rgba(255, 255, 255, .1) 0 5deg, transparent 5deg 13deg);

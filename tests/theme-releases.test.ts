@@ -198,7 +198,8 @@ async function main() {
 
   /* The real theme, composed and converted as Add converts it. */
   const id = `${CODE_THEME_PACKAGE}/default`
-  const layered = layerOver(readTemplateLayer(id, "base"), readTemplateLayer(id, "overlay"))
+  /* Changed on purpose (r72): layerOver takes the template's id, so the base pages only some templates take (BASE_PAGES_FOR) are left out as composeTemplateFiles leaves them out. */
+  const layered = layerOver(readTemplateLayer(id, "base"), readTemplateLayer(id, "overlay"), id)
   const composed = composeTemplateFiles(id)
   check("a base laid under an overlay is the template composeTemplateFiles makes", layered.size === composed.size && [...composed].every(([p, b]) => layered.get(p)?.equals(b)))
   const zip = new JSZip()

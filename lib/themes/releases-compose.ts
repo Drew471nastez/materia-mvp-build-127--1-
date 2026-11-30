@@ -109,7 +109,7 @@ export async function releasedFiles(slug: string, rows: readonly ReleaseRow[], l
   if (own && own.row.layer === "theme" && (!base || compareVersions(own.version, base.version) > 0)) return { files: await load(own.row), version }
   const under = base ? await load(base.row) : readTemplateLayer(id, "base")
   const over = own && own.row.layer !== "theme" ? await load(own.row) : readTemplateLayer(id, "overlay")
-  return { files: layerOver(under, over), version }
+  return { files: layerOver(under, over, id), version }
 }
 
 /**
@@ -121,7 +121,7 @@ export async function wholeThemeFor(target: string, files: Map<string, Buffer>, 
   if (target === BASE_TARGET) return layerOver(files, readTemplateLayer(DEFAULT_CODE_PACKAGE, "overlay"))
   if (layerOf(files) === "theme" || !isCodeTemplateSlug(target)) return files
   const { base } = currentLayers(target, rows.map(asRelease))
-  return layerOver(base ? await load(base.row) : readTemplateLayer(codePackageOf(target)!, "base"), files)
+  return layerOver(base ? await load(base.row) : readTemplateLayer(codePackageOf(target)!, "base"), files, codePackageOf(target)!)
 }
 
 /** Every hash any published release that reaches this listing shipped at each path: what "not edited" looks like. */

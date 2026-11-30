@@ -40,6 +40,7 @@ import { join } from "node:path"
 import JSZip from "jszip"
 
 import { CODE_TEMPLATES, CODE_THEME_PACKAGE } from "./marketplace-shared"
+import { CLOTHING_TEMPLATES } from "../storelib-theme/compat/template-sections"
 
 /** theme-packages/ in the deployed function and in the repository alike. */
 export const TEMPLATE_PACKAGES_ROOT = join(process.cwd(), "theme-packages")
@@ -48,6 +49,27 @@ const ID_RE = /^([a-z0-9][a-z0-9-]{0,39})\/([a-z0-9][a-z0-9-]{0,39})$/
 /** Overlay files that are Storelib's own notes about a template, never part of the theme. */
 const OVERLAY_ONLY = new Set(["menus.json"])
 const SETTINGS_DATA = "config/settings_data.json"
+
+/**
+ * PAGES OF THE BASE THEME THAT ARE NOT EVERY TEMPLATE'S (round 72). Every
+ * page.<name> template becomes a page of the website, and the owner's Materia
+ * export brought three into the base: a size guide, a store locator and a
+ * shipping and returns page. A cookbook or a sound pack store has no sizes or
+ * shops, and each clothing template already has its own shipping page, so
+ * each of these reaches only the templates named here (a template's own file
+ * of the same name always wins). The plain base theme keeps all three.
+ */
+export const BASE_PAGES_FOR: Readonly<Record<string, readonly string[]>> = {
+  "templates/page.size-guide.json": CLOTHING_TEMPLATES,
+  "templates/page.stores.json": CLOTHING_TEMPLATES,
+  "templates/page.shipping-returns.json": [],
+}
+
+/** Whether a template (its folder name, or "<package>/<template>") takes this base file. */
+export function baseFileFor(rel: string, template: string): boolean {
+  const only = BASE_PAGES_FOR[rel]
+  return !only || only.includes(template.split("/").pop() ?? template)
+}
 
 /** Every template the code lists, as "<package>/<template>". */
 export const CODE_PACKAGE_IDS: readonly string[] = CODE_TEMPLATES.map((t) => `${CODE_THEME_PACKAGE}/${t.template}`)
@@ -89,7 +111,7 @@ export function composeTemplateFiles(id: string, root = TEMPLATE_PACKAGES_ROOT):
   if (!isCodePackageId(id)) throw new Error(`"${id}" is not a template`)
   const { base, overlay } = templateDirs(id, root)
   const files = new Map<string, Buffer>()
-  for (const rel of walk(base)) files.set(rel, readFileSync(join(base, rel)))
+  for (const rel of walk(base)) if (baseFileFor(rel, id)) files.set(rel, readFileSync(join(base, rel)))
   if (!files.has("layout/theme.liquid")) throw new Error(`The theme's files are missing (${id})`)
   const own = walk(overlay)
   if (!own.includes("templates/index.json")) throw new Error(`The template has no home page (${id})`)
@@ -143,9 +165,9 @@ export function readTemplateLayer(id: string, layer: "base" | "overlay", root = 
   return files
 }
 
-/** An overlay laid over a base, file by file, the way composeTemplateFiles does it with folders. */
-export function layerOver(base: ReadonlyMap<string, Buffer>, overlay: ReadonlyMap<string, Buffer>): Map<string, Buffer> {
-  const files = new Map(base)
+/** An overlay laid over a base, file by file, the way composeTemplateFiles does it with folders. `id`: the template's, for the base pages only some templates take (BASE_PAGES_FOR). */
+export function layerOver(base: ReadonlyMap<string, Buffer>, overlay: ReadonlyMap<string, Buffer>, id?: string): Map<string, Buffer> {
+  const files = new Map(id ? [...base].filter(([rel]) => baseFileFor(rel, id)) : base)
   for (const [rel, bytes] of overlay) {
     if (OVERLAY_ONLY.has(rel)) continue
     const under = rel === SETTINGS_DATA ? files.get(rel) : undefined
