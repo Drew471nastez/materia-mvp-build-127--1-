@@ -1,16 +1,3 @@
-{%- comment -%} On a collection page the first cards are what the page opens with: the first row is asked for first and painted with its card, the next row is not left to lazy loading (Night shop showed names half a second before their pictures). {%- endcomment -%}
-{%- liquid
-  assign card_first_row = false
-  assign card_near_top = false
-  if collection_product and indexFor
-    if indexFor <= 4
-      assign card_first_row = true
-    endif
-    if indexFor <= 8
-      assign card_near_top = true
-    endif
-  endif
--%}
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
@@ -47,10 +34,22 @@
   @param {boolean} [template_enable_rate] - template is disable rate or not
   @param {boolean} [template_enable_remove_in_wishlist_page] - Template enable remove in wishlist page
   @param {string} [type] - Display type of product item - list/normal ('gird', 'product-set')
+  @param {string} [image_ratio] - Picture shape for this card only (a section's override); empty uses Theme settings
+  @param {string} [card_design] - Card design for this card only (a section's override); empty uses Theme settings
 
   @example
   {% render 'product-item', scroll_animation: scroll_animation, card_product: product, section_id: section.id, template_enable_action: true, template_enable_price: true, template_enable_product_vendor: true, template_enable_rate: true, template_enable_add_cart: true, template_enable_product_short_description: true, enable_short_description: true, template_enable_color_swatches: true, template_enable_product_badges: true, type: 'list', indexFor: forloop.index, type_collections: 'true', container: section_width, colunm: column, colunm_mobile: section_st.items_per_row_mobile, padding: section_st.column_gap, collection_product: true %}
 {% enddoc %}
+{%- liquid
+  comment
+    The first row of a collection grid is on screen when the page opens: its pictures load with the
+    page (eager, no skeleton wait) instead of after layout; every later card stays lazy.
+  endcomment
+  assign pi_first_row = false
+  if collection_product and indexFor and indexFor <= 4
+    assign pi_first_row = true
+  endif
+-%}
 {% liquid
   assign enable_rtl = settings.rtl
   assign iso_code = request.locale.iso_code
@@ -63,7 +62,7 @@
 %}
 {% liquid
   assign theme_st = settings
-  assign product_image_ratio = theme_st.product_image_ratio
+  assign product_image_ratio = image_ratio | default: theme_st.product_image_ratio
   assign product_custom_ratio = theme_st.product_custom_ratio
   assign action_when_click_added_wishlist = theme_st.action_when_click_added_wishlist
   assign product_style = theme_st.product_style
@@ -77,6 +76,20 @@
     else
       assign product_style = 'standard'
   endcase
+  comment
+    Product cards > Card design (classic keeps the card exactly as it was),
+    the second picture's hover effect, and whether a card needs the extra
+    stylesheet (assets/product-card-styles.css, linked by the first card).
+  endcomment
+  assign pc_design = card_design | default: theme_st.card_design | default: 'classic'
+  if type == 'list' or type == 'sticky' or type == 'product-set' or search_thumb
+    assign pc_design = 'classic'
+  endif
+  assign pc_second_fx = theme_st.secondary_image_effect | default: 'fade'
+  assign pc_extra = false
+  if pc_design != 'classic' or pc_second_fx != 'fade' or theme_st.card_show_inventory
+    assign pc_extra = true
+  endif
   comment
     Product cards > Add to cart button: the theme button it is drawn as.
     Style default: Standard is the primary button, Modern the outline one.
@@ -146,8 +159,8 @@
 {% comment %} Case card product has data, handle data {% endcomment %}
 {% if card_product and card_product != empty and card_product.id != blank %}
   <div
-    class="product-item product__item-js {{ class }} style-as-{{ product_style }}{% if pc_motion %} pc-motion{% endif %} pc-reveal--{{ theme_st.card_actions_reveal | default: 'hover' }} pc-layout--{{ theme_st.card_actions_layout | default: 'side' }}{% unless theme_st.show_action_on_mobile %} pc-phones-off{% endunless %}{% if theme_st.card_actions_tooltips == false %} pc-no-tips{% endif %}"
-    data-pc-variant-image="{{ theme_st.card_variant_image | default: 'click' }}"
+  class="product-item product__item-js {{ class }} style-as-{{ product_style }}{% if pc_design != 'classic' %} pc-design--{{ pc_design }}{% endif %}{% if pc_second_fx != 'fade' %} pc-second--{{ pc_second_fx }}{% endif %}{% if pc_motion %} pc-motion{% endif %} pc-reveal--{{ theme_st.card_actions_reveal | default: 'hover' }} pc-layout--{{ theme_st.card_actions_layout | default: 'side' }}{% unless theme_st.show_action_on_mobile %} pc-phones-off{% endunless %}{% if theme_st.card_actions_tooltips == false %} pc-no-tips{% endif %}"
+  data-pc-variant-image="{{ theme_st.card_variant_image | default: 'click' }}"
     {% if type == 'sticky' %}
       data-section="{{ section_id }}"
       data-color-trigger="{{ settings.color_swatch_trigger }}"
@@ -156,6 +169,19 @@
       data-zoom="{{ section_st.image_zoom }}"
     {% endif %}
   >
+    {%- liquid
+      assign pc_link_assets = false
+      if indexFor == 1
+        assign pc_link_assets = true
+      elsif indexFor == blank and pc_extra
+        assign pc_link_assets = true
+      endif
+    -%}
+    {%- if pc_link_assets -%}
+      {%- comment -%} Card designs, stock line and card video care: one small stylesheet and script, cached, asked for by the first card. {%- endcomment -%}
+      {{ 'product-card-styles.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'product-card-styles.js' | asset_url }}" defer="defer"></script>
+    {%- endif -%}
     <motion-element
       class="product-item__wrapper block {% if direction == 'horizontal' %} flex-column  {% endif %} {{settings.product_hover_effect }}{% if type == 'list' or type == 'sticky' %} flex gap-custom align-center{% else %} product-grid{% endif %} {% if scroll_animation != 'none' and scroll_animation != null %} scroll-trigger {{ scroll_animation }} {% endif %}"
       {% if indexFor and scroll_animation %}
@@ -186,6 +212,8 @@
                   assign ratio = '4/3'
                 when 'portrait'
                   assign ratio = '3/4'
+                when 'portrait_4_5'
+                  assign ratio = '4/5'
                 else
                   if product_custom_ratio != empty
                     assign ratio = product_custom_ratio | strip | replace: ':', '/' | replace: 'x', '/' | replace: 'X', '/'
@@ -202,14 +230,15 @@
             endif
             assign alt_features = product_media.alt | default: card_product.title | escape
             if product_media.media_type == 'video' or product_media.media_type == 'external_video'
-              assign show_secondary_image = false
               comment
-                Product cards > Show video as featured media (round 70): off,
-                a product whose first media is a video shows its still.
+                Product cards > Play the product video on the card (card_video_featured),
+                or the round 70 setting it replaces (card_show_video): off, the
+                video's cover picture is shown like any image.
               endcomment
-              unless theme_st.card_show_video == false
+              if theme_st.card_video_featured != false and theme_st.card_show_video != false
+                assign show_secondary_image = false
                 assign type_video = true
-              endunless
+              endif
             endif
           -%}
           {%- liquid
@@ -229,7 +258,7 @@
             {% else %}
               href="{{ card_product.url }}"
             {% endif %}
-            aria-label="{{ card_product.title }}"
+            aria-label="{{ card_product.title | escape }}"
             class="product__media product-item__media--ratio rounded block{% if card_product.media[1] != blank and show_secondary_image %} show_secondary{% endif %}"
             style="--aspect-ratio: {% if search_thumb %}1{% else %}{{ ratio }}{% endif %};"
           >
@@ -254,8 +283,8 @@
                     preload="metadata"
                     class="product-image lazy-video-item first-image"
                     data-src="{{ source_url }}"
-                    data-poster="{{ product_media.preview_image.src | image_url }}"
-                    poster="{{ product_media.preview_image.src | image_url }}"
+                    data-poster="{{ product_media.preview_image.src | image_url: width: 1000 }}"
+                    poster="{{ product_media.preview_image.src | image_url: width: 1000 }}"
                   ></video>
                 {% elsif product_media.media_type == 'external_video' %}
                   {% liquid
@@ -293,8 +322,6 @@
                 {% render 'responsive-image',
                   type: 'product',
                   class: 'product-image first-image',
-                  priority_image: card_first_row,
-                  lazy_load: card_near_top,
                   image: product_media,
                   image_alt: alt_features,
                   container: container,
@@ -302,7 +329,8 @@
                   colunm_mobile: colunm_mobile,
                   padding: padding,
                   custom_widths: custom_widths,
-                  sizes: sizes
+                  sizes: sizes,
+                  lazy_load: pi_first_row
                 %}
               {% endif %}
             {% elsif pc_slider %}
@@ -315,7 +343,7 @@
                   {%- assign pc_alt = pc_media.alt | default: card_product.title | escape -%}
                   <div class="pc-slide">
                     {%- if pc_n == 1 -%}
-                      {% render 'responsive-image', type: 'product', class: 'product-image first-image', image: pc_media, image_alt: pc_alt, container: container, colunm: colunm, colunm_mobile: colunm_mobile, padding: padding, custom_widths: custom_widths, sizes: sizes %}
+                      {% render 'responsive-image', type: 'product', class: 'product-image first-image', image: pc_media, image_alt: pc_alt, container: container, colunm: colunm, colunm_mobile: colunm_mobile, padding: padding, custom_widths: custom_widths, sizes: sizes, lazy_load: pi_first_row %}
                     {%- else -%}
                       {% render 'responsive-image', type: 'product', class: 'product-image', image: pc_media, image_alt: pc_alt, container: container, colunm: colunm, colunm_mobile: colunm_mobile, padding: padding, custom_widths: custom_widths, sizes: sizes %}
                     {%- endif -%}
@@ -326,8 +354,6 @@
               {% render 'responsive-image',
                 type: 'product',
                 class: 'product-image first-image',
-                priority_image: card_first_row,
-                lazy_load: card_near_top,
                 image: product_media,
                 image_alt: alt_features,
                 container: container,
@@ -361,6 +387,8 @@
                   assign ratio = '4/3'
                 when 'portrait'
                   assign ratio = '3/4'
+                when 'portrait_4_5'
+                  assign ratio = '4/5'
                 else
                   if product_custom_ratio != empty
                     assign ratio = product_custom_ratio | strip | replace: ':', '/' | replace: 'x', '/' | replace: 'X', '/'
@@ -379,7 +407,7 @@
             {% else %}
               href="{{ card_product.url }}"
             {% endif %}
-            aria-label="{{ card_product.title }}"
+            aria-label="{{ card_product.title | escape }}"
             class="product-item__media--ratio rounded block"
             style="--aspect-ratio: {% if search_thumb %}1{% else %}{{ ratio }}{% endif %};"
           >
@@ -571,7 +599,7 @@
             assign pc_can_buy = true
           endif
           assign pc_place = 'media'
-          if product_style == 'morden' or product_style == 'boxed' or product_style == 'reveal'
+          if product_style == 'morden' or product_style == 'boxed' or product_style == 'reveal' or pc_design == 'minimal' or pc_design == 'overlay'
             assign pc_place = 'below'
           elsif template_enable_action != true
             assign pc_can_buy = false
@@ -604,15 +632,21 @@
           else
             assign pc_btn_class = 'product__add-cart product-item__button-submit pc-atc btn text-center'
           endif
+          # Minimal design: the add button is a plain text link, not a theme button.
+          if pc_design == 'minimal'
+            assign pc_btn_class = 'product__add-cart product-item__select-options pc-atc pc-atc--below pc-atc--text relative'
+          endif
         -%}
         {%- if pc_can_buy -%}
-          {%- capture pc_btn_attrs -%}data-sl-button data-button-role="{{ card_atc_role }}" data-theme-button="{{ card_atc_role }}"{% if card_atc_choice == 'outline' %} data-button-outline="true" data-button-appearance="outline"{% else %} data-button-local-appearance="theme"{% endif %}{%- endcapture -%}
+          {%- capture pc_btn_attrs -%}{%- unless pc_design == 'minimal' -%}data-sl-button data-button-role="{{ card_atc_role }}" data-theme-button="{{ card_atc_role }}"{% if card_atc_choice == 'outline' %} data-button-outline="true" data-button-appearance="outline"{% else %} data-button-local-appearance="theme"{% endif %}{%- endunless -%}{%- endcapture -%}
           {%- capture pc_atc_icon -%}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="pc-atc__icon hidden-on-load icon-cart" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>{%- endcapture -%}
           {%- capture pc_atc_html -%}
             {%- if pc_mode == 'add' -%}
               <product-form class="product-item__product-form pc-form pc-form--{{ pc_place }}">
                 {%- form 'product', card_product, id: product_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
                   <input type="hidden" name="id" value="{{ pc_variant.id }}" disabled>
+                  {%- comment -%} A minimum order quantity (the platform's quantity rules, B2B) is added in one go; 1 would be refused. {%- endcomment -%}
+                  {%- if pc_variant.quantity_rule.min > 1 -%}<input type="hidden" name="quantity" value="{{ pc_variant.quantity_rule.min }}">{%- endif -%}
                   <button
                     id="{{ product_form_id }}-submit"
                     type="submit"
@@ -681,7 +715,7 @@
         {% comment %} Product item title {% endcomment %}
         {% if type != 'product-set' and theme_st.card_show_title != false %}
           <a
-            aria-label="{{ card_product.title }}"
+            aria-label="{{ card_product.title | escape }}"
             class="{% if product_truncation_title != 'none' %}product-title__truncate {% endif %}product-item__name {{ settings.product_name_text_transform }} heading-style no-underline fs-custom block lh-normal"
             style="--font-size: {{ settings.product_size }};{% if product_truncation_title != 'none' %} --line-clamp: {{ product_truncation_title }};{% endif %}"            {% if template_disable_product_url == true %}
               role="link" aria-disabled="true"
@@ -689,14 +723,25 @@
               href="{{ card_product.url }}"
             {% endif %}
           >
-            {{- card_product.title -}}
+            {{- card_product.title | escape -}}
           </a>
         {% endif %}
         {% comment %} Product item rating {% endcomment %}
 
         {%- if template_enable_rate == true -%}
           {%- if show_rate -%}
-            {%- if card_product.metafields.judgeme.badge -%}
+            {%- liquid
+              # Theme settings > Integrations > Review stars come from: the deferred Judge.me loader only when
+              # Judge.me can be the source ("auto", the default, or "judgeme"); any other choice goes straight to the review snippet.
+              assign card_reviews_app = settings.reviews_app | default: 'auto'
+              assign card_jdgm = false
+              if card_product.metafields.judgeme.badge
+                if card_reviews_app == 'auto' or card_reviews_app == 'judgeme'
+                  assign card_jdgm = true
+                endif
+              endif
+            -%}
+            {%- if card_jdgm -%}
               <review-product
                 class="review-product-added inline-loading inline-flex"
                 data-product-handle="{{ card_product.handle }}"
@@ -737,18 +782,35 @@
           </div>
         {%- endif -%}
         {%- comment -%}
-          Product cards > Show inventory (round 70): the first variant's stock
-          as the store says it. A count only where the store gives one (its
-          low stock line), else In stock or Sold out.
+          Product cards > Show inventory (round 70, with the owner's low stock
+          line from Materia 1.3.2.3): Sold out, or the units left across the
+          product's variants when every one is counted and stops selling at
+          zero and the count is at or below Low stock: show at or below (the
+          Low stock text, [count] the number), else In stock.
         {%- endcomment -%}
         {%- if theme_st.card_show_inventory and type != 'list' and type != 'sticky' -%}
-          {%- assign pc_iv = card_product.selected_or_first_available_variant -%}
-          {%- if pc_iv.available == false or card_product.available == false -%}
+          {%- liquid
+            assign pc_left = 0
+            assign pc_tracked = true
+            for pc_v in card_product.variants
+              if pc_v.inventory_management != 'shopify' or pc_v.inventory_policy == 'continue'
+                assign pc_tracked = false
+                break
+              endif
+              if pc_v.inventory_quantity > 0
+                assign pc_left = pc_left | plus: pc_v.inventory_quantity
+              endif
+            endfor
+            assign pc_low = theme_st.card_inventory_threshold | default: 5
+          -%}
+          {%- if card_product.available == false -%}
             <p class="pc-stock pc-stock--out">{{ 'products.product.actions.add_to_cart.sold_out.label' | t }}</p>
-          {%- elsif pc_iv.inventory_management != blank and pc_iv.inventory_quantity > 0 and pc_iv.inventory_quantity <= 10 and pc_iv.inventory_policy != 'continue' -%}
-            <p class="pc-stock pc-stock--low">{{ 'products.product.card_stock_left' | t: count: pc_iv.inventory_quantity }}</p>
+          {%- elsif pc_tracked and pc_left > 0 and pc_left <= pc_low -%}
+            {%- assign _mt_t1 = 'general.ui.only_left' | t -%}
+            {%- assign pc_stock_text = theme_st.card_inventory_text | default: _mt_t1 | escape | replace: '[count]', pc_left -%}
+            <p class="pc-stock pc-stock--low"><span class="pc-stock__dot" aria-hidden="true"></span>{{ pc_stock_text }}</p>
           {%- else -%}
-            <p class="pc-stock">{{ 'products.product.instock' | t }}</p>
+            <p class="pc-stock pc-stock--in">{{ 'products.product.instock' | t }}</p>
           {%- endif -%}
         {%- endif -%}
         {%- comment -%}
@@ -819,7 +881,7 @@
               {%- liquid
                 assign product_form_id = 'quick-add-' | append: section_id | append: card_product.id
                 assign qty_rules = false
-                if card_product.selected_or_first_available_variant.quantity_rule.template > 1 or card_product.selected_or_first_available_variant.quantity_rule.max != null or card_product.selected_or_first_available_variant.quantity_rule.increment > 1
+                if card_product.selected_or_first_available_variant.quantity_rule.min > 1 or card_product.selected_or_first_available_variant.quantity_rule.max != null or card_product.selected_or_first_available_variant.quantity_rule.increment > 1
                   assign qty_rules = true
                 endif
               -%}
@@ -838,6 +900,7 @@
                       value="{{ card_product.selected_or_first_available_variant.id }}"
                       disabled
                     >
+{%- if card_product.selected_or_first_available_variant.quantity_rule.min > 1 -%}<input type="hidden" name="quantity" value="{{ card_product.selected_or_first_available_variant.quantity_rule.min }}">{%- endif -%}
                     <button
                       id="{{ product_form_id }}-submit"
                       type="submit"
@@ -901,7 +964,7 @@
               {%- liquid
                 assign product_form_id = 'quick-add-' | append: section_id | append: card_product.id
                 assign qty_rules = false
-                if card_product.selected_or_first_available_variant.quantity_rule.template > 1 or card_product.selected_or_first_available_variant.quantity_rule.max != null or card_product.selected_or_first_available_variant.quantity_rule.increment > 1
+                if card_product.selected_or_first_available_variant.quantity_rule.min > 1 or card_product.selected_or_first_available_variant.quantity_rule.max != null or card_product.selected_or_first_available_variant.quantity_rule.increment > 1
                   assign qty_rules = true
                 endif
               -%}
@@ -1004,6 +1067,8 @@
                     assign ratio = '4/3'
                   when 'portrait'
                     assign ratio = '3/4'
+                  when 'portrait_4_5'
+                    assign ratio = '4/5'
                   else
                     if product_custom_ratio != empty
                       assign ratio = product_custom_ratio | strip | replace: ':', '/' | replace: 'x', '/' | replace: 'X', '/'

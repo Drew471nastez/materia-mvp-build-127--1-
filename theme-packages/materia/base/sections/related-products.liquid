@@ -3,62 +3,28 @@
 {%- liquid
   assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default'
 -%}
+{{ 'section-related-products.css' | asset_url | stylesheet_tag }}
 <style>
   
 /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
   /* ── Loading skeleton (scoped) ──
      Ghost cards rendered server-side inside <product-recommendations> on
      first paint, replaced by real product cards once the async fetch
      completes. Mirrors the theme's skeleton look (soft text-color fill,
      rounded corners, gentle pulse — see assets/skeleton.css). */
-  #shopify-section-{{ section.id }} .related-skeleton__card {
-    pointer-events: none;
-  }
-  #shopify-section-{{ section.id }} .related-skeleton__media,
-  #shopify-section-{{ section.id }} .related-skeleton__line {
-    display: block;
-    background-color: rgba(0, 0, 0, 0.06);
-    background-color: rgba(var(--color-text-rgb), 0.06);
-    border-radius: 10px;
-    animation: relpro-skeleton-pulse 1.6s ease-in-out infinite;
-  }
-  #shopify-section-{{ section.id }} .related-skeleton__media {
-    width: 100%;
-    aspect-ratio: var(--aspect-ratio, 3 / 4);
-  }
-  #shopify-section-{{ section.id }} .related-skeleton__line {
-    height: 12px;
-  }
-  #shopify-section-{{ section.id }} .related-skeleton__line--title {
-    width: 70%;
-    margin-top: 16px;
-  }
-  #shopify-section-{{ section.id }} .related-skeleton__line--price {
-    width: 40%;
-    margin-top: 10px;
-  }
-  @keyframes relpro-skeleton-pulse {
-    0%   { opacity: 1; }
-    50%  { opacity: 0.45; }
-    100% { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ section.id }} .related-skeleton__media,
-    #shopify-section-{{ section.id }} .related-skeleton__line {
-      animation: none;
-    }
-  }
+  
+  
+  
+  
+  
+  
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+
 {%- comment -%}
   Materia Themes — People Also Bought (related products) section.
   Two modes:
@@ -99,8 +65,16 @@
     automatic recommendations so the section is never empty by accident.
   endcomment
   assign use_custom = false
+  assign rp_list = s.custom_products
+  assign rp_limit = 12
   if s.enable_custom_products and s.custom_products != blank and s.custom_products.size > 0
     assign use_custom = true
+  elsif s.enable_custom_products != true and s.collection != blank and s.collection.handle != 'all' and s.collection.products_count > 0
+    # A chosen collection: its products, in the collection's own order, up to "Products to show".
+    # Storelib: an empty Collection reads as all products (compat shopDefault), so "all" keeps the recommendations.
+    assign use_custom = true
+    assign rp_list = s.collection.products
+    assign rp_limit = items_to_show
   endif
 
   comment
@@ -160,13 +134,12 @@
 -%}
 {%- if s.enable_custom_fonts -%}<style>{{ s.heading_font | font_face: font_display: 'swap' }}{{ s.body_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
 <style>
-  #shopify-section-{{ section.id }} [data-rp-root] .section__header-heading { color: var(--rp-heading-color, var(--color-heading)); }
-  #shopify-section-{{ section.id }} [data-rp-root] .section__header-des { color: var(--rp-text-color, var(--color-text)); }
-  #shopify-section-{{ section.id }} [data-rp-root][data-rp-bg] { background: var(--rp-bg); }
-  #shopify-section-{{ section.id }} [data-rp-root] .section__header-heading[data-own-font] { font-family: var(--rp-heading-font); }
-  #shopify-section-{{ section.id }} [data-rp-root] .section__header-des[data-own-font],
-  #shopify-section-{{ section.id }} [data-rp-root] .section__header-des[data-own-font] * { font-family: var(--rp-body-font); }
-  #shopify-section-{{ section.id }} [data-rp-root] [data-rp-hidden] { display: none; }
+  
+  
+  
+  
+  
+  
   {%- comment -%} The space reset follows the root's data-rp-reset, so a live switch needs no redraw. {%- endcomment %}
   #shopify-section-{{ section.id }}:has(> [data-rp-reset]),
   #shopify-section-{{ section.id }} > [data-rp-reset] { margin-top: 0 !important; margin-bottom: 0 !important; }
@@ -272,11 +245,12 @@
         class="products-grid__items flex flex-cols{% if column_gap < 31 %} row-gap-20 row-gap-md-30{% endif %} flex-wrap {% if s.items_per_row_mobile > 1 and s.items_per_row_mobile < 2 %} grid_scroll{% endif %}"
       >
         {%- assign rendered = 0 -%}
-        {%- for cp in s.custom_products -%}
+        {%- for cp in rp_list -%}
           {%- comment -%} Always skip the product whose page we're on {%- endcomment -%}
           {%- if product != blank and cp.id == product.id -%}
             {%- continue -%}
           {%- endif -%}
+          {%- if rendered >= rp_limit -%}{%- break -%}{%- endif -%}
           {%- assign rendered = rendered | plus: 1 -%}
           {% render 'product-item',
             card_product: cp,
@@ -397,50 +371,10 @@
 
 {% schema %}
 {
-  "class": "s-tt",
-"name": "People Also Bought",
+  "class": "s-tt sx-related-products",
+  "name": "t:mt_sections.related-products.name",
   "tag": "section",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Colour scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Container"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -456,6 +390,55 @@
       "id": "description",
       "label": "Description",
       "default": "Here's some of our most similar products people are buying. Click to discover trending styles."
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_products",
+      "label": "Pick products by hand",
+      "default": false
+    },
+    {
+      "type": "product_list",
+      "id": "custom_products",
+      "label": "Products",
+      "limit": 12,
+      "info": "The product on the page is skipped."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Or show a collection"
+    },
+    {
+      "type": "select",
+      "id": "intent",
+      "label": "Recommendation type",
+      "default": "related",
+      "options": [
+        {
+          "value": "related",
+          "label": "Related"
+        },
+        {
+          "value": "complementary",
+          "label": "Complementary"
+        }
+      ],
+      "visible_if": "{{ section.settings.enable_custom_products == false }}"
+    },
+    {
+      "type": "range",
+      "id": "items_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4,
+      "visible_if": "{{ section.settings.enable_custom_products == false }}"
     },
     {
       "type": "header",
@@ -522,51 +505,6 @@
     },
     {
       "type": "header",
-      "content": "Products"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_custom_products",
-      "label": "Pick products by hand",
-      "default": false,
-      "info": "Off: the store's own recommendations for the product on the page."
-    },
-    {
-      "type": "product_list",
-      "id": "custom_products",
-      "label": "Products",
-      "limit": 12,
-      "info": "The product on the page is skipped."
-    },
-    {
-      "type": "select",
-      "id": "intent",
-      "label": "Recommendation type",
-      "default": "related",
-      "options": [
-        {
-          "value": "related",
-          "label": "Related"
-        },
-        {
-          "value": "complementary",
-          "label": "Complementary"
-        }
-      ],
-      "visible_if": "{{ section.settings.enable_custom_products == false }}"
-    },
-    {
-      "type": "range",
-      "id": "items_to_show",
-      "label": "Products to show",
-      "min": 2,
-      "max": 12,
-      "step": 1,
-      "default": 4,
-      "visible_if": "{{ section.settings.enable_custom_products == false }}"
-    },
-    {
-      "type": "header",
       "content": "Product card"
     },
     {
@@ -616,14 +554,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -651,8 +628,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography. Product cards always follow Theme settings > Product cards."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -667,17 +643,6 @@
       "label": "Description font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses Theme settings > Animations."
     },
     {
       "type": "header",
@@ -716,6 +681,17 @@
       "step": 0.5,
       "default": 2,
       "info": "1.5 shows part of the next card so the row scrolls."
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses Theme settings > Animations."
     }
   ],
   "presets": []

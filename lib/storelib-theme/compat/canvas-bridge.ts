@@ -2666,9 +2666,21 @@ export const CANVAS_BRIDGE = `
     runs once.
   */
   var JS_TYPE = /^(|text\\/javascript|application\\/javascript|module)$/i;
+  /*
+    ROUND 72: A SECTION'S OWN FILE RUNS FOR EACH DRAWING. Materia 1.3.2.3
+    moved per section scripts into files that read their values from their
+    own tag (<script src="main-product-sticky.js" data-sid="...">), so the
+    same address now stands for each drawing of each section. Run once, a
+    section drawn again, or a second one of the same kind, was left with no
+    script: the sticky info column and the bundle buttons stopped. A script
+    with an address and a data-sid gets a key of its own, so it runs each
+    time; the files guard themselves on the section's element
+    (root.__mpStickyBound) and let go on shopify:section:unload.
+  */
+  var perSection = 0;
   var runScripts = function (el, again) {
     el.querySelectorAll("script").forEach(function (old) {
-      var key = old.src || old.textContent;
+      var key = old.src && old.hasAttribute("data-sid") ? old.src + "#" + (++perSection) : (old.src || old.textContent);
       var type = (old.getAttribute("type") || "").trim();
       var rerun = !!again && !old.src && JS_TYPE.test(type) && /\\S/.test(key) && ran.has(key);
       if (ran.has(key) && !rerun) return;

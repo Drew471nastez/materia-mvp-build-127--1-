@@ -1379,6 +1379,8 @@ const SUITES = [
   "tests/header-r70.test.ts",
   /* Round 71 (t5): bugs found on the live site, each pinned: a lone "Untitled" variant drawn as an Option picker on a website's product page and cart upsell and printed under the product on both checkouts, the receipt and the sale email; an uncaught "Transition was skipped" AbortError on every checkout opened from a website's cart. Browser half: scripts/check-bugs-r71.mjs. */
   "tests/bugs-r71.test.ts",
+  /* Round 72 (u3): the owner's Materia 1.3.2.3 product and commerce sections merged with Storelib's: the sticky column's file keeps the round 28 cap, a section's own file runs for each canvas drawing, Storelib's settings stay in their blocks, pib-one is generated from our product-info-blocks, the round 20 to 71 fixes the export lacked, Boutique Rail and Try the look with the owner's settings. Browser half: scripts/check-product-r72.mjs. */
+  "tests/product-r72.test.ts",
   /* Round 71: logos only in the Header (templates moved, Theme settings copies hidden), the favicon in Theme settings > General as in Minimog, Header > Search style, and a bar as tall as its logo needs (never under Header height), also for installed themes (lib/storelib-theme/compat/header-logo-fix). Browser half: scripts/check-header-logo-size-r71.ts. */
   "tests/header-r71.test.ts",
   /* Round 70: Materia's header has five mega menu blocks (Banner, Product list, Collections, Blog posts, Custom HTML), each opened by a menu link's title, drawn with real products, collections, posts and cleaned HTML; moving between open panels never shows two, Escape closes, the drawer stacks them. Browser half: scripts/check-mega-menu-r70.ts. */

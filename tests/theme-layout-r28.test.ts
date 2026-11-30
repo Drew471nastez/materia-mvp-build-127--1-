@@ -50,7 +50,8 @@ const folders = readdirSync(TEMPLATES).filter((d) => existsSync(join(TEMPLATES, 
 console.log("\nGALLERY")
 const gallery = read("snippets/media-gallery.liquid")
 check("Grid, two columns with one picture draws one column", /desktop_layout == 'grid_1_column' or images\.size == 1 -%\}--col-number: \{\{ mg_per_view \}\};--col-desktop: 1;--col-tablet: 1;/.test(gallery))
-const mainProduct = read("sections/main-product.liquid")
+// Changed on purpose (r72): Materia 1.3.2.3 moved the sticky column's script into assets/main-product-sticky.js.
+const mainProduct = read("assets/main-product-sticky.js")
 check("a sticky column's top is capped at where it starts on the page", /var home = starts\.get\(el\);\s*if \(home != null && top > home\) top = home;/.test(mainProduct))
 check("where a column starts is read once per refresh, not per frame", /function refresh\(\) \{\s*if \(!stickyOn\) return;\s*tag\(\);\s*measureStarts\(\);/.test(mainProduct) && !/function loop\(\)[^}]*measureStarts/.test(mainProduct))
 
@@ -59,7 +60,8 @@ const blocks = read("snippets/product-info-blocks.liquid")
 const priceBlock = blocks.slice(blocks.indexOf("{%- when 'price' -%}"), blocks.indexOf("{%- when 'buy_buttons' -%}"))
 check("the price has a floor of 55% of the title (18px phones, 20px computers)", /pf_title_m \| times: 0\.55 \| round \| at_least: 18/.test(priceBlock) && /pf_title_d \| times: 0\.55 \| round \| at_least: 20/.test(priceBlock))
 check("the floor is in the theme's text scale", /--mp-price-floor-m: calc\(\{\{ pf_floor_m \}\}px \* var\(--sl-text-scale, 1\)\)/.test(priceBlock) && /--mp-price-floor-d: calc\(\{\{ pf_floor_d \}\}px \* var\(--sl-text-scale, 1\)\)/.test(priceBlock))
-check("phone and computer price rules both use the floor", /max\(\{\{ block_st\.price_font_size_mobile \| default: 18 \}\}px, var\(--mp-price-floor-m, 0px\)\) !important/.test(priceBlock) && /max\(\{\{ block_st\.price_font_size_desktop \| default: 20 \}\}px, var\(--mp-price-floor-d, 0px\)\) !important/.test(priceBlock))
+// Changed on purpose (r72): the owner's defaults are price_fs_m / price_fs_d (18 and 20, 22 and 30 in Featured product); the floor still holds.
+check("phone and computer price rules both use the floor", /max\(\{\{ block_st\.price_font_size_mobile \| default: price_fs_m \}\}px, var\(--mp-price-floor-m, 0px\)\) !important/.test(priceBlock) && /max\(\{\{ block_st\.price_font_size_desktop \| default: price_fs_d \}\}px, var\(--mp-price-floor-d, 0px\)\) !important/.test(priceBlock) && /assign price_fs_m = 18/.test(priceBlock) && /assign price_fs_d = 20/.test(priceBlock))
 const liveMain = read("assets/live-main-product.js")
 check("the live editor prints the same price rules", liveMain.includes("max(${num(s.price_font_size_mobile, 18)}px, var(--mp-price-floor-m, 0px))") && liveMain.includes("max(${num(s.price_font_size_desktop, 20)}px, var(--mp-price-floor-d, 0px))"))
 check("the rating is at least 14px in the text scale", read("snippets/review-sold-block.liquid").includes("--rs-size-m:max(calc(14px * var(--sl-text-scale, 1)), calc(var(--body-font-size,16px) * .94))"))

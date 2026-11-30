@@ -1,5 +1,5 @@
 {%- comment -%}
-  Materia Themes. Bundle builder: a picture beside 2 to 5 products. Shoppers tick the ones they want, pick a variant, see the total and add them all at once (<mt-buy> in materia-blocks.js adds the items; materia-sections.js keeps the total and the list of items up to date). The saving shown is display only: the real discount is an automatic discount made in Shopify admin.
+  Materia Themes. Bundle builder: a picture beside 2 to 5 products. Shoppers tick the ones they want, pick a variant, see the total and add them all at once (<mt-buy> in materia-blocks.js adds the items; materia-sections.js keeps the total and the list of items up to date). The saving shown is display only: the real discount is an automatic discount made in Storelib under Discounts.
 {%- endcomment -%}
 {{ 'materia-blocks.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'materia-blocks.js' | asset_url }}" defer="defer"></script>
@@ -116,7 +116,7 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "Real savings need an automatic discount in Shopify admin > Discounts."
+      "content": "Real savings need an automatic discount in Storelib under Discounts."
     },
     {
       "type": "header",

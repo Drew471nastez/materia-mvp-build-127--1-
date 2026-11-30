@@ -41,7 +41,7 @@
   comment
     Shopify cannot take a saving off from the theme. A saving is shown only
     when Shopify will give it: a discount code the add applies, or (Discount
-    method: Automatic) an automatic discount the merchant made in Shopify admin.
+    method: Automatic) an automatic discount the merchant made in Storelib under Discounts.
   endcomment
   assign po_auto = false
   if bs.discount_method == 'automatic'
@@ -165,10 +165,10 @@
       if request.design_mode
         if po_auto
           if bs.discount_percent > 0
-            assign po_setup = po_setup | append: 'Automatic discount: shoppers see ' | append: bs.discount_percent | append: '% off. Make sure an automatic discount in Shopify admin > Discounts gives exactly this when the whole set is in the cart; the theme cannot check it. '
+            assign po_setup = po_setup | append: 'Automatic discount: shoppers see ' | append: bs.discount_percent | append: '% off. Make sure an automatic discount in Storelib under Discounts gives exactly this when the whole set is in the cart; the theme cannot check it. '
           endif
         elsif bs.discount_percent > 0 and bs.discount_code == blank
-          assign po_setup = po_setup | append: 'Saving shown is ' | append: bs.discount_percent | append: '% but there is no discount code, so no saving is shown. Enter the code from Shopify admin > Discounts, or set Discount method to Automatic discount. '
+          assign po_setup = po_setup | append: 'Saving shown is ' | append: bs.discount_percent | append: '% but there is no discount code, so no saving is shown. Enter the code from Storelib under Discounts, or set Discount method to Automatic discount. '
         elsif bs.discount_code != blank and bs.discount_percent == 0
           assign po_setup = po_setup | append: 'A discount code is set but Saving shown is 0%, so shoppers do not see the saving. Set it to what the code takes off. '
         endif
@@ -420,7 +420,7 @@
       <script type="application/json" data-selected>{{ v0.id | json }}</script>
       {%- if request.design_mode -%}
         {%- if product.available == false -%}{%- assign qo_warn = qo_warn | append: 'This product is sold out, so the tiers cannot be added. ' -%}{%- endif -%}
-        {%- if po_auto -%}{%- assign qo_warn = qo_warn | append: 'Automatic discount: make sure each tier with a saving has a matching automatic discount in Shopify admin > Discounts; the theme cannot check it. ' -%}{%- endif -%}
+        {%- if po_auto -%}{%- assign qo_warn = qo_warn | append: 'Automatic discount: make sure each tier with a saving has a matching automatic discount in Storelib under Discounts; the theme cannot check it. ' -%}{%- endif -%}
         {%- if shown == 0 -%}{%- assign qo_warn = qo_warn | append: 'Every tier is switched off. Turn on at least one tier. ' -%}{%- endif -%}
       {%- endif -%}
       {%- if request.design_mode and qo_warn != blank -%}<p class="po-setup-note po-editor-warning" role="note">{{ qo_warn | strip | escape }} (Only you see this note, in the theme editor.)</p>{%- endif -%}

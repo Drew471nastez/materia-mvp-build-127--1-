@@ -144,6 +144,22 @@
   if rs_reviews_enabled and rating_from_app
     assign show_app = true
   endif
+  comment
+    Review stars block with no rating yet: a sample in the editor (so the block can be styled),
+    and on the store either nothing or empty stars with "No reviews yet".
+  endcomment
+  assign rs_empty = false
+  assign rs_sample = false
+  if mode == 'reviews' and show_rating == false and show_app == false
+    if request.design_mode and st.editor_sample != false
+      assign rating = 4.8
+      assign rating_count = 128
+      assign show_rating = true
+      assign rs_sample = true
+    elsif st.when_empty == 'empty'
+      assign rs_empty = true
+    endif
+  endif
   assign review_label = st.review_label | default: 'reviews'
   assign rating_shown = rating | round: 1
   assign rating_fill = rating | times: 20 | round: 1
@@ -159,7 +175,7 @@
     assign rs_live_sold = true
   endif
 -%}
-{%- if show_rating or show_sold or show_app or rs_live_sold -%}
+{%- if show_rating or show_sold or show_app or rs_live_sold or rs_empty -%}
 <div
   class="review_sold rs rs--{{ rs_style }}"
   id="review-sold-{{ block.id }}"
@@ -170,25 +186,38 @@
     {%- if rs_custom and st.text_color != blank %} --rs-text: {{ st.text_color }};{% endif -%}
     {%- if rs_custom and st.live_dot_color != blank %} --rs-dot: {{ st.live_dot_color }};{% endif %}"
 >
-  {%- if show_rating -%}
-    <span class="product-reviews rs__rating">
-      {%- if rs_style == 'stars' -%}
+  {%- liquid
+    assign rs_link = false
+    if mode == 'reviews' and st.link_to_reviews != false
+      assign rs_link = true
+    endif
+  -%}
+  {%- if rs_link and show_rating or rs_link and rs_empty -%}<a class="rs__link" href="#product-reviews" data-rs-reviews-link>{%- endif -%}
+  {%- if rs_empty -%}
+    <span class="product-reviews rs__rating rs__rating--empty">
+      <span class="rs__stars" style="--rs-fill: 0%;" aria-hidden="true"><span class="rs__stars-on">★★★★★</span>★★★★★</span>
+      <span class="rs__count">{% assign _mt_t1 = 'general.ui.no_reviews' | t %}{{ st.empty_label | default: _mt_t1 | escape }}</span>
+    </span>
+  {%- elsif show_rating -%}
+    <span class="product-reviews rs__rating"{% if rs_sample %} data-rs-sample{% endif %}>
+      {%- if rs_style == 'stars' or rs_style == 'large' -%}
         <span class="rs__stars" style="--rs-fill: {{ rating_fill }}%;" aria-hidden="true"><span class="rs__stars-on">★★★★★</span>★★★★★</span>
       {%- else -%}
         <span class="rs__star" aria-hidden="true">★</span>
       {%- endif -%}
       <span class="visually-hidden">{{ rating_shown }} / 5,</span>
-      <span class="rs__value" aria-hidden="true">{{ rating_shown }}{% if rs_style != 'stars' %} / 5{% endif %}</span>
+      <span class="rs__value" aria-hidden="true">{{ rating_shown }}{% if rs_style == 'compact' or rs_style == 'pill' %} / 5{% endif %}</span>
       <span class="rs__sep" aria-hidden="true"></span>
       <span class="rs__count">{{ rating_count }} {{ review_label | escape }}</span>
     </span>
   {%- elsif show_app -%}
     {%- render 'review', product: product, review_label: review_label -%}
   {%- endif -%}
+  {%- if rs_link and show_rating or rs_link and rs_empty -%}</a>{%- endif -%}
   {%- if show_sold or rs_live_sold -%}
     <span class="product-sold rs__sold"{% unless show_sold %} hidden{% endunless %}>
       {%- if st.show_live_dot != false -%}<span class="product-sold__dot rs__dot" aria-hidden="true"></span>{%- endif -%}
-      <span data-verified-sold-count>{{ sold_count }} {{ st.sold_label | default: 'sold' | escape_once }}{% if sold_hours > 0 %} {{ st.sold_period_label | default: 'in the last' | escape_once }} {{ sold_hours }} {{ sold_period_unit | escape_once }}{% endif %}</span>
+      <span data-verified-sold-count>{{ sold_count }} {{ st.sold_label | default: 'sold' | escape_once }}{% if sold_hours > 0 %} {% assign _mt_t2 = 'general.ui.in_the_last' | t %}{{ st.sold_period_label | default: _mt_t2 | escape_once }} {{ sold_hours }} {{ sold_period_unit | escape_once }}{% endif %}</span>
     </span>
   {%- endif -%}
 </div>
@@ -224,7 +253,7 @@
     {%- render 'editor-block-preview', block: block, title: rs_preview_title, message: rs_note -%}
   {%- endif -%}
 {%- endif -%}
-{%- if show_rating or show_sold or show_app or rs_live_sold or rs_note != blank -%}
+{%- if show_rating or show_sold or show_app or rs_live_sold or rs_empty or rs_note != blank -%}
 <style>
   .rs {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
@@ -247,6 +276,13 @@
   .rs__value { font-weight: 600; color: var(--rs-text, var(--color-heading)); }
   .rs__sep { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .45; }
   .rs__count { opacity: .85; }
+  .rs__link { display: inline-flex; color: inherit; text-decoration: none; }
+  .rs__link:hover .rs__count { text-decoration: underline; text-underline-offset: 3px; }
+  .rs--pill .rs__rating { padding: 5px 12px; border-radius: 99px;
+    background: color-mix(in srgb, var(--rs-star, var(--color-heading)) 9%, transparent); }
+  .rs--large { font-size: calc(var(--rs-size-m) * 1.15); }
+  .rs--large .rs__stars { font-size: 1.3em; }
+  @media (min-width: 1025px) { .rs--large { font-size: calc(var(--rs-size-d) * 1.15); } }
   .rs__dot {
     position: relative; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%;
     background: var(--rs-dot, #22c55e);
@@ -264,4 +300,19 @@
   }
   html.shopify-design-mode .rs__note, .rs__note[data-editor-preview] { display: block; }
 </style>
+{%- endif -%}
+{%- if mode == 'reviews' and st.link_to_reviews != false -%}
+<script>
+  (() => {
+    if (window.MateriaReviewsLink) return; window.MateriaReviewsLink = true;
+    // The stars jump to the reviews on the page: a reviews app's widget, the theme's reviews section, or #reviews.
+    const sel = '#product-reviews, #judgeme_product_reviews, .jdgm-review-widget, #shopify-product-reviews, .okeReviews-reviewsWidget, [data-oke-widget], #looxReviews, .yotpo-main-widget, .stamped-main-widget, [id*="reviews" i].shopify-section, [id*="review" i][id^="shopify-section"], #reviews';
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-rs-reviews-link]'); if (!a) return;
+      const t = document.querySelector(sel); if (!t) { e.preventDefault(); return; }
+      e.preventDefault();
+      t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  })();
+</script>
 {%- endif -%}

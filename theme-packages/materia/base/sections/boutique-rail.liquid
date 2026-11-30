@@ -83,8 +83,37 @@
   assign track_count = tab_count | at_least: 1
 
   assign section_bg = ''
+  comment
+    Background (Materia 1.3.2.3): the colour by default (Colour scheme, Tinted or Custom colour);
+    the pictures, the section's and the collections', only while Show background image is on.
+    Storelib: a section saved with the older "Background image" style and a picture keeps it.
+  endcomment
+  assign show_bg = st.show_background_image
   if st.style == 'image' and st.background_image != blank
-    assign section_bg = st.background_image
+    assign show_bg = true
+  endif
+  if show_bg
+    if st.background_image != blank
+      assign section_bg = st.background_image
+    endif
+  else
+    assign bg_1 = ''
+    assign bg_2 = ''
+  endif
+  assign bg_mode = st.style | default: 'plain'
+  if bg_mode == 'image' or bg_mode == 'custom' and st.background_color == blank
+    assign bg_mode = 'plain'
+  endif
+  comment
+    Pictures on the rail load at once when the section is near the top of the page; further down they wait.
+  endcomment
+  assign eager_n = 0
+  if section.index != blank and section.index <= 2
+    assign eager_n = 8
+  endif
+  assign heading_tag = 'h2'
+  if section.index == 1
+    assign heading_tag = 'h1'
   endif
   assign ph_names = st.sample_names | split: ','
   # Storelib: the eyebrow's links (each part, or the collection's page)
@@ -405,6 +434,11 @@
   }
   @keyframes brailSpin { to { rotate: 360deg; } }
   html.brail-lock { overflow: hidden; }
+  /* Background colour (Materia 1.3.2.3): Tinted is the scheme's text mixed into its background; Custom is its own colour. */
+  #shopify-section-{{ sid }} .brail[data-style='color'] { background: color-mix(in srgb, var(--color-text) 5%, var(--color-background)); }
+  {%- if bg_mode == 'custom' %}
+  #shopify-section-{{ sid }} .brail[data-style='custom'] { background: {{ st.background_color }}; }
+  {%- endif %}
   @media (prefers-reduced-motion: reduce) {
     #shopify-section-{{ sid }} .brail * { transition: none !important; animation: none !important; }
     #shopify-section-{{ sid }} [data-drop] .brail__g { opacity: 1; transform: none; }
@@ -414,7 +448,7 @@
 {%- capture hanger -%}<svg class="brail__hook" viewBox="0 0 22 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M11 30V16c0-1.7 3.5-2.3 3.5-5.5a3.5 3.5 0 1 0-7 0"/></svg>{%- endcapture -%}
 
 {%- comment -%} Theme settings > Product cards (round 70): Show product title and Hide prices hold for the name under the rail and its price too. {%- endcomment -%}
-<boutique-rail data-turn="2"{% if settings.card_show_title == false %} data-card-title="false"{% endif %}{% if settings.hidden_price == true %} data-card-price="false"{% endif %} class="brail color-{{ color_scheme }} gradient{% unless show_hooks %} brail--no-hooks{% endunless %}" data-after-add="{{ st.after_add | default: 'stay' }}" data-focus="{{ st.focus_view }}" aria-label="{{ label_1 | default: st.eyebrow | default: section.name | escape }}">
+<boutique-rail data-turn="2" data-style="{{ bg_mode }}"{% if settings.card_show_title == false %} data-card-title="false"{% endif %}{% if settings.hidden_price == true %} data-card-price="false"{% endif %} class="brail color-{{ color_scheme }} gradient{% unless show_hooks %} brail--no-hooks{% endunless %}" data-after-add="{{ st.after_add | default: 'stay' }}" data-focus="{{ st.focus_view }}" aria-label="{{ label_1 | default: st.eyebrow | default: section.name | escape }}">
   {%- comment -%} Backgrounds: 0 is the section's own; 1 and 2 belong to the collection tabs and take over while that tab is open. {%- endcomment -%}
   {%- if section_bg != blank -%}
     <div class="brail__bg{% if bg_1 == blank %} is-on{% endif %}" data-bg="0" aria-hidden="true">{{ section_bg | image_url: width: 2400 | image_tag: widths: '750,1100,1500,1900,2400', sizes: '100vw', loading: 'lazy', alt: '' }}</div>
@@ -447,7 +481,7 @@
             {%- if st.eyebrow_secondary != blank -%}<span>{%- if st.eyebrow_clickable and eb_link_2 != blank -%}<a href="{{ eb_link_2 }}">{{ st.eyebrow_secondary | escape }}</a>{%- else -%}{{ st.eyebrow_secondary | escape }}{%- endif -%}</span>{%- endif -%}
           </p>
         {%- endif -%}
-        {%- if st.heading != blank -%}<h2 class="brail__heading {{ st.heading_size }}">{{ st.heading }}</h2>{%- endif -%}
+        {%- if st.heading != blank -%}<{{ heading_tag }} class="brail__heading {{ st.heading_size }}">{{ st.heading }}</{{ heading_tag }}>{%- endif -%}
       </div>
     {%- endif -%}
 
@@ -565,6 +599,10 @@
               {%- liquid
                 assign idx = shown
                 assign shown = shown | plus: 1
+                assign pic_loading = 'lazy'
+                if idx < eager_n and t == 1
+                  assign pic_loading = 'eager'
+                endif
                 assign g_k = 100
                 if bs != blank and bs.rail_size != blank
                   assign g_k = bs.rail_size
@@ -584,12 +622,12 @@
                   {%- endif -%}
                   <span class="brail__pic{% if card %} brail__pic--card{% endif %}">
                     {%- if is_sample -%}
-                      {%- render 'boutique-rail-sample', index: sample_i, view: 'side', sizes: side_sz -%}
+                      {%- render 'boutique-rail-sample', index: sample_i, view: 'side', sizes: side_sz, loading: pic_loading -%}
                       {%- render 'boutique-rail-sample', index: sample_i, view: 'front', sizes: front_sz -%}
                       {%- assign sample_i = sample_i | plus: 1 -%}
                     {%- else -%}
                       {%- assign img_alt = '' -%}
-                      {{ side_img | image_url: width: side_w | image_tag: class: 'brail__side', widths: side_ws, sizes: side_sz, loading: 'lazy', alt: img_alt }}
+                      {{ side_img | image_url: width: side_w | image_tag: class: 'brail__side', widths: side_ws, sizes: side_sz, loading: pic_loading, decoding: 'async', alt: img_alt }}
                       {{ front_img | image_url: width: front_w | image_tag: class: 'brail__front', widths: front_ws, sizes: front_sz, loading: 'lazy', alt: img_alt }}
                     {%- endif -%}
                   </span>
@@ -1349,21 +1387,14 @@
   }
 </script>
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Boutique Rail",
-  "class": "s-tt",
+  "name": "t:mt_sections.boutique-rail.name",
   "tag": "section",
+  "class": "section s-tt",
   "max_blocks": 24,
   "settings": [
-    {
-      "type": "paragraph",
-      "content": "Set up: choose a Collection (and a second one: each becomes a tab named after it). Its products hang on the rail. For cut-out pictures, add a Garment block for a product and upload its side, front and back views (transparent PNG or WebP: an image editor's Remove background)."
-    },
-    {
-      "type": "paragraph",
-      "content": "A Garment block whose product is in neither collection hangs after the first collection's products. With no collection, the rail is your Garment blocks. Sample garments are public-domain (CC0) photos from rawpixel."
-    },
     {
       "type": "header",
       "content": "Products"
@@ -1377,27 +1408,24 @@
     {
       "type": "image_picker",
       "id": "collection_image",
-      "label": "Collection background",
-      "info": "Optional. Behind the rail while this collection is open."
+      "label": "Collection background"
     },
     {
       "type": "collection",
       "id": "collection_2",
-      "label": "Collection 2",
-      "info": "Optional. Shown as a second tab; tap a tab to switch the rail."
+      "label": "Collection 2"
     },
     {
       "type": "image_picker",
       "id": "collection_2_image",
-      "label": "Collection 2 background",
-      "info": "Optional. Behind the rail while this collection is open."
+      "label": "Collection 2 background"
     },
     {
       "type": "range",
       "id": "products_limit",
       "label": "Products to show",
-      "min": 4,
-      "max": 20,
+      "min": 2,
+      "max": 24,
       "step": 1,
       "default": 12,
       "info": "For each collection."
@@ -1407,7 +1435,6 @@
       "id": "product_photos",
       "label": "Product pictures",
       "default": "card",
-      "info": "For products without Garment block pictures. Cut-outs hang free; photos with a background hang as neat cards.",
       "options": [
         {
           "value": "card",
@@ -1423,91 +1450,45 @@
       "type": "checkbox",
       "id": "show_placeholders",
       "label": "Show sample garments",
-      "default": true,
-      "info": "Real photo samples fill an empty rail until your products or pictures are added; yours always replace them."
+      "default": true
     },
     {
       "type": "text",
       "id": "sample_names",
       "label": "Sample garment names",
       "default": "Charcoal hoodie, White boxy tee, Oat hoodie, Black long sleeve, Forest hoodie, Black boxy tee, Grey hoodie, Black crew",
-      "info": "Shown under the rail as a sample is hovered. Separate with commas."
+      "info": "Separate with commas."
     },
     {
       "type": "header",
-      "content": "Style"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "style",
-      "label": "Background",
-      "default": "plain",
-      "options": [
-        {
-          "value": "plain",
-          "label": "Colour scheme"
-        },
-        {
-          "value": "image",
-          "label": "Background image"
-        }
-      ]
-    },
-    {
-      "type": "image_picker",
-      "id": "background_image",
-      "label": "Background image",
-      "visible_if": "{{ section.settings.style == 'image' }}"
-    },
-    {
-      "type": "range",
-      "id": "overlay_opacity",
-      "label": "Image overlay",
-      "min": 0,
-      "max": 80,
-      "step": 5,
-      "unit": "%",
-      "default": 15,
-      "visible_if": "{{ section.settings.style == 'image' or section.settings.collection_image != blank or section.settings.collection_2_image != blank }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "full_height",
-      "label": "Fill the screen",
-      "default": false
+      "content": "Text"
     },
     {
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
       "default": "New collection",
-      "info": "Shown before the collection's name. With two collections and tab names set to Eyebrow, this names the first tab."
+      "info": "Shown before the collection's name."
     },
     {
       "type": "text",
       "id": "eyebrow_secondary",
-      "label": "Eyebrow, second part",
+      "label": "Second eyebrow",
       "default": "Premium streetwear",
-      "info": "Shown when no collection is chosen. With two collections and tab names set to Eyebrow, this names the second tab."
+      "info": "Shown when no collection is chosen."
     },
     {
       "type": "checkbox",
       "id": "eyebrow_clickable",
       "label": "Make the eyebrow clickable",
-      "default": true,
-      "info": "With two collections, each part switches the rail to its collection. Otherwise each part opens its link below (or the collection's page). Off: plain text, and only the first collection hangs."
+      "default": true
     },
     {
       "type": "select",
       "id": "tab_names",
       "label": "Tab names",
       "default": "collection",
+      "info": "With two collections.",
       "options": [
         {
           "value": "collection",
@@ -1517,26 +1498,23 @@
           "value": "eyebrow",
           "label": "Eyebrow texts"
         }
-      ],
-      "info": "With two collections."
+      ]
     },
     {
       "type": "url",
       "id": "eyebrow_link",
       "label": "Eyebrow link",
-      "info": "Optional. Empty: the first collection's page, when one is chosen."
+      "info": "Empty: the first collection's page, when one is chosen."
     },
     {
       "type": "url",
       "id": "eyebrow_secondary_link",
-      "label": "Eyebrow, second part link",
-      "info": "Optional."
+      "label": "Second eyebrow link"
     },
     {
       "type": "inline_richtext",
       "id": "heading",
-      "label": "Heading",
-      "info": "Optional. A large heading above the rail, as on a hero."
+      "label": "Heading"
     },
     {
       "type": "select",
@@ -1544,6 +1522,10 @@
       "label": "Heading size",
       "default": "h1",
       "options": [
+        {
+          "value": "h3",
+          "label": "Small"
+        },
         {
           "value": "h2",
           "label": "Medium"
@@ -1562,8 +1544,7 @@
       "type": "text",
       "id": "caption",
       "label": "Caption",
-      "default": "Crafted in heavyweight fleece. Cut oversized. Made to last.",
-      "info": "Shown under the rail; the garment's name takes its place while it is hovered. The line keeps its height (two lines at most), so nothing below moves."
+      "default": "Crafted in heavyweight fleece. Cut oversized. Made to last."
     },
     {
       "type": "text",
@@ -1582,15 +1563,15 @@
       "id": "button_style",
       "label": "Button style",
       "default": "primary",
-      "info": "Colours, shape and hover come from Theme settings > Buttons.",
+      "info": "Colors, shape and hover come from Theme settings > Buttons.",
       "options": [
-        {
-          "value": "outline",
-          "label": "Outline"
-        },
         {
           "value": "primary",
           "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
         }
       ]
     },
@@ -1606,7 +1587,7 @@
       "max": 520,
       "step": 10,
       "unit": "px",
-      "default": 300
+      "default": 330
     },
     {
       "type": "range",
@@ -1623,7 +1604,7 @@
       "id": "garment_gap",
       "label": "Gap between garments",
       "min": -40,
-      "max": 40,
+      "max": 48,
       "step": 2,
       "unit": "px",
       "default": 0,
@@ -1634,7 +1615,7 @@
       "id": "garment_gap_mobile",
       "label": "Gap between garments on mobile",
       "min": -20,
-      "max": 30,
+      "max": 40,
       "step": 2,
       "unit": "px",
       "default": 6
@@ -1681,7 +1662,7 @@
       "id": "show_hooks",
       "label": "Draw a hook above each garment",
       "default": true,
-      "info": "Turn off when your pictures already show the hanger and its hook."
+      "info": "Turn off when your pictures already show the hanger."
     },
     {
       "type": "checkbox",
@@ -1702,56 +1683,79 @@
     {
       "type": "checkbox",
       "id": "focus_view",
-      "label": "Lift a garment into focus view",
-      "default": true,
-      "info": "Off: clicking a garment opens its product page."
+      "label": "Open a garment in a focus view",
+      "default": true
     },
     {
       "type": "text",
       "id": "link_text",
-      "label": "Link text",
+      "label": "Product link text",
       "default": "View in the shop",
       "info": "Leave empty to hide the link."
     },
     {
-      "type": "text",
-      "id": "front_label",
-      "label": "Name of the front picture",
-      "default": "Front"
+      "type": "select",
+      "id": "after_add",
+      "label": "After Add to cart",
+      "default": "drawer",
+      "options": [
+        {
+          "value": "drawer",
+          "label": "Close it and open the cart drawer"
+        },
+        {
+          "value": "stay",
+          "label": "Stay in the focus view"
+        }
+      ]
     },
     {
-      "type": "text",
-      "id": "back_label",
-      "label": "Name of the back picture",
-      "default": "Back"
+      "type": "checkbox",
+      "id": "focus_quantity",
+      "label": "Show quantity",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "focus_images",
+      "label": "Pictures in the focus view",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "Garment pictures, then the product's photos"
+        },
+        {
+          "value": "garment",
+          "label": "Only the garment's front and back"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "focus_media_radius",
+      "label": "Picture corners in the card",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 0
     },
     {
       "type": "select",
       "id": "focus_background",
-      "label": "Focus view background",
+      "label": "Backdrop",
       "default": "solid",
       "options": [
         {
           "value": "solid",
-          "label": "Solid"
+          "label": "Dimmed page"
         },
         {
           "value": "glass",
           "label": "Frosted glass over the page"
         }
       ]
-    },
-    {
-      "type": "color",
-      "id": "focus_color",
-      "label": "Focus view background colour",
-      "info": "Empty: the colour scheme's background."
-    },
-    {
-      "type": "color",
-      "id": "focus_text",
-      "label": "Focus view text colour",
-      "info": "Empty: the colour scheme's text and heading colours."
     },
     {
       "type": "range",
@@ -1761,69 +1765,111 @@
       "max": 95,
       "step": 5,
       "unit": "%",
-      "default": 82
-    },
-    {
-      "type": "select",
-      "id": "focus_images",
-      "label": "Pictures in the focus view",
-      "default": "all",
-      "options": [
-        { "value": "all", "label": "The garment's pictures, then the product's photos" },
-        { "value": "garment", "label": "Only the garment's pictures (front and back)" }
-      ],
-      "info": "With more than one picture the focus view swipes through them, with dots and arrows. A photo with the same file name as the garment's picture is shown once."
-    },
-    {
-      "type": "range",
-      "id": "focus_media_radius",
-      "label": "Picture corners",
-      "min": 0,
-      "max": 24,
-      "step": 2,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "checkbox",
-      "id": "focus_quantity",
-      "label": "Show quantity",
-      "default": true
+      "default": 80,
+      "visible_if": "{{ section.settings.focus_background == 'glass' }}"
     },
     {
       "type": "checkbox",
       "id": "focus_own_scheme",
-      "label": "Focus view uses its own colour scheme",
-      "default": false,
-      "info": "Off: the section's colour scheme. Pills, quantity, links and buttons follow the scheme and Theme settings."
+      "label": "Use its own color scheme",
+      "default": false
     },
     {
       "type": "color_scheme",
       "id": "focus_color_scheme",
-      "label": "Focus view colour scheme",
-      "default": "default"
+      "label": "Focus view color scheme",
+      "default": "default",
+      "visible_if": "{{ section.settings.focus_own_scheme }}"
     },
     {
-      "type": "select",
-      "id": "after_add",
-      "label": "After Add to cart",
-      "default": "stay",
-      "options": [
-        {
-          "value": "stay",
-          "label": "Stay in the focus view (the button says it is added)"
-        },
-        {
-          "value": "drawer",
-          "label": "Close it and open the cart"
-        }
-      ]
+      "type": "color",
+      "id": "focus_color",
+      "label": "Card background color",
+      "info": "Empty: the color scheme's background."
+    },
+    {
+      "type": "color",
+      "id": "focus_text",
+      "label": "Text color override",
+      "info": "Empty: the color scheme's text and heading colors."
     },
     {
       "type": "text",
       "id": "with_heading",
-      "label": "Heading above the pieces it is worn with",
+      "label": "Heading above Wear it with",
       "default": "Wear it with"
+    },
+    {"type": "text", "id": "front_label", "label": "Name of the front picture", "default": "Front"},
+    {"type": "text", "id": "back_label", "label": "Name of the back picture", "default": "Back"},
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Background color",
+      "default": "plain",
+      "options": [
+        {
+          "value": "plain",
+          "label": "Color scheme background"
+        },
+        {
+          "value": "color",
+          "label": "Tinted color scheme background"
+        },
+        {
+          "value": "custom",
+          "label": "Custom color"
+        },
+        {
+          "value": "image",
+          "label": "Color scheme background (older setting)"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Custom background color",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.style == 'custom' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_background_image",
+      "label": "Show background image",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image",
+      "visible_if": "{{ section.settings.show_background_image }}"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Image overlay",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 15,
+      "visible_if": "{{ section.settings.show_background_image }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_height",
+      "label": "Fill the screen height",
+      "default": false
     },
     {
       "type": "header",
@@ -1833,7 +1879,7 @@
       "type": "select",
       "id": "section_spacing",
       "label": "Space around section",
-      "default": "none",
+      "default": "both",
       "options": [
         {
           "value": "both",
@@ -1858,7 +1904,7 @@
       "id": "padding_top",
       "label": "Top padding",
       "min": 0,
-      "max": 160,
+      "max": 200,
       "step": 4,
       "unit": "px",
       "default": 56
@@ -1868,7 +1914,7 @@
       "id": "padding_bottom",
       "label": "Bottom padding",
       "min": 0,
-      "max": 160,
+      "max": 200,
       "step": 4,
       "unit": "px",
       "default": 56
@@ -1878,7 +1924,7 @@
       "id": "padding_top_mobile",
       "label": "Top padding on mobile",
       "min": 0,
-      "max": 120,
+      "max": 160,
       "step": 4,
       "unit": "px",
       "default": 36
@@ -1888,10 +1934,50 @@
       "id": "padding_bottom_mobile",
       "label": "Bottom padding on mobile",
       "min": 0,
-      "max": 120,
+      "max": 160,
       "step": 4,
       "unit": "px",
       "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1903,54 +1989,7 @@
           "type": "product",
           "id": "product",
           "label": "Product",
-          "info": "On a collection's rail, the block gives that product the pictures below. A product in neither collection hangs after the first collection's."
-        },
-        {
-          "type": "header",
-          "content": "Image overrides"
-        },
-        {
-          "type": "paragraph",
-          "content": "Optional. Transparent PNG or WebP, cropped tight to the hanger. Empty: the product's own pictures are used."
-        },
-        {
-          "type": "image_picker",
-          "id": "side_image",
-          "label": "Side view (shown on the rail)"
-        },
-        {
-          "type": "image_picker",
-          "id": "front_image",
-          "label": "Front view (on hover and in focus view)"
-        },
-        {
-          "type": "image_picker",
-          "id": "back_image",
-          "label": "Back view (in focus view, loads when asked for)"
-        },
-        {
-          "type": "range",
-          "id": "rail_size",
-          "label": "Size on the rail",
-          "min": 60,
-          "max": 110,
-          "step": 2,
-          "unit": "%",
-          "default": 100,
-          "info": "Shorter pieces (tees) hang a little shorter than hoodies."
-        },
-        {
-          "type": "text",
-          "id": "tag_text",
-          "label": "Price tag",
-          "info": "Empty: the product's price."
-        },
-        {
-          "type": "product_list",
-          "id": "wear_with",
-          "label": "Wear it with",
-          "limit": 3,
-          "info": "Shown in the focus view, each with its own add button."
+          "info": "Empty: a sample garment while Show sample garments is on."
         },
         {
           "type": "header",
@@ -1965,16 +2004,62 @@
         {
           "type": "url",
           "id": "link_url",
-          "label": "Link override",
+          "label": "Link",
           "info": "Empty: the product page."
+        },
+        {
+          "type": "header",
+          "content": "Pictures"
+        },
+        {
+          "type": "paragraph",
+          "content": "Optional. Transparent PNG or WebP, cropped close to the hanger. Empty: the product's own pictures."
+        },
+        {
+          "type": "image_picker",
+          "id": "side_image",
+          "label": "Side view (on the rail)"
+        },
+        {
+          "type": "image_picker",
+          "id": "front_image",
+          "label": "Front view (on hover and in the focus view)"
+        },
+        {
+          "type": "image_picker",
+          "id": "back_image",
+          "label": "Back view (in the focus view)"
+        },
+        {
+          "type": "range",
+          "id": "rail_size",
+          "label": "Size on the rail",
+          "min": 60,
+          "max": 110,
+          "step": 2,
+          "unit": "%",
+          "default": 100
+        },
+        {
+          "type": "text",
+          "id": "tag_text",
+          "label": "Price tag",
+          "info": "Empty: the product's price."
+        },
+        {
+          "type": "product_list",
+          "id": "wear_with",
+          "label": "Wear it with",
+          "limit": 3,
+          "info": "Shown in the focus view, each with its own add button."
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Boutique Rail",
-      "category": "01 · Hero & slideshows",
+      "name": "t:mt_sections.boutique-rail.presets.p1",
+      "category": "04 · Products",
       "blocks": [
         {
           "type": "garment"

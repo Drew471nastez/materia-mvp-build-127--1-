@@ -7,6 +7,8 @@
   @param {number} [kind] - Kept for older calls: used as the index when index is not given
   @param {string} view - 'side' (on the rail) or 'front' (on hover and in focus)
   @param {string} [sizes] - The sizes attribute for the picture
+  @param {string} [alt] - Alternative text (empty: decorative)
+  @param {string} [loading] - 'eager' for the first garments in view; default 'lazy'
 
   @example
   {% render 'boutique-rail-sample', index: 0, view: 'front' %}
@@ -37,4 +39,4 @@
   endif
   assign file = 'brail-sample-' | append: n | append: '-' | append: view | append: '.webp'
 -%}
-<img class="{{ cls }} brail__photo" src="{{ file | asset_url }}" width="{{ w }}" height="800" alt="" loading="lazy" decoding="async"{% if sizes %} sizes="{{ sizes }}"{% endif %}>
+<img class="{{ cls }} brail__photo" src="{{ file | asset_url }}" width="{{ w }}" height="800" alt="{{ alt | escape }}" loading="{{ loading | default: 'lazy' }}" decoding="async"{% if sizes %} sizes="{{ sizes }}"{% endif %}>

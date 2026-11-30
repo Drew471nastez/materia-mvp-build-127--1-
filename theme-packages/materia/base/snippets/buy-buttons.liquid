@@ -30,8 +30,20 @@
 {%- enddoc -%}
 {%- if product != blank -%}
   {%- assign native_quantity_offers = product.metafields.storelib.offers.value.quantityBreaks -%}
-  {%- assign quantity_blocks = section.blocks | where: 'type', 'quantity_offer' -%}
-  {%- if type != 'sticky' and native_quantity_offers != blank and quantity_blocks.size == 0 -%}
+  {%- liquid
+    comment
+      A Quantity offer block already shows the offers. On theme blocks (main-product-tb) a block's
+      type reads "@theme", so the block is also recognised by its own tier_source setting.
+    endcomment
+    assign has_quantity_block = false
+    for qb in section.blocks
+      if qb.type == 'quantity_offer' or qb.settings.tier_source != nil
+        assign has_quantity_block = true
+        break
+      endif
+    endfor
+  -%}
+  {%- if type != 'sticky' and native_quantity_offers != blank and has_quantity_block == false -%}
     {%- render 'storelib-product-offers', product: product, block: block, section: section, kind: 'quantity_offer', product_form_id: product_form_id, compact: true -%}
   {%- endif -%}
   {%- liquid
@@ -138,8 +150,10 @@
   {%- capture wishlist_markup -%}
     {%- if show_wishlist_button -%}
                 {%- liquid
-                  assign wl_add = bb.wishlist_label | default: 'Add to wishlist' | strip_html | escape
-                  assign wl_added = bb.wishlist_added_label | default: 'Saved to wishlist' | strip_html | escape
+                  assign _mt_t1 = 'products.product.actions.wishlist.add' | t
+                  assign wl_add = bb.wishlist_label | default: _mt_t1 | strip_html | escape
+                  assign _mt_t2 = 'general.ui.saved_wishlist' | t
+                  assign wl_added = bb.wishlist_added_label | default: _mt_t2 | strip_html | escape
                   assign wl_display = bb.wishlist_display | default: 'icon'
                 -%}
                 <button-wishlist
