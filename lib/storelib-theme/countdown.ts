@@ -342,6 +342,14 @@ export interface CountdownGroup {
   minuteId?: string
   timeId?: string
   offsetId?: string
+  /**
+   * A choice between the store's time and each visitor's (`timezone`:
+   * "store" or "visitor", Materia's countdown bars). Left in the panel: the
+   * creator still picks which. Storelib keeps a store's time in UTC
+   * (lib/storelib-theme/compat/filters.ts strftime: `%z` is +0000), so
+   * "store" is a deadline in UTC.
+   */
+  modeId?: string
   /** The first of them in the panel's order: where the one control is drawn. */
   lead: string
   /** The rest, drawn by that control and so not on their own. */
@@ -384,6 +392,8 @@ export function countdownGroup(fields: readonly CountdownFieldLike[]): Countdown
     if (!group.hourId) group.timeId = find(ROLE_IDS.time, TEXTLIKE)
   }
   group.offsetId = find(ROLE_IDS.offset, NUMBERLIKE)
+  const mode = byId.get("timezone")
+  if (!group.offsetId && mode && (mode.type === "select" || mode.type === "radio") && ["store", "visitor"].every((v) => mode.options?.some((o) => o.value === v))) group.modeId = mode.id
   const members = [dateId, group.hourId, group.minuteId, group.timeId, group.offsetId].filter((x): x is string => !!x)
   const order = fields.map((f) => f.id)
   members.sort((a, b) => order.indexOf(a) - order.indexOf(b))
@@ -403,6 +413,8 @@ export type ZoneMode =
   | "utc"
   /** Nothing names a zone: the theme's script reads it in each visitor's own time. */
   | "visitor"
+  /** The theme's "Store" time (CountdownGroup.modeId), which on Storelib is UTC. */
+  | "store"
 
 export interface CountdownState {
   /** The date, or null when none is set. */
@@ -449,6 +461,10 @@ export function readCountdown(group: CountdownGroup, fields: readonly CountdownF
   if (group.source === "iso" && stamp && !stamp.shape.hasZone) {
     zone = group.offsetId ? "setting" : "visitor"
     offset = group.offsetId ? siblingOffset ?? 0 : null
+  }
+  if (zone === "visitor" && group.modeId && valueOf(settings, fields, group.modeId) !== "visitor") {
+    zone = "store"
+    offset = 0
   }
   let time: CountdownState["time"] = null
   let canTime: boolean

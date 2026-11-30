@@ -15,6 +15,8 @@
 
   /* ---------- cart ---------- */
   const addUrl = () => String((window.routes && window.routes.cart_add_url) || '/cart/add').replace(/\.js$/, '') + '.js';
+  /* A variant id as the store gives it: a number on Shopify, a uuid on Storelib (Number() made it NaN, sent as null). */
+  const toId = v => (/^\d+$/.test(String(v)) ? Number(v) : String(v));
   const findCart = () => document.querySelector('cart-notification') || document.querySelector('cart-drawer');
   const sectionIds = cart => (cart && typeof cart.getSectionsToRender === 'function') ? cart.getSectionsToRender().map(s => s.id || s.section).filter(Boolean) : [];
   async function addItems(items) {
@@ -66,8 +68,8 @@
         e.preventDefault(); if (btn.getAttribute('aria-busy') === 'true') return;
         const msg = this.querySelector('[data-buy-msg]'); if (msg) msg.textContent = '';
         let items = [];
-        if (this.dataset.items) items = this.dataset.items.split(',').filter(Boolean).map(id => ({ id: Number(id), quantity: 1 }));
-        else { const v = this.querySelector('[data-variant]'); if (v && v.value) items = [{ id: Number(v.value), quantity: 1 }]; }
+        if (this.dataset.items) items = this.dataset.items.split(',').filter(Boolean).map(id => ({ id: toId(id), quantity: 1 }));
+        else { const v = this.querySelector('[data-variant]'); if (v && v.value) items = [{ id: toId(v.value), quantity: 1 }]; }
         if (!items.length) return;
         btn.setAttribute('aria-busy', 'true'); btn.classList.add('loading');
         try { await addItems(items); } catch (err) { if (msg) msg.textContent = err.message; }

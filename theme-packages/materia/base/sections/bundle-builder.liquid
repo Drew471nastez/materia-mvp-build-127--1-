@@ -14,8 +14,12 @@
   assign picked = 0
   assign total = 0
   assign compare = 0
+  assign chosen = 0
   for block in section.blocks
     assign bp = block.settings.product
+    if bp != blank
+      assign chosen = chosen | plus: 1
+    endif
     if bp != blank and bp.available
       assign bv = bp.selected_or_first_available_variant
       assign picked = picked | plus: 1
@@ -30,6 +34,8 @@
   endif
   assign ratio = s.image_ratio | replace: 'x', ' / '
 -%}
+{%- comment -%}Storelib: a set with no product picked is the editor's sample only; a buyer never meets rows called Product title and a button that does nothing.{%- endcomment -%}
+{%- if chosen > 0 or request.design_mode -%}
 <div class="section ms ms-bb{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};">
   <div class="{{ s.section_width }}">
     <mt-buy class="ms-bundle" data-ms-bundle{% if s.show_image %} data-image="{{ s.image_position }}"{% endif %}{% if picked == 0 %} data-sample{% endif %} data-money-format="{{ shop.money_format | escape }}" data-currency="{{ cart.currency.iso_code }}" data-discount="{{ s.discount_percent }}" data-discount-min="2" style="--img-w: {{ s.image_width }}%;">
@@ -105,6 +111,7 @@
     </mt-buy>
   </div>
 </div>
+{%- endif -%}
 
 {%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}

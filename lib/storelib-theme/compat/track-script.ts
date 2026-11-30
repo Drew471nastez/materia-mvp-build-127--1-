@@ -17,7 +17,8 @@
  *                that changes page with history.pushState counts each new
  *                path the same way
  *   add to cart  a form posting to /cart/add (the theme's own Add to cart,
- *                by form or by its script) or a Buy it now press: buy_click
+ *                by form or by its script), a script's own POST to
+ *                /cart/add.js, or a Buy it now press: buy_click
  *   a link out   to another site: link_click, once per link per page
  *   a link in    to another page of this site: nav_click, with the page it
  *                leads to and the button's words, once per page and target
@@ -70,6 +71,13 @@ export function compatTrackScript(input: { creatorId: string; productId?: string
     /* Add to cart and Buy it now: the step, once per page, to Storelib and to the store's pixels. */
     `var steps={};function step(t,pix){if(steps[t])return;steps[t]=1;var i=ids();send('/api/track-event',{eventType:t,creatorId:K.c,productId:K.p||undefined,href:location.href,sessionId:i.sessionId,visitorId:i.visitorId},true);w.__slPixel(pix,K.p)}` +
     `d.addEventListener('submit',function(e){try{var f=e.target,a=f&&f.getAttribute&&(f.getAttribute('action')||'');if(/\\/cart\\/add/.test(a))step('buy_click','add_to_cart')}catch(x){}},true);` +
+    /*
+      An add made by a theme's script with no form and no Add button named
+      `add` (Materia's Bundle builder, Custom content, Exit offer, Shop the
+      look, Try the look, Boutique rail, a product add-on): its POST to
+      /cart/add.js is the add, counted once per page like the rest.
+    */
+    `var F=w.fetch;if(typeof F==='function')w.fetch=function(i,o){try{var u=typeof i==='string'?i:i&&i.url?i.url:String(i),m=String((o&&o.method)||(i&&typeof i==='object'&&i.method)||'GET');if(/^post$/i.test(m)&&/\\/cart\\/add(\\.js|\\.json)?$/.test(new URL(u,location.href).pathname))step('buy_click','add_to_cart')}catch(x){}return F.apply(w,arguments)};` +
     `d.addEventListener('click',function(e){try{var n=e.target&&e.target.closest&&e.target.closest('.shopify-payment-button,[data-shopify="payment-button"],[name="checkout"],a[href*="/checkout"],button[name="add"],[data-storelib-buy-now]');if(!n)return;if(n.matches('[name="checkout"],a[href*="/checkout"]')){if(!steps.c){steps.c=1;w.__slPixel('begin_checkout',null)}}else step('buy_click','add_to_cart')}catch(x){}},true);` +
     /* A link out of the website (lib/analytics/page-tracker watchOutboundLinks). */
     `var out={};d.addEventListener('click',function(e){try{if(e.button>1)return;var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var t=new URL(a.href,location.href),s=t.protocol.replace(':','');var o=s==='mailto'||s==='tel'||((s==='http'||s==='https')&&t.host!==location.host&&!(t.hostname===K.m||t.hostname.slice(-K.m.length-1)==='.'+K.m));if(!o)return;var l=(s==='http'||s==='https')?t.protocol+'//'+t.host+t.pathname:s+':';if(out[l])return;out[l]=1;var i=ids();send('/api/track-event',{eventType:'link_click',creatorId:K.c,href:location.href,linkUrl:l,sessionId:i.sessionId,visitorId:i.visitorId},true)}catch(x){}},true)` +

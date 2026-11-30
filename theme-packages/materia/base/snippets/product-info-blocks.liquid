@@ -608,7 +608,7 @@
                   </div>
                 </div>
               {%- elsif request.design_mode -%}
-                <p class="pib-note" {{ block.shopify_attributes }}>Model size: fill the product metafield custom.model_size, or set a Fallback text.</p>
+                <p class="pib-note" {{ block.shopify_attributes }}>Model size: add a custom field named Model size on the product, or set a Fallback text.</p>
               {% endif %}
             {%- when 'pickup_avaiability' -%}
               <div
@@ -759,7 +759,7 @@
                 </product-group>
                 {% if enable_skeleton_loading %}</div>{% endif %}
               {%- elsif request.design_mode -%}
-                <p class="pib-note" {{ block.shopify_attributes }}>Product grouped: this product has no list yet. Give the product the metafield custom.product_grouped (a list of products), then pick products on this product. Only you see this note.</p>
+                <p class="pib-note" {{ block.shopify_attributes }}>Product grouped: Storelib products have no grouped list, so this block shows nothing on your website. Only you see this note.</p>
               {% endif %}
             {%- when 'description' -%}
               {% comment %} Description {% endcomment %}
@@ -860,7 +860,7 @@
                   </div>
                 </div>
               {%- elsif request.design_mode -%}
-                <p class="pib-note" {{ block.shopify_attributes }}>More colors: this product has no list yet. Give the product the metafield custom.more_colors (a list of products), then pick the other colours on this product. Only you see this note.</p>
+                <p class="pib-note" {{ block.shopify_attributes }}>More colors: Storelib products have no list of other colours, so this block shows nothing on your website. Give the product a Color option instead. Only you see this note.</p>
               {% endif %}
             {%- when '@app' -%}
               {% render block %}
@@ -1792,7 +1792,7 @@ margin-top: {{ bs.section_mt_d }}px !important;
       "auto": {{ auto_enabled | json }},
       "source": {{ auto_source | json }},
       "qtyMap": {{ qty_map | strip }},
-      "currentVariantId": {{ current_variant.id | default: 0 }}
+      "currentVariantId": {{ current_variant.id | default: "" | json }}
     }
   </script>
 </div>
