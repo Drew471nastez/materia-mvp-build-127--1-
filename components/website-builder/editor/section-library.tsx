@@ -618,7 +618,7 @@ export function noteCanvasPainted() {
   for (const f of waiting) f()
 }
 /** `run` once the canvas has painted (now, if it has), or after PAINT_HOLD_CAP_MS; the returned function cancels it. */
-function afterCanvasPainted(run: () => void): () => void {
+export function afterCanvasPainted(run: () => void): () => void {
   if (canvasPainted) {
     run()
     return () => {}

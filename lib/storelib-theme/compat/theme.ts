@@ -263,7 +263,7 @@ function boundedCache<V>(limit: number) {
   }
 }
 /* 1,500 (push lag, round 2): room for a store theme's files three or four times over. At 4,000, each push of a store theme kept its files' text and trees beside the last ones until 4,000 were held: about 1MB more a push on Dawn, a hundred pushes long. */
-const splitHeld = boundedCache<{ markup: string; schemaText: string | null }>(1500)
+const splitHeld = boundedCache<Split>(1500)
 const treesHeld = boundedCache<{ tree: Parsed | null; warning: string | null }>(1500)
 const bundlesHeld = boundedCache<string>(16)
 
@@ -296,8 +296,16 @@ export function compatTemplateEnd(lines: readonly string[], start: number): numb
   return first
 }
 
+/*
+  The file's markup, and what follows it (round 73): the schema's text is found only when a caller asks for the schema.
+  Found with every split, it was a lazy expression run over each section's whole schema on every first draw (124 ms of
+  the editor's open on Materia at a quarter speed, scripts/check-editor-open-r68.mjs PROFILE=1), for callers that
+  wanted only the markup (compatMarkupOf).
+*/
+type Split = { markup: string; rest: string; schemaText?: string | null }
+
 /** The markup and the schema of a compatible file. The schema is a new object on every call. */
-function splitOf(source: string): { markup: string; schemaText: string | null } | null {
+function splitOf(source: string): Split | null {
   let hit = splitHeld.get(source)
   if (!hit) {
     const lines = source.split("\n")
@@ -306,12 +314,27 @@ function splitOf(source: string): { markup: string; schemaText: string | null } 
     const found = compatTemplateEnd(lines, start)
     const end = found < 0 ? lines.length : found
     const markup = lines.slice(start + 1, end).join("\n").split(GUARD).join("")
-    const rest = lines.slice(end + 1).join("\n")
-    const sm = rest.match(/<schema>\s*([\s\S]*?)\s*<\/schema>/)
-    hit = { markup, schemaText: sm ? sm[1] : null }
+    /* lines.slice(end + 1).join("\n"), without joining them again. */
+    let offset = 0
+    for (let k = 0; k <= end && k < lines.length; k++) offset += lines[k].length + 1
+    hit = { markup, rest: source.slice(offset) }
     splitHeld.set(source, hit)
   }
   return hit
+}
+
+/** The text inside the first `<schema>` … `</schema>` after the markup, trimmed: what /<schema>\s*([\s\S]*?)\s*<\/schema>/ captured. */
+export function schemaTextAfter(rest: string): string | null {
+  const open = rest.indexOf("<schema>")
+  if (open < 0) return null
+  const close = rest.indexOf("</schema>", open + 8)
+  if (close < 0) return null
+  return rest.slice(open + 8, close).trim()
+}
+
+function schemaTextOf(hit: Split): string | null {
+  if (hit.schemaText === undefined) hit.schemaText = schemaTextAfter(hit.rest)
+  return hit.schemaText
 }
 
 /**
@@ -328,8 +351,9 @@ export function splitCompatFile(source: string): { markup: string; schema: O | n
   const hit = splitOf(source)
   if (!hit) return { markup: "", schema: null }
   let schema: O | null = null
-  if (hit.schemaText !== null) {
-    try { schema = JSON.parse(hit.schemaText) as O } catch { schema = null }
+  const schemaText = schemaTextOf(hit)
+  if (schemaText !== null) {
+    try { schema = JSON.parse(schemaText) as O } catch { schema = null }
   }
   return { markup: hit.markup, schema }
 }

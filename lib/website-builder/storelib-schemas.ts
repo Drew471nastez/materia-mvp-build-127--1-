@@ -233,6 +233,27 @@ export function lazyList<T>(make: () => T[]): T[] {
   })
 }
 
+/**
+ * A record made the first time anything reads it (READ WHEN ASKED FOR): its keys, a value, `in`, a spread. Round 73:
+ * the theme's block catalogue (themeBlockCatalog) was every blocks/ file's schema read in the render that brought the
+ * sources, 219 ms of the canvas's first draw at a quarter speed on Materia, for Add block, which nobody had pressed.
+ */
+export function lazyObject<T extends object>(make: () => T): T {
+  let made: T | null = null
+  const real = () => (made ??= make())
+  return new Proxy({} as T, {
+    get: (_t, k) => Reflect.get(real(), k),
+    has: (_t, k) => Reflect.has(real(), k),
+    ownKeys: () => Reflect.ownKeys(real()),
+    getOwnPropertyDescriptor: (_t, k) => {
+      const d = Reflect.getOwnPropertyDescriptor(real(), k)
+      return d ? { ...d, configurable: true } : undefined
+    },
+    set: (_t, k, v) => Reflect.set(real(), k, v),
+    deleteProperty: (_t, k) => Reflect.deleteProperty(real(), k),
+  })
+}
+
 /** Every section type the default theme defines in a `.storelib` file. */
 export const STORELIB_SECTION_TYPES: string[] = Object.keys(DEFAULT_THEME_SOURCES)
   .filter((p) => /^sections\/[a-z0-9_-]+\.storelib$/.test(p))

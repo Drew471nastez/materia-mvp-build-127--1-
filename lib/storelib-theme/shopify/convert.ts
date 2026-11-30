@@ -53,6 +53,7 @@ import { DEFAULT_STORELIB_SECTION_TYPES } from "../../../themes/default/section-
 import { isReviewsAppBlock } from "../compat/storelib-reviews"
 import { isSizeChartAppBlock } from "../compat/size-chart"
 import { STORELIB_APP_SECTION_NAMES, isStorelibNativeSection } from "../compat/native-sections"
+import { schemaJsonText } from "../schema-text"
 
 // ── Shapes ──────────────────────────────────────────────────────────────────
 
@@ -737,7 +738,8 @@ function themeFile(text: string, job: FileJob): string {
   const editor = editorSchema(structuredClone(raw), job)
   const schema = { ...editor, shopify: raw }
   const markup = found ? text.replace(SCHEMA_TAG, "") : text
-  return `${wrapCompatTemplate(markup)}\n\n<schema>\n${JSON.stringify(schema, null, 2)}\n</schema>\n`
+  /* One setting to a line (../schema-text.ts, round 73): the same JSON, a third smaller to store, read and send. */
+  return `${wrapCompatTemplate(markup)}\n\n<schema>\n${schemaJsonText(schema)}\n</schema>\n`
 }
 
 /** The panel's schema: every setting the builder has a control for, validated. Never null: at worst a name and nothing to change. */

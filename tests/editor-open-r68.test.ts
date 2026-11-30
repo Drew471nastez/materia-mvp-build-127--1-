@@ -38,6 +38,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { forgetSigningKeys } from "@/lib/auth/verify-token"
 import { forgetHeldBlobs } from "@/lib/website-builder/theme-file-refs"
 import { forgetSectionFileMemo } from "@/lib/website-builder/custom-schemas"
+import { rowVersion } from "@/lib/website-builder/files-revision"
 import { MAX_PART_TYPES, OWN_SECTION_TYPES, partSectionPaths, partTypes, sectionTagNames, sectionTypesOf, sourcesCover, withRest } from "@/lib/website-builder/source-parts"
 import { PLAIN_SCRIPT, textVersion } from "@/lib/storelib-theme/compat/script-version"
 import { afterEditorReads, editorReadBegins, editorReading, forgetEditorReads, EDITOR_FIRST_CAP_MS } from "@/lib/website-builder/editor-reads"
@@ -148,7 +149,10 @@ async function main() {
     check("the page's part with the rest laid under it is the whole, file for file", keys(merged) === keys(w) && Object.keys(w).every((k) => merged[k] === w[k]), Object.keys(w).filter((k) => merged[k] !== w[k]).slice(0, 5))
     check("the page's part holds every section the page draws (sourcesCover)", sourcesCover(home.sections, p))
     check("and every file that is not a section (layout, snippets, blocks)", Object.keys(w).filter((k) => !k.startsWith("sections/")).every((k) => p[k] === w[k]))
-    check("the page's part is under 30% of the whole (22.8 MB before, every open)", page.kb < whole.kb * 0.3, `${page.kb} of ${whole.kb} KB`)
+    /* Changed on purpose (r73): schemas are written one setting to a line (lib/storelib-theme/schema-text.ts), and
+       the rest, which is mostly schemas, shrank more than the page's part (7970 of 26817 KB before, 6555 of 20943
+       after). What this guards is the open reading far less than the whole: under 7 MB, and under a third of it. */
+    check("the page's part is under 7 MB and a third of the whole (22.8 MB before round 68, every open)", page.kb < 7000 && page.kb < whole.kb / 3, `${page.kb} of ${whole.kb} KB`)
     check("the rest holds sections only", Object.keys(r).every((k) => k.startsWith("sections/")))
     check("a section the layout names ({% section %}) is in the page's part", sectionTagNames(p).every((t) => p[`sections/${t}.storelib`] !== undefined), sectionTagNames(p))
     check("Storelib's own sections an imported theme always has are in the page's part", OWN_SECTION_TYPES.every((t) => p[`sections/${t}.storelib`] !== undefined))
@@ -188,7 +192,13 @@ async function main() {
     report("theme files", `with every script's text ${full.kb} KB | scripts by version ${lean.kb} KB (${scripts.length} scripts)`)
     check("no plain script's text is sent", Object.keys(l.files).every((k) => !PLAIN_SCRIPT.test(k)))
     check("everything else is as before, file for file", Object.keys(f).filter((k) => !PLAIN_SCRIPT.test(k)).every((k) => l.files[k] === f[k]) && Object.keys(l.files).length === Object.keys(f).length - scripts.length)
-    check("each script's version is the one its text gives (the canvas's ?v=, so the browser's copy of it is still good)", scripts.length > 0 && scripts.every((k) => l.script_versions[PLAIN_SCRIPT.exec(k)![1]] === textVersion(f[k])))
+    /* Changed on purpose (r73): a script's version is its row's time (files-revision.ts rowVersion), so its text is
+       not read from the database at all. The text's hash was kept "so the browser's copy is still good", but the
+       canvas draws in a sandboxed frame with no origin, whose loads Chromium never serves from its cache (measured in
+       tests/editor-speed-r73.test.ts): there was no copy to keep. What the canvas needs is an address that moves when
+       the script changes, and only then. */
+    const rowsAt = new Map(table("store_theme_custom_files").filter((r) => r.install_id === INSTALL).map((r) => [String(r.path), String(r.updated_at)]))
+    check("each script has a version, its row's time's (the canvas's ?v=)", scripts.length > 0 && scripts.every((k) => l.script_versions[PLAIN_SCRIPT.exec(k)![1]] === rowVersion(k, rowsAt.get(k)!)))
     /* The canvas's own hash before this round (compat-canvas.tsx assetVersionIn), kept here as it was. */
     const before = (text: string) => {
       let h = 0x811c9dc5
@@ -246,7 +256,9 @@ async function main() {
   ;(globalThis as { __PUSH_TEST_EDITOR_FIRST_OFF__?: boolean }).__PUSH_TEST_EDITOR_FIRST_OFF__ = false
   /* Changed on purpose (r72): 8 s was set on a theme about 4 MB smaller. The owner's export makes the theme files
      themselves larger (4.8 MB with no script text), and at 3 MB/s that alone is about 1.6 s of transfer. Measured 8.2 s. */
-  check("at 3 MB/s, right after a Publish, the canvas has its data within 9 s (21 s before round 68)", results[3].after < 9000, results[3])
+  /* Changed on purpose (r73), tighter: the scripts' text is no longer read and schemas are a third smaller
+     (tests/editor-speed-r73.test.ts). Measured 5.8 s, from 8.3 s. */
+  check("at 3 MB/s, right after a Publish, the canvas has its data within 7 s (21 s before round 68)", results[3].after < 7000, results[3])
 
   out("\n4. The work after a Publish waits while this server answers that website's editor as it opens")
   {
