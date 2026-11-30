@@ -1,0 +1,68 @@
+{%- doc -%}
+  Materia Themes. The button of an announcement bar, on the theme button contract
+  (data-theme-button), so it follows Theme settings > Buttons and the colour scheme.
+  Style: primary (solid, the default), secondary, outline, soft, underline, text, none.
+  Primary and secondary keep the theme's own look; the others set it here.
+  Customize: own colours, corner radius, size and padding. Outline, underline and text
+  styles draw in the background colour (or the text colour when that is empty).
+
+  @param {string} label - Button text
+  @param {string} [link] - Link
+  @param {string} [style] - primary, secondary, outline, soft, underline, text or none
+  @param {boolean} [custom] - Use the own values below
+  @param {string} [bg] - Background
+  @param {string} [text] - Text colour
+  @param {string} [hover_bg] - Background on hover
+  @param {string} [hover_text] - Text on hover
+  @param {number} [radius] - Corner radius
+  @param {number} [font_size] - Font size
+  @param {number} [padding_x] - Horizontal padding
+  @param {number} [padding_y] - Vertical padding
+  @param {string} [class] - Extra classes
+  @param {string} [attrs] - Extra attributes
+  @param {boolean} [force] - Draw even with no label (the theme editor)
+
+  @example
+  {% render 'bar-button', label: bs.label, link: bs.link, style: bs.button_style, custom: bs.enable_custom_style %}
+{%- enddoc -%}
+{%- liquid
+  assign bb_style = style | default: 'primary'
+  assign bb_role = 'primary'
+  assign bb_local = ''
+  case bb_style
+    when 'secondary'
+      assign bb_role = 'secondary'
+    when 'outline'
+      assign bb_local = 'outline'
+    when 'soft'
+      assign bb_local = 'soft'
+    when 'underline'
+      assign bb_local = 'underline'
+    when 'text'
+      assign bb_local = 'ghost'
+  endcase
+  assign bb_href = link | default: routes.all_products_collection_url
+  assign bb_line = false
+  if bb_style == 'outline' or bb_style == 'underline' or bb_style == 'text'
+    assign bb_line = true
+  endif
+  assign bb_ink = bg
+  if bb_ink == blank or bb_ink.alpha == 0
+    assign bb_ink = text
+  endif
+-%}
+{%- if bb_style != 'none' and label != blank or force -%}
+  {{- 'bar-button.css' | asset_url | stylesheet_tag: preload: true -}}
+  <a
+    class="bar-btn {{ class }}"
+    href="{{ bb_href }}"
+    data-theme-button="{{ bb_role }}"
+    data-sl-button
+    data-bar-style="{{ bb_style }}"
+    {% if bb_local != blank %}data-button-local-appearance="{{ bb_local }}" data-button-appearance="{{ bb_local }}"{% endif %}
+    {% if custom %}data-bar-custom{% endif %}
+    {% if bb_style == 'none' or label == blank %}hidden{% endif %}
+    style="{%- if custom -%}{%- if bb_line -%}{% render 'button-overrides', text: bb_ink, border: bb_ink, hover_text: hover_bg, custom: true, radius: radius, font_size: font_size, padding_x: padding_x, padding_y: padding_y %}{%- else -%}{% render 'button-overrides', bg: bg, text: text, hover_bg: hover_bg, hover_text: hover_text, custom: true, radius: radius, font_size: font_size, padding_x: padding_x, padding_y: padding_y %}{%- endif -%}{%- endif -%}"
+    {{ attrs }}
+  >{{ label | escape }}</a>
+{%- endif -%}

@@ -1,0 +1,11 @@
+/* gallerysimple2: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-gallerysimple2 (the section wrapper class) inside :is(..., #sx-gallerysimple2) to keep id-level specificity. */
+:is(.sx-gallerysimple2, #sx-gallerysimple2) { isolation: isolate; position: relative; }
+:is(.sx-gallerysimple2, #sx-gallerysimple2) *, :is(.sx-gallerysimple2, #sx-gallerysimple2) *::before, :is(.sx-gallerysimple2, #sx-gallerysimple2) *::after { box-sizing: border-box; }
+:is(.sx-gallerysimple2, #sx-gallerysimple2):has(> [data-mgb-reset='true']) { padding-top: 0 !important; padding-bottom: 0 !important; }
+@media (min-width: 1200px) { :is(.sx-gallerysimple2, #sx-gallerysimple2) .gs2[data-width='stretch_width'] { padding-inline: 3rem; } }
+:is(.sx-gallerysimple2, #sx-gallerysimple2) .gs2__btn[data-own-font] { --mb-font: var(--gs2-body-font); }
+:is(.sx-gallerysimple2, #sx-gallerysimple2) .gs2__btn[data-gs2-shape='custom'] { --mb-padding-y: var(--gs2-btn-py-m); --mb-padding-x: var(--gs2-btn-px-m); --mb-font-size: var(--gs2-btn-size-m); }
+@media (min-width: 768px) { :is(.sx-gallerysimple2, #sx-gallerysimple2) .gs2__btn[data-gs2-shape='custom'] { --mb-padding-y: var(--gs2-btn-py-d); --mb-padding-x: var(--gs2-btn-px-d); --mb-font-size: var(--gs2-btn-size-d); } }
+:is(.sx-gallerysimple2, #sx-gallerysimple2) .gs2__btn[data-gs2-hover='none'] { --mb-hover-bg: var(--mb-rest); --mb-hover-text: var(--mb-ink); --mb-hover-border: var(--mb-line); }
+:is(.sx-gallerysimple2, #sx-gallerysimple2) .gs2__btn:focus-visible, :is(.sx-gallerysimple2, #sx-gallerysimple2) .gs2__arrow:focus-visible, :is(.sx-gallerysimple2, #sx-gallerysimple2) .gs2__list:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }

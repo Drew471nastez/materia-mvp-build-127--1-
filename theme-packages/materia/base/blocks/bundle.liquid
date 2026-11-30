@@ -1,10 +1,33 @@
-{%- assign preview_product = product | default: page.product -%}
-{%- assign preview_form = 'product-form-' | append: section.id -%}
-{%- render 'product-offers', product: preview_product, block: block, section: section, kind: 'bundle', product_form_id: preview_form -%}{% schema %}
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'bundle', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
 {
-  "type": "bundle",
-  "name": "Bundle",
-  "limit": 1,
+  "name": "Bundle offer",
   "settings": [
     {
       "type": "header",
@@ -27,7 +50,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Sells this product with one to three others you pick, added to the cart in one step. Prices come from your products. Storelib checkout takes the saving off when the store has the same bundle under Products › Upsells and bundles; the block then shows that bundle's saving by itself. Otherwise set a discount code below and keep the saving shown the same."
+      "content": "Real savings need a discount in Shopify admin > Discounts."
     },
     {
       "type": "header",
@@ -140,8 +163,7 @@
     {
       "type": "text",
       "id": "badge",
-      "label": "Badge",
-      "info": "Optional, on the box's top edge, such as Best value."
+      "label": "Badge"
     },
     {
       "type": "text",
@@ -160,6 +182,23 @@
       "content": "Saving"
     },
     {
+      "type": "select",
+      "id": "discount_method",
+      "label": "Discount method",
+      "default": "code",
+      "options": [
+        {
+          "value": "code",
+          "label": "Discount code (applied when added)"
+        },
+        {
+          "value": "automatic",
+          "label": "Automatic discount"
+        }
+      ],
+      "info": "Create a matching automatic discount in Discounts."
+    },
+    {
       "type": "range",
       "id": "discount_percent",
       "label": "Saving shown",
@@ -168,13 +207,14 @@
       "step": 1,
       "unit": "%",
       "default": 0,
-      "info": "Shown when every product is ticked. A matching Storelib bundle's own saving is shown instead. 0 shows no saving."
+      "visible_if": "{{ block.settings.discount_code != blank or block.settings.discount_method == 'automatic' }}"
     },
     {
       "type": "text",
       "id": "discount_code",
       "label": "Discount code",
-      "info": "Optional. Applied to the cart when the whole set is added. Create the code in Storelib first."
+      "info": "Create it in Shopify admin > Discounts.",
+      "visible_if": "{{ block.settings.discount_method != 'automatic' }}"
     },
     {
       "type": "text",
@@ -191,7 +231,7 @@
     {
       "type": "text",
       "id": "checkout_note",
-      "label": "Note when Storelib takes the saving off",
+      "label": "Note shown with the saving",
       "default": "The saving comes off at checkout."
     },
     {
@@ -216,15 +256,13 @@
           "value": "both",
           "label": "Both"
         }
-      ],
-      "info": "Main buttons include this selection in the product Add to cart and Buy now. Buy now uses cart checkout, including existing cart items and required cart terms."
+      ]
     },
     {
       "type": "checkbox",
       "id": "show_button",
       "label": "Show block Add to cart button",
-      "default": true,
-      "info": "Choose Main buttons above to purchase this selection without its own button."
+      "default": true
     },
     {
       "type": "text",
@@ -265,8 +303,7 @@
       "type": "checkbox",
       "id": "custom_style",
       "label": "Use the custom style below",
-      "default": false,
-      "info": "On: the colours, corners, borders and spacing below are used (an empty colour follows the colour scheme). Off: everything follows the colour scheme and Theme settings > Buttons."
+      "default": false
     },
     {
       "type": "color",
@@ -399,6 +436,52 @@
       "id": "custom_picker_border",
       "label": "Option picker border",
       "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bundle offer"
     }
   ]
 }

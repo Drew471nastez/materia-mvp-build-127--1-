@@ -19,49 +19,30 @@
   assign custom = section_st.enable_custom_style
 -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {% render 'account-pages-base', sid: sid %}
 {% render 'account-pages-font-face', st: st %}
+{{ 'section-page-404.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} > [data-ap-reset] { margin-top: 0 !important; margin-bottom: 0 !important; }
-  #shopify-section-{{ sid }} .page-404__icon-wrap {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    margin: 0 auto var(--ap-icon-gap, 24px);
-  }
-  #shopify-section-{{ sid }} .page-404__icon-wrap :is(img, svg) {
-    display: block;
-    width: var(--ap-icon, 96px);
-    max-width: 100%;
-    height: auto;
-  }
-  #shopify-section-{{ sid }} .page-404__icon-wrap svg { color: var(--ap-icon-c, var(--color-heading)); }
-  @media (max-width: 749px) {
-    #shopify-section-{{ sid }} .page-404__icon-wrap :is(img, svg) { max-width: min(var(--ap-icon, 96px), 70vw); }
-  }
-  #shopify-section-{{ sid }} :is(.sec__content-heading, .sec__content-subheading) { color: var(--ap-h-c, var(--color-heading)); }
-  #shopify-section-{{ sid }} .sec__content-des { color: var(--ap-t-c, inherit); }
-  #shopify-section-{{ sid }} :is(.sec__content-heading, .sec__content-subheading, .sec__content-des).uppercase { text-transform: uppercase !important; }
+  
+  
+  
+  
+  
+  
+  
+  
   /* a block's own weight (Custom weight on) wins over the section's heading weight rule (snippets/theme-type) */
-  #shopify-section-{{ sid }} [data-own-weight].body_weight { font-weight: var(--body-weight); }
-  #shopify-section-{{ sid }} [data-own-weight].subheading_weight { font-weight: var(--subheading-weight, 600); }
-  #shopify-section-{{ sid }} [data-own-weight].heading_weight { font-weight: var(--heading-weight, 600); }
-  #shopify-section-{{ sid }} .page-404__image { width: 440px; max-width: 100%; margin-bottom: 40px; }
+  
+  
+  
+  
 </style>
 {%- capture fonts -%}{% render 'account-pages-font-vars', st: st %}{%- endcapture -%}
 <div
@@ -179,11 +160,50 @@
   </div>
 </div>{% schema %}
 {
-  "class": "s-tt",
-"name": "404 page",
+  "class": "s-tt sx-page-404",
+  "name": "t:mt_sections.page-404.name",
   "tag": "section",
   "limit": 1,
   "settings": [
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_404_icon",
+      "label": "Show icon",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "custom_404_image",
+      "label": "Picture instead of the icon",
+      "info": "Overrides the default 404 icon.",
+      "visible_if": "{{ section.settings.show_404_icon }}"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 60,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 96,
+      "visible_if": "{{ section.settings.show_404_icon }}"
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing_bottom",
+      "label": "Space below the icon",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 24,
+      "visible_if": "{{ section.settings.show_404_icon }}"
+    },
     {
       "type": "header",
       "content": "General"
@@ -226,60 +246,19 @@
     },
     {
       "type": "header",
-      "content": "Media"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_404_icon",
-      "label": "Show icon",
-      "default": true
-    },
-    {
-      "type": "image_picker",
-      "id": "custom_404_image",
-      "label": "Picture instead of the icon",
-      "info": "Overrides the default 404 icon.",
-      "visible_if": "{{ section.settings.show_404_icon }}"
-    },
-    {
-      "type": "range",
-      "id": "icon_size",
-      "label": "Icon size",
-      "min": 60,
-      "max": 240,
-      "step": 4,
-      "unit": "px",
-      "default": 96,
-      "visible_if": "{{ section.settings.show_404_icon }}"
-    },
-    {
-      "type": "range",
-      "id": "icon_spacing_bottom",
-      "label": "Space below the icon",
-      "min": 0,
-      "max": 80,
-      "step": 1,
-      "unit": "px",
-      "default": 24,
-      "visible_if": "{{ section.settings.show_404_icon }}"
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
       "id": "icon_color",
       "label": "Icon color",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_404_icon and section.settings.custom_404_image == blank }}",
-      "info": "Colours the theme's icon, used while no custom image is picked."
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_404_icon and section.settings.custom_404_image == blank }}"
     },
     {
       "type": "color",
@@ -301,8 +280,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",

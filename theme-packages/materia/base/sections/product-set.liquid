@@ -5,19 +5,12 @@
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Products set.
@@ -201,10 +194,11 @@
     {%- if source == 'preview' -%}<p class="pd-set__note">Add products to each Set block, or fill the product's own Product set field.</p>{%- endif -%}
   </div>
 </div>
-{%- endif -%}{% schema %}
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
   "class": "s-product-set s-tt",
-"name": "Product set",
+  "name": "t:mt_sections.product-set.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -214,61 +208,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "How to wear it?",
-      "info": "Legacy: used only when the section has no heading block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "description",
-      "label": "Description",
-      "info": "Legacy: used only when the section has no text block.",
-      "visible_if": "{{ false }}"
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -441,6 +380,59 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How to wear it?",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
       "content": "Typography"
     },
     {
@@ -462,16 +454,6 @@
       "label": "Body font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": false
     },
     {
       "type": "header",
@@ -509,12 +491,58 @@
       "max": 2,
       "step": 0.5,
       "default": 1.5
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "Product Set",
-      "category": "03 · Products",
+      "name": "t:mt_sections.product-set.presets.p1",
+      "category": "04 · Products",
       "blocks": [
         {
           "type": "heading"
@@ -632,8 +660,7 @@
           "type": "product_list",
           "id": "products",
           "label": "Products",
-          "limit": 4,
-          "info": "Shown beside the product of the page. Sets with no products use the product's own Product set field."
+          "limit": 4
         }
       ]
     }

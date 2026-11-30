@@ -1,0 +1,43 @@
+/* testimonials3: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-testimonials3 (the section wrapper class) inside :is(..., #sx-testimonials3) to keep id-level specificity. */
+:is(.sx-testimonials3, #sx-testimonials3) { position: static; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh { background: var(--tsh-bg); color: var(--tsh-text); padding-top: var(--tsh-pt); padding-bottom: var(--tsh-pb); font-family: var(--tsh-bf); overflow: hidden; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh *, :is(.sx-testimonials3, #sx-testimonials3) .tsh *::before, :is(.sx-testimonials3, #sx-testimonials3) .tsh *::after { box-sizing: border-box; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__wrap { max-width: var(--tsh-max); margin: 0 auto; padding-inline: clamp(16px, 4vw, 32px); }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__head { text-align: var(--tsh-align); max-width: 720px; margin: 0 auto 36px; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__head:not(:has(> :not([hidden]))) { display: none; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 10px; color: var(--b-c); font-family: var(--tsh-bf); font-weight: var(--b-w, var(--body-weight, 400)); }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__heading { margin: 0 0 10px; color: var(--b-c); font-family: var(--tsh-hf); font-weight: var(--b-w, var(--heading-weight, 700)); line-height: 1.1; font-size: var(--b-fs-m); }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__sub { margin: 0; color: var(--b-c); font-family: var(--tsh-bf); font-weight: var(--b-w, var(--body-weight, 400)); line-height: 1.55; font-size: var(--b-fs-m); }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__sub p { margin: 0; font: inherit; color: inherit; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__sub p + p { margin-top: .6em; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__track { display: flex; gap: var(--tsh-gap); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; touch-action: pan-x pan-y; cursor: grab; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__track.is-dragging { cursor: grabbing; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__card { flex: 0 0 calc((100% - var(--tsh-gap) * (var(--tsh-mpv) - 1)) / var(--tsh-mpv)); min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column; overflow: hidden; background: var(--tsh-card-bg); border-radius: var(--tsh-radius); box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__media.is-video { background: #000; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__media img, :is(.sx-testimonials3, #sx-testimonials3) .tsh__media video { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: color-mix(in srgb, var(--color-text) 35%, transparent); }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__ph svg { width: 100%; height: 100%; }
+:is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn { position: absolute; bottom: 8px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; cursor: pointer; pointer-events: auto; }
+:is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn:hover { background: rgba(0, 0, 0, .75); }
+:is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn svg { width: 16px; height: 16px; display: block; }
+:is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn[data-lt-play] { left: 8px; }
+:is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn[data-lt-mute] { right: 8px; }
+:is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn .lt-i-pause, :is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn .lt-i-off { display: none; }
+:is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn[data-state="playing"] .lt-i-play, :is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn[data-state="muted"] .lt-i-on { display: none; }
+:is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn[data-state="playing"] .lt-i-pause, :is(.sx-testimonials3, #sx-testimonials3) .lt-vbtn[data-state="muted"] .lt-i-off { display: block; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__name { margin: 4px 0 0; color: var(--tsh-name-c); font-family: var(--tsh-hf); font-weight: var(--heading-weight, 700); font-size: var(--tsh-name-size); line-height: 1.25; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__date { margin: 0; font-size: 13px; color: var(--tsh-muted-c); }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__text { margin: 6px 0 0; font-size: var(--b-fs-m); line-height: 1.55; color: var(--tsh-body-c); white-space: pre-line; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh__nav { margin-top: 28px; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh[data-nav="false"] .tsh__nav, :is(.sx-testimonials3, #sx-testimonials3) .tsh[data-count="1"] .tsh__nav { display: none; }
+:is(.sx-testimonials3, #sx-testimonials3) .tsh[data-dots="false"] .lt-dots { display: none; }
+@media (min-width: 641px) {
+    :is(.sx-testimonials3, #sx-testimonials3) .tsh__card { flex-basis: calc((100% - var(--tsh-gap)) / 2); }
+    :is(.sx-testimonials3, #sx-testimonials3) .tsh__heading, :is(.sx-testimonials3, #sx-testimonials3) .tsh__sub, :is(.sx-testimonials3, #sx-testimonials3) .tsh__text { font-size: var(--b-fs-d); }
+  }
+@media (min-width: 1024px) {
+    :is(.sx-testimonials3, #sx-testimonials3) .tsh__card { flex-basis: calc((100% - var(--tsh-gap) * 2) / 3); }
+  }

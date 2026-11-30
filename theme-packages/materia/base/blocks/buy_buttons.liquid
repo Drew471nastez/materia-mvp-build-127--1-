@@ -1,0 +1,524 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'buy_buttons', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Buy buttons",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "default": true,
+      "label": "Add to cart"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "default": true,
+      "label": "Buy now"
+    },
+    {
+      "type": "select",
+      "id": "buy_now_style",
+      "label": "Buy now style",
+      "default": "express",
+      "options": [
+        {
+          "value": "express",
+          "label": "Express (Shop Pay, Apple Pay, Google Pay)"
+        },
+        {
+          "value": "theme",
+          "label": "Theme button"
+        }
+      ],
+      "info": "Wallets from Settings > Payments."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "default": true,
+      "label": "Quantity selector"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist_button",
+      "label": "Add to wishlist",
+      "default": false,
+      "info": "Saves the product to the wishlist; the header count follows."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_picker",
+      "default": true,
+      "label": "Variant picker",
+      "info": "Off hides this section's Variant picker block."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_gift_card_recipient",
+      "default": true,
+      "label": "Gift card recipient form"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "buttons_full_width",
+      "label": "Full width buttons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "quantity_right_of_atc",
+      "label": "Quantity on the right",
+      "default": false,
+      "visible_if": "{{ block.settings.show_quantity }}"
+    },
+    {
+      "type": "select",
+      "id": "wishlist_display",
+      "label": "Wishlist button",
+      "default": "icon",
+      "options": [
+        {
+          "value": "icon",
+          "label": "Icon"
+        },
+        {
+          "value": "text",
+          "label": "Icon and text"
+        }
+      ],
+      "visible_if": "{{ block.settings.show_wishlist_button }}"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "atc_appearance",
+      "label": "Add to cart style",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        },
+        {
+          "value": "ghost",
+          "label": "Ghost"
+        },
+        {
+          "value": "soft",
+          "label": "Soft"
+        },
+        {
+          "value": "underline",
+          "label": "Underline"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "buy_appearance",
+      "label": "Buy now style",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        },
+        {
+          "value": "ghost",
+          "label": "Ghost"
+        },
+        {
+          "value": "soft",
+          "label": "Soft"
+        },
+        {
+          "value": "underline",
+          "label": "Underline"
+        }
+      ],
+      "visible_if": "{{ block.settings.show_dynamic_checkout }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Custom colours",
+      "info": "Theme settings > Buttons sets them otherwise.",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "atc_bg_color",
+      "label": "Add to cart background",
+      "visible_if": "{{ block.settings.enable_custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "atc_text_color",
+      "label": "Add to cart text",
+      "visible_if": "{{ block.settings.enable_custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "atc_hover_bg",
+      "label": "Add to cart hover background",
+      "visible_if": "{{ block.settings.enable_custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "atc_hover_text",
+      "label": "Add to cart hover text",
+      "visible_if": "{{ block.settings.enable_custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "buy_bg_color",
+      "label": "Buy now background",
+      "visible_if": "{{ block.settings.enable_custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "buy_text_color",
+      "label": "Buy now text",
+      "visible_if": "{{ block.settings.enable_custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "buy_hover_bg",
+      "label": "Buy now hover background",
+      "visible_if": "{{ block.settings.enable_custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "buy_hover_text",
+      "label": "Buy now hover text",
+      "visible_if": "{{ block.settings.enable_custom_colors }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_button_typography",
+      "label": "Custom font weight",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "atc_font_weight",
+      "label": "Add to cart weight",
+      "default": "600",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        }
+      ],
+      "visible_if": "{{ block.settings.enable_custom_button_typography }}"
+    },
+    {
+      "type": "select",
+      "id": "buy_font_weight",
+      "label": "Buy now weight",
+      "default": "600",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        }
+      ],
+      "visible_if": "{{ block.settings.enable_custom_button_typography }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Button font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_button_text",
+      "label": "Custom button text",
+      "default": false
+    },
+    {
+      "type": "inline_richtext",
+      "id": "atc_button_text",
+      "label": "Add to cart text",
+      "default": "Add to cart",
+      "visible_if": "{{ block.settings.enable_custom_button_text }}"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "buy_button_text",
+      "label": "Buy now text",
+      "default": "Buy now",
+      "visible_if": "{{ block.settings.enable_custom_button_text }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price_in_atc",
+      "label": "Price on Add to cart",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price_in_buy_now",
+      "label": "Price on Buy now",
+      "default": false,
+      "visible_if": "{{ block.settings.show_dynamic_checkout }}"
+    },
+    {
+      "type": "text",
+      "id": "wishlist_label",
+      "label": "Wishlist text",
+      "default": "Add to wishlist",
+      "visible_if": "{{ block.settings.show_wishlist_button }}"
+    },
+    {
+      "type": "text",
+      "id": "wishlist_added_label",
+      "label": "Wishlist text when saved",
+      "default": "Saved to wishlist",
+      "visible_if": "{{ block.settings.show_wishlist_button }}"
+    },
+    {
+      "type": "header",
+      "content": "Icons"
+    },
+    {
+      "type": "checkbox",
+      "id": "atc_icon_enable",
+      "label": "Icon on Add to cart",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "atc_icon",
+      "label": "Add to cart icon",
+      "default": "bag",
+      "options": [
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "cart",
+          "label": "Cart"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        }
+      ],
+      "visible_if": "{{ block.settings.atc_icon_enable }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "buy_icon_enable",
+      "label": "Icon on Buy now",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "buy_icon",
+      "label": "Buy now icon",
+      "default": "lock",
+      "options": [
+        {
+          "value": "bag",
+          "label": "Bag"
+        },
+        {
+          "value": "cart",
+          "label": "Cart"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "zap",
+          "label": "Lightning"
+        }
+      ],
+      "visible_if": "{{ block.settings.buy_icon_enable }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "icon_custom_color",
+      "label": "Custom icon colour",
+      "default": false,
+      "info": "Icons follow the button text otherwise."
+    },
+    {
+      "type": "color",
+      "id": "atc_icon_color",
+      "label": "Add to cart icon colour",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.icon_custom_color }}"
+    },
+    {
+      "type": "color",
+      "id": "buy_icon_color",
+      "label": "Buy now icon colour",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.icon_custom_color }}"
+    },
+    {
+      "type": "header",
+      "content": "Delivery note"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_estimated_delivery",
+      "label": "Delivery note",
+      "default": false
+    },
+    {
+      "type": "richtext",
+      "id": "estimated_delivery_text",
+      "label": "Note",
+      "visible_if": "{{ block.settings.enable_estimated_delivery }}"
+    },
+    {
+      "type": "color",
+      "id": "estimated_delivery_color",
+      "label": "Note colour",
+      "visible_if": "{{ block.settings.enable_estimated_delivery }}"
+    },
+    {
+      "type": "header",
+      "content": "Checkout"
+    },
+    {
+      "type": "checkbox",
+      "id": "atc_redirect_checkout",
+      "label": "Add to cart goes to checkout",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Buy buttons"
+    }
+  ]
+}
+{% endschema %}

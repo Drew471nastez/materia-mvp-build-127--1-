@@ -591,3 +591,13 @@
   appearance: none;
   display: none;
 }
+
+/* Predictive search: the option the arrow keys highlight, and the matched part of a suggestion. */
+#predictive-search .ps-option { border-radius: var(--input-border-radius, 6px); transition: background-color .15s ease, box-shadow .15s ease; }
+#predictive-search .ps-option[aria-selected="true"] { background: color-mix(in srgb, var(--color-heading, #111) 6%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-heading, #111) 18%, transparent); }
+#predictive-search .ps-option--query[aria-selected="true"] .predictive-search__item { color: var(--color-heading, #111); }
+/* Shopify marks the suggested completion; what the shopper typed stays unmarked, so that part is bold. */
+#predictive-search .ps-option--query .predictive-search__item > span { font-weight: 600; }
+#predictive-search .ps-option--query mark { background: none; color: inherit; font-weight: 400; opacity: .75; }
+#predictive-search a.ps-option[aria-selected="true"]:not(.btn) { padding-inline: 6px; margin-inline: -6px; }
+#predictive-search .view-all .ps-option[aria-selected="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-heading, #111) 25%, transparent); }

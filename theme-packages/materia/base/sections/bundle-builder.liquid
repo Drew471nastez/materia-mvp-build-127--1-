@@ -1,0 +1,411 @@
+{%- comment -%}
+  Materia Themes. Bundle builder: a picture beside 2 to 5 products. Shoppers tick the ones they want, pick a variant, see the total and add them all at once (<mt-buy> in materia-blocks.js adds the items; materia-sections.js keeps the total and the list of items up to date). The saving shown is display only: the real discount is an automatic discount made in Shopify admin.
+{%- endcomment -%}
+{{ 'materia-blocks.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-blocks.js' | asset_url }}" defer="defer"></script>
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-sections.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign t_sold = 'products.product.sold_out' | t
+  assign t_product = 'accessibility.product_title' | t
+  assign picked = 0
+  assign total = 0
+  assign compare = 0
+  for block in section.blocks
+    assign bp = block.settings.product
+    if bp != blank and bp.available
+      assign bv = bp.selected_or_first_available_variant
+      assign picked = picked | plus: 1
+      assign total = total | plus: bv.price
+      assign bc = bv.compare_at_price | default: bv.price | at_least: bv.price
+      assign compare = compare | plus: bc
+    endif
+  endfor
+  if s.discount_percent > 0 and picked >= 2
+    assign keep = 100 | minus: s.discount_percent
+    assign total = total | times: keep | divided_by: 100.0 | round
+  endif
+  assign ratio = s.image_ratio | replace: 'x', ' / '
+-%}
+<div class="section ms ms-bb{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};">
+  <div class="{{ s.section_width }}">
+    <mt-buy class="ms-bundle" data-ms-bundle{% if s.show_image %} data-image="{{ s.image_position }}"{% endif %}{% if picked == 0 %} data-sample{% endif %} data-money-format="{{ shop.money_format | escape }}" data-currency="{{ cart.currency.iso_code }}" data-discount="{{ s.discount_percent }}" data-discount-min="2" style="--img-w: {{ s.image_width }}%;">
+      {%- if s.show_image -%}
+        <div class="ms-media ms-bundle__pic" style="--ratio: {{ ratio }};">
+          {%- if s.image != blank -%}
+            {{ s.image | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '400, 700, 1000, 1600', sizes: '(min-width: 768px) 50vw, 100vw' }}
+          {%- else -%}
+            {%- render 'placeholder-image', type: 'lifestyle', index: 1 -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      <div class="ms-bundle__body">
+        {%- render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: 'left', size_d: s.heading_size, size_m: s.heading_size_mobile -%}
+        <ul class="ms-bundle__list">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign bp = block.settings.product
+              assign cur = bp.selected_or_first_available_variant
+              assign name = bp.title | default: t_product
+            -%}
+            <li class="ms-bundle__row"{% if bp != blank %} data-bundle-row{% endif %}{% unless s.show_checkboxes %} data-no-check{% endunless %} {{ block.shopify_attributes }}>
+              {%- if s.show_checkboxes -%}
+                <label class="ms-bundle__check">
+                  <input type="checkbox" data-bundle-check aria-label="{{ name | escape }}"{% if bp == blank or bp.available %} checked{% endif %}{% if bp != blank and bp.available == false %} disabled{% endif %}>
+                  <span class="ms-bundle__box">{%- render 'ms-icon', name: 'check' -%}</span>
+                </label>
+              {%- endif -%}
+              <a class="ms-media ms-bundle__thumb"{% if bp != blank %} href="{{ bp.url }}"{% endif %} tabindex="-1" aria-hidden="true">
+                {%- if bp.featured_image != blank -%}
+                  {{ bp.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}
+                {%- else -%}
+                  {%- render 'placeholder-image', type: 'product', index: forloop.index -%}
+                {%- endif -%}
+              </a>
+              <div class="ms-bundle__info">
+                <a class="ms-bundle__name"{% if bp != blank %} href="{{ bp.url }}"{% endif %}>{{ name | escape }}</a>
+                {%- if bp != blank -%}
+                  {%- if s.show_variants and bp.has_only_default_variant == false -%}
+                    <select class="ms-bundle__select" data-bundle-variant aria-label="{{ bp.title | escape }}">
+                      {%- for v in bp.variants -%}
+                        <option value="{{ v.id }}" data-cents="{{ v.price }}" data-compare="{{ v.compare_at_price | default: 0 }}" data-price="{{ v.price | money | escape }}"{% if v.compare_at_price > v.price %} data-compare-html="{{ v.compare_at_price | money | escape }}"{% endif %} data-available="{{ v.available }}"{% if v.id == cur.id %} selected{% endif %}>{{ v.title | escape }}{% unless v.available %} – {{ t_sold }}{% endunless %}</option>
+                      {%- endfor -%}
+                    </select>
+                  {%- else -%}
+                    <input type="hidden" data-bundle-variant value="{{ cur.id }}" data-cents="{{ cur.price }}" data-compare="{{ cur.compare_at_price | default: 0 }}" data-price="{{ cur.price | money | escape }}"{% if cur.compare_at_price > cur.price %} data-compare-html="{{ cur.compare_at_price | money | escape }}"{% endif %} data-available="{{ bp.available }}">
+                    {%- unless bp.has_only_default_variant -%}<span class="ms-bundle__variant">{{ cur.title | escape }}</span>{%- endunless -%}
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+              <span class="ms-bundle__price" data-bundle-price>
+                {%- if bp != blank -%}
+                  {%- if bp.available -%}
+                    {%- if cur.compare_at_price > cur.price -%}<s>{{ cur.compare_at_price | money }}</s>{%- endif -%}{{ cur.price | money }}
+                  {%- else -%}
+                    {{ t_sold }}
+                  {%- endif -%}
+                {%- endif -%}
+              </span>
+            </li>
+          {%- endfor -%}
+        </ul>
+        <div class="ms-bundle__foot">
+          <div class="ms-bundle__total">
+            <span>{{ s.total_label | escape }} (<span data-bundle-count>{{ picked }}</span>)</span>
+            <span class="ms-bundle__sum"><s data-bundle-compare>{% if compare > total %}{{ compare | money }}{% endif %}</s><span data-bundle-total>{{ total | money }}</span></span>
+          </div>
+          {%- if s.note != blank -%}<p class="ms-bundle__note">{{ s.note | replace: '[percent]', s.discount_percent | escape }}</p>{%- endif -%}
+          <button type="button" class="ms-btn ms-bundle__btn" data-theme-button="{{ s.button_style }}" data-sl-button data-buy{% if picked == 0 %} aria-disabled="true"{% endif %}><span data-buy-label>{{ s.button_label | escape }}</span></button>
+          <p class="ms-msg" data-buy-msg role="alert"></p>
+        </div>
+      </div>
+    </mt-buy>
+  </div>
+</div>
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.bundle-builder.name",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Real savings need an automatic discount in Shopify admin > Discounts."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Better together"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build your set"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Pick the pieces you want. They go in the cart together.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Add selected to cart"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "primary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "total_label",
+      "label": "Total label",
+      "default": "Total"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show the picture",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Picture"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Picture position",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Picture width",
+      "min": 30,
+      "max": 60,
+      "step": 5,
+      "default": 50,
+      "unit": "%"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Picture shape",
+      "default": "4x5",
+      "options": [
+        {
+          "value": "1x1",
+          "label": "Square"
+        },
+        {
+          "value": "4x5",
+          "label": "Portrait"
+        },
+        {
+          "value": "4x3",
+          "label": "Landscape"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_checkboxes",
+      "label": "Let shoppers untick products",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variants",
+      "label": "Show variant pickers",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Saving"
+    },
+    {
+      "type": "range",
+      "id": "discount_percent",
+      "label": "Saving shown",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "default": 0,
+      "unit": "%"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Note under the total",
+      "default": "Add everything in one tap.",
+      "info": "[percent] becomes the saving."
+    },
+    {
+      "type": "header",
+      "content": "Colours and width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 26,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.bundle-builder.presets.p1",
+      "category": "04 · Products",
+      "blocks": [
+        {
+          "type": "product"
+        },
+        {
+          "type": "product"
+        },
+        {
+          "type": "product"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -367,7 +367,7 @@
         const sets = track.querySelectorAll(':scope > .scol__set'); if (!sets.length) continue;
         const period = track.scrollWidth / sets.length, row = track.parentElement;
         if (!period) continue;
-        const need = Math.max(2, Math.ceil(row.clientWidth / period) + 1);
+        const need = Math.min(24, Math.max(2, Math.ceil(row.clientWidth / period) + 1));
         for (let i = sets.length; i < need; i++) { const copy = sets[sets.length - 1].cloneNode(true); copy.setAttribute('data-cl-copy', ''); copy.setAttribute('aria-hidden', 'true'); track.append(copy); }
         const n = Math.max(need, sets.length);
         track.style.setProperty('--scol-shift', n > 2 ? -(track.scrollWidth / n) + 'px' : '-50%');
@@ -380,13 +380,14 @@
       const x0 = () => { const m = new DOMMatrixReadOnly(getComputedStyle(track).transform); return m.m41; };
       row.addEventListener('pointerdown', e => {
         if (st.reduced.matches || (e.pointerType === 'mouse' && e.button !== 0)) return;
-        down = {x: e.clientX, id: e.pointerId, start: x0(), moved: false, p: period()};
+        const p = period(); if (!(p > 0)) return;
+        down = {x: e.clientX, id: e.pointerId, start: x0(), moved: false, p};
       }, sig);
       row.addEventListener('pointermove', e => {
         if (!down || e.pointerId !== down.id) return;
         const dx = e.clientX - down.x;
         if (!down.moved) { if (Math.abs(dx) < 8) return; down.moved = true; row.classList.add('is-grabbing'); try { row.setPointerCapture(e.pointerId); } catch (_) {} track.style.animation = 'none'; }
-        let v = down.start + dx; while (v <= -down.p) v += down.p; while (v > 0) v -= down.p;
+        let v = down.start + dx; if (down.p > 0) { v %= down.p; if (v > 0) v -= down.p; }
         down.v = v; track.style.transform = 'translateX(' + v + 'px)';
       }, sig);
       const end = () => {
@@ -434,7 +435,7 @@
       }
       for (const el of qa('[data-lcb-prev],[data-lcb-next]')) put(el, 'hidden', !bool(s.show_arrows));
       put(q('[data-lcb-dots]'), 'hidden', !bool(s.show_dots));
-      const ownWeight = !blank(s.title_weight) && s.title_weight !== 'theme', ownSize = num(s.title_tracking) !== 0;
+      const ownWeight = !blank(s.title_weight) && s.title_weight !== 'theme', ownSize = num(s.title_tracking) !== 0, lcbTheme = !(s.use_theme_button === false || s.use_theme_button === 'false');
       for (const x of blocks) {
         if (x.type !== 'card') continue;
         const b = x.b, d = x.el.dataset;
@@ -444,7 +445,7 @@
         const k = card.querySelector('.lcb__kicker'); put(k, 'text', b.kicker || ''); put(k, 'hidden', blank(b.kicker));
         const h = card.querySelector('.lcb__title'); put(h, 'text', title); put(h, 'hidden', !title);
         put(h, '@data-own-weight', ownWeight || null); put(h, '@data-own-size', ownSize || null);
-        const bt = card.querySelector('.lcb__btn'); put(bt, 'text', b.button_text || ''); put(bt, 'hidden', blank(b.button_text));
+        const bt = card.querySelector('.lcb__btn'); put(bt, 'text', b.button_text || ''); put(bt, 'hidden', blank(b.button_text)); put(bt, '@data-theme-button', lcbTheme ? 'primary' : null); put(bt, '@data-sl-button', lcbTheme ? '' : null);
         const src = url(b.image, true);
         if (src) put(card, 'picture', JSON.stringify({src, alt: title, cls: 'lcb__bg', w: b.image && b.image.width || 0, h: b.image && b.image.height || 0}));
       }

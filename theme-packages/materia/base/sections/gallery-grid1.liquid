@@ -25,19 +25,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {% render 'media-galleries-a-base', section: section %}
 {%- comment -%}
@@ -45,42 +38,8 @@
   desktop a large square sits beside a wide image above two squares; on a phone
   the wide image follows the square and the two small ones share a row.
 {%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} .mga-g1__frame { max-width: var(--mga-max); margin-inline: auto; background: var(--mga-bg); }
-  #shopify-section-{{ section.id }} .mga-g1__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "one one" "two two" "three four";
-    column-gap: var(--mga-gap);
-    row-gap: var(--mga-row-gap-m);
-  }
-  #shopify-section-{{ section.id }} .mga-g1__side { display: contents; }
-  #shopify-section-{{ section.id }} [data-mga-slot] { border-radius: var(--mga-radius); aspect-ratio: 1 / 1; }
-  #shopify-section-{{ section.id }} [data-mga-slot="1"] { grid-area: one; }
-  #shopify-section-{{ section.id }} [data-mga-slot="2"] { grid-area: two; aspect-ratio: 2 / 1; }
-  #shopify-section-{{ section.id }} [data-mga-slot="3"] { grid-area: three; }
-  #shopify-section-{{ section.id }} [data-mga-slot="4"] { grid-area: four; }
-  #shopify-section-{{ section.id }} [data-mga-slot] .mga-fill { transition: transform 0.4s ease, opacity 0.4s ease; }
-  @media (prefers-reduced-motion: no-preference) {
-    #shopify-section-{{ section.id }} .mga-g1[data-mga-hover="fade-in"] [data-mga-slot]:hover .mga-fill { opacity: 0.8; }
-    #shopify-section-{{ section.id }} .mga-g1[data-mga-hover="zoom-in"] [data-mga-slot]:hover .mga-fill { transform: scale(1.1); }
-    #shopify-section-{{ section.id }} .mga-g1[data-mga-hover="scale-up"] [data-mga-slot]:hover .mga-fill { transform: scale(1.03); }
-  }
-  @media (min-width: 750px) {
-    #shopify-section-{{ section.id }} .mga-g1__grid { grid-template-areas: none; row-gap: 0; align-items: stretch; }
-    #shopify-section-{{ section.id }} .mga-g1__side {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: minmax(0, 1fr) auto;
-      grid-template-areas: "two two" "three four";
-      column-gap: var(--mga-gap);
-      row-gap: var(--mga-row-gap-d);
-      min-width: 0;
-    }
-    #shopify-section-{{ section.id }} [data-mga-slot="1"] { grid-area: auto; }
-    #shopify-section-{{ section.id }} [data-mga-slot="2"] { aspect-ratio: auto; min-height: 80px; }
-  }
-</style>
+{{ 'section-gallery-grid1.css' | asset_url | stylesheet_tag }}
+
 <div
   class="mga mga-g1 color-{{ color_scheme }} gradient"
   data-mga-section="{{ section.id }}"
@@ -130,93 +89,13 @@
       {%- endfor -%}
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Gallery Grid 1",
+  "name": "t:mt_sections.gallery-grid1.name",
   "tag": "section",
-  "class": "simple-gallery--gallery- s-tt",
+  "class": "simple-gallery--gallery- s-tt sx-gallery-grid1",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "checkbox",
-      "id": "is_fullwidth",
-      "default": false,
-      "label": "Full width"
-    },
-    {
-      "type": "select",
-      "id": "display_section_on",
-      "label": "Show section on",
-      "options": [
-        {
-          "value": "all_devices",
-          "label": "All Devices"
-        },
-        {
-          "value": "mobile_only",
-          "label": "Mobile Devices Only"
-        },
-        {
-          "value": "desktop_only",
-          "label": "Desktop/Larger Screens Only"
-        },
-        {
-          "value": "no_devices",
-          "label": "No Devices"
-        }
-      ],
-      "default": "all_devices"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove the theme's space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "container_max_width",
-      "label": "Content max width",
-      "min": 720,
-      "max": 1920,
-      "step": 100,
-      "unit": "px",
-      "default": 1320,
-      "visible_if": "{{ section.settings.is_fullwidth == false }}"
-    },
-    {
-      "type": "range",
-      "id": "gutter",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "label": "Gap between images",
-      "default": 10
-    },
-    {
-      "type": "range",
-      "id": "vertical_space_desktop",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "label": "Row gap (desktop)",
-      "default": 20
-    },
     {
       "type": "header",
       "content": "Images"
@@ -229,14 +108,13 @@
     {
       "type": "text",
       "id": "alt_1",
-      "label": "Image 1 description",
-      "info": "Read by screen readers. Leave empty to use the image’s own alt text."
+      "label": "Image 1 description"
     },
     {
       "type": "text",
       "id": "video_url_1",
       "label": "Video 1 file URL",
-      "info": "A direct link to an .mp4 file. It plays muted on a loop in place of the image."
+      "info": "A direct .mp4 link. Plays muted on a loop."
     },
     {
       "type": "image_picker",
@@ -322,6 +200,87 @@
       "id": "lazyload",
       "default": true,
       "label": "Load images as they scroll into view"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "container_max_width",
+      "label": "Content max width",
+      "min": 720,
+      "max": 1920,
+      "step": 100,
+      "unit": "px",
+      "default": 1320,
+      "visible_if": "{{ section.settings.is_fullwidth == false }}"
+    },
+    {
+      "type": "range",
+      "id": "gutter",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Gap between images",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "vertical_space_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Row gap (desktop)",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "checkbox",
+      "id": "is_fullwidth",
+      "default": false,
+      "label": "Full width"
+    },
+    {
+      "type": "select",
+      "id": "display_section_on",
+      "label": "Show section on",
+      "options": [
+        {
+          "value": "all_devices",
+          "label": "All Devices"
+        },
+        {
+          "value": "mobile_only",
+          "label": "Mobile Devices Only"
+        },
+        {
+          "value": "desktop_only",
+          "label": "Desktop/Larger Screens Only"
+        },
+        {
+          "value": "no_devices",
+          "label": "No Devices"
+        }
+      ],
+      "default": "all_devices"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove the theme's space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -451,12 +410,52 @@
       "type": "textarea",
       "id": "custom_css",
       "label": "Custom CSS"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "Gallery – Mosaic",
-      "category": "06 · Gallery & video"
+      "name": "t:mt_sections.gallery-grid1.presets.p1",
+      "category": "10 · Gallery & video"
     }
   ]
 }

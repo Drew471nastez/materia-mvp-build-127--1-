@@ -16,19 +16,12 @@
   shopify/assets/live-r7-collections.js.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- liquid
   assign design = request.design_mode
@@ -256,71 +249,12 @@
     {%- endif -%}
   </div>
 </div>
-{%- endif -%}{% schema %}
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
   "class": "s-tt",
-"name": "Collection Mosaic",
+  "name": "t:mt_sections.collection-mosaic.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "show_section_on",
-      "label": "Show section on",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "label": "All Devices"
-        },
-        {
-          "value": "mobile",
-          "label": "Only Mobile"
-        },
-        {
-          "value": "desktop",
-          "label": "Only Desktop"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -331,6 +265,22 @@
       "label": "Show product count",
       "default": true,
       "info": "Under the name of each collection."
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity",
+      "label": "Image shade",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 25,
+      "info": "Keeps a name on the image readable.",
+      "visible_if": "{{ section.settings.collection_information_position == 'overlay_image' }}"
     },
     {
       "type": "header",
@@ -411,19 +361,63 @@
     },
     {
       "type": "header",
-      "content": "Images"
+      "content": "General"
     },
     {
-      "type": "range",
-      "id": "image_overlay_opacity",
-      "label": "Image shade",
-      "min": 0,
-      "max": 80,
-      "step": 5,
-      "unit": "%",
-      "default": 25,
-      "info": "Keeps a name on the image readable.",
-      "visible_if": "{{ section.settings.collection_information_position == 'overlay_image' }}"
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "show_section_on",
+      "label": "Show section on",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "All Devices"
+        },
+        {
+          "value": "mobile",
+          "label": "Only Mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Only Desktop"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -433,8 +427,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme and corners follow Theme settings."
+      "default": false
     },
     {
       "type": "color",
@@ -652,6 +645,46 @@
       "step": 5,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -727,16 +760,15 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Picture",
-          "info": "Optional. Replaces the collection's own picture."
+          "label": "Picture"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Collection Mosaic",
-      "category": "02 · Collections",
+      "name": "t:mt_sections.collection-mosaic.presets.p1",
+      "category": "05 · Collections",
       "blocks": [
         {
           "type": "heading"

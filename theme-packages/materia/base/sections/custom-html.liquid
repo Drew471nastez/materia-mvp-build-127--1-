@@ -2,19 +2,12 @@
 {% render 'theme-type' %}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -145,10 +138,11 @@
       </div>
     </div>
   </div>
-{%- endif -%}{% schema %}
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
   "class": "s-tt",
-"name": "Custom HTML",
+  "name": "t:mt_sections.custom-html.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -156,6 +150,17 @@
     ]
   },
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "html",
+      "id": "html_custom",
+      "label": "HTML",
+      "default": "<div class=\"text-center py-10 px-15 border\">This is Custom HTML section</div>",
+      "info": "Printed exactly as you type it."
+    },
     {
       "type": "header",
       "content": "General"
@@ -215,28 +220,6 @@
       "id": "reset_spacing",
       "label": "Remove default space between sections",
       "default": true
-    },
-    {
-      "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "html",
-      "id": "html_custom",
-      "label": "HTML",
-      "default": "<div class=\"text-center py-10 px-15 border\">This is Custom HTML section</div>",
-      "info": "Printed exactly as you type it."
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses Theme settings > Animations."
     },
     {
       "type": "header",
@@ -309,12 +292,59 @@
       "default": 0,
       "unit": "px",
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses Theme settings > Animations."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "Custom HTML",
-      "category": "19 · Layout & custom code"
+      "name": "t:mt_sections.custom-html.presets.p1",
+      "category": "20 · Layout & custom code"
     }
   ]
 }

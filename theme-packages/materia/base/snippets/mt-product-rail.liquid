@@ -1,0 +1,65 @@
+{%- doc -%}
+  Materia Themes. A row of the theme's own product cards (snippets/product-item)
+  shown as a grid or as a scroll-snap carousel, chosen per device. Empty
+  sources show the theme's placeholder cards. Styles: assets/materia-blocks.css,
+  script: assets/materia-blocks.js (<mt-rail>).
+
+  @param {object} [products] - Products to show (a collection's products or a product list)
+  @param {number} [limit] - How many products
+  @param {string} [section_id] - Section id
+  @param {string} [container] - Section width class
+  @param {number} [cols_d] - Products per row, desktop
+  @param {number} [cols_m] - Products per row, mobile
+  @param {string} [layout_d] - 'grid' or 'carousel' on desktop
+  @param {string} [layout_m] - 'grid' or 'carousel' on mobile
+  @param {number} [gap_d] - Gap, desktop (px)
+  @param {number} [gap_m] - Gap, mobile (px)
+  @param {boolean} [arrows] - Show arrows (desktop carousel)
+  @param {boolean} [dots] - Show dots (carousel)
+  @param {string} [dots_style] - Dots style: dots, bars, line or numbers
+  @param {boolean} [show_vendor] - Show vendor
+  @param {boolean} [show_rating] - Show rating
+  @param {boolean} [show_swatches] - Show colour swatches
+  @param {boolean} [show_badges] - Show badges
+  @param {boolean} [show_add_to_cart] - Show add to cart
+  @param {boolean} [show_action] - Show quick view / wishlist
+  @param {boolean} [show_price] - Show price
+  @param {string} [image_ratio] - Picture shape override for the cards (empty: Theme settings)
+  @param {string} [card_design] - Card design override for the cards (empty: Theme settings)
+
+  @example
+  {% render 'mt-product-rail', products: collection.products, limit: 8, section_id: section.id, cols_d: 4, cols_m: 2 %}
+{%- enddoc -%}
+{%- liquid
+  assign r_limit = limit | default: 8
+  assign r_cols_d = cols_d | default: 4
+  assign r_cols_m = cols_m | default: 2
+  assign r_layout_d = layout_d | default: 'grid'
+  assign r_layout_m = layout_m | default: 'grid'
+  assign r_gap_d = gap_d | default: 24
+  assign r_gap_m = gap_m | default: 12
+  assign r_count = 0
+  if products != blank
+    assign r_count = products.size
+  endif
+  assign r_go = 'accessibility.go_to_slide' | t
+  assign r_prev = 'accessibility.previous' | t
+  assign r_next = 'accessibility.next' | t
+-%}
+<mt-rail class="mt-rail" data-d="{{ r_layout_d }}" data-m="{{ r_layout_m }}" data-dot-label="{{ r_go | escape }}" style="--rail-cols-d: {{ r_cols_d }}; --rail-cols-m: {{ r_cols_m }}; --rail-gap-d: {{ r_gap_d }}px; --rail-gap-m: {{ r_gap_m }}px;">
+  <button type="button" class="mt-rail__nav" data-rail-prev{% if arrows %} data-on{% endif %} aria-label="{{ r_prev | escape }}"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="mt-rail__track" data-rail-track>
+    {%- if r_count > 0 -%}
+      {%- for product in products limit: r_limit -%}
+        {%- render 'product-item', image_ratio: image_ratio, card_design: card_design, card_product: product, section_id: section_id, container: container, colunm: r_cols_d, colunm_mobile: r_cols_m, padding: r_gap_d, class: '', template_enable_action: show_action, template_enable_product_vendor: show_vendor, template_enable_rate: show_rating, template_enable_product_short_description: false, template_enable_color_swatches: show_swatches, template_enable_price: show_price, template_enable_add_cart: show_add_to_cart, scroll_animation: 'none', indexFor: forloop.index, template_enable_product_badges: show_badges -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..r_limit) -%}
+        {%- render 'product-item', image_ratio: image_ratio, card_design: card_design, card_product: blank, section_id: section_id, container: container, colunm: r_cols_d, colunm_mobile: r_cols_m, padding: r_gap_d, class: '', template_enable_action: show_action, template_enable_product_vendor: show_vendor, template_enable_rate: show_rating, template_enable_product_short_description: false, template_enable_color_swatches: show_swatches, template_enable_price: show_price, template_enable_add_cart: show_add_to_cart, scroll_animation: 'none', indexFor: i, template_enable_product_badges: show_badges -%}
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+  <button type="button" class="mt-rail__nav" data-rail-next{% if arrows %} data-on{% endif %} aria-label="{{ r_next | escape }}"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  {%- capture r_dots_attrs -%}data-rail-dots{% if dots %} data-on{% endif %}{%- endcapture -%}
+  {%- render 'nav-dots', style: dots_style, class: 'mt-rail__dots', attrs: r_dots_attrs -%}
+</mt-rail>

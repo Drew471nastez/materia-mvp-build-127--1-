@@ -9,10 +9,8 @@
     var stage = root.querySelector('[data-pb4h-stage]');
     if (stage && !stage.__pb4hInit) {
       stage.__pb4hInit = true;
-      // A section the theme editor draws again after a setting change shows its lines at once;
-      // on a page load (storefront and editor alike) they draw as the stage scrolls into view.
-      if (stage.closest('[data-mt-redrawn]') || !('IntersectionObserver' in window)) { stage.classList.add('pb4h--revealed'); }
-      else {
+      // The theme editor drew this section again while it was on screen: the lines are simply there.
+      if (window.mtIsRedraw && window.mtIsRedraw(root)) stage.classList.add('pb4h--revealed');
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (e.isIntersecting) {
@@ -22,7 +20,7 @@
         });
       }, { threshold: 0.25, rootMargin: '0px 0px -80px 0px' });
       io.observe(stage);
-      }
+      stage.__pb4hIO = io;
     }
 
     var slider = root.querySelector('[data-pb4h-slider]');
@@ -50,4 +48,9 @@
   window.MateriaPb4 = { init: init };
   init(document);
   ['storelib:section-load', 'shopify:section:load'].forEach(function (name) { document.addEventListener(name, function (e) { init(e.target); }); });
+  // The editor removed the section before it was scrolled to: stop watching it (kept it in memory).
+  document.addEventListener('shopify:section:unload', function (e) {
+    var scope = e.target; if (!scope || !scope.querySelectorAll) return;
+    scope.querySelectorAll('[data-pb4h-stage]').forEach(function (st) { if (st.__pb4hIO) { st.__pb4hIO.disconnect(); st.__pb4hIO = null; } });
+  });
 })();

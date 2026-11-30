@@ -23,10 +23,8 @@
     #shopify-section-{{ section.id }} + .shopify-section { margin-top: 0 !important; }
   </style>
 {%- endif -%}
-<style>
-  #shopify-section-{{ section.id }} { font-weight: var(--body-weight, inherit); isolation: isolate; position: relative; }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) { font-weight: var(--heading-weight, inherit); }
-</style>
+{{ 'section-main-collection-product.css' | asset_url | stylesheet_tag }}
+
 
 {%- comment -%} HORIZONTAL FILTER PILLS — EVEN GAP FIX (12px desktop / 8px mobile) {%- endcomment -%}
 {%- if section.settings.enable_filtering and section.settings.filter_layout == 'horizontal' -%}
@@ -95,7 +93,7 @@
   to the wrapper classes — never touches inner action/hover elements.
 
   PART B — JS (editor re-render only):
-  When `shopify:section:load` fires (the platform editor's event when it
+  When `shopify:section:load` fires (Shopify editor's event when it
   swaps section HTML after an edit), walk the cards and clear any
   inline opacity / transform / visibility styles. This is the moment
   the fade happens in the editor — so we only fix it then. We do NOT
@@ -111,105 +109,16 @@
   /* Outer wrapper chain — force visible. Uses > AND descendant for safety.
      A card playing the theme's scroll reveal (animation.js arms it only
      below the first screen, for one run) is left to it. */
-  #shopify-section-{{ section.id }} #product-grid .grid__item:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item > motion-element:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item motion-element:not(.product-item__action *):not(.product-item__hover *):not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item > .product-item:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item > .product-card:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item > .card-wrapper:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item > .scroll-trigger:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item.scroll-trigger:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item > motion-element > .product-item:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item > motion-element > .product-card:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item > .product-item > motion-element:first-child:not(.scroll-trigger--armed),
-  #shopify-section-{{ section.id }} #product-grid .grid__item > .product-card > motion-element:first-child:not(.scroll-trigger--armed) {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-  }
+  
   /* Theme's specific pre-reveal classes — neutralize on outer wrappers only */
-  #shopify-section-{{ section.id }} #product-grid .grid__item.scroll-trigger,
-  #shopify-section-{{ section.id }} #product-grid .grid__item.fade-in-up,
-  #shopify-section-{{ section.id }} #product-grid .grid__item.fade-in,
-  #shopify-section-{{ section.id }} #product-grid .grid__item.slide-in,
-  #shopify-section-{{ section.id }} #product-grid .grid__item[data-reveal],
-  #shopify-section-{{ section.id }} #product-grid .grid__item[data-cascade] {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-  }
+  
   /* Theme's "before-reveal" wrapper that holds opacity-0 — but ONLY at the
      outer wrapper level. Inner .invisible (used by Add-to-Cart hover toggle)
      stays untouched. */
-  #shopify-section-{{ section.id }} #product-grid .grid__item > .invisible,
-  #shopify-section-{{ section.id }} #product-grid .grid__item > .opacity-0,
-  #shopify-section-{{ section.id }} #product-grid .grid__item > [class*="opacity-0"]:not(.product-item__action):not(.product-item__hover) {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-  }
+  
 </style>
 
-<script>
-(function(){
-  /* === FADE FIX — EDITOR RE-RENDER ONLY ===
-     Binds ONLY to shopify:section:load (the editor's section-swap event).
-     Doesn't run on scroll, hover, click, mousemove, focus — so hover and
-     AJAX states are guaranteed untouched.
-
-     On the event: walk each .grid__item in this section and clear any
-     inline opacity/transform/visibility styles the theme's scroll-anim JS
-     set during initial render. Strip pre-reveal class only from outer
-     wrappers, never from descendants. */
-  var SID = {{ section.id | json }};
-  function fixFadedCards(){
-    var sec = document.getElementById('shopify-section-' + SID);
-    if (!sec) return;
-    var items = sec.querySelectorAll('#product-grid .grid__item');
-    items.forEach(function(card){
-      // Clear inline style only on the OUTER card + its direct motion-element child
-      card.style.opacity = '';
-      card.style.visibility = '';
-      card.style.transform = '';
-      var directWrappers = card.querySelectorAll(
-        ':scope > motion-element, ' +
-        ':scope > .product-item, ' +
-        ':scope > .product-card, ' +
-        ':scope > .card-wrapper, ' +
-        ':scope > .scroll-trigger'
-      );
-      directWrappers.forEach(function(w){
-        w.style.opacity = '';
-        w.style.visibility = '';
-        w.style.transform = '';
-      });
-      // Strip pre-reveal class ONLY from the outer card and direct wrappers
-      ['scroll-trigger','fade-in-up','fade-in','slide-in'].forEach(function(cls){
-        if (card.classList.contains(cls) && card.style.opacity !== '0') {
-          // leave the class but clear inline opacity (above)
-        }
-      });
-    });
-  }
-
-  // Fire ONLY on the platform editor section reload event
-  document.addEventListener('shopify:section:load', function(e){
-    if (e.detail && e.detail.sectionId === SID) {
-      // Small delay so theme's own init runs first, then we clean up
-      setTimeout(fixFadedCards, 50);
-      setTimeout(fixFadedCards, 300);
-    }
-  });
-
-  // Also fire ONCE on initial DOMContentLoaded — for the case where the editor
-  // navigates between sections and the scroll-trigger observer never inits
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', fixFadedCards);
-  } else {
-    setTimeout(fixFadedCards, 100);
-  }
-})();
-</script>
+<script src="{{ 'collection-fade-fix.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
 
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
@@ -341,7 +250,7 @@
   >
     <div class="{{ section_width }}">
       <facets-root
-        class="facets facets--{{ facets_layout }}{% if vertical_posion == 'right' %} facets--end{% endif %}"
+        class="facets facets--{{ facets_layout }}{% if section.settings.sticky_toolbar %} facets--sticky-bar{% endif %}{% if vertical_posion == 'right' %} facets--end{% endif %}"
         {% if collection.filters == blank and sidebar_has_content == false and facets_has_products == false %}data-facets-no-data="true"{% endif %}
         data-section-id="{{ section.id }}"
         data-facets-path="{{ collection_url }}"
@@ -391,13 +300,20 @@
               part: 'active'
             -%}
           {%- endif -%}
+          {%- comment -%} App blocks (badges, banners, bundles from apps) sit above the product grid. {%- endcomment -%}
+          {%- for app_block in section.blocks -%}
+            {%- if app_block.type == '@app' -%}
+              {%- assign block = app_block -%}
+              <div class="collection-app-block">{% render block %}</div>
+            {%- endif -%}
+          {%- endfor -%}
           <div
             class="product-grid-container relative"
           >
             {%- paginate collection.products by number_products -%}
               {%- if collection.products.size == 0 -%}
                 <div class="facets-empty" data-facets-empty>
-                  {%- comment -%} Filters that match nothing, a page past the last one, or a collection (or a whole shop) with no products in it yet: different things to say. {%- endcomment -%}
+                  {%- comment -%} Filters that match nothing, or a page past the last one, or a collection with nothing in it yet. {%- endcomment -%}
                   {%- if paginate.current_page > paginate.pages and paginate.items > 0 -%}
                     {%- comment -%} A page past the last one (an old link): back to the first, filters kept. {%- endcomment -%}
                     <h2 class="facets-empty__title h4">{{ count_text }}</h2>
@@ -406,9 +322,9 @@
                     <h2 class="facets-empty__title h4">{{ 'sections.collection_template.empty' | t }}</h2>
                     <a class="facets-empty__action" href="{{ clear_url }}" data-facets-link data-theme-button="secondary">{{ 'collections.sidebar.clear_all' | t }}</a>
                   {%- else -%}
-                    <h2 class="facets-empty__title h4">{{ 'sections.collection_template.empty_collection' | t }}</h2>
-                    {%- if section_st.empty_link_label != blank and collection.handle != 'all' -%}
-                      <a class="facets-empty__action" href="{{ section_st.empty_link_url | default: '/collections/all' }}" data-theme-button="secondary">{{ section_st.empty_link_label | escape }}</a>
+                    <h2 class="facets-empty__title h4">{{ 'templates.search.no_products_found' | t }}</h2>
+                    {%- if section_st.empty_link_label != blank -%}
+                      <a class="facets-empty__action" href="{{ section_st.empty_link_url | default: routes.all_products_collection_url }}" data-theme-button="secondary">{{ section_st.empty_link_label | escape }}</a>
                     {%- endif -%}
                     <a class="facets-empty__clear" href="{{ clear_url }}" data-facets-link data-facets-clear-fallback hidden>{{ 'collections.sidebar.clear_all' | t }}</a>
                   {%- endif -%}
@@ -497,8 +413,8 @@
 
 {% schema %}
 {
-  "name": "Collection products",
-  "class": "section s-tt has-overlay",
+  "name": "t:mt_sections.main-collection-product.name",
+  "class": "section s-tt has-overlay sx-main-collection-product",
   "settings": [
     {
       "type": "header",
@@ -509,7 +425,7 @@
       "id": "color_scheme",
       "label": "Colour scheme",
       "info": "Colours the product grid, the filters and the pagination.",
-      "default": "scheme-1"
+      "default": "default"
     },
     {
       "type": "select",
@@ -583,7 +499,6 @@
       "id": "filter_preview_message",
       "label": "Editor filter data notice",
       "default": "Filter preview. The live page shows this collection's own filters.",
-      "info": "Retired, not shown: the builder draws the collection's filters from its products. The id is kept for saved content.",
       "visible_if": "{{ false }}"
     },
     {
@@ -597,8 +512,7 @@
       "min": 2,
       "max": 5,
       "step": 1,
-      "default": 4,
-      "info": "Fewer show when the grid is too narrow for them (beside the filter sidebar, on a tablet), so cards never get squeezed."
+      "default": 4
     },
     {
       "type": "range",
@@ -692,11 +606,17 @@
       "visible_if": "{{ section.settings.enable_filtering and section.settings.filter_layout == 'vertical' }}"
     },
     {
+      "type": "checkbox",
+      "id": "sticky_toolbar",
+      "label": "Sticky toolbar",
+      "info": "Sort, count and grid size stay under the header while scrolling.",
+      "default": false
+    },
+    {
       "type": "select",
       "id": "default_filter",
       "default": "open_all",
       "label": "Filter groups start",
-      "info": "Controls whether the filter panels start expanded or collapsed.",
       "options": [
         {
           "value": "open_all",
@@ -722,6 +642,42 @@
     },
     {
       "type": "checkbox",
+      "id": "show_price_slider",
+      "label": "Show the price slider",
+      "default": true,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "select",
+      "id": "color_filter_style",
+      "label": "Colour filter",
+      "info": "From swatch data or Theme settings > Colour swatches.",
+      "default": "list",
+      "options": [
+        {
+          "value": "list",
+          "label": "Swatch and name"
+        },
+        {
+          "value": "grid",
+          "label": "Swatches only"
+        }
+      ],
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "range",
+      "id": "filter_scroll_after",
+      "label": "Scroll long filter lists after",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "row",
+      "default": 8,
+      "visible_if": "{{ section.settings.enable_filtering }}"
+    },
+    {
+      "type": "checkbox",
       "id": "number_products_per_page",
       "label": "Show product count",
       "default": true
@@ -736,7 +692,6 @@
       "type": "checkbox",
       "id": "show_view_switcher",
       "label": "Show grid and list switcher",
-      "info": "Lets shoppers pick the number of columns or a list. Their choice of columns is remembered on their device.",
       "default": true
     },
     {
@@ -761,6 +716,22 @@
         {
           "value": "pill",
           "label": "Pill"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "toolbar_layout",
+      "label": "Toolbar layout (desktop)",
+      "default": "sort_left",
+      "options": [
+        {
+          "value": "sort_left",
+          "label": "Sort by on the left, views on the right"
+        },
+        {
+          "value": "sort_right",
+          "label": "Count on the left, Sort by on the right"
         }
       ]
     },
@@ -810,6 +781,9 @@
     }
   ],
   "blocks": [
+    {
+      "type": "@app"
+    },
     {
       "type": "categories",
       "name": "Category menu",

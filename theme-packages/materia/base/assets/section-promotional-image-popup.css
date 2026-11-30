@@ -1,0 +1,120 @@
+/* Materia Themes. Promotional image popup (sections/Promotional-image-popup.liquid). Sizes, colours and
+   position come from the section's --ib-* variables. */
+:is(.sx-pip,#_) { position: static; }
+:where(.sx-pip) { font-family: var(--body-font, inherit); }
+:where(.sx-pip) :where(button, input, textarea, select, optgroup) { font-family: inherit; }
+/* "Open on button click" draws its button in the page; otherwise the
+   section takes no room (the popup itself is fixed over the page). */
+:is(.sx-pip,#_) .pip-section {
+  text-align: center;
+  padding-top: var(--ib-pad-t, 10px);
+  padding-bottom: var(--ib-pad-b, 10px);
+}
+:is(.sx-pip,#_) [data-pg-root]:not([data-ib-mode="click"]) .pip-section {
+  display: none !important;
+}
+.pip-button { cursor: pointer; }
+
+/* Popup container (overlay) */
+.pip-popup {
+  width: 100% !important;
+  height: 100% !important;
+  top: 0;
+  left: 0;
+  position: fixed;
+  display: flex;
+  align-items: var(--ib-v, center);
+  justify-content: var(--ib-h, center);
+  opacity: 0;
+  visibility: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: none;
+  background: rgba(0, 0, 0, var(--ib-overlay-o, .5));
+  padding: 16px;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  z-index: 2147483646;
+}
+.pip-popup.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.pip-popup .pip-inner {
+  transform: translateY(16px) scale(.98);
+  transition: transform .4s cubic-bezier(.2,.8,.2,1);
+}
+.pip-popup.active .pip-inner { transform: none; }
+.pip-inner {
+  position: relative;
+  max-width: var(--ib-w-m, 100%);
+  border: var(--ib-border, 0px) solid var(--color-border);
+  background: var(--ib-bg, var(--color-background));
+  border-radius: var(--ib-radius, 0px);
+  overflow: hidden;
+  z-index: 2147483647;
+}
+.pip-inner .promobanner-placeholder { width: 100%; height: 100%; display: block; background: color-mix(in srgb, var(--color-heading) 8%, var(--color-background)); fill: color-mix(in srgb, var(--color-text) 30%, transparent); }
+.pip-inner [data-ib-link] { display: contents; }
+
+.pip-img-desktop,
+.pip-img-mobile { margin: 0 auto; }
+.pip-img-desktop img,
+.pip-img-mobile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--ib-img-radius, 0px);
+}
+@media (min-width: 1024px) {
+  .pip-inner { max-width: var(--ib-w-d, 60%); }
+  .pip-img-desktop { display: block; width: var(--ib-iw-d, 100%); height: var(--ib-ih-d, 300px); }
+  .pip-img-mobile { display: none; }
+}
+@media (max-width: 1023px) {
+  .pip-img-mobile { display: block; width: var(--ib-iw-m, 100%); height: var(--ib-ih-m, 200px); }
+  .pip-img-desktop { display: none; }
+  :is(.sx-pip,#_) [data-ib-phone-off] .pip-section,
+  :is(.sx-pip,#_) [data-ib-phone-off] .pip-popup { display: none !important; }
+}
+
+.pip-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .35);
+  border: none;
+  cursor: pointer;
+  z-index: 2147483647;
+}
+.pip-close svg { width: 24px; height: 24px; }
+.pip-close svg path {
+  fill: var(--ib-close, #ffffff);
+  transition: filter var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
+}
+.pip-close:hover { background: rgba(0, 0, 0, .55); }
+
+/* Picture on hover */
+:is(.sx-pip,#_) [data-ib-hover="smooth_fade"] .pip-inner img,
+:is(.sx-pip,#_) [data-ib-hover="smooth_blink"] .pip-inner img { transition: opacity 0.3s ease; }
+:is(.sx-pip,#_) [data-ib-hover="smooth_fade"] .pip-inner img:hover { opacity: 0.8; }
+:is(.sx-pip,#_) [data-ib-hover="smooth_blink"] .pip-inner img:hover { animation: ib-blink-sx 1s linear infinite; }
+@keyframes ib-blink-sx { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+:is(.sx-pip,#_) [data-ib-hover="smooth_shadow"] .pip-inner img { transition: box-shadow 0.3s ease; }
+:is(.sx-pip,#_) [data-ib-hover="smooth_shadow"] .pip-inner img:hover { box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5); }
+
+.pip-close:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .pip-popup,
+  .pip-popup img,
+  .pip-close svg path,
+  .pip-popup .pip-inner { transition: none !important; animation: none !important; transform: none !important; }
+}

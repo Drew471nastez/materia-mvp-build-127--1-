@@ -313,7 +313,7 @@
     try { subscribe = form.matches('form.newsletter-form, form.footer__newsletter, form[data-storelib-form="subscribe"], form:has(input[name="contact[email]"])'); }
     catch (_) { subscribe = form.matches('form.newsletter-form, form.footer__newsletter, form[data-storelib-form="subscribe"]') || (form.matches('form[action*="/contact"]') && !!form.querySelector('input[name="contact[email]"]')); }
     if (!subscribe) return;
-    // A platform form (form_type) may be submitted twice by its CAPTCHA script; materia-forms.js holds its repeats.
+    // A Shopify form (form_type) may be submitted twice by its CAPTCHA script; materia-forms.js holds its repeats.
     if (form.getAttribute('aria-busy') === 'true' && !form.querySelector('input[name="form_type"]')) { event.preventDefault(); return; }
     const button = event.submitter || form.querySelector('[type="submit"]');
     form.setAttribute('aria-busy', 'true');
@@ -501,7 +501,7 @@
 })();
 
 /* Shipping estimate, Storelib's own. The cart page and drawer forms used
-   the platform's country list and /cart/shipping_rates.json, neither of which
+   Shopify's country list and /cart/shipping_rates.json, neither of which
    exists here. Countries come from the browser (named in the visitor's
    language), rates from Theme settings > Shopping Cart > Shipping rates
    ("DE, AT = 4.90", "* = 9.90"), free shipping from the free-shipping
@@ -532,8 +532,8 @@
     const select = root.querySelector('select[name="address[country]"]');
     if (!select) return;
     select.removeAttribute('data-default');
-    // Only the countries the store sells to (its markets): any other one
-    // has no shipping rate, so the platform would answer "not supported".
+    // Only the countries the store sells to (Shopify Markets): any other one
+    // has no shipping rate, so Shopify would answer "not supported".
     const avail = (Array.isArray(read().available) ? read().available : []).map(c => String(c).toUpperCase()).filter(c => CODES.includes(c));
     const list = avail.length ? avail : CODES;
     const chosen = select.value && list.includes(select.value) ? select.value : (list.includes(visitorCountry()) ? visitorCountry() : (list.length === 1 ? list[0] : ''));
@@ -821,12 +821,15 @@
 
     pickers.set(wrap, api);
     sync();
+    // The state list is rebuilt whenever the country changes (no change event): keep the picker's label in step.
+    if (window.MutationObserver) new MutationObserver(() => { sync(); if (api.isOpen) api.close(false); }).observe(select, {childList: true});
     return api;
   }
   /* Safe to run again and again: a redrawn form gets a new picker, a copy of
      an old picker that lost its script is replaced, a live one is synced. */
   function enhance(root) {
-    root.querySelectorAll('select[name="address[country]"]').forEach(select => {
+    // Country and state / province share the same picker (dropdown on desktop, sheet on phones).
+    root.querySelectorAll('select[name="address[country]"], select[name="address[province]"]').forEach(select => {
       let wrap = select.nextElementSibling;
       if (wrap && wrap.classList.contains('mcp')) {
         const api = pickers.get(wrap);
@@ -838,7 +841,7 @@
   }
   document.addEventListener('change', event => {
     const select = event.target;
-    if (!select?.matches?.('select[name="address[country]"]')) return;
+    if (!select?.matches?.('select[name="address[country]"], select[name="address[province]"]')) return;
     const wrap = select.nextElementSibling;
     if (wrap?.classList.contains('mcp')) pickers.get(wrap)?.sync();
   });
@@ -846,7 +849,7 @@
     if (openPicker && !openPicker.wrap.isConnected) { const gone = openPicker; openPicker = null; gone.close(false); }
     scope.querySelectorAll('[data-address="root"]').forEach(root => { prepare(root); enhance(root); });
   };
-  /* The estimate itself comes from the platform (cart-drawer.js in the drawer,
+  /* The estimate itself comes from Shopify (cart-drawer.js in the drawer,
      cart.js on the cart page: /cart/shipping_rates.json, your real shipping
      zones and rates). This file only prepares the country picker. */
   /* Opening the drawer's shipping sheet or redrawing the cart brings new forms. */

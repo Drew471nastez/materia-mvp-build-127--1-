@@ -1,0 +1,255 @@
+/* text-heading: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-text-heading (the section wrapper class) inside :is(..., #sx-text-heading) to keep id-level specificity. */
+:is([data-sx="text-heading-1"], #sx-text-heading) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    width: 100%;
+    position: relative;
+    overflow: visible; /* Allow title to overlap outside the section */
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-content-container {
+    align-self: center;
+    margin: 0;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-content-container.left {
+    align-self: flex-start;
+    text-align: start;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-content-container.center {
+    align-self: center;
+    text-align: center;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-content-container.right {
+    align-self: flex-end;
+    text-align: right;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title-second {
+    display: inline-block;
+    vertical-align: middle;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title-gradient {
+    display: inline-block;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.shimmer-black-gray {
+    position: relative;
+    overflow: hidden;
+    color: transparent;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.shimmer-black-gray::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, black, gray, black);
+    animation: rt-elements-pro-1-shimmer 2s infinite;
+    background-size: 200% 100%;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.shimmer-lightgray-white {
+    position: relative;
+    overflow: hidden;
+    color: transparent;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.shimmer-lightgray-white::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, lightgray, white, lightgray);
+    animation: rt-elements-pro-1-shimmer 2s infinite;
+    background-size: 200% 100%;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.shimmer {
+    position: relative;
+    overflow: hidden;
+    color: transparent;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.shimmer::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.8), rgba(255,255,255,0));
+    animation: rt-elements-pro-1-shimmer 2s infinite;
+    background-size: 200% 100%;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.color-wave {
+    animation: rt-elements-pro-1-colorWave 5s infinite;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.blurry-clear {
+    animation: rt-elements-pro-1-blurryClear 3s infinite alternate;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.rainbow-gradient {
+    background: linear-gradient(270deg, #ff0000, #ff7e00, #ffee00, #00ff00, #0000ff, #4b0082, #8f00ff, #ff0000);
+    background-size: 1400% 1400%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rt-elements-pro-1-rainbowGradient 10s ease infinite;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.pulsing-glow {
+    animation: rt-elements-pro-1-pulsingGlow 2s infinite;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.color-fade-spectrum {
+    animation: rt-elements-pro-1-colorFadeSpectrum 6s infinite;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.typing-effect {
+    border-right: .15em solid orange;
+    white-space: nowrap;
+    overflow: hidden;
+    animation: rt-elements-pro-1-typing 3.5s steps(30, end) forwards, rt-elements-pro-1-blink-caret .75s step-end infinite;
+  }
+@keyframes rt-elements-pro-1-typing {
+    from { width: 0 }
+    to { width: 100% }
+  }
+@keyframes rt-elements-pro-1-blink-caret {
+    from, to { border-color: transparent }
+    50% { border-color: orange; }
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.bounce {
+    animation: rt-elements-pro-1-bounce 2s infinite;
+  }
+@keyframes rt-elements-pro-1-bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.rotate {
+    display: inline-block;
+    animation: rt-elements-pro-1-rotate 4s linear infinite;
+  }
+@keyframes rt-elements-pro-1-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.slide-in-left {
+    animation: rt-elements-pro-1-slideInLeft 1s forwards;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.slide-in-right {
+    animation: rt-elements-pro-1-slideInRight 1s forwards;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.fade-up {
+    animation: rt-elements-pro-1-fadeUp 2s forwards;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.fade-down {
+    animation: rt-elements-pro-1-fadeDown 2s forwards;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.zoom-in {
+    animation: rt-elements-pro-1-zoomIn 1s forwards;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.zoom-out {
+    animation: rt-elements-pro-1-zoomOut 1s forwards;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.flip-horizontal {
+    animation: rt-elements-pro-1-flipHorizontal 1s forwards;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.flip-vertical {
+    animation: rt-elements-pro-1-flipVertical 1s forwards;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.skew {
+    animation: rt-elements-pro-1-skew 2s infinite alternate;
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title.wave {
+    display: inline-block;
+    animation: rt-elements-pro-1-wave 2s infinite;
+  }
+@keyframes rt-elements-pro-1-slideInLeft {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+@keyframes rt-elements-pro-1-slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+@keyframes rt-elements-pro-1-fadeUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+@keyframes rt-elements-pro-1-fadeDown {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+@keyframes rt-elements-pro-1-zoomIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+@keyframes rt-elements-pro-1-zoomOut {
+    from { transform: scale(1.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+@keyframes rt-elements-pro-1-flipHorizontal {
+    from { transform: rotateY(90deg); opacity: 0; }
+    to { transform: rotateY(0deg); opacity: 1; }
+  }
+@keyframes rt-elements-pro-1-flipVertical {
+    from { transform: rotateX(90deg); opacity: 0; }
+    to { transform: rotateX(0deg); opacity: 1; }
+  }
+@keyframes rt-elements-pro-1-skew {
+    from { transform: skewX(0deg); }
+    to { transform: skewX(20deg); }
+  }
+@keyframes rt-elements-pro-1-wave {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(5deg); }
+    50% { transform: rotate(0deg); }
+    75% { transform: rotate(-5deg); }
+    100% { transform: rotate(0deg); }
+  }
+@keyframes rt-elements-pro-1-shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+@keyframes rt-elements-pro-1-colorWave {
+    0% { color: #ff0000; }
+    16% { color: #ffa500; }
+    33% { color: #ffff00; }
+    50% { color: #008000; }
+    66% { color: #0000ff; }
+    83% { color: #4b0082; }
+    100% { color: #ee82ee; }
+  }
+@keyframes rt-elements-pro-1-blurryClear {
+    0% { text-shadow: 0 0 5px rgba(0,0,0,0.5); }
+    100% { text-shadow: 0 0 20px rgba(255,255,255,1); }
+  }
+@keyframes rt-elements-pro-1-rainbowGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+@keyframes rt-elements-pro-1-pulsingGlow {
+    0% { text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+    50% { text-shadow: 0 0 20px rgba(255,255,255,1); }
+    100% { text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+  }
+@keyframes rt-elements-pro-1-colorFadeSpectrum {
+    0% { color: #ff0000; }
+    14% { color: #ff7f00; }
+    28% { color: #ffff00; }
+    42% { color: #00ff00; }
+    56% { color: #0000ff; }
+    70% { color: #4b0082; }
+    84% { color: #8f00ff; }
+    100% { color: #ff0000; }
+  }
+:is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title::after {
+    display: block;
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title,
+    :is([data-sx="text-heading-1"], #sx-text-heading) .rt-elements-pro-1-title::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }

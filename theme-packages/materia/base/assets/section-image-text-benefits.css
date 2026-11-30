@@ -1,0 +1,14 @@
+/* image-text-benefits: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-image-text-benefits (the section wrapper class) inside :is(..., #sx-image-text-benefits) to keep id-level specificity. */
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__list { display: flex; flex-direction: column; gap: var(--ivb-bgap); }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__benefit { display: flex; align-items: flex-start; gap: 14px; text-align: left; }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__benefit-icon { flex: 0 0 auto; width: var(--ivb-tile); height: var(--ivb-tile); display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--ivb-tile-bg); color: var(--b-ic); overflow: hidden; }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb[data-tile-shape='rounded'] .ivb__benefit-icon { border-radius: var(--rounded-radius, 8px); }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb[data-tile-shape='square'] .ivb__benefit-icon { border-radius: 0; }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__benefit-icon svg { width: var(--ivb-glyph); height: var(--ivb-glyph); }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__benefit-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__benefit-text { flex: 1 1 auto; min-width: 0; }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__benefit-title { margin: 0 0 4px; font-size: 15px; line-height: 1.3; color: var(--b-c); }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__benefit-desc { margin: 0; font-size: 14px; line-height: 1.55; color: var(--b-c); }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__benefit-desc p { margin: 0 0 .25em; }
+:is(.sx-image-text-benefits, #sx-image-text-benefits) .ivb__benefit-desc p:last-child { margin: 0; }

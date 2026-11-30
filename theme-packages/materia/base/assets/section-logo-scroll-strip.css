@@ -1,0 +1,34 @@
+/* logo_scroll_strip: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-logo-scroll-strip (the section wrapper class) inside :is(..., #sx-logo-scroll-strip) to keep id-level specificity. */
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls .lg-head { max-width: var(--sls-head-width); }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__viewport { overflow: hidden; width: 100%; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls[data-fade='true'][data-auto='true'] .sls__viewport { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--sls-fade), #000 calc(100% - var(--sls-fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--sls-fade), #000 calc(100% - var(--sls-fade)), transparent); }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__track { display: flex; width: max-content; animation: mt-sls-scroll var(--sls-speed, 30s) linear infinite; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls[data-direction='right'] .sls__track { animation-direction: reverse; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls[data-paused] .sls__track { animation-play-state: paused; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls[data-pause-hover='true'] .sls__viewport:is(:hover, :focus-within) .sls__track { animation-play-state: paused; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls[data-auto='false'] .sls__track { width: 100%; animation: none; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls[data-auto='false'] .sls__group { flex: 1; min-width: 0; flex-wrap: wrap; justify-content: center; padding-right: 0; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls[data-auto='false'] .sls__group--copy { display: none; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__group { --g: var(--sls-gap-m); display: flex; flex: 0 0 auto; align-items: center; justify-content: space-around; gap: var(--g); min-width: 100vw; min-width: 100cqi; margin: 0; padding: 0 var(--g) 0 0; list-style: none; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__viewport { container-type: inline-size; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__item { flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: var(--sls-item-py) var(--sls-item-px); background: var(--sls-item-bg); border: var(--sls-item-border) solid var(--sls-item-border-color); border-radius: var(--sls-item-radius); }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__link { display: flex; align-items: center; min-height: 44px; border-radius: 4px; color: inherit; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__img { display: block; height: var(--sls-h-m); width: auto; max-width: var(--sls-w-m); object-fit: contain; transition: filter var(--btn-anim-duration, .3s) ease, opacity var(--btn-anim-duration, .3s) ease, transform var(--btn-anim-duration, .3s) ease; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls[data-style='mono'] .sls__img { filter: grayscale(1); opacity: var(--sls-mono-opacity); }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__item:hover .sls__img { transform: scale(var(--sls-hover-scale)); }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls[data-style='mono'] .sls__item:hover .sls__img { filter: none; opacity: 1; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__ph { display: flex; align-items: center; justify-content: center; height: max(44px, var(--sls-h-m)); min-width: 120px; padding: 0 16px; border: 1px dashed var(--color-border); border-radius: var(--rounded-radius, 8px); font-size: 13px; color: var(--lg-text); white-space: nowrap; }
+:is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__item .lg__ph { display: block; width: auto; max-width: none; height: max(44px, var(--sls-h-m)); aspect-ratio: 160 / 64; }
+@media (min-width: 768px) {
+    :is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__group { --g: var(--sls-gap); }
+    :is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__img { height: var(--sls-h); max-width: var(--sls-w); }
+    :is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__ph { height: max(44px, var(--sls-h)); }
+  }
+@keyframes mt-sls-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__track { animation: none; }
+    :is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__group--copy { display: none; }
+    :is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__viewport { overflow-x: auto; -webkit-mask-image: none !important; mask-image: none !important; }
+    :is(.sx-logo-scroll-strip, #sx-logo-scroll-strip) .sls__img { transition: none; }
+  }

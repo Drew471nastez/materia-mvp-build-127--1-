@@ -178,53 +178,8 @@
 {%- endcapture -%}
 {%- if display_mode == 'carousel' or request.design_mode -%}{{ 'pagination-styles.css' | asset_url | stylesheet_tag }}{%- endif -%}
 {%- if ssg_hf or ssg_bf -%}<style>{% if ssg_hf %}{{ s.heading_font | font_face: font_display: 'swap' }}{% endif %}{% if ssg_bf %}{{ s.body_font | font_face: font_display: 'swap' }}{% endif %}</style>{%- endif -%}
-<style>
-  #shopify-section-{{ section.id }} .ssg-root[data-ssg-bg] { background: var(--ssg-bg) !important; }
-  #shopify-section-{{ section.id }} .ssg-grid { display: grid; grid-template-columns: repeat(var(--ssg-cols-mb), minmax(0, 1fr)); gap: var(--ssg-gap); }
-  #shopify-section-{{ section.id }} [data-ssg-mode="masonry"] .ssg-tile-wrap:nth-child(3n+1) .ssg-tile { grid-row: span 2; aspect-ratio: 9/16; }
-  #shopify-section-{{ section.id }} .ssg-tile { position: relative; aspect-ratio: var(--ssg-ratio); border-radius: var(--ssg-radius); overflow: hidden; display: block; background: color-mix(in srgb, var(--color-text) 6%, var(--color-background)); text-decoration: none; color: #fff; isolation: isolate; }
-  #shopify-section-{{ section.id }} a.ssg-tile:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }
-  #shopify-section-{{ section.id }} .ssg-tile > :is(img, video, .ssg-ph), #shopify-section-{{ section.id }} .ssg-ph > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1), filter .3s ease; }
-  #shopify-section-{{ section.id }} .ssg-ph { background: color-mix(in srgb, var(--color-text) 6%, var(--color-background)); }
-  #shopify-section-{{ section.id }} .ssg-ph > :is(img, svg) { opacity: 1; }
-  #shopify-section-{{ section.id }} [data-ssg-hover="zoom"] .ssg-tile:hover > :is(img, video) { transform: scale(1.06); }
-  #shopify-section-{{ section.id }} [data-ssg-hover="darken"] .ssg-tile:hover > :is(img, video) { filter: brightness(0.7); }
-  #shopify-section-{{ section.id }} .ssg-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,calc(var(--ssg-overlay) / 100 * 1.6)) 0%, rgba(0,0,0,calc(var(--ssg-overlay) / 100 * 0.4)) 50%, transparent 100%); pointer-events: none; z-index: 2; }
-  #shopify-section-{{ section.id }} [data-ssg-hover="fade"] .ssg-overlay { opacity: 0; transition: opacity .3s ease; }
-  #shopify-section-{{ section.id }} [data-ssg-hover="fade"] .ssg-tile:is(:hover, :focus-visible) .ssg-overlay { opacity: 1; }
-  #shopify-section-{{ section.id }} .ssg-handle { position: absolute; top: 10px; left: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; background: rgba(0,0,0,0.5); border-radius: 999px; font-size: 11px; font-weight: 600; color: #fff; }
-  #shopify-section-{{ section.id }} .ssg-handle img, #shopify-section-{{ section.id }} .ssg-avatar { position: static; width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
-  #shopify-section-{{ section.id }} .ssg-avatar { background: var(--ssg-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
-  #shopify-section-{{ section.id }} .ssg-badge-slot { display: contents; }
-  #shopify-section-{{ section.id }} .ssg-platform-badge { position: absolute; top: 10px; right: 10px; z-index: 3; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.5); display: inline-flex; align-items: center; justify-content: center; color: #fff; }
-  #shopify-section-{{ section.id }} .ssg-platform-badge svg { width: 14px; height: 14px; }
-  #shopify-section-{{ section.id }} .ssg-content { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
-  #shopify-section-{{ section.id }} .ssg-headline { font-size: 14px; font-weight: 600; line-height: 1.3; margin: 0; text-shadow: 0 2px 6px rgba(0,0,0,0.4); color: var(--ssg-text-c); font-family: var(--ssg-hf, var(--heading-font, inherit)); }
-  #shopify-section-{{ section.id }} .ssg-product { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; background: rgba(255,255,255,0.95); color: #111; border-radius: 999px; font-size: 11px; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.18); max-width: 100%; font-family: var(--ssg-bf, inherit); }
-  #shopify-section-{{ section.id }} .ssg-product img { position: static; width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
-  #shopify-section-{{ section.id }} .ssg-product-name { font-weight: 600; line-height: 1.2; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-  #shopify-section-{{ section.id }} .ssg-product-price { opacity: 0.7; font-size: 10px; }
-  #shopify-section-{{ section.id }} .ssg-header .section__header-heading { color: var(--ssg-heading-c); font-family: var(--ssg-hf, var(--heading-font, inherit)); }
-  #shopify-section-{{ section.id }} .ssg-header .section__header-heading[data-ssg-hw] { font-weight: var(--ssg-hw); }
-  #shopify-section-{{ section.id }} .ssg-header :is(.ssg-eyebrow, .section__header-des, .ssg-follow) { font-family: var(--ssg-bf, inherit); }
-  #shopify-section-{{ section.id }} .ssg-header [data-ssg-c] { color: var(--ssg-c) !important; }
-  #shopify-section-{{ section.id }} .ssg-header .section__header-des[data-ssg-c] :is(p, li) { color: inherit !important; }
-  #shopify-section-{{ section.id }} .ssg-follow { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--ssg-accent); text-decoration: none; transition: opacity var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); }
-  #shopify-section-{{ section.id }} .ssg-follow strong { color: inherit; }
-  #shopify-section-{{ section.id }} .ssg-follow:hover { opacity: .75; }
-  #shopify-section-{{ section.id }} .ssg-follow:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-  #shopify-section-{{ section.id }} .ssg-follow svg { transition: transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); }
-  #shopify-section-{{ section.id }} .ssg-follow:hover svg { transform: translateX(3px); }
-  #shopify-section-{{ section.id }} .ssg-arrows { display: contents; }
-  #shopify-section-{{ section.id }} :is(.ssg-arrows, .swiper-pagination, .ssg-handle, .ssg-content, .ssg-product, .ssg-headline)[hidden] { display: none !important; }
-  @media (min-width: 768px) {
-    #shopify-section-{{ section.id }} .ssg-grid { grid-template-columns: repeat(var(--ssg-cols), minmax(0, 1fr)); }
-    #shopify-section-{{ section.id }} [data-ssg-mode="bento"] .ssg-tile-wrap:first-child .ssg-tile { grid-column: span 2; grid-row: span 2; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ section.id }} :is(.ssg-tile > img, .ssg-tile > video, .ssg-overlay, .ssg-follow, .ssg-follow svg) { transition: none !important; }
-  }
-</style>
+{{ 'section-social-shop-grid.css' | asset_url | stylesheet_tag }}
+
 {%- if request.design_mode -%}
   <template data-sd-ph><span class="ssg-ph" data-sd-ph>{%- render 'placeholder-render', class: 'ssg-tile__placeholder', type: 'collection' -%}</span></template>
   {%- assign ssg_platforms = 'instagram,tiktok,youtube,pinterest' | split: ',' -%}
@@ -310,11 +265,12 @@
       {%- endif -%}
     {%- endif -%}
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Social Shop Grid",
+  "name": "t:mt_sections.social-shop-grid.name",
   "tag": "section",
-  "class": "section-social-shop-grid s-tt",
+  "class": "section-social-shop-grid s-tt sx-social-shop-grid",
   "disabled_on": {
     "groups": [
       "header",
@@ -324,52 +280,6 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Content"
     },
     {
@@ -377,7 +287,6 @@
       "id": "subheading",
       "label": "Eyebrow",
       "default": "Follow us",
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -385,7 +294,6 @@
       "id": "heading",
       "label": "Heading",
       "default": "Shop our Instagram",
-      "info": "Legacy: used only when the section has no Heading block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -393,7 +301,6 @@
       "id": "description",
       "label": "Text",
       "default": "<p>Tap a post to shop the look.</p>",
-      "info": "Legacy: used only when the section has no Text block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -401,14 +308,12 @@
       "id": "handle_label",
       "label": "Follow link label",
       "default": "Follow us",
-      "info": "Legacy: used only when the section has no Follow link block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "url",
       "id": "handle_url",
       "label": "Follow link",
-      "info": "Legacy: used only when the section has no Follow link block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -650,6 +555,52 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
@@ -787,6 +738,46 @@
       "default": 0,
       "unit": "px",
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -907,8 +898,7 @@
         {
           "type": "url",
           "id": "link",
-          "label": "Link",
-          "info": "Your profile. A follow link with no link is hidden from visitors."
+          "label": "Link"
         },
         {
           "type": "header",
@@ -934,6 +924,20 @@
       "settings": [
         {
           "type": "header",
+          "content": "Tagged product"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Or a link"
+        },
+        {
+          "type": "header",
           "content": "Media"
         },
         {
@@ -955,20 +959,6 @@
           "type": "text",
           "id": "headline",
           "label": "Headline"
-        },
-        {
-          "type": "header",
-          "content": "Tagged product"
-        },
-        {
-          "type": "product",
-          "id": "product",
-          "label": "Product"
-        },
-        {
-          "type": "url",
-          "id": "link",
-          "label": "Or a link"
         },
         {
           "type": "header",
@@ -1018,7 +1008,7 @@
   ],
   "presets": [
     {
-      "name": "Social Shop Grid",
+      "name": "t:mt_sections.social-shop-grid.presets.p1",
       "category": "16 · Social media",
       "blocks": [
         {

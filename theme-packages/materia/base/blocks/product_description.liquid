@@ -1,0 +1,244 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'product_description', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Product description",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_description",
+      "label": "Use custom description",
+      "default": false
+    },
+    {
+      "type": "richtext",
+      "id": "custom_description",
+      "label": "Custom description",
+      "default": "<p>Write your custom description here…</p>",
+      "info": "Also used when none",
+      "visible_if": "{{ block.settings.enable_custom_description }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "pt_m",
+      "label": "Padding top (mobile)",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pb_m",
+      "label": "Padding bottom (mobile)",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pl_m",
+      "label": "Padding left (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pr_m",
+      "label": "Padding right (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pt_d",
+      "label": "Padding top (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pb_d",
+      "label": "Padding bottom (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pl_d",
+      "label": "Padding left (desktop)",
+      "min": 0,
+      "max": 300,
+      "step": 10,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pr_d",
+      "label": "Padding right (desktop)",
+      "min": 0,
+      "max": 300,
+      "step": 10,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_text",
+      "label": "Use theme text style",
+      "default": true,
+      "info": "Size and line height from Theme settings > Typography."
+    },
+    {
+      "type": "range",
+      "id": "font_size_d",
+      "label": "Font size (desktop)",
+      "min": 10,
+      "max": 42,
+      "step": 1,
+      "default": 16,
+      "unit": "px",
+      "visible_if": "{{ block.settings.use_theme_text == false }}"
+    },
+    {
+      "type": "range",
+      "id": "font_size_m",
+      "label": "Font size (mobile)",
+      "min": 10,
+      "max": 36,
+      "step": 1,
+      "default": 15,
+      "unit": "px",
+      "visible_if": "{{ block.settings.use_theme_text == false }}"
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "label": "Line height",
+      "min": 110,
+      "max": 240,
+      "step": 5,
+      "default": 150,
+      "unit": "%",
+      "visible_if": "{{ block.settings.use_theme_text == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "rgba(0,0,0,0)",
+      "info": "Leave clear to follow the colour scheme."
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false,
+      "info": "Off follows the colour scheme."
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product description"
+    }
+  ]
+}
+{% endschema %}

@@ -40,8 +40,20 @@
        margin-top: {{ ib.margin_top | default: 16 }}px;
        margin-bottom: {{ ib.margin_bottom | default: 16 }}px;
      ">
+  {%- liquid
+    assign ib_top = ib.top_text
+    comment
+      Theme editor only: with the message and both rows empty, a sample message stands in.
+    endcomment
+    if request.design_mode and ib_top == blank
+      assign ib_rows = ib.collapse_title | append: ib.collapse_body | append: ib.collapse2_title | append: ib.collapse2_body | strip_html | strip
+      if ib_rows == blank
+        assign ib_top = '<p><strong>Free shipping</strong> on every order, delivered in 2–4 business days.</p>'
+      endif
+    endif
+  -%}
   <div class="ib__inner">
-    {%- if ib.top_text != blank -%}
+    {%- if ib_top != blank -%}
       <div class="ib__row ib__row--top">
         <div class="ib__top">
           {%- if ib.top_show_icon -%}
@@ -56,7 +68,7 @@
               {%- endcase -%}
             </span>
           {%- endif -%}
-          <div class="ib__top-text">{{ ib.top_text }}</div>
+          <div class="ib__top-text">{{ ib_top }}</div>
         </div>
       </div>
     {%- endif -%}
@@ -71,7 +83,7 @@
       </details>
     {%- endif -%}
 
-    {%- if ib.collapse2_title != blank -%}
+    {%- if ib.collapse2_title != blank and ib.collapse2_body != blank -%}
       <details class="ib__row ib__row--collapse ib__coll mt-acc" data-mt-acc-key="{{ block.id }}-2"{% if ib.collapse2_open %} open{% endif %}>
         <summary class="ib__summary">
           <span class="mt-acc__title ib__title">{{ ib.collapse2_title }}</span>
@@ -88,8 +100,8 @@
             Render each badge as a direct inline SVG, gated by its own
             checkbox. Avoids both `payment_type_svg_tag` (which silently
             returns nothing for payment types the merchant hasn't enabled
-            in the payment provider) and the `concat: 'string'` pattern (which
-            doesn't work in Liquid — `concat` requires an array).
+            in Shopify Payments) and the `concat: 'string'` pattern (which
+            doesn't work in Shopify Liquid — `concat` requires an array).
             Each <svg> carries explicit width/height attributes so it
             renders even before CSS loads or when intrinsic-size logic
             misbehaves.

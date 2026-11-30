@@ -1,13 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "انتقل إلى المحتوى",
     "refresh_page": "يؤدي اختيار تحديد إلى تحديث كامل للصفحة.",
-    "unit_price_separator": "المهام",
+    "unit_price_separator": "لكل",
     "link_messages": {
       "new_window": "يفتح في نافذة جديدة."
     },
     "error": "خطأ",
-    "close": "يغلق",
+    "close": "إغلاق",
     "complementary_products": "المنتجات التكميلية",
     "previous": "السابق",
     "next": "التالي",
@@ -51,6 +60,7 @@
     "split_right_image": "الصورة اليمنى المقسّمة",
     "image_over_text": "صورة فوق النص",
     "scrolling_image": "صورة متحركة",
+    "shopify": "Shopify",
     "video_thumbnail": "صورة مصغرة للفيديو",
     "play_video": "تشغيل الفيديو",
     "product_benefits_placeholder": "عنصر نائب لمزايا المنتج",
@@ -211,8 +221,8 @@
     "new_badge": "جديد",
     "add": "إضافة",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "معرض الوسائط",
+    "share_link": "نسخ الرابط",
     "ui": {
       "announcements": "الإعلانات",
       "previous_announcement": "الإعلان السابق",
@@ -243,7 +253,11 @@
       "was": "كان",
       "now": "الآن",
       "tagged": "الموسومة بـ \"{{ tags }}\"",
-      "description": "الوصف"
+      "description": "الوصف",
+      "breadcrumb": "مسار التنقل",
+      "media_viewer": "عارض الوسائط",
+      "open_video_viewer": "فتح الفيديو في عارض الوسائط",
+      "remove_discount": "إزالة الخصم {{ code }}"
     }
   },
   "page_sale": {
@@ -356,7 +370,7 @@
       "title": "سلة التسوق",
       "cart_edit": "خيار التحرير",
       "remove_title": "يزيل",
-      "close": "يغلق",
+      "close": "إغلاق",
       "subtitle": "سلة التسوق الخاصة بك فارغة حاليا!.",
       "empty": "سلة التسوق الخاصة بك فارغة",
       "description": "يمكنك التحقق من جميع المنتجات المتاحة وشراء بعضها في المتجر.",
@@ -379,7 +393,7 @@
       "subtotal": "المجموع الفرعي",
       "viewcart": "عرض العربة",
       "checkout": "الدفع",
-      "save": "يحفظ",
+      "save": "حفظ",
       "cancel": "يلغي",
       "heading_payment": "دعم الدفع",
       "heading_delivery": "معلومات التسليم",
@@ -426,13 +440,24 @@
       "login": {
         "title": "هل لديك حساب؟",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">تسجيل الدخول</a> للتحقق بشكل أسرع."
+      },
+      "terms_required": "يرجى الموافقة على الشروط للمتابعة.",
+      "loyalty": {
+        "points": "نقطة",
+        "learn_more": "كيف يعمل"
+      },
+      "fsb": {
+        "you": "أنت",
+        "goal": "شحن مجاني",
+        "tier_message": "لم يتبقَّ سوى {{ amount }} للحصول على {{ reward }}!",
+        "tier_done": "لقد حصلت على جميع المكافآت!"
       }
     },
     "page_cart": {
       "checkout": "الدفع"
     },
     "collections": {
-      "label": "مجموعة",
+      "label": "المجموعة",
       "collection_count_multiple": "{{ number }} منتجات",
       "collection_count_single": "{{ number }} منتج",
       "collection_count_multiple_noP": "({{ number }})",
@@ -448,11 +473,123 @@
       "dot": "النقاط",
       "plus": "زائد"
     },
-    "banner": "راية",
+    "banner": "بانر",
     "view_all": "عرض الكل",
     "policies_html": "أنا أوافق على <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>سياسة الخصوصية</strong></a> من الموقع.",
     "close": "إغلاق",
-    "carousel_products": "Products"
+    "carousel_products": "المنتجات",
+    "terms": {
+      "required": "يرجى الموافقة على الشروط للمتابعة."
+    },
+    "contact_form": {
+      "error_required": "يرجى ملء هذا الحقل.",
+      "error_email": "يرجى إدخال بريد إلكتروني صالح، مثل name@example.com.",
+      "error_choose": "يرجى اختيار أحد الخيارات.",
+      "error_tick": "يرجى تحديد هذا المربع للمتابعة.",
+      "error_invalid": "يرجى التحقق من هذا الحقل."
+    },
+    "compare": {
+      "before": "قبل",
+      "after": "بعد"
+    },
+    "ui": {
+      "cards": "البطاقات",
+      "gallery": "المعرض",
+      "show_more": "عرض المزيد",
+      "terms_conditions": "الشروط والأحكام",
+      "agree_link": "أوافق على LINK",
+      "pause_gallery": "إيقاف المعرض مؤقتًا",
+      "open_link": "فتح الرابط",
+      "wishlist_removed": "تمت الإزالة من قائمة الرغبات",
+      "saved_one": "منتج محفوظ واحد",
+      "saved_many": "[count] منتجات محفوظة",
+      "view": "عرض",
+      "email_invalid": "أدخل عنوان بريد إلكتروني صالحًا.",
+      "subscribed": "تم الاشتراك",
+      "network_error": "لم تتم العملية. تحقق من الاتصال وحاول مرة أخرى.",
+      "add_bundle": "أضف الحزمة إلى السلة",
+      "adding_to_cart": "جارٍ الإضافة إلى السلة",
+      "added_to_cart": "تمت الإضافة إلى السلة",
+      "items_add_failed": "تعذرت إضافة هذه المنتجات. حاول مرة أخرى.",
+      "item_add_failed": "تعذرت إضافة هذا المنتج. حاول مرة أخرى.",
+      "add_chosen": "أضف العناصر المختارة",
+      "copy_the_code": "انسخ الرمز",
+      "more": "المزيد",
+      "play_pause": "تشغيل أو إيقاف مؤقت",
+      "mute_unmute": "كتم الصوت أو تشغيله",
+      "contact_thanks": "شكرًا لتواصلك معنا. سنرد عليك قريبًا.",
+      "testimonials": "آراء العملاء",
+      "prev_testimonials": "آراء العملاء السابقة",
+      "next_testimonials": "آراء العملاء التالية",
+      "countdown_need_date": "أضف تاريخ انتهاء لعرض العد التنازلي.",
+      "open_image_link": "فتح رابط الصورة",
+      "videos": "الفيديوهات",
+      "video": "فيديو",
+      "look": "الإطلالة",
+      "add_to_bag": "أضف إلى الحقيبة",
+      "drag": "اسحب",
+      "code_thanks": "شكرًا! إليك الرمز الخاص بك:",
+      "articles": "المقالات",
+      "garment": "قطعة الملابس",
+      "countdown_units": "أيام|ساعات|دقائق|ثوانٍ",
+      "follow": "تابِع",
+      "comparison_table": "جدول المقارنة",
+      "product_benefits": "مزايا المنتج",
+      "subscribe_failed": "تعذر الاشتراك. يُرجى المحاولة مرة أخرى.",
+      "preview_no_save": "انتهت المعاينة. لم يتم حفظ أي بريد إلكتروني.",
+      "subscribed_preview": "تم الاشتراك (معاينة)",
+      "email_address": "عنوان البريد الإلكتروني",
+      "email_placeholder": "you@example.com",
+      "join_waitlist": "انضم إلى قائمة الانتظار",
+      "owner_login": "مالك الموقع؟ سجّل الدخول",
+      "low_stock_label": "مخزون منخفض:",
+      "units_left": "تبقى [count] قطع فقط في المخزون",
+      "personalization": "التخصيص",
+      "upload_photo": "حمّل صورة",
+      "note": "ملاحظة",
+      "option": "الخيار",
+      "name_or_note": "أدخل اسمًا أو ملاحظة",
+      "choose": "اختر",
+      "image_types": "اختر صورة بتنسيق JPG أو PNG أو WebP.",
+      "no_reviews": "لا توجد تقييمات بعد",
+      "in_the_last": "خلال آخر",
+      "your_question": "سؤالك",
+      "what_to_know": "ماذا تود أن تعرف؟",
+      "link_copied": "تم نسخ الرابط",
+      "copy_link_manually": "حدد الرابط أعلاه وانسخه.",
+      "only_left": "تبقى [count] فقط",
+      "saved_wishlist": "تم الحفظ في قائمة الرغبات",
+      "question_about": "سؤال حول:",
+      "size_chart": "جدول المقاسات",
+      "only_left_comma": "تبقى [count] فقط،",
+      "backorder_comma": "قيد الطلب المسبق،",
+      "viewing_now": "يشاهد [count] أشخاص هذا المنتج الآن",
+      "from": "من",
+      "to": "إلى",
+      "countdown_ended": "انتهى العد التنازلي",
+      "invalid_end_date": "اختر تاريخ ووقت انتهاء صالحين.",
+      "countdown": "العد التنازلي",
+      "sign_in_or_create": "سجّل الدخول أو أنشئ حسابًا",
+      "hurry_left": "أسرع! تبقى [count] فقط في المخزون",
+      "include": "تضمين",
+      "product_details": "تفاصيل المنتج",
+      "accept": "قبول",
+      "decline": "رفض",
+      "cookies": "ملفات تعريف الارتباط",
+      "preferences": "التفضيلات",
+      "necessary": "ضرورية (مفعّلة دائمًا)",
+      "analytics": "التحليلات",
+      "marketing": "التسويق",
+      "personalisation": "التخصيص",
+      "save_choices": "حفظ الاختيارات",
+      "recommendations": "التوصيات",
+      "low_stock_soon": "تبقى {qty} فقط من {name} — اطلب قريبًا!",
+      "on_the_list": "شكرًا، أنت الآن ضمن القائمة.",
+      "already_on_list": "أنت بالفعل ضمن القائمة."
+    },
+    "meta": {
+      "tagged": "موسوم بـ \"{{ tags }}\""
+    }
   },
   "blogs": {
     "article": {
@@ -465,7 +602,7 @@
         "other": "{{ count }} تعليقات"
       },
       "sharing": {
-        "share": "يشارك",
+        "share": "مشاركة",
         "twitter": "تغريد",
         "facebook": "فيسبوك",
         "pinterest": "بينتريست"
@@ -491,7 +628,7 @@
     "sidebar": {
       "clear_all": "مسح الكل",
       "selected": "مختارة",
-      "clear": "واضح",
+      "clear": "مسح",
       "apply": "يتقدم"
     },
     "pagination": {
@@ -525,7 +662,7 @@
       "no_results": "لم يتم العثور على أي نتائج ل \"\"{{ terms }}\". ",
       "page": "صفحة",
       "products": "منتجات",
-      "tooltip": "يبحث",
+      "tooltip": "بحث",
       "no_products_found": "لم يتم العثور على منتجات",
       "use_fewer_filters_html": "استخدم عددًا أقل من المرشحات أو <a class=\"{{ class }}\" href=\"{{ link }}\">إزالة الكل</a>",
       "results_with_count": {
@@ -580,24 +717,31 @@
         "send_contact": "أرسل رسالتك",
         "post_success": "شكرا لاتصالك بنا. ",
         "error_heading": "يرجى ضبط ما يلي:",
-        "message": "الرسالة"
+        "message": "الرسالة",
+        "label_name": "الاسم",
+        "label_email": "البريد الإلكتروني",
+        "label_phone": "الهاتف",
+        "order_number": "رقم الطلب",
+        "subject": "الموضوع",
+        "choose_subject": "اختر موضوعًا",
+        "website": "الموقع الإلكتروني",
+        "check_following": "يرجى التحقق مما يلي:"
       }
     }
   },
   "main_menu": {
     "horizontal": {
-      "close": "يغلق",
-      "title": "قائمة طعام",
-      "more": "المزيد"
+      "close": "إغلاق",
+      "title": "قائمة طعام"
     },
     "vertical": {
       "title": "فئات",
-      "close": "يغلق",
+      "close": "إغلاق",
       "more": "جميع الفئات",
       "hide": "إخفاء الفئات"
     },
     "categories": {
-      "close": "يغلق",
+      "close": "إغلاق",
       "title": "فئات"
     },
     "currency": {
@@ -866,7 +1010,7 @@
         "compare_colors": "قارن الألوان",
         "ask_question": "اطرح سؤالاً",
         "share": {
-          "share": "يشارك",
+          "share": "مشاركة",
           "share_popup": "يشارك:",
           "copy_link": "نسخ الوصلة"
         },
@@ -929,7 +1073,17 @@
       "default": "افتراضي",
       "regular_price": "السعر العادي",
       "sale_price": "سعر التخفيض",
-      "unit_price": "سعر الوحدة"
+      "unit_price": "سعر الوحدة",
+      "low_stock_count": "بقي {{ count }} فقط",
+      "choose_product": "اختر منتجًا",
+      "items_word": {
+        "zero": "منتجات",
+        "one": "منتج",
+        "two": "منتجان",
+        "few": "منتجات",
+        "many": "منتجًا",
+        "other": "منتج"
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1095,14 @@
         "other": "هناك {{ count }} النتائج في المجموع"
       },
       "sort_by_label": "الترتيب حسب:"
+    },
+    "info_badge": {
+      "eco_html": "مصنوع من <strong>مواد معاد تدويرها</strong> وبتغليف خالٍ من البلاستيك",
+      "made_to_order_html": "<strong>يُصنع حسب الطلب</strong> خصيصًا لك. يُشحن خلال 5 إلى 7 أيام",
+      "warranty_html": "مشمول <strong>بضمان لمدة عامين</strong>",
+      "secure_html": "<strong>دفع آمن</strong> ومشفّر",
+      "small_batch_html": "<strong>كمية محدودة.</strong> عندما تنفد، لن تعود",
+      "support_html": "<strong>أشخاص حقيقيون ومساعدة حقيقية.</strong> نرد خلال 24 ساعة"
     }
   },
   "sections": {
@@ -998,8 +1160,7 @@
     },
     "collection_template": {
       "empty": "لم يتم العثور على منتجات",
-      "empty_collection": "لا توجد منتجات هنا بعد",
-      "title": "مجموعة",
+      "title": "المجموعة",
       "use_fewer_filters_html": " استخدم عددًا أقل من المرشحات أو <a class=\"{{ class }}\" href=\"{{ link }}\">إزالة الكل</a>"
     },
     "shopable_video": {
@@ -1007,6 +1168,12 @@
     },
     "video_with_text_overlay": {
       "alt": "فيديو مع تراكب النص"
+    },
+    "countdown": {
+      "days": "أيام",
+      "hrs": "ساعات",
+      "min": "دقائق",
+      "sec": "ثوانٍ"
     }
   },
   "section": {
@@ -1027,7 +1194,15 @@
   "popup": {
     "do_not": "ًلا شكرا! ",
     "copy": "انسخ رمز القسيمة",
-    "copied": "منقول"
+    "copied": "منقول",
+    "reveal": "اكشف",
+    "spinning": "جارٍ التدوير",
+    "no_win": "حظًا أوفر في المرة القادمة",
+    "see_offer": "شاهد العرض",
+    "back_to_top": "العودة إلى الأعلى",
+    "top": "أعلى",
+    "someone": "شخص ما",
+    "latest_orders": "أحدث الطلبات"
   },
   "newsletter_popup": {
     "do_not_show_again": "ًلا شكرا! "

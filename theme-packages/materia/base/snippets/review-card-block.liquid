@@ -1,0 +1,92 @@
+{%- doc -%}
+  Materia Themes — Review card block (product information).
+  A soft card with photo, name, stars and a short review. With more than one review
+  filled in, a small arrow (and optional autoplay) fades to the next one.
+  Script: assets/review-card.js. Styles: assets/review-card.css.
+
+  @param {block} block - The block being rendered
+
+  @example
+  {% render 'review-card-block', block: block %}
+{%- enddoc -%}
+{%- liquid
+  assign s = block.settings
+  assign rc_id = 'ReviewCard-' | append: block.id
+  assign rc_count = 0
+  for i in (1..4)
+    assign k_text = 'review_' | append: i | append: '_text'
+    if s[k_text] != blank
+      assign rc_count = rc_count | plus: 1
+    endif
+  endfor
+-%}
+{%- if rc_count > 0 -%}
+{{ 'review-card.css' | asset_url | stylesheet_tag }}
+{%- if rc_count > 1 -%}<script src="{{ 'review-card.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+<mt-review-card
+  id="{{ rc_id }}"
+  class="mt-rcard mt-rcard--{{ s.style | default: 'soft' }} mt-rcard--avatar-{{ s.avatar_shape | default: 'rounded' }}"
+  style="--rc-pt: {{ s.padding_top | default: 8 }}px; --rc-pb: {{ s.padding_bottom | default: 8 }}px; --rc-star: {{ s.star_color | default: '#111111' }};{% if s.card_color != blank %} --rc-bg: {{ s.card_color }};{% endif %}"
+  data-autoplay="{% if s.autoplay and rc_count > 1 %}{{ s.autoplay_speed | default: 5 }}{% else %}0{% endif %}"
+  role="group"
+  aria-roledescription="{{ 'accessibility.ui.reviews' | t | escape }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="mt-rcard__track" aria-live="polite">
+    {%- assign shown = 0 -%}
+    {%- for i in (1..4) -%}
+      {%- liquid
+        assign k_name = 'review_' | append: i | append: '_name'
+        assign k_text = 'review_' | append: i | append: '_text'
+        assign k_rating = 'review_' | append: i | append: '_rating'
+        assign k_img = 'review_' | append: i | append: '_image'
+        assign txt = s[k_text]
+        assign nm = s[k_name]
+        assign rating = s[k_rating] | default: 5
+        assign full = rating | floor
+        assign half = rating | minus: full
+        assign half_at = full | plus: 1
+      -%}
+      {%- if txt != blank -%}
+        {%- assign shown = shown | plus: 1 -%}
+        <figure class="mt-rcard__slide{% if shown == 1 %} is-active{% endif %}" data-rc-slide{% if shown > 1 %} aria-hidden="true" inert{% endif %}>
+          <div class="mt-rcard__avatar">
+            {%- if s[k_img] != blank -%}
+              {{ s[k_img] | image_url: width: 160 | image_tag: loading: 'lazy', alt: nm, width: 64, height: 64, sizes: '64px' }}
+            {%- else -%}
+              <span class="mt-rcard__initial" aria-hidden="true">{{ nm | default: '★' | slice: 0 | upcase }}</span>
+            {%- endif -%}
+          </div>
+          <div class="mt-rcard__body">
+            <figcaption class="mt-rcard__head">
+              {%- if nm != blank -%}<span class="mt-rcard__name">{{ nm | escape }}</span>{%- endif -%}
+              <span class="mt-rcard__stars" role="img" aria-label="{{ rating }} / 5">
+                {%- for n in (1..5) -%}
+                  {%- liquid
+                    assign star_state = 'off'
+                    if n <= full
+                      assign star_state = 'on'
+                    elsif n == half_at and half >= 0.5
+                      assign star_state = 'half'
+                    endif
+                  -%}
+                  <svg class="mt-rcard__star" viewBox="0 0 24 24" aria-hidden="true">
+                    {%- if star_state == 'half' -%}<defs><linearGradient id="{{ rc_id }}-h{{ i }}"><stop offset="50%" style="stop-color: var(--rc-star)"/><stop offset="50%" style="stop-color: var(--rc-star-off)"/></linearGradient></defs>{%- endif -%}
+                    <path style="fill: {% case star_state %}{% when 'on' %}var(--rc-star){% when 'half' %}url(#{{ rc_id }}-h{{ i }}){% else %}var(--rc-star-off){% endcase %}" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9L12 2.8z"/>
+                  </svg>
+                {%- endfor -%}
+              </span>
+            </figcaption>
+            <blockquote class="mt-rcard__text">{{ txt }}</blockquote>
+          </div>
+        </figure>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+  {%- if rc_count > 1 and s.show_arrow -%}
+    <button type="button" class="mt-rcard__next" data-rc-next aria-label="{{ 'accessibility.ui.next_slide' | t | escape }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+    </button>
+  {%- endif -%}
+</mt-review-card>
+{%- endif -%}

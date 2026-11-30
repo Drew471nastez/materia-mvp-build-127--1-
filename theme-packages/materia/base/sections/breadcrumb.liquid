@@ -32,19 +32,14 @@
     #shopify-section-{{ section.id }} + .shopify-section { margin-top: 0 !important; }
   </style>
 {%- endif -%}
+{{ 'section-breadcrumb-2.css' | asset_url | stylesheet_tag }}
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; z-index: 6; overflow: visible; }
-</style>
+
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
@@ -139,11 +134,35 @@
     #shopify-section-{{ section.id }} .bc__btn { width: 40px; height: 40px; }
     #shopify-section-{{ section.id }} .bc__btn::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; }
   }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .bc__item { flex: 0 0 auto; }
+    #shopify-section-{{ section.id }} .bc__item:last-child { flex: 1 1 0; min-width: 40%; }
+    #shopify-section-{{ section.id }} .bc__link { display: inline-block; max-width: 30vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+  }
   @media (prefers-reduced-motion: reduce) {
     #shopify-section-{{ section.id }} :is(.bc__link, .bc__btn, .bc__peek) { transition: none; }
   }
 </style>
 
+{%- liquid
+  # The collection shown on a product page: the one the shopper came through (/collections/x/products/y),
+  # else, when "Fall back to the product's collection" is on, the product's first collection (not the catch-all ones).
+  assign bc_has_coll = false
+  if t == 'product'
+    if collection.url != blank
+      assign bc_coll = collection
+      assign bc_has_coll = true
+    elsif section_st.product_collection_fallback != false
+      for c in product.collections
+        if c.handle != 'all' and c.handle != 'frontpage'
+          assign bc_coll = c
+          assign bc_has_coll = true
+          break
+        endif
+      endfor
+    endif
+  endif
+-%}
 {%- unless template == 'index' or template == '404' -%}
 <nav
   class="bc color-{{ color_scheme }} gradient"
@@ -162,8 +181,8 @@
         <li class="bc__item"><a class="bc__link" href="{{ routes.root_url }}">{{ 'general.breadcrumb.home' | t }}</a></li>
         {%- case t -%}
           {%- when 'product' -%}
-            {%- if collection.url -%}
-              <li class="bc__item"><a class="bc__link" href="{{ collection.url }}">{{ collection.title }}</a></li>
+            {%- if bc_has_coll -%}
+              <li class="bc__item"><a class="bc__link" href="{{ bc_coll.url }}">{{ bc_coll.title }}</a></li>
             {%- endif -%}
             <li class="bc__item"><span class="bc__current" aria-current="page">{{ product.title }}</span></li>
           {%- when 'collection' -%}
@@ -286,11 +305,48 @@
     </div>
   </div>
 </nav>
+{%- liquid
+  assign bc_names = 'general.breadcrumb.home' | t
+  assign bc_urls = routes.root_url
+  case t
+    when 'product'
+      if bc_has_coll
+        assign bc_names = bc_names | append: '|~|' | append: bc_coll.title
+        assign bc_urls = bc_urls | append: '|~|' | append: bc_coll.url
+      endif
+      assign bc_names = bc_names | append: '|~|' | append: product.title
+      assign bc_urls = bc_urls | append: '|~|' | append: product.url
+    when 'collection'
+      assign bc_names = bc_names | append: '|~|' | append: collection.title
+      assign bc_urls = bc_urls | append: '|~|' | append: collection.url
+    when 'blog'
+      assign bc_names = bc_names | append: '|~|' | append: blog.title
+      assign bc_urls = bc_urls | append: '|~|' | append: blog.url
+    when 'article'
+      assign bc_names = bc_names | append: '|~|' | append: blog.title | append: '|~|' | append: article.title
+      assign bc_urls = bc_urls | append: '|~|' | append: blog.url | append: '|~|' | append: article.url
+    when 'page'
+      assign bc_names = bc_names | append: '|~|' | append: page.title
+      assign bc_urls = bc_urls | append: '|~|' | append: page.url
+  endcase
+  assign bc_names = bc_names | split: '|~|'
+  assign bc_urls = bc_urls | split: '|~|'
+-%}
+{%- if bc_names.size > 1 -%}
+<script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {%- for n in bc_names -%}
+      {%- assign u = bc_urls[forloop.index0] -%}
+      {"@type":"ListItem","position":{{ forloop.index }},"name":{{ n | strip_html | json }},"item":{{ request.origin | append: u | json }}}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]}
+</script>
+{%- endif -%}
 {%- endunless -%}
 {% schema %}
 {
-  "class": "s-tt s-breadcrumb",
-"name": "Breadcrumbs",
+  "class": "s-tt s-breadcrumb sx-breadcrumb",
+  "name": "t:mt_sections.breadcrumb.name",
   "settings": [
     {
       "type": "header",
@@ -335,6 +391,12 @@
     {
       "type": "header",
       "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "product_collection_fallback",
+      "label": "Show the product's collection",
+      "default": true
     },
     {
       "type": "checkbox",

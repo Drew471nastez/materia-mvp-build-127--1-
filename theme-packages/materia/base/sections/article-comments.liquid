@@ -1,0 +1,232 @@
+{%- comment -%}
+  Materia Themes. Blog post comments: the approved comments and the "Leave a
+  Comment" form (Shopify's native new_comment form, with its success, moderation
+  and error messages). Shows only when the blog takes comments; in the theme
+  editor a note says how to turn them on.
+{%- endcomment -%}
+{% render 'theme-type' %}
+{{ 'section-mt-blog.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign st = section.settings
+  assign scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign anim = settings.scroll_animation | default: 'none'
+  assign has_article = false
+  if article.title != blank
+    assign has_article = true
+  endif
+  assign mt_preview = false
+  if has_article == false
+    if request.design_mode
+      assign mt_preview = true
+    endif
+  endif
+-%}
+<style>
+  #shopify-section-{{ section.id }} {
+    --mtb-pt: {{ st.padding_top }}px;
+    --mtb-pb: {{ st.padding_bottom }}px;
+  }
+</style>
+{%- liquid
+  assign show_comments_ui = mt_preview
+  if has_article and blog.comments_enabled?
+    assign show_comments_ui = true
+  endif
+-%}
+{%- if show_comments_ui -%}
+<div class="mtb-comments color-{{ scheme }}" id="comments" style="--mtb-content-w: {{ st.width }}px;">
+  <div class="container">
+    <div class="mtb-comments__inner">
+      {%- if has_article and article.comments_count > 0 and st.show_comments -%}
+        <div class="mtb-comments__list">
+          <h2 class="mtb-comments__title" id="Comments-{{ article.id }}" tabindex="-1">{{ 'blogs.article.comments' | t: count: article.comments_count }}</h2>
+          {%- paginate article.comments by 5 -%}
+            <ol class="mtb-comment-list" role="list">
+              {%- for comment in article.comments -%}
+                <li class="mtb-comment" id="{{ comment.id }}">
+                  <span class="mtb-comment__avatar" aria-hidden="true">{{ comment.author | slice: 0 | upcase }}</span>
+                  <div class="mtb-comment__body">
+                    <p class="mtb-comment__head"><span class="mtb-comment__author">{{ comment.author | escape }}</span> <time datetime="{{ comment.created_at | date: '%Y-%m-%d' }}">{{ comment.created_at | date: format: 'abbreviated_date' }}</time></p>
+                    <div class="mtb-comment__text rte">{{ comment.content }}</div>
+                  </div>
+                </li>
+              {%- endfor -%}
+            </ol>
+            {%- if paginate.pages > 1 -%}
+              {%- render 'mt-blog-pagination', paginate: paginate, style: 'numbers' -%}
+            {%- endif -%}
+          {%- endpaginate -%}
+        </div>
+      {%- endif -%}
+
+      <div class="mtb-comment-form{% if anim != 'none' %} scroll-trigger {{ anim }}{% endif %}">
+        {%- if st.heading != blank -%}<h2 class="mtb-comments__title">{{ st.heading | escape }}</h2>{%- endif -%}
+        {%- if st.subtext != blank -%}<p class="mtb-comment-form__note">{{ st.subtext | escape }}</p>{%- endif -%}
+        {%- if has_article -%}
+          {%- form 'new_comment', article, id: 'CommentForm', class: 'mtb-form' -%}
+            {%- if form.posted_successfully? -%}
+              <p class="mtb-form-msg mtb-form-msg--ok" role="status" tabindex="-1">
+                {%- if blog.moderated? -%}{{ 'blogs.article.success_moderated' | t }}{%- else -%}{{ 'blogs.article.success' | t }}{%- endif -%}
+              </p>
+            {%- elsif form.errors -%}
+              <div class="mtb-form-msg mtb-form-msg--err" role="alert" tabindex="-1">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+            <div class="mtb-form__row">
+              <div class="mtb-field">
+                <label class="visually-hidden" for="CommentForm-author">{{ 'blogs.article.name' | t }}</label>
+                <input class="mtb-input" type="text" name="comment[author]" id="CommentForm-author" value="{{ form.author | escape }}" autocomplete="name" required aria-required="true" placeholder="{{ 'blogs.article.name' | t | escape }}"{% if form.errors contains 'author' %} aria-invalid="true"{% endif %}>
+              </div>
+              <div class="mtb-field">
+                <label class="visually-hidden" for="CommentForm-email">{{ 'blogs.article.email' | t }}</label>
+                <input class="mtb-input" type="email" name="comment[email]" id="CommentForm-email" value="{{ form.email | escape }}" autocomplete="email" spellcheck="false" autocapitalize="off" required aria-required="true" placeholder="{{ 'blogs.article.email' | t | escape }}"{% if form.errors contains 'email' %} aria-invalid="true"{% endif %}>
+              </div>
+            </div>
+            <div class="mtb-field">
+              <label class="visually-hidden" for="CommentForm-body">{{ 'blogs.article.message' | t }}</label>
+              <textarea class="mtb-input mtb-textarea" rows="6" name="comment[body]" id="CommentForm-body" required aria-required="true" placeholder="{{ 'blogs.article.message' | t | escape }}"{% if form.errors contains 'body' %} aria-invalid="true"{% endif %}>{{ form.body }}</textarea>
+            </div>
+            {%- if blog.moderated? -%}<p class="mtb-form__hint">{{ 'blogs.article.moderated' | t }}</p>{%- endif -%}
+            <div class="mtb-form__actions">
+              <button type="submit" class="btn btn-primary mtb-form__btn{% if st.pill_button %} mtb-btn-pill{% endif %}" data-theme-button="primary" data-sl-button>{{ 'blogs.article.post' | t }}</button>
+            </div>
+          {%- endform -%}
+        {%- else -%}
+          <div class="mtb-form">
+            {%- if request.design_mode -%}<p class="mtb-form__hint">Preview. The form works on posts whose blog takes comments (Online Store &gt; Blog posts &gt; Manage blogs).</p>{%- endif -%}
+            <div class="mtb-form__row">
+              <div class="mtb-field"><input class="mtb-input" type="text" placeholder="{{ 'blogs.article.name' | t | escape }}" aria-label="{{ 'blogs.article.name' | t | escape }}" disabled></div>
+              <div class="mtb-field"><input class="mtb-input" type="email" placeholder="{{ 'blogs.article.email' | t | escape }}" aria-label="{{ 'blogs.article.email' | t | escape }}" disabled></div>
+            </div>
+            <div class="mtb-field"><textarea class="mtb-input mtb-textarea" rows="6" placeholder="{{ 'blogs.article.message' | t | escape }}" aria-label="{{ 'blogs.article.message' | t | escape }}" disabled></textarea></div>
+            <p class="mtb-form__hint">{{ 'blogs.article.moderated' | t }}</p>
+            <div class="mtb-form__actions"><button type="button" class="btn btn-primary mtb-form__btn{% if st.pill_button %} mtb-btn-pill{% endif %}" data-theme-button="primary" data-sl-button disabled>{{ 'blogs.article.post' | t }}</button></div>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+{%- elsif request.design_mode -%}
+  <div class="container"><p class="mtb-form__hint mtb-comments__off">Comments are off for this blog. Turn them on in Online Store &gt; Blog posts &gt; Manage blogs.</p></div>
+{%- endif -%}
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.article-comments.name",
+  "tag": "section",
+  "class": "section s-tt mtb-section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Form heading",
+      "default": "Leave a Comment"
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Note under the heading",
+      "default": "Your email address will not be published. Required fields are marked *"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_comments",
+      "label": "Show approved comments",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "pill_button",
+      "label": "Rounded pill button",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "width",
+      "label": "Maximum width",
+      "min": 560,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "default": 720
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "category": "17 · Blog",
+      "name": "t:mt_sections.article-comments.presets.p1"
+    }
+  ]
+}
+{% endschema %}

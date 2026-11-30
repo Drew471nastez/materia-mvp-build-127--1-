@@ -1,0 +1,27 @@
+/* page-404: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-page-404 (the section wrapper class) inside :is(..., #sx-page-404) to keep id-level specificity. */
+:is(.sx-page-404, #sx-page-404) > [data-ap-reset] { margin-top: 0 !important; margin-bottom: 0 !important; }
+:is(.sx-page-404, #sx-page-404) .page-404__icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0 auto var(--ap-icon-gap, 24px);
+  }
+:is(.sx-page-404, #sx-page-404) .page-404__icon-wrap :is(img, svg) {
+    display: block;
+    width: var(--ap-icon, 96px);
+    max-width: 100%;
+    height: auto;
+  }
+:is(.sx-page-404, #sx-page-404) .page-404__icon-wrap svg { color: var(--ap-icon-c, var(--color-heading)); }
+@media (max-width: 749px) {
+    :is(.sx-page-404, #sx-page-404) .page-404__icon-wrap :is(img, svg) { max-width: min(var(--ap-icon, 96px), 70vw); }
+  }
+:is(.sx-page-404, #sx-page-404) :is(.sec__content-heading, .sec__content-subheading) { color: var(--ap-h-c, var(--color-heading)); }
+:is(.sx-page-404, #sx-page-404) .sec__content-des { color: var(--ap-t-c, inherit); }
+:is(.sx-page-404, #sx-page-404) :is(.sec__content-heading, .sec__content-subheading, .sec__content-des).uppercase { text-transform: uppercase !important; }
+:is(.sx-page-404, #sx-page-404) [data-own-weight].body_weight { font-weight: var(--body-weight); }
+:is(.sx-page-404, #sx-page-404) [data-own-weight].subheading_weight { font-weight: var(--subheading-weight, 600); }
+:is(.sx-page-404, #sx-page-404) [data-own-weight].heading_weight { font-weight: var(--heading-weight, 600); }
+:is(.sx-page-404, #sx-page-404) .page-404__image { width: 440px; max-width: 100%; margin-bottom: 40px; }

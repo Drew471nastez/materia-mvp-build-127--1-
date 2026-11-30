@@ -1,37 +1,22 @@
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {% render 'account-pages-base', sid: section.id %}
-<style>
-  #shopify-section-{{ section.id }}:has([data-ap-reset]) { padding-top: 0 !important; padding-bottom: 0 !important; }
-  #shopify-section-{{ section.id }}:has([data-ap-reset]) > :is(.section, section, div) { margin-top: 0 !important; margin-bottom: 0 !important; }
-</style>
+{{ 'section-page-wishlist.css' | asset_url | stylesheet_tag }}
+
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
@@ -75,7 +60,7 @@
   data-ap-section="{{ section.id }}"{% if request.design_mode %}
   data-ap-settings="{{ section_st | json | escape }}"{% endif %}
   {% if section_st.reset_spacing %}data-ap-reset{% endif %}
-  {%- if settings.show_message_when_remove %} data-removed-message="{{ section_st.removed_message | default: 'Removed from your wishlist' | escape }}"{% endif %}
+  {%- if settings.show_message_when_remove %} data-removed-message="{% assign _mt_t1 = 'general.ui.wishlist_removed' | t %}{{ section_st.removed_message | default: _mt_t1 | escape }}"{% endif %}
   style="{{ style | strip | strip_newlines }}"
 >
   <div class="wishlist-page-section-inner">
@@ -85,8 +70,8 @@
         <p
           class="wishlist-page__count text-center"
           data-wishlist-count
-          data-one="{{ section_st.count_one | default: '1 saved product' | escape }}"
-          data-other="{{ section_st.count_other | default: '[count] saved products' | escape }}"
+          data-one="{% assign _mt_t2 = 'general.ui.saved_one' | t %}{{ section_st.count_one | default: _mt_t2 | escape }}"
+          data-other="{% assign _mt_t3 = 'general.ui.saved_many' | t %}{{ section_st.count_other | default: _mt_t3 | escape }}"
           hidden
         ></p>
       {%- endif -%}
@@ -171,9 +156,57 @@
 
 {% schema %}
 {
-  "name": "Wishlist",
+  "name": "t:mt_sections.page-wishlist.name",
+  "class": "sx-page-wishlist",
   "tag": "section",
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "textarea",
+      "id": "empty_text",
+      "label": "Nothing saved message",
+      "info": "Empty: No products were added to the wishlist page."
+    },
+    {
+      "type": "text",
+      "id": "empty_button_label",
+      "label": "Nothing saved button",
+      "info": "Empty: Back to Shopping"
+    },
+    {
+      "type": "url",
+      "id": "empty_button_url",
+      "label": "Nothing saved button link",
+      "info": "Empty: all products"
+    },
+    {
+      "type": "text",
+      "id": "removed_message",
+      "label": "Message after a remove",
+      "default": "Removed from your wishlist"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_count",
+      "label": "Show how many products are saved",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "count_one",
+      "label": "Count, one product",
+      "default": "1 saved product"
+    },
+    {
+      "type": "text",
+      "id": "count_other",
+      "label": "Count, several products",
+      "default": "[count] saved products",
+      "info": "[count] is replaced by the number."
+    },
     {
       "type": "header",
       "content": "General"
@@ -213,54 +246,6 @@
       "id": "reset_spacing",
       "label": "Remove space between sections",
       "default": true
-    },
-    {
-      "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "textarea",
-      "id": "empty_text",
-      "label": "Nothing saved message",
-      "info": "Empty: No products were added to the wishlist page."
-    },
-    {
-      "type": "text",
-      "id": "empty_button_label",
-      "label": "Nothing saved button",
-      "info": "Empty: Back to Shopping"
-    },
-    {
-      "type": "url",
-      "id": "empty_button_url",
-      "label": "Nothing saved button link",
-      "info": "Empty: all products"
-    },
-    {
-      "type": "text",
-      "id": "removed_message",
-      "label": "Message after a remove",
-      "default": "Removed from your wishlist",
-      "info": "Shown when Theme settings > Wishlist shows a message on remove."
-    },
-    {
-      "type": "checkbox",
-      "id": "show_count",
-      "label": "Show how many products are saved",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "count_one",
-      "label": "Count, one product",
-      "default": "1 saved product"
-    },
-    {
-      "type": "text",
-      "id": "count_other",
-      "label": "Count, several products",
-      "default": "[count] saved products",
-      "info": "[count] is replaced by the number."
     },
     {
       "type": "header",

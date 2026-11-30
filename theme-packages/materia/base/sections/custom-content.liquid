@@ -1,0 +1,3228 @@
+{%- comment -%}
+  Materia Themes. Custom content: a free grid. Every block is a column with
+  its own width on desktop and on mobile; columns wrap onto the next row when
+  a row is full. Block types: Text, Image, Video, Product, Article, Image
+  card, Video card, Lookbook item, Product bundle, Countdown timer, Social
+  profiles, Newsletter form, Custom HTML, Custom Liquid, Image with text,
+  Text card with image, Handpicked products, Before / after slider, Icon box.
+  Colours come from the colour scheme, buttons from Theme settings > Buttons.
+  Styles: assets/materia-blocks.css (.cc…), script: assets/materia-blocks.js.
+{%- endcomment -%}
+{{ 'materia-blocks.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-blocks.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign radius = 'var(--rounded-radius, 8px)'
+  if s.radius != 'theme'
+    assign radius = s.radius | append: 'px'
+  endif
+  assign t_product = 'accessibility.product_title' | t
+  assign t_add = 'products.product.add_to_cart' | t
+  assign t_sold = 'products.product.sold_out' | t
+  assign t_play = 'accessibility.play_video' | t
+-%}
+<div class="section cc{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }}; --cc-gap-d: {{ s.gap_desktop }}px; --cc-gap-m: {{ s.gap_mobile }}px; --mtb-radius: {{ radius }}; --cc-fs-d: {{ s.heading_size }}px; --cc-fs-m: {{ s.heading_size_mobile }}px;">
+  <div class="{{ s.section_width }}">
+    {%- if s.heading != blank or s.subheading != blank -%}
+      <div class="cc__head" data-align="{{ s.header_alignment }}">
+        {%- if s.heading != blank -%}<h2 class="cc__title heading-letter-spacing">{{ s.heading }}</h2>{%- endif -%}
+        {%- if s.subheading != blank -%}<div class="cc__sub rich__text-m0">{{ s.subheading }}</div>{%- endif -%}
+      </div>
+    {%- endif -%}
+    <div class="cc__grid" data-valign="{{ s.vertical_alignment }}">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign bs = block.settings
+          assign span_d = 6
+          case bs.width_desktop
+            when '25'
+              assign span_d = 3
+            when '33'
+              assign span_d = 4
+            when '66'
+              assign span_d = 8
+            when '75'
+              assign span_d = 9
+            when '100'
+              assign span_d = 12
+          endcase
+          assign span_m = 12
+          if bs.width_mobile == '50'
+            assign span_m = 6
+          endif
+          assign vw_m = bs.width_mobile | default: '100'
+          assign vw_d = bs.width_desktop | default: '50'
+          assign sizes = '(min-width: 768px) ' | append: vw_d | append: 'vw, ' | append: vw_m | append: 'vw'
+          assign ratio = bs.ratio | default: '4/5' | replace: '/', ' / '
+        -%}
+        <div class="cc__col cc__col--{{ block.type }}" style="--span-d: {{ span_d }}; --span-m: {{ span_m }};" {{ block.shopify_attributes }}>
+          {%- case block.type -%}
+
+            {%- when 'text' -%}
+              <div class="cc-text" data-align="{{ bs.alignment }}">
+                {%- if bs.eyebrow != blank -%}<p class="cc-eyebrow">{{ bs.eyebrow | escape }}</p>{%- endif -%}
+                {%- if bs.heading != blank -%}<h3 class="cc-heading heading-letter-spacing" style="--fs: {{ bs.heading_size }}px;">{{ bs.heading }}</h3>{%- endif -%}
+                {%- if bs.text != blank -%}<div class="cc-rte rich__text-m0">{{ bs.text }}</div>{%- endif -%}
+                {%- if bs.button_label != blank -%}<a class="cc-btn" data-theme-button="{{ bs.button_style }}" data-sl-button {% if bs.button_link != blank %}href="{{ bs.button_link }}"{% else %}role="link" aria-disabled="true"{% endif %}>{{ bs.button_label | escape }}</a>{%- endif -%}
+              </div>
+
+            {%- when 'image' -%}
+              <figure class="cc-figure">
+                {%- if bs.link != blank -%}<a href="{{ bs.link }}" class="cc-media"{% if bs.ratio != 'adapt' %} data-ratio style="--ratio: {{ ratio }};"{% endif %}>{%- else -%}<div class="cc-media"{% if bs.ratio != 'adapt' %} data-ratio style="--ratio: {{ ratio }};"{% endif %}>{%- endif -%}
+                  {%- if bs.image != blank -%}
+                    {{ bs.image | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1280, 1600', sizes: sizes }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index, ratio: '4/3' -%}
+                  {%- endif -%}
+                {%- if bs.link != blank -%}</a>{%- else -%}</div>{%- endif -%}
+                {%- if bs.caption != blank -%}<figcaption class="cc-caption">{{ bs.caption | escape }}</figcaption>{%- endif -%}
+              </figure>
+
+            {%- when 'video' -%}
+              {%- liquid
+                assign poster = bs.poster
+                if poster == blank and bs.video != blank
+                  assign poster = bs.video.preview_image
+                endif
+                assign has_video = false
+                if bs.video != blank or bs.video_url != blank
+                  assign has_video = true
+                endif
+                assign auto = false
+                if bs.autoplay and bs.video != blank
+                  assign auto = true
+                endif
+              -%}
+              <mt-video class="mt-video" style="--ratio: {{ ratio }};" data-autoplay="{{ auto }}">
+                <div class="mt-video__poster">
+                  {%- if poster != blank -%}
+                    {{ poster | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1280, 1600', sizes: sizes, alt: '' }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: 2 -%}
+                  {%- endif -%}
+                </div>
+                <div data-video-frame></div>
+                {%- if has_video -%}
+                  <button type="button" class="mt-video__play" data-video-play aria-label="{{ t_play | escape }}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z" fill="currentColor"/></svg></button>
+                  <template>
+                    {%- if bs.video != blank -%}
+                      {{ bs.video | video_tag: controls: true, loop: bs.loop, playsinline: true, preload: 'metadata' }}
+                    {%- elsif bs.video_url.type == 'youtube' -%}
+                      <iframe src="https://www.youtube-nocookie.com/embed/{{ bs.video_url.id }}?autoplay=1&rel=0&playsinline=1{% if bs.loop %}&loop=1&playlist={{ bs.video_url.id }}{% endif %}" title="{{ t_play | escape }}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                    {%- else -%}
+                      <iframe src="https://player.vimeo.com/video/{{ bs.video_url.id }}?autoplay=1{% if bs.loop %}&loop=1{% endif %}" title="{{ t_play | escape }}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                    {%- endif -%}
+                  </template>
+                {%- endif -%}
+              </mt-video>
+
+            {%- when 'product' -%}
+              {%- liquid
+                assign p = bs.product
+                assign v = p.selected_or_first_available_variant
+              -%}
+              <mt-buy class="cc-product">
+                <a class="cc-media" data-ratio style="--ratio: {{ ratio }};" {% if p != blank %}href="{{ p.url }}"{% endif %}>
+                  {%- if p.featured_image != blank -%}
+                    {{ p.featured_image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '240, 360, 540, 720, 1000', sizes: sizes }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'product', index: forloop.index -%}
+                  {%- endif -%}
+                </a>
+                <div class="cc-product__info">
+                  {%- if bs.show_vendor and p.vendor != blank -%}<p class="cc-eyebrow">{{ p.vendor | escape }}</p>{%- endif -%}
+                  <a class="cc-product__title" {% if p != blank %}href="{{ p.url }}"{% endif %}>{{ p.title | default: t_product | escape }}</a>
+                  {%- if p != blank -%}
+                    <p class="cc-price" data-buy-price>{%- if v.compare_at_price > v.price -%}<s>{{ v.compare_at_price | money }}</s> {% endif -%}<span>{{ v.price | money }}</span></p>
+                  {%- endif -%}
+                </div>
+                {%- if p != blank -%}
+                  {%- if bs.show_picker and p.has_only_default_variant == false -%}
+                    <select class="cc-select" data-variant aria-label="{{ 'accessibility.select_variant' | t | escape }}">
+                      {%- for variant in p.variants -%}
+                        {%- capture v_price -%}{%- if variant.compare_at_price > variant.price -%}<s>{{ variant.compare_at_price | money }}</s> {% endif -%}<span>{{ variant.price | money }}</span>{%- endcapture -%}
+                        <option value="{{ variant.id }}" data-available="{{ variant.available }}" data-price="{{ v_price | escape }}"{% if variant.id == v.id %} selected{% endif %}>{{ variant.title | escape }}{% unless variant.available %} · {{ t_sold | escape }}{% endunless %}</option>
+                      {%- endfor -%}
+                    </select>
+                  {%- else -%}
+                    <input type="hidden" data-variant value="{{ v.id }}">
+                  {%- endif -%}
+                {%- endif -%}
+                {%- if bs.show_button -%}
+                  <button type="button" class="cc-btn cc-btn--full" data-theme-button="{{ bs.button_style }}" data-sl-button data-buy data-label="{{ t_add | escape }}" data-sold-out="{{ t_sold | escape }}"{% if p == blank or v.available == false %} disabled{% endif %}><span data-buy-label>{% if p != blank and v.available == false %}{{ t_sold }}{% else %}{{ t_add }}{% endif %}</span></button>
+                  <p class="cc-msg" data-buy-msg role="alert"></p>
+                {%- endif -%}
+              </mt-buy>
+
+            {%- when 'article' -%}
+              {%- assign a = bs.article -%}
+              <article class="cc-article">
+                {%- if bs.show_image -%}
+                  <a class="cc-media" data-ratio style="--ratio: {{ ratio }};" {% if a != blank %}href="{{ a.url }}"{% endif %} tabindex="-1" aria-hidden="true">
+                    {%- if a.image != blank -%}
+                      {{ a.image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '360, 540, 720, 1000', sizes: sizes, alt: '' }}
+                    {%- else -%}
+                      {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index -%}
+                    {%- endif -%}
+                  </a>
+                {%- endif -%}
+                {%- if bs.show_date and a != blank -%}<p class="cc-eyebrow">{{ a.published_at | time_tag: format: 'date' }}</p>{%- endif -%}
+                <h3 class="cc-article__title"><a {% if a != blank %}href="{{ a.url }}"{% endif %}>{% if a != blank %}{{ a.title | escape }}{% else %}{{ 'accessibility.blog_post_title' | t }}{% endif %}</a></h3>
+                {%- if bs.show_excerpt and a != blank -%}<p class="cc-article__excerpt">{{ a.excerpt_or_content | strip_html | truncatewords: 24 }}</p>{%- endif -%}
+                {%- if a != blank -%}<a class="cc-link" href="{{ a.url }}">{{ 'blog_post.read_more' | t }}</a>{%- endif -%}
+              </article>
+
+            {%- when 'image_card', 'video_card' -%}
+              {%- liquid
+                assign card_link = bs.link
+                assign card_img = bs.image
+                if block.type == 'video_card'
+                  assign card_img = bs.poster
+                  if card_img == blank and bs.video != blank
+                    assign card_img = bs.video.preview_image
+                  endif
+                endif
+              -%}
+              <div class="cc-card" data-text="{{ bs.text_color }}" data-pos="{{ bs.position | default: 'bottom' }}" data-align="{{ bs.alignment | default: 'left' }}" style="--ratio: {{ ratio }}; --overlay: {{ bs.overlay | divided_by: 100.0 }};">
+                <div class="cc-card__media">
+                  {%- if card_img != blank -%}
+                    {{ card_img | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1280, 1600', sizes: sizes, alt: '' }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index -%}
+                  {%- endif -%}
+                  {%- if block.type == 'video_card' and bs.video != blank -%}
+                    <mt-video class="cc-card__video" data-autoplay="true"><div data-video-frame></div><template>{{ bs.video | video_tag: muted: true, loop: true, playsinline: true, controls: false, preload: 'metadata' }}</template></mt-video>
+                  {%- endif -%}
+                </div>
+                {%- if card_link != blank -%}<a class="cc-card__cover" href="{{ card_link }}" tabindex="-1" aria-hidden="true"></a>{%- endif -%}
+                <div class="cc-card__body">
+                  {%- if bs.eyebrow != blank -%}<p class="cc-eyebrow">{{ bs.eyebrow | escape }}</p>{%- endif -%}
+                  {%- if bs.heading != blank -%}<h3 class="cc-card__heading heading-letter-spacing">{{ bs.heading }}</h3>{%- endif -%}
+                  {%- if bs.text != blank -%}<p class="cc-card__text">{{ bs.text | escape }}</p>{%- endif -%}
+                  {%- if bs.button_label != blank -%}<a class="cc-btn" data-theme-button="{{ bs.button_style }}" data-sl-button {% if card_link != blank %}href="{{ card_link }}"{% else %}role="link" aria-disabled="true"{% endif %}>{{ bs.button_label | escape }}</a>{%- endif -%}
+                </div>
+              </div>
+
+            {%- when 'lookbook' -%}
+              {%- liquid
+                assign any_spot = false
+                if bs.product_1 != blank or bs.product_2 != blank or bs.product_3 != blank
+                  assign any_spot = true
+                endif
+              -%}
+              <mt-spots class="mt-spots" style="--ratio: {{ ratio }};">
+                <div class="mt-spots__pic">
+                  {%- if bs.image != blank -%}
+                    {{ bs.image | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1280, 1600', sizes: sizes }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: 1 -%}
+                  {%- endif -%}
+                </div>
+                {%- for n in (1..3) -%}
+                  {%- liquid
+                    assign pk = 'product_' | append: n
+                    assign xk = 'x_' | append: n
+                    assign yk = 'y_' | append: n
+                    assign sp = bs[pk]
+                    assign sx = bs[xk]
+                    assign sy = bs[yk]
+                    assign show_spot = false
+                    if sp != blank
+                      assign show_spot = true
+                    elsif any_spot == false and n < 3
+                      assign show_spot = true
+                    endif
+                  -%}
+                  {%- if show_spot -%}
+                    <div class="mt-spots__item" style="--x: {{ sx }}%; --y: {{ sy }}%;"{% if sx < 28 %} data-side="right"{% elsif sx > 72 %} data-side="left"{% endif %}{% if sy > 60 %} data-up{% endif %}>
+                      <button type="button" class="mt-spots__dot" data-spot aria-expanded="false" aria-label="{{ sp.title | default: t_product | escape }}"></button>
+                      <a class="mt-spots__card" {% if sp != blank %}href="{{ sp.url }}"{% endif %}>
+                        <span class="mt-spots__thumb">
+                          {%- if sp.featured_image != blank -%}
+                            {{ sp.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                          {%- else -%}
+                            {%- render 'placeholder-image', type: 'product', index: n -%}
+                          {%- endif -%}
+                        </span>
+                        <span>
+                          <span class="mt-spots__name">{{ sp.title | default: t_product | escape }}</span>
+                          {%- if sp != blank -%}<span class="mt-spots__price">{{ sp.price | money }}</span>{%- endif -%}
+                        </span>
+                      </a>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </mt-spots>
+
+            {%- when 'bundle' -%}
+              {%- liquid
+                assign ids = ''
+                assign total = 0
+                assign picked = 0
+                for n in (1..4)
+                  assign pk = 'product_' | append: n
+                  assign bp = bs[pk]
+                  if bp != blank and bp.available
+                    assign bv = bp.selected_or_first_available_variant
+                    assign ids = ids | append: bv.id | append: ','
+                    assign total = total | plus: bv.price
+                    assign picked = picked | plus: 1
+                  endif
+                endfor
+              -%}
+              <mt-buy class="cc-bundle" data-items="{{ ids }}">
+                {%- if bs.heading != blank -%}<h3 class="cc-heading heading-letter-spacing" style="--fs: 22px;">{{ bs.heading }}</h3>{%- endif -%}
+                <ul class="cc-bundle__list">
+                  {%- for n in (1..4) -%}
+                    {%- liquid
+                      assign pk = 'product_' | append: n
+                      assign bp = bs[pk]
+                      assign show_row = false
+                      if bp != blank
+                        assign show_row = true
+                      elsif picked == 0 and n < 3
+                        assign show_row = true
+                      endif
+                    -%}
+                    {%- if show_row -%}
+                      <li class="cc-bundle__row">
+                        <a class="cc-bundle__thumb" {% if bp != blank %}href="{{ bp.url }}"{% endif %} tabindex="-1" aria-hidden="true">
+                          {%- if bp.featured_image != blank -%}
+                            {{ bp.featured_image | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}
+                          {%- else -%}
+                            {%- render 'placeholder-image', type: 'product', index: n -%}
+                          {%- endif -%}
+                        </a>
+                        <a class="cc-bundle__name" {% if bp != blank %}href="{{ bp.url }}"{% endif %}>{{ bp.title | default: t_product | escape }}</a>
+                        {%- if bp != blank -%}<span class="cc-bundle__price">{% if bp.available %}{{ bp.selected_or_first_available_variant.price | money }}{% else %}{{ t_sold }}{% endif %}</span>{%- endif -%}
+                      </li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+                {%- if bs.note != blank -%}<p class="cc-bundle__note">{{ bs.note | escape }}</p>{%- endif -%}
+                <button type="button" class="cc-btn cc-btn--full" data-theme-button="{{ bs.button_style }}" data-sl-button data-buy{% if picked == 0 %} disabled{% endif %}><span data-buy-label>{{ bs.button_label | default: t_add | escape }}</span>{% if bs.show_total and picked > 0 %}<span class="cc-bundle__total"> · {{ total | money }}</span>{% endif %}</button>
+                <p class="cc-msg" data-buy-msg role="alert"></p>
+              </mt-buy>
+
+            {%- when 'countdown' -%}
+              <div class="cc-text" data-align="{{ bs.alignment }}">
+                {%- if bs.heading != blank -%}<h3 class="cc-heading heading-letter-spacing" style="--fs: 24px;">{{ bs.heading }}</h3>{%- endif -%}
+                {%- if bs.text != blank -%}<p class="cc-rte">{{ bs.text | escape }}</p>{%- endif -%}
+                <mt-countdown class="mt-countdown" data-end="{{ bs.end | strip | replace: ' ', 'T' | escape }}" data-look="{{ bs.look }}" data-hide-ended="{{ bs.hide_ended }}" style="--cd-size: {{ bs.size }}px;" role="timer" aria-label="{{ 'accessibility.time_remaining' | t | escape }}">
+                  <div class="mt-countdown__grid" data-cd-grid>
+                    <div class="mt-countdown__cell"><span class="mt-countdown__num" data-cd="d">00</span><span class="mt-countdown__unit">{{ 'accessibility.days' | t }}</span></div>
+                    <div class="mt-countdown__cell"><span class="mt-countdown__num" data-cd="h">00</span><span class="mt-countdown__unit">{{ 'accessibility.hours' | t }}</span></div>
+                    <div class="mt-countdown__cell"><span class="mt-countdown__num" data-cd="m">00</span><span class="mt-countdown__unit">{{ 'accessibility.mins' | t }}</span></div>
+                    <div class="mt-countdown__cell"><span class="mt-countdown__num" data-cd="s">00</span><span class="mt-countdown__unit">{{ 'accessibility.secs' | t }}</span></div>
+                  </div>
+                  {%- if bs.ended_text != blank -%}<p class="mt-countdown__done" data-cd-done hidden>{{ bs.ended_text | escape }}</p>{%- endif -%}
+                </mt-countdown>
+                {%- if bs.button_label != blank -%}<a class="cc-btn" data-theme-button="{{ bs.button_style }}" data-sl-button {% if bs.button_link != blank %}href="{{ bs.button_link }}"{% else %}role="link" aria-disabled="true"{% endif %}>{{ bs.button_label | escape }}</a>{%- endif -%}
+              </div>
+
+            {%- when 'social' -%}
+              <div class="cc-text cc-social" data-align="{{ bs.alignment }}">
+                {%- if bs.heading != blank -%}<h3 class="cc-heading heading-letter-spacing" style="--fs: 22px;">{{ bs.heading }}</h3>{%- endif -%}
+                {%- if bs.text != blank -%}<p class="cc-rte">{{ bs.text | escape }}</p>{%- endif -%}
+                {%- render 'social-icons' -%}
+              </div>
+
+            {%- when 'newsletter' -%}
+              {%- assign nl_id = 'cc-nl-' | append: block.id -%}
+              <div class="cc-text cc-nl" data-align="{{ bs.alignment }}">
+                {%- if bs.heading != blank -%}<h3 class="cc-heading heading-letter-spacing" style="--fs: 24px;">{{ bs.heading }}</h3>{%- endif -%}
+                {%- if bs.text != blank -%}<div class="cc-rte rich__text-m0">{{ bs.text }}</div>{%- endif -%}
+                {%- form 'customer', id: nl_id, class: 'cc-nl__form' -%}
+                  <input type="hidden" name="contact[tags]" value="newsletter">
+                  <div class="cc-nl__row">
+                    <input class="cc-nl__input" type="email" name="contact[email]" value="{{ form.email }}" required autocomplete="email" autocapitalize="off" placeholder="{{ 'newsletter.label' | t | escape }}" aria-label="{{ 'newsletter.label' | t | escape }}">
+                    <button type="submit" class="cc-btn" data-theme-button="{{ bs.button_style }}" data-sl-button>{% if bs.button_label != blank %}{{ bs.button_label | escape }}{% else %}{{ 'newsletter.button_label' | t }}{% endif %}</button>
+                  </div>
+                  {%- if form.posted_successfully? -%}
+                    <p class="cc-nl__note" role="status">{{ 'newsletter.success' | t }}</p>
+                  {%- elsif form.errors -%}
+                    <p class="cc-nl__note cc-nl__note--error" role="alert">{{ 'newsletter.error' | t }}</p>
+                  {%- endif -%}
+                {%- endform -%}
+              </div>
+
+            {%- when 'html' -%}
+              {%- if bs.html != blank -%}<div class="cc-raw">{{ bs.html }}</div>{%- elsif request.design_mode -%}<p class="cc-empty">{{ 'accessibility.add_supporting_copy' | t }}</p>{%- endif -%}
+
+            {%- when 'liquid' -%}
+              {%- if bs.liquid != blank -%}<div class="cc-raw">{{ bs.liquid }}</div>{%- elsif request.design_mode -%}<p class="cc-empty">{{ 'accessibility.add_supporting_copy' | t }}</p>{%- endif -%}
+
+            {%- when 'image_text' -%}
+              <div class="cc-split" data-image="{{ bs.image_position }}">
+                <div class="cc-media" data-ratio style="--ratio: {{ ratio }};">
+                  {%- if bs.image != blank -%}
+                    {{ bs.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1400', sizes: sizes }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index -%}
+                  {%- endif -%}
+                </div>
+                <div class="cc-text">
+                  {%- if bs.eyebrow != blank -%}<p class="cc-eyebrow">{{ bs.eyebrow | escape }}</p>{%- endif -%}
+                  {%- if bs.heading != blank -%}<h3 class="cc-heading heading-letter-spacing" style="--fs: 28px;">{{ bs.heading }}</h3>{%- endif -%}
+                  {%- if bs.text != blank -%}<div class="cc-rte rich__text-m0">{{ bs.text }}</div>{%- endif -%}
+                  {%- if bs.button_label != blank -%}<a class="cc-btn" data-theme-button="{{ bs.button_style }}" data-sl-button {% if bs.button_link != blank %}href="{{ bs.button_link }}"{% else %}role="link" aria-disabled="true"{% endif %}>{{ bs.button_label | escape }}</a>{%- endif -%}
+                </div>
+              </div>
+
+            {%- when 'text_card' -%}
+              <div class="cc-tcard{% if bs.card %} cc-tcard--card{% endif %}" data-align="{{ bs.alignment }}">
+                <div class="cc-media" data-ratio style="--ratio: {{ ratio }};">
+                  {%- if bs.image != blank -%}
+                    {{ bs.image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '360, 540, 720, 1000', sizes: sizes }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index -%}
+                  {%- endif -%}
+                </div>
+                <div class="cc-tcard__body cc-text" data-align="{{ bs.alignment }}">
+                  {%- if bs.heading != blank -%}<h3 class="cc-heading heading-letter-spacing" style="--fs: 20px;">{{ bs.heading }}</h3>{%- endif -%}
+                  {%- if bs.text != blank -%}<div class="cc-rte rich__text-m0">{{ bs.text }}</div>{%- endif -%}
+                  {%- if bs.button_label != blank -%}<a class="cc-link" {% if bs.button_link != blank %}href="{{ bs.button_link }}"{% endif %}>{{ bs.button_label | escape }}</a>{%- endif -%}
+                </div>
+              </div>
+
+            {%- when 'products' -%}
+              {%- liquid
+                assign plist = bs.product_list
+                if plist == blank and bs.collection != blank
+                  assign plist = bs.collection.products
+                endif
+                assign pcount = 0
+                if plist != blank
+                  assign pcount = plist.size
+                endif
+              -%}
+              <div class="cc-picks" data-look="{{ bs.look }}" style="--cols: {{ bs.columns }};">
+                {%- if bs.heading != blank -%}<h3 class="cc-heading heading-letter-spacing" style="--fs: 22px;">{{ bs.heading }}</h3>{%- endif -%}
+                <ul class="cc-picks__list">
+                  {%- if pcount > 0 -%}
+                    {%- for pp in plist limit: bs.limit -%}
+                      <li class="cc-pick">
+                        <a class="cc-media" data-ratio style="--ratio: {{ ratio }};" href="{{ pp.url }}" tabindex="-1" aria-hidden="true">
+                          {%- if pp.featured_image != blank -%}
+                            {{ pp.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '160, 240, 360, 600', sizes: '(min-width: 768px) 20vw, 45vw', alt: '' }}
+                          {%- else -%}
+                            {%- render 'placeholder-image', type: 'product', index: forloop.index -%}
+                          {%- endif -%}
+                        </a>
+                        <div class="cc-pick__info">
+                          <a class="cc-product__title" href="{{ pp.url }}">{{ pp.title | escape }}</a>
+                          <p class="cc-price">{%- if pp.compare_at_price > pp.price -%}<s>{{ pp.compare_at_price | money }}</s> {% endif -%}<span>{{ pp.price | money }}</span></p>
+                        </div>
+                      </li>
+                    {%- endfor -%}
+                  {%- else -%}
+                    {%- for i in (1..bs.limit) -%}
+                      <li class="cc-pick">
+                        <div class="cc-media" data-ratio style="--ratio: {{ ratio }};">{%- render 'placeholder-image', type: 'product', index: i -%}</div>
+                        <div class="cc-pick__info"><span class="cc-product__title">{{ t_product }}</span></div>
+                      </li>
+                    {%- endfor -%}
+                  {%- endif -%}
+                </ul>
+              </div>
+
+            {%- when 'before_after' -%}
+              {%- liquid
+                assign t_before = bs.before_label
+                if t_before == blank
+                  assign t_before = 'accessibility.before' | t
+                endif
+                assign t_after = bs.after_label
+                if t_after == blank
+                  assign t_after = 'accessibility.after' | t
+                endif
+              -%}
+              <mt-compare class="mt-compare" style="--ratio: {{ ratio }}; --pos: {{ bs.start }}%;">
+                <div class="mt-compare__img mt-compare__img--before">
+                  {%- if bs.before != blank -%}
+                    {{ bs.before | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1280, 1600', sizes: sizes }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: 1 -%}
+                  {%- endif -%}
+                </div>
+                <div class="mt-compare__img mt-compare__img--after">
+                  {%- if bs.after != blank -%}
+                    {{ bs.after | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1280, 1600', sizes: sizes }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: 2 -%}
+                  {%- endif -%}
+                </div>
+                {%- if bs.show_labels -%}
+                  <span class="mt-compare__tag mt-compare__tag--before">{{ t_before | escape }}</span>
+                  <span class="mt-compare__tag mt-compare__tag--after">{{ t_after | escape }}</span>
+                {%- endif -%}
+                <span class="mt-compare__line" aria-hidden="true"><span class="mt-compare__knob"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M6.5 5 3 9l3.5 4M11.5 5 15 9l-3.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+                <input type="range" min="0" max="100" step="1" value="{{ bs.start }}" aria-label="{{ 'accessibility.drag_to_reveal' | t | escape }}">
+              </mt-compare>
+
+            {%- when 'icon_box' -%}
+              {%- capture box_inner -%}
+                {%- if bs.icon_image != blank -%}
+                  <span class="cc-icon" style="--size: {{ bs.icon_size }}px;">{{ bs.icon_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}</span>
+                {%- elsif bs.icon != 'none' -%}
+                  <span class="cc-icon" style="--size: {{ bs.icon_size }}px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      {%- case bs.icon -%}
+                        {%- when 'truck' -%}<path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3v3.5h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>
+                        {%- when 'return' -%}<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>
+                        {%- when 'shield' -%}<path d="M12 3 4.5 6v5.5c0 4.6 3 7.8 7.5 9.5 4.5-1.7 7.5-4.9 7.5-9.500V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>
+                        {%- when 'leaf' -%}<path d="M5 19c0-8 5-13 15-14 0 9-4 15-11 15-2 0-4-.5-4-1z"/><path d="M5 19c2-4 5-7 9-9"/>
+                        {%- when 'heart' -%}<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>
+                        {%- when 'star' -%}<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.800L12 16.900l-5.2 2.7 1-5.800L3.5 9.700l5.9-.8z"/>
+                        {%- when 'gift' -%}<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/><path d="M12 7c-1.5-3-5-3.5-5-1.500S9 7 12 7zm0 0c1.5-3 5-3.5 5-1.500S15 7 12 7z"/>
+                        {%- when 'clock' -%}<circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/>
+                        {%- when 'chat' -%}<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.500h8M8 12.500h5"/>
+                        {%- when 'lock' -%}<rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.5"/>
+                      {%- endcase -%}
+                    </svg>
+                  </span>
+                {%- endif -%}
+                <span class="cc-box__text">
+                  {%- if bs.heading != blank -%}<span class="cc-box__title">{{ bs.heading }}</span>{%- endif -%}
+                  {%- if bs.text != blank -%}<span class="cc-rte rich__text-m0">{{ bs.text }}</span>{%- endif -%}
+                </span>
+              {%- endcapture -%}
+              {%- if bs.link != blank -%}
+                <a class="cc-box{% if bs.card %} cc-box--card{% endif %}" href="{{ bs.link }}" data-layout="{{ bs.layout }}" data-align="{{ bs.alignment }}">{{ box_inner }}</a>
+              {%- else -%}
+                <div class="cc-box{% if bs.card %} cc-box--card{% endif %}" data-layout="{{ bs.layout }}" data-align="{{ bs.alignment }}">{{ box_inner }}</div>
+              {%- endif -%}
+
+          {%- endcase -%}
+        </div>
+      {%- else -%}
+        {%- if request.design_mode -%}<p class="cc-empty" style="grid-column: 1 / -1;">{{ 'accessibility.add_block_hint' | t }}</p>{%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.custom-content.name",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 24,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "vertical_alignment",
+      "label": "Align columns",
+      "default": "start",
+      "options": [
+        {
+          "value": "start",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "end",
+          "label": "Bottom"
+        },
+        {
+          "value": "stretch",
+          "label": "Same height"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "label": "Gap on desktop",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Gap on mobile",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "radius",
+      "label": "Corners",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "From the theme"
+        },
+        {
+          "value": "0",
+          "label": "Square"
+        },
+        {
+          "value": "8",
+          "label": "Slightly rounded"
+        },
+        {
+          "value": "20",
+          "label": "Rounded"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Say something worth reading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Use this column for a story, an announcement or a few details shoppers ask about.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+        {
+          "type": "range",
+          "id": "heading_size",
+          "label": "Heading size",
+          "min": 16,
+          "max": 56,
+          "step": 1,
+          "unit": "px",
+          "default": 28
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "primary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "adapt",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "As uploaded"
+            },
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video file"
+        },
+        {
+          "type": "video_url",
+          "id": "video_url",
+          "label": "Or a YouTube / Vimeo link",
+          "accept": [
+            "youtube",
+            "vimeo"
+          ],
+          "info": "Used when no video file is chosen."
+        },
+        {
+          "type": "image_picker",
+          "id": "poster",
+          "label": "Cover picture",
+          "info": "Needed for YouTube and Vimeo links."
+        },
+        {
+          "type": "checkbox",
+          "id": "autoplay",
+          "label": "Play muted when scrolled to (video file)",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "loop",
+          "label": "Loop",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "16/9",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_vendor",
+          "label": "Show vendor",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "show_picker",
+          "label": "Show variant picker",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_button",
+          "label": "Show add to cart",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "1/1",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "primary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "33",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "article",
+      "name": "Article",
+      "settings": [
+        {
+          "type": "article",
+          "id": "article",
+          "label": "Blog post"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_image",
+          "label": "Show picture",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "label": "Show date",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_excerpt",
+          "label": "Show excerpt",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "4/3",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "33",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image_card",
+      "name": "Image card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "New this season"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Shop now"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "position",
+          "label": "Content position",
+          "default": "bottom",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "center",
+              "label": "Middle"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "4/5",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text colour",
+          "default": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "dark",
+              "label": "Dark"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "overlay",
+          "label": "Picture overlay",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "default": 25
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "secondary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "video_card",
+      "name": "Video card",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video file",
+          "info": "Plays muted in a loop behind the text."
+        },
+        {
+          "type": "image_picker",
+          "id": "poster",
+          "label": "Cover picture"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "See it in motion"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "4/5",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text colour",
+          "default": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "dark",
+              "label": "Dark"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "overlay",
+          "label": "Picture overlay",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "default": 25
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "secondary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "lookbook",
+      "name": "Lookbook item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture"
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "4/5",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Product 1"
+        },
+        {
+          "type": "range",
+          "id": "x_1",
+          "label": "Dot 1: from the left",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 35
+        },
+        {
+          "type": "range",
+          "id": "y_1",
+          "label": "Dot 1: from the top",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 30
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Product 2"
+        },
+        {
+          "type": "range",
+          "id": "x_2",
+          "label": "Dot 2: from the left",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 60
+        },
+        {
+          "type": "range",
+          "id": "y_2",
+          "label": "Dot 2: from the top",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 55
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Product 3"
+        },
+        {
+          "type": "range",
+          "id": "x_3",
+          "label": "Dot 3: from the left",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 45
+        },
+        {
+          "type": "range",
+          "id": "y_3",
+          "label": "Dot 3: from the top",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 80
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "bundle",
+      "name": "Product bundle",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Better together"
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Note",
+          "info": "Display only: create the discount in Discounts."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Add the set to cart"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Product 1"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Product 2"
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Product 3"
+        },
+        {
+          "type": "product",
+          "id": "product_4",
+          "label": "Product 4"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_total",
+          "label": "Show the total",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "primary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "countdown",
+      "name": "Countdown timer",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "The sale ends in"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "end",
+          "label": "Ends at",
+          "default": "2027-12-31 23:59"
+        },
+        {
+          "type": "text",
+          "id": "ended_text",
+          "label": "Message when it has ended",
+          "default": "This offer has ended."
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_ended",
+          "label": "Hide the timer when it has ended",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "look",
+          "label": "Style",
+          "default": "boxes",
+          "options": [
+            {
+              "value": "boxes",
+              "label": "Filled boxes"
+            },
+            {
+              "value": "outline",
+              "label": "Outlined boxes"
+            },
+            {
+              "value": "plain",
+              "label": "Numbers only"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "size",
+          "label": "Size",
+          "min": 44,
+          "max": 110,
+          "step": 2,
+          "unit": "px",
+          "default": 64
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "primary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "social",
+      "name": "Social profiles",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Follow along"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "33",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter form",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Be first to know"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>New arrivals and private offers, a few times a month.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "info": "Empty: the theme's translated label."
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "primary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "html",
+      "name": "Custom HTML",
+      "settings": [
+        {
+          "type": "html",
+          "id": "html",
+          "label": "HTML"
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "100",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "liquid",
+          "label": "Liquid",
+          "info": "For app snippets and other Liquid code."
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "100",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image_text",
+      "name": "Image with text",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Made with care"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Pair a picture with a few lines about what makes this special.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Picture position",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            },
+            {
+              "value": "top",
+              "label": "Above the text"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "1/1",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "primary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "100",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text_card",
+      "name": "Text card with image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "A thoughtful detail"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Describe a feature, a material or a promise in a sentence or two.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Link label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "card",
+          "label": "Card background",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "4/3",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "33",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "products",
+      "name": "Handpicked products",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "You may also like"
+        },
+        {
+          "type": "product_list",
+          "id": "product_list",
+          "label": "Products",
+          "limit": 8
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Or a collection",
+          "info": "Used when no products are picked."
+        },
+        {
+          "type": "range",
+          "id": "limit",
+          "label": "Products to show",
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "type": "range",
+          "id": "columns",
+          "label": "Per row on desktop",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 2
+        },
+        {
+          "type": "select",
+          "id": "look",
+          "label": "Style",
+          "default": "cards",
+          "options": [
+            {
+              "value": "cards",
+              "label": "Cards"
+            },
+            {
+              "value": "list",
+              "label": "Compact list"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "1/1",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "before_after",
+      "name": "Before / after slider",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "before",
+          "label": "Before picture"
+        },
+        {
+          "type": "image_picker",
+          "id": "after",
+          "label": "After picture"
+        },
+        {
+          "type": "text",
+          "id": "before_label",
+          "label": "Before label",
+          "info": "Empty: the theme's translated label."
+        },
+        {
+          "type": "text",
+          "id": "after_label",
+          "label": "After label"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_labels",
+          "label": "Show labels",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "start",
+          "label": "Divider starts at",
+          "min": 10,
+          "max": 90,
+          "step": 5,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Picture shape",
+          "default": "4/3",
+          "options": [
+            {
+              "value": "1/1",
+              "label": "Square"
+            },
+            {
+              "value": "4/5",
+              "label": "Portrait 4:5"
+            },
+            {
+              "value": "3/4",
+              "label": "Portrait 3:4"
+            },
+            {
+              "value": "4/3",
+              "label": "Landscape 4:3"
+            },
+            {
+              "value": "16/9",
+              "label": "Wide 16:9"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "50",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "icon_box",
+      "name": "Icon box",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "truck",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "truck",
+              "label": "Delivery"
+            },
+            {
+              "value": "return",
+              "label": "Returns"
+            },
+            {
+              "value": "shield",
+              "label": "Guarantee"
+            },
+            {
+              "value": "leaf",
+              "label": "Natural"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "chat",
+              "label": "Support"
+            },
+            {
+              "value": "lock",
+              "label": "Secure"
+            }
+          ]
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Or your own icon"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Free delivery"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>On every order over a set amount.</p>"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "range",
+          "id": "icon_size",
+          "label": "Icon size",
+          "min": 20,
+          "max": 72,
+          "step": 2,
+          "unit": "px",
+          "default": 36
+        },
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "Layout",
+          "default": "stack",
+          "options": [
+            {
+              "value": "stack",
+              "label": "Icon above"
+            },
+            {
+              "value": "side",
+              "label": "Icon beside"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "card",
+          "label": "Card background",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Column width"
+        },
+        {
+          "type": "select",
+          "id": "width_desktop",
+          "label": "Width on desktop",
+          "default": "33",
+          "options": [
+            {
+              "value": "25",
+              "label": "25%"
+            },
+            {
+              "value": "33",
+              "label": "33%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "66",
+              "label": "66%"
+            },
+            {
+              "value": "75",
+              "label": "75%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "width_mobile",
+          "label": "Width on mobile",
+          "default": "100",
+          "options": [
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "100",
+              "label": "100%"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.custom-content.presets.p1",
+      "category": "20 · Layout & custom code",
+      "blocks": [
+        {
+          "type": "image"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "icon_box"
+        },
+        {
+          "type": "icon_box",
+          "settings": {
+            "icon": "return",
+            "heading": "Easy returns",
+            "text": "<p>Changed your mind? Send it back within 30 days.</p>"
+          }
+        },
+        {
+          "type": "icon_box",
+          "settings": {
+            "icon": "chat",
+            "heading": "Here to help",
+            "text": "<p>Real people answer, every day of the week.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,836 @@
+{%- comment -%}
+  Materia Themes. Countdown bar, Flash sale look by default (sections/countdown-bar-seasonal has every design too) (seasonal and bold looks plus the colour scheme). Text left blank uses the chosen design's sample text.
+  Markup: snippets/countdown-bar. Styles: assets/section-countdown-bar.css. Timer: assets/countdown-bar.js.
+{%- endcomment -%}
+{% render 'countdown-bar', section: section %}
+
+{% schema %}
+{
+  "name": "Flash sale",
+  "tag": "section",
+  "class": "section-countdown-bar",
+  "enabled_on": {
+    "groups": [
+      "header"
+    ],
+    "templates": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "select",
+      "id": "design",
+      "label": "Design",
+      "options": [
+        {
+          "value": "holiday",
+          "label": "Holiday red"
+        },
+        {
+          "value": "flash",
+          "label": "Flash sale coral"
+        },
+        {
+          "value": "fall",
+          "label": "Autumn amber"
+        },
+        {
+          "value": "last_chance",
+          "label": "Last chance gold"
+        },
+        {
+          "value": "halloween",
+          "label": "Spooky night"
+        },
+        {
+          "value": "new_collection",
+          "label": "New collection gradient"
+        },
+        {
+          "value": "gift",
+          "label": "Gift blush"
+        },
+        {
+          "value": "cyber",
+          "label": "Cyber navy"
+        },
+        {
+          "value": "limited",
+          "label": "Limited stock"
+        },
+        {
+          "value": "spring",
+          "label": "Spring sky"
+        },
+        {
+          "value": "winter",
+          "label": "Winter frost"
+        },
+        {
+          "value": "valentine",
+          "label": "Valentine rose"
+        },
+        {
+          "value": "summer",
+          "label": "Summer sun"
+        },
+        {
+          "value": "black_yellow",
+          "label": "Bold · Black & yellow"
+        },
+        {
+          "value": "pink_pattern",
+          "label": "Bold · Pink pattern"
+        },
+        {
+          "value": "blue_geo",
+          "label": "Bold · Blue geometric"
+        },
+        {
+          "value": "purple_swirl",
+          "label": "Bold · Purple swirl"
+        },
+        {
+          "value": "sage",
+          "label": "Bold · Sage with images"
+        },
+        {
+          "value": "orange_member",
+          "label": "Bold · Orange members"
+        },
+        {
+          "value": "minimal_white",
+          "label": "Bold · Minimal white"
+        },
+        {
+          "value": "lime_black",
+          "label": "Bold · Lime & black"
+        },
+        {
+          "value": "neon_dark",
+          "label": "Bold · Neon dark"
+        },
+        {
+          "value": "sunset",
+          "label": "Bold · Sunset gradient"
+        },
+        {
+          "value": "mono_grid",
+          "label": "Bold · Mono grid"
+        },
+        {
+          "value": "retro",
+          "label": "Bold · Retro cream"
+        },
+        {
+          "value": "electric",
+          "label": "Bold · Electric teal"
+        },
+        {
+          "value": "theme",
+          "label": "Color scheme"
+        }
+      ],
+      "default": "flash"
+    },
+    {
+      "type": "select",
+      "id": "style_source",
+      "label": "Style",
+      "options": [
+        {
+          "value": "design",
+          "label": "Design colors and fonts"
+        },
+        {
+          "value": "theme",
+          "label": "Theme settings"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "design"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default",
+      "visible_if": "{{ section.settings.design == 'theme' or section.settings.style_source == 'theme' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pattern",
+      "label": "Show pattern and artwork",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Background image"
+    },
+    {
+      "type": "range",
+      "id": "bg_overlay",
+      "label": "Image overlay",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 30,
+      "visible_if": "{{ section.settings.bg_image != blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_left",
+      "label": "Image left"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_right",
+      "label": "Image right"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subtext",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Heading case",
+      "options": [
+        {
+          "value": "design",
+          "label": "Design"
+        },
+        {
+          "value": "none",
+          "label": "As typed"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        }
+      ],
+      "default": "design",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 12,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on phone",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "sub_size",
+      "label": "Subheading size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "sub_size_mobile",
+      "label": "Subheading size on phone",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_font",
+      "label": "Custom heading font",
+      "default": false,
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.custom_font }}"
+    },
+    {
+      "type": "header",
+      "content": "Countdown"
+    },
+    {
+      "type": "select",
+      "id": "timer_mode",
+      "label": "Count down to",
+      "options": [
+        {
+          "value": "date",
+          "label": "End date"
+        },
+        {
+          "value": "daily",
+          "label": "End time, every day"
+        }
+      ],
+      "default": "date"
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "End date",
+      "info": "YYYY-MM-DD",
+      "default": "2030-11-21",
+      "visible_if": "{{ section.settings.timer_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "end_time",
+      "label": "End time",
+      "info": "24-hour, HH:MM",
+      "default": "00:00"
+    },
+    {
+      "type": "select",
+      "id": "timezone",
+      "label": "Time zone",
+      "options": [
+        {
+          "value": "store",
+          "label": "Store"
+        },
+        {
+          "value": "visitor",
+          "label": "Visitor"
+        }
+      ],
+      "default": "store"
+    },
+    {
+      "type": "select",
+      "id": "on_expire",
+      "label": "When it ends",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide the bar"
+        },
+        {
+          "value": "message",
+          "label": "Show a message"
+        },
+        {
+          "value": "zero",
+          "label": "Keep at zero"
+        },
+        {
+          "value": "restart_daily",
+          "label": "Count to end time daily"
+        }
+      ],
+      "default": "hide",
+      "visible_if": "{{ section.settings.timer_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "expired_text",
+      "label": "Message",
+      "default": "This offer has ended",
+      "visible_if": "{{ section.settings.on_expire == 'message' }}"
+    },
+    {
+      "type": "select",
+      "id": "digit_style",
+      "label": "Digit style",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Design"
+        },
+        {
+          "value": "boxes",
+          "label": "Boxes"
+        },
+        {
+          "value": "flip",
+          "label": "Flip cards"
+        },
+        {
+          "value": "plain",
+          "label": "Plain"
+        },
+        {
+          "value": "circles",
+          "label": "Circles"
+        },
+        {
+          "value": "pills",
+          "label": "Pills with labels"
+        },
+        {
+          "value": "inline",
+          "label": "Inline"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "range",
+      "id": "digit_size",
+      "label": "Digit size",
+      "min": 12,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "digit_size_mobile",
+      "label": "Digit size on phone",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "checkbox",
+      "id": "show_days",
+      "label": "Show days",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_seconds",
+      "label": "Show seconds",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_labels",
+      "label": "Show labels",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_separators",
+      "label": "Show separators",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "label_days",
+      "label": "Days label",
+      "default": "Days"
+    },
+    {
+      "type": "text",
+      "id": "label_hours",
+      "label": "Hours label",
+      "default": "Hours"
+    },
+    {
+      "type": "text",
+      "id": "label_minutes",
+      "label": "Minutes label",
+      "default": "Min"
+    },
+    {
+      "type": "text",
+      "id": "label_seconds",
+      "label": "Seconds label",
+      "default": "Sec"
+    },
+    {
+      "type": "header",
+      "content": "Button or code"
+    },
+    {
+      "type": "select",
+      "id": "action",
+      "label": "Show",
+      "options": [
+        {
+          "value": "design",
+          "label": "Design default"
+        },
+        {
+          "value": "none",
+          "label": "Nothing"
+        },
+        {
+          "value": "button",
+          "label": "Button"
+        },
+        {
+          "value": "code",
+          "label": "Discount code"
+        }
+      ],
+      "default": "design"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "visible_if": "{{ section.settings.action == 'button' }}"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "visible_if": "{{ section.settings.action == 'button' }}"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "options": [
+        {
+          "value": "design",
+          "label": "Design"
+        },
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        },
+        {
+          "value": "link",
+          "label": "Underlined text"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "design",
+      "visible_if": "{{ section.settings.action == 'button' }}"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg",
+      "label": "Button background",
+      "default": "#111111",
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.action == 'button' and section.settings.button_style == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "btn_text",
+      "label": "Button text",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.action == 'button' and section.settings.button_style == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "btn_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 6,
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.action == 'button' and section.settings.button_style == 'custom' }}"
+    },
+    {
+      "type": "text",
+      "id": "code",
+      "label": "Discount code",
+      "visible_if": "{{ section.settings.action == 'code' }}"
+    },
+    {
+      "type": "text",
+      "id": "copy_label",
+      "label": "Copy label",
+      "default": "Copy",
+      "visible_if": "{{ section.settings.action == 'code' }}"
+    },
+    {
+      "type": "text",
+      "id": "copied_label",
+      "label": "Copied message",
+      "default": "Copied",
+      "visible_if": "{{ section.settings.action == 'code' }}"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "info": "Empty uses the design's colors",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "color_background",
+      "id": "bg_gradient",
+      "label": "Background gradient",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "digit_bg",
+      "label": "Digit background",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "digit_text",
+      "label": "Digits",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Labels",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "code_bg",
+      "label": "Code background",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "code_text",
+      "label": "Code text",
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "container",
+          "label": "Page width"
+        }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "spread",
+          "label": "Spread"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Phone layout",
+      "options": [
+        {
+          "value": "compact",
+          "label": "Compact"
+        },
+        {
+          "value": "stack",
+          "label": "Stacked"
+        },
+        {
+          "value": "row",
+          "label": "One row"
+        },
+        {
+          "value": "text",
+          "label": "Text and timer"
+        },
+        {
+          "value": "hide",
+          "label": "Hidden"
+        }
+      ],
+      "default": "compact"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Spacing between items",
+      "min": 4,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding on phone",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding on phone",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Top margin",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Bottom margin",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "show_on",
+      "label": "Show on",
+      "options": [
+        {
+          "value": "all",
+          "label": "All devices"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop only"
+        },
+        {
+          "value": "mobile",
+          "label": "Phone only"
+        }
+      ],
+      "default": "all"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_close",
+      "label": "Show close button",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "remember_days",
+      "label": "Keep closed for",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "d",
+      "default": 1,
+      "info": "0 = until the browser closes",
+      "visible_if": "{{ section.settings.show_close }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Flash sale",
+      "category": "02 · Announcement bars & header",
+      "settings": {
+        "design": "flash"
+      }
+    }
+  ]
+}
+{% endschema %}

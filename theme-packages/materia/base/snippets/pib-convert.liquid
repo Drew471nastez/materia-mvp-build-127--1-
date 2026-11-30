@@ -1,0 +1,78 @@
+{%- doc -%}
+  Materia Themes. The How to use block (usage_steps) for Product information and Featured product.
+  Comparison table, As seen in and Key ingredients are drawn by snippets/pib-pro.
+  All text comes from the block's settings, so Translate & Adapt lists it. Styles: assets/pib-convert.css.
+
+  @param {block} block - The block being rendered
+  @param {string} kind - usage_steps
+
+  @example
+  {% render 'pib-convert', block: block, kind: 'usage_steps' %}
+{%- enddoc -%}
+{%- liquid
+  assign s = block.settings
+  assign pc_style = s.style | default: 'soft'
+  assign pc_id = 'PibConvert-' | append: block.id
+  assign pc_pt = s.padding_top | default: 6
+  assign pc_pb = s.padding_bottom | default: 6
+  capture pc_vars
+    echo '--pc-pt:' | append: pc_pt | append: 'px;'
+    echo '--pc-pb:' | append: pc_pb | append: 'px;'
+    if s.color_source == 'custom'
+      if s.accent_color != blank
+        echo '--pc-accent:' | append: s.accent_color | append: ';'
+      endif
+      if s.bg_color != blank
+        echo '--pc-bg:' | append: s.bg_color | append: ';'
+      endif
+      if s.text_color != blank
+        echo '--pc-text:' | append: s.text_color | append: ';'
+      endif
+    endif
+  endcapture
+-%}
+{{ 'pib-convert.css' | asset_url | stylesheet_tag }}
+{%- case kind -%}
+
+{%- when 'usage_steps' -%}
+  {%- liquid
+    assign steps = 0
+    for i in (1..4)
+      assign k = 'step_' | append: i | append: '_title'
+      if s[k] != blank
+        assign steps = steps | plus: 1
+      endif
+    endfor
+  -%}
+  {%- if steps > 0 -%}
+  <div id="{{ pc_id }}" class="pc pc-steps pc--{{ pc_style }} pc-steps--{{ s.layout | default: 'timeline' }}" style="{{ pc_vars }} --pc-cols: {{ steps }};" {{ block.shopify_attributes }}>
+    {%- if s.heading != blank -%}<p class="pc__heading">{{ s.heading }}</p>{%- endif -%}
+    <ol class="pc-steps__list" role="list">
+      {%- for i in (1..4) -%}
+        {%- liquid
+          assign kt = 'step_' | append: i | append: '_title'
+          assign kx = 'step_' | append: i | append: '_text'
+          assign ki = 'step_' | append: i | append: '_icon'
+        -%}
+        {%- if s[kt] != blank -%}
+        <li class="pc-steps__item">
+          <span class="pc-steps__badge" aria-hidden="true">
+            {%- assign icon = s[ki] | default: 'number' -%}
+            {%- if icon == 'number' -%}
+              <span class="pc-steps__num">{{ forloop.index }}</span>
+            {%- else -%}
+              {%- render 'pib-convert-icon', name: icon -%}
+            {%- endif -%}
+          </span>
+          <span class="pc-steps__body">
+            <span class="pc-steps__title">{{ s[kt] | escape }}</span>
+            {%- if s[kx] != blank -%}<span class="pc-steps__text">{{ s[kx] | escape }}</span>{%- endif -%}
+          </span>
+        </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ol>
+  </div>
+  {%- endif -%}
+
+{%- endcase -%}

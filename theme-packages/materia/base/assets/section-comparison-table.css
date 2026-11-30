@@ -1,0 +1,77 @@
+/* comparison-table: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-comparison-table (the section wrapper class) inside :is(..., #sx-comparison-table) to keep id-level specificity. */
+:is(.sx-comparison-table, #sx-comparison-table) { isolation: isolate; position: relative; background-color: var(--fbct-wrap-bg); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct { --fbct-wrap-bg: var(--fb-section_bg, transparent); background: var(--fb-background_gradient, var(--fb-background_color, var(--fb-section_bg, var(--color-background)))); color: var(--color-text); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct *, :is(.sx-comparison-table, #sx-comparison-table) .fbct *::before, :is(.sx-comparison-table, #sx-comparison-table) .fbct *::after { box-sizing: border-box; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__inner { margin: 0 auto; padding: calc(var(--fb-padding_top) * .75) var(--fb-padding_horizontal_mobile) calc(var(--fb-padding_bottom) * .75); max-width: var(--fb-content_width); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct[data-full_width='true'] .fbct__inner { max-width: none; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__head { text-align: var(--fbct-align, center); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct[data-heading_align='left'] { --fbct-align: left; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct[data-heading_align='right'] { --fbct-align: right; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__title { margin: 0; display: block; color: var(--fb-color, var(--fb-heading_color, var(--color-heading))); font-family: var(--fb-heading_font, var(--heading-font)); font-weight: var(--fb-heading_font_weight, var(--heading-weight, 700)); font-size: calc(var(--fb-heading_size) * .85); line-height: var(--fb-heading_height); text-transform: none; text-align: var(--fbct-align, center); overflow-wrap: anywhere; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__title[data-fb-block] { font-weight: var(--fb-weight, var(--heading-weight, 700)); font-size: var(--fb-size_mobile); line-height: var(--fb-line_height); text-align: var(--fbct-own-align, var(--fbct-align, center)); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__title[data-alignment='left'] { --fbct-own-align: left; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__title[data-alignment='center'] { --fbct-own-align: center; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__title[data-alignment='right'] { --fbct-own-align: right; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__sub { display: block; margin: 10px 0 0; line-height: 1.4; color: var(--fb-color, var(--color-text)); font-size: var(--fb-subheading_font_size_mobile); padding-inline: var(--fb-subheading_padding_horizontal_mobile); white-space: pre-line; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__sub[data-fb-block] { font-size: var(--fb-size_mobile); padding-inline: var(--fb-padding_x_mobile); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__scroll { position: relative; margin-top: calc(var(--fb-table_mt) * .75); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; border-radius: var(--fb-table_radius); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__scroll[data-overflow] { cursor: grab; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__scroll[data-dragging] { cursor: grabbing; user-select: none; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__scroll:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 3px; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table { --fbct-line: var(--fb-table_border_thickness) solid var(--fb-table_border_color, var(--color-border)); --fbct-tbg: var(--fb-table_bg_color, var(--color-background)); width: 100%; min-width: calc(140px + var(--fbct-n) * 80px); border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+:is(.sx-comparison-table, #sx-comparison-table) :where(.fbct__table, .fbct__table th, .fbct__table td) { border: 0; font-weight: inherit; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table tbody { background: var(--fbct-tbg); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct[data-enable_table_bg_gradient='true'] .fbct__table tbody { background: linear-gradient(var(--fb-table_bg_gradient_degrees), var(--fbct-tbg), var(--fb-table_bg_color_2, var(--color-background))); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table col.fbct__c0 { width: 38%; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table[data-n='2'] col.fbct__c0 { width: 40%; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table :is(th, td) { padding: var(--fb-table_row_padding_vertical_mobile) var(--fb-table_row_padding_horizontal_mobile); vertical-align: middle; text-align: center; border-top: var(--fbct-line); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table thead :is(th, td) { padding: var(--fb-table_heading_padding_vertical_mobile) var(--fb-table_heading_padding_horizontal_mobile); border-top: 0; background: transparent; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table tbody tr:last-child > * { border-bottom: var(--fbct-line); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table tbody tr > :first-child { border-left: var(--fbct-line); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table tbody tr > :last-child { border-right: var(--fbct-line); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table tbody tr:first-child > :first-child { border-top-left-radius: var(--fb-table_radius); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table tbody tr:first-child > :last-child { border-top-right-radius: var(--fb-table_radius); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table tbody tr:last-child > :first-child { border-bottom-left-radius: var(--fb-table_radius); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table tbody tr:last-child > :last-child { border-bottom-right-radius: var(--fb-table_radius); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__label { position: sticky; left: 0; z-index: 1; background: var(--fbct-tbg); text-align: var(--fbct-rl-align, center); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__table thead .fbct__label { background: var(--fb-background_color, var(--fb-section_bg, var(--color-background))); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct[data-table_row_heading_align='left'] { --fbct-rl-align: left; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct[data-table_row_heading_align='right'] { --fbct-rl-align: right; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__rl { display: block; text-align: var(--fbct-rl-align, center); color: var(--fb-table_row_heading_color, var(--color-heading)); font-family: var(--fb-table_row_heading_font, var(--heading-font)); font-weight: var(--heading-weight, 700); font-size: var(--fb-table_row_heading_size_mobile); line-height: var(--fb-table_row_heading_height); overflow-wrap: anywhere; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__col { --fbct-hc: var(--fb-table_heading_color, var(--color-heading)); text-align: var(--fbct-th-align, center); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct[data-table_heading_align='left'] { --fbct-th-align: left; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct[data-table_heading_align='right'] { --fbct-th-align: right; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__ct { display: block; text-align: var(--fbct-th-align, center); color: var(--fbct-own, var(--fbct-hc)); font-family: var(--fb-table_heading_font, var(--heading-font)); font-weight: var(--fbct-ow, var(--heading-weight, 700)); font-size: var(--fb-table_heading_size_mobile); line-height: var(--fb-table_heading_height); overflow-wrap: anywhere; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__col[data-fb-block] .fbct__ct { --fbct-own: var(--fb-color); --fbct-ow: var(--fb-weight); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__col[data-legacy='1'] .fbct__ct { --fbct-own: var(--fb-first_heading_color_custom); --fbct-ow: var(--fb-first_heading_weight); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__col[data-legacy='2'] .fbct__ct { --fbct-own: var(--fb-second_heading_color_custom); --fbct-ow: var(--fb-second_heading_weight); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__col[data-legacy='3'] .fbct__ct { --fbct-own: var(--fb-third_heading_color_custom); --fbct-ow: var(--fb-third_heading_weight); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__logo { display: block; margin: 0 auto; height: 45px; width: auto; max-width: 100%; object-fit: contain; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__logo[hidden] { display: none; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__cell { --fbct-ink: var(--fbct-tbg); color: var(--fb-table_icon_color, var(--color-heading)); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__mark { display: inline-flex; vertical-align: middle; width: var(--fb-table_icon_size_mobile); height: var(--fb-table_icon_size_mobile); }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__mark :is(svg, img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__mark > span { display: contents; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__mark[data-v='check'] .fbct__x, :is(.sx-comparison-table, #sx-comparison-table) .fbct__mark:not([data-v='check']) .fbct__ok { display: none; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct__mark:not([data-v='check']) { color: color-mix(in srgb, currentColor 75%, transparent); }
+:is(.sx-comparison-table, #sx-comparison-table) .fb-vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:is(.sx-comparison-table, #sx-comparison-table) .fbct[data-enable_active_column_gradient='true'] :is([data-table_column_active='1'] [data-col='1'], [data-table_column_active='2'] [data-col='2'], [data-table_column_active='3'] [data-col='3']) { background: linear-gradient(var(--fb-active_col_gradient_degrees), var(--fb-active_col_gradient_color_1, var(--btn-primary-bg-color)), var(--fb-active_col_gradient_color_2, var(--btn-primary-bg-color)), var(--fb-active_col_gradient_color_3, var(--btn-primary-bg-color))); }
+:is(.sx-comparison-table, #sx-comparison-table) :is(.fbct[data-table_column_active='1'] th[data-col='1'], .fbct[data-table_column_active='2'] th[data-col='2'], .fbct[data-table_column_active='3'] th[data-col='3']) { border-radius: var(--fb-table_column_active_radius) var(--fb-table_column_active_radius) 0 0 !important; }
+:is(.sx-comparison-table, #sx-comparison-table) :is(.fbct[data-table_column_active='1'] tbody tr:last-child td[data-col='1'], .fbct[data-table_column_active='2'] tbody tr:last-child td[data-col='2'], .fbct[data-table_column_active='3'] tbody tr:last-child td[data-col='3']) { border-radius: 0 0 var(--fb-table_column_active_radius) var(--fb-table_column_active_radius) !important; }
+@media (min-width: 768px) {
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__inner { padding: var(--fb-padding_top) var(--fb-padding_horizontal) var(--fb-padding_bottom); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__title { font-size: var(--fb-heading_size); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__title[data-fb-block] { font-size: var(--fb-size); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__sub { font-size: var(--fb-subheading_font_size); padding-inline: var(--fb-subheading_padding_horizontal); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__sub[data-fb-block] { font-size: var(--fb-size); padding-inline: var(--fb-padding_x); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__scroll { position: relative; margin-top: var(--fb-table_mt); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__table col.fbct__c0 { width: 30%; }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__table[data-n='2'] col.fbct__c0 { width: 40%; }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__table :is(th, td) { padding: var(--fb-table_row_padding_vertical) var(--fb-table_row_padding_horizontal); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__table thead :is(th, td) { padding: var(--fb-table_heading_padding_vertical) var(--fb-table_heading_padding_horizontal); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__rl { font-size: var(--fb-table_row_heading_size); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__ct { font-size: var(--fb-table_heading_size); }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__logo { height: 75px; }
+    :is(.sx-comparison-table, #sx-comparison-table) .fbct__mark { width: var(--fb-table_icon_size); height: var(--fb-table_icon_size); }
+  }

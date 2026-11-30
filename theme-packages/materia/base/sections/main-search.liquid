@@ -29,23 +29,19 @@
     #shopify-section-{{ section.id }} + .shopify-section { margin-top: 0 !important; }
   {%- endif -%}
 </style>
+{{ 'section-main-search.css' | asset_url | stylesheet_tag }}
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
 {{ 'collection-page.css' | asset_url | stylesheet_tag }}
+{{ 'search-page.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign section_st = section.settings
   assign section_width = section_st.section_width
@@ -62,6 +58,14 @@
   assign terms_url = search.terms | url_encode
   assign scroll_animation = settings.scroll_animation
   assign search_result = settings.search_result
+  comment
+    Theme settings > Search stores "products" for products only; Shopify's search
+    type parameter is "product" (or article, page), so the page sends that.
+  endcomment
+  assign ms_fixed_type = search_result
+  if search_result == 'products'
+    assign ms_fixed_type = 'product'
+  endif
   comment
     Filters stay on while any is chosen, even when nothing passes them, so
     the visitor can always take one off again.
@@ -85,7 +89,7 @@
     assign enable_filtering = false
   endif
   if search.performed and search_result != blank and search_result != 'all' and search.types.size != 1
-    echo '<script>(function(){var u=new URL(location.href);if(u.searchParams.get("type")!=="' | append: search_result | append: '"){u.searchParams.set("type","' | append: search_result | append: '");location.replace(u.toString());}})();</script>'
+    echo '<script>(function(){var u=new URL(location.href);if(u.searchParams.get("type")!=="' | append: ms_fixed_type | append: '"){u.searchParams.set("type","' | append: ms_fixed_type | append: '");location.replace(u.toString());}})();</script>'
   endif
   assign count_text = 'templates.search.results_with_count_and_term' | t: terms: terms, count: search.results_count
   assign clear_url = routes.search_url | append: '?q=' | append: terms_url
@@ -96,6 +100,32 @@
   if enable_filtering == false
     assign facets_layout = 'none'
   endif
+
+  comment
+    Type tabs (All / Products / Articles / Pages): only when Theme settings > Search
+    doesn't already fix one type. The current tab comes from the types Shopify searched.
+  endcomment
+  assign ms_type = 'all'
+  if search.types.size == 1
+    assign ms_type = search.types | first
+  endif
+  comment
+    Filters and sorting are for products: the Articles and Pages tabs don't show them.
+  endcomment
+  if ms_type == 'article' or ms_type == 'page'
+    assign enable_filtering = false
+    assign facets_layout = 'none'
+  endif
+  assign ms_tabs = false
+  if section_st.show_type_tabs and search.performed and search.terms != blank
+    if search_result == blank or search_result == 'all'
+      assign ms_tabs = true
+    endif
+  endif
+  assign ms_tab_base = routes.search_url | append: '?q=' | append: terms_url | append: '&options%5Bprefix%5D=last&options%5Bunavailable_products%5D=show&type='
+  assign ms_popular = section_st.popular_searches | split: ','
+  assign ms_featured = section_st.featured_collection
+  assign ms_featured_count = section_st.featured_count | default: 4
 -%}
 {% liquid
   assign enable_rtl = settings.rtl
@@ -164,70 +194,96 @@
       <h1 class="heading-title heading-letter-spacing h2 mt-8 mb-0" data-lcs-heading data-lcs-fallback="{{ ms_fallback_heading | escape }}"{% if ms_hf %} data-own-font{% endif %}>
         {{ section_st.heading | default: ms_fallback_heading | escape }}
       </h1>
-      <div class="search-form inset-x-0 z-4 bg-default h-full d-flex flex-column">
-        <action-search
-          class="has-close-btn close-slide-up page_search"
-          data-focus-item="search-icon-bubble"
-        >
-          <div class="search-form inset-x-0 z-4 bg-default h-full d-flex flex-column">
-            <form
-              action="{{ routes.search_url }}"
-              method="get"
-              role="search"
-              class="search search-modal__form pb-0 mt-15 mt-1025-55"
-            >
-              <div
-                class="field align-center flex-nowrap gap-medium gap-0 accent-color-second-bg rounded-10 btn-large max-w-custom mx-auto relative"
-                style="--max-width: 63rem;"
-              >
-                <input
-                  class="pl-44-impo ssearch__input field__input border-0 pr-60 overflow-hidden w-full"
-                  type="search"
-                  name="q"
-                  value="{{ search.terms | escape }}"
-                  placeholder="{{ 'general.search.search' | t }}"
-                  maxlength="128"
-                  role="combobox"
-                  aria-expanded="false"
-                  aria-haspopup="listbox"
-                  aria-autocomplete="list"
-                  autocorrect="off"
-                  autocomplete="off"
-                  autocapitalize="off"
-                  spellcheck="false"
-                  id="Search-In-Page"
-                  style="{% if enable_rtl %} --input-padding: 1rem 2rem 1rem 4.5rem;{% else %} --input-padding: 1rem 4.5rem 1rem 2rem;{% endif %}"
-                >
-                <label class="visually-hidden" for="Search-In-Page"> {{ 'general.search.search' | t }}</label>
-                <input type="hidden" name="options[unavailable_products]" value="show">
-                <input type="hidden" name="options[prefix]" value="last">
-                <input type="hidden" name="type" value="{{ search_result | default: 'all' }}">
-                <input type="hidden" name="options[fields]" value="title,vendor,product_type,variants.title">
-                <div class="search__action-right d-flex gap-10 absolute right-15 top-0 bottom-0 z-1 align-center">
-                  <div tabindex="0" class="clear-btn d-none touch-target btn-text-transform pointer"></div>
-                </div>
-                <button
-                  type="submit"
-                  class="button btn-reset search__button inline-flex absolute top-0 bottom-0 z-1 align-center heading-color{% if enable_rtl %} left-20{% else %} right-20{% endif %}"
-                  tabindex="0"
-                  aria-label="{{ 'general.search.search' | t }}"
-                >
-                  <svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor">
-                    <use href="#icon-search" />
-                  </svg>
-                </button>
-              </div>
-              <div
-                class=" absolute inset-0 invisible transition pointer-none z-2 gradient color-default"
-              ></div>
-            </form>
-          </div>
-        </action-search>
-      </div>
+      <form action="{{ routes.search_url }}" method="get" role="search" class="ms-form" data-ms-form>
+        <div class="ms-field">
+          <svg class="ms-field__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.75"/><path d="M16 16l4.25 4.25"/></svg>
+          <label class="visually-hidden" for="Search-In-Page">{{ 'general.search.search' | t }}</label>
+          <input
+            class="ms-field__input"
+            type="search"
+            name="q"
+            id="Search-In-Page"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ section_st.placeholder | default: ms_fallback_heading | escape }}"
+            maxlength="128"
+            autocorrect="off"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            data-ms-input
+          >
+          <input type="hidden" name="options[unavailable_products]" value="show">
+          <input type="hidden" name="options[prefix]" value="last">
+          <input type="hidden" name="type" value="{% if ms_tabs %}{{ search.types | join: ',' | default: 'product,article,page' }}{% else %}{% if search_result == blank or search_result == 'all' %}product,article,page{% else %}{{ ms_fixed_type }}{% endif %}{% endif %}">
+          <button type="button" class="ms-field__clear" data-ms-clear aria-label="{{ 'general.search.clear' | t }}"{% if search.terms == blank %} hidden{% endif %}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+          <button type="submit" class="ms-field__submit" data-theme-button="primary">{{ 'general.search.search' | t }}</button>
+        </div>
+      </form>
+      {%- if ms_tabs -%}
+        {% assign _mt_t1 = 'general.ui.articles' | t %}{%- assign ms_articles_label = section_st.articles_label | default: _mt_t1 -%}
+        <nav class="ms-tabs" aria-label="{{ 'general.search.search' | t }}">
+          <a class="ms-tab" href="{{ ms_tab_base }}product,article,page"{% if ms_type == 'all' %} aria-current="page"{% endif %}>{{ 'blogs.article.label_all' | t }}</a>
+          <a class="ms-tab" href="{{ ms_tab_base }}product"{% if ms_type == 'product' %} aria-current="page"{% endif %}>{{ 'general.search.products' | t }}</a>
+          <a class="ms-tab" href="{{ ms_tab_base }}article"{% if ms_type == 'article' %} aria-current="page"{% endif %}>{{ ms_articles_label | escape }}</a>
+          <a class="ms-tab" href="{{ ms_tab_base }}page"{% if ms_type == 'page' %} aria-current="page"{% endif %}>{{ 'general.search.pages' | t }}</a>
+        </nav>
+      {%- endif -%}
     </div>
+    {%- capture ms_suggest -%}
+      {%- if ms_popular.size > 0 -%}
+        <div class="ms-popular">
+          <p class="ms-popular__title">{{ section_st.popular_heading | default: 'general.search.quick_search' | t | escape }}</p>
+          <ul class="ms-popular__list" role="list">
+            {%- for term in ms_popular -%}
+              {%- assign t_clean = term | strip -%}
+              {%- if t_clean != blank -%}
+                <li><a class="ms-chip" href="{{ routes.search_url }}?q={{ t_clean | url_encode }}&options%5Bprefix%5D=last">{{ t_clean | escape }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+      {%- if ms_featured != blank and ms_featured.products_count > 0 -%}
+        <div class="ms-featured">
+          <h2 class="ms-featured__title h4"{% if ms_hf %} data-own-font{% endif %}>{{ section_st.featured_heading | default: 'general.search.popular_products' | t | escape }}</h2>
+          <div class="facets-grid ms-featured__grid" style="--cols-desktop: {{ products_column }};--cols-tablet: {% if products_column > 3 %}3{% else %}{{ products_column }}{% endif %};--cols-mobile: {{ items_per_row_mobile }};--grid-gap: {{ section_st.column_gap }}px;">
+            {%- for fp in ms_featured.products limit: ms_featured_count -%}
+              <div class="grid__item">
+                {% render 'product-item',
+                  scroll_animation: scroll_animation,
+                  indexFor: forloop.index,
+                  card_product: fp,
+                  section_id: section.id,
+                  template_enable_action: true,
+                  template_enable_price: true,
+                  template_enable_product_vendor: true,
+                  template_enable_rate: true,
+                  template_enable_add_cart: true,
+                  template_enable_product_short_description: true,
+                  template_enable_color_swatches: true,
+                  type: 'grid',
+                  template_enable_product_badges: true,
+                  container: section_width,
+                  colunm: products_column,
+                  colunm_mobile: items_per_row_mobile,
+                  padding: section_st.column_gap
+                %}
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- assign ms_suggest = ms_suggest | strip -%}
+    {%- unless search.performed and search.terms != blank -%}
+      {%- if ms_suggest != blank -%}<div class="ms-start">{{ ms_suggest }}</div>{%- endif -%}
+    {%- endunless -%}
     {%- if search.performed and search.terms != blank -%}
     <facets-root
-      class="facets facets--{{ facets_layout }}{% if vertical_posion == 'right' %} facets--end{% endif %}"
+      class="facets facets--{{ facets_layout }}{% if section.settings.sticky_toolbar %} facets--sticky-bar{% endif %}{% if vertical_posion == 'right' %} facets--end{% endif %}{% if ms_type == 'article' or ms_type == 'page' %} ms-content-only{% endif %}"
       data-section-id="{{ section.id }}"
       data-facets-path="{{ routes.search_url }}"
       data-facets-shape="{{ facets_layout }}-{{ show_facets }}"
@@ -316,11 +372,11 @@
                         %}
                       </div>
                     {%- when 'article' -%}
-                      {% if search_result == 'all' %}
+                      {% if search_result == 'all' or search_result == blank or ms_type == 'article' %}
                         <motion-element
                           data-motion="fade-up-lg"
                           hold
-                          class="block"
+                          class="block ms-result ms-result--article{% if pagination == 'load_more_button' or pagination == 'infinit_scrolling' %} loadmore-item{% endif %}"
                         >
                           {%- render 'article-card',
                             scroll_animation: scroll_animation,
@@ -338,33 +394,17 @@
                         </motion-element>
                       {% endif %}
                     {%- when 'page' -%}
-                      {% if search_result == 'all' %}
-                        <motion-element
-                          data-motion="fade-up-lg"
-                          hold
-                          class="block {% if scroll_animation == 'slide_in' and scroll_animation != null %} scroll-trigger slide_in {% endif %} {% if pagination == 'load_more_button' or pagination == 'infinit_scrolling' %} loadmore-item{% endif %}"
-                        >
-                          <div class="article-card-wrapper  card-wrapper underline-links-hover">
-                            <div
-                              class="card card--card card--text ratio"
-                              style="--ratio-percent: 100%;"
-                            >
-                              <div class="card__content">
-                                <div class="card__information">
-                                  <h3 class="card__heading">
-                                    <a href="{{ product.url }}" class="full-unstyled-link">
-                                      {{ product.title | escape }}
-                                    </a>
-                                  </h3>
-                                </div>
-                                <div class="card__badge">
-                                  <span class="badge color-background-1">{{ 'templates.search.page' | t }}</span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </motion-element>
-                      {% endif %}
+                      {%- if search_result == 'all' or search_result == blank or ms_type == 'page' -%}
+                        <div class="ms-result ms-result--page{% if pagination == 'load_more_button' or pagination == 'infinit_scrolling' %} loadmore-item{% endif %}">
+                          <a class="ms-page" href="{{ product.url }}">
+                            <span class="ms-page__type">{{ 'templates.search.page' | t }}</span>
+                            <span class="ms-page__title h5">{{ product.title | escape }}</span>
+                            {%- assign ms_excerpt = product.content | strip_html | truncatewords: 22 -%}
+                            {%- if ms_excerpt != blank -%}<span class="ms-page__text">{{ ms_excerpt }}</span>{%- endif -%}
+                            <span class="ms-page__more">{{ 'blog_post.read_more' | t }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                          </a>
+                        </div>
+                      {%- endif -%}
                   {%- endcase -%}
                 {%- endfor -%}
               </div>
@@ -388,6 +428,7 @@
                   <a class="facets-empty__clear" href="{{ clear_url }}" data-facets-link data-facets-clear-fallback hidden>{{ 'collections.sidebar.clear_all' | t }}</a>
                 {%- endif -%}
               </div>
+              {%- if active_filters == 0 and ms_suggest != blank -%}<div class="ms-start ms-start--after">{{ ms_suggest }}</div>{%- endif -%}
             {% endif %}
           {%- endpaginate -%}
         </div>
@@ -398,52 +439,13 @@
   </div>
 </grid-list>
 </section>
+<script src="{{ 'search-clear.js' | asset_url }}" defer="defer"></script>
 
 {% schema %}
 {
-  "name": "Search page",
-  "class": "section s-tt has-overlay",
+  "name": "t:mt_sections.main-search.name",
+  "class": "section s-tt has-overlay sx-main-search",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -453,6 +455,25 @@
       "id": "heading",
       "label": "Heading",
       "info": "Empty: the theme's word for Search."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Search field placeholder",
+      "info": "Empty: the theme's word for Search."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_type_tabs",
+      "label": "Show All / Products / Articles / Pages tabs",
+      "default": true,
+      "info": "Shown when Theme settings > Search searches every type."
+    },
+    {
+      "type": "text",
+      "id": "articles_label",
+      "label": "Articles tab label",
+      "default": "Articles"
     },
     {
       "type": "checkbox",
@@ -470,8 +491,107 @@
       "type": "checkbox",
       "id": "show_view_switcher",
       "label": "Show column switcher",
-      "info": "Lets shoppers pick the number of columns. Their choice is remembered on their device.",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Suggestions"
+    },
+    {
+      "type": "paragraph",
+      "content": "Shown before a search and when nothing is found."
+    },
+    {
+      "type": "text",
+      "id": "popular_heading",
+      "label": "Popular searches heading",
+      "info": "Empty: the theme's word for Trending Search."
+    },
+    {
+      "type": "text",
+      "id": "popular_searches",
+      "label": "Popular searches",
+      "default": "New arrivals, Best sellers, Gift card",
+      "info": "Separate with commas. Each one becomes a link to its search."
+    },
+    {
+      "type": "text",
+      "id": "featured_heading",
+      "label": "Products heading",
+      "info": "Empty: the theme's word for Popular Products."
+    },
+    {
+      "type": "collection",
+      "id": "featured_collection",
+      "label": "Products from"
+    },
+    {
+      "type": "range",
+      "id": "featured_count",
+      "label": "Products to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "items_per_row",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Spacing between products",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "default": 30,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "items_to_show",
+      "label": "Results per page",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "default": 9
+    },
+    {
+      "type": "select",
+      "id": "pagination",
+      "label": "Pagination style",
+      "default": "default",
+      "options": [
+        {
+          "value": "default",
+          "label": "Page numbers"
+        },
+        {
+          "value": "load_more_button",
+          "label": "Load-more button"
+        },
+        {
+          "value": "infinit_scrolling",
+          "label": "Infinite scroll"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "button_show_more",
+      "label": "Load-more button text",
+      "default": "Show more",
+      "visible_if": "{{ section.settings.pagination == 'load_more_button' }}"
     },
     {
       "type": "header",
@@ -499,10 +619,6 @@
     {
       "type": "header",
       "content": "Sort options"
-    },
-    {
-      "type": "paragraph",
-      "content": "Names of the ways results can be sorted. Leave one empty to hide it."
     },
     {
       "type": "text",
@@ -595,6 +711,13 @@
       "visible_if": "{{ section.settings.enable_filtering and section.settings.filter_layout == 'vertical' }}"
     },
     {
+      "type": "checkbox",
+      "id": "sticky_toolbar",
+      "label": "Sticky toolbar",
+      "info": "Sort, count and grid size stay under the header while scrolling.",
+      "default": false
+    },
+    {
       "type": "select",
       "id": "default_filter",
       "label": "Default state of filter panels",
@@ -645,62 +768,43 @@
     },
     {
       "type": "header",
-      "content": "Layout"
+      "content": "General"
     },
     {
-      "type": "range",
-      "id": "items_per_row",
-      "label": "Columns on desktop",
-      "min": 2,
-      "max": 5,
-      "step": 1,
-      "default": 4
-    },
-    {
-      "type": "range",
-      "id": "column_gap",
-      "label": "Spacing between products",
-      "min": 0,
-      "max": 50,
-      "step": 2,
-      "default": 30,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "items_to_show",
-      "label": "Results per page",
-      "min": 4,
-      "max": 16,
-      "step": 1,
-      "default": 9
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "pagination",
-      "label": "Pagination style",
-      "default": "default",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
       "options": [
         {
-          "value": "default",
-          "label": "Page numbers"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "load_more_button",
-          "label": "Load-more button"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "infinit_scrolling",
-          "label": "Infinite scroll"
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
         }
       ]
     },
     {
-      "type": "text",
-      "id": "button_show_more",
-      "label": "Load-more button text",
-      "default": "Show more",
-      "visible_if": "{{ section.settings.pagination == 'load_more_button' }}"
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -710,8 +814,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",

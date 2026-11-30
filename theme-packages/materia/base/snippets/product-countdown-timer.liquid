@@ -10,6 +10,38 @@
 {%- assign ts = block.settings -%}
 {%- capture timer_end -%}{%- render 'countdown-schedule', controls: ts, product: product, allow_product: true -%}{%- endcapture -%}
 {%- assign timer_end = timer_end | strip -%}
+{%- comment -%} Theme editor only: with no end date yet, the timer previews a countdown three days ahead, with a note. Visitors never see an invented deadline. {%- endcomment -%}
+{%- assign cd_preview = false -%}
+{%- if request.design_mode and timer_end == blank -%}
+  {%- assign cd_preview = true -%}
+  {%- assign cd_z = 'now' | date: '%z' -%}
+  {%- assign cd_zm = cd_z | slice: 3, 2 -%}
+  {%- assign cd_zone = cd_z | slice: 0, 3 | append: ':' | append: cd_zm -%}
+  {%- assign timer_end = 'now' | date: '%s' | plus: 259200 | date: '%Y-%m-%dT%H:%M:%S' | append: cd_zone -%}
+{%- endif -%}
+{%- comment -%} Styles of the timer (Layout > Style). "default" is the boxed look; "minimal" is plain text. The base rules live in product-block-runtime.css. {%- endcomment -%}
+<style>
+  .mt-countdown-timer:is(.mt-countdown-timer--default, .mt-countdown-timer--filled, .mt-countdown-timer--outline, .mt-countdown-timer--urgent) .cd-row { flex-wrap: nowrap; gap: var(--ct-gap, 8px); }
+  .mt-countdown-timer:is(.mt-countdown-timer--default, .mt-countdown-timer--filled, .mt-countdown-timer--outline, .mt-countdown-timer--urgent) .cd-row > span { flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 60px; padding: 10px 8px 9px; border-radius: var(--ct-radius, var(--input-border-radius, 8px)); border: 1px solid transparent; }
+  .mt-countdown-timer:is(.mt-countdown-timer--default, .mt-countdown-timer--filled, .mt-countdown-timer--outline, .mt-countdown-timer--urgent) strong { font-size: var(--ct-number-size, 1.55em); line-height: 1; min-width: 2ch; text-align: center; }
+  .mt-countdown-timer:is(.mt-countdown-timer--default, .mt-countdown-timer--filled, .mt-countdown-timer--outline, .mt-countdown-timer--urgent) small { font-size: .68em; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; }
+  .mt-countdown-timer.mt-countdown-timer--default .cd-row > span { background: color-mix(in srgb, var(--color-heading) 6%, transparent); }
+  .mt-countdown-timer.mt-countdown-timer--filled .cd-row > span { background: var(--ct-number, var(--color-heading)); }
+  .mt-countdown-timer.mt-countdown-timer--filled strong { color: var(--ct-bg, var(--color-background)); }
+  .mt-countdown-timer.mt-countdown-timer--filled small { color: color-mix(in srgb, var(--ct-bg, var(--color-background)) 72%, transparent); }
+  .mt-countdown-timer.mt-countdown-timer--outline .cd-row > span { border-color: var(--ct-border, color-mix(in srgb, var(--color-heading) 55%, transparent)); }
+  .mt-countdown-timer--urgent { --ct-urgent: #d92d20; padding: 12px 14px 14px; border: 1px solid color-mix(in srgb, var(--ct-urgent) 28%, transparent); border-radius: var(--ct-radius, var(--card-radius, 10px)); background: color-mix(in srgb, var(--ct-urgent) 7%, var(--color-background)); }
+  .mt-countdown-timer--urgent .mt-countdown-timer__heading { display: flex; align-items: center; gap: 8px; color: var(--ct-heading, var(--ct-urgent)); }
+  .mt-countdown-timer--urgent .mt-countdown-timer__heading::before { content: ''; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--ct-urgent); animation: mtCtPulse 1.4s ease-in-out infinite; }
+  .mt-countdown-timer.mt-countdown-timer--urgent .cd-row > span { background: var(--color-background); border-color: color-mix(in srgb, var(--ct-urgent) 22%, transparent); }
+  .mt-countdown-timer.mt-countdown-timer--urgent strong { color: var(--ct-number, var(--ct-urgent)); }
+  @keyframes mtCtPulse { 50% { opacity: .25; transform: scale(.7); } }
+  @media (max-width: 480px) {
+    .mt-countdown-timer:is(.mt-countdown-timer--default, .mt-countdown-timer--filled, .mt-countdown-timer--outline, .mt-countdown-timer--urgent) .cd-row > span { min-width: 0; flex: 1 1 0; padding-inline: 4px; }
+    .mt-countdown-timer:is(.mt-countdown-timer--default, .mt-countdown-timer--filled, .mt-countdown-timer--outline, .mt-countdown-timer--urgent) { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mt-countdown-timer--urgent .mt-countdown-timer__heading::before { animation: none; } }
+</style>
 <product-countdown-badge class="mt-countdown-timer mt-countdown-timer--{{ ts.timer_style | default: 'default' }}{% if ts.enable_custom_style %} mt-countdown-timer--custom{% endif %}" data-invalid="{% if timer_end == blank %}true{% else %}false{% endif %}" data-end="{{ timer_end | escape }}" data-on-end="{{ ts.on_end | default: 'zeros' }}"{% if request.design_mode %} data-editor-preview{% endif %} {{ block.shopify_attributes }}
  style="--ct-gap:{{ ts.item_gap | default: 8 }}px;--ct-top:{{ ts.padding_top | default: 8 }}px;--ct-bottom:{{ ts.padding_bottom | default: 20 }}px;{% if ts.enable_custom_style %}--ct-bg:{{ ts.custom_bg | default: 'var(--color-background)' }};--ct-number:{{ ts.custom_number_color | default: 'var(--color-heading)' }};--ct-heading:{{ ts.custom_heading_color | default: 'var(--color-heading)' }};--ct-label:{{ ts.custom_label_color | default: 'var(--color-text)' }};--ct-border:{{ ts.custom_border | default: 'var(--color-border)' }};--ct-radius:{{ ts.custom_radius | default: 6 }}px;--ct-number-size:{{ ts.number_size | default: 20 }}px;--ct-pad:{{ ts.custom_padding | default: 12 }}px;{% endif %}">
   {%- if block.settings.content != blank -%}<p class="mt-countdown-timer__heading">{{ block.settings.content }}</p>{%- endif -%}
@@ -19,6 +51,7 @@
     <span><strong data-cd="mins">00</strong><small>{{ 'products.product.countdown.mins' | t }}</small></span>
     <span><strong data-cd="secs">00</strong><small>{{ 'products.product.countdown.secs' | t }}</small></span>
   </div>
-  <p class="cd-ended" hidden>{{ ts.ended_text | default: 'Countdown ended' | escape }}</p>
-  <p data-countdown-status>{{ ts.invalid_date_label | default: 'Choose a valid end date and time.' | escape }}</p>
+  <p class="cd-ended" hidden>{% assign _mt_t1 = 'general.ui.countdown_ended' | t %}{{ ts.ended_text | default: _mt_t1 | escape }}</p>
+  {%- if cd_preview -%}<p class="mt-countdown-preview-note" style="margin:6px 0 0;font-size:12px;opacity:.7;">Preview: set an end date in this block to show the countdown in your store.</p>{%- endif -%}
+  <p data-countdown-status>{% assign _mt_t2 = 'general.ui.invalid_end_date' | t %}{{ ts.invalid_date_label | default: _mt_t2 | escape }}</p>
 </product-countdown-badge>

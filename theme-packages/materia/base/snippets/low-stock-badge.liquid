@@ -10,8 +10,10 @@
 {%- liquid
   assign s = block.settings
   assign block_id = 'low-stock-' | append: block.id
-  assign label_text = s.label_text | default: 'Low Stock:'
-  assign body_text = s.body_text | default: 'Only [count] units left in stock'
+  assign _mt_t1 = 'general.ui.low_stock_label' | t
+  assign label_text = s.label_text | default: _mt_t1
+  assign _mt_t2 = 'general.ui.units_left' | t
+  assign body_text = s.body_text | default: _mt_t2
   assign count = s.units_count | default: 0
   assign body_text_rendered = body_text | replace: '[count]', count
   assign accent_color = s.accent_color | default: '#ef4444'

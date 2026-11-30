@@ -63,13 +63,14 @@
   flex-direction: column;
   align-items: inherit;
   text-align: inherit;
-  /* Every hotspot in a column is the same width, so short and long texts share
-     one centre line and the top and bottom hotspots line up. */
-  width: 100%;
   max-width: 320px;
 }
 :is(#_, .pb4h-wrap) .pb4h__col--left  .pb4h__tab { text-align: center; align-items: center; }
 :is(#_, .pb4h-wrap) .pb4h__col--right .pb4h__tab { text-align: center; align-items: center; }
+/* Every callout in a column takes the same width (the column's, up to the
+   cap), so the icons and text of the top and bottom callouts share one centre
+   line whatever the length of their text. */
+:is(#_, .pb4h-wrap) .pb4h__col > .pb4h__tab { width: 100%; }
 :is(#_, .pb4h-wrap) .pb4h__thumb {
   width: var(--pb4h-thumb);
   height: var(--pb4h-thumb);
@@ -211,6 +212,7 @@
   margin: 0 calc(-1 * var(--pb4h-gutter, 16px));
 }
 :is(#_, .pb4h-wrap) .pb4h__slider::-webkit-scrollbar { display: none; }
+:is(#_, .pb4h-wrap) .pb4h__slider:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 :is(#_, .pb4h-wrap) .pb4h__slide {
   flex: 0 0 calc(100% - 32px);
   scroll-snap-align: center;

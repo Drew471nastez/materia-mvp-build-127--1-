@@ -193,11 +193,40 @@
   {%- if s.button_text_color != blank %} --up-btn-ink: {{ s.button_text_color }};{% endif %} --up-card-radius: {{ s.card_radius | default: 12 }}px; --up-btn-radius: {{ s.button_radius | default: 8 }}px;
 {%- endif -%}
 {%- endcapture -%}
+{%- assign up_setup = '' -%}
+{%- assign up_exclude = current_product.id | append: ',' -%}
 {%- capture up_cards -%}
   {%- assign rendered = 0 -%}
   {%- assign cur_id = current_product.id -%}
+  {%- assign up_seen = ',' -%}
   {%- for mk in manual_keys -%}
     {%- assign mp = s[mk] -%}
+    {%- if mp != blank -%}
+      {%- comment -%} The same product picked twice shows once; the theme editor lists picks that do not show. {%- endcomment -%}
+      {%- assign mp_obj = mp -%}
+      {%- if mp_obj.title == blank -%}{%- assign mp_obj = all_products[mp] -%}{%- endif -%}
+      {%- assign mp_key = ',' | append: mp_obj.handle | append: ',' -%}
+      {%- if mp_obj.handle != blank and up_seen contains mp_key -%}
+        {%- if request.design_mode -%}{%- assign up_setup = up_setup | append: mp_obj.title | append: ' is picked more than once, so it shows once. ' -%}{%- endif -%}
+        {%- continue -%}
+      {%- endif -%}
+      {%- assign up_seen = up_seen | append: mp_obj.handle | append: ',' -%}
+      {%- if mp_obj.id != blank -%}{%- assign up_exclude = up_exclude | append: mp_obj.id | append: ',' -%}{%- endif -%}
+      {%- if request.design_mode and hide_current == false and mp_obj.id == cur_id -%}
+        {%- assign up_setup = up_setup | append: mp_obj.title | append: ' is this product. Turn on Hide current product to leave it out. ' -%}
+      {%- endif -%}
+      {%- if request.design_mode -%}
+        {%- if mp_obj.handle == blank -%}
+          {%- assign up_setup = up_setup | append: 'A picked product no longer exists or is not published. ' -%}
+        {%- elsif hide_current and mp_obj.id == cur_id -%}
+          {%- assign up_setup = up_setup | append: mp_obj.title | append: ' is this product, so it is hidden (Hide current product is on). ' -%}
+        {%- elsif hide_unavailable and mp_obj.available == false -%}
+          {%- assign up_setup = up_setup | append: mp_obj.title | append: ' is sold out, so it is hidden. ' -%}
+        {%- elsif rendered >= max -%}
+          {%- assign up_setup = up_setup | append: mp_obj.title | append: ' is not shown: Maximum products is ' | append: max | append: '. ' -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
     {%- if mp != blank and rendered < max -%}
       {%- capture up_card -%}{%- render 'upsell-pro-card', p: mp, s: s, cur_id: cur_id, hide_current: hide_current, hide_unavailable: hide_unavailable, mode: up_mode, dom_id: block_id -%}{%- endcapture -%}
       {%- assign up_card_check = up_card | strip -%}
@@ -211,7 +240,7 @@
     {%- for p in auto_source -%}
       {%- assign ap_key = ',' | append: p.handle | append: ',' -%}
       {%- if auto_pick contains ap_key -%}
-        {%- render 'upsell-pro-card', p: p, s: s, cur_id: cur_id, hide_current: true, hide_unavailable: hide_unavailable, mode: up_mode, dom_id: block_id -%}
+        {%- render 'upsell-pro-card', p: p, s: s, cur_id: cur_id, hide_current: true, hide_unavailable: hide_unavailable, mode: up_mode, dom_id: block_id, auto: true -%}
       {%- endif -%}
     {%- endfor -%}
   {%- endif -%}
@@ -233,6 +262,14 @@
   data-product-id="{{ current_product.id }}"
   data-open-drawer="{{ s.open_drawer_after_add }}"
   data-show-compare="{{ s.show_compare_at }}"
+  {%- if s.source == 'auto' %}
+  data-source="auto"
+  data-max="{{ max }}"
+  data-exclude="{{ up_exclude }}"
+  data-hide-unavailable="{{ hide_unavailable }}"
+  data-recommend-url="{{ routes.product_recommendations_url }}"
+  data-card-options="{%- capture up_card_opts -%}{"show_image":{{ s.show_image | json }},"image_size_px":{{ s.image_size_px | default: 56 | json }},"show_subtitle":{{ s.show_subtitle | json }},"subtitle_source":{{ s.subtitle_source | json }},"custom_subtitle":{{ s.custom_subtitle | json }},"show_price":{{ s.show_price | json }},"show_compare_at":{{ s.show_compare_at | json }},"show_sale_badge":{{ s.show_sale_badge | json }},"sale_badge_text":{{ s.sale_badge_text | json }},"show_variant_selector":{{ s.show_variant_selector | json }},"show_button":{{ s.show_button | json }},"preselect":{{ s.preselect | json }},"mode":{{ up_mode | json }},"select_label":{{ 'accessibility.select_variant' | t | json }}}{%- endcapture -%}{{ up_card_opts | escape }}"
+  {%- endif %}
   data-money-format="{{ shop.money_format | strip_html | escape }}"
   data-button-text="{{ s.upsell_button_text | default: fb_accessibility_add | escape_once }}"
   data-added-text="{{ s.added_text | default: fb_accessibility_added | escape_once }}"
@@ -255,17 +292,19 @@
     <div class="upsell-pro__footer">
       <span class="upsell-pro__total" aria-live="polite">{{ s.total_label }} <span data-upsell-total></span></span>
       <button type="button" class="btn btn-primary upsell-pro__add" data-theme-button="primary" data-sl-button data-button-role="primary" data-upsell-add-selected{% if s.show_button == false or s.purchase_action == 'main' %} hidden{% endif %}>
-        <span data-label>{{ s.add_selected_label | default: 'Add chosen items' | escape_once }}</span>
+        <span data-label>{% assign _mt_t1 = 'general.ui.add_chosen' | t %}{{ s.add_selected_label | default: _mt_t1 | escape_once }}</span>
       </button>
       <p class="upsell-pro__message" role="status" data-message hidden></p>
     </div>
   {%- endif -%}
+  {%- if request.design_mode and up_setup != blank -%}<p class="po-setup-note" role="note">{{ up_setup | strip | escape }} (Only you see this note, in the theme editor.)</p>{%- endif -%}
 </upsell-pro>
 {%- else -%}
-  {%- render 'editor-block-preview', block: block, title: 'Upsell Pro', message: 'The picked products are missing, sold out or this product. Pick other products in this block.' -%}
+  {%- capture up_empty_msg -%}The picked products are missing, sold out or this product. Pick other products in this block. {{ up_setup }}{%- endcapture -%}
+  {%- render 'editor-block-preview', block: block, title: 'Upsell products', message: up_empty_msg -%}
 {%- endif -%}
 {%- else -%}
-  {%- render 'editor-block-preview', block: block, title: 'Upsell Pro', message: 'Pick up to 6 products in this block to show them here.' -%}
+  {%- render 'editor-block-preview', block: block, title: 'Upsell products', message: 'Pick up to 6 products in this block, or set Product source to Picked, then recommended.', commerce: true -%}
 {%- endif -%}
 
 {%- endif -%}

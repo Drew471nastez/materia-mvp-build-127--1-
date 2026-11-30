@@ -7,19 +7,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -148,7 +141,7 @@
 {% assign button_block = section.blocks | where: "type", "button" | first %}
 
 <div
-  id="rt-elements-pro-1-{{ section.id }}" data-text-controls="richtext1" data-tx-section="{{ section.id }}" data-tx-settings="{{ section.settings | json | escape }}" data-tx-defaults='{"color_scheme":"default","section_width":"fluid_container","reset_spacing":true,"reveal":true,"show_on_mobile":true,"badge_text":"BADGE","enable_badge":false,"show_left_circles":false,"left_circles_horizontal_position":80,"show_right_circles":false,"right_circles_horizontal_position":80,"circles_spacing":88,"main_demo_image_width":400,"main_demo_image_height":200,"main_demo_image_horizontal_position":0,"main_demo_image_vertical_position_desktop":0,"main_demo_image_vertical_position_mobile":0,"elements_alignment":"center","badge_width":120,"badge_height":40,"enable_custom_font":false,"badge_text_font_size":14,"badge_overall_size_desktop":100,"heading_font":"assistant_n4","body_font":"assistant_n4","badge_gradient_degrees":"to right","badge_enable_gradient":false,"badge_border_thickness":0,"badge_border_radius":20,"enable_custom_style":false,"padding_top":40,"padding_bottom":40,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"badge_vertical_position_desktop":0,"badge_vertical_position_mobile":0,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0}' data-tx-block-defaults='{"title":{"title_text":"Talk about your brand","custom_font_title":"assistant_n4","title_text_size":32,"title_font_weight":"theme","enable_custom_fonts":false,"enable_title_gradient":false,"gradient_direction":"to right","enable_custom_style":false,"vertical_spacing_desktop":15,"title_mobile_size":31,"vertical_spacing_mobile":10},"description":{"description_text":"Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.","custom_font_description_button":"assistant_n4","description_text_size":16,"enable_custom_fonts":false,"enable_custom_style":false,"description_left_padding_desktop":200,"description_right_padding_desktop":200,"vertical_gap_subheading_button_desktop":25,"description_mobile_size":13,"description_left_padding_mobile":22,"description_right_padding_mobile":22,"vertical_gap_subheading_button_mobile":20},"button":{"button_text":"Shop Now","button_link":"/collections/all","use_theme_button":true,"button_width":150,"button_height":42,"button_icon_size":24,"enable_button_icon":false,"button_text_size":14,"button_font_weight":"theme","button_border_radius":6,"enable_custom_style":false,"button_hover_animation":"glow","button_icon_vertical_position":0}}' data-tx-editor="{% if request.design_mode or page.in_editor %}true{% else %}false{% endif %}"
+  id="rt-elements-pro-1-{{ section.id }}" data-sx="richtext1-1" data-text-controls="richtext1" data-tx-section="{{ section.id }}" data-tx-settings="{{ section.settings | json | escape }}" data-tx-defaults='{"color_scheme":"default","section_width":"fluid_container","reset_spacing":true,"reveal":true,"show_on_mobile":true,"badge_text":"BADGE","enable_badge":false,"show_left_circles":false,"left_circles_horizontal_position":80,"show_right_circles":false,"right_circles_horizontal_position":80,"circles_spacing":88,"main_demo_image_width":400,"main_demo_image_height":200,"main_demo_image_horizontal_position":0,"main_demo_image_vertical_position_desktop":0,"main_demo_image_vertical_position_mobile":0,"elements_alignment":"center","badge_width":120,"badge_height":40,"enable_custom_font":false,"badge_text_font_size":14,"badge_overall_size_desktop":100,"heading_font":"assistant_n4","body_font":"assistant_n4","badge_gradient_degrees":"to right","badge_enable_gradient":false,"badge_border_thickness":0,"badge_border_radius":20,"enable_custom_style":false,"padding_top":40,"padding_bottom":40,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"badge_vertical_position_desktop":0,"badge_vertical_position_mobile":0,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0}' data-tx-block-defaults='{"title":{"title_text":"Talk about your brand","custom_font_title":"assistant_n4","title_text_size":32,"title_font_weight":"theme","enable_custom_fonts":false,"enable_title_gradient":false,"gradient_direction":"to right","enable_custom_style":false,"vertical_spacing_desktop":15,"title_mobile_size":31,"vertical_spacing_mobile":10},"description":{"description_text":"Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.","custom_font_description_button":"assistant_n4","description_text_size":16,"enable_custom_fonts":false,"enable_custom_style":false,"description_left_padding_desktop":200,"description_right_padding_desktop":200,"vertical_gap_subheading_button_desktop":25,"description_mobile_size":13,"description_left_padding_mobile":22,"description_right_padding_mobile":22,"vertical_gap_subheading_button_mobile":20},"button":{"button_text":"Shop Now","button_link":"/collections/all","use_theme_button":true,"button_width":150,"button_height":42,"button_icon_size":24,"enable_button_icon":false,"button_text_size":14,"button_font_weight":"theme","button_border_radius":6,"enable_custom_style":false,"button_hover_animation":"glow","button_icon_vertical_position":0}}' data-tx-editor="{% if request.design_mode or page.in_editor %}true{% else %}false{% endif %}"
   class="rt-elements-pro-1-wrapper color-{{ color_scheme }} gradient {{ section.settings.section_width }} {% if section.settings.enable_custom_font %}custom-font{% endif %} {% unless section.settings.show_on_mobile %}hide-on-mobile{% endunless %}"
   style="background-color: {% if section.settings.enable_custom_style %}{% render 'scheme-color', color: section.settings.background_color, fallback: 'var(--color-background)' %}{% else %}{{ 'var(--color-background)' }}{% endif %} !important; color: var(--color-text); padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px; position: relative;"
 >
@@ -186,7 +179,7 @@
     {% if section.settings.main_demo_image %}
       <div class="rt-elements-pro-1-main-image-wrapper">
         <img
-          src="{{ section.settings.main_demo_image | image_url }}"
+          src="{{ section.settings.main_demo_image | image_url: width: 1600 }}"
           alt="{{ 'accessibility.main_image' | t }}"
           width="{{ section.settings.main_demo_image_width }}"
           height="{{ section.settings.main_demo_image_height }}"
@@ -203,22 +196,36 @@
       </div>
     {% endif %}
 
-    <!-- Pill Shaped Badge Above Title -->
+    <!-- Badge above the title: plain text unless a badge colour or gradient is set under custom colours -->
     {% if section.settings.enable_badge and section.settings.badge_text != blank %}
+      {%- liquid
+        assign badge_filled = false
+        if section.settings.enable_custom_style
+          if section.settings.badge_enable_gradient or section.settings.badge_color != blank
+            assign badge_filled = true
+          endif
+        endif
+        assign badge_color_set = false
+        if section.settings.enable_custom_style and section.settings.badge_text_color != blank
+          assign badge_color_set = true
+        endif
+      -%}
       <div
-        class="rt-elements-pro-1-badge"
+        class="rt-elements-pro-1-badge{% unless badge_filled %} is-text{% endunless %}"
         style="
-          {% if section.settings.badge_enable_gradient %}
-            background: linear-gradient({{ section.settings.badge_gradient_degrees }}, {% if section.settings.enable_custom_style %}{% render 'scheme-color', color: section.settings.badge_gradient_color1, fallback: 'var(--color-primary)' %}{% else %}{{ 'var(--color-primary)' }}{% endif %}, {% if section.settings.enable_custom_style %}{% render 'scheme-color', color: section.settings.badge_gradient_color2, fallback: 'var(--btn-primary-bg-color)' %}{% else %}{{ 'var(--btn-primary-bg-color)' }}{% endif %}, {% if section.settings.enable_custom_style %}{% render 'scheme-color', color: section.settings.badge_gradient_color3, fallback: 'var(--color-background)' %}{% else %}{{ 'var(--color-background)' }}{% endif %});
+          {% if badge_filled and section.settings.badge_enable_gradient %}
+            background: linear-gradient({{ section.settings.badge_gradient_degrees }}, {% render 'scheme-color', color: section.settings.badge_gradient_color1, fallback: 'var(--color-primary)' %}, {% render 'scheme-color', color: section.settings.badge_gradient_color2, fallback: 'var(--color-primary)' %}, {% render 'scheme-color', color: section.settings.badge_gradient_color3, fallback: 'var(--color-primary)' %}) !important;
+          {% elsif badge_filled %}
+            background-color: {% render 'scheme-color', color: section.settings.badge_color, fallback: 'transparent' %} !important;
           {% else %}
-            background-color: {% if section.settings.enable_custom_style %}{% render 'scheme-color', color: section.settings.badge_color, fallback: 'var(--btn-primary-bg-color)' %}{% else %}{{ 'var(--btn-primary-bg-color)' }}{% endif %} !important;
+            background: transparent !important;
           {% endif %}
-          color: {% if section.settings.enable_custom_style %}{% render 'scheme-color', color: section.settings.badge_text_color, fallback: 'var(--btn-primary-color)' %}{% else %}{{ 'var(--btn-primary-color)' }}{% endif %} !important;
-          border: {{ section.settings.badge_border_thickness }}px solid {% if section.settings.enable_custom_style %}{% render 'scheme-color', color: section.settings.badge_border_color, fallback: 'var(--color-border)' %}{% else %}{{ 'var(--color-border)' }}{% endif %};
+          color: {% if badge_color_set %}{% render 'scheme-color', color: section.settings.badge_text_color, fallback: 'var(--color-heading)' %}{% elsif badge_filled %}var(--btn-primary-color){% else %}var(--color-heading){% endif %} !important;
+          border: {% if section.settings.enable_custom_style %}{{ section.settings.badge_border_thickness }}px solid {% render 'scheme-color', color: section.settings.badge_border_color, fallback: 'var(--color-border)' %}{% else %}0px solid transparent{% endif %};
           font-size: {{ section.settings.badge_text_font_size }}px;
-          border-radius: {{ section.settings.badge_border_radius }}px;
-          width: {{ section.settings.badge_width }}px;
-          height: {{ section.settings.badge_height }}px;
+          border-radius: {% if section.settings.enable_custom_style %}{{ section.settings.badge_border_radius }}px{% else %}var(--rounded-radius, 0px){% endif %};
+          width: {% if badge_filled and section.settings.badge_width > 0 %}{{ section.settings.badge_width }}px{% else %}auto{% endif %};
+          height: {% if badge_filled and section.settings.badge_height > 0 %}{{ section.settings.badge_height }}px{% else %}auto{% endif %};
           display: flex;
           align-items: center;
           justify-content: center;
@@ -290,7 +297,7 @@
             "
           >
             {% if block.settings.enable_button_icon and block.settings.button_icon_image %}
-              <img src="{{ block.settings.button_icon_image | image_url }}" alt="{{ 'accessibility.button_icon' | t }}" width="{{ block.settings.button_icon_size }}" height="{{ block.settings.button_icon_size }}" style="width: {{ block.settings.button_icon_size }}px; height: {{ block.settings.button_icon_size }}px; border-radius: 50%; vertical-align: middle; margin-right: 8px; position: relative; top: {{ block.settings.button_icon_vertical_position }}px;">
+              <img src="{{ block.settings.button_icon_image | image_url: width: 160 }}" alt="{{ 'accessibility.button_icon' | t }}" width="{{ block.settings.button_icon_size }}" height="{{ block.settings.button_icon_size }}" style="width: {{ block.settings.button_icon_size }}px; height: {{ block.settings.button_icon_size }}px; border-radius: 50%; vertical-align: middle; margin-right: 8px; position: relative; top: {{ block.settings.button_icon_vertical_position }}px;">
             {% endif %}
             {{ block.settings.button_text }}
           </a>
@@ -303,65 +310,38 @@
 
 {% endif %}
 
+{{ 'section-richtext1.css' | asset_url | stylesheet_tag }}
 <style>
   /* Scoped CSS for RichText Elements Pro 1 - Scoped by unique section ID */
-  #rt-elements-pro-1-{{ section.id }} {
-    width: 100%;
-    position: relative;
-    overflow: hidden; /* Contain floating circles */
-  }
+  
 
   /* Custom fonts: snippets/text-controls-initial prints the picked families. */
 
   /* Container for content to limit max width */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-content-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    text-align: center; /* Default alignment */
-    position: relative;
-    z-index: 1; /* Ensure content is above floating circles */
-  }
+  
   /* Alignment classes */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-content-container.left {
-    text-align: start;
-  }
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-content-container.center {
-    text-align: center;
-  }
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-content-container.right {
-    text-align: right;
-  }
+  
+  
+  
 
   /* Main Demo Image Wrapper */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-main-image-wrapper {
-    width: 100%;
-    text-align: center;
-    position: relative;
-    margin-bottom: 20px;
-  }
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-main-image {
-    max-width: 100%;
-    height: auto;
-  }
+  
+  
 
   /* Badge Styling */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-badge {
-    transition: transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
-  }
+  
+  
+  
 
   /* Typography */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-title {
-    position: relative;
-  }
+  
   /* Use dynamic spacing for title to description gap */
   #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-title {
     margin-bottom: {{ title_block.settings.vertical_spacing_desktop }}px;
   }
 
   /* Gradient Title */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-title-gradient {
-    display: inline-block;
-  }
+  
 
   /* Description Styling - vertical gap below subheading */
   #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-description {
@@ -370,51 +350,19 @@
   }
 
   /* Button Styles */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-button {
-    display: inline-block;
-    text-decoration: none;
-    --mb-bg: var(--rt-btn-bg);
-    --mb-text: var(--rt-btn-color);
-    --mb-hover-bg: var(--rt-btn-bg-hover);
-    --mb-hover-text: var(--rt-btn-color-hover);
-    background-color: var(--rt-btn-bg) !important;
-    color: var(--rt-btn-color) !important;
-    transition: background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), border-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), box-shadow var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
-    text-align: center;
-  }
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-button:hover {
-    background-color: var(--rt-btn-bg-hover) !important;
-    color: var(--rt-btn-color-hover) !important;
-  }
+  
+  
   /* With "Use theme button style" on, the button is a theme button
      (theme-button-contract.css): Theme settings > Buttons draw it, its colours
      reach it as --mb-* tokens. Off, the styles above and the button's own
      size, shape and hover animation apply. */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-button.rt-theme-btn {
-    --mb-bg: var(--rt-btn-bg);
-    --mb-text: var(--rt-btn-color);
-    --mb-hover-bg: var(--rt-btn-bg-hover);
-    --mb-hover-text: var(--rt-btn-color-hover);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-button,
-    #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-badge { transition: none; }
-    #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-button:hover { transform: none !important; }
-    #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-floating-circle { animation: none !important; }
-  }
+  
+  
   /* Button Hover Animations */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-button.scale-in:hover {
-    transform: scale(1.05);
-  }
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-button.scale-in-up:hover {
-    transform: scale(1.05) translateY(-3px);
-  }
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-button.shadow:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  }
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-button.glow:hover {
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
-  }
+  
+  
+  
+  
 
   /* Responsive Styles */
   @media (max-width: 767px) {
@@ -448,12 +396,7 @@
   }
 
   /* Floating Circles Styles */
-  #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-floating-circle {
-    position: absolute;
-    border-radius: 50%;
-    overflow: hidden;
-    z-index: 0;
-  }
+  
   #rt-elements-pro-1-{{ section.id }} .rt-elements-pro-1-floating-circle img {
     width: 100%;
     height: 100%;
@@ -523,11 +466,12 @@
   </style>
 {% endif %}
 {% render 'text-controls-initial', section: section, kind: 'richtext1' %}
-{%- comment -%} text-section-controls.css and text-section-controls.js are linked once per page: the CSS and hero-image-one.js from layout/theme.storelib's <head>, every other script by the tags at the top of this file. {%- endcomment -%}{% schema %}
+{%- comment -%} text-section-controls.css and text-section-controls.js are linked once per page: the CSS and hero-image-one.js from layout/theme.storelib's <head>, every other script by the tags at the top of this file. {%- endcomment -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "RichText Pro",
+  "name": "t:mt_sections.richtext1.name",
   "tag": "section",
-  "class": "section-richtext-pro",
+  "class": "section-richtext-pro sx-richtext1",
   "disabled_on": {
     "groups": [
       "header",
@@ -535,58 +479,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove section spacing",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_on_mobile",
-      "label": "Show on mobile",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -765,49 +657,6 @@
     },
     {
       "type": "header",
-      "content": "Typography"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_custom_font",
-      "label": "Enable custom fonts",
-      "default": false
-    },
-    {
-      "type": "range",
-      "id": "badge_text_font_size",
-      "label": "Badge font size",
-      "min": 8,
-      "max": 40,
-      "default": 14,
-      "step": 1,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "badge_overall_size_desktop",
-      "label": "Badge scale",
-      "min": 50,
-      "max": 200,
-      "step": 10,
-      "default": 100
-    },
-    {
-      "type": "font_picker",
-      "id": "heading_font",
-      "label": "Heading font",
-      "default": "assistant_n4",
-      "visible_if": "{{ section.settings.enable_custom_font }}"
-    },
-    {
-      "type": "font_picker",
-      "id": "body_font",
-      "label": "Body font",
-      "default": "assistant_n4",
-      "visible_if": "{{ section.settings.enable_custom_font }}"
-    },
-    {
-      "type": "header",
       "content": "Custom styling"
     },
     {
@@ -926,6 +775,101 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove section spacing",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_font",
+      "label": "Enable custom fonts",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "badge_text_font_size",
+      "label": "Badge font size",
+      "min": 8,
+      "max": 40,
+      "default": 14,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "badge_overall_size_desktop",
+      "label": "Badge scale",
+      "min": 50,
+      "max": 200,
+      "step": 10,
+      "default": 100
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_font }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_font }}"
+    },
+    {
+      "type": "header",
       "content": "Spacing"
     },
     {
@@ -1007,6 +951,46 @@
       "max": 300,
       "step": 4,
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1023,57 +1007,6 @@
           "id": "title_text",
           "label": "Title",
           "default": "Talk about your brand"
-        },
-        {
-          "type": "header",
-          "content": "Typography"
-        },
-        {
-          "type": "font_picker",
-          "id": "custom_font_title",
-          "label": "Custom font",
-          "default": "assistant_n4",
-          "visible_if": "{{ block.settings.enable_custom_fonts }}"
-        },
-        {
-          "type": "range",
-          "id": "title_text_size",
-          "label": "Size",
-          "min": 12,
-          "max": 72,
-          "step": 1,
-          "unit": "px",
-          "default": 32
-        },
-        {
-          "type": "select",
-          "id": "title_font_weight",
-          "label": "Weight",
-          "options": [
-            {
-              "value": "theme",
-              "label": "Theme"
-            },
-            {
-              "value": "300",
-              "label": "Light"
-            },
-            {
-              "value": "400",
-              "label": "Normal"
-            },
-            {
-              "value": "700",
-              "label": "Bold"
-            }
-          ],
-          "default": "theme"
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_custom_fonts",
-          "label": "Enable custom font",
-          "default": false
         },
         {
           "type": "header",
@@ -1148,6 +1081,57 @@
         },
         {
           "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "font_picker",
+          "id": "custom_font_title",
+          "label": "Custom font",
+          "default": "assistant_n4",
+          "visible_if": "{{ block.settings.enable_custom_fonts }}"
+        },
+        {
+          "type": "range",
+          "id": "title_text_size",
+          "label": "Size",
+          "min": 12,
+          "max": 72,
+          "step": 1,
+          "unit": "px",
+          "default": 32
+        },
+        {
+          "type": "select",
+          "id": "title_font_weight",
+          "label": "Weight",
+          "options": [
+            {
+              "value": "theme",
+              "label": "Theme"
+            },
+            {
+              "value": "300",
+              "label": "Light"
+            },
+            {
+              "value": "400",
+              "label": "Normal"
+            },
+            {
+              "value": "700",
+              "label": "Bold"
+            }
+          ],
+          "default": "theme"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_fonts",
+          "label": "Enable custom font",
+          "default": false
+        },
+        {
+          "type": "header",
           "content": "Spacing"
         },
         {
@@ -1213,6 +1197,22 @@
         },
         {
           "type": "header",
+          "content": "Custom styling"
+        },
+        {
+          "type": "color",
+          "id": "description_color",
+          "label": "Text color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "header",
           "content": "Typography"
         },
         {
@@ -1236,22 +1236,6 @@
           "type": "checkbox",
           "id": "enable_custom_fonts",
           "label": "Enable custom font",
-          "default": false
-        },
-        {
-          "type": "header",
-          "content": "Custom styling"
-        },
-        {
-          "type": "color",
-          "id": "description_color",
-          "label": "Text color",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_custom_style",
-          "label": "Enable custom styling",
           "default": false
         },
         {
@@ -1420,47 +1404,8 @@
           "type": "checkbox",
           "id": "enable_button_icon",
           "label": "Show icon",
+          "info": "Shows the icon image chosen in this block.",
           "default": false
-        },
-        {
-          "type": "header",
-          "content": "Typography"
-        },
-        {
-          "type": "range",
-          "id": "button_text_size",
-          "label": "Font size",
-          "min": 10,
-          "max": 30,
-          "step": 1,
-          "unit": "px",
-          "default": 14,
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
-        },
-        {
-          "type": "select",
-          "id": "button_font_weight",
-          "label": "Font weight",
-          "options": [
-            {
-              "value": "theme",
-              "label": "Theme"
-            },
-            {
-              "value": "300",
-              "label": "Light"
-            },
-            {
-              "value": "400",
-              "label": "Normal"
-            },
-            {
-              "value": "700",
-              "label": "Bold"
-            }
-          ],
-          "default": "theme",
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
         },
         {
           "type": "header",
@@ -1509,6 +1454,60 @@
         },
         {
           "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "range",
+          "id": "button_text_size",
+          "label": "Font size",
+          "min": 10,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "visible_if": "{{ block.settings.use_theme_button == false }}"
+        },
+        {
+          "type": "select",
+          "id": "button_font_weight",
+          "label": "Font weight",
+          "options": [
+            {
+              "value": "theme",
+              "label": "Theme"
+            },
+            {
+              "value": "300",
+              "label": "Light"
+            },
+            {
+              "value": "400",
+              "label": "Normal"
+            },
+            {
+              "value": "700",
+              "label": "Bold"
+            }
+          ],
+          "default": "theme",
+          "visible_if": "{{ block.settings.use_theme_button == false }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "button_icon_vertical_position",
+          "label": "Icon offset",
+          "min": -50,
+          "max": 50,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "header",
           "content": "Motion"
         },
         {
@@ -1539,28 +1538,14 @@
           ],
           "default": "glow",
           "visible_if": "{{ block.settings.use_theme_button == false }}"
-        },
-        {
-          "type": "header",
-          "content": "Spacing"
-        },
-        {
-          "type": "range",
-          "id": "button_icon_vertical_position",
-          "label": "Icon offset",
-          "min": -50,
-          "max": 50,
-          "step": 1,
-          "unit": "px",
-          "default": 0
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Rich Text – Floating Images",
-      "category": "12 · Text",
+      "name": "t:mt_sections.richtext1.presets.p1",
+      "category": "11 · Text",
       "blocks": [
         {
           "type": "title"

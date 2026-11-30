@@ -1,6 +1,6 @@
 /* Materia Themes · inline cart variant editing.
    Add first, remove second: an out-of-stock or network error never destroys the original cart line.
-   Uses the existing standard cart section endpoint and keeps the drawer mounted. */
+   Uses the existing Shopify-compatible cart section endpoint and keeps the drawer mounted. */
 (() => {
   if (window.__materiaVariantEditorLoaded) return;
   window.__materiaVariantEditorLoaded = true;
@@ -111,8 +111,8 @@
     async save() {
       if (this._saving) return;
       const variant = this.findVariant();
-      if (!variant) { this.showError('This combination is not available.'); return; }
-      if (!variant.available) { this.showError('This variant is out of stock.'); return; }
+      if (!variant) { this.showError(window.variantStrings?.unavailable || 'This combination is not available.'); return; }
+      if (!variant.available) { this.showError(window.variantStrings?.soldOut || 'This variant is out of stock.'); return; }
       if (String(variant.id) === this.dataset.currentVariant) { this.showError(''); return; }
       const id = this.dataset.lineKey;
       const quantity = Number(this.dataset.quantity) || 1;
@@ -138,7 +138,7 @@
         try {
           cart = await request(paths.cart_change_url || base + '/change.js', {id, quantity:0, sections:sectionIds, sections_url:window.location.pathname});
         } catch (err) {
-          this.showError('New option added, but the previous option could not be removed. Please review your cart.');
+          this.showError(window.cartStrings?.error || 'New option added, but the previous option could not be removed. Please review your cart.');
           return;
         }
         let sections = cart.sections;
@@ -146,13 +146,13 @@
           const res = await fetch(base + '?sections=' + encodeURIComponent(sectionIds.join(',')), {credentials:'same-origin'});
           if (res.ok) sections = await res.json();
         }
-        if (!renderSections(cart, sections)) this.showError('Product updated. Please reopen the cart to see the new option.');
+        if (!renderSections(cart, sections)) this.showError(window.cartStrings?.error || 'Product updated. Please reopen the cart to see the new option.');
         else {
           if (pageCart) document.querySelector('#main-cart-items .cart-item__details a')?.focus({preventScroll:true});
           else closeEditor(false);
         }
       } catch (err) {
-        this.showError(err.message || 'Unable to update this variant.');
+        this.showError(err.message || window.cartStrings?.error || 'Unable to update this variant.');
       } finally {
         this._saving = false;
         if (saveButton) { saveButton.disabled = false; saveButton.classList.remove('loading'); }
@@ -194,7 +194,7 @@
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn-cancel btn-outline w-full';
-    close.textContent = cart.querySelector('.cart__addon-content .btn-cancel')?.textContent.trim() || 'Close';
+    close.textContent = cart.querySelector('.cart__addon-content .btn-cancel')?.textContent.trim() || (window.mtUiStrings||{}).close || 'Close';
     actions.append(close);
     sheet.append(grab, title, body, actions);
     wrapper.append(sheet);

@@ -1,0 +1,35 @@
+/* Materia Themes. Styles for theme-wide settings (snippets/materia-settings):
+   the page loading bar and the terms checkbox. Loaded only when one is on. */
+
+/* Page loading bar: a thin line that grows after a link is clicked. */
+.mt-load { position: fixed; inset: 0 0 auto 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+.mt-load.is-on { opacity: 1; }
+.mt-load__bar { display: block; height: var(--mt-load-height, 3px); background: var(--mt-load-color, #111); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+:is([dir='rtl'], .rtl) .mt-load__bar { transform-origin: 100% 50%; }
+.mt-load.is-on .mt-load__bar { animation: mtLoadGrow 8s cubic-bezier(.1, .7, .1, 1) forwards; }
+.mt-load.is-done .mt-load__bar { animation: none; transform: scaleX(1); transition: transform .2s ease; }
+@keyframes mtLoadGrow { 0% { transform: scaleX(0); } 12% { transform: scaleX(.35); } 40% { transform: scaleX(.7); } 100% { transform: scaleX(.94); } }
+.mt-load__logo { position: fixed; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; padding: 18px; border-radius: 16px; background: color-mix(in srgb, var(--color-background, #fff) 86%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 12px 40px -18px rgb(0 0 0 / .3); opacity: 0; scale: .96; transition: opacity .3s ease, scale .3s ease; }
+.mt-load__logo img { display: block; width: var(--mt-load-logo-width, 80px); height: auto; }
+.mt-load.is-slow .mt-load__logo { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .mt-load.is-on .mt-load__bar { animation: none; transform: scaleX(.6); }
+  .mt-load, .mt-load__logo { transition: none; }
+}
+
+/* Terms checkbox (product and create-account pages). */
+.mt-terms { margin: 0 0 14px; text-align: start; }
+.mt-terms__label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14px; line-height: 1.5; color: var(--color-text, inherit); }
+.mt-terms__input { position: absolute; opacity: 0; width: 20px; height: 20px; margin: 0; cursor: pointer; }
+.mt-terms__box { flex: 0 0 20px; width: 20px; height: 20px; margin-top: 1px; border: 1.5px solid color-mix(in srgb, var(--color-heading, #111) 45%, transparent); border-radius: min(var(--inputs-radius, 4px), 6px); background: var(--color-background, #fff); display: grid; place-items: center; transition: background-color .2s ease, border-color .2s ease; }
+.mt-terms__box::after { content: ''; width: 10px; height: 6px; margin-top: -2px; border: solid var(--color-background, #fff); border-width: 0 0 2px 2px; rotate: -45deg; scale: 0; transition: scale .2s cubic-bezier(.3, 1.4, .5, 1); }
+.mt-terms__input:checked + .mt-terms__box { background: var(--color-heading, #111); border-color: var(--color-heading, #111); }
+.mt-terms__input:checked + .mt-terms__box::after { scale: 1; }
+.mt-terms__input:focus-visible + .mt-terms__box { outline: 2px solid var(--color-heading, #111); outline-offset: 2px; }
+.mt-terms__text a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.mt-terms__error { margin: 8px 0 0; font-size: 13px; color: var(--color-error, #d0473e); }
+.mt-terms.is-error .mt-terms__box { border-color: var(--color-error, #d0473e); animation: mtTermsNudge .35s ease; }
+@keyframes mtTermsNudge { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+/* Express checkout buttons wait for the tick too. */
+[data-mt-terms-lock] .shopify-payment-button { opacity: .45; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .mt-terms__box, .mt-terms__box::after { transition: none; } .mt-terms.is-error .mt-terms__box { animation: none; } }

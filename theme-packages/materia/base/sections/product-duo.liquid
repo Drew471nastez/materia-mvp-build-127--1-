@@ -7,19 +7,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -92,7 +85,7 @@
     {%- endif -%}
   {%- endif -%}
 {%- endfor -%}
-{%- capture r7k_json -%}{"color_scheme":{{ color_scheme | json }},"section_width":{{ section_width | json }},"reset_spacing":{% if s.reset_spacing %}true{% else %}false{% endif %},"divider_text":{{ s.divider_text | append: '' | json }},"header_alignment":{{ s.header_alignment | append: '' | json }},"header_spacing":{{ s.header_spacing | default: 0 | json }},"content_alignment":{{ s.content_alignment | append: '' | json }},"card_style":{{ s.card_style | append: '' | json }},"column_gap":{{ s.column_gap | default: 0 | json }},"image_ratio":{{ s.image_ratio | append: '' | json }},"enable_custom_style":{% if own %}true{% else %}false{% endif %},"section_bg_override":{{ s.section_bg_override | append: '' | json }},"card_bg":{{ s.card_bg | append: '' | json }},"line_color":{{ s.line_color | append: '' | json }},"title_color":{{ s.title_color | append: '' | json }},"text_color":{{ s.text_color | append: '' | json }},"price_color":{{ s.price_color | append: '' | json }},"button_bg":{{ s.button_bg | append: '' | json }},"button_text":{{ s.button_text | append: '' | json }},"button_bg_hover":{{ s.button_bg_hover | append: '' | json }},"button_text_hover":{{ s.button_text_hover | append: '' | json }},"use_theme_button":{% if s.use_theme_button == false %}false{% else %}true{% endif %},"button_radius":{{ s.button_radius | default: 0 | json }},"button_padding_v":{{ s.button_padding_v | default: 0 | json }},"button_padding_h":{{ s.button_padding_h | default: 0 | json }},"button_font_size":{{ s.button_font_size | default: 0 | json }},"enable_custom_fonts":{% if s.enable_custom_fonts %}true{% else %}false{% endif %},"heading_font":{"family":{{ s.heading_font.family | append: '' | json }},"fallback_families":{{ s.heading_font.fallback_families | append: '' | json }}},"body_font":{"family":{{ s.body_font.family | append: '' | json }},"fallback_families":{{ s.body_font.fallback_families | append: '' | json }}},"title_size":{{ s.title_size | default: 0 | json }},"text_size":{{ s.text_size | default: 0 | json }},"padding_top":{{ s.padding_top | default: 0 | json }},"padding_bottom":{{ s.padding_bottom | default: 0 | json }},"section_margin_top_desktop":{{ s.section_margin_top_desktop | default: 0 | json }},"section_margin_bottom_desktop":{{ s.section_margin_bottom_desktop | default: 0 | json }},"mobile_layout":{{ s.mobile_layout | append: '' | json }},"section_margin_top_mobile":{{ s.section_margin_top_mobile | default: 0 | json }},"section_margin_bottom_mobile":{{ s.section_margin_bottom_mobile | default: 0 | json }}}{%- endcapture -%}
+{%- capture r7k_json -%}{"color_scheme":{{ color_scheme | json }},"section_width":{{ section_width | json }},"reset_spacing":{% if s.reset_spacing %}true{% else %}false{% endif %},"divider_text":{{ s.divider_text | append: '' | json }},"button_width":{{ s.button_width | default: 'full' | json }},"header_alignment":{{ s.header_alignment | append: '' | json }},"header_spacing":{{ s.header_spacing | default: 0 | json }},"content_alignment":{{ s.content_alignment | append: '' | json }},"card_style":{{ s.card_style | append: '' | json }},"column_gap":{{ s.column_gap | default: 0 | json }},"image_ratio":{{ s.image_ratio | append: '' | json }},"enable_custom_style":{% if own %}true{% else %}false{% endif %},"section_bg_override":{{ s.section_bg_override | append: '' | json }},"card_bg":{{ s.card_bg | append: '' | json }},"line_color":{{ s.line_color | append: '' | json }},"title_color":{{ s.title_color | append: '' | json }},"text_color":{{ s.text_color | append: '' | json }},"price_color":{{ s.price_color | append: '' | json }},"button_bg":{{ s.button_bg | append: '' | json }},"button_text":{{ s.button_text | append: '' | json }},"button_bg_hover":{{ s.button_bg_hover | append: '' | json }},"button_text_hover":{{ s.button_text_hover | append: '' | json }},"use_theme_button":{% if s.use_theme_button == false %}false{% else %}true{% endif %},"button_radius":{{ s.button_radius | default: 0 | json }},"button_padding_v":{{ s.button_padding_v | default: 0 | json }},"button_padding_h":{{ s.button_padding_h | default: 0 | json }},"button_font_size":{{ s.button_font_size | default: 0 | json }},"enable_custom_fonts":{% if s.enable_custom_fonts %}true{% else %}false{% endif %},"heading_font":{"family":{{ s.heading_font.family | append: '' | json }},"fallback_families":{{ s.heading_font.fallback_families | append: '' | json }}},"body_font":{"family":{{ s.body_font.family | append: '' | json }},"fallback_families":{{ s.body_font.fallback_families | append: '' | json }}},"title_size":{{ s.title_size | default: 0 | json }},"text_size":{{ s.text_size | default: 0 | json }},"padding_top":{{ s.padding_top | default: 0 | json }},"padding_bottom":{{ s.padding_bottom | default: 0 | json }},"section_margin_top_desktop":{{ s.section_margin_top_desktop | default: 0 | json }},"section_margin_bottom_desktop":{{ s.section_margin_bottom_desktop | default: 0 | json }},"mobile_layout":{{ s.mobile_layout | append: '' | json }},"section_margin_top_mobile":{{ s.section_margin_top_mobile | default: 0 | json }},"section_margin_bottom_mobile":{{ s.section_margin_bottom_mobile | default: 0 | json }}}{%- endcapture -%}
 {%- capture duo_vars -%}
   --section-pt: {{ s.padding_top | default: 0 }};--section-pb: {{ s.padding_bottom | default: 0 }};--r7k-hgap: {{ s.header_spacing | default: 0 }}px;--duo-gap: {{ s.column_gap | default: 0 }}px;--duo-ratio: {{ duo_ratio }};--duo-title: {{ s.title_size | default: 22 }}px;--duo-text: {{ s.text_size | default: 15 }}px;
   {%- if own -%}
@@ -103,8 +96,9 @@
   {%- if s.enable_custom_fonts and s.heading_font.family != blank -%}--heading-font: {{ s.heading_font.family }}, {{ s.heading_font.fallback_families | default: 'sans-serif' }};{%- endif -%}
   {%- if s.enable_custom_fonts and s.body_font.family != blank -%}--body-font: {{ s.body_font.family }}, {{ s.body_font.fallback_families | default: 'sans-serif' }};{%- endif -%}
 {%- endcapture -%}
+{{ 'section-product-duo.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} { isolation: isolate; position: relative; }
+  
   #shopify-section-{{ sid }}, .shopify-section + #shopify-section-{{ sid }} {
     margin-top: {{ s.section_margin_top_mobile | default: 0 }}px !important;
     margin-bottom: {{ s.section_margin_bottom_mobile | default: 0 }}px !important;
@@ -116,17 +110,18 @@
     }
   }
   /* No product picked on the store: the section takes no space at all. */
-  #shopify-section-{{ sid }}:has(> .r7duo[hidden]) { display: none !important; }
+  
   {%- if s.enable_custom_fonts -%}
     {{ s.heading_font | font_face: font_display: 'swap' }}
     {{ s.body_font | font_face: font_display: 'swap' }}
   {%- endif -%}
 </style>
+
 <div
   class="section r7k r7duo{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ color_scheme }} gradient{% if s.reset_spacing %} remove_spacing{% endif %}"
   data-r7k-root="product-duo" data-r7k-section="{{ sid }}"{% if request.design_mode %} data-r7k-settings="{{ r7k_json | escape }}"{% endif %}
   data-align="{{ s.header_alignment | default: 'center' }}" data-width="{{ section_width }}"
-  data-content-align="{{ s.content_alignment | default: 'left' }}" data-card="{{ s.card_style | default: 'plain' }}" data-mobile="{{ s.mobile_layout | default: 'stack' }}"
+  data-content-align="{{ s.content_alignment | default: 'left' }}" data-card="{{ s.card_style | default: 'plain' }}" data-mobile="{{ s.mobile_layout | default: 'stack' }}" data-btn-width="{{ s.button_width | default: 'full' }}"
   style="{{ duo_vars | strip }}"
   {%- if duo_cards == 0 and request.design_mode == false %} hidden{% endif %}
 >
@@ -254,10 +249,11 @@
       {%- endif -%}
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Product Duo",
+  "class": "s-tt sx-product-duo",
+  "name": "t:mt_sections.product-duo.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -269,42 +265,6 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove the theme's space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Content"
     },
     {
@@ -313,6 +273,30 @@
       "label": "Word between the products",
       "default": "or",
       "info": "Empty: no word."
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image shape",
+      "default": "square",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        }
+      ]
     },
     {
       "type": "header",
@@ -393,27 +377,39 @@
     },
     {
       "type": "header",
-      "content": "Images"
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "image_ratio",
-      "label": "Image shape",
-      "default": "square",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
       "options": [
         {
-          "value": "portrait",
-          "label": "Portrait"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "square",
-          "label": "Square"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "landscape",
-          "label": "Landscape"
+          "value": "stretch_width",
+          "label": "Stretched"
         }
       ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove the theme's space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -486,6 +482,22 @@
       "visible_if": "{{ section.settings.enable_custom_style }}"
     },
     {
+      "type": "select",
+      "id": "button_width",
+      "label": "Button width",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "fit",
+          "label": "Fit to text"
+        }
+      ],
+      "default": "full"
+    },
+    {
       "type": "checkbox",
       "id": "use_theme_button",
       "label": "Match theme button",
@@ -517,12 +529,13 @@
       "type": "range",
       "id": "button_padding_h",
       "label": "Button padding x",
+      "info": "Shows when Button width is Fit to text.",
       "min": 12,
       "max": 90,
       "step": 1,
       "unit": "px",
       "default": 28,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
+      "visible_if": "{{ section.settings.use_theme_button == false and section.settings.button_width == 'fit' }}"
     },
     {
       "type": "range",
@@ -660,6 +673,46 @@
       "max": 300,
       "step": 4,
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -815,8 +868,7 @@
               "value": "cart",
               "label": "Add to cart"
             }
-          ],
-          "info": "Add to cart adds a product that has no options. One with options opens its page so the visitor can choose."
+          ]
         },
         {
           "type": "text",
@@ -859,8 +911,8 @@
   ],
   "presets": [
     {
-      "name": "Product Duo",
-      "category": "03 · Products",
+      "name": "t:mt_sections.product-duo.presets.p1",
+      "category": "04 · Products",
       "blocks": [
         {
           "type": "heading"

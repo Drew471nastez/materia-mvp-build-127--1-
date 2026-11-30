@@ -44,7 +44,8 @@
   if b.headline != blank or show_chip
     assign show_content = true
   endif
-  assign tile_label = b.headline | default: b.username | default: 'Tile'
+  assign _mt_t1 = 'accessibility.tile' | t
+  assign tile_label = b.headline | default: b.username | default: _mt_t1
 -%}
 <{% if tile_href != blank %}a href="{{ tile_href }}" aria-label="{{ tile_label | escape }}"{% else %}div{% endif %} class="ssg-tile" data-ssg-tile>
   {%- if b.video != blank -%}

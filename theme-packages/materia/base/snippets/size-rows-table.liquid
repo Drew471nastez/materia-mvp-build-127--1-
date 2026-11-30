@@ -42,20 +42,25 @@
 {%- comment -%} Columns after the first that hold a number in some row. {%- endcomment -%}
 {%- capture sr_measure -%},{%- for sr_line in sr_lines -%}{%- if forloop.first -%}{%- continue -%}{%- endif -%}{%- assign sr_cells = sr_line | split: '|' -%}{%- for sr_c in sr_cells -%}{%- if forloop.first -%}{%- continue -%}{%- endif -%}{%- assign sr_v = sr_c | strip | replace: '–', '-' | remove: ' ' -%}{%- assign sr_rest = sr_v | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' | remove: '.' | remove: '-' -%}{%- assign sr_digits = sr_v | remove: '.' | remove: '-' -%}{%- if sr_rest == blank and sr_digits != blank -%}{{ forloop.index }},{%- endif -%}{%- endfor -%}{%- endfor -%}{%- endcapture -%}
 {%- if sr_both -%}{%- assign sr_sets = 'cm,in' | split: ',' -%}{%- else -%}{%- assign sr_sets = 'one' | split: ',' -%}{%- endif -%}
-<div class="mt-size-chart{% if sr_both %} mt-size-chart--units{% endif %}" data-mt-size-chart data-size-triggers="{{ settings.size_trigger | default: 'Size' | escape }}">
+<div class="mt-size-chart{% if sr_both %} mt-size-chart--units{% endif %}" data-mt-size-chart data-size-triggers="{% assign _mt_t1 = 'products.product.size' | t %}{{ settings.size_trigger | default: _mt_t1 | escape }}">
   {%- if name != blank -%}<p class="mt-size-chart__name"><strong>{{ name | escape }}</strong></p>{%- endif -%}
   {%- if sr_both -%}
-  <div class="mt-size-chart__units" role="radiogroup" aria-label="{{ 'accessibility.ui.units' | t }}">
+  <div class="mt-size-chart__units" role="radiogroup" aria-label="{{ 'accessibility.ui.units' | t | escape }}">
     <label><input type="radio" name="mt-size-unit-rows-{{ uid }}" value="cm"{% if sr_unit == 'cm' %} checked{% endif %}> cm</label>
     <label><input type="radio" name="mt-size-unit-rows-{{ uid }}" value="in"{% if sr_unit == 'in' %} checked{% endif %}> in</label>
   </div>
   {%- endif -%}
   {%- for sr_set in sr_sets -%}
-  <div class="mt-size-chart__scroll" data-unit="{{ sr_set }}" tabindex="0" role="region" aria-label="{{ name | default: 'Size chart' | escape }}{% if sr_set != 'one' %} ({{ sr_set }}){% endif %}">
+  <div class="mt-size-chart__scroll" data-unit="{{ sr_set }}" tabindex="0" role="region" aria-label="{% assign _mt_t2 = 'general.ui.size_chart' | t %}{{ name | default: _mt_t2 | escape }}{% if sr_set != 'one' %} ({{ sr_set }}){% endif %}">
     <table class="mt-size-chart__table" data-unit="{{ sr_set }}">
       <thead><tr>{%- for sr_h in sr_head -%}
         {%- assign sr_key = ',' | append: forloop.index | append: ',' -%}
-        <th scope="col">{{ sr_h | strip | escape }}{% if sr_set != 'one' and sr_measure contains sr_key %} ({{ sr_set }}){% endif %}</th>
+        {%- assign sr_hl = sr_h | strip -%}
+        {%- if sr_set != 'one' and sr_measure contains sr_key -%}
+          {%- comment -%} Headings typed with their unit ("Chest (cm)") get it once, in the shown unit. {%- endcomment -%}
+          {%- assign sr_hl = sr_hl | remove: ' (cm)' | remove: '(cm)' | remove: ' (CM)' | remove: '(CM)' | remove: ' (in)' | remove: '(in)' | remove: ' (IN)' | remove: '(IN)' | remove: ' (inches)' | remove: '(inches)' | strip -%}
+        {%- endif -%}
+        <th scope="col">{{ sr_hl | escape }}{% if sr_set != 'one' and sr_measure contains sr_key %} ({{ sr_set }}){% endif %}</th>
       {%- endfor -%}</tr></thead>
       <tbody>
         {%- for sr_line in sr_lines -%}

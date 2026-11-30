@@ -143,7 +143,7 @@
           {%- if q_heading != blank %}<h2 class="po-heading h5">{{ q_heading | escape }}</h2>{% endif -%}
           {%- assign q_text = qs.text | default: qs.subheading -%}
           {%- if q_text != blank %}<p class="po-text">{{ q_text | escape }}</p>{% endif -%}
-          <div class="po-tiers" role="radiogroup" aria-label="{{ qs.heading | default: qo.title | default: 'Quantity' | escape }}">
+          <div class="po-tiers" role="radiogroup" aria-label="{% assign _mt_t1 = 'general.cart.headings.quantity' | t %}{{ qs.heading | default: qo.title | default: _mt_t1 | escape }}">
             {%- assign q_i = 0 -%}
             {%- for tier in qo.tiers -%}
               {%- liquid
@@ -203,7 +203,7 @@
             {%- endfor -%}
           </div>
           {%- if qs.show_button != false and qs.purchase_action != 'main' and compact != true -%}
-            <button class="btn btn-primary po-button" type="button" disabled><span class="po-button__text">{{ qs.button_label | default: 'Add to cart' | escape }}</span></button>
+            <button class="btn btn-primary po-button" type="button" disabled><span class="po-button__text">{% assign _mt_t2 = 'products.product.add_to_cart' | t %}{{ qs.button_label | default: _mt_t2 | escape }}</span></button>
           {%- endif -%}
           {%- if qs.checkout_note != blank %}<p class="po-note">{{ qs.checkout_note | escape }}</p>{% endif -%}
         </div>

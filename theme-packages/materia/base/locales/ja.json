@@ -1,13 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "コンテンツにスキップ",
     "refresh_page": "選択内容を選択すると、ページ全体が更新されます。",
-    "unit_price_separator": "TODO",
+    "unit_price_separator": "あたり",
     "link_messages": {
       "new_window": "新しいウィンドウで開きます。"
     },
     "error": "エラー",
-    "close": "近い",
+    "close": "閉じる",
     "complementary_products": "補完的な製品",
     "previous": "前へ",
     "next": "次へ",
@@ -51,6 +60,7 @@
     "split_right_image": "分割画像（右）",
     "image_over_text": "テキスト上の画像",
     "scrolling_image": "スクロール画像",
+    "shopify": "Shopify",
     "video_thumbnail": "動画のサムネイル",
     "play_video": "動画を再生",
     "product_benefits_placeholder": "商品のメリットのプレースホルダー",
@@ -211,8 +221,8 @@
     "new_badge": "NEW",
     "add": "追加",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "メディアギャラリー",
+    "share_link": "リンクをコピー",
     "ui": {
       "announcements": "お知らせ",
       "previous_announcement": "前のお知らせ",
@@ -243,7 +253,11 @@
       "was": "通常価格",
       "now": "セール価格",
       "tagged": "タグ「{{ tags }}」",
-      "description": "商品説明"
+      "description": "商品説明",
+      "breadcrumb": "パンくずリスト",
+      "media_viewer": "メディアビューア",
+      "open_video_viewer": "動画をメディアビューアで開く",
+      "remove_discount": "割引 {{ code }} を削除"
     }
   },
   "page_sale": {
@@ -318,7 +332,7 @@
       "label": "ページネーション",
       "page": "ページ {{ number }}",
       "next": "次",
-      "previous": "前の",
+      "previous": "前へ",
       "load_more": "さらにロードする",
       "result": "閲覧しました {{ amount }} の {{ count }} 結果"
     },
@@ -356,7 +370,7 @@
       "title": "ショッピングカート",
       "cart_edit": "編集オプション",
       "remove_title": "取り除く",
-      "close": "近い",
+      "close": "閉じる",
       "subtitle": "カートは現在空です。",
       "empty": "カートは空です",
       "description": "入手可能なすべての製品をチェックして、店内で一部を購入することができます。",
@@ -396,7 +410,7 @@
         "button_text": "ギフト包装を追加する"
       },
       "shipping": {
-        "title": "見積もり",
+        "title": "送料の見積もり",
         "short": "送料の見積もり",
         "estimate_shipping_title": "配送料の見積もり",
         "estimate_shipping_button": "配送料の見積もり",
@@ -426,6 +440,17 @@
       "login": {
         "title": "アカウントをお持ちですか?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">ログイン</a> より早くチェックアウトするには。"
+      },
+      "terms_required": "続行するには利用規約に同意してください。",
+      "loyalty": {
+        "points": "ポイント",
+        "learn_more": "仕組み"
+      },
+      "fsb": {
+        "you": "現在",
+        "goal": "送料無料",
+        "tier_message": "あと{{ amount }}で{{ reward }}！",
+        "tier_done": "すべての特典を獲得しました！"
       }
     },
     "page_cart": {
@@ -452,7 +477,119 @@
     "view_all": "すべて見る",
     "policies_html": "に同意します <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>プライバシーポリシー</strong></a> ウェブサイトの。",
     "close": "閉じる",
-    "carousel_products": "Products"
+    "carousel_products": "商品",
+    "terms": {
+      "required": "続行するには利用規約に同意してください。"
+    },
+    "contact_form": {
+      "error_required": "この項目を入力してください。",
+      "error_email": "有効なメールアドレスを入力してください（例: name@example.com）。",
+      "error_choose": "オプションを選択してください。",
+      "error_tick": "続行するにはこのボックスにチェックを入れてください。",
+      "error_invalid": "この項目を確認してください。"
+    },
+    "compare": {
+      "before": "ビフォー",
+      "after": "アフター"
+    },
+    "ui": {
+      "cards": "カード",
+      "gallery": "ギャラリー",
+      "show_more": "もっと見る",
+      "terms_conditions": "利用規約",
+      "agree_link": "LINKに同意します",
+      "pause_gallery": "ギャラリーを一時停止",
+      "open_link": "リンクを開く",
+      "wishlist_removed": "ウィッシュリストから削除しました",
+      "saved_one": "保存した商品 1 点",
+      "saved_many": "保存した商品 [count] 点",
+      "view": "表示",
+      "email_invalid": "有効なメールアドレスを入力してください。",
+      "subscribed": "登録済み",
+      "network_error": "送信できませんでした。接続を確認してもう一度お試しください。",
+      "add_bundle": "セットをカートに追加",
+      "adding_to_cart": "カートに追加中",
+      "added_to_cart": "カートに追加しました",
+      "items_add_failed": "追加できませんでした。もう一度お試しください。",
+      "item_add_failed": "追加できませんでした。もう一度お試しください。",
+      "add_chosen": "選んだ商品を追加",
+      "copy_the_code": "コードをコピー",
+      "more": "その他",
+      "play_pause": "再生または一時停止",
+      "mute_unmute": "ミュートまたはミュート解除",
+      "contact_thanks": "お問い合わせありがとうございます。まもなくご連絡いたします。",
+      "testimonials": "お客様の声",
+      "prev_testimonials": "前のお客様の声",
+      "next_testimonials": "次のお客様の声",
+      "countdown_need_date": "カウントダウンを表示するには終了日を追加してください。",
+      "open_image_link": "画像のリンクを開く",
+      "videos": "動画",
+      "video": "動画",
+      "look": "コーデ",
+      "add_to_bag": "バッグに追加",
+      "drag": "ドラッグ",
+      "code_thanks": "ありがとうございます！コードはこちら：",
+      "articles": "記事",
+      "garment": "アイテム",
+      "countdown_units": "日|時間|分|秒",
+      "follow": "フォロー",
+      "comparison_table": "比較表",
+      "product_benefits": "商品のメリット",
+      "subscribe_failed": "登録できませんでした。もう一度お試しください。",
+      "preview_no_save": "プレビュー完了。メールは保存されていません。",
+      "subscribed_preview": "登録済み（プレビュー）",
+      "email_address": "メールアドレス",
+      "email_placeholder": "you@example.com",
+      "join_waitlist": "ウェイトリストに登録",
+      "owner_login": "ストアオーナーの方はログイン",
+      "low_stock_label": "在庫わずか：",
+      "units_left": "在庫残り[count]点",
+      "personalization": "パーソナライズ",
+      "upload_photo": "写真をアップロード",
+      "note": "メモ",
+      "option": "オプション",
+      "name_or_note": "名前またはメモを入力",
+      "choose": "選択",
+      "image_types": "JPG、PNG、WebP の画像を選択してください。",
+      "no_reviews": "まだレビューはありません",
+      "in_the_last": "直近",
+      "your_question": "ご質問",
+      "what_to_know": "どんなことを知りたいですか？",
+      "link_copied": "リンクをコピーしました",
+      "copy_link_manually": "上のリンクを選択してコピーしてください。",
+      "only_left": "残り[count]点",
+      "saved_wishlist": "ウィッシュリストに保存しました",
+      "question_about": "質問対象：",
+      "size_chart": "サイズ表",
+      "only_left_comma": "残り[count]点、",
+      "backorder_comma": "取り寄せ中、",
+      "viewing_now": "現在[count]人が閲覧中",
+      "from": "最小",
+      "to": "最大",
+      "countdown_ended": "カウントダウン終了",
+      "invalid_end_date": "有効な終了日時を選択してください。",
+      "countdown": "カウントダウン",
+      "sign_in_or_create": "ログインまたはアカウント作成",
+      "hurry_left": "お急ぎください！在庫残り[count]点",
+      "include": "含める",
+      "product_details": "商品の詳細",
+      "accept": "同意する",
+      "decline": "拒否する",
+      "cookies": "Cookie",
+      "preferences": "設定",
+      "necessary": "必須（常にオン）",
+      "analytics": "分析",
+      "marketing": "マーケティング",
+      "personalisation": "パーソナライズ",
+      "save_choices": "選択を保存",
+      "recommendations": "おすすめ",
+      "low_stock_soon": "{name}は残り{qty}点です。お早めに！",
+      "on_the_list": "ありがとうございます。登録が完了しました。",
+      "already_on_list": "すでに登録済みです。"
+    },
+    "meta": {
+      "tagged": "タグ「{{ tags }}」"
+    }
   },
   "blogs": {
     "article": {
@@ -465,7 +602,7 @@
         "other": "{{ count }} コメント"
       },
       "sharing": {
-        "share": "共有",
+        "share": "シェア",
         "twitter": "ツイッター",
         "facebook": "フェイスブック",
         "pinterest": "ピンタレスト"
@@ -580,24 +717,31 @@
         "send_contact": "メッセージを送信してください",
         "post_success": "ご連絡いただきありがとうございます。",
         "error_heading": "以下を調整してください。",
-        "message": "メッセージ"
+        "message": "メッセージ",
+        "label_name": "名前",
+        "label_email": "メールアドレス",
+        "label_phone": "電話番号",
+        "order_number": "注文番号",
+        "subject": "件名",
+        "choose_subject": "件名を選択",
+        "website": "ウェブサイト",
+        "check_following": "以下をご確認ください："
       }
     }
   },
   "main_menu": {
     "horizontal": {
-      "close": "近い",
-      "title": "メニュー",
-      "more": "その他"
+      "close": "閉じる",
+      "title": "メニュー"
     },
     "vertical": {
       "title": "カテゴリー",
-      "close": "近い",
+      "close": "閉じる",
       "more": "すべてのカテゴリ",
       "hide": "カテゴリを非表示にする"
     },
     "categories": {
-      "close": "近い",
+      "close": "閉じる",
       "title": "カテゴリー"
     },
     "currency": {
@@ -757,7 +901,7 @@
   "onboarding": {
     "collection_description": "このセクションを使用して、コレクションの詳細を簡潔に説明します。",
     "product_title_example": "商品タイトル例",
-    "collection_title": "コレクションタイトル",
+    "collection_title": "コレクションのタイトル",
     "collection_count": "0 製品",
     "default_description": "このセクションを使用して、製品の詳細を簡潔に説明します。"
   },
@@ -866,7 +1010,7 @@
         "compare_colors": "色を比較する",
         "ask_question": "質問する",
         "share": {
-          "share": "共有",
+          "share": "シェア",
           "share_popup": "共有：",
           "copy_link": "リンクをコピー"
         },
@@ -929,7 +1073,13 @@
       "default": "デフォルト",
       "regular_price": "通常価格",
       "sale_price": "セール価格",
-      "unit_price": "単価"
+      "unit_price": "単価",
+      "low_stock_count": "残り{{ count }}点",
+      "choose_product": "商品を選択",
+      "items_word": {
+        "one": "点",
+        "other": "点"
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1091,14 @@
         "other": "がある {{ count }} 合計の結果"
       },
       "sort_by_label": "並べ替え："
+    },
+    "info_badge": {
+      "eco_html": "<strong>リサイクル素材</strong>を使用し、プラスチックフリーで梱包",
+      "made_to_order_html": "お客様のための<strong>受注生産</strong>。5〜7日で発送",
+      "warranty_html": "<strong>2年保証</strong>付き",
+      "secure_html": "暗号化された<strong>安全な決済</strong>",
+      "small_batch_html": "<strong>少量生産。</strong>売り切れ次第終了",
+      "support_html": "<strong>本物のスタッフが対応。</strong>24時間以内にご返信します"
     }
   },
   "sections": {
@@ -991,14 +1149,13 @@
     },
     "collection_list": {
       "view_all": "すべてのコレクションを見る",
-      "sample_name": "コレクションタイトル",
+      "sample_name": "コレクションのタイトル",
       "item": "アイテム",
       "items": "アイテム",
       "collection_list_image": "コレクション一覧画像"
     },
     "collection_template": {
       "empty": "製品が見つかりませんでした",
-      "empty_collection": "まだ商品がありません",
       "title": "コレクション",
       "use_fewer_filters_html": " 使用するフィルターを減らすか、 <a class=\"{{ class }}\" href=\"{{ link }}\">すべて削除する</a>"
     },
@@ -1007,6 +1164,12 @@
     },
     "video_with_text_overlay": {
       "alt": "テキストオーバーレイ付きビデオ"
+    },
+    "countdown": {
+      "days": "日",
+      "hrs": "時間",
+      "min": "分",
+      "sec": "秒"
     }
   },
   "section": {
@@ -1027,7 +1190,15 @@
   "popup": {
     "do_not": "結構です！",
     "copy": "クーポンコードをコピーする",
-    "copied": "コピーされました"
+    "copied": "コピーされました",
+    "reveal": "表示する",
+    "spinning": "回転中",
+    "no_win": "また挑戦してください",
+    "see_offer": "オファーを見る",
+    "back_to_top": "トップへ戻る",
+    "top": "トップ",
+    "someone": "どなたか",
+    "latest_orders": "最新の注文"
   },
   "newsletter_popup": {
     "do_not_show_again": "結構です！"

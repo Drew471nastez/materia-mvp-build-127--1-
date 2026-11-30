@@ -1,0 +1,20 @@
+/* video-2: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-video-2 (the section wrapper class) inside :is(..., #sx-video-2) to keep id-level specificity. */
+:is(.sx-video-2, #sx-video-2) { isolation: isolate; position: relative; }
+:is(.sx-video-2, #sx-video-2) .vid2, :is(.sx-video-2, #sx-video-2) .vid2 * { box-sizing: border-box; }
+:is(.sx-video-2, #sx-video-2) .vid2 { display: block; width: 100%; margin-inline: auto; background: var(--iv-bg); padding: var(--iv-pt-m) var(--iv-px-m) var(--iv-pb-m); }
+:is(.sx-video-2, #sx-video-2) .vid2--w-container { max-width: calc(var(--page-width, 1300px) + 3rem); }
+:is(.sx-video-2, #sx-video-2) .vid2--w-fluid_container { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
+:is(.sx-video-2, #sx-video-2) .vid2__inner { width: 100%; margin-inline: auto; }
+:is(.sx-video-2, #sx-video-2) :is(.vid2--w-container, .vid2--w-fluid_container) .vid2__inner { max-width: var(--page-width, 1300px); }
+:is(.sx-video-2, #sx-video-2) .vid2__media { position: relative; width: 100%; aspect-ratio: var(--iv-ratio); border-radius: var(--iv-radius); overflow: hidden; }
+:is(.sx-video-2, #sx-video-2) .vid2--bleed { padding-left: 0; padding-right: 0; max-width: none; }
+:is(.sx-video-2, #sx-video-2) .vid2--bleed .vid2__inner { max-width: none; }
+:is(.sx-video-2, #sx-video-2) .vid2--bleed .vid2__media { border-radius: 0; }
+@media (min-width: 768px) {
+    :is(.sx-video-2, #sx-video-2) .vid2 { padding: var(--iv-pt-d) var(--iv-px-d) var(--iv-pb-d); }
+    :is(.sx-video-2, #sx-video-2) .vid2--bleed { padding-left: 0; padding-right: 0; }
+  }
+@media (min-width: 1200px) {
+    :is(.sx-video-2, #sx-video-2) .vid2--w-stretch_width:not(.vid2--bleed) { padding-left: max(3rem, var(--iv-px-d)); padding-right: max(3rem, var(--iv-px-d)); }
+  }

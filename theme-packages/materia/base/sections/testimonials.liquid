@@ -366,10 +366,11 @@
 </div>
 
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
   "class": "s-tt",
-"name": "Testimonials Grid",
+  "name": "t:mt_sections.testimonials.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -378,46 +379,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Container"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -693,14 +654,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_colors",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off uses the selected theme color scheme. On applies the colors below."
+      "default": false
     },
     {
       "type": "color",
@@ -728,8 +728,7 @@
       "type": "checkbox",
       "id": "enable_custom_typography",
       "label": "Enable custom quote size",
-      "default": false,
-      "info": "Off uses Theme settings → Typography. Header blocks have their own optional overrides."
+      "default": false
     },
     {
       "type": "range",
@@ -741,43 +740,6 @@
       "unit": "px",
       "default": 16,
       "visible_if": "{{ section.settings.enable_custom_typography }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "autoplay",
-      "label": "Auto rotate",
-      "default": false,
-      "visible_if": "{{ section.settings.display_mode == 'carousel' }}",
-      "info": "Pauses on hover, off screen and under reduced motion."
-    },
-    {
-      "type": "range",
-      "id": "autorotate_speed",
-      "label": "Change every",
-      "min": 2,
-      "max": 10,
-      "step": 1,
-      "unit": "s",
-      "default": 5,
-      "visible_if": "{{ section.settings.display_mode == 'carousel' and section.settings.autoplay }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "infinite",
-      "label": "Infinite loop",
-      "default": false,
-      "visible_if": "{{ section.settings.display_mode == 'carousel' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses Theme settings > Animations."
     },
     {
       "type": "header",
@@ -854,8 +816,7 @@
       "min": 1,
       "max": 1.5,
       "step": 0.1,
-      "default": 1,
-      "info": "Carousel: fractional values show a preview of the next card. Grid: rounded down to a whole column."
+      "default": 1
     },
     {
       "type": "range",
@@ -896,6 +857,79 @@
       "step": 4,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto rotate",
+      "default": false,
+      "visible_if": "{{ section.settings.display_mode == 'carousel' }}",
+      "info": "Pauses on hover, off screen and under reduced motion."
+    },
+    {
+      "type": "range",
+      "id": "autorotate_speed",
+      "label": "Change every",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "visible_if": "{{ section.settings.display_mode == 'carousel' and section.settings.autoplay }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "infinite",
+      "label": "Infinite loop",
+      "default": false,
+      "visible_if": "{{ section.settings.display_mode == 'carousel' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses Theme settings > Animations."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -924,8 +958,7 @@
           "type": "checkbox",
           "id": "enable_custom_typography",
           "label": "Enable custom typography",
-          "default": false,
-          "info": "Off follows the general theme typography. On applies the size, weight and optional font below."
+          "default": false
         },
         {
           "type": "range",
@@ -1027,8 +1060,7 @@
           "type": "checkbox",
           "id": "enable_custom_typography",
           "label": "Enable custom typography",
-          "default": false,
-          "info": "Off follows the general theme typography. On applies the size, weight and optional font below."
+          "default": false
         },
         {
           "type": "range",
@@ -1130,8 +1162,7 @@
           "type": "checkbox",
           "id": "enable_custom_typography",
           "label": "Enable custom typography",
-          "default": false,
-          "info": "Off follows the general theme typography. On applies the size, weight and optional font below."
+          "default": false
         },
         {
           "type": "range",
@@ -1229,8 +1260,7 @@
           "min": 0,
           "max": 5,
           "step": 0.5,
-          "default": 0,
-          "info": "Half stars fill half way. 0 shows no stars. Use the rating your customer gave."
+          "default": 0
         },
         {
           "type": "text",
@@ -1257,8 +1287,8 @@
   ],
   "presets": [
     {
-      "name": "Testimonials Grid",
-      "category": "07 · Reviews & testimonials",
+      "name": "t:mt_sections.testimonials.presets.p1",
+      "category": "08 · Testimonials",
       "blocks": [
         {
           "type": "eyebrow",

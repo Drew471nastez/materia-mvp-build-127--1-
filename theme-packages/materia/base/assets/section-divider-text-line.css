@@ -1,0 +1,110 @@
+/* divider-text-line: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-divider-text-line (the section wrapper class) inside :is(..., #sx-divider-text-line) to keep id-level specificity. */
+:is(.sx-divider-text-line, #sx-divider-text-line) { isolation: isolate; position: relative; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl {
+    --dtl-edge: 20px;
+    box-sizing: border-box;
+    padding-top: var(--dtl-pt-m, 16px);
+    padding-bottom: var(--dtl-pb-m, 16px);
+    background: var(--dtl-bg, var(--color-background));
+    color: var(--color-text);
+  }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl *, :is(.sx-divider-text-line, #sx-divider-text-line) .dtl *::before, :is(.sx-divider-text-line, #sx-divider-text-line) .dtl *::after { box-sizing: border-box; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl [hidden] { display: none !important; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl__inner { width: 100%; margin-inline: auto; padding-inline: var(--dtl-edge); }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl__row {
+    display: flex;
+    align-items: center;
+    gap: var(--dtl-gap, 14px);
+    width: var(--dtl-w, 100%);
+    min-height: 24px;
+    margin-inline: auto;
+  }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-align='left'] .dtl__row { margin-inline: 0 auto; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-align='right'] .dtl__row { margin-inline: auto 0; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl__line {
+    flex: 1 1 0;
+    min-width: 24px;
+    height: 0;
+    border: 0;
+    border-top: var(--dtl-t, 1px) var(--dtl-style, solid) var(--dtl-line, var(--color-border));
+  }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='start'] .dtl__line--lead,
+  :is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='end'] .dtl__line--tail { display: none; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='start'] .dtl__text { order: 1; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='start'] .dtl__line--tail { order: 2; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='start'] .dtl__link { order: 3; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='end'] .dtl__link { order: 1; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='end'] .dtl__line--lead { order: 2; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='end'] .dtl__text { order: 3; text-align: end; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='center'] .dtl__line--lead { order: 1; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='center'] .dtl__text { order: 2; text-align: center; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='center'] .dtl__line--tail { order: 3; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-pos='center'] .dtl__link { order: 4; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl__text {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 72%;
+    margin: 0;
+    font-family: var(--dtl-font, var(--body-font, inherit));
+    font-weight: var(--subheading-weight, 500);
+    font-size: var(--dtl-size-m, 12px);
+    line-height: 1.3;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--dtl-tc, var(--color-text));
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl__text[data-style='heading'] {
+    font-family: var(--dtl-font, var(--heading-font, inherit));
+    font-weight: var(--heading-weight, 700);
+    line-height: var(--heading-line-height, 1.2);
+    letter-spacing: var(--heading-letter-spacing, normal);
+    text-transform: var(--heading-text-transform, none);
+    color: var(--dtl-tc, var(--color-heading));
+  }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl__link {
+    flex: none;
+    max-width: 40%;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-family: var(--body-font, inherit);
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--dtl-lc, var(--color-heading));
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl__link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color .2s ease; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl__link svg { width: 14px; height: 14px; flex: none; transition: transform .2s ease; }
+:is(.sx-divider-text-line, #sx-divider-text-line) .dtl__link svg:dir(rtl) { transform: scaleX(-1); }
+:is(.sx-divider-text-line, #sx-divider-text-line) a.dtl__link[href]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+:is(.sx-divider-text-line, #sx-divider-text-line) a.dtl__link[href]:active { opacity: .65; }
+@media (hover: hover) {
+    :is(.sx-divider-text-line, #sx-divider-text-line) a.dtl__link[href]:hover span { text-decoration-color: currentColor; }
+    :is(.sx-divider-text-line, #sx-divider-text-line) a.dtl__link[href]:hover svg { transform: translateX(3px); }
+    :is(.sx-divider-text-line, #sx-divider-text-line) a.dtl__link[href]:hover svg:dir(rtl) { transform: scaleX(-1) translateX(3px); }
+  }
+@media (min-width: 768px) {
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl { --dtl-edge: 24px; padding-top: var(--dtl-pt, 24px); padding-bottom: var(--dtl-pb, 24px); }
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl__text { font-size: var(--dtl-size, 13px); }
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl__link { font-size: 14px; }
+  }
+@media (min-width: 1025px) {
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-width='container'] .dtl__inner { width: 90%; }
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-width='fluid_container'] .dtl__inner { width: 95%; }
+  }
+@media (min-width: 1200px) {
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-width='container'] .dtl__inner { max-width: calc(var(--page-width, 1300px) + 3rem); }
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-width='fluid_container'] .dtl__inner { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-width='stretch_width'] { --dtl-edge: 3rem; }
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl[data-width='full_width'] { --dtl-edge: 1.5rem; }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-divider-text-line, #sx-divider-text-line) .dtl__link span, :is(.sx-divider-text-line, #sx-divider-text-line) .dtl__link svg { transition: none; }
+    :is(.sx-divider-text-line, #sx-divider-text-line) a.dtl__link[href]:hover svg { transform: none; }
+  }

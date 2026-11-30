@@ -1,3 +1,6 @@
+{%- doc -%}
+  Theme editor only: keeps loaded images on screen when a section re-renders after a setting change.
+{%- enddoc -%}
 {%- comment -%}
   Editor only. When the builder re-renders a section or the cart drawer after
   a settings change, the new markup brings new <img> elements that blank and
@@ -5,6 +8,7 @@
   loaded image element when the new one asks for the same picture, so logos,
   product photos and cart thumbnails stay put while settings change.
 {%- endcomment -%}
+{%- if request.design_mode -%}
 <script>
 (() => {
   if (window.__materiaLiveImages) return;
@@ -110,3 +114,4 @@
   observer.observe(document.documentElement, {childList: true, subtree: true});
 })();
 </script>
+{%- endif -%}

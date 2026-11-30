@@ -1,6 +1,5 @@
-<style>
-  #shopify-section-{{ section.id }} { display: none !important; }
-</style>
+{{ 'section-cart-drawer-live.css' | asset_url | stylesheet_tag }}
+
 {%- comment -%}
   Materia Themes. Settings carrier for the cart drawer, never shown. The
   builder redraws sections with unsaved settings but not the layout, where the
@@ -10,7 +9,8 @@
 {%- endcomment -%}
 <div data-ti-no-reveal data-no-image-carry hidden><template data-cart-drawer-source>{%- render 'minicart', carrier: true -%}</template></div>{% schema %}
 {
-  "name": "Cart drawer",
+  "name": "t:mt_sections.cart-drawer-live.name",
+  "class": "sx-cart-drawer-live",
   "settings": []
 }
 {% endschema %}

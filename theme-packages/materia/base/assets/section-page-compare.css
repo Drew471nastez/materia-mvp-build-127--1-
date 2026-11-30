@@ -1,0 +1,9 @@
+/* page-compare: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-page-compare (the section wrapper class) inside :is(..., #sx-page-compare) to keep id-level specificity. */
+:is(.sx-page-compare, #sx-page-compare) {
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-page-compare, #sx-page-compare)) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--heading-weight, inherit);
+  }
+:is(.sx-page-compare, #sx-page-compare) { isolation: isolate; position: relative; }

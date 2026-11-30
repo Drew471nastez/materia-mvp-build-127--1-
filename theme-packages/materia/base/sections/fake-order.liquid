@@ -1,3 +1,7 @@
+{%- liquid
+  assign fb_latest = 'popup.latest_orders' | t
+  assign fb_someone = 'popup.someone' | t
+-%}
 {%- if request.design_mode -%}<script src="{{ 'live-popups-code.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'live-popups-code-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'theme-type' %}
 {%- comment -%}
@@ -82,7 +86,7 @@
     assign product_available = collections.all.products | where: 'available'
   endif
   assign products = product_available.first
-  assign buyer_fallback = products_block.settings.buyer_fallback | default: 'Someone'
+  assign buyer_fallback = products_block.settings.buyer_fallback | default: fb_someone
   assign list_user = products_block.settings.fake_user | default: '' | strip | replace: ' | ', '|' | replace: ' |', '|' | replace: '| ', '|' | split: '|'
 
   assign heading_text = 'Latest Orders'
@@ -94,7 +98,7 @@
   assign purchased_text = 'fake_order.purchased' | t
   assign time_line = ''
   if text_block
-    assign heading_text = text_block.settings.heading_text | default: 'Latest Orders'
+    assign heading_text = text_block.settings.heading_text | default: fb_latest
     assign text_verify = text_block.settings.text_verify
     assign verify_text_url = text_block.settings.verify_text_url
     if text_block.settings.enable_verify_arrow == false
@@ -365,7 +369,7 @@
     endif
     assign fo_time = time_line | replace: '[minutes]', '12'
   -%}
-  <aside
+  <div
     id="bls__fake-order-{{ section.id }}"
     class="bls-fake-order-section-{{ section.id }} fake-order color-{{ color_scheme }}"
     role="status"
@@ -442,11 +446,12 @@
       [{%- for p in product_available limit: 12 -%}{"title":{{ p.title | json }},"url":{{ p.url | json }},"img":{% if p.featured_image != blank %}{{ p.featured_image | image_url: width: 112, height: 112, crop: 'center' | json }}{% else %}""{% endif %}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]
     </script>
     <script type="application/json" data-fo-time-template>{{ time_line | json }}</script>
-  </aside>
-{%- endif -%}{% schema %}
+  </div>
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
   "class": "s-tt",
-"name": "Order Notification Pro 1",
+  "name": "t:mt_sections.fake-order.name",
   "settings": [
     {
       "type": "header",
@@ -468,8 +473,47 @@
       "type": "checkbox",
       "id": "show_in_builder",
       "label": "Show in the builder",
-      "info": "Keeps the card on screen in the builder while another section is selected. It always shows while this section is selected.",
       "default": false
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -510,26 +554,6 @@
         },
         {
           "type": "header",
-          "content": "Mobile"
-        },
-        {
-          "type": "checkbox",
-          "id": "show_on_mobile_fake_order",
-          "label": "Show on phones",
-          "default": true
-        },
-        {
-          "type": "header",
-          "content": "Progress bar"
-        },
-        {
-          "type": "checkbox",
-          "id": "disable_progress_bar",
-          "label": "Hide the progress bar",
-          "default": false
-        },
-        {
-          "type": "header",
           "content": "Card"
         },
         {
@@ -547,6 +571,26 @@
           "step": 4,
           "unit": "px",
           "default": 56
+        },
+        {
+          "type": "header",
+          "content": "Progress bar"
+        },
+        {
+          "type": "checkbox",
+          "id": "disable_progress_bar",
+          "label": "Hide the progress bar",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Mobile"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_on_mobile_fake_order",
+          "label": "Show on phones",
+          "default": true
         }
       ]
     },
@@ -642,14 +686,13 @@
         {
           "type": "collection",
           "id": "fake_collection",
-          "label": "Collection",
-          "info": "Used when no products are picked above. With neither, the store's own products are used."
+          "label": "Collection"
         },
         {
           "type": "textarea",
           "id": "fake_user",
           "label": "Buyers",
-          "info": "Real first names you may show, separated by |. A place in brackets is shown after it, for example Liam (Boston) reads Liam in Boston. Left empty, the card shows the text below."
+          "info": "First names separated by |."
         },
         {
           "type": "text",
@@ -689,14 +732,12 @@
         {
           "type": "text",
           "id": "time_line",
-          "label": "Time line",
-          "info": "Written as you type it, for example Recently. [minutes] is replaced by a number of minutes for each card, for example [minutes] minutes ago. Left empty, no time is shown."
+          "label": "Time line"
         },
         {
           "type": "text",
           "id": "time_text",
           "label": "Text after the minutes",
-          "info": "Legacy: no longer drawn. The time line above is what shows.",
           "visible_if": "{{ false }}"
         },
         {
@@ -1032,8 +1073,8 @@
   ],
   "presets": [
     {
-      "name": "Popup – Recent Sales",
-      "category": "17 · Popups & notifications",
+      "name": "t:mt_sections.fake-order.presets.p1",
+      "category": "19 · Popups & notifications",
       "blocks": [
         {
           "type": "layout"

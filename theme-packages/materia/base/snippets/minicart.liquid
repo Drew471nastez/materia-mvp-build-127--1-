@@ -72,6 +72,9 @@
 {%- liquid
   assign theme_st = settings
   assign free_shipping = theme_st.show_on_minicart_cart_page
+  if settings.free_shipping_placement == 'page'
+    assign free_shipping = false
+  endif
   assign show_currency_code = theme_st.show_currency_code
   assign action_after_add_cart = theme_st.action_after_add_cart
   comment
@@ -96,6 +99,8 @@
   assign hidden_price = theme_st.hidden_price
   assign drawer_terms_enabled = false
   if theme_st.enable_cart_terms
+    assign drawer_terms_enabled = true
+  elsif theme_st.terms_enable and theme_st.terms_on_cart_drawer != false
     assign drawer_terms_enabled = true
   endif
 -%}
@@ -159,7 +164,7 @@
     --color-heading: {{ cart_scheme.settings.heading_color }};
     --color-primary: {{ cart_scheme.settings.primary_color }};
     --color-border: {{ cart_scheme.settings.border_color }};
-    --gradient-background: {% if cart_scheme.settings.background_gradient != blank %}{{ cart_scheme.settings.background_gradient }}{% else %}{{ cart_scheme.settings.background }}{% endif %};
+    --gradient-background: {% if cart_scheme.settings.background_gradient contains 'gradient' %}{{ cart_scheme.settings.background_gradient }}{% else %}{{ cart_scheme.settings.background }}{% endif %};
     --btn-primary-color: {{ cart_scheme.settings.btn_primary_color }};
     --btn-primary-bg-color: {{ cart_scheme.settings.btn_primary_background }};
     --btn-primary-hover-color: {{ cart_scheme.settings.btn_primary_hover_color }};
@@ -422,7 +427,7 @@
             assign fs_reached = true
           endif
         -%}
-          {%- render 'free-shipping-bar', order: items_subtotal_price, threshold: shipping_rate, money_sample: fs_money_sample, msg_tpl: fs_msg_tpl, msg_done: fs_msg_done, msg_now: fs_msg_now, reached: fs_reached, percent: fs_percent, class: 'grey-bg border-bottom border-top px-30 pt-20 pb-20' -%}
+          {%- render 'free-shipping-bar', placement: 'drawer', order: items_subtotal_price, threshold: shipping_rate, money_sample: fs_money_sample, msg_tpl: fs_msg_tpl, msg_done: fs_msg_done, msg_now: fs_msg_now, reached: fs_reached, percent: fs_percent, class: 'grey-bg border-bottom border-top px-30 pt-20 pb-20' -%}
       {%- endif -%}
       {%- render 'minicart-form-body', carrier: carrier -%}
     </div>

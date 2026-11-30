@@ -1,0 +1,512 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'horizontal_benefits', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Benefits row",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Benefit 1"
+    },
+    {
+      "type": "text",
+      "id": "item1_title",
+      "default": "Free Shipping",
+      "label": "Title"
+    },
+    {
+      "type": "text",
+      "id": "item1_subtitle",
+      "default": "On every order",
+      "label": "Subtitle"
+    },
+    {
+      "type": "checkbox",
+      "id": "item1_use_image",
+      "label": "Enable Image (instead of SVG)",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "item1_image",
+      "label": "Image",
+      "visible_if": "{{ block.settings.item1_use_image }}"
+    },
+    {
+      "type": "textarea",
+      "id": "item1_svg",
+      "label": "SVG Icon Code",
+      "visible_if": "{{ block.settings.item1_use_image == false }}"
+    },
+    {
+      "type": "color",
+      "id": "item1_icon_color",
+      "label": "Icon Color"
+    },
+    {
+      "type": "header",
+      "content": "Benefit 2"
+    },
+    {
+      "type": "text",
+      "id": "item2_title",
+      "default": "Easy Returns",
+      "label": "Title"
+    },
+    {
+      "type": "text",
+      "id": "item2_subtitle",
+      "default": "30-day returns",
+      "label": "Subtitle"
+    },
+    {
+      "type": "checkbox",
+      "id": "item2_use_image",
+      "label": "Enable Image (instead of SVG)",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "item2_image",
+      "label": "Image",
+      "visible_if": "{{ block.settings.item2_use_image }}"
+    },
+    {
+      "type": "textarea",
+      "id": "item2_svg",
+      "label": "SVG Icon Code",
+      "visible_if": "{{ block.settings.item2_use_image == false }}"
+    },
+    {
+      "type": "color",
+      "id": "item2_icon_color",
+      "label": "Icon Color"
+    },
+    {
+      "type": "header",
+      "content": "Benefit 3"
+    },
+    {
+      "type": "text",
+      "id": "item3_title",
+      "label": "Title",
+      "default": "Secure Payment"
+    },
+    {
+      "type": "text",
+      "id": "item3_subtitle",
+      "label": "Subtitle",
+      "default": "Secure checkout"
+    },
+    {
+      "type": "checkbox",
+      "id": "item3_use_image",
+      "label": "Enable Image (instead of SVG)",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "item3_image",
+      "label": "Image",
+      "visible_if": "{{ block.settings.item3_use_image }}"
+    },
+    {
+      "type": "textarea",
+      "id": "item3_svg",
+      "label": "SVG Icon Code",
+      "visible_if": "{{ block.settings.item3_use_image == false }}"
+    },
+    {
+      "type": "color",
+      "id": "item3_icon_color",
+      "label": "Icon Color"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "hb_gap_media_title_d",
+      "label": "Gap: Icon → Title (Desktop)",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "hb_gap_media_title_m",
+      "label": "Gap: Icon → Title (Mobile)",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "hb_vgap_title_sub_d",
+      "label": "Vertical Gap between Title and Subtitle (Desktop)",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "hb_vgap_title_sub_m",
+      "label": "Vertical Gap between Title and Subtitle (Mobile)",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "hb_title_pl",
+      "label": "Title Left Padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "hb_title_pr",
+      "label": "Title Right Padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "hb_item_width_d",
+      "label": "Item Block Width (Desktop)",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "default": 33,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "hb_item_width_m",
+      "label": "Item Block Width (Mobile)",
+      "min": 50,
+      "max": 100,
+      "step": 1,
+      "default": 100,
+      "unit": "%",
+      "visible_if": "{{ block.settings.hb_vertical_on_mobile }}"
+    },
+    {
+      "type": "range",
+      "id": "hb_sub_pl",
+      "label": "Subtitle Left Padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "hb_sub_pr",
+      "label": "Subtitle Right Padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "hb_pt",
+      "label": "Padding Top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "hb_pb",
+      "label": "Padding Bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "hb_mt",
+      "label": "Margin Top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "hb_mb",
+      "label": "Margin Bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "hb_title_size_d",
+      "label": "Title Font Size (Desktop)",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "hb_title_size_m",
+      "label": "Title Font Size (Mobile)",
+      "min": 12,
+      "max": 26,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "hb_sub_size_d",
+      "label": "Subtitle Font Size (Desktop)",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "hb_sub_size_m",
+      "label": "Subtitle Font Size (Mobile)",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "hb_title_color",
+      "label": "Title Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "hb_bg",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "hb_item_bg",
+      "label": "Item Background Color (Boxed)",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.hb_template == 'boxed' }}"
+    },
+    {
+      "type": "color",
+      "id": "hb_sub_color",
+      "label": "Subtitle Color",
+      "default": "#777777"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "hb_shadow",
+      "label": "Boxed Shadow Level",
+      "default": "medium",
+      "options": [
+        {
+          "value": "low",
+          "label": "Low"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "hard",
+          "label": "Hard"
+        }
+      ],
+      "visible_if": "{{ block.settings.hb_template == 'boxed' }}"
+    },
+    {
+      "type": "range",
+      "id": "hb_radius",
+      "label": "Boxed Corner Radius",
+      "min": 0,
+      "max": 28,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Icons"
+    },
+    {
+      "type": "color",
+      "id": "hb_icon_color",
+      "label": "Icon Color",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "range",
+      "id": "hb_icon_size_m",
+      "label": "Icon Size (Mobile) (also for Custom SVG)",
+      "min": 12,
+      "max": 96,
+      "step": 1,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "hb_icon_size_d",
+      "label": "Icon Size (Desktop) (also for Custom SVG)",
+      "min": 12,
+      "max": 96,
+      "step": 1,
+      "default": 26
+    },
+    {
+      "type": "header",
+      "content": "Options"
+    },
+    {
+      "type": "range",
+      "id": "hb_items_gap_d",
+      "label": "Spacing Between Items (Desktop)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 28
+    },
+    {
+      "type": "checkbox",
+      "id": "hb_vertical_on_mobile",
+      "label": "Enable vertical on mobile",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "hb_items_gap_m",
+      "label": "Spacing Between Items (Mobile)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "hb_template",
+      "label": "Choose Template",
+      "default": "standard",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "boxed",
+          "label": "Boxed"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false,
+      "info": "Off follows the colour scheme."
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Benefits row"
+    }
+  ]
+}
+{% endschema %}

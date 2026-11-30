@@ -48,6 +48,54 @@ function materiaSyncShippingBar(bar) {
   const width = parseFloat(fill.style.width);
   if (Number.isFinite(width)) fill.style.setProperty('--fs-progress', String(Math.max(0, Math.min(100, width)) / 100));
 }
+/* Marker and reward-milestone styles: goal amount in the visitor's currency,
+   the fill as a share of the largest tier, reached nodes and the next-reward line. */
+function materiaEscapeText(text) {
+  const span = document.createElement('span'); span.textContent = String(text ?? ''); return span.innerHTML;
+}
+function materiaSyncTiers(bar, orders) {
+  if (!bar?.dataset) return;
+  const rate = Number(window.Shopify?.currency?.rate) || 1;
+  const order = Math.max(0, Number(orders ?? bar.dataset.order) || 0);
+  const sample = bar.dataset.moneySample;
+  const goal = bar.querySelector('[data-fsb-goal]');
+  if (goal) {
+    const min = Number(String(bar.dataset.feAmount || '').replace(',', '.'));
+    if (min) { const text = materiaFormatMoney(Math.round(min * 100 * rate), sample); if (goal.textContent !== text) goal.textContent = text; }
+    const start = bar.querySelector('[data-fsb-start]');
+    if (start) { const zero = materiaFormatMoney(0, sample); if (start.textContent !== zero) start.textContent = zero; }
+  }
+  const nodes = [...bar.querySelectorAll('[data-fsb-tier]')];
+  if (!nodes.length) return;
+  const tiers = nodes.map(node => ({node, cents: Math.round(Number(node.dataset.amount) * 100 * rate), label: node.querySelector('.fsb-ms__label')?.textContent || ''})).filter(t => t.cents > 0);
+  if (!tiers.length) return;
+  // Nodes sit evenly; the fill crosses each step in proportion to its amounts.
+  const sorted = tiers.map(t => t.cents).sort((x, y) => x - y);
+  let share = 1, prev = 0;
+  for (let i = 0; i < sorted.length; i++) {
+    if (order < sorted[i]) { share = (i + Math.max(0, (order - prev) / (sorted[i] - prev || 1))) / sorted.length; break; }
+    prev = sorted[i];
+  }
+  bar.style.setProperty('--fsb-tp', String(share));
+  bar.querySelector('.fsb-ms__track')?.setAttribute('aria-valuenow', String(Math.round(share * 100)));
+  let next = null;
+  tiers.forEach(t => {
+    const reached = order >= t.cents;
+    t.node.classList.toggle('is-reached', reached);
+    if (!reached && (!next || t.cents < next.cents)) next = t;
+  });
+  bar.classList.toggle('fsb-all-reached', !next);
+  const head = bar.querySelector('[data-fsb-tier-msg]');
+  if (!head) return;
+  let html;
+  if (next) {
+    const price = '<span class="price">' + materiaEscapeText(materiaFormatMoney(next.cents - order, sample)) + '</span>';
+    html = materiaEscapeText(bar.dataset.tierMsg || '{amount}').replace('{amount}', price).replace('{reward}', materiaEscapeText(next.label));
+  } else {
+    html = materiaEscapeText(bar.dataset.tierDone || '');
+  }
+  if (head.innerHTML.trim() !== html.trim()) head.innerHTML = html;
+}
 customElements.whenDefined('free-ship-progress-bar').then(() => {
   const Bar = customElements.get('free-ship-progress-bar');
   if (!Bar || Bar.prototype.__materiaScaled) return;
@@ -56,8 +104,52 @@ customElements.whenDefined('free-ship-progress-bar').then(() => {
     original.call(this, progress);
     materiaSyncShippingBar(this);
   };
+  const originalInit = Bar.prototype.init;
+  Bar.prototype.init = function (orders) {
+    originalInit.call(this, orders);
+    materiaSyncTiers(this, orders ?? this.dataset.order);
+  };
   Bar.prototype.__materiaScaled = true;
-  document.querySelectorAll('free-ship-progress-bar').forEach(materiaSyncShippingBar);
+  document.querySelectorAll('free-ship-progress-bar').forEach(bar => { materiaSyncShippingBar(bar); materiaSyncTiers(bar); });
+});
+/* Products under the reward milestones: arrows page one card at a time. In the
+   drawer, adding goes through the drawer's own add (see addFromRecommendation);
+   on the cart page the cart reloads so every total and line is right. */
+document.addEventListener('click', (event) => {
+  const nav = event.target.closest?.('[data-fsb-nav]');
+  if (!nav) return;
+  const track = nav.closest('[data-fsb-rewards]')?.querySelector('[data-fsb-track]');
+  if (!track) return;
+  const dir = Number(nav.dataset.fsbNav) || 1;
+  const width = track.clientWidth || 1;
+  const max = track.scrollWidth - width;
+  let to = Math.round(track.scrollLeft / width) * width + dir * width;
+  if (to > max + 2) to = 0; else if (to < -2) to = max;
+  track.scrollTo({left: to, behavior: materiaReduced() ? 'auto' : 'smooth'});
+});
+document.addEventListener('submit', async (event) => {
+  const form = event.target.closest?.('.fsb-rewards form');
+  if (!form || form.closest('cart-notification, #minicart_wrapper, cart-drawer')) return;
+  event.preventDefault();
+  const button = form.querySelector('[type="submit"]');
+  if (form.dataset.adding === 'true') return;
+  form.dataset.adding = 'true';
+  button?.classList.add('loading'); button?.setAttribute('aria-busy', 'true');
+  try {
+    const data = new FormData(form);
+    const response = await fetch(window.routes?.cart_add_url ? window.routes.cart_add_url + '.js' : '/cart/add.js', {
+      method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({id: data.get('id'), quantity: 1}),
+    });
+    const json = await response.json().catch(() => null);
+    if (!response.ok || !json || json.status >= 400) throw new Error(json?.description || json?.message || window.cartStrings?.error || 'Unable to add');
+    window.location.reload();
+  } catch (error) {
+    delete form.dataset.adding;
+    button?.classList.remove('loading'); button?.removeAttribute('aria-busy');
+    if (typeof showToast === 'function') showToast(error.message, 3000, 'modal-error');
+  }
 });
 
 /* Server-confirmed removal only: pending requests keep their row and icon.
@@ -182,7 +274,7 @@ function materiaPatchDrawerCart(target, incoming, options = {}) {
   target.querySelectorAll('[data-cda-slot]').forEach(slot => {
     const fresh = incoming.querySelector(`[data-cda-slot="${slot.dataset.cdaSlot}"]`);
     if (!fresh) return;
-    const strip = html => html.replace(/<strong class="cda-urgency__timer">[^<]*<\/strong>/g, '');
+    const strip = html => html.replace(/<strong class="cda-urgency__timer[^"]*">[\s\S]*?<\/strong>/g, '').replace(/--cda-urgency-p:[^;]*;/g, '');
     if (strip(slot.innerHTML) !== strip(fresh.innerHTML)) { slot.innerHTML = fresh.innerHTML; window.cdaTick?.(); }
   });
   // Manually picked recommendations: the server leaves out variants now in
@@ -191,7 +283,7 @@ function materiaPatchDrawerCart(target, incoming, options = {}) {
   const pickNew = incoming.querySelector('.cart-recommend-custom');
   if (pickOld && pickNew) {
     const trackOld = pickOld.querySelector('[data-cart-rec-track]'), trackNew = pickNew.querySelector('[data-cart-rec-track]');
-    const ids = el => [...(el?.querySelectorAll('.cart-rec__card [name="id"]') || [])].map(input => input.options ? [...input.options].map(o => o.value).join(',') : input.value).join('|');
+    const ids = el => [...(el?.querySelectorAll('.cart-rec__card [name="id"]') || [])].map(input => input.options ? [...input.options].map(o => o.value).join(',') : (input.dataset.variantIds || input.value)).join('|');
     if (trackOld && trackNew && ids(trackOld) !== ids(trackNew)) {
       trackOld.innerHTML = trackNew.innerHTML;
       if (trackOld.animate && !materiaReduced()) trackOld.animate([{opacity: .35}, {opacity: 1}], {duration: 220, easing: 'ease-out'});
@@ -380,7 +472,7 @@ class CartNotification extends HTMLElement {
       }
     }, {capture: true, signal});
     this.notification.addEventListener("submit", (event) => {
-      const form = event.target.closest?.("minicart-recommendations form, .cart-recommend form");
+      const form = event.target.closest?.("minicart-recommendations form, .cart-recommend form, .fsb-rewards form");
       if (!form || !this.contains(form)) return;
       event.preventDefault();
       event.stopPropagation();
@@ -558,7 +650,7 @@ class CartNotification extends HTMLElement {
           target.removeAttribute("aria-busy");
         });
     }
-    // The shipping estimate is answered by cart-drawer.js (the platform's own rates).
+    // The shipping estimate is answered by cart-drawer.js (Shopify's own rates).
   }
 
   addGiftwrapClick(event) {
@@ -970,7 +1062,7 @@ class CartNotification extends HTMLElement {
   updateMessageErrors(line, message, target) {
     /* `target` is the qty input that triggered the change. When the
        caller is MiniCartRemoveButton (trash icon) there's no qty input
-       — target is undefined. Guard so an error response from the platform
+       — target is undefined. Guard so an error response from Shopify
        (e.g. "no valid id or line parameter" after a stale line key)
        doesn't blow up the whole drawer flow. */
     if (target && target.dataset) {

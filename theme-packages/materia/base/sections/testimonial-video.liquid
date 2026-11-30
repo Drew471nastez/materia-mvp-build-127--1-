@@ -51,19 +51,12 @@
   edits. Every value the builder can change is a CSS variable here.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ sid }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ sid }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- if st.reset_spacing -%}
 <style>
@@ -73,12 +66,13 @@
 {%- endif -%}
 {% render 'live-testimonials-style', sid: sid %}
 {{ 'section-testimonial-video.css' | asset_url | stylesheet_tag }}
+{{ 'section-testimonial-video-2.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if fonts -%}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{%- endif %}
-#shopify-section-{{ sid }} .ctv[data-hover="subtle-white-glow-pulse"] .video-card:hover { box-shadow: 0 0 10px rgba(255,255,255,0.7); animation: ctvWhiteGlow-{{ sid }} 1.5s infinite; }
-  #shopify-section-{{ sid }} .ctv[data-hover="subtle-gray-glow-pulse"] .video-card:hover { box-shadow: 0 0 10px rgba(128,128,128,0.7); animation: ctvGrayGlow-{{ sid }} 1.5s infinite; }
-  @keyframes ctvWhiteGlow-{{ sid }} { 0%,100%{ box-shadow:0 0 10px rgba(255,255,255,.7);} 50%{ box-shadow:0 0 20px rgba(255,255,255,.9);} }
-  @keyframes ctvGrayGlow-{{ sid }} { 0%,100%{ box-shadow:0 0 10px rgba(128,128,128,.7);} 50%{ box-shadow:0 0 20px rgba(128,128,128,.9);} }
+
+  
+  
+  
 </style>
 {%- liquid
   assign heading_block = section.blocks | where: 'type', 'heading' | first
@@ -104,7 +98,7 @@
             assign h_fb_m = 30
         endcase
       -%}
-      <h2 class="ctv__heading ctv__rt" data-lt-block="{{ heading_block.id }}" data-lt-type="heading"{% if request.design_mode %} data-lt-settings="{{ hb | json | escape }}"{% endif %}{% if hb.custom_style %} data-own-weight data-own-size{% endif %}{% if hb.heading == blank %} hidden{% endif %} style="--h-ff: {% if fonts and st.heading_font.family != blank %}{{ st.heading_font.family }}, {{ st.heading_font.fallback_families | default: 'sans-serif' }}{% else %}var(--type-{{ h_style }}-font, var(--heading-font, inherit)){% endif %};--h-ls: var(--type-{{ h_style }}-letter-spacing, normal);--h-tt: var(--type-{{ h_style }}-transform, none);--h-mb-m: {{ hb.space_below_mobile | default: 10 }}px;--h-mb-d: {{ hb.space_below_desktop | default: 20 }}px;--h-c: {% render 'live-testimonials-color', on: hb.custom_style, color: hb.heading_color, fallback: 'var(--color-heading)' %};{% if hb.custom_style %}--h-w: {{ hb.heading_font_weight | default: '700' }};--h-lh: 1.2;--h-fs-m: {{ hb.heading_font_size_mobile | default: 25 }}px;--h-fs-d: {{ hb.heading_font_size_desktop | default: 29 }}px;{% else %}--h-w: var(--type-{{ h_style }}-weight, 700);--h-lh: var(--type-{{ h_style }}-line-height, 1.2);--h-fs-m: var(--type-{{ h_style }}-size, {{ h_fb_m }}px);--h-fs-d: var(--type-{{ h_style }}-size, {{ h_fb }}px);{% endif %}" {{ heading_block.shopify_attributes }}>{{ hb.heading }}</h2>
+      <h2 class="ctv__heading ctv__rt" data-lt-block="{{ heading_block.id }}" data-lt-type="heading"{% if request.design_mode %} data-lt-settings="{{ hb | json | escape }}"{% endif %}{% if hb.custom_style %} data-own-weight data-own-size{% endif %}{% if hb.heading == blank %} hidden{% endif %} style="--h-ff: {% if fonts and st.heading_font.family != blank %}{{ st.heading_font.family }}, {{ st.heading_font.fallback_families | default: 'sans-serif' }}{% else %}var(--type-{{ h_style }}-font, var(--heading-font, inherit)){% endif %};--h-ls: var(--type-{{ h_style }}-letter-spacing, var(--heading-letter-spacing, normal));--h-tt: var(--type-{{ h_style }}-transform, var(--heading-text-transform, none));--h-mb-m: {{ hb.space_below_mobile | default: 10 }}px;--h-mb-d: {{ hb.space_below_desktop | default: 20 }}px;--h-c: {% render 'live-testimonials-color', on: hb.custom_style, color: hb.heading_color, fallback: 'var(--color-heading)' %};{% if hb.custom_style %}--h-w: {{ hb.heading_font_weight | default: '700' }};--h-lh: 1.2;--h-fs-m: {{ hb.heading_font_size_mobile | default: 25 }}px;--h-fs-d: {{ hb.heading_font_size_desktop | default: 29 }}px;{% else %}--h-w: var(--type-{{ h_style }}-weight, var(--heading-weight, 700));--h-lh: var(--type-{{ h_style }}-line-height, var(--heading-line-height, 1.2));--h-fs-m: var(--type-{{ h_style }}-size, calc(var(--heading-font-scale, 1) * {{ h_fb_m }}px));--h-fs-d: var(--type-{{ h_style }}-size, calc(var(--heading-font-scale, 1) * {{ h_fb }}px));{% endif %}" {{ heading_block.shopify_attributes }}>{{ hb.heading }}</h2>
     {%- endif -%}
     {%- if sub_block -%}
       {%- liquid
@@ -119,7 +113,7 @@
             assign s_fb = 16
         endcase
       -%}
-      <div class="ctv__subheading ctv__rt" data-lt-block="{{ sub_block.id }}" data-lt-type="subheading"{% if request.design_mode %} data-lt-settings="{{ sb | json | escape }}"{% endif %}{% if sb.custom_style %} data-own-weight data-own-size{% endif %}{% if sb.subheading == blank %} hidden{% endif %} style="--s-ff: {% if fonts and st.body_font.family != blank %}{{ st.body_font.family }}, {{ st.body_font.fallback_families | default: 'sans-serif' }}{% else %}var(--type-{{ s_style }}-font, var(--body-font, inherit)){% endif %};--s-mb-m: {{ sb.space_below_mobile | default: 30 }}px;--s-mb-d: {{ sb.space_below_desktop | default: 40 }}px;--s-c: {% render 'live-testimonials-color', on: sb.custom_style, color: sb.subheading_color, fallback: 'var(--color-text)' %};{% if sb.custom_style %}--s-w: {{ sb.subheading_font_weight | default: '400' }};--s-lh: 1.5;--s-fs-m: {{ sb.subheading_font_size_mobile | default: 14 }}px;--s-fs-d: {{ sb.subheading_font_size_desktop | default: 16 }}px;{% else %}--s-w: var(--type-{{ s_style }}-weight, 400);--s-lh: var(--type-{{ s_style }}-line-height, 1.6);--s-fs-m: var(--type-{{ s_style }}-size, {{ s_fb }}px);--s-fs-d: var(--type-{{ s_style }}-size, {{ s_fb }}px);{% endif %}" {{ sub_block.shopify_attributes }}>{{ sb.subheading }}</div>
+      <div class="ctv__subheading ctv__rt" data-lt-block="{{ sub_block.id }}" data-lt-type="subheading"{% if request.design_mode %} data-lt-settings="{{ sb | json | escape }}"{% endif %}{% if sb.custom_style %} data-own-weight data-own-size{% endif %}{% if sb.subheading == blank %} hidden{% endif %} style="--s-ff: {% if fonts and st.body_font.family != blank %}{{ st.body_font.family }}, {{ st.body_font.fallback_families | default: 'sans-serif' }}{% else %}var(--type-{{ s_style }}-font, var(--body-font, inherit)){% endif %};--s-mb-m: {{ sb.space_below_mobile | default: 30 }}px;--s-mb-d: {{ sb.space_below_desktop | default: 40 }}px;--s-c: {% render 'live-testimonials-color', on: sb.custom_style, color: sb.subheading_color, fallback: 'var(--color-text)' %};{% if sb.custom_style %}--s-w: {{ sb.subheading_font_weight | default: '400' }};--s-lh: 1.5;--s-fs-m: {{ sb.subheading_font_size_mobile | default: 14 }}px;--s-fs-d: {{ sb.subheading_font_size_desktop | default: 16 }}px;{% else %}--s-w: var(--type-{{ s_style }}-weight, var(--body-weight, 400));--s-lh: var(--type-{{ s_style }}-line-height, var(--body-line-height, 1.6));--s-fs-m: var(--type-{{ s_style }}-size, {{ s_fb }}px);--s-fs-d: var(--type-{{ s_style }}-size, {{ s_fb }}px);{% endif %}" {{ sub_block.shopify_attributes }}>{{ sb.subheading }}</div>
     {%- endif -%}
     {%- if card_count > 0 -%}
       {%- liquid
@@ -184,7 +178,7 @@
                     {%- else -%}
                       {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index, class: 'placeholder-svg' -%}
                     {%- endif -%}
-                    <a class="ctv__card-link" href="{{ plink | default: '/' }}" aria-label="{{ pname | default: 'View' | escape }}" data-lt-card-link></a>
+                    <a class="ctv__card-link" href="{{ plink | default: '/' }}" aria-label="{% assign _mt_t1 = 'general.ui.view' | t %}{{ pname | default: _mt_t1 | escape }}" data-lt-card-link></a>
                     <div class="video-overlay">
                       <div class="product-info">
                         <span class="username" data-lt-username{% if card.username == blank %} hidden{% endif %}>{{ card.username }}</span>
@@ -203,7 +197,7 @@
             {%- endif -%}
           {%- endfor -%}
         </div>
-        <div class="ctv__progress" data-ctv-progress role="progressbar" aria-label="{{ 'accessibility.carousel_progress' | t | default: 'Carousel progress' }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="ctv__progress" data-ctv-progress role="progressbar" aria-label="{% assign _mt_t2 = 'accessibility.carousel_progress' | t %}{{ 'accessibility.carousel_progress' | t | default: _mt_t2 }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div class="ctv__progress-fill" data-ctv-progress-fill></div>
         </div>
       </div>
@@ -211,171 +205,13 @@
   </div>
 </section>
 </div>
-<script>
-  (function () {
-    var sid = '{{ sid }}';
-    function init() {
-      var section = document.getElementById('community-stories-slider-' + sid);
-      if (!section || section.__ctvInited) return;
-      section.__ctvInited = true;
-
-      var viewport = section.querySelector('[data-ctv-viewport]');
-      var rail = section.querySelector('[data-ctv-rail]');
-      var progress = section.querySelector('[data-ctv-progress]');
-      var fill = section.querySelector('[data-ctv-progress-fill]');
-
-      /* assets/live-testimonials.js does the same when this script did not run (a builder redraw); the flag keeps it to one. */
-      /* ---- 1. Keep videos alive: play visible ones, pause off-screen ones to
-         avoid exceeding the browser's concurrent-decoder limit (the usual cause
-         of frozen first frames), and auto-resume if anything stalls or another
-         script pauses them. We never pause a video that's on screen. ---- */
-      var videos = section.querySelectorAll('video');
-      function inView(v) {
-        var r = v.getBoundingClientRect();
-        return r.bottom > 0 && r.top < (window.innerHeight || document.documentElement.clientHeight) &&
-               r.right > 0 && r.left < (window.innerWidth || document.documentElement.clientWidth);
-      }
-      /* Never under reduced motion: the cards then show their first frame. */
-      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (still) Array.prototype.forEach.call(videos, function (v) { v.autoplay = false; v.removeAttribute('autoplay'); try { v.pause(); } catch (e) {} });
-      function kick(v) { if (still) return; v.muted = true; v.playsInline = true; var p = v.play(); if (p && p.catch) p.catch(function(){}); }
-      if ('IntersectionObserver' in window) {
-        var vio = new IntersectionObserver(function (entries) {
-          entries.forEach(function (en) {
-            if (en.isIntersecting) { kick(en.target); }
-            else { try { en.target.pause(); } catch (e) {} }
-          });
-        }, { threshold: 0.05 });
-        Array.prototype.forEach.call(videos, function (v) { vio.observe(v); });
-      }
-      Array.prototype.forEach.call(videos, function (v) {
-        ['stalled', 'suspend', 'error', 'pause'].forEach(function (ev) {
-          v.addEventListener(ev, function () {
-            if (inView(v)) { try { kick(v); } catch (e) {} }
-          });
-        });
-      });
-
-      if (!viewport || !rail) return;
-
-      /* ---- 2. Progress bar + centre-when-it-fits ---- */
-      function update() {
-        var max = rail.scrollWidth - rail.clientWidth;
-        var fits = max <= 1;
-        rail.classList.toggle('is-centered', fits);
-        viewport.classList.toggle('is-static', fits);
-        if (!progress || !fill) return;
-        var pct = fits ? 0 : Math.max(0, Math.min(100, (rail.scrollLeft / max) * 100));
-        fill.style.width = pct + '%';
-        progress.setAttribute('aria-valuenow', Math.round(pct));
-      }
-      if (progress) {
-        progress.addEventListener('click', function (e) {
-          var rect = progress.getBoundingClientRect();
-          var pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-          var max = rail.scrollWidth - rail.clientWidth;
-          rail.scrollTo({ left: max * pct, behavior: 'smooth' });
-        });
-      }
-      var ticking = false;
-      rail.addEventListener('scroll', function () {
-        if (!ticking) { window.requestAnimationFrame(function () { update(); ticking = false; }); ticking = true; }
-      }, { passive: true });
-      // Page wide listeners remove themselves once this slider is gone (the
-      // builder draws the section again), so they never pile up.
-      function whileHere(target, type, fn, opts) {
-        function h(e) { if (!rail.isConnected) { target.removeEventListener(type, h, opts); return; } fn(e); }
-        target.addEventListener(type, h, opts);
-      }
-      // Measured after the browser has laid the page out, never while the
-      // page loads: a ResizeObserver reports the rail and its cards once they
-      // have a size (before the first paint) and again only when one changes.
-      // Reading scrollWidth here at DOMContentLoaded forced the whole page's
-      // first layout inside this script (50-130ms).
-      if ('ResizeObserver' in window) {
-        var ro = new ResizeObserver(function () {
-          if (!rail.isConnected) { ro.disconnect(); return; }
-          update();
-        });
-        ro.observe(rail);
-        Array.prototype.forEach.call(rail.children, function (card) { ro.observe(card); });
-      } else {
-        whileHere(window, 'resize', update);
-        window.requestAnimationFrame(update);
-      }
-
-      /* Mouse dragging is owned by the shared native-scroll handler. Touch stays native. */
-      /* ---- 4. Keyboard ---- */
-      viewport.tabIndex = 0;
-      viewport.addEventListener('keydown', function (e) {
-        var step = rail.clientWidth * 0.8;
-        if (e.key === 'ArrowRight') { rail.scrollBy({ left: step, behavior: 'smooth' }); e.preventDefault(); }
-        if (e.key === 'ArrowLeft') { rail.scrollBy({ left: -step, behavior: 'smooth' }); e.preventDefault(); }
-      });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init, { once: true });
-    } else { init(); }
-    function onLoad(e) {
-      if (e.detail && e.detail.sectionId === sid) {
-        var s = document.getElementById('community-stories-slider-' + sid);
-        if (s) s.__ctvInited = false;
-        init();
-      }
-    }
-    if (!window['__ctvLoad_' + sid]) {
-      window['__ctvLoad_' + sid] = true;
-      document.addEventListener('shopify:section:load', onLoad);
-      document.addEventListener('storelib:section-load', onLoad);
-    }
-  })();
-</script>{% schema %}
+<script src="{{ 'testimonial-video.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "class": "s-testimonial-video s-tt s-lt",
-"name": "Video Testimonials 5",
+  "class": "s-testimonial-video s-tt s-lt sx-testimonial-video",
+  "name": "t:mt_sections.testimonial-video.name",
   "tag": "section",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "full_width"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -404,6 +240,52 @@
       "id": "show_progress_bar",
       "label": "Show progress bar",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "video_overlay_color_selector",
+      "label": "Card overlay",
+      "default": "black",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "black",
+          "label": "Black"
+        },
+        {
+          "value": "white",
+          "label": "White"
+        },
+        {
+          "value": "gray",
+          "label": "Gray"
+        },
+        {
+          "value": "light-gray",
+          "label": "Light Gray"
+        },
+        {
+          "value": "dark-gray",
+          "label": "Dark Gray"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "video_overlay_opacity",
+      "label": "Card overlay opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "default": 0.3,
+      "visible_if": "{{ section.settings.video_overlay_color_selector != 'none' }}"
     },
     {
       "type": "header",
@@ -516,49 +398,43 @@
     },
     {
       "type": "header",
-      "content": "Media"
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "video_overlay_color_selector",
-      "label": "Card overlay",
-      "default": "black",
+      "id": "section_width",
+      "label": "Section width",
       "options": [
         {
-          "value": "none",
-          "label": "None"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "black",
-          "label": "Black"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "white",
-          "label": "White"
+          "value": "stretch_width",
+          "label": "Stretched"
         },
         {
-          "value": "gray",
-          "label": "Gray"
-        },
-        {
-          "value": "light-gray",
-          "label": "Light Gray"
-        },
-        {
-          "value": "dark-gray",
-          "label": "Dark Gray"
+          "value": "full_width",
+          "label": "Full width"
         }
-      ]
+      ],
+      "default": "full_width"
     },
     {
-      "type": "range",
-      "id": "video_overlay_opacity",
-      "label": "Card overlay opacity",
-      "min": 0,
-      "max": 1,
-      "step": 0.1,
-      "default": 0.3,
-      "visible_if": "{{ section.settings.video_overlay_color_selector != \"none\" }}"
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -568,7 +444,6 @@
       "type": "checkbox",
       "id": "enable_custom_styling",
       "label": "Enable custom styling",
-      "info": "Off: colours follow the colour scheme; the card text and stars stay light because they sit on the video.",
       "default": false
     },
     {
@@ -619,8 +494,7 @@
       "id": "use_theme_button",
       "label": "Use theme button style",
       "visible_if": "{{ section.settings.enable_button }}",
-      "default": true,
-      "info": "Off: set the button corners here."
+      "default": true
     },
     {
       "type": "range",
@@ -641,8 +515,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "id": "heading_font",
@@ -713,21 +586,18 @@
           "label": "Bebas Neue"
         }
       ],
-      "info": "Legacy: replaced by the font pickers; kept so saved pages keep their value.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "textarea",
       "id": "custom_font_url",
       "label": "Custom font @import URL",
-      "info": "Legacy: replaced by the font pickers; kept so saved pages keep their value.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "text",
       "id": "custom_font_family",
       "label": "Custom font family name",
-      "info": "Legacy: replaced by the font pickers; kept so saved pages keep their value.",
       "visible_if": "{{ false }}"
     },
     {
@@ -806,6 +676,46 @@
       "step": 5,
       "unit": "px",
       "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "max_blocks": 30,
@@ -825,7 +735,6 @@
           "type": "select",
           "id": "heading_size",
           "label": "Theme text style",
-          "info": "Legacy: the theme text style the heading follows while custom style is off.",
           "default": "h2",
           "options": [
             {
@@ -851,7 +760,6 @@
           "type": "checkbox",
           "id": "custom_style",
           "label": "Enable custom styling",
-          "info": "Off: colour, size and weight follow the colour scheme and Theme settings > Typography. On: the controls below are used.",
           "default": false
         },
         {
@@ -978,7 +886,6 @@
           "type": "checkbox",
           "id": "custom_style",
           "label": "Enable custom styling",
-          "info": "Off: colour, size and weight follow the colour scheme and Theme settings > Typography. On: the controls below are used.",
           "default": false
         },
         {
@@ -1070,31 +977,6 @@
       "settings": [
         {
           "type": "header",
-          "content": "Media"
-        },
-        {
-          "type": "video",
-          "id": "video",
-          "label": "Video (upload)"
-        },
-        {
-          "type": "url",
-          "id": "video_url",
-          "label": "Video address (.mp4)",
-          "visible_if": "{{ block.settings.image == blank and block.settings.video == blank }}"
-        },
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "product",
-          "id": "product",
-          "label": "Product"
-        },
-        {
-          "type": "header",
           "content": "Content"
         },
         {
@@ -1127,14 +1009,40 @@
           "type": "url",
           "id": "button_link",
           "label": "Button link"
+        },
+        {
+          "type": "header",
+          "content": "Media"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video (upload)"
+        },
+        {
+          "type": "url",
+          "id": "video_url",
+          "label": "Video address (.mp4)",
+          "visible_if": "{{ block.settings.image == blank and block.settings.video == blank }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
         }
       ]
     }
   ],
   "presets": [
+    {"name": "★ Video Testimonials", "category": "01 · Popular picks", "blocks": [{"type": "heading", "settings": {"heading": "Our customers love it."}}, {"type": "subheading", "settings": {"subheading": "<p>Short clips from people wearing what they bought.</p>"}}, {"type": "video_card"}, {"type": "video_card"}, {"type": "video_card"}, {"type": "video_card"}]},
     {
-      "name": "Video Testimonials",
-      "category": "07 · Reviews & testimonials",
+      "name": "t:mt_sections.testimonial-video.presets.p1",
+      "category": "08 · Testimonials",
       "blocks": [
         {
           "type": "heading",

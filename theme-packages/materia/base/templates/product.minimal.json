@@ -1,0 +1,81 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumb": {
+      "type": "breadcrumb",
+      "settings": {}
+    },
+    "main": {
+      "type": "main-product-tb",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_sticky_content_on_desktop": true,
+        "image_zoom": "open_lightbox",
+        "padding_top": 0,
+        "padding_bottom": 60,
+        "desktop_layout": "hidden_thumbnail",
+        "desktop_media_width": 50,
+        "mobile_options": "hidden_thumbnail",
+        "enable_nav_dots_mobile": true,
+        "enable_on_desktop": false
+      },
+      "blocks": {
+        "title_1": {
+          "type": "title",
+          "settings": {}
+        },
+        "price_1": {
+          "type": "price",
+          "settings": {}
+        },
+        "variant_picker_1": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "buy_buttons_1": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "product_description_1": {
+          "type": "product_description",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "title_1",
+        "price_1",
+        "variant_picker_1",
+        "buy_buttons_1",
+        "product_description_1"
+      ]
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {},
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "heading_1"
+      ]
+    }
+  },
+  "order": [
+    "breadcrumb",
+    "main",
+    "recently_viewed"
+  ]
+}

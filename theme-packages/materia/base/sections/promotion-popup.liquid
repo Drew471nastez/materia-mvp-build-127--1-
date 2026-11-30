@@ -153,7 +153,7 @@
                 endif
               -%}
               <div class="pp__coupon" data-pc-block="{{ block.id }}" data-pc-type="coupon"{% if request.design_mode %} data-pc-settings="{{ bs | json | escape }}"{% endif %}{% if bs.code == blank and request.design_mode != true %} hidden{% endif %} {{ block.shopify_attributes }}>
-                <button type="button" class="pp__code btn-primary" data-theme-button="primary" data-sl-button data-pp-copy data-code="{{ bs.code | escape }}"{% if b_font %} data-own-font{% endif %}{% if b_shape %} data-own-shape{% endif %} aria-label="{{ bs.copy_label | default: 'Copy the code' | escape }}" style="{% if b_font %}--mb-font: {{ bs.font.family }}, {{ bs.font.fallback_families }};{% endif %}{%- if b_own -%}{% render 'button-overrides', bg: bs.bg_color, text: bs.text_color, hover_bg: bs.bg_color_hover, hover_text: bs.text_color_hover %}{%- endif -%}{%- if b_shape -%}--mb-radius: {{ bs.radius | default: 0 }}px; --mb-font-size: {{ bs.font_size | default: 14 }}px; --mb-padding-y: {{ bs.padding_y | default: 14 }}px; --mb-padding-x: {{ bs.padding_x | default: 26 }}px;{%- endif -%}">
+                <button type="button" class="pp__code btn-primary" data-theme-button="primary" data-sl-button data-pp-copy data-code="{{ bs.code | escape }}"{% if b_font %} data-own-font{% endif %}{% if b_shape %} data-own-shape{% endif %} aria-label="{% assign _mt_t1 = 'general.ui.copy_the_code' | t %}{{ bs.copy_label | default: _mt_t1 | escape }}" style="{% if b_font %}--mb-font: {{ bs.font.family }}, {{ bs.font.fallback_families }};{% endif %}{%- if b_own -%}{% render 'button-overrides', bg: bs.bg_color, text: bs.text_color, hover_bg: bs.bg_color_hover, hover_text: bs.text_color_hover %}{%- endif -%}{%- if b_shape -%}--mb-radius: {{ bs.radius | default: 0 }}px; --mb-font-size: {{ bs.font_size | default: 14 }}px; --mb-padding-y: {{ bs.padding_y | default: 14 }}px; --mb-padding-x: {{ bs.padding_x | default: 26 }}px;{%- endif -%}">
                   <svg width="16" height="14" fill="none" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M14.286 4.667v7.583H4.57V4.667h9.715ZM16 4.375c0-.805-.64-1.458-1.429-1.458H4.286c-.79 0-1.429.653-1.429 1.458v8.167c0 .805.64 1.458 1.429 1.458H14.57c.79 0 1.429-.653 1.429-1.458V4.375Z" clip-rule="evenodd"/><path fill="currentColor" fill-rule="evenodd" d="M13.43.875A.866.866 0 0 0 12.573 0H1.43C1.05 0 .687.154.42.427A1.474 1.474 0 0 0 0 1.458V10.5c0 .484.384.875.857.875a.866.866 0 0 0 .857-.875V1.75h10.857a.866.866 0 0 0 .858-.874Z" clip-rule="evenodd"/></svg>
                   <span class="pp__code-text">
                     <span class="pp__code-value" data-pp-code-value>{% if bs.code != blank %}{{ bs.code }}{% else %}<span class="pp__empty">Add a code in this block</span>{% endif %}</span>
@@ -188,7 +188,7 @@
 </div>{% schema %}
 {
   "class": "s-promotion-popup s-tt has-overlay",
-"name": "Promotion popup",
+  "name": "t:mt_sections.promotion-popup.name",
   "tag": "section",
   "enabled_on": {
     "groups": [
@@ -199,47 +199,86 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
+      "content": "Content"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
+      "type": "text",
+      "id": "promotion_sub_title",
+      "label": "Subheading",
+      "default": "Special Offer",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "promotion_title",
+      "label": "Heading",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "textarea",
+      "id": "promotion_content",
+      "label": "Promotion content",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "promotion_code",
+      "label": "Promotion code",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "promotion_banner",
+      "label": "Picture",
+      "info": "Shown beside the text on screens 768px and wider."
+    },
+    {
+      "type": "range",
+      "id": "banner_width",
+      "label": "Picture width",
+      "max": 50,
+      "min": 20,
+      "step": 0.5,
+      "unit": "%",
+      "default": 36.5
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "promotion_width",
+      "label": "Popup width",
+      "max": 800,
+      "min": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 690
     },
     {
       "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
+      "id": "text_align",
+      "label": "Text alignment",
+      "default": "center",
       "options": [
         {
-          "value": "container",
-          "label": "Default"
+          "value": "left",
+          "label": "Left"
         },
         {
-          "value": "fluid_container",
-          "label": "Fluid container"
+          "value": "center",
+          "label": "Center"
         },
         {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
+          "value": "right",
+          "label": "Right"
         }
-      ],
-      "info": "Not used: the popup sets its own width (Popup width).",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove section spacing",
-      "default": true,
-      "info": "Not used: a popup takes no space in the page.",
-      "visible_if": "{{ false }}"
+      ]
     },
     {
       "type": "header",
@@ -289,102 +328,55 @@
       "max": 30,
       "step": 1,
       "unit": "d",
-      "default": 1,
-      "info": "Days, once a visitor copies the code or clicks don't show again."
+      "default": 1
     },
     {
       "type": "checkbox",
       "id": "editor_preview",
       "label": "Show in the builder",
-      "default": true,
-      "info": "Draws the popup in the page while you edit. Off, it shows while the section is selected."
+      "default": true
     },
     {
       "type": "header",
-      "content": "Content"
+      "content": "General"
     },
     {
-      "type": "text",
-      "id": "promotion_sub_title",
-      "label": "Subheading",
-      "default": "Special Offer",
-      "info": "Legacy: used only when the section has no Subheading block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "promotion_title",
-      "label": "Heading",
-      "info": "Legacy: used only when the section has no Heading block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "textarea",
-      "id": "promotion_content",
-      "label": "Promotion content",
-      "info": "Legacy: used only when the section has no Text block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "promotion_code",
-      "label": "Promotion code",
-      "info": "Legacy: used only when the section has no Code block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "promotion_width",
-      "label": "Popup width",
-      "max": 800,
-      "min": 400,
-      "step": 10,
-      "unit": "px",
-      "default": 690
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "text_align",
-      "label": "Text alignment",
-      "default": "center",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
       "options": [
         {
-          "value": "left",
-          "label": "Left"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "center",
-          "label": "Center"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "right",
-          "label": "Right"
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
         }
-      ]
+      ],
+      "visible_if": "{{ false }}"
     },
     {
-      "type": "header",
-      "content": "Media"
-    },
-    {
-      "type": "image_picker",
-      "id": "promotion_banner",
-      "label": "Picture",
-      "info": "Shown beside the text on screens 768px and wider."
-    },
-    {
-      "type": "range",
-      "id": "banner_width",
-      "label": "Picture width",
-      "max": 50,
-      "min": 20,
-      "step": 0.5,
-      "unit": "%",
-      "default": 36.5
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove section spacing",
+      "default": true,
+      "visible_if": "{{ false }}"
     },
     {
       "type": "header",
@@ -474,7 +466,6 @@
       "id": "reveal",
       "label": "Reveal on scroll",
       "default": true,
-      "info": "Not used: the popup has its own opening animation.",
       "visible_if": "{{ false }}"
     },
     {
@@ -485,7 +476,6 @@
       "max": 300,
       "step": 4,
       "default": 0,
-      "info": "Not used: a popup takes no space in the page.",
       "visible_if": "{{ false }}"
     },
     {
@@ -496,7 +486,6 @@
       "max": 300,
       "step": 4,
       "default": 0,
-      "info": "Not used: a popup takes no space in the page.",
       "visible_if": "{{ false }}"
     },
     {
@@ -507,7 +496,6 @@
       "max": 300,
       "step": 4,
       "default": 0,
-      "info": "Not used: a popup takes no space in the page.",
       "visible_if": "{{ false }}"
     },
     {
@@ -518,14 +506,13 @@
       "max": 300,
       "step": 4,
       "default": 0,
-      "info": "Not used: a popup takes no space in the page.",
       "visible_if": "{{ false }}"
     }
   ],
   "presets": [
     {
-      "name": "Popup – Promotion",
-      "category": "17 · Popups & notifications",
+      "name": "t:mt_sections.promotion-popup.presets.p1",
+      "category": "19 · Popups & notifications",
       "blocks": [
         {
           "type": "subheading"
@@ -811,8 +798,7 @@
         {
           "type": "text",
           "id": "code",
-          "label": "Discount code",
-          "info": "A code that exists in your store. Left empty, the button is not shown."
+          "label": "Discount code"
         },
         {
           "type": "text",

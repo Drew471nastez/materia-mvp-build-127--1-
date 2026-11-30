@@ -1,0 +1,9 @@
+/* product-grouped: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-product-grouped (the section wrapper class) inside :is(..., #sx-product-grouped) to keep id-level specificity. */
+:is(.sx-product-grouped, #sx-product-grouped) {
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-product-grouped, #sx-product-grouped)) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--heading-weight, inherit);
+  }
+:is(.sx-product-grouped, #sx-product-grouped) { isolation: isolate; position: relative; }

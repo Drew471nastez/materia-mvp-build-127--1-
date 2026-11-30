@@ -1,0 +1,34 @@
+/* benefits-tabs: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-benefits-tabs (the section wrapper class) inside :is(..., #sx-benefits-tabs) to keep id-level specificity. */
+:is(#_, .btab) .btab__header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--btab-hgap); margin-bottom: var(--btab-to-tabs); }
+:is(#_, .btab) .btab__header:not(:has(> :not([hidden]))) { display: none; }
+:is(#_, .btab) .btab__top-icon { width: var(--btab-top); height: var(--btab-top); object-fit: contain; }
+:is(#_, .btab) .btab__top-icon.is-empty { display: none; }
+:is(#_, .btab) .btab__heading { margin: 0; font-size: var(--btab-h-m); line-height: 1.15; color: var(--btab-h-color); }
+:is(#_, .btab) .btab__heading[data-own-weight] { font-weight: var(--btab-h-w); }
+:is(#_, .btab) .btab__sub { margin: 0; font-size: var(--btab-s-m); line-height: 1.55; max-width: 720px; color: var(--btab-s-color); }
+:is(#_, .btab) .btab__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--btab-cols-m), minmax(0, 1fr)); gap: var(--btab-gap-m); align-items: start; }
+:is(#_, .btab) .btab__item { background: var(--btab-bg); border: var(--btab-bw) solid var(--btab-border); border-radius: var(--btab-radius); overflow: hidden; transition: box-shadow .45s cubic-bezier(.22, 1, .36, 1); }
+:is(#_, .btab) .btab__item[open] { box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .14); }
+:is(#_, .btab) .btab__item summary { list-style: none; cursor: pointer; padding: var(--btab-pad); display: flex; align-items: center; gap: 12px; min-height: 44px; -webkit-tap-highlight-color: transparent; }
+:is(#_, .btab) .btab__item summary::-webkit-details-marker { display: none; }
+:is(#_, .btab) .btab__item summary:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; border-radius: var(--btab-radius); }
+:is(#_, .btab) .btab__icon { flex-shrink: 0; width: var(--btab-box); height: var(--btab-box); border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--btab-icon-bg); color: var(--btab-icon); }
+:is(#_, .btab) .btab__icon :is(svg, img) { width: var(--btab-icon-size); height: var(--btab-icon-size); object-fit: contain; display: block; }
+:is(#_, .btab) .btab__title { margin: 0; flex: 1; font-size: var(--btab-title-size); line-height: 1.25; color: var(--btab-title); }
+:is(#_, .btab) .btab__chev { flex-shrink: 0; width: 24px; height: 24px; display: inline-flex; color: var(--btab-chev); transition: transform .45s cubic-bezier(.34, 1.16, .64, 1); }
+:is(#_, .btab) .btab__item[open]:not([data-closing]) .btab__chev { transform: rotate(45deg); }
+:is(#_, .btab) .btab__chev svg { width: 100%; height: 100%; }
+:is(#_, .btab) .btab__panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s cubic-bezier(.32, .72, 0, 1); }
+:is(#_, .btab) .btab__item:is([data-closing], [data-opening]) .btab__panel { grid-template-rows: 0fr; }
+:is(#_, .btab) .btab__panel > div { overflow: hidden; min-height: 0; }
+:is(#_, .btab) .btab__desc { padding: 0 var(--btab-pad) var(--btab-pad); margin: 0; line-height: 1.55; font-size: var(--btab-desc-size); color: var(--btab-desc); }
+:is(#_, .btab) .btab__cta-wrap { margin-top: var(--btab-to-cta); text-align: center; }
+@media (min-width: 768px) {
+    :is(#_, .btab) .btab__heading { font-size: var(--btab-h-d); }
+    :is(#_, .btab) .btab__sub { font-size: var(--btab-s-d); }
+    :is(#_, .btab) .btab__list { grid-template-columns: repeat(var(--btab-cols-d), minmax(0, 1fr)); gap: var(--btab-gap-d); }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(#_, .btab) :is(.btab__panel, .btab__chev, .btab__item) { transition: none !important; }
+  }

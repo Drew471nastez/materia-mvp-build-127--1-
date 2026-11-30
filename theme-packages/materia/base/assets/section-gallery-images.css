@@ -1,0 +1,22 @@
+/* gallery-images: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-gallery-images (the section wrapper class) inside :is(..., #sx-gallery-images) to keep id-level specificity. */
+:is(.sx-gallery-images, #sx-gallery-images) .gim__head { display: grid; gap: 10px; margin-bottom: 28px; max-width: 760px; }
+:is(.sx-gallery-images, #sx-gallery-images) .gim[data-align='center'] .gim__head { margin-inline: auto; text-align: center; justify-items: center; }
+:is(.sx-gallery-images, #sx-gallery-images) .gim[data-align='right'] .gim__head { margin-left: auto; text-align: right; justify-items: end; }
+:is(.sx-gallery-images, #sx-gallery-images) .gim__eyebrow { margin: 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+:is(.sx-gallery-images, #sx-gallery-images) .gim__text { font-size: 16px; }
+:is(.sx-gallery-images, #sx-gallery-images) .gim[data-layout='grid'] .gim__list { display: grid; grid-template-columns: repeat(var(--gim-cols), minmax(0, 1fr)); gap: var(--gim-gap); }
+:is(.sx-gallery-images, #sx-gallery-images) .gim[data-layout='masonry'] .gim__list { columns: var(--gim-cols); column-gap: var(--gim-gap); }
+:is(.sx-gallery-images, #sx-gallery-images) .gim[data-layout='carousel'] .gim__list {
+    display: flex; gap: var(--gim-gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  }
+:is(.sx-gallery-images, #sx-gallery-images) .gim[data-layout='carousel'] .gim__list::-webkit-scrollbar { display: none; }
+:is(.sx-gallery-images, #sx-gallery-images) .gim[data-layout='carousel'] .gim__item { flex: 0 0 calc((100% - var(--gim-gap) * (var(--gim-cols) - 1)) / var(--gim-cols) - var(--gim-peek, 0px)); scroll-snap-align: start; }
+:is(.sx-gallery-images, #sx-gallery-images) .gim__item { min-width: 0; }
+:is(.sx-gallery-images, #sx-gallery-images) .gim__media > img { transition: transform .7s cubic-bezier(.22, 1, .36, 1), opacity .4s ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(.sx-gallery-images, #sx-gallery-images) .gim[data-hover='zoom'] .gim__tile:hover .gim__media > img { transform: scale(1.06); }
+    :is(.sx-gallery-images, #sx-gallery-images) .gim[data-hover='dim'] .gim__tile:hover .gim__media > img { opacity: .82; }
+  }
+:is(.sx-gallery-images, #sx-gallery-images) .gim__lb[open] { animation: gimIn .28s ease both; }
+:is(.sx-gallery-images, #sx-gallery-images) .gim__lb.is-closing { animation: gimOut .2s ease both; }

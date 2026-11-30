@@ -1,13 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "Gå til innhold",
     "refresh_page": "Å velge et utvalg resulterer i en helsideoppdatering.",
-    "unit_price_separator": "GJØRE",
+    "unit_price_separator": "per",
     "link_messages": {
       "new_window": "Åpnes i et nytt vindu."
     },
     "error": "Feil",
-    "close": "Lukke",
+    "close": "Lukk",
     "complementary_products": "Komplementære produkter",
     "previous": "Forrige",
     "next": "Neste",
@@ -51,6 +60,7 @@
     "split_right_image": "Delt bilde til høyre",
     "image_over_text": "Bilde over tekst",
     "scrolling_image": "Rullende bilde",
+    "shopify": "Shopify",
     "video_thumbnail": "Videominiatyr",
     "play_video": "Spill av video",
     "product_benefits_placeholder": "Plassholder for produktfordeler",
@@ -211,8 +221,8 @@
     "new_badge": "NY",
     "add": "Legg til",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "Mediegalleri",
+    "share_link": "Kopier lenke",
     "ui": {
       "announcements": "Kunngjøringer",
       "previous_announcement": "Forrige kunngjøring",
@@ -243,7 +253,11 @@
       "was": "Før",
       "now": "Nå",
       "tagged": "merket \"{{ tags }}\"",
-      "description": "Beskrivelse"
+      "description": "Beskrivelse",
+      "breadcrumb": "Brødsmulesti",
+      "media_viewer": "Mediavisning",
+      "open_video_viewer": "Åpne videoen i mediavisningen",
+      "remove_discount": "Fjern rabatt {{ code }}"
     }
   },
   "page_sale": {
@@ -318,7 +332,7 @@
       "label": "Paginering",
       "page": "Side {{ number }}",
       "next": "Neste",
-      "previous": "Tidligere",
+      "previous": "Forrige",
       "load_more": "Last inn mer",
       "result": "Du har sett {{ amount }} av {{ count }} resultat"
     },
@@ -356,7 +370,7 @@
       "title": "Handlevogn",
       "cart_edit": "Rediger alternativ",
       "remove_title": "Fjerne",
-      "close": "Lukke",
+      "close": "Lukk",
       "subtitle": "Handlekurven din er tom for øyeblikket!.",
       "empty": "Handlekurven din er tom",
       "description": "Du kan sjekke ut alle tilgjengelige produkter og kjøpe noen i butikken.",
@@ -379,7 +393,7 @@
       "subtotal": "Delsum",
       "viewcart": "Se handlekurven",
       "checkout": "Kasse",
-      "save": "Spare",
+      "save": "Lagre",
       "cancel": "Kansellere",
       "heading_payment": "Betalingsstøtte",
       "heading_delivery": "Leveringsinformasjon",
@@ -396,7 +410,7 @@
         "button_text": "Legg til et gavepapir"
       },
       "shipping": {
-        "title": "Beregne",
+        "title": "Beregn",
         "short": "Beregn",
         "estimate_shipping_title": "Estimert frakt",
         "estimate_shipping_button": "Estimert frakt",
@@ -426,13 +440,24 @@
       "login": {
         "title": "Har du en konto?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">Logg inn</a> for å sjekke ut raskere."
+      },
+      "terms_required": "Godta vilkårene for å fortsette.",
+      "loyalty": {
+        "points": "poeng",
+        "learn_more": "Slik fungerer det"
+      },
+      "fsb": {
+        "you": "Deg",
+        "goal": "Gratis frakt",
+        "tier_message": "Bare {{ amount }} igjen til {{ reward }}!",
+        "tier_done": "Du har låst opp alle belønningene!"
       }
     },
     "page_cart": {
       "checkout": "Sjekk ut"
     },
     "collections": {
-      "label": "Samling",
+      "label": "Kolleksjon",
       "collection_count_multiple": "{{ number }} Produkter",
       "collection_count_single": "{{ number }} Produkt",
       "collection_count_multiple_noP": "({{ number }})",
@@ -452,7 +477,119 @@
     "view_all": "Vis alle",
     "policies_html": "Jeg er enig i <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>Personvernerklæring</strong></a> av nettstedet.",
     "close": "Lukk",
-    "carousel_products": "Products"
+    "carousel_products": "Produkter",
+    "terms": {
+      "required": "Godta vilkårene for å fortsette."
+    },
+    "contact_form": {
+      "error_required": "Fyll ut dette feltet.",
+      "error_email": "Skriv inn en gyldig e-postadresse, for eksempel navn@eksempel.no.",
+      "error_choose": "Velg et alternativ.",
+      "error_tick": "Kryss av i boksen for å fortsette.",
+      "error_invalid": "Kontroller dette feltet."
+    },
+    "compare": {
+      "before": "Før",
+      "after": "Etter"
+    },
+    "ui": {
+      "cards": "Kort",
+      "gallery": "Galleri",
+      "show_more": "Vis mer",
+      "terms_conditions": "vilkår og betingelser",
+      "agree_link": "Jeg godtar LINK",
+      "pause_gallery": "Sett galleriet på pause",
+      "open_link": "Åpne lenke",
+      "wishlist_removed": "Fjernet fra ønskelisten",
+      "saved_one": "1 lagret produkt",
+      "saved_many": "[count] lagrede produkter",
+      "view": "Se",
+      "email_invalid": "Skriv inn en gyldig e-postadresse.",
+      "subscribed": "Påmeldt",
+      "network_error": "Det gikk ikke. Sjekk tilkoblingen og prøv igjen.",
+      "add_bundle": "Legg pakken i handlekurven",
+      "adding_to_cart": "Legger i handlekurven",
+      "added_to_cart": "Lagt i handlekurven",
+      "items_add_failed": "Disse kunne ikke legges til. Prøv igjen.",
+      "item_add_failed": "Dette kunne ikke legges til. Prøv igjen.",
+      "add_chosen": "Legg til valgte varer",
+      "copy_the_code": "Kopier koden",
+      "more": "Mer",
+      "play_pause": "Spill av eller pause",
+      "mute_unmute": "Slå lyd av eller på",
+      "contact_thanks": "Takk for at du tok kontakt. Vi svarer deg snart.",
+      "testimonials": "Kundeomtaler",
+      "prev_testimonials": "Forrige omtaler",
+      "next_testimonials": "Neste omtaler",
+      "countdown_need_date": "Legg til en sluttdato for å vise nedtellingen.",
+      "open_image_link": "Åpne bildelenke",
+      "videos": "Videoer",
+      "video": "Video",
+      "look": "Antrekk",
+      "add_to_bag": "Legg i handlekurven",
+      "drag": "Dra",
+      "code_thanks": "Takk! Her er koden din:",
+      "articles": "Artikler",
+      "garment": "Plagg",
+      "countdown_units": "DAGER|TIMER|MIN|SEK",
+      "follow": "Følg",
+      "comparison_table": "Sammenligningstabell",
+      "product_benefits": "Produktfordeler",
+      "subscribe_failed": "Kunne ikke melde på. Prøv igjen.",
+      "preview_no_save": "Forhåndsvisning fullført. Ingen e-post ble lagret.",
+      "subscribed_preview": "Påmeldt (forhåndsvisning)",
+      "email_address": "E-postadresse",
+      "email_placeholder": "deg@eksempel.no",
+      "join_waitlist": "Bli med på ventelisten",
+      "owner_login": "Nettstedseier? Logg inn",
+      "low_stock_label": "Lavt lager:",
+      "units_left": "Kun [count] igjen på lager",
+      "personalization": "Personalisering",
+      "upload_photo": "Last opp et bilde",
+      "note": "Notat",
+      "option": "Alternativ",
+      "name_or_note": "Skriv inn et navn eller notat",
+      "choose": "Velg",
+      "image_types": "Velg et JPG-, PNG- eller WebP-bilde.",
+      "no_reviews": "Ingen omtaler ennå",
+      "in_the_last": "de siste",
+      "your_question": "Spørsmålet ditt",
+      "what_to_know": "Hva lurer du på?",
+      "link_copied": "Lenke kopiert",
+      "copy_link_manually": "Merk og kopier lenken over.",
+      "only_left": "Kun [count] igjen",
+      "saved_wishlist": "Lagret i ønskelisten",
+      "question_about": "Spørsmål om:",
+      "size_chart": "Størrelsestabell",
+      "only_left_comma": "Kun [count] igjen,",
+      "backorder_comma": "I restordre,",
+      "viewing_now": "[count] personer ser på dette nå",
+      "from": "Fra",
+      "to": "Til",
+      "countdown_ended": "Nedtellingen er over",
+      "invalid_end_date": "Velg en gyldig sluttdato og -tid.",
+      "countdown": "Nedtelling",
+      "sign_in_or_create": "Logg inn eller opprett konto",
+      "hurry_left": "Skynd deg! Kun [count] igjen på lager",
+      "include": "Inkluder",
+      "product_details": "Produktdetaljer",
+      "accept": "Godta",
+      "decline": "Avslå",
+      "cookies": "Informasjonskapsler",
+      "preferences": "Innstillinger",
+      "necessary": "Nødvendige (alltid på)",
+      "analytics": "Analyse",
+      "marketing": "Markedsføring",
+      "personalisation": "Tilpasning",
+      "save_choices": "Lagre valg",
+      "recommendations": "Anbefalinger",
+      "low_stock_soon": "Kun {qty} igjen av {name} – bestill snart!",
+      "on_the_list": "Takk, du er på listen.",
+      "already_on_list": "Du er allerede på listen."
+    },
+    "meta": {
+      "tagged": "merket \"{{ tags }}\""
+    }
   },
   "blogs": {
     "article": {
@@ -465,7 +602,7 @@
         "other": "{{ count }} Kommentarer"
       },
       "sharing": {
-        "share": "Dele",
+        "share": "Del",
         "twitter": "Twitter",
         "facebook": "Facebook",
         "pinterest": "Pinterest"
@@ -491,7 +628,7 @@
     "sidebar": {
       "clear_all": "Fjern alle",
       "selected": "Valgt",
-      "clear": "Klar",
+      "clear": "Tøm",
       "apply": "Søke"
     },
     "pagination": {
@@ -580,24 +717,31 @@
         "send_contact": "Send din melding",
         "post_success": "Takk for at du kontakter oss. ",
         "error_heading": "Vennligst juster følgende:",
-        "message": "Melding"
+        "message": "Melding",
+        "label_name": "Navn",
+        "label_email": "E-post",
+        "label_phone": "Telefon",
+        "order_number": "Ordrenummer",
+        "subject": "Emne",
+        "choose_subject": "Velg et emne",
+        "website": "Nettsted",
+        "check_following": "Kontroller følgende:"
       }
     }
   },
   "main_menu": {
     "horizontal": {
-      "close": "Lukke",
-      "title": "Meny",
-      "more": "Mer"
+      "close": "Lukk",
+      "title": "Meny"
     },
     "vertical": {
       "title": "Kategorier",
-      "close": "Lukke",
+      "close": "Lukk",
       "more": "Alle kategorier",
       "hide": "Skjul kategorier"
     },
     "categories": {
-      "close": "Lukke",
+      "close": "Lukk",
       "title": "Kategorier"
     },
     "currency": {
@@ -757,7 +901,7 @@
   "onboarding": {
     "collection_description": "Bruk denne delen for å gi en kortfattet beskrivelse av samlingens detaljer",
     "product_title_example": "Eksempel på produkttittel",
-    "collection_title": "Samlingstittel",
+    "collection_title": "Kolleksjonstittel",
     "collection_count": "0 Produkt",
     "default_description": "Bruk denne delen for å gi en kortfattet beskrivelse av produktdetaljer. "
   },
@@ -866,7 +1010,7 @@
         "compare_colors": "Sammenlign farger",
         "ask_question": "Still et spørsmål",
         "share": {
-          "share": "Dele",
+          "share": "Del",
           "share_popup": "Dele:",
           "copy_link": "Kopier lenken"
         },
@@ -929,7 +1073,13 @@
       "default": "Standard",
       "regular_price": "Ordinær pris",
       "sale_price": "Salgspris",
-      "unit_price": "Enhetspris"
+      "unit_price": "Enhetspris",
+      "low_stock_count": "Bare {{ count }} igjen",
+      "choose_product": "Velg et produkt",
+      "items_word": {
+        "one": "vare",
+        "other": "varer"
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1091,14 @@
         "other": "Det finnes {{ count }} resultater totalt"
       },
       "sort_by_label": "Sorter etter:"
+    },
+    "info_badge": {
+      "eco_html": "Laget av <strong>resirkulerte materialer</strong> og pakket uten plast",
+      "made_to_order_html": "<strong>Laget på bestilling</strong>, bare for deg. Sendes innen 5 til 7 dager",
+      "warranty_html": "Dekket av vår <strong>2-årsgaranti</strong>",
+      "secure_html": "<strong>Sikker kasse</strong> med kryptert betaling",
+      "small_batch_html": "<strong>Lite parti.</strong> Når det er borte, er det borte",
+      "support_html": "<strong>Ekte mennesker, ekte hjelp.</strong> Vi svarer innen 24 timer"
     }
   },
   "sections": {
@@ -991,15 +1149,14 @@
     },
     "collection_list": {
       "view_all": "Se alle samlingene",
-      "sample_name": "Samlingstittel",
+      "sample_name": "Kolleksjonstittel",
       "item": "Punkt",
       "items": "Varer",
       "collection_list_image": "Samlingslistebilde"
     },
     "collection_template": {
       "empty": "Ingen produkter funnet",
-      "empty_collection": "Ingen produkter her ennå",
-      "title": "Samling",
+      "title": "Kolleksjon",
       "use_fewer_filters_html": " Bruk færre filtre eller <a class=\"{{ class }}\" href=\"{{ link }}\">fjerne alle</a>"
     },
     "shopable_video": {
@@ -1007,6 +1164,12 @@
     },
     "video_with_text_overlay": {
       "alt": "Video med tekstoverlegg"
+    },
+    "countdown": {
+      "days": "Dager",
+      "hrs": "Timer",
+      "min": "Min",
+      "sec": "Sek"
     }
   },
   "section": {
@@ -1027,7 +1190,15 @@
   "popup": {
     "do_not": "Nei takk! ",
     "copy": "Kopier kupongkoden",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "reveal": "Avslør",
+    "spinning": "Snurrer",
+    "no_win": "Bedre lykke neste gang",
+    "see_offer": "Se tilbudet",
+    "back_to_top": "Til toppen",
+    "top": "Topp",
+    "someone": "Noen",
+    "latest_orders": "Siste bestillinger"
   },
   "newsletter_popup": {
     "do_not_show_again": "Nei takk! "

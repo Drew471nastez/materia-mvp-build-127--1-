@@ -15,19 +15,12 @@
   live-collections.js (loaded on every page).
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- liquid
   assign custom = s.enable_custom_style
@@ -218,51 +211,41 @@
       <p class="cb1__empty">Add a Banner block to show your first banner.</p>
     {%- endif -%}
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Category Banners",
+  "name": "t:mt_sections.category-banners.name",
   "tag": "section",
   "class": "section s-tt",
   "settings": [
     {
       "type": "header",
-      "content": "General"
+      "content": "Images"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
     },
     {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
+      "type": "range",
+      "id": "image_base_scale",
+      "label": "Image zoom",
+      "min": 100,
+      "max": 130,
+      "step": 1,
+      "unit": "%",
+      "default": 100
     },
     {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
+      "type": "url",
+      "id": "placeholder_url",
+      "label": "Image address for banners without one"
     },
     {
       "type": "header",
@@ -376,32 +359,43 @@
     },
     {
       "type": "header",
-      "content": "Images"
+      "content": "General"
     },
     {
-      "type": "range",
-      "id": "border_radius",
-      "label": "Corner radius",
-      "min": 0,
-      "max": 40,
-      "step": 1,
-      "unit": "px",
-      "default": 0
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
-      "type": "range",
-      "id": "image_base_scale",
-      "label": "Image zoom",
-      "min": 100,
-      "max": 130,
-      "step": 1,
-      "unit": "%",
-      "default": 100
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
     },
     {
-      "type": "url",
-      "id": "placeholder_url",
-      "label": "Image address for banners without one"
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -411,8 +405,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours, title size and weight follow the colour scheme and Theme settings."
+      "default": false
     },
     {
       "type": "color",
@@ -540,6 +533,89 @@
     },
     {
       "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "side_padding_desktop",
+      "label": "Side padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio_mobile",
+      "label": "Banner shape on phones",
+      "default": "16 / 9",
+      "options": [
+        {
+          "value": "16 / 9",
+          "label": "16:9"
+        },
+        {
+          "value": "1 / 1",
+          "label": "1:1 square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "4:5 portrait"
+        },
+        {
+          "value": "3 / 4",
+          "label": "3:4"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Title size on phones",
+      "min": 14,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 28,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "side_padding_mobile",
+      "label": "Side padding on phones",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
       "content": "Animation"
     },
     {
@@ -623,87 +699,40 @@
       ]
     },
     {
-      "type": "header",
-      "content": "Desktop spacing"
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "label": "Top padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "label": "Bottom padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "range",
-      "id": "side_padding_desktop",
-      "label": "Side padding",
-      "min": 0,
-      "max": 80,
-      "step": 2,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "header",
-      "content": "Mobile"
-    },
-    {
       "type": "select",
-      "id": "aspect_ratio_mobile",
-      "label": "Banner shape on phones",
-      "default": "16 / 9",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
       "options": [
         {
-          "value": "16 / 9",
-          "label": "16:9"
+          "value": "theme",
+          "label": "Theme default"
         },
         {
-          "value": "1 / 1",
-          "label": "1:1 square"
+          "value": "none",
+          "label": "None"
         },
         {
-          "value": "4 / 5",
-          "label": "4:5 portrait"
+          "value": "fade",
+          "label": "Fade in"
         },
         {
-          "value": "3 / 4",
-          "label": "3:4"
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
         }
       ]
-    },
-    {
-      "type": "range",
-      "id": "heading_size_mobile",
-      "label": "Title size on phones",
-      "min": 14,
-      "max": 56,
-      "step": 1,
-      "unit": "px",
-      "default": 28,
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "range",
-      "id": "side_padding_mobile",
-      "label": "Side padding on phones",
-      "min": 0,
-      "max": 40,
-      "step": 2,
-      "unit": "px",
-      "default": 0
     }
   ],
   "blocks": [
@@ -718,8 +747,7 @@
         {
           "type": "collection",
           "id": "collection",
-          "label": "Collection",
-          "info": "Its title, picture and link are used when the fields below are empty."
+          "label": "Collection"
         },
         {
           "type": "text",
@@ -789,8 +817,8 @@
   ],
   "presets": [
     {
-      "name": "Category Banners",
-      "category": "02 · Collections",
+      "name": "t:mt_sections.category-banners.presets.p1",
+      "category": "05 · Collections",
       "blocks": [
         {
           "type": "banner",

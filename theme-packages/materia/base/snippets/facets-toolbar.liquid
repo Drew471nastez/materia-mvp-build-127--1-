@@ -84,9 +84,19 @@
       assign current_label = section_st.sort_relevance
     endif
   else
+    comment
+      Search page: the section's sort names (Search page > Sort options) replace Shopify's
+      names for the six common sorts, and an empty one hides that sort. Collections are unchanged.
+    endcomment
     for option in sort_options
       if option.value == sort_by
         assign current_label = option.name
+        if kind == 'search' and fallback_sorts contains option.value
+          assign key = 'sort_' | append: option.value | replace: '-', '_'
+          if section_st[key] != blank
+            assign current_label = section_st[key]
+          endif
+        endif
       endif
     endfor
     if current_label == blank
@@ -95,7 +105,11 @@
   endif
 -%}
 {%- if part != 'active' -%}
-<div class="facets-toolbar facets-toolbar--{{ filter_layout }}" data-toolbar-style="{{ tb_style }}">
+<div class="facets-toolbar facets-toolbar--{{ filter_layout }}" data-toolbar-style="{{ tb_style }}" data-toolbar-layout="{{ section_st.toolbar_layout | default: 'sort_left' }}">
+  {%- if enable_filtering and filter_layout == 'vertical' -%}
+    {%- comment -%} Sidebar layout, Sort by on the left: the sidebar's column gets its title on the toolbar's line (computers only). {%- endcomment -%}
+    <p class="facets-toolbar__side h5" aria-hidden="true">{{ 'collections.toolbar.filter' | t }}</p>
+  {%- endif -%}
   {%- if enable_filtering -%}
     <button
       type="button"
@@ -128,42 +142,41 @@
     {%- endcomment -%}
     {%- liquid
       assign vs_view = view | default: 'grid'
-      assign vs_desktop = section_st.items_per_row | at_most: 4
+      assign vs_desktop = section_st.items_per_row | at_most: 5
       assign vs_mobile = section_st.items_per_row_mobile | plus: 0
       assign vs_grid_label = 'collections.toolbar.progress_bar.grid' | t
     -%}
     <div class="facets-view" role="group" aria-label="{{ vs_grid_label | escape }}" data-facets-part="view" data-facets-view="{{ vs_view }}">
-      {%- for n in (1..4) -%}
+      {%- if kind == 'collection' -%}
+        {%- assign vs_list_label = 'collections.toolbar.progress_bar.list' | t -%}
+        <button type="button" class="facets-view__btn facets-view__btn--list" data-facets-list aria-pressed="{% if vs_view == 'list' %}true{% else %}false{% endif %}" aria-label="{{ vs_list_label | escape }}" title="{{ vs_list_label | escape }}">
+          {{- '' -}}<svg class="facets-view__icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="14" height="2" rx="1"/><rect x="3" y="9" width="14" height="2" rx="1"/><rect x="3" y="13.5" width="14" height="2" rx="1"/></svg>
+        </button>
+      {%- endif -%}
+      {%- comment -%} One button per column count, drawn as that many upright bars: 1 and 2 on a phone, 2 to 5 on larger screens. {%- endcomment -%}
+      {%- for n in (1..6) -%}
         {%- liquid
           assign vs_kind = 'desktop'
           assign vs_default = vs_desktop
-          if n == 1
+          assign vs_cols = n | minus: 1
+          if n < 3
             assign vs_kind = 'mobile'
             assign vs_default = vs_mobile
+            assign vs_cols = n
           endif
-          assign vs_label = 'collections.toolbar.progress_bar.columns' | t: amount: n
+          assign vs_label = 'collections.toolbar.progress_bar.columns' | t: amount: vs_cols
         -%}
-        {%- if n == 2 -%}
-          <button type="button" class="facets-view__btn facets-view__btn--mobile" data-facets-cols="mobile" data-cols="2" aria-pressed="{% if vs_view != 'list' and vs_mobile == 2 %}true{% else %}false{% endif %}" aria-label="{{ vs_label | escape }}" title="{{ vs_label | escape }}">
-            {{- '' -}}<svg class="facets-view__icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="3" width="6" height="14" rx="2"/><rect x="11" y="3" width="6" height="14" rx="2"/></svg>
-          </button>
-        {%- endif -%}
-        <button type="button" class="facets-view__btn facets-view__btn--{{ vs_kind }}" data-facets-cols="{{ vs_kind }}" data-cols="{{ n }}" aria-pressed="{% if vs_view != 'list' and vs_default == n %}true{% else %}false{% endif %}" aria-label="{{ vs_label | escape }}" title="{{ vs_label | escape }}">
-          {{- '' -}}<svg class="facets-view__icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">{%- case n -%}
-              {%- when 1 -%}<rect x="5.5" y="3" width="9" height="14" rx="2"/>
-              {%- when 2 -%}<rect x="3" y="3" width="6" height="14" rx="2"/><rect x="11" y="3" width="6" height="14" rx="2"/>
-              {%- when 3 -%}<rect x="2" y="3" width="4.4" height="14" rx="1.6"/><rect x="7.8" y="3" width="4.4" height="14" rx="1.6"/><rect x="13.6" y="3" width="4.4" height="14" rx="1.6"/>
-              {%- else -%}<rect x="1.5" y="3" width="3.2" height="14" rx="1.2"/><rect x="5.93" y="3" width="3.2" height="14" rx="1.2"/><rect x="10.36" y="3" width="3.2" height="14" rx="1.2"/><rect x="14.8" y="3" width="3.2" height="14" rx="1.2"/>
+        <button type="button" class="facets-view__btn facets-view__btn--{{ vs_kind }}" data-facets-cols="{{ vs_kind }}" data-cols="{{ vs_cols }}" aria-pressed="{% if vs_view != 'list' and vs_default == vs_cols %}true{% else %}false{% endif %}" aria-label="{{ vs_label | escape }}" title="{{ vs_label | escape }}">
+          {{- '' -}}<svg class="facets-view__icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">{%- case vs_cols -%}
+              {%- when 1 -%}<rect x="9" y="4" width="2" height="12" rx="1"/>
+              {%- when 2 -%}<rect x="6.5" y="4" width="2" height="12" rx="1"/><rect x="11.5" y="4" width="2" height="12" rx="1"/>
+              {%- when 3 -%}<rect x="4.5" y="4" width="2" height="12" rx="1"/><rect x="9" y="4" width="2" height="12" rx="1"/><rect x="13.5" y="4" width="2" height="12" rx="1"/>
+              {%- when 4 -%}<rect x="3" y="4" width="2" height="12" rx="1"/><rect x="7" y="4" width="2" height="12" rx="1"/><rect x="11" y="4" width="2" height="12" rx="1"/><rect x="15" y="4" width="2" height="12" rx="1"/>
+              {%- else -%}<rect x="2.25" y="4" width="1.5" height="12" rx=".75"/><rect x="5.75" y="4" width="1.5" height="12" rx=".75"/><rect x="9.25" y="4" width="1.5" height="12" rx=".75"/><rect x="12.75" y="4" width="1.5" height="12" rx=".75"/><rect x="16.25" y="4" width="1.5" height="12" rx=".75"/>
             {%- endcase -%}
           </svg>
         </button>
       {%- endfor -%}
-      {%- if kind == 'collection' -%}
-        {%- assign vs_list_label = 'collections.toolbar.progress_bar.list' | t -%}
-        <button type="button" class="facets-view__btn" data-facets-list aria-pressed="{% if vs_view == 'list' %}true{% else %}false{% endif %}" aria-label="{{ vs_list_label | escape }}" title="{{ vs_list_label | escape }}">
-          {{- '' -}}<svg class="facets-view__icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false"><rect x="2.5" y="3" width="6" height="6" rx="1.6"/><rect x="2.5" y="11" width="6" height="6" rx="1.6"/><rect x="10.5" y="4" width="7" height="1.8" rx=".9"/><rect x="10.5" y="7" width="4.5" height="1.8" rx=".9"/><rect x="10.5" y="12" width="7" height="1.8" rx=".9"/><rect x="10.5" y="15" width="4.5" height="1.8" rx=".9"/></svg>
-        </button>
-      {%- endif -%}
     </div>
     {%- comment -%}
       The visitor's remembered columns, set before the grid is drawn so it
@@ -174,7 +187,7 @@
         try {
           var d = document.documentElement, s = document.currentScript, v = s && s.previousElementSibling;
           var c = { desktop: +localStorage.getItem('facets:cols-desktop') || 0, mobile: +localStorage.getItem('facets:cols-mobile') || 0 };
-          if (c.desktop >= 2 && c.desktop <= 4) d.setAttribute('data-facets-cols-desktop', c.desktop);
+          if (c.desktop >= 2 && c.desktop <= 5) d.setAttribute('data-facets-cols-desktop', c.desktop);
           if (c.mobile === 1 || c.mobile === 2) d.setAttribute('data-facets-cols-mobile', c.mobile);
           if (!v || v.getAttribute('data-facets-view') === 'list') return;
           v.querySelectorAll('[data-facets-cols]').forEach(function (b) {
@@ -239,6 +252,13 @@
               {%- endfor -%}
             {%- else -%}
               {%- for option in sort_options -%}
+                {%- assign opt_label = option.name -%}
+                {%- if kind == 'search' and fallback_sorts contains option.value -%}
+                  {%- assign key = 'sort_' | append: option.value | replace: '-', '_' -%}
+                  {%- assign opt_label = section_st[key] -%}
+                  {%- if opt_label == blank and option.value == sort_by -%}{%- assign opt_label = option.name -%}{%- endif -%}
+                {%- endif -%}
+                {%- if opt_label != blank -%}
                 <li>
                   <a
                     class="facets-sort__option"
@@ -246,8 +266,9 @@
                     data-facets-sort="{{ option.value | escape }}"
                     data-facets-key="sort-{{ option.value | escape }}"
                     {% if option.value == sort_by %}aria-current="true"{% endif %}
-                  >{{ option.name | escape }}</a>
+                  >{{ opt_label | escape }}</a>
                 </li>
+                {%- endif -%}
               {%- endfor -%}
             {%- endif -%}
           </ul>
@@ -270,9 +291,9 @@
               <a class="facets-pill" href="{{ filter.url_to_remove }}" data-facets-link data-facets-key="pill-{{ filter.label | handleize }}">
                 {%- comment -%} One end chosen: "From $70.00" or "To $50.00"; both: the range. {%- endcomment -%}
                 {%- if filter.max_value.value == null -%}
-                  <span>{{ section_st.price_min_label | default: 'From' | escape }} {{ min_value | money }}</span>
+                  <span>{% assign _mt_t1 = 'general.ui.from' | t %}{{ section_st.price_min_label | default: _mt_t1 | escape }} {{ min_value | money }}</span>
                 {%- elsif filter.min_value.value == null -%}
-                  <span>{{ section_st.price_max_label | default: 'To' | escape }} {{ max_value | money }}</span>
+                  <span>{% assign _mt_t2 = 'general.ui.to' | t %}{{ section_st.price_max_label | default: _mt_t2 | escape }} {{ max_value | money }}</span>
                 {%- else -%}
                   <span>{{ min_value | money }} – {{ max_value | money }}</span>
                 {%- endif -%}

@@ -111,3 +111,10 @@
 @media (min-width:768px){.LoudzValueIconsBar.LoudzValueIconsBar:not(.LoudzValueIconsBar--previewStyles){margin-top:var(--fa-mt-d,0px);margin-bottom:var(--fa-mb-d,0px)}}
 :is(#_, .LoudzValueIconsBar[data-own-font]) .LoudzValueIconsBarBlock__Heading{font-family:var(--fa-bf)}
 :is(#_, .LoudzValueIconsBar) .LoudzValueIconsBarContainer__Btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Library icons (snippets/features-a-fa-icon) are line icons: stroked in the
+   icon colour, never filled, 1.75px wide at any icon size, never clipped. */
+.LoudzValueIconsBar.LoudzValueIconsBar .LoudzValueIconsBarBlock__Icon svg.mt-line-icon,
+.LoudzValueIconsBar.LoudzValueIconsBar .LoudzValueIconsBarBlock__Icon svg.mt-line-icon *{fill:none !important;stroke:currentColor}
+.LoudzValueIconsBar.LoudzValueIconsBar .LoudzValueIconsBarBlock__Icon svg.mt-line-icon{overflow:visible}
+.LoudzValueIconsBar.LoudzValueIconsBar .LoudzValueIconsBarBlock__Icon svg.mt-line-icon *{vector-effect:non-scaling-stroke}

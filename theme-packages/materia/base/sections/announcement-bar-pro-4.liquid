@@ -1,4 +1,19 @@
+{%- liquid
+  assign mt_own = false
+  if section.settings.style_source == 'custom'
+    assign mt_own = true
+  endif
+  assign mt_enable_custom_fonts = false
+  assign mt_enable_custom_style = false
+  assign mt_use_theme_button = true
+  if mt_own
+    assign mt_enable_custom_fonts = section.settings.enable_custom_fonts
+    assign mt_enable_custom_style = section.settings.enable_custom_style
+    assign mt_use_theme_button = section.settings.use_theme_button
+  endif
+-%}
 {{ 'announcement-pro-4.css' | asset_url | stylesheet_tag }}
+{{ 'bar-mobile.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'announcement-pro-4.js' | asset_url }}" defer="defer"></script>
 {%- comment -%} Runtime, once per page (the CSS and hero-image-one.js from layout/theme.storelib, every other script from the tags at the top of this file): shopify/assets/announcement-pro-4.css, shopify/assets/announcement-pro-4.js (live edits, the countdown, paused off screen, and the close button). {%- endcomment -%}
 {% render 'theme-type', inline: true %}
@@ -7,7 +22,7 @@
 {%- assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default' -%}
 {%- assign msg_blocks = section.blocks | where: 'type', 'message' -%}
 {%- assign btn_blocks = section.blocks | where: 'type', 'button' -%}
-{%- if s.enable_custom_fonts and s.body_font.family != blank -%}<style>{{ s.body_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
+{%- if mt_enable_custom_fonts and s.body_font.family != blank -%}<style>{{ s.body_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
 {%- comment -%} The section's own margins, printed for the first paint (announcement-pro-4.js writes the same values on a live edit). {%- endcomment -%}
 <style>
   {%- if s.reset_spacing or s.section_margin_top_mobile > 0 %}#shopify-section-{{ section.id }} { margin-top: {{ s.section_margin_top_mobile | default: 0 }}px !important; }{% endif -%}
@@ -17,51 +32,61 @@
     {%- if s.reset_spacing or s.section_margin_bottom_desktop > 0 %}#shopify-section-{{ section.id }} { margin-bottom: {{ s.section_margin_bottom_desktop | default: 0 }}px !important; }{% endif %}
   }
 </style>
-<div id="abp4-{{ section.id }}" class="abp4 color-{{ scheme }}" style="{% render 'announcement-four-vars', controls: s %}" data-announcement-pro-four="{{ section.id }}" data-section-id="{{ section.id }}" data-sticky-announcement="false" data-reset="{% if s.reset_spacing %}true{% else %}false{% endif %}" data-reveal="{% if s.reveal %}true{% else %}false{% endif %}" data-announcement-settings="{{ s | json | escape }}"{% if s.enable_custom_fonts %} data-own-font data-own-weight{% endif %}>
+<div id="abp4-{{ section.id }}" data-bar-look="{{ section.settings.bar_style | default: 'plain' }}" data-m="{{ section.settings.mobile_layout | default: 'compact' }}" class="abp4 color-{{ scheme }}" style="{% render 'announcement-four-vars', own: mt_own, controls: s %}{% if mt_enable_custom_style %}--ab-tile:{% render 'scheme-color', color: s.tile_color, fallback: 'color-mix(in srgb, var(--ab-digit, currentColor) 12%, transparent)' %};{% endif %}" data-announcement-pro-four="{{ section.id }}" data-cd-style="{{ s.countdown_style | default: 'boxes' }}" data-section-id="{{ section.id }}" data-sticky-announcement="false" data-reset="{% if s.reset_spacing %}true{% else %}false{% endif %}" data-reveal="{% if s.reveal %}true{% else %}false{% endif %}" data-announcement-settings="{{ s | json | escape }}"{% if mt_enable_custom_fonts %} data-own-font data-own-weight{% endif %}>
   <div class="abp4__inner">
     {%- if msg_blocks.size > 0 -%}
-      <div class="abp4__message">{%- for block in msg_blocks -%}<span class="abp4__msg" data-announcement-block="{{ block.id }}" data-block-type="message" data-block-settings="{{ block.settings | json | escape }}" {{ block.shopify_attributes }}{% if block.settings.text == blank %} hidden{% endif %} style="{% if block.settings.enable_custom_style %}color:{% render 'scheme-color', color: block.settings.color, fallback: 'var(--ab-text,var(--color-text))' %}{% endif %}">{{ block.settings.text }}</span>{%- endfor -%}</div>
+      <div class="abp4__message">{%- for block in msg_blocks -%}<span class="abp4__msg" data-announcement-block="{{ block.id }}" data-block-type="message" data-block-settings="{{ block.settings | json | escape }}" {{ block.shopify_attributes }}{% if block.settings.text == blank %} hidden{% endif %} style="{% if mt_own and block.settings.enable_custom_style %}color:{% render 'scheme-color', color: block.settings.color, fallback: 'var(--ab-text,var(--color-text))' %}{% endif %}">{{ block.settings.text }}</span>{%- endfor -%}</div>
     {%- else -%}
       <div class="abp4__message" data-legacy>{{ s.message }}</div>
     {%- endif -%}
     <div class="abp4__group">
       <div class="abp4__countdown" role="timer" aria-live="off"{% if s.show_countdown == false or s.end_date == blank %} hidden{% endif %}>
-        <div class="abp4__unit"><span class="abp4__digit" data-unit="d">00</span><span class="abp4__label" data-label="label_days">{{ s.label_days | default: 'Days' | escape }}</span></div><span class="abp4__sep" aria-hidden="true">:</span>
-        <div class="abp4__unit"><span class="abp4__digit" data-unit="h">00</span><span class="abp4__label" data-label="label_hours">{{ s.label_hours | default: 'Hrs' | escape }}</span></div><span class="abp4__sep" aria-hidden="true">:</span>
-        <div class="abp4__unit"><span class="abp4__digit" data-unit="m">00</span><span class="abp4__label" data-label="label_minutes">{{ s.label_minutes | default: 'Mins' | escape }}</span></div><span class="abp4__sep" aria-hidden="true">:</span>
-        <div class="abp4__unit"><span class="abp4__digit" data-unit="s">00</span><span class="abp4__label" data-label="label_seconds">{{ s.label_seconds | default: 'Secs' | escape }}</span></div>
+        <div class="abp4__unit"><span class="abp4__digit" data-unit="d">00</span><span class="abp4__label" data-label="label_days">{% assign _mt_t1 = 'accessibility.days' | t %}{{ s.label_days | default: _mt_t1 | escape }}</span></div><span class="abp4__sep" aria-hidden="true">:</span>
+        <div class="abp4__unit"><span class="abp4__digit" data-unit="h">00</span><span class="abp4__label" data-label="label_hours">{% assign _mt_t2 = 'sections.countdown.hrs' | t %}{{ s.label_hours | default: _mt_t2 | escape }}</span></div><span class="abp4__sep" aria-hidden="true">:</span>
+        <div class="abp4__unit"><span class="abp4__digit" data-unit="m">00</span><span class="abp4__label" data-label="label_minutes">{% assign _mt_t3 = 'accessibility.mins' | t %}{{ s.label_minutes | default: _mt_t3 | escape }}</span></div><span class="abp4__sep" aria-hidden="true">:</span>
+        <div class="abp4__unit"><span class="abp4__digit" data-unit="s">00</span><span class="abp4__label" data-label="label_seconds">{% assign _mt_t4 = 'accessibility.secs' | t %}{{ s.label_seconds | default: _mt_t4 | escape }}</span></div>
       </div>
       {%- if btn_blocks.size > 0 -%}
         {%- for block in btn_blocks -%}
           {%- assign bs = block.settings -%}
-          {%- capture bstyle -%}{%- if bs.enable_custom_style -%}{% render 'button-overrides', bg: bs.bg, text: bs.color, hover_bg: bs.bg_hover, hover_text: bs.color_hover %}{%- endif -%}{%- if bs.use_theme_button == false -%}--mb-radius:{{ bs.radius }}px;--mb-padding-y:{{ bs.padding_y }}px;--mb-padding-x:{{ bs.padding_x }}px;--mb-font-size:{{ bs.font_size }}px;--mb-weight:{{ bs.font_weight | default: 700 }};{%- endif -%}{%- endcapture -%}
+          {%- liquid
+            assign line_style = false
+            if bs.button_style == 'outline' or bs.button_style == 'underline' or bs.button_style == 'text'
+              assign line_style = true
+            endif
+            assign ink = bs.bg
+            if ink == blank or ink.alpha == 0
+              assign ink = bs.color
+            endif
+          -%}
+          {%- capture bstyle -%}{%- if mt_own and bs.enable_custom_style -%}{%- if line_style -%}{% render 'button-overrides', text: ink, border: ink, hover_text: bs.bg_hover %}{%- else -%}{% render 'button-overrides', bg: bs.bg, text: bs.color, hover_bg: bs.bg_hover, hover_text: bs.color_hover %}{%- endif -%}{%- endif -%}{%- if mt_own and bs.use_theme_button == false -%}--mb-radius:{{ bs.radius }}px;--mb-padding-y:{{ bs.padding_y }}px;--mb-padding-x:{{ bs.padding_x }}px;--mb-font-size:{{ bs.font_size }}px;--mb-weight:{{ bs.font_weight | default: 700 }};{%- endif -%}{%- endcapture -%}
           {%- assign href = bs.link | default: routes.all_products_collection_url | default: '/collections/all' -%}
-          <a class="abp4__btn abp4__btn--block" href="{{ href | escape }}" data-theme-button="{% if bs.button_style == 'secondary' %}secondary{% else %}primary{% endif %}" data-sl-button data-announcement-block="{{ block.id }}" data-block-type="button" data-fallback-href="{{ routes.all_products_collection_url | default: '/collections/all' }}" data-block-settings="{{ bs | json | escape }}" {{ block.shopify_attributes }}{% if bs.use_theme_button == false %} data-own-shape data-own-weight{% endif %}{% if bs.label == blank %} hidden{% endif %} style="{{ bstyle | strip }}">{{ bs.label | escape }}</a>
+          <a class="abp4__btn abp4__btn--block" href="{{ href | escape }}" data-theme-button="{% if bs.button_style == 'secondary' %}secondary{% else %}primary{% endif %}" data-sl-button data-bar-style="{{ bs.button_style | default: 'primary' }}"{% case bs.button_style %}{% when 'outline' %} data-button-local-appearance="outline" data-button-appearance="outline"{% when 'soft' %} data-button-local-appearance="soft" data-button-appearance="soft"{% when 'underline' %} data-button-local-appearance="underline" data-button-appearance="underline"{% when 'text' %} data-button-local-appearance="ghost" data-button-appearance="ghost"{% endcase %}{% if mt_own and bs.enable_custom_style %} data-bar-custom{% endif %} data-announcement-block="{{ block.id }}" data-block-type="button" data-fallback-href="{{ routes.all_products_collection_url | default: '/collections/all' }}" data-block-settings="{{ bs | json | escape }}" {{ block.shopify_attributes }}{% if mt_own and bs.use_theme_button == false %} data-own-shape data-own-weight{% endif %}{% if bs.label == blank or bs.button_style == 'none' %} hidden{% endif %} style="{{ bstyle | strip }}">{{ bs.label | escape }}</a>
         {%- endfor -%}
       {%- elsif s.button_url != blank and s.button_url != '#' -%}
-        <a class="abp4__btn" data-legacy style="{% render 'announcement-four-vars', controls: s, kind: 'button' %}" data-theme-button="primary" data-sl-button href="{{ s.button_url | escape }}"{% if s.use_theme_button == false %} data-own-shape data-own-weight{% endif %}{% if s.show_button == false %} hidden{% endif %}>{{ s.button_label | escape }}</a>
+        <a class="abp4__btn" data-legacy style="{% render 'announcement-four-vars', own: mt_own, controls: s, kind: 'button' %}" data-theme-button="primary" data-sl-button href="{{ s.button_url | escape }}"{% if mt_use_theme_button == false %} data-own-shape data-own-weight{% endif %}{% if s.show_button == false %} hidden{% endif %}>{{ s.button_label | escape }}</a>
       {%- else -%}
-        <button type="button" class="abp4__btn" data-legacy style="{% render 'announcement-four-vars', controls: s, kind: 'button' %}" data-theme-button="primary" data-sl-button{% if s.use_theme_button == false %} data-own-shape data-own-weight{% endif %}{% if s.show_button == false %} hidden{% endif %}>{{ s.button_label | escape }}</button>
+        <button type="button" class="abp4__btn" data-legacy style="{% render 'announcement-four-vars', own: mt_own, controls: s, kind: 'button' %}" data-theme-button="primary" data-sl-button{% if mt_use_theme_button == false %} data-own-shape data-own-weight{% endif %}{% if s.show_button == false %} hidden{% endif %}>{{ s.button_label | escape }}</button>
       {%- endif -%}
       {%- for block in section.blocks -%}{%- unless block.hidden -%}
-        {%- if block.type == 'extra_link' -%}<a class="abp4__extra-link" data-announcement-link="{{ block.id }}" data-link-settings="{{ block.settings | json | escape }}" href="{{ block.settings.link | default: '#' | escape }}" style="font-size:{{ block.settings.size | default: 13 }}px;font-weight:{{ block.settings.weight | default: 500 }};color:{% if block.settings.enable_custom_style != false %}{% render 'scheme-color', color: block.settings.color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+        {%- if block.type == 'extra_link' -%}<a class="abp4__extra-link" data-announcement-link="{{ block.id }}" data-link-settings="{{ block.settings | json | escape }}" href="{{ block.settings.link | default: '#' | escape }}" style="font-size:{{ block.settings.size | default: 13 }}px;font-weight:{{ block.settings.weight | default: 500 }};color:{% if mt_own and block.settings.enable_custom_style != false %}{% render 'scheme-color', color: block.settings.color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
         {%- elsif block.type == '@app' -%}{% render block %}{%- endif -%}
       {%- endunless -%}{%- endfor -%}
     </div>
   </div>
   {%- comment -%} No end date: the storefront draws no countdown, and the builder says to add one. A date it cannot read says so in the builder only. {%- endcomment -%}
   {%- if s.show_countdown != false and s.end_date == blank -%}
-  <p class="abp4__date-error" role="status" data-date-empty{% unless request.design_mode %} hidden{% endunless %}>{{ s.empty_date_label | default: 'Add an end date to show the countdown.' | escape }}</p>
+  <p class="abp4__date-error" role="status" data-date-empty{% unless request.design_mode %} hidden{% endunless %}>{% assign _mt_t5 = 'general.ui.countdown_need_date' | t %}{{ s.empty_date_label | default: _mt_t5 | escape }}</p>
   {%- else -%}
   <p class="abp4__date-error" role="status" hidden>{{ s.invalid_date_label | escape }}</p>
   {%- endif -%}
   {%- unless request.design_mode -%}{%- if s.show_close and s.dismissal != 'none' -%}
   <script>(function(){try{var r=document.getElementById('abp4-{{ section.id }}'),k='abp4-dismissed-{{ section.id }}';if(({% if s.dismissal == 'persistent' %}localStorage{% else %}sessionStorage{% endif %}).getItem(k)==='1')r.hidden=true;}catch(e){}})();</script>
   {%- endif -%}{%- endunless -%}
-  <button type="button" class="abp4__close" aria-label="{{ s.close_label | default: 'Close announcement' | escape }}"{% unless s.show_close %} hidden{% endunless %}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <button type="button" class="abp4__close" aria-label="{% assign _mt_t6 = 'accessibility.ui.close_announcement' | t %}{{ s.close_label | default: _mt_t6 | escape }}"{% unless s.show_close %} hidden{% endunless %}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </div>{% schema %}
 {
-  "name": "Announcement Bar Pro 4",
+  "name": "Countdown message",
   "class": "section-announcement-bar-pro-4 section-edge-bleed",
   "limit": 1,
   "enabled_on": {
@@ -75,51 +100,7 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Content"
-    },
-    {
-      "type": "paragraph",
-      "content": "Message and Button blocks sit around the countdown; Extra link blocks sit beside it."
     },
     {
       "type": "checkbox",
@@ -131,15 +112,36 @@
       "type": "text",
       "id": "end_date",
       "label": "End date",
-      "info": "YYYY-MM-DD, e.g. 2027-03-31, in the visitor's time zone.",
-      "visible_if": "{{ section.settings.show_countdown }}"
+      "info": "YYYY-MM-DD",
+      "visible_if": "{{ section.settings.show_countdown }}",
+      "default": "2030-11-21"
     },
     {
       "type": "text",
       "id": "end_time",
       "label": "End time",
-      "info": "24-hour HH:MM",
       "default": "23:59",
+      "visible_if": "{{ section.settings.show_countdown }}"
+    },
+    {
+      "type": "select",
+      "id": "countdown_style",
+      "label": "Countdown style",
+      "options": [
+        {
+          "value": "boxes",
+          "label": "Boxes"
+        },
+        {
+          "value": "plain",
+          "label": "Plain"
+        },
+        {
+          "value": "pill",
+          "label": "Pill"
+        }
+      ],
+      "default": "boxes",
       "visible_if": "{{ section.settings.show_countdown }}"
     },
     {
@@ -206,7 +208,6 @@
       "id": "message",
       "label": "Message",
       "default": "Offer ends in",
-      "info": "Legacy: used only when the section has no Message block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -214,7 +215,6 @@
       "id": "show_button",
       "label": "Show button",
       "default": true,
-      "info": "Legacy: the section button, used only when the section has no Button block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -222,14 +222,12 @@
       "id": "button_label",
       "label": "Button label",
       "default": "Shop now",
-      "info": "Legacy: the section button, used only when the section has no Button block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "url",
       "id": "button_url",
       "label": "Button link",
-      "info": "Legacy: the section button, used only when the section has no Button block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -237,44 +235,38 @@
       "id": "use_theme_button",
       "label": "Match theme button",
       "default": true,
-      "info": "Legacy: the section button, used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and false }}"
     },
     {
       "type": "color",
       "id": "btn_bg",
       "label": "Button background",
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "color",
       "id": "btn_bg_hover",
       "label": "Button background (hover)",
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "color",
       "id": "btn_text",
       "label": "Button text",
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "color",
       "id": "btn_text_hover",
       "label": "Button text (hover)",
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_btn_weight",
       "label": "Override theme font weight (button)",
       "default": true,
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ section.settings.style_source == 'custom' and false }}"
     },
     {
       "type": "select",
@@ -295,8 +287,7 @@
           "label": "Bold"
         }
       ],
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -307,8 +298,7 @@
       "step": 1,
       "unit": "px",
       "default": 14,
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -319,8 +309,7 @@
       "step": 1,
       "unit": "px",
       "default": 11,
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -331,8 +320,7 @@
       "step": 1,
       "unit": "px",
       "default": 22,
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -343,8 +331,7 @@
       "step": 1,
       "unit": "px",
       "default": 10,
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -355,8 +342,7 @@
       "step": 1,
       "unit": "px",
       "default": 6,
-      "visible_if": "{{ false }}",
-      "info": "Legacy: the section button, used only when the section has no Button block."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "header",
@@ -394,50 +380,136 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
+    },
+    {
+      "type": "select",
+      "id": "bar_style",
+      "label": "Bar style",
+      "options": [
+        {
+          "value": "plain",
+          "label": "Plain"
+        },
+        {
+          "value": "tint",
+          "label": "Soft tint"
+        },
+        {
+          "value": "lines",
+          "label": "Top and bottom lines"
+        },
+        {
+          "value": "card",
+          "label": "Rounded card"
+        }
+      ],
+      "default": "plain"
+    },
+    {
+      "type": "select",
+      "id": "style_source",
+      "label": "Style",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme settings"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "theme"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
       "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
     },
     {
       "type": "color",
       "id": "bg_color",
       "label": "Background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
       "id": "text_color",
       "label": "Message",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
       "id": "digit_color",
       "label": "Countdown digits",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "tile_color",
+      "label": "Countdown boxes",
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
       "id": "digit_label_color",
       "label": "Countdown labels",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
       "id": "separator_color",
       "label": "Countdown separators",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
       "id": "close_color",
       "label": "Close icon",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "header",
@@ -448,14 +520,14 @@
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
       "default": false,
-      "info": "Off: the bar follows Theme settings > Typography."
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
     },
     {
       "type": "font_picker",
       "id": "body_font",
       "label": "Font",
       "default": "assistant_n4",
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_fonts }}"
     },
     {
       "type": "range",
@@ -481,7 +553,8 @@
       "type": "checkbox",
       "id": "enable_custom_message_weight",
       "label": "Custom message weight",
-      "default": false
+      "default": false,
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
     },
     {
       "type": "select",
@@ -510,13 +583,14 @@
           "label": "Bold"
         }
       ],
-      "visible_if": "{{ section.settings.enable_custom_message_weight }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_message_weight }}"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_digit_weight",
       "label": "Custom digit weight",
-      "default": false
+      "default": false,
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
     },
     {
       "type": "select",
@@ -545,53 +619,7 @@
           "label": "Extra Bold"
         }
       ],
-      "visible_if": "{{ section.settings.enable_custom_digit_weight }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on load",
-      "default": true,
-      "info": "Storefront entrance only; the editor stays visible while customizing."
-    },
-    {
-      "type": "checkbox",
-      "id": "show_close",
-      "label": "Close button",
-      "default": false
-    },
-    {
-      "type": "text",
-      "id": "close_label",
-      "label": "Close button label",
-      "default": "Close announcement",
-      "info": "Read by screen readers.",
-      "visible_if": "{{ section.settings.show_close }}"
-    },
-    {
-      "type": "select",
-      "id": "dismissal",
-      "label": "Remember closing",
-      "options": [
-        {
-          "value": "none",
-          "label": "Until reload"
-        },
-        {
-          "value": "session",
-          "label": "This session"
-        },
-        {
-          "value": "persistent",
-          "label": "Until reset"
-        }
-      ],
-      "default": "session",
-      "visible_if": "{{ section.settings.show_close }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_digit_weight }}"
     },
     {
       "type": "header",
@@ -650,6 +678,30 @@
     {
       "type": "header",
       "content": "Mobile"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Phone layout",
+      "options": [
+        {
+          "value": "compact",
+          "label": "Compact"
+        },
+        {
+          "value": "stacked",
+          "label": "Stacked"
+        },
+        {
+          "value": "text",
+          "label": "Text only"
+        },
+        {
+          "value": "hide",
+          "label": "Hidden"
+        }
+      ],
+      "default": "compact"
     },
     {
       "type": "range",
@@ -720,6 +772,50 @@
       "step": 2,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on load",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_close",
+      "label": "Close button",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "close_label",
+      "label": "Close button label",
+      "default": "Close announcement",
+      "visible_if": "{{ section.settings.show_close }}"
+    },
+    {
+      "type": "select",
+      "id": "dismissal",
+      "label": "Remember closing",
+      "options": [
+        {
+          "value": "none",
+          "label": "Until reload"
+        },
+        {
+          "value": "session",
+          "label": "This session"
+        },
+        {
+          "value": "persistent",
+          "label": "Until reset"
+        }
+      ],
+      "default": "session",
+      "visible_if": "{{ section.settings.show_close }}"
     }
   ],
   "blocks": [
@@ -736,7 +832,7 @@
           "type": "inline_richtext",
           "id": "text",
           "label": "Text",
-          "default": "Write your announcement. Ends in"
+          "default": "Black Friday: up to 40% off. Ends in"
         },
         {
           "type": "header",
@@ -746,13 +842,14 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false
+          "default": false,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "color",
           "id": "color",
           "label": "Text",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         }
       ]
     },
@@ -774,8 +871,7 @@
         {
           "type": "url",
           "id": "link",
-          "label": "Link",
-          "info": "Empty: the button goes to all products."
+          "label": "Link"
         },
         {
           "type": "header",
@@ -789,11 +885,31 @@
           "options": [
             {
               "value": "primary",
-              "label": "Primary"
+              "label": "Solid"
             },
             {
               "value": "secondary",
               "label": "Secondary"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "soft",
+              "label": "Soft"
+            },
+            {
+              "value": "underline",
+              "label": "Underline"
+            },
+            {
+              "value": "text",
+              "label": "Text link"
+            },
+            {
+              "value": "none",
+              "label": "None"
             }
           ]
         },
@@ -804,39 +920,40 @@
         {
           "type": "checkbox",
           "id": "enable_custom_style",
-          "label": "Enable custom styling",
+          "label": "Customize button",
           "default": false,
-          "info": "Off: the button follows Theme settings > Buttons."
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "color",
           "id": "bg",
           "label": "Background",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "color",
           "id": "color",
           "label": "Text",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "color",
           "id": "bg_hover",
           "label": "Background on hover",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "color",
           "id": "color_hover",
           "label": "Text on hover",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "checkbox",
           "id": "use_theme_button",
           "label": "Theme button size and shape",
-          "default": true
+          "default": true,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "range",
@@ -847,7 +964,7 @@
           "step": 1,
           "unit": "px",
           "default": 14,
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.use_theme_button == false }}"
         },
         {
           "type": "range",
@@ -858,7 +975,7 @@
           "step": 1,
           "unit": "px",
           "default": 22,
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.use_theme_button == false }}"
         },
         {
           "type": "range",
@@ -869,7 +986,7 @@
           "step": 1,
           "unit": "px",
           "default": 10,
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.use_theme_button == false }}"
         },
         {
           "type": "range",
@@ -880,7 +997,7 @@
           "step": 1,
           "unit": "px",
           "default": 6,
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.use_theme_button == false }}"
         },
         {
           "type": "select",
@@ -901,7 +1018,7 @@
               "label": "Bold"
             }
           ],
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.use_theme_button == false }}"
         }
       ]
     },
@@ -933,13 +1050,14 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false
+          "default": false,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "color",
           "id": "color",
           "label": "Colour",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "header",
@@ -984,22 +1102,42 @@
   ],
   "presets": [
     {
-      "name": "Announcement Bar – Message & Links",
-      "category": "18 · Header & announcements",
+      "name": "Countdown message",
+      "category": "02 · Announcement bars & header",
       "settings": {
-        "show_countdown": true
+        "show_countdown": true,
+        "end_date": "2030-11-21",
+        "end_time": "23:59",
+        "countdown_style": "boxes",
+        "enable_custom_style": true,
+        "bg_color": "#141414",
+        "text_color": "#ffffff",
+        "digit_color": "#141414",
+        "tile_color": "#ffffff",
+        "digit_label_color": "#bdbdbd",
+        "separator_color": "#7a7a7a",
+        "close_color": "#ffffff",
+        "enable_custom_message_weight": true,
+        "message_weight": "600"
       },
       "blocks": [
         {
           "type": "message",
           "settings": {
-            "text": "Write your announcement. Ends in"
+            "text": "<strong>Black Friday:</strong> up to 40% off everything. Ends in"
           }
         },
         {
           "type": "button",
           "settings": {
-            "label": "Shop now"
+            "label": "Shop the sale",
+            "link": "shopify://collections/all",
+            "button_style": "primary",
+            "enable_custom_style": true,
+            "bg": "#ffffff",
+            "color": "#141414",
+            "bg_hover": "#e9e9e9",
+            "color_hover": "#141414"
           }
         }
       ]

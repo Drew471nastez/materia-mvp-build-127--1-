@@ -33,7 +33,13 @@
   assign main_sizes = '(min-width: 1200px) min(40vw, 660px), (min-width: 768px) 50vw, calc(100vw - 30px)'
   if is_thumbnail == true
     assign thumb_sizes = '(min-width: 768px) 120px, 80px'
-    assign thumb_eager = true
+    comment
+      Only a gallery near the top of the page (the product page) loads its thumbnails with the page;
+      a featured product further down lets them load lazily as it comes near.
+    endcomment
+    if section.index == blank or section.index <= 3
+      assign thumb_eager = true
+    endif
   endif
 -%}
 {%- comment -%}

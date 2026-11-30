@@ -27,19 +27,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {% render 'media-galleries-a-base', section: section %}
 {%- comment -%}
@@ -47,54 +40,8 @@
   the pointer, the focused panel or the tapped panel widens; the others narrow.
   Panels are buttons, so they work with a keyboard (Tab, arrow keys, Enter).
 {%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} .mga-gi__head { display: grid; gap: var(--mga-title-gap); margin-bottom: var(--mga-gallery-gap); text-align: center; }
-  #shopify-section-{{ section.id }} .mga-gi__head:not(:has(> :not([hidden]))) { display: none; }
-  #shopify-section-{{ section.id }} .mga-gi__text {
-    margin: 0;
-    color: var(--mga-color);
-    font-family: var(--mga-font);
-    font-weight: var(--mga-weight);
-    font-size: var(--mga-size-m);
-    padding-inline: var(--mga-pl-m, 0px) var(--mga-pr-m, 0px);
-    overflow-wrap: anywhere;
-  }
-  #shopify-section-{{ section.id }} .mga-gi__heading { line-height: var(--heading-line-height, 1.2); }
-  #shopify-section-{{ section.id }} .mga-gi__sub { line-height: var(--body-line-height, 1.5); }
-  #shopify-section-{{ section.id }} .mga-gi__wrap {
-    display: flex;
-    gap: var(--mga-item-gap);
-    width: 100%;
-    height: calc(var(--mga-height-m) * 1vw);
-    border-radius: var(--mga-radius);
-    box-shadow: var(--mga-shadow);
-    overflow: hidden;
-  }
-  #shopify-section-{{ section.id }} .mga-gi__item {
-    flex: 1 1 0;
-    min-width: 44px;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-    transition: flex-grow 0.8s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  #shopify-section-{{ section.id }} .mga-gi__item:is(:hover, :focus-visible, .is-active) { flex-grow: var(--mga-grow); }
-  #shopify-section-{{ section.id }} .mga-gi__wrap:hover .mga-gi__item.is-active:not(:hover) { flex-grow: 1; }
-  #shopify-section-{{ section.id }} .mga-gi__item:focus-visible { outline-offset: -4px; }
-  #shopify-section-{{ section.id }} .mga-gi__item .mga-fill { pointer-events: none; }
-  #shopify-section-{{ section.id }} .mga-gi__item .mga-ph { inset: 0; width: 100%; height: 100%; }
-  #shopify-section-{{ section.id }} .mga-gi__item:nth-child(even)[data-media="none"] { background: color-mix(in srgb, var(--color-heading) 13%, var(--color-background)); }
-  @media (min-width: 750px) {
-    #shopify-section-{{ section.id }} .mga-gi__text { font-size: var(--mga-size-d); padding-inline: var(--mga-pl-d, 0px) var(--mga-pr-d, 0px); }
-    #shopify-section-{{ section.id }} .mga-gi__wrap { height: calc(var(--sl-vh, 1vh) * var(--mga-height-d)); }
-  }
-</style>
+{{ 'section-gallery-interactive.css' | asset_url | stylesheet_tag }}
+
 <div
   class="mga mga-gi color-{{ color_scheme }} gradient"
   data-mga-section="{{ section.id }}"
@@ -168,11 +115,103 @@
       {%- endfor -%}
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Gallery Interactive 2",
+  "class": "s-tt sx-gallery-interactive",
+  "name": "t:mt_sections.gallery-interactive.name",
   "settings": [
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "range",
+      "id": "gallery_wrap_border_radius",
+      "label": "Gallery corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 3,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "gallery_wrap_shadow",
+      "label": "Gallery shadow",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "low",
+          "label": "Low Shadow"
+        },
+        {
+          "value": "medium",
+          "label": "Medium Shadow"
+        },
+        {
+          "value": "high",
+          "label": "High Shadow"
+        }
+      ],
+      "default": "low"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "gallery_height_desktop",
+      "label": "Gallery height (desktop, % of screen)",
+      "min": 30,
+      "max": 90,
+      "step": 5,
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "expand_ratio",
+      "label": "Opened image width",
+      "info": "How many times wider the opened image is than the others.",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "image_gap",
+      "label": "Gap between images",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "vertical_space_title_subheading",
+      "label": "Gap between heading and subheading",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "vertical_space_subheading_gallery",
+      "label": "Gap above the gallery",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 30,
+      "unit": "px"
+    },
     {
       "type": "header",
       "content": "General"
@@ -239,97 +278,6 @@
     },
     {
       "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "gallery_height_desktop",
-      "label": "Gallery height (desktop, % of screen)",
-      "min": 30,
-      "max": 90,
-      "step": 5,
-      "default": 70
-    },
-    {
-      "type": "range",
-      "id": "expand_ratio",
-      "label": "Opened image width",
-      "info": "How many times wider the opened image is than the others.",
-      "min": 2,
-      "max": 10,
-      "step": 1,
-      "default": 7
-    },
-    {
-      "type": "range",
-      "id": "image_gap",
-      "label": "Gap between images",
-      "min": 0,
-      "max": 24,
-      "step": 2,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "range",
-      "id": "vertical_space_title_subheading",
-      "label": "Gap between heading and subheading",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "default": 20,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "vertical_space_subheading_gallery",
-      "label": "Gap above the gallery",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "default": 30,
-      "unit": "px"
-    },
-    {
-      "type": "header",
-      "content": "Images"
-    },
-    {
-      "type": "range",
-      "id": "gallery_wrap_border_radius",
-      "label": "Gallery corner radius",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "default": 3,
-      "unit": "px"
-    },
-    {
-      "type": "select",
-      "id": "gallery_wrap_shadow",
-      "label": "Gallery shadow",
-      "options": [
-        {
-          "value": "none",
-          "label": "None"
-        },
-        {
-          "value": "low",
-          "label": "Low Shadow"
-        },
-        {
-          "value": "medium",
-          "label": "Medium Shadow"
-        },
-        {
-          "value": "high",
-          "label": "High Shadow"
-        }
-      ],
-      "default": "low"
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
@@ -343,17 +291,6 @@
       "id": "section_background_color",
       "label": "Section background",
       "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses the scroll animation chosen in Theme settings."
     },
     {
       "type": "header",
@@ -487,6 +424,53 @@
       "max": 300,
       "step": 4,
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses the scroll animation chosen in Theme settings."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1504,15 +1488,14 @@
         {
           "type": "text",
           "id": "alt",
-          "label": "Image description",
-          "info": "Read by screen readers. Leave empty to use the image’s own alt text."
+          "label": "Image description"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Gallery – Interactive",
+      "name": "t:mt_sections.gallery-interactive.presets.p1",
       "blocks": [
         {
           "type": "heading"
@@ -1536,7 +1519,7 @@
           "type": "gallery_image"
         }
       ],
-      "category": "06 · Gallery & video"
+      "category": "10 · Gallery & video"
     }
   ]
 }

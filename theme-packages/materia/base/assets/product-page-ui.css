@@ -756,7 +756,7 @@ html:not(.shopify-design-mode) .pib-note:not([data-editor-preview]) { display: n
 .mt-size-chart__note > :first-child { margin-top: 0; }
 .mt-size-chart__note > :last-child { margin-bottom: 0; }
 
-/* Express checkout (Buy buttons > Buy now style: Express). The platform draws the
+/* Express checkout (Buy buttons > Buy now style: Express). Shopify draws the
    wallet buttons; they follow the theme's button corners and height. */
 .btn-checkout-express { margin-top: 10px; }
 .btn-checkout-express shopify-accelerated-checkout,

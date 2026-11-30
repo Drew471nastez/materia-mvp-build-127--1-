@@ -16,19 +16,12 @@
   on every page), so a redraw in the builder starts it once.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function () {
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- liquid
   assign own = s.enable_custom_style
@@ -70,98 +63,60 @@
   {%- if s.enable_custom_fonts and s.body_font.family != blank -%}--body-font: {{ s.body_font.family }}, {{ s.body_font.fallback_families | default: 'sans-serif' }};{%- endif -%}
 {%- endcapture -%}
 
+{{ 'section-product-showcase.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} { isolation: isolate; position: relative; z-index: 0; }
+  
   {%- if s.enable_custom_fonts -%}
     {{ s.heading_font | font_face: font_display: 'swap' }}
     {{ s.body_font | font_face: font_display: 'swap' }}
   {%- endif -%}
-  #shopify-section-{{ sid }} .ps-section {
-    font-family: var(--body-font, inherit);
-    box-sizing: border-box; position: relative; width: 100%;
-    padding-top: var(--ps-pt-m); padding-bottom: var(--ps-pb-m);
-    background: var(--pb-bg, var(--gradient-background, var(--color-background)));
-    color: var(--color-text);
-  }
-  #shopify-section-{{ sid }} .ps-section *, #shopify-section-{{ sid }} .ps-section *::before, #shopify-section-{{ sid }} .ps-section *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .ps-inner { max-width: var(--ps-maxw); margin-inline: auto; padding-inline: 24px; }
-  #shopify-section-{{ sid }} .ps-section[data-width='stretch_width'] .ps-inner { padding-inline: 3rem; }
-  #shopify-section-{{ sid }} .ps-viewport { overflow: hidden; width: 100%; touch-action: pan-y; }
-  #shopify-section-{{ sid }} .ps-track { display: flex; width: 100%; transition: transform .55s cubic-bezier(.4, 0, .2, 1); }
-  #shopify-section-{{ sid }} .ps-track.is-dragging { transition: none; }
-  #shopify-section-{{ sid }} .ps-slide {
-    flex: 0 0 100%; min-width: 0;
-    display: grid; grid-template-columns: 1fr; gap: 22px; text-align: center; align-items: center;
-  }
-  #shopify-section-{{ sid }} .ps-col-left { display: flex; flex-direction: column; align-items: center; gap: 22px; order: 2; }
-  #shopify-section-{{ sid }} .ps-col-center { display: flex; justify-content: center; align-items: center; order: 1; }
-  #shopify-section-{{ sid }} .ps-col-right { display: flex; flex-direction: column; align-items: center; gap: 18px; order: 3; }
-  #shopify-section-{{ sid }} .ps-heading {
-    margin: 0; font-family: var(--heading-font, inherit);
-    color: var(--ps-h-c, var(--color-heading));
-    font-size: var(--ps-h-m); font-weight: var(--ps-h-w, var(--heading-weight, 700));
-    line-height: 1.05; letter-spacing: var(--ps-h-ls); text-transform: var(--ps-h-tt);
-  }
-  #shopify-section-{{ sid }} .ps-heading[data-pb-own-tracking] { --heading-letter-spacing: var(--ps-h-ls); }
-  #shopify-section-{{ sid }} .ps-heading[data-pb-own-case] { --heading-text-transform: var(--ps-h-tt); }
-  #shopify-section-{{ sid }} .ps-desc { margin: 0; color: var(--ps-d-c, var(--color-text)); font-size: var(--ps-d-m); line-height: 1.55; }
-  #shopify-section-{{ sid }} .ps-price { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: center; font-size: calc(var(--ps-d-m) * 1.1); color: var(--ps-h-c, var(--color-heading)); font-weight: 600; }
-  #shopify-section-{{ sid }} .ps-price s { color: var(--ps-d-c, var(--color-text)); font-weight: 400; opacity: .7; }
-  #shopify-section-{{ sid }} .ps-price__tag { font-size: .7em; text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; border: 1px solid currentColor; border-radius: var(--rounded-radius, 4px); }
-  #shopify-section-{{ sid }} .ps-arrows { display: flex; gap: 14px; justify-content: center; margin-top: auto; padding-top: 8px; }
-  #shopify-section-{{ sid }} .ps-arrow {
-    width: max(44px, var(--ps-arrow-s)); height: max(44px, var(--ps-arrow-s));
-    border-radius: 9999px; padding: 0; cursor: pointer;
-    border: 1.5px solid var(--ps-arrow-b, var(--color-border));
-    background: transparent; color: var(--ps-arrow-c, var(--color-heading));
-    display: inline-flex; align-items: center; justify-content: center;
-    transition: background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
-  }
-  #shopify-section-{{ sid }} .ps-arrow:hover { background-color: var(--ps-arrow-c, var(--color-heading)); color: var(--ps-bg-solid, var(--color-background)); }
-  #shopify-section-{{ sid }} .ps-arrow:focus-visible { outline: 2px solid var(--ps-arrow-c, var(--color-heading)); outline-offset: 3px; }
-  #shopify-section-{{ sid }} .ps-arrow svg { width: 45%; height: 45%; display: block; }
-  #shopify-section-{{ sid }} .ps-image { width: 100%; display: flex; justify-content: center; }
-  #shopify-section-{{ sid }} .ps-image img {
-    max-width: 100%; max-height: var(--ps-img-h); height: auto; width: auto;
-    object-fit: contain; display: block; border-radius: var(--ps-img-r);
-  }
-  #shopify-section-{{ sid }} .ps-ph { display: block; width: 100%; max-width: 460px; aspect-ratio: 4 / 3; border-radius: var(--ps-img-r); }
-  #shopify-section-{{ sid }} .ps-rating { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
-  #shopify-section-{{ sid }} .ps-stars { position: relative; display: inline-block; line-height: 1; font-size: var(--ps-star-s); white-space: nowrap; }
-  #shopify-section-{{ sid }} .ps-stars-base, #shopify-section-{{ sid }} .ps-stars-fill { letter-spacing: 2px; }
-  #shopify-section-{{ sid }} .ps-stars-base { color: var(--ps-star-off, var(--color-border)); }
-  #shopify-section-{{ sid }} .ps-stars-fill { color: var(--ps-star-on, var(--color-primary)); position: absolute; top: 0; inset-inline-start: 0; overflow: hidden; }
-  #shopify-section-{{ sid }} .ps-reviews { color: var(--ps-rev-c, var(--color-text)); font-size: var(--ps-rev-s); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  #shopify-section-{{ sid }} a.ps-reviews { display: inline-flex; align-items: center; min-height: 44px; }
-  #shopify-section-{{ sid }} a.ps-reviews:hover { opacity: .8; }
-  #shopify-section-{{ sid }} .ps-benefits { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
-  #shopify-section-{{ sid }} .ps-benefit { display: flex; align-items: center; gap: 12px; text-align: start; color: var(--ps-ben-c, var(--color-text)); font-size: var(--ps-ben-s); font-weight: 700; line-height: 1.3; }
-  #shopify-section-{{ sid }} .ps-check { flex: 0 0 auto; width: calc(var(--ps-ben-s) + 6px); height: calc(var(--ps-ben-s) + 6px); color: var(--ps-check-c, var(--color-heading)); }
-  #shopify-section-{{ sid }} .ps-check svg { width: 100%; height: 100%; display: block; }
-  #shopify-section-{{ sid }} .ps-check-cut { stroke: var(--ps-bg-solid, var(--color-background)); }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Its own size and shape also with Theme settings > Buttons > Use shared button size and shape off (the contract's rule is then layered and loses to critical.css). */
-  #shopify-section-{{ sid }} .ps-btn[data-own-shape] { font-size: var(--mb-font-size); padding: var(--mb-padding-y) var(--mb-padding-x); border-radius: var(--mb-radius); }
-  #shopify-section-{{ sid }} .ps-btn { align-self: center; margin-top: 6px; cursor: pointer; }
-  #shopify-section-{{ sid }} [hidden]:is(.ps-heading, .ps-desc, .ps-rating, .ps-stars, .ps-reviews, .ps-benefits, .ps-benefit, .ps-btn, .ps-arrows, .ps-price) { display: none !important; }
-  #shopify-section-{{ sid }} .ps-slide.is-entering :is(.ps-col-left, .ps-col-center, .ps-col-right) { animation: ps-fade-{{ sid }} .6s ease both; }
-  @keyframes ps-fade-{{ sid }} { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @media (min-width: 750px) {
-    #shopify-section-{{ sid }} .ps-section { padding-top: var(--ps-pt); padding-bottom: var(--ps-pb); }
-    #shopify-section-{{ sid }} .ps-slide { grid-template-columns: 1.05fr 0.95fr 1.05fr; gap: 48px; text-align: start; }
-    #shopify-section-{{ sid }} .ps-col-left { order: 0; align-items: flex-start; min-height: 100%; align-self: var(--ps-valign); }
-    #shopify-section-{{ sid }} .ps-col-center, #shopify-section-{{ sid }} .ps-col-right { order: 0; }
-    #shopify-section-{{ sid }} .ps-col-right { align-items: stretch; }
-    #shopify-section-{{ sid }} .ps-arrows { justify-content: flex-start; }
-    #shopify-section-{{ sid }} .ps-rating, #shopify-section-{{ sid }} .ps-price { justify-content: flex-start; }
-    #shopify-section-{{ sid }} .ps-btn { align-self: flex-start; }
-    #shopify-section-{{ sid }} .ps-heading { font-size: var(--ps-h-d); }
-    #shopify-section-{{ sid }} .ps-desc { font-size: var(--ps-d-d); }
-    #shopify-section-{{ sid }} .ps-price { font-size: calc(var(--ps-d-d) * 1.1); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ sid }} .ps-track, #shopify-section-{{ sid }} .ps-arrow { transition: none; }
-    #shopify-section-{{ sid }} .ps-slide.is-entering :is(.ps-col-left, .ps-col-center, .ps-col-right) { animation: none; }
-  }
+  
+  
+  
+  
+  
+  
+  
 </style>
 
 <div class="ps-section color-{{ color_scheme }} gradient" data-pb-root="product-showcase" data-pb-section="{{ sid }}" data-pb-settings="{{ pb_json | escape }}" data-pb-defaults='{"color_scheme":"default","section_width":"fluid_container","content_max_width":1300,"left_vertical_align":"center","image_max_height":560,"image_border_radius":12,"show_arrows":true,"arrow_size":48,"autoplay":false,"autoplay_speed":6,"enable_custom_style":false,"enable_gradient":false,"gradient_degrees":"135deg","check_icon_style":"check","use_theme_button":true,"button_radius":8,"button_padding_v":18,"button_padding_h":44,"button_font_size":17,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","heading_size_desktop":56,"heading_use_custom_weight":false,"heading_weight":"800","heading_letter_spacing":0,"heading_uppercase":"none","description_size_desktop":19,"star_size":26,"reviews_size":17,"benefit_size":18,"padding_top":80,"padding_bottom":80,"heading_size_mobile":34,"description_size_mobile":16,"padding_top_mobile":48,"padding_bottom_mobile":48}' data-pb-block-defaults='{"slide":{"heading":"Your Product Name","description":"Describe your product in a sentence or two. Highlight what makes it different and why customers keep coming back for it.","button_text":"Shop Now","benefit_1":"Benefit number one","benefit_2":"Benefit number two","benefit_3":"Benefit number three","benefit_4":"Benefit number four","star_rating":0}}' data-pb-fallback-href="{{ routes.all_products_collection_url | default: '/collections/all' }}" data-width="{{ s.section_width | default: 'fluid_container' }}" data-autoplay="{% if s.autoplay %}true{% else %}false{% endif %}" data-autoplay-speed="{{ s.autoplay_speed | default: 6 }}" style="{{ ps_vars | strip_newlines | strip }}">
@@ -211,10 +166,10 @@
               <p class="ps-desc" data-ps-desc{% if desc == blank %} hidden{% endif %}>{{ desc }}</p>
               {%- if slide_count > 1 -%}
                 <div class="ps-arrows" data-ps-arrows{% unless s.show_arrows %} hidden{% endunless %}>
-                  <button type="button" class="ps-arrow" data-ps-prev aria-label="{{ 'accessibility.previous' | t | default: 'Previous' }}">
+                  <button type="button" class="ps-arrow" data-ps-prev aria-label="{% assign _mt_t1 = 'accessibility.previous' | t %}{{ 'accessibility.previous' | t | default: _mt_t1 }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                   </button>
-                  <button type="button" class="ps-arrow" data-ps-next aria-label="{{ 'accessibility.next' | t | default: 'Next' }}">
+                  <button type="button" class="ps-arrow" data-ps-next aria-label="{% assign _mt_t2 = 'accessibility.next' | t %}{{ 'accessibility.next' | t | default: _mt_t2 }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                   </button>
                 </div>
@@ -268,12 +223,96 @@
       </div>
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Product Showcase",
+  "name": "t:mt_sections.product-showcase.name",
   "tag": "section",
-  "class": "product-showcase-section s-tt",
+  "class": "product-showcase-section s-tt sx-product-showcase",
   "settings": [
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "range",
+      "id": "image_max_height",
+      "label": "Image max height",
+      "min": 200,
+      "max": 900,
+      "default": 560,
+      "step": 10
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 60,
+      "default": 12,
+      "step": 1
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "left_vertical_align",
+      "label": "Heading column position",
+      "default": "center",
+      "options": [
+        {
+          "value": "start",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "end",
+          "label": "Bottom"
+        }
+      ],
+      "info": "Desktop."
+    },
+    {
+      "type": "header",
+      "content": "Slider"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true,
+      "info": "With two or more slides."
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Arrow size",
+      "min": 30,
+      "max": 80,
+      "default": 48,
+      "step": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-rotate slides",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Change slide every (seconds)",
+      "min": 3,
+      "max": 15,
+      "default": 6,
+      "step": 1,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
     {
       "type": "header",
       "content": "General"
@@ -321,90 +360,6 @@
       "default": 1300,
       "step": 10,
       "visible_if": "{{ section.settings.section_width == 'custom' }}"
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "select",
-      "id": "left_vertical_align",
-      "label": "Heading column position",
-      "default": "center",
-      "options": [
-        {
-          "value": "start",
-          "label": "Top"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "end",
-          "label": "Bottom"
-        }
-      ],
-      "info": "Desktop."
-    },
-    {
-      "type": "header",
-      "content": "Images"
-    },
-    {
-      "type": "range",
-      "id": "image_max_height",
-      "label": "Image max height",
-      "min": 200,
-      "max": 900,
-      "default": 560,
-      "step": 10
-    },
-    {
-      "type": "range",
-      "id": "image_border_radius",
-      "label": "Image corner radius",
-      "min": 0,
-      "max": 60,
-      "default": 12,
-      "step": 1
-    },
-    {
-      "type": "header",
-      "content": "Slider"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_arrows",
-      "label": "Show arrows",
-      "default": true,
-      "info": "With two or more slides."
-    },
-    {
-      "type": "range",
-      "id": "arrow_size",
-      "label": "Arrow size",
-      "min": 30,
-      "max": 80,
-      "default": 48,
-      "step": 1
-    },
-    {
-      "type": "checkbox",
-      "id": "autoplay",
-      "label": "Auto-rotate slides",
-      "default": false,
-      "info": "Stops on hover, off screen and when visitors prefer reduced motion."
-    },
-    {
-      "type": "range",
-      "id": "autoplay_speed",
-      "label": "Change slide every (seconds)",
-      "min": 3,
-      "max": 15,
-      "default": 6,
-      "step": 1,
-      "visible_if": "{{ section.settings.autoplay }}"
     },
     {
       "type": "header",
@@ -828,6 +783,46 @@
       "max": 100,
       "default": 48,
       "step": 1
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -838,8 +833,7 @@
         {
           "type": "product",
           "id": "product",
-          "label": "Product",
-          "info": "Gives the slide its picture, title, price and link. The fields below replace them."
+          "label": "Product"
         },
         {
           "type": "image_picker",
@@ -928,8 +922,8 @@
   ],
   "presets": [
     {
-      "name": "Product Showcase",
-      "category": "03 · Products",
+      "name": "t:mt_sections.product-showcase.presets.p1",
+      "category": "04 · Products",
       "blocks": [
         {
           "type": "slide",

@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 
 {%- comment -%}
@@ -771,8 +764,7 @@
             alt="{{ hb_image.settings.alt | default: image_desktop.alt | escape }}"
             width="{{ image_desktop.width | default: 1400 }}"
             height="{{ image_desktop.height | default: 1000 }}"
-            loading="eager"
-            fetchpriority="high">
+            {% if section.index == blank or section.index <= 2 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}>
         {%- endif -%}
         {%- if mobile_image != blank -%}
           <img
@@ -783,7 +775,7 @@
             alt="{{ hb_image.settings.alt | default: mobile_image.alt | escape }}"
             width="{{ mobile_image.width | default: 1400 }}"
             height="{{ mobile_image.height | default: 1000 }}"
-            loading="eager">
+            {% if section.index == blank or section.index <= 2 %}loading="eager"{% else %}loading="lazy"{% endif %}>
         {%- endif -%}
 
         {%- if image_desktop == blank and mobile_image == blank -%}
@@ -800,12 +792,231 @@
   </div>
 </div>
 </div>
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Hero Benefits",
+  "name": "t:mt_sections.hero-benefits.name",
   "tag": "section",
   "class": "section-hero-benefits s-tt",
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Best product in town.",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "accent_word",
+      "label": "Accent word",
+      "default": "town.",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_desktop",
+      "label": "Image (desktop)",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image (mobile)",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width_desktop",
+      "label": "Max content width (desktop)",
+      "min": 800,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "default": 960
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "default": "right",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "default": "cover",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        }
+      ],
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "range",
+      "id": "image_height_desktop",
+      "label": "Image height (desktop)",
+      "min": 200,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 480,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "range",
+      "id": "text_column_width",
+      "label": "Text column width",
+      "min": 30,
+      "max": 70,
+      "step": 1,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "gap_columns",
+      "label": "Column gap",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "select",
+      "id": "heading_align_desktop",
+      "label": "Heading alignment (desktop)",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "range",
+      "id": "benefits_columns_desktop",
+      "label": "Columns (desktop)",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "benefits_gap",
+      "label": "Grid gap",
+      "min": 8,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "benefit_icon_size",
+      "label": "Benefit icon size",
+      "min": 24,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "text_gap",
+      "label": "Heading to benefits gap",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "benefit_content_gap",
+      "label": "Benefit content gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 10,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding top (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding bottom (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top",
+      "label": "Section margin top",
+      "min": -100,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom",
+      "label": "Section margin bottom",
+      "min": -100,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
     {
       "type": "header",
       "content": "General"
@@ -848,63 +1059,13 @@
     },
     {
       "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "max_width_desktop",
-      "label": "Max content width (desktop)",
-      "min": 800,
-      "max": 1800,
-      "step": 20,
-      "unit": "px",
-      "default": 960,
-      "info": "The maximum width inside the selected section-width container."
-    },
-    {
-      "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Best product in town.",
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
-    },
-    {
-      "type": "text",
-      "id": "accent_word",
-      "label": "Accent word",
-      "default": "town.",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "image_picker",
-      "id": "image_desktop",
-      "label": "Image (desktop)",
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
-    },
-    {
-      "type": "image_picker",
-      "id": "image_mobile",
-      "label": "Image (mobile)",
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
-    },
-    {
-      "type": "header",
       "content": "Style & Colors"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Overrides section colours and shared benefit typography. Heading and Image blocks have their own customization controls."
+      "default": false
     },
     {
       "type": "color",
@@ -928,8 +1089,7 @@
       "type": "color",
       "id": "accent_color",
       "label": "Accent color",
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "select",
@@ -946,8 +1106,7 @@
         }
       ],
       "default": "heading",
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "select",
@@ -976,8 +1135,7 @@
         }
       ],
       "default": "theme",
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -988,8 +1146,7 @@
       "step": 0.1,
       "default": 0,
       "unit": "px",
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -999,8 +1156,7 @@
       "max": 2,
       "step": 0.1,
       "default": 1.2,
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -1011,8 +1167,7 @@
       "step": 1,
       "unit": "px",
       "default": 64,
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "select",
@@ -1045,8 +1200,7 @@
           "label": "800"
         }
       ],
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -1126,15 +1280,13 @@
       "step": 1,
       "unit": "px",
       "default": 18,
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom section fonts",
-      "default": false,
-      "info": "Independent of custom styling. Applies the chosen heading and body fonts to this section only."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -1425,8 +1577,7 @@
           "value": "courier_new_n4",
           "label": "Courier New"
         }
-      ],
-      "info": "Legacy: used while the font picker is on its default"
+      ]
     },
     {
       "type": "select",
@@ -1703,213 +1854,7 @@
           "value": "courier_new_n4",
           "label": "Courier New"
         }
-      ],
-      "info": "Legacy: used while the font picker is on its default"
-    },
-    {
-      "type": "header",
-      "content": "Layout & Spacing"
-    },
-    {
-      "type": "select",
-      "id": "image_position",
-      "label": "Image position",
-      "default": "right",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ],
-      "info": "Desktop image position. Mobile uses the selected stacked or overlay layout."
-    },
-    {
-      "type": "select",
-      "id": "image_fit",
-      "label": "Image fit",
-      "default": "cover",
-      "options": [
-        {
-          "value": "cover",
-          "label": "Cover"
-        },
-        {
-          "value": "contain",
-          "label": "Contain"
-        }
-      ],
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
-    },
-    {
-      "type": "range",
-      "id": "image_height_desktop",
-      "label": "Image height (desktop)",
-      "min": 200,
-      "max": 900,
-      "step": 10,
-      "unit": "px",
-      "default": 480,
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
-    },
-    {
-      "type": "range",
-      "id": "text_column_width",
-      "label": "Text column width",
-      "min": 30,
-      "max": 70,
-      "step": 1,
-      "unit": "%",
-      "default": 55
-    },
-    {
-      "type": "range",
-      "id": "gap_columns",
-      "label": "Column gap",
-      "min": 0,
-      "max": 120,
-      "step": 4,
-      "unit": "px",
-      "default": 48
-    },
-    {
-      "type": "select",
-      "id": "heading_align_desktop",
-      "label": "Heading alignment (desktop)",
-      "default": "left",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        }
-      ],
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
-    },
-    {
-      "type": "range",
-      "id": "benefits_columns_desktop",
-      "label": "Columns (desktop)",
-      "min": 1,
-      "max": 4,
-      "step": 1,
-      "default": 2
-    },
-    {
-      "type": "range",
-      "id": "benefits_gap",
-      "label": "Grid gap",
-      "min": 8,
-      "max": 80,
-      "step": 2,
-      "unit": "px",
-      "default": 32
-    },
-    {
-      "type": "range",
-      "id": "benefit_icon_size",
-      "label": "Benefit icon size",
-      "min": 24,
-      "max": 80,
-      "step": 1,
-      "unit": "px",
-      "default": 44
-    },
-    {
-      "type": "range",
-      "id": "text_gap",
-      "label": "Heading to benefits gap",
-      "min": 0,
-      "max": 100,
-      "step": 2,
-      "default": 40,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "benefit_content_gap",
-      "label": "Benefit content gap",
-      "min": 0,
-      "max": 40,
-      "step": 2,
-      "default": 10,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "padding_top_desktop",
-      "label": "Padding top (desktop)",
-      "min": 0,
-      "max": 240,
-      "step": 4,
-      "unit": "px",
-      "default": 80
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom_desktop",
-      "label": "Padding bottom (desktop)",
-      "min": 0,
-      "max": 240,
-      "step": 4,
-      "unit": "px",
-      "default": 80
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top",
-      "label": "Section margin top",
-      "min": -100,
-      "max": 200,
-      "step": 4,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom",
-      "label": "Section margin bottom",
-      "min": -100,
-      "max": 200,
-      "step": 4,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "header",
-      "content": "Animation & Behavior"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_fade",
-      "label": "Enable bottom fade",
-      "default": false
-    },
-    {
-      "type": "color",
-      "id": "fade_color",
-      "label": "Fade color",
-      "visible_if": "{{ section.settings.enable_fade }}"
-    },
-    {
-      "type": "range",
-      "id": "fade_size",
-      "label": "Fade size",
-      "min": 5,
-      "max": 80,
-      "step": 1,
-      "unit": "%",
-      "default": 25,
-      "visible_if": "{{ section.settings.enable_fade }}"
+      ]
     },
     {
       "type": "header",
@@ -1968,8 +1913,7 @@
           "label": "Center"
         }
       ],
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -1980,8 +1924,7 @@
       "step": 1,
       "unit": "px",
       "default": 36,
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "range",
@@ -1992,16 +1935,21 @@
       "step": 10,
       "unit": "px",
       "default": 360,
-      "visible_if": "{{ false }}",
-      "info": "Legacy setting retained for existing content. Edit the Heading or Image block instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "select",
       "id": "benefits_columns_mobile",
       "label": "Benefit columns",
       "options": [
-        { "value": "1", "label": "1" },
-        { "value": "2", "label": "2" }
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
       ],
       "default": "2"
     },
@@ -2040,8 +1988,70 @@
       "id": "use_content_blocks",
       "label": "Use heading and image blocks",
       "default": false,
-      "visible_if": "{{ false }}",
-      "info": "Migration flag. New presets use separate editable content blocks."
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation & Behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_fade",
+      "label": "Enable bottom fade",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "fade_color",
+      "label": "Fade color",
+      "visible_if": "{{ section.settings.enable_fade }}"
+    },
+    {
+      "type": "range",
+      "id": "fade_size",
+      "label": "Fade size",
+      "min": 5,
+      "max": 80,
+      "step": 1,
+      "unit": "%",
+      "default": 25,
+      "visible_if": "{{ section.settings.enable_fade }}"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -2073,14 +2083,33 @@
         },
         {
           "type": "header",
+          "content": "Layout & Spacing"
+        },
+        {
+          "type": "select",
+          "id": "heading_align_desktop",
+          "label": "Heading alignment (desktop)",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "header",
           "content": "Style & Colors"
         },
         {
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Overrides this heading’s colours, sizes, weight, text case and spacing."
+          "default": false
         },
         {
           "type": "color",
@@ -2109,8 +2138,7 @@
             }
           ],
           "default": "heading",
-          "visible_if": "{{ block.settings.enable_custom_style }}",
-          "info": "With custom fonts enabled, Body uses this section’s custom body font; Heading uses its custom heading font."
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
           "type": "select",
@@ -2199,8 +2227,7 @@
           "type": "checkbox",
           "id": "enable_custom_fonts",
           "label": "Enable custom fonts",
-          "default": false,
-          "info": "Overrides only this heading’s font. Otherwise it follows the section font settings."
+          "default": false
         },
         {
           "type": "font_picker",
@@ -2484,8 +2511,7 @@
               "value": "courier_new_n4",
               "label": "Courier New"
             }
-          ],
-          "info": "Legacy: used while the font picker is on its default"
+          ]
         },
         {
           "type": "range",
@@ -2497,26 +2523,6 @@
           "unit": "px",
           "default": 64,
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout & Spacing"
-        },
-        {
-          "type": "select",
-          "id": "heading_align_desktop",
-          "label": "Heading alignment (desktop)",
-          "default": "left",
-          "options": [
-            {
-              "value": "left",
-              "label": "Left"
-            },
-            {
-              "value": "center",
-              "label": "Center"
-            }
-          ]
         },
         {
           "type": "header",
@@ -2582,28 +2588,6 @@
         },
         {
           "type": "header",
-          "content": "Style & Colors"
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_custom_style",
-          "label": "Enable custom styling",
-          "default": false,
-          "info": "Overrides the theme image corners for this image. Sources, fit and heights always apply."
-        },
-        {
-          "type": "range",
-          "id": "image_radius",
-          "label": "Image corner radius",
-          "min": 0,
-          "max": 60,
-          "step": 1,
-          "unit": "px",
-          "default": 18,
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
           "content": "Layout"
         },
         {
@@ -2640,8 +2624,28 @@
           "max": 700,
           "step": 10,
           "unit": "px",
-          "default": 360,
-          "info": "Used in stacked mobile layout. Overlay height is controlled in the section’s Mobile settings."
+          "default": 360
+        },
+        {
+          "type": "header",
+          "content": "Style & Colors"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "image_radius",
+          "label": "Image corner radius",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 18,
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         }
       ]
     },
@@ -2902,7 +2906,6 @@
           "id": "icon_svg",
           "label": "SVG code",
           "visible_if": "{{ block.settings.icon_type == 'svg' }}",
-          "info": "Multiline SVG markup. Paste the complete SVG code here. Use Description for formatted text.",
           "placeholder": "Paste your SVG code here"
         },
         {
@@ -3099,8 +3102,8 @@
   ],
   "presets": [
     {
-      "name": "Hero – Benefits",
-      "category": "01 · Hero & slideshows",
+      "name": "t:mt_sections.hero-benefits.presets.p1",
+      "category": "03 · Hero & slideshows",
       "blocks": [
         {
           "type": "heading"

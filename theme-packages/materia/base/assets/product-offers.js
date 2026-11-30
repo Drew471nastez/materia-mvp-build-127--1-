@@ -20,16 +20,16 @@
    A discount code set on a block is applied after the add with the cart's
    own discount request (POST /cart/update.js with "discount").
 
-   On the platform there is no offers endpoint: blocks use their own settings. A
+   On Shopify there is no offers endpoint: blocks use their own settings. A
    saving is shown only where the block names a discount code (created in
-   Storelib under Discounts) together with the saving that code gives, and the
+   Shopify admin > Discounts) together with the saving that code gives, and the
    code is applied to the cart with the add. Image fields are sent with the add
-   as multipart form data, the way the platform stores line item files. */
+   as multipart form data, the way Shopify stores line item files. */
 (function () {
   if (window.MateriaProductOffers) return;
-  /* The platform storefronts (and the platform theme editor) have no /api/offers or
+  /* Shopify storefronts (and the Shopify theme editor) have no /api/offers or
      /cart/upload: offers come from block settings, files go with the add. */
-  const IS_SHOPIFY = !!(window.Shopify && window.Shopify.shop && !window.Shopify.storelib);
+  const IS_SHOPIFY = !!(window.Shopify && window.Shopify.shop);
 
   // Writes a price, keeping the server-drawn text when no formatter has loaded.
   const putMoney = (el, cents, format) => { const text = money(cents, format); if (el && text) el.textContent = text; };
@@ -38,7 +38,7 @@
     if (window.Shopify && typeof window.Shopify.formatMoney === 'function') {
       try { const text=document.createElement('textarea');text.innerHTML=window.Shopify.formatMoney(value, format || window.cartStrings?.money_format);return text.value; } catch (_) {}
     }
-    // Storelib formats hundredths, including zero-decimal currencies.
+    // Storelib/Shopify formats hundredths, including zero-decimal currencies.
     // Never guess a currency or perform another conversion here.
     return '';
   };
@@ -79,24 +79,45 @@
   function actionBusy(button, busy, addedText) {
     actionLabel(button, addedText);
     button.classList.toggle('loading', busy);
-    if (busy) { button._offerAriaLabel=button.getAttribute('aria-label');button.setAttribute('aria-label',button.dataset.loadingText||'Adding to cart');button.setAttribute('aria-busy', 'true'); button.disabled = true; }
+    if (busy) { button._offerAriaLabel=button.getAttribute('aria-label');button.setAttribute('aria-label',button.dataset.loadingText|| (window.mtUiStrings||{}).adding_to_cart || 'Adding to cart');button.setAttribute('aria-busy', 'true'); button.disabled = true; }
     else { if(button._offerAriaLabel!=null)button.setAttribute('aria-label',button._offerAriaLabel);else button.removeAttribute('aria-label');button.removeAttribute('aria-busy'); button.disabled = false; }
   }
   const selectReady = select => !!select?.value && !!select.selectedOptions[0] && !select.selectedOptions[0].disabled;
   const selectionKey = items => JSON.stringify(items.map(i => [String(i.id), Number(i.quantity)||1]).sort((a,b)=>a[0].localeCompare(b[0])));
 
-  const friendlyError = status => status === 429 ? 'Too many requests right now. Please try again in a moment.' : ((window.cartStrings && window.cartStrings.error) || 'This item could not be added. Please try again.');
+  /* Items are in the cart but the block's discount code was refused. */
+  const codeRefusedText = code => `Added to cart, but the discount code ${code} could not be applied, so the saving shown is not included.`;
+  const friendlyError = status => status === 429 ? ((window.cartStrings && window.cartStrings.error) || 'Too many requests right now. Please try again in a moment.') : ((window.cartStrings && window.cartStrings.error) || 'This item could not be added. Please try again.');
+  /* A refused add: Shopify's reason ("All 3 … are in your cart.") is the
+     description; message is only "Cart Error". Too fast, busy or no answer at
+     all gets the friendly sentence instead of "Failed to fetch". */
+  const cartReason = (data, status) => (status === 429 || status >= 500) ? friendlyError(status) : ((data && ((typeof data.description === 'string' && data.description.trim()) || (typeof data.errors === 'string' && data.errors) || data.message)) || '');
+  const offline = error => { if (error && !error.userMessage && error.name === 'TypeError') error.userMessage = friendlyError(0); return error; };
   async function post(url, body) {
-    const response = await fetch(url, {method: 'POST', headers: jsonHeaders, body: JSON.stringify(body), credentials: 'same-origin'});
+    const response = await fetch(url, {method: 'POST', headers: jsonHeaders, body: JSON.stringify(body), credentials: 'same-origin'}).catch(error => { throw offline(error); });
     let data = null;
     try { data = await response.json(); } catch (_) {}
     if (!response.ok || (data && data.status && Number(data.status) >= 400)) {
-      const message = (data && (data.message || data.description || (typeof data.errors === 'string' && data.errors))) || '';
+      const message = cartReason(data, response.status);
       const error = new Error(message || 'HTTP ' + response.status);
       error.userMessage = message || friendlyError(response.status);
       throw error;
     }
     return data || {};
+  }
+
+  /* Shopify's product recommendations, once per address per visit. */
+  const recCache = new Map();
+  function readRecommendations(url) {
+    if (!recCache.has(url)) {
+      let stored = null;
+      try { stored = JSON.parse(sessionStorage.getItem('materia:recs:' + url) || 'null'); } catch (_) {}
+      recCache.set(url, stored && stored.expires > Date.now() ? Promise.resolve(stored.data) : fetch(url, {headers: {Accept: 'application/json'}, credentials: 'same-origin'})
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => { if (data) { try { sessionStorage.setItem('materia:recs:' + url, JSON.stringify({expires: Date.now() + 600000, data: {products: (data.products || []).slice(0, 10)}})); } catch (_) {} } return data; })
+        .catch(() => null));
+    }
+    return recCache.get(url);
   }
 
   /* Reads a Storelib offers endpoint once per address. A store or a platform
@@ -132,7 +153,7 @@
 
   async function refreshCounts() {
     try {
-      const cart = await (await fetch('/cart.js', {headers: {Accept: 'application/json'}, cache:'no-store'})).json();
+      const cart = await (await fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+'cart.js', {headers: {Accept: 'application/json'}, cache:'no-store'})).json();
       if (cart.item_count == null) return cart;
       document.querySelectorAll('.cart-count').forEach(el => {
         el.innerHTML = el.classList.contains('cart-count-drawer') ? `(${cart.item_count})` : (cart.item_count > 100 ? '~' : cart.item_count);
@@ -158,7 +179,7 @@
 
   /** Adds every line in one request, applies an optional code, redraws the
       drawer and opens it unless open is false. */
-  /* Lines with an image field go one by one as multipart form data (the platform
+  /* Lines with an image field go one by one as multipart form data (Shopify
      keeps the file on the line item); the rest go together as JSON. */
   async function postFileLine(item, ids) {
     const form = new FormData();
@@ -166,11 +187,11 @@
     form.append('quantity', String(Math.max(1, parseInt(item.quantity, 10) || 1)));
     Object.entries(item.properties || {}).forEach(([k, v]) => { if (v !== '' && v != null) form.append(`properties[${k}]`, v); });
     if (ids.length) { form.append('sections', ids.join(',')); form.append('sections_url', window.location.pathname); }
-    const response = await fetch(addUrl(), {method: 'POST', body: form, credentials: 'same-origin', headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}});
+    const response = await fetch(addUrl(), {method: 'POST', body: form, credentials: 'same-origin', headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}}).catch(error => { throw offline(error); });
     let data = null;
     try { data = await response.json(); } catch (_) {}
     if (!response.ok || (data && data.status && Number(data.status) >= 400)) {
-      const message = (data && (data.message || data.description)) || '';
+      const message = cartReason(data, response.status);
       const error = new Error(message || 'HTTP ' + response.status); error.userMessage = message || friendlyError(response.status); throw error;
     }
     return data || {};
@@ -189,13 +210,20 @@
     if (options.discountCode) {
       let codes = [];
       try {
-        const current = await (await fetch('/cart.js', {headers: {Accept: 'application/json'}})).json();
+        const current = await (await fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+'cart.js', {headers: {Accept: 'application/json'}})).json();
         codes = (current.discount_codes || []).map(d => d && d.code).filter(Boolean);
       } catch (_) {}
       if (!codes.some(code => code.toLowerCase() === options.discountCode.toLowerCase())) codes.push(options.discountCode);
       const update = {discount: codes.join(',')};
       if (ids.length) { update.sections = ids; update.sections_url = window.location.pathname; }
-      try { data = await post(updateUrl(), update); } catch (_) { /* the items are in; a refused code is shown in the cart */ }
+      try {
+        data = await post(updateUrl(), update);
+        /* Shopify answers an unknown or ineligible code with applicable:false.
+           Say so, so a saving the block showed is never silently missing. */
+        const wanted = options.discountCode.toLowerCase().split(',').map(code => code.trim()).filter(Boolean);
+        const refused = (data.discount_codes || []).filter(d => d && d.applicable === false && wanted.includes(String(d.code).toLowerCase())).map(d => d.code);
+        if (refused.length) data.codeRejected = refused.join(', ');
+      } catch (_) { /* the items are in; a refused code is shown in the cart */ }
     }
     if (!cart) {
       if (options.open !== false) window.location.href = window.routes?.cart_url || '/cart';
@@ -298,7 +326,7 @@
       this.format = this.dataset.moneyFormat || '';
       this.button = this.querySelector('[data-offer-add]');
       this.message = this.querySelector('[data-message]');
-      this.addedText = this.dataset.addedText || 'Added';
+      this.addedText = this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added';
       if (this.button) {actionLabel(this.button, this.addedText);this.button.dataset.loadingText=this.dataset.loadingText||'';}
       this.addEventListener('change', () => {
         this.selectionVersion = (this.selectionVersion || 0) + 1;
@@ -346,12 +374,13 @@
         const ids = new Set((mainIds && mainIds.length ? mainIds : [items[0]?.id]).map(String));
         const own = items.find(item => ids.has(String(item.id)));
         if (own) own.properties = {...await personalization(this.form()),...own.properties};
-        await addLines(items, {discountCode,open:this.dataset.openDrawer!=='false', source: this.localName});
+        const result = await addLines(items, {discountCode,open:this.dataset.openDrawer!=='false', source: this.localName});
         if ((this.selectionVersion || 0) === version) {
           this._addedItems = items.map(item => ({id:String(item.id),quantity:item.quantity}));
           this.button.dataset.added = 'true';
           actionLabel(this.button, this.addedText).textContent = this.addedText;
-          this.say(this.addedText, 'success');
+          if (result?.codeRejected) this.say(codeRefusedText(result.codeRejected), 'error');
+          else this.say(this.addedText, 'success');
         }
       }
       catch (error) { this.say(error.userMessage || error.message || this.dataset.error || window.cartStrings?.error || '', 'error'); }
@@ -408,10 +437,10 @@
         if (this.dataset.currency && this.dataset.storeCurrency && this.dataset.currency!==this.dataset.storeCurrency) return 0;
         return total === this.offer.fullCents ? this.offer.amountCents : 0;
       }
-      // The platform: the block's discount code takes the saving off; the block
+      // Shopify: the block's discount code takes the saving off; the block
       // shows the saving that code gives the full set.
       const pct = Math.min(100, Math.max(0, Number(this.dataset.discount) || 0));
-      if (IS_SHOPIFY && pct > 0 && this.dataset.discountCode) return Math.round(total * pct / 100);
+      if (IS_SHOPIFY && pct > 0 && (this.dataset.discountCode || this.dataset.discountMode === 'automatic')) return Math.round(total * pct / 100);
       return 0;
     }
     update() {
@@ -499,8 +528,44 @@
       this.radios = [...this.querySelectorAll('.po-tier__radio')];
       if (this.radios.length && !this.radios.some(r => r.checked)) this.radios[0].checked = true;
       this.addEventListener('change', event => {
-        if (event.target.matches('.po-tier__radio')) { this.update(); this.syncForm(); }
+        if (event.target.matches('.po-tier__radio')) {
+          this._noTier = false;
+          this.update(); this.syncForm();
+        }
       }, {signal: this.events.signal});
+      /* The shopper's own quantity wins: typing (or +/-) a tier's quantity
+         picks that tier; any other quantity leaves the tiers, so Add to cart
+         adds what the field shows instead of the tier's number. */
+      if (this.dataset.syncForm === 'true') {
+        const onQuantity = event => {
+          const input = event.target;
+          if (this._syncing || !input.matches?.('input[name="quantity"]') || input.dataset.quantityOffer != null) return;
+          const form = this.form();
+          if (!form) return;
+          const fromSticky = !!input.form && input.form !== form && mainFormFor(input.form) === form;
+          if (input.form !== form && input.getAttribute('form') !== this.dataset.formId && !fromSticky) return;
+          const qty = parseInt(input.value, 10);
+          if (!(qty > 0)) return;
+          /* A quantity typed in the sticky bar becomes the product's quantity. */
+          if (fromSticky) {
+            this._syncing = true;
+            try { form.querySelectorAll('input[name="quantity"]').forEach(field => syncOfferQuantity(field, qty)); } finally { this._syncing = false; }
+          }
+          const match = this.radios.find(radio => this.unitsOf(radio) === qty);
+          if (match) {
+            this._noTier = false;
+            if (!match.checked) { match.checked = true; this.update(); }
+            this.syncForm();
+          } else if (!this._noTier) {
+            this._noTier = true;
+            this.radios.forEach(radio => { radio.checked = false; });
+            form.querySelectorAll('input[data-quantity-offer-property]').forEach(el => el.remove());
+            this.update();
+          }
+        };
+        document.addEventListener('change', onQuantity, {signal: this.events.signal});
+        document.addEventListener('input', onQuantity, {signal: this.events.signal});
+      }
       this.selected = this.formVariant() || this.selected;
       this.update();
       this.syncForm();
@@ -545,15 +610,16 @@
     variant() {
       return this.variants.find(v => String(v.id) === this.selected) || this.variants.find(v => v.available) || this.variants[0] || null;
     }
-    tier() { return this.radios.find(r => r.checked) || this.radios[0] || null; }
+    tier() { return this.radios.find(r => r.checked) || (this._noTier ? null : this.radios[0] || null); }
     paidOf(radio) { return Math.max(1, parseInt(radio.dataset.paid || radio.value, 10) || 1); }
     freeOf(radio) { return Math.max(0, parseInt(radio.dataset.free || '0', 10) || 0); }
     unitsOf(radio) { return this.paidOf(radio) + this.freeOf(radio); }
     /* What a tier costs for this variant: paid units at the tier's price, free units at nothing. */
     priceOf(radio, variant) {
       const paid = this.paidOf(radio); const free = this.freeOf(radio); const units = paid + free;
-      // The platform: a tier with its own discount code is priced as that code prices it.
-      const coded = IS_SHOPIFY && !radio.dataset.offerId && !!radio.dataset.discountCode && ((Number(radio.dataset.configuredDiscount) || 0) > 0 || free > 0);
+      // Shopify: a tier with its own discount code is priced as that code prices it.
+      // Automatic mode: the store's automatic discount in Shopify admin gives it.
+      const coded = IS_SHOPIFY && !radio.dataset.offerId && (!!radio.dataset.discountCode || this.dataset.discountMode === 'automatic') && ((Number(radio.dataset.configuredDiscount) || 0) > 0 || free > 0);
       const authorized = !!radio.dataset.offerId || coded;
       const percent = authorized ? Math.min(100, Math.max(0, Number(coded ? radio.dataset.configuredDiscount : radio.dataset.discount) || 0)) : 0;
       const amount = authorized ? Math.max(0, Number(radio.dataset.amount) || 0) : 0;
@@ -569,7 +635,7 @@
       const plain = percent === 0 && free === 0 && amount === 0;
       const compareEach = plain ? Math.max(variant.price, variant.compare || 0) : variant.price;
       const compare = compareEach * units;
-      return {paid, free, units, percent, total, each: Math.round(total / units), compare, saving: Math.max(0, compare - total)};
+      return {paid, free, units, percent, total, each: Math.round(total / units), compare, saving: Math.max(0, compare - total), discounted: authorized && (percent > 0 || free > 0 || amount > 0)};
     }
     update() {
       scheduleMainOfferButtons();
@@ -600,13 +666,24 @@
         const percentEl = card.querySelector('[data-tier-percent]');
         if (percentEl) {
           const configured = Number(radio.dataset.configuredDiscount) || 0;
-          const shown = p.percent > 0 ? p.percent : (!radio.dataset.offerId && radio.dataset.discountCode && configured > 0 ? configured : 0);
+          const shown = p.percent > 0 ? p.percent : (!radio.dataset.offerId && (radio.dataset.discountCode || this.dataset.discountMode === 'automatic') && configured > 0 ? configured : 0);
           const label = (this.dataset.saveLabel || '').trim();
           percentEl.hidden = !(shown > 0 && label);
           const value = percentEl.querySelector('[data-tier-percent-value]');
           if (value && shown > 0) value.textContent = String(shown);
         }
       });
+      /* "The saving comes off at checkout" goes with a chosen tier that has one. */
+      if (!this.hasAttribute('data-storelib-offer')) {
+        const note = this.querySelector('[data-offer-note]'); const chosen = this.tier();
+        if (note) {
+          /* The note keeps its place while any tier has a saving and fades with the choice, so picking
+             a tier never moves the button below it. */
+          const on = !!(chosen && this.priceOf(chosen, variant).discounted);
+          const any = on || [...this.querySelectorAll('.po-tier__radio')].some(r => { try { return this.priceOf(r, variant).discounted; } catch (_) { return false; } });
+          note.hidden = !any; note.toggleAttribute('data-dim', !on);
+        }
+      }
       if (this.button) {
         this.button.disabled = !variant.available || this.button.getAttribute('aria-busy') === 'true';
         const text = this.button.querySelector('.po-button__text');
@@ -643,13 +720,17 @@
       if (!form || !tier) return;
       const qty = String(this.unitsOf(tier));
       let inputs = [...new Set([...document.querySelectorAll(`input[name="quantity"][form="${CSS.escape(this.dataset.formId)}"]`), ...form.querySelectorAll('input[name="quantity"]')])];
+      /* The sticky bar's quantity shows the tier too. */
+      const sticky = this.dataset.formId.startsWith('product-form-') ? document.getElementById(STICKY_PREFIX + this.dataset.formId.slice('product-form-'.length)) : null;
+      const stickyInputs = sticky ? [...sticky.querySelectorAll('input[name="quantity"]')] : [];
       if (!inputs.length) {
         const hidden = document.createElement('input');
         hidden.type = 'hidden'; hidden.name = 'quantity'; hidden.dataset.quantityOffer = '';
         form.appendChild(hidden);
         inputs = [hidden];
       }
-      inputs.forEach(input => syncOfferQuantity(input, qty));
+      this._syncing = true;
+      try { inputs.forEach(input => syncOfferQuantity(input, qty)); stickyInputs.forEach(input => syncOfferQuantity(input, qty)); } finally { this._syncing = false; }
       form.querySelectorAll('input[data-quantity-offer-property]').forEach(el => el.remove());
       Object.entries(this.propertiesOf(tier, groupId('qty'))).forEach(([key, value]) => {
         if (value === '') return;
@@ -676,7 +757,7 @@
       const signal = this.events.signal;
       this.format = this.dataset.moneyFormat || '';
       this.cards = [...this.querySelectorAll('[data-upsell-card]')];
-      this.querySelectorAll('[data-upsell-add], [data-upsell-add-selected]').forEach(button => actionLabel(button, this.dataset.addedText || 'Added'));
+      this.querySelectorAll('[data-upsell-add], [data-upsell-add-selected]').forEach(button => actionLabel(button, this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added'));
       this.addedVariants ||= new Set();
       try {
         const variants = JSON.parse(this.querySelector('[data-upsell-cart-variants]')?.textContent || '[]');
@@ -705,6 +786,111 @@
         this.updateTotal();
       }, {signal});
       this.updateTotal();
+      if (this.dataset.source === 'auto') this.loadRecommendations();
+    }
+    /* Product source "Picked, then recommended": the slots after the picked
+       products show Shopify's own recommendations for this product. The
+       server draws products from the product's collection first, so the
+       block is never empty; they are swapped only when Shopify recommends
+       others. Never this product, a picked one, or (Hide unavailable) a sold
+       out one. */
+    async loadRecommendations() {
+      const productId = String(this.dataset.productId || '');
+      const list = this.querySelector('.upsell-pro__list');
+      if (!productId || !list || this._recsLoaded === productId) return;
+      this._recsLoaded = productId;
+      const autoCards = this.cards.filter(card => card.hasAttribute('data-upsell-auto'));
+      const slots = Math.max(0, (Number(this.dataset.max) || 3) - (this.cards.length - autoCards.length));
+      if (!slots) return;
+      const base = String(this.dataset.recommendUrl || '/recommendations/products').replace(/\.json$/, '');
+      const url = `${base}.json?product_id=${encodeURIComponent(productId)}&limit=10&intent=related`;
+      const data = await readRecommendations(url);
+      if (!this.isConnected || !data || !Array.isArray(data.products)) return;
+      const exclude = new Set(String(this.dataset.exclude || '').split(',').filter(Boolean).concat(productId));
+      const hideSoldOut = this.dataset.hideUnavailable === 'true';
+      const picks = data.products.filter(p => p && !exclude.has(String(p.id)) && (!hideSoldOut || p.available) && Array.isArray(p.variants) && p.variants.length).slice(0, slots);
+      if (!picks.length) return;
+      if (picks.map(p => String(p.id)).join() === autoCards.map(card => card.dataset.productId).join()) return;
+      const options = parse(this.dataset.cardOptions) || {};
+      const fresh = picks.map(product => this.buildCard(product, options));
+      autoCards.forEach(card => card.remove());
+      fresh.forEach(card => { list.append(card); if (!reduceMotion()) card.classList.add('upsell-card--enter'); });
+      this.cards = [...this.querySelectorAll('[data-upsell-card]')];
+      this.querySelectorAll('[data-upsell-add]').forEach(button => { actionLabel(button, this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added'); button.hidden = this.dataset.showButton === 'false' || this.dataset.purchaseAction === 'main'; });
+      this.cards.forEach(card => this.applyVariant(card));
+      this.updateTotal();
+    }
+    buildCard(product, o) {
+      const variants = product.variants;
+      const first = variants.find(v => v.available) || variants[0];
+      const card = node('div', 'upsell-card');
+      card.setAttribute('role', 'listitem');
+      card.dataset.upsellCard = ''; card.dataset.upsellAuto = '';
+      card.dataset.productId = String(product.id); card.dataset.productHandle = product.handle || '';
+      card.dataset.variantId = String(first.id); card.dataset.price = String(first.price);
+      if (!product.available) { card.classList.add('is-soldout'); card.toggleAttribute('data-unavailable', true); }
+      const url = product.url || `/products/${product.handle}`;
+      const title = product.title || '';
+      if (o.mode === 'selected') {
+        const id = `${this.id}-${product.id}`;
+        const check = node('input', 'upsell-card__check'); check.type = 'checkbox'; check.id = id; check.dataset.upsellCheck = '';
+        check.setAttribute('aria-label', title); check.checked = !!o.preselect && !!product.available; check.disabled = !product.available;
+        const pick = node('label', 'upsell-card__pick'); pick.htmlFor = id;
+        pick.innerHTML = '<span class="upsell-card__box" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+        card.append(check, pick);
+      }
+      const featured = product.featured_image && typeof product.featured_image === 'object' ? product.featured_image.src : product.featured_image;
+      const image = pictureUrl(String(featured || '').replace(/^\/\//, 'https://'));
+      if (o.show_image && image) {
+        const link = node('a', 'upsell-card__media'); link.href = url; link.tabIndex = -1; link.setAttribute('aria-hidden', 'true');
+        const img = node('img'); const size = Number(o.image_size_px) || 56;
+        /* Shop files live under /cdn/shop on every storefront domain: load them from this one. */
+        try { const u = new URL(image); u.searchParams.set('width', '300'); img.src = u.pathname.startsWith('/cdn/shop/') ? u.pathname + u.search : u.href; } catch (_) { img.src = image; }
+        img.alt = ''; img.width = size; img.height = size; img.loading = 'lazy'; img.decoding = 'async';
+        link.append(img); card.append(link);
+      }
+      const info = node('div', 'upsell-card__info');
+      const name = node('a', 'upsell-card__title', title); name.href = url; info.append(name);
+      if (o.show_subtitle) {
+        const sub = ({product_type: product.type, vendor: product.vendor, custom: o.custom_subtitle})[o.subtitle_source];
+        if (sub) info.append(node('span', 'upsell-card__sub', sub));
+      }
+      if (o.show_price) {
+        const price = node('div', 'upsell-card__price');
+        const amount = node('span'); amount.dataset.upsellPrice = ''; price.append(amount);
+        if (o.show_compare_at) { const compare = node('s'); compare.dataset.upsellCompare = ''; compare.hidden = true; price.append(compare); }
+        if (o.show_sale_badge && o.sale_badge_text) { const badge = node('span', 'upsell-card__sale-badge', o.sale_badge_text); badge.dataset.upsellSale = ''; badge.hidden = true; price.append(badge); }
+        info.append(price);
+      }
+      const soldOut = this.dataset.soldoutText || (window.mtUiStrings||{}).sold_out || 'Sold out';
+      if (variants.length > 1 && o.show_variant_selector) {
+        const wrap = node('div', 'upsell-card__variant');
+        const select = node('select', 'upsell-card__variant-select'); select.dataset.upsellVariant = '';
+        select.setAttribute('aria-label', `${title}: ${o.select_label || 'Choose an option'}`);
+        variants.forEach(v => {
+          const option = node('option', null, v.available ? v.title : `${v.title} (${soldOut})`);
+          option.value = String(v.id); option.dataset.price = String(v.price); option.dataset.compare = String(v.compare_at_price || 0);
+          option.dataset.available = String(!!v.available); option.disabled = !v.available; option.selected = v.id === first.id;
+          select.append(option);
+        });
+        wrap.append(select); info.append(wrap);
+      } else {
+        const hidden = node('input'); hidden.type = 'hidden'; hidden.dataset.upsellVariant = ''; hidden.value = String(first.id);
+        hidden.dataset.price = String(first.price); hidden.dataset.compare = String(first.compare_at_price || 0); hidden.dataset.available = String(!!first.available);
+        info.append(hidden);
+      }
+      card.append(info);
+      if (o.mode !== 'selected') {
+        const action = node('div', 'upsell-card__action');
+        const button = node('button', 'btn upsell-card__btn'); button.type = 'button';
+        Object.assign(button.dataset, {themeButton: 'secondary', slButton: '', buttonRole: 'secondary', upsellAdd: ''});
+        const text = product.available ? (this.dataset.buttonText || (window.mtUiStrings||{}).add || 'Add') : soldOut;
+        button.setAttribute('aria-label', `${this.dataset.buttonText || (window.mtUiStrings||{}).add || 'Add'}: ${title}`);
+        button.hidden = o.show_button === false; button.disabled = !product.available;
+        const label = node('span', null, text); label.dataset.label = ''; button.append(label);
+        action.append(button); card.append(action);
+      }
+      return card;
     }
     disconnectedCallback() { this.events?.abort(); scheduleMainOfferButtons(); }
     form() { return this.dataset.formId ? document.getElementById(this.dataset.formId) : null; }
@@ -730,7 +916,7 @@
         button.setAttribute('aria-pressed', String(added));
         button.disabled = !variant.available || card.classList.contains('is-loading');
         const label = button.querySelector('[data-label]') || button;
-        label.textContent = variant.available ? (added ? this.dataset.addedText || 'Added' : this.dataset.buttonText || button.dataset.idleLabel) : (this.dataset.soldoutText || button.dataset.idleLabel);
+        label.textContent = variant.available ? (added ? this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added' : this.dataset.buttonText || button.dataset.idleLabel) : (this.dataset.soldoutText || button.dataset.idleLabel);
       }
       const check = card.querySelector('[data-upsell-check]');
       if (check) { check.disabled = !variant.available; if (!variant.available) check.checked = false; }
@@ -754,7 +940,7 @@
         const label = all.querySelector('[data-label]') || all.querySelector('span');
         if (label) {
           this.selectedLabel ||= label.textContent;
-          label.textContent = added ? this.dataset.addedText || 'Added' : this.selectedLabel;
+          label.textContent = added ? this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added' : this.selectedLabel;
         }
       }
       this.cards.forEach(card => card.toggleAttribute('data-picked', !!card.querySelector('[data-upsell-check]')?.checked));
@@ -771,7 +957,7 @@
       card.querySelector('[data-action-error]')?.remove();
       const variantId = String(card.dataset.variantId);
       card.classList.add('is-loading');
-      actionBusy(button, true, this.dataset.addedText || 'Added');
+      actionBusy(button, true, this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added');
       try {
         await addLines([this.lineOf(card, groupId('upsell'))], {open: this.dataset.openDrawer === 'true', source: 'upsell-pro'});
         this.addedVariants.add(variantId);
@@ -782,7 +968,7 @@
         message.textContent = error.userMessage || this.dataset.errorText || error.message || text;
       } finally {
         card.classList.remove('is-loading');
-        actionBusy(button, false, this.dataset.addedText || 'Added');
+        actionBusy(button, false, this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added');
         button.disabled = card.hasAttribute('data-unavailable');
       }
     }
@@ -791,18 +977,18 @@
       if (mainBusy.has(this.form()) || !picked.length || button.getAttribute('aria-busy') === 'true') return;
       const message = this.querySelector('[data-message]');
       if (message) { message.hidden = true; message.textContent = ''; }
-      actionBusy(button, true, this.dataset.addedText || 'Added');
+      actionBusy(button, true, this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added');
       const group = groupId('upsell');
       const lines = picked.map(card => this.lineOf(card, group));
       try {
         await addLines(lines, {open: this.dataset.openDrawer === 'true', source: 'upsell-pro'});
         lines.forEach(line => this.addedVariants.add(String(line.id)));
         this.cards.forEach(card => this.applyVariant(card));
-        if (message) { message.textContent = this.dataset.addedText || 'Added'; message.hidden = false; message.dataset.tone = 'success'; message.classList.add('visually-hidden'); }
+        if (message) { message.textContent = this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added'; message.hidden = false; message.dataset.tone = 'success'; message.classList.add('visually-hidden'); }
       } catch (error) {
         if (message) { message.textContent = error.userMessage || this.dataset.errorText || ''; message.hidden = !message.textContent; message.dataset.tone = 'error'; message.classList.remove('visually-hidden'); }
       } finally {
-        actionBusy(button, false, this.dataset.addedText || 'Added');
+        actionBusy(button, false, this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added');
         this.updateTotal();
       }
     }
@@ -827,7 +1013,7 @@
       this.cards.forEach(card => this.applyVariant(card));
       this.querySelectorAll('[data-add-btn]').forEach(button=>button.hidden=this.dataset.showButton==='false'||this.dataset.purchaseAction==='main');
       scheduleMainOfferButtons();
-      fetch('/cart.js', {headers: {Accept: 'application/json'}}).then(r => r.json()).then(cart => {
+      fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+'cart.js', {headers: {Accept: 'application/json'}}).then(r => r.json()).then(cart => {
         const inCart = new Set((cart.items || []).map(i => String(i.variant_id || i.id)));
         this.cards.forEach(card => this.mark(card, inCart.has(String(card.dataset.variantId))));
       }).catch(() => {});
@@ -854,22 +1040,26 @@
       if (!button) return;
       button.classList.toggle('is-added', added);
       button.setAttribute('aria-pressed', added ? 'true' : 'false');
-      const label = actionLabel(button, this.dataset.addedText || 'Added');
-      label.textContent = added ? (this.dataset.addedText || 'Added') : (this.dataset.buttonText || button.dataset.idleLabel);
+      const label = actionLabel(button, this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added');
+      label.textContent = added ? (this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added') : (this.dataset.buttonText || button.dataset.idleLabel);
     }
     async toggle(card, button) {
       if (mainBusy.has(this.form()) || !card || !card.dataset.variantId || button.getAttribute('aria-busy') === 'true') return;
-      actionBusy(button, true, this.dataset.addedText || 'Added');
+      actionBusy(button, true, this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added');
+      card.querySelector('[data-action-error]')?.remove();
       try {
         if (button.classList.contains('is-added')) { await removeVariant(card.dataset.variantId); this.mark(card, false); }
         else {
           await addLines([{id: card.dataset.variantId, quantity: 1, properties: {_sl_offer: 'pair', _sl_group: groupId('pair'), _sl_block: this.dataset.blockId || '', _sl_source: this.dataset.productId || ''}}], {open: this.dataset.openDrawer === 'true', source: 'pair-with'});
           this.mark(card, true);
         }
-      } catch (_) {
+      } catch (error) {
         button.classList.add('is-error');
         setTimeout(() => button.classList.remove('is-error'), reduceMotion() ? 0 : 700);
-      } finally { actionBusy(button, false, this.dataset.addedText || 'Added'); button.disabled = variantFrom(card.querySelector('[data-variant-select]'))?.available === false; }
+        let message = card.querySelector('[data-action-error]');
+        if (!message) { message = document.createElement('p'); message.dataset.actionError = ''; message.className = 'pw-message'; message.setAttribute('role', 'alert'); card.append(message); }
+        message.textContent = error.userMessage || this.dataset.errorText || window.cartStrings?.error || 'This item could not be added. Please try again.';
+      } finally { actionBusy(button, false, this.dataset.addedText || (window.mtUiStrings||{}).added || 'Added'); button.disabled = variantFrom(card.querySelector('[data-variant-select]'))?.available === false; }
     }
   }
 
@@ -979,7 +1169,7 @@
       this.dataset.purchaseAction=this.options.purchase_action || 'own';
       if(this.dataset.kind==='upsell_pro' && this.dataset.purchaseAction!=='own')this.options.add_mode='selected';
       Object.keys(this.options).forEach(key=>{if(typeof this.options[key]==='string'){const text=document.createElement('textarea');text.innerHTML=this.options[key];this.options[key]=text.value;}});
-      this.addedText=this.options.added_text || this.options.added_label || 'Added';
+      this.addedText=this.options.added_text || this.options.added_label || (window.mtUiStrings||{}).added || 'Added';
       this.variants = (parse(this.dataset.variants) || []).map(v => ({id:String(v.id),price:Number(v.price ?? v.priceCents)||0,compare:Number(v.compare_at_price)||0,available:v.available!==false,title:v.title||v.name||''}));
       this.selected = this.dataset.selected;
       this.market = !!this.dataset.currency && !!this.dataset.storeCurrency && this.dataset.currency !== this.dataset.storeCurrency;
@@ -1022,7 +1212,7 @@
       this.upsellChoices=[];
       const s=this.options;
       const box=node('div',kind==='upsell_pro'?'upsell-pro':kind==='quantity_offer'?'po po-qty':'po po-bundle');box.dataset.style=s.style||'cards';
-      if(kind==='quantity_offer'){box.dataset.imagePosition=s.tier_image_position||'beside';if(Number.isFinite(Number(s.tier_image_size)))box.style.setProperty('--po-tier-image',Math.min(120,Math.max(40,Number(s.tier_image_size)))+'px');}
+      if(kind==='quantity_offer'){box.dataset.indicator=s.selected_indicator||'radio';box.dataset.imagePosition=s.tier_image_position||'beside';if(Number.isFinite(Number(s.tier_image_size)))box.style.setProperty('--po-tier-image',Math.min(120,Math.max(40,Number(s.tier_image_size)))+'px');}
       const numeric=kind==='upsell_pro'?{padding_top:'--up-pt',padding_bottom:'--up-pb',gap:'--up-gap',image_size_px:'--up-img',heading_size:'--up-heading-size',heading_gap:'--up-heading-gap'}:{padding_top:'--po-pad-top',padding_bottom:'--po-pad-bottom'};
       Object.entries(numeric).forEach(([key,token])=>{if(s[key]!=null && Number.isFinite(Number(s[key])))box.style.setProperty(token,Math.max(0,Number(s[key]))+'px');});
       if(s.accent_color)box.style.setProperty('--po-accent',s.accent_color);
@@ -1031,8 +1221,9 @@
         for(const [key,token] of Object.entries({custom_picker_bg:'--offer-picker-bg',custom_picker_text:'--offer-picker-text',custom_picker_border:'--offer-picker-border',muted_color:'--up-muted-c'}))if(s[key])box.style.setProperty(token,s[key]);
         box.dataset.customStyle='';
         if(s.show_border)box.dataset.border='';if(s.show_shadow)box.dataset.shadow='';
-        const tokens=kind==='upsell_pro'?{bg_color:'--up-bg',text_color:'--up-text',card_bg:'--up-card-bg',border_color:'--up-border',button_bg:'--up-btn-bg',button_text_color:'--up-btn-ink'}:{custom_bg:'--po-c-bg',custom_text:'--po-c-text',custom_heading:'--po-c-heading',custom_border:'--po-c-border',custom_selected:'--po-c-selected',custom_save:'--po-c-save',custom_badge_bg:'--po-c-badge-bg',custom_badge_text:'--po-c-badge-text'};
+        const tokens=kind==='upsell_pro'?{bg_color:'--up-bg',text_color:'--up-text',card_bg:'--up-card-bg',border_color:'--up-border',button_bg:'--up-btn-bg',button_text_color:'--up-btn-ink'}:{custom_bg:'--po-c-bg',custom_text:'--po-c-text',custom_heading:'--po-c-heading',custom_border:'--po-c-border',custom_selected:'--po-c-selected',custom_save:'--po-c-save',custom_badge_bg:'--po-c-badge-bg',custom_badge_text:'--po-c-badge-text',custom_selected_bg:'--po-c-sel-bg',custom_selected_text:'--po-c-sel-ink'};
         Object.entries(tokens).forEach(([key,token])=>{if(s[key])box.style.setProperty(token,s[key]);});
+        if(kind==='quantity_offer'){if(s.custom_selected_bg)box.dataset.selBg='';if(s.custom_selected_text)box.dataset.selInk='';}
         const dimensions=kind==='upsell_pro'?{card_radius:'--up-card-radius',button_radius:'--up-btn-radius'}:{custom_radius:'--po-c-radius',custom_gap:'--po-c-gap',custom_border_width:'--po-c-bw'};
         Object.entries(dimensions).forEach(([key,token])=>{if(s[key]!=null && Number.isFinite(Number(s[key])))box.style.setProperty(token,Math.max(0,Number(s[key]))+'px');});
       }
@@ -1058,14 +1249,14 @@
         }).slice(0,Number(s.max_products)||3).forEach(offer=>this.upsell(offer));
         if(s.add_mode==='selected'){
           const footer=node('div','upsell-pro__footer');box.append(footer);
-          this.button(footer,s.add_selected_label||'Add chosen items',()=>this.upsellChoices.filter(c=>c.check.checked && selectReady(c.select)).map(c=>({id:c.select.value,quantity:1,properties:{_sl_offer_id:c.offer.offerId,_sl_offer:'upsell'}})));
+          this.button(footer,s.add_selected_label|| (window.mtUiStrings||{}).add_chosen || 'Add chosen items',()=>this.upsellChoices.filter(c=>c.check.checked && selectReady(c.select)).map(c=>({id:c.select.value,quantity:1,properties:{_sl_offer_id:c.offer.offerId,_sl_offer:'upsell'}})));
         }
       }
       this.paintPrices();
     }
     button(parent,label,action){
       const button=node('button','btn btn-primary po-button'+(this.dataset.kind==='upsell_pro'?(parent.classList.contains('upsell-pro__footer')?' upsell-pro__add':' upsell-card__btn'):''));const text=node('span','po-button__text hidden-on-load',label);button.append(text);button.type='button';button.dataset.themeButton='primary';button.dataset.slButton='';button.dataset.buttonRole='primary';
-      actionLabel(button, this.addedText || 'Added');
+      actionLabel(button, this.addedText || (window.mtUiStrings||{}).added || 'Added');
       button.dataset.loadingText=this.options.adding_label || '';
       button.hidden=this.options.show_button===false || this.dataset.purchaseAction==='main';
       this.actions ||= [];this.actions.push({button,text,label,action});
@@ -1073,23 +1264,23 @@
       parent.append(button,status);
       button.addEventListener('click',async()=>{
         if(mainBusy.has(this.form()) || button.getAttribute('aria-busy')==='true')return;
-        actionBusy(button,true,this.addedText || 'Added');status.textContent='';status.hidden=true;status.classList.remove('visually-hidden');
+        actionBusy(button,true,this.addedText || (window.mtUiStrings||{}).added || 'Added');status.textContent='';status.hidden=true;status.classList.remove('visually-hidden');
         try{
           const lines=action();if(!lines?.length)return;
           const own=lines.find(line=>this.variants.some(v=>v.id===String(line.id)));
           if(own)own.properties={...await personalization(this.form()),...own.properties};
           await addLines(lines,{open:this.dataset.kind==='upsell_pro'?safelyOpen(this.options):this.options.open_cart_after_add!==false,discountCode:this.dataset.kind==='quantity_offer'?this.codeFor(this.chosen):'',source:'storelib-offers'});
-          button._addedSelection=selectionKey(lines);button._addedRevision=this.cartRevision || 0;button.dataset.added='true';text.textContent=this.addedText||'Added';status.textContent=text.textContent;status.classList.add('visually-hidden');status.hidden=false;
+          button._addedSelection=selectionKey(lines);button._addedRevision=this.cartRevision || 0;button.dataset.added='true';text.textContent=this.addedText|| (window.mtUiStrings||{}).added || 'Added';status.textContent=text.textContent;status.classList.add('visually-hidden');status.hidden=false;
         }catch(error){status.textContent=error.userMessage||error.message||this.options.error_text||'';status.hidden=false;}
-        finally{actionBusy(button,false,this.addedText || 'Added');this.paintPrices();}
+        finally{actionBusy(button,false,this.addedText || (window.mtUiStrings||{}).added || 'Added');this.paintPrices();}
       },{signal:this.events.signal});return button;
     }
     paintButtons(){
       for(const entry of this.actions||[]){
         const lines=entry.action();entry.button.disabled=!lines?.length||entry.button.getAttribute('aria-busy')==='true';
-        if(!this.confirmedCart || entry.button._addedRevision === (this.cartRevision || 0)){const added=lines.length>0&&entry.button._addedSelection===selectionKey(lines);entry.button.dataset.added=String(added);entry.text.textContent=added?this.addedText||'Added':entry.label;continue;}
+        if(!this.confirmedCart || entry.button._addedRevision === (this.cartRevision || 0)){const added=lines.length>0&&entry.button._addedSelection===selectionKey(lines);entry.button.dataset.added=String(added);entry.text.textContent=added?this.addedText|| (window.mtUiStrings||{}).added || 'Added':entry.label;continue;}
         const added=lines.length>0&&lines.every(line=>this.confirmedCart.items.filter(i=>String(i.variant_id||i.id)===String(line.id)).reduce((n,i)=>n+Number(i.quantity||0),0)>=line.quantity);
-        entry.button.dataset.added=String(added);entry.text.textContent=added?this.addedText||'Added':entry.label;
+        entry.button.dataset.added=String(added);entry.text.textContent=added?this.addedText|| (window.mtUiStrings||{}).added || 'Added':entry.label;
       }
     }
     tierSlot(index, tier){
@@ -1114,7 +1305,7 @@
       const tiers=(offer.tiers||[]).map((tier,index)=>({tier,index})).filter(({index})=>this.options['tier_'+(index+1)+'_enable']!==false);
       const wanted=(Number(this.options.default_tier)||1)-1;
       const initial=Math.max(0,tiers.findIndex(({index})=>index===wanted));
-      const group=node('div','po-tiers');group.setAttribute('role','radiogroup');group.setAttribute('aria-label',this.options.heading||offer.title||'Quantity');this.box.append(group);
+      const group=node('div','po-tiers');group.setAttribute('role','radiogroup');group.setAttribute('aria-label',this.options.heading||offer.title|| (window.mtUiStrings||{}).quantity || 'Quantity');this.box.append(group);
       tiers.forEach(({tier,index},i)=>{
         const slot=this.tierSlot(index,tier);
         const label=node('label','po-tier'),radio=node('input','po-tier__radio');radio.type='radio';radio.name='native-tier-'+this.instance;radio.checked=i===initial;radio.value=String(Number(tier.quantity)+Number(tier.freeQuantity||0));
@@ -1137,7 +1328,7 @@
       this.offerId=offer.offerId;this.chosen=tiers[initial]?.tier;this.syncQuantity();
       {const base=Number(offer.priceCents)||0,v=this.variants.find(x=>String(x.id)===String(offer.variantId));this.rate=base>0&&v&&v.price>0?v.price/base:0;}
       if(!this.form())this.variantPicker(this.box);
-      this.addButton=this.button(this.box,this.options.button_label||'Add to cart',()=>{
+      this.addButton=this.button(this.box,this.options.button_label|| (window.mtUiStrings||{}).add_to_cart || 'Add to cart',()=>{
         const variant=this.variant();if(!variant?.available||!this.chosen)return [];
         const price=tierPrice(this.chosen,variant,this.rate);
         return [{id:variant.id,quantity:price.quantity,properties:{_sl_offer_id:offer.offerId,_sl_offer:'quantity_break',_sl_paid_qty:String(this.chosen.quantity||''),_sl_free_qty:String(this.chosen.freeQuantity||0),_sl_block:this.dataset.blockId||'',_sl_source:this.dataset.productId||''}}];
@@ -1190,7 +1381,7 @@
     bundle(offer){
       const list=node('ul','po-bundle__lines');this.box.append(list);const controls=[];
       (offer.items||[]).forEach(item=>{
-        const row=node('li','po-line'),label=node('label','po-line__label'),check=node('input');check.type='checkbox';check.checked=true;check.setAttribute('aria-label',item.title||'Product');
+        const row=node('li','po-line'),label=node('label','po-line__label'),check=node('input');check.type='checkbox';check.checked=true;check.setAttribute('aria-label',item.title|| (window.mtUiStrings||{}).product || 'Product');
         label.append(check);this.image(label,item);label.append(node('span','po-line__title',item.title));row.append(label);list.append(row);
         const variants=(item.variants?.length?item.variants:[{id:item.id,name:item.title,priceCents:item.priceCents}]).map(v=>({...v,title:v.name,price:v.priceCents}));
         const select=this.variantPicker(row,variants);controls.push({item,check,select,initial:select.value});
@@ -1198,7 +1389,7 @@
       const price=node('p','po-summary__amount'),compare=node('s','po-summary__compare'),label=node('p','po-note',offer.label||'');
       const paint=()=>{const exact=!this.market&&controls.every(c=>c.check.checked&&c.select.value===c.initial);price.textContent=exact?this.amount(offer.priceCents):'';compare.textContent=exact?this.amount(offer.fullCents):'';compare.hidden=!exact||offer.fullCents<=offer.priceCents||this.options.show_compare===false;this.paintButtons();};
       list.addEventListener('change',paint,{signal:this.events.signal});this.box.append(compare,price,label);paint();
-      this.button(this.box,this.options.button_label||'Add bundle to cart',()=>controls.some(c=>c.check.checked && !selectReady(c.select))?[]:controls.filter(c=>c.check.checked).map(c=>({id:c.select.value,quantity:1,properties:{_sl_offer_id:offer.offerId,_sl_offer:'bundle'}})));
+      this.button(this.box,this.options.button_label|| (window.mtUiStrings||{}).add_bundle || 'Add bundle to cart',()=>controls.some(c=>c.check.checked && !selectReady(c.select))?[]:controls.filter(c=>c.check.checked).map(c=>({id:c.select.value,quantity:1,properties:{_sl_offer_id:offer.offerId,_sl_offer:'bundle'}})));
 
     }
     upsell(offer){
@@ -1212,9 +1403,9 @@
       price.hidden=this.options.show_price===false;
       select.addEventListener('change',()=>{price.textContent='';this.paintButtons();},{signal:this.events.signal});
       if(this.options.add_mode==='selected'){
-        const label=node('label','upsell-card__pick'),check=node('input','native-up-check');check.type='checkbox';check.disabled=!selectReady(select);check.checked=this.options.preselect!==false && !check.disabled;check.setAttribute('aria-label',item.title||'Product');label.append(check);card.prepend(label);this.upsellChoices.push({check,select,offer,initial:select.value});
+        const label=node('label','upsell-card__pick'),check=node('input','native-up-check');check.type='checkbox';check.disabled=!selectReady(select);check.checked=this.options.preselect!==false && !check.disabled;check.setAttribute('aria-label',item.title|| (window.mtUiStrings||{}).product || 'Product');label.append(check);card.prepend(label);this.upsellChoices.push({check,select,offer,initial:select.value});
         check.addEventListener('change',()=>{card.toggleAttribute('data-picked',check.checked);this.paintButtons();},{signal:this.events.signal});card.toggleAttribute('data-picked',check.checked);
-      }else this.button(card,this.options.upsell_button_text||'Add',()=>selectReady(select)?[{id:select.value,quantity:1,properties:{_sl_offer_id:offer.offerId,_sl_offer:'upsell'}}]:[]);
+      }else this.button(card,this.options.upsell_button_text|| (window.mtUiStrings||{}).add || 'Add',()=>selectReady(select)?[{id:select.value,quantity:1,properties:{_sl_offer_id:offer.offerId,_sl_offer:'upsell'}}]:[]);
     }
     image(parent,item){
       if(this.options.show_images===false||this.options.show_image===false||!item.imageUrl)return;
@@ -1228,6 +1419,14 @@
     || (provider.localName==='quantity-offer' && provider.dataset.syncForm==='true' && !!provider.tier?.()?.dataset.discountCode);
   const mainProviders = form => [...document.querySelectorAll('product-bundle,quantity-offer,upsell-pro,pair-with,storelib-product-offers')].filter(provider => provider.isConnected && linkedMode(provider) && provider.form?.() === form);
   const mainBusy = new WeakSet();
+  /* The sticky Add to cart bar has its own form. When an offer is linked to
+     the product's main buttons, the bar adds the same selection as the main
+     Add to cart (tier quantity, bundle, upsells), not just one item. */
+  const STICKY_PREFIX = 'sticky-addcart-form-';
+  const mainFormFor = form => {
+    const id = form?.getAttribute?.('id') || '';
+    return id.startsWith(STICKY_PREFIX) ? (document.getElementById('product-form-' + id.slice(STICKY_PREFIX.length)) || form) : form;
+  };
 
   let mainWireFrame=0;
   function scheduleMainOfferButtons(){if(!mainWireFrame)mainWireFrame=requestAnimationFrame(()=>{mainWireFrame=0;wireMainOfferButtons();});}
@@ -1307,7 +1506,7 @@
       const properties=await personalization(form);
       if(!form.isConnected || providers.some(p=>!p.isConnected))throw new Error('The product selection changed. Please try again.');
       plan.items.forEach(item=>{if(plan.primaryIds.has(String(item.id)))item.properties={...properties,...item.properties};});
-      await addLines(plan.items,{open:!buyNow,discountCode:plan.codes,source:'main-product-offers'});
+      const result=await addLines(plan.items,{open:!buyNow,discountCode:plan.codes,source:'main-product-offers'});
       plan.selections.forEach(selection=>{
         const provider=selection.provider;
         if(provider.localName==='storelib-product-offers'){
@@ -1318,7 +1517,8 @@
         if(provider.localName==='pair-with')provider.cards.filter(card=>selection.items.some(item=>String(item.id)===String(card.dataset.variantId))).forEach(card=>provider.mark(card,true));
         if(provider.button instanceof HTMLElement){provider.button.dataset.added='true';actionLabel(provider.button,provider.addedText).textContent=provider.addedText;}
       });
-      mainStatus(form,providers[0].addedText||providers[0].dataset.addedText||'Added');
+      if(result?.codeRejected)mainStatus(form,codeRefusedText(result.codeRejected),true);
+      else mainStatus(form,providers[0].addedText||providers[0].dataset.addedText|| (window.mtUiStrings||{}).added || 'Added');
       if(buyNow)await continueCartCheckout(form);
     } catch(error){mainStatus(form,error.userMessage||error.message||'These items could not be added. Please try again.',true);}
     finally {
@@ -1331,20 +1531,20 @@
   // their existing Storelib behavior. Mouse, keyboard and requestSubmit agree.
   window.addEventListener('click',event=>{
     const button=event.target.closest?.('button[type="submit"],input[type="submit"],[data-storelib-buy-now],[data-offer-buy-now]');
-    const form=button?.form;
+    const form=mainFormFor(button?.form);
     if(!form || button.disabled || !mainProviders(form).length)return;
     event.preventDefault();event.stopImmediatePropagation();
     submitMainOffers(form,button,button.hasAttribute('data-offer-buy-now')||button.hasAttribute('data-storelib-buy-now')||button.name==='checkout');
   },true);
   window.addEventListener('submit',event=>{
-    const form=event.target;if(!mainProviders(form).length)return;
+    const form=mainFormFor(event.target);if(!mainProviders(form).length)return;
     const button=event.submitter||form.querySelector('button[type="submit"]');if(!button)return;
     event.preventDefault();event.stopImmediatePropagation();
     submitMainOffers(form,button,button.hasAttribute('data-offer-buy-now')||button.hasAttribute('data-storelib-buy-now')||button.name==='checkout');
   },true);
-  /* The platform: the product's own Buy now ([data-storelib-buy-now], no offer
+  /* Shopify: the product's own Buy now ([data-storelib-buy-now], no offer
      block linked to the form) adds this item, with its quantity, options and
-     personalisation fields, and goes straight to checkout. */
+     personalisation fields, and goes straight to Shopify checkout. */
   async function shopifyBuyNow(form, button) {
     if (mainBusy.has(form)) return;
     const scope = form.closest('.product-detail__information') || document;
@@ -1365,17 +1565,17 @@
         else if (input.value) body.set(input.name, input.value);
       });
       if (!body.get('id')) throw new Error('Choose an available product variant.');
-      const response = await fetch(addUrl(), {method: 'POST', body, credentials: 'same-origin', headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}});
+      const response = await fetch(addUrl(), {method: 'POST', body, credentials: 'same-origin', headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}}).catch(error => { throw offline(error); });
       let data = null;
       try { data = await response.json(); } catch (_) {}
       if (!response.ok || (data && data.status && Number(data.status) >= 400)) {
-        const error = new Error((data && (data.description || data.message)) || 'This item could not be added. Please try again.');
+        const error = new Error(cartReason(data, response.status) || ((window.cartStrings && window.cartStrings.error) || 'This item could not be added. Please try again.'));
         error.userMessage = error.message; throw error;
       }
       const root = String(window.routes?.root_url || window.Shopify?.routes?.root || '/').replace(/\/?$/, '/');
       window.location.assign(root + 'checkout');
     } catch (error) {
-      mainStatus(form, error.userMessage || error.message || 'This item could not be added. Please try again.', true);
+      mainStatus(form, error.userMessage || error.message || ((window.cartStrings && window.cartStrings.error) || 'This item could not be added. Please try again.'), true);
       actionBusy(button, false);
     } finally {
       mainBusy.delete(form);

@@ -86,7 +86,7 @@
         class="block collection-item__media--ratio hover-effect"
         draggable="false"
         href="{{ card_collection.url }}"
-        aria-label="{{- card_collection.title -}}"
+        aria-label="{{- card_collection.title | escape -}}"
         style="--aspect-ratio: {{ ratio }};"
       >
         {% comment %}
@@ -139,8 +139,8 @@
           <div>
       {% endif %}
       <a
-        aria-label="{{ card_collection.title }}"
-        class="collection-item__name no-underline word-break{% unless collection_information_position == 'overlay_image' and design == 'default' %} heading-color{% endunless %} {{ section_st.font_weight }}{% if font_size > 14 %} fs-medium-list{% else %} fs-custom{% endif %}{% if collection_information_position == 'below_image' %} mb-10{% else %} inline-flex gap-5 align-center justify-content-{{ section_st.text_alignment }}{% endif %}{% if collection_information_position == 'overlay_image' and  design == 'default' %} btn {{ title_button | default: 'btn-white' }}{% endif %}"
+        aria-label="{{ card_collection.title | escape }}"
+        class="collection-item__name no-underline word-break heading-color {{ section_st.font_weight }}{% if font_size > 14 %} fs-medium-list{% else %} fs-custom{% endif %}{% if collection_information_position == 'below_image' %} mb-10{% else %} inline-flex gap-5 align-center justify-content-{{ section_st.text_alignment }}{% endif %}{% if collection_information_position == 'overlay_image' and  design == 'default' %} btn btn-white{% endif %}"
         style="--font-size: {{ font_size }};--space-bottom: {{ section_st.spacing }}"
         href="{{ card_collection.url }}"
       >
@@ -229,7 +229,7 @@
         <a
           class="icon_collection btn-primary no-underline flex align-center justify-center w-45 h-45 rounded-50 transition"
           href="{{ card_collection.url }}"
-          aria-label="{{ card_collection.title }}"
+          aria-label="{{ card_collection.title | escape }}"
         >
           {%- comment -%} Modern card overlay button — long forward arrow. Background, arrow (text) and hover all come from the color scheme's primary button via .btn-primary. {%- endcomment -%}
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -286,7 +286,7 @@
 
       {%- comment -%} No collection chosen: the name is not a link anywhere (aria-disabled, no href); in the builder a click still selects the block. {%- endcomment %}
       <a
-        class="collection-item__name no-underline word-break{% unless collection_information_position == 'overlay_image' and design == 'default' %} heading-color{% endunless %} {{ section_st.font_weight }}{% if font_size > 14 %} fs-medium-list{% else %} fs-custom{% endif %}{% if collection_information_position == 'below_image' %} mb-10{% else %} inline-flex gap-5 align-center justify-content-{{ section_st.text_alignment }}{% endif %}{% if collection_information_position == 'overlay_image' and  design == 'default' %} btn {{ title_button | default: 'btn-white' }}{% endif %}"
+        class="collection-item__name no-underline word-break heading-color {{ section_st.font_weight }}{% if font_size > 14 %} fs-medium-list{% else %} fs-custom{% endif %}{% if collection_information_position == 'below_image' %} mb-10{% else %} inline-flex gap-5 align-center justify-content-{{ section_st.text_alignment }}{% endif %}{% if collection_information_position == 'overlay_image' and  design == 'default' %} btn btn-white{% endif %}"
         style="--font-size: {{ font_size }};--space-bottom: {{ section_st.spacing }}"
         role="link"
         aria-disabled="true"

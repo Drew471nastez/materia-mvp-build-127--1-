@@ -1,0 +1,213 @@
+/* Materia Themes. Exit offer popup (sections/exit-offer-popup.liquid).
+   The wrapper is see-through (only the shade dims the page); the card carries the colour scheme.
+   Fonts, heading scale, buttons, fields and corners come from Theme settings; the section's
+   "Enable custom styling" / "Enable custom fonts" (data-custom / data-own-font) override them. */
+.eo { position: fixed; inset: 0; z-index: 2147482000; display: grid; place-items: center; padding: 24px; background: transparent !important; }
+.eo[hidden], .eo [hidden] { display: none !important; }
+.eo__shade { position: absolute; inset: 0; background: var(--eo-shade-color, #000); opacity: var(--eo-shade, .5); }
+.eo__card {
+  position: relative; display: grid; grid-template-columns: 1fr; width: min(var(--eo-w, 760px), 100%);
+  max-height: calc(100dvh - 48px); overflow: auto; overscroll-behavior: contain; outline: none;
+  background: var(--eo-bg, var(--color-background, #fff)); color: var(--eo-text, var(--color-text, #555));
+  border-radius: var(--eo-radius, var(--rounded-radius, 0px)); box-shadow: 0 30px 80px -30px rgb(0 0 0 / .45);
+  font-family: var(--eo-body-font, var(--body-font, inherit)); font-weight: var(--eo-body-weight, var(--body-weight, 400));
+  font-size: var(--eo-t-d, var(--body-font-size, 16px));
+}
+.eo--img-left .eo__card, .eo--img-right .eo__card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.eo--img-right .eo__media { order: 2; }
+.eo__media { position: relative; min-height: 100%; overflow: hidden; background: color-mix(in srgb, var(--color-heading, #111) 6%, transparent); }
+.eo__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.eo--img-top .eo__media { aspect-ratio: 16 / 7; min-height: 0; }
+.eo--img-background .eo__card { isolation: isolate; }
+.eo--img-background .eo__media { position: absolute; inset: 0; z-index: -1; }
+.eo--img-background .eo__media::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--eo-img-overlay, .35); }
+.eo--img-background .eo__body { color: #fff; --eo-heading: #fff; --eo-text: #fff; }
+.eo__handle { display: none; }
+.eo__close {
+  position: absolute; top: 12px; right: 12px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px;
+  border: 0; border-radius: 50%; background: color-mix(in srgb, var(--eo-bg, var(--color-background, #fff)) 80%, transparent);
+  color: var(--eo-heading, var(--color-heading, #111)); cursor: pointer; transition: background-color .2s ease;
+}
+.eo__close:hover { background: color-mix(in srgb, var(--eo-heading, var(--color-heading, #111)) 10%, var(--eo-bg, var(--color-background, #fff))); }
+.eo__body { display: flex; flex-direction: column; gap: 14px; padding: 48px 44px 36px; min-width: 0; }
+.eo--align-center .eo__body { align-items: center; text-align: center; }
+.eo--align-left .eo__body { align-items: flex-start; text-align: left; }
+.eo__eyebrow { margin: 0; font-size: .8em; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; }
+.eo .eo__title { margin: 0; line-height: var(--heading-line-height, 1.12); color: var(--eo-heading, var(--color-heading, #111)); }
+.eo[data-custom] .eo__title { font-size: var(--eo-h-d); }
+.eo[data-own-font] .eo__title { font-family: var(--eo-heading-font, var(--heading-font)); font-weight: var(--eo-heading-weight, var(--heading-weight)); }
+.eo__text { line-height: 1.55; }
+.eo__text p { margin: 0; }
+.eo__codebox { display: grid; gap: 6px; width: 100%; max-width: 340px; }
+.eo--align-left .eo__codebox { justify-items: start; }
+.eo__code-label { font-size: .78em; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; }
+.eo__code {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 16px;
+  border: 1px dashed color-mix(in srgb, var(--eo-accent, var(--eo-heading, var(--color-heading, #111))) 55%, transparent);
+  border-radius: var(--input-border-radius, 0); background: color-mix(in srgb, var(--eo-accent, var(--color-heading, #111)) 5%, transparent);
+  color: var(--eo-accent, var(--eo-heading, var(--color-heading, #111))); font: inherit; font-size: 1.15em; font-weight: 600; letter-spacing: .14em;
+  cursor: pointer; transition: border-color .2s ease, background-color .2s ease;
+}
+.eo__code.is-copied { border-style: solid; }
+.eo__countdown { display: grid; gap: 8px; justify-items: inherit; }
+.eo--align-center .eo__countdown { justify-items: center; }
+.eo__cd-label { font-size: .85em; font-weight: 600; color: var(--eo-accent, var(--eo-heading, var(--color-heading, #111))); }
+.eo__cd-time { display: inline-flex; align-items: flex-start; gap: 6px; font-variant-numeric: tabular-nums; }
+.eo__cd-unit { display: grid; justify-items: center; gap: 2px; min-width: 52px; padding: 8px 6px; border-radius: min(var(--eo-radius, var(--rounded-radius, 0px)), 10px);
+  background: color-mix(in srgb, var(--eo-heading, var(--color-heading, #111)) 6%, transparent); }
+.eo__cd-unit b { font-size: 1.5em; line-height: 1; color: var(--eo-heading, var(--color-heading, #111)); font-weight: 600; }
+.eo__cd-unit small { font-size: .68em; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.eo__cd-sep { padding-top: 8px; font-size: 1.3em; line-height: 1; opacity: .5; }
+.eo__products { width: 100%; display: grid; gap: 10px; }
+.eo__products-title { margin: 0; font-weight: 600; color: var(--eo-heading, var(--color-heading, #111)); }
+.eo__plist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--eo-cols, 3), minmax(0, 1fr)); gap: 12px; text-align: left; }
+.eo__pcard { display: grid; gap: 6px; align-content: start; min-width: 0; font-size: .88em; }
+.eo__pmedia { display: block; aspect-ratio: 1; overflow: hidden; border-radius: min(var(--eo-radius, var(--card-radius, 0px)), 12px); background: color-mix(in srgb, var(--color-heading, #111) 5%, transparent); }
+.eo__pmedia img, .eo__pmedia svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.eo__ptitle { color: var(--eo-heading, var(--color-heading, #111)); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+.eo__pprice { margin: 0; font-weight: 600; }
+.eo__pprice s { margin-left: 6px; font-weight: 400; opacity: .6; }
+.eo__padd {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 36px; padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--eo-heading, var(--color-heading, #111)) 25%, transparent); border-radius: var(--btn-radius, var(--rounded-radius, 0px));
+  background: transparent; color: var(--eo-heading, var(--color-heading, #111)); font: inherit; font-size: .9em; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.eo__padd:hover:not(:disabled) { background: var(--eo-heading, var(--color-heading, #111)); color: var(--eo-bg, var(--color-background, #fff)); }
+.eo__padd:disabled { opacity: .5; cursor: default; }
+.eo__pmsg { margin: 0; font-size: .85em; color: var(--notify-error, #c62828); }
+.eo__pmsg:empty { display: none; }
+.eo__pcard.is-sample { opacity: .7; }
+.eo__btn { width: 100%; max-width: 340px; justify-content: center; }
+.eo__dismiss { padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-size: .88em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: .7; }
+.eo__dismiss:hover { opacity: 1; }
+@media (max-width: 749px) {
+  .eo--img-left .eo__card, .eo--img-right .eo__card { grid-template-columns: 1fr; }
+  .eo--img-left .eo__media, .eo--img-right .eo__media { order: 0; aspect-ratio: 16 / 9; min-height: 0; }
+}
+@media (max-width: 640px) {
+  .eo { padding: 16px; }
+  .eo__card { font-size: var(--eo-t-m, var(--body-font-size, 15px)); }
+  .eo__body { padding: 44px 20px 26px; gap: 12px; }
+  .eo[data-custom] .eo__title { font-size: var(--eo-h-m); }
+  .eo__plist { grid-template-columns: repeat(min(var(--eo-cols, 3), 2), minmax(0, 1fr)); }
+  .eo--sheet { padding: 0; align-items: end; place-items: end stretch; }
+  .eo--sheet .eo__card {
+    width: 100%; max-height: min(92dvh, 92vh);
+    border-radius: max(var(--eo-radius, 0px), 18px) max(var(--eo-radius, 0px), 18px) 0 0;
+    padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -12px 40px -16px rgb(0 0 0 / .35);
+  }
+  .eo--sheet .eo__handle { display: block; position: sticky; top: 0; z-index: 4; height: 22px; margin-bottom: -22px; cursor: grab; touch-action: none; grid-column: 1 / -1; }
+  .eo--sheet .eo__handle span { display: block; width: 40px; height: 4px; margin: 9px auto 0; border-radius: 99px; background: color-mix(in srgb, var(--eo-heading, var(--color-heading, #111)) 22%, transparent); }
+  .eo--sheet .eo__card.is-dragging { transition: none !important; }
+}
+
+/* Phones: the popup fits the screen with no scrollbars. The picture becomes a short strip, products
+   become compact rows (thumbnail, name, price, add), text scales with the screen and spacing tightens on
+   short screens. If the shortest screens still can't hold every block, the card scrolls inside without a
+   visible scrollbar. */
+.eo__card, .eo__card * { min-width: 0; }
+.eo__card { scrollbar-width: none; -ms-overflow-style: none; }
+.eo__card::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.eo .eo__title, .eo__text, .eo__ptitle { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .eo { padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .eo__card { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-x: hidden; }
+  .eo--sheet .eo__card { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
+  .eo:not(.eo--img-background) .eo__media { aspect-ratio: auto; min-height: 0; height: 18vh; height: 18dvh; }
+  .eo__body { padding: 38px 18px 20px; gap: 10px; }
+  .eo .eo__title { font-size: min(calc(var(--heading-font-scale, 1) * var(--size, 3rem)), 7.6vw); }
+  .eo[data-custom] .eo__title { font-size: min(var(--eo-h-m), 9vw); }
+  .eo__code { min-height: 46px; }
+  .eo__cd-unit { min-width: 44px; padding: 6px 4px; }
+  .eo__cd-unit b { font-size: 1.3em; }
+  /* Products as compact rows */
+  .eo__plist { grid-template-columns: 1fr; gap: 8px; }
+  .eo__pcard { grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-areas: "m t b" "m p b" "x x x"; column-gap: 10px; row-gap: 2px; align-items: center; font-size: .86em; }
+  .eo__pmedia { grid-area: m; width: 52px; height: 52px; }
+  .eo__ptitle { grid-area: t; -webkit-line-clamp: 1; }
+  .eo__pprice { grid-area: p; }
+  .eo__padd { grid-area: b; width: auto; min-height: 34px; padding: 0 12px; }
+  .eo__pmsg { grid-area: x; }
+}
+@media (max-width: 640px) and (max-height: 760px) {
+  .eo:not(.eo--img-background) .eo__media { height: 12vh; height: 12dvh; }
+  .eo__body { padding: 34px 16px 16px; gap: 8px; }
+  .eo__text { line-height: 1.4; }
+  .eo__code { min-height: 42px; }
+  .eo__btn { min-height: 44px; }
+  .eo__pmedia { width: 44px; height: 44px; }
+  .eo__pcard { grid-template-columns: 44px minmax(0, 1fr) auto; }
+}
+@media (max-width: 640px) and (max-height: 620px) {
+  .eo:not(.eo--img-background) .eo__media { display: none; }
+  .eo__body { padding: 30px 14px 12px; gap: 6px; }
+  .eo .eo__title { font-size: min(calc(calc(var(--heading-font-scale, 1) * var(--size, 3rem)) * .82), 6.8vw); }
+  .eo__eyebrow, .eo__code-label { font-size: .72em; }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  /* With products on a short screen, the product thumbnails carry the visuals; the picture strip steps aside. */
+  .eo__card:has(.eo__products) .eo__media { display: none; }
+}
+
+/* ---- Layout: popup or drawer -------------------------------------------------
+   .eo__panel wraps the card. As a popup it has no box of its own (display: contents), so the
+   centred card is exactly as before. As a drawer (desktop and tablets above 640px) the panel is the
+   full-height box that slides in from the side (assets/exit-offer-popup.js moves it; the popup manager
+   fades the shade and the content); the picture sits on top and the content scrolls inside it
+   without a visible scrollbar. Phones always use "Phone layout". */
+.eo__panel { display: contents; }
+@media (min-width: 641px) {
+  .eo--d-drawer_right, .eo--d-drawer_left { padding: 0; display: block; }
+  .eo--d-drawer_right .eo__panel, .eo--d-drawer_left .eo__panel {
+    display: block; position: absolute; top: 0; bottom: 0; width: min(var(--eo-dw, 440px), 92vw);
+    background: var(--eo-bg, var(--color-background, #fff)); box-shadow: 0 0 60px -12px rgb(0 0 0 / .35);
+  }
+  .eo--d-drawer_right .eo__panel { right: 0; }
+  .eo--d-drawer_left .eo__panel { left: 0; }
+  .eo--d-drawer_right .eo__card, .eo--d-drawer_left .eo__card {
+    display: flex; flex-direction: column; width: 100%; height: 100%; max-height: none; overflow: hidden;
+    border-radius: 0; box-shadow: none;
+  }
+  .eo--d-drawer_right .eo__media, .eo--d-drawer_left .eo__media {
+    order: 0; flex: none; min-height: 0; aspect-ratio: 16 / 10;
+  }
+  .eo--d-drawer_right.eo--img-background .eo__media, .eo--d-drawer_left.eo--img-background .eo__media { aspect-ratio: auto; }
+  .eo--d-drawer_right .eo__body, .eo--d-drawer_left .eo__body {
+    flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 56px 32px 32px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .eo--d-drawer_right .eo__body::-webkit-scrollbar, .eo--d-drawer_left .eo__body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .eo--d-drawer_right .eo__media + .eo__body, .eo--d-drawer_left .eo__media + .eo__body { padding-top: 28px; }
+  .eo--d-drawer_right .eo__close, .eo--d-drawer_left .eo__close { position: absolute; }
+  .eo--d-drawer_right .eo__codebox, .eo--d-drawer_left .eo__codebox, .eo--d-drawer_right .eo__btn, .eo--d-drawer_left .eo__btn { max-width: none; }
+  /* Products as compact rows in the narrow drawer */
+  .eo--d-drawer_right .eo__plist, .eo--d-drawer_left .eo__plist { grid-template-columns: 1fr; gap: 10px; }
+  .eo--d-drawer_right .eo__pcard, .eo--d-drawer_left .eo__pcard {
+    grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "m t b" "m p b" "x x x";
+    column-gap: 12px; row-gap: 2px; align-items: center;
+  }
+  .eo--d-drawer_right .eo__pmedia, .eo--d-drawer_left .eo__pmedia { grid-area: m; width: 64px; height: 64px; }
+  .eo--d-drawer_right .eo__ptitle, .eo--d-drawer_left .eo__ptitle { grid-area: t; -webkit-line-clamp: 1; }
+  .eo--d-drawer_right .eo__pprice, .eo--d-drawer_left .eo__pprice { grid-area: p; }
+  .eo--d-drawer_right .eo__padd, .eo--d-drawer_left .eo__padd { grid-area: b; width: auto; padding: 0 14px; }
+  .eo--d-drawer_right .eo__pmsg, .eo--d-drawer_left .eo__pmsg { grid-area: x; }
+}
+
+/* Phones: full screen. The card fills the screen (no corners, no gap), content scrolls inside without a
+   visible scrollbar only if it can't fit; the popup manager slides it up from the bottom edge. */
+@media (max-width: 640px) {
+  /* The sheet runs edge to edge (the general phone padding above had been giving it side gaps). */
+  .eo--sheet { padding: 0; }
+  .eo--fullscreen { padding: 0; place-items: stretch; }
+  .eo--fullscreen .eo__card {
+    width: 100%; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none;
+    grid-template-rows: 1fr; padding-bottom: env(safe-area-inset-bottom);
+  }
+  .eo--fullscreen:not(.eo--img-background) .eo__card { display: flex; flex-direction: column; }
+  .eo--fullscreen:not(.eo--img-background) .eo__media { flex: none; }
+  .eo--fullscreen .eo__body { flex: 1 0 auto; }
+  /* Short content sits in the middle of the screen instead of leaving a gap at the bottom. */
+  .eo--fullscreen .eo__body { justify-content: center; justify-content: safe center; }
+  .eo--fullscreen .eo__close { top: max(12px, env(safe-area-inset-top)); }
+}

@@ -1,0 +1,708 @@
+{%- doc -%}
+  Materia Themes. Product information / Featured product blocks with style presets:
+  compare_us (comparison table), as_seen_in (press strip), ingredient_spotlight (key ingredients),
+  trust_rating, gift_callout, story_videos, feature_grid and product_countdown.
+  All shopper text comes from block settings, so Translate & Adapt lists it.
+  Styles: assets/pib-pro.css. Behaviour (stories, countdown, gift progress): assets/pib-pro.js.
+
+  @param {block} block - The block being rendered
+  @param {string} kind - The block type
+  @param {product} [product] - The product on the page
+
+  @example
+  {% render 'pib-pro', block: block, kind: 'trust_rating', product: product %}
+{%- enddoc -%}
+{%- liquid
+  assign s = block.settings
+  assign pp_style = s.style | default: 'clean'
+  assign pp_id = 'PibPro-' | append: block.id
+  assign pp_pt = s.padding_top | default: 6
+  assign pp_pb = s.padding_bottom | default: 6
+  capture pp_vars
+    echo '--pp-pt:' | append: pp_pt | append: 'px;'
+    echo '--pp-pb:' | append: pp_pb | append: 'px;'
+    if s.color_source == 'custom'
+      if s.accent_color != blank
+        echo '--pp-accent:' | append: s.accent_color | append: ';'
+      endif
+      if s.bg_color != blank
+        echo '--pp-bg:' | append: s.bg_color | append: ';'
+      endif
+      if s.text_color != blank
+        echo '--pp-text:' | append: s.text_color | append: ';'
+      endif
+    endif
+  endcapture
+  assign pp_js = false
+  if kind == 'story_videos' or kind == 'product_countdown' or kind == 'gift_callout'
+    assign pp_js = true
+  endif
+  if kind == 'compare_us' and shop.brand.logo == blank and s.us_logo == blank
+    assign pp_js = true
+  endif
+-%}
+{{ 'pib-pro.css' | asset_url | stylesheet_tag }}
+{%- if pp_js -%}<script src="{{ 'pib-pro.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+{%- case kind -%}
+
+{%- when 'compare_us' -%}
+  {%- liquid
+    assign us_label = s.us_label | default: shop.name
+    assign yes_t = 'accessibility.yes' | t
+    assign no_t = 'templates.wishlist.action_no' | t
+    assign cols = 3
+    if s.them_2_label != blank
+      assign cols = 4
+    endif
+    assign rows = 0
+    for i in (1..6)
+      assign k = 'row_' | append: i | append: '_text'
+      if s[k] != blank
+        assign rows = rows | plus: 1
+      endif
+    endfor
+    assign pp_style = s.style | default: 'soft'
+  -%}
+  {%- if rows > 0 -%}
+  {%- capture mk_yes -%}<span class="pp-mark pp-mark--yes"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 12.5 4 4L18 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">{{ yes_t }}</span></span>{%- endcapture -%}
+  {%- capture mk_no -%}<span class="pp-mark pp-mark--no"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="visually-hidden">{{ no_t }}</span></span>{%- endcapture -%}
+  {%- liquid
+    assign us_src = s.us_source | default: 'logo'
+    if s.us_logo != blank and us_src != 'text'
+      assign us_src = 'image'
+    endif
+  -%}
+  {%- capture us_head -%}
+    {%- if us_src == 'image' and s.us_logo != blank -%}
+      {{ s.us_logo | image_url: height: 96 | image_tag: loading: 'lazy', alt: us_label, class: 'pp-cmp__logo', height: 30, width: nil }}
+    {%- elsif us_src == 'logo' and shop.brand.logo != blank -%}
+      {{ shop.brand.logo | image_url: height: 96 | image_tag: loading: 'lazy', alt: shop.name, class: 'pp-cmp__logo', height: 30, width: nil }}
+    {%- elsif us_src == 'logo' -%}
+      {%- comment -%} No brand logo in Settings › Brand: pib-pro.js copies the header logo in; the name shows until then. {%- endcomment -%}
+      <span class="pp-cmp__brand" data-pp-header-logo>{{ s.us_label | default: shop.name | escape }}</span>
+    {%- else -%}
+      <span class="pp-cmp__brand">{{ us_label | escape }}</span>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture badge_html -%}{%- if s.badge != blank -%}<span class="pp-cmp__badge">{{ s.badge | escape }}</span>{%- endif -%}{%- endcapture -%}
+  <div id="{{ pp_id }}" class="pp pp-cmp pp-cmp--{{ pp_style }}" style="{{ pp_vars }} --pp-cols: {{ cols | minus: 1 }}; --pp-rows: {{ rows | plus: 1 }};" {{ block.shopify_attributes }}>
+    {%- if s.heading != blank -%}<p class="pp__heading">{{ s.heading }}</p>{%- endif -%}
+    {%- if s.subheading != blank -%}<p class="pp__sub">{{ s.subheading | escape }}</p>{%- endif -%}
+    {%- if pp_style == 'split' -%}
+      {%- comment -%} Side-by-side cards: one list per column, yours raised. {%- endcomment -%}
+      <div class="pp-cmp__split" style="--pp-n: {{ cols | minus: 1 }};">
+        {%- for col in (1..3) -%}
+          {%- if col == 3 and cols < 4 -%}{%- break -%}{%- endif -%}
+          <div class="pp-cmp__card{% if col == 1 %} pp-cmp__card--us{% endif %}">
+            <div class="pp-cmp__card-head">
+              {%- if col == 1 -%}{{ badge_html }}{{ us_head }}{%- elsif col == 2 -%}<span class="pp-cmp__them-name">{{ s.them_label | escape }}</span>{%- else -%}<span class="pp-cmp__them-name">{{ s.them_2_label | escape }}</span>{%- endif -%}
+            </div>
+            <ul class="pp-cmp__list" role="list">
+              {%- for i in (1..6) -%}
+                {%- liquid
+                  assign k = 'row_' | append: i | append: '_text'
+                  if col == 1
+                    assign kk = 'row_' | append: i | append: '_us'
+                  elsif col == 2
+                    assign kk = 'row_' | append: i | append: '_them'
+                  else
+                    assign kk = 'row_' | append: i | append: '_them2'
+                  endif
+                -%}
+                {%- if s[k] != blank -%}
+                  <li class="pp-cmp__li{% unless s[kk] %} is-no{% endunless %}">{%- if s[kk] -%}{{ mk_yes }}{%- else -%}{{ mk_no }}{%- endif -%}<span>{{ s[k] | escape }}</span></li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- elsif pp_style == 'stacked' -%}
+      {%- comment -%} One card per feature, the columns side by side inside it: reads well on phones. {%- endcomment -%}
+      <ul class="pp-cmp__stack" role="list">
+        {%- for i in (1..6) -%}
+          {%- liquid
+            assign k = 'row_' | append: i | append: '_text'
+            assign ku = 'row_' | append: i | append: '_us'
+            assign kt = 'row_' | append: i | append: '_them'
+            assign kt2 = 'row_' | append: i | append: '_them2'
+          -%}
+          {%- if s[k] != blank -%}
+            <li class="pp-cmp__item">
+              <span class="pp-cmp__item-f">{{ s[k] | escape }}</span>
+              <span class="pp-cmp__pair">
+                <span class="pp-cmp__side pp-cmp__side--us"><span class="pp-cmp__side-l">{{ us_label | escape }}</span>{%- if s[ku] -%}{{ mk_yes }}{%- else -%}{{ mk_no }}{%- endif -%}</span>
+                <span class="pp-cmp__side"><span class="pp-cmp__side-l">{{ s.them_label | escape }}</span>{%- if s[kt] -%}{{ mk_yes }}{%- else -%}{{ mk_no }}{%- endif -%}</span>
+                {%- if cols == 4 -%}<span class="pp-cmp__side"><span class="pp-cmp__side-l">{{ s.them_2_label | escape }}</span>{%- if s[kt2] -%}{{ mk_yes }}{%- else -%}{{ mk_no }}{%- endif -%}</span>{%- endif -%}
+              </span>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+    <div class="pp-cmp__grid" role="table" aria-label="{{ s.heading | default: us_label | strip_html | escape }}">
+      <span class="pp-cmp__hl" aria-hidden="true"></span>
+      <div class="pp-cmp__row" role="row">
+        <span class="pp-cmp__c pp-cmp__f pp-cmp__head" role="columnheader" style="grid-row: 1;"><span class="visually-hidden">{{ s.heading | default: us_label | strip_html | escape }}</span></span>
+        <span class="pp-cmp__c pp-cmp__us pp-cmp__head" role="columnheader" style="grid-row: 1;">{{ badge_html }}{{ us_head }}</span>
+        <span class="pp-cmp__c pp-cmp__them pp-cmp__head" role="columnheader" style="grid-row: 1;">{{ s.them_label | escape }}</span>
+        {%- if cols == 4 -%}<span class="pp-cmp__c pp-cmp__them pp-cmp__head" role="columnheader" style="grid-row: 1;">{{ s.them_2_label | escape }}</span>{%- endif -%}
+      </div>
+      {%- assign r = 1 -%}
+      {%- assign last_r = rows | plus: 1 -%}
+      {%- for i in (1..6) -%}
+        {%- liquid
+          assign k = 'row_' | append: i | append: '_text'
+          assign ku = 'row_' | append: i | append: '_us'
+          assign kt = 'row_' | append: i | append: '_them'
+          assign kt2 = 'row_' | append: i | append: '_them2'
+        -%}
+        {%- if s[k] != blank -%}
+          {%- assign r = r | plus: 1 -%}
+          {%- assign r_mod = r | modulo: 2 -%}
+          <div class="pp-cmp__row{% if r == last_r %} pp-cmp__row--last{% endif %}{% if r_mod == 1 %} pp-cmp__row--alt{% endif %}" role="row">
+            <span class="pp-cmp__c pp-cmp__f" role="rowheader" style="grid-row: {{ r }};">{{ s[k] | escape }}</span>
+            {%- for col in (1..3) -%}
+              {%- liquid
+                if col == 3 and cols < 4
+                  break
+                endif
+                if col == 1
+                  assign on = s[ku]
+                elsif col == 2
+                  assign on = s[kt]
+                else
+                  assign on = s[kt2]
+                endif
+              -%}
+              <span class="pp-cmp__c {% if col == 1 %}pp-cmp__us{% else %}pp-cmp__them{% endif %}" role="cell" style="grid-row: {{ r }};">
+                {%- if on -%}{{ mk_yes }}{%- else -%}{{ mk_no }}{%- endif -%}
+              </span>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%- endif -%}
+  </div>
+  {%- endif -%}
+
+{%- when 'as_seen_in' -%}
+  {%- liquid
+    assign logos = 0
+    for i in (1..6)
+      assign ki = 'logo_' | append: i
+      assign kn = 'logo_' | append: i | append: '_name'
+      assign kp = 'logo_' | append: i | append: '_pub'
+      assign pub = s[kp] | default: 'none'
+      if s[ki] != blank
+        assign logos = logos | plus: 1
+      elsif pub == 'custom' and s[kn] != blank
+        assign logos = logos | plus: 1
+      elsif pub != 'custom' and pub != 'none'
+        assign logos = logos | plus: 1
+      endif
+    endfor
+    assign pp_style = s.style | default: 'plain'
+    assign pp_layout = s.layout | default: 'row'
+    assign press_tone = s.logo_tone | default: 'gray'
+    if s.grayscale == false and s.logo_tone == blank
+      assign press_tone = 'text'
+    endif
+  -%}
+  {%- if logos > 0 -%}
+  {%- capture press_items -%}
+    {%- for i in (1..6) -%}
+      {%- liquid
+        assign ki = 'logo_' | append: i
+        assign kn = 'logo_' | append: i | append: '_name'
+        assign kf = 'logo_' | append: i | append: '_font'
+        assign kp = 'logo_' | append: i | append: '_pub'
+        assign pub = s[kp] | default: 'none'
+        case pub
+          when 'nyt'
+            assign pub_t = 'The New York Times'
+          when 'forbes'
+            assign pub_t = 'Forbes'
+          when 'vogue'
+            assign pub_t = 'VOGUE'
+          when 'gq'
+            assign pub_t = 'GQ'
+          when 'elle'
+            assign pub_t = 'ELLE'
+          when 'cosmo'
+            assign pub_t = 'COSMOPOLITAN'
+          when 'womens_health'
+            assign pub_t = "Women's Health"
+          when 'mens_health'
+            assign pub_t = "Men's Health"
+          when 'allure'
+            assign pub_t = 'allure'
+          when 'byrdie'
+            assign pub_t = 'BYRDIE'
+          when 'refinery29'
+            assign pub_t = 'REFINERY29'
+          when 'buzzfeed'
+            assign pub_t = 'BuzzFeed'
+          when 'bazaar'
+            assign pub_t = "Harper's BAZAAR"
+          when 'glamour'
+            assign pub_t = 'GLAMOUR'
+          when 'instyle'
+            assign pub_t = 'InStyle'
+          when 'insider'
+            assign pub_t = 'BUSINESS INSIDER'
+          when 'techcrunch'
+            assign pub_t = 'TechCrunch'
+          when 'wired'
+            assign pub_t = 'WIRED'
+          when 'guardian'
+            assign pub_t = 'The Guardian'
+          when 'good_housekeeping'
+            assign pub_t = 'Good Housekeeping'
+          when 'oprah'
+            assign pub_t = 'Oprah Daily'
+          when 'shape'
+            assign pub_t = 'SHAPE'
+          else
+            assign pub_t = ''
+        endcase
+      -%}
+      {%- if s[ki] != blank -%}
+        {%- assign pub_alt = s[kn] -%}
+        {%- if pub_t != blank -%}{%- assign pub_alt = pub_t -%}{%- endif -%}
+        <li class="pp-press__item">{{ s[ki] | image_url: height: 96 | image_tag: loading: 'lazy', alt: pub_alt, class: 'pp-press__img', height: s.logo_height, width: nil }}</li>
+      {%- elsif pub == 'custom' and s[kn] != blank -%}
+        <li class="pp-press__item"><span class="pp-press__word pp-press__word--{{ s[kf] | default: 'serif' }}">{{ s[kn] | escape }}</span></li>
+      {%- elsif pub_t != blank -%}
+        <li class="pp-press__item"><span class="pp-pub pp-pub--{{ pub }}" role="img" aria-label="{{ pub_t | escape }}">
+          {%- case pub -%}
+            {%- when 'wired' -%}<span aria-hidden="true"><b>W</b><i>I</i><b>R</b><i>E</i><b>D</b></span>
+            {%- when 'bazaar' -%}<span aria-hidden="true"><small>Harper’s</small>BAZAAR</span>
+            {%- when 'womens_health' -%}<span aria-hidden="true"><small>Women’s</small>Health</span>
+            {%- when 'mens_health' -%}<span aria-hidden="true"><small>Men’s</small>Health</span>
+            {%- when 'insider' -%}<span aria-hidden="true">BUSINESS<br>INSIDER</span>
+            {%- when 'techcrunch' -%}<span aria-hidden="true"><b>T</b><b>C</b> TechCrunch</span>
+            {%- when 'oprah' -%}<span aria-hidden="true">Oprah<small>DAILY</small></span>
+            {%- when 'guardian' -%}<span aria-hidden="true">The<br>Guardian</span>
+            {%- else -%}<span aria-hidden="true">{{ pub_t }}</span>
+          {%- endcase -%}
+        </span></li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  <div id="{{ pp_id }}" class="pp pp-press pp-press--{{ pp_style }} pp-press--{{ pp_layout }} pp-press--tone-{{ press_tone }}{% if press_tone == 'gray' %} pp-press--mono{% endif %} pp-press--{{ s.alignment | default: 'center' }}" style="{{ pp_vars }} --pp-logo-h: {{ s.logo_height | default: 22 }}px;" {{ block.shopify_attributes }}>
+    {%- if s.heading != blank -%}<p class="pp-press__label">{{ s.heading | escape }}</p>{%- endif -%}
+    {%- if pp_layout == 'marquee' -%}
+      <div class="pp-press__viewport" data-pp-marquee>
+        <ul class="pp-press__row" role="list">{{ press_items }}</ul>
+        <ul class="pp-press__row" role="list" aria-hidden="true">{{ press_items }}</ul>
+      </div>
+    {%- else -%}
+      <ul class="pp-press__row" role="list">{{ press_items }}</ul>
+    {%- endif -%}
+    {%- if s.quote != blank -%}
+      <figure class="pp-press__quote">
+        <blockquote>{{ s.quote | escape }}</blockquote>
+        {%- if s.quote_source != blank -%}<figcaption>{{ s.quote_source | escape }}</figcaption>{%- endif -%}
+      </figure>
+    {%- endif -%}
+  </div>
+  {%- endif -%}
+
+{%- when 'ingredient_spotlight' -%}
+  {%- liquid
+    assign items = 0
+    for i in (1..4)
+      assign kn = 'item_' | append: i | append: '_name'
+      if s[kn] != blank
+        assign items = items | plus: 1
+      endif
+    endfor
+    assign pp_style = s.style | default: 'plain'
+    case s.layout
+      when 'grid', 'cards'
+        assign pp_layout = 'cards'
+      when 'chips', 'tags'
+        assign pp_layout = 'tags'
+      when 'hero', 'split'
+        assign pp_layout = 'split'
+      else
+        assign pp_layout = 'list'
+    endcase
+    assign ing_media = s.media | default: 'image'
+    if pp_layout == 'tags'
+      assign ing_media = 'none'
+    endif
+  -%}
+  {%- if items > 0 -%}
+  <div id="{{ pp_id }}" class="pp pp-ing pp-ing--{{ pp_style }} pp-ing--{{ pp_layout }} pp-ing--m-{{ ing_media }}" style="{{ pp_vars }} --pp-items: {{ items }};" {{ block.shopify_attributes }}>
+    {%- if s.heading != blank -%}<p class="pp__heading">{{ s.heading }}</p>{%- endif -%}
+    {%- if pp_layout == 'split' -%}
+      <div class="pp-ing__split">
+        <div class="pp-ing__hero">
+          {%- if s.image != blank -%}
+            {{ s.image | image_url: width: 900 | image_tag: loading: 'lazy', alt: s.image.alt, class: 'pp-ing__heroimg', sizes: '(min-width: 990px) 280px, 45vw' }}
+          {%- elsif s.item_1_image != blank -%}
+            {{ s.item_1_image | image_url: width: 900 | image_tag: loading: 'lazy', alt: '', class: 'pp-ing__heroimg', sizes: '(min-width: 990px) 280px, 45vw' }}
+          {%- else -%}
+            {{ 'product-apparel-1' | placeholder_svg_tag: 'pp-ing__ph' }}
+          {%- endif -%}
+        </div>
+    {%- endif -%}
+    <ol class="pp-ing__list" role="list">
+      {%- for i in (1..4) -%}
+        {%- liquid
+          assign kn = 'item_' | append: i | append: '_name'
+          assign kx = 'item_' | append: i | append: '_text'
+          assign km = 'item_' | append: i | append: '_image'
+          assign kd = 'item_' | append: i | append: '_amount'
+          assign kc = 'item_' | append: i | append: '_icon'
+        -%}
+        {%- if s[kn] != blank -%}
+        <li class="pp-ing__item">
+          {%- if pp_layout == 'tags' -%}
+            <span class="pp-ing__name">{{ s[kn] | escape }}</span>
+            {%- if s[kd] != blank -%}<span class="pp-ing__amount">{{ s[kd] | escape }}</span>{%- endif -%}
+          {%- else -%}
+            {%- if ing_media == 'image' and pp_layout != 'split' -%}
+              <span class="pp-ing__media">
+                {%- if s[km] != blank -%}
+                  {{ s[km] | image_url: width: 400 | image_tag: loading: 'lazy', alt: '', class: 'pp-ing__img', sizes: '(min-width: 990px) 160px, 40vw' }}
+                {%- else -%}
+                  {%- assign ing_ph = 'collection-' | append: forloop.index -%}
+                  {{ ing_ph | placeholder_svg_tag: 'pp-ing__ph' }}
+                {%- endif -%}
+              </span>
+            {%- elsif ing_media == 'icon' -%}
+              <span class="pp-ing__icon" aria-hidden="true">{%- assign ing_icon = s[kc] | default: 'leaf' -%}{%- render 'pib-pro-icon', name: ing_icon -%}</span>
+            {%- elsif ing_media == 'number' or pp_layout == 'split' -%}
+              <span class="pp-ing__num" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+            {%- endif -%}
+            <span class="pp-ing__body">
+              <span class="pp-ing__top">
+                <span class="pp-ing__name">{{ s[kn] | escape }}</span>
+                {%- if s[kd] != blank -%}<span class="pp-ing__amount">{{ s[kd] | escape }}</span>{%- endif -%}
+              </span>
+              {%- if s[kx] != blank -%}<span class="pp-ing__text">{{ s[kx] | escape }}</span>{%- endif -%}
+            </span>
+          {%- endif -%}
+        </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ol>
+    {%- if pp_layout == 'split' -%}</div>{%- endif -%}
+  </div>
+  {%- endif -%}
+
+{%- when 'trust_rating' -%}
+  {%- liquid
+    assign tr_rating = s.rating | default: 4.7 | times: 1.0
+    assign tr_count = s.count_text
+    if s.source == 'product' and product.metafields.reviews.rating.value != blank
+      assign tr_rating = product.metafields.reviews.rating.value.rating | times: 1.0
+      if product.metafields.reviews.rating_count != blank and s.count_text != blank
+        assign tr_count = s.count_text | replace: '[count]', product.metafields.reviews.rating_count
+      endif
+    endif
+    assign tr_count = tr_count | replace: '[count]', ''
+    assign tr_score = tr_rating | round: 1
+    case s.label_mode
+      when 'custom'
+        assign tr_label = s.label_custom
+      when 'none'
+        assign tr_label = ''
+      else
+        if tr_rating >= 4.5
+          assign tr_label = s.label_5
+        elsif tr_rating >= 4.0
+          assign tr_label = s.label_4
+        elsif tr_rating >= 3.0
+          assign tr_label = s.label_3
+        else
+          assign tr_label = s.label_low
+        endif
+    endcase
+    assign pp_style = s.style | default: 'tiles'
+    assign tr_tag = 'div'
+    if s.link != blank
+      assign tr_tag = 'a'
+    endif
+  -%}
+  <{{ tr_tag }} id="{{ pp_id }}" class="pp pp-trust pp-trust--{{ pp_style }} pp-trust--{{ s.alignment | default: 'left' }}" style="{{ pp_vars }} --pp-star: {{ s.star_size | default: 22 }}px;"{% if s.link != blank %} href="{{ s.link }}"{% endif %} {{ block.shopify_attributes }}>
+    <span class="pp-trust__stars" role="img" aria-label="{{ tr_score }} / 5">
+      {%- for i in (1..5) -%}
+        {%- liquid
+          assign fill = tr_rating | minus: forloop.index0
+          if fill > 1
+            assign fill = 1
+          elsif fill < 0
+            assign fill = 0
+          endif
+          assign fill_pc = fill | times: 100 | round
+        -%}
+        <span class="pp-trust__tile" style="--f: {{ fill_pc }}%;"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3.6 2.55 5.2 5.75.83-4.15 4.05.98 5.72L12 16.7l-5.13 2.7.98-5.72L3.7 9.63l5.75-.83L12 3.6Z"/></svg></span>
+      {%- endfor -%}
+    </span>
+    <span class="pp-trust__text">
+      {%- if tr_label != blank -%}<strong class="pp-trust__label">{{ tr_label | escape }}</strong>{%- endif -%}
+      {%- if s.show_score -%}<span class="pp-trust__score">{{ tr_score }}{{ s.score_suffix | escape }}</span>{%- endif -%}
+      {%- if tr_count != blank -%}<span class="pp-trust__count">{{ tr_count | escape }}</span>{%- endif -%}
+    </span>
+    {%- if s.platform_logo != blank -%}
+      {{ s.platform_logo | image_url: height: 60 | image_tag: loading: 'lazy', alt: s.platform_name, class: 'pp-trust__logo', height: 20, width: nil }}
+    {%- elsif s.platform_name != blank -%}
+      <span class="pp-trust__platform">{{ s.platform_name | escape }}</span>
+    {%- endif -%}
+  </{{ tr_tag }}>
+
+{%- when 'gift_callout' -%}
+  {%- liquid
+    assign pp_style = s.style | default: 'lime'
+    assign gc_goal = s.threshold | default: 150 | times: 100
+    assign gc_total = cart.total_price | default: 0
+    assign gc_pct = 0
+    if gc_goal > 0
+      assign gc_pct = gc_total | times: 100 | divided_by: gc_goal
+    endif
+    if gc_pct > 100
+      assign gc_pct = 100
+    endif
+    assign gc_left = gc_goal | minus: gc_total
+    if gc_left < 0
+      assign gc_left = 0
+    endif
+    assign gc_left_money = gc_left | money
+    capture gc_left_html
+      echo '<span data-pp-gift-left>' | append: gc_left_money | append: '</span>'
+    endcapture
+    assign gc_msg = s.progress_text | replace: '[amount]', gc_left_html
+  -%}
+  <div id="{{ pp_id }}" class="pp pp-gift pp-gift--{{ pp_style }} pp-gift--l-{{ s.layout | default: 'card' }} pp-gift--b-{{ s.border | default: 'dashed' }}" style="{{ pp_vars }}" data-pp-gift data-goal="{{ gc_goal }}" {{ block.shopify_attributes }}>
+    <span class="pp-gift__media" aria-hidden="true">
+      {%- if s.image != blank -%}
+        {{ s.image | image_url: width: 200 | image_tag: loading: 'lazy', alt: '', class: 'pp-gift__img', width: 100, height: 100 }}
+      {%- else -%}
+        {%- assign gc_icon = s.icon | default: 'gift' -%}
+        {%- render 'pib-pro-icon', name: gc_icon -%}
+      {%- endif -%}
+    </span>
+    <div class="pp-gift__body">
+      <p class="pp-gift__title">
+        {{- s.title -}}
+        {%- if s.badge != blank -%}<span class="pp-gift__badge">{{ s.badge | escape }}</span>{%- endif -%}
+      </p>
+      {%- if s.text != blank -%}<p class="pp-gift__text">{{ s.text }}</p>{%- endif -%}
+      {%- if s.show_progress and gc_goal > 0 -%}
+        <div class="pp-gift__progress{% if gc_left == 0 %} is-done{% endif %}" data-pp-gift-progress>
+          <span class="pp-gift__track"><span class="pp-gift__fill" style="--p: {{ gc_pct }}%;" data-pp-gift-fill></span></span>
+          <span class="pp-gift__msg pp-gift__msg--todo" data-pp-gift-todo>{{ gc_msg }}</span>
+          <span class="pp-gift__msg pp-gift__msg--done">{{ s.done_text | escape }}</span>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+{%- when 'story_videos' -%}
+  {%- liquid
+    assign pp_style = s.ring | default: 'gradient'
+    assign sv_n = 0
+    for i in (1..6)
+      assign kl = 'story_' | append: i | append: '_label'
+      assign kv = 'story_' | append: i | append: '_video'
+      assign ku = 'story_' | append: i | append: '_url'
+      assign kc = 'story_' | append: i | append: '_cover'
+      if s[kl] != blank or s[kv] != blank or s[ku] != blank or s[kc] != blank
+        assign sv_n = sv_n | plus: 1
+      endif
+    endfor
+  -%}
+  {%- if sv_n > 0 -%}
+  <div id="{{ pp_id }}" class="pp pp-stories pp-stories--{{ pp_style }} pp-stories--{{ s.alignment | default: 'left' }}" style="{{ pp_vars }} --pp-av: {{ s.size | default: 76 }}px;" data-pp-stories data-backdrop="{{ s.backdrop | default: 'none' }}" data-autonext="{{ s.auto_next }}" data-shop="{{ s.shop_text | escape }}" data-close="{{ 'accessibility.close' | t | escape }}" data-sound="{{ 'accessibility.toggle_sound' | t | escape }}" data-prev="{{ 'accessibility.previous' | t | escape }}" data-next="{{ 'accessibility.next' | t | escape }}" {{ block.shopify_attributes }}>
+    {%- if s.heading != blank -%}<p class="pp__heading">{{ s.heading }}</p>{%- endif -%}
+    <ul class="pp-stories__row" role="list">
+      {%- assign ph_i = 0 -%}
+      {%- for i in (1..6) -%}
+        {%- liquid
+          assign kl = 'story_' | append: i | append: '_label'
+          assign kv = 'story_' | append: i | append: '_video'
+          assign ku = 'story_' | append: i | append: '_url'
+          assign kc = 'story_' | append: i | append: '_cover'
+          assign kk = 'story_' | append: i | append: '_link'
+          assign sv_src = ''
+          assign sv_poster = ''
+          if s[kv] != blank
+            assign sv_mp4 = s[kv].sources | where: 'mime_type', 'video/mp4' | sort: 'height' | last
+            if sv_mp4 != blank
+              assign sv_src = sv_mp4.url
+            endif
+            assign sv_poster = s[kv].preview_image | image_url: width: 720
+          elsif s[ku] != blank
+            assign sv_src = s[ku]
+          endif
+          if s[kc] != blank
+            assign sv_poster = s[kc] | image_url: width: 720
+          endif
+        -%}
+        {%- if s[kl] != blank or s[kv] != blank or s[ku] != blank or s[kc] != blank -%}
+          {%- assign ph_i = ph_i | plus: 1 -%}
+          <li class="pp-stories__item">
+            <button type="button" class="pp-stories__btn" data-pp-story data-src="{{ sv_src | escape }}" data-poster="{{ sv_poster | escape }}" data-label="{{ s[kl] | escape }}" data-link="{{ s[kk] | escape }}" aria-label="{{ s[kl] | default: s.heading | strip_html | escape }}">
+              <span class="pp-stories__ring">
+                <span class="pp-stories__av">
+                  {%- if s[kc] != blank -%}
+                    {{ s[kc] | image_url: width: 240 | image_tag: loading: 'lazy', alt: '', width: 120, height: 120 }}
+                  {%- elsif s[kv] != blank and s[kv].preview_image != blank -%}
+                    {{ s[kv].preview_image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '', width: 120, height: 120 }}
+                  {%- else -%}
+                    {%- assign ph_name = 'lifestyle-' | append: ph_i -%}
+                    {%- if ph_i > 2 -%}{%- assign ph_name = 'product-' | append: ph_i -%}{%- endif -%}
+                    {{ ph_name | placeholder_svg_tag: 'pp-stories__ph' }}
+                  {%- endif -%}
+                </span>
+              </span>
+              {%- if s.show_labels and s[kl] != blank -%}<span class="pp-stories__label">{{ s[kl] | escape }}</span>{%- endif -%}
+            </button>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+  {%- endif -%}
+
+{%- when 'social_proof' -%}
+  {%- liquid
+    assign pp_style = s.style | default: 'soft'
+    assign sp_count = s.count | default: '1,500+'
+    assign sp_n = 0
+  -%}
+  <div id="{{ pp_id }}" class="pp pp-sp pp-sp--{{ pp_style }}" style="{{ pp_vars }}{% if s.badge_color != blank %} --pp-badge: {{ s.badge_color }};{% endif %}" {{ block.shopify_attributes }}>
+    {%- if s.show_avatars -%}
+    <span class="pp-sp__avs" aria-hidden="true">
+      {%- for i in (1..3) -%}
+        {%- assign ka = 'avatar_' | append: i -%}
+        <span class="pp-sp__av">
+          {%- if s[ka] != blank -%}
+            {{ s[ka] | image_url: width: 96 | image_tag: loading: 'lazy', alt: '', width: 48, height: 48 }}
+          {%- else -%}
+            <span class="pp-sp__ini pp-sp__ini--{{ i }}">{%- case i -%}{%- when 1 -%}{{ s.name | default: shop.name | slice: 0 | upcase }}{%- when 2 -%}J{%- else -%}A{%- endcase -%}</span>
+          {%- endif -%}
+        </span>
+      {%- endfor -%}
+    </span>
+    {%- endif -%}
+    <p class="pp-sp__text">
+      {%- if s.name != blank -%}
+        <strong class="pp-sp__name">{{ s.name | escape }}</strong>
+        {%- if s.show_badge -%}
+          <svg class="pp-sp__badge" viewBox="0 0 24 24" role="img" aria-label="{{ 'sections.testimonial.verified_buyer' | t | escape }}" focusable="false"><path fill="currentColor" d="M12 1.6l2.47 1.8 3.05-.02.94 2.9 2.47 1.8-.94 2.9.94 2.9-2.47 1.8-.94 2.9-3.05-.02L12 22.4l-2.47-1.8-3.05.02-.94-2.9-2.47-1.8.94-2.9-.94-2.9 2.47-1.8.94-2.9 3.05.02z"/><path d="m8.2 12.3 2.5 2.5 5.1-5.3" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        {%- endif -%}
+      {%- endif -%}
+      {%- assign sp_bold = '<strong>' | append: sp_count | append: '</strong>' -%}
+      {%- if s.text != blank -%}<span class="pp-sp__msg"> {{ s.text | replace: '[count]', sp_bold }}</span>{%- endif -%}
+    </p>
+    {%- if s.show_stars -%}
+      <span class="pp-sp__stars" role="img" aria-label="{{ s.rating | default: 4.9 }}/5">
+        {%- for i in (1..5) -%}<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>{%- endfor -%}
+      </span>
+    {%- endif -%}
+  </div>
+
+{%- when 'feature_grid' -%}
+  {%- liquid
+    assign fg_n = 0
+    for i in (1..6)
+      assign kt = 'f_' | append: i | append: '_title'
+      if s[kt] != blank
+        assign fg_n = fg_n | plus: 1
+      endif
+    endfor
+    assign pp_style = s.style | default: 'clean'
+  -%}
+  {%- if fg_n > 0 -%}
+  <div id="{{ pp_id }}" class="pp pp-fg pp-fg--{{ pp_style }} pp-fg--d-{{ s.divider | default: 'lines' }}" style="{{ pp_vars }} --pp-c: {{ s.columns | default: 2 }}; --pp-cm: {{ s.columns_mobile | default: 2 }};" {{ block.shopify_attributes }}>
+    {%- if s.heading != blank -%}<p class="pp__heading">{{ s.heading }}</p>{%- endif -%}
+    <ul class="pp-fg__list" role="list">
+      {%- for i in (1..6) -%}
+        {%- liquid
+          assign kt = 'f_' | append: i | append: '_title'
+          assign kx = 'f_' | append: i | append: '_text'
+          assign ke = 'f_' | append: i | append: '_emoji'
+          assign kc = 'f_' | append: i | append: '_icon'
+          assign km = 'f_' | append: i | append: '_image'
+        -%}
+        {%- if s[kt] != blank -%}
+        <li class="pp-fg__item pp-tone-{{ forloop.index | modulo: 4 | plus: 1 }}">
+          <span class="pp-fg__media" aria-hidden="true">
+            {%- if s[km] != blank -%}
+              {{ s[km] | image_url: width: 96 | image_tag: loading: 'lazy', alt: '', class: 'pp-fg__img', width: 48, height: 48 }}
+            {%- elsif s[ke] != blank -%}
+              <span class="pp-fg__emoji">{{ s[ke] | escape }}</span>
+            {%- else -%}
+              {%- assign fg_icon = s[kc] | default: 'check' -%}
+              {%- render 'pib-pro-icon', name: fg_icon -%}
+            {%- endif -%}
+          </span>
+          <span class="pp-fg__body">
+            <span class="pp-fg__title">{{ s[kt] | escape }}</span>
+            {%- if s[kx] != blank -%}<span class="pp-fg__text">{{ s[kx] | escape }}</span>{%- endif -%}
+          </span>
+        </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+  {%- endif -%}
+
+{%- when 'product_countdown' -%}
+  {%- liquid
+    assign pp_style = s.design | default: 'sunset'
+    assign pc_show_days = s.show_days
+    if s.mode == 'evergreen' or s.mode == 'daily'
+      assign pc_show_days = false
+    endif
+  -%}
+  <div id="{{ pp_id }}" class="pp pp-cd pp-cd--{{ pp_style }} pp-cd--{{ s.layout | default: 'stacked' }}" style="{{ pp_vars }}" data-pp-countdown data-mode="{{ s.mode | default: 'date' }}" data-end="{{ s.end_date | default: '2030-11-21 23:59' | escape }}" data-daily="{{ s.daily_time | default: '23:59' | escape }}" data-minutes="{{ s.evergreen_minutes | default: 30 }}" data-tz="{{ 'now' | date: '%z' }}" data-on-end="{{ s.on_end | default: 'hide' }}" data-key="{{ block.id }}" {{ block.shopify_attributes }}>
+    <div class="pp-cd__head">
+      {%- if s.heading != blank -%}<p class="pp-cd__heading">{{ s.heading }}</p>{%- endif -%}
+      {%- if s.subheading != blank -%}<p class="pp-cd__sub">{{ s.subheading | escape }}</p>{%- endif -%}
+    </div>
+    <div class="pp-cd__timer" role="timer" aria-live="off">
+      {%- assign pc_started = false -%}
+      {%- for u in (1..4) -%}
+        {%- liquid
+          case u
+            when 1
+              assign uk = 'd'
+              assign ul = s.label_days
+              assign umax = 30
+            when 2
+              assign uk = 'h'
+              assign ul = s.label_hours
+              assign umax = 24
+            when 3
+              assign uk = 'm'
+              assign ul = s.label_minutes
+              assign umax = 60
+            else
+              assign uk = 's'
+              assign ul = s.label_seconds
+              assign umax = 60
+          endcase
+        -%}
+        {%- if u == 1 and pc_show_days == false -%}{%- continue -%}{%- endif -%}
+        {%- if pc_started -%}<span class="pp-cd__sep" aria-hidden="true">:</span>{%- endif -%}
+        {%- assign pc_started = true -%}
+        <span class="pp-cd__unit" data-u="{{ uk }}" data-max="{{ umax }}">
+          {%- if pp_style == 'rings' -%}
+            <svg class="pp-cd__ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle cx="22" cy="22" r="19" pathLength="100"/><circle class="pp-cd__arc" cx="22" cy="22" r="19" pathLength="100"/></svg>
+          {%- endif -%}
+          <span class="pp-cd__num">00</span>
+          {%- if ul != blank -%}<span class="pp-cd__lbl">{{ ul | escape }}</span>{%- endif -%}
+        </span>
+      {%- endfor -%}
+    </div>
+    {%- if s.end_message != blank -%}<p class="pp-cd__ended" hidden>{{ s.end_message | escape }}</p>{%- endif -%}
+  </div>
+
+{%- endcase -%}

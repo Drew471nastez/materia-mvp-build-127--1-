@@ -1,0 +1,437 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'social_proof_inline', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Social proof avatars",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_avatars",
+      "label": "Show profile images",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stars",
+      "label": "Show stars",
+      "default": true
+    },
+    {
+      "type": "inline_richtext",
+      "id": "label_text",
+      "default": "Loved by <strong>10,000+</strong> customers",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Avatar 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "a1_en",
+      "label": "Enable avatar 1",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "a1",
+      "label": "Avatar 1",
+      "visible_if": "{{ block.settings.a1_en }}"
+    },
+    {
+      "type": "header",
+      "content": "Avatar 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "a2_en",
+      "label": "Enable avatar 2",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "a2",
+      "label": "Avatar 2",
+      "visible_if": "{{ block.settings.a2_en }}"
+    },
+    {
+      "type": "header",
+      "content": "Avatar 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "a3_en",
+      "label": "Enable avatar 3",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "a3",
+      "label": "Avatar 3",
+      "visible_if": "{{ block.settings.a3_en }}"
+    },
+    {
+      "type": "header",
+      "content": "Avatar 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "a4_en",
+      "label": "Enable avatar 4",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "a4",
+      "label": "Avatar 4",
+      "visible_if": "{{ block.settings.a4_en }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "gap_avatars_text",
+      "label": "Gap: avatars ↔ text",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "default": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gap_text_stars",
+      "label": "Gap: text ↔ stars",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "default": 4,
+      "unit": "px",
+      "visible_if": "{{ block.settings.show_stars }}"
+    },
+    {
+      "type": "range",
+      "id": "avatar_size",
+      "label": "Avatar size",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "default": 23,
+      "unit": "px",
+      "visible_if": "{{ block.settings.show_avatars }}"
+    },
+    {
+      "type": "range",
+      "id": "star_size",
+      "label": "Star size",
+      "min": 10,
+      "max": 28,
+      "step": 1,
+      "default": 24,
+      "unit": "px",
+      "visible_if": "{{ block.settings.show_stars }}"
+    },
+    {
+      "type": "range",
+      "id": "mt_d",
+      "label": "Top margin",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mb_d",
+      "label": "Bottom margin",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pl_d",
+      "label": "Left padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pr_d",
+      "label": "Right padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mt_m",
+      "label": "Top margin (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 6,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mb_m",
+      "label": "Bottom margin (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 6,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pl_m",
+      "label": "Left padding (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pr_m",
+      "label": "Right padding (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "text_weight",
+      "label": "Text weight",
+      "default": "600",
+      "options": [
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#222222"
+    },
+    {
+      "type": "color",
+      "id": "avatar_border_color",
+      "label": "Avatar border color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.show_avatars }}"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star color",
+      "default": "#F39C33",
+      "visible_if": "{{ block.settings.show_stars }}"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "avatar_border_width",
+      "label": "Avatar border width",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "default": 2,
+      "unit": "px",
+      "visible_if": "{{ block.settings.show_avatars }}"
+    },
+    {
+      "type": "range",
+      "id": "bg_radius",
+      "label": "Background radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "bg_padding_y",
+      "label": "Background padding Y",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "bg_padding_x",
+      "label": "Background padding X",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Options"
+    },
+    {
+      "type": "range",
+      "id": "avatar_overlap",
+      "label": "Avatar overlap (%)",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "default": 38,
+      "unit": "%",
+      "visible_if": "{{ block.settings.show_avatars }}"
+    },
+    {
+      "type": "range",
+      "id": "rating",
+      "label": "Rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false,
+      "info": "Off follows the colour scheme."
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Social proof avatars"
+    }
+  ]
+}
+{% endschema %}

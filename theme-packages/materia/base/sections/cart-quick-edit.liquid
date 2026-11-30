@@ -2,19 +2,14 @@
 {%- liquid
   assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default'
 -%}
+{{ 'section-cart-quick-edit.css' | asset_url | stylesheet_tag }}
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+
 <style>
   /* Section width */
   {%- case section.settings.section_width -%}
@@ -258,7 +253,7 @@
                 name="minus"
                 type="button"
                 data-id="{{- product.key -}}"
-                aria-label="{{ 'accessibility.ui.decrease_quantity' | t }}"
+                aria-label="{{ 'accessibility.ui.decrease_quantity' | t | escape }}"
               >
                 <svg width="10" height="2" viewBox="0 0 10 2" fill="none" aria-hidden="true">
                   <path fill="currentColor" d="M0 0h10v2H0z"/>
@@ -280,7 +275,7 @@
                 name="plus"
                 type="button"
                 data-id="{{- product.key -}}"
-                aria-label="{{ 'accessibility.ui.increase_quantity' | t }}"
+                aria-label="{{ 'accessibility.ui.increase_quantity' | t | escape }}"
               >
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
                   <path fill="currentColor" fill-rule="evenodd" d="M4 10h2V6h4V4H6V0H4v4H0v2h4v4Z" clip-rule="evenodd"/>
@@ -315,8 +310,8 @@
 </div>
 {% schema %}
 {
-  "class": "s-tt",
-"name": "Cart quick edit",
+  "class": "s-tt sx-cart-quick-edit",
+"name": "t:mt_sections.cart-quick-edit.name",
   "settings": [
     {
       "type": "header",

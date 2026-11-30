@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   reset_spacing: collapse ONLY this section's own outer vertical margins.
@@ -159,10 +152,8 @@
 --section-leaf-divider-width: {{ s.leaf_divider_width | default: 100 }}%; --section-brush-1-divider-width: {{ s.brush1_divider_width | default: 100 }}%; --section-brush-2-divider-width: {{ s.brush2_divider_width | default: 100 }}%; --section-pointed-stars-divider-width: {{ s.pointed_stars_divider_width | default: 100 }}%;
 {%- endcapture -%}
 <div class="ti-section-wrap color-{{ color_scheme }} gradient {{ s.section_width | default: 'full_width' }}" data-sd-root="divider3" data-sd-section="{{ section.id }}"{% if request.design_mode %} data-sd-settings="{{ section.settings | json | escape }}"{% endif %}>
-<style>
-:root{--loudz-neutral-100:#222;--loudz-neutral-70:#5e5e5e;--loudz-neutral-01:#fff;--loudz-size-2:2px;--loudz-size-14:14px;--loudz-size-16:16px;--loudz-size-20:20px;--loudz-size-24:24px;--loudz-size-32:32px;--loudz-size-40:40px;--loudz-size-full:9999px;--loudz-font-weight-400:400;--loudz-line-height-140:1.4;--loudz-border-radius-full:var(--loudz-size-full);--loudz-color-bg-fill-default-on-light:var(--loudz-neutral-100);--loudz-color-bg-fill-inverse-on-light:var(--loudz-neutral-01);--loudz-color-text-disable-on-light:var(--loudz-neutral-70);--loudz-space-2:var(--loudz-size-2);--loudz-space-16:var(--loudz-size-16);--loudz-space-20:var(--loudz-size-20);--loudz-space-24:var(--loudz-size-24);--loudz-space-32:var(--loudz-size-32);--loudz-space-40:var(--loudz-size-40);--loudz-font-size-14:var(--loudz-size-14)}
-#shopify-section-{{ section.id }} .LoudzDividers{margin:var(--section-margin-top-mobile) var(--loudz-space-16) var(--section-margin-bottom-mobile) var(--loudz-space-16);position:relative;overflow-x:clip;overflow-y:visible}@media(min-width: 992px){#shopify-section-{{ section.id }} .LoudzDividers{margin:var(--section-margin-top-desktop) auto var(--section-margin-bottom-desktop);max-width:var(--section-max-width);width:var(--section-width)}}#shopify-section-{{ section.id }} .LoudzDividers.LoudzDividers--fullWidth{margin:var(--section-margin-top-mobile) 0 var(--section-margin-bottom-mobile) 0}@media(min-width: 992px){#shopify-section-{{ section.id }} .LoudzDividers.LoudzDividers--fullWidth{margin:var(--section-margin-top-desktop) 0 var(--section-margin-bottom-desktop) 0}}#shopify-section-{{ section.id }} .LoudzDividers.LoudzDividers--fullWidth svg{transform:scale(1.02, 1.02)}#shopify-section-{{ section.id }} .LoudzDividers.LoudzDividers--fullWidth .LoudzDividersWrapper__Shape{transform:scaleX(1.03)}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper{position:relative;transform:scale(calc(var(--section-divider-size-mobile, 100) / 100));transform-origin:center center}@media(min-width: 992px){#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper{transform:scale(calc(var(--section-divider-size-desktop, 100) / 100))}}@media(prefers-reduced-motion: reduce){#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper svg,#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper .LoudzDividersWrapper__TwoLine::before,#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper .LoudzDividersWrapper__TwoLine::after{animation:none !important;transition:none !important}}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Line{height:var(--section-divider-thickness, var(--loudz-space-2));background-color:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));width:100%;margin:0 auto;display:block}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Line path{stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__TwoLine{width:100%;display:block;min-height:var(--loudz-space-32);height:100%}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__TwoLine::before,#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__TwoLine::after{content:"";width:80%;position:absolute;height:var(--section-two-line-divider-thickness, var(--loudz-space-2));background-color:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__TwoLine::before{top:0;left:20%}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__TwoLine::after{top:var(--loudz-space-20);left:0}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Lines path{stroke-width:var(--section-lines-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper svg{display:block;width:100%;height:auto;stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper svg line{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper svg path{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Diagonal svg path{stroke-width:initial}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__WaveLine svg{transform:scaleX(1.03)}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__WaveLine svg path{stroke-width:var(--section-wave-line-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Waves path{stroke-width:var(--section-waves-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__WavesSecond path{stroke-width:var(--section-waves-2-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Marks path{stroke-width:var(--section-marks-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Circle{display:block;margin:0 auto;width:var(--loudz-space-24);height:var(--loudz-space-24);border-radius:var(--loudz-border-radius-full);background-color:rgba(0,0,0,0);border:var(--section-circle-divider-thickness, var(--loudz-space-2)) solid var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Circle::before,#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Circle::after{content:"";width:45%;height:var(--section-circle-divider-thickness, var(--loudz-space-2));top:50%;transform:translate(0, -50%);background-color:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));margin:0 auto;display:block;position:absolute}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Circle::before{left:0}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Circle::after{right:0}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Leaf{max-width:220px;margin:0 auto}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Leaf svg{margin:0 auto}@media(min-width: 992px){#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Leaf svg{max-width:320px;width:var(--section-leaf-divider-width, 50%)}}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Leaf svg path{stroke-width:initial}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Shape svg path{fill:unset}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Rectangles path{stroke-width:var(--section-rectangles-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Decor svg path{stroke-width:initial}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Dots svg{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__PointedStars{max-width:200px;margin:0 auto}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__PointedStars svg{margin:0 auto}@media(min-width: 992px){#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__PointedStars svg{max-width:240px;width:var(--section-pointed-stars-divider-width, 50%)}}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Marks path{stroke-width:var(--section-marks-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__SolidBrush{max-width:280px;margin:0 auto}@media(min-width: 992px){#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__SolidBrush{max-width:480px}}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__SolidBrush svg{margin:0 auto}@media(min-width: 992px){#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__SolidBrush svg{width:var(--section-brush-1-divider-width, 50%)}}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__WavyBrush{max-width:240px;margin:0 auto}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__WavyBrush svg{margin:0 auto}@media(min-width: 992px){#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__WavyBrush svg{max-width:400px;width:var(--section-brush-2-divider-width, 50%)}}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__WavyBrush svg path{stroke-width:initial}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__TripleLines path{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Squares rect{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Triangles polygon{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Diamonds polygon{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Hexagons polygon{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Chevrons path{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2));fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Arrows path{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Curves path{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Spirals path{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Crosses path{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Pluses path{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Stripes rect{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Grid line{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__PolkaDots circle{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Herringbone line{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Scales ellipse{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Zigzag2 path{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Wave2 path{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2));fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Dots2 circle{fill:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light))}#shopify-section-{{ section.id }} .LoudzDividers .LoudzDividersWrapper__Dashes2 path{stroke:var(--section-divider-color, var(--loudz-color-bg-fill-default-on-light));stroke-width:var(--section-divider-thickness, var(--loudz-space-2))}
-</style>
+{{ 'section-divider3.css' | asset_url | stylesheet_tag }}
+
 <section
 	class="Loudz-{{ section.id | handle }} LoudzDividers{% if s.inner_width == 100 %} LoudzDividers--fullWidth{% endif %}"
 	data-sd-d3
@@ -177,9 +168,10 @@
 	{%- for shape in d3_all -%}<template data-sd-shapes="{{ shape }}">{%- render 'divider3-shapes', style: shape -%}</template>{%- endfor -%}
 {%- endif -%}
 </div>
-<!-- ti-theme:end -->{% schema %}
+<!-- ti-theme:end -->{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Divider 3",
+  "name": "t:mt_sections.divider3.name",
   "disabled_on": {
     "groups": [
       "header",
@@ -187,6 +179,65 @@
     ]
   },
   "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "inner_width",
+      "min": 30,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Divider width",
+      "default": 50,
+      "visible_if": "{{ section.settings.divider_style != 'brush-2' and section.settings.divider_style != 'brush-1' and section.settings.divider_style != 'pointed-stars' and section.settings.divider_style != 'leaf' }}"
+    },
+    {
+      "type": "range",
+      "id": "leaf_divider_width",
+      "min": 30,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Leaf width",
+      "default": 100,
+      "visible_if": "{{ section.settings.divider_style == 'leaf' }}"
+    },
+    {
+      "type": "range",
+      "id": "brush1_divider_width",
+      "min": 30,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Brush stroke width",
+      "default": 100,
+      "visible_if": "{{ section.settings.divider_style == 'brush-1' }}"
+    },
+    {
+      "type": "range",
+      "id": "brush2_divider_width",
+      "min": 30,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Wavy brush width",
+      "default": 100,
+      "visible_if": "{{ section.settings.divider_style == 'brush-2' }}"
+    },
+    {
+      "type": "range",
+      "id": "pointed_stars_divider_width",
+      "min": 30,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Pointed stars width",
+      "default": 100,
+      "visible_if": "{{ section.settings.divider_style == 'pointed-stars' }}"
+    },
     {
       "type": "header",
       "content": "General"
@@ -494,65 +545,6 @@
     },
     {
       "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "inner_width",
-      "min": 30,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "label": "Divider width",
-      "default": 50,
-      "visible_if": "{{ section.settings.divider_style != 'brush-2' and section.settings.divider_style != 'brush-1' and section.settings.divider_style != 'pointed-stars' and section.settings.divider_style != 'leaf' }}"
-    },
-    {
-      "type": "range",
-      "id": "leaf_divider_width",
-      "min": 30,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "label": "Leaf width",
-      "default": 100,
-      "visible_if": "{{ section.settings.divider_style == 'leaf' }}"
-    },
-    {
-      "type": "range",
-      "id": "brush1_divider_width",
-      "min": 30,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "label": "Brush stroke width",
-      "default": 100,
-      "visible_if": "{{ section.settings.divider_style == 'brush-1' }}"
-    },
-    {
-      "type": "range",
-      "id": "brush2_divider_width",
-      "min": 30,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "label": "Wavy brush width",
-      "default": 100,
-      "visible_if": "{{ section.settings.divider_style == 'brush-2' }}"
-    },
-    {
-      "type": "range",
-      "id": "pointed_stars_divider_width",
-      "min": 30,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "label": "Pointed stars width",
-      "default": 100,
-      "visible_if": "{{ section.settings.divider_style == 'pointed-stars' }}"
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
@@ -684,15 +676,55 @@
       "default": 0,
       "unit": "px",
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "Divider – Shapes",
-      "category": "19 · Layout & custom code",
+      "name": "t:mt_sections.divider3.presets.p1",
+      "category": "20 · Layout & custom code",
       "blocks": []
     }
   ],
-  "class": "section-edge-bleed s-tt"
+  "class": "section-edge-bleed s-tt sx-divider3"
 }
 {% endschema %}

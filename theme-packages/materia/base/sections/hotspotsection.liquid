@@ -2,19 +2,12 @@
 {% render 'theme-type' %}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Hotspot Image Product: an image with a dot per Product item
@@ -84,6 +77,24 @@
   #shopify-section-{{ sid }} .hss__title { margin: 0 0 12px; color: var(--b-c, var(--pch-heading)); font-family: var(--pch-hf); font-weight: var(--b-w, var(--heading-weight, 700)); font-size: var(--b-fs, var(--h2-size, 32px)); line-height: 1.15; }
   #shopify-section-{{ sid }} .hss__text { margin: 0; color: var(--b-c2, var(--pch-text)); font-family: var(--pch-bf); }
   #shopify-section-{{ sid }} .hss__stage { position: relative; }
+  #shopify-section-{{ sid }} .hss__split { display: grid; gap: 24px; }
+  #shopify-section-{{ sid }} .hss__list-title { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--color-heading); }
+  #shopify-section-{{ sid }} .hss__list-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  #shopify-section-{{ sid }} .hss__li { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent); border-radius: var(--card-radius, 10px); cursor: pointer; transition: border-color .2s ease, background-color .2s ease, transform .2s ease; outline: none; }
+  #shopify-section-{{ sid }} .hss__li[data-hss-hot], #shopify-section-{{ sid }} .hss__li:focus-visible { border-color: var(--color-heading); background: color-mix(in srgb, var(--color-heading) 5%, transparent); }
+  #shopify-section-{{ sid }} .hss__li-num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--color-heading); color: var(--color-background, #fff); }
+  #shopify-section-{{ sid }} .hss__li-img { width: 56px; height: 56px; object-fit: cover; border-radius: calc(var(--card-radius, 10px) * .6); }
+  #shopify-section-{{ sid }} .hss__li-text { display: grid; gap: 2px; min-width: 0; }
+  #shopify-section-{{ sid }} .hss__li-name { color: var(--color-heading); font-size: 15px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #shopify-section-{{ sid }} .hss__li-price { color: var(--color-text); font-size: 14px; }
+  #shopify-section-{{ sid }} .hss__li-link { display: grid; place-items: center; width: 32px; height: 32px; color: var(--color-heading); }
+  #shopify-section-{{ sid }} [data-pch-spot][data-hss-hot] .pch-dot__core { transform: scale(1.25); box-shadow: 0 0 0 5px var(--color-background); }
+  @media (min-width: 990px) {
+    #shopify-section-{{ sid }} .hss__split { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); align-items: center; gap: 40px; }
+    #shopify-section-{{ sid }} .hss__split[data-list-pos="left"] { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); }
+    #shopify-section-{{ sid }} .hss__split[data-list-pos="left"] .hss__list { order: -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { #shopify-section-{{ sid }} .hss__li { transition: none; } }
   #shopify-section-{{ sid }} .hss__media { border-radius: var(--pch-radius); overflow: hidden; background: color-mix(in srgb, var(--pch-text) 8%, var(--pch-bg)); }
   #shopify-section-{{ sid }} .hss__img { display: block; width: 100%; height: auto; }
   #shopify-section-{{ sid }} .hss__img--ph { aspect-ratio: 4 / 3; object-fit: cover; }
@@ -128,7 +139,18 @@
     #shopify-section-{{ sid }} .pch-spot { --x: var(--x-d, 50%); --y: var(--y-d, 50%); }
     #shopify-section-{{ sid }} .hss__img--ph { aspect-ratio: 16 / 9; }
   }
+  /* A soft ring breathes out of each dot until it is opened (Hotspot pulse). */
+  #shopify-section-{{ sid }} [data-pch-pulse] .pch-dot::before { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--pch-pop-bg); opacity: 0; pointer-events: none; animation: pch-pulse 2.4s cubic-bezier(.22, 1, .36, 1) infinite; }
+  #shopify-section-{{ sid }} [data-pch-pulse] .pch-spot[data-open] .pch-dot::before { animation: none; }
+  #shopify-section-{{ sid }} [data-pch-pulse] .pch-spot:nth-of-type(2n) .pch-dot::before { animation-delay: .8s; }
+  @keyframes pch-pulse { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(2.3); opacity: 0; } }
+  #shopify-section-{{ sid }} .hss__pop-text { margin: 0 0 14px; color: var(--pch-price); font-size: 14px; line-height: 1.5; }
+  #shopify-section-{{ sid }} .hss__pop-text p { margin: 0 0 .5em; }
+  #shopify-section-{{ sid }} .hss__pop-text p:last-child { margin: 0; }
+  #shopify-section-{{ sid }} .hss__pop--text .hss__pop-title { margin-right: 36px; }
+  @media (max-width: 749.98px) { #shopify-section-{{ sid }} .hss__pop--text { display: block; } #shopify-section-{{ sid }} .hss__pop--text .hss__btn { margin-top: 12px; } }
   @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ sid }} [data-pch-pulse] .pch-dot::before { animation: none; }
     #shopify-section-{{ sid }} .pch-pop { animation: none; }
     #shopify-section-{{ sid }} .pch-dot__core { transition: none; }
   }
@@ -143,13 +165,21 @@
         {%- capture b_c -%}{%- if own -%}{% render 'scheme-color', color: b.heading_text_color, fallback: 'var(--pch-heading)' %}{%- else -%}var(--pch-heading){%- endif -%}{%- endcapture -%}
         {%- capture b_c2 -%}{%- if own -%}{% render 'scheme-color', color: b.subheading_text_color, fallback: 'var(--pch-text)' %}{%- else -%}var(--pch-text){%- endif -%}{%- endcapture -%}
         <div class="hss__head" data-pch-block="{{ block.id }}" data-pch-type="heading" {% if request.design_mode %}data-pch-settings="{{ b | json | escape }}"{% endif %} style="--b-align: {{ b.text_align | default: 'center' }}; --b-c: {{ b_c | strip }}; --b-c2: {{ b_c2 | strip }};{% if own %} --b-fs: {{ b.heading_font_size | default: 32 }}px;{% endif %}{% if b.enable_custom_font_weight %} --b-w: {{ b.heading_font_weight | default: 400 }};{% endif %}"{% if b.heading_text == blank and b.section_text == blank %} hidden{% endif %} {{ block.shopify_attributes }}>
-          <h2 class="hss__title"{% if b.enable_custom_font_weight %} data-own-weight{% endif %} data-pch-rich="heading_text"{% if b.heading_text == blank %} hidden{% endif %}>{{ b.heading_text }}</h2>
+          {%- assign h_tag = s.heading_tag | default: 'h2' -%}<{{ h_tag }} class="hss__title"{% if b.enable_custom_font_weight %} data-own-weight{% endif %} data-pch-rich="heading_text"{% if b.heading_text == blank %} hidden{% endif %}>{{ b.heading_text }}</{{ h_tag }}>
           <div class="hss__text" data-pch-rich="section_text"{% if b.section_text == blank %} hidden{% endif %}>{{ b.section_text }}</div>
         </div>
       {%- endif -%}
     {%- endfor -%}
 
-    <div class="hss__stage" data-pch-stage>
+    {%- capture dot_icon -%}
+      {%- case s.dot_icon -%}
+        {%- when 'plus' -%}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" focusable="false"><path d="M8 3.5v9M3.5 8h9"/></svg>
+        {%- when 'dot' -%}<svg viewBox="0 0 16 16" fill="currentColor" focusable="false"><circle cx="8" cy="8" r="3"/></svg>
+        {%- else -%}<svg viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></svg>
+      {%- endcase -%}
+    {%- endcapture -%}
+    {%- if s.show_list -%}<div class="hss__split" data-list-pos="{{ s.list_position | default: 'right' }}">{%- endif -%}
+    <div class="hss__stage" data-pch-stage{% if s.dot_pulse %} data-pch-pulse{% endif %}>
       <div class="hss__media">
         {%- if s.background_image != blank -%}
           {{ s.background_image | image_url: width: 1920 | image_tag: loading: loading, decoding: 'async', alt: s.background_image.alt, class: 'hss__img hss__img--desktop', sizes: '100vw', widths: '750, 1100, 1500, 1920' }}
@@ -179,11 +209,11 @@
           {%- capture spot_json -%}{"desktop_h_position":{{ b.desktop_h_position | json }},"desktop_v_position":{{ b.desktop_v_position | json }},"mobile_h_position":{{ b.mobile_h_position | json }},"mobile_v_position":{{ b.mobile_v_position | json }}}{%- endcapture -%}
           <div class="pch-spot" data-pch-spot data-pch-block="{{ block.id }}" data-pch-type="product_item" {% if request.design_mode %}data-pch-settings="{{ spot_json | escape }}"{% endif %} style="--x-d: {{ b.desktop_h_position | default: 50 }}%; --y-d: {{ b.desktop_v_position | default: 50 }}%; --x-m: {{ b.mobile_h_position | default: 50 }}%; --y-m: {{ b.mobile_v_position | default: 50 }}%;"{% if hide_spot %} hidden{% endif %} {{ block.shopify_attributes }}>
             <button type="button" class="pch-dot" data-pch-dot aria-expanded="false" aria-controls="{{ pop_id }}">
-              <span class="pch-dot__core" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></svg></span>
-              <span class="visually-hidden">{{ product.title | default: 'Choose a product' | escape }}</span>
+              <span class="pch-dot__core" aria-hidden="true">{{ dot_icon }}</span>
+              <span class="visually-hidden">{% assign _mt_t1 = 'products.product.choose_product' | t %}{{ product.title | default: _mt_t1 | escape }}</span>
             </button>
-            <div class="pch-pop hss__pop" id="{{ pop_id }}" data-pch-pop role="group" aria-label="{{ product.title | default: 'Choose a product' | escape }}" hidden>
-              <button type="button" class="hss__close" data-pch-close aria-label="{{ 'accessibility.close' | t }}"><span aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" focusable="false"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span></button>
+            <div class="pch-pop hss__pop" id="{{ pop_id }}" data-pch-pop role="group" aria-label="{% assign _mt_t2 = 'products.product.choose_product' | t %}{{ product.title | default: _mt_t2 | escape }}" hidden>
+              <button type="button" class="hss__close" data-pch-close aria-label="{{ 'accessibility.close' | t | escape }}"><span aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" focusable="false"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span></button>
               <a class="hss__pop-media" href="{% if product != blank %}{{ product.url }}{% else %}{{ routes.all_products_collection_url }}{% endif %}" tabindex="-1" aria-hidden="true">
                 {%- if product.featured_image != blank -%}
                   {{ product.featured_image | image_url: width: 520 | image_tag: loading: 'lazy', decoding: 'async', alt: '', width: 260, height: 260 }}
@@ -214,13 +244,86 @@
               {%- endif -%}
             </div>
           </div>
+        {%- elsif block.type == 'text_item' -%}
+          {%- liquid
+            assign b = block.settings
+            assign pop_id = 'pch-pop-' | append: sid | append: '-' | append: block.id
+            assign tip_label = b.title | default: b.text | strip_html | truncate: 60 | escape
+          -%}
+          {%- capture spot_json -%}{"desktop_h_position":{{ b.desktop_h_position | json }},"desktop_v_position":{{ b.desktop_v_position | json }},"mobile_h_position":{{ b.mobile_h_position | json }},"mobile_v_position":{{ b.mobile_v_position | json }}}{%- endcapture -%}
+          <div class="pch-spot" data-pch-spot data-pch-block="{{ block.id }}" data-pch-type="text_item" {% if request.design_mode %}data-pch-settings="{{ spot_json | escape }}"{% endif %} style="--x-d: {{ b.desktop_h_position | default: 50 }}%; --y-d: {{ b.desktop_v_position | default: 50 }}%; --x-m: {{ b.mobile_h_position | default: 50 }}%; --y-m: {{ b.mobile_v_position | default: 50 }}%;"{% if b.title == blank and b.text == blank %}{% unless request.design_mode %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}>
+            <button type="button" class="pch-dot" data-pch-dot aria-expanded="false" aria-controls="{{ pop_id }}">
+              <span class="pch-dot__core" aria-hidden="true">{{ dot_icon }}</span>
+              <span class="visually-hidden">{{ tip_label }}</span>
+            </button>
+            <div class="pch-pop hss__pop hss__pop--text" id="{{ pop_id }}" data-pch-pop role="group" aria-label="{{ tip_label }}" hidden>
+              <button type="button" class="hss__close" data-pch-close aria-label="{{ 'accessibility.close' | t }}"><span aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" focusable="false"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span></button>
+              {%- if b.title != blank -%}<h3 class="hss__pop-title">{{ b.title | escape }}</h3>{%- endif -%}
+              {%- if b.text != blank -%}<div class="hss__pop-text">{{ b.text }}</div>{%- endif -%}
+              {%- if b.link_label != blank and b.link != blank -%}
+                <a href="{{ b.link }}" class="hss__btn" data-theme-button="primary" data-sl-button style="{{ btn_style | strip }}">{{ b.link_label | escape }}</a>
+              {%- endif -%}
+            </div>
+          </div>
         {%- endif -%}
       {%- endfor -%}
     </div>
+    {%- if s.show_list -%}
+      <div class="hss__list" data-hss-list>
+        {%- if s.list_heading != blank -%}<p class="hss__list-title">{{ s.list_heading | escape }}</p>{%- endif -%}
+        <ol class="hss__list-items">
+          {%- assign li_n = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'product_item' or block.type == 'text_item' -%}
+              {%- liquid
+                assign b = block.settings
+                assign lp = ''
+                if block.type == 'product_item'
+                  assign lp = b.product
+                  if lp != blank and lp.title == blank
+                    assign lp = all_products[b.product]
+                  endif
+                endif
+                assign li_title = ''
+                if block.type == 'product_item'
+                  assign li_title = lp.title
+                else
+                  assign li_title = b.title
+                endif
+                if li_title == blank and request.design_mode
+                  assign li_title = 'Choose a product'
+                endif
+              -%}
+              {%- if li_title != blank -%}
+                {%- assign li_n = li_n | plus: 1 -%}
+                <li class="hss__li" data-hss-for="{{ block.id }}" tabindex="0" role="button" aria-label="{{ li_title | escape }}">
+                  <span class="hss__li-num" aria-hidden="true">{{ li_n }}</span>
+                  {%- if lp != blank and lp.featured_image != blank -%}
+                    {{ lp.featured_image | image_url: width: 160 | image_tag: class: 'hss__li-img', loading: 'lazy', width: 56, height: 56, alt: '' }}
+                  {%- endif -%}
+                  <span class="hss__li-text">
+                    <span class="hss__li-name">{{ li_title | escape }}</span>
+                    {%- if lp != blank and lp.price != blank -%}<span class="hss__li-price">{{ lp.price | money }}</span>{%- endif -%}
+                  </span>
+                  {%- if lp != blank and lp.url != blank -%}
+                    <a class="hss__li-link" href="{{ lp.url }}" tabindex="-1" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+                    </a>
+                  {%- endif -%}
+                </li>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </ol>
+      </div>
+      </div>
+      <script src="{{ 'hotspotsection-run.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
+    {%- endif -%}
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Hotspot Image Product",
+  "name": "t:mt_sections.hotspotsection.name",
   "tag": "section",
   "class": "hotspot-image s-tt",
   "settings": [
@@ -297,8 +400,7 @@
       "type": "text",
       "id": "from_text",
       "label": "From label",
-      "default": "From:",
-      "info": "Before the lowest price when variants cost different amounts."
+      "default": "From:"
     },
     {
       "type": "select",
@@ -315,7 +417,6 @@
         }
       ],
       "default": "h2",
-      "info": "Legacy: the heading is always an h2, so the page keeps one h1.",
       "visible_if": "{{ false }}"
     },
     {
@@ -366,6 +467,66 @@
       "info": "Hover opens on a mouse; a tap or click always works."
     },
     {
+      "type": "select",
+      "id": "dot_icon",
+      "label": "Hotspot icon",
+      "default": "eye",
+      "options": [
+        {
+          "value": "eye",
+          "label": "Eye"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "dot",
+          "label": "Dot"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "dot_pulse",
+      "label": "Hotspot pulse",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Product list"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_list",
+      "label": "Show a product list beside the image",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "list_position",
+      "label": "List position",
+      "default": "right",
+      "options": [
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ],
+      "visible_if": "{{ section.settings.show_list }}"
+    },
+    {
+      "type": "text",
+      "id": "list_heading",
+      "label": "List heading",
+      "default": "In this picture",
+      "visible_if": "{{ section.settings.show_list }}"
+    },
+    {
       "type": "header",
       "content": "Appearance"
     },
@@ -373,8 +534,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme and Theme settings > Buttons."
+      "default": false
     },
     {
       "type": "color",
@@ -427,7 +587,6 @@
       "id": "inherit_fonts",
       "default": false,
       "label": "Use theme font sizes",
-      "info": "Legacy: sizes follow Theme settings > Typography.",
       "visible_if": "{{ false }}"
     },
     {
@@ -532,6 +691,46 @@
       "unit": "px",
       "label": "Bottom padding (mobile)",
       "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -638,8 +837,84 @@
         {
           "type": "product",
           "id": "product",
-          "label": "Product",
-          "info": "The card shows its picture, title, price and an add to cart button. A hotspot with no product is hidden on the live store."
+          "label": "Product"
+        },
+        {
+          "type": "header",
+          "content": "Desktop position"
+        },
+        {
+          "type": "range",
+          "id": "desktop_h_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Left to right (desktop)",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "desktop_v_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Top to bottom (desktop)",
+          "default": 50
+        },
+        {
+          "type": "header",
+          "content": "Mobile position"
+        },
+        {
+          "type": "range",
+          "id": "mobile_h_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Left to right (mobile)",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "mobile_v_position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "label": "Top to bottom (mobile)",
+          "default": 50
+        }
+      ]
+    },
+    {
+      "name": "Text hotspot",
+      "type": "text_item",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Made to last"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Point out a detail, a material or a feature worth knowing.</p>"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Button link"
         },
         {
           "type": "header",
@@ -694,8 +969,8 @@
   ],
   "presets": [
     {
-      "name": "Shop the Look – Quick Add",
-      "category": "03 · Products",
+      "name": "t:mt_sections.hotspotsection.presets.p1",
+      "category": "04 · Products",
       "settings": {},
       "blocks": [
         {

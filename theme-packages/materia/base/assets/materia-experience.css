@@ -231,7 +231,7 @@ form:is(.newsletter-form, .footer__newsletter, [data-storelib-form='subscribe'])
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
   animation: materia-form-spin .7s linear infinite;
 }
-@keyframes materia-form-spin { to { transform: rotate(360deg); } }
+@keyframes materia-form-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   .materia-form-pending::after,
   form:is(.newsletter-form, .footer__newsletter, [data-storelib-form='subscribe']) :is(.form__message, [role='status'], [role='alert']) { animation: none; }
@@ -308,9 +308,8 @@ localization-form .disclosure__list { max-width: min(94vw, 360px); }
   }
 }
 
-/* Shipping estimate (Storelib): country only; the province and postcode
-   fields fed the platform's rate service and are not used. */
-[data-address="root"] :is(.address_province_container, .form-group:has(#AddressZip)) { display: none !important; }
+/* Shipping estimate: country, then state/province (shown only for countries that
+   have them) and postal code, which Shopify's shipping rate service needs. */
 [data-address="root"] select[name="address[country]"] { width: 100%; min-height: var(--input-height, 48px); }
 /* Shipping estimate country picker: the select stays in the form, hidden,
    and this draws it like the theme's own country and language selector.

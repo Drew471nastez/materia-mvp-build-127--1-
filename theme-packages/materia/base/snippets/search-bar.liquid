@@ -1,0 +1,66 @@
+{%- doc -%}
+  Materia Themes. Theme settings > Search > How search opens: "Input bar in the header".
+  A search field that lives in the header. Typing shows the live predictive results
+  (the same results the Centered popup draws: sections/search-centered-results) in a
+  panel under the field; on phones the panel fills the screen below the field.
+  Enter submits to the search page, the arrow keys move through the results (the field
+  keeps focus), Esc or a click outside closes. Behaviour: assets/search-bar.js.
+
+  @param {string} [placement] - 'header' (default) or 'mobile-row' (the full-width bar under the header on phones)
+
+  @example
+  {% render 'search-bar' %}
+{%- enddoc -%}
+{%- liquid
+  assign sb_placement = placement | default: 'header'
+  assign sb_type = 'product'
+  if settings.search_result == 'all'
+    assign sb_type = 'product,article,page'
+  endif
+  assign sb_placeholder = settings.search_bar_placeholder
+  if sb_placeholder == blank
+    assign sb_placeholder = 'general.search.search' | t
+  endif
+  assign sb_scheme = settings.search_color_scheme.id | default: settings.search_color_scheme | default: 'default'
+  assign sb_id = 'SearchBar-' | append: sb_placement
+-%}
+<link rel="stylesheet" href="{{ 'search-centered.css' | asset_url }}" media="print" onload="this.media='all'">
+{{ 'search-bar.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'search-bar.js' | asset_url }}" defer="defer"></script>
+<search-bar
+  class="msb msb--{{ settings.search_bar_shape | default: 'pill' }} msb--{{ settings.search_bar_fill | default: 'filled' }} msb--{{ sb_placement }} header-color"
+  style="--msb-width: {{ settings.search_bar_width | default: 320 }}px;"
+  data-suggest-url="{{ routes.predictive_search_url }}"
+  data-section="search-centered-results"
+  data-search-all="{% if settings.search_result == 'all' %}true{% else %}false{% endif %}"
+  data-limit="6"
+>
+  <form class="msb__form" action="{{ routes.search_url }}" method="get" role="search">
+    <input type="hidden" name="type" value="{{ sb_type }}">
+    <input type="hidden" name="options[prefix]" value="last">
+    <svg class="msb__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><use href="#icon-search" /></svg>
+    <label class="visually-hidden" for="{{ sb_id }}">{{ 'general.search.search' | t }}</label>
+    <input
+      class="msb__input"
+      id="{{ sb_id }}"
+      type="search"
+      name="q"
+      placeholder="{{ sb_placeholder | escape }}"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      role="combobox"
+      aria-expanded="false"
+      aria-autocomplete="list"
+      aria-controls="{{ sb_id }}-results"
+    >
+    <span class="msb__spinner" aria-hidden="true"></span>
+    <button type="button" class="msb__clear" data-msb-clear hidden aria-label="{{ 'general.search.clear' | t }}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </form>
+  <div class="msb__panel color-{{ sb_scheme }}" data-msb-panel hidden>
+    <div class="search-centered msb__results" id="{{ sb_id }}-results" role="listbox" aria-label="{{ 'general.search.search' | t }}" data-msb-results></div>
+  </div>
+</search-bar>

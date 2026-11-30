@@ -14,7 +14,7 @@
 #shopify-section-{{ section.id }} [data-text-controls] :is(h2,h3){font-family:var(--heading-font)}
 {% if s.enable_custom_font or s.enable_custom_fonts %}{% assign section_heading_font = s.heading_font | default:s.custom_font_title %}{% if section_heading_font.family %}{{ section_heading_font | font_face:font_display:'swap' }}#shopify-section-{{ section.id }} [data-text-controls] :is(h2,h3){font-family:{{ section_heading_font.family }},{{ section_heading_font.fallback_families | default:'sans-serif' }}!important}{% endif %}{% if s.body_font.family %}#shopify-section-{{ section.id }} [data-text-controls]{font-family:{{ s.body_font.family }},{{ s.body_font.fallback_families | default:'sans-serif' }}!important}{% endif %}{% endif %}
 {% if kind == 'scroll-text-banner' %}
-{% if request.design_mode or page.in_editor %}#shopify-section-{{ section.id }} scroll-text-banner{height:auto!important}#shopify-section-{{ section.id }} .stw__viewport{position:relative!important;min-height:0!important;top:auto!important}{% endif %}
+{%- comment -%} The editor scrolls this banner like the storefront (scroll-text-reveal.js flattens it only while it is being edited). {%- endcomment -%}
 {% else %}
 {% for block in section.blocks %}{% assign b = block.settings %}
 {% if b.enable_custom_fonts and b.font.family %}{{ b.font | font_face:font_display:'swap' }}{% endif %}

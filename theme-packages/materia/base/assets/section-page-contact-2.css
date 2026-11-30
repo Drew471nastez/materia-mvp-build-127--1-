@@ -1,0 +1,4 @@
+/* page-contact: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-page-contact (the section wrapper class) inside :is(..., #sx-page-contact) to keep id-level specificity. */
+:is(.sx-page-contact, #sx-page-contact) .contact-subject__label { display: block; margin-bottom: 6px; font-size: 14px; color: var(--color-heading); }
+:is(.sx-page-contact, #sx-page-contact) .contact-subject__select { min-height: var(--input-height, 48px); padding-inline: 14px; border-radius: var(--input-border-radius, 6px); }

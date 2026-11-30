@@ -1,0 +1,28 @@
+/* before-and-after-slider: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-before-and-after-slider (the section wrapper class) inside :is(..., #sx-before-and-after-slider) to keep id-level specificity. */
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider):is(.sx-before-and-after-slider, #sx-before-and-after-slider) { margin-top: var(--bam-mt-m) !important; margin-bottom: var(--bam-mb-m) !important; }
+@media (min-width: 900px) {
+    :is(.sx-before-and-after-slider, #sx-before-and-after-slider):is(.sx-before-and-after-slider, #sx-before-and-after-slider) { margin-top: var(--bam-mt-d) !important; margin-bottom: var(--bam-mb-d) !important; }
+  }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas {
+    box-sizing: border-box;
+    width: 100%;
+    margin-inline: auto;
+    overflow: hidden;
+    background-color: var(--bas-bg) !important;
+    background-image: var(--bas-bg-image);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    padding: var(--bas-pad-y-m) var(--bas-pad-x-m);
+  }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas *, :is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas *::before, :is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas *::after { box-sizing: border-box; }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas [hidden] { display: none !important; }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas[data-width="container"] { max-width: calc(var(--page-width, 1300px) + 3rem); }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas[data-width="fluid_container"] { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas__grid { display: flex; flex-direction: column; gap: var(--bas-el-gap); }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas[data-shadow="low"] .bam-compare { box-shadow: 2px 2px 5px rgba(0, 0, 0, .3); }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas[data-shadow="medium"] .bam-compare { box-shadow: 4px 4px 10px rgba(0, 0, 0, .5); }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas[data-shadow="high"] .bam-compare { box-shadow: 6px 6px 15px rgba(0, 0, 0, .7); }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas [data-hover-anim="fade-in"]:hover { opacity: .8; }
+:is(.sx-before-and-after-slider, #sx-before-and-after-slider) .bas [data-hover-anim="shadow"]:hover { --btn-shadow: 0 4px 10px rgba(0, 0, 0, .3); }

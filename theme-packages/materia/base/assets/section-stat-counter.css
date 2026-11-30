@@ -1,0 +1,16 @@
+/* stat-counter: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-stat-counter (the section wrapper class) inside :is(..., #sx-stat-counter) to keep id-level specificity. */
+:is(.sx-stat-counter, #sx-stat-counter) [hidden] { display: none !important; }
+:is(.sx-stat-counter, #sx-stat-counter) .stat-counter-section {
+    background: var(--counter-section-bg, var(--color-background)); color: var(--counter-text, var(--color-text));
+    font-family: var(--counter-bfont, var(--body-font));
+  }
+:is(.sx-stat-counter, #sx-stat-counter) .full_width > .stat-counter__body { padding-inline: 16px; }
+:is(.sx-stat-counter, #sx-stat-counter) .fd-header.text-center { align-items: center; }
+:is(.sx-stat-counter, #sx-stat-counter) .fd-header.text-right { align-items: flex-end; }
+:is(.sx-stat-counter, #sx-stat-counter) .fd-header.text-left { align-items: flex-start; }
+:is(.sx-stat-counter, #sx-stat-counter) .fd-eyebrow { color: var(--b-color, var(--counter-text, var(--color-text))); font-size: var(--b-size, inherit); }
+:is(.sx-stat-counter, #sx-stat-counter) .fd-heading {
+    font-family: var(--b-font, var(--counter-hfont, var(--heading-font))); font-weight: var(--b-weight, var(--heading-weight, 700));
+    color: var(--b-color, var(--counter-text, var(--color-heading))); font-size: var(--b-size-m, calc(var(--heading-font-scale, 1) * var(--h2-size, 3.6rem)));
+  }

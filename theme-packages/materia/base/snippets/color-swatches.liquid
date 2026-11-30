@@ -8,7 +8,7 @@
   @param {product} product - The product to render
   @param {section} [section] - The section being rendered
   @param {string} type - Type
-  @param {boolean} [update_url] - Update URL; no current caller passes it
+  @param {boolean} [update_url] - Update URL; false never writes ?variant= (the product's own page writes it by default)
 
   @example
   {% render 'color-swatches', product: product, type: 'group', block: block, section: section %}
@@ -18,6 +18,21 @@
 {%- endcomment -%}
 {% liquid
   assign theme_st = settings
+  comment
+    Only the product's own page writes ?variant= to the address; featured
+    products and other pages leave it alone.
+  endcomment
+  assign cs_no_url = false
+  assign cs_own_path = '/products/' | append: product.handle
+  if update_url == false
+    assign cs_no_url = true
+  elsif request.page_type != 'product'
+    assign cs_no_url = true
+  else
+    unless request.path contains cs_own_path
+      assign cs_no_url = true
+    endunless
+  endif
   assign color_swatch_trigger = theme_st.color_swatch_trigger
   assign swatch_item_type = theme_st.swatch_item_type
   assign use_option_swatches = theme_st.enable_color_swatches
@@ -155,7 +170,7 @@
           data-product-handle="{{ product.handle }}"
           data-section="{{ section.id }}"
           data-url="{{ product.url }}"
-          {% if update_url == false %}
+          {% if cs_no_url %}
             data-update-url="false"
           {% endif %}
         >
@@ -164,7 +179,7 @@
           class="block"
           data-section="{{ section.id }}"
           data-url="{{ product.url }}"
-          {% if update_url == false %}
+          {% if cs_no_url %}
             data-update-url="false"
           {% endif %}
         >
@@ -175,7 +190,7 @@
         class="block"
         data-section="{{ section.id }}"
         data-url="{{ product.url }}"
-        {% if update_url == false %}
+        {% if cs_no_url %}
           data-update-url="false"
         {% endif %}
       >
@@ -299,7 +314,7 @@
     <variant-radios-single
       data-section="{{ section.id }}"
       data-url="{{ product.url }}"
-      {% if update_url == false %}
+      {% if cs_no_url %}
         data-update-url="false"
       {% endif %}
     >
@@ -352,7 +367,7 @@
     <variant-radios-sticky
       data-section="{{ section.id }}"
       data-url="{{ product.url }}"
-      {% if update_url == false %}
+      {% if cs_no_url %}
         data-update-url="false"
       {% endif %}
     >
@@ -361,7 +376,7 @@
       data-product-handle="{{ product.handle }}"
       data-section="{{ section.id }}"
       data-url="{{ product.url }}"
-      {% if update_url == false %}
+      {% if cs_no_url %}
         data-update-url="false"
       {% endif %}
     >
@@ -400,8 +415,8 @@
         data-variant-id="{{ variant.id }}"
         data-name="{{ color_option }}"
         data-color-value="{{ color_value }}"
-        data-value="{{ variant.title }}"
-        value="{{ variant.title }}"
+        data-value="{{ variant.title | escape }}"
+        value="{{ variant.title | escape }}"
         {% if variant.id == product.selected_or_first_available_variant.id %}
           selected="true"
         {% endif %}
@@ -444,7 +459,7 @@
     <variant-radios-bundle
       data-section="{{ section.id | append: product.id }}"
       data-url="{{ product.url }}"
-      {% if update_url == false %}
+      {% if cs_no_url %}
         data-update-url="false"
       {% endif %}
     >

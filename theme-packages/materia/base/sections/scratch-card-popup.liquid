@@ -1,0 +1,755 @@
+{%- comment -%}
+  Materia Themes. Scratch card popup (overlay group). The shopper scratches a textured card
+  (finger or mouse) to reveal a prize; past the reveal threshold the card clears itself and the
+  popup asks for an email (or shows the code at once, see "Show the code"). The email goes to
+  Shopify's customer form with the newsletter tag; after it is sent the page reloads with the
+  popup open on the code, a copy button and "Apply and shop" (/discount/CODE?redirect=...).
+  Looks: the colour scheme (on the card only: the wrapper must stay see-through so the page
+  shows under the shade), theme fonts, heading scale, buttons, fields and corner radius; the
+  section's "Enable custom styling" / "Enable custom fonts" options override them. On phones it
+  is a sheet from the bottom with a drag handle (drag down to close).
+  Opening, closing, triggers, how often, focus and page scroll are the shared popup manager's
+  (assets/materia-popups.js); this file draws the card and runs the scratch layer
+  (assets/scratch-card-popup.js). Shown in the editor when the section is selected.
+{%- endcomment -%}
+{%- liquid
+  assign fb_copied = 'popup.copied' | t
+  assign fb_reveal = 'popup.reveal' | t
+-%}
+{%- liquid
+  assign st = section.settings
+  assign sid = section.id
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign show_here = false
+  case st.show_on
+    when 'home'
+      if request.page_type == 'index'
+        assign show_here = true
+      endif
+    when 'products'
+      if request.page_type == 'product'
+        assign show_here = true
+      endif
+    when 'collections'
+      if request.page_type == 'collection' or request.page_type == 'list-collections'
+        assign show_here = true
+      endif
+    else
+      assign show_here = true
+  endcase
+  if request.design_mode
+    assign show_here = true
+  endif
+  if request.page_type == 'password' or request.page_type == 'gift_card'
+    assign show_here = false
+  endif
+  assign code = st.discount_code | strip
+  assign apply_to = st.apply_redirect | default: routes.all_products_collection_url
+  assign form_id = 'ScratchForm-' | append: sid
+  assign scratch_color = st.scratch_color | default: '#cfcfcf'
+  assign custom = st.enable_custom_style
+  assign fonts = st.enable_custom_fonts
+  assign hf = ''
+  assign bf = ''
+  if fonts and st.heading_font.family != blank
+    assign hf = st.heading_font.family | append: ', ' | append: st.heading_font.fallback_families
+  endif
+  if fonts and st.body_font.family != blank
+    assign bf = st.body_font.family | append: ', ' | append: st.body_font.fallback_families
+  endif
+-%}
+{%- if show_here -%}
+{{ 'scratch-card-popup.css' | asset_url | stylesheet_tag }}
+{%- if fonts -%}<style>{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
+<script src="{{ 'materia-popups.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'scratch-card-popup.js' | asset_url }}" defer="defer"></script>
+{%- capture sc_config -%}
+  {"design": {{ request.design_mode | json }}, "preview": {{ st.editor_preview | json }},
+   "trigger": {"mode": {{ st.open_mode | default: 'delay' | json }}, "delay": {{ st.delay_s | default: 5 | json }}, "scroll": {{ st.scroll_pct | default: 40 | json }}, "exit": {{ st.exit_backup | json }}},
+   "frequency": {"mode": {{ st.frequency | default: 'after_days' | json }}, "days": {{ st.frequency_days | default: 7 | json }}},
+   "scratch": {"brush": {{ st.brush_size | default: 26 | json }}, "threshold": {{ st.reveal_threshold | default: 50 | json }}, "color": {{ scratch_color | json }}, "texture": {{ st.scratch_texture | default: 'lines' | json }}, "label": {{ st.scratch_label | json }}},
+   "codeTiming": {{ st.code_timing | default: 'after_email' | json }},
+   "copied": {{ st.copied_label | default: fb_copied | json }}}
+{%- endcapture -%}
+<div
+  class="scp scp--{{ st.mobile_layout | default: 'center' }}"
+  data-popup-root="{{ sid }}"
+  data-scp
+  {% if custom %}data-custom{% endif %}
+  {% if fonts %}data-own-font{% endif %}
+  data-popup-config="{{ sc_config | strip_newlines | escape }}"
+  style="--scp-w: {{ st.popup_width | default: 520 }}px; --scp-shade: {{ st.overlay_opacity | default: 50 | times: 0.01 }}; --scp-shade-color: {{ st.overlay_color | default: '#000000' }};{% if custom %} --scp-radius: {{ st.popup_radius | default: 0 }}px; --scp-bg: {{ st.card_bg }}; --scp-text: {{ st.text_color }}; --scp-heading: {{ st.heading_color }}; --scp-prize-bg: {{ st.prize_bg }}; --scp-h-d: {{ st.heading_size_d }}px; --scp-h-m: {{ st.heading_size_m }}px; --scp-t-d: {{ st.text_size_d }}px; --scp-t-m: {{ st.text_size_m }}px; --scp-p-d: {{ st.prize_size_d }}px; --scp-p-m: {{ st.prize_size_m }}px;{% endif %}{% if hf != '' %} --scp-heading-font: {{ hf }}; --scp-heading-weight: {{ st.heading_font.weight }}; --scp-heading-style: {{ st.heading_font.style }};{% endif %}{% if bf != '' %} --scp-body-font: {{ bf }}; --scp-body-weight: {{ st.body_font.weight }};{% endif %}"
+  aria-hidden="true"
+  hidden
+>
+  <div class="scp__shade" data-scp-shade aria-hidden="true"></div>
+  <div class="scp__card color-{{ color_scheme }}" data-scp-card role="dialog" aria-modal="true" aria-labelledby="ScpTitle-{{ sid }}" tabindex="-1" {{ section.shopify_attributes }}>
+    <div class="scp__handle" data-scp-handle aria-hidden="true"><span></span></div>
+    <button type="button" class="scp__close" data-popup-close aria-label="{{ 'accessibility.close_popup' | t }}">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    {%- if st.image != blank -%}
+      <div class="scp__media">
+        {%- assign scp_img_alt = st.image.alt | escape -%}{{ st.image | image_url: width: 1040 | image_tag: loading: 'lazy', widths: '520, 780, 1040', sizes: '(min-width: 750px) 520px, 100vw', alt: scp_img_alt }}
+      </div>
+    {%- endif -%}
+    <div class="scp__body"{% if custom %} style="{% if st.button_bg != blank %} --btn-primary-bg-color: {{ st.button_bg }}; --btn-primary-bg-graident-color: {{ st.button_bg }}; --btn-primary-border-color: {{ st.button_bg }};{% endif %}{% if st.button_text != blank %} --btn-primary-color: {{ st.button_text }};{% endif %}{% if st.button_bg_hover != blank %} --btn-primary-hover-bg-color: {{ st.button_bg_hover }}; --btn-primary-hover-bg-color-graident: {{ st.button_bg_hover }}; --btn-primary-hover-border-color: {{ st.button_bg_hover }};{% endif %}{% if st.button_text_hover != blank %} --btn-primary-hover-color: {{ st.button_text_hover }};{% endif %}"{% endif %}>
+      {%- if st.eyebrow != blank -%}<p class="scp__eyebrow">{{ st.eyebrow | escape }}</p>{%- endif -%}
+      <h2 class="scp__title h2" id="ScpTitle-{{ sid }}">
+        <span data-scp-before>{{ st.heading_before | escape }}</span>
+        <span data-scp-after hidden>{{ st.heading_after | escape }}</span>
+      </h2>
+      <p class="scp__sub">
+        <span data-scp-before>{{ st.text_before | escape }}</span>
+        <span data-scp-after hidden>{% if st.code_timing == 'after_scratch' and code != blank %}{{ st.text_after_code | escape }}{% else %}{{ st.text_after | escape }}{% endif %}</span>
+        <span data-scp-done hidden>{{ st.text_success | escape }}</span>
+      </p>
+
+      <div class="scp__card-area" data-scp-area>
+        <div class="scp__prize" aria-live="polite">
+          {%- if st.prize_label != blank -%}<span class="scp__prize-label">{{ st.prize_label | escape }}</span>{%- endif -%}
+          <span class="scp__prize-text heading">{{ st.prize_text | escape }}</span>
+        </div>
+        <canvas class="scp__canvas" data-scp-canvas aria-hidden="true"></canvas>
+      </div>
+      <p class="scp__hint" data-scp-before>
+        {{ st.hint | escape }}
+        <button type="button" class="scp__reveal" data-scp-reveal>{{ st.reveal_label | default: fb_reveal | escape }}</button>
+      </p>
+
+      <div class="scp__step" data-scp-after hidden>
+        {%- if st.code_timing != 'after_scratch' -%}
+          {%- form 'customer', id: form_id, class: 'scp__form', data-scp-form: '' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter,scratch-card">
+            <input type="hidden" name="contact[accepts_marketing]" value="true">
+            {%- if form.errors -%}
+              <p class="scp__error" role="alert" data-mt-form-errors="{{ form.errors.messages | json | escape }}">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+            {%- elsif form.posted_successfully? -%}
+              <span hidden data-mt-form-posted></span>
+            {%- endif -%}
+            <label class="visually-hidden" for="ScpEmail-{{ sid }}">{{ 'newsletter.label' | t }}</label>
+            <input class="scp__input" id="ScpEmail-{{ sid }}" type="email" name="contact[email]" required autocomplete="email" placeholder="{{ st.email_placeholder | escape }}">
+            <button type="submit" class="btn btn-primary scp__submit" data-theme-button="primary">{{ st.button_label | escape }}</button>
+          {%- endform -%}
+          {%- if st.consent != blank -%}<div class="scp__consent rte">{{ st.consent }}</div>{%- endif -%}
+        {%- endif -%}
+      </div>
+
+      <div class="scp__step scp__codebox" data-scp-code hidden>
+        {%- if code != blank -%}
+          <button type="button" class="scp__code" data-scp-copy data-code="{{ code | escape }}" aria-label="{{ st.copy_label | escape }}: {{ code | escape }}">
+            <span data-scp-code-text>{{ code | escape }}</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+          </button>
+          {%- if st.show_apply -%}
+            <a class="btn btn-primary scp__apply" data-theme-button="primary" href="{{ routes.root_url | append: '/' | replace: '//', '/' }}discount/{{ code | url_encode }}?redirect={{ apply_to }}">{{ st.apply_label | escape }}</a>
+          {%- endif -%}
+        {%- elsif request.design_mode -%}
+          <p class="scp__note">Add a discount code in the section settings (create it first in Shopify admin › Discounts).</p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:mt_sections.scratch-card-popup.name",
+  "tag": "section",
+  "class": "scp-section has-overlay",
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Create the discount in Shopify admin > Discounts. Link to #scratch to open it."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Welcome gift"
+    },
+    {
+      "type": "text",
+      "id": "heading_before",
+      "label": "Heading before scratching",
+      "default": "Scratch to reveal your prize"
+    },
+    {
+      "type": "text",
+      "id": "text_before",
+      "label": "Text before scratching",
+      "default": "Scratch the card to see what you've won."
+    },
+    {
+      "type": "text",
+      "id": "hint",
+      "label": "Hint under the card",
+      "default": "Use your finger or mouse"
+    },
+    {
+      "type": "text",
+      "id": "reveal_label",
+      "label": "Reveal without scratching (keyboard and screen readers)",
+      "default": "Reveal"
+    },
+    {
+      "type": "text",
+      "id": "heading_after",
+      "label": "Heading after scratching",
+      "default": "You won 20% off!"
+    },
+    {
+      "type": "text",
+      "id": "text_after",
+      "label": "Text after scratching",
+      "default": "Enter your email to get the code."
+    },
+    {
+      "type": "text",
+      "id": "text_after_code",
+      "label": "Text after scratching (code shown at once)",
+      "default": "Use this code at checkout.",
+      "visible_if": "{{ section.settings.code_timing == 'after_scratch' }}"
+    },
+    {
+      "type": "text",
+      "id": "text_success",
+      "label": "Text after the email is sent",
+      "default": "Here's your code. It's yours to use at checkout."
+    },
+    {
+      "type": "header",
+      "content": "Prize"
+    },
+    {
+      "type": "text",
+      "id": "prize_label",
+      "label": "Prize label",
+      "default": "You won"
+    },
+    {
+      "type": "text",
+      "id": "prize_text",
+      "label": "Prize",
+      "default": "20% off"
+    },
+    {
+      "type": "text",
+      "id": "discount_code",
+      "label": "Discount code",
+      "default": "WELCOME20"
+    },
+    {
+      "type": "select",
+      "id": "code_timing",
+      "label": "Show the code",
+      "default": "after_email",
+      "options": [
+        {
+          "value": "after_email",
+          "label": "In the popup, after the email is sent"
+        },
+        {
+          "value": "after_scratch",
+          "label": "In the popup, right after scratching (no email)"
+        }
+      ],
+      "info": "Shopify can email it via Marketing > Automations."
+    },
+    {
+      "type": "text",
+      "id": "copy_label",
+      "label": "Copy button text (screen readers)",
+      "default": "Copy code"
+    },
+    {
+      "type": "text",
+      "id": "copied_label",
+      "label": "Copied message",
+      "default": "Copied"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_apply",
+      "label": "Show \"Apply and shop\"",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "apply_label",
+      "label": "Apply button text",
+      "default": "Apply and shop",
+      "visible_if": "{{ section.settings.show_apply }}"
+    },
+    {
+      "type": "url",
+      "id": "apply_redirect",
+      "label": "Apply sends shoppers to",
+      "info": "Empty: all products.",
+      "visible_if": "{{ section.settings.show_apply }}"
+    },
+    {
+      "type": "header",
+      "content": "Email form"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email placeholder",
+      "default": "Your email address",
+      "visible_if": "{{ section.settings.code_timing == 'after_email' }}"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button text",
+      "default": "Get my code",
+      "visible_if": "{{ section.settings.code_timing == 'after_email' }}"
+    },
+    {
+      "type": "richtext",
+      "id": "consent",
+      "label": "Consent note",
+      "default": "<p>By signing up you agree to receive marketing emails. Unsubscribe anytime.</p>",
+      "visible_if": "{{ section.settings.code_timing == 'after_email' }}"
+    },
+    {
+      "type": "header",
+      "content": "Scratch card"
+    },
+    {
+      "type": "text",
+      "id": "scratch_label",
+      "label": "Text on the card",
+      "default": "Scratch here"
+    },
+    {
+      "type": "color",
+      "id": "scratch_color",
+      "label": "Card colour",
+      "default": "#cfcfcf"
+    },
+    {
+      "type": "select",
+      "id": "scratch_texture",
+      "label": "Texture",
+      "default": "lines",
+      "options": [
+        {
+          "value": "lines",
+          "label": "Fine lines"
+        },
+        {
+          "value": "dots",
+          "label": "Speckles"
+        },
+        {
+          "value": "foil",
+          "label": "Foil shine"
+        },
+        {
+          "value": "plain",
+          "label": "Plain"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "brush_size",
+      "label": "Brush size",
+      "min": 12,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "reveal_threshold",
+      "label": "Reveal after scratching",
+      "min": 20,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Trigger"
+    },
+    {
+      "type": "select",
+      "id": "open_mode",
+      "label": "Open",
+      "default": "delay",
+      "options": [
+        {
+          "value": "immediate",
+          "label": "As the page opens"
+        },
+        {
+          "value": "delay",
+          "label": "After a delay"
+        },
+        {
+          "value": "scroll",
+          "label": "After scrolling"
+        },
+        {
+          "value": "exit",
+          "label": "When leaving the page (desktop)"
+        },
+        {
+          "value": "manual",
+          "label": "Only from a #scratch link"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "delay_s",
+      "label": "Delay",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "visible_if": "{{ section.settings.open_mode == 'delay' }}"
+    },
+    {
+      "type": "range",
+      "id": "scroll_pct",
+      "label": "Scrolled",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 40,
+      "visible_if": "{{ section.settings.open_mode == 'scroll' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "exit_backup",
+      "label": "Also open when leaving the page (desktop)",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Behaviour"
+    },
+    {
+      "type": "select",
+      "id": "frequency",
+      "label": "Show it",
+      "default": "after_days",
+      "options": [
+        {
+          "value": "always",
+          "label": "Every visit"
+        },
+        {
+          "value": "session",
+          "label": "Once per session"
+        },
+        {
+          "value": "after_days",
+          "label": "Again after some days"
+        },
+        {
+          "value": "once",
+          "label": "Only once"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "frequency_days",
+      "label": "Days",
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "unit": "d",
+      "default": 7,
+      "visible_if": "{{ section.settings.frequency == 'after_days' }}"
+    },
+    {
+      "type": "select",
+      "id": "show_on",
+      "label": "Show on",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "All pages"
+        },
+        {
+          "value": "home",
+          "label": "Home page"
+        },
+        {
+          "value": "products",
+          "label": "Product pages"
+        },
+        {
+          "value": "collections",
+          "label": "Collection pages"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "editor_preview",
+      "label": "Keep open in the theme editor",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image on top"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "popup_width",
+      "label": "Width",
+      "min": 400,
+      "max": 720,
+      "step": 10,
+      "unit": "px",
+      "default": 520
+    },
+    {
+      "type": "header",
+      "content": "Phones"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "default": "center",
+      "options": [
+        {
+          "value": "center",
+          "label": "Popup"
+        },
+        {
+          "value": "sheet",
+          "label": "Bottom sheet"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Background",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#111111",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#555555",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "prize_bg",
+      "label": "Prize background",
+      "default": "#f4f4f2",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_text",
+      "label": "Button text",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_hover",
+      "label": "Button background on hover",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_text_hover",
+      "label": "Button text on hover",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "popup_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_d",
+      "label": "Heading size (desktop)",
+      "min": 20,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "default": 40,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_m",
+      "label": "Heading size (mobile)",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 30,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "text_size_d",
+      "label": "Text size (desktop)",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "text_size_m",
+      "label": "Text size (mobile)",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "prize_size_d",
+      "label": "Prize size (desktop)",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 52,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "prize_size_m",
+      "label": "Prize size (mobile)",
+      "min": 20,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 40,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Page dimming colour",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Page dimming",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.scratch-card-popup.presets.p1",
+      "category": "19 · Popups & notifications"
+    }
+  ]
+}
+{% endschema %}

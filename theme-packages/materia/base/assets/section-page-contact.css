@@ -1,0 +1,21 @@
+/* page-contact: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-page-contact (the section wrapper class) inside :is(..., #sx-page-contact) to keep id-level specificity. */
+:is(.sx-page-contact, #sx-page-contact) .contact-privacy__input {
+    width: 1.8rem; height: 1.8rem; flex: none; margin: 0;
+    accent-color: var(--btn-primary-bg-color, var(--color-primary));
+  }
+:is(.sx-page-contact, #sx-page-contact) .contact-privacy__label { padding-block: 10px; margin-block: -10px; }
+:is(.sx-page-contact, #sx-page-contact) .form_action:has(.contact-privacy__input:not(:checked)) button[type="submit"] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+:is(.sx-page-contact, #sx-page-contact) .form_action button[type="submit"] {
+    transition: opacity var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
+  }
+:is(.sx-page-contact, #sx-page-contact) .section__header-heading { color: var(--ap-h-c, var(--color-heading)); }
+:is(.sx-page-contact, #sx-page-contact) .contact-container :is(.section__header-des, .contact-privacy__label, .support_customer) { color: var(--ap-t-c, inherit); }
+:is(.sx-page-contact, #sx-page-contact) .contact-form__label { display: block; margin-bottom: 6px; }
+:is(.sx-page-contact, #sx-page-contact) .contact-form__msg { margin: 0 0 20px; }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-page-contact, #sx-page-contact) .form_action button[type="submit"] { transition: none; }
+  }

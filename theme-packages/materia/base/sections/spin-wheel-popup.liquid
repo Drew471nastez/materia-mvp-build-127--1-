@@ -1,3 +1,9 @@
+{%- liquid
+  assign fb_copied = 'popup.copied' | t
+  assign fb_email = 'newsletter.label' | t
+  assign fb_no_win = 'popup.no_win' | t
+  assign fb_spinning = 'popup.spinning' | t
+-%}
 {%- if request.design_mode -%}<script src="{{ 'live-page-popups.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'live-page-popups-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'theme-type' %}
 {%- comment -%}
@@ -51,216 +57,8 @@
     assign c_hub = st.hub_color
   endif
 -%}
-<style>
-  #shopify-section-{{ sid }} { position: static; }
-  .sw-{{ sid }} { font-family: var(--body-font, inherit); }
-  .sw-{{ sid }} *, .sw-{{ sid }} *::before, .sw-{{ sid }} *::after { box-sizing: border-box; }
-  .sw-{{ sid }} .sw-text-{{ sid }} [hidden] { display: none !important; }
+{{ 'section-spin-wheel-popup.css' | asset_url | stylesheet_tag }}
 
-  .sw-overlay-{{ sid }} {
-    position: fixed; inset: 0;
-    background: var(--sw-overlay, #000000);
-    opacity: 0; pointer-events: none; visibility: hidden;
-    transition: opacity .3s ease, visibility 0s linear .3s;
-    z-index: 2147483646;
-  }
-  .sw-{{ sid }}.sw-open .sw-overlay-{{ sid }} {
-    opacity: var(--sw-overlay-o, .6);
-    pointer-events: auto; visibility: visible; transition-delay: 0s;
-  }
-  .sw-card-{{ sid }} {
-    position: fixed; left: 50%; top: 50%;
-    transform: translate(-50%, -50%) scale(.96);
-    opacity: 0; pointer-events: none; visibility: hidden;
-    transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s ease, visibility 0s linear .35s;
-    z-index: 2147483647;
-    width: min(calc(100vw - var(--sw-gutter, 32px)), var(--sw-w, 920px));
-    max-height: calc(var(--sl-vh, 1vh) * 100 - 24px);
-    overflow: hidden auto; overscroll-behavior: contain;
-    background: var(--sw-bg, var(--color-background));
-    color: var(--sw-text, var(--color-text));
-    border-radius: var(--sw-radius, 16px);
-    box-shadow: 0 12px 40px rgba(0,0,0,.18);
-  }
-  .sw-{{ sid }}.sw-open .sw-card-{{ sid }} {
-    opacity: 1; pointer-events: auto; visibility: visible; transition-delay: 0s;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  @media (min-width: 750px) {
-    .sw-card-{{ sid }} { width: min(92vw, var(--sw-w, 920px)); }
-  }
-
-  .sw-grid-{{ sid }} { display: grid; grid-template-columns: .95fr 1.05fr; align-items: stretch; gap: 0; }
-  .sw-{{ sid }}[data-sw-side="wheel-right"] .sw-grid-{{ sid }} { grid-template-columns: 1.05fr .95fr; }
-  .sw-{{ sid }}[data-sw-side="wheel-right"] .sw-text-{{ sid }} { order: 1; }
-  .sw-{{ sid }}[data-sw-side="wheel-right"] .sw-wheel-col-{{ sid }} { order: 2; }
-  @media (max-width: 749px) {
-    .sw-{{ sid }}[data-sw-side] .sw-grid-{{ sid }} { grid-template-columns: 1fr; grid-template-rows: auto auto; }
-    .sw-{{ sid }}[data-sw-side] .sw-grid-{{ sid }} .sw-wheel-col-{{ sid }} { order: 1; }
-    .sw-{{ sid }}[data-sw-side] .sw-grid-{{ sid }} .sw-text-{{ sid }} { order: 2; }
-  }
-
-  .sw-text-{{ sid }} {
-    padding: 28px 28px;
-    display: flex; flex-direction: column;
-    justify-content: center;
-    text-align: start;
-    min-height: 0;
-  }
-  .sw-{{ sid }}[data-sw-align="center"] .sw-text-{{ sid }} { text-align: center; align-items: center; }
-  @media (max-width: 749px) {
-    .sw-text-{{ sid }} { padding: 20px 22px; }
-  }
-
-  .sw-heading-{{ sid }} { font-family: var(--heading-font, inherit); font-weight: var(--heading-weight, 800); font-size: 28px; line-height: 1.1; margin: 0 0 10px; }
-  .sw-description-{{ sid }} { font-size: 15px; line-height: 1.45; margin: 0 0 16px; }
-  @media (max-width: 749px) {
-    .sw-heading-{{ sid }} { font-size: 22px; }
-    .sw-description-{{ sid }} { font-size: 14px; }
-  }
-
-  .sw-close-{{ sid }} {
-    position: absolute; top: 12px; right: 12px;
-    width: 44px; height: 44px; padding: 0;
-    border: none; border-radius: 50%;
-    background: color-mix(in srgb, var(--color-background) 95%, transparent);
-    color: var(--sw-close, var(--color-heading));
-    font-size: 20px; line-height: 1;
-    cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,.1);
-    transition: transform var(--btn-anim-duration, .25s) var(--btn-anim-ease, ease), background-color var(--btn-anim-duration, .25s) var(--btn-anim-ease, ease);
-    z-index: 2;
-  }
-  .sw-close-{{ sid }}:hover { background: var(--color-background); }
-  .sw-close-{{ sid }} svg { width: 18px; height: 18px; }
-  .sw-close-{{ sid }}:focus-visible, .sw-win-code-{{ sid }}:focus-visible, .sw-dismiss-{{ sid }}:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-
-  .sw-wheel-col-{{ sid }} {
-    background: var(--sw-panel, color-mix(in srgb, var(--color-primary) 6%, var(--color-background)));
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px;
-    overflow: hidden;
-  }
-  .sw-wheel-{{ sid }} { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; }
-  @media (max-width: 749px) {
-    .sw-wheel-col-{{ sid }} { padding: 20px 16px 8px; }
-    .sw-wheel-{{ sid }} { max-width: min(240px, 64vw); }
-  }
-  .sw-wheel-svg-{{ sid }} {
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    position: relative;
-    transform: rotate(0deg);
-    transition: transform var(--sw-spin-dur, 5s) cubic-bezier(.12,.6,.12,1);
-    will-change: transform;
-    display: block;
-    overflow: hidden;
-    border: 6px solid var(--sw-hub, var(--color-background));
-    box-shadow: 0 6px 24px rgba(0,0,0,.18);
-  }
-  .sw-wheel-svg-{{ sid }}.sw-wheel-empty { background: #eee; display: flex; align-items: center; justify-content: center; }
-  .sw-wheel-svg-{{ sid }}.sw-wheel-empty span { color: #999; font-size: 12px; }
-  .sw-wheel-labels-{{ sid }} { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .sw-wheel-labels-{{ sid }} text { font-weight: 800; letter-spacing: .04em; font-family: var(--body-font, inherit); }
-  .sw-wheel-pointer-{{ sid }} {
-    position: absolute;
-    top: -4px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0; height: 0;
-    border-left: 14px solid transparent;
-    border-right: 14px solid transparent;
-    border-top: 22px solid var(--sw-pointer, var(--color-heading));
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,.25));
-    z-index: 3;
-  }
-  .sw-wheel-hub-{{ sid }} {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 24%; height: 24%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95) 0%, var(--sw-hub, var(--color-background)) 65%);
-    box-shadow: 0 4px 12px rgba(0,0,0,.18), inset 0 0 0 6px var(--sw-pointer, var(--color-heading)), inset 0 0 0 8px rgba(255,255,255,.85);
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--body-font, inherit);
-  }
-  .sw-wheel-hub-{{ sid }}::after {
-    content: var(--sw-hub-text, "%");
-    color: var(--sw-pointer, var(--color-heading));
-    font-weight: 900;
-    font-size: clamp(14px, 4.4vw, 30px);
-    line-height: 1;
-    letter-spacing: -.02em;
-  }
-  @keyframes sw-hub-pop-{{ sid }} {
-    0%   { transform: translate(-50%, -50%) scale(.6); opacity: 0; }
-    60%  { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
-    100% { transform: translate(-50%, -50%) scale(1); }
-  }
-  .sw-{{ sid }}.sw-open .sw-wheel-hub-{{ sid }} { animation: sw-hub-pop-{{ sid }} .55s cubic-bezier(.4,0,.2,1) both; }
-  @media (prefers-reduced-motion: reduce) {
-    .sw-{{ sid }}.sw-open .sw-wheel-hub-{{ sid }} { animation: none; }
-  }
-
-  .sw-form-{{ sid }} { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
-  .sw-{{ sid }}[data-sw-align="center"] .sw-form-{{ sid }} { margin-inline: auto; }
-  .sw-form-{{ sid }} > form { display: flex; flex-direction: column; gap: 12px; }
-  .sw-error-{{ sid }} { margin: 0; font-size: 14px; line-height: 1.45; color: color-mix(in srgb, #d92d20 72%, var(--color-text)); }
-  .sw-error-{{ sid }}[hidden] { display: none; }
-  .sw-form-{{ sid }} input[type="email"] {
-    width: 100%; min-height: var(--input-height, 46px); padding: var(--input-padding, 12px 14px);
-    border-radius: var(--input-border-radius, 8px); border: max(1px, var(--inputs-border-width, 1px)) solid var(--color-border, #cccccc);
-    font-family: var(--body-font, inherit); font-size: var(--input-font-size, 15px); background: var(--input-bg, var(--color-background)); color: var(--input-color, var(--color-text));
-    outline: none;
-  }
-  .sw-form-{{ sid }} input[type="email"]::placeholder { color: var(--input-placeholder-color, color-mix(in srgb, var(--color-text) 55%, transparent)); opacity: 1; }
-  .sw-form-{{ sid }} input[type="email"]:focus { border-color: color-mix(in srgb, var(--color-text) 40%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-text) 8%, transparent); }
-  .sw-spin-btn-{{ sid }} { width: 100%; }
-
-  .sw-pre-{{ sid }} { display: block; }
-  .sw-{{ sid }}.sw-spun .sw-pre-{{ sid }} { display: none; }
-  .sw-post-{{ sid }} { display: none; }
-  .sw-{{ sid }}.sw-spun .sw-post-{{ sid }} { display: block; }
-  .sw-respin-btn-{{ sid }} { display: none; margin-top: 14px; }
-  .sw-{{ sid }}.sw-can-respin .sw-respin-btn-{{ sid }} { display: inline-flex; }
-
-  .sw-win-label-{{ sid }} { font-size: 14px; font-weight: 600; opacity: .85; margin: 0 0 6px; letter-spacing: .04em; text-transform: uppercase; }
-  .sw-win-title-{{ sid }} { font-family: var(--heading-font, inherit); font-size: 28px; font-weight: var(--heading-weight, 800); margin: 0 0 12px; line-height: 1.1; }
-  .sw-win-code-{{ sid }} {
-    display: inline-block;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 700; letter-spacing: .12em; font-size: 17px;
-    min-height: 44px; padding: 10px 14px;
-    border: 2px dashed currentColor; color: inherit;
-    border-radius: 8px;
-    cursor: pointer; user-select: all;
-    background: transparent;
-    transition: background .2s ease, color .2s ease, border-color .2s ease;
-  }
-  .sw-win-code-{{ sid }}.is-copied { background: #1c8d3a; color: #fff; border-color: #1c8d3a; }
-
-  .sw-dismiss-wrap-{{ sid }} { margin-top: 12px; text-align: var(--sw-dismiss-align, center); }
-  .sw-dismiss-{{ sid }} {
-    background: none; border: none; cursor: pointer;
-    font-size: 13px; text-decoration: underline;
-    color: inherit; opacity: .7;
-    min-height: 44px; padding: 4px 8px;
-    transition: opacity var(--btn-anim-duration, .25s) var(--btn-anim-ease, ease);
-  }
-  .sw-dismiss-{{ sid }}:hover { opacity: 1; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sw-card-{{ sid }}, .sw-overlay-{{ sid }},
-    .sw-spin-btn-{{ sid }}, .sw-respin-btn-{{ sid }}, .sw-dismiss-{{ sid }}, .sw-win-code-{{ sid }}, .sw-close-{{ sid }} { transition: none !important; }
-    .sw-wheel-svg-{{ sid }} { transition: transform 0.001ms !important; }
-    .sw-card-{{ sid }} { transform: translate(-50%, -50%) !important; }
-  }
-</style>
 
 {%- capture sw_config -%}
   {"design": {{ request.design_mode | json }}, "preview": {{ st.editor_mode | json }},
@@ -268,7 +66,7 @@
    "frequency": {"mode": {{ st.after_dismiss | default: 'after_days' | json }}, "days": {{ st.hide_days | default: 1 | json }} },
    "spin": {"seconds": {{ st.spin_duration_s | default: 5 | json }}, "turns": {{ st.spin_full_turns | default: 5 | json }}, "respins": {{ st.max_respins | default: 2 | json }},
      "closeAfterCopy": {{ st.close_after_copy | json }}, "closeDelay": {{ st.close_after_copy_delay_s | default: 10 | json }},
-     "noWin": {{ st.no_win_label | default: 'Better luck next time' | json }}, "copied": {{ st.copy_done_label | default: 'Copied!' | json }}, "spinning": {{ st.spinning_label | default: 'Spinning' | json }} } }
+     "noWin": {{ st.no_win_label | default: fb_no_win | json }}, "copied": {{ st.copy_done_label | default: fb_copied | json }}, "spinning": {{ st.spinning_label | default: fb_spinning | json }} } }
 {%- endcapture -%}
 {%- capture sw_vars -%}
 --sw-overlay-o: {{ st.overlay_opacity | default: 60 | times: 0.01 }}; --sw-gutter: {{ st.mobile_gutter | default: 32 }}px; --sw-w: {{ st.popup_width | default: 920 }}px; --sw-radius: {{ st.popup_radius | default: 16 }}px; --sw-spin-dur: {{ st.spin_duration_s | default: 5 }}s; --sw-hub-text: {{ st.hub_text | default: '%' | json | escape }}; --sw-dismiss-align: {{ st.dismiss_align | default: 'center' }};
@@ -276,19 +74,19 @@
 {%- render 'page-popup-fonts', st: st -%}
 {%- endcapture -%}
 {% render 'page-popup-dialog', sid: sid, st: st %}
-<section class="sw-{{ sid }} color-{{ color_scheme }}" data-pg-root="spin-wheel-popup" data-pg-section="{{ sid }}"{% if request.design_mode %} data-pg-settings="{{ st | json | escape }}"{% endif %}{% if st.enable_custom_fonts %} data-pg-fonts data-own-font{% endif %}
+<section class="sw-{{ sid }} sw-sx color-{{ color_scheme }}" data-pg-root="spin-wheel-popup" data-pg-section="{{ sid }}"{% if request.design_mode %} data-pg-settings="{{ st | json | escape }}"{% endif %}{% if st.enable_custom_fonts %} data-pg-fonts data-own-font{% endif %}
          data-sw-side="{{ st.wheel_side | default: 'wheel-left' }}" data-sw-align="{{ st.text_align | default: 'left' }}"
          data-sw-section="{{ sid }}" data-popup-root="{{ sid }}"
          data-popup-config="{{ sw_config | strip_newlines | escape }}"
          style="{{ sw_vars | strip_newlines | strip }}"
          aria-hidden="true">
   <dialog class="pg-dialog" data-pg-dialog aria-labelledby="sw-title-{{ sid }}">
-  <div class="sw-overlay-{{ sid }}" data-pg-backdrop aria-hidden="true"></div>
-  <div class="sw-card-{{ sid }}" data-pg-card tabindex="-1">
-    <button type="button" class="sw-close-{{ sid }}" data-popup-close aria-label="{{ 'accessibility.close_popup' | t }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="sw-overlay-{{ sid }} sw-overlay-sx" data-pg-backdrop aria-hidden="true"></div>
+  <div class="sw-card-{{ sid }} sw-card-sx" data-pg-card tabindex="-1">
+    <button type="button" class="sw-close-{{ sid }} sw-close-sx" data-popup-close aria-label="{{ 'accessibility.close_popup' | t }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
-    <div class="sw-grid-{{ sid }}">
-      <div class="sw-text-{{ sid }}">
+    <div class="sw-grid-{{ sid }} sw-grid-sx">
+      <div class="sw-text-{{ sid }} sw-text-sx">
         {%- if block_heading != blank -%}
           {%- liquid
             assign c = ''
@@ -296,7 +94,7 @@
               assign c = block_heading.settings.color
             endif
           -%}
-          <h2 class="sw-heading-{{ sid }}" id="sw-title-{{ sid }}" data-pg-block="{{ block_heading.id }}" data-pg-type="heading"{% if request.design_mode %} data-pg-settings="{{ block_heading.settings | json | escape }}"{% endif %}{% if block_heading.settings.text == blank %} hidden{% endif %}
+          <h2 class="sw-heading-{{ sid }} sw-heading-sx" id="sw-title-{{ sid }}" data-pg-block="{{ block_heading.id }}" data-pg-type="heading"{% if request.design_mode %} data-pg-settings="{{ block_heading.settings | json | escape }}"{% endif %}{% if block_heading.settings.text == blank %} hidden{% endif %}
               style="color: {% render 'scheme-color', color: c, fallback: 'var(--color-heading)' %};"
               {{ block_heading.shopify_attributes }}>{{ block_heading.settings.text }}</h2>
         {%- endif -%}
@@ -307,18 +105,18 @@
               assign c = block_description.settings.color
             endif
           -%}
-          <p class="sw-description-{{ sid }}" data-pg-block="{{ block_description.id }}" data-pg-type="description"{% if request.design_mode %} data-pg-settings="{{ block_description.settings | json | escape }}"{% endif %}{% if block_description.settings.text == blank %} hidden{% endif %}
+          <p class="sw-description-{{ sid }} sw-description-sx" data-pg-block="{{ block_description.id }}" data-pg-type="description"{% if request.design_mode %} data-pg-settings="{{ block_description.settings | json | escape }}"{% endif %}{% if block_description.settings.text == blank %} hidden{% endif %}
              style="color: {% render 'scheme-color', color: c, fallback: 'var(--color-text)' %};"
              {{ block_description.shopify_attributes }}>{{ block_description.settings.text }}</p>
         {%- endif -%}
 
-        <div class="sw-pre-{{ sid }}">
+        <div class="sw-pre-{{ sid }} sw-pre-sx">
           {%- if block_form != blank -%}
             {%- liquid
               assign fs = block_form.settings
               assign sw_form_id = 'sw-form-' | append: sid
               assign sw_form_class = 'sw-formel-' | append: sid
-              assign sw_email_ph = fs.email_placeholder | default: 'Email address'
+              assign sw_email_ph = fs.email_placeholder | default: fb_email
               assign sw_phone_req = 'false'
               if fs.phone_required
                 assign sw_phone_req = 'true'
@@ -328,16 +126,16 @@
                 assign sw_phone_off = false
               endif
             -%}
-            <div class="sw-form-{{ sid }}" data-pg-block="{{ block_form.id }}" data-pg-type="form"{% if request.design_mode %} data-pg-settings="{{ fs | json | escape }}"{% endif %} data-pg-i18n="{{ fb_accessibility_spin_to_win | escape }}" {{ block_form.shopify_attributes }}>
+            <div class="sw-form-{{ sid }} sw-form-sx" data-pg-block="{{ block_form.id }}" data-pg-type="form"{% if request.design_mode %} data-pg-settings="{{ fs | json | escape }}"{% endif %} data-pg-i18n="{{ fb_accessibility_spin_to_win | escape }}" {{ block_form.shopify_attributes }}>
               {%- form 'customer', id: sw_form_id, class: sw_form_class, data-storelib-form: 'subscribe', data-sw-hold: '' -%}
                 <input type="hidden" name="contact[tags]" value="newsletter"><input type="hidden" name="contact[accepts_marketing]" value="true">
                 <input type="email" name="contact[email]" required autocomplete="email" placeholder="{{ sw_email_ph | escape }}" aria-label="{{ sw_email_ph | escape }}" data-popup-autofocus>
                 {%- render 'cpnb-phone-field', scope: sid, default_country: fs.phone_default_country, phone_placeholder: fs.phone_placeholder, required: sw_phone_req, off: sw_phone_off -%}
-                <button type="submit" class="sw-spin-btn-{{ sid }} btn-primary" data-theme-button="primary" data-sl-button
+                <button type="submit" class="sw-spin-btn-{{ sid }} sw-spin-btn-sx btn-primary" data-theme-button="primary" data-sl-button
                         style="{%- render 'button-overrides', bg: c_bbg, text: c_btx, hover_bg: c_bbgh, hover_text: c_btxh -%}">{{ fs.spin_label | default: fb_accessibility_spin_to_win }}</button>
                 {%- if form.errors -%}
                   {%- capture sw_err -%}{%- for field in form.errors -%}{{ form.errors.translated_fields[field] }} {{ form.errors.messages[field] }} {% endfor -%}{%- endcapture -%}
-                  <p class="sw-error-{{ sid }}" role="alert" data-mt-form-errors="{{ sw_err | strip | escape }}">{{ 'newsletter.error' | t }}</p>
+                  <p class="sw-error-{{ sid }} sw-error-sx" role="alert" data-mt-form-errors="{{ sw_err | strip | escape }}">{{ 'newsletter.error' | t }}</p>
                 {%- elsif form.posted_successfully? -%}
                   <span hidden data-mt-form-posted></span>
                 {%- endif -%}
@@ -346,28 +144,28 @@
           {%- endif -%}
 
           {%- if block_dismiss != blank -%}
-            <div class="sw-dismiss-wrap-{{ sid }}" data-pg-block="{{ block_dismiss.id }}" data-pg-type="dismiss"{% if request.design_mode %} data-pg-settings="{{ block_dismiss.settings | json | escape }}"{% endif %}{% if block_dismiss.settings.text == blank %} hidden{% endif %} {{ block_dismiss.shopify_attributes }}>
-              <button type="button" class="sw-dismiss-{{ sid }}" data-popup-close>{{ block_dismiss.settings.text }}</button>
+            <div class="sw-dismiss-wrap-{{ sid }} sw-dismiss-wrap-sx" data-pg-block="{{ block_dismiss.id }}" data-pg-type="dismiss"{% if request.design_mode %} data-pg-settings="{{ block_dismiss.settings | json | escape }}"{% endif %}{% if block_dismiss.settings.text == blank %} hidden{% endif %} {{ block_dismiss.shopify_attributes }}>
+              <button type="button" class="sw-dismiss-{{ sid }} sw-dismiss-sx" data-popup-close>{{ block_dismiss.settings.text }}</button>
             </div>
           {%- endif -%}
         </div>
 
-        <div class="sw-post-{{ sid }}" aria-live="polite">
-          <p class="sw-win-label-{{ sid }}" data-sw-win-label-text data-pg-i18n="{{ fb_accessibility_you_won | escape }}">{{ st.win_label | default: fb_accessibility_you_won }}</p>
-          <h3 class="sw-win-title-{{ sid }}" data-sw-win-title></h3>
-          <button type="button" class="sw-win-code-{{ sid }}" data-sw-win-code aria-label="{{ 'accessibility.copy_coupon_code' | t }}"></button>
-          <button type="button" class="sw-respin-btn-{{ sid }} btn-primary" data-theme-button="primary" data-sl-button data-sw-respin data-pg-i18n="{{ fb_accessibility_spin_again | escape }}"
+        <div class="sw-post-{{ sid }} sw-post-sx" aria-live="polite">
+          <p class="sw-win-label-{{ sid }} sw-win-label-sx" data-sw-win-label-text data-pg-i18n="{{ fb_accessibility_you_won | escape }}">{{ st.win_label | default: fb_accessibility_you_won }}</p>
+          <h3 class="sw-win-title-{{ sid }} sw-win-title-sx" data-sw-win-title></h3>
+          <button type="button" class="sw-win-code-{{ sid }} sw-win-code-sx" data-sw-win-code aria-label="{{ 'accessibility.copy_coupon_code' | t }}"></button>
+          <button type="button" class="sw-respin-btn-{{ sid }} sw-respin-btn-sx btn-primary" data-theme-button="primary" data-sl-button data-sw-respin data-pg-i18n="{{ fb_accessibility_spin_again | escape }}"
                   style="{%- render 'button-overrides', bg: c_bbg, text: c_btx, hover_bg: c_bbgh, hover_text: c_btxh -%}">{{ st.respin_label | default: fb_accessibility_spin_again }}</button>
         </div>
       </div>
 
-      <div class="sw-wheel-col-{{ sid }}">
-        <div class="sw-wheel-{{ sid }}">
-          <div class="sw-wheel-pointer-{{ sid }}"></div>
+      <div class="sw-wheel-col-{{ sid }} sw-wheel-col-sx">
+        <div class="sw-wheel-{{ sid }} sw-wheel-sx">
+          <div class="sw-wheel-pointer-{{ sid }} sw-wheel-pointer-sx"></div>
           {%- assign prize_count = 0 -%}
           {%- for b in section.blocks -%}{% if b.type == 'prize' %}{%- assign prize_count = prize_count | plus: 1 -%}{% endif %}{%- endfor -%}
           {%- if prize_count == 0 -%}
-            <div class="sw-wheel-svg-{{ sid }} sw-wheel-empty">
+            <div class="sw-wheel-svg-{{ sid }} sw-wheel-svg-sx sw-wheel-empty">
               <span>{{ 'accessibility.add_prize_blocks' | t }}</span>
             </div>
           {%- else -%}
@@ -388,8 +186,8 @@
                 {%- endif -%}
               {%- endfor -%}
             {%- endcapture -%}
-            <div class="sw-wheel-svg-{{ sid }}" data-sw-wheel style="background: conic-gradient(from 0deg, {{ gradient | strip }});">
-              <svg class="sw-wheel-labels-{{ sid }}" viewBox="0 0 200 200" aria-hidden="true">
+            <div class="sw-wheel-svg-{{ sid }} sw-wheel-svg-sx" data-sw-wheel style="background: conic-gradient(from 0deg, {{ gradient | strip }});">
+              <svg class="sw-wheel-labels-{{ sid }} sw-wheel-labels-sx" viewBox="0 0 200 200" aria-hidden="true">
                 {%- assign label_radius_pct = st.label_radius | default: 68 -%}
                 {%- assign label_y = 100 | minus: label_radius_pct -%}
                 {%- assign label_font_size = st.label_font_size | default: 10 -%}
@@ -420,7 +218,7 @@
               </svg>
             </div>
           {%- endif -%}
-          <div class="sw-wheel-hub-{{ sid }}"></div>
+          <div class="sw-wheel-hub-{{ sid }} sw-wheel-hub-sx"></div>
         </div>
       </div>
     </div>
@@ -429,206 +227,14 @@
 </section>
 
 <script src="{{ 'materia-popups.js' | asset_url }}" defer="defer"></script>
-<script>
-(function(){
-  var SID = {{ section.id | json }};
-  var WON_KEY = 'sw_won_' + SID;
-  var RESPIN_KEY = 'sw_respins_' + SID;
-  var LAST_KEY = 'sw_last_' + SID;   // the slice the wheel stopped on, kept (session) across the form's post
-
-  function setup(P){
-    var root = document.querySelector('[data-popup-root="' + SID + '"]');
-    if (!root || root.__sw) return;
-    root.__sw = true;
-    var CFG = JSON.parse(root.getAttribute('data-popup-config') || '{}');
-    // The spin words and timings are read from the config each time, so a builder edit applies at once.
-    var SPIN = {};
-    function spinCfg(){ try { SPIN = (JSON.parse(root.getAttribute('data-popup-config') || '{}').spin) || {}; } catch (e) {} return SPIN; }
-    spinCfg();
-    var card = root.querySelector('.sw-card-' + SID);
-    var form = root.querySelector('.sw-formel-' + SID);
-    var spinBtn = form ? form.querySelector('.sw-spin-btn-' + SID) : null;
-    var wheel = root.querySelector('.sw-wheel-svg-' + SID);
-    var segments = Array.prototype.slice.call(root.querySelectorAll('[data-sw-segment]'));
-    root.__swFit = function(){ segments = Array.prototype.slice.call(root.querySelectorAll('[data-sw-segment]')); fitLabels(); };
-    var titleEl = root.querySelector('[data-sw-win-title]');
-    var codeEl = root.querySelector('[data-sw-win-code]');
-    var labelEl = root.querySelector('[data-sw-win-label-text]');
-    var respinBtn = root.querySelector('[data-sw-respin]');
-    var design = !!CFG.design;
-    var rotation = 0, running = false, closeTimer = 0, resetTimer = 0;
-    var respinsLeft = parseInt(P.store.get(RESPIN_KEY) || '', 10);
-    if (!isFinite(respinsLeft)) respinsLeft = +SPIN.respins || 0;
-
-    var api = P.register({
-      id: SID, root: root, dialog: card, backdrop: root.querySelector('.sw-overlay-' + SID),
-      design: design, preview: CFG.preview,
-      trigger: Object.assign({ selector: '[data-sw-trigger="' + SID + '"]' }, CFG.trigger),
-      frequency: { mode: CFG.frequency.mode === 'every_visit' ? 'always' : CFG.frequency.mode, days: CFG.frequency.days },
-      open: function(){ root.classList.add('sw-open'); requestAnimationFrame(fitLabels); },
-      close: function(){ root.classList.remove('sw-open'); clearTimeout(closeTimer); }
-    });
-
-    // Labels shrink until they fit their slice (measured once painted).
-    function fitLabels(){
-      var n = segments.length;
-      if (!n) return;
-      var r = 68;
-      var maxW = Math.min(2 * Math.PI * r / n, 2 * r * Math.sin(Math.PI / n)) * 0.65;
-      segments.forEach(function(text){
-        var size = parseFloat(text.getAttribute('font-size')) || 11;
-        for (var i = 0; i < 18; i++) {
-          var box; try { box = text.getBBox(); } catch (e) { return; }
-          if (!box.width || (box.width <= maxW && box.height <= r * 0.35) || size <= 5) break;
-          size -= 1; text.setAttribute('font-size', size);
-        }
-      });
-    }
-
-    // Weighted pick; a weight of 0 never wins.
-    function pick(){
-      var w = segments.map(function(s){ var v = parseFloat(s.getAttribute('data-sw-weight')); return isFinite(v) && v >= 0 ? v : 1; });
-      var total = w.reduce(function(a, b){ return a + b; }, 0);
-      if (total <= 0) return Math.floor(Math.random() * segments.length);
-      var x = Math.random() * total;
-      for (var i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return i; }
-      return w.length - 1;
-    }
-    // Slice i spans [i, i+1] x step degrees clockwise from the top, where the
-    // pointer is. Turning the wheel by R puts local angle (360 - R) under it.
-    function landed(){
-      var step = 360 / segments.length;
-      var under = ((360 - rotation % 360) % 360 + 360) % 360;
-      return Math.min(segments.length - 1, Math.floor(under / step));
-    }
-    function spin(done){
-      spinCfg();
-      if (!wheel || !segments.length) { done(null); return; }
-      var i = pick();
-      var step = 360 / segments.length;
-      var jitter = (Math.random() - 0.5) * step * 0.6;              // stays well inside the slice
-      var target = (360 - ((i + 0.5) * step + jitter) % 360) % 360;
-      var base = rotation - rotation % 360;
-      rotation = base + (Math.max(3, +SPIN.turns || 5)) * 360 + target;
-      var quick = P.reduced();
-      wheel.style.transform = 'rotate(' + rotation + 'deg)';
-      setTimeout(function(){ done(segments[landed()]); }, quick ? 60 : (+SPIN.seconds || 5) * 1000 + 120);
-    }
-
-    function reveal(seg){
-      spinCfg();
-      root.classList.add('sw-spun');
-      if (!seg) return;
-      var code = seg.getAttribute('data-sw-code') || '';
-      var win = !!code;
-      root.setAttribute('data-sw-result', win ? 'win' : 'none');
-      if (titleEl) titleEl.textContent = win ? (seg.getAttribute('data-sw-label') || '') : (SPIN.noWin || '');
-      if (labelEl) labelEl.hidden = !win;
-      if (codeEl) { codeEl.textContent = code; codeEl.dataset.code = code; codeEl.style.display = win ? '' : 'none'; }
-      root.classList.toggle('sw-can-respin', !win && respinsLeft > 0);
-      var focus = win ? codeEl : (respinsLeft > 0 ? respinBtn : root.querySelector('.sw-close-' + SID));
-      if (focus) { try { focus.focus({ preventScroll: true }); } catch (e) {} }
-      if (win && !design) { P.store.set(WON_KEY, '1'); api && api.done(); }
-      if (design) { clearTimeout(resetTimer); resetTimer = setTimeout(function(){ root.classList.remove('sw-spun', 'sw-can-respin'); }, 8000); }
-    }
-
-    function run(done){
-      if (running) return;
-      running = true;
-      var label = spinBtn ? spinBtn.textContent : '';
-      if (spinBtn) { spinBtn.disabled = true; spinBtn.textContent = SPIN.spinning || label; }
-      root.classList.add('sw-spinning');
-      spin(function(seg){
-        running = false;
-        root.classList.remove('sw-spinning');
-        if (spinBtn) { spinBtn.disabled = false; spinBtn.textContent = label; }
-        reveal(seg);
-        if (typeof done === 'function') done();
-      });
-    }
-
-    // The email goes to Storelib's Subscribers through the form itself
-    // (data-storelib-form="subscribe"); the spin starts on that same submit.
-    // The wheel spins first and shows the prize; then the form is sent to the platform the
-    // ordinary way (requestSubmit), so the platform's spam check (CAPTCHA) can add its token.
-    // While data-sw-hold is on the form, the theme's form script leaves this submit alone.
-    // The page comes back (on the form's #id) with the result: the popup reopens on the prize
-    // the wheel stopped on, or on the form with its error (sending it again keeps that prize).
-    var back = form && !design && P.posted ? P.posted(form) : '';
-    var last = parseInt(P.store.get(LAST_KEY, true) || '', 10);
-    if (!(last >= 0 && last < segments.length)) last = -1;
-    function settle(i){
-      var step = 360 / segments.length;
-      rotation = (360 - (i + 0.5) * step) % 360;
-      if (wheel) { wheel.style.transition = 'none'; wheel.style.transform = 'rotate(' + rotation + 'deg)'; void wheel.getBoundingClientRect(); wheel.style.transition = ''; }
-    }
-    if (back === 'ok') {
-      P.store.rm(LAST_KEY, true);
-      var err0 = form.querySelector('[data-mt-form-errors]'); if (err0) err0.hidden = true;
-      api.show();
-      if (last >= 0) { settle(last); reveal(segments[last]); }
-    } else if (back === 'error') {
-      api.show();
-    } else if (form) {
-      // The platform marks every customer form on the page; the error belongs to another form.
-      var errX = form.querySelector('[data-mt-form-errors]'); if (errX && !design) errX.hidden = true;
-    }
-    if (form) form.addEventListener('submit', function(e){
-      if (form.dataset.swReady === '1') return;
-      var email = form.querySelector('input[type="email"]');
-      if (email && email.checkValidity && !email.checkValidity()) return;
-      e.preventDefault();
-      // The theme's form script and the platform's CAPTCHA see only the submit that sends the form.
-      e.stopImmediatePropagation();
-      if (running) return;
-      if (design) { run(); return; }
-      var after = function(){
-        form.dataset.swReady = '1';
-        form.removeAttribute('data-sw-hold');
-        P.store.set(LAST_KEY, String(landed()), true);
-        setTimeout(function(){ try { form.requestSubmit ? form.requestSubmit() : form.submit(); } catch (err) {} }, 1600);
-      };
-      // Sent again after an error: the prize it already won, without another spin.
-      if (back === 'error' && last >= 0) { settle(last); reveal(segments[last]); after(); return; }
-      run(after);
-    });
-    if (respinBtn) respinBtn.addEventListener('click', function(){
-      if (running || respinsLeft <= 0) return;
-      respinsLeft -= 1;
-      if (!design) P.store.set(RESPIN_KEY, String(respinsLeft));
-      root.classList.remove('sw-spun', 'sw-can-respin');
-      run();
-    });
-    if (codeEl) codeEl.addEventListener('click', function(){
-      var code = (codeEl.dataset.code || '').trim();
-      if (!code) return;
-      P.copy(code).catch(function(){}).then(function(){
-        codeEl.classList.add('is-copied');
-        codeEl.textContent = SPIN.copied || code;
-        setTimeout(function(){ codeEl.classList.remove('is-copied'); codeEl.textContent = code; }, 2200);
-        if (SPIN.closeAfterCopy && !design) { clearTimeout(closeTimer); closeTimer = setTimeout(function(){ api.hide(); }, (+SPIN.closeDelay || 10) * 1000); }
-      });
-    });
-
-    window['SW_open_' + SID] = function(){ api.show(); };
-    window['SW_close_' + SID] = function(){ api.hide(); };
-    window['SW_reset_' + SID] = function(){ P.store.rm(WON_KEY); P.store.rm(RESPIN_KEY); api.reset(); respinsLeft = +SPIN.respins || 0; root.classList.remove('sw-spun', 'sw-can-respin'); };
-  }
-
-  function boot(){ (window.MateriaPopupsQueue = window.MateriaPopupsQueue || []).push(setup); }
-  boot();
-  function reload(e){ if (e.detail && String(e.detail.sectionId) === SID) boot(); }
-  document.addEventListener('storelib:section-load', reload);
-  document.addEventListener('shopify:section:load', reload);
-})();
-</script>
+<script src="{{ 'spin-wheel-popup-run.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
 
 
 {% schema %}
 {
-  "name": "Spin Wheel Popup",
+  "name": "t:mt_sections.spin-wheel-popup.name",
   "tag": "section",
-  "class": "sw-section s-tt has-overlay",
+  "class": "sw-section s-tt has-overlay sx-spin-wheel-popup",
   "enabled_on": {
     "groups": [
       "custom.overlay"
@@ -930,8 +536,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Custom colours",
-      "default": false,
-      "info": "Off, the popup follows its colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -999,8 +604,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Custom fonts",
-      "default": false,
-      "info": "Off, the popup uses the theme fonts."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -1068,8 +672,7 @@
       "type": "color",
       "id": "segment_divider",
       "label": "Divider",
-      "visible_if": "{{ false }}",
-      "info": "Not used: the slices meet without lines."
+      "visible_if": "{{ false }}"
     }
   ],
   "blocks": [
@@ -1131,14 +734,12 @@
           "type": "text",
           "id": "label",
           "label": "Label",
-          "default": "Prize",
-          "info": "What the segment says, for example the discount the code gives."
+          "default": "Prize"
         },
         {
           "type": "text",
           "id": "code",
-          "label": "Code (empty = no prize)",
-          "info": "Your own discount code for this prize. Empty, this segment wins nothing."
+          "label": "Code (empty = no prize)"
         },
         {
           "type": "range",
@@ -1231,144 +832,6 @@
       ]
     }
   ],
-  "presets": [
-    {
-      "name": "Spin Wheel Popup",
-      "settings": {
-        "card_bg": "#ffffff",
-        "delay_s": 5,
-        "hub_text": "%",
-        "hide_days": 1,
-        "hub_color": "#ffffff",
-        "open_mode": "delay",
-        "win_label": "YOU WON!",
-        "text_align": "left",
-        "text_color": "#111111",
-        "wheel_side": "wheel-left",
-        "close_color": "#111111",
-        "editor_mode": true,
-        "max_respins": 2,
-        "popup_width": 780,
-        "spin_btn_bg": "#111111",
-        "label_radius": 68,
-        "no_win_label": "Better luck next time",
-        "popup_radius": 16,
-        "respin_label": "Spin again",
-        "after_dismiss": "after_days",
-        "dismiss_align": "center",
-        "mobile_gutter": 32,
-        "overlay_color": "#000000",
-        "pointer_color": "#111111",
-        "spin_btn_text": "#ffffff",
-        "wheel_panel_bg": "#f8f6ff",
-        "copy_done_label": "Copied!",
-        "label_font_size": 10,
-        "overlay_opacity": 60,
-        "segment_divider": "#0000000f",
-        "spin_duration_s": 5,
-        "spin_full_turns": 5,
-        "close_after_copy": true,
-        "spin_btn_bg_hover": "#000000",
-        "enable_custom_style": true,
-        "spin_btn_text_hover": "#ffffff",
-        "close_after_copy_delay_s": 10
-      },
-      "blocks": [
-        {
-          "type": "heading",
-          "settings": {
-            "text": "Spin to reveal your discount",
-            "color": "#111111",
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "description",
-          "settings": {
-            "text": "Enter your email for a chance to win up to 15% off your order.",
-            "color": "#444444",
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "prize",
-          "settings": {
-            "code": "SPIN5",
-            "color": "#ffd6e0",
-            "label": "5%",
-            "weight": 1,
-            "text_color": "#111111"
-          }
-        },
-        {
-          "type": "prize",
-          "settings": {
-            "code": "SPIN10",
-            "color": "#d6ecff",
-            "label": "10%",
-            "weight": 1,
-            "text_color": "#111111"
-          }
-        },
-        {
-          "type": "prize",
-          "settings": {
-            "code": "",
-            "color": "#eeeeee",
-            "label": "TRY",
-            "weight": 1,
-            "text_color": "#111111"
-          }
-        },
-        {
-          "type": "prize",
-          "settings": {
-            "code": "SPIN15",
-            "color": "#fff3c4",
-            "label": "15%",
-            "weight": 1,
-            "text_color": "#111111"
-          }
-        },
-        {
-          "type": "prize",
-          "settings": {
-            "code": "FREESHIP",
-            "color": "#e0ffd6",
-            "label": "FREE",
-            "weight": 1,
-            "text_color": "#111111"
-          }
-        },
-        {
-          "type": "prize",
-          "settings": {
-            "code": "",
-            "color": "#f0e0ff",
-            "label": "TRY",
-            "weight": 1,
-            "text_color": "#111111"
-          }
-        },
-        {
-          "type": "form",
-          "settings": {
-            "spin_label": "Spin to win",
-            "collect_phone": false,
-            "phone_required": false,
-            "email_placeholder": "Enter your email",
-            "phone_placeholder": "Phone number",
-            "phone_default_country": "US"
-          }
-        },
-        {
-          "type": "dismiss",
-          "settings": {
-            "text": "No thanks"
-          }
-        }
-      ]
-    }
-  ]
+  "presets": []
 }
 {% endschema %}

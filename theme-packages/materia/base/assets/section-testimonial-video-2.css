@@ -1,0 +1,6 @@
+/* testimonial-video: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-testimonial-video (the section wrapper class) inside :is(..., #sx-testimonial-video) to keep id-level specificity. */
+:is(.sx-testimonial-video, #sx-testimonial-video) .ctv[data-hover="subtle-white-glow-pulse"] .video-card:hover { box-shadow: 0 0 10px rgba(255,255,255,0.7); animation: ctvWhiteGlow-{{ sid }} 1.5s infinite; }
+:is(.sx-testimonial-video, #sx-testimonial-video) .ctv[data-hover="subtle-gray-glow-pulse"] .video-card:hover { box-shadow: 0 0 10px rgba(128,128,128,0.7); animation: ctvGrayGlow-{{ sid }} 1.5s infinite; }
+@keyframes ctvWhiteGlow-{{ sid }} { 0%,100%{ box-shadow:0 0 10px rgba(255,255,255,.7);} 50%{ box-shadow:0 0 20px rgba(255,255,255,.9);} }
+@keyframes ctvGrayGlow-{{ sid }} { 0%,100%{ box-shadow:0 0 10px rgba(128,128,128,.7);} 50%{ box-shadow:0 0 20px rgba(128,128,128,.9);} }

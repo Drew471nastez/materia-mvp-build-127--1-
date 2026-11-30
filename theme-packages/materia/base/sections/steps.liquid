@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- assign fb_accessibility_step_title = 'accessibility.step_title' | t -%}
 <style data-rs-bulletproof>
@@ -87,75 +80,46 @@
 {%- if custom -%}{%- render 'button-overrides', bg: s.button_bg, text: s.button_color, hover_bg: s.button_bg_hover, hover_text: s.button_color -%}{%- endif -%}
 {%- if geo -%}--mb-radius: {{ s.button_radius | default: 999 }}px; --mb-padding-y: {{ s.button_pad_y | default: 14 }}px; --mb-padding-x: {{ s.button_pad_x | default: 26 }}px; --mb-font-size: {{ s.button_size | default: 15 }}px;{%- endif -%}
 {%- endcapture -%}
+{{ 'section-steps.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if s.enable_custom_fonts -%}
     {%- if s.heading_font.family != blank -%}{{ s.heading_font | font_face: font_display: 'swap' }}{%- endif -%}
     {%- if s.body_font.family != blank -%}{{ s.body_font | font_face: font_display: 'swap' }}{%- endif -%}
   {%- endif -%}
-  #shopify-section-{{ sid }} { isolation: isolate; position: relative; }
-  #shopify-section-{{ sid }} [hidden] { display: none !important; }
-  #shopify-section-{{ sid }} .stp {
-    container: stp / inline-size; background: var(--stp-bg, var(--color-background)); color: var(--color-text);
-    font-family: var(--stp-bfont, var(--body-font)); padding: var(--stp-pt) 0 var(--stp-pb); --stp-mk-c: var(--stp-marker, var(--color-primary));
-  }
-  #shopify-section-{{ sid }} .stp *, #shopify-section-{{ sid }} .stp *::before, #shopify-section-{{ sid }} .stp *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .stp__inner { max-width: var(--stp-max); margin-inline: auto; padding-inline: var(--stp-px-d); text-align: var(--stp-align); }
-  @container stp (max-width: 760px) {
-    #shopify-section-{{ sid }} .stp__inner { padding-inline: var(--stp-px-m); }
-  }
-  @container stp (min-width: 1200px) {
-    #shopify-section-{{ sid }} .stp[data-width='stretch_width'] .stp__inner { padding-inline: max(var(--stp-px-d), 3rem); }
-  }
-  #shopify-section-{{ sid }} .stp__head { margin: 0 0 var(--stp-head-gap); display: flex; flex-direction: column; gap: 8px; align-items: var(--stp-ai); }
-  #shopify-section-{{ sid }} .stp__head > * { margin: 0; max-width: 100%; }
-  #shopify-section-{{ sid }} .stp__eyebrow { text-transform: uppercase; letter-spacing: 0.18em; font-size: var(--b-size, 12px); color: var(--b-color, var(--stp-mk-c)); }
-  #shopify-section-{{ sid }} .stp__heading {
-    font-family: var(--stp-hfont, var(--heading-font)); font-weight: var(--heading-weight, 700); line-height: var(--heading-line-height, 1.1);
-    color: var(--b-color, var(--color-heading)); font-size: var(--b-size-d, calc(var(--heading-font-scale, 1) * var(--h2-size, 3.6rem)));
-  }
-  @container stp (max-width: 760px) {
-    #shopify-section-{{ sid }} .stp__heading { font-size: var(--b-size-m, calc(var(--heading-font-scale, 1) * var(--h2-size, 3.6rem))); }
-  }
-  #shopify-section-{{ sid }} .stp__sub { line-height: 1.55; color: var(--b-color, var(--color-text)); font-size: var(--b-size, 15px); max-width: var(--b-max, 600px); }
-  #shopify-section-{{ sid }} .stp__sub p, #shopify-section-{{ sid }} .stp__step-desc p { margin: 0 0 0.5em; }
-  #shopify-section-{{ sid }} .stp__sub p:last-child, #shopify-section-{{ sid }} .stp__step-desc p:last-child { margin: 0; }
-  #shopify-section-{{ sid }} .stp__steps {
-    margin: 0 var(--stp-steps-mr) 0 var(--stp-steps-ml); padding: 0; list-style: none; display: flex; flex-direction: column; max-width: var(--stp-steps-max); text-align: left;
-  }
-  #shopify-section-{{ sid }} .stp__step {
-    position: relative; display: grid; grid-template-columns: var(--stp-mk) minmax(0, 1fr); gap: var(--stp-gap-inline); padding: 0 0 var(--stp-gap-below);
-    --stp-mk-s: var(--b-mk, var(--stp-mk-c));
-  }
-  #shopify-section-{{ sid }} .stp__step:not(:last-child)::before {
-    content: ''; position: absolute; top: var(--stp-mk); bottom: 0; left: calc(var(--stp-mk) / 2 - var(--stp-line-w) / 2);
-    border-left: var(--stp-line-w) var(--stp-line-style) var(--stp-line, var(--color-border));
-  }
-  #shopify-section-{{ sid }} .stp__step-marker {
-    width: var(--stp-mk); height: var(--stp-mk); flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
-    color: var(--stp-marker-text, var(--color-background)); font-weight: 700; font-size: var(--stp-mk-font); line-height: 1; border-radius: 999px;
-    background: var(--stp-mk-s); border: var(--stp-line-w) solid var(--stp-mk-s);
-  }
-  #shopify-section-{{ sid }} .stp__step--dot .stp__step-marker,
-  #shopify-section-{{ sid }} .stp__step--dot_outline .stp__step-marker {
-    width: calc(var(--stp-mk) / 2); height: calc(var(--stp-mk) / 2); margin: calc(var(--stp-mk) / 4) 0 0 calc(var(--stp-mk) / 4);
-  }
-  #shopify-section-{{ sid }} .stp__step--dot .stp__step-marker { border: 0; }
-  #shopify-section-{{ sid }} .stp__step--dot_outline .stp__step-marker { background: transparent; }
-  #shopify-section-{{ sid }} .stp__step--numbered_outline .stp__step-marker { background: transparent; color: var(--stp-mk-s); }
-  #shopify-section-{{ sid }} .stp__step--icon .stp__step-marker { background: transparent; border: 0; color: var(--stp-mk-s); }
-  #shopify-section-{{ sid }} .stp__step-num { display: none; }
-  #shopify-section-{{ sid }} :is(.stp__step--numbered, .stp__step--numbered_outline) .stp__step-num { display: inline; }
-  #shopify-section-{{ sid }} .stp__step-marker img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  #shopify-section-{{ sid }} .stp__step-content { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  #shopify-section-{{ sid }} .stp__step-title {
-    margin: 0; font-family: var(--stp-hfont, var(--heading-font)); font-weight: var(--heading-weight, 700); font-size: var(--stp-title-size);
-    line-height: var(--heading-line-height, 1.3); color: var(--b-title, var(--stp-title, var(--color-heading)));
-  }
-  #shopify-section-{{ sid }} .stp__step-prefix { display: none; color: var(--stp-mk-s); margin-right: 6px; font-feature-settings: 'tnum'; }
-  #shopify-section-{{ sid }} .stp__step--prefixed .stp__step-prefix { display: inline; }
-  #shopify-section-{{ sid }} .stp__step-desc { margin: 0; font-size: var(--stp-desc-size); line-height: 1.55; color: var(--b-desc, var(--stp-desc, var(--color-text))); }
-  #shopify-section-{{ sid }} .stp__buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: var(--stp-ai); margin-top: var(--stp-btn-mt); }
-  #shopify-section-{{ sid }} .stp__btn { text-decoration: none; max-width: 100%; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </style>
 
 <div class="section{% if s.reset_spacing %} remove_spacing{% endif %} color-{{ color_scheme }} gradient {{ s.section_width | default: 'full_width' }}" data-fd="steps" data-fd-section="{{ sid }}" {% if request.design_mode %}data-fd-settings="{{ s | json | escape }}"{% endif %}{% if s.enable_custom_fonts %} data-own-font{% endif %}>
@@ -223,52 +187,13 @@
 {%- comment -%} Live edits: shopify/assets/live-features-d.js (loaded on every page). {%- endcomment -%}
 
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Steps",
+  "name": "t:mt_sections.steps.name",
   "tag": "section",
-  "class": "section s-tt",
+  "class": "section s-tt sx-steps",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "full_width"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove theme spacing between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -397,6 +322,46 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "full_width"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove theme spacing between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
@@ -471,8 +436,7 @@
       "type": "color",
       "id": "marker_text_color",
       "label": "Marker number",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.step_style == 'numbered' }}",
-      "info": "The number in a filled marker, on steps without their own icon."
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.step_style == 'numbered' }}"
     },
     {
       "type": "color",
@@ -631,6 +595,46 @@
       "step": 2,
       "unit": "px",
       "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -699,7 +703,6 @@
               "label": "H3"
             }
           ],
-          "info": "Legacy: the heading is always an h2.",
           "visible_if": "{{ false }}"
         },
         {
@@ -752,7 +755,8 @@
         {
           "type": "richtext",
           "id": "text",
-          "label": "Text"
+          "label": "Text",
+          "default": "<p>Three steps from choosing to receiving your order.</p>"
         },
         {
           "type": "checkbox",
@@ -856,9 +860,10 @@
     }
   ],
   "presets": [
+    {"name": "★ Steps", "category": "01 · Popular picks", "blocks": [{"type": "heading", "settings": {"text": "How it works"}}, {"type": "subheading", "settings": {"text": "<p>Three steps from choosing to receiving your order.</p>"}}, {"type": "step", "settings": {"title": "Choose your product", "description": "<p>Pick what fits you and add it to your cart.</p>"}}, {"type": "step", "settings": {"title": "Check out", "description": "<p>Pay securely and get an order confirmation by email.</p>"}}, {"type": "step", "settings": {"title": "Receive your order", "description": "<p>Add how and when your order arrives.</p>"}}]},
     {
-      "name": "Steps",
-      "category": "04 · Image & text",
+      "name": "t:mt_sections.steps.presets.p1",
+      "category": "07 · Image & text",
       "blocks": [
         {
           "type": "heading",

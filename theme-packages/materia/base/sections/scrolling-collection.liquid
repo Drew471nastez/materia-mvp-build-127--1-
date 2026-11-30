@@ -18,19 +18,12 @@
   live-collections.js (loaded on every page).
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- liquid
   assign heading_blocks = section.blocks | where: 'type', 'heading'
@@ -262,51 +255,12 @@
   {%- elsif request.design_mode -%}
     <p class="scol__empty">Add a Collection block to show your first chip.</p>
   {%- endif -%}
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
   "class": "s-tt",
-"name": "Scrolling Collection",
+  "name": "t:mt_sections.scrolling-collection.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "stretch_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove section spacing",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -315,7 +269,6 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "info": "Legacy: used only when the section has no Heading block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -341,14 +294,12 @@
           "label": "H4"
         }
       ],
-      "info": "Legacy: the heading is an h2.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "textarea",
       "id": "subheading",
       "label": "Subheading",
-      "info": "Legacy: used only when the section has no Subheading block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -489,14 +440,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "stretch_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove section spacing",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -508,14 +498,12 @@
       "type": "color",
       "id": "heading_color",
       "label": "Heading color",
-      "info": "Legacy: used only when the section has no Heading block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "color",
       "id": "sub_color",
       "label": "Subheading color",
-      "info": "Legacy: used only when the section has no Subheading block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -644,7 +632,6 @@
           "label": "Extra-bold"
         }
       ],
-      "info": "Legacy: used only when the section has no Heading block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -656,7 +643,6 @@
       "step": 1,
       "unit": "px",
       "default": 40,
-      "info": "Legacy: used only when the section has no Heading block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -668,7 +654,6 @@
       "step": 1,
       "unit": "px",
       "default": 28,
-      "info": "Legacy: used only when the section has no Heading block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -680,7 +665,6 @@
       "step": 1,
       "unit": "px",
       "default": 16,
-      "info": "Legacy: used only when the section has no Subheading block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -746,33 +730,6 @@
       "label": "Body font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "range",
-      "id": "scroll_duration",
-      "label": "Time for one loop",
-      "min": 10,
-      "max": 110,
-      "step": 1,
-      "unit": "s",
-      "default": 40,
-      "info": "Seconds. Rows stop under reduced motion."
-    },
-    {
-      "type": "checkbox",
-      "id": "pause_on_hover",
-      "label": "Pause on hover",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_controls",
-      "label": "Show pause button",
-      "default": true
     },
     {
       "type": "header",
@@ -871,6 +828,69 @@
       "step": 5,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "range",
+      "id": "scroll_duration",
+      "label": "Time for one loop",
+      "min": 10,
+      "max": 110,
+      "step": 1,
+      "unit": "s",
+      "default": 40,
+      "info": "Seconds. Rows stop under reduced motion."
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_controls",
+      "label": "Show pause button",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1023,8 +1043,7 @@
         {
           "type": "collection",
           "id": "collection",
-          "label": "Collection",
-          "info": "Its title, picture, product count and link are used when the fields below are empty."
+          "label": "Collection"
         },
         {
           "type": "text",
@@ -1035,8 +1054,7 @@
         {
           "type": "text",
           "id": "label_second",
-          "label": "Second label",
-          "info": "Optional smaller line"
+          "label": "Second label"
         },
         {
           "type": "url",
@@ -1057,8 +1075,8 @@
   ],
   "presets": [
     {
-      "name": "Scrolling Collections",
-      "category": "02 · Collections",
+      "name": "t:mt_sections.scrolling-collection.presets.p1",
+      "category": "05 · Collections",
       "blocks": [
         {
           "type": "heading"

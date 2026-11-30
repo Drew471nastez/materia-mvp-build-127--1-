@@ -2,7 +2,7 @@
 {%- render 'password-launch-content', section: section -%}{% schema %}
 {
   "class": "s-tt",
-"name": "Coming soon",
+  "name": "t:mt_sections.coming-soon.name",
   "enabled_on": {
     "templates": [
       "password"
@@ -10,46 +10,6 @@
   },
   "presets": [],
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -64,7 +24,7 @@
       "type": "image_picker",
       "id": "logo_image",
       "label": "Logo",
-      "info": "Empty: the theme logo.",
+      "info": "Empty: the shop name shows as text.",
       "visible_if": "{{ section.settings.enable_logo }}"
     },
     {
@@ -72,25 +32,6 @@
       "id": "show_owner_login",
       "label": "Show owner sign in link",
       "default": true
-    },
-    {
-      "type": "text",
-      "id": "password_summary",
-      "label": "Password link",
-      "info": "Opens the password field, on a website that asks for a password.",
-      "default": "Have the password?"
-    },
-    {
-      "type": "text",
-      "id": "password_label",
-      "label": "Password field label",
-      "default": "Password"
-    },
-    {
-      "type": "text",
-      "id": "password_button",
-      "label": "Password button",
-      "default": "Enter"
     },
     {
       "type": "text",
@@ -111,6 +52,77 @@
       "label": "Open owner link in a new tab",
       "default": true,
       "visible_if": "{{ section.settings.show_owner_login }}"
+    },
+    {
+      "type": "header",
+      "content": "Password entry"
+    },
+    {
+      "type": "paragraph",
+      "content": "Online Store > Preferences > Password protection."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_password",
+      "label": "Show the password entry",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "password_style",
+      "label": "Password entry style",
+      "default": "inline",
+      "options": [
+        {
+          "value": "inline",
+          "label": "Panel that slides open"
+        },
+        {
+          "value": "modal",
+          "label": "Pop-up window"
+        }
+      ],
+      "visible_if": "{{ section.settings.show_password }}"
+    },
+    {
+      "type": "text",
+      "id": "password_toggle_label",
+      "label": "Password link text",
+      "visible_if": "{{ section.settings.show_password }}",
+      "info": "Empty: \"Enter using password\" in the shop's language.",
+      "placeholder": "Enter using password"
+    },
+    {
+      "type": "header",
+      "content": "Footer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_footer",
+      "label": "Show footer",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_copyright",
+      "label": "Show copyright",
+      "default": true,
+      "visible_if": "{{ section.settings.show_footer }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_socials",
+      "label": "Show social icons",
+      "info": "From Theme settings > Social media.",
+      "default": true,
+      "visible_if": "{{ section.settings.show_footer }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_powered_by",
+      "label": "Show \"Powered by Shopify\"",
+      "default": false,
+      "visible_if": "{{ section.settings.show_footer }}"
     },
     {
       "type": "text",
@@ -184,8 +196,7 @@
           "value": "live",
           "label": "Save emails"
         }
-      ],
-      "info": "Preview only never saves email addresses. Save subscribers sends a real sign-up from the theme editor, saved to Customers in Shopify."
+      ]
     },
     {
       "type": "text",
@@ -203,7 +214,107 @@
     },
     {
       "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_bg_image",
+      "label": "Background picture",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "custom_bg_image",
+      "label": "Picture",
+      "visible_if": "{{ section.settings.enable_custom_bg_image }}"
+    },
+    {
+      "type": "range",
+      "id": "bg_image_brightness",
+      "label": "Picture brightness",
+      "min": 0.5,
+      "max": 1.5,
+      "step": 0.1,
+      "default": 1,
+      "visible_if": "{{ section.settings.enable_custom_bg_image }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_video_background",
+      "label": "Background video",
+      "default": false,
+      "info": "A video shows instead of the picture."
+    },
+    {
+      "type": "video",
+      "id": "custom_bg_video",
+      "label": "Video",
+      "visible_if": "{{ section.settings.enable_custom_video_background }}"
+    },
+    {
+      "type": "text",
+      "id": "custom_bg_video_url",
+      "label": "Or video address (.mp4)",
+      "visible_if": "{{ section.settings.enable_custom_video_background and section.settings.custom_bg_video == blank }}"
+    },
+    {
+      "type": "range",
+      "id": "video_brightness",
+      "label": "Video brightness",
+      "min": 0.5,
+      "max": 1.5,
+      "step": 0.1,
+      "default": 1,
+      "visible_if": "{{ section.settings.enable_custom_video_background }}"
+    },
+    {
+      "type": "range",
+      "id": "media_overlay",
+      "label": "Picture or video overlay",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "media_blur",
+      "label": "Picture or video blur",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
       "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "page_layout",
+      "label": "Page layout",
+      "default": "centered",
+      "options": [
+        {
+          "value": "centered",
+          "label": "Centred"
+        },
+        {
+          "value": "card",
+          "label": "Centred card"
+        },
+        {
+          "value": "split_left",
+          "label": "Split: picture left"
+        },
+        {
+          "value": "split_right",
+          "label": "Split: picture right"
+        }
+      ],
+      "info": "Split layouts use the background picture or video."
     },
     {
       "type": "range",
@@ -300,66 +411,50 @@
       ]
     },
     {
+      "type": "checkbox",
+      "id": "entrance_animation",
+      "label": "Animate content in",
+      "default": true
+    },
+    {
       "type": "header",
-      "content": "Media"
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
     },
     {
       "type": "checkbox",
-      "id": "enable_custom_bg_image",
-      "label": "Background picture",
-      "default": false
-    },
-    {
-      "type": "image_picker",
-      "id": "custom_bg_image",
-      "label": "Picture",
-      "visible_if": "{{ section.settings.enable_custom_bg_image }}"
-    },
-    {
-      "type": "range",
-      "id": "bg_image_brightness",
-      "label": "Picture brightness",
-      "min": 0.5,
-      "max": 1.5,
-      "step": 0.1,
-      "default": 1,
-      "visible_if": "{{ section.settings.enable_custom_bg_image }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_custom_video_background",
-      "label": "Background video",
-      "default": false,
-      "info": "A video shows instead of the picture."
-    },
-    {
-      "type": "video",
-      "id": "custom_bg_video",
-      "label": "Video",
-      "visible_if": "{{ section.settings.enable_custom_video_background }}"
-    },
-    {
-      "type": "text",
-      "id": "custom_bg_video_url",
-      "label": "Or video address (.mp4)",
-      "visible_if": "{{ section.settings.enable_custom_video_background and section.settings.custom_bg_video == blank }}"
-    },
-    {
-      "type": "image_picker",
-      "id": "video_poster",
-      "label": "Poster image",
-      "info": "Shown until the video plays.",
-      "visible_if": "{{ section.settings.enable_custom_video_background and section.settings.custom_bg_video == blank }}"
-    },
-    {
-      "type": "range",
-      "id": "video_brightness",
-      "label": "Video brightness",
-      "min": 0.5,
-      "max": 1.5,
-      "step": 0.1,
-      "default": 1,
-      "visible_if": "{{ section.settings.enable_custom_video_background }}"
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -369,8 +464,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -476,8 +570,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -637,8 +730,7 @@
         {
           "type": "text",
           "id": "countdown_date",
-          "label": "Launch date",
-          "info": "Year-month-day, for example 2027-03-01. The countdown hides once the date has passed."
+          "label": "Launch date"
         },
         {
           "type": "header",
@@ -716,7 +808,7 @@
           "type": "inline_richtext",
           "id": "heading",
           "label": "Heading",
-          "default": "Our Store is Coming Soon"
+          "default": "Coming soon"
         },
         {
           "type": "header",
@@ -854,6 +946,18 @@
       "name": "Email signup",
       "limit": 1,
       "settings": [
+        {
+          "type": "text",
+          "id": "newsletter_title",
+          "label": "Title",
+          "default": "Be the first to know"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "newsletter_text",
+          "label": "Text",
+          "default": "Join the list for launch news and an early-access offer."
+        },
         {
           "type": "paragraph",
           "content": "The label, button text and messages are in the section's Messages group."

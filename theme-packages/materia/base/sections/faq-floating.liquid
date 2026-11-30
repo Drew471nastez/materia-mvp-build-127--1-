@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -193,35 +186,13 @@
     </div>
   </div>
   {%- if st.structured_data -%}{% render 'faq-live-jsonld', items: card_blocks %}{%- endif -%}
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "FAQ 5",
+  "name": "t:mt_sections.faq-floating.name",
   "class": "section-faq5-floating s-tt",
   "tag": "section",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "structured_data",
-      "label": "Add FAQ structured data",
-      "default": false,
-      "info": "Lets search engines read these questions. Turn it on for one FAQ section per page."
-    },
     {
       "type": "header",
       "content": "Content"
@@ -231,15 +202,53 @@
       "id": "heading",
       "label": "Heading",
       "default": "FAQ",
-      "info": "Legacy: used only when the section has no heading block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "richtext",
       "id": "subheading",
       "label": "Subheading",
-      "info": "Legacy: used only when the section has no subheading block.",
       "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Image width (desktop)",
+      "min": 200,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "default": "cover",
+      "options": [
+        {
+          "value": "contain",
+          "label": "Contain"
+        },
+        {
+          "value": "cover",
+          "label": "Cover"
+        }
+      ]
     },
     {
       "type": "header",
@@ -317,43 +326,26 @@
     },
     {
       "type": "header",
-      "content": "Media"
+      "content": "General"
     },
     {
-      "type": "range",
-      "id": "image_width",
-      "label": "Image width (desktop)",
-      "min": 200,
-      "max": 600,
-      "step": 10,
-      "unit": "px",
-      "default": 360
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
-      "type": "range",
-      "id": "image_radius",
-      "label": "Image corner radius",
-      "min": 0,
-      "max": 60,
-      "step": 1,
-      "unit": "px",
-      "default": 24
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
-      "type": "select",
-      "id": "image_fit",
-      "label": "Image fit",
-      "default": "cover",
-      "options": [
-        {
-          "value": "contain",
-          "label": "Contain"
-        },
-        {
-          "value": "cover",
-          "label": "Cover"
-        }
-      ]
+      "type": "checkbox",
+      "id": "structured_data",
+      "label": "Add FAQ structured data",
+      "default": false,
+      "info": "Use on one FAQ section per page."
     },
     {
       "type": "header",
@@ -363,8 +355,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -398,8 +389,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -604,6 +594,46 @@
       "step": 2,
       "unit": "px",
       "default": 56
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -623,7 +653,6 @@
           "id": "tag",
           "label": "HTML tag",
           "default": "h2",
-          "info": "The section heading is always an h2.",
           "options": [
             {
               "value": "h2",
@@ -943,8 +972,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: the card follows the colour scheme."
+          "default": false
         },
         {
           "type": "color",
@@ -969,8 +997,8 @@
   ],
   "presets": [
     {
-      "name": "FAQ – Floating Cards",
-      "category": "13 · FAQ",
+      "name": "t:mt_sections.faq-floating.presets.p1",
+      "category": "15 · FAQ",
       "blocks": [
         {
           "type": "heading"

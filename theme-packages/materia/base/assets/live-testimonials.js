@@ -574,17 +574,17 @@
           const cs = bool(b.custom_style), hs = b.heading_size || 'h2', fb = TS[hs] || [36, 30];
           rich(el, b.heading, st); hide(el, !String(b.heading || '').replace(/<[^>]*>/g, '').trim());
           set(el, '--h-ff', f ? fontCss(s.heading_font, 'var(--heading-font, inherit)') : 'var(--type-' + hs + '-font, var(--heading-font, inherit))');
-          set(el, '--h-ls', 'var(--type-' + hs + '-letter-spacing, normal)'); set(el, '--h-tt', 'var(--type-' + hs + '-transform, none)');
+          set(el, '--h-ls', 'var(--type-' + hs + '-letter-spacing, var(--heading-letter-spacing, normal))'); set(el, '--h-tt', 'var(--type-' + hs + '-transform, var(--heading-text-transform, none))');
           set(el, '--h-mb-m', px(b.space_below_mobile, 10)); set(el, '--h-mb-d', px(b.space_below_desktop, 20)); set(el, '--h-c', pick(cs, b.heading_color, 'var(--color-heading)'));
-          set(el, '--h-w', cs ? String(b.heading_font_weight || '700') : 'var(--type-' + hs + '-weight, 700)'); set(el, '--h-lh', cs ? '1.2' : 'var(--type-' + hs + '-line-height, 1.2)');
-          set(el, '--h-fs-m', cs ? px(b.heading_font_size_mobile, 25) : 'var(--type-' + hs + '-size, ' + fb[1] + 'px)'); set(el, '--h-fs-d', cs ? px(b.heading_font_size_desktop, 29) : 'var(--type-' + hs + '-size, ' + fb[0] + 'px)');
+          set(el, '--h-w', cs ? String(b.heading_font_weight || '700') : 'var(--type-' + hs + '-weight, var(--heading-weight, 700))'); set(el, '--h-lh', cs ? '1.2' : 'var(--type-' + hs + '-line-height, var(--heading-line-height, 1.2))');
+          set(el, '--h-fs-m', cs ? px(b.heading_font_size_mobile, 25) : 'var(--type-' + hs + '-size, calc(var(--heading-font-scale, 1) * ' + fb[1] + 'px))'); set(el, '--h-fs-d', cs ? px(b.heading_font_size_desktop, 29) : 'var(--type-' + hs + '-size, calc(var(--heading-font-scale, 1) * ' + fb[0] + 'px))');
           own(el, 'weight', cs); own(el, 'size', cs);
         } else if (t === 'subheading') {
           const cs = bool(b.custom_style), ss = b.text_size || 'body', fb = SS[ss] || 16;
           rich(el, b.subheading, st); hide(el, !String(b.subheading || '').replace(/<[^>]*>/g, '').trim());
           set(el, '--s-ff', f ? fontCss(s.body_font, 'var(--body-font, inherit)') : 'var(--type-' + ss + '-font, var(--body-font, inherit))');
           set(el, '--s-mb-m', px(b.space_below_mobile, 30)); set(el, '--s-mb-d', px(b.space_below_desktop, 40)); set(el, '--s-c', pick(cs, b.subheading_color, 'var(--color-text)'));
-          set(el, '--s-w', cs ? String(b.subheading_font_weight || '400') : 'var(--type-' + ss + '-weight, 400)'); set(el, '--s-lh', cs ? '1.5' : 'var(--type-' + ss + '-line-height, 1.6)');
+          set(el, '--s-w', cs ? String(b.subheading_font_weight || '400') : 'var(--type-' + ss + '-weight, var(--body-weight, 400))'); set(el, '--s-lh', cs ? '1.5' : 'var(--type-' + ss + '-line-height, var(--body-line-height, 1.6))');
           set(el, '--s-fs-m', cs ? px(b.subheading_font_size_mobile, 14) : 'var(--type-' + ss + '-size, ' + fb + 'px)'); set(el, '--s-fs-d', cs ? px(b.subheading_font_size_desktop, 16) : 'var(--type-' + ss + '-size, ' + fb + 'px)');
           own(el, 'weight', cs); own(el, 'size', cs);
         } else if (t === 'video_card') {

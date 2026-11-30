@@ -1,0 +1,29 @@
+{%- doc -%}
+  Materia Themes. Video with a poster and a play button for the review sections. The video
+  (Shopify-hosted) is added only when the play button is pressed (assets/tm-media.js).
+
+  @param {object} [video] - Video setting
+  @param {object} [poster] - Image shown before playing (the video's own preview when empty)
+  @param {string} [ratio] - Box ratio, e.g. '4/5'
+  @param {number} [index] - Varies the placeholder
+  @param {string} [label] - Play button label
+{%- enddoc -%}
+<div class="tm-video" data-tm-video style="--tm-ratio: {{ ratio | default: '4/5' }};">
+  <div class="tm-video__poster">
+    {%- if poster != blank -%}
+      {{ poster | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, 75vw', widths: '360, 540, 720, 900', alt: poster.alt | escape }}
+    {%- elsif video != blank -%}
+      {{ video.preview_image | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, 75vw', widths: '360, 540, 720, 900', alt: video.alt | escape }}
+    {%- else -%}
+      {%- render 'placeholder-image', type: 'lifestyle', index: index -%}
+    {%- endif -%}
+  </div>
+  {%- if video != blank -%}
+    <button type="button" class="tm-play" data-tm-play aria-label="{% assign _mt_t1 = 'accessibility.play_video' | t %}{{ label | default: _mt_t1 | escape }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>
+    </button>
+    <template data-tm-src>{{ video | video_tag: controls: true, playsinline: true, preload: 'metadata', image_size: '900x' }}</template>
+  {%- else -%}
+    <span class="tm-play tm-play--still" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg></span>
+  {%- endif -%}
+</div>

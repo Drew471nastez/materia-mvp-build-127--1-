@@ -1,0 +1,24 @@
+/* stat-counter-pro: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-stat-counter-pro (the section wrapper class) inside :is(..., #sx-stat-counter-pro) to keep id-level specificity. */
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) [hidden] { display: none !important; }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .scp-section {
+    background: var(--scp-section-bg, var(--color-background)); color: var(--scp-text, var(--color-text));
+    font-family: var(--scp-bfont, var(--body-font)); --scp-accent-c: var(--scp-accent, var(--color-primary));
+  }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .full_width > .scp-body { padding-inline: 16px; }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .fd-header.text-center { align-items: center; }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .fd-header.text-right { align-items: flex-end; }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .fd-header.text-left { align-items: flex-start; }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .fd-eyebrow { color: var(--b-color, var(--scp-text, var(--color-text))); font-size: var(--b-size, inherit); }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .fd-heading {
+    font-family: var(--b-font, var(--scp-hfont, var(--heading-font))); font-weight: var(--b-weight, var(--heading-weight, 700));
+    color: var(--b-color, var(--scp-text, var(--color-heading))); font-size: var(--b-size-m, calc(var(--heading-font-scale, 1) * var(--h2-size, 3.6rem)));
+  }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .scp-ring__track { fill: none; stroke: var(--scp-track, var(--color-border)); stroke-width: var(--scp-ring-th); }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .scp-ring__fill {
+    fill: none; stroke: var(--scp-accent-c); stroke-width: var(--scp-ring-th); stroke-linecap: round;
+    stroke-dasharray: 289.03; stroke-dashoffset: var(--fd-off, 0); transition: stroke-dashoffset var(--fd-dur) cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .scp-trend--up { --t: var(--scp-trend-up, rgb(22, 163, 74)); }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .scp-trend--down { --t: var(--scp-trend-down, rgb(220, 38, 38)); }
+:is(.sx-stat-counter-pro, #sx-stat-counter-pro) .scp-section[data-fd-reveal='pending'] .scp-ring__fill { stroke-dashoffset: 289.03; }

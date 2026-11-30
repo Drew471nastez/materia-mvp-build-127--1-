@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "page-heading": {
@@ -54,38 +63,25 @@
       },
       "name": "page-wishlist"
     },
-    "divider_p9yTJV": {
-      "type": "divider",
-      "settings": {
-        "align": "center",
-        "label": "",
-        "style": "solid",
-        "reveal": true,
-        "color_to": "#ebebeb",
-        "icon_svg": "",
-        "label_gap": 14,
-        "thickness": 1,
-        "width_pct": 100,
-        "color_from": "#ebebeb",
-        "label_size": 12,
-        "section_bg": "#ffffff",
-        "label_color": "",
-        "padding_top": 0,
-        "reset_spacing": false,
-        "section_width": "fluid_container",
-        "padding_bottom": 0,
-        "enable_custom_style": true,
-        "section_margin_top_mobile": 0,
-        "section_margin_top_desktop": 0,
-        "section_margin_bottom_mobile": 0,
-        "section_margin_bottom_desktop": 0
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {},
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Recently viewed"
+          }
+        }
       },
-      "name": "divider"
+      "block_order": [
+        "heading"
+      ]
     }
   },
   "order": [
     "page-heading",
     "main",
-    "divider_p9yTJV"
+    "recently_viewed"
   ]
 }

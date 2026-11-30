@@ -1,0 +1,106 @@
+{%- doc -%}
+  Materia Themes — Product tabs block (product information).
+  Up to four tabs, each with a small line icon and a label; the panel under the row
+  shows the product description, a page, a product metafield or your own text.
+  Phones can keep the scrolling tab row or switch to an accordion.
+  Script: assets/product-tabs.js. Styles: assets/product-tabs.css.
+
+  @param {block} block - The block being rendered
+  @param {product} product - The product
+
+  @example
+  {% render 'product-tabs-block', block: block, product: product %}
+{%- enddoc -%}
+{%- liquid
+  assign s = block.settings
+  assign pt_id = 'ProductTabs-' | append: block.id
+  assign pt_count = 0
+-%}
+{{ 'product-tabs.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-tabs.js' | asset_url }}" defer="defer"></script>
+<mt-product-tabs
+  id="{{ pt_id }}"
+  class="mt-ptabs mt-ptabs--{{ s.style | default: 'underline' }} mt-ptabs--m-{{ s.mobile_layout | default: 'scroll' }} mt-ptabs--align-{{ s.alignment | default: 'left' }}"
+  style="--pt-pt: {{ s.padding_top | default: 12 }}px; --pt-pb: {{ s.padding_bottom | default: 12 }}px; --pt-fs: {{ s.tab_size | default: 15 }}px; --pt-body: {{ s.content_size | default: 14 }}px;{% if s.accent_color != blank %} --pt-accent: {{ s.accent_color }};{% endif %}"
+  {{ block.shopify_attributes }}
+>
+  {%- assign pt_tabs = '' -%}
+  {%- assign pt_panels = '' -%}
+    {%- for i in (1..4) -%}
+      {%- liquid
+        assign k_label = 'tab_' | append: i | append: '_label'
+        assign k_icon = 'tab_' | append: i | append: '_icon'
+        assign k_img = 'tab_' | append: i | append: '_image'
+        assign k_src = 'tab_' | append: i | append: '_source'
+        assign k_page = 'tab_' | append: i | append: '_page'
+        assign k_mf = 'tab_' | append: i | append: '_metafield'
+        assign k_text = 'tab_' | append: i | append: '_content'
+        assign label = s[k_label]
+        assign src = s[k_src] | default: 'custom'
+        capture body
+          case src
+            when 'description'
+              echo product.description
+            when 'page'
+              if s[k_page] != blank
+                echo s[k_page].content
+              endif
+            when 'metafield'
+              assign mf_parts = s[k_mf] | strip | split: '.'
+              if mf_parts.size == 2
+                assign mf_ns = mf_parts[0]
+                assign mf_key = mf_parts[1]
+                assign mf = product.metafields[mf_ns][mf_key]
+                if mf != blank
+                  echo mf | metafield_tag
+                endif
+              endif
+            else
+              echo s[k_text]
+          endcase
+        endcapture
+        if src == 'description' and body == blank and request.design_mode
+          assign body = '<p>The product description shows here.</p>'
+        endif
+      -%}
+      {%- if label != blank and body != blank -%}
+        {%- assign pt_count = pt_count | plus: 1 -%}
+        {%- assign first = false -%}{%- if pt_count == 1 -%}{%- assign first = true -%}{%- endif -%}
+        {%- capture pt_one_tab -%}
+          <button type="button" class="mt-ptabs__tab" role="tab" id="{{ pt_id }}-tab-{{ i }}" aria-controls="{{ pt_id }}-panel-{{ i }}" aria-selected="{{ first }}" tabindex="{% if first %}0{% else %}-1{% endif %}" data-pt-tab data-pt-index="{{ i }}">
+            {%- if s.show_icons -%}
+              {%- if s[k_img] != blank -%}
+                {{ s[k_img] | image_url: width: 48 | image_tag: class: 'mt-ptabs__img', alt: '', loading: 'lazy', width: 20, height: 20 }}
+              {%- elsif s[k_icon] != 'none' -%}
+                <svg class="mt-ptabs__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  {%- case s[k_icon] -%}
+                    {%- when 'heart' -%}<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>
+                    {%- when 'truck' -%}<path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3.2v2.8h-7"/><circle cx="6.5" cy="17" r="1.7"/><circle cx="17" cy="17" r="1.7"/>
+                    {%- when 'leaf' -%}<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>
+                    {%- when 'box' -%}<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>
+                    {%- when 'ruler' -%}<path d="M3 15.5L15.5 3 21 8.5 8.5 21z"/><path d="M7 11.5l2 2M10 8.5l1.5 1.5M13 5.5l2 2"/>
+                    {%- when 'shield' -%}<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/>
+                    {%- when 'star' -%}<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z"/>
+                    {%- when 'info' -%}<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>
+                    {%- when 'return' -%}<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/>
+                    {%- when 'drop' -%}<path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/>
+                  {%- endcase -%}
+                </svg>
+              {%- endif -%}
+            {%- endif -%}
+            <span class="mt-ptabs__label">{{ label | escape }}</span>
+            <span class="mt-ptabs__chev" aria-hidden="true"></span>
+          </button>
+        {%- endcapture -%}
+        {%- capture pt_one_panel -%}
+          <div class="mt-ptabs__panel rte" role="tabpanel" id="{{ pt_id }}-panel-{{ i }}" aria-labelledby="{{ pt_id }}-tab-{{ i }}" tabindex="0"{% unless first %} hidden{% endunless %} data-pt-panel data-pt-index="{{ i }}">
+            <div class="mt-ptabs__panel-inner">{{ body }}</div>
+          </div>
+        {%- endcapture -%}
+        {%- assign pt_tabs = pt_tabs | append: pt_one_tab -%}
+        {%- assign pt_panels = pt_panels | append: pt_one_panel -%}
+      {%- endif -%}
+    {%- endfor -%}
+  <div class="mt-ptabs__list" role="tablist" data-pt-list>{{ pt_tabs }}</div>
+  <div class="mt-ptabs__stage" data-pt-stage>{{ pt_panels }}</div>
+</mt-product-tabs>

@@ -1,0 +1,45 @@
+/* image-with-text-bento: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-image-with-text-bento (the section wrapper class) inside :is(..., #sx-image-with-text-bento) to keep id-level specificity. */
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__head { display: grid; gap: 8px; text-align: center; margin: 0 auto var(--iwb-head-gap); max-width: 760px; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__head:not(:has(> :not([hidden]))) { display: none; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__title { margin: 0; color: var(--iwb-head-color, var(--color-heading)); font-size: var(--iwb-h2-m); line-height: 1.15; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__sub { margin: 0; color: var(--iwb-sub-color, var(--color-text)); font-size: var(--iwb-sub-size, 15px); line-height: 1.55; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__sub p { margin: 0 0 .5em; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__sub > :last-child { margin-bottom: 0; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--iwb-gap-m); }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card {
+  position: relative; display: flex; overflow: hidden; isolation: isolate; min-width: 0;
+  border-radius: var(--iwb-radius); min-height: var(--iwb-row-m);
+  background: var(--iwb-card-bg, var(--iwb-d-bg)); border: 1px solid var(--iwb-d-line, transparent);
+  --iwb-d-bg: color-mix(in srgb, var(--color-text) 8%, var(--color-background));
+  --iwb-d-fg: var(--color-text); --iwb-d-head: var(--color-heading);
+}
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card[data-style="inverse"] { --iwb-d-bg: var(--color-heading); --iwb-d-fg: var(--color-background); --iwb-d-head: var(--color-background); }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card[data-style="tint"] { --iwb-d-bg: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card[data-style="outline"] { --iwb-d-bg: transparent; --iwb-d-line: var(--color-border); }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card--text_over_image { --iwb-d-fg: var(--color-heading); --iwb-d-head: var(--color-heading); }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card-content {
+  position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 12px; width: 100%; padding: var(--iwb-pad); text-align: center; color: var(--iwb-card-fg, var(--iwb-d-fg));
+}
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card[data-position="top"] .iwb__card-content { justify-content: flex-start; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card[data-position="bottom"] .iwb__card-content { justify-content: flex-end; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card--text_over_image .iwb__card-content { text-shadow: 0 1px 3px color-mix(in srgb, var(--iwb-ov-color, var(--color-background)) 70%, transparent); }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__caption { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__heading { margin: 0; font-size: var(--iwb-h3-m); line-height: 1.15; color: var(--iwb-card-fg, var(--iwb-d-head)); }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__body { margin: 0; max-width: 320px; font-size: var(--iwb-body); line-height: 1.5; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__body p { margin: 0 0 .5em; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__body > :last-child { margin-bottom: 0; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__bg { position: absolute; inset: 0; z-index: 0; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+:is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--iwb-ov-color, var(--color-background)); opacity: var(--iwb-ov-op); }
+@media (min-width: 768px) {
+  :is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__title { font-size: var(--iwb-h2-d); }
+  :is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__heading { font-size: var(--iwb-h3-d); }
+  :is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(var(--iwb-row-d), auto); grid-auto-flow: dense; gap: var(--iwb-gap-d); }
+  :is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card { min-height: 0; grid-column: span var(--iwb-cs-t, 1); grid-row: span var(--iwb-rs, 1); }
+}
+@media (min-width: 1024px) {
+  :is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__grid { grid-template-columns: repeat(var(--iwb-cols), minmax(0, 1fr)); zoom: var(--iwb-scale, 1); width: calc(100% / var(--iwb-scale, 1)); }
+  :is(.sx-image-with-text-bento, #sx-image-with-text-bento) .iwb__card { grid-column: span var(--iwb-cs-d, 1); }
+}

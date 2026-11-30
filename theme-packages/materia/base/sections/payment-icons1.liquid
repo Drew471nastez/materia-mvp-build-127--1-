@@ -36,33 +36,24 @@
   endif
 -%}
 {% render 'logos-style', section: section, bp: 801, margins: true %}
+{{ 'section-payment-icons1.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if fonts -%}{{ st.headline_font | font_face: font_display: 'swap' }}{{ st.text_font | font_face: font_display: 'swap' }}{%- endif %}
-  #shopify-section-{{ sid }} .pi { padding-left: var(--pi-px-m); padding-right: var(--pi-px-m); }
-  #shopify-section-{{ sid }} .pi .lg-head { gap: var(--pi-gap); margin-bottom: var(--pi-head-gap); max-width: none; }
-  #shopify-section-{{ sid }} .pi .lg__heading[data-own-size] { line-height: var(--pi-hlh); }
-  #shopify-section-{{ sid }} .pi .lg__sub, #shopify-section-{{ sid }} .pi .lg__sub p { line-height: var(--pi-tlh); max-width: none; }
-  #shopify-section-{{ sid }} .pi__icons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px var(--pi-icon-gap-m); }
-  #shopify-section-{{ sid }} .pi[data-align-m='left'] :is(.lg-head, .pi__icons) { align-items: flex-start; text-align: left; justify-content: flex-start; margin-left: 0; }
-  #shopify-section-{{ sid }} .pi[data-align-m='right'] :is(.lg-head, .pi__icons) { align-items: flex-end; text-align: right; justify-content: flex-end; margin-right: 0; }
-  #shopify-section-{{ sid }} .pi[data-align-m='right'] .pi__icons { align-items: center; }
-  #shopify-section-{{ sid }} .pi[data-align-m='left'] .pi__icons { align-items: center; }
-  #shopify-section-{{ sid }} .pi__icon { display: block; height: var(--pi-icon-h-m); width: auto; transition: transform var(--btn-anim-duration, .3s) ease; }
-  #shopify-section-{{ sid }} .pi__icon--outline { border: 0.4px solid #d3d3d3; border-radius: 5px; }
-  #shopify-section-{{ sid }} .pi__icon:hover { transform: scale(1.05); }
-  #shopify-section-{{ sid }} .pi[data-show='desktop'] { display: none; }
-  @media (min-width: 801px) {
-    #shopify-section-{{ sid }} .pi { padding-left: var(--pi-px-d); padding-right: var(--pi-px-d); }
-    #shopify-section-{{ sid }} .pi[data-show='desktop'] { display: block; }
-    #shopify-section-{{ sid }} .pi[data-show='mobile'] { display: none; }
-    #shopify-section-{{ sid }} .pi__icons { gap: 8px var(--pi-icon-gap-d); }
-    #shopify-section-{{ sid }} .pi__icon { height: var(--pi-icon-h-d); }
-    #shopify-section-{{ sid }} .pi :is(.lg-head, .pi__icons) { align-items: center; text-align: center; justify-content: center; margin-inline: auto; }
-    #shopify-section-{{ sid }} .pi[data-align='left'] :is(.lg-head, .pi__icons) { align-items: flex-start; text-align: left; justify-content: flex-start; margin-left: 0; }
-    #shopify-section-{{ sid }} .pi[data-align='right'] :is(.lg-head, .pi__icons) { align-items: flex-end; text-align: right; justify-content: flex-end; margin-right: 0; }
-    #shopify-section-{{ sid }} .pi[data-align] .pi__icons { align-items: center; }
-  }
-  @media (prefers-reduced-motion: reduce) { #shopify-section-{{ sid }} .pi__icon { transition: none; } #shopify-section-{{ sid }} .pi__icon:hover { transform: none; } }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </style>
 <div id="loud-{{ sid }}" class="lg pi loud-wrap color-{{ scheme }} gradient" {% render 'logos-root', part: 'attrs', section: section, type: 'payment-icons1', width: st.section_width, fonts: fonts %} data-show="{{ st.show_on_device | default: 'all' }}" data-align="{{ st.text_alignment | default: 'center' }}" data-align-m="{{ st.mobile_text_alignment | default: 'center' }}" data-reveal="{% if st.reveal %}true{% else %}false{% endif %}"{% if request.design_mode %} data-lg-defaults="&#123;&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;full_width&quot;,&quot;reset_spacing&quot;:true,&quot;show_on_device&quot;:&quot;all&quot;,&quot;headline&quot;:&quot;Trusted Payments&quot;,&quot;text&quot;:&quot;We accept multiple payment options! See the list below for more information.&quot;,&quot;show_visa&quot;:true,&quot;show_mastercard&quot;:true,&quot;show_discover&quot;:true,&quot;show_paypal&quot;:true,&quot;show_apple_pay&quot;:true,&quot;show_google_pay&quot;:true,&quot;show_shop_pay&quot;:false,&quot;text_alignment&quot;:&quot;center&quot;,&quot;element_spacing&quot;:15,&quot;headline_spacing&quot;:13,&quot;icon_height&quot;:40,&quot;icon_gap&quot;:27,&quot;enable_custom_style&quot;:false,&quot;override_fonts&quot;:false,&quot;headline_font&quot;:&quot;sans-serif&quot;,&quot;text_font&quot;:&quot;sans-serif&quot;,&quot;headline_line_height&quot;:&quot;inherit&quot;,&quot;text_line_height&quot;:&quot;inherit&quot;,&quot;headline_size&quot;:33,&quot;text_size&quot;:16,&quot;reveal&quot;:true,&quot;section_padding_top_bottom&quot;:30,&quot;section_padding_left_right&quot;:30,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;mobile_text_alignment&quot;:&quot;center&quot;,&quot;mobile_icon_height&quot;:29,&quot;mobile_icon_gap&quot;:10,&quot;mobile_section_padding_top_bottom&quot;:30,&quot;mobile_section_padding_left_right&quot;:9,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0,&quot;mobile_headline_size&quot;:31,&quot;mobile_text_size&quot;:14&#125;"{% endif %}{% if request.design_mode %} data-lg-block-defaults="&#123;&quot;eyebrow&quot;:&#123;&quot;text&quot;:&quot;Secure checkout&quot;,&quot;enable_custom_style&quot;:false,&quot;size&quot;:13,&quot;uppercase&quot;:true&#125;,&quot;heading&quot;:&#123;&quot;text&quot;:&quot;Trusted payments&quot;,&quot;tag&quot;:&quot;h2&quot;,&quot;enable_custom_style&quot;:false,&quot;size_desktop&quot;:33,&quot;size_mobile&quot;:31&#125;,&quot;subheading&quot;:&#123;&quot;text&quot;:&quot;&lt;p&gt;Pay with the method you already use.&lt;/p&gt;&quot;,&quot;enable_custom_style&quot;:false,&quot;size_desktop&quot;:16,&quot;size_mobile&quot;:14&#125;,&quot;button&quot;:&#123;&quot;label&quot;:&quot;Shop now&quot;,&quot;button_style&quot;:&quot;primary&quot;,&quot;full_width&quot;:false,&quot;enable_custom_style&quot;:false,&quot;use_theme_button&quot;:true,&quot;padding_x&quot;:26,&quot;padding_y&quot;:14,&quot;radius&quot;:8,&quot;border_width&quot;:1,&quot;font_size&quot;:14,&quot;font_weight&quot;:&quot;600&quot;,&quot;uppercase&quot;:false&#125;&#125;"{% endif %} style="{% render 'logos-root', section: section, custom: own, bg: st.section_background_color, text: st.text_color, heading: st.text_color, fonts: fonts, hfont: st.headline_font, bfont: st.text_font, pt_d: st.section_padding_top_bottom, pb_d: st.section_padding_top_bottom, pt_m: st.mobile_section_padding_top_bottom, pb_m: st.mobile_section_padding_top_bottom, px_d: 0, px_m: 0 %}--pi-px-d: {{ st.section_padding_left_right | default: 0 }}px;--pi-px-m: {{ st.mobile_section_padding_left_right | default: 0 }}px;--pi-gap: {{ st.element_spacing | default: 0 }}px;--pi-head-gap: {{ st.headline_spacing | default: 0 }}px;--pi-hlh: {% if own_lh %}{{ st.headline_line_height }}{% else %}var(--heading-line-height, 1.2){% endif %};--pi-tlh: {% if st.text_line_height != blank and st.text_line_height != 'inherit' %}{{ st.text_line_height }}{% else %}var(--body-line-height, 1.6){% endif %};--pi-icon-h-d: {{ st.icon_height | default: 40 }}px;--pi-icon-h-m: {{ st.mobile_icon_height | default: 29 }}px;--pi-icon-gap-d: {{ st.icon_gap | default: 0 }}px;--pi-icon-gap-m: {{ st.mobile_icon_gap | default: 0 }}px;">
   <div class="lg__inner loud-container">
@@ -85,9 +76,129 @@
   </div>
 </div>{% schema %}
 {
-  "class": "s-tt",
-  "name": "Payment Icons Pro 1",
+  "class": "s-tt sx-payment-icons1",
+  "name": "t:mt_sections.payment-icons1.name",
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "headline",
+      "label": "Headline",
+      "default": "Trusted Payments",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Subheading",
+      "default": "We accept multiple payment options! See the list below for more information.",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_visa",
+      "default": true,
+      "label": "Visa"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mastercard",
+      "default": true,
+      "label": "Mastercard"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_american_express",
+      "default": true,
+      "label": "American Express"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discover",
+      "default": true,
+      "label": "Discover"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paypal",
+      "default": true,
+      "label": "PayPal"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_apple_pay",
+      "default": true,
+      "label": "Apple Pay"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_google_pay",
+      "default": true,
+      "label": "Google Pay"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shop_pay",
+      "default": false,
+      "label": "Shop Pay"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "range",
+      "id": "icon_height",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Icon height (desktop)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "icon_gap",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Gap between icons (desktop)",
+      "default": 27
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "text_alignment",
+      "id": "text_alignment",
+      "label": "Alignment",
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "element_spacing",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Space between heading lines",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "headline_spacing",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Space above icons",
+      "default": 13
+    },
     {
       "type": "header",
       "content": "General"
@@ -147,128 +258,6 @@
         }
       ],
       "default": "all"
-    },
-    {
-      "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "headline",
-      "label": "Headline",
-      "default": "Trusted Payments",
-      "info": "Legacy: used only when the section has no heading block",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "text",
-      "label": "Subheading",
-      "default": "We accept multiple payment options! See the list below for more information.",
-      "info": "Legacy: used only when the section has no subheading block",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_visa",
-      "default": true,
-      "label": "Visa"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_mastercard",
-      "default": true,
-      "label": "Mastercard"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_american_express",
-      "default": true,
-      "label": "American Express"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_discover",
-      "default": true,
-      "label": "Discover"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_paypal",
-      "default": false,
-      "label": "PayPal"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_apple_pay",
-      "default": true,
-      "label": "Apple Pay"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_google_pay",
-      "default": true,
-      "label": "Google Pay"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_shop_pay",
-      "default": false,
-      "label": "Shop Pay"
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "text_alignment",
-      "id": "text_alignment",
-      "label": "Alignment",
-      "default": "center"
-    },
-    {
-      "type": "range",
-      "id": "element_spacing",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "label": "Space between heading lines",
-      "default": 15
-    },
-    {
-      "type": "range",
-      "id": "headline_spacing",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "label": "Space above icons",
-      "default": 13
-    },
-    {
-      "type": "header",
-      "content": "Media"
-    },
-    {
-      "type": "range",
-      "id": "icon_height",
-      "min": 10,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "label": "Icon height (desktop)",
-      "default": 40
-    },
-    {
-      "type": "range",
-      "id": "icon_gap",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "label": "Gap between icons (desktop)",
-      "default": 27
     },
     {
       "type": "header",
@@ -417,7 +406,6 @@
       "unit": "px",
       "label": "Headline size",
       "default": 33,
-      "info": "Legacy: used only when the section has no heading block",
       "visible_if": "{{ false }}"
     },
     {
@@ -429,18 +417,7 @@
       "unit": "px",
       "label": "Subheading size",
       "default": 16,
-      "info": "Legacy: used only when the section has no subheading block",
       "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
     },
     {
       "type": "header",
@@ -565,7 +542,6 @@
       "unit": "px",
       "label": "Headline size (mobile)",
       "default": 31,
-      "info": "Legacy: used only when the section has no heading block",
       "visible_if": "{{ false }}"
     },
     {
@@ -577,14 +553,23 @@
       "unit": "px",
       "label": "Subheading size (mobile)",
       "default": 14,
-      "info": "Legacy: used only when the section has no subheading block",
       "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
     }
   ],
   "presets": [
     {
-      "name": "Payment Icons",
-      "category": "10 · Logos & press",
+      "name": "t:mt_sections.payment-icons1.presets.p1",
+      "category": "12 · Logos & press",
       "blocks": [
         {
           "type": "heading",

@@ -15,24 +15,14 @@
 {%- comment -%}
   The header's account icon opens this in a modal when the header asks for
   it (assets/theme.js asks for ?section_id=login-popup and shows #login-popup).
-  Three the platform forms (classic customer accounts): customer_login (email and
+  Three Shopify forms (classic customer accounts): customer_login (email and
   password), create_customer for a new account and recover_customer_password
   behind "Forgot your password?". theme.js switches the tabs with
   data-login-show / data-login-hidden and puts the tab's name in the heading.
 {%- endcomment -%}
 <div id="login-popup" class="ap ap-popup color-{{ scheme }}" data-ap-root="login-popup" data-ap-section="{{ sid }}"{% if request.design_mode %} data-ap-settings="{{ st | json | escape }}"{% endif %} style="--ap-pt: 24px; --ap-pb: 24px; --ap-pt-m: 20px; --ap-pb-m: 20px; --ap-align: center;{% if custom and st.heading_color != blank %} --ap-h-c: {{ st.heading_color }};{% endif %}{% if custom and st.text_color != blank %} --ap-t-c: {{ st.text_color }};{% endif %}{{ fonts }}">
-  <style>
-    #login-popup { font-family: var(--body-font, inherit); background: var(--color-background); color: var(--ap-t-c, var(--color-text)); }
-    #login-popup .ap-popup__inner { max-width: 420px; margin-inline: auto; padding-inline: 20px; text-align: center; }
-    #login-popup .ap__h { color: var(--ap-h-c, var(--color-heading)); margin: 0 0 8px; }
-    #login-popup .ap__t { color: var(--ap-t-c, var(--color-text)); margin: 0; }
-    #login-popup .bls-login-popup[aria-hidden="true"] { display: none; }
-    #login-popup .ap__form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
-    #login-popup .ap__field { display: flex; flex-direction: column; gap: 6px; text-align: start; }
-    #login-popup .ap__field input, #login-popup .ap__btn { width: 100%; }
-    #login-popup .ap__msg { margin: 0; text-align: start; }
-    #login-popup .ap-popup__forgot { align-self: flex-start; min-height: 0; padding: 0; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; }
-  </style>
+  {{ 'section-login-popup.css' | asset_url | stylesheet_tag }}
+
   <div class="ap-popup__inner">
     <h2 class="ap__h login-heading" data-ap-text="login_title">{{ st.login_title | escape }}</h2>
     <div id="tab_login-{{ sid }}" class="bls-login bls-login-popup" data-title-default="{{ st.login_title | escape }}" data-login-hidden="{{ st.login_title | escape }}" aria-hidden="false">
@@ -43,7 +33,7 @@
           <label for="PopupEmail-{{ sid }}" data-ap-text="email_label">{{ st.email_label | escape }}</label>
           <input id="PopupEmail-{{ sid }}" type="email" name="customer[email]" autocomplete="email" autocapitalize="off" spellcheck="false" required aria-required="true" placeholder="{{ st.email_placeholder | escape }}" data-ap-attr-placeholder="email_placeholder">
         </div>
-        {%- comment -%} classic customer accounts sign in with a password. {%- endcomment -%}
+        {%- comment -%} Shopify classic customer accounts sign in with a password. {%- endcomment -%}
         <div class="ap__field">
           <label for="PopupPassword-{{ sid }}">{{ 'customer.login_page.password' | t }}</label>
           <input id="PopupPassword-{{ sid }}" type="password" name="customer[password]" autocomplete="current-password" required aria-required="true">
@@ -93,19 +83,9 @@
   </div>
 </div>{% schema %}
 {
-  "class": "s-tt has-popup",
-"name": "Sign in popup",
+  "class": "s-tt has-popup sx-login-popup",
+  "name": "t:mt_sections.login-popup.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
     {
       "type": "header",
       "content": "Content"
@@ -120,7 +100,7 @@
       "type": "text",
       "id": "login_text",
       "label": "Sign in text",
-      "default": "Enter your email and we will send you a code."
+      "default": "Enter your email and password."
     },
     {
       "type": "text",
@@ -138,7 +118,7 @@
       "type": "text",
       "id": "login_button_label",
       "label": "Sign in button",
-      "default": "Email me a code"
+      "default": "Sign in"
     },
     {
       "type": "text",
@@ -156,7 +136,7 @@
       "type": "text",
       "id": "register_text",
       "label": "Create account text",
-      "default": "Add your name and email. We will email you a code to finish."
+      "default": "Add your details and choose a password."
     },
     {
       "type": "text",
@@ -194,14 +174,23 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -223,8 +212,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",

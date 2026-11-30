@@ -1,3 +1,19 @@
+{%- liquid
+  assign mt_own = false
+  if section.settings.style_source == 'custom'
+    assign mt_own = true
+  endif
+  assign mt_enable_custom_font = false
+  assign mt_enable_custom_font_weight = false
+  assign mt_enable_custom_fonts = false
+  assign mt_enable_custom_style = false
+  if mt_own
+    assign mt_enable_custom_font = section.settings.enable_custom_font
+    assign mt_enable_custom_font_weight = section.settings.enable_custom_font_weight
+    assign mt_enable_custom_fonts = section.settings.enable_custom_fonts
+    assign mt_enable_custom_style = section.settings.enable_custom_style
+  endif
+-%}
 {%- if request.design_mode -%}<script src="{{ 'live-announcements.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'live-announcements-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {%- comment -%} Runtime: shopify/assets/live-announcements.js (loaded by the layout on every page) applies live edits and runs the close button. {%- endcomment -%}
 {% render 'theme-type' %}
@@ -5,33 +21,26 @@
   assign st = section.settings
   assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
   assign __ti_scroll_animation = settings.scroll_animation | default: 'none'
-  assign fonts = st.enable_custom_fonts
-  assign custom = st.enable_custom_style
+  assign fonts = mt_enable_custom_fonts
+  assign custom = mt_enable_custom_style
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- render 'announce-frame', section: section -%}
-{%- if fonts -%}<style>{{ st.body_font | font_face: font_display: 'swap' }}</style>{%- elsif st.enable_custom_font -%}
+{%- if fonts -%}<style>{{ st.body_font | font_face: font_display: 'swap' }}</style>{%- elsif mt_enable_custom_font -%}
 <style>
   @import url('https://fonts.googleapis.com/css2?family={{ st.custom_font | replace: ' ', '+' }}&display=swap');
 </style>
 {%- endif -%}
-{%- for block in section.blocks -%}{%- if block.settings.enable_custom_fonts and block.settings.font.family != blank -%}<style>{{ block.settings.font | font_face: font_display: 'swap' }}</style>{%- endif -%}{%- endfor -%}
+{%- for block in section.blocks -%}{%- if mt_own and block.settings.enable_custom_fonts and block.settings.font.family != blank -%}<style>{{ block.settings.font | font_face: font_display: 'swap' }}</style>{%- endif -%}{%- endfor -%}
 {%- liquid
   assign ab_align = st.content_alignment | default: 'center'
   case ab_align
@@ -47,63 +56,42 @@
   endcase
   assign sid = section.id
 -%}
-<style>
-  #shopify-section-{{ sid }} .unique-announcement-bar { position: relative; display: flex; align-items: center; justify-content: var(--ab-justify); gap: var(--ab-gap); flex-wrap: wrap; padding: 8px var(--ab-px-m); min-height: var(--ab-h-m); font-size: var(--ab-fs-m); row-gap: 6px; text-align: var(--ab-ta); letter-spacing: var(--ab-ls); text-transform: var(--ab-tt); font-family: var(--ab-ff); font-weight: var(--ab-fw); background: var(--ab-bg); color: var(--ab-text); border-bottom: var(--ab-bw) solid var(--ab-border); }
-  #shopify-section-{{ sid }} .unique-announcement-bar a:not([data-theme-button]) { color: var(--b-c, var(--ab-text)) !important; text-decoration: none; }
-  #shopify-section-{{ sid }} .unique-announcement-bar a:not([data-theme-button]):hover { text-decoration: underline; }
-  #shopify-section-{{ sid }} .unique-announcement-bar .ab-msg { flex: 0 1 auto; margin: 0; transition: none; color: var(--b-c, var(--ab-text)); font-family: var(--b-f, inherit); font-weight: var(--b-w, var(--ab-fw)); }
-  #shopify-section-{{ sid }} .unique-announcement-bar .ab-msg__d { display: none; }
-  #shopify-section-{{ sid }} .unique-announcement-bar .ab-button { white-space: nowrap; flex-shrink: 0; }
-  #shopify-section-{{ sid }} .unique-announcement-bar .close-button { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; background: none; border: none; box-shadow: none; color: var(--ab-text) !important; font-size: 20px; font-family: inherit; cursor: pointer; padding: 0; line-height: 1; z-index: 1; border-radius: 4px; }
-  #shopify-section-{{ sid }} .unique-announcement-bar[data-close-m='false'] .close-button { display: none; }
-  @media (max-width: 767px) {
-    #shopify-section-{{ sid }} .unique-announcement-bar [data-vis='desktop'], #shopify-section-{{ sid }} .unique-announcement-bar[data-show='display_only_desktop'] { display: none !important; }
-  }
-  @media (min-width: 768px) {
-    #shopify-section-{{ sid }} .unique-announcement-bar { min-height: var(--ab-h-d); font-size: var(--ab-fs-d); padding: 0 var(--ab-px); row-gap: var(--ab-gap); }
-    #shopify-section-{{ sid }} .unique-announcement-bar .ab-msg__d { display: inline; }
-    #shopify-section-{{ sid }} .unique-announcement-bar .ab-msg__m { display: none; }
-    #shopify-section-{{ sid }} .unique-announcement-bar .close-button { inset-inline-end: 20px; margin-inline-end: -14px; }
-    #shopify-section-{{ sid }} .unique-announcement-bar[data-close-m] .close-button { display: inline-flex; }
-    #shopify-section-{{ sid }} .unique-announcement-bar[data-close-d='false'] .close-button { display: none; }
-    #shopify-section-{{ sid }} .unique-announcement-bar [data-vis='mobile'], #shopify-section-{{ sid }} .unique-announcement-bar[data-show='display_mobile'] { display: none !important; }
-  }
-  #shopify-section-{{ sid }} .unique-announcement-bar[data-show='display_none'] { display: none; }
-  #shopify-section-{{ sid }} .unique-announcement-bar .close-button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-</style>
+{{ 'section-announcement-bar-basic.css' | asset_url | stylesheet_tag }}
+{{ 'bar-mobile.css' | asset_url | stylesheet_tag }}
+
 {%- capture ab_vars -%}
 --ab-bg: {% if st.background_type == 'gradient' %}linear-gradient({{ st.gradient_angle }}deg, {% if custom %}{% render 'scheme-color', color: st.gradient_start_color, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}, {% if custom %}{% render 'scheme-color', color: st.gradient_end_color, fallback: 'var(--color-primary)' %}{% else %}var(--color-primary){% endif %}){% else %}{% if custom %}{% render 'scheme-color', color: st.background_color, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}{% endif %};
 --ab-text: {% if custom %}{% render 'scheme-color', color: st.text_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %};
 --ab-border: {% if custom %}{% render 'scheme-color', color: st.border_color, fallback: 'var(--color-border)' %}{% else %}var(--color-border){% endif %};--ab-bw: {% if st.show_border_bottom %}{{ st.border_width | default: 1 }}px{% else %}0px{% endif %};
 --ab-justify: {{ ab_justify }};--ab-ta: {{ ab_text_align }};--ab-gap: {{ st.content_gap | default: 0 }}px;--ab-px: {{ st.bar_padding_x | default: 0 }}px;--ab-px-m: {% if st.show_close_button_mobile %}36px{% else %}14px{% endif %};
 --ab-ls: {{ st.letter_spacing | default: 0 }}px;--ab-tt: {{ st.text_transform | default: 'none' }};
---ab-ff: {% if fonts %}{% render 'announce-font', font: st.body_font, on: true, fallback: 'inherit' %}{% elsif st.enable_custom_font %}'{{ st.custom_font }}'{% else %}inherit{% endif %};
---ab-fw: {% if st.enable_custom_font_weight %}{{ st.message_font_weight | default: 400 }}{% elsif fonts %}{% render 'announce-font', font: st.body_font, on: true, fallback: 'var(--body-weight, inherit)', weight: true %}{% else %}var(--body-weight, inherit){% endif %};
+--ab-ff: {% if fonts %}{% render 'announce-font', font: st.body_font, on: true, fallback: 'inherit' %}{% elsif mt_enable_custom_font %}'{{ st.custom_font }}'{% else %}inherit{% endif %};
+--ab-fw: {% if mt_enable_custom_font_weight %}{{ st.message_font_weight | default: 400 }}{% elsif fonts %}{% render 'announce-font', font: st.body_font, on: true, fallback: 'var(--body-weight, inherit)', weight: true %}{% else %}var(--body-weight, inherit){% endif %};
 --ab-fs-d: {{ st.font_size }}px;--ab-fs-m: {{ st.mobile_font_size }}px;--ab-h-d: {{ st.bar_height }}px;--ab-h-m: {{ st.mobile_bar_height }}px;
 {%- endcapture -%}
-{%- assign own_font = false -%}{%- if fonts or st.enable_custom_font -%}{%- assign own_font = true -%}{%- endif -%}
-<section id="announcement-bar-{{ sid }}" class="unique-announcement-bar color-{{ color_scheme }} gradient" data-an-root="announcement-bar-basic" data-an-section="{{ sid }}"{% if request.design_mode %} data-an-settings="{{ section.settings | json | escape }}"{% else %} data-an-close-days="{% if section.settings.close_persistence_days == nil %}1{% else %}{{ section.settings.close_persistence_days }}{% endif %}"{% endif %}{% if request.design_mode %} data-an-defaults="&#123;&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;full_width&quot;,&quot;display_section_on&quot;:&quot;display_all&quot;,&quot;reset_spacing&quot;:true,&quot;message&quot;:&quot;&quot;,&quot;message_mobile&quot;:&quot;&quot;,&quot;link&quot;:&quot;/&quot;,&quot;open_in_new_tab&quot;:false,&quot;content_alignment&quot;:&quot;center&quot;,&quot;content_gap&quot;:12,&quot;bar_padding_x&quot;:20,&quot;background_type&quot;:&quot;solid&quot;,&quot;gradient_angle&quot;:90,&quot;show_border_bottom&quot;:false,&quot;border_width&quot;:1,&quot;enable_custom_style&quot;:false,&quot;enable_custom_fonts&quot;:false,&quot;body_font&quot;:&quot;assistant_n4&quot;,&quot;enable_custom_font&quot;:false,&quot;custom_font&quot;:&quot;Roboto&quot;,&quot;font_size&quot;:15,&quot;enable_custom_font_weight&quot;:false,&quot;message_font_weight&quot;:&quot;400&quot;,&quot;button_font_weight&quot;:&quot;600&quot;,&quot;letter_spacing&quot;:0,&quot;text_transform&quot;:&quot;none&quot;,&quot;reveal&quot;:true,&quot;show_close_button&quot;:true,&quot;show_close_button_mobile&quot;:true,&quot;close_label&quot;:&quot;Close announcement&quot;,&quot;close_persistence_days&quot;:1,&quot;bar_height&quot;:53,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;mobile_font_size&quot;:15,&quot;mobile_bar_height&quot;:49,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0&#125;"{% endif %}{% if request.design_mode %} data-an-block-defaults="&#123;&quot;message&quot;:&#123;&quot;text&quot;:&quot;Write your announcement here&quot;,&quot;open_in_new_tab&quot;:false,&quot;visibility&quot;:&quot;all&quot;,&quot;enable_custom_style&quot;:false,&quot;enable_custom_fonts&quot;:false,&quot;font&quot;:&quot;assistant_n4&quot;&#125;,&quot;button&quot;:&#123;&quot;label&quot;:&quot;Shop now&quot;,&quot;open_in_new_tab&quot;:false,&quot;visibility&quot;:&quot;all&quot;,&quot;style&quot;:&quot;filled&quot;,&quot;enable_custom_style&quot;:false,&quot;use_theme_button&quot;:true,&quot;font_size&quot;:14,&quot;radius&quot;:50,&quot;padding_x&quot;:18,&quot;padding_y&quot;:8,&quot;enable_custom_fonts&quot;:false,&quot;font&quot;:&quot;assistant_n4&quot;&#125;&#125;"{% endif %} data-an-fallback-href="{{ routes.all_products_collection_url | default: '/collections/all' }}" data-width="{{ st.section_width | default: 'full_width' }}" data-reset="{% if st.reset_spacing %}true{% else %}false{% endif %}" data-show="{{ st.display_section_on | default: 'display_all' }}" data-close-d="{% if st.show_close_button %}true{% else %}false{% endif %}" data-close-m="{% if st.show_close_button_mobile %}true{% else %}false{% endif %}" data-close-days="{{ st.close_persistence_days | default: 0 }}" data-sticky-announcement="false"{% if own_font %} data-own-font{% endif %}{% if own_font or st.enable_custom_font_weight %} data-own-weight{% endif %} aria-label="{{ 'sections.header.announcement' | t }}" style="{{ ab_vars | strip_newlines }}">
+{%- assign own_font = false -%}{%- if fonts or mt_enable_custom_font -%}{%- assign own_font = true -%}{%- endif -%}
+<section id="announcement-bar-{{ sid }}" data-bar-look="{{ section.settings.bar_style | default: 'plain' }}" data-m="{{ section.settings.mobile_layout | default: 'compact' }}" class="unique-announcement-bar color-{{ color_scheme }} gradient" data-an-root="announcement-bar-basic" data-an-section="{{ sid }}"{% if request.design_mode %} data-an-settings="{{ section.settings | json | escape }}"{% else %} data-an-close-days="{% if section.settings.close_persistence_days == nil %}1{% else %}{{ section.settings.close_persistence_days }}{% endif %}"{% endif %}{% if request.design_mode %} data-an-defaults="&#123;&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;full_width&quot;,&quot;display_section_on&quot;:&quot;display_all&quot;,&quot;reset_spacing&quot;:true,&quot;message&quot;:&quot;&quot;,&quot;message_mobile&quot;:&quot;&quot;,&quot;link&quot;:&quot;/&quot;,&quot;open_in_new_tab&quot;:false,&quot;content_alignment&quot;:&quot;center&quot;,&quot;content_gap&quot;:12,&quot;bar_padding_x&quot;:20,&quot;background_type&quot;:&quot;solid&quot;,&quot;gradient_angle&quot;:90,&quot;show_border_bottom&quot;:false,&quot;border_width&quot;:1,&quot;enable_custom_style&quot;:false,&quot;enable_custom_fonts&quot;:false,&quot;body_font&quot;:&quot;assistant_n4&quot;,&quot;enable_custom_font&quot;:false,&quot;custom_font&quot;:&quot;Roboto&quot;,&quot;font_size&quot;:15,&quot;enable_custom_font_weight&quot;:false,&quot;message_font_weight&quot;:&quot;400&quot;,&quot;button_font_weight&quot;:&quot;600&quot;,&quot;letter_spacing&quot;:0,&quot;text_transform&quot;:&quot;none&quot;,&quot;reveal&quot;:true,&quot;show_close_button&quot;:true,&quot;show_close_button_mobile&quot;:true,&quot;close_label&quot;:&quot;Close announcement&quot;,&quot;close_persistence_days&quot;:1,&quot;bar_height&quot;:53,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;mobile_font_size&quot;:15,&quot;mobile_bar_height&quot;:49,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0&#125;"{% endif %}{% if request.design_mode %} data-an-block-defaults="&#123;&quot;message&quot;:&#123;&quot;text&quot;:&quot;Free shipping on all orders over $50&quot;,&quot;open_in_new_tab&quot;:false,&quot;visibility&quot;:&quot;all&quot;,&quot;enable_custom_style&quot;:false,&quot;enable_custom_fonts&quot;:false,&quot;font&quot;:&quot;assistant_n4&quot;&#125;,&quot;button&quot;:&#123;&quot;label&quot;:&quot;Shop now&quot;,&quot;open_in_new_tab&quot;:false,&quot;visibility&quot;:&quot;all&quot;,&quot;style&quot;:&quot;filled&quot;,&quot;enable_custom_style&quot;:false,&quot;use_theme_button&quot;:true,&quot;font_size&quot;:14,&quot;radius&quot;:50,&quot;padding_x&quot;:18,&quot;padding_y&quot;:8,&quot;enable_custom_fonts&quot;:false,&quot;font&quot;:&quot;assistant_n4&quot;&#125;&#125;"{% endif %} data-an-fallback-href="{{ routes.all_products_collection_url | default: '/collections/all' }}" data-width="{{ st.section_width | default: 'full_width' }}" data-reset="{% if st.reset_spacing %}true{% else %}false{% endif %}" data-show="{{ st.display_section_on | default: 'display_all' }}" data-close-d="{% if st.show_close_button %}true{% else %}false{% endif %}" data-close-m="{% if st.show_close_button_mobile %}true{% else %}false{% endif %}" data-close-days="{{ st.close_persistence_days | default: 0 }}" data-sticky-announcement="false"{% if own_font %} data-own-font{% endif %}{% if own_font or mt_enable_custom_font_weight %} data-own-weight{% endif %} aria-label="{{ 'sections.header.announcement' | t | escape }}" style="{{ ab_vars | strip_newlines }}">
   {%- if section.blocks.size > 0 -%}
     {%- for block in section.blocks -%}
       {%- assign bs = block.settings -%}
       {%- capture vis -%}{{ bs.visibility | default: 'all' }}{%- endcapture -%}
       {%- capture tab -%}{% if bs.open_in_new_tab %} target="_blank" rel="noopener"{% endif %}{%- endcapture -%}
-      {%- assign bfont = false -%}{%- if bs.enable_custom_fonts and bs.font.family != blank -%}{%- assign bfont = true -%}{%- endif -%}
+      {%- assign bfont = false -%}{%- if mt_own and bs.enable_custom_fonts and bs.font.family != blank -%}{%- assign bfont = true -%}{%- endif -%}
       {%- case block.type -%}
         {%- when 'message' -%}
-          {%- capture msg_attrs -%}class="ab-msg" data-an-no-link="SPAN" data-vis="{{ vis }}" {% render 'announce-block', block: block %}{% if bfont %} data-own-font data-own-weight{% endif %}{% if bs.text == blank and bs.text_mobile == blank %} hidden{% endif %} style="{% if bs.enable_custom_style %}--b-c: {% render 'scheme-color', color: bs.color, fallback: 'var(--ab-text)' %};{% endif %}{% if bfont %}--b-f: {% render 'announce-font', font: bs.font, on: true, fallback: 'inherit' %};--b-w: {{ bs.font.weight | default: 400 }};{% endif %}"{%- endcapture -%}
+          {%- capture msg_attrs -%}class="ab-msg" data-an-no-link="SPAN" data-vis="{{ vis }}" {% render 'announce-block', block: block %}{% if bfont %} data-own-font data-own-weight{% endif %}{% if bs.text == blank and bs.text_mobile == blank %} hidden{% endif %} style="{% if mt_own and bs.enable_custom_style %}--b-c: {% render 'scheme-color', color: bs.color, fallback: 'var(--ab-text)' %};{% endif %}{% if bfont %}--b-f: {% render 'announce-font', font: bs.font, on: true, fallback: 'inherit' %};--b-w: {{ bs.font.weight | default: 400 }};{% endif %}"{%- endcapture -%}
           {%- capture msg_inner -%}<span class="ab-msg__d">{{ bs.text | escape }}</span><span class="ab-msg__m">{% if bs.text_mobile != blank %}{{ bs.text_mobile | escape }}{% else %}{{ bs.text | escape }}{% endif %}</span>{%- endcapture -%}
           {%- if bs.link != blank -%}<a href="{{ bs.link }}"{{ tab }} {{ msg_attrs }}>{{ msg_inner }}</a>{%- else -%}<span {{ msg_attrs }}>{{ msg_inner }}</span>{%- endif -%}
         {%- when 'button' -%}
           {%- capture btn_style -%}
             {%- if bs.style == 'outline' -%}--mb-bg: transparent;--mb-text: var(--ab-text);--mb-border: var(--ab-text);{%- endif -%}
-            {%- if bs.enable_custom_style -%}{%- if bs.style == 'outline' -%}{%- render 'button-overrides', text: bs.text_color, border: bs.text_color, hover_bg: bs.bg_hover, hover_text: bs.color_hover -%}{%- else -%}{%- render 'button-overrides', bg: bs.bg_color, text: bs.text_color, hover_bg: bs.bg_hover, hover_text: bs.color_hover -%}{%- endif -%}{%- endif -%}
-            {%- if bs.use_theme_button == false -%}--mb-radius: {{ bs.radius }}px;--mb-padding-y: {{ bs.padding_y }}px;--mb-padding-x: {{ bs.padding_x }}px;--mb-font-size: {{ bs.font_size }}px;{%- endif -%}
-            {%- if st.enable_custom_font_weight -%}--mb-weight: {{ st.button_font_weight | default: 600 }};{%- endif -%}
+            {%- if mt_own and bs.enable_custom_style -%}{%- if bs.style == 'outline' or bs.style == 'underline' or bs.style == 'text' -%}{%- render 'button-overrides', text: bs.text_color, border: bs.text_color, hover_bg: bs.bg_hover, hover_text: bs.color_hover -%}{%- else -%}{%- render 'button-overrides', bg: bs.bg_color, text: bs.text_color, hover_bg: bs.bg_hover, hover_text: bs.color_hover -%}{%- endif -%}{%- endif -%}
+            {%- if mt_own and bs.use_theme_button == false -%}--mb-radius: {{ bs.radius }}px;--mb-padding-y: {{ bs.padding_y }}px;--mb-padding-x: {{ bs.padding_x }}px;--mb-font-size: {{ bs.font_size }}px;{%- endif -%}
+            {%- if mt_enable_custom_font_weight -%}--mb-weight: {{ st.button_font_weight | default: 600 }};{%- endif -%}
             {%- if bfont -%}--mb-font: {% render 'announce-font', font: bs.font, on: true, fallback: 'inherit' %};{%- endif -%}
           {%- endcapture -%}
           {%- assign href = bs.link | default: routes.all_products_collection_url | default: '/collections/all' -%}
-          <a href="{{ href }}"{{ tab }} class="ab-button" data-theme-button="{% if bs.style == 'outline' %}secondary{% else %}primary{% endif %}"{% if bs.style == 'outline' %} data-button-local-appearance="outline" data-button-appearance="outline"{% endif %} data-sl-button data-vis="{{ vis }}" {% render 'announce-block', block: block %}{% if bs.use_theme_button == false %} data-own-shape{% endif %}{% if st.enable_custom_font_weight %} data-own-weight{% endif %}{% if bfont %} data-own-font{% endif %}{% if bs.label == blank %} hidden{% endif %} style="{{ btn_style | strip }}">{{ bs.label | escape }}</a>
+          <a href="{{ href }}"{{ tab }} class="ab-button" data-theme-button="{% if bs.style == 'outline' or bs.style == 'secondary' %}secondary{% else %}primary{% endif %}" data-bar-style="{{ bs.style | default: 'filled' }}"{% case bs.style %}{% when 'outline' %} data-button-local-appearance="outline" data-button-appearance="outline"{% when 'soft' %} data-button-local-appearance="soft" data-button-appearance="soft"{% when 'underline' %} data-button-local-appearance="underline" data-button-appearance="underline"{% when 'text' %} data-button-local-appearance="ghost" data-button-appearance="ghost"{% endcase %} data-sl-button data-vis="{{ vis }}" {% render 'announce-block', block: block %}{% if mt_own and bs.use_theme_button == false %} data-own-shape{% endif %}{% if mt_enable_custom_font_weight %} data-own-weight{% endif %}{% if bfont %} data-own-font{% endif %}{% if bs.label == blank or bs.style == 'none' %} hidden{% endif %} style="{{ btn_style | strip }}">{{ bs.label | escape }}</a>
       {%- endcase -%}
     {%- endfor -%}
   {%- else -%}
@@ -115,7 +103,7 @@
       <span class="ab-msg" data-an-legacy="message" data-an-no-link="SPAN"{% if st.message == blank and st.message_mobile == blank %} hidden{% endif %}>{{ legacy_inner }}</span>
     {%- endif -%}
   {%- endif -%}
-  <button type="button" class="close-button" data-an-close aria-label="{{ st.close_label | default: 'Close announcement' | escape }}"><span aria-hidden="true">&times;</span></button>
+  <button type="button" class="close-button" data-an-close aria-label="{% assign _mt_t1 = 'accessibility.ui.close_announcement' | t %}{{ st.close_label | default: _mt_t1 | escape }}"><span aria-hidden="true">&times;</span></button>
 </section>
 {%- unless request.design_mode -%}
 <script>
@@ -135,8 +123,83 @@
       "*"
     ]
   },
-  "name": "Announcement Bar Basic ",
+  "name": "Simple bar",
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "textarea",
+      "id": "message",
+      "label": "Announcement text (Desktop)",
+      "visible_if": "{{ false }}",
+      "default": "Free shipping on all orders over $50"
+    },
+    {
+      "type": "textarea",
+      "id": "message_mobile",
+      "label": "Announcement text (Mobile)",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Message link",
+      "default": "/",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_in_new_tab",
+      "label": "Open message link in new tab",
+      "default": false,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Gap between items",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "bar_padding_x",
+      "label": "Side padding (desktop)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
     {
       "type": "header",
       "content": "General"
@@ -203,89 +266,47 @@
     },
     {
       "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "paragraph",
-      "content": "Add Message and Button blocks. Each block can show on all devices, desktop only or mobile only."
-    },
-    {
-      "type": "textarea",
-      "id": "message",
-      "label": "Announcement text (Desktop)",
-      "info": "Legacy: used only when the section has no blocks.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "textarea",
-      "id": "message_mobile",
-      "label": "Announcement text (Mobile)",
-      "info": "Legacy: used only when the section has no blocks.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "url",
-      "id": "link",
-      "label": "Message link",
-      "default": "/",
-      "info": "Legacy: used only when the section has no blocks.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "open_in_new_tab",
-      "label": "Open message link in new tab",
-      "default": false,
-      "info": "Legacy: used only when the section has no blocks.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Layout"
+      "content": "Appearance"
     },
     {
       "type": "select",
-      "id": "content_alignment",
-      "label": "Alignment",
-      "default": "center",
+      "id": "bar_style",
+      "label": "Bar style",
       "options": [
         {
-          "value": "left",
-          "label": "Left"
+          "value": "plain",
+          "label": "Plain"
         },
         {
-          "value": "center",
-          "label": "Center"
+          "value": "tint",
+          "label": "Soft tint"
         },
         {
-          "value": "right",
-          "label": "Right"
+          "value": "lines",
+          "label": "Top and bottom lines"
+        },
+        {
+          "value": "card",
+          "label": "Rounded card"
         }
-      ]
+      ],
+      "default": "plain"
     },
     {
-      "type": "range",
-      "id": "content_gap",
-      "label": "Gap between items",
-      "min": 0,
-      "max": 40,
-      "step": 1,
-      "unit": "px",
-      "default": 12
-    },
-    {
-      "type": "range",
-      "id": "bar_padding_x",
-      "label": "Side padding (desktop)",
-      "min": 0,
-      "max": 60,
-      "step": 1,
-      "unit": "px",
-      "default": 20
-    },
-    {
-      "type": "header",
-      "content": "Appearance"
+      "type": "select",
+      "id": "style_source",
+      "label": "Style",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme settings"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "theme"
     },
     {
       "type": "select",
@@ -336,37 +357,37 @@
       "id": "enable_custom_style",
       "label": "Enable custom styling",
       "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
     },
     {
       "type": "color",
       "id": "text_color",
       "label": "Text",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
       "id": "background_color",
       "label": "Background colour",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.background_type == 'solid' }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style and section.settings.background_type == 'solid' }}"
     },
     {
       "type": "color",
       "id": "gradient_start_color",
       "label": "Gradient start",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.background_type == 'gradient' }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style and section.settings.background_type == 'gradient' }}"
     },
     {
       "type": "color",
       "id": "gradient_end_color",
       "label": "Gradient end",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.background_type == 'gradient' }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style and section.settings.background_type == 'gradient' }}"
     },
     {
       "type": "color",
       "id": "border_color",
       "label": "Border",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_border_bottom }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style and section.settings.show_border_bottom }}"
     },
     {
       "type": "header",
@@ -377,22 +398,21 @@
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
       "default": false,
-      "info": "Off: the bar follows Theme settings > Typography."
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
     },
     {
       "type": "font_picker",
       "id": "body_font",
       "label": "Font",
       "default": "assistant_n4",
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_fonts }}"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_font",
       "label": "Enable custom font",
       "default": false,
-      "info": "Legacy: a Google font by name, used while Enable custom fonts is off.",
-      "visible_if": "{{ false }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and false }}"
     },
     {
       "type": "select",
@@ -853,7 +873,6 @@
           "label": "IM Fell Great Primer"
         }
       ],
-      "info": "Legacy: a Google font by name, used while Enable custom fonts is off.",
       "visible_if": "{{ false }}"
     },
     {
@@ -870,7 +889,8 @@
       "type": "checkbox",
       "id": "enable_custom_font_weight",
       "label": "Custom font weight",
-      "default": false
+      "default": false,
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
     },
     {
       "type": "select",
@@ -907,7 +927,7 @@
           "label": "Black (900)"
         }
       ],
-      "visible_if": "{{ section.settings.enable_custom_font_weight }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_font_weight }}"
     },
     {
       "type": "select",
@@ -944,7 +964,7 @@
           "label": "Black (900)"
         }
       ],
-      "visible_if": "{{ section.settings.enable_custom_font_weight }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_font_weight }}"
     },
     {
       "type": "range",
@@ -979,47 +999,6 @@
           "label": "Capitalize"
         }
       ]
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_close_button",
-      "label": "Close button (desktop)",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_close_button_mobile",
-      "label": "Close button (mobile)",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "close_label",
-      "label": "Close button label",
-      "default": "Close announcement",
-      "info": "Read by screen readers.",
-      "visible_if": "{{ section.settings.show_close_button or section.settings.show_close_button_mobile }}"
-    },
-    {
-      "type": "range",
-      "id": "close_persistence_days",
-      "label": "Stay closed for (days)",
-      "min": 0,
-      "max": 30,
-      "step": 1,
-      "default": 1,
-      "info": "0 keeps it closed until the browser tab closes.",
-      "visible_if": "{{ section.settings.show_close_button or section.settings.show_close_button_mobile }}"
     },
     {
       "type": "header",
@@ -1060,6 +1039,30 @@
       "content": "Mobile"
     },
     {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Phone layout",
+      "options": [
+        {
+          "value": "compact",
+          "label": "Compact"
+        },
+        {
+          "value": "stacked",
+          "label": "Stacked"
+        },
+        {
+          "value": "text",
+          "label": "Text only"
+        },
+        {
+          "value": "hide",
+          "label": "Hidden"
+        }
+      ],
+      "default": "compact"
+    },
+    {
       "type": "range",
       "id": "mobile_font_size",
       "label": "Text size (mobile)",
@@ -1098,6 +1101,46 @@
       "step": 4,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_close_button",
+      "label": "Close button (desktop)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_close_button_mobile",
+      "label": "Close button (mobile)",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "close_label",
+      "label": "Close button label",
+      "default": "Close announcement",
+      "visible_if": "{{ section.settings.show_close_button or section.settings.show_close_button_mobile }}"
+    },
+    {
+      "type": "range",
+      "id": "close_persistence_days",
+      "label": "Stay closed for (days)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 1,
+      "info": "0: until the tab closes.",
+      "visible_if": "{{ section.settings.show_close_button or section.settings.show_close_button_mobile }}"
     }
   ],
   "blocks": [
@@ -1113,7 +1156,7 @@
           "type": "textarea",
           "id": "text",
           "label": "Text",
-          "default": "Write your announcement here"
+          "default": "Free shipping on all orders over $50"
         },
         {
           "type": "textarea",
@@ -1164,13 +1207,14 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false
+          "default": false,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "color",
           "id": "color",
           "label": "Text",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "header",
@@ -1180,14 +1224,15 @@
           "type": "checkbox",
           "id": "enable_custom_fonts",
           "label": "Enable custom font",
-          "default": false
+          "default": false,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "font_picker",
           "id": "font",
           "label": "Font",
           "default": "assistant_n4",
-          "visible_if": "{{ block.settings.enable_custom_fonts }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_fonts }}"
         }
       ]
     },
@@ -1248,11 +1293,31 @@
           "options": [
             {
               "value": "filled",
-              "label": "Filled"
+              "label": "Solid"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
             },
             {
               "value": "outline",
               "label": "Outline"
+            },
+            {
+              "value": "soft",
+              "label": "Soft"
+            },
+            {
+              "value": "underline",
+              "label": "Underline"
+            },
+            {
+              "value": "text",
+              "label": "Text link"
+            },
+            {
+              "value": "none",
+              "label": "None"
             }
           ]
         },
@@ -1263,39 +1328,40 @@
         {
           "type": "checkbox",
           "id": "enable_custom_style",
-          "label": "Enable custom styling",
+          "label": "Customize button",
           "default": false,
-          "info": "Off: the button follows Theme settings > Buttons."
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "color",
           "id": "bg_color",
           "label": "Background",
-          "visible_if": "{{ block.settings.enable_custom_style and block.settings.style == 'filled' }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style and block.settings.style == 'filled' }}"
         },
         {
           "type": "color",
           "id": "text_color",
           "label": "Text and border",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "color",
           "id": "bg_hover",
           "label": "Background on hover",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "color",
           "id": "color_hover",
           "label": "Text on hover",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "checkbox",
           "id": "use_theme_button",
           "label": "Theme button size and shape",
-          "default": true
+          "default": true,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "range",
@@ -1306,7 +1372,7 @@
           "step": 1,
           "unit": "px",
           "default": 14,
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.use_theme_button == false }}"
         },
         {
           "type": "range",
@@ -1317,7 +1383,7 @@
           "step": 1,
           "unit": "px",
           "default": 50,
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.use_theme_button == false }}"
         },
         {
           "type": "range",
@@ -1328,7 +1394,7 @@
           "step": 1,
           "unit": "px",
           "default": 18,
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.use_theme_button == false }}"
         },
         {
           "type": "range",
@@ -1339,7 +1405,7 @@
           "step": 1,
           "unit": "px",
           "default": 8,
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.use_theme_button == false }}"
         },
         {
           "type": "header",
@@ -1349,14 +1415,15 @@
           "type": "checkbox",
           "id": "enable_custom_fonts",
           "label": "Enable custom font",
-          "default": false
+          "default": false,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "font_picker",
           "id": "font",
           "label": "Font",
           "default": "assistant_n4",
-          "visible_if": "{{ block.settings.enable_custom_fonts }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_fonts }}"
         }
       ]
     }
@@ -1364,25 +1431,26 @@
   "max_blocks": 8,
   "presets": [
     {
-      "name": "Announcement Bar – Simple",
-      "category": "18 · Header & announcements",
+      "name": "Simple bar",
+      "category": "02 · Announcement bars & header",
       "blocks": [
         {
           "type": "message",
           "settings": {
-            "text": "Write your announcement here",
-            "text_mobile": "Your announcement"
+            "text": "Free shipping on all orders over $50",
+            "text_mobile": "Free shipping over $50"
           }
         },
         {
           "type": "button",
           "settings": {
-            "label": "Shop now"
+            "label": "Shop now",
+            "style": "filled"
           }
         }
       ]
     }
   ],
-  "class": "section-edge-bleed s-tt has-overlay"
+  "class": "section-edge-bleed s-tt has-overlay sx-announcement-bar-basic"
 }
 {% endschema %}

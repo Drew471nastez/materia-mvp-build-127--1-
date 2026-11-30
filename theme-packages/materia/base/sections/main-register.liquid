@@ -1,21 +1,14 @@
 {% render 'theme-type' %}
 {%- comment -%}
-  Materia Themes. Create account (/account/register): the platform's create_customer form with name, email and password.
+  Materia Themes. Create account (/account/register): Shopify's create_customer form with name, email and password.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-  <style>
+  <style data-mt-reveal>
     #shopify-section-{{ section.id }}.scroll-trigger {
       --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
       --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
     }
   </style>
-  <script>
-    (function(){
-      var el = document.getElementById('shopify-section-{{ section.id }}');
-      if (!el || el.classList.contains('scroll-trigger')) return;
-      el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-    })();
-  </script>
 {%- endif -%}
 {%- liquid
   assign st = section.settings
@@ -25,14 +18,8 @@
 -%}
 {% render 'account-pages-base', sid: sid %}
 {% render 'account-pages-font-face', st: st %}
-<style>
-  #shopify-section-{{ sid }} .ap-form__box { max-width: var(--ap-maxw, 560px); margin-inline: auto; }
-  #shopify-section-{{ sid }} .ap-form__row { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  @container (min-width: 480px) { #shopify-section-{{ sid }} .ap-form__row { grid-template-columns: 1fr 1fr; } }
-  #shopify-section-{{ sid }} .ap-form__box { container-type: inline-size; }
-  #shopify-section-{{ sid }} .ap-form__note { margin: 0; font-size: .9em; }
-  #shopify-section-{{ sid }} .ap-form__alt { text-align: center; }
-</style>
+{{ 'section-main-register.css' | asset_url | stylesheet_tag }}
+
 {%- capture fonts -%}{% render 'account-pages-font-vars', st: st %}{%- endcapture -%}
 <div
   class="ap ap-form ap-register customer-register color-{{ scheme }} gradient"
@@ -92,7 +79,7 @@
             aria-required="true"
           >
         </div>
-        {%- comment -%} classic customer accounts need a password. {%- endcomment -%}
+        {%- comment -%} Shopify classic customer accounts need a password. {%- endcomment -%}
         <div class="ap__field">
           <label for="password-{{ sid }}"><span>{{ 'customer.register.password' | t }}</span><span class="ap__req" aria-hidden="true">*</span></label>
           <input
@@ -128,50 +115,10 @@
   </div>
 </div>{% schema %}
 {
-  "class": "s-tt",
-"name": "Create account",
+  "class": "s-tt sx-main-register",
+  "name": "t:mt_sections.main-register.name",
   "tag": "section",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -186,7 +133,7 @@
       "type": "richtext",
       "id": "text",
       "label": "Text",
-      "default": "<p>Add your name and email. We will email you a code to finish.</p>"
+      "default": "<p>Add your details and choose a password.</p>"
     },
     {
       "type": "text",
@@ -276,14 +223,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -305,8 +291,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",

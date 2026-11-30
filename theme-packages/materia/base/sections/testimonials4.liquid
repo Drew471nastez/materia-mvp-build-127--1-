@@ -21,58 +21,47 @@
   styling or custom fonts are switched on. Run by shopify/assets/live-testimonials.js.
 {%- endcomment -%}
 {%- if scroll_anim != blank and scroll_anim != 'none' and st.reveal -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ sid }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ sid }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ scroll_anim | json }});
-  })();
-</script>
 {%- endif -%}
 {% render 'live-testimonials-style', sid: sid %}
+{{ 'section-testimonials4.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if fonts -%}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{%- endif %}
-  #shopify-section-{{ sid }} { position: static; }
-  #shopify-section-{{ sid }} .tsp { background: var(--tsp-bg); color: var(--tsp-text); padding-top: var(--tsp-pt); padding-bottom: var(--tsp-pb); font-family: var(--tsp-bf); overflow: hidden; }
-  #shopify-section-{{ sid }} .tsp *, #shopify-section-{{ sid }} .tsp *::before, #shopify-section-{{ sid }} .tsp *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .tsp__wrap { max-width: var(--tsp-max); margin: 0 auto; padding-inline: clamp(16px, 4vw, 32px); text-align: var(--tsp-align); }
-  #shopify-section-{{ sid }} .tsp__eyebrow { margin: 0 0 14px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--b-c); font-family: var(--tsp-bf); font-weight: var(--b-w, 700); }
-  #shopify-section-{{ sid }} .tsp__heading { margin: 0 0 14px; color: var(--b-c); font-family: var(--tsp-hf); font-weight: var(--heading-weight, 700); line-height: 1.12; font-size: var(--b-fs-m); }
-  #shopify-section-{{ sid }} .tsp__sub { margin: 0 0 36px; color: var(--b-c); font-family: var(--tsp-bf); line-height: 1.55; font-size: var(--b-fs); }
-  #shopify-section-{{ sid }} .tsp__sub p { margin: 0; font: inherit; color: inherit; }
-  #shopify-section-{{ sid }} .tsp__sub p + p { margin-top: .6em; }
-  #shopify-section-{{ sid }} .tsp__track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; cursor: grab; }
-  #shopify-section-{{ sid }} .tsp__track.is-dragging { cursor: grabbing; }
-  #shopify-section-{{ sid }} .tsp__card { flex: 0 0 100%; min-width: 0; padding-inline: 12px; scroll-snap-align: start; }
-  #shopify-section-{{ sid }} .tsp__card .lt-stars { margin: 0 0 22px; }
-  #shopify-section-{{ sid }} .tsp__quote { margin: 0 0 30px; color: var(--tsp-quote-c); font-family: var(--tsp-hf); font-weight: var(--heading-weight, 600); font-size: var(--tsp-q-m); line-height: 1.4; white-space: pre-line; }
-  #shopify-section-{{ sid }} .tsp__quote::before { content: open-quote; }
-  #shopify-section-{{ sid }} .tsp__quote::after { content: close-quote; }
-  #shopify-section-{{ sid }} .tsp__meta { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; }
-  #shopify-section-{{ sid }} .tsp__avatar { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); color: color-mix(in srgb, var(--color-text) 35%, var(--color-background)); }
-  #shopify-section-{{ sid }} .tsp__avatar img, #shopify-section-{{ sid }} .tsp__avatar svg { display: block; width: 100%; height: 100%; object-fit: cover; }
-  #shopify-section-{{ sid }} .tsp__name { margin: 0; color: var(--tsp-name-c); font-family: var(--tsp-hf); font-weight: var(--heading-weight, 700); font-size: 16px; line-height: 1.2; }
-  #shopify-section-{{ sid }} .tsp__role { margin: 2px 0 0; color: var(--tsp-role-c); font-size: 13px; }
-  #shopify-section-{{ sid }} .tsp__nav { margin-top: 30px; }
-  #shopify-section-{{ sid }} .tsp[data-count="1"] .tsp__nav { display: none; }
-  #shopify-section-{{ sid }} .tsp[data-align="left"] .tsp__card .lt-stars, #shopify-section-{{ sid }} .tsp[data-align="left"] .tsp__nav { justify-content: flex-start; }
-  #shopify-section-{{ sid }} .tsp[data-align="left"] .tsp__meta { align-items: flex-start; }
-  @media (min-width: 601px) {
-    #shopify-section-{{ sid }} .tsp__meta { flex-direction: row; gap: 14px; }
-    #shopify-section-{{ sid }} .tsp__name, #shopify-section-{{ sid }} .tsp__role { text-align: start; }
-    #shopify-section-{{ sid }} .tsp__quote { font-size: var(--tsp-q-d); }
-    #shopify-section-{{ sid }} .tsp__heading { font-size: var(--b-fs-d); }
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </style>
 {%- assign cards = section.blocks | where: 'type', 'testimonial' -%}
 <div class="lt-frame" data-width="{{ st.section_width | default: 'full_width' }}">
-<div class="tsp color-{{ color_scheme }} gradient" data-lt-root="testimonials4" data-lt-autoplay-s="{{ st.autoplay_s }}" data-section-id="{{ sid }}" {% if request.design_mode %}data-lt-settings="{{ st | json | escape }}"{% endif %} data-align="{{ st.text_align | default: 'center' }}" data-count="{{ cards.size }}"{% if fonts %} data-own-font{% endif %} style="--tsp-bg: {% render 'live-testimonials-color', on: custom, color: st.section_bg, fallback: 'var(--color-background)' %};--tsp-text: {% render 'live-testimonials-color', on: custom, color: st.text_color, fallback: 'var(--color-text)' %};--tsp-quote-c: {% render 'live-testimonials-color', on: custom, color: st.quote_color, fallback: 'var(--color-heading)' %};--tsp-name-c: {% render 'live-testimonials-color', on: custom, color: st.name_color, fallback: 'var(--color-heading)' %};--tsp-role-c: {% render 'live-testimonials-color', on: custom, color: st.role_color, fallback: 'color-mix(in srgb, var(--color-text) 75%, transparent)' %};--lt-star-on: {% render 'live-testimonials-color', on: custom, color: st.star_color, fallback: 'var(--color-primary)' %};--lt-star-off: {% render 'live-testimonials-color', on: custom, color: st.star_empty_color, fallback: 'color-mix(in srgb, var(--color-text) 20%, transparent)' %};--lt-arrow-bg: {% render 'live-testimonials-color', on: custom, color: st.arrow_bg, fallback: 'var(--color-background)' %};--lt-arrow-c: {% render 'live-testimonials-color', on: custom, color: st.arrow_color, fallback: 'var(--color-heading)' %};--lt-arrow-border: {% render 'live-testimonials-color', on: custom, color: st.arrow_border, fallback: 'var(--color-border)' %};--lt-arrow-bg-h: {% render 'live-testimonials-color', on: custom, color: st.arrow_bg_hover, fallback: 'var(--color-heading)' %};--lt-arrow-c-h: {% render 'live-testimonials-color', on: custom, color: st.arrow_color_hover, fallback: 'var(--color-background)' %};--lt-dot: {% render 'live-testimonials-color', on: custom, color: st.dot_color, fallback: 'color-mix(in srgb, var(--color-text) 30%, transparent)' %};--lt-dot-active: {% render 'live-testimonials-color', on: custom, color: st.dot_active_color, fallback: 'var(--color-heading)' %};--tsp-hf: {% if fonts and st.heading_font.family != blank %}{{ st.heading_font.family }}, {{ st.heading_font.fallback_families | default: 'sans-serif' }}{% else %}var(--heading-font){% endif %};--tsp-bf: {% if fonts and st.body_font.family != blank %}{{ st.body_font.family }}, {{ st.body_font.fallback_families | default: 'sans-serif' }}{% else %}var(--body-font){% endif %};--tsp-pt: {{ st.padding_top | default: 0 }}px;--tsp-pb: {{ st.padding_bottom | default: 0 }}px;--tsp-max: {{ st.max_width | default: 880 }}px;--tsp-align: {{ st.text_align | default: 'center' }};--tsp-q-d: {{ st.quote_size | default: 28 }}px;--tsp-q-m: {{ st.quote_size_mobile | default: 20 }}px;--lt-star-size: {{ st.star_size | default: 22 }}px;--lt-star-gap: 4px;">
+<div class="tsp color-{{ color_scheme }} gradient" data-lt-root="testimonials4" data-lt-autoplay-s="{{ st.autoplay_s }}" data-section-id="{{ sid }}" {% if request.design_mode %}data-lt-settings="{{ st | json | escape }}"{% endif %} data-align="{{ st.text_align | default: 'center' }}" data-count="{{ cards.size }}"{% if fonts %} data-own-font{% endif %} style="--mt-av-size: {{ section.settings.avatar_size | default: 52 }}px; --mt-av-radius: {% case section.settings.avatar_shape %}{% when 'rounded' %}26%{% when 'square' %}0px{% else %}50%{% endcase %}; --tsp-bg: {% render 'live-testimonials-color', on: custom, color: st.section_bg, fallback: 'var(--color-background)' %};--tsp-text: {% render 'live-testimonials-color', on: custom, color: st.text_color, fallback: 'var(--color-text)' %};--tsp-quote-c: {% render 'live-testimonials-color', on: custom, color: st.quote_color, fallback: 'var(--color-heading)' %};--tsp-name-c: {% render 'live-testimonials-color', on: custom, color: st.name_color, fallback: 'var(--color-heading)' %};--tsp-role-c: {% render 'live-testimonials-color', on: custom, color: st.role_color, fallback: 'color-mix(in srgb, var(--color-text) 75%, transparent)' %};--lt-star-on: {% render 'live-testimonials-color', on: custom, color: st.star_color, fallback: 'var(--color-primary)' %};--lt-star-off: {% render 'live-testimonials-color', on: custom, color: st.star_empty_color, fallback: 'color-mix(in srgb, var(--color-text) 20%, transparent)' %};--lt-arrow-bg: {% render 'live-testimonials-color', on: custom, color: st.arrow_bg, fallback: 'var(--color-background)' %};--lt-arrow-c: {% render 'live-testimonials-color', on: custom, color: st.arrow_color, fallback: 'var(--color-heading)' %};--lt-arrow-border: {% render 'live-testimonials-color', on: custom, color: st.arrow_border, fallback: 'var(--color-border)' %};--lt-arrow-bg-h: {% render 'live-testimonials-color', on: custom, color: st.arrow_bg_hover, fallback: 'var(--color-heading)' %};--lt-arrow-c-h: {% render 'live-testimonials-color', on: custom, color: st.arrow_color_hover, fallback: 'var(--color-background)' %};--lt-dot: {% render 'live-testimonials-color', on: custom, color: st.dot_color, fallback: 'color-mix(in srgb, var(--color-text) 30%, transparent)' %};--lt-dot-active: {% render 'live-testimonials-color', on: custom, color: st.dot_active_color, fallback: 'var(--color-heading)' %};--tsp-hf: {% if fonts and st.heading_font.family != blank %}{{ st.heading_font.family }}, {{ st.heading_font.fallback_families | default: 'sans-serif' }}{% else %}var(--heading-font){% endif %};--tsp-bf: {% if fonts and st.body_font.family != blank %}{{ st.body_font.family }}, {{ st.body_font.fallback_families | default: 'sans-serif' }}{% else %}var(--body-font){% endif %};--tsp-pt: {{ st.padding_top | default: 0 }}px;--tsp-pb: {{ st.padding_bottom | default: 0 }}px;--tsp-max: {{ st.max_width | default: 880 }}px;--tsp-align: {{ st.text_align | default: 'center' }};--tsp-q-d: {{ st.quote_size | default: 28 }}px;--tsp-q-m: {{ st.quote_size_mobile | default: 20 }}px;--lt-star-size: {{ st.star_size | default: 22 }}px;--lt-star-gap: 4px;">
   <div class="tsp__wrap">
     {%- for b in section.blocks -%}
       {%- assign bs = b.settings -%}
@@ -88,7 +77,7 @@
     {%- endfor -%}
 
     {%- if cards.size > 0 -%}
-      <div class="tsp__track" data-lt-track data-tsp-track data-testimonial-row tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ 'accessibility.ui.reviews' | t }}">
+      <div class="tsp__track" data-lt-track data-tsp-track data-testimonial-row tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ 'accessibility.ui.reviews' | t | escape }}">
         {%- for b in cards -%}
           {%- assign bs = b.settings -%}
           <div class="tsp__card" data-lt-block="{{ b.id }}" data-lt-type="testimonial" {% if request.design_mode %}data-lt-settings="{{ bs | json | escape }}"{% endif %} {{ b.shopify_attributes }}>
@@ -97,7 +86,7 @@
             <div class="tsp__meta">
               <div class="tsp__avatar" data-lt-media>
                 {%- if bs.avatar != blank -%}
-                  {%- assign mt_img_alt_1 = bs.name | default: fb_customer -%}{{ bs.avatar | image_url: width: 120 | image_tag: loading: 'lazy', decoding: 'async', widths: '52,104,120', sizes: '52px', width: 52, height: 52, alt: mt_img_alt_1}}
+                  {%- assign mt_img_alt = bs.name | default: fb_customer -%}{{ bs.avatar | image_url: width: 120 | image_tag: loading: 'lazy', decoding: 'async', widths: '52,104,120', sizes: '52px', width: 52, height: 52, alt: mt_img_alt }}
                 {%- else -%}
                   <svg viewBox="0 0 52 52" aria-hidden="true" focusable="false" data-lt-ph><circle cx="26" cy="21" r="9" fill="currentColor"/><path d="M6 48c0-10 9-15 20-15s20 5 20 15" fill="currentColor"/></svg>
                 {%- endif -%}
@@ -111,20 +100,21 @@
         {%- endfor -%}
       </div>
       <div class="tsp__nav lt-nav">
-        <button type="button" class="lt-arrow" data-lt-prev data-tsp-prev aria-label="{{ 'accessibility.previous' | t | default: 'Previous' }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <div class="lt-dots" data-lt-dots data-label="{{ 'accessibility.go_to_slide' | t | default: 'Go to slide' }}">
-          {%- for b in cards -%}<button type="button" class="lt-dot" data-index="{{ forloop.index0 }}" aria-label="{{ 'accessibility.go_to_slide' | t | default: 'Go to slide' }} {{ forloop.index }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"></button>{%- endfor -%}
+        <button type="button" class="lt-arrow" data-lt-prev data-tsp-prev aria-label="{% assign _mt_t1 = 'accessibility.previous' | t %}{{ 'accessibility.previous' | t | default: _mt_t1 }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="lt-dots" data-lt-dots data-label="{% assign _mt_t2 = 'accessibility.go_to_slide' | t %}{{ 'accessibility.go_to_slide' | t | default: _mt_t2 }}">
+          {%- for b in cards -%}<button type="button" class="lt-dot" data-index="{{ forloop.index0 }}" aria-label="{% assign _mt_t3 = 'accessibility.go_to_slide' | t %}{{ 'accessibility.go_to_slide' | t | default: _mt_t3 }} {{ forloop.index }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"></button>{%- endfor -%}
         </div>
-        <button type="button" class="lt-arrow" data-lt-next data-tsp-next aria-label="{{ 'accessibility.next' | t | default: 'Next' }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button type="button" class="lt-arrow" data-lt-next data-tsp-next aria-label="{% assign _mt_t4 = 'accessibility.next' | t %}{{ 'accessibility.next' | t | default: _mt_t4 }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
     {%- endif -%}
   </div>
 </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Testimonial Spotlight",
+  "name": "t:mt_sections.testimonials4.name",
   "tag": "section",
-  "class": "section-testimonial-spotlight s-tt s-lt",
+  "class": "section-testimonial-spotlight s-tt s-lt sx-testimonials4",
   "disabled_on": {
     "groups": [
       "header",
@@ -134,41 +124,37 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
+      "content": "Content"
     },
     {
       "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
+      "id": "avatar_shape",
+      "label": "Profile image shape",
       "options": [
         {
-          "value": "container",
-          "label": "Default"
+          "value": "circle",
+          "label": "Circle"
         },
         {
-          "value": "fluid_container",
-          "label": "Fluid container"
+          "value": "rounded",
+          "label": "Rounded"
         },
         {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
+          "value": "square",
+          "label": "Square"
         }
-      ]
+      ],
+      "default": "circle"
     },
     {
-      "type": "header",
-      "content": "Content"
+      "type": "range",
+      "id": "avatar_size",
+      "label": "Profile image size",
+      "min": 28,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 52
     },
     {
       "type": "select",
@@ -212,14 +198,47 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -313,8 +332,7 @@
       "id": "enable_custom_fonts",
       "type": "checkbox",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "id": "heading_font",
@@ -352,28 +370,6 @@
     },
     {
       "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "range",
-      "id": "autoplay_s",
-      "min": 0,
-      "max": 15,
-      "step": 1,
-      "unit": "s",
-      "label": "Auto advance (seconds)",
-      "default": 6,
-      "info": "0 turns it off. It pauses on hover, off screen and under reduced motion."
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses Theme settings > Animations."
-    },
-    {
-      "type": "header",
       "content": "Desktop spacing"
     },
     {
@@ -395,6 +391,63 @@
       "unit": "px",
       "label": "Bottom padding",
       "default": 80
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "range",
+      "id": "autoplay_s",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "unit": "s",
+      "label": "Auto advance (seconds)",
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses Theme settings > Animations."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -514,7 +567,6 @@
           "max": 5,
           "step": 0.5,
           "label": "Star rating",
-          "info": "Any value from 0.5 to 5; stars fill to the exact rating. 0 shows no stars. Use the rating your customer gave.",
           "default": 0
         },
         {
@@ -544,8 +596,8 @@
   ],
   "presets": [
     {
-      "name": "Testimonial Spotlight",
-      "category": "07 · Reviews & testimonials",
+      "name": "t:mt_sections.testimonials4.presets.p1",
+      "category": "08 · Testimonials",
       "blocks": [
         {
           "type": "eyebrow"

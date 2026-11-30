@@ -1,0 +1,26 @@
+/* comunitysldier: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-comunitysldier (the section wrapper class) inside :is(..., #sx-comunitysldier) to keep id-level specificity. */
+:is(.sx-comunitysldier, #sx-comunitysldier) { position: static; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs { background: var(--cfs-bg); color: var(--cfs-text); padding-top: var(--cfs-pt); padding-bottom: var(--cfs-pb); font-family: var(--cfs-bf); }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs *, :is(.sx-comunitysldier, #sx-comunitysldier) .cfs *::before, :is(.sx-comunitysldier, #sx-comunitysldier) .cfs *::after { box-sizing: border-box; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__wrap { max-width: var(--cfs-max); margin: 0 auto; padding-inline: 24px; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__heading { margin: 0 0 24px; text-align: center; color: var(--b-c); font-family: var(--cfs-hf); font-weight: var(--heading-weight, 700); line-height: 1.15; font-size: var(--b-fs-m); }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__card { padding: clamp(20px, 4vw, 36px); background: var(--cfs-card-bg); border-radius: var(--cfs-radius); box-shadow: 0 8px 28px rgba(16, 24, 40, .08); }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__head[hidden] { display: none; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__score-row { display: flex; align-items: center; gap: 10px; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__score { color: var(--cfs-score-c); font-family: var(--cfs-hf); font-weight: var(--heading-weight, 700); font-size: clamp(28px, 5vw, 40px); line-height: 1; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__source { text-align: end; font-size: 14px; line-height: 1.5; color: var(--cfs-muted-c); }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__count { display: block; color: var(--cfs-text); font-weight: 700; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__note { display: block; margin-top: 2px; font-size: 13px; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__rows { display: flex; flex-direction: column; gap: 20px; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__row { display: flex; flex-direction: column; gap: 8px; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__q { margin: 0; color: var(--cfs-q-c); font-family: var(--cfs-hf); font-weight: var(--heading-weight, 700); font-size: 15px; line-height: 1.35; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__scale { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--cfs-muted-c); }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__bar { position: relative; height: var(--cfs-bar-h); margin: 4px calc(var(--cfs-marker) / 2) 0; background: var(--cfs-track); border-radius: 999px; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__fill { position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--cfs-fill); border-radius: 999px; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__row[data-empty] :is(.cfs__fill, .cfs__marker) { display: none; }
+:is(.sx-comunitysldier, #sx-comunitysldier) .cfs__marker { position: absolute; top: 50%; left: var(--v); width: var(--cfs-marker); height: var(--cfs-marker); border-radius: 50%; background: var(--cfs-marker-c); transform: translate(-50%, -50%); box-shadow: 0 0 0 4px var(--cfs-card-bg), 0 2px 6px rgba(0, 0, 0, .18); }
+@media (min-width: 750px) {
+    :is(.sx-comunitysldier, #sx-comunitysldier) .cfs__heading { font-size: var(--b-fs-d); }
+  }

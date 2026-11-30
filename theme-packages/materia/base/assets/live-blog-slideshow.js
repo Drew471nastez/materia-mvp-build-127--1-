@@ -130,8 +130,10 @@
       setImp(wrap, 'margin-bottom', reset ? '0px' : num(desktop ? s.section_margin_bottom_desktop : s.section_margin_bottom_mobile) + 'px');
     }
     const height = s.slide_height || 'full_screen';
-    if (height === 'custom') { setVar(root, '--height', num(s.mobile_height, 360) + 'px'); setVar(root, '--height-desktop', num(s.desktop_height, 800) + 'px'); }
-    for (const el of root.querySelectorAll('.sec__inner')) swapClass(el, 'h-', height, ['h-full_screen', 'h-adapt', 'h-custom']);
+    const fixed = { small: [300, 420], medium: [380, 560], large: [480, 720] }[height];
+    if (fixed) { setVar(root, '--height', fixed[0] + 'px'); setVar(root, '--height-desktop', fixed[1] + 'px'); }
+    else if (height === 'custom') { setVar(root, '--height', num(s.mobile_height, 360) + 'px'); setVar(root, '--height-desktop', num(s.desktop_height, 800) + 'px'); }
+    for (const el of root.querySelectorAll('.sec__inner')) swapClass(el, 'h-', fixed ? 'custom' : height, ['h-full_screen', 'h-adapt', 'h-custom']);
     for (const el of root.querySelectorAll('.banner__media')) { el.classList.remove('h-full_screen'); if (height === 'full_screen') el.classList.add('h-full_screen'); }
     /* Arrows. */
     const actions = root.querySelector('.swiper-actions');

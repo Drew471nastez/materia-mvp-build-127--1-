@@ -4,6 +4,7 @@
 
   @param {string} fallback - Fallback
   @param {string} icon - Icon
+  @param {string} [style] - 'medium' (default), 'light' or 'line'
 
   @example
   {% render 'mnb-icon', icon: icon_key, fallback: 'home' %}
@@ -13,7 +14,32 @@
   if key == blank or key == 'auto'
     assign key = fallback
   endif
+  comment
+    "Light" icons (the default): the same set as the header (snippets/header-icon), for the
+    keys it has. Other keys, and the "Thin line" style, use the drawings below.
+  endcomment
+  assign light_name = ''
+  if style != 'line'
+    case key
+      when 'home'
+        assign light_name = 'home'
+      when 'shop'
+        assign light_name = 'shop'
+      when 'user'
+        assign light_name = 'account'
+      when 'cart'
+        assign light_name = 'cart'
+      when 'heart'
+        assign light_name = 'wishlist'
+      when 'search'
+        assign light_name = 'search'
+    endcase
+  endif
 -%}
+{%- if light_name != '' -%}
+  {%- assign icon_weight = style | default: 'medium' -%}
+  {%- render 'header-icon', name: light_name, style: icon_weight, size: 20 -%}
+{%- else -%}
 {%- case key -%}
   {%- when 'home' -%}
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -118,3 +144,4 @@
       <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
     </svg>
 {%- endcase -%}
+{%- endif -%}

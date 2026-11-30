@@ -6,16 +6,13 @@
   - otherwise the theme's own Wishlist template on the search route,
     /search?view=wishlist (templates/search.wishlist.json), which every store
     has, so the wishlist works with nothing to set up.
-  A theme cannot create pages, so the second one is the default.
-  Storelib: the wishlist is Storelib's own page at /pages/wishlist (kept in
-  step with the website's wishlist), so that is the address when the store
-  has no page of its own.
+  Shopify themes cannot create pages, so the second one is the default.
 {%- endcomment -%}
 {%- liquid
   assign wishlist_page = pages['wishlist']
   if wishlist_page != empty and wishlist_page.url != blank and wishlist_page.template_suffix == 'wishlist'
     echo wishlist_page.url
   else
-    echo '/pages/wishlist'
+    echo routes.search_url | append: '?view=wishlist'
   endif
 -%}

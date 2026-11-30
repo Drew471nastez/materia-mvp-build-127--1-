@@ -1,0 +1,32 @@
+{%- doc -%}
+  Materia Themes. The viewer dialog used by the Instagram shop and Shoppable video sections
+  (assets/social-commerce.js fills it from the section's <template data-sc-item> elements).
+
+  @param {string} kind - 'ig' (posts) or 'video' (vertical player)
+  @param {string} [title] - Heading over the product panel
+  @param {string} [scheme] - Colour scheme id for the dialog card
+
+  @example
+  {% render 'sc-viewer', kind: 'video', title: 'Shop this video', scheme: color_scheme %}
+{%- enddoc -%}
+<dialog class="sc-viewer sc-viewer--{{ kind }} color-{{ scheme | default: 'default' }}" data-sc-dialog aria-label="{% if title != blank %}{{ title | escape }}{% else %}{{ 'general.outfit-idea.shop_the_look' | t | escape }}{% endif %}">
+  <div class="sc-viewer__box">
+    <div class="sc-viewer__stage" data-sc-stage></div>
+    <div class="sc-viewer__panel">
+      <div class="sc-viewer__panel-head">
+        <p class="sc-viewer__title">{% if title != blank %}{{ title | escape }}{% else %}{{ 'general.outfit-idea.shop_the_look' | t }}{% endif %}</p>
+        <span class="sc-viewer__count" data-sc-count aria-live="polite"></span>
+      </div>
+      <div class="sc-viewer__panel-body" data-sc-panel></div>
+    </div>
+    <button type="button" class="sc-viewer__btn sc-viewer__nav sc-viewer__nav--prev" data-sc-prev-item aria-label="{{ 'accessibility.previous' | t }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" class="sc-viewer__btn sc-viewer__nav sc-viewer__nav--next" data-sc-next-item aria-label="{{ 'accessibility.next' | t }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button type="button" class="sc-viewer__btn sc-viewer__close" data-sc-close aria-label="{{ 'accessibility.close' | t }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+</dialog>

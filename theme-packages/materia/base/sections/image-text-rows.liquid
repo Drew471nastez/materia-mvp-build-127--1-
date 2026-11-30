@@ -1,0 +1,452 @@
+{%- comment -%}
+  Materia Themes. Image and text rows: each Row block is a picture beside an eyebrow, heading, text and button. Rows can alternate sides.
+{%- endcomment -%}
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-sections.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign ratio = s.image_ratio | replace: 'x', ' / '
+  assign start_right = false
+  if s.first_image_side == 'right'
+    assign start_right = true
+  endif
+-%}
+<div class="section ms ms-itr{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};">
+  <div class="{{ s.section_width }}">
+    {%- render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: s.header_alignment, size_d: s.heading_size, size_m: s.heading_size_mobile -%}
+    <div class="ms-rows" data-text="{{ s.text_alignment }}" style="--row-img: {{ s.image_width }}%;{% if s.image_ratio != 'natural' %} --row-ratio: {{ ratio }};{% endif %} --row-gap-d: {{ s.row_gap }}px; --row-gap-m: {{ s.row_gap_mobile }}px; --row-valign: {{ s.vertical_alignment }}; --row-fs-d: {{ s.title_size }}px; --row-fs-m: {{ s.title_size_mobile }}px;">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign bs = block.settings
+          assign flip = start_right
+          assign odd = forloop.index0 | modulo: 2
+          if s.alternate and odd == 1
+            if start_right
+              assign flip = false
+            else
+              assign flip = true
+            endif
+          endif
+        -%}
+        <div class="ms-row"{% if flip %} data-flip{% endif %} {{ block.shopify_attributes }}>
+          <div class="ms-media ms-row__pic"{% if s.image_ratio == 'natural' and bs.image != blank %} data-natural{% endif %}>
+            {%- if bs.image != blank -%}
+              {{ bs.image | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '400, 700, 1000, 1600', sizes: '(min-width: 768px) 50vw, 100vw' }}
+            {%- else -%}
+              {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index -%}
+            {%- endif -%}
+          </div>
+          <div class="ms-row__body">
+            {%- if bs.eyebrow != blank -%}<p class="ms-eyebrow">{{ bs.eyebrow | escape }}</p>{%- endif -%}
+            {%- if bs.heading != blank -%}<h3 class="ms-row__title heading-letter-spacing">{{ bs.heading }}</h3>{%- endif -%}
+            {%- if bs.text != blank -%}<div class="ms-rte rich__text-m0">{{ bs.text }}</div>{%- endif -%}
+            {%- if bs.button_label != blank -%}
+              <a class="ms-btn" data-theme-button="{{ bs.button_style }}" data-sl-button {% if bs.button_link != blank %}href="{{ bs.button_link }}"{% else %}role="link" aria-disabled="true"{% endif %}>{{ bs.button_label | escape }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.image-text-rows.name",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How we work"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "first_image_side",
+      "label": "First picture on the",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "alternate",
+      "label": "Alternate sides",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Picture width",
+      "min": 30,
+      "max": 65,
+      "step": 5,
+      "default": 50,
+      "unit": "%"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Picture shape",
+      "default": "4x3",
+      "options": [
+        {
+          "value": "natural",
+          "label": "As uploaded"
+        },
+        {
+          "value": "1x1",
+          "label": "Square"
+        },
+        {
+          "value": "4x5",
+          "label": "Portrait"
+        },
+        {
+          "value": "3x4",
+          "label": "Tall portrait"
+        },
+        {
+          "value": "4x3",
+          "label": "Landscape"
+        },
+        {
+          "value": "16x9",
+          "label": "Wide"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "vertical_alignment",
+      "label": "Text position",
+      "default": "center",
+      "options": [
+        {
+          "value": "start",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "end",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "label": "Space between rows on desktop",
+      "min": 24,
+      "max": 160,
+      "step": 4,
+      "default": 80,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "row_gap_mobile",
+      "label": "Space between rows on mobile",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Row heading size on desktop",
+      "min": 20,
+      "max": 48,
+      "step": 1,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Row heading size on mobile",
+      "min": 18,
+      "max": 36,
+      "step": 1,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colours and width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 26,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Row",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": "Step one"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Start with good materials"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Say what goes into your product and why it matters to the person buying it.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Read more"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "secondary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.image-text-rows.presets.p1",
+      "category": "07 · Image & text",
+      "blocks": [
+        {
+          "type": "row",
+          "settings": {
+            "eyebrow": "Step one",
+            "heading": "Start with good materials",
+            "text": "<p>Say what goes into your product and why it matters to the person buying it.</p>",
+            "button_label": "Read more"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "eyebrow": "Step two",
+            "heading": "Made in small runs",
+            "text": "<p>Explain how it is made, who makes it and what you check before it leaves.</p>",
+            "button_label": ""
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "eyebrow": "Step three",
+            "heading": "Sent with care",
+            "text": "<p>Tell shoppers how it is packed, how fast it ships and what happens if it does not fit.</p>",
+            "button_label": ""
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,537 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'product_videos', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Product videos",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add up to 6 videos: a Shopify file or a YouTube/Vimeo link."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "header",
+      "content": "Video 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "v1_enable",
+      "label": "Show video 1",
+      "default": true
+    },
+    {
+      "type": "video",
+      "id": "v1",
+      "label": "Video file",
+      "visible_if": "{{ block.settings.v1_enable }}"
+    },
+    {
+      "type": "text",
+      "id": "v1_url",
+      "label": "Or a YouTube / Vimeo link",
+      "visible_if": "{{ block.settings.v1_enable }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "v1_poster",
+      "label": "Cover picture"
+    },
+    {
+      "type": "header",
+      "content": "Video 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "v2_enable",
+      "label": "Show video 2",
+      "default": true
+    },
+    {
+      "type": "video",
+      "id": "v2",
+      "label": "Video file",
+      "visible_if": "{{ block.settings.v2_enable }}"
+    },
+    {
+      "type": "text",
+      "id": "v2_url",
+      "label": "Or a YouTube / Vimeo link",
+      "visible_if": "{{ block.settings.v2_enable }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "v2_poster",
+      "label": "Cover picture"
+    },
+    {
+      "type": "header",
+      "content": "Video 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "v3_enable",
+      "label": "Show video 3",
+      "default": true
+    },
+    {
+      "type": "video",
+      "id": "v3",
+      "label": "Video file",
+      "visible_if": "{{ block.settings.v3_enable }}"
+    },
+    {
+      "type": "text",
+      "id": "v3_url",
+      "label": "Or a YouTube / Vimeo link",
+      "visible_if": "{{ block.settings.v3_enable }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "v3_poster",
+      "label": "Cover picture"
+    },
+    {
+      "type": "header",
+      "content": "Video 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "v4_enable",
+      "label": "Show video 4",
+      "default": false
+    },
+    {
+      "type": "video",
+      "id": "v4",
+      "label": "Video file",
+      "visible_if": "{{ block.settings.v4_enable }}"
+    },
+    {
+      "type": "text",
+      "id": "v4_url",
+      "label": "Or a YouTube / Vimeo link",
+      "visible_if": "{{ block.settings.v4_enable }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "v4_poster",
+      "label": "Cover picture"
+    },
+    {
+      "type": "header",
+      "content": "Video 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "v5_enable",
+      "label": "Show video 5",
+      "default": false
+    },
+    {
+      "type": "video",
+      "id": "v5",
+      "label": "Video file",
+      "visible_if": "{{ block.settings.v5_enable }}"
+    },
+    {
+      "type": "text",
+      "id": "v5_url",
+      "label": "Or a YouTube / Vimeo link",
+      "visible_if": "{{ block.settings.v5_enable }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "v5_poster",
+      "label": "Cover picture"
+    },
+    {
+      "type": "header",
+      "content": "Video 6"
+    },
+    {
+      "type": "checkbox",
+      "id": "v6_enable",
+      "label": "Show video 6",
+      "default": false
+    },
+    {
+      "type": "video",
+      "id": "v6",
+      "label": "Video file",
+      "visible_if": "{{ block.settings.v6_enable }}"
+    },
+    {
+      "type": "text",
+      "id": "v6_url",
+      "label": "Or a YouTube / Vimeo link",
+      "visible_if": "{{ block.settings.v6_enable }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "v6_poster",
+      "label": "Cover picture"
+    },
+    {
+      "type": "header",
+      "content": "Playback"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_popup",
+      "label": "Open in a large player",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Start playing when opened",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay_in_view",
+      "label": "Silent preview while on screen",
+      "default": false,
+      "info": "Video files only."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "per_row_d",
+      "label": "Videos in view (desktop)",
+      "default": "3",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "1.2",
+          "label": "1.2"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "2.5",
+          "label": "2.5"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "4.5",
+          "label": "4.5"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "per_row_m",
+      "label": "Videos in view (mobile)",
+      "default": "2.5",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "1.1",
+          "label": "1.1"
+        },
+        {
+          "value": "1.2",
+          "label": "1.2"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "2.5",
+          "label": "2.5"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "Card shape",
+      "default": "9/16",
+      "options": [
+        {
+          "value": "9/16",
+          "label": "Portrait 9:16"
+        },
+        {
+          "value": "4/5",
+          "label": "Portrait 4:5"
+        },
+        {
+          "value": "1/1",
+          "label": "Square"
+        },
+        {
+          "value": "16/9",
+          "label": "Landscape 16:9"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "gap_d",
+      "label": "Gap between videos",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gap_m",
+      "label": "Gap between videos (mobile)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 10,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true,
+      "info": "Only appear when there are more videos than fit."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true,
+      "info": "Only appear when there are more videos than fit."
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "play_show",
+      "label": "Play button",
+      "default": "always",
+      "options": [
+        {
+          "value": "always",
+          "label": "Always visible"
+        },
+        {
+          "value": "hover",
+          "label": "On hover (always on touch screens)"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "play_size",
+      "label": "Play button size",
+      "min": 28,
+      "max": 72,
+      "step": 2,
+      "default": 44,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "play_color",
+      "label": "Play icon colour",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "video_radius",
+      "label": "Video corner radius",
+      "min": 0,
+      "max": 36,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_bg",
+      "label": "Show a background panel",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "Panel colour",
+      "default": "#F7F7F7",
+      "visible_if": "{{ block.settings.show_bg }}"
+    },
+    {
+      "type": "range",
+      "id": "section_radius",
+      "label": "Panel corner radius",
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "mt_d",
+      "label": "Top margin",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mb_d",
+      "label": "Bottom margin",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pl_d",
+      "label": "Left padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pr_d",
+      "label": "Right padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mt_m",
+      "label": "Top margin (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mb_m",
+      "label": "Bottom margin (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pl_m",
+      "label": "Left padding (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pr_m",
+      "label": "Right padding (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false,
+      "info": "Off follows the colour scheme."
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product videos"
+    }
+  ]
+}
+{% endschema %}

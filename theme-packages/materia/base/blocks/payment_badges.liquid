@@ -1,0 +1,445 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'payment_badges', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Payment icons",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_amex",
+      "label": "Show American Express",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_apple_pay",
+      "label": "Show Apple Pay",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_google_pay",
+      "label": "Show Google Pay",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mastercard",
+      "label": "Show Mastercard",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paypal",
+      "label": "Show PayPal",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_visa",
+      "label": "Show Visa",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "h_main",
+      "label": "Main heading text",
+      "default": "Secure payment"
+    },
+    {
+      "type": "text",
+      "id": "sub_text",
+      "label": "Subheading text",
+      "default": "Delivery Terms & Condition"
+    },
+    {
+      "type": "url",
+      "id": "sub_url",
+      "label": "Subheading URL"
+    },
+    {
+      "type": "text",
+      "id": "a11y_label",
+      "label": "Accessibility label for the payment badges wrapper",
+      "default": "Payment badges"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment (desktop)",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_align_m",
+      "label": "Text alignment (mobile)",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "h_main_size",
+      "label": "Main heading font size",
+      "min": 12,
+      "max": 64,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "sec_maxw_m",
+      "label": "Max section width (rem) (Mobile Version)",
+      "min": 50,
+      "max": 200,
+      "step": 2,
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "sec_pl_m",
+      "label": "Section left padding (Mobile Version)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "sec_pr_m",
+      "label": "Section right padding (Mobile Version)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "badge_w_m",
+      "label": "Badge Width (Mobile Version)",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "badge_h_m",
+      "label": "Badge Height (Mobile Version)",
+      "min": 14,
+      "max": 60,
+      "step": 1,
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "h_main_mt",
+      "label": "Main heading top spacing",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "h_main_mb",
+      "label": "Main heading bottom spacing",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "sub_uline_w",
+      "label": "Subheading underline weight",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 1,
+      "visible_if": "{{ block.settings.sub_underline }}"
+    },
+    {
+      "type": "range",
+      "id": "sec_pt",
+      "label": "Padding top (section)",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "sec_pb",
+      "label": "Padding bottom (section)",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "sec_mt",
+      "label": "Margin top (section)",
+      "min": -120,
+      "max": 200,
+      "step": 10,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "sec_mb",
+      "label": "Margin bottom (section)",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "sec_maxw",
+      "label": "Max section width (rem)",
+      "min": 50,
+      "max": 160,
+      "step": 2,
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "sec_pl",
+      "label": "Section left padding",
+      "min": 0,
+      "max": 300,
+      "step": 10,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "sec_pr",
+      "label": "Section right padding",
+      "min": 0,
+      "max": 300,
+      "step": 10,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "badge_w",
+      "label": "Badge Width",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "default": 38
+    },
+    {
+      "type": "range",
+      "id": "badge_h",
+      "label": "Badge Height",
+      "min": 14,
+      "max": 60,
+      "step": 1,
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "h_main_color",
+      "label": "Main heading text color",
+      "default": "#2C2C2C"
+    },
+    {
+      "type": "color",
+      "id": "sub_color",
+      "label": "Subheading text color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "sub_hover",
+      "label": "Subheading text hover color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "sec_bg",
+      "label": "Background color for the overall section",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "checkbox",
+      "id": "sub_underline",
+      "label": "Enable underline for Subheading",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "sec_radius",
+      "label": "Section Border Radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Icons"
+    },
+    {
+      "type": "checkbox",
+      "id": "toggle_icons",
+      "label": "Toggle Payment Icons",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "sub_newtab",
+      "label": "Open Subheading link in new tab",
+      "default": false,
+      "visible_if": "{{ block.settings.sub_url }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_unionpay",
+      "label": "Show Union Pay",
+      "default": true,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "select",
+      "id": "badges_align",
+      "label": "Badges Alignment (legacy - auto-derived from text alignment)",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto (use text alignment)"
+        }
+      ],
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false,
+      "info": "Off follows the colour scheme."
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Payment icons"
+    }
+  ]
+}
+{% endschema %}

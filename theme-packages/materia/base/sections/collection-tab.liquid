@@ -6,19 +6,12 @@
 {%- assign fb_accessibility_no_products_found = 'accessibility.no_products_found' | t -%}
 {%- assign fb_accessibility_add_collection_tab_hint = 'accessibility.add_collection_tab_hint' | t -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 
 {%- liquid
@@ -227,7 +220,11 @@
 </style>
 {%- liquid
   assign ct_reveal = false
-  if reveal and scroll_animation != 'none' and request.design_mode != true
+  comment
+    The theme editor reveals the section as the storefront does (collection-tab.js shows at once
+    what is on screen at load and a section the editor redraws while it is on screen).
+  endcomment
+  if reveal and scroll_animation != 'none'
     assign ct_reveal = true
   endif
   assign ct_hover_bg = false
@@ -293,6 +290,28 @@
   {%- endif -%}
 {%- endcapture -%}
 
+{%- liquid
+  assign fb_ct_view_all = 'accessibility.view_all' | t
+-%}
+{%- capture ct_ui -%}
+  {%- if st.display_mode == 'carousel' or st.carousel_on_mobile -%}
+    <div class="ct-ui" data-ct-ui hidden>
+      {%- unless st.show_arrows == false -%}
+        <button type="button" class="ct-ui__arrow" data-ct-prev aria-label="{{ 'accessibility.ui.previous_slide' | t | escape }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+      {%- endunless -%}
+      {%- case st.carousel_pagination -%}
+        {%- when 'progress' -%}
+          <div class="ct-ui__progress" aria-hidden="true"><span data-ct-progress></span></div>
+        {%- when 'none' -%}
+        {%- else -%}
+          {%- render 'nav-dots', style: 'dots', class: 'ct-ui__dots' -%}
+      {%- endcase -%}
+      {%- unless st.show_arrows == false -%}
+        <button type="button" class="ct-ui__arrow" data-ct-next aria-label="{{ 'accessibility.ui.next_slide' | t | escape }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+      {%- endunless -%}
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
 <div
   id="section-{{ sid }}"
   class="section ti-tabs sec__collection-tab color-{{ color_scheme }} gradient pt-section pb-section{% if st.reset_spacing %} remove_spacing{% endif %}{% if reveal %} overflow-hidden{% endif %}"
@@ -309,6 +328,13 @@
   data-ct-tabs-align="{{ tabs_alignment }}"
   data-ct-style="{{ tab_style }}"
   data-ct-switch="{{ tab_switch_animation }}"
+  data-ct-display="{{ st.display_mode | default: 'grid' }}"
+  data-ct-mcarousel="{% if st.carousel_on_mobile %}true{% else %}false{% endif %}"
+  data-ct-pagination="{{ st.carousel_pagination | default: 'dots' }}"
+  data-ct-arrows="{% if st.show_arrows == false %}false{% else %}true{% endif %}"
+  data-ct-loop="{% if st.carousel_loop %}true{% else %}false{% endif %}"
+  data-ct-autoplay="{% if st.carousel_autoplay %}{{ st.autoplay_speed | default: 5 }}{% else %}0{% endif %}"
+  data-ct-header="{{ st.tab_header_style | default: 'tabs' }}"
   {%- if ct_reveal %} data-ct-reveal="{{ scroll_animation }}"{% endif %}
   {%- if h_custom %} data-ct-hc{% endif %}
   {%- if s_custom %} data-ct-sc{% endif %}
@@ -329,6 +355,29 @@
       <div class="ti-tabs__root" data-ti-tabs data-section-id="{{ sid }}">
         {{ header_html }}
 
+        {%- if st.tab_header_style == 'dropdown' -%}
+          {%- comment -%} Tab header as a dropdown: the same tabs, chosen from a list (the tab row below stays for screen readers' tab semantics but is hidden). {%- endcomment -%}
+          <div class="ct-select-wrap">
+            <select class="ct-select" data-ct-select aria-label="{{ 'accessibility.collection' | t | escape }}">
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'collection' -%}
+                  {%- liquid
+                    assign dd_col = block.settings.collection
+                    if dd_col.id == blank
+                      assign dd_col = collections[block.settings.collection]
+                    endif
+                    assign dd_title = block.settings.collection_title
+                    if dd_title == blank
+                      assign _mt_t1 = 'accessibility.collection' | t
+                      assign dd_title = dd_col.title | default: _mt_t1
+                    endif
+                  -%}
+                  <option value="{{ block.id }}">{{ dd_title | strip_html | escape }}</option>
+                {%- endif -%}
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endif -%}
         <div class="ti-tabs__nav collection-tab__ta" role="tablist" aria-orientation="horizontal"{% if show_heading %} aria-label="{{ hb.heading | strip_html | escape }}"{% endif %}>
           {%- assign tab_i = 0 -%}
           {%- for block in section.blocks -%}
@@ -418,6 +467,18 @@
                 tabindex="0"
                 {% if tab_i != 1 %}inert aria-hidden="true"{% endif %}
               >
+                {%- liquid
+                  comment
+                    Tabs other than the first are drawn into a <template> on the storefront and put in place the first
+                    time they are opened (collection-tab.js), so the page doesn't render every tab's cards up front.
+                    In the theme editor every tab is drawn, so selecting a block shows it at once.
+                  endcomment
+                  assign ct_lazy = false
+                  if tab_i != 1 and request.design_mode != true
+                    assign ct_lazy = true
+                  endif
+                -%}
+                {%- if ct_lazy -%}<template data-ct-lazy>{%- endif -%}
                 {%- if products_avail > 0 -%}
                   {%- liquid
                     assign products_to_show = items_to_show
@@ -429,10 +490,10 @@
                       assign initial_paginate = products_to_show
                     endif
                   -%}
-                  {%- if show_load_more_button and button_label != blank and products_to_show > all_product_visible -%}
+                  {%- if show_load_more_button and button_label != blank and products_to_show > all_product_visible and st.display_mode != 'carousel' -%}
                     {%- paginate col_obj.products by initial_paginate -%}
                       <grid-custom
-                        class="swiper products-grid__items flex flex-cols{% if column_gap < 31 %} row-gap-20 row-gap-md-30{% endif %} product-ajax__append flex-wrap"
+                        class="swiper products-grid__items flex flex-cols{% if column_gap < 31 %} row-gap-20 row-gap-md-30{% endif %} product-ajax__append flex-wrap ct-track" data-ct-track
                         style="{{ col_style | strip | strip_newlines }}"
                         data-enable="false"
                         data-section-id="{{ sid }}"
@@ -463,6 +524,7 @@
                           -%}
                         {%- endfor -%}
                       </grid-custom>
+{{- ct_ui -}}
                       <div class="ti-tabs__loadmore-wrap"{% if view_more_block %} data-ct-block="{{ view_more_block.id }}" data-ct-type="view_more" {% if request.design_mode %}data-ct-block-settings="{{ view_more_block.settings | json | escape }}"{% endif %} {{ view_more_block.shopify_attributes }}{% endif %}>
                         <loadmore-function
                           data-all-products="{{ products_to_show }}"
@@ -484,7 +546,7 @@
                     {%- endpaginate -%}
                   {%- else -%}
                     <grid-custom
-                      class="swiper products-grid__items flex flex-cols{% if column_gap < 31 %} row-gap-20 row-gap-md-30{% endif %} flex-wrap"
+                      class="swiper products-grid__items flex flex-cols{% if column_gap < 31 %} row-gap-20 row-gap-md-30{% endif %} flex-wrap ct-track" data-ct-track
                       style="{{ col_style | strip | strip_newlines }}"
                       data-enable="false"
                       data-section-id="{{ sid }}"
@@ -515,12 +577,17 @@
                         -%}
                       {%- endfor -%}
                     </grid-custom>
+{{- ct_ui -}}
+                  {%- endif -%}
+                  {%- if st.show_view_all_link and col_obj.url != blank -%}
+                    <div class="ct-view-all-wrap"><a class="ct-view-all" href="{{ col_obj.url }}">{{ st.view_all_label | default: fb_ct_view_all }}</a></div>
                   {%- endif -%}
                 {%- else -%}
                   <div class="ti-tabs__empty">
                     {{ st.empty_state_message | default: fb_accessibility_no_products_found }}
                   </div>
                 {%- endif -%}
+                {%- if ct_lazy -%}</template>{%- endif -%}
               </div>
             {%- endif -%}
           {%- endfor -%}
@@ -531,7 +598,7 @@
 </div>{% schema %}
 {
   "class": "s-tt",
-"name": "Product Tabs Navigation ",
+  "name": "t:mt_sections.collection-tab.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -541,46 +608,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Products"
@@ -623,12 +650,85 @@
       "default": 20
     },
     {
+      "type": "select",
+      "id": "display_mode",
+      "label": "Layout on desktop",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ],
+      "default": "grid"
+    },
+    {
       "type": "header",
-      "content": "Heading area"
+      "content": "Carousel"
     },
     {
       "type": "paragraph",
-      "content": "Add a Heading and a Subheading block to write the title. Each follows your theme typography until you turn on its own style."
+      "content": "Used when Layout on desktop is Carousel, or Carousel on mobile is on."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true,
+      "visible_if": "{{ section.settings.display_mode == 'carousel' or section.settings.carousel_on_mobile }}"
+    },
+    {
+      "type": "select",
+      "id": "carousel_pagination",
+      "label": "Pagination",
+      "options": [
+        {
+          "value": "dots",
+          "label": "Dots"
+        },
+        {
+          "value": "progress",
+          "label": "Progress bar"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "dots",
+      "visible_if": "{{ section.settings.display_mode == 'carousel' or section.settings.carousel_on_mobile }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "carousel_loop",
+      "label": "Loop back to the start",
+      "default": false,
+      "visible_if": "{{ section.settings.display_mode == 'carousel' or section.settings.carousel_on_mobile }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "carousel_autoplay",
+      "label": "Autoplay",
+      "default": false,
+      "visible_if": "{{ section.settings.display_mode == 'carousel' or section.settings.carousel_on_mobile }}"
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Change slides every",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "visible_if": "{{ section.settings.carousel_autoplay }}"
+    },
+    {
+      "type": "header",
+      "content": "Heading area"
     },
     {
       "type": "select",
@@ -663,6 +763,22 @@
     {
       "type": "header",
       "content": "Tabs"
+    },
+    {
+      "type": "select",
+      "id": "tab_header_style",
+      "label": "Tab header",
+      "options": [
+        {
+          "value": "tabs",
+          "label": "Tabs"
+        },
+        {
+          "value": "dropdown",
+          "label": "Dropdown"
+        }
+      ],
+      "default": "tabs"
     },
     {
       "type": "select",
@@ -764,7 +880,6 @@
       "type": "range",
       "id": "tab_checked_border_thickness",
       "label": "Border thickness (active)",
-      "info": "Underline style: thickness of the line under the open tab (0 uses 2px).",
       "min": 0,
       "max": 5,
       "step": 1,
@@ -830,7 +945,6 @@
       "type": "checkbox",
       "id": "show_load_more_button",
       "label": "Show Load more button",
-      "info": "Legacy: used only when the section has no View more button block.",
       "default": true,
       "visible_if": "{{ false }}"
     },
@@ -839,7 +953,6 @@
       "id": "button_label",
       "label": "Button label",
       "default": "View More",
-      "info": "Legacy: used only when the section has no View more button block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -847,7 +960,6 @@
       "id": "use_outline_button_style",
       "label": "Outline button",
       "default": false,
-      "info": "Legacy: used only when the section has no View more button block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -859,6 +971,19 @@
       "step": 1,
       "unit": "px",
       "default": 30
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all_link",
+      "label": "Show a View all link under each tab",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all link text",
+      "placeholder": "View all",
+      "visible_if": "{{ section.settings.show_view_all_link }}"
     },
     {
       "type": "header",
@@ -882,13 +1007,52 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_styling",
       "label": "Enable custom styling",
-      "info": "Off: tabs follow the colour scheme, Theme settings > Buttons and Theme settings > Typography.",
       "default": false
     },
     {
@@ -993,6 +1157,132 @@
     },
     {
       "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "vertical_gap_subheading_section_desktop",
+      "label": "Space above tabs (desktop)",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_desktop",
+      "label": "Top margin (desktop)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_desktop",
+      "label": "Bottom margin (desktop)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "type": "range",
+      "id": "items_per_row_mobile",
+      "label": "Products per row (mobile)",
+      "info": "1.5 lets the row scroll sideways on phones.",
+      "min": 1,
+      "max": 2,
+      "step": 0.5,
+      "default": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "carousel_on_mobile",
+      "label": "Carousel on mobile",
+      "default": false,
+      "info": "Swipe through the products instead of a grid on phones."
+    },
+    {
+      "type": "range",
+      "id": "rows_mobile",
+      "label": "Rows (mobile)",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 1,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "tabs_full_width",
+      "label": "Stretch tabs across the row on mobile",
+      "default": false,
+      "info": "Each tab grows to share the row when the tabs fit."
+    },
+    {
+      "type": "range",
+      "id": "vertical_gap_subheading_section_mobile",
+      "label": "Space above tabs (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_mobile",
+      "label": "Top margin (mobile)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom margin (mobile)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
       "content": "Animation"
     },
     {
@@ -1085,126 +1375,6 @@
           "label": "Smooth fade up"
         }
       ]
-    },
-    {
-      "type": "header",
-      "content": "Desktop spacing"
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "label": "Top padding",
-      "min": 0,
-      "max": 200,
-      "step": 2,
-      "unit": "px",
-      "default": 30
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "label": "Bottom padding",
-      "min": 0,
-      "max": 200,
-      "step": 2,
-      "unit": "px",
-      "default": 30
-    },
-    {
-      "type": "range",
-      "id": "vertical_gap_subheading_section_desktop",
-      "label": "Space above tabs (desktop)",
-      "min": 0,
-      "max": 80,
-      "step": 1,
-      "unit": "px",
-      "default": 25
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top_desktop",
-      "label": "Top margin (desktop)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "unit": "px",
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom_desktop",
-      "label": "Bottom margin (desktop)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "unit": "px",
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "header",
-      "content": "Mobile"
-    },
-    {
-      "type": "range",
-      "id": "items_per_row_mobile",
-      "label": "Products per row (mobile)",
-      "info": "1.5 lets the row scroll sideways on phones.",
-      "min": 1,
-      "max": 2,
-      "step": 0.5,
-      "default": 2
-    },
-    {
-      "type": "range",
-      "id": "rows_mobile",
-      "label": "Rows (mobile)",
-      "min": 1,
-      "max": 4,
-      "step": 1,
-      "default": 1,
-      "info": "Not used: on phones the grid shows every product the tab has loaded.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "tabs_full_width",
-      "label": "Stretch tabs across the row on mobile",
-      "default": false,
-      "info": "Each tab grows to share the row when the tabs fit."
-    },
-    {
-      "type": "range",
-      "id": "vertical_gap_subheading_section_mobile",
-      "label": "Space above tabs (mobile)",
-      "min": 0,
-      "max": 80,
-      "step": 1,
-      "unit": "px",
-      "default": 18
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top_mobile",
-      "label": "Top margin (mobile)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "unit": "px",
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom_mobile",
-      "label": "Bottom margin (mobile)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "unit": "px",
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
     }
   ],
   "max_blocks": 10,
@@ -1246,7 +1416,6 @@
           "type": "select",
           "id": "heading_size",
           "label": "Theme text style",
-          "info": "Legacy: Text style replaces it. Medium keeps a heading saved as Heading 1 or Heading 3.",
           "default": "h2",
           "visible_if": "{{ false }}",
           "options": [
@@ -1272,7 +1441,6 @@
           "type": "checkbox",
           "id": "custom_style",
           "label": "Enable custom styling",
-          "info": "Off: colour, size and weight follow the colour scheme and Theme settings > Typography. On: the controls below are used.",
           "default": false
         },
         {
@@ -1385,7 +1553,6 @@
           "type": "checkbox",
           "id": "custom_style",
           "label": "Enable custom styling",
-          "info": "Off: colour, size and weight follow the colour scheme and Theme settings > Typography. On: the controls below are used.",
           "default": false
         },
         {
@@ -1467,7 +1634,6 @@
           "type": "image_picker",
           "id": "tab_icon",
           "label": "Tab picture",
-          "info": "Shown when Show collection picture in tab is on. Leave empty to use the collection's picture.",
           "visible_if": "{{ section.settings.show_tab_icon }}"
         }
       ]
@@ -1558,8 +1724,8 @@
   ],
   "presets": [
     {
-      "name": "Product Tabs",
-      "category": "03 · Products",
+      "name": "t:mt_sections.collection-tab.presets.p1",
+      "category": "04 · Products",
       "blocks": [
         {
           "type": "heading"

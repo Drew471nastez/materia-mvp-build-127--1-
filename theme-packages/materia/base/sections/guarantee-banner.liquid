@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Guarantee Banner.
@@ -52,48 +45,8 @@
   assign sa_list = sa | split: ','
 -%}
 {% render 'r7-features-base', sid: sid, st: st %}
-<style>
-  #shopify-section-{{ sid }} .gbn { --r7h-m: 24px; --r7h-d: 30px; --gbn-line: var(--r7-border_color, var(--color-border)); }
-  #shopify-section-{{ sid }} .gbn__band { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; max-width: var(--r7-content_max_width); margin-inline: auto; }
-  #shopify-section-{{ sid }} .gbn[data-frame='lines'] .gbn__band { padding-block: 28px; border-block: 1px solid var(--gbn-line); }
-  #shopify-section-{{ sid }} .gbn[data-frame='box'] .gbn__band { padding: 28px 22px; border: 1px solid var(--gbn-line); border-radius: var(--rounded-radius, 8px); }
-  #shopify-section-{{ sid }} .gbn__seal { flex: 0 0 auto; display: block; width: min(var(--r7-icon_size), 72px); height: min(var(--r7-icon_size), 72px); color: var(--r7-icon_color, var(--color-heading)); }
-  #shopify-section-{{ sid }} .gbn__icon { display: block; width: 100%; height: 100%; }
-  #shopify-section-{{ sid }} .gbn__icon svg { display: block; width: 100%; height: 100%; }
-  #shopify-section-{{ sid }} .gbn__icon svg [stroke='#ffffff'] { stroke: var(--r7-section_bg, var(--color-background)); }
-  #shopify-section-{{ sid }} .gbn__seal-img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  #shopify-section-{{ sid }} .gbn__main { flex: 1.25 1 0; gap: 8px; }
-  #shopify-section-{{ sid }} .gbn__main .r7b { margin-top: 6px; }
-  #shopify-section-{{ sid }} .gbn__main .r7b[data-style='link'] { margin-top: 0; }
-  #shopify-section-{{ sid }} .gbn__points { flex: 1 1 0; align-self: stretch; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; min-width: 0; }
-  #shopify-section-{{ sid }} .gbn__point {
-    display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 14px 0; border-top: 1px solid var(--gbn-line);
-    color: var(--r7-point_color, var(--color-heading)); font-size: var(--body-font-size, 16px); font-weight: 500; line-height: 1.45; overflow-wrap: anywhere;
-  }
-  #shopify-section-{{ sid }} .gbn__point:last-child { padding-bottom: 0; }
-  #shopify-section-{{ sid }} .gbn__tick { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 20px; height: 1.45em; color: var(--r7-marker_color, var(--color-primary)); }
-  #shopify-section-{{ sid }} .gbn__tick svg { display: block; width: 18px; height: 18px; }
-  #shopify-section-{{ sid }} .gbn[data-point_style='dot'] .gbn__tick svg { display: none; }
-  #shopify-section-{{ sid }} .gbn[data-point_style='dot'] .gbn__tick::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  #shopify-section-{{ sid }} .gbn[data-point_style='plain'] .gbn__tick { display: none; }
-  #shopify-section-{{ sid }} .gbn__ptext { min-width: 0; }
-  #shopify-section-{{ sid }} .gbn__ptext :is(strong, b) { color: inherit; }
-  #shopify-section-{{ sid }} .gbn[data-layout='stacked'] .gbn__band { align-items: center; text-align: center; }
-  #shopify-section-{{ sid }} .gbn[data-layout='stacked'] .gbn__main { flex: 0 1 auto; align-items: center; text-align: center; }
-  #shopify-section-{{ sid }} .gbn[data-layout='stacked'] .gbn__points { flex: 0 1 auto; align-self: center; gap: 10px; }
-  #shopify-section-{{ sid }} .gbn[data-layout='stacked'] .gbn__point { padding: 0; border-top: 0; text-align: left; }
-  #shopify-section-{{ sid }} .gbn[data-layout='stacked'][data-point_style='plain'] .gbn__point { justify-content: center; text-align: center; }
-  @container r7s (min-width: 750px) {
-    #shopify-section-{{ sid }} .gbn__band { flex-direction: row; align-items: center; gap: 36px; }
-    #shopify-section-{{ sid }} .gbn[data-frame='lines'] .gbn__band { padding-block: 40px; }
-    #shopify-section-{{ sid }} .gbn[data-frame='box'] .gbn__band { padding: 40px 44px; }
-    #shopify-section-{{ sid }} .gbn__seal { width: var(--r7-icon_size); height: var(--r7-icon_size); }
-    #shopify-section-{{ sid }} .gbn__points { align-self: center; padding-left: 36px; border-left: 1px solid var(--gbn-line); }
-    #shopify-section-{{ sid }} .gbn__point:first-child { padding-top: 0; border-top: 0; }
-    #shopify-section-{{ sid }} .gbn[data-layout='stacked'] .gbn__band { flex-direction: column; gap: 24px; }
-    #shopify-section-{{ sid }} .gbn[data-layout='stacked'] .gbn__points { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px 40px; padding-left: 0; border-left: 0; }
-  }
-</style>
+{{ 'section-guarantee-banner.css' | asset_url | stylesheet_tag }}
+
 {%- capture spec -%}{"px":"{{ spx }}","c":"{{ sc }}","f":"{{ sf }}","a":"{{ sa }}","own":"font:enable_custom_fonts","seal":"icon:image:image_alt"}{%- endcapture -%}
 {%- capture bspec -%}{"heading":{"px":"size_desktop:px:size_enable,size_mobile:px:size_enable,line_height:n:size_enable,tracking:px:size_enable","c":"color","w":"weight:weight_enable","own":"size:size_enable,weight:weight_enable","r":"text"},"subheading":{"px":"size:px:size_enable","c":"color","r":"text"},"point":{"r":"text"},"button":{"kind":"button"}}{%- endcapture -%}
 <div class="r7s gbn color-{{ color_scheme }} gradient" data-r7e="guarantee-banner" data-r7e-section="{{ sid }}"{% if request.design_mode %} data-r7e-editing data-r7e-settings="{{ st | json | escape }}" data-r7e-spec="{{ spec | escape }}" data-r7e-bspec="{{ bspec | escape }}"{% endif %}{% for k in sa_list %} data-{{ k }}="{{ st[k] }}"{% endfor %}{% if st.enable_custom_fonts %} data-own-font{% endif %} style="{% render 'r7-features-vars', s: st, px: spx, c: sc, f: sf, gate: st.enable_custom_style %}">
@@ -132,122 +85,12 @@
       {%- endif -%}
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Guarantee Banner",
+  "class": "s-tt sx-guarantee-banner",
+  "name": "t:mt_sections.guarantee-banner.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Colour scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "show_section_on",
-      "label": "Show on",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "label": "All Devices"
-        },
-        {
-          "value": "mobile",
-          "label": "Only Mobile"
-        },
-        {
-          "value": "desktop",
-          "label": "Only Desktop"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "select",
-      "id": "layout",
-      "label": "Desktop layout",
-      "default": "split",
-      "info": "A phone stacks the seal, the promise and the points.",
-      "options": [
-        {
-          "value": "split",
-          "label": "Side by side"
-        },
-        {
-          "value": "stacked",
-          "label": "Centered"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "frame",
-      "label": "Frame",
-      "default": "box",
-      "options": [
-        {
-          "value": "none",
-          "label": "None"
-        },
-        {
-          "value": "lines",
-          "label": "Lines"
-        },
-        {
-          "value": "box",
-          "label": "Box"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "content_max_width",
-      "label": "Content width",
-      "min": 600,
-      "max": 1300,
-      "step": 20,
-      "unit": "px",
-      "default": 1100
-    },
     {
       "type": "header",
       "content": "Media"
@@ -322,7 +165,6 @@
       "type": "text",
       "id": "image_alt",
       "label": "Seal image description",
-      "info": "Read aloud by screen readers. Leave empty for a decorative image.",
       "visible_if": "{{ section.settings.image != blank }}"
     },
     {
@@ -335,6 +177,117 @@
       "unit": "px",
       "default": 56,
       "info": "A phone shows it at 72px at most."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "default": "split",
+      "info": "A phone stacks the seal, the promise and the points.",
+      "options": [
+        {
+          "value": "split",
+          "label": "Side by side"
+        },
+        {
+          "value": "stacked",
+          "label": "Centered"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "frame",
+      "label": "Frame",
+      "default": "box",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "lines",
+          "label": "Lines"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content width",
+      "min": 600,
+      "max": 1300,
+      "step": 20,
+      "unit": "px",
+      "default": 1100
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "show_section_on",
+      "label": "Show on",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "All Devices"
+        },
+        {
+          "value": "mobile",
+          "label": "Only Mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Only Desktop"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -364,8 +317,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -405,8 +357,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -513,6 +464,46 @@
       "unit": "px",
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -819,9 +810,10 @@
     }
   ],
   "presets": [
+    {"name": "★ Guarantee Banner", "category": "01 · Popular picks", "blocks": [{"type": "heading", "settings": {"text": "Our guarantee"}}, {"type": "subheading", "settings": {"text": "<p>Say what you promise in one line: returns, warranty or delivery.</p>"}}, {"type": "button", "settings": {"label": "Read the full policy", "style": "link"}}, {"type": "point", "settings": {"text": "Add your return window"}}, {"type": "point", "settings": {"text": "Add who pays for returns"}}, {"type": "point", "settings": {"text": "Add how fast refunds are paid"}}]},
     {
-      "name": "Guarantee Banner",
-      "category": "05 · Benefits & features",
+      "name": "t:mt_sections.guarantee-banner.presets.p1",
+      "category": "06 · Benefits & features",
       "blocks": [
         {
           "type": "heading",

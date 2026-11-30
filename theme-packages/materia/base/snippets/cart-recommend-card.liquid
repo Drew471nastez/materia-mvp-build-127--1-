@@ -1,12 +1,12 @@
 {%- doc -%}
   One "You might also like" card in the cart drawer: rounded image, bold
-  title, a pill variant select, the price and a pill "+ Add" button.
+  title, a swipeable row of variant chips, the price and a pill "+ Add" button.
   A plain form (name="id"), so CartNotification.addFromRecommendation adds
   the selected variant through /cart/add.js and redraws the drawer.
   cart-drawer.js (cart-rec-carousel) keeps the price and button in step
-  with the select. Colours come from the drawer's colour scheme.
+  with the chosen chip. Colours come from the drawer's colour scheme.
 
-  Variants already in the cart are left out of the select; the first
+  Variants already in the cart are left out of the chips; the first
   available variant that is not in the cart is preselected. A product whose
   available variants are all in the cart renders nothing.
 
@@ -67,42 +67,54 @@
       {%- if rec_product.has_only_default_variant -%}
         <input type="hidden" name="id" value="{{ rec_variant.id }}">
       {%- else -%}
-        <div class="cart-rec__select-wrap">
-          <select
-            class="cart-rec__select"
-            name="id"
-            style="height: 32px !important;"
-            aria-label="{{ rec_product.options | join: ' / ' | escape }}"
-          >
-            {%- for variant in rec_product.variants -%}
-              {%- assign v_key = ',' | append: variant.id | append: ',' -%}
-              {%- if rec_in_cart contains v_key -%}{%- continue -%}{%- endif -%}
-              {%- liquid
-                if rec_money_code
-                  assign v_price = variant.price | money_with_currency
-                  assign v_compare = variant.compare_at_price | money_with_currency
-                else
-                  assign v_price = variant.price | money
-                  assign v_compare = variant.compare_at_price | money
-                endif
-                assign v_on_sale = false
-                if variant.compare_at_price > variant.price
-                  assign v_on_sale = true
-                endif
-              -%}
-              <option
-                value="{{ variant.id }}"
-                data-price="{{ v_price | escape }}"
-                {% if v_on_sale %}data-compare="{{ v_compare | escape }}"{% endif %}
-                {% if variant.featured_media %}data-image="{{ variant.featured_media | image_url: width: 240 }}"{% endif %}
-                {% unless variant.available %}disabled{% endunless %}
-                {% if variant.id == rec_variant.id %}selected{% endif %}
-              >
-                {{- variant.title | escape -}}{%- unless variant.available %} – {{ rec_sold_out }}{% endunless -%}
-              </option>
-            {%- endfor -%}
-          </select>
-          <svg class="cart-rec__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        {%- liquid
+          assign rec_ids = ''
+          for variant in rec_product.variants
+            assign v_key = ',' | append: variant.id | append: ','
+            if rec_in_cart contains v_key
+              continue
+            endif
+            assign rec_ids = rec_ids | append: variant.id | append: ','
+          endfor
+        -%}
+        <input type="hidden" name="id" value="{{ rec_variant.id }}" data-variant-ids="{{ rec_ids }}">
+        <div
+          class="cart-rec__chips"
+          role="radiogroup"
+          aria-label="{{ rec_product.options | join: ' / ' | escape }}"
+          data-cart-rec-chips
+        >
+          {%- for variant in rec_product.variants -%}
+            {%- assign v_key = ',' | append: variant.id | append: ',' -%}
+            {%- if rec_in_cart contains v_key -%}{%- continue -%}{%- endif -%}
+            {%- liquid
+              if rec_money_code
+                assign v_price = variant.price | money_with_currency
+                assign v_compare = variant.compare_at_price | money_with_currency
+              else
+                assign v_price = variant.price | money
+                assign v_compare = variant.compare_at_price | money
+              endif
+              assign v_on = false
+              if variant.id == rec_variant.id
+                assign v_on = true
+              endif
+            -%}
+            <button
+              type="button"
+              class="cart-rec__chip"
+              role="radio"
+              aria-checked="{{ v_on }}"
+              tabindex="{% if v_on %}0{% else %}-1{% endif %}"
+              data-variant="{{ variant.id }}"
+              data-price="{{ v_price | escape }}"
+              {% if variant.compare_at_price > variant.price %}data-compare="{{ v_compare | escape }}"{% endif %}
+              {% if variant.featured_media %}data-image="{{ variant.featured_media | image_url: width: 240 }}"{% endif %}
+              {% unless variant.available %}data-sold-out aria-disabled="true" title="{{ rec_sold_out | escape }}"{% endunless %}
+            >
+              {{- variant.title | escape -}}
+            </button>
+          {%- endfor -%}
         </div>
       {%- endif -%}
       <div class="cart-rec__price" data-cart-rec-price>

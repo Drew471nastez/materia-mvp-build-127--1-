@@ -1,0 +1,35 @@
+{%- doc -%}
+  Materia Themes. Section header (eyebrow, heading, text, optional button) shared by
+  the sections styled in assets/materia-sections.css.
+
+  @param {string} [eyebrow] - Small line above the heading
+  @param {string} [heading] - Heading (inline rich text)
+  @param {string} [text] - Text (rich text)
+  @param {string} [align] - 'left' or 'center'
+  @param {number} [size_d] - Heading size on desktop (px)
+  @param {number} [size_m] - Heading size on mobile (px)
+  @param {string} [button_label] - Button label
+  @param {string} [button_link] - Button link
+  @param {string} [button_style] - 'primary' or 'secondary'
+
+  @example
+  {% render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: s.header_alignment, size_d: s.heading_size, size_m: s.heading_size_mobile %}
+{%- enddoc -%}
+{%- liquid
+  assign h_show = false
+  if eyebrow != blank or heading != blank or text != blank or button_label != blank
+    assign h_show = true
+  endif
+-%}
+{%- if h_show -%}
+  <div class="ms-head" data-align="{{ align | default: 'left' }}">
+    <div class="ms-head__text">
+      {%- if eyebrow != blank -%}<p class="ms-eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+      {%- if heading != blank -%}<h2 class="ms-heading heading-letter-spacing" style="--fs-d: {{ size_d | default: 32 }}px; --fs-m: {{ size_m | default: 26 }}px;">{{ heading }}</h2>{%- endif -%}
+      {%- if text != blank -%}<div class="ms-rte rich__text-m0">{{ text }}</div>{%- endif -%}
+    </div>
+    {%- if button_label != blank -%}
+      <a class="ms-btn" data-theme-button="{{ button_style | default: 'secondary' }}" data-sl-button {% if button_link != blank %}href="{{ button_link }}"{% else %}role="link" aria-disabled="true"{% endif %}>{{ button_label | escape }}</a>
+    {%- endif -%}
+  </div>
+{%- endif -%}

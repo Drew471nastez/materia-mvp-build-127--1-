@@ -1,0 +1,38 @@
+/* Materia Themes. <nav-dots>: one pagination look for the theme's carousels (see assets/nav-dots.js).
+   Colours follow the colour scheme: the current page uses the heading colour, the others a tint of the text. */
+nav-dots { --nd-on: var(--color-heading, #111); --nd-off: color-mix(in srgb, var(--color-text, #111) 22%, transparent); --nd-size: 8px; --nd-gap: 8px;
+  display: flex; align-items: center; justify-content: center; gap: var(--nd-gap); margin-top: 20px; }
+nav-dots[hidden] { display: none !important; }
+nav-dots[data-align='left'] { justify-content: flex-start; }
+nav-dots[data-align='right'] { justify-content: flex-end; }
+.nav-dots__btn { position: relative; flex: 0 0 auto; width: var(--nd-size); height: var(--nd-size); padding: 0; border: 0; border-radius: 99px; background: var(--nd-off); color: inherit; font: inherit; cursor: pointer;
+  transition: width .3s cubic-bezier(.22, 1, .36, 1), background-color .25s ease, opacity .25s ease; }
+/* A 24px touch target around every small mark, without moving the layout. */
+.nav-dots__btn::before { content: ''; position: absolute; inset: -8px -4px; }
+.nav-dots__btn:hover { background: color-mix(in srgb, var(--nd-on) 55%, transparent); }
+.nav-dots__btn.is-on { width: calc(var(--nd-size) * 2.75); background: var(--nd-on); }
+.nav-dots__btn:focus-visible { outline: 2px solid var(--nd-on); outline-offset: 3px; }
+
+/* Bars: short thin bars, the current one longer and solid. */
+nav-dots[data-style='bars'] { --nd-gap: 6px; }
+nav-dots[data-style='bars'] .nav-dots__btn { width: 18px; height: 3px; border-radius: 2px; }
+nav-dots[data-style='bars'] .nav-dots__btn.is-on { width: 34px; }
+
+/* Line: one bar split into equal segments; the current segment is filled. */
+nav-dots[data-style='line'] { --nd-gap: 0px; width: min(100%, 240px); margin-inline: auto; }
+nav-dots[data-style='line'][data-align='left'] { margin-inline: 0 auto; }
+nav-dots[data-style='line'][data-align='right'] { margin-inline: auto 0; }
+nav-dots[data-style='line'] .nav-dots__btn { flex: 1 1 0; width: auto; height: 2px; border-radius: 0; }
+nav-dots[data-style='line'] .nav-dots__btn.is-on { width: auto; }
+nav-dots[data-style='line'] .nav-dots__btn:first-child { border-radius: 2px 0 0 2px; }
+nav-dots[data-style='line'] .nav-dots__btn:last-child { border-radius: 0 2px 2px 0; }
+
+/* Numbers: 01 02 03, the current one in the heading colour with a short underline. */
+nav-dots[data-style='numbers'] { --nd-gap: 14px; }
+nav-dots[data-style='numbers'] .nav-dots__btn { width: auto; height: auto; padding: 4px 0; background: none; border-radius: 0; font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: .04em; color: color-mix(in srgb, var(--color-text, #111) 55%, transparent); }
+nav-dots[data-style='numbers'] .nav-dots__btn::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+nav-dots[data-style='numbers'] .nav-dots__btn:hover { background: none; color: var(--nd-on); }
+nav-dots[data-style='numbers'] .nav-dots__btn.is-on { width: auto; background: none; color: var(--nd-on); }
+nav-dots[data-style='numbers'] .nav-dots__btn.is-on::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) { .nav-dots__btn, .nav-dots__btn::after { transition: none; } }

@@ -1,0 +1,411 @@
+{%- comment -%}
+  Materia Themes. Shared markup for the countdown bars (sections/countdown-bar-seasonal and
+  sections/countdown-bar-bold). Each design is a set of CSS variables in
+  assets/section-countdown-bar.css (data-design); merchant colours, sizes and fonts sit on the
+  element's style and win over the design. assets/countdown-bar.js ticks the timer, copies the
+  code and remembers a closed bar. The first paint already shows the right numbers.
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign sid = section.id
+  assign design = st.design | default: 'holiday'
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+
+  assign digits = st.digit_style | default: 'auto'
+  if digits == 'auto'
+    case design
+      when 'holiday', 'winter', 'retro'
+        assign digits = 'flip'
+      when 'flash', 'halloween', 'pink_pattern', 'blue_geo', 'orange_member', 'sunset', 'valentine', 'electric'
+        assign digits = 'boxes'
+      when 'last_chance', 'new_collection', 'summer'
+        assign digits = 'circles'
+      when 'cyber', 'mono_grid'
+        assign digits = 'pills'
+      when 'limited'
+        assign digits = 'inline'
+      else
+        assign digits = 'plain'
+    endcase
+  endif
+
+  assign tz_store = 'now' | date: '%z'
+  assign tz_sign = tz_store | slice: 0
+  assign tz_h = tz_store | slice: 1, 2 | plus: 0
+  assign tz_m = tz_store | slice: 3, 2 | plus: 0
+  assign tz_off = tz_h | times: 60 | plus: tz_m
+  if tz_sign == '-'
+    assign tz_off = tz_off | times: -1
+  endif
+
+  assign end_date = st.end_date | strip | default: '2030-11-21'
+  assign end_time = st.end_time | strip | default: '00:00'
+  assign now_s = 'now' | date: '%s' | plus: 0
+  assign end_full = end_date | append: ' ' | append: end_time | append: ':00 ' | append: tz_store
+  assign end_s = end_full | date: '%s' | plus: 0
+  if end_s < 100000000
+    assign end_s = 0
+  endif
+  assign today = 'now' | date: '%Y-%m-%d'
+  assign daily_full = today | append: ' ' | append: end_time | append: ':00 ' | append: tz_store
+  assign daily_s = daily_full | date: '%s' | plus: 0
+  if daily_s <= now_s
+    assign daily_s = daily_s | plus: 86400
+  endif
+
+  assign mode = st.timer_mode | default: 'date'
+  assign target = end_s
+  if mode == 'daily'
+    assign target = daily_s
+  endif
+  assign rem = target | minus: now_s
+  assign expired = false
+  if rem <= 0
+    if mode == 'date' and st.on_expire == 'restart_daily'
+      assign rem = daily_s | minus: now_s
+    else
+      assign rem = 0
+      assign expired = true
+    endif
+  endif
+  assign d = rem | divided_by: 86400
+  assign h = rem | modulo: 86400 | divided_by: 3600
+  assign m = rem | modulo: 3600 | divided_by: 60
+  assign s = rem | modulo: 60
+  unless st.show_days
+    assign h = rem | divided_by: 3600
+  endunless
+
+  assign hide_now = false
+  if expired and st.on_expire == 'hide' and request.design_mode == false
+    assign hide_now = true
+  endif
+
+  # Each design's own sample text, used for any text left blank, so picking a design gives its full look.
+  case design
+    when 'holiday'
+      assign d_head = 'Holiday sale ends in'
+      assign d_sub = ''
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'flash'
+      assign d_head = 'Flash sale ends in'
+      assign d_sub = ''
+      assign d_action = 'button'
+      assign d_btn = 'Shop now'
+      assign d_code = ''
+    when 'fall'
+      assign d_head = 'Fall sale ends in'
+      assign d_sub = ''
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'last_chance'
+      assign d_head = 'Last chance! Ends in'
+      assign d_sub = ''
+      assign d_action = 'button'
+      assign d_btn = 'Shop now'
+      assign d_code = ''
+    when 'halloween'
+      assign d_head = 'Spooky deals end in'
+      assign d_sub = ''
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'new_collection'
+      assign d_head = 'New collection drops in'
+      assign d_sub = ''
+      assign d_action = 'button'
+      assign d_btn = 'Learn more'
+      assign d_code = ''
+    when 'gift'
+      assign d_head = 'Gift sale ends in'
+      assign d_sub = ''
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'cyber'
+      assign d_head = '🔥 Cyber sale countdown'
+      assign d_sub = ''
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'limited'
+      assign d_head = '🔥 Limited stock. Check out within'
+      assign d_sub = ''
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'spring'
+      assign d_head = 'Spring sale ends in'
+      assign d_sub = ''
+      assign d_action = 'code'
+      assign d_btn = ''
+      assign d_code = 'SPRING15'
+    when 'winter'
+      assign d_head = 'Winter sale ends in'
+      assign d_sub = ''
+      assign d_action = 'button'
+      assign d_btn = 'Shop warm picks'
+      assign d_code = ''
+    when 'valentine'
+      assign d_head = 'Valentine’s gifts ship in time'
+      assign d_sub = ''
+      assign d_action = 'code'
+      assign d_btn = ''
+      assign d_code = 'LOVE15'
+    when 'summer'
+      assign d_head = 'Summer sale ends in'
+      assign d_sub = ''
+      assign d_action = 'button'
+      assign d_btn = 'Shop now'
+      assign d_code = ''
+    when 'black_yellow'
+      assign d_head = 'Flash sale. Fast savings.'
+      assign d_sub = 'Take 25% off selected picks. Here for a few hours only.'
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'pink_pattern'
+      assign d_head = 'Extra 15%'
+      assign d_sub = 'Applied at checkout'
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'blue_geo'
+      assign d_head = 'New drop.'
+      assign d_sub = 'Launch prices end in'
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'purple_swirl'
+      assign d_head = 'Final hours.'
+      assign d_sub = 'Last chance to save.'
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'sage'
+      assign d_head = 'First order? Save 15%.'
+      assign d_sub = ''
+      assign d_action = 'code'
+      assign d_btn = ''
+      assign d_code = 'FIRST15'
+    when 'orange_member'
+      assign d_head = 'Member prices, for everyone.'
+      assign d_sub = 'Members save an extra 10%.'
+      assign d_action = 'code'
+      assign d_btn = ''
+      assign d_code = 'MEMBERS10'
+    when 'minimal_white'
+      assign d_head = 'Free gift with every order today'
+      assign d_sub = ''
+      assign d_action = 'code'
+      assign d_btn = ''
+      assign d_code = 'GIFTDAY'
+    when 'lime_black'
+      assign d_head = 'Big weekend sale'
+      assign d_sub = ''
+      assign d_action = 'button'
+      assign d_btn = 'Shop now'
+      assign d_code = ''
+    when 'neon_dark'
+      assign d_head = 'Mega sale'
+      assign d_sub = 'Hurry, these deals won’t last long!'
+      assign d_action = 'none'
+      assign d_btn = ''
+      assign d_code = ''
+    when 'sunset'
+      assign d_head = 'Up to 50% off'
+      assign d_sub = 'Final markdowns'
+      assign d_action = 'button'
+      assign d_btn = 'Shop the sale'
+      assign d_code = ''
+    when 'mono_grid'
+      assign d_head = 'Drop 04 is live'
+      assign d_sub = 'Limited run. No restocks.'
+      assign d_action = 'button'
+      assign d_btn = 'Shop the drop'
+      assign d_code = ''
+    when 'retro'
+      assign d_head = 'Weekend deal'
+      assign d_sub = '20% off everything until Sunday'
+      assign d_action = 'code'
+      assign d_btn = ''
+      assign d_code = 'WEEKEND20'
+    when 'electric'
+      assign d_head = 'Cyber week'
+      assign d_sub = 'Our biggest price drop of the year'
+      assign d_action = 'button'
+      assign d_btn = 'Shop deals'
+      assign d_code = ''
+    when 'theme'
+      assign d_head = 'Sale ends in'
+      assign d_sub = ''
+      assign d_action = 'button'
+      assign d_btn = 'Shop now'
+      assign d_code = ''
+  endcase
+  assign t_head = st.heading
+  assign t_sub = st.subtext
+  if t_head == blank
+    assign t_head = d_head
+    if t_sub == blank
+      assign t_sub = d_sub
+    endif
+  endif
+  assign action = st.action | default: 'design'
+  if action == 'design'
+    assign action = d_action | default: 'none'
+  endif
+  assign t_btn = st.button_label | default: d_btn
+  if t_btn == blank
+    assign t_btn = 'products.product.shop_now' | t
+  endif
+  assign t_code = st.code | strip | default: d_code | default: 'SAVE15'
+  assign bstyle = st.button_style | default: 'design'
+  assign src = st.style_source | default: 'design'
+  if src == 'theme' and bstyle == 'design'
+    assign bstyle = 'primary'
+  endif
+  if src != 'custom' and bstyle == 'custom'
+    if src == 'theme'
+      assign bstyle = 'primary'
+    else
+      assign bstyle = 'design'
+    endif
+  endif
+-%}
+{{ 'section-countdown-bar.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'countdown-bar.js' | asset_url }}" defer="defer"></script>
+{%- if src == 'custom' and st.custom_font and st.heading_font.family != blank -%}<style>{{ st.heading_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
+{%- capture cdb_style -%}
+--cdb-hs: {{ st.heading_size | default: 22 }}px; --cdb-hs-m: {{ st.heading_size_mobile | default: 17 }}px;
+--cdb-ss: {{ st.sub_size | default: 13 }}px; --cdb-ss-m: {{ st.sub_size_mobile | default: 12 }}px;
+--cdb-ds: {{ st.digit_size | default: 24 }}px; --cdb-ds-m: {{ st.digit_size_mobile | default: 18 }}px;
+--cdb-pt: {{ st.padding_top }}px; --cdb-pb: {{ st.padding_bottom }}px; --cdb-pt-m: {{ st.padding_top_mobile }}px; --cdb-pb-m: {{ st.padding_bottom_mobile }}px;
+--cdb-gap: {{ st.gap | default: 20 }}px;
+--cdb-mt: {{ st.margin_top | default: 0 }}px; --cdb-mb: {{ st.margin_bottom | default: 0 }}px;
+{%- if src == 'custom' -%}
+{%- if st.bg_gradient != blank %} --cdb-bg: {{ st.bg_gradient }};{% elsif st.bg_color != blank and st.bg_color.alpha != 0 %} --cdb-bg: {{ st.bg_color }};{% endif -%}
+{%- if st.text_color != blank and st.text_color.alpha != 0 %} --cdb-text: {{ st.text_color }}; --cdb-sub-c: {{ st.text_color }};{% endif -%}
+{%- if st.heading_color != blank and st.heading_color.alpha != 0 %} --cdb-head: {{ st.heading_color }};{% endif -%}
+{%- if st.digit_bg != blank and st.digit_bg.alpha != 0 %} --cdb-dbg: {{ st.digit_bg }};{% endif -%}
+{%- if st.digit_text != blank and st.digit_text.alpha != 0 %} --cdb-dtx: {{ st.digit_text }}; --cdb-sep: {{ st.digit_text }};{% endif -%}
+{%- if st.label_color != blank and st.label_color.alpha != 0 %} --cdb-lbl: {{ st.label_color }};{% endif -%}
+{%- if st.code_bg != blank and st.code_bg.alpha != 0 %} --cdb-cbg: {{ st.code_bg }};{% endif -%}
+{%- if st.code_text != blank and st.code_text.alpha != 0 %} --cdb-ctx: {{ st.code_text }}; --cdb-cbd: {{ st.code_text }};{% endif -%}
+{%- if bstyle == 'custom' %} --cdb-xbg: {{ st.btn_bg | default: '#111111' }}; --cdb-xtx: {{ st.btn_text | default: '#ffffff' }}; --cdb-xrad: {{ st.btn_radius | default: 6 }}px;{% endif -%}
+{%- if st.custom_font and st.heading_font.family != blank %} --cdb-hff: {{ st.heading_font.family }}, {{ st.heading_font.fallback_families | default: 'sans-serif' }}; --cdb-hfw: {{ st.heading_font.weight }}; --cdb-hfst: {{ st.heading_font.style }};{% endif -%}
+{%- if st.text_transform == 'uppercase' %} --cdb-htt: uppercase;{% elsif st.text_transform == 'none' %} --cdb-htt: none;{% endif -%}
+{%- endif -%}
+{%- if st.bg_image != blank %} --cdb-ov: {{ st.bg_overlay | default: 30 | divided_by: 100.0 }};{% endif -%}
+{%- endcapture -%}
+<countdown-bar
+  class="cdb{% if design == 'theme' or src == 'theme' %} color-{{ color_scheme }} gradient{% endif %}"
+  data-src="{{ src }}"
+  id="cdb-{{ sid }}"
+  role="region"
+  aria-label="{% assign _mt_t1 = 'general.ui.countdown' | t %}{{ t_head | strip_html | default: _mt_t1 | escape }}"
+  data-design="{{ design }}"
+  data-digits="{{ digits }}"
+  data-pattern="{{ st.show_pattern }}"
+  data-labels="{{ st.show_labels }}"
+  data-seps="{{ st.show_separators }}"
+  data-align="{{ st.alignment | default: 'center' }}"
+  data-mobile="{{ st.mobile_layout | default: 'compact' }}"
+  data-width="{{ st.section_width | default: 'full' }}"
+  data-show="{{ st.show_on | default: 'all' }}"
+  data-sticky-announcement="false"
+  data-mode="{{ mode }}"
+  data-tz="{{ st.timezone | default: 'store' }}"
+  data-tz-off="{{ tz_off }}"
+  data-end="{{ end_s }}"
+  data-end-local="{{ end_date | escape }}T{{ end_time | escape }}"
+  data-daily="{{ end_time | escape }}"
+  data-expire="{{ st.on_expire | default: 'hide' }}"
+  data-days="{{ st.show_days }}"
+  data-key="cdb:{{ sid }}:{{ end_date | escape }}"
+  data-remember="{{ st.remember_days | default: 1 }}"
+  {% if request.design_mode %}data-editor{% endif %}
+  {% if st.show_close %}data-close{% endif %}
+  {% if expired %}data-expired{% endif %}
+  {% if hide_now %}hidden{% endif %}
+  style="{{ cdb_style | strip_newlines }}"
+>
+  {%- if st.show_close and request.design_mode == false -%}
+    <script>try{(function(e){var k='mt-'+e.dataset.key,v=localStorage.getItem(k)||sessionStorage.getItem(k);if(v&&(v==='s'||+v>Date.now()))e.hidden=true;})(document.getElementById('cdb-{{ sid }}'));}catch(_){}</script>
+  {%- endif -%}
+  {%- if st.bg_image != blank -%}
+    {{ st.bg_image | image_url: width: 2400 | image_tag: class: 'cdb__bgimg', loading: 'lazy', widths: '750, 1200, 1800, 2400', sizes: '100vw', alt: '' }}
+    <span class="cdb__ov" aria-hidden="true"></span>
+  {%- endif -%}
+  {%- if st.show_pattern -%}
+    {%- capture decor -%}{%- render 'countdown-bar-decor', design: design -%}{%- endcapture -%}
+    {%- if decor != blank -%}
+      <span class="cdb__decor cdb__decor--l" aria-hidden="true">{{ decor }}</span>
+      <span class="cdb__decor cdb__decor--r" aria-hidden="true">{{ decor }}</span>
+    {%- endif -%}
+  {%- endif -%}
+  <div class="cdb__inner">
+    {%- if st.image_left != blank -%}
+      {{ st.image_left | image_url: width: 240 | image_tag: class: 'cdb__img cdb__img--l', loading: 'lazy', alt: st.image_left.alt | default: '' }}
+    {%- endif -%}
+    {%- if t_head != blank or t_sub != blank -%}
+      <div class="cdb__text">
+        {%- if t_head != blank -%}<p class="cdb__heading">{{ t_head }}</p>{%- endif -%}
+        {%- if t_sub != blank -%}<p class="cdb__sub">{{ t_sub }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+    <div class="cdb__timer" role="timer" aria-live="off"{% if expired and st.on_expire == 'message' %} hidden{% endif %}>
+      {%- if st.show_days -%}
+        <span class="cdb__unit"><span class="cdb__num" data-u="d">{% if d < 10 %}0{% endif %}{{ d }}</span><span class="cdb__lbl">{{ st.label_days | escape }}</span></span>
+        <span class="cdb__sep" aria-hidden="true">:</span>
+      {%- endif -%}
+      <span class="cdb__unit"><span class="cdb__num" data-u="h">{% if h < 10 %}0{% endif %}{{ h }}</span><span class="cdb__lbl">{{ st.label_hours | escape }}</span></span>
+      <span class="cdb__sep" aria-hidden="true">:</span>
+      <span class="cdb__unit"><span class="cdb__num" data-u="m">{% if m < 10 %}0{% endif %}{{ m }}</span><span class="cdb__lbl">{{ st.label_minutes | escape }}</span></span>
+      {%- if st.show_seconds -%}
+        <span class="cdb__sep" aria-hidden="true">:</span>
+        <span class="cdb__unit"><span class="cdb__num" data-u="s">{% if s < 10 %}0{% endif %}{{ s }}</span><span class="cdb__lbl">{{ st.label_seconds | escape }}</span></span>
+      {%- endif -%}
+    </div>
+    {%- if st.on_expire == 'message' -%}
+      <p class="cdb__ended"{% unless expired %} hidden{% endunless %}>{{ st.expired_text | escape }}</p>
+    {%- endif -%}
+    {%- if action == 'button' and t_btn != blank -%}
+      {%- liquid
+        case bstyle
+          when 'primary'
+            assign bcls = 'btn btn-primary cdb__btn'
+          when 'secondary'
+            assign bcls = 'btn btn-secondary cdb__btn'
+          when 'outline'
+            assign bcls = 'btn btn-outline cdb__btn'
+          when 'link'
+            assign bcls = 'cdb__btn cdb__btn--link'
+          when 'custom'
+            assign bcls = 'cdb__btn cdb__btn--custom'
+          else
+            assign bcls = 'cdb__btn cdb__btn--design'
+        endcase
+      -%}
+      <a class="{{ bcls }}"{% if bstyle == 'primary' or bstyle == 'secondary' %} data-theme-button="{{ bstyle }}"{% endif %} href="{{ st.button_link | default: routes.all_products_collection_url }}">{{ t_btn | escape }}</a>
+    {%- elsif action == 'code' and t_code != blank -%}
+      <button type="button" class="cdb__code" data-code="{{ t_code | escape }}" data-copied="{%- assign _cdb_copied = 'popup.copied' | t -%}{{ st.copied_label | default: _cdb_copied | escape }}">
+        <svg class="cdb__code-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10.6V4.8c0-.7.6-1.3 1.3-1.3h5.8l5.9 5.9-7.1 7.1-5.9-5.9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.3" cy="7.3" r="1.3" fill="currentColor"/></svg>
+        <span class="cdb__code-txt">{{ t_code | escape }}</span>
+        {%- if st.copy_label != blank -%}<span class="cdb__code-lbl" data-label="{{ st.copy_label | escape }}">{{ st.copy_label | escape }}</span>{%- endif -%}
+      </button>
+      <span class="cdb__status visually-hidden" role="status"></span>
+    {%- endif -%}
+    {%- if st.image_right != blank -%}
+      {{ st.image_right | image_url: width: 240 | image_tag: class: 'cdb__img cdb__img--r', loading: 'lazy', alt: st.image_right.alt | default: '' }}
+    {%- endif -%}
+  </div>
+  {%- if st.show_close -%}
+    <button type="button" class="cdb__close" aria-label="{{ 'accessibility.close' | t | escape }}">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  {%- endif -%}
+</countdown-bar>

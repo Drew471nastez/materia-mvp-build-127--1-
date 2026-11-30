@@ -23,5 +23,5 @@
         endif
     endcase
   -%}
-  <p class="materia-chart-preview" data-editor-preview data-size-chart-preview="{{ block.id }}" data-block-preview-root="{{ block.id }}" {{ block.shopify_attributes }}><strong>{{ label | default: 'Size chart' | escape }}</strong>: no chart yet, {{ scp_hint }}.</p>
+  <p class="materia-chart-preview" data-editor-preview data-size-chart-preview="{{ block.id }}" data-block-preview-root="{{ block.id }}" {{ block.shopify_attributes }}><strong>{% assign _mt_t1 = 'general.ui.size_chart' | t %}{{ label | default: _mt_t1 | escape }}</strong>: no chart yet, {{ scp_hint }}.</p>
 {%- endif -%}

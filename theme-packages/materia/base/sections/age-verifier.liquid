@@ -1,0 +1,587 @@
+{%- comment -%}
+  Materia Themes. Age verification (overlay group): a full-screen gate shoppers answer before they
+  can use the store. Two ways to ask: two buttons ("I'm over 18" / "I'm not"), or a date of birth
+  checked against a minimum age. A "no" (or too young) shows a message or sends the shopper to
+  another address. The answer is remembered on this browser for a number of days.
+  The page stays in the document under the gate (search engines read it as usual); while the gate
+  is up the page can't be scrolled or reached with Tab. The small script printed with the gate
+  removes it before the first paint for shoppers who already answered, so they never see a flash.
+  Looks: the colour scheme on the card only, theme fonts, heading scale, buttons, fields and corners;
+  "Enable custom styling" / "Enable custom fonts" override them. Behind the card: the blurred page,
+  a solid colour or a picture.
+  Focus and page scroll are the shared popup manager's (assets/materia-popups.js); the gate can't be
+  closed with Esc or a click outside. In the theme editor it shows only while the section is
+  selected (or with "Keep open in the theme editor").
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign sid = section.id
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign custom = st.enable_custom_style
+  assign fonts = st.enable_custom_fonts
+  assign gate = true
+  if request.page_type == 'password' or request.page_type == 'gift_card'
+    assign gate = false
+  endif
+  assign logo = st.logo | default: shop.brand.logo
+  assign order = st.date_order | default: 'dmy'
+-%}
+{%- if gate -%}
+{{ 'age-verifier.css' | asset_url | stylesheet_tag }}
+{%- if fonts -%}<style>{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
+<script src="{{ 'materia-popups.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'age-verifier.js' | asset_url }}" defer="defer"></script>
+{%- capture av_config -%}
+  {"design": {{ request.design_mode | json }}, "preview": {{ st.editor_preview | json }},
+   "mode": {{ st.ask_mode | default: 'buttons' | json }}, "minAge": {{ st.min_age | default: 18 | json }}, "order": {{ order | json }},
+   "days": {{ st.remember_days | default: 30 | json }},
+   "deny": {{ st.decline_action | default: 'message' | json }}, "redirect": {{ st.decline_url | default: '' | json }},
+   "invalid": {{ st.invalid_text | default: '' | json }}}
+{%- endcapture -%}
+<div
+  class="av av--bg-{{ st.background_style | default: 'blur' }}"
+  data-popup-root="{{ sid }}"
+  data-av
+  {% if custom %}data-custom{% endif %}
+  {% if fonts %}data-own-font{% endif %}
+  data-popup-config="{{ av_config | strip_newlines | escape }}"
+  style="--av-w: {{ st.popup_width | default: 480 }}px; --av-blur: {{ st.blur | default: 14 }}px; --av-shade: {{ st.overlay_opacity | default: 55 | times: 0.01 }}; --av-shade-color: {{ st.overlay_color | default: '#000000' }}; --av-logo-w: {{ st.logo_width | default: 120 }}px;{% if custom %} --av-radius: {{ st.popup_radius | default: 0 }}px; --av-bg: {{ st.card_bg }}; --av-heading: {{ st.heading_color }}; --av-text: {{ st.text_color }}; --av-h-d: {{ st.heading_size_d | default: 32 }}px; --av-h-m: {{ st.heading_size_m | default: 26 }}px;{% endif %}{% if fonts %} --av-heading-font: {{ st.heading_font.family }}, {{ st.heading_font.fallback_families }}; --av-heading-weight: {{ st.heading_font.weight }}; --av-body-font: {{ st.body_font.family }}, {{ st.body_font.fallback_families }}; --av-body-weight: {{ st.body_font.weight }};{% endif %}"
+  {% if request.design_mode %}aria-hidden="true" hidden{% else %}aria-hidden="false"{% endif %}
+>
+  <div class="av__shade" data-av-shade aria-hidden="true">
+    {%- if st.background_style == 'image' and st.background_image != blank -%}
+      {{ st.background_image | image_url: width: 1920 | image_tag: loading: 'eager', widths: '750, 1100, 1500, 1920', sizes: '100vw', alt: '', class: 'av__bg' }}
+    {%- endif -%}
+  </div>
+  <div class="av__card color-{{ color_scheme }}" data-av-card role="dialog" aria-modal="true" aria-labelledby="AvTitle-{{ sid }}" aria-describedby="AvText-{{ sid }}" tabindex="-1" {{ section.shopify_attributes }}>
+    <div class="av__body"{% if custom %} style="{% if st.button_bg != blank %} --btn-primary-bg-color: {{ st.button_bg }}; --btn-primary-bg-graident-color: {{ st.button_bg }}; --btn-primary-border-color: {{ st.button_bg }};{% endif %}{% if st.button_text != blank %} --btn-primary-color: {{ st.button_text }};{% endif %}"{% endif %}>
+      {%- if st.show_logo -%}
+        <div class="av__logo">
+          {%- if logo != blank -%}
+            {{ logo | image_url: width: 480 | image_tag: loading: 'eager', widths: '160, 240, 360, 480', sizes: '160px', alt: shop.name }}
+          {%- else -%}
+            <span class="av__shopname">{{ shop.name | escape }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="av__step" data-av-ask>
+        <h2 class="av__title h2" id="AvTitle-{{ sid }}">{{ st.heading | escape }}</h2>
+        <div class="av__text rte" id="AvText-{{ sid }}">{{ st.text }}</div>
+        {%- if st.ask_mode == 'date' -%}
+          {%- capture f_day -%}<label class="av__field"><span>{{ st.day_label | escape }}</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="bday-day" placeholder="{{ st.day_placeholder | escape }}" data-av-day aria-describedby="AvError-{{ sid }}" aria-label="{{ st.day_label | escape }}"></label>{%- endcapture -%}
+          {%- capture f_month -%}<label class="av__field"><span>{{ st.month_label | escape }}</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="bday-month" placeholder="{{ st.month_placeholder | escape }}" data-av-month aria-describedby="AvError-{{ sid }}" aria-label="{{ st.month_label | escape }}"></label>{%- endcapture -%}
+          {%- capture f_year -%}<label class="av__field av__field--year"><span>{{ st.year_label | escape }}</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="bday-year" placeholder="{{ st.year_placeholder | escape }}" data-av-year aria-describedby="AvError-{{ sid }}" aria-label="{{ st.year_label | escape }}"></label>{%- endcapture -%}
+          <form class="av__date" data-av-form novalidate>
+            <div class="av__fields">
+              {%- case order -%}
+                {%- when 'mdy' -%}{{ f_month }}{{ f_day }}{{ f_year }}
+                {%- when 'ymd' -%}{{ f_year }}{{ f_month }}{{ f_day }}
+                {%- else -%}{{ f_day }}{{ f_month }}{{ f_year }}
+              {%- endcase -%}
+            </div>
+            <p class="av__error" id="AvError-{{ sid }}" data-av-error role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary av__btn" data-theme-button="primary">{{ st.submit_label | escape }}</button>
+          </form>
+        {%- else -%}
+          <div class="av__actions">
+            <button type="button" class="btn btn-primary av__btn" data-theme-button="primary" data-av-yes>{{ st.yes_label | escape }}</button>
+            <button type="button" class="btn btn-secondary av__btn" data-theme-button="secondary" data-av-no>{{ st.no_label | escape }}</button>
+          </div>
+        {%- endif -%}
+        {%- if st.footnote != blank -%}<div class="av__foot rte">{{ st.footnote }}</div>{%- endif -%}
+      </div>
+
+      <div class="av__step" data-av-denied hidden>
+        <h2 class="av__title h2" tabindex="-1" data-av-denied-title>{{ st.decline_heading | escape }}</h2>
+        <div class="av__text rte">{{ st.decline_text }}</div>
+        {%- if st.back_label != blank -%}<button type="button" class="av__back" data-av-back>{{ st.back_label | escape }}</button>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+{%- unless request.design_mode -%}
+<script>
+  /* Already answered on this browser: take the gate away before the first paint. Otherwise hold the page scroll until the shopper answers. */
+  (function () {
+    var root = document.querySelector('[data-popup-root="{{ sid }}"]');
+    if (!root) return;
+    var ok = false;
+    try { var raw = localStorage.getItem('materia:age-ok'); ok = !!raw && (raw === 'forever' || parseInt(raw, 10) > Date.now()); } catch (e) {}
+    try { if (!ok) ok = sessionStorage.getItem('materia:age-ok') === '1'; } catch (e) {}
+    if (ok) { root.hidden = true; root.setAttribute('aria-hidden', 'true'); root.setAttribute('data-av-done', ''); }
+    else document.documentElement.classList.add('av-locked');
+  })();
+</script>
+{%- endunless -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:mt_sections.age-verifier.name",
+  "tag": "section",
+  "class": "av-section has-overlay",
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_logo",
+      "label": "Show logo",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo",
+      "info": "Empty: your brand logo or the store name.",
+      "visible_if": "{{ section.settings.show_logo }}"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width",
+      "min": 40,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 120,
+      "visible_if": "{{ section.settings.show_logo }}"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Are you of legal age?"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>This store sells products for adults only. Please confirm your age to continue.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "footnote",
+      "label": "Small print",
+      "default": "<p>By entering you agree to our terms of use.</p>"
+    },
+    {
+      "type": "header",
+      "content": "How to ask"
+    },
+    {
+      "type": "select",
+      "id": "ask_mode",
+      "label": "Ask with",
+      "options": [
+        {
+          "value": "buttons",
+          "label": "Two buttons"
+        },
+        {
+          "value": "date",
+          "label": "Date of birth"
+        }
+      ],
+      "default": "buttons"
+    },
+    {
+      "type": "range",
+      "id": "min_age",
+      "label": "Minimum age",
+      "min": 13,
+      "max": 25,
+      "step": 1,
+      "default": 18
+    },
+    {
+      "type": "text",
+      "id": "yes_label",
+      "label": "Yes button",
+      "default": "Yes, I'm 18 or older",
+      "visible_if": "{{ section.settings.ask_mode == 'buttons' }}"
+    },
+    {
+      "type": "text",
+      "id": "no_label",
+      "label": "No button",
+      "default": "No, I'm under 18",
+      "visible_if": "{{ section.settings.ask_mode == 'buttons' }}"
+    },
+    {
+      "type": "select",
+      "id": "date_order",
+      "label": "Date order",
+      "options": [
+        {
+          "value": "dmy",
+          "label": "Day / Month / Year"
+        },
+        {
+          "value": "mdy",
+          "label": "Month / Day / Year"
+        },
+        {
+          "value": "ymd",
+          "label": "Year / Month / Day"
+        }
+      ],
+      "default": "dmy",
+      "visible_if": "{{ section.settings.ask_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "day_label",
+      "label": "Day label",
+      "default": "Day",
+      "visible_if": "{{ section.settings.ask_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "day_placeholder",
+      "label": "Day placeholder",
+      "default": "DD",
+      "visible_if": "{{ section.settings.ask_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "month_label",
+      "label": "Month label",
+      "default": "Month",
+      "visible_if": "{{ section.settings.ask_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "month_placeholder",
+      "label": "Month placeholder",
+      "default": "MM",
+      "visible_if": "{{ section.settings.ask_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "year_label",
+      "label": "Year label",
+      "default": "Year",
+      "visible_if": "{{ section.settings.ask_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "year_placeholder",
+      "label": "Year placeholder",
+      "default": "YYYY",
+      "visible_if": "{{ section.settings.ask_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit button",
+      "default": "Enter the store",
+      "visible_if": "{{ section.settings.ask_mode == 'date' }}"
+    },
+    {
+      "type": "text",
+      "id": "invalid_text",
+      "label": "Message for an incomplete date",
+      "default": "Please enter a valid date of birth.",
+      "visible_if": "{{ section.settings.ask_mode == 'date' }}"
+    },
+    {
+      "type": "header",
+      "content": "Too young"
+    },
+    {
+      "type": "select",
+      "id": "decline_action",
+      "label": "When the answer is no",
+      "options": [
+        {
+          "value": "message",
+          "label": "Show a message"
+        },
+        {
+          "value": "redirect",
+          "label": "Go to another address"
+        }
+      ],
+      "default": "message"
+    },
+    {
+      "type": "url",
+      "id": "decline_url",
+      "label": "Address",
+      "visible_if": "{{ section.settings.decline_action == 'redirect' }}"
+    },
+    {
+      "type": "text",
+      "id": "decline_heading",
+      "label": "Message heading",
+      "default": "Sorry, you can't enter yet",
+      "visible_if": "{{ section.settings.decline_action == 'message' }}"
+    },
+    {
+      "type": "richtext",
+      "id": "decline_text",
+      "label": "Message",
+      "default": "<p>You need to be of legal age to visit this store. Come back when you are.</p>",
+      "visible_if": "{{ section.settings.decline_action == 'message' }}"
+    },
+    {
+      "type": "text",
+      "id": "back_label",
+      "label": "Try again link",
+      "default": "I answered by mistake",
+      "visible_if": "{{ section.settings.decline_action == 'message' }}"
+    },
+    {
+      "type": "header",
+      "content": "Behaviour"
+    },
+    {
+      "type": "select",
+      "id": "remember_days",
+      "label": "Remember the answer for",
+      "options": [
+        {
+          "value": "0",
+          "label": "This visit only"
+        },
+        {
+          "value": "1",
+          "label": "1 day"
+        },
+        {
+          "value": "7",
+          "label": "7 days"
+        },
+        {
+          "value": "14",
+          "label": "14 days"
+        },
+        {
+          "value": "30",
+          "label": "30 days"
+        },
+        {
+          "value": "60",
+          "label": "60 days"
+        },
+        {
+          "value": "90",
+          "label": "90 days"
+        },
+        {
+          "value": "180",
+          "label": "180 days"
+        },
+        {
+          "value": "365",
+          "label": "365 days"
+        }
+      ],
+      "default": "30"
+    },
+    {
+      "type": "checkbox",
+      "id": "editor_preview",
+      "label": "Keep open in the theme editor",
+      "info": "Otherwise it shows only while this section is selected.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Behind the card",
+      "options": [
+        {
+          "value": "blur",
+          "label": "Blurred page"
+        },
+        {
+          "value": "solid",
+          "label": "Solid colour"
+        },
+        {
+          "value": "image",
+          "label": "Picture"
+        }
+      ],
+      "default": "blur"
+    },
+    {
+      "type": "range",
+      "id": "blur",
+      "label": "Blur",
+      "min": 2,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.background_style == 'blur' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Picture",
+      "visible_if": "{{ section.settings.background_style == 'image' }}"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay colour",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "popup_width",
+      "label": "Card width",
+      "min": 320,
+      "max": 720,
+      "step": 10,
+      "unit": "px",
+      "default": 480
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Background",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#111111",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#555555",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_text",
+      "label": "Button text",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "popup_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_d",
+      "label": "Heading size (desktop)",
+      "min": 18,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 32,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_m",
+      "label": "Heading size (mobile)",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 26,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.age-verifier.presets.p1",
+      "category": "19 · Popups & notifications"
+    }
+  ]
+}
+{% endschema %}

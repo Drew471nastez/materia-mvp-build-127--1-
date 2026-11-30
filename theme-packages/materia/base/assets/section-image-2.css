@@ -1,0 +1,11 @@
+/* image-2: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-image-2 (the section wrapper class) inside :is(..., #sx-image-2) to keep id-level specificity. */
+:is(.sx-image-2, #sx-image-2) { isolation: isolate; position: relative; }
+:is(.sx-image-2, #sx-image-2) *, :is(.sx-image-2, #sx-image-2) *::before, :is(.sx-image-2, #sx-image-2) *::after { box-sizing: border-box; }
+:is(.sx-image-2, #sx-image-2):has(> [data-mgb-reset='true']) { margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+:is(.sx-image-2, #sx-image-2):has(> [data-mgb-reset='true']) + .shopify-section { margin-top: 0 !important; }
+:is(.sx-image-2, #sx-image-2) .img2__inner { width: 100%; max-width: var(--page-width, 1300px); margin-inline: auto; }
+:is(.sx-image-2, #sx-image-2) .img2[data-full='true'] .img2__inner { max-width: none; }
+:is(.sx-image-2, #sx-image-2) .img2__media img { object-fit: var(--img2-fit); object-position: var(--img2-pos); margin: 0; }
+:is(.sx-image-2, #sx-image-2) .img2__media img[data-mgb-placeholder] { object-fit: cover; }
+:is(.sx-image-2, #sx-image-2) .img2__media a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; }

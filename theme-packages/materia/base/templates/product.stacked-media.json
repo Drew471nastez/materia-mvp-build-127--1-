@@ -1,0 +1,193 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumb": {
+      "type": "breadcrumb",
+      "settings": {}
+    },
+    "main": {
+      "type": "main-product-tb",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_sticky_content_on_desktop": true,
+        "image_zoom": "open_lightbox",
+        "padding_top": 0,
+        "padding_bottom": 60,
+        "desktop_layout": "stack",
+        "desktop_media_width": 55,
+        "mobile_options": "hidden_thumbnail",
+        "enable_nav_dots_mobile": true
+      },
+      "blocks": {
+        "title_1": {
+          "type": "title",
+          "settings": {}
+        },
+        "price_1": {
+          "type": "price",
+          "settings": {}
+        },
+        "variant_picker_1": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "buy_buttons_1": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "vertical_benefits_1": {
+          "type": "vertical_benefits",
+          "settings": {}
+        },
+        "money_back_guarantee_1": {
+          "type": "money_back_guarantee",
+          "settings": {}
+        },
+        "trust_panel_1": {
+          "type": "trust_panel",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "title_1",
+        "price_1",
+        "variant_picker_1",
+        "buy_buttons_1",
+        "vertical_benefits_1",
+        "money_back_guarantee_1",
+        "trust_panel_1"
+      ]
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {},
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Reviews"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "What customers say"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Short quotes from people who bought from your store.</p>"
+          }
+        },
+        "testimonial_4": {
+          "type": "testimonial",
+          "settings": {}
+        },
+        "testimonial_5": {
+          "type": "testimonial",
+          "settings": {}
+        },
+        "testimonial_6": {
+          "type": "testimonial",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "testimonial_4",
+        "testimonial_5",
+        "testimonial_6"
+      ]
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {}
+    },
+    "info_tabs": {
+      "type": "product-information-tab",
+      "blocks": {
+        "tab_description": {
+          "type": "description",
+          "settings": {
+            "title": "Description"
+          }
+        },
+        "tab_shipping": {
+          "type": "custom_tab",
+          "settings": {
+            "title": "Shipping & returns",
+            "tab_content": "content",
+            "content_rich": "<p>Orders are packed within 1 to 2 working days and sent with tracking. You can return unworn items within 30 days of delivery.</p>",
+            "page": ""
+          }
+        },
+        "tab_care": {
+          "type": "custom_tab",
+          "settings": {
+            "title": "Care",
+            "tab_content": "content",
+            "content_rich": "<p>Follow the care label on the product. Wash cold, inside out, and dry flat to keep the shape and colour.</p>",
+            "page": ""
+          }
+        }
+      },
+      "block_order": [
+        "tab_description",
+        "tab_shipping",
+        "tab_care"
+      ],
+      "settings": {
+        "tab_alignment": "left",
+        "color_scheme": "",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_custom_style": false,
+        "tab_color": "",
+        "tab_active_color": "",
+        "text_color": "",
+        "tab_size": 16,
+        "tab_gap": 60,
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "tab_gap_mobile": 30,
+        "reveal": true
+      }
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {},
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Recently viewed"
+          }
+        }
+      },
+      "block_order": [
+        "heading"
+      ]
+    }
+  },
+  "order": [
+    "breadcrumb",
+    "main",
+    "info_tabs",
+    "testimonials",
+    "related",
+    "recently_viewed"
+  ]
+}

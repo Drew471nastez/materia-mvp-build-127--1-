@@ -44,19 +44,12 @@
   endcase
 -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and st.reveal -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- if st.enable_custom_fonts -%}
 <style>
@@ -65,140 +58,32 @@
 </style>
 {%- endif -%}
 {%- render 'r7-text-base', section: section, p: 'txc' -%}
+{{ 'section-text-columns.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ section.id }} .txc { --txc-row-gap: 36px; --txc-gap-t: min(var(--txc-gap), 40px); --txc-gap-now: 32px; --txc-per-row: 1; --txc-card: min(80vw, 320px); }
-  #shopify-section-{{ section.id }} .txc[data-dividers="true"] { --txc-row-gap: 48px; }
-  #shopify-section-{{ section.id }} .txc__header { margin-bottom: calc(var(--txc-header-gap) * 0.75); }
-  #shopify-section-{{ section.id }} .txc__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--txc-row-gap);
-  }
-  #shopify-section-{{ section.id }} .txc__col {
-    position: relative;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: var(--r7t-items, flex-start);
-    text-align: var(--r7t-align, start);
-    gap: 10px;
-  }
+  
+  
+  
+  
+  
   /* The lines. ::before stands between two columns of a row. ::after lies above a row, drawn across
      the whole row by its first column. --txc-per-row and --txc-gap-now are the row's columns and gap. */
-  #shopify-section-{{ section.id }} .txc__col::before,
-  #shopify-section-{{ section.id }} .txc__col::after {
-    content: '';
-    position: absolute;
-    display: none;
-    background: var(--txc-divider);
-    pointer-events: none;
-  }
-  #shopify-section-{{ section.id }} .txc__col::before { top: 0; bottom: 0; inset-inline-start: calc(var(--txc-gap-now) / -2); width: 1px; }
-  #shopify-section-{{ section.id }} .txc__col::after {
-    inset-inline-start: 0;
-    top: calc(var(--txc-row-gap) / -2);
-    height: 1px;
-    width: calc(100% * var(--txc-per-row) + var(--txc-gap-now) * (var(--txc-per-row) - 1));
-  }
-  #shopify-section-{{ section.id }} .txc__label {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.4;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-weight: var(--subheading-weight, 500);
-    color: var(--txc-label-ink);
-  }
-  #shopify-section-{{ section.id }} .txc .txc__title {
-    margin: 0;
-    max-width: 100%;
-    font-family: var(--r7t-heading-font);
-    font-size: var(--txc-title-m);
-    color: var(--txc-title-ink);
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-  }
-  #shopify-section-{{ section.id }} .txc__nav { display: none; }
-  #shopify-section-{{ section.id }} .txc__arrow {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid var(--txc-divider);
-    border-radius: 50%;
-    background: transparent;
-    color: var(--color-heading);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 0.15s ease, opacity 0.15s ease;
-  }
-  #shopify-section-{{ section.id }} .txc__arrow svg { display: block; width: 18px; height: 18px; }
-  #shopify-section-{{ section.id }} .txc__arrow:active:not(:disabled) { transform: scale(0.92); }
-  #shopify-section-{{ section.id }} .txc__arrow:disabled { opacity: 0.35; cursor: default; }
-  #shopify-section-{{ section.id }} .txc__arrow:focus-visible,
-  #shopify-section-{{ section.id }} .txc__grid:focus-visible { outline: 2px solid var(--color-heading, currentColor); outline-offset: 3px; }
-  html[dir='rtl'] #shopify-section-{{ section.id }} .txc__arrow svg { transform: scaleX(-1); }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
-  @media (max-width: 767.98px) {
-    #shopify-section-{{ section.id }} .txc[data-dividers="true"]:not([data-mobile="swipe"]) .txc__col + .txc__col::after { display: block; }
-    /* Swipe: one row the finger moves, each column snapping to the page's side space
-       (or to the middle of the screen when the section is centred). */
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"] .txc__grid {
-      display: flex;
-      align-items: stretch;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
-      touch-action: pan-x pan-y;
-      margin: -6px -20px;
-      padding-block: 6px;
-      padding-inline: 20px 0;
-      scroll-padding-inline: 20px;
-    }
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"] .txc__grid::-webkit-scrollbar { display: none; }
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"] .txc__grid::after { content: ''; flex: 0 0 20px; }
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"] .txc__col { flex: 0 0 var(--txc-card); scroll-snap-align: start; }
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"] .txc__col + .txc__col { margin-inline-start: var(--txc-gap-now); }
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"][data-dividers="true"] .txc__col + .txc__col::before { display: block; }
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"][data-align="center"] .txc__grid { padding-inline-start: calc((100vw - var(--txc-card)) / 2); scroll-padding-inline: 0; }
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"][data-align="center"] .txc__grid::after { flex-basis: calc((100vw - var(--txc-card)) / 2); }
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"][data-align="center"] .txc__col { scroll-snap-align: center; }
-    #shopify-section-{{ section.id }} .txc[data-mobile="swipe"][data-arrows="true"] .txc__nav {
-      display: flex;
-      gap: 8px;
-      justify-content: var(--r7t-items, flex-start);
-      margin-top: 20px;
-    }
-  }
-  @media (min-width: 768px) {
-    #shopify-section-{{ section.id }} .txc__header { margin-bottom: var(--txc-header-gap); }
-    #shopify-section-{{ section.id }} .txc .txc__title { font-size: var(--txc-title-d); }
-    #shopify-section-{{ section.id }} .txc[data-dividers="true"] .txc__col::before { display: block; }
-  }
-  @media (min-width: 768px) and (max-width: 989.98px) {
-    #shopify-section-{{ section.id }} .txc { --txc-gap-now: var(--txc-gap-t); --txc-per-row: var(--txc-cols-t); }
-    #shopify-section-{{ section.id }} .txc__grid { grid-template-columns: repeat(var(--txc-cols-t), minmax(0, 1fr)); column-gap: var(--txc-gap-t); }
-    #shopify-section-{{ section.id }} .txc[data-cols-t="1"] .txc__grid .txc__col::before,
-    #shopify-section-{{ section.id }} .txc[data-cols-t="2"] .txc__grid .txc__col:nth-child(2n + 1)::before,
-    #shopify-section-{{ section.id }} .txc[data-cols-t="3"] .txc__grid .txc__col:nth-child(3n + 1)::before { display: none; }
-    #shopify-section-{{ section.id }} .txc[data-dividers="true"][data-cols-t="1"] .txc__col:nth-child(n + 2)::after,
-    #shopify-section-{{ section.id }} .txc[data-dividers="true"][data-cols-t="2"] .txc__col:nth-child(2n + 1):nth-child(n + 3)::after,
-    #shopify-section-{{ section.id }} .txc[data-dividers="true"][data-cols-t="3"] .txc__col:nth-child(3n + 1):nth-child(n + 4)::after { display: block; }
-  }
-  @media (min-width: 990px) {
-    #shopify-section-{{ section.id }} .txc { --txc-gap-now: var(--txc-gap); --txc-per-row: var(--txc-cols-d); }
-    #shopify-section-{{ section.id }} .txc__grid { grid-template-columns: repeat(var(--txc-cols-d), minmax(0, 1fr)); column-gap: var(--txc-gap); }
-    #shopify-section-{{ section.id }} .txc[data-cols-d="2"] .txc__grid .txc__col:nth-child(2n + 1)::before,
-    #shopify-section-{{ section.id }} .txc[data-cols-d="3"] .txc__grid .txc__col:nth-child(3n + 1)::before,
-    #shopify-section-{{ section.id }} .txc[data-cols-d="4"] .txc__grid .txc__col:nth-child(4n + 1)::before { display: none; }
-    #shopify-section-{{ section.id }} .txc[data-dividers="true"][data-cols-d="2"] .txc__col:nth-child(2n + 1):nth-child(n + 3)::after,
-    #shopify-section-{{ section.id }} .txc[data-dividers="true"][data-cols-d="3"] .txc__col:nth-child(3n + 1):nth-child(n + 4)::after,
-    #shopify-section-{{ section.id }} .txc[data-dividers="true"][data-cols-d="4"] .txc__col:nth-child(4n + 1):nth-child(n + 5)::after { display: block; }
-  }
+  
+  
+  
+  
 </style>
 {%- capture r7_bg -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}{%- endcapture -%}
 {%- capture txc_label -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.label_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %}{%- endcapture -%}
@@ -251,54 +136,14 @@
       {%- endif -%}
     {%- endif -%}
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Text Columns",
+  "name": "t:mt_sections.text-columns.name",
   "tag": "section",
-  "class": "section-text-columns s-tt",
+  "class": "section-text-columns s-tt sx-text-columns",
   "max_blocks": 14,
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true,
-      "info": "Turn off to set top and bottom margins under Desktop spacing and Mobile."
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -365,14 +210,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -418,8 +302,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -444,16 +327,6 @@
       "step": 1,
       "unit": "px",
       "default": 22
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
     },
     {
       "type": "header",
@@ -585,6 +458,52 @@
       "unit": "px",
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -675,8 +594,7 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "default": false,
-          "info": "Off: the theme's heading size."
+          "default": false
         },
         {
           "type": "range",
@@ -806,8 +724,7 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "default": false,
-          "info": "Off: the theme's text size."
+          "default": false
         },
         {
           "type": "range",
@@ -869,8 +786,8 @@
   ],
   "presets": [
     {
-      "name": "Text Columns",
-      "category": "12 · Text",
+      "name": "t:mt_sections.text-columns.presets.p1",
+      "category": "11 · Text",
       "blocks": [
         {
           "type": "heading"

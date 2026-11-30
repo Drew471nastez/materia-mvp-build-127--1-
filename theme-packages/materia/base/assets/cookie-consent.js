@@ -44,7 +44,7 @@
     document.dispatchEvent(new CustomEvent('materia:consent', { detail: { accepted, stored: Boolean(stored), prefs: prefs || prefsOf(accepted) } }));
   };
 
-  /* the platform's Customer Privacy API (window.Shopify.customerPrivacy), loaded
+  /* Shopify's Customer Privacy API (window.Shopify.customerPrivacy), loaded
      on demand. cb(api or null); never waits more than `wait` ms. */
   const withPrivacy = (cb, wait = 2500) => {
     const S = window.Shopify;
@@ -56,7 +56,7 @@
     setTimeout(() => finish(null), wait);
     try { S.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], error => finish(error ? null : S.customerPrivacy)); } catch (_) { finish(null); }
   };
-  /* Does this visitor still need to be asked? Not where the platform says the
+  /* Does this visitor still need to be asked? Not where Shopify says the
      region needs no banner, nor when a choice is already on record there. */
   const needsBanner = (el, cb) => {
     if (el.dataset.region === 'false') return cb(true);
@@ -380,13 +380,13 @@
       data('cookie_above_mobile_nav', 'aboveNav', v => String(yes(v)));
       if (this.isOpen) this.place();
       const heading = this.querySelector('[data-consent-heading]');
-      if (has('heading_cookies') && heading) { heading.textContent = s.heading_cookies || 'Cookies'; heading.hidden = !s.heading_cookies; }
+      if (has('heading_cookies') && heading) { heading.textContent = s.heading_cookies || (window.mtUiStrings||{}).cookies || 'Cookies'; heading.hidden = !s.heading_cookies; }
       const message = this.querySelector('[data-consent-message]');
       if (has('content_cookies') && message) message.innerHTML = s.content_cookies || '';
       const accept = this.querySelector('[data-consent="accept"]');
       const decline = this.querySelector('[data-consent="decline"]');
-      if (has('label_allow') && accept) accept.textContent = s.label_allow || 'Accept';
-      if (has('label_refuse') && decline) decline.textContent = s.label_refuse || 'Decline';
+      if (has('label_allow') && accept) accept.textContent = s.label_allow || (window.mtUiStrings||{}).accept || 'Accept';
+      if (has('label_refuse') && decline) decline.textContent = s.label_refuse || (window.mtUiStrings||{}).decline || 'Decline';
       if (has('cookie_show_decline') && decline) decline.hidden = !yes(s.cookie_show_decline);
       const prefsBtn = this.querySelector('[data-consent="prefs"]');
       if (has('cookie_show_preferences') && prefsBtn) { prefsBtn.hidden = !yes(s.cookie_show_preferences); if (prefsBtn.hidden) this.togglePrefs(false); }
@@ -444,8 +444,8 @@
 
   customElements.define('cookie-consent', CookieConsent);
 
-  /* The platform: the visitor's choice is also given to the platform's Customer Privacy
-     API, so the platform analytics, pixels and apps follow it. */
+  /* Shopify: the visitor's choice is also given to Shopify's Customer Privacy
+     API, so Shopify analytics, pixels and apps follow it. */
   const shopifyConsent = prefs => {
     const S = window.Shopify;
     if (!S || S.designMode || !prefs) return;

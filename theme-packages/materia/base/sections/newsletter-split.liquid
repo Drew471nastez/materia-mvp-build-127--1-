@@ -6,19 +6,12 @@
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Newsletter Split: a picture on one side and, on the other,
@@ -53,7 +46,8 @@
   endif
   assign email_label = st.email_label | strip
   if email_label == blank
-    assign email_label = st.email_placeholder | default: 'Email'
+    assign _mt_t1 = 'accessibility.email' | t
+    assign email_label = st.email_placeholder | default: _mt_t1
   endif
   assign success_ms = st.success_duration | default: 5 | times: 1000
   assign image_alt = st.image_alt | default: st.image.alt | default: ''
@@ -99,7 +93,7 @@
           {%- form 'customer', id: nl_form_id, class: 'r7n__form', data-nl-form: '', data-mt-inline-subscribe: 'true', data-storelib-form: 'subscribe' -%}
             <input type="hidden" name="contact[tags]" value="newsletter">
             <input type="hidden" name="contact[accepts_marketing]" value="true">
-            <span hidden data-mt-words data-r7n-words data-success-message="{{ st.success_text | default: "Thanks, you're on the list." | escape }}" data-already-message="{{ st.already_text | escape }}" data-invalid-message="{{ st.invalid_text | escape }}" data-error-message="{{ st.error_text | escape }}" data-success-ms="{{ success_ms }}"></span>
+            <span hidden data-mt-words data-r7n-words data-success-message="{% assign _mt_t1 = 'general.ui.on_the_list' | t %}{{ st.success_text | default: _mt_t1 | escape }}" data-already-message="{{ st.already_text | escape }}" data-invalid-message="{{ st.invalid_text | escape }}" data-error-message="{{ st.error_text | escape }}" data-success-ms="{{ success_ms }}"></span>
             <div class="r7n__hp" aria-hidden="true" data-mt-trap>
               <label for="NewsletterSplitHp-{{ sid }}">{{ 'accessibility.ui.leave_empty' | t }}</label>
               <input id="NewsletterSplitHp-{{ sid }}" type="text" name="company" tabindex="-1" autocomplete="off" pattern="^$" maxlength="0" value="">
@@ -111,21 +105,21 @@
                 <span class="r7n__submit-stack">
                   <span class="r7n__submit-state" data-r7n-label data-inline-label{% if request.design_mode %} data-fallback="{{ 'newsletter.button_label' | t | escape }}"{% endif %}>{{ btn_label | escape }}</span>
                   <span class="r7n__submit-state r7n__spinner" aria-hidden="true"></span>
-                  <span class="r7n__submit-state r7n__submit-done" data-r7n-subscribed data-subscribed-label aria-hidden="true">{{ st.subscribed_button_text | default: 'Subscribed' | escape }}</span>
+                  <span class="r7n__submit-state r7n__submit-done" data-r7n-subscribed data-subscribed-label aria-hidden="true">{% assign _mt_t2 = 'general.ui.subscribed' | t %}{{ st.subscribed_button_text | default: _mt_t2 | escape }}</span>
                 </span>
               </button>
             </div>
-            <p class="r7n__msg r7n__hint" id="NewsletterSplitHint-{{ sid }}" data-nl-hint data-r7n-hint>{{ st.invalid_text | default: 'Enter a valid email address.' | escape }}</p>
+            <p class="r7n__msg r7n__hint" id="NewsletterSplitHint-{{ sid }}" data-nl-hint data-r7n-hint>{% assign _mt_t3 = 'general.ui.email_invalid' | t %}{{ st.invalid_text | default: _mt_t3 | escape }}</p>
             <div class="r7n__result" data-nl-result role="status" aria-live="polite">
-              <p class="r7n__msg r7n__msg--error" data-nl-msg="error" data-r7n-msg="error">{{ st.error_text | default: 'That did not go through. Check your connection and try again.' | escape }}</p>
-              <p class="r7n__msg r7n__msg--done" data-nl-msg="done" data-r7n-msg="done">{{ st.success_text | default: "Thanks, you're on the list." | escape }}</p>
-              {%- if form.posted_successfully? -%}<p class="r7n__msg r7n__msg--posted" data-mt-result>{{ st.success_text | default: "Thanks, you're on the list." | escape }}</p>{%- endif -%}
+              <p class="r7n__msg r7n__msg--error" data-nl-msg="error" data-r7n-msg="error">{% assign _mt_t4 = 'general.ui.network_error' | t %}{{ st.error_text | default: _mt_t4 | escape }}</p>
+              <p class="r7n__msg r7n__msg--done" data-nl-msg="done" data-r7n-msg="done">{% assign _mt_t2 = 'general.ui.on_the_list' | t %}{{ st.success_text | default: _mt_t2 | escape }}</p>
+              {%- if form.posted_successfully? -%}<p class="r7n__msg r7n__msg--posted" data-mt-result>{% assign _mt_t3 = 'general.ui.on_the_list' | t %}{{ st.success_text | default: _mt_t3 | escape }}</p>{%- endif -%}
               {%- if form.errors -%}
                 {%- capture nl_err -%}{%- for field in form.errors -%}{{ form.errors.translated_fields[field] }} {{ form.errors.messages[field] }} {% endfor -%}{%- endcapture -%}
                 {%- if nl_err contains 'taken' or nl_err contains 'already' -%}
-                  <p class="r7n__msg r7n__msg--posted" data-mt-form-errors="{{ nl_err | strip | escape }}">{{ st.already_text | default: "You're already on the list." | escape }}</p>
+                  <p class="r7n__msg r7n__msg--posted" data-mt-form-errors="{{ nl_err | strip | escape }}">{% assign _mt_t4 = 'general.ui.already_on_list' | t %}{{ st.already_text | default: _mt_t4 | escape }}</p>
                 {%- else -%}
-                  <p class="r7n__msg r7n__msg--failed" role="alert" data-mt-form-errors="{{ nl_err | strip | escape }}">{{ st.invalid_text | default: 'Enter a valid email address.' | escape }}</p>
+                  <p class="r7n__msg r7n__msg--failed" role="alert" data-mt-form-errors="{{ nl_err | strip | escape }}">{% assign _mt_t5 = 'general.ui.email_invalid' | t %}{{ st.invalid_text | default: _mt_t5 | escape }}</p>
                 {%- endif -%}
               {%- endif -%}
             </div>
@@ -139,71 +133,12 @@
 {%- if request.design_mode -%}
 {%- comment -%} The builder runs a redrawn or newly added section's inline scripts: load the controller if this page did not have it yet, or set this section up. {%- endcomment -%}
 {%- if request.design_mode -%}<script>(function(){if(window.MateriaR7Connect)return window.MateriaR7Connect.scan();if(document.querySelector('script[data-r7n-boot]'))return;var s=document.createElement('script');s.src="{{ 'live-r7-connect.js' | asset_url }}";s.setAttribute('data-r7n-boot','');document.head.appendChild(s);})();</script>{%- endif -%}
-{%- endif -%}{% schema %}
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Newsletter Split",
+  "name": "t:mt_sections.newsletter-split.name",
   "class": "section-r7n s-tt",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "show_section_on",
-      "label": "Show section on",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "label": "All"
-        },
-        {
-          "value": "mobile",
-          "label": "Mobile"
-        },
-        {
-          "value": "desktop",
-          "label": "Desktop"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -212,7 +147,6 @@
       "type": "text",
       "id": "email_label",
       "label": "Email field label",
-      "info": "Read out by screen readers. Empty uses the placeholder.",
       "default": "Email address"
     },
     {
@@ -277,6 +211,110 @@
       "id": "error_text",
       "label": "Could not send message",
       "default": "That did not go through. Check your connection and try again."
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "primary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_button",
+      "label": "Match theme button",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 4,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Button text size",
+      "min": 11,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_pad_x",
+      "label": "Button padding (sides)",
+      "min": 8,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 28,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_pad_y",
+      "label": "Button padding (top and bottom)",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Picture"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Picture"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Picture description"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Picture shape",
+      "default": "square",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        }
+      ]
     },
     {
       "type": "header",
@@ -352,108 +390,63 @@
     },
     {
       "type": "header",
-      "content": "Picture"
+      "content": "General"
     },
     {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Picture"
-    },
-    {
-      "type": "text",
-      "id": "image_alt",
-      "label": "Picture description",
-      "info": "Read out by screen readers. Empty uses the picture's own description."
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "image_ratio",
-      "label": "Picture shape",
-      "default": "square",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
       "options": [
         {
-          "value": "portrait",
-          "label": "Portrait"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "square",
-          "label": "Square"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "landscape",
-          "label": "Landscape"
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
         }
       ]
     },
     {
-      "type": "header",
-      "content": "Button"
-    },
-    {
       "type": "select",
-      "id": "button_style",
-      "label": "Button style",
-      "default": "primary",
+      "id": "show_section_on",
+      "label": "Show section on",
+      "default": "all",
       "options": [
         {
-          "value": "primary",
-          "label": "Primary"
+          "value": "all",
+          "label": "All"
         },
         {
-          "value": "secondary",
-          "label": "Secondary"
+          "value": "mobile",
+          "label": "Mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop"
         }
       ]
     },
     {
       "type": "checkbox",
-      "id": "use_theme_button",
-      "label": "Match theme button",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
       "default": true
-    },
-    {
-      "type": "range",
-      "id": "button_radius",
-      "label": "Button corner radius",
-      "min": 0,
-      "max": 60,
-      "step": 1,
-      "unit": "px",
-      "default": 4,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_size",
-      "label": "Button text size",
-      "min": 11,
-      "max": 24,
-      "step": 1,
-      "unit": "px",
-      "default": 15,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_pad_x",
-      "label": "Button padding (sides)",
-      "min": 8,
-      "max": 60,
-      "step": 1,
-      "unit": "px",
-      "default": 28,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_pad_y",
-      "label": "Button padding (top and bottom)",
-      "min": 4,
-      "max": 30,
-      "step": 1,
-      "unit": "px",
-      "default": 12,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
     },
     {
       "type": "header",
@@ -463,8 +456,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme and Theme settings > Buttons."
+      "default": false
     },
     {
       "type": "color",
@@ -516,8 +508,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -532,17 +523,6 @@
       "label": "Text, field and button font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Follows Theme settings > Animations."
     },
     {
       "type": "header",
@@ -641,6 +621,53 @@
       "unit": "px",
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Follows Theme settings > Animations."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -889,8 +916,8 @@
   ],
   "presets": [
     {
-      "name": "Newsletter – Split",
-      "category": "15 · Newsletter & contact",
+      "name": "t:mt_sections.newsletter-split.presets.p1",
+      "category": "18 · Newsletter & contact",
       "blocks": [
         {
           "type": "heading"

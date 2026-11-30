@@ -1,13 +1,33 @@
-{%- assign preview_product = product | default: page.product -%}
-{%- if preview_product.id != blank -%}
-{%- render 'variant-selector-pro-render', product: preview_product, block: block, section: section -%}
-{%- else -%}
-{%- render 'editor-block-preview', block: block, title: 'Variant Selector Pro', message: 'Choose a product with variants to preview its option selector.' -%}
-{%- endif -%}{% schema %}
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'variant_selector_pro', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
 {
-  "type": "variant_selector_pro",
-  "name": "Variant Selector Pro",
-  "limit": 1,
+  "name": "Variant picker (images)",
   "settings": [
     {
       "type": "header",
@@ -57,13 +77,13 @@
       "id": "title",
       "label": "Title",
       "default": "Select your option",
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "text",
       "id": "subtitle",
       "label": "Subtitle",
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "text",
@@ -127,7 +147,7 @@
       "unit": "px",
       "label": "Gap between header and grid",
       "default": 10,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "select",
@@ -185,7 +205,8 @@
       "id": "accent",
       "label": "Selected border",
       "default": "#717171",
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.enable_vsp_custom }}",
+      "info": "Size buttons and named colours."
     },
     {
       "type": "color",
@@ -232,7 +253,7 @@
       "type": "color",
       "id": "footer_color",
       "label": "Footer color",
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.footer_note }}"
     },
     {
       "type": "header",
@@ -348,7 +369,7 @@
       "unit": "px",
       "label": "Overall option size (desktop)",
       "default": 80,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.swatch_style == 'image' }}"
     },
     {
       "type": "range",
@@ -359,7 +380,7 @@
       "unit": "px",
       "label": "Overall option size (mobile)",
       "default": 75,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.swatch_style == 'image' }}"
     },
     {
       "type": "select",
@@ -380,7 +401,7 @@
           "label": "Landscape (4:3)"
         }
       ],
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.swatch_style == 'image' }}"
     },
     {
       "type": "select",
@@ -412,7 +433,7 @@
       "unit": "px",
       "label": "Thumbnail corner radius",
       "default": 6,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.swatch_style == 'image' }}"
     },
     {
       "type": "range",
@@ -423,7 +444,7 @@
       "unit": "px",
       "label": "Thumbnail max size (0 = fill column)",
       "default": 0,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.swatch_style == 'image' }}"
     },
     {
       "type": "range",
@@ -434,7 +455,7 @@
       "unit": "px",
       "label": "Padding inside thumbnail",
       "default": 0,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.swatch_style == 'image' }}"
     },
     {
       "type": "header",
@@ -459,7 +480,7 @@
           "label": "Right"
         }
       ],
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "range",
@@ -470,7 +491,7 @@
       "unit": "px",
       "label": "Title size",
       "default": 13,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "range",
@@ -480,20 +501,20 @@
       "step": 100,
       "label": "Title weight",
       "default": 600,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "color",
       "id": "title_color",
       "label": "Title color",
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "checkbox",
       "id": "title_uppercase",
       "label": "UPPERCASE title",
       "default": true,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "range",
@@ -504,7 +525,7 @@
       "unit": "em",
       "label": "Title letter spacing",
       "default": 0,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "color",
@@ -538,13 +559,13 @@
       "unit": "px",
       "label": "Subtitle size",
       "default": 12,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "color",
       "id": "subtitle_color",
       "label": "Subtitle color",
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_static_title }}"
     },
     {
       "type": "range",
@@ -555,7 +576,7 @@
       "unit": "px",
       "label": "Label size",
       "default": 11,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_label }}"
     },
     {
       "type": "range",
@@ -565,14 +586,14 @@
       "step": 100,
       "label": "Label weight",
       "default": 500,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_label }}"
     },
     {
       "type": "checkbox",
       "id": "label_uppercase",
       "label": "UPPERCASE labels",
       "default": false,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_label }}"
     },
     {
       "type": "range",
@@ -583,7 +604,7 @@
       "unit": "px",
       "label": "Gap between thumbnail and label",
       "default": 6,
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.show_label }}"
     },
     {
       "type": "range",
@@ -666,6 +687,7 @@
     {
       "type": "text",
       "id": "sold_out_label",
+      "default": "Sold out",
       "label": "Sold-out badge text",
       "visible_if": "{{ block.settings.enable_vsp_custom }}"
     },
@@ -674,14 +696,14 @@
       "id": "sold_out_badge_bg",
       "label": "Sold-out badge background",
       "default": "#111111",
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.sold_out_label }}"
     },
     {
       "type": "color",
       "id": "sold_out_badge_text",
       "label": "Sold-out badge text",
       "default": "#FFFFFF",
-      "visible_if": "{{ block.settings.enable_vsp_custom }}"
+      "visible_if": "{{ block.settings.sold_out_label }}"
     },
     {
       "type": "header",
@@ -872,8 +894,7 @@
       "id": "vsp_custom_colors",
       "label": "Custom colours",
       "default": false,
-      "visible_if": "{{ false }}",
-      "info": "Retained for saved configurations. Enable custom style now controls the color fields."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "select",
@@ -887,6 +908,36 @@
         }
       ],
       "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Variant picker (images)"
     }
   ]
 }

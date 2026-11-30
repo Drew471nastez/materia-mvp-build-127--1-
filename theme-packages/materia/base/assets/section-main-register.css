@@ -1,0 +1,8 @@
+/* main-register: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-main-register (the section wrapper class) inside :is(..., #sx-main-register) to keep id-level specificity. */
+:is(.sx-main-register, #sx-main-register) .ap-form__box { max-width: var(--ap-maxw, 560px); margin-inline: auto; }
+:is(.sx-main-register, #sx-main-register) .ap-form__row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@container (min-width: 480px) { :is(.sx-main-register, #sx-main-register) .ap-form__row { grid-template-columns: 1fr 1fr; } }
+:is(.sx-main-register, #sx-main-register) .ap-form__box { container-type: inline-size; }
+:is(.sx-main-register, #sx-main-register) .ap-form__note { margin: 0; font-size: .9em; }
+:is(.sx-main-register, #sx-main-register) .ap-form__alt { text-align: center; }

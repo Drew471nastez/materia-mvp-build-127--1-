@@ -18,19 +18,12 @@
   shopify/assets/live-r7-stories.js.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- liquid
   assign cards = 0
@@ -267,50 +260,46 @@
     {%- endif -%}
   </div>
 </div>
-{%- endif -%}{% schema %}
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
   "class": "s-tt",
-"name": "Card Slideshow",
+  "name": "t:mt_sections.slideshow-cards.name",
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Colour scheme",
-      "default": "default"
+      "content": "Images"
     },
     {
       "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
+      "id": "image_ratio",
+      "label": "Card shape",
+      "default": "portrait",
       "options": [
         {
-          "value": "container",
-          "label": "Default"
+          "value": "portrait",
+          "label": "Portrait"
         },
         {
-          "value": "fluid_container",
-          "label": "Fluid container"
+          "value": "square",
+          "label": "Square"
         },
         {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
+          "value": "landscape",
+          "label": "Landscape"
         }
       ]
     },
     {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Shade over the picture",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 30,
+      "visible_if": "{{ section.settings.card_style == 'overlay' }}"
     },
     {
       "type": "header",
@@ -357,8 +346,7 @@
       "type": "checkbox",
       "id": "show_arrows",
       "label": "Show arrows",
-      "default": true,
-      "info": "On desktop, while the row is wider than the page. Phones swipe."
+      "default": true
     },
     {
       "type": "checkbox",
@@ -368,38 +356,43 @@
     },
     {
       "type": "header",
-      "content": "Images"
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "image_ratio",
-      "label": "Card shape",
-      "default": "portrait",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
       "options": [
         {
-          "value": "portrait",
-          "label": "Portrait"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "square",
-          "label": "Square"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "landscape",
-          "label": "Landscape"
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
         }
       ]
     },
     {
-      "type": "range",
-      "id": "overlay_opacity",
-      "label": "Shade over the picture",
-      "min": 0,
-      "max": 80,
-      "step": 5,
-      "unit": "%",
-      "default": 30,
-      "visible_if": "{{ section.settings.card_style == 'overlay' }}"
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -409,8 +402,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -473,28 +465,6 @@
       "label": "Text font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "autoplay",
-      "label": "Autoplay",
-      "default": false,
-      "info": "Pauses on hover, on touch, off screen, in a hidden tab and when the visitor prefers reduced motion."
-    },
-    {
-      "type": "range",
-      "id": "autorotate_speed",
-      "label": "Change slide every",
-      "max": 12,
-      "min": 2,
-      "step": 1,
-      "unit": "s",
-      "default": 5,
-      "visible_if": "{{ section.settings.autoplay }}"
     },
     {
       "type": "header",
@@ -603,6 +573,63 @@
       "step": 4,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autorotate_speed",
+      "label": "Change slide every",
+      "max": 12,
+      "min": 2,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -674,8 +701,8 @@
   ],
   "presets": [
     {
-      "name": "Slideshow – Cards",
-      "category": "01 · Hero & slideshows",
+      "name": "t:mt_sections.slideshow-cards.presets.p1",
+      "category": "03 · Hero & slideshows",
       "settings": {
         "padding_top": 64,
         "padding_bottom": 64,

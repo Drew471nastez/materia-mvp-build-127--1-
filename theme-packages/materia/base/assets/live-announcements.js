@@ -231,7 +231,9 @@
   function themeButton(c, el, b, o) {
     const {put} = c, own = bool(b.enable_custom_style), shape = off(b.use_theme_button), outline = b.style === 'outline';
     const cv = v => own ? color(v, '') || null : null;
-    put(el, '@data-theme-button', outline ? 'secondary' : 'primary'); put(el, '@data-button-local-appearance', outline ? 'outline' : null); if (outline) put(el, '@data-button-appearance', 'outline');
+    const local = {outline: 'outline', soft: 'soft', underline: 'underline', text: 'ghost'}[b.style] || null;
+    put(el, '@data-theme-button', outline || b.style === 'secondary' ? 'secondary' : 'primary'); put(el, '@data-button-local-appearance', local); if (local) put(el, '@data-button-appearance', local);
+    put(el, '@data-bar-style', b.style || 'filled');
     const bgv = outline ? 'transparent' : cv(b.bg_color), tx = cv(b.text_color), hb = cv(b.bg_hover);
     put(el, '--mb-bg', bgv); put(el, '--mb-text', outline ? tx || 'var(--ab-text)' : tx); put(el, '--mb-border', outline ? tx || 'var(--ab-text)' : bgv);
     put(el, '--mb-hover-bg', hb); put(el, '--mb-hover-text', cv(b.color_hover)); put(el, '--mb-hover-border', hb);
@@ -289,7 +291,7 @@
         el = put(el, 'href', url(b.link) || root.dataset.anFallbackHref || '/collections/all');
         put(el, '@target', tab ? '_blank' : null); put(el, '@rel', tab ? 'noopener' : null);
         put(el, '@data-vis', b.visibility || 'all');
-        put(el, 'text', b.label || ''); put(el, 'hidden', !plain(b.label));
+        put(el, 'text', b.label || ''); put(el, 'hidden', !plain(b.label) || b.style === 'none');
         themeButton(c, el, b, {weight: bool(s.enable_custom_font_weight) ? String(s.button_font_weight || 600) : ''});
       }
     },
@@ -400,12 +402,16 @@
     box.addEventListener('click', e => { const b = e.target.closest('[data-an-prev],[data-an-next]'); if (!b) return; show(index() + (b.hasAttribute('data-an-next') ? 1 : -1)); restart(); }, sig);
     box.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); show(index() + (e.key === 'ArrowRight' ? 1 : -1)); restart(); }, sig);
     for (const [n, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) box.addEventListener(n, () => { hold = v; }, sig);
+    /* swipe left / right on touch screens */
+    let sx = null, sy = 0;
+    box.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, {passive: true, signal: ac.signal});
+    box.addEventListener('touchend', e => { if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.3 || list().length < 2) return; show(index() + (dx < 0 ? 1 : -1)); restart(); }, {passive: true, signal: ac.signal});
     /* the editor shows the selected block's message */
     document.addEventListener('shopify:block:select', e => { const x = e.target && e.target.closest && e.target.closest('.ab2__slide'); if (x && box.contains(x)) { st.editorHold = true; st.slide = x; paint(x); } }, sig);
     document.addEventListener('shopify:block:deselect', () => { st.editorHold = false; }, sig);
     const restart = () => {
       if (st.slideTimer) { clearInterval(st.slideTimer); st.slideTimer = 0; }
-      if (root.dataset.mode !== 'slide' || !multi() || design() || reduced.matches || !st.visible || document.hidden) return;
+      if (root.dataset.mode !== 'slide' || !multi() || reduced.matches || !st.visible || document.hidden) return;
       st.slideTimer = setInterval(() => { if (!hold && !st.editorHold && root.isConnected) show(index() + 1); }, Math.max(2, num(root.dataset.interval, 3)) * 1000);
     };
     st.rotator = {show, restart, sync: () => { const l = list(); if (!l.includes(st.slide)) st.slide = l[0]; paint(st.slide); }};

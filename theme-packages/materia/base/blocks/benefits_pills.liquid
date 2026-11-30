@@ -1,0 +1,1423 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'benefits_pills', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Benefit pills",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Theme style"
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_style",
+      "label": "Enable custom styling",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "Show heading",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Pills alignment",
+      "default": "flex-start",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "default": "wrap",
+      "options": [
+        {
+          "value": "stack",
+          "label": "1 per row (stacked)"
+        },
+        {
+          "value": "two",
+          "label": "2 per row"
+        },
+        {
+          "value": "wrap",
+          "label": "Auto wrap (fit as many as fit)"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "gap_x",
+      "label": "Horizontal gap between pills",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "gap_y",
+      "label": "Vertical gap between pills",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading_text",
+      "label": "Heading text",
+      "default": "Benefits include:",
+      "visible_if": "{{ block.settings.show_heading }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#111111",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "default": "700",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "visible_if": "{{ block.settings.show_heading }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Heading size (desktop)",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 11,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_margin_bottom",
+      "label": "Space below heading",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ block.settings.show_heading }}"
+    },
+    {
+      "type": "header",
+      "content": "Pill style (shared)"
+    },
+    {
+      "type": "color",
+      "id": "pill_text_color",
+      "label": "Pill text color",
+      "default": "#1f1147",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "select",
+      "id": "pill_font_weight",
+      "label": "Pill text weight",
+      "default": "600",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "pill_font_size_desktop",
+      "label": "Pill text size (desktop)",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "pill_font_size_mobile",
+      "label": "Pill text size (mobile)",
+      "min": 9,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13,
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill_bg",
+      "label": "Pill background",
+      "default": "#F2F0FF",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "range",
+      "id": "pill_radius",
+      "label": "Pill radius",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "pill_padding_x",
+      "label": "Pill horizontal padding",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "pill_padding_y",
+      "label": "Pill vertical padding",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "pill_gap",
+      "label": "Gap between icon and text",
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "pill_icon_size_desktop",
+      "label": "Pill icon size (desktop)",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "pill_icon_size_mobile",
+      "label": "Pill icon size (mobile)",
+      "min": 9,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "pill_icon_color",
+      "label": "Pill icon color",
+      "default": "#1f1147",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "select",
+      "id": "pill_border_style",
+      "label": "Pill border style",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "dashed",
+          "label": "Dashed"
+        },
+        {
+          "value": "dotted",
+          "label": "Dotted"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "pill_border_width",
+      "label": "Pill border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 0,
+      "info": "Shows when the border style is not None."
+    },
+    {
+      "type": "color",
+      "id": "pill_border_color",
+      "label": "Pill border color",
+      "info": "Shows with a border style and width.",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "pill_shadow",
+      "label": "Pill shadow",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Pill 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "pill1_enable",
+      "label": "Show this pill",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "pill1_text",
+      "label": "Text",
+      "default": "Immune boost",
+      "visible_if": "{{ block.settings.pill1_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill1_icon_source",
+      "label": "Icon source",
+      "default": "preset",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Preset icon"
+        },
+        {
+          "value": "svg",
+          "label": "Custom SVG"
+        },
+        {
+          "value": "image",
+          "label": "Image upload"
+        },
+        {
+          "value": "none",
+          "label": "No icon"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill1_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill1_icon_preset",
+      "label": "Preset icon",
+      "default": "leaf",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "smile",
+          "label": "Smile"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "lightning",
+          "label": "Lightning"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "brain",
+          "label": "Brain"
+        },
+        {
+          "value": "check",
+          "label": "Check circle"
+        },
+        {
+          "value": "flower",
+          "label": "Flower"
+        },
+        {
+          "value": "gem",
+          "label": "Gem"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "zap",
+          "label": "Zap"
+        },
+        {
+          "value": "muscle",
+          "label": "Muscle"
+        },
+        {
+          "value": "pill",
+          "label": "Pill"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill1_icon_source == 'preset' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "pill1_icon_image",
+      "label": "Icon image",
+      "visible_if": "{{ block.settings.pill1_icon_source == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "pill1_icon_svg",
+      "label": "Custom SVG",
+      "visible_if": "{{ block.settings.pill1_icon_source == 'svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "pill1_icon_color",
+      "label": "Icon color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill1_bg_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill1_text_color",
+      "label": "Text color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Pill 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "pill2_enable",
+      "label": "Show this pill",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "pill2_text",
+      "label": "Text",
+      "default": "Improved mood",
+      "visible_if": "{{ block.settings.pill2_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill2_icon_source",
+      "label": "Icon source",
+      "default": "preset",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Preset icon"
+        },
+        {
+          "value": "svg",
+          "label": "Custom SVG"
+        },
+        {
+          "value": "image",
+          "label": "Image upload"
+        },
+        {
+          "value": "none",
+          "label": "No icon"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill2_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill2_icon_preset",
+      "label": "Preset icon",
+      "default": "smile",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "smile",
+          "label": "Smile"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "lightning",
+          "label": "Lightning"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "brain",
+          "label": "Brain"
+        },
+        {
+          "value": "check",
+          "label": "Check circle"
+        },
+        {
+          "value": "flower",
+          "label": "Flower"
+        },
+        {
+          "value": "gem",
+          "label": "Gem"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "zap",
+          "label": "Zap"
+        },
+        {
+          "value": "muscle",
+          "label": "Muscle"
+        },
+        {
+          "value": "pill",
+          "label": "Pill"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill2_icon_source == 'preset' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "pill2_icon_image",
+      "label": "Icon image",
+      "visible_if": "{{ block.settings.pill2_icon_source == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "pill2_icon_svg",
+      "label": "Custom SVG",
+      "visible_if": "{{ block.settings.pill2_icon_source == 'svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "pill2_icon_color",
+      "label": "Icon color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill2_bg_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill2_text_color",
+      "label": "Text color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Pill 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "pill3_enable",
+      "label": "Show this pill",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "pill3_text",
+      "label": "Text",
+      "default": "Skin health",
+      "visible_if": "{{ block.settings.pill3_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill3_icon_source",
+      "label": "Icon source",
+      "default": "preset",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Preset icon"
+        },
+        {
+          "value": "svg",
+          "label": "Custom SVG"
+        },
+        {
+          "value": "image",
+          "label": "Image upload"
+        },
+        {
+          "value": "none",
+          "label": "No icon"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill3_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill3_icon_preset",
+      "label": "Preset icon",
+      "default": "heart",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "smile",
+          "label": "Smile"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "lightning",
+          "label": "Lightning"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "brain",
+          "label": "Brain"
+        },
+        {
+          "value": "check",
+          "label": "Check circle"
+        },
+        {
+          "value": "flower",
+          "label": "Flower"
+        },
+        {
+          "value": "gem",
+          "label": "Gem"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "zap",
+          "label": "Zap"
+        },
+        {
+          "value": "muscle",
+          "label": "Muscle"
+        },
+        {
+          "value": "pill",
+          "label": "Pill"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill3_icon_source == 'preset' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "pill3_icon_image",
+      "label": "Icon image",
+      "visible_if": "{{ block.settings.pill3_icon_source == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "pill3_icon_svg",
+      "label": "Custom SVG",
+      "visible_if": "{{ block.settings.pill3_icon_source == 'svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "pill3_icon_color",
+      "label": "Icon color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill3_bg_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill3_text_color",
+      "label": "Text color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Pill 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "pill4_enable",
+      "label": "Show this pill",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "pill4_text",
+      "default": "Natural protection",
+      "label": "Text",
+      "visible_if": "{{ block.settings.pill4_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill4_icon_source",
+      "label": "Icon source",
+      "default": "preset",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Preset icon"
+        },
+        {
+          "value": "svg",
+          "label": "Custom SVG"
+        },
+        {
+          "value": "image",
+          "label": "Image upload"
+        },
+        {
+          "value": "none",
+          "label": "No icon"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill4_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill4_icon_preset",
+      "label": "Preset icon",
+      "default": "shield",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "smile",
+          "label": "Smile"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "lightning",
+          "label": "Lightning"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "brain",
+          "label": "Brain"
+        },
+        {
+          "value": "check",
+          "label": "Check circle"
+        },
+        {
+          "value": "flower",
+          "label": "Flower"
+        },
+        {
+          "value": "gem",
+          "label": "Gem"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "zap",
+          "label": "Zap"
+        },
+        {
+          "value": "muscle",
+          "label": "Muscle"
+        },
+        {
+          "value": "pill",
+          "label": "Pill"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill4_icon_source == 'preset' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "pill4_icon_image",
+      "label": "Icon image",
+      "visible_if": "{{ block.settings.pill4_icon_source == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "pill4_icon_svg",
+      "label": "Custom SVG",
+      "visible_if": "{{ block.settings.pill4_icon_source == 'svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "pill4_icon_color",
+      "label": "Icon color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill4_bg_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill4_text_color",
+      "label": "Text color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Pill 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "pill5_enable",
+      "label": "Show this pill",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "pill5_text",
+      "default": "More energy",
+      "label": "Text",
+      "visible_if": "{{ block.settings.pill5_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill5_icon_source",
+      "label": "Icon source",
+      "default": "preset",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Preset icon"
+        },
+        {
+          "value": "svg",
+          "label": "Custom SVG"
+        },
+        {
+          "value": "image",
+          "label": "Image upload"
+        },
+        {
+          "value": "none",
+          "label": "No icon"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill5_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill5_icon_preset",
+      "label": "Preset icon",
+      "default": "lightning",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "smile",
+          "label": "Smile"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "lightning",
+          "label": "Lightning"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "brain",
+          "label": "Brain"
+        },
+        {
+          "value": "check",
+          "label": "Check circle"
+        },
+        {
+          "value": "flower",
+          "label": "Flower"
+        },
+        {
+          "value": "gem",
+          "label": "Gem"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "zap",
+          "label": "Zap"
+        },
+        {
+          "value": "muscle",
+          "label": "Muscle"
+        },
+        {
+          "value": "pill",
+          "label": "Pill"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill5_icon_source == 'preset' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "pill5_icon_image",
+      "label": "Icon image",
+      "visible_if": "{{ block.settings.pill5_icon_source == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "pill5_icon_svg",
+      "label": "Custom SVG",
+      "visible_if": "{{ block.settings.pill5_icon_source == 'svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "pill5_icon_color",
+      "label": "Icon color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill5_bg_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill5_text_color",
+      "label": "Text color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Pill 6"
+    },
+    {
+      "type": "checkbox",
+      "id": "pill6_enable",
+      "label": "Show this pill",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "pill6_text",
+      "default": "Premium quality",
+      "label": "Text",
+      "visible_if": "{{ block.settings.pill6_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill6_icon_source",
+      "label": "Icon source",
+      "default": "preset",
+      "options": [
+        {
+          "value": "preset",
+          "label": "Preset icon"
+        },
+        {
+          "value": "svg",
+          "label": "Custom SVG"
+        },
+        {
+          "value": "image",
+          "label": "Image upload"
+        },
+        {
+          "value": "none",
+          "label": "No icon"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill6_enable }}"
+    },
+    {
+      "type": "select",
+      "id": "pill6_icon_preset",
+      "label": "Preset icon",
+      "default": "star",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "smile",
+          "label": "Smile"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "lightning",
+          "label": "Lightning"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "brain",
+          "label": "Brain"
+        },
+        {
+          "value": "check",
+          "label": "Check circle"
+        },
+        {
+          "value": "flower",
+          "label": "Flower"
+        },
+        {
+          "value": "gem",
+          "label": "Gem"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "zap",
+          "label": "Zap"
+        },
+        {
+          "value": "muscle",
+          "label": "Muscle"
+        },
+        {
+          "value": "pill",
+          "label": "Pill"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ],
+      "visible_if": "{{ block.settings.pill6_icon_source == 'preset' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "pill6_icon_image",
+      "label": "Icon image",
+      "visible_if": "{{ block.settings.pill6_icon_source == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "pill6_icon_svg",
+      "label": "Custom SVG",
+      "visible_if": "{{ block.settings.pill6_icon_source == 'svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "pill6_icon_color",
+      "label": "Icon color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill6_bg_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "pill6_text_color",
+      "label": "Text color",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Benefit pills"
+    }
+  ]
+}
+{% endschema %}

@@ -1,13 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "Gå til indhold",
     "refresh_page": "Valg af et valg resulterer i en helsideopdatering.",
-    "unit_price_separator": "TODO",
+    "unit_price_separator": "pr.",
     "link_messages": {
       "new_window": "Åbner i et nyt vindue."
     },
     "error": "Fejl",
-    "close": "Tæt",
+    "close": "Luk",
     "complementary_products": "Supplerende produkter",
     "previous": "Forrige",
     "next": "Næste",
@@ -51,6 +60,7 @@
     "split_right_image": "Delt billede til højre",
     "image_over_text": "Billede over tekst",
     "scrolling_image": "Rullende billede",
+    "shopify": "Shopify",
     "video_thumbnail": "Videominiature",
     "play_video": "Afspil video",
     "product_benefits_placeholder": "Pladsholder for produktfordele",
@@ -211,8 +221,8 @@
     "new_badge": "NYHED",
     "add": "Tilføj",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "Mediegalleri",
+    "share_link": "Kopiér link",
     "ui": {
       "announcements": "Meddelelser",
       "previous_announcement": "Forrige meddelelse",
@@ -243,7 +253,11 @@
       "was": "Før",
       "now": "Nu",
       "tagged": "tagget \"{{ tags }}\"",
-      "description": "Beskrivelse"
+      "description": "Beskrivelse",
+      "breadcrumb": "Brødkrummesti",
+      "media_viewer": "Mediefremviser",
+      "open_video_viewer": "Åbn video i mediefremviseren",
+      "remove_discount": "Fjern rabat {{ code }}"
     }
   },
   "page_sale": {
@@ -318,7 +332,7 @@
       "label": "Sideinddeling",
       "page": "Side {{ number }}",
       "next": "Næste",
-      "previous": "Tidligere",
+      "previous": "Forrige",
       "load_more": "Indlæs mere",
       "result": "Du har set {{ amount }} af {{ count }} resultat"
     },
@@ -356,7 +370,7 @@
       "title": "Indkøbskurv",
       "cart_edit": "Redigeringsmulighed",
       "remove_title": "Fjerne",
-      "close": "Tæt",
+      "close": "Luk",
       "subtitle": "Din indkøbskurv er tom i øjeblikket!.",
       "empty": "Din indkøbskurv er tom",
       "description": "Du kan tjekke alle de tilgængelige produkter ud og købe nogle i butikken.",
@@ -379,7 +393,7 @@
       "subtotal": "Subtotal",
       "viewcart": "Se kurv",
       "checkout": "Checkout",
-      "save": "Spare",
+      "save": "Gem",
       "cancel": "Ophæve",
       "heading_payment": "Betalingssupport",
       "heading_delivery": "Leveringsinformation",
@@ -396,7 +410,7 @@
         "button_text": "Tilføj en gaveindpakning"
       },
       "shipping": {
-        "title": "Skøn",
+        "title": "Beregn",
         "short": "Beregn",
         "estimate_shipping_title": "Estimeret forsendelse",
         "estimate_shipping_button": "Estimeret forsendelse",
@@ -426,13 +440,24 @@
       "login": {
         "title": "Har du en konto?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">Log ind</a> at tjekke ud hurtigere."
+      },
+      "terms_required": "Accepter venligst vilkårene for at fortsætte.",
+      "loyalty": {
+        "points": "point",
+        "learn_more": "Sådan virker det"
+      },
+      "fsb": {
+        "you": "Dig",
+        "goal": "Gratis fragt",
+        "tier_message": "Du mangler kun {{ amount }} for at få {{ reward }}!",
+        "tier_done": "Du har låst op for alle belønninger!"
       }
     },
     "page_cart": {
       "checkout": "Tjek ud"
     },
     "collections": {
-      "label": "Samling",
+      "label": "Kollektion",
       "collection_count_multiple": "{{ number }} Produkter",
       "collection_count_single": "{{ number }} Produkt",
       "collection_count_multiple_noP": "({{ number }})",
@@ -452,7 +477,119 @@
     "view_all": "Se alle",
     "policies_html": "Jeg er enig i <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>Privatlivspolitik</strong></a> af hjemmesiden.",
     "close": "Luk",
-    "carousel_products": "Products"
+    "carousel_products": "Produkter",
+    "terms": {
+      "required": "Accepter venligst vilkårene for at fortsætte."
+    },
+    "contact_form": {
+      "error_required": "Udfyld dette felt.",
+      "error_email": "Indtast en gyldig e-mailadresse, f.eks. navn@eksempel.dk.",
+      "error_choose": "Vælg en mulighed.",
+      "error_tick": "Sæt kryds i feltet for at fortsætte.",
+      "error_invalid": "Kontrollér dette felt."
+    },
+    "compare": {
+      "before": "Før",
+      "after": "Efter"
+    },
+    "ui": {
+      "cards": "Kort",
+      "gallery": "Galleri",
+      "show_more": "Vis mere",
+      "terms_conditions": "vilkår og betingelser",
+      "agree_link": "Jeg accepterer LINK",
+      "pause_gallery": "Sæt galleri på pause",
+      "open_link": "Åbn link",
+      "wishlist_removed": "Fjernet fra din ønskeliste",
+      "saved_one": "1 gemt produkt",
+      "saved_many": "[count] gemte produkter",
+      "view": "Se",
+      "email_invalid": "Angiv en gyldig e-mailadresse.",
+      "subscribed": "Tilmeldt",
+      "network_error": "Det gik ikke igennem. Tjek din forbindelse, og prøv igen.",
+      "add_bundle": "Læg pakken i kurven",
+      "adding_to_cart": "Lægges i kurven",
+      "added_to_cart": "Lagt i kurven",
+      "items_add_failed": "De kunne ikke tilføjes. Prøv igen.",
+      "item_add_failed": "Den kunne ikke tilføjes. Prøv igen.",
+      "add_chosen": "Tilføj valgte varer",
+      "copy_the_code": "Kopiér koden",
+      "more": "Mere",
+      "play_pause": "Afspil eller pause",
+      "mute_unmute": "Slå lyd fra eller til",
+      "contact_thanks": "Tak for din henvendelse. Vi vender tilbage snarest.",
+      "testimonials": "Udtalelser",
+      "prev_testimonials": "Forrige udtalelser",
+      "next_testimonials": "Næste udtalelser",
+      "countdown_need_date": "Tilføj en slutdato for at vise nedtællingen.",
+      "open_image_link": "Åbn billedlink",
+      "videos": "Videoer",
+      "video": "Video",
+      "look": "Look",
+      "add_to_bag": "Læg i kurven",
+      "drag": "Træk",
+      "code_thanks": "Tak! Her er din kode:",
+      "articles": "Artikler",
+      "garment": "Beklædning",
+      "countdown_units": "DAGE|TIMER|MIN|SEK",
+      "follow": "Følg",
+      "comparison_table": "Sammenligningstabel",
+      "product_benefits": "Produktfordele",
+      "subscribe_failed": "Tilmelding mislykkedes. Prøv igen.",
+      "preview_no_save": "Forhåndsvisning fuldført. Ingen e-mail blev gemt.",
+      "subscribed_preview": "Tilmeldt (forhåndsvisning)",
+      "email_address": "E-mailadresse",
+      "email_placeholder": "dig@eksempel.dk",
+      "join_waitlist": "Skriv dig på ventelisten",
+      "owner_login": "Ejer af webstedet? Log ind",
+      "low_stock_label": "Lavt lager:",
+      "units_left": "Kun [count] stk. tilbage på lager",
+      "personalization": "Personalisering",
+      "upload_photo": "Upload et foto",
+      "note": "Note",
+      "option": "Valgmulighed",
+      "name_or_note": "Skriv et navn eller en note",
+      "choose": "Vælg",
+      "image_types": "Vælg et JPG-, PNG- eller WebP-billede.",
+      "no_reviews": "Ingen anmeldelser endnu",
+      "in_the_last": "inden for de sidste",
+      "your_question": "Dit spørgsmål",
+      "what_to_know": "Hvad vil du gerne vide?",
+      "link_copied": "Link kopieret",
+      "copy_link_manually": "Markér og kopiér linket ovenfor.",
+      "only_left": "Kun [count] tilbage",
+      "saved_wishlist": "Gemt på ønskelisten",
+      "question_about": "Spørgsmål om:",
+      "size_chart": "Størrelsesguide",
+      "only_left_comma": "Kun [count] tilbage,",
+      "backorder_comma": "I restordre,",
+      "viewing_now": "[count] personer ser på dette lige nu",
+      "from": "Fra",
+      "to": "Til",
+      "countdown_ended": "Nedtællingen er slut",
+      "invalid_end_date": "Vælg en gyldig slutdato og -tid.",
+      "countdown": "Nedtælling",
+      "sign_in_or_create": "Log ind eller opret konto",
+      "hurry_left": "Skynd dig! Kun [count] tilbage på lager",
+      "include": "Inkluder",
+      "product_details": "Produktdetaljer",
+      "accept": "Accepter",
+      "decline": "Afvis",
+      "cookies": "Cookies",
+      "preferences": "Præferencer",
+      "necessary": "Nødvendige (altid til)",
+      "analytics": "Statistik",
+      "marketing": "Marketing",
+      "personalisation": "Personalisering",
+      "save_choices": "Gem valg",
+      "recommendations": "Anbefalinger",
+      "low_stock_soon": "Kun {qty} tilbage af {name} – bestil snart!",
+      "on_the_list": "Tak, du er på listen.",
+      "already_on_list": "Du er allerede på listen."
+    },
+    "meta": {
+      "tagged": "tagget \"{{ tags }}\""
+    }
   },
   "blogs": {
     "article": {
@@ -465,7 +602,7 @@
         "other": "{{ count }} Kommentarer"
       },
       "sharing": {
-        "share": "Dele",
+        "share": "Del",
         "twitter": "Twitter",
         "facebook": "Facebook",
         "pinterest": "Pinterest"
@@ -491,7 +628,7 @@
     "sidebar": {
       "clear_all": "Ryd alle",
       "selected": "Valgt",
-      "clear": "Klar",
+      "clear": "Ryd",
       "apply": "Anvende"
     },
     "pagination": {
@@ -525,7 +662,7 @@
       "no_results": "Ingen resultater fundet for \"{{ terms }}”. ",
       "page": "Side",
       "products": "Produkter",
-      "tooltip": "Søge",
+      "tooltip": "Søg",
       "no_products_found": "Ingen produkter fundet",
       "use_fewer_filters_html": "Brug færre filtre eller <a class=\"{{ class }}\" href=\"{{ link }}\">fjerne alle</a>",
       "results_with_count": {
@@ -580,24 +717,31 @@
         "send_contact": "Send din besked",
         "post_success": "Tak, fordi du kontakter os. ",
         "error_heading": "Juster venligst følgende:",
-        "message": "Besked"
+        "message": "Besked",
+        "label_name": "Navn",
+        "label_email": "E-mail",
+        "label_phone": "Telefon",
+        "order_number": "Ordrenummer",
+        "subject": "Emne",
+        "choose_subject": "Vælg et emne",
+        "website": "Websted",
+        "check_following": "Kontrollér følgende:"
       }
     }
   },
   "main_menu": {
     "horizontal": {
-      "close": "Tæt",
-      "title": "Menu",
-      "more": "Mere"
+      "close": "Luk",
+      "title": "Menu"
     },
     "vertical": {
       "title": "Kategorier",
-      "close": "Tæt",
+      "close": "Luk",
       "more": "Alle kategorier",
       "hide": "Skjul kategorier"
     },
     "categories": {
-      "close": "Tæt",
+      "close": "Luk",
       "title": "Kategorier"
     },
     "currency": {
@@ -757,7 +901,7 @@
   "onboarding": {
     "collection_description": "Brug dette afsnit til at give en kortfattet beskrivelse af din samlings detaljer",
     "product_title_example": "Eksempel på produkttitel",
-    "collection_title": "Samlings titel",
+    "collection_title": "Kollektionstitel",
     "collection_count": "0 Produkt",
     "default_description": "Brug dette afsnit til at give en kortfattet beskrivelse af dit produkts detaljer. "
   },
@@ -786,7 +930,7 @@
         "regular_price": "Almindelig pris",
         "sale_price": "Udsalgspris",
         "unit_price": "Enhedspris",
-        "unit_price_separator": "om"
+        "unit_price_separator": "pr."
       },
       "actions": {
         "quickview": {
@@ -866,7 +1010,7 @@
         "compare_colors": "Sammenlign farver",
         "ask_question": "Stil et spørgsmål",
         "share": {
-          "share": "Dele",
+          "share": "Del",
           "share_popup": "Dele:",
           "copy_link": "Kopiér link"
         },
@@ -929,7 +1073,13 @@
       "default": "Standard",
       "regular_price": "Normalpris",
       "sale_price": "Udsalgspris",
-      "unit_price": "Enhedspris"
+      "unit_price": "Enhedspris",
+      "low_stock_count": "Kun {{ count }} tilbage",
+      "choose_product": "Vælg et produkt",
+      "items_word": {
+        "one": "vare",
+        "other": "varer"
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1091,14 @@
         "other": "Der er {{ count }} resultater i alt"
       },
       "sort_by_label": "Sorter efter:"
+    },
+    "info_badge": {
+      "eco_html": "Lavet af <strong>genbrugsmaterialer</strong> og pakket uden plastik",
+      "made_to_order_html": "<strong>Lavet på bestilling</strong>, kun til dig. Sendes inden for 5 til 7 dage",
+      "warranty_html": "Dækket af vores <strong>2-års garanti</strong>",
+      "secure_html": "<strong>Sikker betaling</strong> med kryptering",
+      "small_batch_html": "<strong>Lille parti.</strong> Når det er væk, er det væk",
+      "support_html": "<strong>Rigtige mennesker, rigtig hjælp.</strong> Vi svarer inden for 24 timer"
     }
   },
   "sections": {
@@ -991,15 +1149,14 @@
     },
     "collection_list": {
       "view_all": "Se alle samlinger",
-      "sample_name": "Samlings titel",
+      "sample_name": "Kollektionstitel",
       "item": "Punkt",
       "items": "genstande",
       "collection_list_image": "Samlingslistebillede"
     },
     "collection_template": {
       "empty": "Ingen produkter fundet",
-      "empty_collection": "Ingen produkter her endnu",
-      "title": "Samling",
+      "title": "Kollektion",
       "use_fewer_filters_html": " Brug færre filtre eller <a class=\"{{ class }}\" href=\"{{ link }}\">fjerne alle</a>"
     },
     "shopable_video": {
@@ -1007,6 +1164,12 @@
     },
     "video_with_text_overlay": {
       "alt": "Video med tekstoverlejring"
+    },
+    "countdown": {
+      "days": "Dage",
+      "hrs": "Timer",
+      "min": "Min",
+      "sec": "Sek"
     }
   },
   "section": {
@@ -1027,7 +1190,15 @@
   "popup": {
     "do_not": "Nej, tak! ",
     "copy": "Kopiér kuponkoden",
-    "copied": "Kopieret"
+    "copied": "Kopieret",
+    "reveal": "Afslør",
+    "spinning": "Drejer",
+    "no_win": "Bedre held næste gang",
+    "see_offer": "Se tilbuddet",
+    "back_to_top": "Til toppen",
+    "top": "Top",
+    "someone": "En kunde",
+    "latest_orders": "Seneste ordrer"
   },
   "newsletter_popup": {
     "do_not_show_again": "Nej, tak! "

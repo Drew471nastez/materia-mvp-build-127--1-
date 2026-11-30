@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "heading": {
@@ -47,32 +56,32 @@
       },
       "name": "Shopping cart",
       "blocks": {
-        "faq_section_1": {
+        "faq_BDgWbT": {
+          "type": "faq",
+          "settings": {
+            "answer": "<p>Answer goes here</p>",
+            "question": "Question goes here"
+          }
+        },
+        "faq_section_YwdEFh": {
           "type": "faq_section",
           "settings": {
             "show_faq": true,
-            "faq_heading": "Before you pay"
+            "faq_heading": "Frequently asked questions"
           }
         },
-        "faq_1": {
+        "faq_fCF8Pm": {
           "type": "faq",
           "settings": {
-            "question": "When will my order arrive?",
-            "answer": "<p>The delivery time for your address is shown at checkout, before you pay.</p>"
+            "answer": "<p>Answer goes here</p>",
+            "question": "Question goes here"
           }
         },
-        "faq_2": {
+        "faq_xzMcPw": {
           "type": "faq",
           "settings": {
-            "question": "Can I change my order?",
-            "answer": "<p>Write to us as soon as you can. If it has not been sent yet, we will change it.</p>"
-          }
-        },
-        "faq_3": {
-          "type": "faq",
-          "settings": {
-            "question": "What if something is wrong?",
-            "answer": "<p>Tell us within 30 days and we will replace it or refund you.</p>"
+            "answer": "<p>Answer goes here</p>",
+            "question": "Question goes here"
           }
         },
         "payment_badges_67Mgyc": {
@@ -82,7 +91,7 @@
             "show_visa": true,
             "show_amazon": false,
             "show_klarna": false,
-            "show_paypal": false,
+            "show_paypal": true,
             "show_discover": false,
             "show_apple_pay": true,
             "show_google_pay": true,
@@ -92,16 +101,30 @@
         }
       },
       "block_order": [
-        "faq_section_1",
-        "faq_1",
-        "faq_2",
-        "faq_3",
+        "faq_BDgWbT",
+        "faq_section_YwdEFh",
+        "faq_fCF8Pm",
+        "faq_xzMcPw",
         "payment_badges_67Mgyc"
+      ]
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {},
+      "blocks": {
+        "rv_heading_0": {
+          "type": "heading",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "rv_heading_0"
       ]
     }
   },
   "order": [
     "heading",
-    "cart-items"
+    "cart-items",
+    "recently_viewed"
   ]
 }

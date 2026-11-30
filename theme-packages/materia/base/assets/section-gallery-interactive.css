@@ -1,0 +1,48 @@
+/* gallery-interactive: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-gallery-interactive (the section wrapper class) inside :is(..., #sx-gallery-interactive) to keep id-level specificity. */
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__head { display: grid; gap: var(--mga-title-gap); margin-bottom: var(--mga-gallery-gap); text-align: center; }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__head:not(:has(> :not([hidden]))) { display: none; }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__text {
+    margin: 0;
+    color: var(--mga-color);
+    font-family: var(--mga-font);
+    font-weight: var(--mga-weight);
+    font-size: var(--mga-size-m);
+    padding-inline: var(--mga-pl-m, 0px) var(--mga-pr-m, 0px);
+    overflow-wrap: anywhere;
+  }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__heading { line-height: var(--heading-line-height, 1.2); }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__sub { line-height: var(--body-line-height, 1.5); }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__wrap {
+    display: flex;
+    gap: var(--mga-item-gap);
+    width: 100%;
+    height: calc(var(--mga-height-m) * 1vw);
+    border-radius: var(--mga-radius);
+    box-shadow: var(--mga-shadow);
+    overflow: hidden;
+  }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__item {
+    flex: 1 1 0;
+    min-width: 44px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: flex-grow 0.8s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__item:is(:hover, :focus-visible, .is-active) { flex-grow: var(--mga-grow); }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__wrap:hover .mga-gi__item.is-active:not(:hover) { flex-grow: 1; }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__item:focus-visible { outline-offset: -4px; }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__item .mga-fill { pointer-events: none; }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__item .mga-ph { inset: 0; width: 100%; height: 100%; }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__item:nth-child(even)[data-media="none"] { background: color-mix(in srgb, var(--color-heading) 13%, var(--color-background)); }
+@media (min-width: 750px) {
+    :is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__text { font-size: var(--mga-size-d); padding-inline: var(--mga-pl-d, 0px) var(--mga-pr-d, 0px); }
+    :is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__wrap { height: calc(var(--sl-vh, 1vh) * var(--mga-height-d)); }
+  }

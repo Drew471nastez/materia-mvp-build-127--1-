@@ -1,0 +1,972 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'feature_grid', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Feature grid",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Columns",
+      "options": [
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on phones",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "divider",
+      "label": "Dividers",
+      "options": [
+        {
+          "value": "lines",
+          "label": "Lines"
+        },
+        {
+          "value": "dotted",
+          "label": "Dotted"
+        },
+        {
+          "value": "cards",
+          "label": "Cards"
+        },
+        {
+          "value": "tint",
+          "label": "Alternating tint"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "lines"
+    },
+    {
+      "type": "header",
+      "content": "Item 1"
+    },
+    {
+      "type": "text",
+      "id": "f_1_emoji",
+      "label": "Emoji",
+      "default": "🚚"
+    },
+    {
+      "type": "select",
+      "id": "f_1_icon",
+      "label": "Icon (when no emoji)",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "bolt",
+          "label": "Bolt"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bee",
+          "label": "Bee"
+        },
+        {
+          "value": "citrus",
+          "label": "Citrus"
+        },
+        {
+          "value": "gem",
+          "label": "Mineral"
+        },
+        {
+          "value": "seed",
+          "label": "Seed"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "gift",
+          "label": "Gift"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "refresh",
+          "label": "Returns"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "award",
+          "label": "Award"
+        }
+      ],
+      "default": "truck"
+    },
+    {
+      "type": "image_picker",
+      "id": "f_1_image",
+      "label": "Image instead"
+    },
+    {
+      "type": "text",
+      "id": "f_1_title",
+      "label": "Title",
+      "default": "Free shipping over $50"
+    },
+    {
+      "type": "text",
+      "id": "f_1_text",
+      "label": "Text",
+      "default": "Ships in 24 hours"
+    },
+    {
+      "type": "header",
+      "content": "Item 2"
+    },
+    {
+      "type": "text",
+      "id": "f_2_emoji",
+      "label": "Emoji",
+      "default": "🛡️"
+    },
+    {
+      "type": "select",
+      "id": "f_2_icon",
+      "label": "Icon (when no emoji)",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "bolt",
+          "label": "Bolt"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bee",
+          "label": "Bee"
+        },
+        {
+          "value": "citrus",
+          "label": "Citrus"
+        },
+        {
+          "value": "gem",
+          "label": "Mineral"
+        },
+        {
+          "value": "seed",
+          "label": "Seed"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "gift",
+          "label": "Gift"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "refresh",
+          "label": "Returns"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "award",
+          "label": "Award"
+        }
+      ],
+      "default": "shield"
+    },
+    {
+      "type": "image_picker",
+      "id": "f_2_image",
+      "label": "Image instead"
+    },
+    {
+      "type": "text",
+      "id": "f_2_title",
+      "label": "Title",
+      "default": "30-day guarantee"
+    },
+    {
+      "type": "text",
+      "id": "f_2_text",
+      "label": "Text",
+      "default": "Love it or get a refund"
+    },
+    {
+      "type": "header",
+      "content": "Item 3"
+    },
+    {
+      "type": "text",
+      "id": "f_3_emoji",
+      "label": "Emoji",
+      "default": "🧪"
+    },
+    {
+      "type": "select",
+      "id": "f_3_icon",
+      "label": "Icon (when no emoji)",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "bolt",
+          "label": "Bolt"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bee",
+          "label": "Bee"
+        },
+        {
+          "value": "citrus",
+          "label": "Citrus"
+        },
+        {
+          "value": "gem",
+          "label": "Mineral"
+        },
+        {
+          "value": "seed",
+          "label": "Seed"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "gift",
+          "label": "Gift"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "refresh",
+          "label": "Returns"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "award",
+          "label": "Award"
+        }
+      ],
+      "default": "flask"
+    },
+    {
+      "type": "image_picker",
+      "id": "f_3_image",
+      "label": "Image instead"
+    },
+    {
+      "type": "text",
+      "id": "f_3_title",
+      "label": "Title",
+      "default": "Made in small batches"
+    },
+    {
+      "type": "text",
+      "id": "f_3_text",
+      "label": "Text",
+      "default": "Fresh every month"
+    },
+    {
+      "type": "header",
+      "content": "Item 4"
+    },
+    {
+      "type": "text",
+      "id": "f_4_emoji",
+      "label": "Emoji",
+      "default": "🌱"
+    },
+    {
+      "type": "select",
+      "id": "f_4_icon",
+      "label": "Icon (when no emoji)",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "bolt",
+          "label": "Bolt"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bee",
+          "label": "Bee"
+        },
+        {
+          "value": "citrus",
+          "label": "Citrus"
+        },
+        {
+          "value": "gem",
+          "label": "Mineral"
+        },
+        {
+          "value": "seed",
+          "label": "Seed"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "gift",
+          "label": "Gift"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "refresh",
+          "label": "Returns"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "award",
+          "label": "Award"
+        }
+      ],
+      "default": "leaf"
+    },
+    {
+      "type": "image_picker",
+      "id": "f_4_image",
+      "label": "Image instead"
+    },
+    {
+      "type": "text",
+      "id": "f_4_title",
+      "label": "Title",
+      "default": "Vegan formula"
+    },
+    {
+      "type": "text",
+      "id": "f_4_text",
+      "label": "Text",
+      "default": "No animal ingredients"
+    },
+    {
+      "type": "header",
+      "content": "Item 5"
+    },
+    {
+      "type": "text",
+      "id": "f_5_emoji",
+      "label": "Emoji",
+      "default": "🌍"
+    },
+    {
+      "type": "select",
+      "id": "f_5_icon",
+      "label": "Icon (when no emoji)",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "bolt",
+          "label": "Bolt"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bee",
+          "label": "Bee"
+        },
+        {
+          "value": "citrus",
+          "label": "Citrus"
+        },
+        {
+          "value": "gem",
+          "label": "Mineral"
+        },
+        {
+          "value": "seed",
+          "label": "Seed"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "gift",
+          "label": "Gift"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "refresh",
+          "label": "Returns"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "award",
+          "label": "Award"
+        }
+      ],
+      "default": "globe"
+    },
+    {
+      "type": "image_picker",
+      "id": "f_5_image",
+      "label": "Image instead"
+    },
+    {
+      "type": "text",
+      "id": "f_5_title",
+      "label": "Title",
+      "default": "Carbon-neutral delivery"
+    },
+    {
+      "type": "text",
+      "id": "f_5_text",
+      "label": "Text",
+      "default": "Every order offset"
+    },
+    {
+      "type": "header",
+      "content": "Item 6"
+    },
+    {
+      "type": "text",
+      "id": "f_6_emoji",
+      "label": "Emoji",
+      "default": "🔒"
+    },
+    {
+      "type": "select",
+      "id": "f_6_icon",
+      "label": "Icon (when no emoji)",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "bolt",
+          "label": "Bolt"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bee",
+          "label": "Bee"
+        },
+        {
+          "value": "citrus",
+          "label": "Citrus"
+        },
+        {
+          "value": "gem",
+          "label": "Mineral"
+        },
+        {
+          "value": "seed",
+          "label": "Seed"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "gift",
+          "label": "Gift"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "refresh",
+          "label": "Returns"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "award",
+          "label": "Award"
+        }
+      ],
+      "default": "lock"
+    },
+    {
+      "type": "image_picker",
+      "id": "f_6_image",
+      "label": "Image instead"
+    },
+    {
+      "type": "text",
+      "id": "f_6_title",
+      "label": "Title",
+      "default": "Secure checkout"
+    },
+    {
+      "type": "text",
+      "id": "f_6_text",
+      "label": "Text",
+      "default": "Encrypted payments"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        {
+          "value": "clean",
+          "label": "Clean"
+        },
+        {
+          "value": "soft",
+          "label": "Soft panel"
+        },
+        {
+          "value": "bold",
+          "label": "Bold icons"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
+      ],
+      "default": "clean"
+    },
+    {
+      "type": "select",
+      "id": "color_source",
+      "label": "Colors",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme settings"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "theme"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "visible_if": "{{ block.settings.color_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.color_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "visible_if": "{{ block.settings.color_source == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    }
+  ],
+  "presets": [
+    {
+      "name": "Feature grid"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,57 @@
+{%- doc -%}
+  Materia Themes. One tagged product inside the Instagram shop post viewer and the Shoppable video
+  player: picture, vendor, title, price, size/colour choice and Add to cart (assets/materia-blocks.js
+  <mt-buy> posts to the cart and opens the drawer), plus a link to the product page.
+
+  @param {object} product - The product
+  @param {number} [index] - Number shown on the picture (matches the post's dots)
+  @param {boolean} [show_vendor] - Show the vendor line
+
+  @example
+  {% render 'sc-product', product: block.settings.product_1, index: 1 %}
+{%- enddoc -%}
+{%- liquid
+  assign p = product
+  assign v = p.selected_or_first_available_variant
+  assign t_add = 'products.product.add_to_cart' | t
+  assign t_sold = 'products.product.sold_out' | t
+-%}
+<div class="sc-prod">
+  <a class="sc-prod__media" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+    {%- if p.featured_image != blank -%}
+      {{ p.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', sizes: '96px', alt: '' }}
+    {%- else -%}
+      {%- render 'placeholder-image', type: 'product-1', ratio: '1/1' -%}
+    {%- endif -%}
+    {%- if index -%}<span class="sc-prod__num">{{ index }}</span>{%- endif -%}
+  </a>
+  <div class="sc-prod__info">
+    {%- if show_vendor and p.vendor != blank -%}<p class="sc-prod__vendor">{{ p.vendor | escape }}</p>{%- endif -%}
+    <a class="sc-prod__title" href="{{ p.url }}">{{ p.title | escape }}</a>
+    <p class="sc-prod__price">
+      {%- if v.compare_at_price > v.price -%}
+        <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+        <span class="sc-prod__now" data-buy-price>{{ v.price | money }}</span>
+        <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+        <s class="sc-prod__was">{{ v.compare_at_price | money }}</s>
+      {%- else -%}
+        <span class="sc-prod__now" data-buy-price>{{ v.price | money }}</span>
+      {%- endif -%}
+    </p>
+    <mt-buy class="sc-prod__buy">
+      {%- if p.has_only_default_variant -%}
+        <input type="hidden" data-variant value="{{ v.id }}">
+      {%- else -%}
+        <label class="visually-hidden" for="ScVar-{{ p.id }}-{{ index | default: 0 }}-{{ section.id }}">{{ p.options | join: ' / ' | escape }}</label>
+        <select class="sc-prod__select" id="ScVar-{{ p.id }}-{{ index | default: 0 }}-{{ section.id }}" data-variant>
+          {%- for variant in p.variants -%}
+            <option value="{{ variant.id }}" data-available="{{ variant.available }}" data-price="{{ variant.price | money | escape }}"{% if variant.id == v.id %} selected{% endif %}>{{ variant.title | escape }}{% unless variant.available %} · {{ t_sold | escape }}{% endunless %}</option>
+          {%- endfor -%}
+        </select>
+      {%- endif -%}
+      <button type="button" class="sc-prod__add" data-theme-button="primary" data-sl-button data-buy data-sold-out="{{ t_sold | escape }}" data-label="{{ t_add | escape }}"{% unless v.available %} disabled{% endunless %}><span data-buy-label>{% if v.available %}{{ t_add }}{% else %}{{ t_sold }}{% endif %}</span></button>
+      <p class="sc-prod__msg" data-buy-msg role="alert"></p>
+    </mt-buy>
+    <a class="sc-prod__more" href="{{ p.url }}">{{ 'accessibility.view_details' | t }}</a>
+  </div>
+</div>

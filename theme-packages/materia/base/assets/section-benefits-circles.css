@@ -1,0 +1,44 @@
+/* benefits-circles: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-benefits-circles (the section wrapper class) inside :is(..., #sx-benefits-circles) to keep id-level specificity. */
+:is(#_, .bcir[data-show="desktop"]) { display: none; }
+:is(#_, .bcir) .bcir__inner.fa-inner { max-width: var(--bcir-w-m); }
+:is(#_, .bcir) .bcir__header { display: flex; flex-direction: column; align-items: var(--bcir-flex); text-align: var(--bcir-align); gap: var(--bcir-hs-m); margin: 0 auto var(--bcir-hgap-m); width: 100%; }
+:is(#_, .bcir) .bcir__header:not(:has(> :not([hidden]))) { display: none; }
+:is(#_, .bcir) .bcir__heading { margin: 0; color: var(--bcir-h-color); font-size: var(--bcir-h-m); }
+:is(#_, .bcir) .bcir__heading[data-own-weight] { font-weight: var(--bcir-h-w); }
+:is(#_, .bcir) .bcir__heading[data-own-size] { line-height: var(--bcir-h-lh); letter-spacing: var(--bcir-h-ls); }
+:is(#_, .bcir) .bcir__sub { margin: 0; color: var(--bcir-s-color); font-size: var(--bcir-s-size); line-height: var(--bcir-s-lh); max-width: var(--bcir-s-max); }
+:is(#_, .bcir) .bcir__sub > * { margin: 0; }
+:is(#_, .bcir) .bcir__row { position: relative; display: grid; grid-template-columns: repeat(var(--bcir-cols-m), minmax(0, 1fr)); gap: var(--bcir-row-m) var(--bcir-col-m); align-items: start; justify-items: center; }
+:is(#_, .bcir) .bcir__cell { width: 100%; max-width: var(--bcir-item-max); position: relative; z-index: 1; display: flex; justify-content: center; }
+:is(#_, .bcir) .bcir__item { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; color: inherit; text-decoration: none; }
+:is(#_, .bcir) a.bcir__item:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 6px; border-radius: 4px; }
+:is(#_, .bcir) .bcir__circle { width: var(--bcir-c-m); max-width: 100%; aspect-ratio: 1; border-radius: 999px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bcir-c-bg, var(--bcir-c-bg-s)); border: var(--bcir-bw) solid var(--bcir-c-border, var(--bcir-c-border-s)); color: var(--bcir-c-icon, var(--bcir-c-icon-s)); box-shadow: var(--bcir-shadow); background-clip: padding-box; transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s ease, background .35s ease, color .35s ease, border-color .35s ease; }
+:is(#_, .bcir) .bcir__icon { width: var(--bcir-i-m); height: var(--bcir-i-m); max-width: 80%; max-height: 80%; display: inline-flex; align-items: center; justify-content: center; transition: transform .5s ease; }
+:is(#_, .bcir) .bcir__icon :is(svg, img) { width: 100%; height: 100%; display: block; object-fit: contain; }
+:is(#_, .bcir) .bcir__circle--full .bcir__icon { width: 100%; height: 100%; max-width: 100%; max-height: 100%; }
+:is(#_, .bcir) .bcir__circle--full .bcir__icon img { object-fit: cover; }
+:is(#_, .bcir) .bcir__label { margin: var(--bcir-lgap-m) 0 0; font-size: var(--bcir-l-m); line-height: var(--bcir-l-lh); color: var(--bcir-l-color); max-width: var(--bcir-l-max); }
+:is(#_, .bcir) .bcir__label[data-own-weight] { font-weight: var(--bcir-l-w); }
+:is(#_, .bcir) .bcir__sublabel { margin: var(--bcir-sgap) 0 0; font-size: var(--bcir-sl-size); line-height: 1.45; color: var(--bcir-sl-color); max-width: var(--bcir-l-max); }
+:is(#_, .bcir[data-hover="lift"]) .bcir__item:hover .bcir__circle { transform: translateY(-4px); box-shadow: 0 12px 24px -10px rgba(15, 23, 42, .25); }
+:is(#_, .bcir[data-hover="scale"]) .bcir__item:hover .bcir__circle { transform: scale(1.06); }
+:is(#_, .bcir[data-hover="fill"]) .bcir__item:hover .bcir__circle { background: var(--bcir-c-icon, var(--bcir-c-icon-s)); color: var(--bcir-c-bg, var(--bcir-c-bg-s)); border-color: var(--bcir-c-icon, var(--bcir-c-icon-s)); }
+:is(#_, .bcir[data-hover="spin"]) .bcir__item:hover .bcir__icon { transform: rotate(360deg); }
+@media (min-width: 768px) {
+    :is(#_, .bcir[data-show="desktop"]) { display: block; }
+    :is(#_, .bcir[data-show="mobile"]) { display: none; }
+    :is(#_, .bcir) .bcir__inner.fa-inner { max-width: var(--bcir-w-t); }
+    :is(#_, .bcir) .bcir__header { gap: var(--bcir-hs-d); margin-bottom: var(--bcir-hgap-d); }
+    :is(#_, .bcir) .bcir__heading { font-size: var(--bcir-h-d); }
+    :is(#_, .bcir) .bcir__row { grid-template-columns: repeat(var(--bcir-cols-d), minmax(0, 1fr)); gap: var(--bcir-row-d) var(--bcir-col-d); }
+    :is(#_, .bcir) .bcir__circle { width: var(--bcir-c-d); }
+    :is(#_, .bcir) .bcir__icon { width: var(--bcir-i-d); height: var(--bcir-i-d); }
+    :is(#_, .bcir) .bcir__label { margin-top: var(--bcir-lgap-d); font-size: var(--bcir-l-d); }
+    :is(#_, .bcir[data-connector="true"]) .bcir__row::before { content: ''; position: absolute; top: calc(var(--bcir-c-d) / 2); left: 8%; right: 8%; height: 0; border-top: 2px dashed var(--bcir-connector); z-index: 0; pointer-events: none; }
+  }
+@media (min-width: 1024px) { :is(#_, .bcir) .bcir__inner.fa-inner { max-width: var(--bcir-w-d); } }
+@media (prefers-reduced-motion: reduce) {
+    :is(#_, .bcir) :is(.bcir__circle, .bcir__icon) { transition: none !important; }
+    :is(#_, .bcir) .bcir__item:hover :is(.bcir__circle, .bcir__icon) { transform: none !important; }
+  }

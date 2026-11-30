@@ -134,6 +134,12 @@ class CartUtils {
 
     // Update cart sections
     if (parsedState.item_count == 0) {
+      // Same as the server-rendered empty cart: the page heading steps aside
+      // and the "Your cart is empty" title becomes the page's only h1.
+      document.querySelectorAll(".template-cart .sec__page-heading").forEach((heading) => {
+        heading.classList.remove("flex");
+        heading.classList.add("hidden");
+      });
       sectionsToRender.forEach((section) => {
         const elementToReplace = document.querySelector("#main-cart-items");
         if (elementToReplace) {
@@ -406,7 +412,7 @@ class CartItems extends HTMLElement {
         const parsedState = JSON.parse(state);
         
         // Fetch updated cart data
-        return fetch("/cart.json")
+        return fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+"cart.json")
           .then((res) => res.json())
           .then((cart) => {
             // Update cart count and related elements
@@ -463,7 +469,7 @@ class CartItems extends HTMLElement {
         const parsedState = JSON.parse(state);
         
         // Fetch updated cart data
-        return fetch("/cart.json")
+        return fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+"cart.json")
           .then((res) => res.json())
           .then((cart) => {
             // Update cart count and related elements
@@ -606,7 +612,7 @@ class CartEstimate extends HTMLElement {
         const row = document.createElement('p'), name = document.createElement('span'), price = document.createElement('span');
         row.className = 'cart-shipping-rate';
         name.textContent = String(rate.name || '');
-        // The platform gives the rate in units ("8.00"); formatMoney takes cents.
+        // Shopify gives the rate in units ("8.00"); formatMoney takes cents.
         price.innerHTML = Shopify.formatMoney(Math.round(Number(rate.price) * 100), window.cartStrings?.money_format);
         row.append(name,price); message.appendChild(row);
         const days = Array.isArray(rate.delivery_days) ? rate.delivery_days : [];
@@ -856,7 +862,7 @@ class CartDiscount extends HTMLElement {
           String(discount.code || "").toLowerCase() === wanted
       );
       if (!applied || applied.applicable === false) {
-        // Kept by the platform for checkout (free shipping code, minimum not met
+        // Kept by Shopify for checkout (free shipping code, minimum not met
         // yet): show it on the cart, removable, with the reason.
         discountCode.value = "";
         this.#updateCartUI(data);
@@ -1014,3 +1020,83 @@ class CartDiscount extends HTMLElement {
 if (!customElements.get("cart-discount")) {
   customElements.define("cart-discount", CartDiscount);
 }
+
+/* == checkout agreement helper (drawer and cart page) ==
+   A checkout button waiting for the agreement is disabled, and a disabled button says nothing when it is
+   pressed. A press on it now shows the hint under the checkbox and points at the box. Express checkout
+   buttons ([data-terms-gated]) stay visible but are switched off until the box is ticked. */
+(() => {
+  if (window.__mtTermsHint) return;
+  window.__mtTermsHint = true;
+  const boxFor = key => document.getElementById(key === 'drawer' ? 'cart-terms-agree-drawer' : 'cart-terms-agree');
+  const sync = () => {
+    document.querySelectorAll('[data-terms-gated]').forEach(group => {
+      const agreed = !!boxFor(group.dataset.termsGated)?.checked;
+      group.toggleAttribute('inert', !agreed);
+      group.setAttribute('aria-disabled', agreed ? 'false' : 'true');
+    });
+    ['drawer', 'page'].forEach(key => {
+      const box = boxFor(key); if (!box) return;
+      // The tick is remembered while the cart is redrawn (a quantity change swaps the whole drawer body).
+      if (box.dataset.termsSeen !== '1') { box.dataset.termsSeen = '1'; if (window['__mtTermsAgreed_' + key] && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', {bubbles: true})); } }
+      if (box.checked) { const terms = box.closest('cart-terms, .cart-terms'); terms?.classList.remove('is-missing'); const hint = terms?.querySelector('.cart-terms__hint'); if (hint) hint.hidden = true; }
+    });
+  };
+  const remind = key => {
+    const box = boxFor(key); if (!box || box.checked) return;
+    const terms = box.closest('cart-terms, .cart-terms'); if (!terms) return;
+    const hint = terms.querySelector('.cart-terms__hint'); if (hint) hint.hidden = false;
+    terms.classList.remove('is-missing'); void terms.offsetWidth; terms.classList.add('is-missing');
+    terms.scrollIntoView({block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    box.focus({preventScroll: true});
+  };
+  document.addEventListener('change', event => {
+    const box = event.target; if (!box?.matches?.('#cart-terms-agree-drawer, #cart-terms-agree')) return;
+    window['__mtTermsAgreed_' + (box.id === 'cart-terms-agree' ? 'page' : 'drawer')] = box.checked;
+    sync();
+  });
+  // Disabled controls swallow the click, so the press is matched by position instead.
+  document.addEventListener('pointerup', event => {
+    for (const control of document.querySelectorAll('[data-requires-terms][disabled], [data-requires-terms][aria-disabled="true"], [data-terms-gated][inert]')) {
+      const r = control.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      if (event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom) { remind(control.dataset.requiresTerms || control.dataset.termsGated); return; }
+    }
+  }, true);
+  ['DOMContentLoaded', 'cart:refresh', 'cart:updated', 'materia:cart-drawer-updated', 'shopify:section:load'].forEach(name => document.addEventListener(name, sync));
+  if ('MutationObserver' in window) {
+    let frame = 0;
+    new MutationObserver(records => {
+      if (frame) return;
+      if (!records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-terms-gated], .cart-terms, cart-terms, #minicart-form') || n.querySelector?.('[data-terms-gated], .cart-terms__input'))))) return;
+      frame = requestAnimationFrame(() => { frame = 0; sync(); });
+    }).observe(document.documentElement, {childList: true, subtree: true});
+  }
+  sync();
+})();
+
+/* == cart page: summary taller than the screen ==
+   The summary column is pinned 30px from the top while the items scroll. When it is taller than the window
+   (note + shipping estimate + coupon open), pinning its top hid the checkout button below the fold until the
+   whole item list had been scrolled. It is now pinned so that its bottom edge stays in view instead. */
+(() => {
+  if (window.__mtCartSummaryFit) return;
+  window.__mtCartSummaryFit = true;
+  const columns = () => document.querySelectorAll('.main-cart > .cart-right > .sticky-1025');
+  let frame = 0;
+  const fit = () => {
+    frame = 0;
+    columns().forEach(column => {
+      const height = column.offsetHeight, view = window.innerHeight;
+      if (height + 60 > view) column.style.setProperty('top', Math.min(30, view - height - 30) + 'px', 'important');
+      else column.style.removeProperty('top');
+    });
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(fit); };
+  const watch = () => {
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(queue); columns().forEach(column => { if (!column.__mtFit) { column.__mtFit = true; ro.observe(column); } }); }
+    queue();
+  };
+  window.addEventListener('resize', queue, {passive: true});
+  ['DOMContentLoaded', 'cart:updated', 'cart:refresh', 'shopify:section:load'].forEach(name => document.addEventListener(name, watch));
+  watch();
+})();

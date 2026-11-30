@@ -117,6 +117,10 @@
     box.addEventListener('click', e => { const b = e.target.closest('[data-an-prev],[data-an-next]'); if (!b) return; show(index() + (b.hasAttribute('data-an-next') ? 1 : -1)); restart(); }, sig);
     box.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); show(index() + (e.key === 'ArrowRight' ? 1 : -1)); restart(); }, sig);
     for (const [n, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) box.addEventListener(n, () => { hold = v; }, sig);
+    /* swipe left / right on touch screens */
+    let sx = null, sy = 0;
+    box.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, {passive: true, signal: ac.signal});
+    box.addEventListener('touchend', e => { if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.3 || list().length < 2) return; show(index() + (dx < 0 ? 1 : -1)); restart(); }, {passive: true, signal: ac.signal});
     /* the editor shows the selected block's message */
     document.addEventListener('shopify:block:select', e => { const x = e.target && e.target.closest && e.target.closest('.ab2__slide'); if (x && box.contains(x)) { st.editorHold = true; st.slide = x; paint(x); } }, sig);
     document.addEventListener('shopify:block:deselect', () => { st.editorHold = false; }, sig);

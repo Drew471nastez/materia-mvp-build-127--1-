@@ -1,0 +1,11 @@
+/* page-wishlist: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-page-wishlist (the section wrapper class) inside :is(..., #sx-page-wishlist) to keep id-level specificity. */
+:is(.sx-page-wishlist, #sx-page-wishlist):has([data-ap-reset]) { padding-top: 0 !important; padding-bottom: 0 !important; }
+:is(.sx-page-wishlist, #sx-page-wishlist):has([data-ap-reset]) > :is(.section, section, div) { margin-top: 0 !important; margin-bottom: 0 !important; }
+:is(.sx-page-wishlist, #sx-page-wishlist) {
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-page-wishlist, #sx-page-wishlist)) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--heading-weight, inherit);
+  }
+:is(.sx-page-wishlist, #sx-page-wishlist) { isolation: isolate; position: relative; }

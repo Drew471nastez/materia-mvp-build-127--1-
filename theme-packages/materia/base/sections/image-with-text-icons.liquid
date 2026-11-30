@@ -4,19 +4,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -85,38 +78,28 @@
   endcase
 -%}
 <style data-tg-margins>{% render 'media-tg-base', st: st, sid: sid, bp: 900, part: 'margins' %}</style>
+{{ 'section-image-with-text-icons.css' | asset_url | stylesheet_tag }}
 <style>
 {% render 'media-tg-base', st: st, sid: sid, bp: 900 %}
-#shopify-section-{{ sid }} .iwi__grid { display: flex; flex-direction: column; align-items: center; gap: var(--iwi-gap-m); }
-#shopify-section-{{ sid }} .iwi__media, #shopify-section-{{ sid }} .iwi__text { width: 100%; min-width: 0; }
-#shopify-section-{{ sid }} .iwi__media { overflow: hidden; border-radius: var(--iwi-r); aspect-ratio: var(--iwi-ar); background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); }
-#shopify-section-{{ sid }} .iwi__media img { width: 100%; height: 100%; display: block; object-fit: var(--iwi-fit); }
-#shopify-section-{{ sid }} .iwi__text { display: flex; flex-direction: column; gap: var(--iwi-cgap); align-items: var(--iwi-ai-m); text-align: var(--iwi-ta-m); }
-#shopify-section-{{ sid }} .iwi__text > * { margin: 0; max-width: 100%; }
-#shopify-section-{{ sid }} .iwi__eyebrow { font-size: var(--tg-size, 12px); font-weight: var(--subheading-weight, 700); letter-spacing: 2px; text-transform: uppercase; line-height: 1.2; color: var(--tg-c, inherit); }
-#shopify-section-{{ sid }} .iwi .iwi__heading { font-size: var(--tg-size-m); line-height: var(--heading-line-height, 1.1); color: var(--tg-c, var(--color-heading)); }
-#shopify-section-{{ sid }} .iwi__subheading { font-size: var(--tg-size-m); line-height: 1.6; max-width: 560px; color: var(--tg-c, inherit); }
-#shopify-section-{{ sid }} .iwi__subheading p { margin: 0 0 .5em; }
-#shopify-section-{{ sid }} .iwi__subheading > :last-child { margin-bottom: 0; }
-#shopify-section-{{ sid }} .iwi__btn { width: var(--tg-btn-w, auto); }
-#shopify-section-{{ sid }} .iwi__features { display: grid; width: 100%; grid-template-columns: repeat(var(--iwi-fc-m), minmax(0, 1fr)); gap: var(--iwi-fg-m); margin-top: var(--iwi-fmt); }
-#shopify-section-{{ sid }} .iwi__feature { display: flex; flex-direction: column; align-items: var(--iwi-ai-m); text-align: var(--iwi-ta-m); gap: 8px; min-width: 0; }
-#shopify-section-{{ sid }} .iwi__icon {
-  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
-  width: var(--iwi-icon); height: var(--iwi-icon); border-radius: var(--iwi-icon-r);
-  background: var(--iwi-icon-bg, var(--color-heading)); color: var(--iwi-icon-fg, var(--color-background));
-}
-#shopify-section-{{ sid }} .iwi__icon svg { width: var(--iwi-glyph); height: var(--iwi-glyph); display: block; }
-#shopify-section-{{ sid }} .iwi__icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
-#shopify-section-{{ sid }} .iwi__feature-label { font-size: var(--iwi-lsize); font-weight: var(--iwi-lw); line-height: 1.3; color: var(--iwi-label, inherit); overflow-wrap: anywhere; }
-@media (min-width: 900px) {
-  #shopify-section-{{ sid }} .iwi__grid { flex-direction: var(--iwi-dir); gap: var(--iwi-gap-d); }
-  #shopify-section-{{ sid }} .iwi__text { flex: 0 0 var(--iwi-tw); width: auto; align-items: var(--iwi-ai-d); text-align: var(--iwi-ta-d); }
-  #shopify-section-{{ sid }} .iwi__media { flex: 1 1 0; width: auto; }
-  #shopify-section-{{ sid }} .iwi .iwi__heading, #shopify-section-{{ sid }} .iwi__subheading { font-size: var(--tg-size-d); }
-  #shopify-section-{{ sid }} .iwi__features { grid-template-columns: repeat(var(--iwi-fc-d), minmax(0, 1fr)); gap: var(--iwi-fg-d); }
-  #shopify-section-{{ sid }} .iwi__feature { align-items: var(--iwi-ai-d); text-align: var(--iwi-ta-d); }
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </style>
 {%- capture features -%}
   <div class="iwi__features"{% if row_block %} {{ row_block.shopify_attributes }}{% endif %}>
@@ -189,52 +172,13 @@
     {%- assign icon_names = 'truck,package,plane,globe,return,refresh,clock,calendar,shield,shield_check,lock,credit_card,badge_check,check,check_circle,star,award,heart,gift,leaf,recycle,sparkles,lightning,fire,percent,tag,chat,headset' | split: ',' -%}
     {%- for name in icon_names -%}<template data-tg-icon="{{ name }}">{%- render 'hp-icon', icon: name -%}</template>{%- endfor -%}
   {%- endif -%}
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Image With Icons",
+  "name": "t:mt_sections.image-with-text-icons.name",
   "tag": "section",
-  "class": "section sec__image-with-icons s-tt",
+  "class": "section sec__image-with-icons s-tt sx-image-with-text-icons",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -426,6 +370,46 @@
           "label": "Semibold (600)"
         }
       ]
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -662,6 +646,46 @@
       "step": 4,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -798,7 +822,6 @@
               "label": "H3"
             }
           ],
-          "info": "Kept for saved content. The heading renders as h2.",
           "visible_if": "{{ false }}"
         },
         {
@@ -1267,9 +1290,10 @@
     }
   ],
   "presets": [
+    {"name": "★ Image with Text – Icons", "category": "01 · Popular picks", "blocks": [{"type": "image"}, {"type": "heading", "settings": {"text": "Why shop with us"}}, {"type": "subheading", "settings": {"text": "<p>Name the reasons customers pick your store, one short label under each icon.</p>"}}, {"type": "features_row"}, {"type": "feature", "settings": {"label": "Secure checkout", "icon_library": "shield_check"}}, {"type": "feature", "settings": {"label": "Tracked shipping", "icon_library": "truck"}}, {"type": "feature", "settings": {"label": "Responsibly made", "icon_library": "leaf"}}, {"type": "feature", "settings": {"label": "Made to last", "icon_library": "sparkles"}}]},
     {
-      "name": "Image with Text – Icons",
-      "category": "04 · Image & text",
+      "name": "t:mt_sections.image-with-text-icons.presets.p1",
+      "category": "07 · Image & text",
       "blocks": [
         {
           "type": "image"

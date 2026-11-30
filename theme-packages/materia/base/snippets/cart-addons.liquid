@@ -143,7 +143,7 @@
       <label class="visually-hidden" for="cart-drawer-note">{{ 'general.cart.note.placeholder' | t }}</label>
       <textarea
         id="cart-drawer-note"
-        class="w-full bg-white mb-20 cart-note form-control"
+        class="w-full mb-20 cart-note form-control"
         placeholder="{{ 'general.cart.note.placeholder' | t }}"
       >{{ cart.note }}</textarea>
     </div>
@@ -180,7 +180,6 @@
           href="{{ gift_wrap_pr.url }}"
           data-variant-id="{{ gift_wrap_pr.selected_or_first_available_variant.id }}"
           class="block add-giftwrap w-full btn-primary mb-10 no-underline relative"
-          arial-label="{{ 'general.cart.gift.button_text' | t }}"
         >
           <span class="hidden-on-load">{{ 'general.cart.gift.button_text' | t }}</span>
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" class="spin opacity-0 icon-load">
@@ -228,6 +227,7 @@
             id="address_province"
             class="form-control"
             name="address[province]"
+            data-search-label="{{ 'general.search.search' | t | escape }}" data-empty-label="{{ 'general.search.no_matches' | t | escape }}"
             data-default="{{ form.province }}"
           ></select>
         </div>
@@ -306,8 +306,8 @@
             endif
           -%}
           <p class="shipping-estimate__line shipping-estimate__rate">
-            <span>{{ theme_st.cd_eta_label | default: 'Estimated shipping' }}</span>
-            <strong>{% if sf_eta_free %}{{ theme_st.cd_eta_free_label | default: 'FREE' }}{% else %}{{ sf_eta_cents | money }}{% endif %}</strong>
+            <span>{% assign _mt_t1 = 'accessibility.estimated_shipping' | t %}{{ theme_st.cd_eta_label | default: _mt_t1 }}</span>
+            <strong>{% if sf_eta_free %}{% assign _mt_t2 = 'general.cart.shipping.free' | t %}{{ theme_st.cd_eta_free_label | default: _mt_t2 }}{% else %}{{ sf_eta_cents | money }}{% endif %}</strong>
             {%- if theme_st.cd_eta_eta_text != blank -%}<span class="shipping-estimate__window">{{ theme_st.cd_eta_eta_text }}</span>{%- endif -%}
           </p>
         {%- endif -%}
@@ -328,7 +328,7 @@
       {%- render 'cart-tool-icon', name: 'coupon' -%}
       <span class="heading-style">{{ 'general.cart.coupon.enter_discount_code' | t }}</span>
     </div>
-    <form novalidate action="{{ routes.cart_url }}" method="get">
+    <form novalidate>
       <input
         placeholder="{{ 'general.cart.coupon.enter_discount_code' | t }}"
         type="text"
@@ -338,7 +338,7 @@
         autocapitalize="characters"
         enterkeyhint="done"
         aria-label="{{ 'general.cart.coupon.enter_discount_code' | t | escape }}"
-        class="bls__discount_code discount_code w-full bg-white {% if discount_codes.size == 0 %}mb-20{% endif %} cart-coupon"
+        class="bls__discount_code discount_code w-full {% if discount_codes.size == 0 %}mb-20{% endif %} cart-coupon"
       >
       <ul class="cart-discount__codes list-unstyled flex gap-10 {% if discount_codes.size > 0 %}mt-10 mb-10{% endif %} fs-14 heading-color">
         {% for discount_code in discount_codes %}

@@ -1,0 +1,373 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'story_videos', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Story videos",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "See it in action"
+    },
+    {
+      "type": "select",
+      "id": "ring",
+      "label": "Ring",
+      "options": [
+        {
+          "value": "gradient",
+          "label": "Gradient"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        },
+        {
+          "value": "mono",
+          "label": "Mono"
+        },
+        {
+          "value": "dashed",
+          "label": "Dashed"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "gradient"
+    },
+    {
+      "type": "range",
+      "id": "size",
+      "label": "Circle size",
+      "min": 52,
+      "max": 110,
+      "step": 2,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "checkbox",
+      "id": "show_labels",
+      "label": "Show labels",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_next",
+      "label": "Play next story automatically",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "backdrop",
+      "label": "Behind the viewer",
+      "options": [
+        {
+          "value": "none",
+          "label": "Page stays as is"
+        },
+        {
+          "value": "blur",
+          "label": "Soft blur"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "text",
+      "id": "shop_text",
+      "label": "Story button text",
+      "default": "Shop now"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Story 1"
+    },
+    {
+      "type": "text",
+      "id": "story_1_label",
+      "label": "Label",
+      "default": "Unboxing"
+    },
+    {
+      "type": "video",
+      "id": "story_1_video",
+      "label": "Video"
+    },
+    {
+      "type": "text",
+      "id": "story_1_url",
+      "label": "Or video file URL (.mp4)"
+    },
+    {
+      "type": "image_picker",
+      "id": "story_1_cover",
+      "label": "Cover image"
+    },
+    {
+      "type": "url",
+      "id": "story_1_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Story 2"
+    },
+    {
+      "type": "text",
+      "id": "story_2_label",
+      "label": "Label",
+      "default": "How I use it"
+    },
+    {
+      "type": "video",
+      "id": "story_2_video",
+      "label": "Video"
+    },
+    {
+      "type": "text",
+      "id": "story_2_url",
+      "label": "Or video file URL (.mp4)"
+    },
+    {
+      "type": "image_picker",
+      "id": "story_2_cover",
+      "label": "Cover image"
+    },
+    {
+      "type": "url",
+      "id": "story_2_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Story 3"
+    },
+    {
+      "type": "text",
+      "id": "story_3_label",
+      "label": "Label",
+      "default": "Morning routine"
+    },
+    {
+      "type": "video",
+      "id": "story_3_video",
+      "label": "Video"
+    },
+    {
+      "type": "text",
+      "id": "story_3_url",
+      "label": "Or video file URL (.mp4)"
+    },
+    {
+      "type": "image_picker",
+      "id": "story_3_cover",
+      "label": "Cover image"
+    },
+    {
+      "type": "url",
+      "id": "story_3_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Story 4"
+    },
+    {
+      "type": "text",
+      "id": "story_4_label",
+      "label": "Label",
+      "default": "Results"
+    },
+    {
+      "type": "video",
+      "id": "story_4_video",
+      "label": "Video"
+    },
+    {
+      "type": "text",
+      "id": "story_4_url",
+      "label": "Or video file URL (.mp4)"
+    },
+    {
+      "type": "image_picker",
+      "id": "story_4_cover",
+      "label": "Cover image"
+    },
+    {
+      "type": "url",
+      "id": "story_4_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Story 5"
+    },
+    {
+      "type": "text",
+      "id": "story_5_label",
+      "label": "Label"
+    },
+    {
+      "type": "video",
+      "id": "story_5_video",
+      "label": "Video"
+    },
+    {
+      "type": "text",
+      "id": "story_5_url",
+      "label": "Or video file URL (.mp4)"
+    },
+    {
+      "type": "image_picker",
+      "id": "story_5_cover",
+      "label": "Cover image"
+    },
+    {
+      "type": "url",
+      "id": "story_5_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Story 6"
+    },
+    {
+      "type": "text",
+      "id": "story_6_label",
+      "label": "Label"
+    },
+    {
+      "type": "video",
+      "id": "story_6_video",
+      "label": "Video"
+    },
+    {
+      "type": "text",
+      "id": "story_6_url",
+      "label": "Or video file URL (.mp4)"
+    },
+    {
+      "type": "image_picker",
+      "id": "story_6_cover",
+      "label": "Cover image"
+    },
+    {
+      "type": "url",
+      "id": "story_6_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "color_source",
+      "label": "Colors",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme settings"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "theme"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "visible_if": "{{ block.settings.color_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.color_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "visible_if": "{{ block.settings.color_source == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    }
+  ],
+  "presets": [
+    {
+      "name": "Story videos"
+    }
+  ]
+}
+{% endschema %}

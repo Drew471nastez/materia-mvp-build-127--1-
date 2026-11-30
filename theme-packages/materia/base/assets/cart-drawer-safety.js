@@ -38,7 +38,7 @@
     );
   }
   function fallbackDelete(lineKey) {
-    return fetch("/cart/change.js", {
+    return fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+"cart/change.js", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

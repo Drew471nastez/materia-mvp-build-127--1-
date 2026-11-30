@@ -1,0 +1,138 @@
+/* Materia Themes. Product block "Ask a question" (snippets/pib-ask-question.liquid). */
+.paq { display: flex; margin: var(--paq-mt, 8px) 0 var(--paq-mb, 8px); }
+.paq--center { justify-content: center; }
+.paq--right { justify-content: flex-end; }
+.paq__trigger {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 15px; line-height: 1.4; color: var(--paq-trigger, var(--color-heading, currentColor)); cursor: pointer;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+}
+.paq__icon { flex: 0 0 auto; }
+.paq--link .paq__label { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.paq--link .paq__trigger:hover .paq__label { text-decoration-thickness: 2px; }
+.paq--outline .paq__trigger, .paq--pill .paq__trigger {
+  min-height: 44px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--paq-trigger, var(--color-heading, #111)) 30%, transparent);
+  border-radius: var(--btn-radius, var(--rounded-corner, 6px));
+}
+.paq--pill .paq__trigger { border-radius: 999px; background: color-mix(in srgb, var(--paq-trigger, var(--color-heading, #111)) 6%, transparent); border-color: transparent; }
+.paq--outline .paq__trigger:hover { border-color: var(--paq-trigger, var(--color-heading, #111)); }
+.paq--pill .paq__trigger:hover { background: color-mix(in srgb, var(--paq-trigger, var(--color-heading, #111)) 12%, transparent); }
+
+/* Modal */
+html.paq-lock, html.paq-lock body { overflow: hidden !important; }
+html.paq-lock body { padding-right: var(--paq-gap, 0px); }
+.paq__dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px;
+  border: 0; background: transparent; display: none; place-items: center; overflow: auto;
+}
+.paq__dialog[open] { display: grid; }
+.paq__dialog::backdrop { background: rgb(0 0 0 / .45); opacity: 0; transition: opacity .25s ease; }
+.paq__dialog.is-in::backdrop { opacity: 1; }
+.paq__panel {
+  position: relative; box-sizing: border-box; width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain;
+  padding: 32px 28px 28px; border-radius: var(--card-radius, 12px);
+  background: var(--paq-bg, var(--color-background, #fff)); color: var(--paq-text, var(--color-text, #222));
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / .35);
+  opacity: 0; transform: translateY(14px) scale(.985);
+  transition: opacity .25s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+.paq__dialog.is-in .paq__panel { opacity: 1; transform: none; }
+.paq__dialog.is-out .paq__panel { opacity: 0; transform: translateY(8px) scale(.99); transition-duration: .2s; }
+.paq__handle { display: none; }
+.paq__close {
+  position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px;
+  border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: background-color .2s ease;
+}
+.paq__close:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.paq__title { margin: 0 44px 8px 0; color: var(--paq-text, var(--color-heading, inherit)); }
+.paq__intro { margin: 0 0 16px; font-size: 14px; opacity: .85; }
+.paq__intro p { margin: 0; }
+.paq__product { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 10px; border-radius: calc(var(--card-radius, 12px) * .6); background: color-mix(in srgb, currentColor 5%, transparent); }
+.paq__thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; flex: 0 0 auto; }
+.paq__product-text { display: grid; gap: 2px; min-width: 0; }
+.paq__product-title { font-weight: 600; font-size: 14px; color: var(--paq-text, var(--color-heading, inherit)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paq__product-variant { font-size: 13px; opacity: .75; }
+.paq__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.paq__fields[hidden] { display: none; }
+.paq__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+@media (min-width: 750px) { .paq__row--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.paq__field { display: grid; gap: 6px; min-width: 0; }
+.paq__field :is(input, textarea) { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.paq__field label { font-size: 13px; font-weight: 500; }
+.paq__field textarea { min-height: 120px; resize: vertical; }
+.paq__consent { margin: 0; font-size: 12px; opacity: .75; }
+.paq__submit { width: 100%; min-height: 48px; }
+/* Custom send-button colours go through the theme button's own variables (its rules win in their layer). */
+.paq--btn-bg .paq__submit { --btn-primary-bg-color: var(--paq-btn-bg); --btn-primary-border-color: var(--paq-btn-bg); --btn-primary-hover-bg-color: var(--paq-btn-bg); --btn-primary-hover-border-color: var(--paq-btn-bg); }
+.paq--btn-text .paq__submit { --btn-primary-color: var(--paq-btn-text); --btn-primary-hover-color: var(--paq-btn-text); }
+.paq__done { display: grid; justify-items: center; gap: 10px; padding: 18px 0 6px; text-align: center; color: var(--notify-success-color, #14854e); }
+.paq__done p { margin: 0; color: var(--paq-text, var(--color-text, inherit)); font-size: 15px; }
+.paq__errors { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--notify-error-color, #c0392b) 10%, transparent); color: var(--notify-error-color, #c0392b); font-size: 14px; }
+.paq__errors ul { margin: 0; padding-left: 18px; }
+
+/* Phones: bottom sheet or full screen */
+@media (max-width: 749px) {
+  .paq__dialog.is-sheet, .paq__dialog.is-full { overflow: hidden; }
+  .paq__dialog.is-sheet { padding: 0; place-items: end stretch; }
+  .paq__dialog.is-sheet .paq__panel {
+    width: 100%; max-height: 92dvh; border-radius: 18px 18px 0 0; padding: 26px 20px calc(20px + env(safe-area-inset-bottom));
+    transform: translateY(100%); opacity: 1;
+  }
+  .paq__dialog.is-sheet.is-in .paq__panel { transform: none; }
+  .paq__dialog.is-sheet.is-out .paq__panel { transform: translateY(100%); opacity: 1; }
+  .paq__dialog.is-sheet .paq__handle { display: block; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: color-mix(in srgb, currentColor 25%, transparent); touch-action: none; cursor: grab; }
+  .paq__dialog.is-sheet .paq__handle::after { content: ''; position: absolute; inset: -14px -30px; }
+  .paq__dialog.is-full { padding: 0; place-items: stretch; }
+  .paq__dialog.is-full .paq__panel { width: 100%; max-height: none; min-height: 100dvh; border-radius: 0; padding: 56px 20px calc(24px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paq__panel, .paq__dialog::backdrop, .paq__trigger { transition: none !important; }
+}
+
+/* Phones: the whole form fits the screen, no scrollbars. Fields pair up, the message box shrinks with the
+   screen height, and the intro/product strip get lighter on short screens. The panel can still scroll
+   (scrollbar hidden) when the keyboard is open. */
+.paq__panel, .paq__panel * { min-width: 0; }
+.paq__panel { overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+.paq__panel::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.paq__title, .paq__intro, .paq__consent, .paq__done p { overflow-wrap: anywhere; }
+@media (max-width: 749px) {
+  .paq__dialog { padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .paq__panel { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 28px 18px 20px; }
+  .paq__title { font-size: min(calc(var(--heading-font-scale, 1) * var(--size, 2.4rem)), 6.4vw); margin-bottom: 6px; }
+  .paq__field { align-content: start; }
+  .paq__intro { font-size: 13px; line-height: 1.45; margin-bottom: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .paq__product { gap: 10px; margin-bottom: 14px; padding: 8px; }
+  .paq__thumb { width: 40px; height: 40px; }
+  .paq__fields, .paq__row { gap: 10px; }
+  .paq__row--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .paq__row--two > .paq__field:nth-child(3) { grid-column: 1 / -1; }
+  .paq__field { gap: 4px; }
+  .paq__field label { font-size: 12px; }
+  .paq__panel { --input-padding: 10px 12px; --input-height: 44px; }
+  .paq__panel .paq__field textarea { --input-padding: 10px 12px; }
+  .paq__field textarea { min-height: 92px; height: clamp(92px, 15vh, 130px); height: clamp(92px, 15dvh, 130px); line-height: 1.35; resize: none; scrollbar-width: none; }
+  .paq__field textarea::-webkit-scrollbar { display: none; }
+  .paq__submit { min-height: 46px; }
+  .paq__dialog.is-sheet { padding: 0; }
+  .paq__dialog.is-sheet .paq__panel { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding: 24px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .paq__dialog.is-full .paq__panel { padding: 52px 18px calc(20px + env(safe-area-inset-bottom)); }
+  .paq__dialog.is-full .paq__field textarea { height: clamp(92px, 22vh, 180px); height: clamp(92px, 22dvh, 180px); }
+}
+@media (max-width: 749px) and (max-height: 700px) {
+  .paq__panel { padding-top: 24px; padding-bottom: 16px; }
+  .paq__intro { -webkit-line-clamp: 2; margin-bottom: 10px; }
+  .paq__product { margin-bottom: 12px; padding: 6px 8px; }
+  .paq__thumb { width: 34px; height: 34px; }
+  .paq__submit { min-height: 44px; }
+  .paq__dialog.is-full .paq__panel { padding-top: 48px; }
+  .paq__dialog.is-full .paq__field textarea { height: clamp(92px, 15dvh, 120px); }
+}
+@media (max-width: 749px) and (max-height: 620px) {
+  .paq__intro { display: none; }
+  .paq__thumb { display: none; }
+  .paq__product-text { display: flex; gap: 8px; align-items: baseline; }
+  .paq__product-title { flex: 0 1 auto; }
+  .paq__product-variant { flex: 0 0 auto; }
+  .paq__field textarea, .paq__dialog.is-full .paq__field textarea { height: 92px; }
+}

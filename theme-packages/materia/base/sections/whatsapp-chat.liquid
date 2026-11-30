@@ -1,0 +1,507 @@
+{%- comment -%}
+  Materia Themes. WhatsApp chat button: a small floating button (optionally with a "Need help?" label
+  and an unread dot) that opens a chat on WhatsApp with a ready-made message, or first shows a small
+  greeting card. It moves up over the phone bottom bar, the sticky Add to cart, an open cookie banner
+  and a Back to top button on the same side (assets/whatsapp-chat.js).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign page_key = 'other'
+  case template.name
+    when 'index'
+      assign page_key = 'home'
+    when 'product'
+      assign page_key = 'product'
+    when 'collection', 'list-collections', 'search'
+      assign page_key = 'collection'
+    when 'cart'
+      assign page_key = 'cart'
+  endcase
+  assign show_here = true
+  case page_key
+    when 'home'
+      assign show_here = s.page_home
+    when 'product'
+      assign show_here = s.page_product
+    when 'collection'
+      assign show_here = s.page_collection
+    when 'cart'
+      assign show_here = s.page_cart
+    else
+      assign show_here = s.page_other
+  endcase
+
+  # The number as wa.me wants it: digits only, country code first, no + or leading 00.
+  assign phone = s.phone | strip | remove: '+' | remove: ' ' | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | remove: '.' | remove: '/'
+  assign phone_head = phone | slice: 0, 2
+  if phone_head == '00'
+    assign phone = phone | slice: 2, 20
+  endif
+  assign phone_rest = phone | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+  assign phone_ok = true
+  if phone == blank or phone_rest != blank or phone.size < 8 or phone.size > 15
+    assign phone_ok = false
+  endif
+  assign msg = s.message | replace: '{page_title}', page_title | replace: '{page_url}', canonical_url
+  assign msg_enc = msg | strip | url_encode | replace: '+', '%20'
+  assign wa_href = 'https://wa.me/' | append: phone
+  if msg != blank
+    assign wa_href = wa_href | append: '?text=' | append: msg_enc
+  endif
+  if phone_ok == false
+    assign wa_href = 'https://wa.me/'
+    if msg != blank
+      assign wa_href = wa_href | append: '?text=' | append: msg_enc
+    endif
+  endif
+  # WhatsApp Web link for computers, used when "On computers, open" is WhatsApp Web.
+  assign web_href = 'https://web.whatsapp.com/send?phone=' | append: phone
+  if msg != blank
+    assign web_href = web_href | append: '&text=' | append: msg_enc
+  endif
+  assign preview = request.visual_preview_mode
+
+  assign wait = false
+  if s.delay > 0 or s.scroll_trigger > 0
+    assign wait = true
+  endif
+  if request.design_mode or request.visual_preview_mode
+    assign wait = false
+  endif
+  assign t_chat = s.button_aria | default: 'WhatsApp'
+  assign t_close = 'accessibility.close' | t
+-%}
+{%- if show_here or request.design_mode -%}
+  {{ 'whatsapp-chat.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'whatsapp-chat.js' | asset_url }}" defer="defer"></script>
+  <div
+    class="wac color-{{ s.color_scheme.id | default: s.color_scheme | default: 'default' }}"
+    data-wac
+    {%- if s.desktop_opens == 'web' and phone_ok %} data-wac-web="{{ web_href }}"{% endif %}
+    data-side="{{ s.side }}"
+    data-style="{{ s.style }}"
+    data-delay="{{ s.delay }}"
+    data-scroll="{{ s.scroll_trigger }}"
+    data-section="{{ section.id }}"
+    {% unless s.show_desktop %}data-no-desktop{% endunless %}
+    {% unless s.show_mobile %}data-no-mobile{% endunless %}
+    {% if s.label_mobile %}data-label-mobile{% endif %}
+    {% if wait %}data-wait{% endif %}
+    {% unless show_here %}data-page-off{% endunless %}
+    {% if s.pulse %}data-pulse{% endif %}
+    {% if preview %}data-preview{% endif %}
+    style="--wac-size: {{ s.size }}px; --wac-size-m: {{ s.size_mobile }}px; --wac-x: {{ s.offset_x }}px; --wac-y: {{ s.offset_y }}px; --wac-x-m: {{ s.offset_x_mobile }}px; --wac-y-m: {{ s.offset_y_mobile }}px;{% if s.custom_bg != blank and s.custom_bg.alpha != 0.0 %} --wac-bg: {{ s.custom_bg }};{% endif %}{% if s.custom_icon != blank and s.custom_icon.alpha != 0.0 %} --wac-fg: {{ s.custom_icon }};{% endif %}{% if s.start_bg != blank and s.start_bg.alpha != 0.0 %} --wac-start-bg-c: {{ s.start_bg }};{% endif %}{% if s.start_text != blank and s.start_text.alpha != 0.0 %} --wac-start-fg-c: {{ s.start_text }};{% endif %}{% if s.start_bg_hover != blank and s.start_bg_hover.alpha != 0.0 %} --wac-start-bg-hc: {{ s.start_bg_hover }};{% endif %}{% if s.start_text_hover != blank and s.start_text_hover.alpha != 0.0 %} --wac-start-fg-hc: {{ s.start_text_hover }};{% endif %}"
+  >
+    {%- if s.enable_card -%}
+      <div class="wac__card" id="WacCard-{{ section.id }}" role="dialog" aria-modal="false" aria-labelledby="WacName-{{ section.id }}" data-wac-card{% unless preview %} hidden{% endunless %}>
+        <div class="wac__card-head">
+          <span class="wac__avatar">
+            {%- if s.avatar != blank -%}
+              {{ s.avatar | image_url: width: 96, height: 96, crop: 'center' | image_tag: loading: 'lazy', alt: '', width: 48, height: 48 }}
+            {%- else -%}
+              {%- render 'placeholder-image', type: 'avatar' -%}
+            {%- endif -%}
+            <span class="wac__online" aria-hidden="true"></span>
+          </span>
+          <span class="wac__who">
+            <span class="wac__name" id="WacName-{{ section.id }}">{{ s.agent_name | escape }}</span>
+            {%- if s.agent_status != blank -%}<span class="wac__status">{{ s.agent_status | escape }}</span>{%- endif -%}
+          </span>
+          <button type="button" class="wac__x" data-wac-close aria-label="{{ t_close | escape }}">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="wac__card-body">
+          {%- if s.greeting != blank -%}<p class="wac__bubble">{{ s.greeting | escape | newline_to_br }}</p>{%- endif -%}
+        </div>
+        <a class="wac__start" href="{{ wa_href }}" target="_blank" rel="noopener noreferrer" data-wac-go>
+          {%- render 'wa-glyph' -%}
+          <span>{{ s.start_label | escape }}</span>
+        </a>
+      </div>
+    {%- endif -%}
+
+    {%- if request.design_mode and phone_ok == false -%}
+      <span class="wac__warn">Add your WhatsApp number with country code, e.g. 15551234567</span>
+    {%- endif -%}
+    {%- if s.label != blank and s.style != 'pill' and s.show_label -%}
+      <span class="wac__label" aria-hidden="true">{{ s.label | escape }}</span>
+    {%- endif -%}
+
+    {%- if s.enable_card -%}
+      <button type="button" class="wac__btn" data-wac-btn aria-expanded="false" aria-controls="WacCard-{{ section.id }}" aria-label="{{ t_chat | escape }}">
+    {%- else -%}
+      <a class="wac__btn" data-wac-btn href="{{ wa_href }}" target="_blank" rel="noopener noreferrer" aria-label="{{ t_chat | escape }}">
+    {%- endif -%}
+        <span class="wac__icon">{%- render 'wa-glyph' -%}</span>
+        {%- if s.style == 'pill' and s.label != blank -%}<span class="wac__pill-text">{{ s.label | escape }}</span>{%- endif -%}
+        {%- if s.unread_dot -%}<span class="wac__dot" data-wac-dot aria-hidden="true">{% if s.dot_count > 0 %}{{ s.dot_count }}{% endif %}</span>{%- endif -%}
+    {%- if s.enable_card -%}</button>{%- else -%}</a>{%- endif -%}
+  </div>
+  {%- if wait -%}<noscript><style>.wac[data-wait]{visibility:visible;opacity:1;}</style></noscript>{%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "WhatsApp chat",
+  "tag": "div",
+  "class": "s-tt",
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Chat"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "WhatsApp number",
+      "default": "15551234567",
+      "info": "Country code and number, e.g. 40751048522. Opens on your store and preview link, not in the editor."
+    },
+    {
+      "type": "select",
+      "id": "desktop_opens",
+      "label": "On computers, open",
+      "default": "app",
+      "options": [
+        { "value": "app", "label": "WhatsApp app or page" },
+        { "value": "web", "label": "WhatsApp Web" }
+      ]
+    },
+    {
+      "type": "textarea",
+      "id": "message",
+      "label": "Ready-made message",
+      "default": "Hi! I have a question about your products.",
+      "info": "Can use {page_title} and {page_url}."
+    },
+    {
+      "type": "text",
+      "id": "button_aria",
+      "label": "Button name for screen readers",
+      "default": "Chat with us on WhatsApp"
+    },
+    {
+      "type": "header",
+      "content": "Label and dot"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_label",
+      "label": "Show label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Need help?"
+    },
+    {
+      "type": "checkbox",
+      "id": "label_mobile",
+      "label": "Show label on phones",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "unread_dot",
+      "label": "Unread dot",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "dot_count",
+      "label": "Number on the dot",
+      "min": 0,
+      "max": 9,
+      "step": 1,
+      "default": 0,
+      "info": "0 shows a plain dot.",
+      "visible_if": "{{ section.settings.unread_dot }}"
+    },
+    {
+      "type": "header",
+      "content": "Greeting card"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_card",
+      "label": "Show a greeting card first",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar",
+      "label": "Photo",
+      "visible_if": "{{ section.settings.enable_card }}"
+    },
+    {
+      "type": "text",
+      "id": "agent_name",
+      "label": "Name",
+      "default": "Customer care",
+      "visible_if": "{{ section.settings.enable_card }}"
+    },
+    {
+      "type": "text",
+      "id": "agent_status",
+      "label": "Status",
+      "default": "Usually replies within minutes",
+      "visible_if": "{{ section.settings.enable_card }}"
+    },
+    {
+      "type": "textarea",
+      "id": "greeting",
+      "label": "Greeting",
+      "default": "Hi there 👋 Questions about an order, sizing or shipping? Message us and we'll help.",
+      "visible_if": "{{ section.settings.enable_card }}"
+    },
+    {
+      "type": "text",
+      "id": "start_label",
+      "label": "Button",
+      "default": "Start chat",
+      "visible_if": "{{ section.settings.enable_card }}"
+    },
+    {
+      "type": "color",
+      "id": "start_bg",
+      "label": "Start chat button",
+      "visible_if": "{{ section.settings.enable_card }}"
+    },
+    {
+      "type": "color",
+      "id": "start_text",
+      "label": "Start chat text",
+      "visible_if": "{{ section.settings.enable_card }}"
+    },
+    {
+      "type": "color",
+      "id": "start_bg_hover",
+      "label": "Start chat hover",
+      "visible_if": "{{ section.settings.enable_card }}"
+    },
+    {
+      "type": "color",
+      "id": "start_text_hover",
+      "label": "Start chat hover text",
+      "visible_if": "{{ section.settings.enable_card }}"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "default": "classic",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Classic green"
+        },
+        {
+          "value": "scheme",
+          "label": "Color scheme"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        },
+        {
+          "value": "dark",
+          "label": "Minimal dark"
+        },
+        {
+          "value": "pill",
+          "label": "Pill with label"
+        }
+      ]
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "color",
+      "id": "custom_bg",
+      "label": "Button color",
+      "alpha": true
+    },
+    {
+      "type": "color",
+      "id": "custom_icon",
+      "label": "Icon color",
+      "alpha": true
+    },
+    {
+      "type": "range",
+      "id": "size",
+      "label": "Size on desktop",
+      "min": 44,
+      "max": 72,
+      "step": 2,
+      "default": 56,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "size_mobile",
+      "label": "Size on phones",
+      "min": 40,
+      "max": 60,
+      "step": 2,
+      "default": 48,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "pulse",
+      "label": "Gentle pulse",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Position"
+    },
+    {
+      "type": "select",
+      "id": "side",
+      "label": "Side",
+      "default": "right",
+      "options": [
+        {
+          "value": "right",
+          "label": "Bottom right"
+        },
+        {
+          "value": "left",
+          "label": "Bottom left"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "offset_x",
+      "label": "Side gap on desktop",
+      "min": 8,
+      "max": 60,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "offset_y",
+      "label": "Bottom gap on desktop",
+      "min": 8,
+      "max": 120,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "offset_x_mobile",
+      "label": "Side gap on phones",
+      "min": 6,
+      "max": 40,
+      "step": 2,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "offset_y_mobile",
+      "label": "Bottom gap on phones",
+      "min": 6,
+      "max": 120,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "When and where"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "Show on phones",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "delay",
+      "label": "Appear after",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 2,
+      "unit": "s"
+    },
+    {
+      "type": "range",
+      "id": "scroll_trigger",
+      "label": "Or after scrolling",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "default": 0,
+      "unit": "%"
+    },
+    {
+      "type": "checkbox",
+      "id": "page_home",
+      "label": "Home page",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "page_product",
+      "label": "Product pages",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "page_collection",
+      "label": "Collection and search pages",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "page_cart",
+      "label": "Cart page",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "page_other",
+      "label": "Other pages",
+      "default": true
+    }
+  ],
+  "presets": [
+    {"name": "★ WhatsApp chat", "category": "01 · Popular picks"},
+    {
+      "name": "WhatsApp chat",
+      "category": "19 · Popups & notifications"
+    }
+  ]
+}
+{% endschema %}

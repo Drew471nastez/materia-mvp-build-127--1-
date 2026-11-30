@@ -38,6 +38,16 @@
   assign accent = bs.accent_color
   assign heading_level = 'h2'
   assign po_style = bs.style | default: 'cards'
+  comment
+    Shopify cannot take a saving off from the theme. A saving is shown only
+    when Shopify will give it: a discount code the add applies, or (Discount
+    method: Automatic) an automatic discount the merchant made in Shopify admin.
+  endcomment
+  assign po_auto = false
+  if bs.discount_method == 'automatic'
+    assign po_auto = true
+  endif
+  assign po_setup = ''
 -%}
 {%- if native_render -%}
   {%- render 'storelib-product-offers', product: product, block: block, kind: kind, product_form_id: product_form_id -%}
@@ -55,6 +65,8 @@
   {%- if bs.custom_selected != blank %} --po-c-selected: {{ bs.custom_selected }};{% endif -%}
   {%- if bs.custom_save != blank %} --po-c-save: {{ bs.custom_save }};{% endif -%}
   {%- if bs.custom_badge_bg != blank %} --po-c-badge-bg: {{ bs.custom_badge_bg }};{% endif -%}
+  {%- if bs.custom_selected_bg != blank %} --po-c-sel-bg: {{ bs.custom_selected_bg }};{% endif -%}
+  {%- if bs.custom_selected_text != blank %} --po-c-sel-ink: {{ bs.custom_selected_text }};{% endif -%}
   {%- if bs.custom_badge_text != blank %} --po-c-badge-text: {{ bs.custom_badge_text }};{% endif %} --po-c-radius: {{ bs.custom_radius | default: 12 }}px; --po-c-bw: {{ bs.custom_border_width | default: 1 }}px; --po-c-gap: {{ bs.custom_gap | default: 10 }}px;
 {%- endif -%}
 {%- endcapture -%}
@@ -82,8 +94,18 @@
       -%}
       {%- if p == blank or p.title == blank -%}{%- continue -%}{%- endif -%}
       {%- if key != 'main' -%}
+        {%- if request.design_mode -%}
+          {%- if p.id == product.id -%}
+            {%- assign po_setup = po_setup | append: p.title | append: ' is this product, so it is left out. ' -%}
+          {%- elsif p.available == false -%}
+            {%- assign po_setup = po_setup | append: p.title | append: ' is sold out, so it is left out until it is back in stock. ' -%}
+          {%- endif -%}
+        {%- endif -%}
         {%- if p.id == product.id or p.available == false -%}{%- continue -%}{%- endif -%}
         {%- assign picked = picked | plus: 1 -%}
+      {%- endif -%}
+      {%- if key == 'main' and p.available == false and request.design_mode -%}
+        {%- assign po_setup = po_setup | append: 'This product is sold out, so only the other products can be added. ' -%}
       {%- endif -%}
       {%- liquid
         assign v0 = p.selected_or_first_available_variant
@@ -130,13 +152,26 @@
   {%- if picked > 0 -%}
     {%- liquid
       comment
-        the platform: the saving is shown only with a discount code, which the add applies.
+        Shopify: the saving is shown only with a discount code, which the add applies.
       endcomment
       assign saving = 0
       assign pct = 0
-      if bs.discount_code != blank and bs.discount_percent > 0
-        assign pct = bs.discount_percent
-        assign saving = full_total | times: pct | divided_by: 100.0 | round
+      if bs.discount_percent > 0
+        if bs.discount_code != blank or po_auto
+          assign pct = bs.discount_percent
+          assign saving = full_total | times: pct | divided_by: 100.0 | round
+        endif
+      endif
+      if request.design_mode
+        if po_auto
+          if bs.discount_percent > 0
+            assign po_setup = po_setup | append: 'Automatic discount: shoppers see ' | append: bs.discount_percent | append: '% off. Make sure an automatic discount in Shopify admin > Discounts gives exactly this when the whole set is in the cart; the theme cannot check it. '
+          endif
+        elsif bs.discount_percent > 0 and bs.discount_code == blank
+          assign po_setup = po_setup | append: 'Saving shown is ' | append: bs.discount_percent | append: '% but there is no discount code, so no saving is shown. Enter the code from Shopify admin > Discounts, or set Discount method to Automatic discount. '
+        elsif bs.discount_code != blank and bs.discount_percent == 0
+          assign po_setup = po_setup | append: 'A discount code is set but Saving shown is 0%, so shoppers do not see the saving. Set it to what the code takes off. '
+        endif
       endif
     -%}
     <product-bundle
@@ -151,6 +186,7 @@
       data-purchase-action="{{ bs.purchase_action | default: 'own' }}"
       data-show-button="{{ bs.show_button }}"
       data-discount="{{ pct }}"
+      {%- if po_auto %} data-discount-mode="automatic"{% endif %}
       data-show-compare="{{ bs.show_compare }}"
       {%- if bs.discount_code != blank %} data-discount-code="{{ bs.discount_code | strip | escape_once }}"{% endif %}
       data-money-format="{{ shop.money_format | strip_html | escape }}"
@@ -182,10 +218,12 @@
         </button>
         {%- if bs.checkout_note != blank -%}<p class="po-note" data-offer-note hidden>{{ bs.checkout_note }}</p>{%- endif -%}
         <p class="po-message" role="status" data-message hidden></p>
+        {%- if request.design_mode and po_setup != blank -%}<p class="po-setup-note" role="note">{{ po_setup | strip | escape }} (Only you see this note, in the theme editor.)</p>{%- endif -%}
       </div>
     </product-bundle>
   {%- else -%}
-    {%- render 'editor-block-preview', block: block, title: 'Bundle', message: 'Pick a product for this section, then choose one to three products in this block to sell with it.', commerce: true -%}
+    {%- capture po_empty_msg -%}Pick a product for this section, then choose one to three other, available products in this block to sell with it. {{ po_setup }}{%- endcapture -%}
+    {%- render 'editor-block-preview', block: block, title: 'Bundle', message: po_empty_msg, commerce: true -%}
   {%- endif -%}
 {%- else -%}
   {%- liquid
@@ -200,7 +238,10 @@
       id="QuantityOffer-{{ uid }}"
       data-style="{{ po_style }}"
       data-image-position="{{ bs.tier_image_position | default: 'beside' }}"
+      data-indicator="{{ bs.selected_indicator | default: 'radio' }}"
       {%- if bs.custom_style %} data-custom-style{% endif %}
+      {%- if bs.custom_style and bs.custom_selected_bg != blank %} data-sel-bg{% endif %}
+      {%- if bs.custom_style and bs.custom_selected_text != blank %} data-sel-ink{% endif %}
       data-block-id="{{ uid }}"
       data-product-id="{{ product.id }}"
       data-offers="{{ native_offers | json | escape }}"
@@ -208,6 +249,7 @@
       data-purchase-action="{{ bs.purchase_action | default: 'own' }}"
       data-show-button="{{ bs.show_button }}"
       data-sync-form="{{ bs.sync_form_quantity }}"
+      {%- if po_auto %} data-discount-mode="automatic"{% endif %}
       data-show-compare="{{ bs.show_compare }}"
       data-save-label="{{ bs.save_label | escape }}"
       data-options="{{ bs | json | escape }}"
@@ -226,6 +268,7 @@
       {%- if bs.caption != blank -%}<p class="po-caption"><span>{{ bs.caption }}</span></p>{%- endif -%}
       {%- if bs.heading != blank -%}<{{ heading_level }} class="po-heading h5 heading-color" id="QuantityOffer-{{ uid }}-heading">{{ bs.heading }}</{{ heading_level }}>{%- endif -%}
       <div class="po-tiers" role="radiogroup"{% if bs.heading != blank %} aria-labelledby="QuantityOffer-{{ uid }}-heading"{% elsif bs.caption != blank %} aria-label="{{ bs.caption | escape_once }}"{% else %} aria-label="{{ bs.button_label | escape_once }}"{% endif %}>
+        {%- assign qo_seen = ',' -%}{%- assign qo_warn = '' -%}
         {%- for t in tiers -%}
           {%- liquid
             assign k_on = 'tier_' | append: t | append: '_enable'
@@ -248,6 +291,32 @@
             assign free = bs[k_free] | default: 0
             assign units = qty | plus: free
             assign disc = bs[k_disc] | default: 0
+            comment
+              Theme editor check: two tiers with the same quantity, or a label
+              whose number is not the quantity the tier adds.
+            endcomment
+            if request.design_mode
+              assign qo_key = ',' | append: units | append: ','
+              if qo_seen contains qo_key
+                assign qo_warn = qo_warn | append: 'Tier ' | append: t | append: ' adds the same quantity as another tier. '
+              endif
+              assign qo_seen = qo_seen | append: units | append: ','
+              assign qo_label_n = bs[k_label] | strip | split: ' ' | first | plus: 0
+              if qo_label_n > 0 and qo_label_n != units and qo_label_n != qty
+                assign qo_warn = qo_warn | append: 'Tier ' | append: t | append: ' is labelled "' | append: bs[k_label] | append: '" but adds ' | append: units | append: '. '
+              endif
+              unless po_auto
+                if bs[k_code] == blank and disc > 0
+                  assign qo_warn = qo_warn | append: 'Tier ' | append: t | append: ' has Saving shown ' | append: disc | append: '% but no discount code, so the saving is hidden. '
+                endif
+                if bs[k_code] == blank and free > 0
+                  assign qo_warn = qo_warn | append: 'Tier ' | append: t | append: ' has ' | append: free | append: ' free items but no discount code, so they are charged at full price. '
+                endif
+                if bs[k_code] != blank and disc == 0 and free == 0
+                  assign qo_warn = qo_warn | append: 'Tier ' | append: t | append: ' has a discount code but no saving set, so shoppers do not see it. '
+                endif
+              endunless
+            endif
             assign picked_image = bs[k_image]
             assign image_src = ''
             assign image_alt = bs[k_caption] | default: bs[k_label] | default: product.title
@@ -288,10 +357,16 @@
               endif
             endif
             comment
-              A verified offer, or on the platform the tier's own discount code, authorizes a saving.
+              A verified offer, or on Shopify the tier's own discount code, authorizes a saving.
             endcomment
             assign full_total = v0.price | times: units
-            if bs[k_code] != blank and disc > 0 or bs[k_code] != blank and free > 0
+            assign tier_auth = false
+            if bs[k_code] != blank or po_auto
+              if disc > 0 or free > 0
+                assign tier_auth = true
+              endif
+            endif
+            if tier_auth
               assign paid_each = 100 | minus: disc | times: v0.price | divided_by: 100.0 | round
               assign full_total = paid_each | times: qty
             endif
@@ -321,7 +396,7 @@
                 {%- endif -%}
                 <span class="po-tier__label">{{ bs[k_label] | default: units | escape }}</span>
                 {%- if bs[k_caption] != blank -%}<span class="po-tier__caption">{{ bs[k_caption] | escape }}</span>{%- endif -%}
-                {%- if disc > 0 -%}<span class="po-tier__save" data-tier-percent hidden>{%- if bs.save_label != blank -%}{{ bs.save_label | escape }} {% endif -%}<span data-tier-percent-value>{{ disc }}</span>%</span>{%- endif -%}
+                {%- if disc > 0 and tier_auth -%}<span class="po-tier__save" data-tier-percent hidden>{%- if bs.save_label != blank -%}{{ bs.save_label | escape }} {% endif -%}<span data-tier-percent-value>{{ disc }}</span>%</span>{%- endif -%}
                 {%- if bs.you_save_label != blank -%}<span class="po-tier__yousave" data-tier-saving{% unless tier_saving > 0 %} hidden{% endunless %}>{{ bs.you_save_label }} <span data-tier-saving-amount>{{ tier_saving | money }}</span></span>{%- endif -%}
               </span>
               <span class="po-tier__prices">
@@ -343,6 +418,12 @@
       <p class="po-message" role="status" data-message hidden></p>
       <script type="application/json" data-variants>[{%- for v in product.variants -%}{"id":{{ v.id | json }},"price":{{ v.price | default: 0 }},"compare":{{ v.compare_at_price | default: 0 }},"available":{{ v.available | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]</script>
       <script type="application/json" data-selected>{{ v0.id | json }}</script>
+      {%- if request.design_mode -%}
+        {%- if product.available == false -%}{%- assign qo_warn = qo_warn | append: 'This product is sold out, so the tiers cannot be added. ' -%}{%- endif -%}
+        {%- if po_auto -%}{%- assign qo_warn = qo_warn | append: 'Automatic discount: make sure each tier with a saving has a matching automatic discount in Shopify admin > Discounts; the theme cannot check it. ' -%}{%- endif -%}
+        {%- if shown == 0 -%}{%- assign qo_warn = qo_warn | append: 'Every tier is switched off. Turn on at least one tier. ' -%}{%- endif -%}
+      {%- endif -%}
+      {%- if request.design_mode and qo_warn != blank -%}<p class="po-setup-note po-editor-warning" role="note">{{ qo_warn | strip | escape }} (Only you see this note, in the theme editor.)</p>{%- endif -%}
     </quantity-offer>
   {%- else -%}
     {%- render 'editor-block-preview', block: block, title: 'Quantity offer', message: 'Pick a product for this section to preview its quantities and prices.', commerce: true -%}

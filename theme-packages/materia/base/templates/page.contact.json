@@ -1,0 +1,322 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "page-heading": {
+      "type": "page-heading",
+      "settings": {
+        "height": "adapt",
+        "alignment": "center",
+        "padding_top": 74,
+        "reset_spacing": true,
+        "section_width": "container",
+        "padding_bottom": 0,
+        "overlay_opacity": 0
+      },
+      "name": "Page heading",
+      "disabled": true
+    },
+    "slideshow_Mzc3A8": {
+      "type": "slideshow",
+      "settings": {
+        "reveal": true,
+        "autoplay": false,
+        "show_arrow": true,
+        "padding_top": 0,
+        "btn_first_bg": "",
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
+        "image_effect": "none",
+        "slide_effect": "fade",
+        "slide_height": "custom",
+        "btn_second_bg": "",
+        "des_font_size": 15,
+        "mobile_height": 310,
+        "reset_spacing": true,
+        "section_width": "full_width",
+        "btn_first_text": "",
+        "desktop_height": 390,
+        "padding_bottom": 0,
+        "btn_second_text": "",
+        "des_font_weight": "body_weight",
+        "autorotate_speed": 5,
+        "btn_first_border": "",
+        "pagination_style": "pill",
+        "btn_custom_enable": false,
+        "btn_second_border": "",
+        "heading_font_size": 69,
+        "heading_uppercase": false,
+        "btn_first_bg_hover": "",
+        "des_spacing_bottom": 40,
+        "btn_radius_override": 8,
+        "btn_second_bg_hover": "",
+        "carousel_pagination": "show_dots",
+        "content_below_image": false,
+        "heading_font_weight": "heading_weight",
+        "pagination_position": "center",
+        "btn_first_text_hover": "",
+        "des_font_size_mobile": 15,
+        "subheading_font_size": 15,
+        "btn_second_text_hover": "",
+        "btn_padding_x_override": 26,
+        "btn_padding_y_override": 14,
+        "heading_spacing_bottom": 12,
+        "image_effect_intensity": 5,
+        "subheading_font_weight": "body_weight",
+        "heading_font_size_mobile": 39,
+        "section_margin_top_mobile": 0,
+        "subheading_spacing_bottom": 10,
+        "section_margin_top_desktop": 0,
+        "btn_text_transform_override": "none",
+        "subheading_font_size_mobile": 15,
+        "section_margin_bottom_mobile": 0,
+        "section_margin_bottom_desktop": 0
+      },
+      "name": "Slideshow",
+      "blocks": {
+        "slider_item_FATDLk": {
+          "type": "slider_item",
+          "settings": {
+            "heading": "Contact",
+            "split_gap": 0,
+            "video_url": "",
+            "subheading": "",
+            "description": "<p>Streetwear built different. Made for the ones who move, create, and disrupt.</p>",
+            "heading_font": "assistant_n4",
+            "content_width": "container",
+            "heading_color": "",
+            "slider_effect": "effect_fadeindown",
+            "heading_weight": "700",
+            "first_button_bg": "",
+            "overlay_opacity": 45,
+            "subheading_font": "assistant_n4",
+            "content_position": "middle-center",
+            "description_font": "assistant_n4",
+            "second_button_bg": "",
+            "subheading_color": "",
+            "content_alignment": "center",
+            "content_max_width": 100,
+            "description_color": "",
+            "first_button_link": "",
+            "subheading_weight": "500",
+            "content_background": "#ffffff",
+            "description_weight": "400",
+            "first_button_color": "",
+            "first_button_label": "",
+            "first_button_style": false,
+            "second_button_link": "",
+            "content_box_opacity": 100,
+            "enable_custom_fonts": false,
+            "second_button_color": "",
+            "second_button_label": "",
+            "second_button_style": false,
+            "split_images_enable": false,
+            "enable_custom_colors": false,
+            "content_padding_block": 60,
+            "first_button_hover_bg": "",
+            "content_padding_inline": 30,
+            "second_button_hover_bg": "",
+            "show_content_background": false,
+            "content_alignment_mobile": "center",
+            "first_button_hover_color": "",
+            "split_mobile_use_primary": false,
+            "second_button_hover_color": "",
+            "enable_custom_font_weights": false
+          }
+        }
+      },
+      "block_order": [
+        "slider_item_FATDLk"
+      ]
+    },
+    "main": {
+      "type": "page-contact",
+      "settings": {
+        "iframe": "<iframe src=\"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d50941.0851952626!2d-95.78197131269138!3d37.06182424549097!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x87b778b9da9b5b1f%3A0x3df3aefa017361ac!2sFawn%20Creek%20Township%2C%20KS%2C%20USA!5e0!3m2!1sen!2s!4v1666059952368!5m2!1sen!2s\" width=\"100%\" height=\"500\" style=\"border:0;\" allowfullscreen=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer-when-downgrade\">\n</iframe>",
+        "column_gap": 100,
+        "padding_top": 0,
+        "reset_spacing": false,
+        "section_width": "container",
+        "padding_bottom": 0
+      },
+      "name": "Page contact",
+      "disabled": true,
+      "blocks": {
+        "text_block_bYNRjF": {
+          "type": "text_block",
+          "settings": {
+            "content": "<p><strong>Customer Care:<br /></strong>Phone: +1 (973) 435-3638<br />Email: info@fashionwomen.com<br />Opening hours: Everyday 8:00am - 5:00pm</p><p><strong>Wholesale:<br /></strong>Email: sale@fashionwomen.com<br /><br /><strong>Press Enquiries:<br /></strong>Email: press@fashionwomen.com</p>",
+            "heading_text_block": "Suport Customer",
+            "description_text_block": "<p>Have a question? Please contact us using the customer support channels below.</p>"
+          }
+        },
+        "contact_E6FKVE": {
+          "type": "contact",
+          "settings": {
+            "name": "Your name",
+            "email": "",
+            "heading": "Contact Us",
+            "description": "<p>Please submit all general enquiries in the contact form below and we look forward to hearing from you soon.</p>",
+            "button_label": "",
+            "show_privacy": true,
+            "your_comment": ""
+          }
+        }
+      },
+      "block_order": [
+        "text_block_bYNRjF",
+        "contact_E6FKVE"
+      ],
+      "custom_css": [
+        ".support_customer p strong {font-size: 16px; margin-block-end: 15px;}"
+      ]
+    },
+    "google_map_YBXLr9": {
+      "type": "google-map",
+      "settings": {
+        "reveal": true,
+        "heading": "",
+        "map_height": 500,
+        "map_iframe": "<iframe src=\"https://www.google.com/maps?q=Fiordo%20di%20Furore%2C%20Italy&output=embed\" width=\"100%\" height=\"500\" style=\"border:0;\" allowfullscreen=\"\" loading=\"lazy\" referrerpolicy=\"no-referrer-when-downgrade\">\n</iframe>",
+        "description": "",
+        "header_size": "medium",
+        "padding_top": 100,
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "reset_spacing": true,
+        "section_width": "container",
+        "padding_bottom": 79,
+        "header_alignment": "center",
+        "section_margin_top_mobile": 0,
+        "section_margin_top_desktop": 0,
+        "section_margin_bottom_mobile": 0,
+        "section_margin_bottom_desktop": 0
+      },
+      "name": "Layout — Google Map"
+    },
+    "contactformsimple2_RaJQEK": {
+      "type": "contactformsimple2",
+      "settings": {
+        "pad_x": 24,
+        "radius": 12,
+        "reveal": true,
+        "btn_gap": 4,
+        "col_gap": 28,
+        "pad_top": 76,
+        "ph_name": "Name",
+        "bg_color": "#ffffff",
+        "btn_text": "Submit",
+        "info_gap": 30,
+        "input_bg": "#ffffff",
+        "ph_email": "Email",
+        "bg_grad_a": "#6a5cff",
+        "bg_grad_b": "#ff6a3d",
+        "button_bg": "#000",
+        "field_gap": 16,
+        "max_width": 1180,
+        "card_color": "#ffffff",
+        "icon_color": "#cfb20c",
+        "input_text": "#111827",
+        "pad_bottom": 80,
+        "ph_message": "Message",
+        "ph_website": "Phone (optional)",
+        "text_color": "#1f2937",
+        "muted_color": "#6b7280",
+        "accent_color": "#636363",
+        "input_border": "#e5e7eb",
+        "show_website": true,
+        "success_text": "Thanks! Your message has been sent.",
+        "desc_info_gap": 36,
+        "enable_shadow": true,
+        "reset_spacing": true,
+        "section_width": "full_width",
+        "icon_size_mobile": 30,
+        "enable_right_card": false,
+        "icon_size_desktop": 36,
+        "enable_bg_gradient": false,
+        "enable_custom_style": true,
+        "enable_button_gradient": false,
+        "section_margin_top_mobile": 0,
+        "section_margin_top_desktop": 0,
+        "section_margin_bottom_mobile": 0,
+        "section_margin_bottom_desktop": 0,
+        "label_website": "Phone (optional)"
+      },
+      "name": "Contact Form Simple 2",
+      "blocks": {
+        "heading_KdBat4": {
+          "type": "heading",
+          "settings": {
+            "text": "Contact Us",
+            "font_weight": "700",
+            "font_size_mobile": 32,
+            "font_size_desktop": 32
+          }
+        },
+        "description_NjLtDP": {
+          "type": "description",
+          "settings": {
+            "text": "<p>We are committed to processing the information in order to contact you and talk about your project.</p>",
+            "font_size_mobile": 14,
+            "font_size_desktop": 16
+          }
+        },
+        "info_pFngqY": {
+          "type": "info",
+          "settings": {
+            "icon": "mail",
+            "line1": "example@materiathemes.com",
+            "line2": "Send us an email.",
+            "line1_size_mobile": 14,
+            "line2_size_mobile": 12,
+            "line1_size_desktop": 16,
+            "line2_size_desktop": 14
+          }
+        },
+        "info_D7iLyJ": {
+          "type": "info",
+          "settings": {
+            "icon": "map",
+            "line1": "4074 Ebert Summit Suite 375",
+            "line2": "Lake Leonarchester",
+            "line1_size_mobile": 14,
+            "line2_size_mobile": 12,
+            "line1_size_desktop": 16,
+            "line2_size_desktop": 14
+          }
+        },
+        "info_cMJnaq": {
+          "type": "info",
+          "settings": {
+            "icon": "phone",
+            "line1": "+44 123 654 7890",
+            "line2": "Mon to Fri, 9am to 5pm.",
+            "line1_size_mobile": 14,
+            "line2_size_mobile": 12,
+            "line1_size_desktop": 16,
+            "line2_size_desktop": 14
+          }
+        }
+      },
+      "block_order": [
+        "heading_KdBat4",
+        "description_NjLtDP",
+        "info_pFngqY",
+        "info_D7iLyJ",
+        "info_cMJnaq"
+      ]
+    }
+  },
+  "order": [
+    "page-heading",
+    "slideshow_Mzc3A8",
+    "main",
+    "google_map_YBXLr9",
+    "contactformsimple2_RaJQEK"
+  ]
+}

@@ -62,7 +62,7 @@
     {% endform %}
   </localization-form>
 {%- elsif static_single and localization.country -%}
-  {%- comment -%} One market only (the header passes static_single): the current country and currency as a quiet label, so "Show country / currency" visibly works. Markets in Storelib turn it into the selector above. {%- endcomment -%}
+  {%- comment -%} One market only (the header passes static_single): the current country and currency as a quiet label, so "Show country / currency" visibly works. Markets in Shopify admin turn it into the selector above. {%- endcomment -%}
   <div class="hs-loc-static flex align-center gap-8{% if type == 'mobile-navigation' %} hs-loc-static--nav{% endif %}" data-loc-static="country" title="{{ localization.country.name | escape }} ({{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol | escape }})">
     <span class="rounded-50 border localization-flags" aria-hidden="true">
       {{- localization.country | image_url: width: localization.country.width | image_tag: width: localization.country.width, height: localization.country.height, alt: '' -}}

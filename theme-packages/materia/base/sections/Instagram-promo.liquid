@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -176,7 +169,8 @@
     assign btn_weight = bb.font_weight
   elsif s.show_instagram_button
     assign btn_show = true
-    assign btn_label = s.button_text | default: 'Follow'
+    assign _mt_t1 = 'general.ui.follow' | t
+    assign btn_label = s.button_text | default: _mt_t1
     assign btn_link = s.button_link_url | default: ig_link
     assign btn_custom = own_colors
     assign btn_bg = s.button_bg_color
@@ -209,49 +203,8 @@
 {%- endcapture -%}
 <div class="ti-section-wrap color-{{ color_scheme }} gradient {{ s.section_width | default: 'container' }}" data-sd-root="instagram-promo" data-sd-section="{{ section.id }}"{% if request.design_mode %} data-sd-settings="{{ section.settings | json | escape }}"{% endif %}{% if request.design_mode %} data-sd-socials="{{ ig_link | json | escape }}"{% endif %}>
 {%- if ig_hf or ig_bf -%}<style>{% if ig_hf %}{{ s.heading_font | font_face: font_display: 'swap' }}{% endif %}{% if ig_bf %}{{ s.body_font | font_face: font_display: 'swap' }}{% endif %}</style>{%- endif -%}
-<style>
-  #shopify-section-{{ section.id }} .instagram-promo-section { font-family: var(--body-font, inherit); font-weight: var(--body-weight, inherit); color: var(--color-text); margin-left: var(--ig-ml); margin-right: var(--ig-mr); padding: 0; background-color: transparent; text-align: center; }
-  #shopify-section-{{ section.id }} .instagram-promo-section.hide-all,
-  #shopify-section-{{ section.id }} .instagram-promo-section.show-mobile,
-  #shopify-section-{{ section.id }} .instagram-promo-section.show-desktop { display: none; }
-  #shopify-section-{{ section.id }} .instagram-promo-section.show-all { display: block; }
-  #shopify-section-{{ section.id }} .promo-container { background-color: var(--ig-bg) !important; padding: var(--ig-pt-m) var(--ig-px-m) var(--ig-pb-m); }
-  #shopify-section-{{ section.id }} .ig-heading { margin: 0 0 10px; font-size: var(--ig-h-m); font-weight: var(--ig-h-w, var(--heading-weight, 500)); color: var(--ig-h-c) !important; font-family: var(--ig-hf, var(--heading-font, inherit)); }
-  #shopify-section-{{ section.id }} .ig-sub { margin: 0 0 30px; font-size: var(--ig-p-m); color: var(--ig-p-c) !important; font-family: var(--ig-bf, inherit); }
-  #shopify-section-{{ section.id }} .image-row { display: flex; justify-content: center; gap: var(--ig-gap-m); flex-wrap: wrap; }
-  #shopify-section-{{ section.id }} .image-container { position: relative; width: var(--ig-iw-m); height: var(--ig-ih-m); max-width: 100%; border-radius: var(--ig-radius); overflow: hidden; box-shadow: var(--ig-shadow); transition: box-shadow var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); }
-  #shopify-section-{{ section.id }} .ig-tile { display: block; width: 100%; height: 100%; position: relative; color: var(--color-text); }
-  #shopify-section-{{ section.id }} .ig-tile:focus-visible { outline: 2px solid var(--color-heading); outline-offset: -4px; }
-  #shopify-section-{{ section.id }} .ig-tile > svg[data-sd-ph] { width: 100%; height: 100%; display: block; }
-  #shopify-section-{{ section.id }} .ig-tile > img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; transition: opacity var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), filter var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); }
-  #shopify-section-{{ section.id }} .overlay { position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0.3); opacity: 0; display: flex; justify-content: center; align-items: center; transition: opacity var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); pointer-events: none; }
-  #shopify-section-{{ section.id }} .overlay svg { fill: #fff; width: 2em; height: 2em; }
-  #shopify-section-{{ section.id }} .image-container:is(:hover, :focus-within) .overlay { opacity: 1; }
-  #shopify-section-{{ section.id }} [data-ig-hover="fade-in"] .image-container:hover .ig-tile > img { opacity: 0.7; }
-  #shopify-section-{{ section.id }} [data-ig-hover="scale-in"] .image-container:hover .ig-tile > img { transform: scale(1.05); }
-  #shopify-section-{{ section.id }} [data-ig-hover="rotate"] .image-container:hover .ig-tile > img { transform: rotate(5deg); }
-  #shopify-section-{{ section.id }} [data-ig-hover="slide-up"] .image-container:hover .ig-tile > img { transform: translateY(-10px); }
-  #shopify-section-{{ section.id }} [data-ig-hover="blur"] .image-container:hover .ig-tile > img { filter: blur(2px); }
-  #shopify-section-{{ section.id }} .instagram-button { margin-top: 30px; width: 80%; max-width: 300px; }
-  #shopify-section-{{ section.id }} .instagram-button[data-own-shape] { --mb-padding-y: 10px; --mb-padding-x: 20px; --mb-radius: 5px; --mb-border-width: 0px; --mb-font-size: var(--ig-btn-fs-m); }
-  @media (min-width: 768px) {
-    #shopify-section-{{ section.id }} .instagram-promo-section.show-desktop { display: block; }
-    #shopify-section-{{ section.id }} .promo-container { padding: var(--ig-pt-d) var(--ig-px-d) var(--ig-pb-d); }
-    #shopify-section-{{ section.id }} .ig-heading { font-size: var(--ig-h-d); }
-    #shopify-section-{{ section.id }} .ig-sub { font-size: var(--ig-p-d); }
-    #shopify-section-{{ section.id }} .image-row { flex-wrap: nowrap; gap: var(--ig-gap-d); }
-    #shopify-section-{{ section.id }} .image-container { width: var(--ig-iw-d); height: var(--ig-ih-d); flex-shrink: 1; }
-    #shopify-section-{{ section.id }} .instagram-button { width: auto; max-width: 100%; }
-    #shopify-section-{{ section.id }} .instagram-button[data-own-shape] { --mb-font-size: var(--ig-btn-fs-d); }
-  }
-  @media (max-width: 767px) {
-    #shopify-section-{{ section.id }} .instagram-promo-section.show-mobile { display: block; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ section.id }} :is(.image-container, .ig-tile > img, .overlay) { transition: none !important; }
-    #shopify-section-{{ section.id }} .image-container:hover .ig-tile > img { transform: none !important; }
-  }
-</style>
+{{ 'section-instagram-promo.css' | asset_url | stylesheet_tag }}
+
 {%- if request.design_mode -%}<template data-sd-ph>{%- render 'placeholder-image', type: 'lifestyle-2', attrs: 'data-sd-ph' -%}</template>{%- endif -%}
 <div class="instagram-promo-section show-{% case s.show_section_on %}{% when 'no_devices' %}none hide-all{% when 'mobile_only' %}mobile{% when 'desktop_only' %}desktop{% else %}all{% endcase %}" data-sd-ig data-ig-hover="{{ s.image_hover_animation | default: 'none' }}" style="{{ ig_vars | strip_newlines }}">
   <div class="promo-container">
@@ -322,11 +275,198 @@
   </div>
 </div>
 </div>
-<!-- ti-theme:end -->{% schema %}
+<!-- ti-theme:end -->{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Instagram Promo Pro 1",
+  "class": "s-tt sx-instagram-promo",
+  "name": "t:mt_sections.instagram-promo.name",
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_instagram_button",
+      "label": "Show button",
+      "default": false,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button label",
+      "default": "Follow us on Instagram",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "url",
+      "id": "button_link_url",
+      "label": "Button link",
+      "default": "/",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_button",
+      "label": "Use theme button style",
+      "default": true,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Button hover background",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "button_text_hover_color",
+      "label": "Button hover text",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_size_desktop",
+      "label": "Button text size (desktop)",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "select",
+      "id": "button_font_weight",
+      "label": "Button weight",
+      "default": "700",
+      "options": [
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        }
+      ],
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_size_mobile",
+      "label": "Button text size (mobile)",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "checkbox",
+      "id": "circular_images",
+      "label": "Round pictures",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Picture corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 8,
+      "visible_if": "{{ section.settings.circular_images == false }}"
+    },
+    {
+      "type": "select",
+      "id": "image_shadow",
+      "label": "Picture shadow",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "low",
+          "label": "Low Shadow"
+        },
+        {
+          "value": "medium",
+          "label": "Medium Shadow"
+        },
+        {
+          "value": "high",
+          "label": "High Shadow"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "image_width_desktop",
+      "label": "Picture width (desktop)",
+      "min": 100,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 290
+    },
+    {
+      "type": "range",
+      "id": "image_height_desktop",
+      "label": "Picture height (desktop)",
+      "min": 100,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 270
+    },
+    {
+      "type": "range",
+      "id": "horizontal_gap_desktop",
+      "label": "Gap between pictures (desktop)",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 10
+    },
     {
       "type": "header",
       "content": "General"
@@ -396,203 +536,6 @@
       "id": "reveal",
       "label": "Reveal on scroll",
       "default": true
-    },
-    {
-      "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_instagram_button",
-      "label": "Show button",
-      "default": false,
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "button_text",
-      "label": "Button label",
-      "default": "Follow us on Instagram",
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "url",
-      "id": "button_link_url",
-      "label": "Button link",
-      "default": "/",
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "use_theme_button",
-      "label": "Use theme button style",
-      "default": true,
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "button_bg_color",
-      "label": "Button background",
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "button_text_color",
-      "label": "Button text",
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "button_hover_bg_color",
-      "label": "Button hover background",
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "button_text_hover_color",
-      "label": "Button hover text",
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_size_desktop",
-      "label": "Button text size (desktop)",
-      "min": 12,
-      "max": 24,
-      "step": 1,
-      "unit": "px",
-      "default": 16,
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "select",
-      "id": "button_font_weight",
-      "label": "Button weight",
-      "default": "700",
-      "options": [
-        {
-          "value": "300",
-          "label": "300"
-        },
-        {
-          "value": "400",
-          "label": "400"
-        },
-        {
-          "value": "500",
-          "label": "500"
-        },
-        {
-          "value": "600",
-          "label": "600"
-        },
-        {
-          "value": "700",
-          "label": "700"
-        }
-      ],
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_size_mobile",
-      "label": "Button text size (mobile)",
-      "min": 12,
-      "max": 24,
-      "step": 1,
-      "unit": "px",
-      "default": 15,
-      "info": "Legacy: used only when the section has no Button block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "image_width_desktop",
-      "label": "Picture width (desktop)",
-      "min": 100,
-      "max": 500,
-      "step": 10,
-      "unit": "px",
-      "default": 290
-    },
-    {
-      "type": "range",
-      "id": "image_height_desktop",
-      "label": "Picture height (desktop)",
-      "min": 100,
-      "max": 500,
-      "step": 10,
-      "unit": "px",
-      "default": 270
-    },
-    {
-      "type": "range",
-      "id": "horizontal_gap_desktop",
-      "label": "Gap between pictures (desktop)",
-      "min": 0,
-      "max": 50,
-      "step": 5,
-      "unit": "px",
-      "default": 10
-    },
-    {
-      "type": "header",
-      "content": "Media"
-    },
-    {
-      "type": "checkbox",
-      "id": "circular_images",
-      "label": "Round pictures",
-      "default": false
-    },
-    {
-      "type": "range",
-      "id": "image_border_radius",
-      "label": "Picture corner radius",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "default": 8,
-      "visible_if": "{{ section.settings.circular_images == false }}"
-    },
-    {
-      "type": "select",
-      "id": "image_shadow",
-      "label": "Picture shadow",
-      "options": [
-        {
-          "value": "none",
-          "label": "None"
-        },
-        {
-          "value": "low",
-          "label": "Low Shadow"
-        },
-        {
-          "value": "medium",
-          "label": "Medium Shadow"
-        },
-        {
-          "value": "high",
-          "label": "High Shadow"
-        }
-      ],
-      "default": "none"
     },
     {
       "type": "header",
@@ -753,44 +696,7 @@
         }
       ],
       "default": "Roboto",
-      "info": "Legacy: replaced by the font pickers above.",
       "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "select",
-      "id": "image_hover_animation",
-      "label": "Picture hover effect",
-      "options": [
-        {
-          "value": "none",
-          "label": "None"
-        },
-        {
-          "value": "fade-in",
-          "label": "Smooth Fade-In"
-        },
-        {
-          "value": "scale-in",
-          "label": "Smooth Scale-In"
-        },
-        {
-          "value": "rotate",
-          "label": "Rotate"
-        },
-        {
-          "value": "slide-up",
-          "label": "Slide Up"
-        },
-        {
-          "value": "blur",
-          "label": "Blur"
-        }
-      ],
-      "default": "blur"
     },
     {
       "type": "header",
@@ -967,6 +873,78 @@
       "default": 0,
       "unit": "px",
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "image_hover_animation",
+      "label": "Picture hover effect",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade-in",
+          "label": "Smooth Fade-In"
+        },
+        {
+          "value": "scale-in",
+          "label": "Smooth Scale-In"
+        },
+        {
+          "value": "rotate",
+          "label": "Rotate"
+        },
+        {
+          "value": "slide-up",
+          "label": "Slide Up"
+        },
+        {
+          "value": "blur",
+          "label": "Blur"
+        }
+      ],
+      "default": "blur"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1146,14 +1124,12 @@
           "id": "enable_image_url",
           "label": "Use a picture address",
           "default": false,
-          "info": "Legacy: pick the picture above instead.",
           "visible_if": "{{ false }}"
         },
         {
           "type": "text",
           "id": "image_url",
           "label": "Picture address",
-          "info": "Legacy: pick the picture above instead.",
           "visible_if": "{{ false }}"
         }
       ]
@@ -1177,7 +1153,7 @@
           "type": "url",
           "id": "link",
           "label": "Link",
-          "info": "Empty: the Instagram link in Theme settings > Social media. A button with no link is hidden from visitors."
+          "info": "Empty: the link in Theme settings > Social media."
         },
         {
           "type": "header",
@@ -1280,7 +1256,7 @@
   "max_blocks": 12,
   "presets": [
     {
-      "name": "Instagram Feed",
+      "name": "t:mt_sections.instagram-promo.presets.p1",
       "category": "16 · Social media",
       "settings": {
         "enable_custom_fonts": false,

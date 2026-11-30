@@ -14,7 +14,7 @@
     {%- for collection in section_st.collection_list -%}
       <li class="categories-list-menu-items level0 border-bottom border-bottom-1025-0 header-color">
         <a
-          aria-label="{{ collection.title }}"
+          aria-label="{{ collection.title | escape }}"
           href="{% if collection == blank %}#{% else %}{{ collection.url }}{% endif %}"
           class="categories-menu-items-link no-underline py-10 relative lh-normal inline-flex min-h-55 align-center heading-style gap-10"
         >

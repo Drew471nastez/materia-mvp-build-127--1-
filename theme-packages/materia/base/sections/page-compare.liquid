@@ -1,18 +1,13 @@
 {% render 'theme-type' %}
 {% render 'account-pages-base', sid: section.id %}
+{{ 'section-page-compare.css' | asset_url | stylesheet_tag }}
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
@@ -103,7 +98,7 @@
                   <a
                     draggable="false"
                     href="{{ product.url }}"
-                    aria-label="{{ product.title }}"
+                    aria-label="{{ product.title | escape }}"
                   >
                     {% assign product_media = product.featured_media %}
                     {%- if product_media -%}
@@ -160,7 +155,7 @@
                               preload="metadata"
                               class="product-image"
                               src="{{ source_url }}"
-                              poster="{{ product_media.preview_image.src | image_url }}"
+                              poster="{{ product_media.preview_image.src | image_url: width: 1000 }}"
                             ></video>
                           {% elsif product_media.media_type == 'external_video' %}
                             {% liquid
@@ -235,7 +230,7 @@
                   class="product-item__name {{ settings.product_name_text_transform }} heading-style no-underline fs-custom block lh-normal"
                   style="--font-size: {{ settings.product_size }}"
                   href="{{ product.url | within: collection }}"
-                  aria-label=" {{ product.title }}"
+                  aria-label=" {{ product.title | escape }}"
                 >
                   {{ product.title }}
                 </a>
@@ -252,7 +247,7 @@
                   {%- liquid
                     assign product_form_id = 'quick-add-' | append: section_id | append: product.id
                     assign qty_rules = false
-                    if product.selected_or_first_available_variant.quantity_rule.template > 1 or product.selected_or_first_available_variant.quantity_rule.max != null or product.selected_or_first_available_variant.quantity_rule.increment > 1
+                    if product.selected_or_first_available_variant.quantity_rule.min > 1 or product.selected_or_first_available_variant.quantity_rule.max != null or product.selected_or_first_available_variant.quantity_rule.increment > 1
                       assign qty_rules = true
                     endif
                   -%}
@@ -270,6 +265,7 @@
                           value="{{ product.selected_or_first_available_variant.id }}"
                           disabled
                         >
+{%- if product.selected_or_first_available_variant.quantity_rule.min > 1 -%}<input type="hidden" name="quantity" value="{{ product.selected_or_first_available_variant.quantity_rule.min }}">{%- endif -%}
                         <button
                           id="{{ product_form_id }}-submit"
                           type="submit"
@@ -497,49 +493,9 @@
 
 {% schema %}
 {
-  "class": "s-tt",
-"name": "Compare products",
+  "class": "s-tt sx-page-compare",
+  "name": "t:mt_sections.page-compare.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "fluid_container",
-      "label": "Section width"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -609,6 +565,46 @@
       "id": "empty_button_url",
       "label": "Nothing to compare button link",
       "info": "Empty: all products"
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "fluid_container",
+      "label": "Section width"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",

@@ -1,0 +1,47 @@
+{%- doc -%}
+  Materia Themes. One collection card in the "Mega menu + collections" dropdown.
+
+  @param {object} c - Collection
+  @param {string} [ratio] - Card ratio; blank follows the collection image
+  @param {boolean} [show_title] - Show the collection title on the card
+  @param {string} [label_cls] - Classes for the title label
+  @param {number} [index] - Placeholder index
+{%- enddoc -%}
+{%- liquid
+  assign p_img = c.featured_image
+  assign card_ratio = ratio
+  if card_ratio == blank
+    assign card_ratio = p_img.aspect_ratio | default: 0.8
+  endif
+-%}
+{%- if c.url != blank -%}
+  <div class="collection-items align-self-start menu-collection rounded overflow-hidden relative {{ settings.hover_effect }}">
+    <a
+      role="link"
+      aria-label="{{ c.title | escape }}"
+      href="{{ c.url }}"
+      class="banner__media collection-media p-0 hover-effect block rounded"
+      style="--aspect-ratio: {{ card_ratio }}"
+    >
+      {%- if p_img != blank -%}
+        {%- assign image_alt = p_img.alt | default: c.title | escape -%}
+        {% render 'responsive-image',
+          hidden_at_load: true,
+          type: 'other',
+          image: p_img,
+          image_alt: image_alt,
+          sizes: '(min-width: 1025px) 320px, 50vw'
+        %}
+      {%- else -%}
+        {% render 'placeholder-render', type: 'collection', index: index %}
+      {%- endif -%}
+    </a>
+    {%- if show_title != false -%}
+      <div class="collection-info absolute bottom-25 inset-x-0 text-center">
+        <span class="{{ label_cls }}" data-mega-card-label style="--btn-color: var(--color-heading);">
+          {{- c.title -}}
+        </span>
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}

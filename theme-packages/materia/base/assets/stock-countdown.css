@@ -1,0 +1,24 @@
+/* Materia Themes. Stock countdown block (product information, featured product). */
+stock-countdown.sc { display: block; margin: 0 0 var(--pib-gap, 20px); color: var(--color-text); }
+stock-countdown.sc[hidden] { display: none; }
+.sc__msg { margin: 0; font-size: calc(var(--body-font-size, 16px) * .9375); line-height: 1.45; }
+.sc__num { font-weight: 700; color: var(--sc-accent, var(--color-primary, var(--color-heading, currentColor))); font-variant-numeric: tabular-nums; }
+.sc__track { position: relative; height: 6px; margin-top: 10px; border-radius: 99px; overflow: hidden;
+  background: color-mix(in srgb, var(--color-text, currentColor) 12%, transparent); }
+.sc__fill { position: absolute; inset: 0 auto 0 0; width: var(--sc-pct, 50%); border-radius: inherit;
+  background: var(--sc-accent, var(--color-primary, var(--color-heading, currentColor)));
+  transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+.sc__dot { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; position: relative;
+  background: var(--sc-accent, #e5484d); }
+.sc__dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit;
+  animation: sc-ping 2s cubic-bezier(0, 0, .2, 1) infinite; }
+@keyframes sc-ping { 0% { transform: scale(1); opacity: .5; } 75%, 100% { transform: scale(2.4); opacity: 0; } }
+stock-countdown.sc--pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 99px;
+  background: color-mix(in srgb, var(--sc-accent, #e5484d) 10%, transparent); }
+stock-countdown.sc--pill[hidden] { display: none; }
+stock-countdown.sc--card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 12px; padding: 14px 16px;
+  border-radius: var(--inputs-radius, 8px); border: 1px solid color-mix(in srgb, var(--color-text, currentColor) 14%, transparent);
+  background: color-mix(in srgb, var(--sc-accent, var(--color-primary, #e5484d)) 5%, var(--color-background, transparent)); }
+stock-countdown.sc--card[hidden] { display: none; }
+.sc--card .sc__track { grid-column: 1 / -1; margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .sc__fill { transition: none; } .sc__dot::after { animation: none; } }

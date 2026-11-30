@@ -20,7 +20,8 @@
     assign collapse = 'none'
   endif
   assign part = st.collapsed_part | default: 40 | divided_by: 100.0
-  assign more_label = st.more_label | default: 'Show more'
+  assign _mt_t1 = 'general.ui.show_more' | t
+  assign more_label = st.more_label | default: _mt_t1
 -%}
 {%- comment -%}
   Materia Themes. Testimonial Wall.
@@ -42,30 +43,24 @@
   shows.
 {%- endcomment -%}
 {%- if scroll_anim != blank and scroll_anim != 'none' and st.reveal -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ sid }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ sid }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ scroll_anim | json }});
-  })();
-</script>
 {%- endif -%}
 {% render 'r7-testimonial-base', sid: sid %}
+{{ 'section-testimonial-wall.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if fonts -%}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{%- endif %}
-  #shopify-section-{{ sid }} .r7w__clip { display: grid; grid-template-rows: 1fr; overflow: hidden; transition: grid-template-rows .4s cubic-bezier(.3, 1, .3, 1); }
-  #shopify-section-{{ sid }} .r7w[data-instant] .r7w__clip { transition: none; }
-  #shopify-section-{{ sid }} .r7w__inner { min-height: 0; }
-  #shopify-section-{{ sid }} .r7w__wall { column-count: 1; column-gap: var(--r7t-gap); margin-bottom: calc(var(--r7t-gap) * -1); }
+  
+  
+  
+  
   {%- comment -%} Fewer quotes than columns: as many columns as quotes, at a card's usual width, under the heading. {%- endcomment %}
   #shopify-section-{{ sid }} .r7w[data-few="true"] .r7w__wall { max-width: calc(var(--r7w-cols) * 440px + (var(--r7w-cols) - 1) * var(--r7t-gap)); }
-  #shopify-section-{{ sid }} .r7w[data-few="true"][data-align="center"] .r7w__wall { margin-inline: auto; }
+  
   {%- comment -%} The space under a card is padding on its item: a margin at the foot of a column is dropped by some browsers and kept by others, padding never is. {%- endcomment %}
   #shopify-section-{{ sid }} .r7w__item { padding-bottom: var(--r7t-gap); break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid; }
   #shopify-section-{{ sid }} .r7w__photo { align-self: stretch; aspect-ratio: var(--r7w-ar, auto); max-height: 440px; margin: -20px -20px 0; overflow: hidden; border-radius: max(0px, calc(var(--r7t-radius) - 1px)) max(0px, calc(var(--r7t-radius) - 1px)) 0 0; background: color-mix(in srgb, var(--r7t-text) 8%, transparent); }
@@ -73,7 +68,7 @@
   #shopify-section-{{ sid }} .r7w__photo img { display: block; width: 100%; height: 100%; max-height: 440px; object-fit: cover; }
   #shopify-section-{{ sid }} .r7t__more { display: none; }
   #shopify-section-{{ sid }} .r7w[data-collapse="always"] .r7t__more { display: inline-flex; }
-  #shopify-section-{{ sid }} .r7w[data-collapse="always"][data-open="false"] .r7w__clip { grid-template-rows: var(--r7w-part); -webkit-mask-image: linear-gradient(to top, transparent, #000 96px); mask-image: linear-gradient(to top, transparent, #000 96px); }
+  
   #shopify-section-{{ sid }} .r7w[data-open="true"][data-less="false"] .r7t__more { display: none; }
   @media (max-width: 767px) {
     #shopify-section-{{ sid }} .r7w[data-collapse="mobile"] .r7t__more { display: inline-flex; }
@@ -90,9 +85,7 @@
   @media (min-width: 1200px) {
     #shopify-section-{{ sid }} .r7w__wall { column-count: var(--r7w-cols); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ sid }} .r7w__clip { transition: none; }
-  }
+  
   {%- comment -%} Without scripts the button cannot open the wall, so the whole wall shows. {%- endcomment %}
   .no-js #shopify-section-{{ sid }} .r7w__clip { grid-template-rows: 1fr !important; transition: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
   .no-js #shopify-section-{{ sid }} .r7t__more { display: none !important; }
@@ -135,11 +128,12 @@
       {%- endfor -%}
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Testimonial Wall",
+  "name": "t:mt_sections.testimonial-wall.name",
   "tag": "section",
-  "class": "section-testimonial-wall s-tt",
+  "class": "section-testimonial-wall s-tt sx-testimonial-wall",
   "disabled_on": {
     "groups": [
       "header",
@@ -147,46 +141,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -285,7 +239,7 @@
           "label": "Always"
         }
       ],
-      "info": "Shows the first part of the wall and a button that opens the rest. Needs five quotes or more."
+      "info": "Needs five quotes or more."
     },
     {
       "type": "range",
@@ -300,14 +254,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme and corners follow Theme settings."
+      "default": false
     },
     {
       "type": "color",
@@ -376,8 +369,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -402,17 +394,6 @@
       "unit": "px",
       "label": "Quote size (desktop)",
       "default": 16
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses Theme settings > Animations."
     },
     {
       "type": "header",
@@ -515,6 +496,53 @@
       "label": "Bottom margin (mobile)",
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses Theme settings > Animations."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -663,14 +691,12 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Photo above the quote",
-          "info": "Optional. A photo the customer sent, shown in its own proportions."
+          "label": "Photo above the quote"
         },
         {
           "type": "text",
           "id": "image_alt",
           "label": "Photo description",
-          "info": "Read out by screen readers. Empty uses the photo's own description.",
           "visible_if": "{{ block.settings.image != blank }}"
         }
       ]
@@ -711,8 +737,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: the button follows Theme settings > Buttons."
+          "default": false
         },
         {
           "type": "color",
@@ -743,8 +768,8 @@
   ],
   "presets": [
     {
-      "name": "Testimonial Wall",
-      "category": "07 · Reviews & testimonials",
+      "name": "t:mt_sections.testimonial-wall.presets.p1",
+      "category": "08 · Testimonials",
       "blocks": [
         {
           "type": "eyebrow"

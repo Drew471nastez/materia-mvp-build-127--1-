@@ -1,0 +1,32 @@
+/* image-with-text-icons: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-image-with-text-icons (the section wrapper class) inside :is(..., #sx-image-with-text-icons) to keep id-level specificity. */
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__grid { display: flex; flex-direction: column; align-items: center; gap: var(--iwi-gap-m); }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__media, :is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__text { width: 100%; min-width: 0; }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__media { overflow: hidden; border-radius: var(--iwi-r); aspect-ratio: var(--iwi-ar); background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__media img { width: 100%; height: 100%; display: block; object-fit: var(--iwi-fit); }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__text { display: flex; flex-direction: column; gap: var(--iwi-cgap); align-items: var(--iwi-ai-m); text-align: var(--iwi-ta-m); }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__text > * { margin: 0; max-width: 100%; }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__eyebrow { font-size: var(--tg-size, 12px); font-weight: var(--subheading-weight, 700); letter-spacing: 2px; text-transform: uppercase; line-height: 1.2; color: var(--tg-c, inherit); }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi .iwi__heading { font-size: var(--tg-size-m); line-height: var(--heading-line-height, 1.1); color: var(--tg-c, var(--color-heading)); }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__subheading { font-size: var(--tg-size-m); line-height: 1.6; max-width: 560px; color: var(--tg-c, inherit); }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__subheading p { margin: 0 0 .5em; }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__subheading > :last-child { margin-bottom: 0; }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__btn { width: var(--tg-btn-w, auto); }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__features { display: grid; width: 100%; grid-template-columns: repeat(var(--iwi-fc-m), minmax(0, 1fr)); gap: var(--iwi-fg-m); margin-top: var(--iwi-fmt); }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__feature { display: flex; flex-direction: column; align-items: var(--iwi-ai-m); text-align: var(--iwi-ta-m); gap: 8px; min-width: 0; }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__icon {
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+  width: var(--iwi-icon); height: var(--iwi-icon); border-radius: var(--iwi-icon-r);
+  background: var(--iwi-icon-bg, var(--color-heading)); color: var(--iwi-icon-fg, var(--color-background));
+}
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__icon svg { width: var(--iwi-glyph); height: var(--iwi-glyph); display: block; }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+:is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__feature-label { font-size: var(--iwi-lsize); font-weight: var(--iwi-lw); line-height: 1.3; color: var(--iwi-label, inherit); overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  :is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__grid { flex-direction: var(--iwi-dir); gap: var(--iwi-gap-d); }
+  :is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__text { flex: 0 0 var(--iwi-tw); width: auto; align-items: var(--iwi-ai-d); text-align: var(--iwi-ta-d); }
+  :is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__media { flex: 1 1 0; width: auto; }
+  :is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi .iwi__heading, :is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__subheading { font-size: var(--tg-size-d); }
+  :is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__features { grid-template-columns: repeat(var(--iwi-fc-d), minmax(0, 1fr)); gap: var(--iwi-fg-d); }
+  :is(.sx-image-with-text-icons, #sx-image-with-text-icons) .iwi__feature { align-items: var(--iwi-ai-d); text-align: var(--iwi-ta-d); }
+}

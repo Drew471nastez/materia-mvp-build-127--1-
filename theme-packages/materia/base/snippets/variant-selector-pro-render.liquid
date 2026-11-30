@@ -87,6 +87,9 @@
   data-vsp-mode="{{ vsp.swatch_style | default: 'theme' }}" data-vsp-fill="{{ vsp_style }}"
   data-section="{{ section.id }}"
   data-url="{{ product.url }}"
+  {%- comment -%} Only the product's own page writes ?variant= to the address; a featured product elsewhere (home, another product) leaves the page address alone. {%- endcomment -%}
+  {%- assign vsp_own_path = '/products/' | append: product.handle -%}
+  {%- unless request.page_type == 'product' and request.path contains vsp_own_path %} data-update-url="false"{% endunless %}
   {%- if vsp.aria_label != blank %} role="group" aria-label="{{ vsp.aria_label | escape }}"{% endif %}
   {{ block.shopify_attributes }}
   style="--vsp-size: {{ vsp_size }}px; --vsp-img-d: {{ vsp_img_d }}px; --vsp-img-m: {{ vsp_img_m }}px; --vsp-ratio: {{ vsp_ratio }}; --vsp-mt: {{ vsp.mt | default: 0 }}px; --vsp-mb: {{ vsp.mb | default: 16 }}px; --vsp-gap: {{ vsp.card_gap | default: 8 }}px; --vsp-gap-m: {{ vsp.card_gap_mobile | default: vsp.card_gap | default: 8 }}px; --vsp-justify: {{ vsp_justify }}; --vsp-radius: {% if vsp.card_radius != blank %}{{ vsp.card_radius }}px{% else %}var(--btn-radius, 0px){% endif %}; --vsp-img-radius: {{ vsp.image_radius | default: 6 }}px; --vsp-img-fit: {{ vsp.image_fit | default: 'cover' }}; --vsp-img-pad: {{ vsp.thumb_inner_padding | default: 0 }}px; --vsp-bw: {{ vsp.selected_border_width | default: 2 }}px; --vsp-ring: {{ vsp.selected_ring_size | default: 0 }}px; --vsp-header-gap: {{ vsp.header_gap | default: 10 }}px;
@@ -152,10 +155,13 @@
           {%- liquid
             assign vsp_id = 'vsp-' | append: block.id | append: '-' | append: opt_pos | append: '-' | append: forloop.index0
             assign value_available = false
+            # Compare as text: an option value can be a drop (with .name) or plain text, a variant's option is text.
+            assign value_name = value.name | default: value | append: ''
             assign value_image = ''
             for v in product.variants
               assign variant_value = v[opt_key] | default: v.options[opt_index].value | default: v.options[opt_index].name | default: v.options[opt_index]
-              if variant_value == value
+              assign variant_value = variant_value | append: ''
+              if variant_value == value_name
                 if v.available
                   assign value_available = true
                 endif
@@ -165,7 +171,8 @@
               endif
             endfor
             assign value_checked = false
-            if opt_selected == value
+            assign opt_selected_name = opt_selected.name | default: opt_selected | append: ''
+            if opt_selected_name == value_name
               assign value_checked = true
             endif
             assign swatch_color = ''
@@ -217,7 +224,7 @@
               endif
             endif
             comment
-              Colour mode: a value whose the platform swatch is a picture (pattern)
+              Colour mode: a value whose Shopify swatch is a picture (pattern)
               and has no swatch colour shows that picture in the dot.
             endcomment
             if is_color and use_image == false and swatch_color == blank and value.swatch.image != blank

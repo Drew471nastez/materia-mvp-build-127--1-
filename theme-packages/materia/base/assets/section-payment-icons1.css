@@ -1,0 +1,27 @@
+/* payment-icons1: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-payment-icons1 (the section wrapper class) inside :is(..., #sx-payment-icons1) to keep id-level specificity. */
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi { padding-left: var(--pi-px-m); padding-right: var(--pi-px-m); }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi .lg-head { gap: var(--pi-gap); margin-bottom: var(--pi-head-gap); max-width: none; }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi .lg__heading[data-own-size] { line-height: var(--pi-hlh); }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi .lg__sub, :is(.sx-payment-icons1, #sx-payment-icons1) .pi .lg__sub p { line-height: var(--pi-tlh); max-width: none; }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi__icons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px var(--pi-icon-gap-m); }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-align-m='left'] :is(.lg-head, .pi__icons) { align-items: flex-start; text-align: left; justify-content: flex-start; margin-left: 0; }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-align-m='right'] :is(.lg-head, .pi__icons) { align-items: flex-end; text-align: right; justify-content: flex-end; margin-right: 0; }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-align-m='right'] .pi__icons { align-items: center; }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-align-m='left'] .pi__icons { align-items: center; }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi__icon { display: block; height: var(--pi-icon-h-m); width: auto; transition: transform var(--btn-anim-duration, .3s) ease; }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi__icon--outline { border: 0.4px solid #d3d3d3; border-radius: 5px; }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi__icon:hover { transform: scale(1.05); }
+:is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-show='desktop'] { display: none; }
+@media (min-width: 801px) {
+    :is(.sx-payment-icons1, #sx-payment-icons1) .pi { padding-left: var(--pi-px-d); padding-right: var(--pi-px-d); }
+    :is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-show='desktop'] { display: block; }
+    :is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-show='mobile'] { display: none; }
+    :is(.sx-payment-icons1, #sx-payment-icons1) .pi__icons { gap: 8px var(--pi-icon-gap-d); }
+    :is(.sx-payment-icons1, #sx-payment-icons1) .pi__icon { height: var(--pi-icon-h-d); }
+    :is(.sx-payment-icons1, #sx-payment-icons1) .pi :is(.lg-head, .pi__icons) { align-items: center; text-align: center; justify-content: center; margin-inline: auto; }
+    :is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-align='left'] :is(.lg-head, .pi__icons) { align-items: flex-start; text-align: left; justify-content: flex-start; margin-left: 0; }
+    :is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-align='right'] :is(.lg-head, .pi__icons) { align-items: flex-end; text-align: right; justify-content: flex-end; margin-right: 0; }
+    :is(.sx-payment-icons1, #sx-payment-icons1) .pi[data-align] .pi__icons { align-items: center; }
+  }
+@media (prefers-reduced-motion: reduce) { :is(.sx-payment-icons1, #sx-payment-icons1) .pi__icon { transition: none; } :is(.sx-payment-icons1, #sx-payment-icons1) .pi__icon:hover { transform: none; } }

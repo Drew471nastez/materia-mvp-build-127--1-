@@ -1,0 +1,37 @@
+{%- doc -%}
+  Materia Themes. Bold duotone icons for the product blocks in snippets/pib-pro
+  (key ingredients, feature grid, gift callout). A soft filled layer sits under a 1.9px line.
+
+  @param {string} name - leaf, drop, flask, sun, bolt, heart, shield, sparkle, bee, citrus, gem, seed, star, truck, gift, lock, refresh, globe, clock, box, moon, flame, check, award
+
+  @example
+  {% render 'pib-pro-icon', name: 'citrus' %}
+{%- enddoc -%}
+<svg class="pp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {%- case name -%}
+    {%- when 'drop' -%}<path class="pp-icon__fill" d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5Z"/><path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5Z"/><path d="M9.3 14.4a2.7 2.7 0 0 0 2.7 2.7"/>
+    {%- when 'flask' -%}<path class="pp-icon__fill" d="M6.6 15.5h10.8l1.2 2.1a2 2 0 0 1-1.7 2.9H7.1a2 2 0 0 1-1.7-2.9l1.2-2.1Z"/><path d="M9.5 3.5h5M10.5 3.5v5.2L5.4 17.6A2 2 0 0 0 7.1 20.5h9.8a2 2 0 0 0 1.7-2.9l-5.1-8.9V3.5"/><path d="M7 15.5h10"/><circle cx="11" cy="18" r=".6" fill="currentColor"/><circle cx="14" cy="17.6" r=".6" fill="currentColor"/>
+    {%- when 'sun' -%}<circle class="pp-icon__fill" cx="12" cy="12" r="4.3"/><circle cx="12" cy="12" r="4.3"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>
+    {%- when 'bolt' -%}<path class="pp-icon__fill" d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/>
+    {%- when 'heart' -%}<path class="pp-icon__fill" d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/>
+    {%- when 'shield' -%}<path class="pp-icon__fill" d="M12 3 5 6v5.5c0 4.3 3 7.7 7 9.5 4-1.8 7-5.2 7-9.5V6l-7-3Z"/><path d="M12 3 5 6v5.5c0 4.3 3 7.7 7 9.5 4-1.8 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>
+    {%- when 'sparkle' -%}<path class="pp-icon__fill" d="M11 3c.6 4.3 2.7 6.4 7 7-4.3.6-6.4 2.7-7 7-.6-4.3-2.7-6.4-7-7 4.3-.6 6.4-2.7 7-7Z"/><path d="M11 3c.6 4.3 2.7 6.4 7 7-4.3.6-6.4 2.7-7 7-.6-4.3-2.7-6.4-7-7 4.3-.6 6.4-2.7 7-7Z"/><path d="M19 15.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3Z"/>
+    {%- when 'bee' -%}<ellipse class="pp-icon__fill" cx="12" cy="14" rx="4.2" ry="5.5"/><ellipse cx="12" cy="14" rx="4.2" ry="5.5"/><path d="M8.2 12h7.6M8 15.5h8"/><path d="M10.2 8.9C8.4 5.6 5 5.5 4.6 7.6c-.4 2 2.4 3.3 5 2.6M13.8 8.9c1.8-3.3 5.2-3.4 5.6-1.3.4 2-2.4 3.3-5 2.6"/><path d="M10.5 4.5 11.4 6M13.5 4.5 12.6 6"/>
+    {%- when 'citrus' -%}<circle class="pp-icon__fill" cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10M8.5 8.5l7 7M15.5 8.5l-7 7"/>
+    {%- when 'gem' -%}<path class="pp-icon__fill" d="M7 4h10l3.5 5L12 20.5 3.5 9 7 4Z"/><path d="M7 4h10l3.5 5L12 20.5 3.5 9 7 4Z"/><path d="M3.5 9h17M9.5 4 8 9l4 11.5L16 9l-1.5-5"/>
+    {%- when 'seed' -%}<path class="pp-icon__fill" d="M12 21c-4 0-6.5-3-6.5-6.5C5.5 9.5 12 3 12 3s6.5 6.5 6.5 11.5C18.5 18 16 21 12 21Z"/><path d="M12 21c-4 0-6.5-3-6.5-6.5C5.5 9.5 12 3 12 3s6.5 6.5 6.5 11.5C18.5 18 16 21 12 21Z"/><path d="M12 21v-7.5M12 15.5l-2.5-2.5M12 13.5l2.5-2.5"/>
+    {%- when 'star' -%}<path class="pp-icon__fill" d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.5Z"/><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.5Z"/>
+    {%- when 'truck' -%}<path class="pp-icon__fill" d="M2.5 6.5h11v10h-11z"/><path d="M2.5 6.5h11v10h-11zM13.5 9.5h4l3 3.5v3.5h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>
+    {%- when 'gift' -%}<path class="pp-icon__fill" d="M4.5 11h15v9.5h-15z"/><path d="M3.5 7.5h17V11h-17zM4.5 11v9.5h15V11M12 7.5v13"/><path d="M12 7.5C10.5 4 7 3.8 7 5.8 7 7.3 9.5 7.5 12 7.5Zm0 0c1.5-3.5 5-3.7 5-1.7 0 1.5-2.5 1.7-5 1.7Z"/>
+    {%- when 'lock' -%}<rect class="pp-icon__fill" x="5" y="10.5" width="14" height="10" rx="2.5"/><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7M12 14.5v2"/>
+    {%- when 'refresh' -%}<path d="M19.5 12a7.5 7.5 0 0 1-13 5.1M4.5 12a7.5 7.5 0 0 1 13-5.1"/><path d="M17.5 3.5v3.5H14M6.5 20.5V17H10"/><circle class="pp-icon__fill" cx="12" cy="12" r="3"/>
+    {%- when 'globe' -%}<circle class="pp-icon__fill" cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5Z"/>
+    {%- when 'clock' -%}<circle class="pp-icon__fill" cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+    {%- when 'box' -%}<path class="pp-icon__fill" d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5l8 4.5 8-4.5M12 12v9"/>
+    {%- when 'moon' -%}<path class="pp-icon__fill" d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/>
+    {%- when 'flame' -%}<path class="pp-icon__fill" d="M12 21a6 6 0 0 0 6-6c0-4.5-4-6.5-4.5-11-2.5 2-4 4.5-4 7-1-.5-1.8-1.6-2-3C6.4 9.6 6 11.6 6 15a6 6 0 0 0 6 6Z"/><path d="M12 21a6 6 0 0 0 6-6c0-4.5-4-6.5-4.5-11-2.5 2-4 4.5-4 7-1-.5-1.8-1.6-2-3C6.4 9.6 6 11.6 6 15a6 6 0 0 0 6 6Z"/>
+    {%- when 'check' -%}<circle class="pp-icon__fill" cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16 9.5"/>
+    {%- when 'award' -%}<circle class="pp-icon__fill" cx="12" cy="9" r="5.5"/><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.3-1.5 7.2 5-2.5 5 2.5-1.5-7.2"/>
+    {%- else -%}<path class="pp-icon__fill" d="M5 19c0-8 5-13.5 14-14 0 9-5.5 14-14 14Z"/><path d="M5 19c0-8 5-13.5 14-14 0 9-5.5 14-14 14Z"/><path d="M5 19c3-3.5 6-6 9.5-8"/>
+  {%- endcase -%}
+</svg>

@@ -6,6 +6,14 @@
 /* == snippets/cart-drawer-addons == */
 try {
   (function(){
+    /* The cutoff is in the store's time: data-tz is the store's UTC offset (+0200), so the bar counts to the
+       same moment for every visitor, wherever they are. */
+    function storeOffsetMin(tz){
+      var m = /^([+-])(\d\d):?(\d\d)$/.exec(tz || '');
+      if (!m) return -new Date().getTimezoneOffset();
+      return (m[1] === '-' ? -1 : 1) * (parseInt(m[2],10) * 60 + parseInt(m[3],10));
+    }
+    function pad(n){ return n < 10 ? '0' + n : '' + n; }
     function cdaTick(){
       var bars = document.querySelectorAll('[data-cd-urgency]');
       bars.forEach(function(el){
@@ -13,47 +21,61 @@ try {
         var cutoff = (el.getAttribute('data-cutoff') || '16:00').split(':');
         var H = parseInt(cutoff[0],10), M = parseInt(cutoff[1],10) || 0;
         if (isNaN(H)) H = 16;
-        var now = new Date();
-        var end = new Date();
-        end.setHours(H, M, 0, 0);
-        var diff = (end - now) / 1000;
+        var off = storeOffsetMin(el.getAttribute('data-tz'));
+        var nowMs = Date.now();
+        var store = new Date(nowMs + off * 60000);
+        var endMs = Date.UTC(store.getUTCFullYear(), store.getUTCMonth(), store.getUTCDate(), H, M, 0) - off * 60000;
+        var cutoffSec = H * 3600 + M * 60;
+        var diff = (endMs - nowMs) / 1000;
         if (diff <= 0) {
-          /* Past cutoff in the user's local clock — fully hide the bar
-             and remove it from the layout so no margin/space lingers. */
-          if (!el.hidden) el.hidden = true;
-          if (el.style.display !== 'none') el.style.display = 'none';
-          return;
+          if (el.getAttribute('data-after') === 'tomorrow') diff += 86400;
+          else {
+            /* Past the cutoff: the bar leaves the layout, no space lingers. */
+            if (!el.hidden) el.hidden = true;
+            if (el.style.display !== 'none') el.style.display = 'none';
+            return;
+          }
         }
-        /* Pre-rendered bars come in visible already; make sure they
-           stay visible if anything else flipped them off. */
         if (el.hidden) el.hidden = false;
         if (el.style.display === 'none') el.style.display = '';
         var h = Math.floor(diff / 3600);
         var m = Math.floor((diff % 3600) / 60);
-        var s = Math.floor(diff % 60);
-        var pad = function(n){ return n < 10 ? '0' + n : '' + n; };
-        var time = (h > 0 ? pad(h) + ':' : '') + pad(m) + ':' + pad(s);
+        var sec = Math.floor(diff % 60);
+        var style = el.getAttribute('data-style') || 'bar';
+        if (style === 'progress') {
+          var p = cutoffSec > 0 && diff <= cutoffSec ? (cutoffSec - diff) / cutoffSec : 0;
+          el.style.setProperty('--cda-urgency-p', p.toFixed(4));
+        }
         var slot = el.querySelector('.cda-urgency__text');
         if (!slot) return;
-        var hasPlaceholder = tpl.indexOf('{time}') !== -1;
-        var html = hasPlaceholder
-          ? tpl.replace('{time}', '<strong class="cda-urgency__timer">' + time + '</strong>')
-          : tpl + ' <strong class="cda-urgency__timer">' + time + '</strong>';
-        /* Only update the timer fragment so we don't fight the server-
-           rendered initial markup on every tick (avoids a visible flash
-           on first paint). */
-        var existingTimer = slot.querySelector('.cda-urgency__timer');
-        if (existingTimer) {
-          /* Change the text in place: replacing it each second woke every
-             page-wide DOM observer. */
-          var tn = existingTimer.firstChild;
+        var timer = slot.querySelector('.cda-urgency__timer');
+        if (style === 'boxes') {
+          var parts = {h: pad(h), m: pad(m), s: pad(sec)};
+          if (timer && timer.querySelector('[data-u]')) {
+            timer.querySelectorAll('[data-u]').forEach(function(b){ var v = parts[b.getAttribute('data-u')]; if (b.textContent !== v) b.textContent = v; });
+            return;
+          }
+          var boxes = '<strong class="cda-urgency__timer cda-urgency__timer--boxes"><b data-u="h">' + parts.h + '</b><i>:</i><b data-u="m">' + parts.m + '</b><i>:</i><b data-u="s">' + parts.s + '</b></strong>';
+          slot.innerHTML = tpl.indexOf('{time}') !== -1 ? escapeHtml(tpl).replace('{time}', boxes) : escapeHtml(tpl) + ' ' + boxes;
+          return;
+        }
+        var time = (h > 0 ? pad(h) + ':' : '') + pad(m) + ':' + pad(sec);
+        if (timer) {
+          /* Change the text in place: replacing it each second woke every page-wide DOM observer. */
+          var tn = timer.firstChild;
           if (tn && tn.nodeType === 3 && !tn.nextSibling) { if (tn.nodeValue !== time) tn.nodeValue = time; }
-          else if (existingTimer.textContent !== time) existingTimer.textContent = time;
+          else if (timer.textContent !== time) timer.textContent = time;
         } else {
-          slot.innerHTML = html;
+          var t = '<strong class="cda-urgency__timer">' + time + '</strong>';
+          slot.innerHTML = tpl.indexOf('{time}') !== -1 ? escapeHtml(tpl).replace('{time}', t) : escapeHtml(tpl) + ' ' + t;
         }
       });
     }
+    function escapeHtml(v){ var d = document.createElement('div'); d.textContent = v; return d.innerHTML; }
+    /* Each tick (and every redraw) also wakes the parts that need a fresh element: live shipping rates and
+       Shopify's express checkout buttons. Both only act on elements they haven't handled yet. */
+    var cdaTickTimers = cdaTick;
+    cdaTick = function(){ cdaTickTimers(); try { window.cdaAfterRender && window.cdaAfterRender(); } catch (e) {} };
     /* Always run a tick on each render so newly-injected addons refresh
        immediately when the cart drawer is re-rendered after add/remove. */
     cdaTick();
@@ -377,8 +399,8 @@ try {
       country.addEventListener('change', syncProvinces);
     }
     if (!province?.options.length) syncProvinces();
-    // Another script (the platform's country/province helper) can hide the state
-    // row; the platform needs the state for countries that have them.
+    // Another script (Shopify's country/province helper) can hide the state
+    // row; Shopify needs the state for countries that have them.
     else if (box) { box.hidden = false; box.style.display = ''; }
   }
   document.addEventListener('click', async event => {
@@ -392,7 +414,7 @@ try {
     const country = panel.querySelector('#address_country');
     const selected = country?.selectedOptions[0];
     const params = new URLSearchParams();
-    // standard rates expect the country name; a filled list carries the code.
+    // Shopify-style rates expect the country name; a filled list carries the code.
     params.set('shipping_address[zip]', panel.querySelector('#AddressZip')?.value.trim() || '');
     params.set('shipping_address[country]', country?.dataset.filled ? (selected?.textContent || '') : (country?.value || ''));
     params.set('shipping_address[country_code]', selected?.dataset.code || '');
@@ -411,13 +433,15 @@ try {
       try { data = await response.json(); } catch (_) {}
       if (!data || response.status === 404 || response.status === 405 || (response.ok && !Array.isArray(data.shipping_rates))) { showFallback(); return; }
       if (!response.ok) {
-        // The platform says what is wrong with the address, field by field
+        // Shopify says what is wrong with the address, field by field
         // ({"zip":["is not valid for United States"]}): show that, readably.
-        const field = key => ({zip: panel.querySelector('label[for="AddressZip"]')?.textContent.trim() || 'Zip', country: panel.querySelector('label[for="address_country"]')?.textContent.trim() || 'Country', province: panel.querySelector('label[for="address_province"]')?.textContent.trim() || 'Province'}[key] || '');
+        const field = key => ({zip: panel.querySelector('label[for="AddressZip"]')?.textContent.trim() || 'Zip', country: panel.querySelector('label[for="address_country"]')?.textContent.trim() || 'Country', province: panel.querySelector('label[for="address_province"]')?.textContent.trim() || (window.mtUiStrings||{}).province || 'Province'}[key] || '');
         const text = Object.entries(data).map(([key, value]) => [field(key), [].concat(value).join(', ')].filter(Boolean).join(' ')).join('. ');
         const error = new Error(text); error.fromShopify = true; throw error;
       }
       message.classList.remove('error');
+      // Remembered for the drawer's live "Estimated shipping" line.
+      try { localStorage.setItem('mt:ship-addr', JSON.stringify({zip: params.get('shipping_address[zip]'), country: params.get('shipping_address[country_code]') || params.get('shipping_address[country]'), province: params.get('shipping_address[province]')})); window.cdaEtaRefresh?.(); } catch (_) {}
       if (!data.shipping_rates.length) { showFallback(); return; }
       const list = document.createElement('ul'); list.className = 'shipping-rates';
       for (const rate of data.shipping_rates) {
@@ -428,7 +452,7 @@ try {
         li.append(name, price);
         if (message.dataset.showDeliveryDays === 'true' && rate.delivery_days?.length) {
           const days = document.createElement('span'); days.className = 'shipping-rate__eta';
-          days.textContent = rate.delivery_days.join('–') + ' ' + (rate.delivery_days.at(-1) === 1 ? message.dataset.deliveryDayOne : message.dataset.deliveryDaysOther);
+          days.textContent = [...new Set(rate.delivery_days)].join('–') + ' ' + (rate.delivery_days.at(-1) === 1 ? message.dataset.deliveryDayOne : message.dataset.deliveryDaysOther);
           li.append(days);
         }
         list.append(li);
@@ -580,6 +604,18 @@ try {
         this.addEventListener('change', event => {
           if (event.target.matches?.('.cart-rec__select')) this.pick(event.target);
         });
+        // Variant chips: a tap picks; arrow keys move along the row (one tab stop per card).
+        this.addEventListener('click', event => {
+          const chip = event.target.closest?.('.cart-rec__chip');
+          if (chip && this.contains(chip)) { event.preventDefault(); this.choose(chip); }
+        });
+        this.addEventListener('keydown', event => {
+          const chip = event.target.closest?.('.cart-rec__chip'); if (!chip) return;
+          const keys = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}; let d = keys[event.key]; if (!d) return;
+          if (this.rtl && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) d = -d;
+          const all = [...chip.parentElement.querySelectorAll('.cart-rec__chip')]; const next = all[(all.indexOf(chip) + d + all.length) % all.length];
+          event.preventDefault(); next.focus({preventScroll: true}); this.choose(next);
+        });
         if (window.ResizeObserver) { this._ro = new ResizeObserver(this._queue); this._ro.observe(this.track); }
         this._mo = new MutationObserver(this._queue);
         this._mo.observe(this.track, {childList: true});
@@ -609,9 +645,20 @@ try {
         if (this.prev) this.prev.disabled = !scrollable || pos <= 2;
         if (this.next) this.next.disabled = !scrollable || pos >= max - 2;
       }
+      // A chip: mark it, set the form's variant, bring it fully into view, then update the card.
+      choose(chip) {
+        if (chip.getAttribute('aria-checked') === 'true') return;
+        const row = chip.parentElement, card = chip.closest('[data-cart-rec-card]');
+        row.querySelectorAll('.cart-rec__chip').forEach(c => { const on = c === chip; c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; });
+        const input = card?.querySelector('input[name="id"]'); if (input) input.value = chip.dataset.variant;
+        const r = row.getBoundingClientRect(), c = chip.getBoundingClientRect();
+        if (c.left < r.left + 4 || c.right > r.right - 4) row.scrollBy({left: (c.left + c.width / 2) - (r.left + r.width / 2), behavior: reduced() ? 'auto' : 'smooth'});
+        this.pick(chip);
+      }
       pick(select) {
         const card = select.closest('[data-cart-rec-card]');
-        const option = select.selectedOptions[0];
+        const chip = select.classList.contains('cart-rec__chip');
+        const option = chip ? {value: select.dataset.variant, dataset: select.dataset, disabled: select.hasAttribute('data-sold-out')} : select.selectedOptions[0];
         if (!card || !option) return;
         const now = card.querySelector('.cart-rec__price-now');
         if (now && option.dataset.price) now.textContent = option.dataset.price;
@@ -621,7 +668,12 @@ try {
           was.textContent = option.dataset.compare;
         } else was?.remove();
         const img = card.querySelector('.cart-rec__img');
-        if (img && option.dataset.image && img.tagName === 'IMG') { img.removeAttribute('srcset'); img.src = option.dataset.image; }
+        if (img && img.tagName === 'IMG') {
+          // A variant without its own picture shows the product's again.
+          if (img.dataset.recSrc == null) { img.dataset.recSrc = img.getAttribute('src') || ''; img.dataset.recSrcset = img.getAttribute('srcset') || ''; }
+          if (option.dataset.image) { img.removeAttribute('srcset'); img.src = option.dataset.image; }
+          else if (img.getAttribute('src') !== img.dataset.recSrc) { img.src = img.dataset.recSrc; if (img.dataset.recSrcset) img.setAttribute('srcset', img.dataset.recSrcset); }
+        }
         const button = card.querySelector('.cart-rec__add');
         if (button) {
           const off = option.disabled;
@@ -642,3 +694,237 @@ try {
     customElements.define('cart-rec-carousel', CartRecCarousel);
   })();
 } catch (error) { setTimeout(() => { throw error; }); }
+
+/* == checkout agreement helper (drawer and cart page) ==
+   A checkout button waiting for the agreement is disabled, and a disabled button says nothing when it is
+   pressed. A press on it now shows the hint under the checkbox and points at the box. Express checkout
+   buttons ([data-terms-gated]) stay visible but are switched off until the box is ticked. */
+(() => {
+  if (window.__mtTermsHint) return;
+  window.__mtTermsHint = true;
+  const boxFor = key => document.getElementById(key === 'drawer' ? 'cart-terms-agree-drawer' : 'cart-terms-agree');
+  const sync = () => {
+    document.querySelectorAll('[data-terms-gated]').forEach(group => {
+      const agreed = !!boxFor(group.dataset.termsGated)?.checked;
+      group.toggleAttribute('inert', !agreed);
+      group.setAttribute('aria-disabled', agreed ? 'false' : 'true');
+    });
+    ['drawer', 'page'].forEach(key => {
+      const box = boxFor(key); if (!box) return;
+      // The tick is remembered while the cart is redrawn (a quantity change swaps the whole drawer body).
+      if (box.dataset.termsSeen !== '1') { box.dataset.termsSeen = '1'; if (window['__mtTermsAgreed_' + key] && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', {bubbles: true})); } }
+      if (box.checked) { const terms = box.closest('cart-terms, .cart-terms'); terms?.classList.remove('is-missing'); const hint = terms?.querySelector('.cart-terms__hint'); if (hint) hint.hidden = true; }
+    });
+  };
+  const remind = key => {
+    const box = boxFor(key); if (!box || box.checked) return;
+    const terms = box.closest('cart-terms, .cart-terms'); if (!terms) return;
+    const hint = terms.querySelector('.cart-terms__hint'); if (hint) hint.hidden = false;
+    terms.classList.remove('is-missing'); void terms.offsetWidth; terms.classList.add('is-missing');
+    terms.scrollIntoView({block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    box.focus({preventScroll: true});
+  };
+  document.addEventListener('change', event => {
+    const box = event.target; if (!box?.matches?.('#cart-terms-agree-drawer, #cart-terms-agree')) return;
+    window['__mtTermsAgreed_' + (box.id === 'cart-terms-agree' ? 'page' : 'drawer')] = box.checked;
+    sync();
+  });
+  // Disabled controls swallow the click, so the press is matched by position instead.
+  document.addEventListener('pointerup', event => {
+    for (const control of document.querySelectorAll('[data-requires-terms][disabled], [data-requires-terms][aria-disabled="true"], [data-terms-gated][inert]')) {
+      const r = control.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      if (event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom) { remind(control.dataset.requiresTerms || control.dataset.termsGated); return; }
+    }
+  }, true);
+  ['DOMContentLoaded', 'cart:refresh', 'cart:updated', 'materia:cart-drawer-updated', 'shopify:section:load'].forEach(name => document.addEventListener(name, sync));
+  if ('MutationObserver' in window) {
+    let frame = 0;
+    new MutationObserver(records => {
+      if (frame) return;
+      if (!records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-terms-gated], .cart-terms, cart-terms, #minicart-form') || n.querySelector?.('[data-terms-gated], .cart-terms__input'))))) return;
+      frame = requestAnimationFrame(() => { frame = 0; sync(); });
+    }).observe(document.documentElement, {childList: true, subtree: true});
+  }
+  sync();
+})();
+
+/* == Cart boosters that talk to Shopify (snippets/cart-drawer-addons, minicart-form-body) ==
+   Free gift: added to the cart once the order reaches the amount, removed when it drops below.
+   Live shipping: the cheapest real rate for the visitor's address.
+   Express checkout: Shopify's buttons start again after the drawer is redrawn. */
+try {
+  (function(){
+    if (window.__cdaShopify) return;
+    window.__cdaShopify = true;
+    const root = () => String(window.Shopify?.routes?.root || '/').replace(/\/?$/, '/');
+    const json = {'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'};
+    const drawer = () => document.querySelector('cart-notification') || document.querySelector('cart-drawer');
+    const sectionIds = cart => (cart && typeof cart.getSectionsToRender === 'function') ? cart.getSectionsToRender().map(x => x.id || x.section).filter(Boolean) : [];
+    const money = cents => {
+      const f = window.cartStrings?.money_format || '${{amount}}';
+      try { if (typeof window.Shopify?.formatMoney === 'function') { const v = window.Shopify.formatMoney(cents, f); if (v && !/NaN|undefined/.test(v)) return v; } } catch (_) {}
+      const key = (f.match(/\{\{\s*(\w+)\s*\}\}/) || [])[1] || 'amount';
+      const map = {amount: [2, ',', '.'], amount_no_decimals: [0, ',', '.'], amount_with_comma_separator: [2, '.', ','], amount_no_decimals_with_comma_separator: [0, '.', ','], amount_with_apostrophe_separator: [2, "'", '.'], amount_with_space_separator: [2, ' ', ','], amount_no_decimals_with_space_separator: [0, ' ', ',']};
+      const [d, ts, ds] = map[key] || map.amount; const x = (Math.round(cents) / 100).toFixed(d).split('.'); x[0] = x[0].replace(/\B(?=(\d{3})+(?!\d))/g, ts);
+      return f.replace(/\{\{\s*\w+\s*\}\}/, x.join(ds)).replace(/<[^>]*>/g, '');
+    };
+
+    function redraw(cart, data) {
+      if (!cart || !data || !data.sections) return;
+      sectionIds(cart).forEach(id => {
+        const target = document.getElementById(id), markup = data.sections[id];
+        if (!target || !markup) return;
+        const doc = new DOMParser().parseFromString(markup, 'text/html');
+        const incoming = doc.querySelector('#minicart-form') || doc.getElementById(id);
+        if (!incoming) return;
+        if (!(typeof window.materiaPatchDrawerCart === 'function' && window.materiaPatchDrawerCart(target, incoming))) target.innerHTML = incoming.innerHTML;
+      });
+      try { cart.cartAction?.(); } catch (_) {}
+      window.cdaTick?.();
+    }
+    async function counts(source) {
+      try {
+        const c = await (await fetch(root() + 'cart.js', {headers: {Accept: 'application/json'}, cache: 'no-store'})).json();
+        document.querySelectorAll('.cart-count').forEach(el => { el.innerHTML = el.classList.contains('cart-count-drawer') ? `(${c.item_count})` : (c.item_count > 100 ? '~' : c.item_count); el.classList.remove('hidden'); });
+        document.querySelector('header-total-price')?.updateTotal?.(c);
+        document.querySelector('free-ship-progress-bar')?.init?.(c.total_price);
+        document.dispatchEvent(new CustomEvent('cart:updated', {detail: {source, cart: c}}));
+      } catch (_) {}
+    }
+
+    /* ---------- Free gift ---------- */
+    const giftCfg = () => { const el = document.querySelector('script[data-cd-gift]'); if (!el) return null; try { return JSON.parse(el.textContent); } catch (_) { return null; } };
+    let giftBusy = false, giftTimer = 0, ownUntil = 0, hadGift = null;
+    const isGift = line => !!(line.properties && line.properties._materia_gift);
+    async function giftCheck() {
+      const cfg = giftCfg(); if (!cfg || !cfg.variant) return;
+      if (giftBusy) { giftSchedule(); return; }
+      giftBusy = true;
+      const start = performance.now();
+      try {
+        const cart = await (await fetch(root() + 'cart.js', {headers: {Accept: 'application/json'}, cache: 'no-store'})).json();
+        const lines = cart.items || [];
+        const gifts = lines.filter(isGift);
+        const others = lines.filter(l => !isGift(l));
+        const eligible = others.reduce((t, l) => t + (l.final_line_price || 0), 0);
+        const threshold = Math.max(1, Math.round((Number(cfg.threshold) || 0) * Number(window.Shopify?.currency?.rate || 1)));
+        const reached = others.length > 0 && eligible >= threshold;
+        const declinedKey = 'mt:gift-declined:' + cart.token;
+        let ss = null; try { ss = window.sessionStorage; } catch (_) {}
+        // The shopper took the gift out themselves: it is not put back until the order drops below and comes back.
+        if (reached && hadGift === true && !gifts.length) ss?.setItem(declinedKey, '1');
+        if (!reached) ss?.removeItem(declinedKey);
+        let body = null, url = '';
+        if (reached && !gifts.length && cfg.available && ss?.getItem(declinedKey) !== '1') {
+          url = 'cart/add.js'; body = {items: [{id: cfg.variant, quantity: 1, properties: {_materia_gift: '1'}}]};
+        } else if (reached && (gifts.length > 1 || (gifts[0] && gifts[0].quantity > 1))) {
+          const updates = {}; gifts.forEach((g, i) => { updates[g.key] = i ? 0 : 1; }); url = 'cart/update.js'; body = {updates};
+        } else if (!reached && gifts.length) {
+          const updates = {}; gifts.forEach(g => { updates[g.key] = 0; }); url = 'cart/update.js'; body = {updates};
+        }
+        hadGift = gifts.length > 0;
+        if (!body) return;
+        const cartEl = drawer(); const ids = sectionIds(cartEl);
+        if (ids.length) { body.sections = ids; body.sections_url = window.location.pathname; }
+        const res = await fetch(root() + url, {method: 'POST', credentials: 'same-origin', headers: json, body: JSON.stringify(body)});
+        const data = await res.json().catch(() => null);
+        if (!res.ok) return;
+        hadGift = url === 'cart/add.js' ? true : (reached && gifts.length > 0);
+        redraw(cartEl, data);
+        await counts('materia-gift');
+      } catch (_) {
+      } finally {
+        ownUntil = performance.now(); ownStart = start; giftBusy = false;
+      }
+    }
+    let ownStart = 0;
+    function giftSchedule() { clearTimeout(giftTimer); giftTimer = setTimeout(giftCheck, 350); }
+    // Any cart request on the page (theme, apps) is seen once it finishes; the gift's own requests are skipped.
+    if ('PerformanceObserver' in window) {
+      try {
+        new PerformanceObserver(list => {
+          for (const e of list.getEntries()) {
+            if (!/\/cart\/(add|change|update|clear)(\.js)?(\?|$)/.test(e.name)) continue;
+            if (e.startTime >= ownStart && e.startTime <= ownUntil) continue;
+            if (giftBusy) continue;
+            giftSchedule(); return;
+          }
+        }).observe({type: 'resource', buffered: false});
+      } catch (_) {}
+    }
+    document.addEventListener('cart:updated', e => { if (e.detail?.source !== 'materia-gift') giftSchedule(); });
+    document.addEventListener('cart:refresh', giftSchedule);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', giftSchedule, {once: true}); else giftSchedule();
+
+    /* ---------- Live shipping rates ---------- */
+    const etaCache = new Map();
+    function etaAddress(el) {
+      let saved = null; try { saved = JSON.parse(localStorage.getItem('mt:ship-addr') || 'null'); } catch (_) {}
+      if (saved && saved.country) return saved;
+      return {country: el.dataset.country || '', province: el.dataset.province || '', zip: el.dataset.zip || ''};
+    }
+    async function etaRates(addr) {
+      const q = new URLSearchParams();
+      q.set('shipping_address[zip]', addr.zip || ''); q.set('shipping_address[country]', addr.country || ''); q.set('shipping_address[country_code]', addr.country || ''); q.set('shipping_address[province]', addr.province || '');
+      const base = root() + 'cart/';
+      // Shopify works the rates out in the background: ask, then collect (202 = still working).
+      const prep = await fetch(base + 'prepare_shipping_rates.json?' + q, {method: 'POST', credentials: 'same-origin', headers: {Accept: 'application/json'}});
+      if (prep.ok || prep.status === 202) {
+        for (let i = 0; i < 8; i++) {
+          const r = await fetch(base + 'async_shipping_rates.json?' + q, {credentials: 'same-origin', headers: {Accept: 'application/json'}, cache: 'no-store'});
+          if (r.status === 200) { const d = await r.json().catch(() => null); if (d && Array.isArray(d.shipping_rates)) return d.shipping_rates; if (!d || d.shipping_rates !== null) break; }
+          else if (r.status !== 202) break;
+          await new Promise(res => setTimeout(res, 400 + i * 150));
+        }
+      }
+      const r = await fetch(base + 'shipping_rates.json?' + q, {credentials: 'same-origin', headers: {Accept: 'application/json'}});
+      if (!r.ok) return null;
+      const d = await r.json().catch(() => null);
+      return d && Array.isArray(d.shipping_rates) ? d.shipping_rates : null;
+    }
+    function etaPaint(el, rates) {
+      if (!rates || !rates.length) return;
+      const best = rates.slice().sort((a, b) => Number(a.price) - Number(b.price))[0];
+      const cents = Math.round(Number(best.price) * 100);
+      const price = el.querySelector('[data-eta-price]'), name = el.querySelector('[data-eta-name]'), win = el.querySelector('[data-eta-window]');
+      if (price) { price.textContent = cents === 0 ? (el.dataset.free || '') : money(cents); price.classList.toggle('cda-eta__price--free', cents === 0); }
+      if (name) name.textContent = best.presentment_name || best.name || '';
+      const days = Array.isArray(best.delivery_days) ? [...new Set(best.delivery_days)].filter(n => n != null) : [];
+      if (win && days.length) { win.textContent = days.join('–') + ' ' + (days[days.length - 1] === 1 ? el.dataset.dayOne : el.dataset.dayOther); win.hidden = false; }
+    }
+    async function etaRun(el) {
+      el.dataset.etaDone = '1';
+      const addr = etaAddress(el); if (!addr.country) return;
+      const key = JSON.stringify(addr) + '|' + (el.dataset.total || '');
+      let ss = null; try { ss = window.sessionStorage; } catch (_) {}
+      const cached = etaCache.get(key) || (ss && JSON.parse(ss.getItem('mt:eta:' + key) || 'null'));
+      if (cached) { etaPaint(el, cached); return; }
+      el.setAttribute('aria-busy', 'true');
+      try {
+        const rates = await etaRates(addr);
+        if (rates && rates.length) { etaCache.set(key, rates); try { ss?.setItem('mt:eta:' + key, JSON.stringify(rates)); } catch (_) {} }
+        if (el.isConnected) etaPaint(el, rates);
+      } catch (_) {
+      } finally { el.removeAttribute('aria-busy'); }
+    }
+    window.cdaEtaRefresh = () => document.querySelectorAll('[data-cd-eta-live]').forEach(el => { delete el.dataset.etaDone; etaRun(el); });
+
+    /* ---------- Express checkout buttons ---------- */
+    function expressInit() {
+      const fresh = document.querySelectorAll('[data-cda-express]:not([data-cda-init])');
+      if (!fresh.length) return;
+      fresh.forEach(el => el.setAttribute('data-cda-init', ''));
+      try { window.Shopify?.StorefrontExpressButtons?.initialize?.(); } catch (_) {}
+      try { window.Shopify?.PaymentButton?.init?.(); } catch (_) {}
+    }
+
+    window.cdaAfterRender = () => {
+      document.querySelectorAll('[data-cd-eta-live]:not([data-eta-done])').forEach(etaRun);
+      expressInit();
+    };
+    // The first express buttons were started by Shopify with the page.
+    document.querySelectorAll('[data-cda-express]').forEach(el => el.setAttribute('data-cda-init', ''));
+    window.cdaAfterRender();
+  })();
+} catch (error) { setTimeout(() => { throw error; }); }
+

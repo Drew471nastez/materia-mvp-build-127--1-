@@ -56,6 +56,9 @@
           </div>
         {%- endfor -%}
       {%- endunless -%}
+      {%- if item.selling_plan_allocation != nil -%}
+        <div class="product-option cart-item__plan dark-grey fs-small">{{ item.selling_plan_allocation.selling_plan.name | escape }}</div>
+      {%- endif -%}
       {%- if item.properties.size != 0 -%}<div class="product-option-property">{%- endif -%}
       {%- for property in item.properties -%}
         {%- assign property_first_char = property.first | slice: 0 -%}
@@ -93,8 +96,8 @@
           >
             <path fill-rule="evenodd" clip-rule="evenodd" d="M7 0h3a2 2 0 012 2v3a1 1 0 01-.3.7l-6 6a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4l6-6A1 1 0 017 0zm2 2a1 1 0 102 0 1 1 0 00-2 0z" fill="currentColor">
           </svg>
-          {{ discount.discount_application.title }}
-          (-{{ discount.amount | money }})
+          {{ discount.discount_application.title | escape }}
+          (-{% if show_currency_code %}{{ discount.amount | money_with_currency }}{% else %}{{ discount.amount | money }}{% endif %})
         </li>
       {%- endfor -%}
     </ul>
@@ -183,7 +186,7 @@
       </svg>
       {%- if settings.cart_drawer_show_variant_edit != false and item.product.has_only_default_variant == false -%}
         <button type="button" class="cart-item__variant-edit minicart__item-edit" aria-expanded="false"
-          aria-controls="cart-variants-{{ item.key | handleize }}" aria-label="{{ settings.cart_drawer_edit_label | default: 'Edit' | escape }} {{ item.product.title | escape }}" title="{{ settings.cart_drawer_edit_label | default: 'Edit' | escape }}">
+          aria-controls="cart-variants-{{ item.key | handleize }}" aria-label="{% assign _mt_t1 = 'customer.addresses.edit' | t %}{{ settings.cart_drawer_edit_label | default: _mt_t1 | escape }} {{ item.product.title | escape }}" title="{% assign _mt_t2 = 'customer.addresses.edit' | t %}{{ settings.cart_drawer_edit_label | default: _mt_t2 | escape }}">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15.5 5.5 3 3M4 20l4.7-1 10-10a2.12 2.12 0 0 0-3-3l-10 10L4 20Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
 
         </button>

@@ -3,16 +3,20 @@
   Pulsing green dot + "In Stock, Order Today To Receive It By {date}".
 
   Date is rendered server-side with `'now'`, then refreshed in the browser
-  on every load so it stays accurate even when the platform caches the page at
+  on every load so it stays accurate even when Shopify caches the page at
   the CDN edge. Merchant controls the offset, business-day skip mode, and
   the date format string.
 
-  Pass `block`.
+  With a product, the label follows the chosen variant's stock (in stock,
+  low stock, backorder, sold out) and the date can be a range, with an
+  order-by cutoff and skipped holidays. Dates use the shopper's language.
 
   @param {block} block - The block being rendered
+  @param {product} [product] - The product on the page
+  @param {string} [product_form_id] - The product form (to follow the chosen variant)
 
   @example
-  {% render 'in-stock-badge', block: block %}
+  {% render 'in-stock-badge', block: block, product: product, product_form_id: product_form_id %}
 {%- enddoc -%}
 {%- liquid
   assign s = block.settings
@@ -20,6 +24,13 @@
 
   assign label_text   = s.label_text
   assign middle_text  = s.middle_text
+  comment
+    Theme editor only: with both texts cleared, sample words stand in so the block is never empty.
+  endcomment
+  if request.design_mode and label_text == blank and middle_text == blank
+    assign label_text = 'In stock,'
+    assign middle_text = 'order today to get it by'
+  endif
   assign offset_days  = s.offset_days  | default: 5
   assign offset_days_int = offset_days | plus: 0
   assign skip_mode    = s.skip_mode    | default: 'weekends'
@@ -77,6 +88,38 @@
 
   assign border_style = s.container_border_style | default: 'dashed'
   assign border_w     = s.container_border_width | default: 1
+
+  assign low_at = s.low_stock_threshold | default: 0
+  assign v0 = product.selected_or_first_available_variant
+  assign follow_stock = false
+  if s.use_inventory and product != blank
+    assign follow_stock = true
+  endif
+  assign stock_state = 'in'
+  if follow_stock
+    if v0.available == false
+      assign stock_state = 'out'
+    elsif v0.inventory_management != blank and v0.inventory_quantity <= 0
+      assign stock_state = 'backorder'
+    elsif v0.inventory_management != blank and low_at > 0 and v0.inventory_quantity <= low_at
+      assign stock_state = 'low'
+    endif
+  endif
+  assign _mt_t1 = 'general.ui.only_left_comma' | t
+  assign low_text = s.low_text | default: _mt_t1
+  assign _mt_t2 = 'accessibility.sold_out' | t
+  assign out_text = s.out_text | default: _mt_t2
+  assign _mt_t3 = 'general.ui.backorder_comma' | t
+  assign backorder_text = s.backorder_text | default: _mt_t3
+  assign label_shown = label_text
+  case stock_state
+    when 'out'
+      assign label_shown = out_text
+    when 'backorder'
+      assign label_shown = backorder_text
+    when 'low'
+      assign label_shown = low_text | replace: '[count]', v0.inventory_quantity
+  endcase
 
   assign show_container = false
   if s.enable_container
@@ -155,6 +198,13 @@
     margin-right: 4px;
   }
   #{{ block_id }} .is-middle { display: inline; }
+  #{{ block_id }}[data-state="low"] .is-label, #{{ block_id }}[data-state="backorder"] .is-label { color: {{ s.low_color | default: '#b45309' }}; }
+  #{{ block_id }}[data-state="low"] .is-dot, #{{ block_id }}[data-state="low"] .is-dot::after, #{{ block_id }}[data-state="backorder"] .is-dot, #{{ block_id }}[data-state="backorder"] .is-dot::after { background: {{ s.low_color | default: '#b45309' }}; }
+  #{{ block_id }}[data-state="out"] .is-label { color: {{ s.out_color | default: '#b91c1c' }}; margin-right: 0; }
+  #{{ block_id }}[data-state="out"] .is-dot { background: {{ s.out_color | default: '#b91c1c' }}; }
+  #{{ block_id }}[data-state="out"] .is-dot::after, #{{ block_id }}[data-state="out"] .is-middle, #{{ block_id }}[data-state="out"] .is-date, #{{ block_id }}[data-state="out"] .is-cutoff { display: none; }
+  #{{ block_id }} .is-cutoff { display: block; margin-top: 2px; font-size: .92em; opacity: .75; }
+  #{{ block_id }} .is-cutoff[hidden] { display: none; }
   #{{ block_id }} .is-date {
     font-weight: {{ s.date_weight | default: 700 }};
     {% if date_color != blank %}color: {{ date_color }};{% endif %}
@@ -162,19 +212,26 @@
   }
 </style>
 
-<div id="{{ block_id }}" class="in-stock-badge-block"{% if label_text == blank and middle_text == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}>
+<div id="{{ block_id }}" class="in-stock-badge-block" data-state="{{ stock_state }}"{% if label_text == blank and middle_text == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}>
   <span class="is-badge">
     {%- if s.show_dot -%}<span class="is-dot" aria-hidden="true"></span>{%- endif -%}
     <span class="is-body">
-      {%- if label_text != blank -%}<span class="is-label">{{ label_text }}</span>{%- endif -%}
+      <span class="is-label" data-in-stock-label{% if label_shown == blank %} hidden{% endif %}>{{ label_shown }}</span>
       {%- if middle_text != blank -%}<span class="is-middle">{{ middle_text }}</span>{%- endif -%}
       <span class="is-date"{% if middle_text == blank %} hidden{% endif %}
             data-in-stock-date
             data-offset-days="{{ offset_days_int }}"
+            data-offset-max="{{ s.offset_days_max | default: 0 }}"
             data-skip-mode="{{ skip_mode }}"
             data-date-format="{{ date_format_label }}">{{ delivery_date_text }}</span>
+      {%- if s.cutoff_hour > 0 and s.cutoff_text != blank -%}
+        <span class="is-cutoff" data-in-stock-cutoff data-text="{{ s.cutoff_text | escape }}" hidden></span>
+      {%- endif -%}
     </span>
   </span>
+  {%- if follow_stock -%}
+    <script type="application/json" data-in-stock-variants>[{%- for v in product.variants -%}{"id":{{ v.id | json }},"a":{{ v.available | json }},"q":{{ v.inventory_quantity | default: 0 | json }},"m":{{ v.inventory_management | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]</script>
+  {%- endif -%}
 </div>
 
 <script>
@@ -183,38 +240,67 @@
     if (!root) return;
     var el = root.querySelector('[data-in-stock-date]');
     if (!el) return;
-
+    var label = root.querySelector('[data-in-stock-label]');
+    var cutoffEl = root.querySelector('[data-in-stock-cutoff]');
+    var T = { in: {{ label_text | json }}, low: {{ low_text | json }}, out: {{ out_text | json }}, backorder: {{ backorder_text | json }} };
+    var LOW = {{ low_at | json }}, CUTOFF = {{ s.cutoff_hour | default: 0 | json }};
+    var HOLIDAYS = {{ s.holidays | default: '' | json }}.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     var offset = parseInt(el.getAttribute('data-offset-days') || '5', 10);
     if (!isFinite(offset) || offset < 1) offset = 5;
+    var offsetMax = parseInt(el.getAttribute('data-offset-max') || '0', 10) || 0;
     var skip = el.getAttribute('data-skip-mode') || 'weekends';
     var fmt  = el.getAttribute('data-date-format') || 'long';
-
-    var d = new Date();
-    var added = 0;
-    var safety = 0;
-    while (added < offset && safety < 60) {
-      d.setDate(d.getDate() + 1);
-      safety++;
-      var dow = d.getDay(); // 0=Sun..6=Sat
-      var skipThis = false;
-      if (skip === 'weekends' && (dow === 0 || dow === 6)) skipThis = true;
-      else if (skip === 'sundays' && dow === 0) skipThis = true;
-      if (!skipThis) added++;
+    var lang = document.documentElement.lang || undefined;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+    var off = function (d) { var dow = d.getDay(); if (skip === 'weekends' && (dow === 0 || dow === 6)) return true; if (skip === 'sundays' && dow === 0) return true; return HOLIDAYS.indexOf(iso(d)) > -1; };
+    {%- comment -%} Working days are counted from today, or from the next working day once today's order-by time has passed (or today is not a working day). {%- endcomment %}
+    function ship(days, from) { var d = new Date(from), added = 0, safety = 0; while (added < days && safety < 120) { d.setDate(d.getDate() + 1); safety++; if (!off(d)) added++; } return d; }
+    var OPT = { short: { month: 'short', day: 'numeric' }, long: { month: 'long', day: 'numeric' }, long_year: { month: 'long', day: 'numeric', year: 'numeric' }, full: { weekday: 'long', month: 'long', day: 'numeric' }, numeric: { month: 'numeric', day: 'numeric', year: 'numeric' } };
+    function text(d) { try { return new Intl.DateTimeFormat(lang, OPT[fmt] || OPT.long).format(d); } catch (e) { return d.toDateString(); } }
+    function paintDate() {
+      var now = new Date(), start = new Date(now), late = false;
+      if (CUTOFF > 0 && now.getHours() >= CUTOFF) late = true;
+      if (off(now)) late = true;
+      if (late && CUTOFF > 0) { do { start.setDate(start.getDate() + 1); } while (off(start)); }
+      var a = ship(offset, start), out = text(a);
+      if (offsetMax > offset) out += ' – ' + text(ship(offsetMax, start));
+      el.textContent = out;
+      if (cutoffEl) {
+        if (late) { cutoffEl.hidden = true; return; }
+        var end = new Date(now); end.setHours(CUTOFF, 0, 0, 0); var mins = Math.max(0, Math.round((end - now) / 60000)), h = Math.floor(mins / 60), m = mins % 60;
+        cutoffEl.textContent = cutoffEl.getAttribute('data-text').replace('[time]', (h ? h + ' h ' : '') + m + ' min'); cutoffEl.hidden = false;
+      }
     }
+    paintDate(); if (cutoffEl) setInterval(paintDate, 60000);
 
-    var months      = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    var monthsShort = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    var weekdays    = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-
-    var out;
-    switch (fmt) {
-      case 'short':     out = monthsShort[d.getMonth()] + ' ' + d.getDate(); break;
-      case 'long_year': out = months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); break;
-      case 'full':      out = weekdays[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate(); break;
-      case 'numeric':   out = (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear(); break;
-      case 'long':
-      default:          out = months[d.getMonth()] + ' ' + d.getDate(); break;
+    var data = root.querySelector('[data-in-stock-variants]'); if (!data) return;
+    var variants = []; try { variants = JSON.parse(data.textContent); } catch (e) {}
+    var formId = {{ product_form_id | default: '' | json }};
+    function current() {
+      var form = formId && document.getElementById(formId), input = form && form.querySelector('[name="id"]');
+      var id = (input && input.value) || new URLSearchParams(location.search).get('variant');
+      return variants.filter(function (v) { return String(v.id) === String(id); })[0];
     }
-    el.textContent = out;
+    function paintStock() {
+      var v = current(); if (!v) return;
+      var state = !v.a ? 'out' : (v.m && v.q <= 0) ? 'backorder' : (v.m && LOW > 0 && v.q <= LOW) ? 'low' : 'in';
+      root.setAttribute('data-state', state);
+      if (label) { var t = String(T[state] || '').replace('[count]', v.q); label.textContent = t; label.hidden = !t; }
+    }
+    // Page-wide listeners let themselves go once this badge has left the page (the theme editor
+    // redraws the product section, and each redraw used to add four more).
+    var EVTS = ['variant:change', 'variantChange', 'product:variant-change'], unsub = null;
+    var stop = function () {
+      document.removeEventListener('change', onChange);
+      EVTS.forEach(function (n) { document.removeEventListener(n, later); });
+      if (typeof unsub === 'function') { try { unsub(); } catch (e) {} }
+    };
+    var later = function () { if (!root.isConnected) { stop(); return; } setTimeout(paintStock, 0); };
+    var onChange = function (e) { if (!root.isConnected) { stop(); return; } var f = e.target && (e.target.form || (e.target.closest && e.target.closest('form, variant-selects, variant-radios, .product-detail__information'))); if (f) later(); };
+    document.addEventListener('change', onChange);
+    EVTS.forEach(function (n) { document.addEventListener(n, later); });
+    if (window.subscribe && window.PUB_SUB_EVENTS && window.PUB_SUB_EVENTS.variantChange) { try { unsub = window.subscribe(window.PUB_SUB_EVENTS.variantChange, later); } catch (e) {} }
+    document.addEventListener('shopify:section:unload', function onUnload(e) { if (e.target && e.target.contains && e.target.contains(root)) { document.removeEventListener('shopify:section:unload', onUnload); stop(); } });
   })();
 </script>

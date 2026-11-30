@@ -1,0 +1,434 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'lod_donation_badge', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Info badge",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "select",
+      "id": "preset",
+      "label": "Ready-made badge",
+      "default": "custom",
+      "options": [
+        {
+          "value": "custom",
+          "label": "Custom (settings below)"
+        },
+        {
+          "value": "eco",
+          "label": "Sustainability"
+        },
+        {
+          "value": "made_to_order",
+          "label": "Made to order"
+        },
+        {
+          "value": "warranty",
+          "label": "Warranty"
+        },
+        {
+          "value": "secure",
+          "label": "Secure checkout"
+        },
+        {
+          "value": "small_batch",
+          "label": "Small batch"
+        },
+        {
+          "value": "support",
+          "label": "Customer support"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "preset_own_text",
+      "label": "Use my own text with the ready-made badge",
+      "default": false,
+      "visible_if": "{{ block.settings.preset != 'custom' }}"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "badge_text_d",
+      "default": "We donate <strong>1% of every order</strong> to environmental causes",
+      "label": "Badge text (desktop)"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "badge_text_m",
+      "default": "<strong>1% of every order</strong> goes to charity",
+      "label": "Badge text (mobile)"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "image_size_d",
+      "label": "Image size (desktop)",
+      "min": 10,
+      "max": 120,
+      "step": 10,
+      "default": 30,
+      "unit": "px",
+      "visible_if": "{{ block.settings.use_image }}"
+    },
+    {
+      "type": "range",
+      "id": "image_size_m",
+      "label": "Image size (mobile)",
+      "min": 10,
+      "max": 120,
+      "step": 10,
+      "default": 20,
+      "unit": "px",
+      "visible_if": "{{ block.settings.use_image }}"
+    },
+    {
+      "type": "range",
+      "id": "badge_width_d",
+      "label": "Badge max width (desktop)",
+      "min": 300,
+      "max": 1400,
+      "step": 100,
+      "default": 400,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "badge_width_m",
+      "label": "Badge max width (mobile)",
+      "min": 280,
+      "max": 800,
+      "step": 10,
+      "default": 680,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "badge_pl_d",
+      "label": "Left padding (desktop)",
+      "min": 8,
+      "max": 60,
+      "step": 1,
+      "default": 18,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "badge_pr_d",
+      "label": "Right padding (desktop)",
+      "min": 8,
+      "max": 60,
+      "step": 1,
+      "default": 18,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "badge_pl_m",
+      "label": "Left padding (mobile)",
+      "min": 8,
+      "max": 60,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "badge_pr_m",
+      "label": "Right padding (mobile)",
+      "min": 8,
+      "max": 60,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_top_d",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom_d",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_top_m",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "pad_bottom_m",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "margin_top_d",
+      "label": "Top margin (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom_d",
+      "label": "Bottom margin (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "margin_top_m",
+      "label": "Top margin (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom_m",
+      "label": "Bottom margin (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "text_size_d",
+      "label": "Font size (desktop)",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "text_size_m",
+      "label": "Font size (mobile)",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "default": 13,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#0F3B2E"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg",
+      "label": "Badge background",
+      "default": "#E6F7EA"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Badge border color",
+      "default": "#CFEBD8"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "border_weight",
+      "label": "Badge border weight",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Icons"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_image",
+      "label": "Icon image",
+      "visible_if": "{{ block.settings.use_image }}"
+    },
+    {
+      "type": "textarea",
+      "id": "icon_svg",
+      "label": "Custom icon SVG",
+      "visible_if": "{{ block.settings.use_image == false }}"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#0F3B2E"
+    },
+    {
+      "type": "range",
+      "id": "icon_size_d",
+      "label": "Icon size (desktop)",
+      "min": 12,
+      "max": 80,
+      "step": 1,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "icon_size_m",
+      "label": "Icon size (mobile)",
+      "min": 12,
+      "max": 80,
+      "step": 1,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "icon_gap",
+      "label": "Gap between icon & text",
+      "min": 6,
+      "max": 40,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_image",
+      "label": "Enable custom image instead of SVG",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false,
+      "info": "Off follows the colour scheme."
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Info badge"
+    }
+  ]
+}
+{% endschema %}

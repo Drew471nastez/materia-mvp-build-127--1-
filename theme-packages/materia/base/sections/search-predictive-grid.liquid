@@ -30,7 +30,6 @@
 -%}
 {%- if predictive_type.performed -%}
   {%- liquid
-    assign theme_st = settings
     assign search_terms = predictive_type.terms
     assign key_terms = search_terms
     if search_terms contains 'product_type:'
@@ -43,25 +42,42 @@
       endif
     endif
     assign search_result = theme_st.search_result
+    comment
+      Shopify's search page only understands product, article and page as types (Theme settings >
+      Search stores "products" or "all"), the same values the header search forms send.
+    endcomment
+    assign view_type = 'product'
+    if search_result == 'all'
+      assign view_type = 'product,article,page'
+    endif
+    assign res = predictive_search.resources
+    assign side_count = 0
+    if search_result == 'all'
+      assign side_count = res.pages.size | plus: res.articles.size | plus: res.collections.size
+    endif
+    assign any_count = results_count | plus: side_count | plus: res.queries.size
+    assign two_cols = false
+    if side_count > 0 and search_type != 'drawer' and results_count > 0
+      assign two_cols = true
+    endif
   -%}
+  {%- comment -%}
+    Every result is an option of the search field's listbox (#predictive-search-results), each with its
+    own id, so the arrow keys move through queries, products, collections, articles and pages in order
+    (aria-activedescendant on the field) and Enter opens the highlighted one (assets/theme.js).
+  {%- endcomment -%}
   <div
-    class="search-list-item{% if search_type == 'default' or search_type == 'popup' %} mt-25{% endif %}{% if search_result == 'all' and search_type != 'drawer' %}{% if predictive_search.resources.pages.size > 0 or predictive_search.resources.articles.size > 0 or predictive_search.resources.collections.size > 0 %}  flex gap-30 flex-wrap{% endif %}{% endif %}"
+    class="search-list-item{% if search_type == 'default' or search_type == 'popup' %} mt-25{% endif %}{% if two_cols %} flex gap-30 flex-wrap{% endif %}"
     style="--col-width: 27rem"
   >
-    {%- if results_count > 0 -%}
-      {% if search_result == 'all' and search_type != 'drawer' %}
-        {% # theme-check-disable UnclosedHTMLElement %}
-        {%- if predictive_search.resources.pages.size > 0 or predictive_search.resources.articles.size > 0 -%}
-          <div class="search_product w-full col-md-remaining">
-        {% endif %}
-        {% # theme-check-disable UnclosedHTMLElement %}
-      {% endif %}
+    {%- if any_count > 0 -%}
+      {%- if two_cols -%}<div class="search_product w-full col-md-remaining">{%- endif -%}
       <div class="fs-18 subheading_weight mb-22 heading-letter-spacing lh-normal">
         {{ 'templates.search.search_for_html' | t: terms: search_terms }}
       </div>
-      {%- if predictive_search.resources.queries.size > 0 -%}
-        <div class="mb-24">
-          <h3 class="h5 mt-0 mb-8">
+      {%- if res.queries.size > 0 -%}
+        <div class="mb-24 ps-group ps-group--queries">
+          <h3 class="h5 mt-0 mb-8" id="predictive-search-queries">
             {{ 'templates.search.suggestions' | t }}
           </h3>
           <ul
@@ -70,136 +86,116 @@
             class="list-unstyled flex flex-wrap gap-10 row-gap-custom"
             style="--row-gap: 5px;"
           >
-            {%- for query in predictive_search.resources.queries -%}
-              <li role="option" aria-selected="false">
-                <a
-                  href="{{ query.url }}"
-                  class="predictive-search__item no-underline"
-                >
-                  <span aria-label="{{ query.text }}">{{ query.styled_text }}</span>
+            {%- for query in res.queries -%}
+              <li role="option" aria-selected="false" id="ps-query-{{ forloop.index }}" class="ps-option ps-option--query">
+                <a href="{{ query.url }}" class="predictive-search__item no-underline" tabindex="-1">
+                  <span aria-label="{{ query.text | escape }}">{{ query.styled_text }}</span>
                 </a>
               </li>
             {%- endfor -%}
           </ul>
         </div>
-      {% endif %}
-      <div class="search-results">
-        <div
-          id="search-results-list"
-          class="search-results-list{% if search_type == 'default' or search_type == 'popup' %} grid grid-cols gap-15 gap-lg-20{% endif %}"
-          style="{% if search_type == 'default' or search_type == 'popup' %}--col-number: 1;--col-tablet: 1;--col-desktop-small:3;--col-desktop: 5;{% endif %}"
-        >
-          {%- for product in results limit: 5 -%}
-            {% render 'product-item',
-              card_product: product,
-              section_id: section.id,
-              template_enable_action: false,
-              template_enable_product_vendor: true,
-              template_enable_product_badges: true,
-              template_enable_rate: true,
-              template_enable_price: show_search_price,
-              template_enable_product_short_description: false,
-              template_enable_color_swatches: false,
-              type: product_grid_list
-            %}
-          {%- endfor -%}
-        </div>
-      </div>
-      {% # theme-check-disable UnclosedHTMLElement %}
-      {% if search_result == 'all' and search_type != 'drawer' %}
-        {%- if predictive_search.resources.pages.size > 0
-          or predictive_search.resources.articles.size > 0
-          or predictive_search.resources.collections.size > 0
-        -%}
-          </div>
-        {% endif %}
-      {% endif %}
-      {% # theme-check-disable UnclosedHTMLElement %}
-      {% if search_result == 'all' %}
-        {%- if predictive_search.resources.pages.size > 0
-          or predictive_search.resources.articles.size > 0
-          or predictive_search.resources.collections.size > 0
-        -%}
-          <div class="w-full{% if search_type == 'default' or search_type == 'popup' %} col-md-w-custom{% else %} mt-30{% endif %}">
-            {%- if predictive_search.resources.pages.size > 0 -%}
-              <div class="mb-20">
-                <h3 class="h5 mt-0 mb-8 heading-letter-spacing">
-                  {{ 'templates.search.pages' | t }}
-                </h3>
-                {%- for page in predictive_search.resources.pages -%}
-                  <a
-                    class="predictive-search__item no-underline heading-color subheading_weight block"
-                    href="{{ page.url }}"
-                    aria-label="{{ page.title }}"
-                    aria-selected="false"
-                    role="option"
-                  >
-                    {{ page.title }}
-                  </a>
-                {%- endfor -%}
-              </div>
-            {% endif %}
-            {%- if predictive_search.resources.articles.size > 0 -%}
-              <div class="mb-20">
-                <h3 class="h5 mt-0 mb-8 heading-letter-spacing">
-                  {{ 'templates.search.article' | t }}
-                </h3>
-                {%- for articles in predictive_search.resources.articles -%}
-                  <a
-                    class="predictive-search__item no-underline heading-color subheading_weight block"
-                    href="{{ articles.url }}"
-                    aria-label="{{ articles.title }}"
-                    aria-selected="false"
-                    role="option"
-                  >
-                    {{ articles.title }}
-                  </a>
-                {%- endfor -%}
-              </div>
-            {% endif %}
-            {%- if predictive_search.resources.collections.size > 0 -%}
-              <div class="mb-20">
-                <h3 class="h5 mt-0 mb-8 heading-letter-spacing">
-                  {{ 'templates.search.pages' | t }}
-                </h3>
-
-                {%- for collection in predictive_search.resources.collections -%}
-                  <a
-                    class="predictive-search__item no-underline heading-color subheading_weight block"
-                    href="{{ collection.url }}"
-                    aria-label="{{ collection.title }}"
-                    aria-selected="false"
-                    role="option"
-                  >
-                    {{ collection.title }}
-                  </a>
-                {%- endfor -%}
-              </div>
-            {% endif %}
-          </div>
-        {% endif %}
-      {% endif %}
-      {% if results_count > 0 %}
-        <div class="view-all text-center mt-30 w-full">
-          <a
-            class="btn btn-primary no-underline inline-block"
-            href="{{ routes.search_url }}?type=product&options%5Bfields%5D=title,vendor,product_type,variants.title,variants.sku&options%5Bunavailable_products%5D=last&options%5Bprefix%5D=last&q={{ key_terms | url_escape }}"
+      {%- endif -%}
+      {%- if results_count > 0 -%}
+        <div class="search-results">
+          <h3 class="visually-hidden" id="predictive-search-products">{{ 'general.search.products' | t }}</h3>
+          <div
+            id="search-results-list"
+            role="group"
+            aria-labelledby="predictive-search-products"
+            class="search-results-list{% if search_type == 'default' or search_type == 'popup' %} grid grid-cols gap-15 gap-lg-20{% endif %}"
+            style="{% if search_type == 'default' or search_type == 'popup' %}--col-number: 1;--col-tablet: 1;--col-desktop-small:3;--col-desktop: 5;{% endif %}"
           >
-            {{- 'general.search.more_results' | t -}}
-          </a>
+            {%- for product in results limit: 5 -%}
+              <div role="option" aria-selected="false" id="ps-product-{{ forloop.index }}" class="ps-option ps-option--product">
+                {% render 'product-item',
+                  card_product: product,
+                  section_id: section.id,
+                  template_enable_action: false,
+                  template_enable_product_vendor: true,
+                  template_enable_product_badges: true,
+                  template_enable_rate: true,
+                  template_enable_price: show_search_price,
+                  template_enable_product_short_description: false,
+                  template_enable_color_swatches: false,
+                  type: product_grid_list
+                %}
+              </div>
+            {%- endfor -%}
+          </div>
         </div>
-      {% endif %}
+      {%- endif -%}
+      {%- if two_cols -%}</div>{%- endif -%}
+      {%- if side_count > 0 -%}
+        <div class="w-full{% if two_cols %} col-md-w-custom{% elsif results_count > 0 %} mt-30{% endif %}">
+          {%- if res.collections.size > 0 -%}
+            <div class="mb-20 ps-group">
+              <h3 class="h5 mt-0 mb-8 heading-letter-spacing">{{ 'general.search.collections' | t }}</h3>
+              {%- for collection in res.collections -%}
+                <a
+                  class="predictive-search__item ps-option no-underline heading-color subheading_weight block"
+                  href="{{ collection.url }}"
+                  id="ps-collection-{{ forloop.index }}"
+                  role="option"
+                  aria-selected="false"
+                  tabindex="-1"
+                >{{ collection.title | escape }}</a>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          {%- if res.articles.size > 0 -%}
+            <div class="mb-20 ps-group">
+              <h3 class="h5 mt-0 mb-8 heading-letter-spacing">{{ 'templates.search.article' | t }}</h3>
+              {%- for article in res.articles -%}
+                <a
+                  class="predictive-search__item ps-option no-underline heading-color subheading_weight block"
+                  href="{{ article.url }}"
+                  id="ps-article-{{ forloop.index }}"
+                  role="option"
+                  aria-selected="false"
+                  tabindex="-1"
+                >{{ article.title | escape }}</a>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          {%- if res.pages.size > 0 -%}
+            <div class="mb-20 ps-group">
+              <h3 class="h5 mt-0 mb-8 heading-letter-spacing">{{ 'general.search.pages' | t }}</h3>
+              {%- for page in res.pages -%}
+                <a
+                  class="predictive-search__item ps-option no-underline heading-color subheading_weight block"
+                  href="{{ page.url }}"
+                  id="ps-page-{{ forloop.index }}"
+                  role="option"
+                  aria-selected="false"
+                  tabindex="-1"
+                >{{ page.title | escape }}</a>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      <div class="view-all text-center mt-30 w-full">
+        <a
+          class="btn btn-primary no-underline inline-block ps-option"
+          id="ps-view-all"
+          role="option"
+          aria-selected="false"
+          tabindex="-1"
+          href="{{ routes.search_url }}?type={{ view_type | url_encode }}&options%5Bprefix%5D=last&options%5Bunavailable_products%5D=last&q={{ key_terms | url_encode }}"
+        >
+          {{- 'general.search.more_results' | t -}}
+        </a>
+      </div>
     {%- else -%}
       {%- comment -%}
-        Nothing matched. theme.js keeps the trending searches and the
-        suggested collection under this line, and fades it in where the
-        results would be, so the panel does not jump.
+        Nothing matched. theme.js keeps the trending searches and the suggested collection under this
+        line, and fades it in where the results would be, so the panel does not jump.
       {%- endcomment -%}
       {%- assign empty_terms = search_terms | escape -%}
       <p class="search-empty h5 m-0" data-search-empty>
         {{ 'templates.search.results_with_count_and_term.none' | t: terms: empty_terms }}
       </p>
-    {% endif %}
-
+    {%- endif -%}
   </div>
-{% endif %}
+{%- endif -%}

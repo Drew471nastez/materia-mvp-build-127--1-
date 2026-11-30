@@ -7,19 +7,12 @@
   Live edits: shopify/assets/live-account-pages.js.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-  <style>
+  <style data-mt-reveal>
     #shopify-section-{{ section.id }}.scroll-trigger {
       --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
       --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
     }
   </style>
-  <script>
-    (function(){
-      var el = document.getElementById('shopify-section-{{ section.id }}');
-      if (!el || el.classList.contains('scroll-trigger')) return;
-      el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-    })();
-  </script>
 {%- endif -%}
 {%- liquid
   assign st = section.settings
@@ -67,7 +60,7 @@
                       {%- assign order_name = order.name | default: order.number | default: order.order_number -%}
                       <tr class="loadmore-item">
                         <td>{% if order_url != blank %}<a class="ap__link" href="{{ order_url }}">{{ order_name }}</a>{% else %}{{ order_name }}{% endif %}</td>
-                        <td>{% if order.created_at != blank %}{{ order.created_at | date: '%b %d, %Y' }}{% else %}{{ order.date }}{% endif %}</td>
+                        <td>{% if order.created_at != blank %}{{ order.created_at | date: format: 'abbreviated_date' }}{% else %}{{ order.date }}{% endif %}</td>
                         <td>{{ order.fulfillment_status_label | default: order.status | default: order.financial_status_label }}</td>
                         <td>{% if order.total_price != blank %}{{ order.total_price | money }}{% else %}{{ order.total }}{% endif %}</td>
                       </tr>
@@ -98,57 +91,12 @@
     </div>
   </div>
 </div>
-<style>
-  #shopify-section-{{ sid }} .ap-account__details { display: grid; gap: 10px; margin: 0 0 20px; }
-  #shopify-section-{{ sid }} .ap-account__details > div { display: grid; grid-template-columns: minmax(90px, 30%) minmax(0, 1fr); gap: 12px; }
-  #shopify-section-{{ sid }} .ap-account__details :is(dt, dd) { margin: 0; overflow-wrap: anywhere; }
-  #shopify-section-{{ sid }} .ap-account__details dt { color: var(--ap-h-c, var(--color-heading)); }
-  #shopify-section-{{ sid }} .ap-account__none .ap__t { margin: 0; }
-</style>{% schema %}
+{{ 'section-main-account.css' | asset_url | stylesheet_tag }}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Account",
+  "class": "s-tt sx-main-account",
+  "name": "t:mt_sections.main-account.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "container",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "container-fluid",
-          "label": "Fluid container"
-        },
-        {
-          "value": "strecth-width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full-width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -281,14 +229,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "container",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "container-fluid",
+          "label": "Fluid container"
+        },
+        {
+          "value": "strecth-width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -310,8 +297,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",

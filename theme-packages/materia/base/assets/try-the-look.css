@@ -1,0 +1,311 @@
+/* Materia Themes. Try the Look (sections/try-the-look.liquid): a runway of
+   full-length looks. The look in focus stands in the middle with numbered pins,
+   the next looks wait beside it, softly out of focus, and the lineup follows a
+   drag, a swipe or a sideways trackpad swipe. A click on the look in focus
+   opens it in a card (a sheet on a phone). Colors come from the section's
+   color scheme, buttons from the theme's button settings. Per-section values
+   (heights, blur, model width, padding) are CSS variables printed by the
+   section. Only transform and opacity animate. */
+.ttl, .ttl *, .ttl *::before, .ttl *::after { box-sizing: border-box; }
+.ttl {
+  /* Its sticky panel and pointer circle stack inside the section, so they pass under the sticky header. */
+  isolation: isolate;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --line: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --tint: color-mix(in srgb, var(--color-text) 4%, var(--color-background));
+  --ink: var(--color-heading, var(--color-text));
+  /* clip, not hidden: hidden would make this a scroll box and stop the panel from sticking. */
+  display: block; position: relative; overflow-x: clip;
+  background: var(--gradient-background, var(--color-background)); color: var(--color-text);
+  padding-block: var(--ttl-pt-m, 32px) var(--ttl-pb-m, 32px);
+}
+@media (min-width: 990px) { .ttl { padding-block: var(--ttl-pt, 48px) var(--ttl-pb, 48px); } }
+.ttl__inner { width: 100%; max-width: calc(var(--page-width, 1300px) + 3rem); margin-inline: auto; }
+.ttl__grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 990px) { .ttl__grid { grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); } }
+.ttl__main { min-width: 0; display: flex; flex-direction: column; }
+.ttl__head { padding: 0 16px; }
+@media (min-width: 990px) { .ttl__head { padding: 0 clamp(32px, 5vw, 80px); } }
+.ttl__heading { margin: 0; color: var(--ink); }
+.ttl__sub { margin: 10px 0 0; opacity: .72; max-width: 46ch; }
+@media (max-width: 749px) { .ttl__sub { margin-top: 6px; } }
+
+/* Stage: every look stands in a row; the one in focus is in the middle. */
+.ttl__stage { position: relative; height: var(--stage-h); margin-top: 16px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.ttl__stage[data-single] { cursor: default; }
+.ttl__model {
+  --d: 0; --a: 0;
+  position: absolute; left: 50%; top: 0; height: 100%; margin: 0;
+  /* The box is as wide as the picture needs (never wider than the stage), and the picture is centred in it. */
+  width: min(calc(var(--stage-h) * max(var(--mw, .42), var(--ar, .42))), calc(100% - 32px));
+  display: flex; justify-content: center; align-items: center;
+  translate: -50% 0;
+  transform: translateX(calc(var(--d) * var(--stage-h) * var(--mw, .42) * .55)) scale(calc(1 - min(1, var(--a)) * .14 - min(2, var(--a)) * .04));
+  transform-origin: 50% 100%;
+  opacity: calc(1 - min(3, var(--a)) * .22);
+  filter: blur(calc(min(2, var(--a)) * var(--blur, 3px)));
+  transition: transform var(--settle, .62s) var(--settle-ease, var(--ease)), opacity .45s ease, filter .3s ease;
+  z-index: calc(10 - var(--a)); outline: none;
+}
+.ttl__model.is-on { filter: none; }
+.ttl[data-align='bottom'] .ttl__model { align-items: flex-end; }
+.ttl[data-align='bottom'] .ttl__model { transform-origin: 50% 100%; }
+.ttl[data-align='center'] .ttl__model { transform-origin: 50% 50%; }
+.ttl__model.is-on { cursor: pointer; }
+.ttl__model.is-on:focus-visible .ttl__fit { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 6px; }
+.ttl__model[data-far] { opacity: 0; pointer-events: none; }
+.ttl__model[data-jump] { transition: none; opacity: 0; }
+/* The picture's own box (same shape as the picture), so pins sit on the garment at every size. */
+.ttl__fit { position: relative; display: block; flex: none; aspect-ratio: var(--ar, .42); width: min(100%, calc(var(--stage-h) * var(--ar, .42))); height: auto; max-height: 100%; }
+.ttl__fit img { transition: opacity .5s ease; }
+/* Pictures fade in once decoded (the script marks them); until the element is defined they simply show. */
+try-the-look:defined .ttl__fit img:not(.is-loaded) { opacity: 0; }
+.ttl__fit img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; display: block; -webkit-user-drag: none; pointer-events: none; }
+.ttl__fit--empty { background: var(--tint); border-radius: var(--card-radius, 12px); }
+.ttl__fit--empty svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ttl__fit--empty .placeholder-svg, .ttl__fit--empty img { opacity: .5; }
+.ttl[data-shadows='true'] .ttl__model .ttl__fit::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -8px; height: 20px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .2), transparent); z-index: -1; pointer-events: none; }
+.ttl[data-shadows='true'] .ttl__model .ttl__fit--photo::after { display: none; }
+/* While dragging, the lineup follows the pointer with no lag; blur steps aside so every frame stays light. */
+.ttl__stage.is-drag, .ttl__stage.is-drag .ttl__model { cursor: grabbing; }
+.ttl__stage.is-drag .ttl__model { transition: opacity .3s ease; filter: none; }
+.ttl__stage.is-settling .ttl__model { filter: none; transition: transform var(--settle, .62s) var(--settle-ease, var(--ease)), opacity .45s ease; }
+.ttl__stage.is-drag .ttl__pin { opacity: 0; transition-delay: 0s; }
+
+/* The glass circle sits exactly on the pointer and stands in for it over the stage: "View" over the look in focus,
+   "Drag" beside it. The two words cross-fade in place and the circle eases between its two sizes. */
+.ttl__view {
+  position: absolute; left: 0; top: 0; z-index: 30; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%;
+  display: grid; place-items: center; pointer-events: none; opacity: 0; scale: .4;
+  font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink);
+  background: color-mix(in srgb, var(--color-background) 40%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 70%, transparent);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / .25), inset 0 1px 0 rgb(255 255 255 / .6);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+  transition: opacity .28s ease, scale .42s var(--ease);
+}
+.ttl__view[data-mode] { will-change: transform, opacity; }
+.ttl__view > span { grid-area: 1 / 1; padding-left: .2em; transition: opacity .26s ease, translate .34s var(--ease); }
+.ttl__view[data-mode='view'] { opacity: 1; scale: 1; }
+.ttl__view[data-mode='drag'] { opacity: 1; scale: .8; }
+.ttl__view[data-mode='drag'].is-grabbing { scale: .7; }
+.ttl__view[data-mode='view'].is-press { scale: .9; }
+.ttl__view:not([data-mode='drag']) [data-v-drag] { opacity: 0; translate: 0 5px; }
+.ttl__view[data-mode='drag'] [data-v-view] { opacity: 0; translate: 0 -5px; }
+.ttl__stage[data-cursor], .ttl__stage[data-cursor] * { cursor: none !important; }
+@media (hover: none) { .ttl__view { display: none; } }
+
+/* Pins */
+.ttl__pin { position: absolute; left: var(--x); top: var(--y); z-index: 2; translate: -15px -50%; display: inline-flex; align-items: center; gap: 8px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; color: var(--ink); opacity: 0; pointer-events: none; transition: opacity .4s ease .3s; font: inherit; min-width: 0; min-height: 0; box-shadow: none; }
+.ttl__pin::before { content: ''; position: absolute; left: -7px; top: 50%; width: 44px; height: 44px; margin-top: -22px; }
+.ttl__pin.is-flip { flex-direction: row-reverse; translate: calc(-100% + 15px) -50%; }
+.ttl__pin.is-flip::before { left: auto; right: -7px; }
+.ttl__model.is-on .ttl__pin { opacity: 1; pointer-events: auto; }
+.ttl__num { position: relative; display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--color-background) 90%, transparent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-background) 45%, transparent), 0 4px 14px rgb(0 0 0 / .14); font-size: 12px; font-weight: 600; line-height: 1; transition: background-color .25s ease, color .25s ease, scale .35s var(--ease); }
+.ttl__label { padding: 6px 12px; border-radius: 99px; background: color-mix(in srgb, var(--color-background) 92%, transparent); box-shadow: 0 4px 14px rgb(0 0 0 / .1); font-size: 13px; line-height: 1.3; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.ttl__stage .ttl__label { opacity: 0; translate: -6px 0; transition: opacity .25s ease, translate .35s var(--ease); }
+.ttl__stage .ttl__pin.is-flip .ttl__label { translate: 6px 0; }
+.ttl__stage .ttl__pin:is(:hover, .is-hot, :focus-visible) .ttl__label { opacity: 1; translate: 0 0; }
+@media (max-width: 989px) { .ttl__stage .ttl__label { display: none; } }
+.ttl__pin.is-hot .ttl__num, .ttl__pin:hover .ttl__num { background: var(--ink); color: var(--color-background); scale: 1.08; }
+.ttl__pin:focus-visible { outline: none; }
+.ttl__pin:focus-visible .ttl__num { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Progress */
+.ttl__bar { display: flex; align-items: center; gap: 18px; padding: 18px 16px 0; }
+@media (min-width: 990px) { .ttl__bar { padding: 22px clamp(32px, 5vw, 80px) 0; } }
+.ttl__steps { flex: 1; display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.ttl__step { flex: 1 1 0; min-width: 0; min-height: 28px; padding: 10px 0 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; position: relative; transition: flex-grow .6s var(--ease); }
+.ttl__step::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--line); }
+.ttl__step::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--ease); }
+.ttl__step.is-done::after, .ttl__step.is-on::after { transform: scaleX(1); }
+.ttl[data-playing] .ttl__step.is-on::after { transform: scaleX(0); transition: none; animation: ttlFill var(--dur) linear forwards; }
+.ttl[data-playing][data-hold] .ttl__step.is-on::after { animation-play-state: paused; }
+@keyframes ttlFill { to { transform: scaleX(1); } }
+.ttl__step-t { font-size: 12px; letter-spacing: .08em; opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; transition: opacity .3s ease; }
+.ttl__step.is-on { flex-grow: 3; }
+.ttl__step.is-on .ttl__step-t { opacity: 1; color: var(--ink); }
+.ttl__step:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@media (max-width: 989px) { .ttl__step-t { display: none; } .ttl__step.is-on { flex-grow: 2; } .ttl__step { padding-top: 8px; } }
+.ttl__ctl { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid transparent; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; flex: none; transition: border-color .25s ease; }
+@media (hover: hover) { .ttl__ctl:hover { border-color: var(--line); } }
+@media (max-width: 989px) { .ttl__ctl--arrow { display: none; } }
+
+/* Panel */
+.ttl__panel { display: flex; flex-direction: column; min-width: 0; padding: 22px 16px 0; }
+/* Desktop: the panel stays in view under the theme's sticky header while the section scrolls (like the product
+   gallery), never taller than the screen; its list scrolls inside and "Complete the look" stays visible. */
+@media (min-width: 990px) {
+  .ttl__grid { align-items: start; }
+  /* The looks beside the one in focus stop at the panel's edge (and never cover its buttons). */
+  .ttl__main { overflow-x: clip; }
+  .ttl__panel {
+    --ttl-top: calc(var(--product-sticky-top, var(--sticky-top, 0px)) + 20px);
+    position: sticky; top: var(--ttl-top); align-self: start; z-index: 31;
+    max-height: min(calc(var(--stage-h) + 220px), calc(100dvh - var(--ttl-top) - 20px));
+    border-left: 1px solid var(--line); padding: 8px clamp(24px, 3vw, 44px) 0;
+    transition: top 420ms cubic-bezier(.22, .61, .36, 1);
+  }
+}
+.ttl__ph { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.ttl__ph h3 { margin: 0; font-size: 18px; color: var(--ink); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttl__pieces { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .6; white-space: nowrap; }
+.ttl__look { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.ttl__look[hidden] { display: none; }
+.ttl__panel > .ttl__look.is-in { animation: ttlIn .42s var(--ease) both; }
+@keyframes ttlIn { from { opacity: 0; transform: translateY(8px); } }
+.ttl__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; flex: 1 1 auto; min-height: 0; }
+.ttl__item { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); transition: background-color .3s ease; }
+.ttl__item.is-hot { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+.ttl__img { position: relative; aspect-ratio: 1; border-radius: var(--card-radius, 8px); overflow: hidden; background: var(--tint); display: block; }
+.ttl__img img, .ttl__img svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ttl__img b { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--color-background); font-size: 11px; color: var(--ink); }
+.ttl__info { min-width: 0; }
+.ttl__vendor { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttl__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 3px; color: var(--ink); font-size: 15px; line-height: 1.3; text-decoration: none; }
+a.ttl__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ttl__price { display: block; margin-top: 4px; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.ttl__price s { opacity: .5; margin-inline-end: 6px; font-size: .9em; }
+.ttl__add { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; transition: border-color .25s ease, background-color .25s ease, color .25s ease, transform .25s var(--ease); }
+@media (hover: hover) { .ttl__add:not(:disabled):hover { border-color: var(--ink); } }
+.ttl__add:active:not(:disabled) { transform: scale(.94); }
+.ttl__add:disabled { opacity: .35; cursor: not-allowed; }
+.ttl__add.is-done { background: var(--ink); color: var(--color-background); border-color: var(--ink); }
+.ttl__add svg { transition: transform .3s var(--ease); }
+.ttl__add:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Variant selectors under each piece: pills, colour swatches (theme swatch settings) or a dropdown for long lists */
+.ttl__opts { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; min-width: 0; }
+.ttl__opt-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ttl__opt-name { font-size: 12px; opacity: .7; }
+.ttl__vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ttl__vals { display: flex; flex-wrap: wrap; gap: 6px; }
+.ttl__val { position: relative; min-width: 36px; height: 32px; padding: 0 12px; border-radius: var(--btn-radius, 99px); border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 13px; line-height: 1; cursor: pointer; overflow: hidden; transition: background-color .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease; }
+@media (hover: hover) { .ttl__val:hover { border-color: var(--ink); } }
+.ttl__val[aria-pressed='true'] { background: var(--ink); color: var(--color-background); border-color: var(--ink); }
+.ttl__val.is-unavailable { opacity: .45; }
+.ttl__val.is-unavailable::after { content: ''; position: absolute; left: 50%; top: 50%; width: 140%; height: 1px; background: currentColor; transform: translate(-50%, -50%) rotate(-24deg); opacity: .7; pointer-events: none; }
+.ttl__val--sw { width: 30px; min-width: 0; height: 30px; padding: 3px; border-radius: 50%; }
+.ttl__val--sw > span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--sw) center / cover no-repeat; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.ttl__val--sw[aria-pressed='true'] { background: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.ttl__val--sw.is-unavailable::after { width: 120%; color: var(--ink); }
+.ttl__val:focus-visible, .ttl__sel:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ttl__sel-wrap { position: relative; max-width: 260px; }
+.ttl__sel { width: 100%; height: 36px; padding: 0 34px 0 12px; border: 1px solid var(--line); border-radius: var(--inputs-radius, 8px); background: var(--color-background); color: var(--ink); font: inherit; font-size: 13px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.ttl__sel-wrap svg { position: absolute; right: 12px; top: 50%; translate: 0 -50%; pointer-events: none; color: var(--ink); }
+.ttl__price span { transition: opacity .2s ease; }
+.ttl__img img { transition: opacity .25s ease; }
+.ttl__img img.is-swapping { opacity: 0; }
+.ttl__add-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ttl__bundle { padding: 18px 0 4px; border-top: 1px solid var(--line); margin-top: auto; }
+.ttl__bundle-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+.ttl__bundle-row p { margin: 0; color: var(--ink); }
+.ttl__bundle-row small { display: block; opacity: .6; font-size: 13px; margin-top: 4px; }
+.ttl__total { display: flex; gap: 10px; align-items: baseline; color: var(--ink); font-size: 20px; white-space: nowrap; }
+.ttl__total s { font-size: 13px; opacity: .5; }
+.ttl__all { width: 100%; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.ttl__all:disabled { opacity: .45; cursor: not-allowed; }
+.ttl__all svg { transition: transform .3s var(--ease); }
+@media (hover: hover) { .ttl__all:not(:disabled):hover svg { transform: translateX(4px); } }
+.ttl__msg { margin: 8px 0 0; min-height: 1.2em; font-size: 13px; }
+.ttl__msg:empty { min-height: 0; margin: 0; }
+.ttl__hint { margin: 10px 0 0; font-size: 12px; opacity: .65; }
+.ttl__m-only { display: none; }
+/* Phones and tablets: the pieces become a row of compact cards under the runway */
+@media (max-width: 989px) {
+  .ttl__m-only { display: inline; }
+  .ttl__d-only { display: none; }
+  .ttl__ph h3 { font-size: 16px; }
+  .ttl__panel .ttl__list { flex-direction: row; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; gap: 10px; padding: 14px 16px 2px; margin-inline: -16px; scroll-padding-inline: 16px; overscroll-behavior-x: contain; }
+  .ttl__panel .ttl__item { flex: 0 0 min(78%, 320px); scroll-snap-align: start; grid-template-columns: 64px minmax(0, 1fr) 36px; column-gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: var(--card-radius, 12px); }
+  .ttl__panel .ttl__add { width: 36px; height: 36px; }
+  .ttl__panel .ttl__name { font-size: 14px; }
+  .ttl__panel .ttl__price { font-size: 13px; }
+  .ttl__panel .ttl__bundle { border-top: 0; padding-top: 14px; }
+  .ttl__panel .ttl__bundle-row { display: none; }
+}
+@media (max-width: 749px) { .ttl__panel .ttl__vendor { display: none; } }
+
+/* The look, opened: a card with the model and its pins beside the pieces */
+.ttl__lb { position: fixed; inset: 0; z-index: 70; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: transparent; color: var(--color-text); overflow: hidden; }
+.ttl__lb[open] { display: grid; place-items: center; }
+/* The dim layer is the dialog's own element (not ::backdrop), so it fades with the card and closing plays it backwards. */
+.ttl__lb::backdrop { background: transparent; }
+.ttl__lb-bg { position: fixed; inset: 0; background: rgb(0 0 0 / .46); }
+.ttl__lb.is-closing { pointer-events: none; }
+html.ttl-lock { overflow: hidden; scrollbar-gutter: stable; }
+.ttl__card {
+  position: relative; width: min(1120px, 100%); height: min(760px, 100%); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+  background: var(--color-background); color: var(--color-text); border-radius: clamp(10px, var(--card-radius, 16px), 24px); overflow: hidden;
+  box-shadow: 0 40px 100px -30px rgb(0 0 0 / .45);
+}
+.ttl__card-m { position: relative; display: flex; flex-direction: column; min-height: 0; padding: 26px 28px 18px; background: var(--tint); }
+.ttl__card-top { display: flex; flex-direction: column; gap: 4px; padding-right: 56px; }
+.ttl__eyebrow:empty { display: none; }
+.ttl__eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .6; }
+.ttl__card-t { margin: 0; font-size: 20px; color: var(--ink); }
+.ttl__card-fig { container-type: size; position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; padding-top: 14px; }
+.ttl[data-align='bottom'] .ttl__card-fig { align-items: flex-end; }
+.ttl__card-fig .ttl__fit { width: min(100%, calc(100cqh * var(--ar, .42))); max-height: 100%; }
+.ttl__card .ttl__pin { opacity: 1; pointer-events: auto; transition: none; animation: ttlPin .5s var(--ease) both; animation-delay: calc(.2s + var(--n, 0) * .08s); }
+@keyframes ttlPin { from { opacity: 0; scale: .6; } }
+.ttl__card-hint { margin: 10px 0 0; text-align: center; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .55; }
+.ttl__card-p { display: flex; flex-direction: column; min-height: 0; padding: 26px 30px 22px; }
+.ttl__card-p .ttl__look { height: 100%; }
+.ttl__card .ttl__ph { padding-right: 56px; }
+.ttl__card .ttl__ph h3 { font-size: 16px; }
+.ttl__card .ttl__ph .ttl__m-only { display: none; }
+.ttl__card .ttl__ph .ttl__d-only { display: inline; }
+.ttl__card .ttl__item { grid-template-columns: 72px minmax(0, 1fr) auto; padding: 14px 0; }
+.ttl__card .ttl__add { width: auto; padding: 0 14px 0 10px; gap: 6px; display: inline-flex; align-items: center; border-radius: var(--btn-radius, 99px); font: inherit; font-size: 13px; white-space: nowrap; }
+.ttl__card .ttl__add-t { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+.ttl__card .ttl__bundle-row { display: flex; }
+.ttl__sheet-grip { display: none; }
+.ttl__item.is-pulse { animation: ttlPulse 1.2s var(--ease); }
+@keyframes ttlPulse { 0%, 100% { background-color: transparent; } 25% { background-color: color-mix(in srgb, var(--color-text) 8%, transparent); } }
+.ttl__lb-close { position: absolute; top: 16px; right: 16px; z-index: 3; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--color-background); color: var(--ink); cursor: pointer; transition: transform .35s var(--ease); }
+.ttl__lb-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .ttl__lb-close:hover { transform: rotate(90deg); } }
+@media (max-width: 749px) {
+  .ttl__lb { padding: 0; }
+  .ttl__lb[open] { place-items: end stretch; }
+  .ttl__card { width: 100%; height: auto; max-height: 94dvh; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 20px 20px 0 0; touch-action: pan-y; }
+  .ttl__card::-webkit-scrollbar { display: none; }
+  .ttl__sheet-grip { display: block; width: 40px; height: 4px; margin: 10px auto -8px; border-radius: 4px; background: color-mix(in srgb, var(--color-text) 20%, transparent); }
+  .ttl__card-m { padding: 20px 16px 12px; }
+  .ttl__card-fig { flex: none; height: 54dvh; }
+  .ttl__card .ttl__label { display: none; }
+  .ttl__card-p { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .ttl__card .ttl__list { overflow: visible; }
+  .ttl__card .ttl__vendor { display: none; }
+  .ttl__card .ttl__ph { padding-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ttl *:not(.ttl__spin), .ttl__lb::backdrop { transition: none !important; animation: none !important; } }
+
+/* Add buttons: loading spinner in place of the label, a short tick when added, a nudge on error.
+   The spinner is its own span (theme buttons keep ::before/::after for their hover effect). */
+.ttl__all, .ttl__add { position: relative; }
+.ttl__all > :not(.ttl__spin), .ttl__add > :not(.ttl__spin) { transition: opacity .18s ease, transform .3s var(--ease); }
+.ttl__all.is-loading, .ttl__add.is-loading { pointer-events: none; cursor: progress; }
+:is(.ttl__all, .ttl__add):is(.is-loading, .is-done) > :not(.ttl__spin) { opacity: 0; }
+.ttl__spin {
+  position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; box-sizing: border-box;
+  border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+  opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .18s ease; pointer-events: none;
+}
+.ttl__add .ttl__spin { width: 14px; height: 14px; }
+.is-loading > .ttl__spin { opacity: 1; transform: scale(1); animation: ttl-spin .7s linear infinite; }
+.is-done > .ttl__spin {
+  opacity: 1; width: 8px; height: 15px; border-radius: 0; border-width: 0 2px 2px 0; border-color: currentColor;
+  transform: translateY(-2px) rotate(45deg); animation: none;
+}
+.ttl__add.is-done > .ttl__spin { width: 6px; height: 11px; }
+.ttl__all.is-error, .ttl__add.is-error { animation: ttl-nudge .4s ease; }
+.ttl__msg.is-error { color: #b42318; }
+/* Spins with the separate rotate property: the ring's transform carries its scale-in, and a keyframe
+   from scale(1) to rotate(360deg) interpolates as two identical matrices, i.e. it never visibly turns. */
+@keyframes ttl-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+@keyframes ttl-nudge { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .is-loading > .ttl__spin { animation-duration: 1.6s; }
+  .ttl__all.is-error, .ttl__add.is-error { animation: none; }
+}

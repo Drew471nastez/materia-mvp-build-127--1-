@@ -43,19 +43,12 @@
   endcase
 -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and st.reveal -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- if st.enable_custom_fonts -%}
 <style>
@@ -64,76 +57,26 @@
 </style>
 {%- endif -%}
 {%- render 'r7-text-base', section: section, p: 'sht' -%}
+{{ 'section-sticky-heading-text.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ section.id }} .sht__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 40px;
-  }
+  
   /* One size up from the theme's section heading, moving with the screen the way the theme's own headings do. */
-  #shopify-section-{{ section.id }} .sht .sht__heading { --size: clamp(3.2rem, calc(3.2rem + 12 * var(--responsive-rate, 0px)), 4.4rem); }
-  #shopify-section-{{ section.id }} .sht__list { min-width: 0; counter-reset: sht-n; }
-  #shopify-section-{{ section.id }} .sht__item {
-    counter-increment: sht-n;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: 20px;
-    align-items: baseline;
-  }
-  #shopify-section-{{ section.id }} .sht__item + .sht__item { margin-top: calc(var(--sht-item-gap) * 0.75); }
-  #shopify-section-{{ section.id }} .sht[data-dividers="true"] .sht__item + .sht__item {
-    padding-top: calc(var(--sht-item-gap) * 0.75);
-    border-top: 1px solid var(--sht-divider);
-  }
+  
+  
+  
+  
+  
   /* The number sits above its text on a phone and beside it from 768px. */
-  #shopify-section-{{ section.id }} .sht[data-numbers="true"] .sht__item { row-gap: 6px; }
-  #shopify-section-{{ section.id }} .sht__num {
-    display: none;
-    font-size: 14px;
-    line-height: 1.4;
-    font-variant-numeric: tabular-nums;
-    font-weight: var(--subheading-weight, 500);
-    color: var(--sht-num-ink);
-  }
-  #shopify-section-{{ section.id }} .sht[data-numbers="true"] .sht__num { display: block; }
-  #shopify-section-{{ section.id }} .sht__num::before { content: counter(sht-n, decimal-leading-zero); }
-  #shopify-section-{{ section.id }} .sht__body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    min-width: 0;
-  }
-  #shopify-section-{{ section.id }} .sht .sht__title {
-    margin: 0;
-    max-width: 100%;
-    font-family: var(--r7t-heading-font);
-    font-size: var(--sht-title-m);
-    color: var(--sht-title-ink);
-    overflow-wrap: anywhere;
-  }
-  @media (min-width: 768px) {
-    #shopify-section-{{ section.id }} .sht[data-numbers="true"] .sht__item { grid-template-columns: 2.4em minmax(0, 1fr); }
-    #shopify-section-{{ section.id }} .sht .sht__title { font-size: var(--sht-title-d); }
-    #shopify-section-{{ section.id }} .sht__item + .sht__item { margin-top: var(--sht-item-gap); }
-    #shopify-section-{{ section.id }} .sht[data-dividers="true"] .sht__item + .sht__item { padding-top: var(--sht-item-gap); }
-  }
-  @media (min-width: 990px) {
-    #shopify-section-{{ section.id }} .sht__inner {
-      grid-template-columns: var(--sht-cols);
-      column-gap: var(--sht-col-gap);
-      align-items: start;
-    }
-    #shopify-section-{{ section.id }} .sht[data-side="right"] .sht__header { order: 2; }
-  }
+  
+  
+  
+  
+  
+  
+  
+  
   /* Pinned only where there is room for it: two columns, and a screen tall enough to hold the heading side. */
-  @media (min-width: 990px) and (min-height: 560px) {
-    #shopify-section-{{ section.id }} .sht[data-sticky="true"] .sht__header {
-      position: sticky;
-      top: calc(var(--sticky-top, 0px) + var(--sht-offset));
-      transition: top 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
-    }
-  }
+  
 </style>
 {%- capture r7_bg -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}{%- endcapture -%}
 {%- capture sht_num -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.number_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %}{%- endcapture -%}
@@ -176,54 +119,14 @@
       </div>
     {%- endif -%}
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Sticky Heading Text",
+  "name": "t:mt_sections.sticky-heading-text.name",
   "tag": "section",
-  "class": "section-sticky-heading-text s-tt",
+  "class": "section-sticky-heading-text s-tt sx-sticky-heading-text",
   "max_blocks": 16,
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true,
-      "info": "Turn off to set top and bottom margins under Desktop spacing and Mobile."
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -268,8 +171,7 @@
       "type": "checkbox",
       "id": "sticky",
       "label": "Keep the heading in view (desktop)",
-      "default": true,
-      "info": "The heading side stays under the header while the texts scroll past. On tablets and phones the section is one column."
+      "default": true
     },
     {
       "type": "range",
@@ -306,14 +208,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -359,8 +300,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -385,16 +325,6 @@
       "step": 1,
       "unit": "px",
       "default": 24
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
     },
     {
       "type": "header",
@@ -503,6 +433,52 @@
       "unit": "px",
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -622,8 +598,7 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "default": false,
-          "info": "Off: one step above the theme's heading size."
+          "default": false
         },
         {
           "type": "range",
@@ -753,8 +728,7 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "default": false,
-          "info": "Off: the theme's text size."
+          "default": false
         },
         {
           "type": "range",
@@ -820,8 +794,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colours follow Theme settings > Buttons."
+          "default": false
         },
         {
           "type": "color",
@@ -940,8 +913,8 @@
   ],
   "presets": [
     {
-      "name": "Sticky Heading with Text",
-      "category": "12 · Text",
+      "name": "t:mt_sections.sticky-heading-text.presets.p1",
+      "category": "11 · Text",
       "blocks": [
         {
           "type": "eyebrow"

@@ -891,9 +891,11 @@ pickup-availability-drawer.open + .overlay:after {
 collapsible-block + product-recommendations {
   margin-top: 3rem;
 }
-.pickup_avaiability:has(pickup-availability > template) {
+.pickup_avaiability:has(pickup-availability > template),
+.pickup_avaiability:has(> pickup-availability:empty) {
   display: none;
 }
+pickup-availability[aria-busy='true'] { opacity: .55; transition: opacity .2s ease; }
 .ask-question .text-area {
   height: 12rem;
   min-height: 12rem;
@@ -1014,7 +1016,7 @@ variant-radios-detail fieldset:last-of-type {
    "7% mix depth" treatment so the pill always reads against the
    surrounding scheme background regardless of light/dark.
 
-   IMPORTANT: We DON'T use `body.template-product` — the platform's body
+   IMPORTANT: We DON'T use `body.template-product` — Shopify's body
    class for product pages is just `product` (set from
    `request.page_type`), not `template-product`. The previous
    selector was a no-op. We now scope by `.sec__featured-product`
@@ -1059,26 +1061,4 @@ variant-radios-detail fieldset:last-of-type {
 .sec__featured-product quantity-input.quantity .quantity__button svg path {
   color: var(--color-text, #111111) !important;
   fill: currentColor !important;
-}
-
-/* ── Cards round 24: the gallery on a phone, and the details' first line ──
-   A grid or stacked gallery scrolls sideways on a phone, one picture per
-   Images per row (mobile) (snippets/media-gallery.liquid): each picture
-   stops at the page's side padding instead of halfway. */
-@media (max-width: 767.98px) {
-  .sec__featured-product media-gallery .grid_scroll {
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--bs-gutter-x, 15px);
-    overscroll-behavior-x: contain;
-  }
-  .sec__featured-product media-gallery .grid_scroll > * { scroll-snap-align: start; }
-}
-/* A product page that opens on Main product with its picture against the
-   header (top padding under 24px, a full width section): the details
-   beside it start 32px down, so the stars are never pressed to the header.
-   --section-pt is the section's own Top padding. */
-@media (min-width: 1025px) {
-  .main-product-section:first-child .sec__featured-product.pt-min > :is(.full_width, .stretch_width) .product-detail__information {
-    padding-top: clamp(0px, calc(32px - var(--section-pt, 0) * 1px), 32px);
-  }
 }

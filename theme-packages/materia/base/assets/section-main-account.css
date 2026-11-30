@@ -1,0 +1,7 @@
+/* main-account: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-main-account (the section wrapper class) inside :is(..., #sx-main-account) to keep id-level specificity. */
+:is(.sx-main-account, #sx-main-account) .ap-account__details { display: grid; gap: 10px; margin: 0 0 20px; }
+:is(.sx-main-account, #sx-main-account) .ap-account__details > div { display: grid; grid-template-columns: minmax(90px, 30%) minmax(0, 1fr); gap: 12px; }
+:is(.sx-main-account, #sx-main-account) .ap-account__details :is(dt, dd) { margin: 0; overflow-wrap: anywhere; }
+:is(.sx-main-account, #sx-main-account) .ap-account__details dt { color: var(--ap-h-c, var(--color-heading)); }
+:is(.sx-main-account, #sx-main-account) .ap-account__none .ap__t { margin: 0; }

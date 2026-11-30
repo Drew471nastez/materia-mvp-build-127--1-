@@ -1,0 +1,156 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumb": {
+      "type": "breadcrumb",
+      "settings": {}
+    },
+    "main": {
+      "type": "main-product-tb",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_sticky_content_on_desktop": true,
+        "image_zoom": "open_lightbox",
+        "padding_top": 0,
+        "padding_bottom": 60,
+        "desktop_layout": "grid_2_column",
+        "desktop_media_width": 60,
+        "mobile_slides_per_view": "1.1",
+        "enable_nav_dots_mobile": true
+      },
+      "blocks": {
+        "title_1": {
+          "type": "title",
+          "settings": {}
+        },
+        "simple_rating_1": {
+          "type": "simple_rating",
+          "settings": {}
+        },
+        "price_1": {
+          "type": "price",
+          "settings": {}
+        },
+        "short_description_1": {
+          "type": "short_description",
+          "settings": {}
+        },
+        "variant_picker_1": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "buy_buttons_1": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "in_stock_1": {
+          "type": "in_stock",
+          "settings": {}
+        },
+        "trust_panel_1": {
+          "type": "trust_panel",
+          "settings": {}
+        },
+        "faq_1": {
+          "type": "faq",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "title_1",
+        "simple_rating_1",
+        "price_1",
+        "short_description_1",
+        "variant_picker_1",
+        "buy_buttons_1",
+        "in_stock_1",
+        "trust_panel_1",
+        "faq_1"
+      ]
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {}
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {},
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "heading_1"
+      ]
+    },
+    "info_tabs": {
+      "type": "product-information-tab",
+      "blocks": {
+        "tab_description": {
+          "type": "description",
+          "settings": {
+            "title": "Description"
+          }
+        },
+        "tab_shipping": {
+          "type": "custom_tab",
+          "settings": {
+            "title": "Shipping & returns",
+            "tab_content": "content",
+            "content_rich": "<p>Orders are packed within 1 to 2 working days and sent with tracking. You can return unworn items within 30 days of delivery.</p>",
+            "page": ""
+          }
+        },
+        "tab_care": {
+          "type": "custom_tab",
+          "settings": {
+            "title": "Care",
+            "tab_content": "content",
+            "content_rich": "<p>Follow the care label on the product. Wash cold, inside out, and dry flat to keep the shape and colour.</p>",
+            "page": ""
+          }
+        }
+      },
+      "block_order": [
+        "tab_description",
+        "tab_shipping",
+        "tab_care"
+      ],
+      "settings": {
+        "tab_alignment": "left",
+        "color_scheme": "",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_custom_style": false,
+        "tab_color": "",
+        "tab_active_color": "",
+        "text_color": "",
+        "tab_size": 16,
+        "tab_gap": 60,
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "tab_gap_mobile": 30,
+        "reveal": true
+      }
+    }
+  },
+  "order": [
+    "breadcrumb",
+    "main",
+    "info_tabs",
+    "related",
+    "recently_viewed"
+  ]
+}

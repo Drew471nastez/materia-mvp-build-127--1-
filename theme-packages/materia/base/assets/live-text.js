@@ -165,21 +165,30 @@
     own(root, 'font', fonts); flag(root, 'data-lt-reveal', bool(s.reveal));
     /* Words and separators: refill each track in place (the tracks, and their movement, stay). */
     const sep = {dot: '•', star: '✦', slash: '/', plus: '+', custom: s.separator_text || ''}[s.separator] || '';
-    const order = state.order.filter(id => state.blocks.has(id)), words = order.map(id => [id, state.blocks.get(id)]).filter(([, b]) => b.text);
-    const signature = JSON.stringify([sep, words.map(([id, b]) => [id, b.text])]);
+    /* Image items keep the markup the server drew for them (their settings only change heights, applied below). */
+    const imgs = state.images || new Map(), isImg = id => imgs.has(id);
+    const order = state.order.filter(id => state.blocks.has(id)), words = order.map(id => [id, state.blocks.get(id)]).filter(([id, b]) => b.text || isImg(id));
+    const signature = JSON.stringify([sep, words.map(([id, b]) => [id, isImg(id) ? 'img:' + imgs.get(id) : b.text])]);
     if (signature !== state.words) {
       state.words = signature;
       root.querySelectorAll('.stm__track').forEach((track, i) => {
         const nodes = [];
         for (const [id, b] of words) {
-          const item = document.createElement('span'); item.className = 'stm__item'; item.dataset.ltBlock = id; item.dataset.ltType = 'word'; item.textContent = b.text; nodes.push(item);
+          const item = document.createElement('span'); item.className = 'stm__item'; item.dataset.ltBlock = id;
+          if (isImg(id)) { item.classList.add('stm__item--img'); item.dataset.ltType = 'image'; item.innerHTML = imgs.get(id); const st = (state.imageStyle && state.imageStyle.get(id)) || ''; if (st) item.setAttribute('style', st); }
+          else { item.dataset.ltType = 'word'; item.textContent = b.text; }
+          nodes.push(item);
           if (i === 0) item.dataset.ltSettings = JSON.stringify(b);
           if (sep) { const mark = document.createElement('span'); mark.className = 'stm__sep'; mark.setAttribute('aria-hidden', 'true'); mark.textContent = sep; nodes.push(mark); }
         }
         if (nodes.length || track.querySelector('[data-lt-block]')) track.replaceChildren(...nodes);
       });
     }
-    for (const item of root.querySelectorAll('.stm__item[data-lt-block]')) {
+    for (const item of root.querySelectorAll('.stm__item[data-lt-type="image"]')) {
+      const b = state.blocks.get(item.dataset.ltBlock) || {};
+      set(item, '--stm-img-h-d', px(b.height_d, 40)); set(item, '--stm-img-h-m', px(b.height_m, 28));
+    }
+    for (const item of root.querySelectorAll('.stm__item[data-lt-block][data-lt-type="word"]')) {
       const b = state.blocks.get(item.dataset.ltBlock) || {}, word = bool(b.enable_custom_style) ? color(b.color, '') : '';
       flag(item, 'data-outline', bool(b.use_outline_text)); set(item, '--stm-outline', px(b.outline_width, 2));
       if (word) set(item, '--stm-word-ink', word); else unset(item, '--stm-word-ink');
@@ -193,6 +202,7 @@
     for (const el of root.querySelectorAll('[data-lt-block][data-lt-settings]')) {
       const id = el.dataset.ltBlock;
       if (state.rawBlocks.get(id) !== el.dataset.ltSettings) { state.rawBlocks.set(id, el.dataset.ltSettings); state.blockEdits.delete(id); state.blocks.set(id, parse(el.dataset.ltSettings)); }
+      if (el.dataset.ltType === 'image') { if (!state.images) state.images = new Map(); state.images.set(id, el.innerHTML); state.imageStyle = state.imageStyle || new Map(); state.imageStyle.set(id, el.getAttribute('style') || ''); }
       if (!state.order.includes(id)) state.order.push(id);
     }
   }

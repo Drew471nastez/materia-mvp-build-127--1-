@@ -7,19 +7,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -154,84 +147,25 @@
   </style>
 {% endif %}
 
+{{ 'section-titleandsubtitle.css' | asset_url | stylesheet_tag }}
 <style>
-  :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo {
-    text-align: center;
-    /* Desktop padding defaults */
-    padding: var(--top-padding-desktop, 40px) 15px var(--bottom-padding-desktop, 40px);
-  }
+  
 
   /* Ensure any strong tags inherit font-weight so custom weights apply */
-  :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo .title strong,
-  :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo .subtitle strong {
-    font-weight: inherit;
-  }
+  
 
-  :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo .title {
-    /* Use desktop custom property; fallback 37px if not set */
-    font-size: var(--title-font-size-desktop, 37px);
-    font-weight: var(--title-font-weight, 700);
-    /* Fix overlapping letters like “g” by increasing line-height */
-    line-height: 1.2 !important;
-    margin: 0;
-    color: var(--title-text-color, var(--color-heading));
-  }
+  
 
-  :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo .subtitle {
-    font-size: var(--subtitle-font-size-desktop, 36px) !important;
-    font-weight: var(--subtitle-font-weight, 700) !important;
-    line-height: 1.2 !important;
-    margin: var(--title-subtitle-gap-desktop, 10px) 0 var(--title-subheading-gap-desktop, 30px);
-    color: var(--subtitle-text-color, var(--color-heading));
-  }
+  
 
   /* Subheading (the <p> tag) Desktop styles */
-  :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo p {
-    padding-left: var(--subheading-padding-left-desktop, 20px);
-    padding-right: var(--subheading-padding-right-desktop, 20px);
-    font-size: var(--subheading-font-size-desktop, 16px);
-    line-height: var(--subheading-line-height-desktop, 1.6);
-    margin: 0 auto;
-    max-width: 1000px;
-    color: var(--subheading-text-color, var(--color-text));
-  }
+  
 
   /* Gradient text styling */
-  :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo .gradient-text {
-    display: block;
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-  }
+  
 
   /* Mobile styles */
-  @media (max-width: 768px) {
-    :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo {
-      padding-top: var(--top-padding-mobile, 32px);
-      padding-bottom: var(--bottom-padding-mobile, 32px);
-    }
-
-    :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo .title {
-      font-size: var(--title-mobile-font-size, 35px) !important;
-      line-height: 1.2 !important;
-      margin: 0;
-    }
-
-    :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo .subtitle {
-      font-size: var(--subtitle-mobile-font-size, 31px) !important;
-      line-height: 1.2 !important;
-      margin-top: var(--title-subtitle-gap-mobile, 10px) !important;
-      margin-bottom: var(--title-subheading-gap-mobile, 20px) !important;
-    }
-
-    :where(#shopify-section-{{ section.id }}) .no-monthly-fees-promo p {
-      font-size: var(--subheading-font-size-mobile, 15px);
-      line-height: var(--subheading-line-height-mobile, 1.4);
-      padding-left: var(--subheading-padding-left-mobile, 20px);
-      padding-right: var(--subheading-padding-right-mobile, 10px);
-    }
-  }
+  
 </style>
 
 <div
@@ -283,58 +217,13 @@
 </div>
 {% render 'text-controls-initial', section: section, kind: 'titleandsubtitle' %}
 {%- comment -%} text-section-controls.css and text-section-controls.js are linked once per page: the CSS and hero-image-one.js from layout/theme.storelib's <head>, every other script by the tags at the top of this file. {%- endcomment -%}
-{% render 'wavy-title-initial', section:section, kind:'titleandsubtitle' %}{% schema %}
+{% render 'wavy-title-initial', section:section, kind:'titleandsubtitle' %}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Title & Subtitle",
+  "name": "t:mt_sections.titleandsubtitle.name",
   "tag": "section",
-  "class": "no-monthly-fees-promo",
+  "class": "no-monthly-fees-promo sx-titleandsubtitle",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove section gap",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -384,6 +273,86 @@
       "step": 20,
       "unit": "px",
       "default": 1000
+    },
+    {
+      "type": "header",
+      "content": "Custom styling"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "title_text_color",
+      "label": "Title color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_text_color",
+      "label": "Subtitle color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "subheading_text_color",
+      "label": "Text color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove section gap",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
     },
     {
       "type": "header",
@@ -523,40 +492,6 @@
           "label": "700"
         }
       ]
-    },
-    {
-      "type": "header",
-      "content": "Custom styling"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_custom_style",
-      "label": "Enable custom styling",
-      "default": false
-    },
-    {
-      "type": "color",
-      "id": "section_background",
-      "label": "Section background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "title_text_color",
-      "label": "Title color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "subtitle_text_color",
-      "label": "Subtitle color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "subheading_text_color",
-      "label": "Text color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
     },
     {
       "type": "header",
@@ -798,6 +733,46 @@
       "id": "custom_font_family",
       "label": "Custom font name",
       "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1230,8 +1205,8 @@
   ],
   "presets": [
     {
-      "name": "Title & Subtitle",
-      "category": "12 · Text",
+      "name": "t:mt_sections.titleandsubtitle.presets.p1",
+      "category": "11 · Text",
       "blocks": [
         {
           "type": "title"

@@ -1,0 +1,29 @@
+/* imagewithtextgrid: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-imagewithtextgrid (the section wrapper class) inside :is(..., #sx-imagewithtextgrid) to keep id-level specificity. */
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__grid { display: flex; flex-direction: column; align-items: stretch; gap: var(--iwtg-g-m); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__media, :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__text { width: 100%; min-width: 0; }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__media-grid { display: flex; flex-direction: column; gap: var(--iwtg-mg); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__thumbs { display: var(--iwtg-thumbs-m, flex); flex-direction: row; gap: var(--iwtg-tg); width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; order: 2; }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__thumb { flex: 0 0 var(--iwtg-thm); scroll-snap-align: start; aspect-ratio: var(--iwtg-tar); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__main { flex: 1 1 auto; min-width: 0; }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__main-wrap { aspect-ratio: var(--iwtg-mar); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__main-wrap, :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__thumb { width: 100%; overflow: hidden; border-radius: var(--iwtg-r); background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__main-wrap img { width: 100%; height: 100%; display: block; object-fit: var(--iwtg-fit); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__text { display: flex; flex-direction: column; gap: var(--iwtg-cgap); align-items: var(--iwtg-ai-m); text-align: var(--iwtg-ta-m); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__text > * { margin: 0; max-width: 100%; }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__eyebrow { font-size: var(--tg-size, 12px); font-weight: var(--subheading-weight, 700); letter-spacing: 2px; text-transform: uppercase; line-height: 1.2; color: var(--tg-c, inherit); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg .iwtg__heading { font-size: var(--tg-size-m); line-height: var(--heading-line-height, 1.15); color: var(--tg-c, var(--color-heading)); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__subheading { font-size: var(--tg-size-m); line-height: 1.6; max-width: 560px; color: var(--tg-c, inherit); }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__subheading p { margin: 0 0 .5em; }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__subheading > :last-child { margin-bottom: 0; }
+:is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__btn { width: var(--tg-btn-w, auto); }
+@media (min-width: 900px) {
+  :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__grid { flex-direction: var(--iwtg-dir); align-items: center; gap: var(--iwtg-g-d); }
+  :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__text { flex: 0 0 var(--iwtg-tw); width: auto; align-items: var(--iwtg-ai-d); text-align: var(--iwtg-ta-d); }
+  :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__media { flex: 1 1 0; width: auto; }
+  :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__media-grid { flex-direction: var(--iwtg-mdir); align-items: flex-start; }
+  :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__thumbs { display: flex; flex-direction: column; flex: 0 0 var(--iwtg-thw); width: var(--iwtg-thw); overflow: visible; order: 0; }
+  :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__thumb { flex: 0 0 auto; }
+  :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg .iwtg__heading, :is(.sx-imagewithtextgrid, #sx-imagewithtextgrid) .iwtg__subheading { font-size: var(--tg-size-d); }
+}

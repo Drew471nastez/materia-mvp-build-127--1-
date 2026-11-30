@@ -4,19 +4,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -57,51 +50,35 @@
   assign subheading_blocks = section.blocks | where: 'type', 'subheading'
 -%}
 <style data-tg-margins>{% render 'media-tg-base', st: st, sid: sid, bp: 768, part: 'margins' %}</style>
+{{ 'section-image-with-text-bento.css' | asset_url | stylesheet_tag }}
 <style>
 {% render 'media-tg-base', st: st, sid: sid, bp: 768 %}
-#shopify-section-{{ sid }} .iwb__head { display: grid; gap: 8px; text-align: center; margin: 0 auto var(--iwb-head-gap); max-width: 760px; }
-#shopify-section-{{ sid }} .iwb__head:not(:has(> :not([hidden]))) { display: none; }
-#shopify-section-{{ sid }} .iwb__title { margin: 0; color: var(--iwb-head-color, var(--color-heading)); font-size: var(--iwb-h2-m); line-height: 1.15; }
-#shopify-section-{{ sid }} .iwb__sub { margin: 0; color: var(--iwb-sub-color, var(--color-text)); font-size: var(--iwb-sub-size, 15px); line-height: 1.55; }
-#shopify-section-{{ sid }} .iwb__sub p { margin: 0 0 .5em; }
-#shopify-section-{{ sid }} .iwb__sub > :last-child { margin-bottom: 0; }
-#shopify-section-{{ sid }} .iwb__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--iwb-gap-m); }
-#shopify-section-{{ sid }} .iwb__card {
-  position: relative; display: flex; overflow: hidden; isolation: isolate; min-width: 0;
-  border-radius: var(--iwb-radius); min-height: var(--iwb-row-m);
-  background: var(--iwb-card-bg, var(--iwb-d-bg)); border: 1px solid var(--iwb-d-line, transparent);
-  --iwb-d-bg: color-mix(in srgb, var(--color-text) 8%, var(--color-background));
-  --iwb-d-fg: var(--color-text); --iwb-d-head: var(--color-heading);
-}
-#shopify-section-{{ sid }} .iwb__card[data-style="inverse"] { --iwb-d-bg: var(--color-heading); --iwb-d-fg: var(--color-background); --iwb-d-head: var(--color-background); }
-#shopify-section-{{ sid }} .iwb__card[data-style="tint"] { --iwb-d-bg: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); }
-#shopify-section-{{ sid }} .iwb__card[data-style="outline"] { --iwb-d-bg: transparent; --iwb-d-line: var(--color-border); }
-#shopify-section-{{ sid }} .iwb__card--text_over_image { --iwb-d-fg: var(--color-heading); --iwb-d-head: var(--color-heading); }
-#shopify-section-{{ sid }} .iwb__card-content {
-  position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: center;
-  gap: 12px; width: 100%; padding: var(--iwb-pad); text-align: center; color: var(--iwb-card-fg, var(--iwb-d-fg));
-}
-#shopify-section-{{ sid }} .iwb__card[data-position="top"] .iwb__card-content { justify-content: flex-start; }
-#shopify-section-{{ sid }} .iwb__card[data-position="bottom"] .iwb__card-content { justify-content: flex-end; }
-#shopify-section-{{ sid }} .iwb__card--text_over_image .iwb__card-content { text-shadow: 0 1px 3px color-mix(in srgb, var(--iwb-ov-color, var(--color-background)) 70%, transparent); }
-#shopify-section-{{ sid }} .iwb__caption { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
-#shopify-section-{{ sid }} .iwb__heading { margin: 0; font-size: var(--iwb-h3-m); line-height: 1.15; color: var(--iwb-card-fg, var(--iwb-d-head)); }
-#shopify-section-{{ sid }} .iwb__body { margin: 0; max-width: 320px; font-size: var(--iwb-body); line-height: 1.5; }
-#shopify-section-{{ sid }} .iwb__body p { margin: 0 0 .5em; }
-#shopify-section-{{ sid }} .iwb__body > :last-child { margin-bottom: 0; }
-#shopify-section-{{ sid }} .iwb__bg { position: absolute; inset: 0; z-index: 0; }
-#shopify-section-{{ sid }} .iwb__bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#shopify-section-{{ sid }} .iwb__overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--iwb-ov-color, var(--color-background)); opacity: var(--iwb-ov-op); }
-@media (min-width: 768px) {
-  #shopify-section-{{ sid }} .iwb__title { font-size: var(--iwb-h2-d); }
-  #shopify-section-{{ sid }} .iwb__heading { font-size: var(--iwb-h3-d); }
-  #shopify-section-{{ sid }} .iwb__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(var(--iwb-row-d), auto); grid-auto-flow: dense; gap: var(--iwb-gap-d); }
-  #shopify-section-{{ sid }} .iwb__card { min-height: 0; grid-column: span var(--iwb-cs-t, 1); grid-row: span var(--iwb-rs, 1); }
-}
-@media (min-width: 1024px) {
-  #shopify-section-{{ sid }} .iwb__grid { grid-template-columns: repeat(var(--iwb-cols), minmax(0, 1fr)); zoom: var(--iwb-scale, 1); width: calc(100% / var(--iwb-scale, 1)); }
-  #shopify-section-{{ sid }} .iwb__card { grid-column: span var(--iwb-cs-d, 1); }
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </style>
 <div id="iwb-{{ sid }}" class="tg iwb section sec__image-text-bento color-{{ color_scheme }} gradient" data-tg-root="bento"{% render 'media-tg-own', st: st %} data-tg-section="{{ sid }}" data-tg-placeholder="{{ placeholder }}"{% if request.design_mode %} data-tg-settings="{{ st | json | escape }}"{% endif %}{% if request.design_mode %} data-tg-defaults='{"color_scheme":"default","section_width":"container","custom_max_width_desktop":1200,"reset_spacing":true,"columns":"3","gap_desktop":20,"row_height_desktop":280,"head_gap":32,"card_padding":28,"scale_desktop":100,"card_radius":24,"enable_custom_style":false,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","section_heading_size_desktop":40,"card_heading_size_desktop":32,"card_body_size":14,"padding_top_desktop":100,"padding_bottom_desktop":100,"side_padding_desktop":32,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"gap_mobile":16,"row_height_mobile":220,"section_heading_size_mobile":28,"card_heading_size_mobile":22,"padding_top_mobile":60,"padding_bottom_mobile":60,"side_padding_mobile":20,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0}'{% endif %}{% if request.design_mode %} data-tg-block-defaults='{"text_card":{"heading":"Card heading","heading_tag":"h3","body":"\u003cp>Short supporting copy that explains this tile.\u003c/p>","card_style":"inverse","col_span_desktop":"1","row_span_desktop":"1","enable_custom_style":false},"image_card":{"col_span_desktop":"1","row_span_desktop":"1"},"text_over_image":{"heading":"Headline","heading_tag":"h3","content_position":"center","col_span_desktop":"1","row_span_desktop":"1","overlay_opacity":50,"enable_custom_style":false},"heading":{"text":"Inside the shop","enable_custom_style":false,"size_enable":false,"size_desktop":40,"size_mobile":28},"subheading":{"enable_custom_style":false,"size_enable":false,"size":15}}'{% endif %}
   style="{% render 'media-tg-vars', st: st %}--iwb-cols:{{ cols }};--iwb-scale:{{ scale }};--iwb-gap-d:{{ st.gap_desktop | default: 20 }}px;--iwb-gap-m:{{ st.gap_mobile | default: 16 }}px;--iwb-row-d:{{ st.row_height_desktop | default: 280 }}px;--iwb-row-m:{{ st.row_height_mobile | default: 220 }}px;--iwb-radius:{{ st.card_radius | default: 0 }}px;--iwb-pad:{{ st.card_padding | default: 28 }}px;--iwb-head-gap:{{ st.head_gap | default: 32 }}px;--iwb-h2-d:{{ st.section_heading_size_desktop | default: 40 }}px;--iwb-h2-m:{{ st.section_heading_size_mobile | default: 28 }}px;--iwb-h3-d:{{ st.card_heading_size_desktop | default: 32 }}px;--iwb-h3-m:{{ st.card_heading_size_mobile | default: 22 }}px;--iwb-body:{{ st.card_body_size | default: 14 }}px;{% if st.enable_custom_style %}--iwb-head-color:{% render 'scheme-color', color: st.section_heading_color, fallback: 'initial' %};--iwb-sub-color:{% render 'scheme-color', color: st.section_subheading_color, fallback: 'initial' %};{% endif %}">
@@ -163,67 +140,13 @@
       {%- endfor -%}
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Image With Text Bento",
+  "name": "t:mt_sections.image-with-text-bento.name",
   "tag": "section",
-  "class": "section sec__image-text-bento s-tt",
+  "class": "section sec__image-text-bento s-tt sx-image-with-text-bento",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        },
-        {
-          "value": "custom",
-          "label": "Custom"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "custom_max_width_desktop",
-      "label": "Custom max width",
-      "min": 600,
-      "max": 1800,
-      "step": 20,
-      "unit": "px",
-      "default": 1200,
-      "visible_if": "{{ section.settings.section_width == 'custom' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -232,14 +155,12 @@
       "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
-      "info": "Legacy: used only when the section has no Heading block",
       "visible_if": "{{ false }}"
     },
     {
       "type": "inline_richtext",
       "id": "subheading",
       "label": "Subheading",
-      "info": "Legacy: used only when the section has no Subheading block",
       "visible_if": "{{ false }}"
     },
     {
@@ -316,6 +237,61 @@
       "unit": "%",
       "default": 100,
       "info": "Zooms the whole grid on screens 1024px and wider."
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "custom_max_width_desktop",
+      "label": "Custom max width",
+      "min": 600,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "default": 1200,
+      "visible_if": "{{ section.settings.section_width == 'custom' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -556,6 +532,46 @@
       "step": 4,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -586,7 +602,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: uses the section's heading size.",
           "default": false
         },
         {
@@ -640,7 +655,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: the default subheading size.",
           "default": false
         },
         {
@@ -690,8 +704,7 @@
               "label": "H4"
             }
           ],
-          "visible_if": "{{ false }}",
-          "info": "Kept for saved content. Card headings render as h3."
+          "visible_if": "{{ false }}"
         },
         {
           "type": "richtext",
@@ -879,8 +892,7 @@
               "label": "H4"
             }
           ],
-          "visible_if": "{{ false }}",
-          "info": "Kept for saved content. Card headings render as h3."
+          "visible_if": "{{ false }}"
         },
         {
           "type": "richtext",
@@ -994,8 +1006,8 @@
   ],
   "presets": [
     {
-      "name": "Image with Text – Bento",
-      "category": "04 · Image & text",
+      "name": "t:mt_sections.image-with-text-bento.presets.p1",
+      "category": "07 · Image & text",
       "blocks": [
         {
           "type": "heading"

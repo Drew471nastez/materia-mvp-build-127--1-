@@ -1,13 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "콘텐츠로 건너뛰기",
     "refresh_page": "선택 항목을 선택하면 전체 페이지가 새로 고쳐집니다.",
-    "unit_price_separator": "TODO",
+    "unit_price_separator": "당",
     "link_messages": {
       "new_window": "새 창에서 열립니다."
     },
     "error": "오류",
-    "close": "닫다",
+    "close": "닫기",
     "complementary_products": "보완 제품",
     "previous": "이전",
     "next": "다음",
@@ -51,6 +60,7 @@
     "split_right_image": "분할 오른쪽 이미지",
     "image_over_text": "텍스트 위 이미지",
     "scrolling_image": "스크롤 이미지",
+    "shopify": "Shopify",
     "video_thumbnail": "동영상 썸네일",
     "play_video": "동영상 재생",
     "product_benefits_placeholder": "제품 혜택 자리표시자",
@@ -211,8 +221,8 @@
     "new_badge": "NEW",
     "add": "추가",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "미디어 갤러리",
+    "share_link": "링크 복사",
     "ui": {
       "announcements": "공지사항",
       "previous_announcement": "이전 공지",
@@ -243,7 +253,11 @@
       "was": "정가",
       "now": "할인가",
       "tagged": "태그 \"{{ tags }}\"",
-      "description": "설명"
+      "description": "설명",
+      "breadcrumb": "이동 경로",
+      "media_viewer": "미디어 뷰어",
+      "open_video_viewer": "미디어 뷰어에서 동영상 열기",
+      "remove_discount": "할인 {{ code }} 제거"
     }
   },
   "page_sale": {
@@ -318,7 +332,7 @@
       "label": "쪽수 매기기",
       "page": "페이지 {{ number }}",
       "next": "다음",
-      "previous": "이전의",
+      "previous": "이전",
       "load_more": "더 로드하기",
       "result": "당신은 본 {{ amount }} ~의 {{ count }} 결과"
     },
@@ -356,7 +370,7 @@
       "title": "장바구니",
       "cart_edit": "편집 옵션",
       "remove_title": "제거하다",
-      "close": "닫다",
+      "close": "닫기",
       "subtitle": "장바구니가 현재 비어 있습니다!.",
       "empty": "장바구니가 비어 있습니다.",
       "description": "사용 가능한 모든 제품을 확인하고 상점에서 일부 제품을 구입할 수 있습니다.",
@@ -379,7 +393,7 @@
       "subtotal": "소계",
       "viewcart": "장바구니 보기",
       "checkout": "점검",
-      "save": "구하다",
+      "save": "저장",
       "cancel": "취소",
       "heading_payment": "결제 지원",
       "heading_delivery": "배송정보",
@@ -396,7 +410,7 @@
         "button_text": "선물 포장 추가"
       },
       "shipping": {
-        "title": "추정",
+        "title": "배송비 계산",
         "short": "배송비 계산",
         "estimate_shipping_title": "예상 배송비",
         "estimate_shipping_button": "예상 배송비",
@@ -426,13 +440,24 @@
       "login": {
         "title": "계정이 있나요?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">로그인</a> 더 빨리 확인하기 위해."
+      },
+      "terms_required": "계속하려면 약관에 동의해 주세요.",
+      "loyalty": {
+        "points": "포인트",
+        "learn_more": "이용 방법"
+      },
+      "fsb": {
+        "you": "현재",
+        "goal": "무료 배송",
+        "tier_message": "{{ amount }}만 더 담으면 {{ reward }}!",
+        "tier_done": "모든 혜택을 받았습니다!"
       }
     },
     "page_cart": {
       "checkout": "체크아웃"
     },
     "collections": {
-      "label": "수집",
+      "label": "컬렉션",
       "collection_count_multiple": "{{ number }} 제품",
       "collection_count_single": "{{ number }} 제품",
       "collection_count_multiple_noP": "({{ number }})",
@@ -448,11 +473,123 @@
       "dot": "도트",
       "plus": "을 더한"
     },
-    "banner": "기치",
+    "banner": "배너",
     "view_all": "모두 보기",
     "policies_html": "나는 다음에 동의한다. <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>개인 정보 보호 정책</strong></a> 웹사이트의.",
     "close": "닫기",
-    "carousel_products": "Products"
+    "carousel_products": "제품",
+    "terms": {
+      "required": "계속하려면 약관에 동의해 주세요."
+    },
+    "contact_form": {
+      "error_required": "이 입력란을 채워 주세요.",
+      "error_email": "올바른 이메일 주소를 입력해 주세요(예: name@example.com).",
+      "error_choose": "옵션을 선택해 주세요.",
+      "error_tick": "계속하려면 이 상자에 체크해 주세요.",
+      "error_invalid": "이 입력란을 확인해 주세요."
+    },
+    "compare": {
+      "before": "전",
+      "after": "후"
+    },
+    "ui": {
+      "cards": "카드",
+      "gallery": "갤러리",
+      "show_more": "더 보기",
+      "terms_conditions": "이용 약관",
+      "agree_link": "LINK에 동의합니다",
+      "pause_gallery": "갤러리 일시정지",
+      "open_link": "링크 열기",
+      "wishlist_removed": "위시리스트에서 삭제됨",
+      "saved_one": "저장된 상품 1개",
+      "saved_many": "저장된 상품 [count]개",
+      "view": "보기",
+      "email_invalid": "올바른 이메일 주소를 입력하세요.",
+      "subscribed": "구독됨",
+      "network_error": "처리되지 않았습니다. 연결을 확인하고 다시 시도하세요.",
+      "add_bundle": "번들을 장바구니에 담기",
+      "adding_to_cart": "장바구니에 담는 중",
+      "added_to_cart": "장바구니에 담김",
+      "items_add_failed": "추가할 수 없습니다. 다시 시도하세요.",
+      "item_add_failed": "추가할 수 없습니다. 다시 시도하세요.",
+      "add_chosen": "선택한 상품 담기",
+      "copy_the_code": "코드 복사",
+      "more": "더보기",
+      "play_pause": "재생 또는 일시정지",
+      "mute_unmute": "음소거 또는 음소거 해제",
+      "contact_thanks": "문의해 주셔서 감사합니다. 곧 답변드리겠습니다.",
+      "testimonials": "고객 후기",
+      "prev_testimonials": "이전 후기",
+      "next_testimonials": "다음 후기",
+      "countdown_need_date": "카운트다운을 표시하려면 종료 날짜를 추가하세요.",
+      "open_image_link": "이미지 링크 열기",
+      "videos": "동영상",
+      "video": "동영상",
+      "look": "룩",
+      "add_to_bag": "쇼핑백에 담기",
+      "drag": "드래그",
+      "code_thanks": "감사합니다! 코드는 다음과 같습니다:",
+      "articles": "게시글",
+      "garment": "의류",
+      "countdown_units": "일|시간|분|초",
+      "follow": "팔로우",
+      "comparison_table": "비교표",
+      "product_benefits": "제품 장점",
+      "subscribe_failed": "구독할 수 없습니다. 다시 시도하세요.",
+      "preview_no_save": "미리보기 완료. 이메일은 저장되지 않았습니다.",
+      "subscribed_preview": "구독됨(미리보기)",
+      "email_address": "이메일 주소",
+      "email_placeholder": "you@example.com",
+      "join_waitlist": "대기자 명단 등록",
+      "owner_login": "웹사이트 소유자인가요? 로그인",
+      "low_stock_label": "재고 부족:",
+      "units_left": "재고 [count]개 남음",
+      "personalization": "개인 맞춤",
+      "upload_photo": "사진 업로드",
+      "note": "메모",
+      "option": "옵션",
+      "name_or_note": "이름 또는 메모 입력",
+      "choose": "선택",
+      "image_types": "JPG, PNG 또는 WebP 이미지를 선택하세요.",
+      "no_reviews": "아직 리뷰가 없습니다",
+      "in_the_last": "최근",
+      "your_question": "질문",
+      "what_to_know": "무엇이 궁금하신가요?",
+      "link_copied": "링크가 복사됨",
+      "copy_link_manually": "위 링크를 선택해 복사하세요.",
+      "only_left": "[count]개 남음",
+      "saved_wishlist": "위시리스트에 저장됨",
+      "question_about": "문의 상품:",
+      "size_chart": "사이즈 차트",
+      "only_left_comma": "[count]개 남음,",
+      "backorder_comma": "입고 예정,",
+      "viewing_now": "현재 [count]명이 보고 있습니다",
+      "from": "최소",
+      "to": "최대",
+      "countdown_ended": "카운트다운 종료",
+      "invalid_end_date": "올바른 종료 날짜와 시간을 선택하세요.",
+      "countdown": "카운트다운",
+      "sign_in_or_create": "로그인 또는 계정 만들기",
+      "hurry_left": "서두르세요! 재고 [count]개 남음",
+      "include": "포함",
+      "product_details": "상품 상세정보",
+      "accept": "수락",
+      "decline": "거부",
+      "cookies": "쿠키",
+      "preferences": "환경설정",
+      "necessary": "필수(항상 사용)",
+      "analytics": "분석",
+      "marketing": "마케팅",
+      "personalisation": "개인화",
+      "save_choices": "선택 저장",
+      "recommendations": "추천",
+      "low_stock_soon": "{name} {qty}개 남음 — 서둘러 주문하세요!",
+      "on_the_list": "감사합니다. 명단에 등록되었습니다.",
+      "already_on_list": "이미 명단에 등록되어 있습니다."
+    },
+    "meta": {
+      "tagged": "태그 \"{{ tags }}\""
+    }
   },
   "blogs": {
     "article": {
@@ -465,7 +602,7 @@
         "other": "{{ count }} 댓글"
       },
       "sharing": {
-        "share": "공유하다",
+        "share": "공유",
         "twitter": "지저귀다",
         "facebook": "페이스북",
         "pinterest": "핀터레스트"
@@ -491,7 +628,7 @@
     "sidebar": {
       "clear_all": "모두 지우기",
       "selected": "선택된",
-      "clear": "분명한",
+      "clear": "지우기",
       "apply": "적용하다"
     },
     "pagination": {
@@ -525,7 +662,7 @@
       "no_results": "“에 대한 검색결과가 없습니다.{{ terms }}\". ",
       "page": "페이지",
       "products": "제품",
-      "tooltip": "찾다",
+      "tooltip": "검색",
       "no_products_found": "제품을 찾을 수 없습니다",
       "use_fewer_filters_html": "더 적은 수의 필터를 사용하거나 <a class=\"{{ class }}\" href=\"{{ link }}\">모두 제거</a>",
       "results_with_count": {
@@ -580,24 +717,31 @@
         "send_contact": "메시지 보내기",
         "post_success": "문의해 주셔서 감사합니다. ",
         "error_heading": "다음을 조정해 주세요:",
-        "message": "메시지"
+        "message": "메시지",
+        "label_name": "이름",
+        "label_email": "이메일",
+        "label_phone": "전화번호",
+        "order_number": "주문 번호",
+        "subject": "제목",
+        "choose_subject": "제목 선택",
+        "website": "웹사이트",
+        "check_following": "다음을 확인해 주세요:"
       }
     }
   },
   "main_menu": {
     "horizontal": {
-      "close": "닫다",
-      "title": "메뉴",
-      "more": "더보기"
+      "close": "닫기",
+      "title": "메뉴"
     },
     "vertical": {
       "title": "카테고리",
-      "close": "닫다",
+      "close": "닫기",
       "more": "모든 카테고리",
       "hide": "카테고리 숨기기"
     },
     "categories": {
-      "close": "닫다",
+      "close": "닫기",
       "title": "카테고리"
     },
     "currency": {
@@ -866,7 +1010,7 @@
         "compare_colors": "색상 비교",
         "ask_question": "질문하기",
         "share": {
-          "share": "공유하다",
+          "share": "공유",
           "share_popup": "공유하다:",
           "copy_link": "링크 복사"
         },
@@ -929,7 +1073,13 @@
       "default": "기본값",
       "regular_price": "정가",
       "sale_price": "할인가",
-      "unit_price": "단가"
+      "unit_price": "단가",
+      "low_stock_count": "{{ count }}개 남음",
+      "choose_product": "제품 선택",
+      "items_word": {
+        "one": "개",
+        "other": "개"
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1091,14 @@
         "other": "있다 {{ count }} 총 결과"
       },
       "sort_by_label": "정렬 기준:"
+    },
+    "info_badge": {
+      "eco_html": "<strong>재활용 소재</strong>로 만들고 플라스틱 없이 포장",
+      "made_to_order_html": "오직 고객님을 위한 <strong>주문 제작</strong>. 5~7일 내 발송",
+      "warranty_html": "<strong>2년 보증</strong> 제공",
+      "secure_html": "암호화된 <strong>안전한 결제</strong>",
+      "small_batch_html": "<strong>소량 생산.</strong> 품절되면 재입고되지 않습니다",
+      "support_html": "<strong>진짜 사람, 진짜 도움.</strong> 24시간 이내에 답변드립니다"
     }
   },
   "sections": {
@@ -998,8 +1156,7 @@
     },
     "collection_template": {
       "empty": "제품을 찾을 수 없습니다",
-      "empty_collection": "아직 상품이 없습니다",
-      "title": "수집",
+      "title": "컬렉션",
       "use_fewer_filters_html": " 더 적은 수의 필터를 사용하거나 <a class=\"{{ class }}\" href=\"{{ link }}\">모두 제거</a>"
     },
     "shopable_video": {
@@ -1007,6 +1164,12 @@
     },
     "video_with_text_overlay": {
       "alt": "텍스트 오버레이가 포함된 비디오"
+    },
+    "countdown": {
+      "days": "일",
+      "hrs": "시간",
+      "min": "분",
+      "sec": "초"
     }
   },
   "section": {
@@ -1027,7 +1190,15 @@
   "popup": {
     "do_not": "아뇨, 고마워요! ",
     "copy": "쿠폰 코드 복사",
-    "copied": "복사됨"
+    "copied": "복사됨",
+    "reveal": "공개",
+    "spinning": "회전 중",
+    "no_win": "다음 기회에",
+    "see_offer": "혜택 보기",
+    "back_to_top": "맨 위로",
+    "top": "위로",
+    "someone": "누군가",
+    "latest_orders": "최근 주문"
   },
   "newsletter_popup": {
     "do_not_show_again": "아뇨, 고마워요! "

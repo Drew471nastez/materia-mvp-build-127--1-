@@ -1,8 +1,17 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "Zum Inhalt springen",
     "refresh_page": "Die Auswahl einer Auswahl führt zu einer vollständigen Seitenaktualisierung.",
-    "unit_price_separator": "TODO",
+    "unit_price_separator": "pro",
     "link_messages": {
       "new_window": "Öffnet in einem neuen Fenster."
     },
@@ -51,6 +60,7 @@
     "split_right_image": "Geteiltes Bild rechts",
     "image_over_text": "Bild über Text",
     "scrolling_image": "Scrollendes Bild",
+    "shopify": "Shopify",
     "video_thumbnail": "Video-Vorschaubild",
     "play_video": "Video abspielen",
     "product_benefits_placeholder": "Platzhalter für Produktvorteile",
@@ -211,8 +221,8 @@
     "new_badge": "NEU",
     "add": "Hinzufügen",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "Mediengalerie",
+    "share_link": "Link kopieren",
     "ui": {
       "announcements": "Ankündigungen",
       "previous_announcement": "Vorherige Ankündigung",
@@ -243,7 +253,11 @@
       "was": "Statt",
       "now": "Jetzt",
       "tagged": "mit Tag \"{{ tags }}\"",
-      "description": "Beschreibung"
+      "description": "Beschreibung",
+      "breadcrumb": "Brotkrümelnavigation",
+      "media_viewer": "Medienansicht",
+      "open_video_viewer": "Video in der Medienansicht öffnen",
+      "remove_discount": "Rabatt {{ code }} entfernen"
     }
   },
   "page_sale": {
@@ -396,7 +410,7 @@
         "button_text": "Fügen Sie eine Geschenkverpackung hinzu"
       },
       "shipping": {
-        "title": "Schätzen",
+        "title": "Berechnen",
         "short": "Berechnen",
         "estimate_shipping_title": "Kostenvoranschlag für den Versand",
         "estimate_shipping_button": "Kostenvoranschlag für den Versand",
@@ -426,13 +440,24 @@
       "login": {
         "title": "Haben Sie ein Konto?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">Einloggen</a> um schneller auszuchecken."
+      },
+      "terms_required": "Bitte stimme den Bedingungen zu, um fortzufahren.",
+      "loyalty": {
+        "points": "Punkte",
+        "learn_more": "So funktioniert es"
+      },
+      "fsb": {
+        "you": "Du",
+        "goal": "Kostenloser Versand",
+        "tier_message": "Nur noch {{ amount }} bis {{ reward }}!",
+        "tier_done": "Du hast alle Prämien freigeschaltet!"
       }
     },
     "page_cart": {
       "checkout": "Kasse"
     },
     "collections": {
-      "label": "Sammlung",
+      "label": "Kollektion",
       "collection_count_multiple": "{{ number }} Produkte",
       "collection_count_single": "{{ number }} Produkt",
       "collection_count_multiple_noP": "({{ number }})",
@@ -452,7 +477,119 @@
     "view_all": "Alle anzeigen",
     "policies_html": "Ich stimme dem zu <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>Datenschutzrichtlinie</strong></a> der Website.",
     "close": "Schließen",
-    "carousel_products": "Products"
+    "carousel_products": "Produkte",
+    "terms": {
+      "required": "Bitte stimme den Bedingungen zu, um fortzufahren."
+    },
+    "contact_form": {
+      "error_required": "Bitte fülle dieses Feld aus.",
+      "error_email": "Bitte gib eine gültige E-Mail-Adresse ein, z. B. name@beispiel.de.",
+      "error_choose": "Bitte wähle eine Option.",
+      "error_tick": "Bitte setze das Häkchen, um fortzufahren.",
+      "error_invalid": "Bitte überprüfe dieses Feld."
+    },
+    "compare": {
+      "before": "Vorher",
+      "after": "Nachher"
+    },
+    "ui": {
+      "cards": "Karten",
+      "gallery": "Galerie",
+      "show_more": "Mehr anzeigen",
+      "terms_conditions": "AGB",
+      "agree_link": "Ich stimme den LINK zu",
+      "pause_gallery": "Galerie anhalten",
+      "open_link": "Link öffnen",
+      "wishlist_removed": "Von deiner Wunschliste entfernt",
+      "saved_one": "1 gespeichertes Produkt",
+      "saved_many": "[count] gespeicherte Produkte",
+      "view": "Ansehen",
+      "email_invalid": "Gib eine gültige E-Mail-Adresse ein.",
+      "subscribed": "Abonniert",
+      "network_error": "Das hat nicht geklappt. Prüfe deine Verbindung und versuche es erneut.",
+      "add_bundle": "Bundle in den Warenkorb",
+      "adding_to_cart": "Wird hinzugefügt",
+      "added_to_cart": "Zum Warenkorb hinzugefügt",
+      "items_add_failed": "Diese konnten nicht hinzugefügt werden. Versuche es erneut.",
+      "item_add_failed": "Das konnte nicht hinzugefügt werden. Versuche es erneut.",
+      "add_chosen": "Ausgewählte Artikel hinzufügen",
+      "copy_the_code": "Code kopieren",
+      "more": "Mehr",
+      "play_pause": "Abspielen oder pausieren",
+      "mute_unmute": "Ton aus oder an",
+      "contact_thanks": "Danke für deine Nachricht. Wir melden uns in Kürze.",
+      "testimonials": "Kundenstimmen",
+      "prev_testimonials": "Vorherige Kundenstimmen",
+      "next_testimonials": "Nächste Kundenstimmen",
+      "countdown_need_date": "Füge ein Enddatum hinzu, um den Countdown anzuzeigen.",
+      "open_image_link": "Bildlink öffnen",
+      "videos": "Videos",
+      "video": "Video",
+      "look": "Look",
+      "add_to_bag": "In den Warenkorb",
+      "drag": "Ziehen",
+      "code_thanks": "Danke! Hier ist dein Code:",
+      "articles": "Artikel",
+      "garment": "Kleidungsstück",
+      "countdown_units": "TAGE|STD|MIN|SEK",
+      "follow": "Folgen",
+      "comparison_table": "Vergleichstabelle",
+      "product_benefits": "Produktvorteile",
+      "subscribe_failed": "Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
+      "preview_no_save": "Vorschau abgeschlossen. Es wurde keine E-Mail gespeichert.",
+      "subscribed_preview": "Abonniert (Vorschau)",
+      "email_address": "E-Mail-Adresse",
+      "email_placeholder": "du@beispiel.de",
+      "join_waitlist": "Auf die Warteliste",
+      "owner_login": "Shop-Inhaber? Anmelden",
+      "low_stock_label": "Geringer Bestand:",
+      "units_left": "Nur noch [count] Stück auf Lager",
+      "personalization": "Personalisierung",
+      "upload_photo": "Foto hochladen",
+      "note": "Notiz",
+      "option": "Option",
+      "name_or_note": "Name oder Notiz eingeben",
+      "choose": "Auswählen",
+      "image_types": "Wähle ein JPG-, PNG- oder WebP-Bild.",
+      "no_reviews": "Noch keine Bewertungen",
+      "in_the_last": "in den letzten",
+      "your_question": "Deine Frage",
+      "what_to_know": "Was möchtest du wissen?",
+      "link_copied": "Link kopiert",
+      "copy_link_manually": "Markiere und kopiere den Link oben.",
+      "only_left": "Nur noch [count]",
+      "saved_wishlist": "Auf der Wunschliste gespeichert",
+      "question_about": "Frage zu:",
+      "size_chart": "Größentabelle",
+      "only_left_comma": "Nur noch [count],",
+      "backorder_comma": "Nachbestellt,",
+      "viewing_now": "[count] Personen sehen sich das gerade an",
+      "from": "Von",
+      "to": "Bis",
+      "countdown_ended": "Countdown beendet",
+      "invalid_end_date": "Wähle ein gültiges Enddatum und eine Uhrzeit.",
+      "countdown": "Countdown",
+      "sign_in_or_create": "Anmelden oder Konto erstellen",
+      "hurry_left": "Schnell! Nur noch [count] auf Lager",
+      "include": "Hinzufügen",
+      "product_details": "Produktdetails",
+      "accept": "Akzeptieren",
+      "decline": "Ablehnen",
+      "cookies": "Cookies",
+      "preferences": "Einstellungen",
+      "necessary": "Notwendig (immer aktiv)",
+      "analytics": "Analyse",
+      "marketing": "Marketing",
+      "personalisation": "Personalisierung",
+      "save_choices": "Auswahl speichern",
+      "recommendations": "Empfehlungen",
+      "low_stock_soon": "Nur noch {qty} × {name} – bestelle bald!",
+      "on_the_list": "Danke, du bist dabei.",
+      "already_on_list": "Du bist bereits angemeldet."
+    },
+    "meta": {
+      "tagged": "getaggt mit „{{ tags }}“"
+    }
   },
   "blogs": {
     "article": {
@@ -465,7 +602,7 @@
         "other": "{{ count }} Kommentare"
       },
       "sharing": {
-        "share": "Aktie",
+        "share": "Teilen",
         "twitter": "Twitter",
         "facebook": "Facebook",
         "pinterest": "Pinterest"
@@ -491,7 +628,7 @@
     "sidebar": {
       "clear_all": "Alles löschen",
       "selected": "Ausgewählt",
-      "clear": "Klar",
+      "clear": "Löschen",
       "apply": "Anwenden"
     },
     "pagination": {
@@ -580,15 +717,22 @@
         "send_contact": "Senden Sie Ihre Nachricht",
         "post_success": "Vielen Dank, dass Sie uns kontaktiert haben. ",
         "error_heading": "Bitte passen Sie Folgendes an:",
-        "message": "Nachricht"
+        "message": "Nachricht",
+        "label_name": "Name",
+        "label_email": "E-Mail",
+        "label_phone": "Telefon",
+        "order_number": "Bestellnummer",
+        "subject": "Betreff",
+        "choose_subject": "Betreff auswählen",
+        "website": "Website",
+        "check_following": "Bitte überprüfe Folgendes:"
       }
     }
   },
   "main_menu": {
     "horizontal": {
       "close": "Schließen",
-      "title": "Speisekarte",
-      "more": "Mehr"
+      "title": "Speisekarte"
     },
     "vertical": {
       "title": "Kategorien",
@@ -757,7 +901,7 @@
   "onboarding": {
     "collection_description": "Verwenden Sie diesen Abschnitt, um eine prägnante Beschreibung der Details Ihrer Sammlung bereitzustellen",
     "product_title_example": "Beispiel für einen Produkttitel",
-    "collection_title": "Titel der Sammlung",
+    "collection_title": "Kollektionstitel",
     "collection_count": "0 Produkt",
     "default_description": "Verwenden Sie diesen Abschnitt, um eine prägnante Beschreibung der Details Ihres Produkts bereitzustellen. "
   },
@@ -866,7 +1010,7 @@
         "compare_colors": "Vergleichen Sie Farben",
         "ask_question": "Eine Frage stellen",
         "share": {
-          "share": "Aktie",
+          "share": "Teilen",
           "share_popup": "Aktie:",
           "copy_link": "Link kopieren"
         },
@@ -929,7 +1073,13 @@
       "default": "Standard",
       "regular_price": "Normaler Preis",
       "sale_price": "Angebotspreis",
-      "unit_price": "Grundpreis"
+      "unit_price": "Grundpreis",
+      "low_stock_count": "Nur noch {{ count }} verfügbar",
+      "choose_product": "Wähle ein Produkt",
+      "items_word": {
+        "one": "Artikel",
+        "other": "Artikel"
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1091,14 @@
         "other": "Es gibt {{ count }} Ergebnisse insgesamt"
       },
       "sort_by_label": "Sortieren nach:"
+    },
+    "info_badge": {
+      "eco_html": "Aus <strong>recycelten Materialien</strong> und plastikfrei verpackt",
+      "made_to_order_html": "<strong>Auf Bestellung gefertigt</strong>, nur für dich. Versand in 5 bis 7 Tagen",
+      "warranty_html": "Mit unserer <strong>2-Jahres-Garantie</strong>",
+      "secure_html": "<strong>Sicherer Checkout</strong> mit verschlüsselter Zahlung",
+      "small_batch_html": "<strong>Kleine Auflage.</strong> Wenn es weg ist, ist es weg",
+      "support_html": "<strong>Echte Menschen, echte Hilfe.</strong> Antwort innerhalb von 24 Stunden"
     }
   },
   "sections": {
@@ -991,15 +1149,14 @@
     },
     "collection_list": {
       "view_all": "Alle Kollektionen ansehen",
-      "sample_name": "Titel der Sammlung",
+      "sample_name": "Kollektionstitel",
       "item": "Artikel",
       "items": "Artikel",
       "collection_list_image": "Bild der Sammlungsliste"
     },
     "collection_template": {
       "empty": "Keine Produkte gefunden",
-      "empty_collection": "Hier gibt es noch keine Produkte",
-      "title": "Sammlung",
+      "title": "Kollektion",
       "use_fewer_filters_html": " Verwenden Sie weniger Filter oder <a class=\"{{ class }}\" href=\"{{ link }}\">alles entfernen</a>"
     },
     "shopable_video": {
@@ -1007,6 +1164,12 @@
     },
     "video_with_text_overlay": {
       "alt": "Video mit Texteinblendung"
+    },
+    "countdown": {
+      "days": "Tage",
+      "hrs": "Std",
+      "min": "Min",
+      "sec": "Sek"
     }
   },
   "section": {
@@ -1027,7 +1190,15 @@
   "popup": {
     "do_not": "Nein danke! ",
     "copy": "Gutscheincode kopieren",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "reveal": "Aufdecken",
+    "spinning": "Dreht sich",
+    "no_win": "Viel Glück beim nächsten Mal",
+    "see_offer": "Angebot ansehen",
+    "back_to_top": "Nach oben",
+    "top": "Oben",
+    "someone": "Jemand",
+    "latest_orders": "Neueste Bestellungen"
   },
   "newsletter_popup": {
     "do_not_show_again": "Nein danke! "

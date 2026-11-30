@@ -1,8 +1,17 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "跳至內容",
     "refresh_page": "選擇一個選項會導致整個頁面刷新。",
-    "unit_price_separator": "待辦事項",
+    "unit_price_separator": "每",
     "link_messages": {
       "new_window": "在新視窗中開啟。"
     },
@@ -51,6 +60,7 @@
     "split_right_image": "右側分割圖片",
     "image_over_text": "文字上方圖片",
     "scrolling_image": "捲動圖片",
+    "shopify": "Shopify",
     "video_thumbnail": "影片縮圖",
     "play_video": "播放影片",
     "product_benefits_placeholder": "商品優勢預留位置",
@@ -211,8 +221,8 @@
     "new_badge": "新品",
     "add": "新增",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "媒體庫",
+    "share_link": "複製連結",
     "ui": {
       "announcements": "公告",
       "previous_announcement": "上一則公告",
@@ -243,7 +253,11 @@
       "was": "原價",
       "now": "現價",
       "tagged": "標籤「{{ tags }}」",
-      "description": "描述"
+      "description": "描述",
+      "breadcrumb": "導覽路徑",
+      "media_viewer": "媒體檢視器",
+      "open_video_viewer": "在媒體檢視器中開啟影片",
+      "remove_discount": "移除折扣 {{ code }}"
     }
   },
   "page_sale": {
@@ -318,7 +332,7 @@
       "label": "分頁",
       "page": "頁 {{ number }}",
       "next": "下一個",
-      "previous": "以前的",
+      "previous": "上一個",
       "load_more": "加載更多",
       "result": "您已瀏覽過 {{ amount }} 的 {{ count }} 結果"
     },
@@ -379,7 +393,7 @@
       "subtotal": "小計",
       "viewcart": "查看購物車",
       "checkout": "查看",
-      "save": "節省",
+      "save": "儲存",
       "cancel": "取消",
       "heading_payment": "支付支持",
       "heading_delivery": "配送資訊",
@@ -396,7 +410,7 @@
         "button_text": "添加禮品包裝"
       },
       "shipping": {
-        "title": "估計",
+        "title": "估算運費",
         "short": "估算運費",
         "estimate_shipping_title": "預估運費",
         "estimate_shipping_button": "預估運費",
@@ -426,13 +440,24 @@
       "login": {
         "title": "有帳戶嗎？",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">登入</a> 以便更快結帳。"
+      },
+      "terms_required": "請先同意條款後再繼續。",
+      "loyalty": {
+        "points": "點數",
+        "learn_more": "了解規則"
+      },
+      "fsb": {
+        "you": "您",
+        "goal": "免運費",
+        "tier_message": "再買 {{ amount }} 即可獲得{{ reward }}！",
+        "tier_done": "您已解鎖全部獎勵！"
       }
     },
     "page_cart": {
       "checkout": "查看"
     },
     "collections": {
-      "label": "收藏",
+      "label": "商品系列",
       "collection_count_multiple": "{{ number }} 產品",
       "collection_count_single": "{{ number }} 產品",
       "collection_count_multiple_noP": "（{{ number }}）",
@@ -452,7 +477,119 @@
     "view_all": "看全部",
     "policies_html": "我同意 <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>隱私權政策</strong></a> 網站的。",
     "close": "關閉",
-    "carousel_products": "Products"
+    "carousel_products": "商品",
+    "terms": {
+      "required": "請先同意條款後再繼續。"
+    },
+    "contact_form": {
+      "error_required": "請填寫此欄位。",
+      "error_email": "請輸入有效的電子郵件地址，例如 name@example.com。",
+      "error_choose": "請選擇一個選項。",
+      "error_tick": "請勾選此方塊以繼續。",
+      "error_invalid": "請檢查此欄位。"
+    },
+    "compare": {
+      "before": "使用前",
+      "after": "使用後"
+    },
+    "ui": {
+      "cards": "卡片",
+      "gallery": "圖庫",
+      "show_more": "顯示更多",
+      "terms_conditions": "條款與細則",
+      "agree_link": "我同意LINK",
+      "pause_gallery": "暫停圖庫",
+      "open_link": "開啟連結",
+      "wishlist_removed": "已從願望清單移除",
+      "saved_one": "已儲存 1 件商品",
+      "saved_many": "已儲存 [count] 件商品",
+      "view": "查看",
+      "email_invalid": "請輸入有效的電子郵件地址。",
+      "subscribed": "已訂閱",
+      "network_error": "操作未完成。請檢查網路連線後再試一次。",
+      "add_bundle": "將組合加入購物車",
+      "adding_to_cart": "正在加入購物車",
+      "added_to_cart": "已加入購物車",
+      "items_add_failed": "無法加入這些商品，請再試一次。",
+      "item_add_failed": "無法加入，請再試一次。",
+      "add_chosen": "加入所選商品",
+      "copy_the_code": "複製代碼",
+      "more": "更多",
+      "play_pause": "播放或暫停",
+      "mute_unmute": "靜音或取消靜音",
+      "contact_thanks": "感謝您的來信，我們會盡快回覆。",
+      "testimonials": "顧客評價",
+      "prev_testimonials": "上一組評價",
+      "next_testimonials": "下一組評價",
+      "countdown_need_date": "新增結束日期以顯示倒數計時。",
+      "open_image_link": "開啟圖片連結",
+      "videos": "影片",
+      "video": "影片",
+      "look": "造型",
+      "add_to_bag": "加入購物袋",
+      "drag": "拖曳",
+      "code_thanks": "謝謝！這是您的優惠碼：",
+      "articles": "文章",
+      "garment": "服裝",
+      "countdown_units": "天|時|分|秒",
+      "follow": "追蹤",
+      "comparison_table": "比較表",
+      "product_benefits": "產品優點",
+      "subscribe_failed": "無法訂閱，請再試一次。",
+      "preview_no_save": "預覽完成，未儲存任何電子郵件。",
+      "subscribed_preview": "已訂閱（預覽）",
+      "email_address": "電子郵件地址",
+      "email_placeholder": "you@example.com",
+      "join_waitlist": "加入候補名單",
+      "owner_login": "網站擁有者？登入",
+      "low_stock_label": "庫存緊張：",
+      "units_left": "僅剩 [count] 件",
+      "personalization": "個人化訂製",
+      "upload_photo": "上傳照片",
+      "note": "備註",
+      "option": "選項",
+      "name_or_note": "輸入名字或備註",
+      "choose": "選擇",
+      "image_types": "請選擇 JPG、PNG 或 WebP 圖片。",
+      "no_reviews": "尚無評價",
+      "in_the_last": "在過去",
+      "your_question": "您的問題",
+      "what_to_know": "您想了解什麼？",
+      "link_copied": "連結已複製",
+      "copy_link_manually": "請選取並複製上方連結。",
+      "only_left": "僅剩 [count] 件",
+      "saved_wishlist": "已儲存至願望清單",
+      "question_about": "詢問商品：",
+      "size_chart": "尺寸表",
+      "only_left_comma": "僅剩 [count] 件，",
+      "backorder_comma": "缺貨預訂中，",
+      "viewing_now": "[count] 人正在瀏覽",
+      "from": "從",
+      "to": "至",
+      "countdown_ended": "倒數計時結束",
+      "invalid_end_date": "請選擇有效的結束日期與時間。",
+      "countdown": "倒數計時",
+      "sign_in_or_create": "登入或建立帳戶",
+      "hurry_left": "把握機會！僅剩 [count] 件",
+      "include": "包含",
+      "product_details": "商品詳情",
+      "accept": "接受",
+      "decline": "拒絕",
+      "cookies": "Cookie",
+      "preferences": "偏好設定",
+      "necessary": "必要（一律開啟）",
+      "analytics": "分析",
+      "marketing": "行銷",
+      "personalisation": "個人化",
+      "save_choices": "儲存選擇",
+      "recommendations": "推薦",
+      "low_stock_soon": "{name} 僅剩 {qty} 件，盡快下單！",
+      "on_the_list": "謝謝，您已加入名單。",
+      "already_on_list": "您已在名單中。"
+    },
+    "meta": {
+      "tagged": "標籤「{{ tags }}」"
+    }
   },
   "blogs": {
     "article": {
@@ -580,15 +717,22 @@
         "send_contact": "傳送您的訊息",
         "post_success": "感謝您與我們聯繫。",
         "error_heading": "請調整以下內容：",
-        "message": "訊息"
+        "message": "訊息",
+        "label_name": "姓名",
+        "label_email": "電子郵件",
+        "label_phone": "電話",
+        "order_number": "訂單編號",
+        "subject": "主旨",
+        "choose_subject": "選擇主旨",
+        "website": "網站",
+        "check_following": "請檢查以下內容："
       }
     }
   },
   "main_menu": {
     "horizontal": {
       "close": "關閉",
-      "title": "選單",
-      "more": "更多"
+      "title": "選單"
     },
     "vertical": {
       "title": "類別",
@@ -757,7 +901,7 @@
   "onboarding": {
     "collection_description": "使用此部分提供您的收藏詳細資訊的簡明描述",
     "product_title_example": "產品標題範例",
-    "collection_title": "收藏名稱",
+    "collection_title": "商品系列標題",
     "collection_count": "0 產品",
     "default_description": "使用此部分提供產品詳細資訊的簡明描述。"
   },
@@ -929,7 +1073,13 @@
       "default": "預設",
       "regular_price": "原價",
       "sale_price": "特價",
-      "unit_price": "單價"
+      "unit_price": "單價",
+      "low_stock_count": "僅剩 {{ count }} 件",
+      "choose_product": "選擇商品",
+      "items_word": {
+        "one": "件",
+        "other": "件"
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1091,14 @@
         "other": "有 {{ count }} 結果總計"
       },
       "sort_by_label": "排序方式："
+    },
+    "info_badge": {
+      "eco_html": "採用<strong>回收材料</strong>製作，無塑膠包裝",
+      "made_to_order_html": "<strong>接單製作</strong>，專為您打造。5 至 7 天內出貨",
+      "warranty_html": "享有我們的<strong>兩年保固</strong>",
+      "secure_html": "加密付款，<strong>安全結帳</strong>",
+      "small_batch_html": "<strong>小量生產。</strong>售完為止",
+      "support_html": "<strong>真人服務，真心協助。</strong>24 小時內回覆"
     }
   },
   "sections": {
@@ -991,15 +1149,14 @@
     },
     "collection_list": {
       "view_all": "查看所有系列",
-      "sample_name": "收藏名稱",
+      "sample_name": "商品系列標題",
       "item": "物品",
       "items": "專案",
       "collection_list_image": "收藏清單圖片"
     },
     "collection_template": {
       "empty": "沒有找到產品",
-      "empty_collection": "這裡還沒有商品",
-      "title": "收藏",
+      "title": "商品系列",
       "use_fewer_filters_html": " 使用更少的過濾器或 <a class=\"{{ class }}\" href=\"{{ link }}\">全部刪除</a>"
     },
     "shopable_video": {
@@ -1007,6 +1164,12 @@
     },
     "video_with_text_overlay": {
       "alt": "帶有文字疊加的視頻"
+    },
+    "countdown": {
+      "days": "天",
+      "hrs": "時",
+      "min": "分",
+      "sec": "秒"
     }
   },
   "section": {
@@ -1027,7 +1190,15 @@
   "popup": {
     "do_not": "不，謝謝！",
     "copy": "複製優惠券代碼",
-    "copied": "已複製"
+    "copied": "已複製",
+    "reveal": "刮開",
+    "spinning": "轉動中",
+    "no_win": "下次好運",
+    "see_offer": "查看優惠",
+    "back_to_top": "返回頂端",
+    "top": "頂端",
+    "someone": "有人",
+    "latest_orders": "最新訂單"
   },
   "newsletter_popup": {
     "do_not_show_again": "不，謝謝！"

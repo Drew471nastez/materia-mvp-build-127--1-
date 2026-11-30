@@ -7,19 +7,12 @@
 {%- assign fb_accessibility_before = 'accessibility.before' | t -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Before/After Slider 2: a comparison slider beside a
@@ -68,6 +61,7 @@
       assign items = 'flex-start'
   endcase
 -%}
+{{ 'section-before-and-after-slider-2.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if st.enable_custom_fonts %}{% if st.heading_font.family %}{{ st.heading_font | font_face: font_display: 'swap' }}{% endif %}{% if st.body_font.family %}{{ st.body_font | font_face: font_display: 'swap' }}{% endif %}{% endif %}
   {%- for block in section.blocks %}{% if block.settings.enable_custom_fonts and block.settings.font.family %}{{ block.settings.font | font_face: font_display: 'swap' }}{% endif %}{% endfor %}
@@ -79,10 +73,8 @@
     --bam-mt-d: {{ st.section_margin_top_desktop | default: 0 }}px;
     --bam-mb-d: {{ st.section_margin_bottom_desktop | default: 0 }}px;
   }
-  #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--bam-mt-m) !important; margin-bottom: var(--bam-mb-m) !important; }
-  @media (min-width: 992px) {
-    #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--bam-mt-d) !important; margin-bottom: var(--bam-mb-d) !important; }
-  }
+  
+  
   #shopify-section-{{ sid }} .ba2 {
     --ba2-bg: {% if custom %}{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
     --ba2-label-bg: {% if custom %}{% render 'scheme-color', color: st.label_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
@@ -120,64 +112,30 @@
     --bam-line-w: {{ st.handle_line_width | default: 0 }}px;
     --bam-empty-before: color-mix(in srgb, var(--bam-empty-after) 78%, var(--color-heading));
   }
-  #shopify-section-{{ sid }} .ba2 {
-    box-sizing: border-box;
-    width: 100%;
-    margin-inline: auto;
-    background: var(--ba2-bg) !important;
-    padding-top: var(--ba2-pt-m);
-    padding-bottom: var(--ba2-pb-m);
-  }
-  #shopify-section-{{ sid }} .ba2 *, #shopify-section-{{ sid }} .ba2 *::before, #shopify-section-{{ sid }} .ba2 *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .ba2 [hidden] { display: none !important; }
-  #shopify-section-{{ sid }} .ba2[data-width="container"] { max-width: calc(var(--page-width, 1300px) + 3rem); }
-  #shopify-section-{{ sid }} .ba2[data-width="fluid_container"] { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
-  #shopify-section-{{ sid }} .ba2__inner { max-width: var(--ba2-max); margin-inline: auto; padding-inline: 1.5rem; }
-  #shopify-section-{{ sid }} .ba2__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ba2-gap-m); align-items: center; }
-  #shopify-section-{{ sid }} .ba2__media, #shopify-section-{{ sid }} .ba2__content { min-width: 0; }
-  #shopify-section-{{ sid }} .ba2__content { display: flex; flex-direction: column; gap: var(--ba2-content-gap); align-items: center; text-align: center; font-family: var(--ba2-body-font); }
-  #shopify-section-{{ sid }} .ba2__content > * { margin: 0; }
-  #shopify-section-{{ sid }} .ba2__heading { color: var(--ba2-c, var(--color-heading)) !important; font-family: var(--ba2-font, var(--ba2-heading-font)); }
-  #shopify-section-{{ sid }} .ba2__sub { color: var(--ba2-c, var(--color-text)) !important; font-family: var(--ba2-font, var(--ba2-body-font)); max-width: var(--ba2-max-w, 460px); }
-  #shopify-section-{{ sid }} .ba2__sub > * { margin: 0; }
-  #shopify-section-{{ sid }} .ba2__sub > * + * { margin-top: .75em; }
-  #shopify-section-{{ sid }} :is(.ba2__heading, .ba2__sub)[data-weight="true"] { font-weight: var(--ba2-w); }
-  #shopify-section-{{ sid }} .ba2__heading[data-size="true"] { font-size: var(--ba2-size-m); line-height: var(--ba2-lh); letter-spacing: var(--ba2-track); }
-  #shopify-section-{{ sid }} .ba2__sub[data-size="true"] { font-size: var(--ba2-size); line-height: var(--ba2-lh); }
-  #shopify-section-{{ sid }} .ba2 .bam-compare__label {
-    top: var(--ba2-label-offset);
-    padding: var(--ba2-label-py) var(--ba2-label-px);
-    border-radius: var(--ba2-label-radius);
-    background: var(--ba2-label-bg);
-    color: var(--ba2-label-color);
-    font-family: var(--ba2-body-font);
-    font-size: var(--ba2-label-size);
-    font-weight: var(--ba2-label-weight);
-    letter-spacing: var(--ba2-label-track);
-    text-transform: var(--ba2-label-case);
-    line-height: 1.3;
-    white-space: nowrap;
-    max-width: calc(50% - var(--ba2-label-offset) - 8px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  #shopify-section-{{ sid }} .ba2 .bam-compare__label--before { left: var(--ba2-label-offset); }
-  #shopify-section-{{ sid }} .ba2 .bam-compare__label--after { right: var(--ba2-label-offset); }
-  #shopify-section-{{ sid }} .ba2[data-labels="false"] .bam-compare__label { display: none; }
-  @media (max-width: 991.98px) {
-    #shopify-section-{{ sid }} .ba2[data-show="desktop"] { display: none; }
-  }
-  @media (min-width: 992px) {
-    #shopify-section-{{ sid }} .ba2 { padding-top: var(--ba2-pt-d); padding-bottom: var(--ba2-pb-d); }
-    #shopify-section-{{ sid }} .ba2[data-show="mobile"] { display: none; }
-    #shopify-section-{{ sid }} .ba2__layout { grid-template-columns: var(--ba2-cols); gap: var(--ba2-gap-d); }
-    #shopify-section-{{ sid }} .ba2[data-position="right"] .ba2__media { order: 2; }
-    #shopify-section-{{ sid }} .ba2__content { align-items: var(--ba2-items); text-align: var(--ba2-align); }
-    #shopify-section-{{ sid }} .ba2__heading[data-size="true"] { font-size: var(--ba2-size-d); }
-  }
-  @media (min-width: 1200px) {
-    #shopify-section-{{ sid }} .ba2[data-width="stretch_width"] { padding-inline: 3rem; }
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   {%- for block in section.blocks -%}
     {%- assign bs = block.settings -%}
     {%- case block.type -%}
@@ -210,8 +168,10 @@
         {%- liquid
           assign before_img = slider_block.settings.before_image
           assign after_img = slider_block.settings.after_image
-          assign before_label = slider_block.settings.before_label | default: fb_accessibility_before | default: 'Before'
-          assign after_label = slider_block.settings.after_label | default: fb_accessibility_after | default: 'After'
+          assign _mt_t1 = 'general.compare.before' | t
+          assign before_label = slider_block.settings.before_label | default: fb_accessibility_before | default: _mt_t1
+          assign _mt_t2 = 'general.compare.after' | t
+          assign after_label = slider_block.settings.after_label | default: fb_accessibility_after | default: _mt_t2
           assign before_alt = slider_block.settings.before_alt | default: before_img.alt | default: before_label
           assign after_alt = slider_block.settings.after_alt | default: after_img.alt | default: after_label
         -%}
@@ -274,70 +234,32 @@
     {%- assign icon_list = 'arrows,chevrons,lines,dots,plus' | split: ',' -%}
     {%- for name in icon_list -%}<template data-bam-icon="{{ name }}">{% render 'media-ba-icon', icon: name %}</template>{%- endfor -%}
   {%- endif -%}
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Before/After Slider 2",
+  "class": "s-tt sx-before-and-after-slider-2",
+  "name": "t:mt_sections.before-and-after-slider-2.name",
   "settings": [
     {
       "type": "header",
-      "content": "General"
+      "content": "Image"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
+      "type": "text",
+      "id": "image_aspect",
+      "label": "Image shape",
+      "default": "1 / 1",
+      "info": "Width / height, for example 1 / 1, 4 / 5 or 16 / 9."
     },
     {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "show_section_on",
-      "label": "Show section on",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "label": "All"
-        },
-        {
-          "value": "mobile",
-          "label": "Mobile"
-        },
-        {
-          "value": "desktop",
-          "label": "Desktop"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove the theme's space between sections",
-      "default": true
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 8
     },
     {
       "type": "header",
@@ -430,27 +352,6 @@
     },
     {
       "type": "header",
-      "content": "Image"
-    },
-    {
-      "type": "text",
-      "id": "image_aspect",
-      "label": "Image shape",
-      "default": "1 / 1",
-      "info": "Width / height, for example 1 / 1, 4 / 5 or 16 / 9."
-    },
-    {
-      "type": "range",
-      "id": "image_radius",
-      "label": "Image corner radius",
-      "min": 0,
-      "max": 60,
-      "step": 1,
-      "unit": "px",
-      "default": 8
-    },
-    {
-      "type": "header",
       "content": "Slider"
     },
     {
@@ -461,8 +362,7 @@
       "max": 100,
       "step": 1,
       "unit": "%",
-      "default": 50,
-      "info": "Where the divider sits before anyone drags it, from the left edge."
+      "default": 50
     },
     {
       "type": "checkbox",
@@ -653,6 +553,66 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "show_section_on",
+      "label": "Show section on",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "All"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove the theme's space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
@@ -826,6 +786,46 @@
       "max": 300,
       "step": 5,
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -848,8 +848,7 @@
         {
           "type": "text",
           "id": "before_alt",
-          "label": "Before image alt text",
-          "info": "Describes the picture for screen readers. Empty uses the label."
+          "label": "Before image alt text"
         },
         {
           "type": "image_picker",
@@ -903,8 +902,7 @@
               "label": "H4"
             }
           ],
-          "visible_if": "{{ false }}",
-          "info": "The section heading is always an h2, under the page h1."
+          "visible_if": "{{ false }}"
         },
         {
           "type": "checkbox",
@@ -1046,6 +1044,20 @@
         },
         {
           "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "max_width",
+          "label": "Max width",
+          "min": 200,
+          "max": 700,
+          "step": 10,
+          "unit": "px",
+          "default": 460
+        },
+        {
+          "type": "header",
           "content": "Typography"
         },
         {
@@ -1087,20 +1099,6 @@
           "label": "Font",
           "default": "assistant_n4",
           "visible_if": "{{ block.settings.enable_custom_fonts }}"
-        },
-        {
-          "type": "header",
-          "content": "Layout"
-        },
-        {
-          "type": "range",
-          "id": "max_width",
-          "label": "Max width",
-          "min": 200,
-          "max": 700,
-          "step": 10,
-          "unit": "px",
-          "default": 460
         }
       ]
     },
@@ -1279,8 +1277,8 @@
   ],
   "presets": [
     {
-      "name": "Before & After – Slider with Text",
-      "category": "09 · Comparisons",
+      "name": "t:mt_sections.before-and-after-slider-2.presets.p1",
+      "category": "14 · Comparisons",
       "blocks": [
         {
           "type": "slider"

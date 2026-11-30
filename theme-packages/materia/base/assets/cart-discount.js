@@ -1,3 +1,4 @@
+function mtRemoveDiscountLabel(code) { const t = window.cartStrings && window.cartStrings.remove_discount; return t ? t.replace("[code]", code) : "Remove: " + code; }
 /* Materia Themes. Developed By Materia Themes. */
 class MinicartDiscount extends HTMLElement {
   /** @type {AbortController | null} */
@@ -219,9 +220,9 @@ class MinicartDiscount extends HTMLElement {
           String(discount.code || "").toLowerCase() === wanted
       );
       if (!applied || applied.applicable === false) {
-        // The platform keeps a code it cannot apply to this cart yet (a free
+        // Shopify keeps a code it cannot apply to this cart yet (a free
         // shipping code, a minimum not reached yet): it is shown on the cart,
-        // can be removed, and the platform applies it at checkout if it qualifies.
+        // can be removed, and Shopify applies it at checkout if it qualifies.
         discountCode.value = "";
         this.#updateCartUI(data);
         this.#handleDiscountError();
@@ -394,7 +395,7 @@ class MinicartDiscount extends HTMLElement {
 }
 
 /* Code labels (drawer and cart page) drawn from the cart's own list of codes,
-   so they always match what the platform holds: applied, or kept for checkout. */
+   so they always match what Shopify holds: applied, or kept for checkout. */
 window.materiaSyncDiscountPills = function (codes) {
   if (!Array.isArray(codes)) return;
   const strings = window.cartStrings || {};
@@ -410,13 +411,13 @@ window.materiaSyncDiscountPills = function (codes) {
           p.querySelector(".cart-code-status")?.remove();
           p.append(document.createTextNode(" " + code + " "));
         }
-        li.querySelector(".cart-discount-remove")?.setAttribute("aria-label", ((window.cartStrings && window.cartStrings.remove) || "Remove") + ": " + code);
+        li.querySelector(".cart-discount-remove")?.setAttribute("aria-label", mtRemoveDiscountLabel(code));
       } else {
         li = document.createElement("li");
         li.className = "cart-discount__item inline-flex align-center gap-5";
         li.innerHTML = '<p class="cart-discount-code m-0 inline-flex align-center gap-5"></p><button type="button" class="cart-discount-remove btn-reset p-0 inline-flex align-center relative"><svg width="16" height="16" class="heading-color remove-icon"><use href="#icon-trash"/></svg></button>';
         li.querySelector("p").textContent = code + " ";
-        li.querySelector("button").setAttribute("aria-label", ((window.cartStrings && window.cartStrings.remove) || "Remove") + ": " + code);
+        li.querySelector("button").setAttribute("aria-label", mtRemoveDiscountLabel(code));
       }
       li.dataset.discountCode = code;
       const status = document.createElement("small");

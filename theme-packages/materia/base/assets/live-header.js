@@ -57,14 +57,14 @@
           const from = slides[index], to = slides[target];
           const fade = this.dataset.transition === 'fade';
           const rtl = getComputedStyle(this).direction === 'rtl' ? -1 : 1, d = dir * rtl;
-          const options = {duration: fade ? 200 : Math.min(1500, Math.max(150, Number(this.dataset.duration) || 380)), easing: fade ? 'ease' : EASE};
+          const options = {duration: fade ? 320 : Math.min(1500, Math.max(300, Number(this.dataset.duration) || 380) + 80), easing: fade ? 'ease' : EASE};
           stop();
           from.classList.add('is-leaving');
           apply(target);
           this.dataset.transitioning = 'true';
           running = [
-            from.animate(fade ? [{opacity: 1}, {opacity: 0}] : [{transform: 'translate3d(0,0,0)'}, {transform: 'translate3d(' + (-100 * d) + '%,0,0)'}], options),
-            to.animate(fade ? [{opacity: 0}, {opacity: 1}] : [{transform: 'translate3d(' + (100 * d) + '%,0,0)'}, {transform: 'translate3d(0,0,0)'}], options),
+            from.animate(fade ? [{opacity: 1}, {opacity: 0}] : [{transform: 'translate3d(0,0,0)', opacity: 1}, {transform: 'translate3d(' + (-28 * d) + '%,0,0)', opacity: 0}], options),
+            to.animate(fade ? [{opacity: 0}, {opacity: 1}] : [{transform: 'translate3d(' + (28 * d) + '%,0,0)', opacity: 0}, {transform: 'translate3d(0,0,0)', opacity: 1}], options),
           ];
           try { await Promise.all(running.map(a => a.finished)); } catch (_) {}
           from.classList.remove('is-leaving');

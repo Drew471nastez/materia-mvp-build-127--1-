@@ -1,0 +1,374 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumb": {
+      "type": "breadcrumb",
+      "settings": {}
+    },
+    "main": {
+      "type": "main-product-tb",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_sticky_content_on_desktop": true,
+        "image_zoom": "open_lightbox",
+        "padding_top": 0,
+        "padding_bottom": 60,
+        "desktop_layout": "thumbnail_bottom",
+        "desktop_media_width": 50
+      },
+      "blocks": {
+        "title_1": {
+          "type": "title",
+          "settings": {}
+        },
+        "simple_rating_1": {
+          "type": "simple_rating",
+          "settings": {}
+        },
+        "price_1": {
+          "type": "price",
+          "settings": {}
+        },
+        "short_description_1": {
+          "type": "short_description",
+          "settings": {}
+        },
+        "variant_picker_1": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "buy_buttons_1": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "in_stock_1": {
+          "type": "in_stock",
+          "settings": {}
+        },
+        "money_back_guarantee_1": {
+          "type": "money_back_guarantee",
+          "settings": {}
+        },
+        "social_proof_inline_1": {
+          "type": "social_proof_inline",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "title_1",
+        "simple_rating_1",
+        "price_1",
+        "short_description_1",
+        "variant_picker_1",
+        "buy_buttons_1",
+        "in_stock_1",
+        "money_back_guarantee_1",
+        "social_proof_inline_1"
+      ]
+    },
+    "how_to": {
+      "type": "how-to-use",
+      "settings": {},
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "How To Use"
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "title": "Select Speed",
+            "description": "<p>Select your ideal speed. Slower for a gentler, comfortable experience. Or, select higher speeds for a more intense, deeper effect.</p>"
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "title": "Hover",
+            "description": "<p>Float it over the target area and let it get to work, penetrating deep, loosening tightness and promoting blood flow.</p>"
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "title": "Relax",
+            "description": "<p>Sit back and continue to let it work its magic for 2-3 minutes per area and a 10-minute session.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "step_2",
+        "step_3",
+        "step_4"
+      ]
+    },
+    "benefits": {
+      "type": "image-with-text-benefits",
+      "settings": {},
+      "blocks": {
+        "media_1": {
+          "type": "media",
+          "settings": {
+            "media_type": "image"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "REAL BENEFITS, REAL RESULTS"
+          }
+        },
+        "benefitsgroup_3": {
+          "type": "benefits_group",
+          "settings": {}
+        },
+        "benefit_4": {
+          "type": "benefit",
+          "settings": {
+            "icon_source": "library",
+            "icon_name": "drop",
+            "heading": "Deep hydration",
+            "text": "<p>Locks in moisture for up to 24 hours so skin stays soft and supple.</p>"
+          }
+        },
+        "benefit_5": {
+          "type": "benefit",
+          "settings": {
+            "icon_source": "library",
+            "icon_name": "leaf",
+            "heading": "Clean ingredients",
+            "text": "<p>Plant-based formula, free from parabens, sulfates, and synthetic dyes.</p>"
+          }
+        },
+        "benefit_6": {
+          "type": "benefit",
+          "settings": {
+            "icon_source": "library",
+            "icon_name": "sparkle",
+            "heading": "Visible glow",
+            "text": "<p>Brightens dull skin and restores a radiant, healthy-looking finish.</p>"
+          }
+        },
+        "benefit_7": {
+          "type": "benefit",
+          "settings": {
+            "icon_source": "library",
+            "icon_name": "shield",
+            "heading": "All-day protection",
+            "text": "<p>A lightweight barrier that defends against pollution and dryness.</p>"
+          }
+        },
+        "footnote_8": {
+          "type": "footnote",
+          "settings": {
+            "text": "Add a short note, such as how results were measured."
+          }
+        }
+      },
+      "block_order": [
+        "media_1",
+        "heading_2",
+        "benefitsgroup_3",
+        "benefit_4",
+        "benefit_5",
+        "benefit_6",
+        "benefit_7",
+        "footnote_8"
+      ]
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {},
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Reviews"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "What customers say"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Short quotes from people who bought from your store.</p>"
+          }
+        },
+        "testimonial_4": {
+          "type": "testimonial",
+          "settings": {}
+        },
+        "testimonial_5": {
+          "type": "testimonial",
+          "settings": {}
+        },
+        "testimonial_6": {
+          "type": "testimonial",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "testimonial_4",
+        "testimonial_5",
+        "testimonial_6"
+      ]
+    },
+    "faq": {
+      "type": "faq-pro",
+      "settings": {},
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {}
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {}
+        },
+        "faqitem_3": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How do I place an order?",
+            "answer": "<p>Add what you want to your cart and go to checkout. You get an email as soon as the order is placed.</p>"
+          }
+        },
+        "faqitem_4": {
+          "type": "faq_item",
+          "settings": {
+            "question": "When will my order ship?",
+            "answer": "<p>Delivery options and times are shown at checkout. A tracking link follows by email once the order leaves.</p>"
+          }
+        },
+        "faqitem_5": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Can I return an item?",
+            "answer": "<p>Yes. The returns page explains the steps and how long you have to send something back.</p>"
+          }
+        },
+        "faqitem_6": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How do I contact you?",
+            "answer": "<p>Use the contact page or reply to your order email and we will get back to you.</p>"
+          }
+        },
+        "button_7": {
+          "type": "button",
+          "settings": {
+            "label": "Contact us"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "faqitem_3",
+        "faqitem_4",
+        "faqitem_5",
+        "faqitem_6",
+        "button_7"
+      ]
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {}
+    },
+    "info_tabs": {
+      "type": "product-information-tab",
+      "blocks": {
+        "tab_description": {
+          "type": "description",
+          "settings": {
+            "title": "Description"
+          }
+        },
+        "tab_shipping": {
+          "type": "custom_tab",
+          "settings": {
+            "title": "Shipping & returns",
+            "tab_content": "content",
+            "content_rich": "<p>Orders are packed within 1 to 2 working days and sent with tracking. You can return unworn items within 30 days of delivery.</p>",
+            "page": ""
+          }
+        },
+        "tab_care": {
+          "type": "custom_tab",
+          "settings": {
+            "title": "Care",
+            "tab_content": "content",
+            "content_rich": "<p>Follow the care label on the product. Wash cold, inside out, and dry flat to keep the shape and colour.</p>",
+            "page": ""
+          }
+        }
+      },
+      "block_order": [
+        "tab_description",
+        "tab_shipping",
+        "tab_care"
+      ],
+      "settings": {
+        "tab_alignment": "left",
+        "color_scheme": "",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_custom_style": false,
+        "tab_color": "",
+        "tab_active_color": "",
+        "text_color": "",
+        "tab_size": 16,
+        "tab_gap": 60,
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "tab_gap_mobile": 30,
+        "reveal": true
+      }
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {},
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Recently viewed"
+          }
+        }
+      },
+      "block_order": [
+        "heading"
+      ]
+    }
+  },
+  "order": [
+    "breadcrumb",
+    "main",
+    "info_tabs",
+    "how_to",
+    "benefits",
+    "testimonials",
+    "faq",
+    "related",
+    "recently_viewed"
+  ]
+}

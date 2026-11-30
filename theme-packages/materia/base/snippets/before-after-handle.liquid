@@ -1,0 +1,15 @@
+{%- doc -%}
+  Materia Themes. The draggable handle of a before/after comparison (sections/before-and-after-image):
+  the divider line and the knob, a keyboard slider (arrow keys, Home, End).
+
+  @param {string} label - Accessible name, e.g. "Before / After"
+
+  @example
+  {% render 'before-after-handle', label: 'Before / After' %}
+{%- enddoc -%}
+<div class="bac__handle" role="slider" tabindex="0" aria-label="{{ label | escape }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
+  <span class="bac__line" aria-hidden="true"></span>
+  <span class="bac__knob" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 7 4 12l5 5M15 7l5 5-5 5"/></svg>
+  </span>
+</div>

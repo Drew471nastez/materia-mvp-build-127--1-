@@ -499,7 +499,7 @@
       } else if (x.type === 'button') {
         const custom = off(b.use_theme_button);
         let href = b.link || '';
-        if (bool(b.append_discount) && !blank(cb.code) && !blank(href)) href = '/discount/' + cb.code + '?redirect=' + b.link;
+        if (bool(b.append_discount) && !blank(cb.code) && !blank(href)) href = '/discount/' + encodeURIComponent(cb.code) + '?redirect=' + b.link;
         if (blank(href)) href = el.dataset.pgDefaultHref || '';
         put(el, 'hidden', blank(b.label)); put(el, 'html', b.label || ''); put(el, '@href', href); put(el, '@data-own-shape', custom);
         buttonVars(put, el, {bg: ownColor(b, 'bg'), text: ownColor(b, 'text_color'), hover_bg: ownColor(b, 'bg_hover'), hover_text: ownColor(b, 'text_hover'), custom, radius: b.radius, font_size: b.size, weight: 800, transform: custom ? 'uppercase' : ''});

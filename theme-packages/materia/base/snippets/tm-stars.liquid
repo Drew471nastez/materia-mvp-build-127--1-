@@ -1,0 +1,16 @@
+{%- doc -%}
+  Materia Themes. Star rating for the review sections (tm-verified, tm-mosaic, tm-creators).
+  Filled stars take --tm-star, empty ones a faint text colour.
+
+  @param {number} rating - 0 to 5
+  @param {string} [style] - 'stars' (default) or 'tiles' (white stars on coloured squares)
+{%- enddoc -%}
+{%- liquid
+  assign r = rating | default: 5 | plus: 0
+  assign st = style | default: 'stars'
+-%}
+<span class="tm-stars" data-style="{{ st }}" role="img" aria-label="{{ r }}/5">
+  {%- for i in (1..5) -%}
+    <span class="tm-star"{% if i > r %} data-off{% endif %}><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m10 1.8 2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8L6 11.8 1.7 7.8l5.8-.7L10 1.8Z" fill="currentColor"/></svg></span>
+  {%- endfor -%}
+</span>

@@ -1,13 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "İçeriğe atla",
     "refresh_page": "Bir seçimin seçilmesi tam sayfanın yenilenmesiyle sonuçlanır.",
-    "unit_price_separator": "YAPILACAKLAR",
+    "unit_price_separator": "başına",
     "link_messages": {
       "new_window": "Yeni bir pencerede açılır."
     },
     "error": "Hata",
-    "close": "Kapalı",
+    "close": "Kapat",
     "complementary_products": "Tamamlayıcı ürünler",
     "previous": "Önceki",
     "next": "Sonraki",
@@ -51,6 +60,7 @@
     "split_right_image": "Bölünmüş sağ görsel",
     "image_over_text": "Metin üzerinde görsel",
     "scrolling_image": "Kayan görsel",
+    "shopify": "Shopify",
     "video_thumbnail": "Video küçük resmi",
     "play_video": "Videoyu oynat",
     "product_benefits_placeholder": "Ürün avantajları yer tutucusu",
@@ -211,8 +221,8 @@
     "new_badge": "YENİ",
     "add": "Ekle",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "Medya galerisi",
+    "share_link": "Bağlantıyı kopyala",
     "ui": {
       "announcements": "Duyurular",
       "previous_announcement": "Önceki duyuru",
@@ -243,7 +253,11 @@
       "was": "Önce",
       "now": "Şimdi",
       "tagged": "\"{{ tags }}\" etiketli",
-      "description": "Açıklama"
+      "description": "Açıklama",
+      "breadcrumb": "Gezinti yolu",
+      "media_viewer": "Medya görüntüleyici",
+      "open_video_viewer": "Videoyu medya görüntüleyicide aç",
+      "remove_discount": "{{ code }} indirimini kaldır"
     }
   },
   "page_sale": {
@@ -318,7 +332,7 @@
       "label": "Sayfalandırma",
       "page": "Sayfa {{ number }}",
       "next": "Sonraki",
-      "previous": "Öncesi",
+      "previous": "Önceki",
       "load_more": "Daha fazlasını yükle",
       "result": "görüntülediniz {{ amount }} ile ilgili {{ count }} sonuç"
     },
@@ -356,7 +370,7 @@
       "title": "Alışveriş Sepeti",
       "cart_edit": "Seçeneği Düzenle",
       "remove_title": "Kaldırmak",
-      "close": "Kapalı",
+      "close": "Kapat",
       "subtitle": "Sepetiniz şu anda boş!.",
       "empty": "Sepetiniz boş",
       "description": "Mevcut tüm ürünleri inceleyebilir ve mağazadan satın alabilirsiniz.",
@@ -379,7 +393,7 @@
       "subtotal": "Ara toplam",
       "viewcart": "Sepeti Görüntüle",
       "checkout": "Çıkış yapmak",
-      "save": "Kaydetmek",
+      "save": "Kaydet",
       "cancel": "İptal etmek",
       "heading_payment": "Ödeme Desteği",
       "heading_delivery": "Teslimat Bilgileri",
@@ -396,7 +410,7 @@
         "button_text": "Hediye Paketi Ekle"
       },
       "shipping": {
-        "title": "Tahmin etmek",
+        "title": "Hesapla",
         "short": "Hesapla",
         "estimate_shipping_title": "Tahmini Gönderim",
         "estimate_shipping_button": "Tahmini Gönderim",
@@ -426,6 +440,17 @@
       "login": {
         "title": "Hesabınız var mı?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">Giriş yapmak</a> Daha hızlı kontrol etmek için."
+      },
+      "terms_required": "Devam etmek için lütfen şartları kabul edin.",
+      "loyalty": {
+        "points": "puan",
+        "learn_more": "Nasıl çalışır"
+      },
+      "fsb": {
+        "you": "Sen",
+        "goal": "Ücretsiz kargo",
+        "tier_message": "{{ reward }} için yalnızca {{ amount }} kaldı!",
+        "tier_done": "Tüm ödüllerin kilidini açtın!"
       }
     },
     "page_cart": {
@@ -448,11 +473,123 @@
       "dot": "Noktalar",
       "plus": "Artı"
     },
-    "banner": "Afiş",
+    "banner": "Banner",
     "view_all": "Tümünü Görüntüle",
     "policies_html": "katılıyorum <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>Gizlilik Politikası</strong></a> web sitesinin.",
     "close": "Kapat",
-    "carousel_products": "Products"
+    "carousel_products": "Ürünler",
+    "terms": {
+      "required": "Devam etmek için lütfen şartları kabul edin."
+    },
+    "contact_form": {
+      "error_required": "Lütfen bu alanı doldurun.",
+      "error_email": "Lütfen geçerli bir e-posta adresi girin, örneğin ad@ornek.com.",
+      "error_choose": "Lütfen bir seçenek belirleyin.",
+      "error_tick": "Devam etmek için lütfen bu kutuyu işaretleyin.",
+      "error_invalid": "Lütfen bu alanı kontrol edin."
+    },
+    "compare": {
+      "before": "Önce",
+      "after": "Sonra"
+    },
+    "ui": {
+      "cards": "Kartlar",
+      "gallery": "Galeri",
+      "show_more": "Daha fazla göster",
+      "terms_conditions": "şartlar ve koşullar",
+      "agree_link": "LINK kabul ediyorum",
+      "pause_gallery": "Galeriyi duraklat",
+      "open_link": "Bağlantıyı aç",
+      "wishlist_removed": "İstek listenden kaldırıldı",
+      "saved_one": "1 kayıtlı ürün",
+      "saved_many": "[count] kayıtlı ürün",
+      "view": "Görüntüle",
+      "email_invalid": "Geçerli bir e-posta adresi girin.",
+      "subscribed": "Abone olundu",
+      "network_error": "İşlem tamamlanamadı. Bağlantını kontrol edip tekrar dene.",
+      "add_bundle": "Paketi sepete ekle",
+      "adding_to_cart": "Sepete ekleniyor",
+      "added_to_cart": "Sepete eklendi",
+      "items_add_failed": "Bunlar eklenemedi. Tekrar dene.",
+      "item_add_failed": "Bu eklenemedi. Tekrar dene.",
+      "add_chosen": "Seçilenleri ekle",
+      "copy_the_code": "Kodu kopyala",
+      "more": "Daha fazla",
+      "play_pause": "Oynat veya duraklat",
+      "mute_unmute": "Sesi kapat veya aç",
+      "contact_thanks": "Bize ulaştığın için teşekkürler. Kısa süre içinde dönüş yapacağız.",
+      "testimonials": "Müşteri yorumları",
+      "prev_testimonials": "Önceki yorumlar",
+      "next_testimonials": "Sonraki yorumlar",
+      "countdown_need_date": "Geri sayımı göstermek için bitiş tarihi ekle.",
+      "open_image_link": "Görsel bağlantısını aç",
+      "videos": "Videolar",
+      "video": "Video",
+      "look": "Kombin",
+      "add_to_bag": "Çantaya ekle",
+      "drag": "Sürükle",
+      "code_thanks": "Teşekkürler! İşte kodun:",
+      "articles": "Makaleler",
+      "garment": "Giysi",
+      "countdown_units": "GÜN|SAAT|DK|SN",
+      "follow": "Takip et",
+      "comparison_table": "Karşılaştırma tablosu",
+      "product_benefits": "Ürün avantajları",
+      "subscribe_failed": "Abone olunamadı. Lütfen tekrar dene.",
+      "preview_no_save": "Önizleme tamamlandı. E-posta kaydedilmedi.",
+      "subscribed_preview": "Abone olundu (önizleme)",
+      "email_address": "E-posta adresi",
+      "email_placeholder": "sen@ornek.com",
+      "join_waitlist": "Bekleme listesine katıl",
+      "owner_login": "Site sahibi misin? Giriş yap",
+      "low_stock_label": "Az stok:",
+      "units_left": "Stokta yalnızca [count] adet kaldı",
+      "personalization": "Kişiselleştirme",
+      "upload_photo": "Fotoğraf yükle",
+      "note": "Not",
+      "option": "Seçenek",
+      "name_or_note": "Bir ad veya not gir",
+      "choose": "Seç",
+      "image_types": "JPG, PNG veya WebP görsel seç.",
+      "no_reviews": "Henüz yorum yok",
+      "in_the_last": "son",
+      "your_question": "Sorun",
+      "what_to_know": "Ne öğrenmek istersin?",
+      "link_copied": "Bağlantı kopyalandı",
+      "copy_link_manually": "Yukarıdaki bağlantıyı seçip kopyala.",
+      "only_left": "Yalnızca [count] kaldı",
+      "saved_wishlist": "İstek listesine kaydedildi",
+      "question_about": "Hakkında soru:",
+      "size_chart": "Beden tablosu",
+      "only_left_comma": "Yalnızca [count] kaldı,",
+      "backorder_comma": "Ön siparişte,",
+      "viewing_now": "Şu anda [count] kişi bunu görüntülüyor",
+      "from": "En az",
+      "to": "En çok",
+      "countdown_ended": "Geri sayım bitti",
+      "invalid_end_date": "Geçerli bir bitiş tarihi ve saati seç.",
+      "countdown": "Geri sayım",
+      "sign_in_or_create": "Giriş yap veya hesap oluştur",
+      "hurry_left": "Acele et! Stokta yalnızca [count] kaldı",
+      "include": "Dahil et",
+      "product_details": "Ürün detayları",
+      "accept": "Kabul et",
+      "decline": "Reddet",
+      "cookies": "Çerezler",
+      "preferences": "Tercihler",
+      "necessary": "Gerekli (her zaman açık)",
+      "analytics": "Analiz",
+      "marketing": "Pazarlama",
+      "personalisation": "Kişiselleştirme",
+      "save_choices": "Seçimleri kaydet",
+      "recommendations": "Öneriler",
+      "low_stock_soon": "{name} ürününden yalnızca {qty} kaldı — hemen sipariş ver!",
+      "on_the_list": "Teşekkürler, listeye eklendin.",
+      "already_on_list": "Zaten listedesin."
+    },
+    "meta": {
+      "tagged": "\"{{ tags }}\" etiketli"
+    }
   },
   "blogs": {
     "article": {
@@ -465,7 +602,7 @@
         "other": "{{ count }} Yorumlar"
       },
       "sharing": {
-        "share": "Paylaşmak",
+        "share": "Paylaş",
         "twitter": "heyecan",
         "facebook": "Facebook",
         "pinterest": "Pinterest'te"
@@ -491,7 +628,7 @@
     "sidebar": {
       "clear_all": "Tümünü temizle",
       "selected": "Seçildi",
-      "clear": "Temizlemek",
+      "clear": "Temizle",
       "apply": "Uygula"
     },
     "pagination": {
@@ -525,7 +662,7 @@
       "no_results": "\"\" terimi bulunamadı{{ terms }}”. ",
       "page": "Sayfa",
       "products": "Ürünler",
-      "tooltip": "Aramak",
+      "tooltip": "Ara",
       "no_products_found": "Ürün bulunamadı",
       "use_fewer_filters_html": "Daha az filtre kullanın veya <a class=\"{{ class }}\" href=\"{{ link }}\">hepsini kaldır</a>",
       "results_with_count": {
@@ -580,24 +717,31 @@
         "send_contact": "Mesajınızı Gönderin",
         "post_success": "Bizimle iletişime geçtiğiniz için teşekkür ederiz. ",
         "error_heading": "Lütfen aşağıdakileri ayarlayın:",
-        "message": "Mesaj"
+        "message": "Mesaj",
+        "label_name": "Ad",
+        "label_email": "E-posta",
+        "label_phone": "Telefon",
+        "order_number": "Sipariş numarası",
+        "subject": "Konu",
+        "choose_subject": "Bir konu seçin",
+        "website": "Web sitesi",
+        "check_following": "Lütfen şunları kontrol edin:"
       }
     }
   },
   "main_menu": {
     "horizontal": {
-      "close": "Kapalı",
-      "title": "Menü",
-      "more": "Daha fazla"
+      "close": "Kapat",
+      "title": "Menü"
     },
     "vertical": {
       "title": "Kategoriler",
-      "close": "Kapalı",
+      "close": "Kapat",
       "more": "Tüm Kategoriler",
       "hide": "Kategorileri Gizle"
     },
     "categories": {
-      "close": "Kapalı",
+      "close": "Kapat",
       "title": "Kategoriler"
     },
     "currency": {
@@ -866,7 +1010,7 @@
         "compare_colors": "Renkleri karşılaştır",
         "ask_question": "Bir soru sor",
         "share": {
-          "share": "Paylaşmak",
+          "share": "Paylaş",
           "share_popup": "Paylaşmak:",
           "copy_link": "Bağlantıyı kopyala"
         },
@@ -929,7 +1073,13 @@
       "default": "Varsayılan",
       "regular_price": "Normal fiyat",
       "sale_price": "İndirimli fiyat",
-      "unit_price": "Birim fiyat"
+      "unit_price": "Birim fiyat",
+      "low_stock_count": "Yalnızca {{ count }} adet kaldı",
+      "choose_product": "Bir ürün seç",
+      "items_word": {
+        "one": "ürün",
+        "other": "ürün"
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1091,14 @@
         "other": "Var {{ count }} toplam sonuçlar"
       },
       "sort_by_label": "Göre sırala:"
+    },
+    "info_badge": {
+      "eco_html": "<strong>Geri dönüştürülmüş malzemelerle</strong> üretildi, plastiksiz ambalaj",
+      "made_to_order_html": "<strong>Siparişe özel üretim</strong>, sadece sizin için. 5-7 gün içinde kargoda",
+      "warranty_html": "<strong>2 yıl garantimiz</strong> kapsamında",
+      "secure_html": "Şifreli ödemeyle <strong>güvenli ödeme</strong>",
+      "small_batch_html": "<strong>Sınırlı üretim.</strong> Bitince tekrar gelmez",
+      "support_html": "<strong>Gerçek insanlar, gerçek yardım.</strong> 24 saat içinde yanıtlıyoruz"
     }
   },
   "sections": {
@@ -998,7 +1156,6 @@
     },
     "collection_template": {
       "empty": "Ürün bulunamadı",
-      "empty_collection": "Burada henüz ürün yok",
       "title": "Koleksiyon",
       "use_fewer_filters_html": " Daha az filtre kullanın veya <a class=\"{{ class }}\" href=\"{{ link }}\">hepsini kaldır</a>"
     },
@@ -1007,6 +1164,12 @@
     },
     "video_with_text_overlay": {
       "alt": "Metin yer paylaşımlı video"
+    },
+    "countdown": {
+      "days": "Gün",
+      "hrs": "Saat",
+      "min": "Dk",
+      "sec": "Sn"
     }
   },
   "section": {
@@ -1027,7 +1190,15 @@
   "popup": {
     "do_not": "Hayır, teşekkürler! ",
     "copy": "Kupon kodunu kopyala",
-    "copied": "Kopyalandı"
+    "copied": "Kopyalandı",
+    "reveal": "Göster",
+    "spinning": "Dönüyor",
+    "no_win": "Bir dahaki sefere",
+    "see_offer": "Teklifi gör",
+    "back_to_top": "Başa dön",
+    "top": "Yukarı",
+    "someone": "Biri",
+    "latest_orders": "Son siparişler"
   },
   "newsletter_popup": {
     "do_not_show_again": "Hayır, teşekkürler! "

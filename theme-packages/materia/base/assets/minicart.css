@@ -535,14 +535,13 @@ html:has(.header__minicart.show_popup).open-minicart .tingle-enabled {
   opacity: 1;
   position: absolute;
   top: 0;
-  width: 100%;
-  transform: scaleX(0);
-  transform-origin: 0 50%;
+  width: 0;
   z-index: 3;
   animation: al-loading 1s cubic-bezier(0.43, 0.27, 0.36, 0.83) forwards;
-  transition: opacity 0.35s linear 0.35s;
+  transition: width 1s linear, opacity 0.35s linear 0.35s;
 }
  .minicart__wrapper.finish.loading ::after {
+  width: 100%;
   animation: al-loading-finish 0.3s cubic-bezier(0.43, 0.27, 0.36, 0.83)
     forwards;
 }
@@ -765,7 +764,8 @@ html:has(.header__minicart.show_popup).open-minicart .tingle-enabled {
     position: fixed;
     width: 23rem;
     transform: translateX(0);
-    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.4, 1), opacity 0.5s 0.2s, visibility 0.5s;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.4, 1), all 0.5s,
+      opacity 0.5s 0.2s;
     display: flex;
     flex-direction: column;
     border-right: 1px solid var(--color-border);

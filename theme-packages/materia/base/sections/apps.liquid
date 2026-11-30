@@ -1,0 +1,88 @@
+{%- comment -%}
+  Materia Themes. Apps: a section that holds app blocks (reviews, upsells,
+  trust badges...) on their own, between other sections. The product page's
+  "apps_reviews" section uses it. Takes the colour scheme, width and spacing
+  like the theme's other sections.
+{%- endcomment -%}
+{%- liquid
+  assign section_st = section.settings
+  assign section_width = section_st.section_width | default: 'container'
+  assign color_scheme = section_st.color_scheme.id | default: section_st.color_scheme | default: 'default'
+  assign pt = section_st.padding_top | default: 0
+  assign pb = section_st.padding_bottom | default: 0
+-%}
+{%- if section.blocks.size > 0 -%}
+  <div class="section color-{{ color_scheme }} gradient{% if pt < 30 %} pt-min{% endif %}{% if pb < 30 %} pb-min{% endif %}" style="--section-pt: {{ pt }}; --section-pb: {{ pb }};">
+    <div class="{{ section_width }}">
+      {%- for block in section.blocks -%}
+        <div class="apps-section__block">{% render block %}</div>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:mt_sections.apps.name",
+  "tag": "section",
+  "class": "s-tt",
+  "disabled_on": {
+    "groups": ["custom.overlay"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Default" },
+        { "value": "fluid_container", "label": "Fluid container" },
+        { "value": "stretch_width", "label": "Stretched" },
+        { "value": "full_width", "label": "Full width" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.apps.presets.p1",
+      "category": "20 · Layout & custom code"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,20 @@
+/* page-heading: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-page-heading (the section wrapper class) inside :is(..., #sx-page-heading) to keep id-level specificity. */
+:is(.sx-page-heading, #sx-page-heading) {
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-page-heading, #sx-page-heading)) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--heading-weight, inherit);
+  }
+:is(.sx-page-heading, #sx-page-heading) { isolation: isolate; position: relative; }
+:is(.sx-page-heading, #sx-page-heading) .sec__page-heading[style*="--aspect-ratio"] { aspect-ratio: var(--aspect-ratio); }
+:is(.sx-page-heading, #sx-page-heading) .sec__page-heading .overlay-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+:is(.sx-page-heading, #sx-page-heading) .sec__page-heading .overlay-bg::after { content: ""; position: absolute; inset: 0; background: #000000; opacity: var(--overlay-opacity, 0%); pointer-events: none; }
+:where(:is(.sx-page-heading, #sx-page-heading) .sec__page-heading) { padding-top: calc(var(--section-pt, 0) * 1px); padding-bottom: calc(var(--section-pb, 0) * 1px); }
+:is(.sx-page-heading, #sx-page-heading) .heading-title.is-custom-size { font-size: var(--ph-size); }
+:is(.sx-page-heading, #sx-page-heading) .heading-description { font-size: var(--ph-desc-size, 15px); }
+:is(.sx-page-heading, #sx-page-heading) .heading-description :is(p, li, span) { font-size: inherit; color: inherit; }
+@media (max-width: 749px) {
+    :is(.sx-page-heading, #sx-page-heading) .heading-title.is-custom-size { font-size: max(16px, calc(var(--ph-size) * 0.82)); }
+    :is(.sx-page-heading, #sx-page-heading) .heading-description { font-size: max(13px, calc(var(--ph-desc-size, 15px) * 0.94)); }
+  }

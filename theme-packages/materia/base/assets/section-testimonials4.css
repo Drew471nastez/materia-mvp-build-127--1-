@@ -1,0 +1,33 @@
+/* testimonials4: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-testimonials4 (the section wrapper class) inside :is(..., #sx-testimonials4) to keep id-level specificity. */
+:is(.sx-testimonials4, #sx-testimonials4) { position: static; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp { background: var(--tsp-bg); color: var(--tsp-text); padding-top: var(--tsp-pt); padding-bottom: var(--tsp-pb); font-family: var(--tsp-bf); overflow: hidden; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp *, :is(.sx-testimonials4, #sx-testimonials4) .tsp *::before, :is(.sx-testimonials4, #sx-testimonials4) .tsp *::after { box-sizing: border-box; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__wrap { max-width: var(--tsp-max); margin: 0 auto; padding-inline: clamp(16px, 4vw, 32px); text-align: var(--tsp-align); }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__eyebrow { margin: 0 0 14px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--b-c); font-family: var(--tsp-bf); font-weight: var(--b-w, 700); }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__heading { margin: 0 0 14px; color: var(--b-c); font-family: var(--tsp-hf); font-weight: var(--heading-weight, 700); line-height: 1.12; font-size: var(--b-fs-m); }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__sub { margin: 0 0 36px; color: var(--b-c); font-family: var(--tsp-bf); line-height: 1.55; font-size: var(--b-fs); }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__sub p { margin: 0; font: inherit; color: inherit; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__sub p + p { margin-top: .6em; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; cursor: grab; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__track.is-dragging { cursor: grabbing; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__card { flex: 0 0 100%; min-width: 0; padding-inline: 12px; scroll-snap-align: start; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__card .lt-stars { margin: 0 0 22px; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__quote { margin: 0 0 30px; color: var(--tsp-quote-c); font-family: var(--tsp-hf); font-weight: var(--heading-weight, 600); font-size: var(--tsp-q-m); line-height: 1.4; white-space: pre-line; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__quote::before { content: open-quote; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__quote::after { content: close-quote; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__meta { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__avatar { flex: 0 0 auto; width: var(--mt-av-size, 52px); height: var(--mt-av-size, 52px); border-radius: var(--mt-av-radius, 50%); overflow: hidden; background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); color: color-mix(in srgb, var(--color-text) 35%, var(--color-background)); }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__avatar img, :is(.sx-testimonials4, #sx-testimonials4) .tsp__avatar svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__name { margin: 0; color: var(--tsp-name-c); font-family: var(--tsp-hf); font-weight: var(--heading-weight, 700); font-size: 16px; line-height: 1.2; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__role { margin: 2px 0 0; color: var(--tsp-role-c); font-size: 13px; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp__nav { margin-top: 30px; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp[data-count="1"] .tsp__nav { display: none; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp[data-align="left"] .tsp__card .lt-stars, :is(.sx-testimonials4, #sx-testimonials4) .tsp[data-align="left"] .tsp__nav { justify-content: flex-start; }
+:is(.sx-testimonials4, #sx-testimonials4) .tsp[data-align="left"] .tsp__meta { align-items: flex-start; }
+@media (min-width: 601px) {
+    :is(.sx-testimonials4, #sx-testimonials4) .tsp__meta { flex-direction: row; gap: 14px; }
+    :is(.sx-testimonials4, #sx-testimonials4) .tsp__name, :is(.sx-testimonials4, #sx-testimonials4) .tsp__role { text-align: start; }
+    :is(.sx-testimonials4, #sx-testimonials4) .tsp__quote { font-size: var(--tsp-q-d); }
+    :is(.sx-testimonials4, #sx-testimonials4) .tsp__heading { font-size: var(--b-fs-d); }
+  }

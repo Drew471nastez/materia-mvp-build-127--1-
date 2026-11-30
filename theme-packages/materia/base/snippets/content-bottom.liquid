@@ -1,3 +1,6 @@
+{%- doc -%}
+  End-of-page settings and helpers: currency format, consent, form messages and browser tab messages.
+{%- enddoc -%}
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
@@ -19,9 +22,6 @@
   endif
 %}
 {%- comment -%} tingle.min.css is asked for by MateriaLateCss in layout/theme.storelib. {%- endcomment -%}<noscript>{{ 'tingle.min.css' | asset_url | stylesheet_tag }}</noscript>
-<a class="skip-to-content-link no-underline visually-hidden" href="#MainContent">
-  {{ 'accessibility.skip_to_text' | t }}
-</a>
 <ul hidden>
   <li id="a11y-refresh-page-message">{{ 'accessibility.refresh_page' | t }}</li>
   <li id="a11y-new-window-message">{{ 'accessibility.link_messages.new_window' | t }}</li>
@@ -85,8 +85,10 @@
     if ck_position == 'modal'
       assign ck_modal = true
     endif
-    assign ck_allow = theme_st.label_allow | default: 'Accept'
-    assign ck_refuse = theme_st.label_refuse | default: 'Decline'
+    assign _mt_t1 = 'general.ui.accept' | t
+    assign ck_allow = theme_st.label_allow | default: _mt_t1
+    assign _mt_t2 = 'general.ui.decline' | t
+    assign ck_refuse = theme_st.label_refuse | default: _mt_t2
     assign ck_custom = false
     if theme_st.cookie_custom_styling
       assign ck_custom = true
@@ -137,7 +139,7 @@
       data-consent-panel
     >
       <div class="cookie-consent__copy">
-        <h2 class="cookie-consent__heading" id="CookieConsentHeading" data-consent-heading{% if theme_st.heading_cookies == blank %} hidden{% endif %}>{{ theme_st.heading_cookies | default: 'Cookies' }}</h2>
+        <h2 class="cookie-consent__heading" id="CookieConsentHeading" data-consent-heading{% if theme_st.heading_cookies == blank %} hidden{% endif %}>{% assign _mt_t3 = 'general.ui.cookies' | t %}{{ theme_st.heading_cookies | default: _mt_t3 }}</h2>
         <div class="cookie-consent__message rte" id="CookieConsentMessage">
           <div data-consent-message>{{ theme_st.content_cookies }}</div>
           <a
@@ -148,11 +150,11 @@
           >{{ theme_st.cookie_link_label }}</a>
         </div>
         <fieldset class="cookie-consent__prefs" data-consent-prefs hidden>
-          <legend class="visually-hidden">{{ theme_st.label_preferences | default: 'Preferences' | escape }}</legend>
-          <label class="cookie-consent__pref"><input type="checkbox" checked disabled> <span data-consent-label="cookie_pref_necessary">{{ theme_st.cookie_pref_necessary | default: 'Necessary (always on)' | escape }}</span></label>
-          <label class="cookie-consent__pref"><input type="checkbox" name="analytics" data-consent-pref="analytics"> <span data-consent-label="cookie_pref_analytics">{{ theme_st.cookie_pref_analytics | default: 'Analytics' | escape }}</span></label>
-          <label class="cookie-consent__pref"><input type="checkbox" name="marketing" data-consent-pref="marketing"> <span data-consent-label="cookie_pref_marketing">{{ theme_st.cookie_pref_marketing | default: 'Marketing' | escape }}</span></label>
-          <label class="cookie-consent__pref"><input type="checkbox" name="preferences" data-consent-pref="preferences"> <span data-consent-label="cookie_pref_preferences">{{ theme_st.cookie_pref_preferences | default: 'Personalisation' | escape }}</span></label>
+          <legend class="visually-hidden">{% assign _mt_t4 = 'general.ui.preferences' | t %}{{ theme_st.label_preferences | default: _mt_t4 | escape }}</legend>
+          <label class="cookie-consent__pref"><input type="checkbox" checked disabled> <span data-consent-label="cookie_pref_necessary">{% assign _mt_t5 = 'general.ui.necessary' | t %}{{ theme_st.cookie_pref_necessary | default: _mt_t5 | escape }}</span></label>
+          <label class="cookie-consent__pref"><input type="checkbox" name="analytics" data-consent-pref="analytics"> <span data-consent-label="cookie_pref_analytics">{% assign _mt_t6 = 'general.ui.analytics' | t %}{{ theme_st.cookie_pref_analytics | default: _mt_t6 | escape }}</span></label>
+          <label class="cookie-consent__pref"><input type="checkbox" name="marketing" data-consent-pref="marketing"> <span data-consent-label="cookie_pref_marketing">{% assign _mt_t7 = 'general.ui.marketing' | t %}{{ theme_st.cookie_pref_marketing | default: _mt_t7 | escape }}</span></label>
+          <label class="cookie-consent__pref"><input type="checkbox" name="preferences" data-consent-pref="preferences"> <span data-consent-label="cookie_pref_preferences">{% assign _mt_t8 = 'general.ui.personalisation' | t %}{{ theme_st.cookie_pref_preferences | default: _mt_t8 | escape }}</span></label>
         </fieldset>
       </div>
       <div class="cookie-consent__actions">
@@ -162,7 +164,7 @@
           data-consent="prefs"
           aria-expanded="false"
           {% if theme_st.cookie_show_preferences == false %}hidden{% endif %}
-        ><span data-consent-label="label_preferences">{{ theme_st.label_preferences | default: 'Preferences' | escape }}</span></button>
+        ><span data-consent-label="label_preferences">{% assign _mt_t9 = 'general.ui.preferences' | t %}{{ theme_st.label_preferences | default: _mt_t9 | escape }}</span></button>
         <button
           type="button"
           class="cookie-consent__btn btn-outline"
@@ -171,7 +173,7 @@
           data-consent="save"
           hidden
           {% if ck_custom %}style="{%- render 'button-overrides', text: theme_st.cookie_btn2_text, custom: true, radius: theme_st.cookie_btn_radius -%}"{% endif %}
-        ><span data-consent-label="label_save">{{ theme_st.label_save | default: 'Save choices' | escape }}</span></button>
+        ><span data-consent-label="label_save">{% assign _mt_t10 = 'general.ui.save_choices' | t %}{{ theme_st.label_save | default: _mt_t10 | escape }}</span></button>
         <button
           type="button"
           class="cookie-consent__btn btn-outline"
@@ -255,10 +257,12 @@ if(v&&typeof v.accepted==='boolean'&&+v.expires>Date.now())load(u);else(load.now
     "storelib_input_radius": {{ theme_st.storelib_input_radius | default: -1 | json }}
   }</script>
 {%- endif -%}
+{%- comment -%} The forms' default words in the shopper's language (assets/materia-forms.js), used when a form has none of its own. {%- endcomment -%}
+<script>window.materiaFormWords={"subscribed":{{ 'newsletter.success' | t | json }},"contacted":{{ 'templates.contact.form.post_success' | t | json }},"invalid":{{ 'general.contact_form.error_email' | t | json }},"failedSubscribe":{{ 'newsletter.error' | t | json }},"failedSend":{{ 'accessibility.try_again' | t | json }}};</script>
 <link rel="stylesheet" href="{{ 'materia-forms.css' | asset_url }}" media="print" onload="this.media='all'"><noscript>{{ 'materia-forms.css' | asset_url | stylesheet_tag }}</noscript>
 {%- comment -%} Sending forms needs this only once the shopper reaches a form: queued for the
   first tap, key or focus, or idle (layout/theme mtLazy). A submit before it has run is held
-  by snippets/section-link-capture and given again once it has. A page the platform drew after a
+  by snippets/section-link-capture and given again once it has. A page Shopify drew after a
   post (its toast) and the builder load it at once. {%- endcomment -%}
 {%- if request.design_mode -%}
 <script src="{{ 'materia-forms.js' | asset_url }}" defer="defer"></script>
@@ -284,20 +288,57 @@ window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(
     product_recommendations_url: '{{ routes.product_recommendations_url }}',
   };
   window.cartStrings = {
-    error: `{{ 'sections.cart.cart_error' | t }}`,
-    no_shipping: `{{ 'sections.cart.no_shipping' | t }}`,
-    shipping_rate: `{{ 'sections.cart.shipping_rate' | t }}`,
-    quantityError: `{{ 'sections.cart.cart_quantity_error_html' | t: quantity: '[quantity]' }}`,
+    error: {{ 'sections.cart.cart_error' | t | json }},
+    no_shipping: {{ 'sections.cart.no_shipping' | t | json }},
+    shipping_rate: {{ 'sections.cart.shipping_rate' | t | json }},
+    quantityError: {{ 'sections.cart.cart_quantity_error_html' | t: quantity: '[quantity]' | json }},
     money_format: {{ money_format | default: '' | json }},
-    quick_edit: `{{ 'sections.cart.quick_edit' | t }}`,
+    quick_edit: {{ 'sections.cart.quick_edit' | t | json }},
     cart_symbol: '{{ cart.currency.symbol }}',
-    discount_removed: `{{ 'general.content.discount_code_remove' | t }}`,
-    discount_applied: `{{ 'general.content.discount_code_applied' | t }}`,
-    discount_already: `{{ 'general.content.discount_code_already' | t }}`,
-    discount_error: `{{ 'general.content.discount_code_error' | t }}`,
-    discount_pending: `{{ 'general.content.discount_code_pending' | t }}`,
-    discount_applied_short: `{{ 'general.content.discount_code_applied' | t }}`,
-    remove: `{{ 'general.cart.remove_title' | t }}`
+    discount_removed: {{ 'general.content.discount_code_remove' | t | json }},
+    discount_applied: {{ 'general.content.discount_code_applied' | t | json }},
+    discount_already: {{ 'general.content.discount_code_already' | t | json }},
+    discount_error: {{ 'general.content.discount_code_error' | t | json }},
+    discount_pending: {{ 'general.content.discount_code_pending' | t | json }},
+    discount_applied_short: {{ 'general.content.discount_code_applied' | t | json }},
+    remove_discount: {{ 'accessibility.ui.remove_discount' | t: code: '[code]' | json }}
+  }
+  window.mtUiStrings = {
+    close: {{ 'accessibility.close' | t | json }},
+    previous_media: {{ 'accessibility.ui.previous_image' | t | json }},
+    next_media: {{ 'accessibility.ui.next_image' | t | json }},
+    media_viewer: {{ 'accessibility.ui.media_viewer' | t | json }},
+    open_video_viewer: {{ 'accessibility.ui.open_video_viewer' | t | json }},
+    units: {{ 'accessibility.ui.units' | t | json }},
+    added: {{ 'accessibility.added' | t | json }},
+    add: {{ 'accessibility.add' | t | json }},
+    sold_out: {{ 'accessibility.sold_out' | t | json }},
+    adding_to_cart: {{ 'general.ui.adding_to_cart' | t | json }},
+    add_chosen: {{ 'general.ui.add_chosen' | t | json }},
+    quantity: {{ 'general.cart.headings.quantity' | t | json }},
+    add_to_cart: {{ 'products.product.add_to_cart' | t | json }},
+    add_bundle: {{ 'general.ui.add_bundle' | t | json }},
+    menu: {{ 'sections.header.menu' | t | json }},
+    search: {{ 'accessibility.search' | t | json }},
+    no_matches: {{ 'general.search.no_matches' | t | json }},
+    add_all: {{ 'products.product.bought_together.add_cart' | t | json }},
+    wishlist_add: {{ 'products.product.actions.wishlist.add' | t | json }},
+    wishlist_remove: {{ 'products.product.actions.wishlist.remove' | t | json }},
+    wishlist_browse: {{ 'products.product.actions.wishlist.redirect' | t | json }},
+    compare_add: {{ 'products.product.actions.compare.add' | t | json }},
+    compare_remove: {{ 'products.product.actions.compare.remove' | t | json }},
+    compare_browse: {{ 'products.product.actions.compare.redirect' | t | json }},
+    subscribed_thanks: {{ 'newsletter.success' | t | json }},
+    email_invalid: {{ 'general.ui.email_invalid' | t | json }},
+    subscribe_failed: {{ 'general.ui.subscribe_failed' | t | json }},
+    subscribed: {{ 'general.ui.subscribed' | t | json }},
+    size_chart: {{ 'general.ui.size_chart' | t | json }},
+    accept: {{ 'general.ui.accept' | t | json }},
+    decline: {{ 'general.ui.decline' | t | json }},
+    cookies: {{ 'general.ui.cookies' | t | json }},
+    go_to_slide: {{ 'accessibility.go_to_slide' | t | json }},
+    province: {{ 'customer.addresses.province' | t | json }},
+    product: {{ 'general.cart.headings.product' | t | json }}
   }
       
   window.themeGlobalVariables = {
@@ -306,22 +347,22 @@ window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(
     }
   }
   window.variantStrings = {
-    incoming_with_date: `{{ 'products.product.inventory_status.incoming_with_date' | t }}`,
-    incoming: `{{ 'products.product.inventory_status.incoming' | t }}`,
-    addToCart: `{{ 'products.product.add_to_cart' | t }}`,
-    addToCartBundle: `{{ 'products.product.actions.add_to_bundle.label_bundle' | t }}`,
-    addedToCartBundle: `{{ 'products.product.actions.add_to_bundle.label_bundle_added' | t }}`,
-    soldOut: `{{ 'products.product.sold_out' | t }}`,
-    unavailable: `{{ 'products.product.unavailable' | t }}`,
-    outStock: `{{ 'products.product.outstock' | t }}`,
-    preOrder: `{{ 'products.product.pre_order' | t }}`,
-    save: `{{ 'products.product.save' | t }}`,
-    inStock: `{{ 'products.product.instock' | t }}`,
-    addSuccess: `{{ 'products.product.addSuccess' | t }}`,
-    addGiftCard: `{{ 'products.product.addGiftCard' | t  }}`,
-    removeCartItem: `{{ 'products.product.removeCartItem' | t }}`,
-    unavailable_with_option: `{{ 'products.product.value_unavailable' | t: option_value: '[value]' }}`,
-    sale: {% if settings.sale_label != blank %}{{ settings.sale_label | json }}{% else %}`{{ 'products.product.label.sale_label' | t }}`{% endif %}
+    incoming_with_date: {{ 'products.product.inventory_status.incoming_with_date' | t | json }},
+    incoming: {{ 'products.product.inventory_status.incoming' | t | json }},
+    addToCart: {{ 'products.product.add_to_cart' | t | json }},
+    addToCartBundle: {{ 'products.product.actions.add_to_bundle.label_bundle' | t | json }},
+    addedToCartBundle: {{ 'products.product.actions.add_to_bundle.label_bundle_added' | t | json }},
+    soldOut: {{ 'products.product.sold_out' | t | json }},
+    unavailable: {{ 'products.product.unavailable' | t | json }},
+    outStock: {{ 'products.product.outstock' | t | json }},
+    preOrder: {{ 'products.product.pre_order' | t | json }},
+    save: {{ 'products.product.save' | t | json }},
+    inStock: {{ 'products.product.instock' | t | json }},
+    addSuccess: {{ 'products.product.addSuccess' | t | json }},
+    addGiftCard: {{ 'products.product.addGiftCard' | t | json }},
+    removeCartItem: {{ 'products.product.removeCartItem' | t | json }},
+    unavailable_with_option: {{ 'products.product.value_unavailable' | t: option_value: '[value]' | json }},
+    sale: {% if settings.sale_label != blank %}{{ settings.sale_label | json }}{% else %}{{ 'products.product.label.sale_label' | t | json }}{% endif %}
   };
 
   {%- liquid
@@ -356,84 +397,5 @@ window.__mtFormsUrl=u;if(/[?&](customer_posted|contact_posted|form_type)=/.test(
   };
 </script>
 {%- if theme_st.enable_browser_tab_notifications or theme_st.enable_away_favicon or theme_st.enable_cart_tab_message or theme_st.enable_idle_message -%}
-<script>
-  (function(){
-    var cfg = window.flashingBrowseTab || {};
-    var origTitle = document.title;
-    var origFavicon = (document.querySelector("link[rel*='icon']") || {}).href || '';
-    var faviconEl = document.querySelector("link[rel*='icon']");
-    var rotateTimer = null;
-    var idleTimer = null;
-    var lastIdleAt = Date.now();
-    var msgs = [];
-    if (cfg.firstNotification) msgs.push(cfg.firstNotification);
-    if (cfg.secondaryNotification) msgs.push(cfg.secondaryNotification);
-
-    // Cart-aware initial title
-    if (cfg.enableCartTabMessage && cfg.cartCount > 0) {
-      document.title = cfg.cartTabTemplate
-        .replace('{count}', cfg.cartCount)
-        .replace('{title}', origTitle);
-      origTitle = document.title;
-    }
-
-    function startRotation(){
-      if (!cfg.enable || msgs.length === 0) return;
-      var i = 0;
-      var intervalSec = Math.max(1, parseInt(cfg.interval || 2, 10));
-      rotateTimer = setInterval(function(){
-        document.title = msgs[i % msgs.length];
-        i++;
-      }, intervalSec * 1000);
-    }
-    function stopRotation(){
-      if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
-      document.title = origTitle;
-    }
-    function swapFavicon(toAway){
-      if (!cfg.enableAwayFavicon || !cfg.awayFavicon || !faviconEl) return;
-      faviconEl.href = toAway ? cfg.awayFavicon : origFavicon;
-    }
-    function startIdleWatch(){
-      if (!cfg.enableIdle) return;
-      var threshold = Math.max(15, parseInt(cfg.idleThreshold || 120, 10)) * 1000;
-      var resetIdle = function(){
-        lastIdleAt = Date.now();
-        if (idleTimer) { clearTimeout(idleTimer); }
-        idleTimer = setTimeout(function(){
-          if (cfg.enable) msgs.push(cfg.idleMessage);
-          else document.title = cfg.idleMessage;
-        }, threshold);
-      };
-      ['mousemove','keydown','scroll','touchstart','click'].forEach(function(ev){
-        window.addEventListener(ev, resetIdle, { passive: true });
-      });
-      resetIdle();
-    }
-
-    document.addEventListener('visibilitychange', function(){
-      if (document.hidden) {
-        startRotation();
-        swapFavicon(true);
-      } else {
-        stopRotation();
-        swapFavicon(false);
-      }
-    });
-
-    startIdleWatch();
-
-    // Live cart count update — watch for cart drawer DOM changes
-    document.addEventListener('cart:refresh', function(e){
-      if (!cfg.enableCartTabMessage) return;
-      var newCount = (e && e.detail && e.detail.data && e.detail.data.item_count) || cfg.cartCount;
-      cfg.cartCount = newCount;
-      if (newCount > 0) {
-        origTitle = cfg.cartTabTemplate
-          .replace('{count}', newCount)
-          .replace('{title}', document.title);
-      }
-    });
-  })();
-</script>
+<script src="{{ 'browser-tab-notify.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}

@@ -1,0 +1,744 @@
+{%- comment -%}
+  Materia Themes. Instagram shop: your Instagram posts as a grid or a swipeable row. A post can tag up
+  to four products; tapping it opens a viewer with the post large and its products beside it (price,
+  options, Add to cart), on phones as a full-screen view with the products over the bottom. Posts are
+  uploaded by the merchant (Shopify can't read an Instagram account), so they always load fast.
+  Viewer and row: assets/social-commerce.js / .css; Add to cart: <mt-buy> in assets/materia-blocks.js.
+{%- endcomment -%}
+{{ 'social-commerce.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'social-commerce.js' | asset_url }}" defer="defer"></script>
+{{ 'materia-blocks.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-blocks.js' | asset_url }}" defer="defer"></script>
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  case s.image_ratio
+    when 'portrait'
+      assign ratio = '4 / 5'
+    when 'tall'
+      assign ratio = '9 / 16'
+    when 'landscape'
+      assign ratio = '4 / 3'
+    else
+      assign ratio = '1'
+  endcase
+  case s.corners
+    when 'theme'
+      assign radius = 'var(--card-radius, 12px)'
+    when 'custom'
+      assign radius = s.corner_radius | append: 'px'
+    else
+      assign radius = '0px'
+  endcase
+  assign handle = s.handle | strip | remove: '@'
+  assign posts = section.blocks | where: 'type', 'post'
+  assign samples = false
+  if posts.size == 0 and request.design_mode
+    assign samples = true
+  endif
+  assign t_ig = 'general.social.links.instagram' | t
+  assign t_prev = 'accessibility.previous' | t
+  assign t_next = 'accessibility.next' | t
+-%}
+<div class="section ms igs{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" data-sc-rail data-nav-scope data-layout="{{ s.layout }}" data-layout-m="{{ s.layout_mobile }}" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }}; --igs-cols: {{ s.columns_desktop }}; --igs-cols-m: {{ s.columns_mobile }}; --igs-gap: {{ s.gap }}px; --igs-gap-m: {{ s.gap_mobile }}px; --igs-ratio: {{ ratio }}; --igs-radius: {{ radius }}; --igs-shade: {{ s.hover_shade | divided_by: 100.0 }};">
+  <div class="{{ s.section_width }}">
+    <div class="igs__head" data-align="{{ s.header_alignment }}">
+      <div class="igs__intro">
+        {%- render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: s.header_alignment, size_d: s.heading_size, size_m: s.heading_size_mobile -%}
+      </div>
+      <div class="igs__follow">
+        {%- if handle != blank -%}
+          <a class="igs__handle" href="{% if s.profile_url != blank %}{{ s.profile_url }}{% else %}https://www.instagram.com/{{ handle | url_encode }}{% endif %}" target="_blank" rel="noopener">
+            {%- render 'social-instagram-glyph' -%}<span>@{{ handle | escape }}</span>
+          </a>
+        {%- endif -%}
+        {%- if s.follow_label != blank and s.show_follow -%}
+          <a class="ms-btn" data-theme-button="{{ s.follow_style }}" data-sl-button href="{% if s.profile_url != blank %}{{ s.profile_url }}{% elsif handle != blank %}https://www.instagram.com/{{ handle | url_encode }}{% else %}#{% endif %}" target="_blank" rel="noopener">{{ s.follow_label | escape }}</a>
+        {%- endif -%}
+        {%- if s.show_arrows -%}
+          <div class="igs__arrows">
+            <button type="button" class="igs__arrow" data-sc-prev aria-label="{{ t_prev | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="igs__arrow" data-sc-next aria-label="{{ t_next | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <ul class="igs__track" id="IgsTrack-{{ sid }}" data-sc-track role="list">
+      {%- if samples -%}
+        {%- for n in (1..6) -%}
+          {%- liquid
+            assign mod = n | modulo: 2
+            if mod == 1
+              assign m = n | plus: 1 | divided_by: 2
+              assign sample_src = 'ttl-sample-model-' | append: m | append: '.webp'
+            else
+              assign m = n | divided_by: 2
+              assign sample_src = 'brail-sample-' | append: m | append: '-front.webp'
+            endif
+          -%}
+          <li class="igs__card" data-sc-card>
+            <div class="igs__post" role="img" aria-label="{{ t_ig | escape }}">
+              <img src="{{ sample_src | asset_url }}" alt="" width="600" height="600" loading="lazy" decoding="async" style="object-fit: contain; background: color-mix(in srgb, var(--color-text) 6%, var(--color-background));">
+              {%- if s.show_icons -%}<span class="igs__kind" aria-hidden="true">{%- render 'social-instagram-glyph' -%}</span>{%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for block in posts -%}
+          {%- liquid
+            assign b = block.settings
+            assign count = 0
+            for k in (1..4)
+              assign pk = 'product_' | append: k
+              if b[pk] != blank
+                assign count = count | plus: 1
+              endif
+            endfor
+            assign vid_src = ''
+            if b.video != blank
+              for source in b.video.sources
+                if source.format == 'mp4' or source.mime_type == 'video/mp4'
+                  assign vid_src = source.url
+                  break
+                endif
+              endfor
+              if vid_src == blank
+                assign vid_src = b.video.sources.first.url
+              endif
+            endif
+            assign poster = b.image
+            if poster == blank and b.video != blank
+              assign poster = b.video.preview_image
+            endif
+            assign idx = forloop.index0
+            assign label = b.caption | strip_html | truncate: 80 | default: t_ig
+          -%}
+          <li class="igs__card" data-sc-card {{ block.shopify_attributes }}>
+            {%- if s.open_viewer and count > 0 or s.open_viewer and b.caption != blank -%}
+              <button type="button" class="igs__post" data-sc-open="{{ idx }}" aria-haspopup="dialog" aria-label="{{ label | escape }}">
+            {%- elsif b.link != blank -%}
+              <a class="igs__post" href="{{ b.link }}" aria-label="{{ label | escape }}">
+            {%- else -%}
+              <div class="igs__post" role="img" aria-label="{{ label | escape }}">
+            {%- endif -%}
+              {%- if vid_src != blank -%}
+                <video data-sc-autoplay data-src="{{ vid_src }}" muted loop playsinline preload="none"{% if poster != blank %} poster="{{ poster | image_url: width: 800 }}"{% endif %} aria-hidden="true"></video>
+              {%- elsif poster != blank -%}
+                {{ poster | image_url: width: 900 | image_tag: loading: 'lazy', widths: '300, 450, 600, 900', sizes: '(min-width: 750px) 25vw, 50vw', alt: '' }}
+              {%- else -%}
+                {%- assign ph_n = forloop.index | modulo: 2 | plus: 1 -%}
+                <span class="igs__ph">{%- render 'placeholder-image', type: 'lifestyle-1', index: ph_n, scheme: scheme, ratio: '1/1' -%}</span>
+              {%- endif -%}
+              <span class="igs__shade" aria-hidden="true"></span>
+              <span class="igs__glyph" aria-hidden="true">{%- render 'social-instagram-glyph' -%}</span>
+              {%- if s.show_icons -%}
+                <span class="igs__kind" aria-hidden="true">
+                  {%- if vid_src != blank -%}<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>{%- else -%}{%- render 'social-instagram-glyph' -%}{%- endif -%}
+                </span>
+              {%- endif -%}
+              {%- if count > 0 and s.badge_label != blank -%}
+                <span class="igs__badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5h14l-1.1 10.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8L5 8.5Z"/><path d="M8.5 11V7.5a3.5 3.5 0 1 1 7 0V11"/></svg>{{ s.badge_label | escape }} · {{ count }}</span>
+              {%- endif -%}
+            {%- if s.open_viewer and count > 0 or s.open_viewer and b.caption != blank -%}
+              </button>
+            {%- elsif b.link != blank -%}
+              </a>
+            {%- else -%}
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+    {%- if s.show_dots -%}
+      <div class="igs__dots">{%- assign igs_track_sel = '#IgsTrack-' | append: sid -%}{%- render 'nav-dots', style: s.dots_style, track: igs_track_sel -%}</div>
+    {%- endif -%}
+    {%- if samples -%}<p class="igs__note">Sample posts. Add "Post" blocks with your pictures or videos and tag products to sell from them.</p>{%- endif -%}
+  </div>
+
+  <sc-shop>
+    {%- if s.open_viewer and posts.size > 0 -%}
+      {%- for block in posts -%}
+        {%- liquid
+          assign b = block.settings
+          assign vid_src = ''
+          if b.video != blank
+            for source in b.video.sources
+              if source.format == 'mp4' or source.mime_type == 'video/mp4'
+                assign vid_src = source.url
+                break
+              endif
+            endfor
+            if vid_src == blank
+              assign vid_src = b.video.sources.first.url
+            endif
+          endif
+          assign poster = b.image
+          if poster == blank and b.video != blank
+            assign poster = b.video.preview_image
+          endif
+        -%}
+        <template data-sc-item>
+          {%- if vid_src != blank -%}
+            <div data-sc-media data-kind="video" data-src="{{ vid_src | escape }}"{% if poster != blank %} data-poster="{{ poster | image_url: width: 1200 }}"{% endif %}></div>
+          {%- elsif poster != blank -%}
+            <div data-sc-media data-kind="image" data-image="{{ poster | image_url: width: 1400 }}" data-srcset="{{ poster | image_url: width: 700 }} 700w, {{ poster | image_url: width: 1100 }} 1100w, {{ poster | image_url: width: 1600 }} 1600w" data-alt="{{ poster.alt | escape }}"></div>
+          {%- endif -%}
+          <div data-sc-panel-content>
+            {%- if b.caption != blank -%}
+              <div class="sc-viewer__caption" data-sc-caption>{% if handle != blank %}<a href="{% if b.link != blank %}{{ b.link }}{% elsif s.profile_url != blank %}{{ s.profile_url }}{% else %}https://www.instagram.com/{{ handle | url_encode }}{% endif %}" target="_blank" rel="noopener">@{{ handle | escape }}</a> {% endif %}{{ b.caption }}</div>
+            {%- endif -%}
+            {%- assign n = 0 -%}
+            {%- for k in (1..4) -%}
+              {%- assign pk = 'product_' | append: k -%}
+              {%- if b[pk] != blank -%}
+                {%- assign n = n | plus: 1 -%}
+                {%- render 'sc-product', product: b[pk], index: n, show_vendor: s.show_vendor -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </template>
+      {%- endfor -%}
+      {%- render 'sc-viewer', kind: 'ig', title: s.viewer_title, scheme: scheme -%}
+    {%- endif -%}
+  </sc-shop>
+</div>
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:mt_sections.instagram-shop.name",
+  "class": "s-igs",
+  "tag": "section",
+  "max_blocks": 24,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add a Post block per picture or video; tag up to 4 products."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Follow along"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop our Instagram"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Tap a post to shop the pieces in it.</p>"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Header alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "text",
+      "id": "handle",
+      "label": "Instagram handle",
+      "default": "materia",
+      "info": "Without the @."
+    },
+    {
+      "type": "url",
+      "id": "profile_url",
+      "label": "Profile link",
+      "info": "Leave empty to link to instagram.com/your-handle."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_follow",
+      "label": "Show follow button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "follow_label",
+      "label": "Follow button label",
+      "default": "Follow us",
+      "visible_if": "{{ section.settings.show_follow }}"
+    },
+    {
+      "type": "select",
+      "id": "follow_style",
+      "label": "Follow button style",
+      "default": "secondary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ],
+      "visible_if": "{{ section.settings.show_follow }}"
+    },
+    {
+      "type": "header",
+      "content": "Posts"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Post shape",
+      "default": "square",
+      "options": [
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (4:5)"
+        },
+        {
+          "value": "tall",
+          "label": "Tall (9:16)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "corners",
+      "label": "Corners",
+      "default": "theme",
+      "options": [
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "theme",
+          "label": "Theme corner radius"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.corners == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "hover_shade",
+      "label": "Hover shade",
+      "min": 0,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icons",
+      "label": "Show Instagram / video icon on posts",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "Tagged products label",
+      "default": "Shop"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "default": "grid",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Posts per row on desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap on desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "layout_mobile",
+      "label": "Mobile layout",
+      "default": "carousel",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Swipe row"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Posts per row on mobile",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "1.5",
+          "label": "1.5"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "2.5",
+          "label": "2.5"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Gap on mobile",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows (carousel)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots (carousel)",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "dots_style",
+      "label": "Dots style",
+      "default": "dots",
+      "options": [
+        {
+          "value": "dots",
+          "label": "Dots"
+        },
+        {
+          "value": "bars",
+          "label": "Bars"
+        },
+        {
+          "value": "line",
+          "label": "Line"
+        },
+        {
+          "value": "numbers",
+          "label": "Numbers"
+        }
+      ],
+      "visible_if": "{{ section.settings.show_dots }}"
+    },
+    {
+      "type": "header",
+      "content": "Post viewer"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_viewer",
+      "label": "Open a post viewer on tap",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "viewer_title",
+      "label": "Viewer title",
+      "default": "Shop this post"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show product vendor",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretch width"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "post",
+      "name": "Post",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture",
+          "info": "Also the cover of a video post."
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "richtext",
+          "id": "caption",
+          "label": "Caption"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Post link",
+          "info": "The post on Instagram. Opens when the viewer is off."
+        },
+        {
+          "type": "header",
+          "content": "Tagged products"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Product 1"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Product 2"
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Product 3"
+        },
+        {
+          "type": "product",
+          "id": "product_4",
+          "label": "Product 4"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {"name": "★ Instagram shop", "category": "01 · Popular picks", "blocks": [{"type": "post"}, {"type": "post"}, {"type": "post"}, {"type": "post"}, {"type": "post"}, {"type": "post"}, {"type": "post"}, {"type": "post"}]},
+    {
+      "name": "t:mt_sections.instagram-shop.presets.p1",
+      "category": "16 · Social media",
+      "blocks": [
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        },
+        {
+          "type": "post"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

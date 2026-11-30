@@ -8,6 +8,7 @@
   @param {block} block - The block being rendered
   @param {boolean} [commerce] - Commerce
   @param {string} message - Message
+  @param {string} [type] - The block's own type, for theme blocks whose block.type reads "@theme"
   @param {string} title - Title ('Bundle', 'Product offers', 'Quantity offer', 'Upsell Pro')
 
   @example
@@ -34,7 +35,7 @@
   /* A sample of the block, not a working one: it does not react to clicks. */
   .materia-block-preview [data-offer-library-preview] { pointer-events:none; user-select:none; opacity:.75; }
 </style>
-<div class="materia-block-preview{% if commerce %} materia-block-preview--commerce{% endif %}"{% if request.design_mode %} data-editor-preview{% endif %} data-empty-block="{{ block.type | escape }}" {{ block.shopify_attributes }} role="note">
+<div class="materia-block-preview{% if commerce %} materia-block-preview--commerce{% endif %}"{% if request.design_mode %} data-editor-preview{% endif %} data-empty-block="{{ type | default: block.type | escape }}" {{ block.shopify_attributes }} role="note">
   <p class="materia-block-preview__title">{{ title | escape }}</p>
   {%- if commerce -%}
     {%- render 'offer-empty-preview', block: block, product: product, title: title -%}

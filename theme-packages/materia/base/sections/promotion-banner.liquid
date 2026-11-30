@@ -1,0 +1,654 @@
+{%- comment -%}
+  Materia Themes. Promotion banner: one offer over a picture or a silent
+  looping video, with an eyebrow, heading, text, up to two buttons and an
+  optional countdown. Without buttons the whole banner can be one link.
+  Buttons, colours, corners and spacing come from the theme settings.
+{%- endcomment -%}
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign has_buttons = false
+  if s.button_label != blank or s.button_2_label != blank
+    assign has_buttons = true
+  endif
+  assign whole_link = false
+  if has_buttons == false and s.banner_link != blank
+    assign whole_link = true
+  endif
+  assign radius = '0px'
+  if s.section_width != 'full_width'
+    assign radius = 'var(--card-radius, 12px)'
+    unless s.use_theme_radius
+      assign radius = s.banner_radius | append: 'px'
+    endunless
+  endif
+  assign eager = false
+  if section.index == 1
+    assign eager = true
+  endif
+  assign focal = s.image.presentation.focal_point | default: 'center'
+  assign focal_m = s.image_mobile.presentation.focal_point | default: focal
+-%}
+{{ 'section-promotion-banner.css' | asset_url | stylesheet_tag }}
+<style>
+  #shopify-section-{{ sid }} .pmb { --pmb-min: {{ s.height_mobile }}px; --pmb-radius: {{ radius }}; --pmb-overlay: {{ s.overlay_opacity | divided_by: 100.0 }}; }
+  
+  
+  
+  
+  
+  #shopify-section-{{ sid }} .pmb__media > img.pmb__img--d { object-position: {{ focal }}; }
+  #shopify-section-{{ sid }} .pmb__media > img.pmb__img--m { object-position: {{ focal_m }}; }
+  #shopify-section-{{ sid }} .pmb__box::after { content: ''; position: absolute; inset: 0; z-index: -1; background: {{ s.overlay_color | default: '#000000' }}; opacity: var(--pmb-overlay); pointer-events: none; }
+  
+  #shopify-section-{{ sid }} .pmb__content { display: grid; gap: 14px; max-width: min(100%, {{ s.content_width }}px); justify-items: var(--pmb-ji-m); }
+  
+  
+  
+  
+  
+  #shopify-section-{{ sid }} .pmb__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; justify-content: var(--pmb-jc-m); }
+  #shopify-section-{{ sid }} .pmb__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 2px; justify-content: var(--pmb-jc-m); }
+  #shopify-section-{{ sid }} .pmb__timer[hidden] { display: none; }
+  
+  #shopify-section-{{ sid }} .pmb__units { display: inline-flex; gap: 8px; }
+  #shopify-section-{{ sid }} .pmb__unit { display: grid; justify-items: center; min-width: 54px; padding: 8px 6px 6px; border-radius: min(var(--card-radius, 10px), 12px); background: color-mix(in srgb, currentColor 12%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  
+  #shopify-section-{{ sid }} .pmb__lab { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+  
+  
+  #shopify-section-{{ sid }} .pmb__img--d { display: none !important; }
+  @media (min-width: 768px) {
+    #shopify-section-{{ sid }} .pmb { --pmb-min: {{ s.height_desktop }}px; }
+    #shopify-section-{{ sid }} .pmb__img--d { display: block !important; }
+    #shopify-section-{{ sid }} .pmb__img--m { display: none !important; }
+    #shopify-section-{{ sid }} .pmb__inner { padding: clamp(32px, 5vw, 72px); justify-content: var(--pmb-jc-d); align-items: var(--pmb-ai-d); text-align: var(--pmb-ta-d); }
+    #shopify-section-{{ sid }} .pmb__content { justify-items: var(--pmb-ji-d); gap: 16px; }
+    #shopify-section-{{ sid }} .pmb__actions { justify-content: var(--pmb-jc-d); }
+    #shopify-section-{{ sid }} .pmb__timer { justify-content: var(--pmb-jc-d); }
+    #shopify-section-{{ sid }} .pmb__text { font-size: 17px; }
+    #shopify-section-{{ sid }} .pmb__num { font-size: 26px; }
+    #shopify-section-{{ sid }} .pmb__unit { min-width: 62px; }
+  }
+</style>
+{%- liquid
+  # Position: horizontal + vertical for each device, as flex values.
+  assign jc_d = 'center'
+  assign ji_d = 'center'
+  assign ta_d = 'center'
+  case s.content_align_desktop
+    when 'left'
+      assign jc_d = 'flex-start'
+      assign ji_d = 'start'
+      assign ta_d = 'left'
+    when 'right'
+      assign jc_d = 'flex-end'
+      assign ji_d = 'end'
+      assign ta_d = 'right'
+  endcase
+  assign ai_d = 'center'
+  case s.content_valign_desktop
+    when 'top'
+      assign ai_d = 'flex-start'
+    when 'bottom'
+      assign ai_d = 'flex-end'
+  endcase
+  assign jc_m = 'center'
+  assign ji_m = 'center'
+  assign ta_m = 'center'
+  case s.content_align_mobile
+    when 'left'
+      assign jc_m = 'flex-start'
+      assign ji_m = 'start'
+      assign ta_m = 'left'
+    when 'right'
+      assign jc_m = 'flex-end'
+      assign ji_m = 'end'
+      assign ta_m = 'right'
+  endcase
+  assign ai_m = 'center'
+  case s.content_valign_mobile
+    when 'top'
+      assign ai_m = 'flex-start'
+    when 'bottom'
+      assign ai_m = 'flex-end'
+  endcase
+-%}
+<div
+  class="section pmb{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient"
+  data-text="{{ s.text_color_mode }}"
+  style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }}; --pmb-jc-d: {{ jc_d }}; --pmb-ji-d: {{ ji_d }}; --pmb-ta-d: {{ ta_d }}; --pmb-ai-d: {{ ai_d }}; --pmb-jc-m: {{ jc_m }}; --pmb-ji-m: {{ ji_m }}; --pmb-ta-m: {{ ta_m }}; --pmb-ai-m: {{ ai_m }};"
+>
+  <div class="{{ s.section_width }}">
+    {%- if whole_link -%}<a class="pmb__box" href="{{ s.banner_link }}"{% if s.heading != blank %} aria-label="{{ s.heading | strip_html | escape }}"{% endif %}>{%- else -%}<div class="pmb__box">{%- endif -%}
+      <div class="pmb__media">
+        {%- if s.video != blank -%}
+          {{- s.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '1600x', preload: 'metadata', aria-hidden: 'true', tabindex: '-1' -}}
+        {%- elsif s.image != blank -%}
+          {%- liquid
+            assign img_m = s.image_mobile | default: s.image
+            assign alt = s.image.alt | default: s.heading | strip_html | escape
+            assign load = 'lazy'
+            assign prio = 'auto'
+            if eager
+              assign load = 'eager'
+              assign prio = 'high'
+            endif
+          -%}
+          {{- s.image | image_url: width: 3000 | image_tag: alt: alt, class: 'pmb__img--d', loading: load, fetchpriority: prio, widths: '1100, 1500, 2000, 2600, 3000', sizes: '100vw' -}}
+          {{- img_m | image_url: width: 1200 | image_tag: alt: alt, class: 'pmb__img--m', loading: load, fetchpriority: prio, widths: '480, 750, 900, 1200', sizes: '100vw' -}}
+        {%- else -%}
+          {%- render 'placeholder-image', type: 'lifestyle', index: 1, ratio: '16/9' -%}
+        {%- endif -%}
+      </div>
+      <div class="pmb__inner">
+        <div class="pmb__content">
+          {%- if s.eyebrow != blank -%}<p class="pmb__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+          {%- if s.heading != blank -%}<h2 class="pmb__heading {{ s.heading_size }}">{{ s.heading }}</h2>{%- endif -%}
+          {%- if s.text != blank -%}<div class="pmb__text">{{ s.text }}</div>{%- endif -%}
+          {%- if s.show_countdown and s.countdown_end != blank -%}
+            <promo-countdown class="pmb__timer" data-end="{{ s.countdown_end | escape }}" data-ended="{{ s.countdown_ended }}" hidden>
+              {%- if s.countdown_label != blank -%}<span class="pmb__timer-label">{{ s.countdown_label | escape }}</span>{%- endif -%}
+              <span class="pmb__units" role="timer" aria-live="off">
+                <span class="pmb__unit"><span class="pmb__num" data-d>00</span><span class="pmb__lab">{{ s.label_days | escape }}</span></span>
+                <span class="pmb__unit"><span class="pmb__num" data-h>00</span><span class="pmb__lab">{{ s.label_hours | escape }}</span></span>
+                <span class="pmb__unit"><span class="pmb__num" data-m>00</span><span class="pmb__lab">{{ s.label_minutes | escape }}</span></span>
+                <span class="pmb__unit"><span class="pmb__num" data-s>00</span><span class="pmb__lab">{{ s.label_seconds | escape }}</span></span>
+              </span>
+            </promo-countdown>
+          {%- endif -%}
+          {%- if has_buttons -%}
+            <div class="pmb__actions">
+              {%- if s.button_label != blank -%}
+                <a class="btn {% if s.button_style == 'secondary' %}btn-outline{% else %}btn-primary{% endif %}" data-theme-button="{{ s.button_style }}"{% if s.button_link != blank %} href="{{ s.button_link }}"{% else %} role="link" aria-disabled="true"{% endif %}>{{ s.button_label | escape }}</a>
+              {%- endif -%}
+              {%- if s.button_2_label != blank -%}
+                <a class="btn {% if s.button_2_style == 'secondary' %}btn-outline{% else %}btn-primary{% endif %}" data-theme-button="{{ s.button_2_style }}"{% if s.button_2_link != blank %} href="{{ s.button_2_link }}"{% else %} role="link" aria-disabled="true"{% endif %}>{{ s.button_2_label | escape }}</a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- if whole_link -%}</a>{%- else -%}</div>{%- endif -%}
+  </div>
+</div>
+{%- if s.show_countdown and s.countdown_end != blank -%}
+<script src="{{ 'promo-countdown.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.promotion-banner.name",
+  "tag": "section",
+  "class": "s-tt sx-promotion-banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "This week only"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The mid-season edit, 20% off"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "default": "h1",
+      "options": [
+        {
+          "value": "h3",
+          "label": "Small"
+        },
+        {
+          "value": "h2",
+          "label": "Medium"
+        },
+        {
+          "value": "h1",
+          "label": "Large"
+        }
+      ]
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Fresh arrivals and everyday favourites. The price drops at checkout.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop the edit"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "primary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "button_2_label",
+      "label": "Second button label"
+    },
+    {
+      "type": "url",
+      "id": "button_2_link",
+      "label": "Second button link"
+    },
+    {
+      "type": "select",
+      "id": "button_2_style",
+      "label": "Second button style",
+      "default": "secondary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "type": "url",
+      "id": "banner_link",
+      "label": "Link for the whole banner",
+      "info": "Used when both button labels are empty."
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Mobile image"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video",
+      "info": "Plays silently on a loop instead of the image."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "label": "Height (desktop)",
+      "min": 240,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 480
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "Height (mobile)",
+      "min": 200,
+      "max": 700,
+      "step": 20,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "select",
+      "id": "content_align_desktop",
+      "label": "Text position (desktop)",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_valign_desktop",
+      "label": "Vertical position (desktop)",
+      "default": "middle",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "middle",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_align_mobile",
+      "label": "Text position (mobile)",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_valign_mobile",
+      "label": "Vertical position (mobile)",
+      "default": "bottom",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "middle",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Text max width",
+      "min": 280,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 520
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_radius",
+      "label": "Use the theme's corner radius",
+      "default": true,
+      "info": "A full-width banner has square corners."
+    },
+    {
+      "type": "range",
+      "id": "banner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.use_theme_radius == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Countdown"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Show countdown",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "countdown_end",
+      "default": "2030-11-21 23:59",
+      "label": "Ends on",
+      "info": "Write the date and time like 2027-01-31 23:59.",
+      "visible_if": "{{ section.settings.show_countdown }}"
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "Label",
+      "default": "Ends in",
+      "visible_if": "{{ section.settings.show_countdown }}"
+    },
+    {
+      "type": "select",
+      "id": "countdown_ended",
+      "label": "When it ends",
+      "default": "hide",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide the countdown"
+        },
+        {
+          "value": "zero",
+          "label": "Stay at zero"
+        }
+      ],
+      "visible_if": "{{ section.settings.show_countdown }}"
+    },
+    {
+      "type": "text",
+      "id": "label_days",
+      "label": "Days label",
+      "default": "Days",
+      "visible_if": "{{ section.settings.show_countdown }}"
+    },
+    {
+      "type": "text",
+      "id": "label_hours",
+      "label": "Hours label",
+      "default": "Hours",
+      "visible_if": "{{ section.settings.show_countdown }}"
+    },
+    {
+      "type": "text",
+      "id": "label_minutes",
+      "label": "Minutes label",
+      "default": "Mins",
+      "visible_if": "{{ section.settings.show_countdown }}"
+    },
+    {
+      "type": "text",
+      "id": "label_seconds",
+      "label": "Seconds label",
+      "default": "Secs",
+      "visible_if": "{{ section.settings.show_countdown }}"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "text_color_mode",
+      "label": "Text over the media",
+      "default": "light",
+      "options": [
+        {
+          "value": "scheme",
+          "label": "Colour scheme"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay colour",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {"name": "★ Promotion banner", "category": "01 · Popular picks"},
+    {
+      "name": "t:mt_sections.promotion-banner.presets.p1",
+      "category": "09 · Promotions & countdowns"
+    }
+  ]
+}
+{% endschema %}

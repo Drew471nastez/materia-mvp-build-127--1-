@@ -1,24 +1,17 @@
 {% render 'theme-type' %}
 {%- comment -%}
-  Materia Themes. The account's addresses (/account/addresses): the platform's
+  Materia Themes. The account's addresses (/account/addresses): Shopify's
   customer_address forms add, edit and delete them (classic customer accounts).
  
   Live edits: shopify/assets/live-account-pages.js.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-  <style>
+  <style data-mt-reveal>
     #shopify-section-{{ section.id }}.scroll-trigger {
       --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
       --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
     }
   </style>
-  <script>
-    (function(){
-      var el = document.getElementById('shopify-section-{{ section.id }}');
-      if (!el || el.classList.contains('scroll-trigger')) return;
-      el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-    })();
-  </script>
 {%- endif -%}
 {%- liquid
   assign st = section.settings
@@ -81,106 +74,18 @@
               <button type="submit" class="btn-primary ap__btn" data-theme-button="primary" data-sl-button>{{ 'customer.addresses.add' | t }}</button>
             {%- endform -%}
           </details>
-          <script>
-            (function () {
-              var root = document.getElementById('shopify-section-{{ sid }}');
-              if (!root || root.__apAddr) return;
-              root.__apAddr = true;
-              function provinces(select) {
-                var target = document.getElementById(select.getAttribute('data-province-target'));
-                var wrap = root.querySelector('[data-province-wrap="' + select.getAttribute('data-province-target') + '"]');
-                if (!target) return;
-                var option = select.options[select.selectedIndex];
-                var list = [];
-                try { list = JSON.parse(option ? option.getAttribute('data-provinces') || '[]' : '[]'); } catch (e) {}
-                var wanted = target.getAttribute('data-default') || target.value;
-                target.innerHTML = '';
-                list.forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; if (p[0] === wanted || p[1] === wanted) o.selected = true; target.appendChild(o); });
-                if (wrap) wrap.hidden = list.length === 0;
-              }
-              root.querySelectorAll('[data-address-country]').forEach(function (select) {
-                var wanted = select.getAttribute('data-default');
-                if (wanted) for (var i = 0; i < select.options.length; i++) if (select.options[i].value === wanted || select.options[i].text === wanted) { select.selectedIndex = i; break; }
-                provinces(select);
-                select.addEventListener('change', function () { var t = document.getElementById(select.getAttribute('data-province-target')); if (t) t.removeAttribute('data-default'); provinces(select); });
-              });
-              root.querySelectorAll('form[data-confirm]').forEach(function (form) {
-                form.addEventListener('submit', function (e) { if (!window.confirm(form.getAttribute('data-confirm'))) e.preventDefault(); });
-              });
-            })();
-          </script>
+          <script src="{{ 'customer-addresses-run.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
         {%- endif -%}
       </div>
     </div>
   </div>
 </div>
-<style>
-  #shopify-section-{{ sid }} .ap-addr__intro { margin-bottom: 24px; }
-  #shopify-section-{{ sid }} .ap-addr__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
-  #shopify-section-{{ sid }} .ap-addr__card p { margin: 0; }
-  #shopify-section-{{ sid }} .ap-addr__default { color: var(--ap-h-c, var(--color-heading)); font-weight: 600; margin-bottom: 8px !important; }
-  #shopify-section-{{ sid }} .ap-addr__body { overflow-wrap: anywhere; }
-  #shopify-section-{{ sid }} .ap-addr__none { margin: 0; }
-  #shopify-section-{{ sid }} .ap-addr__actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 18px; margin-top: 12px; }
-  #shopify-section-{{ sid }} .ap-addr__actions details[open] { flex-basis: 100%; }
-  #shopify-section-{{ sid }} .ap-addr__edit summary, #shopify-section-{{ sid }} .ap-addr__new summary { cursor: pointer; list-style: none; }
-  #shopify-section-{{ sid }} .ap-addr__edit summary::-webkit-details-marker, #shopify-section-{{ sid }} .ap-addr__new summary::-webkit-details-marker { display: none; }
-  #shopify-section-{{ sid }} .ap-addr__delete { margin: 0; }
-  #shopify-section-{{ sid }} .ap-addr__delete .ap__link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
-  #shopify-section-{{ sid }} .ap-addr__new { margin-top: 24px; }
-  #shopify-section-{{ sid }} .ap-addr__new-title { margin: 0; font-size: 18px; }
-  #shopify-section-{{ sid }} .ap-addr__new[open] .ap-addr__new-title { margin-bottom: 16px; }
-  #shopify-section-{{ sid }} .ap-addr__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 12px 0 16px; }
-  #shopify-section-{{ sid }} .ap-addr__grid .ap__field { display: flex; flex-direction: column; gap: 6px; }
-  #shopify-section-{{ sid }} .ap-addr__grid input, #shopify-section-{{ sid }} .ap-addr__grid select { width: 100%; }
-  #shopify-section-{{ sid }} .ap-addr__wide { grid-column: 1 / -1; }
-  #shopify-section-{{ sid }} .ap-addr__check { display: flex; align-items: center; gap: 8px; }
-  @media (max-width: 575px) { #shopify-section-{{ sid }} .ap-addr__grid { grid-template-columns: minmax(0, 1fr); } }
-</style>{% schema %}
+{{ 'section-main-addresses.css' | asset_url | stylesheet_tag }}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Addresses",
+  "class": "s-tt sx-main-addresses",
+  "name": "t:mt_sections.main-addresses.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -235,14 +140,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -264,8 +208,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",

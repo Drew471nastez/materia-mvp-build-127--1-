@@ -1,3 +1,6 @@
+{%- doc -%}
+  Custom quantity selector colours (Theme settings > Quantity), printed as CSS variables.
+{%- enddoc -%}
 {%- if settings.quantity_enable_custom -%}
 :root {
   {%- if settings.quantity_background != blank %}--quantity-bg:{{ settings.quantity_background }};{% endif -%}

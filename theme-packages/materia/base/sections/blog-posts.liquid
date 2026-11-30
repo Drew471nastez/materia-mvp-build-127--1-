@@ -428,7 +428,7 @@
                     {%- if show_date or show_author -%}
                       <div class="blog-posts-bottom flex gap-10 justify-content-{{ content_alignment }}">
                         {%- if show_author -%}<div class="blog-posts-author"><span>{{ 'blog_post.post_by' | t }}</span></div>{%- endif -%}
-                        {%- if show_date -%}<div class="blog-posts-date"><span>{{ 'now' | date: '%b %d, %Y' }}</span></div>{%- endif -%}
+                        {%- if show_date -%}<div class="blog-posts-date"><span>{{ 'now' | date: format: 'abbreviated_date' }}</span></div>{%- endif -%}
                       </div>
                     {%- endif -%}
                   </div>
@@ -459,9 +459,10 @@
     </div>
   </div>
 </div>
-{%- endif -%}{% schema %}
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Featured Blog Posts",
+  "name": "t:mt_sections.blog-posts.name",
   "tag": "section",
   "class": "section s-tt",
   "disabled_on": {
@@ -474,53 +475,12 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Colour scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "fluid_container"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Content"
     },
     {
       "type": "blog",
       "id": "blog",
-      "label": "Blog",
-      "info": "Posts come from this blog. On a blog or article page an empty choice uses that blog."
+      "label": "Blog"
     },
     {
       "type": "range",
@@ -576,6 +536,45 @@
       "id": "show_date",
       "label": "Show date",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to Image"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "custom",
+          "label": "Custom Ratio"
+        }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "text",
+      "id": "custom_ratio",
+      "label": "Custom ratio",
+      "info": "For example 3:2",
+      "visible_if": "{{ section.settings.image_ratio == 'custom' }}"
     },
     {
       "type": "header",
@@ -757,8 +756,7 @@
       "type": "checkbox",
       "id": "autoplay",
       "label": "Autoplay",
-      "default": false,
-      "info": "Pauses off screen, on hover and when the visitor prefers reduced motion."
+      "default": false
     },
     {
       "type": "range",
@@ -773,42 +771,43 @@
     },
     {
       "type": "header",
-      "content": "Media"
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "image_ratio",
-      "label": "Image ratio",
+      "id": "section_width",
+      "label": "Section width",
       "options": [
         {
-          "value": "adapt",
-          "label": "Adapt to Image"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "square",
-          "label": "Square (1:1)"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "portrait",
-          "label": "Portrait (3:4)"
+          "value": "stretch_width",
+          "label": "Stretched"
         },
         {
-          "value": "landscape",
-          "label": "Landscape (4:3)"
-        },
-        {
-          "value": "custom",
-          "label": "Custom Ratio"
+          "value": "full_width",
+          "label": "Full width"
         }
       ],
-      "default": "square"
+      "default": "fluid_container"
     },
     {
-      "type": "text",
-      "id": "custom_ratio",
-      "label": "Custom ratio",
-      "info": "For example 3:2",
-      "visible_if": "{{ section.settings.image_ratio == 'custom' }}"
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -877,7 +876,6 @@
       "type": "checkbox",
       "id": "enable_custom_heading_size",
       "label": "Custom heading size",
-      "info": "Sizes the heading, and Heading blocks left on Theme heading size (a little smaller on phones). Off follows the theme.",
       "default": true
     },
     {
@@ -979,17 +977,6 @@
     },
     {
       "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "info": "Slides the posts in as the carousel scrolls into view.",
-      "default": false
-    },
-    {
-      "type": "header",
       "content": "Desktop spacing"
     },
     {
@@ -1025,6 +1012,53 @@
       "max": 2,
       "step": 0.5,
       "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "info": "Slides the posts in as the carousel scrolls into view.",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1083,7 +1117,6 @@
           "id": "tag",
           "label": "Heading level",
           "default": "h2",
-          "info": "H2 for the section's main heading.",
           "options": [
             {
               "value": "h2",
@@ -1156,7 +1189,7 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "default": "<p>News and notes from the shop.</p>"
+          "default": "<p>Stories, guides and news from our team.</p>"
         },
         {
           "type": "select",
@@ -1209,9 +1242,10 @@
   ],
   "max_blocks": 6,
   "presets": [
+    {"name": "★ Blog Posts", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "text"}]},
     {
-      "name": "Blog Posts",
-      "category": "14 · Blog",
+      "name": "t:mt_sections.blog-posts.presets.p1",
+      "category": "17 · Blog",
       "blocks": [
         {
           "type": "heading"

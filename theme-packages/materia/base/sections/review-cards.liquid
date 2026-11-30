@@ -1,0 +1,584 @@
+{%- comment -%}
+  Materia Themes. Review cards: customer reviews as cards with stars, the quote, the author and (optionally) the product they bought. Shown as a carousel, a grid, or one large quote at a time. The row is the theme's <mt-rail> (materia-blocks.*); <ms-autoplay> moves it on a timer.
+{%- endcomment -%}
+{{ 'materia-blocks.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-blocks.js' | asset_url }}" defer="defer"></script>
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-sections.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign lay_d = 'carousel'
+  assign lay_m = 'carousel'
+  assign cols = s.columns_desktop
+  if s.layout == 'grid'
+    assign lay_d = 'grid'
+    unless s.mobile_carousel
+      assign lay_m = 'grid'
+    endunless
+  elsif s.layout == 'single'
+    assign cols = 1
+  endif
+  assign play = 0
+  if s.autoplay and s.layout != 'grid'
+    assign play = s.autoplay_speed
+  endif
+  assign t_go = 'accessibility.go_to_slide' | t
+  assign t_prev = 'accessibility.previous' | t
+  assign t_next = 'accessibility.next' | t
+-%}
+<div class="section ms ms-rv{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--mt-av-size: {{ section.settings.avatar_size | default: 44 }}px; --mt-av-radius: {% case section.settings.avatar_shape %}{% when 'rounded' %}26%{% when 'square' %}0px{% else %}50%{% endcase %}; --section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};">
+  <div class="{{ s.section_width }}">
+    {%- render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: s.header_alignment, size_d: s.heading_size, size_m: s.heading_size_mobile -%}
+    <ms-autoplay data-seconds="{{ play }}">
+      <div class="ms-reviews" data-layout="{{ s.layout }}" data-card="{{ s.card_style }}" data-align="{{ s.text_alignment }}" style="{% if s.star_color != blank %}--rv-star: {{ s.star_color }}; {% endif %}--rv-star-size: {{ s.star_size }}px; --rv-fs-d: {{ s.quote_size }}px; --rv-fs-m: {{ s.quote_size_mobile }}px; --rv-max: {{ s.quote_width }}px; --rv-pad: {{ s.card_padding }}px;">
+        <mt-rail class="mt-rail" data-d="{{ lay_d }}" data-m="{{ lay_m }}" data-dot-label="{{ t_go | escape }}" style="--rail-cols-d: {{ cols }}; --rail-cols-m: 1; --rail-gap-d: {{ s.gap }}px; --rail-gap-m: 12px; --rail-nav-top: 50%;{% if s.layout == 'single' %} --rail-peek: 0;{% endif %}">
+          <button type="button" class="mt-rail__nav" data-rail-prev{% if s.show_arrows %} data-on{% endif %} aria-label="{{ t_prev | escape }}"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="mt-rail__track" data-rail-track>
+            {%- for block in section.blocks -%}
+              {%- assign bs = block.settings -%}
+              <figure class="ms-review" style="margin: 0;" {{ block.shopify_attributes }}>
+                {%- if s.show_stars -%}
+                  <div class="ms-review__stars" role="img" aria-label="{{ bs.rating }}/5">
+                    {%- for i in (1..5) -%}
+                      {%- if i > bs.rating -%}{%- render 'ms-icon', name: 'star', attrs: 'data-off' -%}{%- else -%}{%- render 'ms-icon', name: 'star' -%}{%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+                {%- if bs.quote != blank -%}<blockquote class="ms-review__quote">{{ bs.quote }}</blockquote>{%- endif -%}
+                {%- if bs.author != blank or bs.role != blank -%}
+                  <figcaption class="ms-review__by">
+                    {%- if s.show_avatars -%}
+                      <span class="ms-review__avatar">
+                        {%- if bs.avatar != blank -%}
+                          {{ bs.avatar | image_url: width: 120, height: 120, crop: 'center' | image_tag: loading: 'lazy', alt: '' }}
+                        {%- else -%}
+                          {%- render 'placeholder-image', type: 'avatar', index: forloop.index -%}
+                        {%- endif -%}
+                      </span>
+                    {%- endif -%}
+                    <span>
+                      {%- if bs.author != blank -%}<span class="ms-review__name">{{ bs.author | escape }}</span>{%- endif -%}
+                      {%- if bs.role != blank -%}<span class="ms-review__role">{{ bs.role | escape }}</span>{%- endif -%}
+                    </span>
+                  </figcaption>
+                {%- endif -%}
+                {%- if bs.product != blank -%}
+                  <a class="ms-review__product" href="{{ bs.product.url }}">
+                    {%- if bs.product.featured_image != blank -%}
+                      <span class="ms-media">{{ bs.product.featured_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}</span>
+                    {%- endif -%}
+                    <span>{{ bs.product.title | escape }}</span>
+                  </a>
+                {%- endif -%}
+              </figure>
+            {%- endfor -%}
+          </div>
+          <button type="button" class="mt-rail__nav" data-rail-next{% if s.show_arrows %} data-on{% endif %} aria-label="{{ t_next | escape }}"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          {%- capture rv_dots_attrs -%}data-rail-dots{% if s.show_dots %} data-on{% endif %}{%- endcapture -%}
+          {%- render 'nav-dots', style: s.dots_style, class: 'mt-rail__dots', attrs: rv_dots_attrs -%}
+        </mt-rail>
+      </div>
+    </ms-autoplay>
+  </div>
+</div>
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.review-cards.name",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Reviews"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What customers tell us"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "default": "carousel",
+      "options": [
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        },
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "single",
+          "label": "One large quote"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Cards per row on desktop",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "info": "Carousel and grid."
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_carousel",
+      "label": "Swipe on mobile (grid)",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card style",
+      "default": "card",
+      "options": [
+        {
+          "value": "card",
+          "label": "Soft background"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        },
+        {
+          "value": "plain",
+          "label": "No card"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Card padding",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "quote_size",
+      "label": "Quote size on desktop",
+      "min": 14,
+      "max": 26,
+      "step": 1,
+      "default": 17,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "quote_size_mobile",
+      "label": "Quote size on mobile",
+      "min": 13,
+      "max": 22,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "quote_width",
+      "label": "Widest quote (one large quote)",
+      "min": 480,
+      "max": 1000,
+      "step": 20,
+      "default": 760,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stars",
+      "label": "Show stars",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star colour",
+      "default": "#f5a623"
+    },
+    {
+      "type": "range",
+      "id": "star_size",
+      "label": "Star size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_avatars",
+      "label": "Show author pictures",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "avatar_shape",
+      "label": "Profile image shape",
+      "options": [
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "rounded",
+          "label": "Rounded"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ],
+      "default": "circle",
+      "visible_if": "{{ section.settings.show_avatars }}"
+    },
+    {
+      "type": "range",
+      "id": "avatar_size",
+      "label": "Profile image size",
+      "min": 28,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 44,
+      "visible_if": "{{ section.settings.show_avatars }}"
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "dots_style",
+      "label": "Dots style",
+      "default": "dots",
+      "options": [
+        {
+          "value": "dots",
+          "label": "Dots"
+        },
+        {
+          "value": "bars",
+          "label": "Bars"
+        },
+        {
+          "value": "line",
+          "label": "Line"
+        },
+        {
+          "value": "numbers",
+          "label": "Numbers"
+        }
+      ],
+      "visible_if": "{{ section.settings.show_dots }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Move on its own",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Seconds per review",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "unit": "s"
+    },
+    {
+      "type": "header",
+      "content": "Colours and width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 26,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Stars",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "richtext",
+          "id": "quote",
+          "label": "Review",
+          "default": "<p>It arrived quickly and feels even better than it looks in the pictures. I have already ordered a second one.</p>"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Name",
+          "default": "Sam R."
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "Line under the name",
+          "default": "Verified buyer"
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Picture"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product they bought"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.review-cards.presets.p1",
+      "category": "08 · Testimonials",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "quote": "<p>It arrived quickly and feels even better than it looks in the pictures. I have already ordered a second one.</p>",
+            "author": "Sam R.",
+            "role": "Verified buyer",
+            "rating": 5
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "<p>The quality surprised me at this price. Three months of daily use and it still looks new.</p>",
+            "author": "Priya K.",
+            "role": "Verified buyer",
+            "rating": 5
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "<p>Support answered within the hour and sorted my exchange without any fuss. That is rare.</p>",
+            "author": "Jonas W.",
+            "role": "Customer since 2023",
+            "rating": 5
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "<p>Simple, well made and exactly as described. It has become the thing I reach for first.</p>",
+            "author": "Maya L.",
+            "role": "Verified buyer",
+            "rating": 4
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

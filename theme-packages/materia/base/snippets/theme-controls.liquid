@@ -1,3 +1,6 @@
+{%- doc -%}
+  Shared button and layout values for imported and Storelib-native sections.
+{%- enddoc -%}
 {%- comment -%}Shared settings for imported and Storelib-native sections.{%- endcomment -%}
 {% liquid
   assign button_radius = settings.btn_radius | default: 8
@@ -164,7 +167,8 @@
     :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-secondary, [data-sl-button], .btn-link)::before { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
     :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-secondary, [data-sl-button]):is(:hover, :active) { transform: none !important; }
   }
-  {% if request.design_mode %}
-    .scroll-trigger, motion-element { opacity: 1 !important; transform: none !important; animation: none !important; }
-  {% endif %}
+  {%- comment -%} The theme editor plays the scroll reveals exactly as the storefront: a rule here that
+    pinned every .scroll-trigger and motion-element visible with no animation in design mode (the
+    server only prints it there) was why sections never animated in the editor. animation.js shows
+    at once what is on screen at load and a section the editor redraws while it is on screen. {%- endcomment %}
 </style>

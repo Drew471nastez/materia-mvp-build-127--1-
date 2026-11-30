@@ -1,13 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "Ga naar de inhoud",
     "refresh_page": "Het kiezen van een selectie resulteert in een volledige paginavernieuwing.",
-    "unit_price_separator": "TODO",
+    "unit_price_separator": "per",
     "link_messages": {
       "new_window": "Opent in een nieuw venster."
     },
     "error": "Fout",
-    "close": "Dichtbij",
+    "close": "Sluiten",
     "complementary_products": "Aanvullende producten",
     "previous": "Vorige",
     "next": "Volgende",
@@ -51,6 +60,7 @@
     "split_right_image": "Gesplitste afbeelding rechts",
     "image_over_text": "Afbeelding over tekst",
     "scrolling_image": "Scrollende afbeelding",
+    "shopify": "Shopify",
     "video_thumbnail": "Videominiatuur",
     "play_video": "Video afspelen",
     "product_benefits_placeholder": "Tijdelijke productvoordelen",
@@ -211,8 +221,8 @@
     "new_badge": "NIEUW",
     "add": "Toevoegen",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "Mediagalerij",
+    "share_link": "Link kopiëren",
     "ui": {
       "announcements": "Mededelingen",
       "previous_announcement": "Vorige mededeling",
@@ -243,7 +253,11 @@
       "was": "Was",
       "now": "Nu",
       "tagged": "getagd \"{{ tags }}\"",
-      "description": "Beschrijving"
+      "description": "Beschrijving",
+      "breadcrumb": "Kruimelpad",
+      "media_viewer": "Mediaviewer",
+      "open_video_viewer": "Video openen in de mediaviewer",
+      "remove_discount": "Korting {{ code }} verwijderen"
     }
   },
   "page_sale": {
@@ -356,7 +370,7 @@
       "title": "Winkelwagen",
       "cart_edit": "Optie bewerken",
       "remove_title": "Verwijderen",
-      "close": "Dichtbij",
+      "close": "Sluiten",
       "subtitle": "Uw winkelwagen is momenteel leeg!.",
       "empty": "Uw winkelwagen is leeg",
       "description": "U kunt alle beschikbare producten bekijken en er enkele kopen in de winkel.",
@@ -379,7 +393,7 @@
       "subtotal": "Subtotaal",
       "viewcart": "Bekijk winkelwagen",
       "checkout": "Afrekenen",
-      "save": "Redden",
+      "save": "Opslaan",
       "cancel": "Annuleren",
       "heading_payment": "Betalingsondersteuning",
       "heading_delivery": "Leveringsinformatie",
@@ -396,7 +410,7 @@
         "button_text": "Voeg een cadeauverpakking toe"
       },
       "shipping": {
-        "title": "Schatting",
+        "title": "Schatten",
         "short": "Schatten",
         "estimate_shipping_title": "Schatting van de verzending",
         "estimate_shipping_button": "Schatting van de verzending",
@@ -426,13 +440,24 @@
       "login": {
         "title": "Heeft u een account?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">Inloggen</a> om sneller af te rekenen."
+      },
+      "terms_required": "Ga akkoord met de voorwaarden om verder te gaan.",
+      "loyalty": {
+        "points": "punten",
+        "learn_more": "Zo werkt het"
+      },
+      "fsb": {
+        "you": "Jij",
+        "goal": "Gratis verzending",
+        "tier_message": "Nog maar {{ amount }} tot {{ reward }}!",
+        "tier_done": "Je hebt alle beloningen ontgrendeld!"
       }
     },
     "page_cart": {
       "checkout": "Uitchecken"
     },
     "collections": {
-      "label": "Verzameling",
+      "label": "Collectie",
       "collection_count_multiple": "{{ number }} Producten",
       "collection_count_single": "{{ number }} Product",
       "collection_count_multiple_noP": "({{ number }})",
@@ -448,11 +473,123 @@
       "dot": "Punten",
       "plus": "Plus"
     },
-    "banner": "Banier",
+    "banner": "Banner",
     "view_all": "Bekijk alles",
     "policies_html": "Ik ga akkoord met de <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>Privacybeleid</strong></a> van de website.",
     "close": "Sluiten",
-    "carousel_products": "Products"
+    "carousel_products": "Producten",
+    "terms": {
+      "required": "Ga akkoord met de voorwaarden om verder te gaan."
+    },
+    "contact_form": {
+      "error_required": "Vul dit veld in.",
+      "error_email": "Vul een geldig e-mailadres in, zoals naam@voorbeeld.nl.",
+      "error_choose": "Kies een optie.",
+      "error_tick": "Vink dit vakje aan om door te gaan.",
+      "error_invalid": "Controleer dit veld."
+    },
+    "compare": {
+      "before": "Voor",
+      "after": "Na"
+    },
+    "ui": {
+      "cards": "Kaarten",
+      "gallery": "Galerij",
+      "show_more": "Meer weergeven",
+      "terms_conditions": "algemene voorwaarden",
+      "agree_link": "Ik ga akkoord met de LINK",
+      "pause_gallery": "Galerij pauzeren",
+      "open_link": "Link openen",
+      "wishlist_removed": "Verwijderd uit je verlanglijst",
+      "saved_one": "1 opgeslagen product",
+      "saved_many": "[count] opgeslagen producten",
+      "view": "Bekijken",
+      "email_invalid": "Voer een geldig e-mailadres in.",
+      "subscribed": "Ingeschreven",
+      "network_error": "Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
+      "add_bundle": "Bundel aan winkelwagen toevoegen",
+      "adding_to_cart": "Toevoegen aan winkelwagen",
+      "added_to_cart": "Toegevoegd aan winkelwagen",
+      "items_add_failed": "Deze konden niet worden toegevoegd. Probeer het opnieuw.",
+      "item_add_failed": "Dit kon niet worden toegevoegd. Probeer het opnieuw.",
+      "add_chosen": "Gekozen artikelen toevoegen",
+      "copy_the_code": "Kopieer de code",
+      "more": "Meer",
+      "play_pause": "Afspelen of pauzeren",
+      "mute_unmute": "Dempen of dempen opheffen",
+      "contact_thanks": "Bedankt voor je bericht. We nemen snel contact met je op.",
+      "testimonials": "Getuigenissen",
+      "prev_testimonials": "Vorige getuigenissen",
+      "next_testimonials": "Volgende getuigenissen",
+      "countdown_need_date": "Voeg een einddatum toe om de afteller te tonen.",
+      "open_image_link": "Afbeeldingslink openen",
+      "videos": "Video's",
+      "video": "Video",
+      "look": "Look",
+      "add_to_bag": "In winkelmand",
+      "drag": "Slepen",
+      "code_thanks": "Bedankt! Hier is je code:",
+      "articles": "Artikelen",
+      "garment": "Kledingstuk",
+      "countdown_units": "DAGEN|UUR|MIN|SEC",
+      "follow": "Volgen",
+      "comparison_table": "Vergelijkingstabel",
+      "product_benefits": "Productvoordelen",
+      "subscribe_failed": "Inschrijven mislukt. Probeer het opnieuw.",
+      "preview_no_save": "Voorbeeld voltooid. Er is geen e-mail opgeslagen.",
+      "subscribed_preview": "Ingeschreven (voorbeeld)",
+      "email_address": "E-mailadres",
+      "email_placeholder": "jij@voorbeeld.nl",
+      "join_waitlist": "Op de wachtlijst",
+      "owner_login": "Eigenaar van de website? Inloggen",
+      "low_stock_label": "Lage voorraad:",
+      "units_left": "Nog maar [count] op voorraad",
+      "personalization": "Personalisatie",
+      "upload_photo": "Upload een foto",
+      "note": "Notitie",
+      "option": "Optie",
+      "name_or_note": "Voer een naam of notitie in",
+      "choose": "Kiezen",
+      "image_types": "Kies een JPG-, PNG- of WebP-afbeelding.",
+      "no_reviews": "Nog geen reviews",
+      "in_the_last": "in de afgelopen",
+      "your_question": "Je vraag",
+      "what_to_know": "Wat wil je weten?",
+      "link_copied": "Link gekopieerd",
+      "copy_link_manually": "Selecteer en kopieer de link hierboven.",
+      "only_left": "Nog maar [count]",
+      "saved_wishlist": "Opgeslagen in verlanglijst",
+      "question_about": "Vraag over:",
+      "size_chart": "Maattabel",
+      "only_left_comma": "Nog maar [count],",
+      "backorder_comma": "In nabestelling,",
+      "viewing_now": "[count] mensen bekijken dit nu",
+      "from": "Van",
+      "to": "Tot",
+      "countdown_ended": "Afteller afgelopen",
+      "invalid_end_date": "Kies een geldige einddatum en -tijd.",
+      "countdown": "Afteller",
+      "sign_in_or_create": "Inloggen of account aanmaken",
+      "hurry_left": "Snel! Nog maar [count] op voorraad",
+      "include": "Toevoegen",
+      "product_details": "Productdetails",
+      "accept": "Accepteren",
+      "decline": "Weigeren",
+      "cookies": "Cookies",
+      "preferences": "Voorkeuren",
+      "necessary": "Noodzakelijk (altijd aan)",
+      "analytics": "Analyse",
+      "marketing": "Marketing",
+      "personalisation": "Personalisatie",
+      "save_choices": "Keuzes opslaan",
+      "recommendations": "Aanbevelingen",
+      "low_stock_soon": "Nog maar {qty} van {name} — bestel snel!",
+      "on_the_list": "Bedankt, je staat op de lijst.",
+      "already_on_list": "Je staat al op de lijst."
+    },
+    "meta": {
+      "tagged": "getagd \"{{ tags }}\""
+    }
   },
   "blogs": {
     "article": {
@@ -465,7 +602,7 @@
         "other": "{{ count }} Opmerkingen"
       },
       "sharing": {
-        "share": "Deel",
+        "share": "Delen",
         "twitter": "Twitteren",
         "facebook": "Facebook",
         "pinterest": "Pinterest"
@@ -491,7 +628,7 @@
     "sidebar": {
       "clear_all": "Alles wissen",
       "selected": "Gekozen",
-      "clear": "Duidelijk",
+      "clear": "Wissen",
       "apply": "Toepassen"
     },
     "pagination": {
@@ -580,24 +717,31 @@
         "send_contact": "Verzend uw bericht",
         "post_success": "Bedankt dat u contact met ons opneemt. ",
         "error_heading": "Pas het volgende aan:",
-        "message": "Bericht"
+        "message": "Bericht",
+        "label_name": "Naam",
+        "label_email": "E-mail",
+        "label_phone": "Telefoon",
+        "order_number": "Bestelnummer",
+        "subject": "Onderwerp",
+        "choose_subject": "Kies een onderwerp",
+        "website": "Website",
+        "check_following": "Controleer het volgende:"
       }
     }
   },
   "main_menu": {
     "horizontal": {
-      "close": "Dichtbij",
-      "title": "Menu",
-      "more": "Meer"
+      "close": "Sluiten",
+      "title": "Menu"
     },
     "vertical": {
       "title": "Categorieën",
-      "close": "Dichtbij",
+      "close": "Sluiten",
       "more": "Alle categorieën",
       "hide": "Categorieën verbergen"
     },
     "categories": {
-      "close": "Dichtbij",
+      "close": "Sluiten",
       "title": "Categorieën"
     },
     "currency": {
@@ -757,7 +901,7 @@
   "onboarding": {
     "collection_description": "Gebruik dit gedeelte om een ​​beknopte beschrijving te geven van de gegevens van uw collectie",
     "product_title_example": "Voorbeeld producttitel",
-    "collection_title": "Titel van de collectie",
+    "collection_title": "Collectietitel",
     "collection_count": "0 Product",
     "default_description": "Gebruik dit gedeelte om een ​​beknopte beschrijving van de details van uw product te geven. "
   },
@@ -771,7 +915,7 @@
     "product": {
       "label_set": "Stijl #{{ index }}",
       "review_app": "Klantrecensies",
-      "shop_now": "Winkel nu",
+      "shop_now": "Nu shoppen",
       "addSuccess": "Update winkelwagen succesvol",
       "addGiftCard": "Cadeaubon succesvol toegevoegd",
       "removeCartItem": "Item succesvol verwijderd",
@@ -866,7 +1010,7 @@
         "compare_colors": "Vergelijk kleuren",
         "ask_question": "Stel een vraag",
         "share": {
-          "share": "Deel",
+          "share": "Delen",
           "share_popup": "Deel:",
           "copy_link": "Kopieer link"
         },
@@ -929,7 +1073,13 @@
       "default": "Standaard",
       "regular_price": "Normale prijs",
       "sale_price": "Aanbiedingsprijs",
-      "unit_price": "Eenheidsprijs"
+      "unit_price": "Eenheidsprijs",
+      "low_stock_count": "Nog maar {{ count }} over",
+      "choose_product": "Kies een product",
+      "items_word": {
+        "one": "artikel",
+        "other": "artikelen"
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1091,14 @@
         "other": "Er zijn {{ count }} resultaten in totaal"
       },
       "sort_by_label": "Sorteer op:"
+    },
+    "info_badge": {
+      "eco_html": "Gemaakt van <strong>gerecyclede materialen</strong>, plasticvrij verpakt",
+      "made_to_order_html": "<strong>Op bestelling gemaakt</strong>, speciaal voor jou. Verzonden binnen 5 tot 7 dagen",
+      "warranty_html": "Gedekt door onze <strong>garantie van 2 jaar</strong>",
+      "secure_html": "<strong>Veilig afrekenen</strong> met versleutelde betaling",
+      "small_batch_html": "<strong>Kleine oplage.</strong> Op is op",
+      "support_html": "<strong>Echte mensen, echte hulp.</strong> We antwoorden binnen 24 uur"
     }
   },
   "sections": {
@@ -991,15 +1149,14 @@
     },
     "collection_list": {
       "view_all": "Bekijk alle collecties",
-      "sample_name": "Titel van de collectie",
+      "sample_name": "Collectietitel",
       "item": "Item",
       "items": "Artikelen",
       "collection_list_image": "Afbeelding collectielijst"
     },
     "collection_template": {
       "empty": "Geen producten gevonden",
-      "empty_collection": "Hier zijn nog geen producten",
-      "title": "Verzameling",
+      "title": "Collectie",
       "use_fewer_filters_html": " Gebruik minder filters of <a class=\"{{ class }}\" href=\"{{ link }}\">verwijder alles</a>"
     },
     "shopable_video": {
@@ -1007,6 +1164,12 @@
     },
     "video_with_text_overlay": {
       "alt": "Video met tekstoverlay"
+    },
+    "countdown": {
+      "days": "Dagen",
+      "hrs": "Uur",
+      "min": "Min",
+      "sec": "Sec"
     }
   },
   "section": {
@@ -1027,7 +1190,15 @@
   "popup": {
     "do_not": "Nee, bedankt! ",
     "copy": "Kopieer couponcode",
-    "copied": "Gekopieerd"
+    "copied": "Gekopieerd",
+    "reveal": "Onthullen",
+    "spinning": "Draait",
+    "no_win": "Volgende keer beter",
+    "see_offer": "Bekijk de aanbieding",
+    "back_to_top": "Terug naar boven",
+    "top": "Boven",
+    "someone": "Iemand",
+    "latest_orders": "Laatste bestellingen"
   },
   "newsletter_popup": {
     "do_not_show_again": "Nee, bedankt! "

@@ -1,0 +1,382 @@
+{%- comment -%}
+  Materia Themes. Collection hover list: collection names in a column; the one under the pointer (or in focus) shows its picture beside the list with a soft cross-fade. On mobile the collections become a row of pictures to swipe. Script: materia-sections.js (<ms-hover-list>).
+{%- endcomment -%}
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-sections.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign ratio = s.image_ratio | replace: 'x', ' / '
+  assign t_collection = 'onboarding.collection_title' | t
+  assign first_href = ''
+-%}
+<div class="section ms ms-hl{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};">
+  <div class="{{ s.section_width }}">
+    <ms-hover-list class="ms-hover" data-side="{{ s.list_side }}" style="--hl-pane: {{ s.image_width }}%; --hl-ratio: {{ ratio }}; --hl-fs-d: {{ s.name_size }}px; --hl-fs-m: {{ s.name_size_mobile }}px;">
+      {%- capture slides -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign bs = block.settings
+            assign col = bs.collection
+            assign href = col.url | default: routes.collections_url
+            assign pic = bs.image | default: col.featured_image
+            if pic == blank and col.products.size > 0
+              assign pic = col.products.first.featured_image
+            endif
+          -%}
+          <a class="ms-hover__slide{% if forloop.first %} is-on{% endif %}" data-hover-slide href="{{ href }}" tabindex="-1"{% unless forloop.first %} aria-hidden="true"{% endunless %}>
+            {%- if pic != blank -%}
+              {{ pic | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '500, 800, 1100, 1400', sizes: '50vw', alt: '' }}
+            {%- else -%}
+              {%- render 'placeholder-image', type: 'collection', index: forloop.index -%}
+            {%- endif -%}
+          </a>
+        {%- endfor -%}
+      {%- endcapture -%}
+      <div class="ms-hover__col">
+        {%- render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: 'left', size_d: s.heading_size, size_m: s.heading_size_mobile -%}
+        <ul class="ms-hover__list">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign bs = block.settings
+              assign col = bs.collection
+              assign href = col.url | default: routes.collections_url
+              assign title = bs.title | default: col.title | default: t_collection
+              assign pic = bs.image | default: col.featured_image
+              if pic == blank and col.products.size > 0
+                assign pic = col.products.first.featured_image
+              endif
+              if forloop.first
+                assign first_href = href
+              endif
+            -%}
+            <li class="ms-hover__item{% if forloop.first %} is-on{% endif %}" data-hover-item {{ block.shopify_attributes }}>
+              <a class="ms-hover__link" href="{{ href }}">
+                <span>{{ title | escape }}</span>
+                {%- if s.show_count and col != blank -%}<span class="ms-hover__count">{{ col.products_count }}</span>{%- endif -%}
+                {%- if s.show_arrow -%}{%- render 'ms-icon', name: 'arrow', attrs: 'class="ms-hover__arrow"' -%}{%- endif -%}
+              </a>
+              <a class="ms-media ms-hover__pic" href="{{ href }}" tabindex="-1" aria-hidden="true">
+                {%- if pic != blank -%}
+                  {{ pic | image_url: width: 800 | image_tag: loading: 'lazy', widths: '400, 600, 800', sizes: '72vw', alt: '' }}
+                {%- else -%}
+                  {%- render 'placeholder-image', type: 'collection', index: forloop.index -%}
+                {%- endif -%}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if s.button_label != blank and section.blocks.size > 0 -%}
+          <a class="ms-btn ms-hover__cta" data-theme-button="{{ s.button_style }}" data-sl-button data-hover-cta href="{{ first_href }}">{{ s.button_label | escape }}</a>
+        {%- endif -%}
+      </div>
+      <div class="ms-hover__pane">{{ slides }}</div>
+    </ms-hover-list>
+  </div>
+</div>
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.collection-hover-list.name",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Collections"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Explore the range"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop the collection",
+      "info": "Desktop: goes to the collection whose picture is showing."
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "secondary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "list_side",
+      "label": "List side",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Picture width",
+      "min": 35,
+      "max": 60,
+      "step": 5,
+      "default": 50,
+      "unit": "%"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Picture shape",
+      "default": "4x5",
+      "options": [
+        {
+          "value": "1x1",
+          "label": "Square"
+        },
+        {
+          "value": "4x5",
+          "label": "Portrait"
+        },
+        {
+          "value": "3x4",
+          "label": "Tall portrait"
+        },
+        {
+          "value": "4x3",
+          "label": "Landscape"
+        },
+        {
+          "value": "16x9",
+          "label": "Wide"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "name_size",
+      "label": "Name size on desktop",
+      "min": 20,
+      "max": 56,
+      "step": 1,
+      "default": 34,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "name_size_mobile",
+      "label": "Name size on mobile",
+      "min": 16,
+      "max": 32,
+      "step": 1,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_count",
+      "label": "Show how many products",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow",
+      "label": "Show the arrow",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colours and width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 26,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Name",
+          "info": "Empty: the collection's name."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture",
+          "info": "Empty: the collection's picture."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.collection-hover-list.presets.p1",
+      "category": "05 · Collections",
+      "blocks": [
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

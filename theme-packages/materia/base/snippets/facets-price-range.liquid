@@ -1,0 +1,54 @@
+{%- doc -%}
+  Materia Themes. The two-handle price slider drawn above the From / To
+  fields of a price filter (snippets/facets-panel). It only moves the fields:
+  the form sends their amounts, so the filter works the same without it.
+  collection.js keeps slider, fields and the amounts shown in step and
+  applies the price when a handle is let go.
+
+  @param {number} range_max - the highest amount, in the currency's main unit (whole)
+  @param {number} [max_cents] - the same amount as the platform gives it, for the money format
+  @param {number} [low] - the From amount that is on, if any
+  @param {number} [high] - the To amount that is on, if any
+  @param {boolean} [off] - the section's Show the price slider setting; false draws nothing
+  @param {string} [min_label] - name of the From handle
+  @param {string} [max_label] - name of the To handle
+
+  @example
+  {% render 'facets-price-range', range_max: range_max, max_cents: filter.range_max, low: min_shown, high: max_shown, min_label: 'From', max_label: 'To' %}
+{%- enddoc -%}
+{%- liquid
+  assign pr_max = range_max | default: 0 | plus: 0
+  assign pr_low = low | default: 0 | plus: 0 | at_least: 0 | at_most: pr_max
+  assign pr_high = high | default: pr_max | plus: 0 | at_least: pr_low | at_most: pr_max
+  assign pr_low_pct = 0
+  assign pr_high_pct = 100
+  if pr_max > 0
+    assign pr_low_pct = pr_low | times: 100.0 | divided_by: pr_max | round: 2
+    assign pr_high_pct = pr_high | times: 100.0 | divided_by: pr_max | round: 2
+  endif
+  assign pr_cents = max_cents | default: 0
+  if pr_cents == 0
+    assign pr_cents = pr_max | times: 100
+  endif
+  assign pr_low_cents = pr_low | times: 100
+  assign pr_high_cents = pr_high | times: 100
+-%}
+{%- if pr_max > 0 and off != false -%}
+  <div
+    class="facets-range"
+    data-facets-range
+    data-max="{{ pr_max }}"
+    data-currency="{{ cart.currency.iso_code }}"
+    data-locale="{{ request.locale.iso_code }}"
+    style="--lo: {{ pr_low_pct }}%; --hi: {{ pr_high_pct }}%;"
+  >
+    <div class="facets-range__rail" aria-hidden="true"><span class="facets-range__fill"></span></div>
+    <input class="facets-range__input" type="range" min="0" max="{{ pr_max }}" step="1" value="{{ pr_low | round }}" aria-label="{% assign _mt_t1 = 'general.ui.from' | t %}{{ min_label | default: _mt_t1 | escape }}" data-facets-range-low data-facets-key="range-low">
+    <input class="facets-range__input" type="range" min="0" max="{{ pr_max }}" step="1" value="{{ pr_high | round }}" aria-label="{% assign _mt_t2 = 'general.ui.to' | t %}{{ max_label | default: _mt_t2 | escape }}" data-facets-range-high data-facets-key="range-high">
+  </div>
+  <p class="facets-range__readout" aria-hidden="true">
+    <span data-facets-range-from>{{ pr_low_cents | money_without_trailing_zeros }}</span>
+    <span class="facets-range__dash">–</span>
+    <span data-facets-range-to>{{ pr_high_cents | money_without_trailing_zeros }}</span>
+  </p>
+{%- endif -%}

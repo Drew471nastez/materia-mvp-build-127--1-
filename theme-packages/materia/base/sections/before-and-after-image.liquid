@@ -1,217 +1,623 @@
-{%- if request.design_mode -%}<script src="{{ 'media-live-before-after.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'theme-type' %}
-{%- liquid
-  assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default'
--%}
-{%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
-{%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
-{%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
-  #shopify-section-{{ section.id }}.scroll-trigger {
-    --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
-    --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
-  }
-</style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
-{%- endif -%}
 {%- comment -%}
-  Materia Themes. Before/After Images: one pair of still images per
-  Comparison block, side by side on desktop and stacked on mobile, each with
-  its label over a soft bottom shade. Every value below is a CSS variable on
-  the section root, so the live controller (media-live-before-after.js)
-  changes it in place; the reset rules switch with the style's media.
+  Materia Themes. Before/after comparison: each Comparison block is a pair of pictures with a
+  handle that shoppers drag (mouse, finger), tap or move with the arrow keys. One wide comparison
+  per row or a grid; on phones a stack or a swipe carousel. Styles: assets/before-after-compare.css,
+  behaviour: assets/before-after-compare.js (custom element <ba-compare>).
 {%- endcomment -%}
-<style data-rs-bulletproof data-bam-reset-style{% unless section.settings.reset_spacing %} media="not all"{% endunless %}>
-  #shopify-section-{{ section.id }} > .section,
-  #shopify-section-{{ section.id }} > section,
-  #shopify-section-{{ section.id }} > div,
-  #shopify-section-{{ section.id }} > div > .section { margin-top: 0 !important; margin-bottom: 0 !important; }
-  #shopify-section-{{ section.id }} + .shopify-section,
-  #shopify-section-{{ section.id }} + section { margin-top: 0 !important; }
-</style>
+{%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- liquid
   assign st = section.settings
-  assign sid = section.id
-  capture placeholder
-    render 'placeholder-image', type: 'collection-4', scheme: color_scheme, ratio: '5/4', format: 'url'
-  endcapture
-  assign placeholder = placeholder | strip
-  capture placeholder_after
-    render 'placeholder-image', type: 'collection-5', scheme: color_scheme, ratio: '5/4', format: 'url'
-  endcapture
-  assign placeholder_after = placeholder_after | strip
-  assign ratio_w = st.before_image_width | default: 570
-  assign ratio_h = st.before_image_height | default: 460
-  if ratio_w <= 0
-    assign ratio_w = 570
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+
+  assign ratio = ''
+  case st.image_ratio
+    when 'square'
+      assign ratio = '1 / 1'
+    when 'portrait'
+      assign ratio = '4 / 5'
+    when 'landscape'
+      assign ratio = '3 / 2'
+    when 'custom'
+      assign cw = st.before_image_width | default: 570
+      assign ch = st.before_image_height | default: 460
+      if cw <= 0
+        assign cw = 570
+      endif
+      if ch <= 0
+        assign ch = 460
+      endif
+      assign ratio = cw | append: ' / ' | append: ch
+  endcase
+
+  assign cols = 1
+  if st.layout == 'grid'
+    assign cols = st.columns_desktop | default: 2
   endif
-  if ratio_h <= 0
-    assign ratio_h = 460
+  if section.blocks.size > 0 and section.blocks.size < cols
+    assign cols = section.blocks.size
   endif
-  assign label_size = st.text_size | default: 57
-  assign label_size_m = label_size | divided_by: 1.5
+
+  case st.image_shadow
+    when 'low'
+      assign shadow = '0 4px 14px -6px rgb(0 0 0 / .18)'
+    when 'medium'
+      assign shadow = '0 12px 30px -12px rgb(0 0 0 / .28)'
+    when 'high'
+      assign shadow = '0 24px 50px -18px rgb(0 0 0 / .38)'
+    else
+      assign shadow = 'none'
+  endcase
+
+  assign label_size = st.text_size | default: 13
+  assign label_size_m = label_size | times: 0.85 | round
+  if label_size_m < 11
+    assign label_size_m = 11
+  endif
+
+  assign carousel = false
+  if st.mobile_layout == 'carousel' and section.blocks.size != 1
+    assign carousel = true
+  endif
+  assign drag_mode = 'hover'
+  unless st.hover_follow
+    assign drag_mode = 'drag'
+  endunless
+
+  assign custom = st.enable_custom_style
+  assign has_header = false
+  if st.heading != blank or st.subheading != blank or st.button_label != blank
+    assign has_header = true
+  endif
+
+  capture ph_before
+    render 'placeholder-image', type: 'collection-4', scheme: color_scheme, ratio: '4/5', format: 'url'
+  endcapture
+  assign ph_before = ph_before | strip
+  capture ph_after
+    render 'placeholder-image', type: 'collection-5', scheme: color_scheme, ratio: '4/5', format: 'url'
+  endcapture
+  assign ph_after = ph_after | strip
 -%}
-<style>
-  {%- if st.enable_custom_fonts and st.body_font.family %}{{ st.body_font | font_face: font_display: 'swap' }}{% endif %}
-  #shopify-section-{{ sid }} {
-    isolation: isolate;
-    position: relative;
-    --bam-mt-m: {{ st.section_margin_top_mobile | default: 0 }}px;
-    --bam-mb-m: {{ st.section_margin_bottom_mobile | default: 0 }}px;
-    --bam-mt-d: {{ st.section_margin_top_desktop | default: 0 }}px;
-    --bam-mb-d: {{ st.section_margin_bottom_desktop | default: 0 }}px;
-  }
-  #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--bam-mt-m) !important; margin-bottom: var(--bam-mb-m) !important; }
-  @media (min-width: 992px) {
-    #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--bam-mt-d) !important; margin-bottom: var(--bam-mb-d) !important; }
-  }
-  #shopify-section-{{ sid }} .bai {
-    --bai-bg: {% if st.enable_custom_style %}{% render 'scheme-color', color: st.background_color, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
-    --bai-before-color: {% if st.enable_custom_style %}{% render 'scheme-color', color: st.before_text_color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %};
-    --bai-after-color: {% if st.enable_custom_style %}{% render 'scheme-color', color: st.after_text_color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %};
-    --bai-font: {% if st.enable_custom_fonts and st.body_font.family %}{{ st.body_font.family }}, {{ st.body_font.fallback_families | default: 'sans-serif' }}{% else %}var(--body-font){% endif %};
-    --bai-max: {{ st.content_max_width | default: 900 }}px;
-    --bai-gap-d: {{ st.desktop_horizontal_gap | default: 0 }}px;
-    --bai-gap-m: {{ st.mobile_vertical_gap | default: 0 }}px;
-    --bai-pair: {{ st.pair_gap | default: 0 }}px;
-    --bai-ratio: {{ ratio_w }} / {{ ratio_h }};
-    --bai-radius: {{ st.border_radius | default: 0 }}px;
-    --bai-overlay: {{ st.overlay_strength | default: 0 }};
-    --bai-label-size: {{ label_size }}px;
-    --bai-label-size-m: {{ label_size_m }}px;
-    --bai-label-pos-d: {{ st.desktop_text_vertical_position | default: 0 }}px;
-    --bai-label-pos-m: {{ st.mobile_text_vertical_position | default: 0 }}px;
-    --bai-pad-d: {{ st.desktop_padding | default: 0 }}px;
-    --bai-pad-m: {{ st.mobile_padding | default: 0 }}px;
-  }
-  #shopify-section-{{ sid }} .bai {
-    box-sizing: border-box;
-    width: 100%;
-    margin-inline: auto;
-    background: var(--bai-bg) !important;
-    padding: var(--bai-pad-m) 20px;
-  }
-  #shopify-section-{{ sid }} .bai *, #shopify-section-{{ sid }} .bai *::before, #shopify-section-{{ sid }} .bai *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .bai[data-width="container"] { max-width: calc(var(--page-width, 1300px) + 3rem); }
-  #shopify-section-{{ sid }} .bai[data-width="fluid_container"] { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
-  #shopify-section-{{ sid }} .bai__inner { width: 100%; max-width: 100%; margin-inline: auto; }
-  #shopify-section-{{ sid }} .bai__pair { display: flex; flex-direction: column; align-items: center; gap: var(--bai-gap-m); width: 100%; margin: 0; }
-  #shopify-section-{{ sid }} .bai__pair + .bai__pair { margin-top: var(--bai-pair); }
-  #shopify-section-{{ sid }} .bai__card {
-    position: relative;
-    margin: 0;
-    width: 100%;
-    max-width: 400px;
-    aspect-ratio: 5 / 4;
-    min-height: 200px;
-    overflow: hidden;
-    border-radius: var(--bai-radius);
-    background-color: color-mix(in srgb, var(--color-heading) 16%, var(--color-background));
-    transition: opacity .3s ease, transform .3s ease, box-shadow .3s ease;
-  }
-  #shopify-section-{{ sid }} .bai__card--after { background-color: color-mix(in srgb, var(--color-heading) 30%, var(--color-background)); }
-  #shopify-section-{{ sid }} .bai__img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform .3s ease;
-  }
-  #shopify-section-{{ sid }} .bai__card[data-bw="true"] .bai__img { filter: grayscale(100%); }
-  #shopify-section-{{ sid }} .bai__card::before {
-    content: '';
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 30%;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(to top, rgb(0 0 0 / var(--bai-overlay)), transparent);
-  }
-  #shopify-section-{{ sid }} .bai__label {
-    position: absolute;
-    z-index: 2;
-    left: 50%;
-    bottom: var(--bai-label-pos-m);
-    transform: translateX(-50%);
-    margin: 0;
-    max-width: calc(100% - 16px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-family: var(--bai-font);
-    font-size: var(--bai-label-size-m);
-    line-height: 1.2;
-    pointer-events: none;
-  }
-  #shopify-section-{{ sid }} .bai__card--before .bai__label { color: var(--bai-before-color); }
-  #shopify-section-{{ sid }} .bai__card--after .bai__label { color: var(--bai-after-color); }
-  #shopify-section-{{ sid }} .bai[data-labels="false"] .bai__label { display: none; }
-  #shopify-section-{{ sid }} .bai[data-shadow="low"] .bai__card { box-shadow: 0 2px 4px rgba(0, 0, 0, .1); }
-  #shopify-section-{{ sid }} .bai[data-shadow="medium"] .bai__card { box-shadow: 0 4px 8px rgba(0, 0, 0, .2); }
-  #shopify-section-{{ sid }} .bai[data-shadow="high"] .bai__card { box-shadow: 0 6px 12px rgba(0, 0, 0, .3); }
-  #shopify-section-{{ sid }} .bai[data-hover="fade_in"] .bai__card:hover { opacity: .8; }
-  #shopify-section-{{ sid }} .bai[data-hover="scale_in"] .bai__card:hover { transform: scale(1.05); }
-  #shopify-section-{{ sid }} .bai[data-hover="zoom_in"] .bai__card:hover .bai__img { transform: scale(1.1); }
-  #shopify-section-{{ sid }} .bai[data-hover="shadow"] .bai__card:hover { box-shadow: 0 8px 16px rgba(0, 0, 0, .3); }
-  @media (min-width: 992px) {
-    #shopify-section-{{ sid }} .bai { padding: var(--bai-pad-d) 70px; }
-    #shopify-section-{{ sid }} .bai__inner { max-width: var(--bai-max); }
-    #shopify-section-{{ sid }} .bai__pair { flex-direction: row; align-items: stretch; justify-content: center; gap: var(--bai-gap-d); }
-    #shopify-section-{{ sid }} .bai__card { flex: 1 1 0; min-width: 0; max-width: none; min-height: 180px; aspect-ratio: var(--bai-ratio); }
-    #shopify-section-{{ sid }} .bai__label { bottom: var(--bai-label-pos-d); font-size: var(--bai-label-size); }
-  }
-  @media (min-width: 1200px) {
-    #shopify-section-{{ sid }} .bai[data-width="stretch_width"] { padding-inline: 3rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ sid }} .bai__card, #shopify-section-{{ sid }} .bai__img { transition: none; }
-  }
-</style>
-<div class="bai color-{{ color_scheme }} gradient" data-bam-root="image" data-bam-section="{{ sid }}" {% if request.design_mode %}data-bam-settings="{{ st | json | escape }}"{% endif %} {% if request.design_mode %}data-bam-defaults='{"color_scheme":"default","section_width":"full_width","reset_spacing":true,"show_text":true,"content_max_width":900,"desktop_horizontal_gap":20,"pair_gap":40,"before_image_width":570,"before_image_height":460,"border_radius":6,"image_shadow":"none","overlay_strength":0.4,"hover_animation":"fade_in","enable_custom_style":false,"enable_custom_fonts":false,"body_font":"assistant_n4","text_size":57,"desktop_text_vertical_position":30,"reveal":true,"desktop_padding":70,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"mobile_vertical_gap":15,"mobile_text_vertical_position":20,"mobile_padding":30,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0}'{% endif %} {% if request.design_mode %}data-bam-block-defaults='{"comparison":{"before_text":"Before","bw_before_image":false,"after_text":"After"}}'{% endif %} data-bam-placeholder="{{ placeholder | escape }}" data-width="{{ st.section_width }}" data-shadow="{{ st.image_shadow | default: 'none' }}" data-hover="{{ st.hover_animation | default: 'none' }}" data-labels="{% if st.show_text == false %}false{% else %}true{% endif %}">
-  <div class="bai__inner">
-    {%- assign pairs = section.blocks | where: 'type', 'comparison' -%}
-    {%- for block in pairs -%}
-      {%- assign bb = block.settings -%}
-      {%- assign before_label = bb.before_text | default: 'Before' -%}
-      {%- assign after_label = bb.after_text | default: 'After' -%}
-      <div class="bai__pair" data-bam-block="{{ block.id }}" data-bam-type="comparison" {% if request.design_mode %}data-bam-settings="{{ bb | json | escape }}"{% endif %} {{ block.shopify_attributes }}>
-        <figure class="bai__card bai__card--before" data-bw="{% if bb.bw_before_image %}true{% else %}false{% endif %}">
-          {%- if bb.before_image != blank -%}
-            <img class="bai__img" data-bam-image="before_image" src="{{ bb.before_image | image_url: width: 1400 }}" srcset="{{ bb.before_image | image_url: width: 700 }} 700w, {{ bb.before_image | image_url: width: 1400 }} 1400w" sizes="(min-width: 992px) 50vw, 100vw" alt="{{ bb.before_image.alt | default: before_label | escape }}" width="{{ bb.before_image.width | default: 1000 }}" height="{{ bb.before_image.height | default: 800 }}" loading="lazy" decoding="async">
+{{ 'before-after-compare.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'before-after-compare.js' | asset_url }}" defer="defer"></script>
+{%- if st.enable_custom_fonts -%}
+  <style>{{ st.body_font | font_face: font_display: 'swap' }}</style>
+{%- endif -%}
+{%- capture spacing_vars -%}
+  {%- if st.reset_spacing -%}0px 0px 0px 0px{%- else -%}{{ st.section_margin_top_mobile | default: 0 }}px {{ st.section_margin_bottom_mobile | default: 0 }}px {{ st.section_margin_top_desktop | default: 0 }}px {{ st.section_margin_bottom_desktop | default: 0 }}px{%- endif -%}
+{%- endcapture -%}
+{%- assign sv = spacing_vars | split: ' ' -%}
+<div
+  class="bac color-{{ color_scheme }} gradient{% if st.section_width != blank %} bac--{{ st.section_width }}{% endif %}"
+  data-cols="{{ cols }}"
+  data-mobile="{% if carousel %}carousel{% else %}stack{% endif %}"
+  data-handle="{{ st.handle_style | default: 'knob' }}"
+  data-labels="{{ st.label_position | default: 'bottom' }}"
+  data-hover="{{ st.hover_animation | default: 'none' }}"
+  data-align="{{ st.header_alignment | default: 'center' }}"
+  style="
+    --bac-max: {{ st.content_max_width | default: 1200 }}px;
+    --bac-head-gap: {{ st.pair_gap | default: 32 }}px;
+    --bac-gap: {{ st.desktop_horizontal_gap | default: 24 }}px;
+    --bac-gap-m: {{ st.mobile_vertical_gap | default: 16 }}px;
+    --bac-pad: {{ st.desktop_padding | default: 65 }}px;
+    --bac-pad-m: {{ st.mobile_padding | default: 40 }}px;
+    --bac-mt-m: {{ sv[0] }}; --bac-mb-m: {{ sv[1] }}; --bac-mt: {{ sv[2] }}; --bac-mb: {{ sv[3] }};
+    --bac-radius: {% if st.use_theme_radius %}var(--card-radius, {{ st.border_radius | default: 6 }}px){% else %}{{ st.border_radius | default: 0 }}px{% endif %};
+    --bac-shadow: {{ shadow }};
+    --bac-label-size: {{ label_size }}px; --bac-label-size-m: {{ label_size_m }}px;
+    --bac-label-edge: {{ st.desktop_text_vertical_position | default: 16 }}px; --bac-label-edge-m: {{ st.mobile_text_vertical_position | default: 12 }}px;
+    --bac-label-shade: {{ st.overlay_strength | default: 0.4 }};
+    {%- if ratio != '' -%}--bac-ratio: {{ ratio }};{%- endif -%}
+    {%- if custom -%}
+      {%- if st.background_color != blank -%}--color-background: {{ st.background_color }}; background: {{ st.background_color }};{%- endif -%}
+      {%- if st.before_text_color != blank -%}--bac-before-text: {{ st.before_text_color }};{%- endif -%}
+      {%- if st.after_text_color != blank -%}--bac-after-text: {{ st.after_text_color }};{%- endif -%}
+      {%- if st.label_bg != blank -%}--bac-label-bg: {{ st.label_bg }};{%- endif -%}
+      {%- if st.handle_color != blank -%}--bac-handle: {{ st.handle_color }};{%- endif -%}
+      {%- if st.handle_icon_color != blank -%}--bac-handle-icon: {{ st.handle_icon_color }};{%- endif -%}
+    {%- endif -%}
+    {%- if st.enable_custom_fonts -%}--bac-font: {{ st.body_font.family }}, {{ st.body_font.fallback_families }}; --bac-font-weight: {{ st.body_font.weight }};{%- endif -%}
+  "
+>
+  <div class="bac__inner">
+    {%- if has_header -%}
+      <div class="bac__head">
+        {%- if st.heading != blank -%}<h2 class="bac__heading h2">{{ st.heading }}</h2>{%- endif -%}
+        {%- if st.subheading != blank -%}<div class="bac__text rte">{{ st.subheading }}</div>{%- endif -%}
+        {%- if st.button_label != blank -%}
+          {%- if st.button_style == 'link' -%}
+            <a class="bac__link link"{% if st.button_link != blank %} href="{{ st.button_link }}"{% else %} role="link" aria-disabled="true"{% endif %}>{{ st.button_label | escape }}</a>
           {%- else -%}
-            <img class="bai__img" data-bam-image="before_image" src="{{ placeholder }}" alt="" width="1000" height="800" loading="lazy" decoding="async">
+            <a class="bac__btn btn {% if st.button_style == 'secondary' %}btn-outline{% else %}btn-primary{% endif %}" data-theme-button="{{ st.button_style | default: 'primary' }}"{% if st.button_link != blank %} href="{{ st.button_link }}"{% else %} role="link" aria-disabled="true"{% endif %}>{{ st.button_label | escape }}</a>
           {%- endif -%}
-          <figcaption class="bai__label" data-bam-text="before_text">{{ before_label | escape }}</figcaption>
-        </figure>
-        <figure class="bai__card bai__card--after">
-          {%- if bb.after_image != blank -%}
-            <img class="bai__img" data-bam-image="after_image" src="{{ bb.after_image | image_url: width: 1400 }}" srcset="{{ bb.after_image | image_url: width: 700 }} 700w, {{ bb.after_image | image_url: width: 1400 }} 1400w" sizes="(min-width: 992px) 50vw, 100vw" alt="{{ bb.after_image.alt | default: after_label | escape }}" width="{{ bb.after_image.width | default: 1000 }}" height="{{ bb.after_image.height | default: 800 }}" loading="lazy" decoding="async">
-          {%- else -%}
-            <img class="bai__img" data-bam-image="after_image" src="{{ placeholder_after }}" alt="" width="1000" height="800" loading="lazy" decoding="async">
-          {%- endif -%}
-          <figcaption class="bai__label" data-bam-text="after_text">{{ after_label | escape }}</figcaption>
-        </figure>
+        {%- endif -%}
       </div>
-    {%- else -%}
-      <div class="bai__pair">
-        <figure class="bai__card bai__card--before" data-bw="true"><img class="bai__img" src="{{ placeholder }}" alt="" width="1000" height="800" loading="lazy" decoding="async"><figcaption class="bai__label">{{ 'accessibility.before' | t }}</figcaption></figure>
-        <figure class="bai__card bai__card--after"><img class="bai__img" src="{{ placeholder_after }}" alt="" width="1000" height="800" loading="lazy" decoding="async"><figcaption class="bai__label">{{ 'accessibility.after' | t }}</figcaption></figure>
+    {%- endif -%}
+
+    <div class="bac__scope" data-nav-scope>
+      <div class="bac__grid" data-bac-track>
+        {%- liquid
+          assign sample = false
+          if section.blocks.size == 0
+            assign sample = true
+          endif
+        -%}
+        {%- if sample -%}
+          {%- for i in (1..2) -%}
+            <figure class="bac__item">
+              <ba-compare class="bac__frame" data-orient="{{ st.orientation | default: 'horizontal' }}" data-start="50" data-mode="{{ drag_mode }}" data-jump="{{ st.click_to_jump }}" style="--pos: 50%;{% if ratio == '' %} --bac-ratio: 4 / 5;{% endif %}">
+                <div class="bac__layer bac__layer--after"><img src="{{ ph_after | escape }}" alt="" width="800" height="1000" loading="lazy"></div>
+                <div class="bac__layer bac__layer--before bac__bw"><img src="{{ ph_before | escape }}" alt="" width="800" height="1000" loading="lazy"></div>
+                {%- if st.show_text -%}
+                  <span class="bac__label bac__label--before">{{ 'general.compare.before' | t }}</span>
+                  <span class="bac__label bac__label--after">{{ 'general.compare.after' | t }}</span>
+                {%- endif -%}
+                {% render 'before-after-handle', label: 'Before / after' %}
+              </ba-compare>
+            </figure>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign bs = block.settings
+              assign orient = bs.orientation | default: 'section'
+              if orient == 'section'
+                assign orient = st.orientation | default: 'horizontal'
+              endif
+              assign before_img = bs.before_image
+              assign after_img = bs.after_image
+              assign item_ratio = ratio
+              if item_ratio == ''
+                if after_img != blank
+                  assign item_ratio = after_img.aspect_ratio | append: ''
+                elsif before_img != blank
+                  assign item_ratio = before_img.aspect_ratio | append: ''
+                else
+                  assign item_ratio = '4 / 5'
+                endif
+              endif
+              assign _mt_t1 = 'general.compare.before' | t
+              assign before_label = bs.before_text | default: _mt_t1
+              assign _mt_t2 = 'general.compare.after' | t
+              assign after_label = bs.after_text | default: _mt_t2
+            -%}
+            <figure class="bac__item" {{ block.shopify_attributes }}>
+              <ba-compare
+                class="bac__frame"
+                data-orient="{{ orient }}"
+                data-start="{{ bs.start_position | default: 50 }}"
+                data-mode="{{ drag_mode }}"
+                data-jump="{{ st.click_to_jump }}"
+                style="--pos: {{ bs.start_position | default: 50 }}%; --bac-ratio: {{ item_ratio }};"
+              >
+                <div class="bac__layer bac__layer--after">
+                  {%- if after_img != blank -%}
+                    <picture>
+                      {%- if bs.after_image_mobile != blank -%}<source media="(max-width: 749px)" srcset="{{ bs.after_image_mobile | image_url: width: 750 }} 750w, {{ bs.after_image_mobile | image_url: width: 1100 }} 1100w" sizes="90vw">{%- endif -%}
+                      {{ after_img | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '400, 600, 800, 1100, 1400, 1800', sizes: '(min-width: 750px) 50vw, 90vw', alt: after_label }}
+                    </picture>
+                  {%- else -%}
+                    <img src="{{ ph_after | escape }}" alt="" width="800" height="1000" loading="lazy">
+                  {%- endif -%}
+                </div>
+                <div class="bac__layer bac__layer--before{% if bs.bw_before_image %} bac__bw{% endif %}">
+                  {%- if before_img != blank -%}
+                    <picture>
+                      {%- if bs.before_image_mobile != blank -%}<source media="(max-width: 749px)" srcset="{{ bs.before_image_mobile | image_url: width: 750 }} 750w, {{ bs.before_image_mobile | image_url: width: 1100 }} 1100w" sizes="90vw">{%- endif -%}
+                      {{ before_img | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '400, 600, 800, 1100, 1400, 1800', sizes: '(min-width: 750px) 50vw, 90vw', alt: before_label }}
+                    </picture>
+                  {%- else -%}
+                    <img src="{{ ph_before | escape }}" alt="" width="800" height="1000" loading="lazy">
+                  {%- endif -%}
+                </div>
+                {%- if st.show_text -%}
+                  {%- if bs.before_text != blank -%}<span class="bac__label bac__label--before">{{ bs.before_text | escape }}</span>{%- endif -%}
+                  {%- if bs.after_text != blank -%}<span class="bac__label bac__label--after">{{ bs.after_text | escape }}</span>{%- endif -%}
+                {%- endif -%}
+                {%- capture handle_label -%}{{ before_label }} / {{ after_label }}{%- endcapture -%}
+                {% render 'before-after-handle', label: handle_label %}
+              </ba-compare>
+              {%- if bs.caption != blank -%}<figcaption class="bac__caption">{{ bs.caption | escape }}</figcaption>{%- endif -%}
+            </figure>
+          {%- endfor -%}
+        {%- endif -%}
       </div>
-    {%- endfor -%}
+      {%- if carousel and st.dots_style != 'none' -%}
+        {% render 'nav-dots', style: st.dots_style, track: '[data-bac-track]', class: 'bac__dots' %}
+      {%- endif -%}
+    </div>
+    {%- if sample and request.design_mode -%}
+      <p class="bac__note">Sample pictures. Add Comparison blocks with a before and an after picture.</p>
+    {%- endif -%}
   </div>
-</div>{% schema %}
+</div>
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+
+{% schema %}
 {
+  "name": "t:mt_sections.before-and-after-image.name",
   "class": "s-tt",
-"name": "Before/After Images",
   "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add one Comparison block per pair; use matching pictures."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "See the difference"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Text",
+      "default": "<p>Drag the handle to compare before and after.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "primary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        },
+        {
+          "value": "link",
+          "label": "Text link"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_text",
+      "label": "Show before / after labels",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "label_position",
+      "label": "Label position",
+      "default": "bottom",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "default": "grid",
+      "options": [
+        {
+          "value": "single",
+          "label": "One wide comparison per row"
+        },
+        {
+          "value": "grid",
+          "label": "Grid"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Comparisons per row (desktop)",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2,
+      "visible_if": "{{ section.settings.layout == 'grid' }}"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "On phones",
+      "default": "carousel",
+      "options": [
+        {
+          "value": "stack",
+          "label": "Stack"
+        },
+        {
+          "value": "carousel",
+          "label": "Swipe carousel"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "dots_style",
+      "label": "Carousel dots",
+      "default": "dots",
+      "options": [
+        {
+          "value": "dots",
+          "label": "Dots"
+        },
+        {
+          "value": "bars",
+          "label": "Bars"
+        },
+        {
+          "value": "line",
+          "label": "Line"
+        },
+        {
+          "value": "numbers",
+          "label": "Numbers"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "visible_if": "{{ section.settings.mobile_layout == 'carousel' }}"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Max width (desktop)",
+      "min": 400,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "pair_gap",
+      "label": "Space between heading and comparisons",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "desktop_horizontal_gap",
+      "label": "Gap between comparisons (desktop)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_vertical_gap",
+      "label": "Gap between comparisons (mobile)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Slider"
+    },
+    {
+      "type": "select",
+      "id": "orientation",
+      "label": "Direction",
+      "default": "horizontal",
+      "options": [
+        {
+          "value": "horizontal",
+          "label": "Left and right"
+        },
+        {
+          "value": "vertical",
+          "label": "Top and bottom"
+        }
+      ],
+      "info": "A Comparison block can choose its own direction."
+    },
+    {
+      "type": "select",
+      "id": "handle_style",
+      "label": "Handle",
+      "default": "knob",
+      "options": [
+        {
+          "value": "knob",
+          "label": "Line with round knob and arrows"
+        },
+        {
+          "value": "line",
+          "label": "Line only"
+        },
+        {
+          "value": "circle",
+          "label": "Circle only"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "click_to_jump",
+      "label": "Tap or click to move the handle there",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "hover_follow",
+      "label": "Handle follows the mouse (desktop)",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "hover_animation",
+      "label": "Hover effect on the picture",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade_in",
+          "label": "Fade"
+        },
+        {
+          "value": "scale_in",
+          "label": "Scale image card"
+        },
+        {
+          "value": "zoom_in",
+          "label": "Zoom picture"
+        },
+        {
+          "value": "shadow",
+          "label": "Shadow"
+        }
+      ],
+      "default": "fade_in"
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Picture shape",
+      "default": "adapt",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to the after picture"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (4:5)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (3:2)"
+        },
+        {
+          "value": "custom",
+          "label": "Custom (width and height below)"
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "id": "before_image_width",
+      "label": "Custom shape: width",
+      "default": 570
+    },
+    {
+      "type": "number",
+      "id": "before_image_height",
+      "label": "Custom shape: height",
+      "default": 460
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_radius",
+      "label": "Use the theme's card corner radius",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 6,
+      "info": "Used when the theme's card radius is off."
+    },
+    {
+      "type": "select",
+      "id": "image_shadow",
+      "label": "Picture shadow",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "low",
+          "label": "Low"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "high",
+          "label": "High"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "range",
+      "id": "overlay_strength",
+      "label": "Label background strength",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "default": 0.4
+    },
     {
       "type": "header",
       "content": "General"
@@ -254,138 +660,6 @@
     },
     {
       "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_text",
-      "label": "Show labels",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "content_max_width",
-      "label": "Content max width (desktop)",
-      "min": 400,
-      "max": 1800,
-      "step": 20,
-      "unit": "px",
-      "default": 900
-    },
-    {
-      "type": "range",
-      "id": "desktop_horizontal_gap",
-      "label": "Gap between images (desktop)",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 20
-    },
-    {
-      "type": "range",
-      "id": "pair_gap",
-      "label": "Gap between pairs",
-      "min": 0,
-      "max": 120,
-      "step": 4,
-      "unit": "px",
-      "default": 40
-    },
-    {
-      "type": "header",
-      "content": "Images"
-    },
-    {
-      "type": "number",
-      "id": "before_image_width",
-      "label": "Image shape width (desktop)",
-      "default": 570,
-      "info": "Width and height set the shape of the images on desktop, for example 570 and 460."
-    },
-    {
-      "type": "number",
-      "id": "before_image_height",
-      "label": "Image shape height (desktop)",
-      "default": 460
-    },
-    {
-      "type": "range",
-      "id": "border_radius",
-      "label": "Image corner radius",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "default": 6
-    },
-    {
-      "type": "select",
-      "id": "image_shadow",
-      "label": "Image shadow",
-      "options": [
-        {
-          "value": "none",
-          "label": "None"
-        },
-        {
-          "value": "low",
-          "label": "Low"
-        },
-        {
-          "value": "medium",
-          "label": "Medium"
-        },
-        {
-          "value": "high",
-          "label": "High"
-        }
-      ],
-      "default": "none"
-    },
-    {
-      "type": "range",
-      "id": "overlay_strength",
-      "label": "Bottom shade strength",
-      "min": 0,
-      "max": 1,
-      "step": 0.1,
-      "default": 0.4
-    },
-    {
-      "type": "select",
-      "id": "hover_animation",
-      "label": "Image hover effect",
-      "options": [
-        {
-          "value": "none",
-          "label": "None"
-        },
-        {
-          "value": "fade_in",
-          "label": "Fade"
-        },
-        {
-          "value": "scale_in",
-          "label": "Scale image card"
-        },
-        {
-          "value": "zoom_in",
-          "label": "Zoom picture"
-        },
-        {
-          "value": "shadow",
-          "label": "Shadow"
-        }
-      ],
-      "default": "fade_in"
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
@@ -403,14 +677,29 @@
     {
       "type": "color",
       "id": "before_text_color",
-      "label": "Before label color",
+      "label": "Before label text",
       "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_text }}"
     },
     {
       "type": "color",
       "id": "after_text_color",
-      "label": "After label color",
+      "label": "After label text",
       "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_text }}"
+    },
+    {
+      "type": "color",
+      "id": "label_bg",
+      "label": "Label background"
+    },
+    {
+      "type": "color",
+      "id": "handle_color",
+      "label": "Handle and line"
+    },
+    {
+      "type": "color",
+      "id": "handle_icon_color",
+      "label": "Handle arrows"
     },
     {
       "type": "header",
@@ -425,7 +714,7 @@
     {
       "type": "font_picker",
       "id": "body_font",
-      "label": "Label font",
+      "label": "Label and caption font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
     },
@@ -434,31 +723,21 @@
       "id": "text_size",
       "label": "Label size (desktop)",
       "min": 10,
-      "max": 100,
+      "max": 40,
       "step": 1,
       "unit": "px",
-      "default": 57,
-      "info": "Mobile labels are two thirds of this size."
+      "default": 13,
+      "info": "Phones use a slightly smaller size."
     },
     {
       "type": "range",
       "id": "desktop_text_vertical_position",
-      "label": "Label distance from bottom (desktop)",
+      "label": "Label distance from the edge (desktop)",
       "min": 0,
       "max": 50,
       "step": 1,
       "unit": "px",
-      "default": 30
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
+      "default": 16
     },
     {
       "type": "header",
@@ -472,7 +751,7 @@
       "max": 300,
       "step": 5,
       "unit": "px",
-      "default": 70
+      "default": 65
     },
     {
       "type": "range",
@@ -498,23 +777,13 @@
     },
     {
       "type": "range",
-      "id": "mobile_vertical_gap",
-      "label": "Gap between images (mobile)",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 15
-    },
-    {
-      "type": "range",
       "id": "mobile_text_vertical_position",
-      "label": "Label distance from bottom (mobile)",
+      "label": "Label distance from the edge (mobile)",
       "min": 0,
       "max": 50,
       "step": 1,
       "unit": "px",
-      "default": 20
+      "default": 12
     },
     {
       "type": "range",
@@ -524,7 +793,7 @@
       "max": 300,
       "step": 5,
       "unit": "px",
-      "default": 30
+      "default": 40
     },
     {
       "type": "range",
@@ -543,15 +812,50 @@
       "max": 300,
       "step": 4,
       "default": 0
-    }
-  ],
-  "presets": [
+    },
     {
-      "name": "Before & After – Side by Side",
-      "category": "09 · Comparisons",
-      "blocks": [
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
         {
-          "type": "comparison"
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
         }
       ]
     }
@@ -559,16 +863,17 @@
   "blocks": [
     {
       "type": "comparison",
-      "name": "Before / After pair",
+      "name": "Comparison",
       "settings": [
-        {
-          "type": "header",
-          "content": "Before"
-        },
         {
           "type": "image_picker",
           "id": "before_image",
-          "label": "Before image"
+          "label": "Before picture"
+        },
+        {
+          "type": "image_picker",
+          "id": "before_image_mobile",
+          "label": "Before picture on phones (optional)"
         },
         {
           "type": "text",
@@ -579,23 +884,77 @@
         {
           "type": "checkbox",
           "id": "bw_before_image",
-          "label": "Black and white before image",
+          "label": "Show the before picture in black and white",
           "default": false
-        },
-        {
-          "type": "header",
-          "content": "After"
         },
         {
           "type": "image_picker",
           "id": "after_image",
-          "label": "After image"
+          "label": "After picture"
+        },
+        {
+          "type": "image_picker",
+          "id": "after_image_mobile",
+          "label": "After picture on phones (optional)"
         },
         {
           "type": "text",
           "id": "after_text",
           "label": "After label",
           "default": "After"
+        },
+        {
+          "type": "range",
+          "id": "start_position",
+          "label": "Handle starts at",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "select",
+          "id": "orientation",
+          "label": "Direction",
+          "default": "section",
+          "options": [
+            {
+              "value": "section",
+              "label": "Same as the section"
+            },
+            {
+              "value": "horizontal",
+              "label": "Left and right"
+            },
+            {
+              "value": "vertical",
+              "label": "Top and bottom"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption under the pictures"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "t:mt_sections.before-and-after-image.presets.p1",
+      "category": "14 · Comparisons",
+      "blocks": [
+        {
+          "type": "comparison"
+        },
+        {
+          "type": "comparison",
+          "settings": {
+            "caption": ""
+          }
         }
       ]
     }

@@ -1,13 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "Перейти к содержимому",
     "refresh_page": "Выбор приводит к полному обновлению страницы.",
-    "unit_price_separator": "TODO",
+    "unit_price_separator": "за",
     "link_messages": {
       "new_window": "Откроется в новом окне."
     },
     "error": "Ошибка",
-    "close": "Закрывать",
+    "close": "Закрыть",
     "complementary_products": "Дополнительные продукты",
     "previous": "Назад",
     "next": "Далее",
@@ -51,6 +60,7 @@
     "split_right_image": "Правое изображение",
     "image_over_text": "Изображение поверх текста",
     "scrolling_image": "Прокручиваемое изображение",
+    "shopify": "Shopify",
     "video_thumbnail": "Миниатюра видео",
     "play_video": "Воспроизвести видео",
     "product_benefits_placeholder": "Заглушка преимуществ товара",
@@ -211,8 +221,8 @@
     "new_badge": "НОВИНКА",
     "add": "Добавить",
     "loading": "Loading",
-    "media_gallery": "Media gallery",
-    "share_link": "Copy link",
+    "media_gallery": "Медиагалерея",
+    "share_link": "Скопировать ссылку",
     "ui": {
       "announcements": "Объявления",
       "previous_announcement": "Предыдущее объявление",
@@ -243,7 +253,11 @@
       "was": "Было",
       "now": "Сейчас",
       "tagged": "с тегом \"{{ tags }}\"",
-      "description": "Описание"
+      "description": "Описание",
+      "breadcrumb": "Навигационная цепочка",
+      "media_viewer": "Просмотр медиа",
+      "open_video_viewer": "Открыть видео в окне просмотра",
+      "remove_discount": "Удалить скидку {{ code }}"
     }
   },
   "page_sale": {
@@ -356,7 +370,7 @@
       "title": "Корзина",
       "cart_edit": "Редактировать вариант",
       "remove_title": "Удалять",
-      "close": "Закрывать",
+      "close": "Закрыть",
       "subtitle": "Ваша корзина пуста!.",
       "empty": "Ваша корзина пуста",
       "description": "Вы можете просмотреть все доступные товары и купить их в магазине.",
@@ -379,7 +393,7 @@
       "subtotal": "Итого",
       "viewcart": "Посмотреть корзину",
       "checkout": "Проверить",
-      "save": "Сохранять",
+      "save": "Сохранить",
       "cancel": "Отмена",
       "heading_payment": "Поддержка платежей",
       "heading_delivery": "Информация о доставке",
@@ -396,7 +410,7 @@
         "button_text": "Добавьте подарочную упаковку"
       },
       "shipping": {
-        "title": "Оценивать",
+        "title": "Рассчитать",
         "short": "Рассчитать",
         "estimate_shipping_title": "Оценить доставку",
         "estimate_shipping_button": "Оценить доставку",
@@ -426,6 +440,17 @@
       "login": {
         "title": "Есть аккаунт?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">Авторизоваться</a> чтобы быстрее оформить заказ."
+      },
+      "terms_required": "Чтобы продолжить, примите условия.",
+      "loyalty": {
+        "points": "баллов",
+        "learn_more": "Как это работает"
+      },
+      "fsb": {
+        "you": "Вы",
+        "goal": "Бесплатная доставка",
+        "tier_message": "Осталось всего {{ amount }} до: {{ reward }}!",
+        "tier_done": "Все награды открыты!"
       }
     },
     "page_cart": {
@@ -452,7 +477,119 @@
     "view_all": "Посмотреть все",
     "policies_html": "Я согласен на <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>политика конфиденциальности</strong></a> веб-сайта.",
     "close": "Закрыть",
-    "carousel_products": "Products"
+    "carousel_products": "Товары",
+    "terms": {
+      "required": "Чтобы продолжить, примите условия."
+    },
+    "contact_form": {
+      "error_required": "Заполните это поле.",
+      "error_email": "Введите правильный адрес эл. почты, например name@example.com.",
+      "error_choose": "Выберите вариант.",
+      "error_tick": "Отметьте этот флажок, чтобы продолжить.",
+      "error_invalid": "Проверьте это поле."
+    },
+    "compare": {
+      "before": "До",
+      "after": "После"
+    },
+    "ui": {
+      "cards": "Карточки",
+      "gallery": "Галерея",
+      "show_more": "Показать больше",
+      "terms_conditions": "условия использования",
+      "agree_link": "Я принимаю LINK",
+      "pause_gallery": "Приостановить галерею",
+      "open_link": "Открыть ссылку",
+      "wishlist_removed": "Удалено из избранного",
+      "saved_one": "1 сохранённый товар",
+      "saved_many": "Сохранено товаров: [count]",
+      "view": "Смотреть",
+      "email_invalid": "Введите действительный адрес эл. почты.",
+      "subscribed": "Подписка оформлена",
+      "network_error": "Не удалось. Проверьте подключение и попробуйте снова.",
+      "add_bundle": "Добавить набор в корзину",
+      "adding_to_cart": "Добавление в корзину",
+      "added_to_cart": "Добавлено в корзину",
+      "items_add_failed": "Не удалось добавить. Попробуйте снова.",
+      "item_add_failed": "Не удалось добавить. Попробуйте снова.",
+      "add_chosen": "Добавить выбранное",
+      "copy_the_code": "Скопировать код",
+      "more": "Ещё",
+      "play_pause": "Воспроизвести или приостановить",
+      "mute_unmute": "Выключить или включить звук",
+      "contact_thanks": "Спасибо за обращение. Мы скоро ответим.",
+      "testimonials": "Отзывы",
+      "prev_testimonials": "Предыдущие отзывы",
+      "next_testimonials": "Следующие отзывы",
+      "countdown_need_date": "Добавьте дату окончания, чтобы показать отсчёт.",
+      "open_image_link": "Открыть ссылку изображения",
+      "videos": "Видео",
+      "video": "Видео",
+      "look": "Образ",
+      "add_to_bag": "Добавить в корзину",
+      "drag": "Перетащите",
+      "code_thanks": "Спасибо! Ваш код:",
+      "articles": "Статьи",
+      "garment": "Изделие",
+      "countdown_units": "ДНИ|ЧАСЫ|МИН|СЕК",
+      "follow": "Подписаться",
+      "comparison_table": "Сравнительная таблица",
+      "product_benefits": "Преимущества товара",
+      "subscribe_failed": "Не удалось подписаться. Попробуйте снова.",
+      "preview_no_save": "Предпросмотр завершён. Адрес не сохранён.",
+      "subscribed_preview": "Подписка (предпросмотр)",
+      "email_address": "Адрес эл. почты",
+      "email_placeholder": "vy@primer.ru",
+      "join_waitlist": "Встать в лист ожидания",
+      "owner_login": "Владелец сайта? Войти",
+      "low_stock_label": "Мало на складе:",
+      "units_left": "Осталось всего [count] шт.",
+      "personalization": "Персонализация",
+      "upload_photo": "Загрузите фото",
+      "note": "Примечание",
+      "option": "Вариант",
+      "name_or_note": "Введите имя или примечание",
+      "choose": "Выбрать",
+      "image_types": "Выберите изображение JPG, PNG или WebP.",
+      "no_reviews": "Отзывов пока нет",
+      "in_the_last": "за последние",
+      "your_question": "Ваш вопрос",
+      "what_to_know": "Что бы вы хотели узнать?",
+      "link_copied": "Ссылка скопирована",
+      "copy_link_manually": "Выделите и скопируйте ссылку выше.",
+      "only_left": "Осталось [count]",
+      "saved_wishlist": "Сохранено в избранном",
+      "question_about": "Вопрос о:",
+      "size_chart": "Таблица размеров",
+      "only_left_comma": "Осталось [count],",
+      "backorder_comma": "Под заказ,",
+      "viewing_now": "Сейчас смотрят: [count]",
+      "from": "От",
+      "to": "До",
+      "countdown_ended": "Отсчёт завершён",
+      "invalid_end_date": "Выберите корректные дату и время окончания.",
+      "countdown": "Обратный отсчёт",
+      "sign_in_or_create": "Войти или создать аккаунт",
+      "hurry_left": "Спешите! Осталось всего [count]",
+      "include": "Добавить",
+      "product_details": "Описание товара",
+      "accept": "Принять",
+      "decline": "Отклонить",
+      "cookies": "Файлы cookie",
+      "preferences": "Настройки",
+      "necessary": "Необходимые (всегда включены)",
+      "analytics": "Аналитика",
+      "marketing": "Маркетинг",
+      "personalisation": "Персонализация",
+      "save_choices": "Сохранить выбор",
+      "recommendations": "Рекомендации",
+      "low_stock_soon": "{name}: осталось всего {qty} — успейте заказать!",
+      "on_the_list": "Спасибо, вы в списке.",
+      "already_on_list": "Вы уже в списке."
+    },
+    "meta": {
+      "tagged": "с тегом «{{ tags }}»"
+    }
   },
   "blogs": {
     "article": {
@@ -465,7 +602,7 @@
         "other": "{{ count }} Комментарии"
       },
       "sharing": {
-        "share": "Делиться",
+        "share": "Поделиться",
         "twitter": "Твиттер",
         "facebook": "Фейсбук",
         "pinterest": "Пинтерест"
@@ -491,7 +628,7 @@
     "sidebar": {
       "clear_all": "Очистить все",
       "selected": "Выбрано",
-      "clear": "Прозрачный",
+      "clear": "Очистить",
       "apply": "Применять"
     },
     "pagination": {
@@ -580,24 +717,31 @@
         "send_contact": "Отправьте свое сообщение",
         "post_success": "Спасибо, что связались с нами. ",
         "error_heading": "Пожалуйста, отрегулируйте следующее:",
-        "message": "Сообщение"
+        "message": "Сообщение",
+        "label_name": "Имя",
+        "label_email": "Эл. почта",
+        "label_phone": "Телефон",
+        "order_number": "Номер заказа",
+        "subject": "Тема",
+        "choose_subject": "Выберите тему",
+        "website": "Сайт",
+        "check_following": "Проверьте следующее:"
       }
     }
   },
   "main_menu": {
     "horizontal": {
-      "close": "Закрывать",
-      "title": "Меню",
-      "more": "Ещё"
+      "close": "Закрыть",
+      "title": "Меню"
     },
     "vertical": {
       "title": "Категории",
-      "close": "Закрывать",
+      "close": "Закрыть",
       "more": "Все категории",
       "hide": "Скрыть категории"
     },
     "categories": {
-      "close": "Закрывать",
+      "close": "Закрыть",
       "title": "Категории"
     },
     "currency": {
@@ -866,7 +1010,7 @@
         "compare_colors": "Сравнить цвета",
         "ask_question": "Задать вопрос",
         "share": {
-          "share": "Делиться",
+          "share": "Поделиться",
           "share_popup": "Делиться:",
           "copy_link": "Скопировать ссылку"
         },
@@ -929,7 +1073,15 @@
       "default": "По умолчанию",
       "regular_price": "Обычная цена",
       "sale_price": "Цена со скидкой",
-      "unit_price": "Цена за единицу"
+      "unit_price": "Цена за единицу",
+      "low_stock_count": "Осталось всего {{ count }}",
+      "choose_product": "Выберите товар",
+      "items_word": {
+        "one": "шт.",
+        "few": "шт.",
+        "many": "шт.",
+        "other": "шт."
+      }
     },
     "facets": {
       "product_count": {
@@ -941,6 +1093,14 @@
         "other": "Есть {{ count }} итого"
       },
       "sort_by_label": "Сортировать по:"
+    },
+    "info_badge": {
+      "eco_html": "Из <strong>переработанных материалов</strong>, упаковка без пластика",
+      "made_to_order_html": "<strong>Изготавливается на заказ</strong> специально для вас. Отправка через 5–7 дней",
+      "warranty_html": "Действует наша <strong>гарантия 2 года</strong>",
+      "secure_html": "<strong>Безопасная оплата</strong> с шифрованием",
+      "small_batch_html": "<strong>Малая партия.</strong> Закончится — больше не будет",
+      "support_html": "<strong>Живые люди, реальная помощь.</strong> Отвечаем в течение 24 часов"
     }
   },
   "sections": {
@@ -998,7 +1158,6 @@
     },
     "collection_template": {
       "empty": "Товары не найдены",
-      "empty_collection": "Здесь пока нет товаров",
       "title": "Коллекция",
       "use_fewer_filters_html": " Используйте меньше фильтров или <a class=\"{{ class }}\" href=\"{{ link }}\">удалить все</a>"
     },
@@ -1007,6 +1166,12 @@
     },
     "video_with_text_overlay": {
       "alt": "Видео с наложением текста"
+    },
+    "countdown": {
+      "days": "Дней",
+      "hrs": "Час",
+      "min": "Мин",
+      "sec": "Сек"
     }
   },
   "section": {
@@ -1027,7 +1192,15 @@
   "popup": {
     "do_not": "Нет, спасибо! ",
     "copy": "Скопируйте код купона",
-    "copied": "Скопировано"
+    "copied": "Скопировано",
+    "reveal": "Открыть",
+    "spinning": "Вращается",
+    "no_win": "Повезёт в следующий раз",
+    "see_offer": "Посмотреть предложение",
+    "back_to_top": "Наверх",
+    "top": "Вверх",
+    "someone": "Кто-то",
+    "latest_orders": "Последние заказы"
   },
   "newsletter_popup": {
     "do_not_show_again": "Нет, спасибо! "

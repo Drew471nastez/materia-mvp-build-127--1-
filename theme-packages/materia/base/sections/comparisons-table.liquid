@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -82,100 +75,82 @@
   assign c_px = 'cap_width,cap_width_mobile,cap_overhang,cap_overhang_mobile,logo_top_offset,logo_size,logo_rotate:deg'
 -%}
 {%- capture swoosh_svg -%}<svg viewBox="0 0 320 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M8 18 C 50 30, 110 6, 170 22 S 270 26, 312 14"/></svg>{%- endcapture -%}
+{{ 'section-comparisons-table.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if st.enable_custom_fonts -%}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{%- endif %}
-  #shopify-section-{{ sid }} { position: relative; isolation: isolate; z-index: 0; }
-  #shopify-section-{{ sid }} .cmp { --hf: var(--fb-heading_font, var(--heading-font)); --bf: var(--fb-body_font, var(--body-font)); container-type: inline-size; position: relative; overflow: hidden; background: var(--fb-section_bg, var(--color-background)); color: var(--fb-text_color, var(--color-text)); font-family: var(--bf); padding: var(--fb-padding_top_mobile) var(--fb-right_padding_mobile) var(--fb-padding_bottom_mobile) var(--fb-left_padding_mobile); }
-  #shopify-section-{{ sid }} .cmp *, #shopify-section-{{ sid }} .cmp *::before, #shopify-section-{{ sid }} .cmp *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .cmp[data-section_width='container'] { max-width: calc(var(--page-width, 1300px) + 3rem); margin-inline: auto; }
-  #shopify-section-{{ sid }} .cmp[data-section_width='fluid_container'] { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); margin-inline: auto; }
-  #shopify-section-{{ sid }} .cmp[data-section_width='fluid_container'] .cmp__inner { max-width: var(--fluid-container-width, 1500px); }
-  #shopify-section-{{ sid }} .cmp[data-section_width='stretch_width'] .cmp__inner { max-width: none; }
-  #shopify-section-{{ sid }} .cmp__inner { position: relative; z-index: 2; margin-inline: auto; max-width: var(--page-width, 1300px); display: flex; flex-direction: column; gap: var(--fb-col_gap_mobile); text-align: center; }
-  #shopify-section-{{ sid }} .cmp__text { display: flex; flex-direction: column; align-items: center; gap: var(--fb-text_gap); min-width: 0; }
-  #shopify-section-{{ sid }} .cmp__eyebrow { margin: 0; color: var(--fb-color, var(--color-text)); font-size: var(--fb-size); letter-spacing: var(--fb-letter_spacing); text-transform: none; }
-  #shopify-section-{{ sid }} .cmp__eyebrow[data-uppercase='true'] { text-transform: uppercase; }
-  #shopify-section-{{ sid }} .cmp__hwrap { position: relative; width: 100%; min-width: 0; }
-  #shopify-section-{{ sid }} .cmp__heading { margin: 0; color: var(--fb-color, var(--color-heading)); font-family: var(--hf); font-size: var(--fb-size_mobile); overflow-wrap: break-word; }
-  #shopify-section-{{ sid }} .cmp__hwrap[data-uppercase='true'] .cmp__heading { text-transform: uppercase !important; }
-  #shopify-section-{{ sid }} .cmp__hl { position: relative; display: inline-block; white-space: nowrap; }
-  #shopify-section-{{ sid }} .cmp__swoosh { color: var(--fb-swoosh_color, var(--color-primary)); pointer-events: none; }
-  #shopify-section-{{ sid }} .cmp__swoosh--under { position: absolute; left: 50%; top: 100%; width: var(--fb-swoosh_under_width); transform: translate(-50%, var(--fb-swoosh_y_offset)) scaleX(calc(var(--fb-swoosh_x_scale) / 100)); }
-  #shopify-section-{{ sid }} .cmp__swoosh--block { display: block; margin: -8px 0 0 auto; width: var(--fb-swoosh_width); max-width: 75%; }
-  #shopify-section-{{ sid }} .cmp__hwrap[data-hl='true'] .cmp__swoosh--block, #shopify-section-{{ sid }} .cmp__hwrap[data-show_swoosh='false'] .cmp__swoosh { display: none; }
-  #shopify-section-{{ sid }} .cmp__swoosh svg { width: 100%; height: auto; display: block; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-  #shopify-section-{{ sid }} .cmp__swoosh img { width: 100%; height: auto; display: block; }
-  #shopify-section-{{ sid }} .cmp__sub { margin: 0; padding-top: var(--fb-padding_top); max-width: var(--fb-max_width); color: var(--fb-color, var(--color-text)); font-size: var(--fb-size_mobile); line-height: 1.55; }
-  #shopify-section-{{ sid }} .cmp__sub p { margin: 0 0 .5em; }
-  #shopify-section-{{ sid }} .cmp__sub p:last-child { margin: 0; }
-  #shopify-section-{{ sid }} .cmp__tablecol { min-width: 0; display: flex; justify-content: center; }
-  #shopify-section-{{ sid }} .cmp__scroll { position: relative; width: 100%; max-width: var(--fb-table_max_width); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-  #shopify-section-{{ sid }} .cmp__scroll[data-overflow] { cursor: grab; }
-  #shopify-section-{{ sid }} .cmp__scroll[data-dragging] { cursor: grabbing; user-select: none; }
-  #shopify-section-{{ sid }} .cmp__scroll:focus-visible { outline: 2px solid var(--color-heading); outline-offset: -2px; }
-  #shopify-section-{{ sid }} .cmp__box { --ov: var(--fb-cap_overhang_mobile, 0px); --cw: var(--fb-cap_width_mobile, 0px); position: relative; padding-block: var(--ov); min-width: calc(120px + var(--n) * 64px); }
-  #shopify-section-{{ sid }} :where(.cmp__table, .cmp__table th, .cmp__table td) { border: 0; padding: 0; font-weight: inherit; }
-  #shopify-section-{{ sid }} .cmp__table { position: relative; width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--fb-table_bg, var(--color-background)); border-radius: var(--fb-table_radius); box-shadow: 0 8px 28px rgba(0, 0, 0, .12); }
-  #shopify-section-{{ sid }} .cmp__table col.cmp__c0 { width: var(--fb-label_col_pct); }
-  #shopify-section-{{ sid }} .cmp__capsule { --cwx: min(var(--cw), (100% - var(--fb-label_col_pct)) / var(--n) - 4px); position: absolute; z-index: 1; top: 0; bottom: 0; width: var(--cwx); left: calc(var(--fb-label_col_pct) + (100% - var(--fb-label_col_pct)) / var(--n) * var(--bi) + ((100% - var(--fb-label_col_pct)) / var(--n) - var(--cwx)) / 2); background: var(--fb-cap_bg, var(--btn-primary-bg-color)); border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
-  #shopify-section-{{ sid }} .cmp__logo { position: absolute; top: calc(var(--ov) - 18px); left: 0; right: 0; text-align: center; color: var(--fb-cap_text, var(--btn-primary-color)); font-family: var(--hf); font-style: italic; font-weight: 900; font-size: 16px; line-height: 1; transform: rotate(var(--fb-logo_rotate)); overflow-wrap: anywhere; padding-inline: 4px; }
-  #shopify-section-{{ sid }} .cmp__logo img { max-width: 80%; max-height: calc(var(--fb-logo_size) + 18px); width: auto; height: auto; object-fit: contain; display: inline-block; }
-  #shopify-section-{{ sid }} .cmp__logo img[hidden] { display: none; }
-  #shopify-section-{{ sid }} .cmp__logo:has(img:not([hidden])) .cmp__logo-text { display: none; }
-  #shopify-section-{{ sid }} .cmp__table :is(th, td) { position: relative; z-index: 2; padding: 12px 4px; text-align: center; vertical-align: middle; border-bottom: 1px solid var(--fb-table_divider, var(--color-border)); color: var(--fb-feature_color, var(--color-heading)); }
-  #shopify-section-{{ sid }} .cmp__table tbody tr:last-child > * { border-bottom: 0; }
-  #shopify-section-{{ sid }} .cmp__head { font-weight: var(--subheading-weight, 700); font-size: 13px; color: var(--fb-table_head_color, var(--color-heading)) !important; background: var(--fb-table_head_bg, transparent); }
-  #shopify-section-{{ sid }} .cmp__head[data-brand] > span { visibility: hidden; }
-  #shopify-section-{{ sid }} .cmp__feature { position: sticky !important; left: 0; z-index: 3 !important; background: var(--fb-table_bg, var(--color-background)); text-align: start !important; padding-left: 12px !important; font-weight: var(--subheading-weight, 700); font-size: 13px; line-height: 1.25; overflow-wrap: break-word; }
-  #shopify-section-{{ sid }} .cmp__table thead .cmp__feature { background: var(--fb-table_head_bg, var(--fb-table_bg, var(--color-background))); }
-  #shopify-section-{{ sid }} .cmp__table tbody tr:first-child .cmp__feature { border-top-left-radius: 0; }
-  #shopify-section-{{ sid }} .cmp__m { display: inline-flex; vertical-align: middle; }
-  #shopify-section-{{ sid }} .cmp__m > span { display: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; }
-  #shopify-section-{{ sid }} .cmp__m[data-v='yes'] > .cmp__yes, #shopify-section-{{ sid }} .cmp__m:not([data-v='yes']) > .cmp__no { display: inline-flex; }
-  #shopify-section-{{ sid }} .cmp__yes { background: var(--fb-mark_bg_neutral, color-mix(in srgb, var(--color-text) 10%, transparent)); color: var(--fb-mark_color_neutral, var(--color-text)); }
-  #shopify-section-{{ sid }} td[data-brand] .cmp__yes { background: var(--fb-mark_bg_brand, var(--btn-primary-color)); color: var(--fb-mark_color_brand, var(--btn-primary-bg-color)); }
-  #shopify-section-{{ sid }} .cmp:is([data-yes_icon_style='check_minimal'], [data-yes_icon_style='star_minimal']) .cmp__yes { background: transparent; }
-  #shopify-section-{{ sid }} .cmp:is([data-yes_icon_style='check_minimal'], [data-yes_icon_style='star_minimal']) td[data-brand] .cmp__yes { color: var(--fb-mark_bg_brand, var(--btn-primary-color)); }
-  #shopify-section-{{ sid }} .cmp__no { color: var(--fb-mark_color_no, var(--color-text)); opacity: .7; }
-  #shopify-section-{{ sid }} .cmp__m svg { width: 60%; height: 60%; display: block; overflow: visible; }
-  #shopify-section-{{ sid }} .cmp__no svg { width: 70%; height: 70%; }
-  #shopify-section-{{ sid }} .cmp__m use { display: none; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   {%- for y in yes_styles %}
   #shopify-section-{{ sid }} .cmp[data-yes_icon_style='{{ y }}'] .cmp__yes use.u-{{ y }} { display: inline; }
   {%- endfor -%}
   {%- for n in no_styles %}
   #shopify-section-{{ sid }} .cmp[data-no_icon_style='{{ n }}'] .cmp__no use.u-{{ n }} { display: inline; }
   {%- endfor %}
-  #shopify-section-{{ sid }} .fb-vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  #shopify-section-{{ sid }} .cmp__pattern { position: absolute; left: 0; right: 0; bottom: 0; height: var(--fb-pattern_height); pointer-events: none; overflow: hidden; z-index: 0; }
-  #shopify-section-{{ sid }} .cmp[data-pattern_style='none'] .cmp__pattern, #shopify-section-{{ sid }} .cmp__pattern svg { display: none; }
+  
+  
+  
   {%- for p in pat_styles %}
   #shopify-section-{{ sid }} .cmp[data-pattern_style='{{ p }}'] .cmp__pattern svg.p-{{ p }} { display: block; }
   {%- endfor %}
-  #shopify-section-{{ sid }} .cmp__pattern svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
-  #shopify-section-{{ sid }} .cmp__pattern .p2 { fill: var(--fb-pattern_color_2, color-mix(in srgb, var(--color-text) 9%, var(--color-background))); }
-  #shopify-section-{{ sid }} .cmp__pattern .p1 { fill: var(--fb-pattern_color_1, color-mix(in srgb, var(--color-text) 4%, var(--color-background))); }
-  @container (min-width: 760px) {
-    #shopify-section-{{ sid }} .cmp__inner { flex-direction: row; gap: var(--fb-col_gap_desktop); align-items: center; text-align: start; }
-    #shopify-section-{{ sid }} .cmp[data-text_position='right'] .cmp__inner { flex-direction: row-reverse; }
-    #shopify-section-{{ sid }} .cmp[data-column_valign='flex-start'] .cmp__inner { align-items: flex-start; }
-    #shopify-section-{{ sid }} .cmp[data-column_valign='flex-end'] .cmp__inner { align-items: flex-end; }
-    #shopify-section-{{ sid }} .cmp__text { flex: 0 1 var(--fb-text_col_width); max-width: var(--fb-text_col_width); align-items: flex-start; text-align: left; }
-    #shopify-section-{{ sid }} .cmp[data-text_align='center'] .cmp__text { align-items: center; text-align: center; }
-    #shopify-section-{{ sid }} .cmp[data-text_align='right'] .cmp__text { align-items: flex-end; text-align: right; }
-    #shopify-section-{{ sid }} .cmp__tablecol { flex: 1 1 0; }
-    #shopify-section-{{ sid }} .cmp__heading { font-size: var(--fb-size_desktop); }
-    #shopify-section-{{ sid }} .cmp__sub { font-size: var(--fb-size); }
-    #shopify-section-{{ sid }} .cmp__box { --ov: var(--fb-cap_overhang, 0px); --cw: var(--fb-cap_width, 0px); }
-    #shopify-section-{{ sid }} .cmp__logo { top: var(--fb-logo_top_offset); font-size: var(--fb-logo_size); }
-    #shopify-section-{{ sid }} .cmp__table :is(th, td) { padding: var(--fb-cell_pad_y) 12px; }
-    #shopify-section-{{ sid }} .cmp__head { font-size: var(--fb-col_head_size); padding-block: 14px !important; }
-    #shopify-section-{{ sid }} .cmp__feature { padding-left: 22px !important; font-size: var(--fb-feature_size); }
-    #shopify-section-{{ sid }} .cmp__m > span { width: var(--fb-mark_size); height: var(--fb-mark_size); }
-  }
-  @media (min-width: 760px) {
-    #shopify-section-{{ sid }} .cmp { padding: var(--fb-padding_top_desktop) var(--fb-right_padding_desktop) var(--fb-padding_bottom_desktop) var(--fb-left_padding_desktop); }
-    }
+  
+  
+  
+  
+  
 </style>
 {%- capture spec -%}{"px":"{{ spx }}","c":"{{ sc }}","f":"{{ sf }}","a":"{{ sa }}","t":"{{ stx }}"}{%- endcapture -%}
 {%- capture bspec -%}{"eyebrow":{"px":"{{ e_px }}","c":"color","a":"uppercase","t":"text"},"heading":{"px":"{{ h_px }}","c":"color,swoosh_color","a":"uppercase,show_swoosh","split":"text:highlight_text"},"subheading":{"px":"{{ s_px }}","c":"color","r":"text"},"column_header":{"px":"{{ c_px }}","c":"cap_bg,cap_text","t":"title","i":"logo_image"},"row":{"t":"feature","csv":"values"}}{%- endcapture -%}
@@ -277,52 +252,13 @@
     <svg class="p-tilt" viewBox="0 0 1440 80" preserveAspectRatio="none"><path class="p2" d="M0,20 L1440,40 L1440,80 L0,80 Z"/><path class="p1" d="M0,40 L1440,60 L1440,80 L0,80 Z"/></svg>
     <svg class="p-flat" viewBox="0 0 1440 80" preserveAspectRatio="none"><rect class="p2" x="0" y="20" width="1440" height="60"/><rect class="p1" x="0" y="50" width="1440" height="30"/></svg>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Comparison Table 4",
+  "name": "t:mt_sections.comparisons-table.name",
   "tag": "section",
-  "class": "section sec__comparisons s-tt",
+  "class": "section sec__comparisons s-tt sx-comparisons-table",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Colour scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -596,14 +532,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "id": "enable_custom_style",
       "type": "checkbox",
       "default": false,
-      "label": "Enable custom styling",
-      "info": "Off: colours follow the colour scheme."
+      "label": "Enable custom styling"
     },
     {
       "type": "color",
@@ -697,8 +672,7 @@
       "id": "enable_custom_fonts",
       "type": "checkbox",
       "default": false,
-      "label": "Enable custom fonts",
-      "info": "Off: fonts follow Theme settings > Typography."
+      "label": "Enable custom fonts"
     },
     {
       "id": "heading_font",
@@ -787,7 +761,6 @@
       "step": 2,
       "unit": "px",
       "default": 48,
-      "info": "Legacy: left and right padding are used",
       "visible_if": "{{ false }}"
     },
     {
@@ -853,8 +826,47 @@
       "step": 2,
       "unit": "px",
       "default": 12,
-      "info": "Legacy: left and right padding are used",
       "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -923,8 +935,7 @@
         {
           "type": "text",
           "id": "highlight_text",
-          "label": "Underlined words",
-          "info": "Part of the heading to underline. Empty: the swoosh sits under the whole heading."
+          "label": "Underlined words"
         },
         {
           "type": "select",
@@ -945,7 +956,6 @@
               "label": "H3"
             }
           ],
-          "info": "Legacy: the heading is always an h2",
           "visible_if": "{{ false }}"
         },
         {
@@ -1265,8 +1275,8 @@
   ],
   "presets": [
     {
-      "name": "Comparison Table – Multi Column",
-      "category": "09 · Comparisons",
+      "name": "t:mt_sections.comparisons-table.presets.p1",
+      "category": "14 · Comparisons",
       "blocks": [
         {
           "type": "eyebrow",

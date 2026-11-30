@@ -1,0 +1,37 @@
+/* testimonial-logos: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-testimonial-logos (the section wrapper class) inside :is(..., #sx-testimonial-logos) to keep id-level specificity. */
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__inner { text-align: center; padding-inline: 1.5rem; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg[data-width='stretch_width'] .tlg__inner { padding-inline: 3rem; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__body { display: flex; flex-direction: column; gap: 28px; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg[data-logos='above'] .tlg__body { flex-direction: column-reverse; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quotewrap { position: relative; max-width: var(--tlg-qmax); width: 100%; margin: 0 auto; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg[data-mark='true'] .tlg__quotewrap::before { content: '\201C'; position: absolute; top: -26px; left: -4px; z-index: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 64px; line-height: 1; font-weight: 700; color: var(--tlg-mark); pointer-events: none; user-select: none; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quotes { position: relative; z-index: 1; transition-property: opacity, transform, filter; transition-duration: var(--tlg-speed); transition-timing-function: cubic-bezier(0.33, 0, 0.2, 1); }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quotes.is-out, :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quotes.is-prep { opacity: 0; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quotes.is-prep { transition: none !important; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg[data-transition='fade_up'] .tlg__quotes.is-out { transform: translateY(-16px); }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg[data-transition='fade_up'] .tlg__quotes.is-prep { transform: translateY(18px); }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg[data-transition='blur'] .tlg__quotes:is(.is-out, .is-prep) { filter: blur(10px); }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quote { margin: 0; padding: 0; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quote-text { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-family: var(--tlg-qf); font-weight: var(--tlg-qw); font-size: var(--tlg-qs-m); line-height: 1.45; color: var(--tlg-qc); }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quote-text p { margin: 0 0 .6em; font: inherit; color: inherit; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quote-text p:last-child { margin-bottom: 0; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__author { margin-top: 10px; font-size: var(--tlg-as-m); letter-spacing: .08em; text-transform: uppercase; color: var(--tlg-ac); }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px var(--tlg-gap-m); }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: 0; padding: 6px 2px; border: 0; background: transparent; color: var(--lg-heading); cursor: pointer; opacity: var(--tlg-dim); transition: opacity var(--btn-anim-duration, .3s) ease, filter var(--btn-anim-duration, .3s) ease; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg[data-gray='true'] .tlg__logo { filter: grayscale(1); }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo:not([aria-selected='true']):hover { opacity: .7; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo[aria-selected='true'] { opacity: 1; filter: none; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 4px; border-radius: 4px; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo > :is(img, svg) { display: block; height: var(--tlg-lh); width: auto; max-width: 180px; object-fit: contain; }
+@media (min-width: 750px) {
+    :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__body { gap: 38px; }
+    :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg[data-mark='true'] .tlg__quotewrap::before { font-size: 120px; top: -48px; left: -10px; }
+    :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quote-text { font-size: var(--tlg-qs-d); }
+    :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__author { margin-top: 14px; font-size: var(--tlg-as-d); }
+    :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logos { gap: 18px var(--tlg-gap); }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__quotes { transition: none !important; transform: none !important; filter: none !important; }
+    :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo { transition: none; }
+  }

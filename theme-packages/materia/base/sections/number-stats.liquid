@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -68,122 +61,8 @@
   endcase
 -%}
 {%- if fonts -%}{% style %}{{ st.text_font | font_face: font_display: 'swap' }}{{ st.headline_font | font_face: font_display: 'swap' }}{% endstyle %}{%- endif -%}
-<style>
-  #shopify-section-{{ sid }} { isolation: isolate; position: relative; }
-  #shopify-section-{{ sid }} .ns {
-    display: block;
-    box-sizing: border-box;
-    margin-top: var(--ns-mt-m);
-    margin-bottom: var(--ns-mb-m);
-    font-family: var(--ns-bf);
-  }
-  @media (min-width: 768px) {
-    #shopify-section-{{ sid }} .ns { margin-top: var(--ns-mt-d); margin-bottom: var(--ns-mb-d); }
-  }
-  #shopify-section-{{ sid }} .ns[data-width='container'] { max-width: calc(var(--page-width, 1300px) + 3rem); margin-inline: auto; padding-inline: 1.5rem; }
-  #shopify-section-{{ sid }} .ns[data-width='fluid_container'] { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); margin-inline: auto; padding-inline: 1.5rem; }
-  #shopify-section-{{ sid }} .ns[data-width='stretch_width'] { padding-inline: 1.5rem; }
-  @media (min-width: 1200px) { #shopify-section-{{ sid }} .ns[data-width='stretch_width'] { padding-inline: 3rem; } }
+{{ 'section-number-stats.css' | asset_url | stylesheet_tag }}
 
-  #loudecoms-{{ sid }} {
-    position: relative;
-    background-color: var(--ns-bg);
-    isolation: isolate;
-    width: 100%;
-    box-sizing: border-box;
-    padding: var(--ns-pt-d) var(--ns-px-d) var(--ns-pb-d);
-    overflow: hidden;
-  }
-  #loudecoms-{{ sid }}[data-image='true']::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: var(--ns-img);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: var(--ns-img-size);
-    filter: brightness(var(--ns-img-bri));
-    z-index: -1;
-  }
-  #loudecoms-{{ sid }} .loudecoms-container {
-    position: relative;
-    margin: 0 auto;
-    background: var(--ns-c-bg);
-    border-radius: var(--ns-c-radius);
-    border: var(--ns-c-bw) solid var(--ns-c-bc);
-    max-width: var(--ns-c-max);
-    padding: var(--ns-c-py-d) var(--ns-c-px-d);
-  }
-  #loudecoms-{{ sid }} .loudecoms-headline {
-    margin: 0;
-    padding: 0 0 var(--ns-head-gap) 0;
-    text-align: var(--ns-ta-d);
-  }
-  #loudecoms-{{ sid }} .loudecoms-headline:not(:has(> :not([hidden]))) { padding-bottom: 0; }
-  #loudecoms-{{ sid }} .ns__headline {
-    font-family: var(--ns-hf);
-    font-size: var(--ns-h-size-d);
-    font-weight: var(--ns-h-weight, var(--heading-weight, 600));
-    line-height: var(--ns-h-lh, var(--heading-line-height, 1.2));
-    color: var(--ns-h-color);
-    margin: 0 0 var(--ns-hgap-d) 0;
-    padding: 0;
-  }
-  #loudecoms-{{ sid }} .ns__sub {
-    font-family: var(--ns-bf);
-    font-size: var(--ns-s-size-d);
-    line-height: var(--ns-s-lh, var(--body-line-height, 1.5));
-    color: var(--ns-s-color);
-    margin: 0;
-    padding: 0;
-  }
-  #loudecoms-{{ sid }} :is(.ns__headline, .ns__sub, .loudecoms-plus)[hidden] { display: none; }
-  #loudecoms-{{ sid }} .loudecoms-grid {
-    margin: var(--ns-vgap-d) auto 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    max-width: 1000px;
-    gap: 20px;
-  }
-  #loudecoms-{{ sid }} .loudecoms-col h3 {
-    font-family: var(--ns-hf);
-    font-size: var(--ns-count-d);
-    font-weight: var(--ns-count-w, var(--heading-weight, 600));
-    color: var(--ns-count-color);
-    padding: 0;
-    margin: 0 0 var(--ns-count-gap) 0;
-    text-align: var(--ns-count-align);
-    line-height: 1;
-    display: flex;
-    align-items: baseline;
-    justify-content: var(--ns-count-justify);
-    font-variant-numeric: tabular-nums;
-  }
-  #loudecoms-{{ sid }} .loudecoms-col p {
-    padding: 0;
-    margin: 0;
-    font-family: var(--ns-bf);
-    color: var(--ns-desc-color);
-    text-align: var(--ns-count-align);
-    line-height: 1;
-    font-size: var(--ns-desc-d);
-  }
-  #loudecoms-{{ sid }} .loudecoms-plus {
-    font-size: var(--ns-plus-size);
-    color: var(--ns-count-color);
-    margin-left: 5px;
-  }
-  @media (max-width: 800px) {
-    #loudecoms-{{ sid }} { padding: var(--ns-pt-m) var(--ns-px-m) var(--ns-pb-m); }
-    #loudecoms-{{ sid }} .loudecoms-container { padding: var(--ns-c-py-m) var(--ns-c-px-m); }
-    #loudecoms-{{ sid }} .loudecoms-headline { text-align: var(--ns-ta-m); }
-    #loudecoms-{{ sid }} .ns__headline { font-size: var(--ns-h-size-m); margin-bottom: var(--ns-hgap-m); }
-    #loudecoms-{{ sid }} .ns__sub { font-size: var(--ns-s-size-m); }
-    #loudecoms-{{ sid }} .loudecoms-grid { grid-template-columns: 1fr; margin: var(--ns-vgap-m) 10px 0; }
-    #loudecoms-{{ sid }} .loudecoms-col h3 { font-size: var(--ns-count-m); }
-    #loudecoms-{{ sid }} .loudecoms-col p { font-size: var(--ns-desc-m); }
-  }
-</style>
 {%- capture count_align -%}{{ st.count_alignment | default: 'center' }}{%- endcapture -%}
 {%- capture root_vars -%}
   --ns-bg: {% if custom %}{% render 'scheme-color', color: st.section_background_custom_color, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
@@ -207,7 +86,7 @@
   --ns-desc-d: {{ st.description_size | default: 15 }}px; --ns-desc-m: {{ st.mobile_description_size | default: 15 }}px; --ns-plus-size: {{ st.plus_size | default: 37 }}px;
 {%- endcapture -%}
 <div class="ns color-{{ color_scheme }}" data-fc-root="number-stats" data-ns-sep="{{ sep }}" data-fc-section="{{ sid }}" {% if request.design_mode %}data-fc-settings="{{ st | json | escape }}"{% endif %} data-width="{{ st.section_width | default: 'full_width' }}"{% if fonts %} data-own-font{% endif %} style="{{ root_vars | strip_newlines }}">
-<div id="loudecoms-{{ sid }}" class="loudecoms-section gradient" data-image="{% if st.section_background_image != blank %}true{% else %}false{% endif %}" loudecoms-section>
+<div id="loudecoms-{{ sid }}" data-sx="number-stats-1" class="loudecoms-section gradient" data-image="{% if st.section_background_image != blank %}true{% else %}false{% endif %}" loudecoms-section>
   <div class="loudecoms-container" loudecoms-container>
     <div class="loudecoms-headline">
       {%- for block in section.blocks -%}
@@ -264,51 +143,12 @@
     </div>
   </div>
 </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Count Up Banner",
+  "class": "s-tt sx-number-stats",
+  "name": "t:mt_sections.number-stats.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -325,6 +165,47 @@
       "label": "Dot as thousands separator",
       "default": false,
       "info": "Shows 5.000 instead of 5,000."
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "section_background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "range",
+      "id": "section_bg_image_brightness",
+      "label": "Image brightness",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "%",
+      "default": 100,
+      "visible_if": "{{ section.settings.section_background_image != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "section_background_size",
+      "label": "Image size",
+      "default": "cover",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto"
+        },
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        }
+      ],
+      "visible_if": "{{ section.settings.section_background_image != blank }}"
     },
     {
       "type": "header",
@@ -418,49 +299,47 @@
       "step": 5,
       "unit": "px",
       "default": 15,
-      "info": "Legacy: kept for saved content. Spacing is set by the controls above.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "header",
-      "content": "Media"
+      "content": "General"
     },
     {
-      "type": "image_picker",
-      "id": "section_background_image",
-      "label": "Background image"
-    },
-    {
-      "type": "range",
-      "id": "section_bg_image_brightness",
-      "label": "Image brightness",
-      "min": 0,
-      "max": 200,
-      "step": 10,
-      "unit": "%",
-      "default": 100,
-      "visible_if": "{{ section.settings.section_background_image != blank }}"
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "section_background_size",
-      "label": "Image size",
-      "default": "cover",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
       "options": [
         {
-          "value": "auto",
-          "label": "Auto"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "cover",
-          "label": "Cover"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "contain",
-          "label": "Contain"
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
         }
-      ],
-      "visible_if": "{{ section.settings.section_background_image != blank }}"
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -580,17 +459,6 @@
       "step": 1,
       "unit": "px",
       "default": 15
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses Theme settings > Animations. Numbers count up once on the page, never in the editor or when visitors ask for reduced motion."
     },
     {
       "type": "header",
@@ -785,6 +653,52 @@
       "step": 4,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1081,9 +995,10 @@
     }
   ],
   "presets": [
+    {"name": "★ Count Up Banner", "category": "01 · Popular picks", "blocks": [{"type": "headline", "settings": {"content": "Numbers Don't Lie"}}, {"type": "subheadline", "settings": {"content": "Add a line about what these numbers mean. Leave it empty to hide it."}}, {"type": "count_box", "settings": {"text": "Reached"}}, {"type": "count_box", "settings": {"text": "Reached"}}, {"type": "count_box", "settings": {"text": "Reached"}}]},
     {
-      "name": "Count Up Banner",
-      "category": "11 · Stats & counters",
+      "name": "t:mt_sections.number-stats.presets.p1",
+      "category": "13 · Stats & counters",
       "blocks": [
         {
           "type": "headline",

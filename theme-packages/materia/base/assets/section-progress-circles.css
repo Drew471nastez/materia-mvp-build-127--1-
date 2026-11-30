@@ -1,0 +1,33 @@
+/* progress-circles: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-progress-circles (the section wrapper class) inside :is(..., #sx-progress-circles) to keep id-level specificity. */
+:is(.sx-progress-circles, #sx-progress-circles) .pgr {
+    background: var(--pgr-bg, var(--color-background)); color: var(--pgr-text, var(--color-text));
+    font-family: var(--pgr-bfont, var(--body-font)); padding: var(--pgr-pt-m) var(--pgr-px-m) var(--pgr-pb-m); box-sizing: border-box;
+  }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr *, :is(.sx-progress-circles, #sx-progress-circles) .pgr *::before, :is(.sx-progress-circles, #sx-progress-circles) .pgr *::after { box-sizing: border-box; }
+:is(.sx-progress-circles, #sx-progress-circles) [hidden] { display: none !important; }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__inner { width: 100%; display: flex; flex-direction: column; gap: var(--pgr-grid-gap); align-items: var(--pgr-ai); text-align: var(--pgr-ta); }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__heading {
+    font-family: var(--pgr-hfont, var(--heading-font)); font-weight: var(--heading-weight, 700); max-width: 800px;
+    font-size: var(--b-size-m); line-height: var(--heading-line-height, 1.1); letter-spacing: var(--heading-letter-spacing, normal);
+    color: var(--b-color, var(--color-heading)); text-transform: var(--b-case, var(--heading-text-transform, none));
+  }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__heading em { font-style: normal; color: var(--b-accent, var(--color-primary)); }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__subheading { font-size: var(--b-size-m); line-height: 1.6; max-width: 640px; color: var(--b-color, var(--pgr-text, var(--color-text))); }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__row {
+    display: grid; width: 100%; grid-template-columns: repeat(var(--pgr-cols-m), minmax(0, 1fr)); gap: var(--pgr-row-m) var(--pgr-col-m);
+    justify-items: center; align-items: start;
+  }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__item { display: flex; flex-direction: column; align-items: center; gap: var(--pgr-label-gap); text-align: center; width: 100%; min-width: 0; }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__ring { position: relative; width: var(--pgr-ring-m); height: var(--pgr-ring-m); max-width: 100%; }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; overflow: visible; }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__ring-bg { stroke: var(--pgr-track, var(--color-border)); stroke-width: var(--pgr-thick); }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr__ring-fill {
+    stroke: var(--b-ring, var(--pgr-ring-color, var(--color-primary))); stroke-width: var(--pgr-thick); stroke-linecap: round;
+    stroke-dasharray: 175.93; stroke-dashoffset: var(--fd-off, 0); transition: stroke-dashoffset var(--fd-dur) cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr[data-fd-reveal='pending'] .pgr__ring-fill { stroke-dashoffset: 175.93; }
+:is(.sx-progress-circles, #sx-progress-circles) .pgr[data-fd-reveal='pending'] .pgr__percent { opacity: 0; }
+@media (min-width: 1200px) {
+    :is(.sx-progress-circles, #sx-progress-circles) .pgr.stretch_width .pgr__inner { padding-inline: 3rem; }
+  }

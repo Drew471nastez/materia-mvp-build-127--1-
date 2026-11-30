@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "settings_schema": {
     "logo_favicon": {
@@ -4687,5 +4696,1274 @@
       }
     }
   },
-  "page": {}
+  "page": {},
+  "mt_sections": {
+    "back-to-top-pro": {
+      "name": "Back To Top Pro"
+    },
+    "faq1": {
+      "name": "FAQ 1",
+      "presets": {
+        "p1": "FAQ – Cards"
+      }
+    },
+    "featured-blog-header": {
+      "name": "Featured post banner"
+    },
+    "image-and-video-text": {
+      "name": "Image & Video with Text",
+      "presets": {
+        "p1": "Image with Text – Video"
+      }
+    },
+    "instagram-promo": {
+      "name": "Instagram Promo Pro 1",
+      "presets": {
+        "p1": "Instagram Feed"
+      }
+    },
+    "promotional-image-popup": {
+      "name": "Image Banner Popup"
+    },
+    "social-icons-pro2": {
+      "name": "Social Icons Pro",
+      "presets": {
+        "p1": "Social Icons"
+      }
+    },
+    "addtocartbutton": {
+      "name": "Quick Add to Cart",
+      "presets": {
+        "p1": "Add to Cart Button"
+      }
+    },
+    "age-verifier": {
+      "name": "Age verification",
+      "presets": {
+        "p1": "Age verification"
+      }
+    },
+    "apps": {
+      "name": "Apps",
+      "presets": {
+        "p1": "Apps"
+      }
+    },
+    "article-comments": {
+      "name": "Blog post comments",
+      "presets": {
+        "p1": "Blog post comments"
+      }
+    },
+    "banner3": {
+      "name": "Promo Banner 3",
+      "presets": {
+        "p1": "Promo Banner – Centered"
+      }
+    },
+    "before-and-after-image": {
+      "name": "Before/After Images",
+      "presets": {
+        "p1": "Before & After – Side by Side"
+      }
+    },
+    "before-and-after-reveal": {
+      "name": "Before And After Reveal",
+      "presets": {
+        "p1": "Before & After – Reveal"
+      }
+    },
+    "before-and-after-slider-2": {
+      "name": "Before/After Slider 2",
+      "presets": {
+        "p1": "Before & After – Slider with Text"
+      }
+    },
+    "before-and-after-slider": {
+      "name": "Before and After Slider",
+      "presets": {
+        "p1": "Before & After – Slider"
+      }
+    },
+    "benefits-bar-2": {
+      "name": "Benefits Bar 2",
+      "presets": {
+        "p1": "Benefits Bar – Carousel"
+      }
+    },
+    "benefits-bar-pro": {
+      "name": "Benefits Bar Pro",
+      "presets": {
+        "p1": "Benefits Bar – With Links"
+      }
+    },
+    "benefits-bar": {
+      "name": "Benefits Bar",
+      "presets": {
+        "p1": "Benefits Bar – Icons"
+      }
+    },
+    "benefits-circles": {
+      "name": "Benefits Circles",
+      "presets": {
+        "p1": "Benefits Circles"
+      }
+    },
+    "benefits-icons2": {
+      "name": "Benefits Icons",
+      "presets": {
+        "p1": "Benefits Icons"
+      }
+    },
+    "benefits-showcase-split": {
+      "name": "Benefits Showcase Split",
+      "presets": {
+        "p1": "Benefits showcase split"
+      }
+    },
+    "benefits-tabs": {
+      "name": "Benefits Tabs",
+      "presets": {
+        "p1": "Benefits Tabs"
+      }
+    },
+    "benefits2": {
+      "name": "Product Benefits Pro",
+      "presets": {
+        "p1": "Product Benefits – Around Image"
+      }
+    },
+    "blog-featured-list": {
+      "name": "Blog Spotlight",
+      "presets": {
+        "p1": "Blog Spotlight"
+      }
+    },
+    "blog-posts": {
+      "name": "Featured Blog Posts",
+      "presets": {
+        "p1": "Blog Posts"
+      }
+    },
+    "boutique-rail": {
+      "name": "Boutique rail",
+      "presets": {
+        "p1": "Boutique rail"
+      }
+    },
+    "brand-info": {
+      "name": "Brand info",
+      "presets": {
+        "p1": "Brand Statement"
+      }
+    },
+    "brand-logo": {
+      "name": "Brand logo",
+      "presets": {
+        "p1": "Brand Logos"
+      }
+    },
+    "breadcrumb": {
+      "name": "Breadcrumbs"
+    },
+    "bundle-builder": {
+      "name": "Bundle builder",
+      "presets": {
+        "p1": "Bundle builder"
+      }
+    },
+    "bundle-item": {
+      "name": "Bundle item"
+    },
+    "cart-drawer-live": {
+      "name": "Cart drawer"
+    },
+    "cart-quick-edit": {
+      "name": "Cart quick edit"
+    },
+    "cart-upsell": {
+      "name": "Cart upsell"
+    },
+    "category-banners-2": {
+      "name": "Category Banners 2",
+      "presets": {
+        "p1": "Category Banners – With Heading"
+      }
+    },
+    "category-banners": {
+      "name": "Category Banners",
+      "presets": {
+        "p1": "Category Banners"
+      }
+    },
+    "collection-banner": {
+      "name": "Collection Banner",
+      "presets": {
+        "p1": "Collection Banner"
+      }
+    },
+    "collection-circles": {
+      "name": "Collection Circles",
+      "presets": {
+        "p1": "Collection Circles"
+      }
+    },
+    "collection-feature": {
+      "name": "Collection feature",
+      "presets": {
+        "p1": "Collection feature"
+      }
+    },
+    "collection-hover-list": {
+      "name": "Collection hover list",
+      "presets": {
+        "p1": "Collection hover list"
+      }
+    },
+    "collection-list": {
+      "name": "Collections Display",
+      "presets": {
+        "p1": "Collection Cards"
+      }
+    },
+    "collection-list2": {
+      "name": "Collection Hero Pro",
+      "presets": {
+        "p1": "Collection Spotlight"
+      }
+    },
+    "collection-lookbook": {
+      "name": "Collection Lookbook",
+      "presets": {
+        "p1": "Collection Lookbook"
+      }
+    },
+    "collection-mosaic": {
+      "name": "Collection Mosaic",
+      "presets": {
+        "p1": "Collection Mosaic"
+      }
+    },
+    "collection-tab": {
+      "name": "Product Tabs Navigation ",
+      "presets": {
+        "p1": "Product Tabs"
+      }
+    },
+    "collectionnlist": {
+      "name": "Collection List",
+      "presets": {
+        "p1": "Collection List"
+      }
+    },
+    "coming-soon": {
+      "name": "Coming soon"
+    },
+    "comparison-cards": {
+      "name": "Comparison Cards",
+      "presets": {
+        "p1": "Comparison Cards"
+      }
+    },
+    "comparison-table-2": {
+      "name": "Comparison Table 2",
+      "presets": {
+        "p1": "Comparison Table – Image Columns"
+      }
+    },
+    "comparison-table-3": {
+      "name": "Comparison Table 3",
+      "presets": {
+        "p1": "Comparison Table – A vs B"
+      }
+    },
+    "comparison-table": {
+      "name": "Comparison Table",
+      "presets": {
+        "p1": "Comparison Table – Classic"
+      }
+    },
+    "comparison-text": {
+      "name": "Text Comparisons",
+      "presets": {
+        "p1": "Comparison – Problem vs Solution"
+      }
+    },
+    "comparisons-table": {
+      "name": "Comparison Table 4",
+      "presets": {
+        "p1": "Comparison Table – Multi Column"
+      }
+    },
+    "comunitysldier": {
+      "name": "Community Feedback Slider",
+      "presets": {
+        "p1": "Community Feedback Slider"
+      }
+    },
+    "contact-bar": {
+      "name": "Contact bar",
+      "presets": {
+        "p1": "Contact bar"
+      }
+    },
+    "contact-form-simple": {
+      "name": "Contact Form Simple",
+      "presets": {
+        "p1": "Contact Form – Custom Fields"
+      }
+    },
+    "contactformsimple2": {
+      "name": "Contact Form Simple 2 ",
+      "presets": {
+        "p1": "Contact Form – Info Cards"
+      }
+    },
+    "content-tabs": {
+      "name": "Content Tabs",
+      "presets": {
+        "p1": "Content Tabs"
+      }
+    },
+    "countdown-flip": {
+      "name": "Countdown Timer Flip",
+      "presets": {
+        "p1": "Countdown – Flip Clock"
+      }
+    },
+    "countdown-inline": {
+      "name": "Countdown Timer Inline",
+      "presets": {
+        "p1": "Countdown – Inline Bar"
+      }
+    },
+    "countdown-product-drop": {
+      "name": "Product Drop Countdown",
+      "presets": {
+        "p1": "Countdown – Product Drop"
+      }
+    },
+    "countdown-promo-popup": {
+      "name": "Countdown Promo Popup"
+    },
+    "countdown-timer1": {
+      "name": "Countdown Timer Pro 1",
+      "presets": {
+        "p1": "Countdown – Evergreen"
+      }
+    },
+    "countdown-timer2": {
+      "name": "Countdown Timer Pro 2",
+      "presets": {
+        "p1": "Countdown – Circles"
+      }
+    },
+    "countdown-timer3": {
+      "name": "Countdown Timer Pro 3",
+      "presets": {
+        "p1": "Countdown – Split with Text"
+      }
+    },
+    "coupon-promotion-newsletter-popup": {
+      "name": "Coupon Promo Popup"
+    },
+    "custom-colors": {
+      "name": "Custom colors"
+    },
+    "custom-content": {
+      "name": "Custom content",
+      "presets": {
+        "p1": "Custom content"
+      }
+    },
+    "custom-html": {
+      "name": "Custom HTML",
+      "presets": {
+        "p1": "Custom HTML"
+      }
+    },
+    "custom-liquid": {
+      "name": "Custom code",
+      "presets": {
+        "p1": "Custom Liquid"
+      }
+    },
+    "divider-text-line": {
+      "name": "Divider With Text",
+      "presets": {
+        "p1": "Divider – Text Between Lines"
+      }
+    },
+    "divider": {
+      "name": "Divider",
+      "presets": {
+        "p1": "Divider – Line",
+        "p2": "Divider – Label"
+      }
+    },
+    "divider3": {
+      "name": "Divider 3",
+      "presets": {
+        "p1": "Divider – Shapes"
+      }
+    },
+    "dual-image-with-text": {
+      "name": "Image & Text Dual",
+      "presets": {
+        "p1": "Image with Text – Dual Images"
+      }
+    },
+    "dynamic-pricing": {
+      "name": "Discount Price",
+      "presets": {
+        "p1": "Discount Price"
+      }
+    },
+    "exit-offer-popup": {
+      "name": "Exit offer popup",
+      "presets": {
+        "p1": "Exit offer popup"
+      }
+    },
+    "fake-order": {
+      "name": "Order Notification Pro 1",
+      "presets": {
+        "p1": "Popup – Recent Sales"
+      }
+    },
+    "faq-contact-card": {
+      "name": "FAQ With Contact Card",
+      "presets": {
+        "p1": "FAQ – Contact Card"
+      }
+    },
+    "faq-floating": {
+      "name": "FAQ 5",
+      "presets": {
+        "p1": "FAQ – Floating Cards"
+      }
+    },
+    "faq-pro": {
+      "name": "FAQ 4",
+      "presets": {
+        "p1": "FAQ – With Button"
+      }
+    },
+    "faq-search": {
+      "name": "FAQ Search",
+      "presets": {
+        "p1": "FAQ – Search"
+      }
+    },
+    "faq-side-image": {
+      "name": "FAQ 6",
+      "presets": {
+        "p1": "FAQ – Tall Side Image"
+      }
+    },
+    "faq-tabs": {
+      "name": "FAQ Tabs",
+      "presets": {
+        "p1": "FAQ – Tabs"
+      }
+    },
+    "faq": {
+      "name": "FAQ 3",
+      "presets": {
+        "p1": "FAQ – Simple"
+      }
+    },
+    "faq5": {
+      "name": "FAQ 2",
+      "presets": {
+        "p1": "FAQ – With Image"
+      }
+    },
+    "feature-timeline": {
+      "name": "Feature Timeline",
+      "presets": {
+        "p1": "Timeline"
+      }
+    },
+    "footer": {
+      "name": "Footer"
+    },
+    "form-message": {
+      "name": "Form message"
+    },
+    "gallery-basic2": {
+      "name": "Gallery Simple 1",
+      "presets": {
+        "p1": "Gallery – Grid"
+      }
+    },
+    "gallery-grid1": {
+      "name": "Gallery Grid 1",
+      "presets": {
+        "p1": "Gallery – Mosaic"
+      }
+    },
+    "gallery-images": {
+      "name": "Gallery images",
+      "presets": {
+        "p1": "Gallery images"
+      }
+    },
+    "gallery-interactive": {
+      "name": "Gallery Interactive 2",
+      "presets": {
+        "p1": "Gallery – Interactive"
+      }
+    },
+    "gallery-simple3": {
+      "name": "Gallery Simple 3",
+      "presets": {
+        "p1": "Gallery – Grid with Heading"
+      }
+    },
+    "gallerysimple2": {
+      "name": "Gallery Simple 5",
+      "presets": {
+        "p1": "Gallery – Split with Text"
+      }
+    },
+    "gallerysimple4": {
+      "name": "Gallery Simple 4",
+      "presets": {
+        "p1": "Gallery – Image Row"
+      }
+    },
+    "google-map": {
+      "name": "Google map",
+      "presets": {
+        "p1": "Map"
+      }
+    },
+    "guarantee-banner": {
+      "name": "Guarantee Banner",
+      "presets": {
+        "p1": "Guarantee Banner"
+      }
+    },
+    "header": {
+      "name": "Header",
+      "presets": {
+        "p1": "Header"
+      }
+    },
+    "hero-benefits": {
+      "name": "Hero Benefits",
+      "presets": {
+        "p1": "Hero – Benefits"
+      }
+    },
+    "hero-collage": {
+      "name": "Hero Collage",
+      "presets": {
+        "p1": "Hero – Collage"
+      }
+    },
+    "hero-image1": {
+      "name": "Hero Image 1",
+      "presets": {
+        "p1": "Hero – Image or Video"
+      }
+    },
+    "hero-pro-scrolling": {
+      "name": "Hero Pro Scrolling",
+      "presets": {
+        "p1": "Hero – Scrolling Panels"
+      }
+    },
+    "hero-product2": {
+      "name": "Hero Product 2",
+      "presets": {
+        "p1": "Hero – Product with Background"
+      }
+    },
+    "hero-product3": {
+      "name": "Hero Product 3",
+      "presets": {
+        "p1": "Hero – Product with Guarantee"
+      }
+    },
+    "hero-section-pro": {
+      "name": "Hero Pro 1",
+      "presets": {
+        "p1": "Hero – Image Over Text"
+      }
+    },
+    "hero-split-media": {
+      "name": "Hero Split",
+      "presets": {
+        "p1": "Hero – Split Media"
+      }
+    },
+    "heroproduct1": {
+      "name": "Hero Product 1",
+      "presets": {
+        "p1": "Hero – Product with Benefits"
+      }
+    },
+    "hotspot-image-product-2": {
+      "name": "Hotspot Image Product 2",
+      "presets": {
+        "p1": "Shop the Look – Hotspots & Heading"
+      }
+    },
+    "hotspotsection": {
+      "name": "Hotspot Image Product",
+      "presets": {
+        "p1": "Shop the Look – Quick Add"
+      }
+    },
+    "how-to-use": {
+      "name": "How To Use",
+      "presets": {
+        "p1": "How to Use"
+      }
+    },
+    "image-2": {
+      "name": "Image 2",
+      "presets": {
+        "p1": "Image"
+      }
+    },
+    "image-section": {
+      "name": "Image ",
+      "presets": {
+        "p1": "Image with Caption"
+      }
+    },
+    "image-text-benefits": {
+      "name": "Image & Video Benefits",
+      "presets": {
+        "p1": "Image with Text – Video & Benefits"
+      }
+    },
+    "image-text-rows": {
+      "name": "Image and text rows",
+      "presets": {
+        "p1": "Image and text rows"
+      }
+    },
+    "image-with-text-benefits": {
+      "name": "Image With Text Benefits",
+      "presets": {
+        "p1": "Image with Text – Benefits"
+      }
+    },
+    "image-with-text-bento": {
+      "name": "Image With Text Bento",
+      "presets": {
+        "p1": "Image with Text – Bento"
+      }
+    },
+    "image-with-text-icons": {
+      "name": "Image With Icons",
+      "presets": {
+        "p1": "Image with Text – Icons"
+      }
+    },
+    "image-with-text-multirow": {
+      "name": "Image With Text Multirow",
+      "presets": {
+        "p1": "Image with Text – Multirow"
+      }
+    },
+    "image-with-text-stats": {
+      "name": "Image With Text Stats",
+      "presets": {
+        "p1": "Image with Text – Stats"
+      }
+    },
+    "image-with-text-steps": {
+      "name": "Image With Text Steps",
+      "presets": {
+        "p1": "Image with Text – Steps"
+      }
+    },
+    "images-carousel": {
+      "name": "Gallery Scrolling Logos",
+      "presets": {
+        "p1": "Gallery – Scrolling Strip"
+      }
+    },
+    "imagewithtextgrid": {
+      "name": "Image With Text Grid",
+      "presets": {
+        "p1": "Image with Text – Grid"
+      }
+    },
+    "ingredients-highlight-bar": {
+      "name": "Benefits Bar 3",
+      "presets": {
+        "p1": "Benefits Bar – Ingredients"
+      }
+    },
+    "inline-image-heading": {
+      "name": "Inline Image Heading",
+      "presets": {
+        "p1": "Inline Image Heading"
+      }
+    },
+    "instagram-shop": {
+      "name": "Instagram shop",
+      "presets": {
+        "p1": "Instagram shop"
+      }
+    },
+    "login-popup": {
+      "name": "Sign in popup"
+    },
+    "logo-grid-heading": {
+      "name": "Logo Wall",
+      "presets": {
+        "p1": "Logo Wall"
+      }
+    },
+    "logo_scroll_strip": {
+      "name": "Scrolling Logo Strip",
+      "presets": {
+        "p1": "Logo Strip – Scrolling"
+      }
+    },
+    "logos-list": {
+      "name": "Logos List",
+      "presets": {
+        "p1": "Logos List"
+      }
+    },
+    "main-account": {
+      "name": "Account"
+    },
+    "main-activate-account": {
+      "name": "Activate account"
+    },
+    "main-addresses": {
+      "name": "Addresses"
+    },
+    "main-article": {
+      "name": "Blog post"
+    },
+    "main-blog-banner": {
+      "name": "Blog banner",
+      "presets": {
+        "p1": "Blog banner"
+      }
+    },
+    "main-blog": {
+      "name": "Blog posts grid",
+      "presets": {
+        "p1": "Blog posts grid"
+      }
+    },
+    "main-cart-items": {
+      "name": "Shopping cart"
+    },
+    "main-collection-heading": {
+      "name": "Collection banner"
+    },
+    "main-collection-product": {
+      "name": "Collection products"
+    },
+    "main-list-collections": {
+      "name": "Collections list page"
+    },
+    "main-login": {
+      "name": "Sign in"
+    },
+    "main-order": {
+      "name": "Order"
+    },
+    "main-password-footer": {
+      "name": "Password footer"
+    },
+    "main-register": {
+      "name": "Create account"
+    },
+    "main-reset-password": {
+      "name": "Reset password"
+    },
+    "main-search": {
+      "name": "Search page"
+    },
+    "media-lightbox-gallery": {
+      "name": "Lightbox Gallery",
+      "presets": {
+        "p1": "Gallery – Lightbox"
+      }
+    },
+    "mobile-navigation-bar": {
+      "name": "Mobile navigation bar"
+    },
+    "newsletter-split": {
+      "name": "Newsletter Split",
+      "presets": {
+        "p1": "Newsletter – Split"
+      }
+    },
+    "newsletter": {
+      "name": "Newsletter",
+      "presets": {
+        "p1": "Newsletter"
+      }
+    },
+    "number-stats": {
+      "name": "Count Up Banner",
+      "presets": {
+        "p1": "Count Up Banner"
+      }
+    },
+    "page-404": {
+      "name": "404 page"
+    },
+    "page-compare": {
+      "name": "Compare products"
+    },
+    "page-contact": {
+      "name": "Contact page"
+    },
+    "page-default": {
+      "name": "Page content"
+    },
+    "page-heading": {
+      "name": "Page heading"
+    },
+    "page-wishlist": {
+      "name": "Wishlist"
+    },
+    "payment-icons1": {
+      "name": "Payment Icons Pro 1",
+      "presets": {
+        "p1": "Payment Icons"
+      }
+    },
+    "popup-bottom-sheet": {
+      "name": "Bottom Sheet Popup",
+      "presets": {
+        "p1": "Popup – Bottom Sheet"
+      }
+    },
+    "press-mentions": {
+      "name": "Press Mentions",
+      "presets": {
+        "p1": "Press Mentions"
+      }
+    },
+    "product-benefits-2": {
+      "name": "Product Benefits 2",
+      "presets": {
+        "p1": "Product Benefits – Image & Tabs"
+      }
+    },
+    "product-benefits-3": {
+      "name": "Product Benefits 3",
+      "presets": {
+        "p1": "Product Benefits – Split Image"
+      }
+    },
+    "product-benefits-4": {
+      "name": "Product Benefits 4",
+      "presets": {
+        "p1": "Product Benefits – Callouts"
+      }
+    },
+    "product-bough-together": {
+      "name": "Bought together"
+    },
+    "product-duo": {
+      "name": "Product Duo",
+      "presets": {
+        "p1": "Product Duo"
+      }
+    },
+    "product-grid": {
+      "name": "Simple product grid",
+      "presets": {
+        "p1": "Simple product grid"
+      }
+    },
+    "product-grouped": {
+      "name": "Product grouped"
+    },
+    "product-info-box": {
+      "name": "Product Info Box",
+      "presets": {
+        "p1": "Product Info Box"
+      }
+    },
+    "product-information-tab": {
+      "name": "Product information tabs",
+      "presets": {
+        "p1": "Product Information Tabs"
+      }
+    },
+    "product-quickview": {
+      "name": "Quick view"
+    },
+    "product-set": {
+      "name": "Product set",
+      "presets": {
+        "p1": "Product Set"
+      }
+    },
+    "product-shop-the-look": {
+      "name": "Product Shop The Look",
+      "presets": {
+        "p1": "Shop the Look – Product Cards"
+      }
+    },
+    "product-showcase": {
+      "name": "Product Showcase",
+      "presets": {
+        "p1": "Product Showcase"
+      }
+    },
+    "products-carousel": {
+      "name": "Products carousel",
+      "presets": {
+        "p1": "Products Carousel"
+      }
+    },
+    "products-feature-tile": {
+      "name": "Product feature tile",
+      "presets": {
+        "p1": "Product feature tile"
+      }
+    },
+    "products-listing": {
+      "name": "Products Listing",
+      "presets": {
+        "p1": "Products Grid"
+      }
+    },
+    "progress-benefits": {
+      "name": "Progress Benefits",
+      "presets": {
+        "p1": "Progress Rings – With Text"
+      }
+    },
+    "progress-circles": {
+      "name": "Progress Circles",
+      "presets": {
+        "p1": "Progress Circles"
+      }
+    },
+    "promo-banner-2": {
+      "name": "Promo Banner 1",
+      "presets": {
+        "p1": "Promo Banner – Background Image"
+      }
+    },
+    "promo-banner-4": {
+      "name": "Promo Banner 4",
+      "presets": {
+        "p1": "Promo Banner – Image & Card"
+      }
+    },
+    "promobanner": {
+      "name": "Promotion Popup Discount"
+    },
+    "promonewsletterpopup-2": {
+      "name": "Promotional Newsletter 2"
+    },
+    "promotion-banner-pro-2": {
+      "name": "Promotion Banner Pro 2",
+      "presets": {
+        "p1": "Promo Banner – Icon & Gradient"
+      }
+    },
+    "promotion-banner": {
+      "name": "Promotion banner",
+      "presets": {
+        "p1": "Promotion banner"
+      }
+    },
+    "promotion-popup": {
+      "name": "Promotion popup",
+      "presets": {
+        "p1": "Popup – Promotion"
+      }
+    },
+    "promotion-tiles": {
+      "name": "Promotion tiles",
+      "presets": {
+        "p1": "Promotion tiles"
+      }
+    },
+    "promotionalpopup2": {
+      "name": "Promotional Popup 2"
+    },
+    "quotebanner": {
+      "name": "Quote Banner",
+      "presets": {
+        "p1": "Quote Banner"
+      }
+    },
+    "recently-viewed": {
+      "name": "Recently Viewed",
+      "presets": {
+        "p1": "Recently Viewed"
+      }
+    },
+    "reels-wall": {
+      "name": "Reels Wall",
+      "presets": {
+        "p1": "Reels Wall"
+      }
+    },
+    "related-articles": {
+      "name": "Related posts",
+      "presets": {
+        "p1": "Related posts"
+      }
+    },
+    "related-products": {
+      "name": "People Also Bought"
+    },
+    "review-cards": {
+      "name": "Review cards",
+      "presets": {
+        "p1": "Review cards"
+      }
+    },
+    "reviews2": {
+      "name": "Testimonial Carousel Pro",
+      "presets": {
+        "p1": "Testimonial Carousel – Cards"
+      }
+    },
+    "richtext1": {
+      "name": "RichText Pro",
+      "presets": {
+        "p1": "Rich Text – Floating Images"
+      }
+    },
+    "richtext2": {
+      "name": "RichText Pro 2",
+      "presets": {
+        "p1": "Rich Text – Accent Bar"
+      }
+    },
+    "rv-card": {
+      "name": "Recently viewed card"
+    },
+    "scratch-card-popup": {
+      "name": "Scratch card popup",
+      "presets": {
+        "p1": "Scratch card popup"
+      }
+    },
+    "scroll-text-banner": {
+      "name": "Scrolling Text Reveal",
+      "presets": {
+        "p1": "Text Reveal on Scroll"
+      }
+    },
+    "scrolling-collection": {
+      "name": "Scrolling Collection",
+      "presets": {
+        "p1": "Scrolling Collections"
+      }
+    },
+    "scrolling-text": {
+      "name": "Scrolling Text",
+      "presets": {
+        "p1": "Scrolling Text"
+      }
+    },
+    "search-centered-results": {
+      "name": "Search results (centered)"
+    },
+    "shop-the-look": {
+      "name": "Product Shop The Look 2",
+      "presets": {
+        "p1": "Shop the Look – Hotspots"
+      }
+    },
+    "shopable-video": {
+      "name": "Shoppable Video",
+      "presets": {
+        "p1": "Shoppable Video"
+      }
+    },
+    "slideshow-cards": {
+      "name": "Card Slideshow",
+      "presets": {
+        "p1": "Slideshow – Cards"
+      }
+    },
+    "slideshow": {
+      "name": "Slideshow",
+      "presets": {
+        "p1": "Slideshow"
+      }
+    },
+    "social-follow-cta": {
+      "name": "Follow Us",
+      "presets": {
+        "p1": "Follow Us"
+      }
+    },
+    "social-shop-grid": {
+      "name": "Social Shop Grid",
+      "presets": {
+        "p1": "Social Shop Grid"
+      }
+    },
+    "spacer": {
+      "name": "Spacer",
+      "presets": {
+        "p1": "Spacer"
+      }
+    },
+    "spin-wheel-popup": {
+      "name": "Spin Wheel Popup"
+    },
+    "stat-counter-pro": {
+      "name": "Stat Counter Pro",
+      "presets": {
+        "p1": "Stat Counter – Rings"
+      }
+    },
+    "stat-counter": {
+      "name": "Stat Counter",
+      "presets": {
+        "p1": "Stat Counter"
+      }
+    },
+    "steps": {
+      "name": "Steps",
+      "presets": {
+        "p1": "Steps"
+      }
+    },
+    "sticky-heading-text": {
+      "name": "Sticky Heading Text",
+      "presets": {
+        "p1": "Sticky Heading with Text"
+      }
+    },
+    "store-locator": {
+      "name": "Store locator",
+      "presets": {
+        "p1": "Store locator"
+      }
+    },
+    "tabbed-products": {
+      "name": "Tabbed products",
+      "presets": {
+        "p1": "Tabbed products"
+      }
+    },
+    "testimon4": {
+      "name": "Testimonials 4",
+      "presets": {
+        "p1": "Testimonial Slider – Profile Images"
+      }
+    },
+    "testimonial-logos": {
+      "name": "Testimonial Logos",
+      "presets": {
+        "p1": "Testimonial Logos"
+      }
+    },
+    "testimonial-product": {
+      "name": "Testimonial With Product",
+      "presets": {
+        "p1": "Testimonial with Product"
+      }
+    },
+    "testimonial-video": {
+      "name": "Video Testimonials 5",
+      "presets": {
+        "p1": "Video Testimonials"
+      }
+    },
+    "testimonial-wall": {
+      "name": "Testimonial Wall",
+      "presets": {
+        "p1": "Testimonial Wall"
+      }
+    },
+    "testimonial2": {
+      "name": "Testimonial Quote Block",
+      "presets": {
+        "p1": "Testimonial Carousel – Quotes"
+      }
+    },
+    "testimonials": {
+      "name": "Testimonials Grid",
+      "presets": {
+        "p1": "Testimonials Grid"
+      }
+    },
+    "testimonials3": {
+      "name": "Testimonials Showcase",
+      "presets": {
+        "p1": "Testimonials Showcase"
+      }
+    },
+    "testimonials4": {
+      "name": "Testimonial Spotlight",
+      "presets": {
+        "p1": "Testimonial Spotlight"
+      }
+    },
+    "text-columns": {
+      "name": "Text Columns",
+      "presets": {
+        "p1": "Text Columns"
+      }
+    },
+    "text-heading": {
+      "name": "Text Heading ",
+      "presets": {
+        "p1": "Heading"
+      }
+    },
+    "titleandsubtitle": {
+      "name": "Title & Subtitle",
+      "presets": {
+        "p1": "Title & Subtitle"
+      }
+    },
+    "video-2": {
+      "name": "Video 2",
+      "presets": {
+        "p1": "Video"
+      }
+    },
+    "video-playlist": {
+      "name": "Video Playlist",
+      "presets": {
+        "p1": "Video Playlist"
+      }
+    },
+    "video-review-carousel": {
+      "name": "Video review carousel",
+      "presets": {
+        "p1": "Video review carousel"
+      }
+    },
+    "video": {
+      "name": "Video ",
+      "presets": {
+        "p1": "Video with Heading"
+      }
+    },
+    "waves-divider": {
+      "name": "Waves Divider 2",
+      "presets": {
+        "p1": "Divider – Waves"
+      }
+    },
+    "wavyrichtextbanner": {
+      "name": "Wavy Richtext Banner",
+      "presets": {
+        "p1": "Rich Text – Wave Banner"
+      }
+    }
+  }
 }

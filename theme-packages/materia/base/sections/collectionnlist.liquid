@@ -16,19 +16,12 @@
 {%- endcomment -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- liquid
   assign item_count = 0
@@ -97,9 +90,10 @@
   {%- elsif request.design_mode -%}
     <p class="cnl__empty">Add a Collection item block to show your first collection.</p>
   {%- endif -%}
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Collection List",
+  "name": "t:mt_sections.collectionnlist.name",
   "class": "loudz-section loudz-collection-list-1 s-collectionnlist s-tt",
   "tag": "section",
   "max_blocks": 7,
@@ -109,46 +103,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -175,55 +129,6 @@
       "label": "Show product count",
       "default": false,
       "info": "Next to a title that comes from a collection."
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "number",
-      "id": "inner_width_px",
-      "label": "Max width (px)",
-      "default": 1440,
-      "info": "With the full section width.",
-      "visible_if": "{{ section.settings.section_width == 'full_width' }}"
-    },
-    {
-      "type": "select",
-      "id": "desktop_image_position",
-      "label": "Picture side",
-      "options": [
-        {
-          "value": "row",
-          "label": "Right"
-        },
-        {
-          "value": "row-reverse",
-          "label": "Left"
-        }
-      ],
-      "default": "row"
-    },
-    {
-      "type": "range",
-      "id": "desktop_container_gap",
-      "label": "Gap between list and picture",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 50
-    },
-    {
-      "type": "range",
-      "id": "desktop_menu_offset",
-      "label": "List offset",
-      "info": "Negative left, positive right",
-      "min": -50,
-      "max": 50,
-      "step": 1,
-      "unit": "%",
-      "default": 15
     },
     {
       "type": "header",
@@ -293,14 +198,102 @@
     },
     {
       "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "number",
+      "id": "inner_width_px",
+      "label": "Max width (px)",
+      "default": 1440,
+      "info": "With the full section width.",
+      "visible_if": "{{ section.settings.section_width == 'full_width' }}"
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_position",
+      "label": "Picture side",
+      "options": [
+        {
+          "value": "row",
+          "label": "Right"
+        },
+        {
+          "value": "row-reverse",
+          "label": "Left"
+        }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "range",
+      "id": "desktop_container_gap",
+      "label": "Gap between list and picture",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "desktop_menu_offset",
+      "label": "List offset",
+      "info": "Negative left, positive right",
+      "min": -50,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -430,16 +423,6 @@
       "label": "Body font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
     },
     {
       "type": "header",
@@ -600,6 +583,52 @@
       "step": 4,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -614,8 +643,7 @@
         {
           "type": "collection",
           "id": "collection",
-          "label": "Collection",
-          "info": "Its title, picture and link are used when the fields below are empty."
+          "label": "Collection"
         },
         {
           "type": "text",
@@ -635,8 +663,8 @@
   ],
   "presets": [
     {
-      "name": "Collection List",
-      "category": "02 · Collections",
+      "name": "t:mt_sections.collectionnlist.presets.p1",
+      "category": "05 · Collections",
       "blocks": [
         {
           "type": "item",

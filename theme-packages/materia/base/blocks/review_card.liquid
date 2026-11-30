@@ -1,0 +1,263 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'review_card', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Review card",
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "default": "soft",
+      "options": [
+        {
+          "value": "soft",
+          "label": "Soft card"
+        },
+        {
+          "value": "bordered",
+          "label": "Bordered"
+        },
+        {
+          "value": "shadow",
+          "label": "Shadow"
+        },
+        {
+          "value": "minimal",
+          "label": "Minimal"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "avatar_shape",
+      "label": "Photo shape",
+      "default": "rounded",
+      "options": [
+        {
+          "value": "rounded",
+          "label": "Rounded"
+        },
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "Card color"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow",
+      "label": "Show arrow",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Change every",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 6,
+      "visible_if": "{{ block.settings.autoplay }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Review 1"
+    },
+    {
+      "type": "text",
+      "id": "review_1_name",
+      "label": "Name",
+      "default": "Lori M."
+    },
+    {
+      "type": "richtext",
+      "id": "review_1_text",
+      "label": "Review",
+      "default": "<p>Very pleased with this purchase. Feels high-quality, easy to use and does exactly what it says. I've already ordered a second one.</p>"
+    },
+    {
+      "type": "range",
+      "id": "review_1_rating",
+      "label": "Rating",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "default": 5,
+      "visible_if": "{{ block.settings.review_1_text != blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "review_1_image",
+      "label": "Photo",
+      "visible_if": "{{ block.settings.review_1_text != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Review 2"
+    },
+    {
+      "type": "text",
+      "id": "review_2_name",
+      "label": "Name",
+      "default": "Daniel K."
+    },
+    {
+      "type": "richtext",
+      "id": "review_2_text",
+      "label": "Review",
+      "default": "<p>Arrived fast and well packed. Noticed the difference within the first week. Would recommend to anyone on the fence.</p>"
+    },
+    {
+      "type": "range",
+      "id": "review_2_rating",
+      "label": "Rating",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "default": 5,
+      "visible_if": "{{ block.settings.review_2_text != blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "review_2_image",
+      "label": "Photo",
+      "visible_if": "{{ block.settings.review_2_text != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Review 3"
+    },
+    {
+      "type": "text",
+      "id": "review_3_name",
+      "label": "Name",
+      "default": "Sofia R."
+    },
+    {
+      "type": "richtext",
+      "id": "review_3_text",
+      "label": "Review",
+      "default": "<p>Great value for the price. Clean design, and customer support answered my question within an hour.</p>"
+    },
+    {
+      "type": "range",
+      "id": "review_3_rating",
+      "label": "Rating",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "default": 4.5,
+      "visible_if": "{{ block.settings.review_3_text != blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "review_3_image",
+      "label": "Photo",
+      "visible_if": "{{ block.settings.review_3_text != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Review 4"
+    },
+    {
+      "type": "text",
+      "id": "review_4_name",
+      "label": "Name"
+    },
+    {
+      "type": "richtext",
+      "id": "review_4_text",
+      "label": "Review"
+    },
+    {
+      "type": "range",
+      "id": "review_4_rating",
+      "label": "Rating",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "default": 5,
+      "visible_if": "{{ block.settings.review_4_text != blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "review_4_image",
+      "label": "Photo",
+      "visible_if": "{{ block.settings.review_4_text != blank }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Review card"
+    }
+  ]
+}
+{% endschema %}

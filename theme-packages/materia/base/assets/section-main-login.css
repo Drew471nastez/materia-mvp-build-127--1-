@@ -1,0 +1,6 @@
+/* main-login: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-main-login (the section wrapper class) inside :is(..., #sx-main-login) to keep id-level specificity. */
+:is(.sx-main-login, #sx-main-login) .ap-login__grid { display: grid; grid-template-columns: 1fr; gap: var(--ap-gap-m, 40px); }
+:is(.sx-main-login, #sx-main-login) .ap-login__side .ap__btn { display: inline-flex; }
+:is(.sx-main-login, #sx-main-login) .ap-login__recover summary { cursor: pointer; list-style: none; }
+:is(.sx-main-login, #sx-main-login) .ap-login__recover summary::-webkit-details-marker { display: none; }

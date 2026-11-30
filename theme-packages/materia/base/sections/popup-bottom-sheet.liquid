@@ -55,193 +55,69 @@
   {%- if st.body_font.family != blank -%}{{ st.body_font | font_face: font_display: 'swap' }}{%- endif -%}
 </style>
 {%- endif -%}
+{{ 'section-popup-bottom-sheet.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} { position: static; }
-  #shopify-section-{{ sid }} .pbs { font-family: var(--body-font, inherit); color: var(--pbs-text, var(--color-text)); }
-  #shopify-section-{{ sid }} .pbs *, #shopify-section-{{ sid }} .pbs *::before, #shopify-section-{{ sid }} .pbs *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .pbs [hidden] { display: none !important; }
-  #shopify-section-{{ sid }} .pbs__dialog {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    max-width: none;
-    max-height: none;
-    background: transparent;
-    color: inherit;
-    overflow: visible;
-  }
-  #shopify-section-{{ sid }} .pbs__dialog::backdrop { background: transparent; }
-  #shopify-section-{{ sid }} .pbs__scrim { display: none; }
-  #shopify-section-{{ sid }} .pbs__card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: var(--pbs-bg, var(--color-background));
-    color: var(--pbs-text, var(--color-text));
-    border-radius: var(--rounded-radius, 8px);
-    box-shadow: 0 18px 48px rgb(0 0 0 / .18);
-    text-align: var(--pbs-align, start);
-    outline: none;
-  }
-  #shopify-section-{{ sid }} .pbs[data-align='center'] .pbs__card { --pbs-align: center; }
-  #shopify-section-{{ sid }} .pbs__grip { display: none; }
-  #shopify-section-{{ sid }} .pbs__close {
-    position: absolute;
-    top: 6px;
-    inset-inline-end: 6px;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--pbs-heading, var(--color-heading));
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  #shopify-section-{{ sid }} .pbs__close::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--pbs-bg, var(--color-background)); transition: transform .15s ease; }
-  #shopify-section-{{ sid }} .pbs__close svg { position: relative; width: 14px; height: 14px; }
-  #shopify-section-{{ sid }} .pbs__close:active::before { transform: scale(.88); }
-  #shopify-section-{{ sid }} .pbs__close:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-  #shopify-section-{{ sid }} .pbs__media { position: relative; flex: none; aspect-ratio: 16 / 9; overflow: hidden; background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); }
-  #shopify-section-{{ sid }} .pbs__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  #shopify-section-{{ sid }} .pbs__body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 22px 22px 24px;
-  }
-  #shopify-section-{{ sid }} .pbs[data-align='center'] .pbs__body { align-items: center; }
-  #shopify-section-{{ sid }} .pbs__media[hidden] + .pbs__body { padding-top: 24px; padding-inline-end: 56px; }
-  #shopify-section-{{ sid }} .pbs[data-align='center'] .pbs__media[hidden] + .pbs__body { padding-inline: 56px; }
-  #shopify-section-{{ sid }} .pbs__heading {
-    margin: 0;
-    max-width: 100%;
-    font-family: var(--heading-font, inherit);
-    font-size: var(--pbs-hs-m, 20px);
-    line-height: var(--heading-line-height, 1.2);
-    color: var(--pb-c, var(--color-heading));
-    overflow-wrap: break-word;
-    text-wrap: balance;
-  }
-  #shopify-section-{{ sid }} .pbs__text { max-width: 100%; font-size: 15px; line-height: var(--body-line-height, 1.5); color: var(--pb-c, var(--pbs-text, var(--color-text))); overflow-wrap: break-word; }
-  #shopify-section-{{ sid }} .pbs__text :is(p, li) { color: inherit; font-size: inherit; }
-  #shopify-section-{{ sid }} .pbs__text > :first-child { margin-top: 0; }
-  #shopify-section-{{ sid }} .pbs__text > :last-child { margin-bottom: 0; }
-  #shopify-section-{{ sid }} .pbs__text a { color: inherit; }
-  #shopify-section-{{ sid }} .pbs__button { margin-top: 8px; min-height: 44px; text-decoration: none; }
-  #shopify-section-{{ sid }} .pbs__empty { margin: 0; font-size: 14px; opacity: .75; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   /* The sheet: a phone, opened with showModal() */
-  #shopify-section-{{ sid }} .pbs__dialog:modal {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: contain;
-  }
-  #shopify-section-{{ sid }} .pbs__dialog:modal .pbs__scrim {
-    display: block;
-    position: absolute;
-    inset: 0;
-    background: var(--pbs-scrim, rgb(0 0 0));
-    opacity: var(--pbs-scrim-o, .4);
-    -webkit-tap-highlight-color: transparent;
-    animation: pbs-fade .3s ease backwards;
-  }
-  #shopify-section-{{ sid }} .pbs__dialog:modal .pbs__card {
-    position: absolute;
-    inset: auto 0 0;
-    max-height: calc(var(--sl-vh, 1vh) * 88);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: var(--rounded-radius, 8px) var(--rounded-radius, 8px) 0 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    box-shadow: 0 -8px 32px rgb(0 0 0 / .16);
-    animation: pbs-up .34s cubic-bezier(.2, .8, .2, 1) backwards;
-  }
-  #shopify-section-{{ sid }} .pbs__dialog:modal .pbs__grip {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    flex: none;
-    height: 26px;
-    padding-top: 10px;
-    touch-action: pan-x;
-    cursor: grab;
-  }
-  #shopify-section-{{ sid }} .pbs__grip span { display: block; width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--pbs-text, var(--color-text)) 35%, transparent); }
-  #shopify-section-{{ sid }} .pbs__dialog:modal .pbs__media { margin: 22px 16px 0; border-radius: calc(var(--rounded-radius, 8px) * .75); }
-  #shopify-section-{{ sid }} .pbs__dialog:modal .pbs__body { padding: 16px 20px 24px; }
-  #shopify-section-{{ sid }} .pbs__dialog:modal .pbs__media[hidden] + .pbs__body { padding-top: 8px; padding-inline-end: 56px; }
-  #shopify-section-{{ sid }} .pbs[data-align='center'] .pbs__dialog:modal .pbs__media[hidden] + .pbs__body { padding-inline: 56px; }
-  #shopify-section-{{ sid }} .pbs__dialog:modal .pbs__close { top: 2px; }
-  #shopify-section-{{ sid }} .pbs__dialog:modal .pbs__button { align-self: stretch; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   /* The corner card: a computer, opened with show() */
-  #shopify-section-{{ sid }} .pbs:not([data-pbs-design]) .pbs__dialog[open]:not(:modal) {
-    position: fixed;
-    inset: auto 24px calc(24px + var(--materia-bottom-inset, 0px)) auto;
-    z-index: 2147483000;
-    width: min(var(--pbs-w, 360px), calc(100vw - 48px));
-    max-height: calc(var(--sl-vh, 1vh) * 100 - 48px);
-    animation: pbs-rise .3s cubic-bezier(.2, .8, .2, 1) backwards;
-  }
-  #shopify-section-{{ sid }} .pbs[data-corner='left']:not([data-pbs-design]) .pbs__dialog[open]:not(:modal) { inset: auto auto calc(24px + var(--materia-bottom-inset, 0px)) 24px; }
-  #shopify-section-{{ sid }} .pbs:not([data-pbs-design]) .pbs__dialog[open]:not(:modal) .pbs__card { max-height: inherit; overflow-y: auto; }
+  
+  
+  
 
   /* In the builder: drawn in the page, never over it */
-  #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__dialog[open] {
-    position: relative;
-    inset: auto;
-    display: flex;
-    justify-content: flex-end;
-    width: auto;
-    padding: 24px;
-  }
-  #shopify-section-{{ sid }} .pbs[data-pbs-design][data-corner='left'] .pbs__dialog[open] { justify-content: flex-start; }
-  #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__card { width: min(var(--pbs-w, 360px), 100%); }
+  
+  
+  
   /* ... as the sheet on a phone-wide canvas, over a strip of the dimmed page */
-  @media (max-width: 767.98px) {
-    #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__dialog[open] { justify-content: center; padding: 40px 0 0; }
-    #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__scrim { display: block; position: absolute; inset: 0; background: var(--pbs-scrim, rgb(0 0 0)); opacity: var(--pbs-scrim-o, .4); }
-    #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__card { width: 100%; max-width: 480px; border-radius: var(--rounded-radius, 8px) var(--rounded-radius, 8px) 0 0; box-shadow: 0 -8px 32px rgb(0 0 0 / .12); }
-    #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__dialog .pbs__grip {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      flex: none;
-      height: 26px;
-      padding-top: 10px;
-      touch-action: pan-x;
-      cursor: grab;
-    }
-    #shopify-section-{{ sid }} .pbs__grip span { display: block; width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--pbs-text, var(--color-text)) 35%, transparent); }
-    #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__dialog .pbs__media { margin: 22px 16px 0; border-radius: calc(var(--rounded-radius, 8px) * .75); }
-    #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__dialog .pbs__body { padding: 16px 20px 24px; }
-    #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__dialog .pbs__media[hidden] + .pbs__body { padding-top: 8px; padding-inline-end: 56px; }
-    #shopify-section-{{ sid }} .pbs[data-pbs-design][data-align='center'] .pbs__dialog .pbs__media[hidden] + .pbs__body { padding-inline: 56px; }
-    #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__dialog .pbs__close { top: 2px; }
-    #shopify-section-{{ sid }} .pbs[data-pbs-design] .pbs__dialog .pbs__button { align-self: stretch; }
-  }
+  
 
-  #shopify-section-{{ sid }} .pbs[data-closing] .pbs__scrim { opacity: 0; transition: opacity .22s ease; }
-  @keyframes pbs-up { from { transform: translateY(100%); } }
-  @keyframes pbs-fade { from { opacity: 0; } }
-  @keyframes pbs-rise { from { opacity: 0; transform: translateY(12px); } }
-  @media (min-width: 768px) {
-    #shopify-section-{{ sid }} .pbs__heading { font-size: var(--pbs-hs, 22px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ sid }} .pbs__card, #shopify-section-{{ sid }} .pbs__scrim, #shopify-section-{{ sid }} .pbs__dialog { animation: none !important; transition: none !important; }
-    #shopify-section-{{ sid }} .pbs__close::before { transition: none; }
-  }
+  
+  
+  
+  
+  
+  
 </style>
 <div
   class="pbs color-{{ color_scheme }}"
@@ -290,9 +166,9 @@
   </dialog>
 </div>{% schema %}
 {
-  "name": "Bottom Sheet Popup",
+  "name": "t:mt_sections.popup-bottom-sheet.name",
   "tag": "section",
-  "class": "section-popup-bottom-sheet s-tt has-overlay",
+  "class": "section-popup-bottom-sheet s-tt has-overlay sx-popup-bottom-sheet",
   "enabled_on": {
     "groups": [
       "custom.overlay"
@@ -301,13 +177,63 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
+      "content": "Media"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
+      "type": "image_picker",
+      "id": "image",
+      "label": "Picture"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Picture description"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "corner",
+      "label": "Corner on computers",
+      "default": "right",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "Card width on computers",
+      "min": 280,
+      "max": 480,
+      "step": 10,
+      "unit": "px",
+      "default": 360
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
     },
     {
       "type": "header",
@@ -344,7 +270,7 @@
           "label": "From a link"
         }
       ],
-      "info": "From a link: a menu item or button that links to #bottom-sheet opens it. On a phone, exit intent opens it after the delay."
+      "info": "Links to #bottom-sheet open it."
     },
     {
       "type": "range",
@@ -417,70 +343,17 @@
       "type": "checkbox",
       "id": "editor_mode",
       "label": "Show in the builder",
-      "default": true,
-      "info": "Draws it in the page while you edit. Off, it shows while the section is selected."
+      "default": true
     },
     {
       "type": "header",
-      "content": "Layout"
+      "content": "General"
     },
     {
-      "type": "select",
-      "id": "corner",
-      "label": "Corner on computers",
-      "default": "right",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "card_width",
-      "label": "Card width on computers",
-      "min": 280,
-      "max": 480,
-      "step": 10,
-      "unit": "px",
-      "default": 360
-    },
-    {
-      "type": "select",
-      "id": "text_align",
-      "label": "Text alignment",
-      "default": "left",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        }
-      ]
-    },
-    {
-      "type": "header",
-      "content": "Media"
-    },
-    {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Picture",
-      "info": "Optional. Shown above the text, cropped to 16:9."
-    },
-    {
-      "type": "text",
-      "id": "image_alt",
-      "label": "Picture description",
-      "info": "Read out by screen readers."
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "header",
@@ -490,8 +363,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -519,8 +391,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -672,8 +543,8 @@
   ],
   "presets": [
     {
-      "name": "Popup – Bottom Sheet",
-      "category": "17 · Popups & notifications",
+      "name": "t:mt_sections.popup-bottom-sheet.presets.p1",
+      "category": "19 · Popups & notifications",
       "blocks": [
         {
           "type": "heading"

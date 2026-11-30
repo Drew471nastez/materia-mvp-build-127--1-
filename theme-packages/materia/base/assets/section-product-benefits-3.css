@@ -1,0 +1,152 @@
+/* product-benefits-3: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-product-benefits-3 (the section wrapper class) inside :is(..., #sx-product-benefits-3) to keep id-level specificity. */
+:is(.sx-product-benefits-3, #sx-product-benefits-3) { isolation: isolate; position: relative; }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) *, :is(.sx-product-benefits-3, #sx-product-benefits-3) *:before, :is(.sx-product-benefits-3, #sx-product-benefits-3) *:after { box-sizing: border-box; }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3-wrap {
+    display: block;
+    margin-top: var(--pb3-mt-m);
+    margin-bottom: var(--pb3-mb-m);
+    font-family: var(--pb3-bf);
+  }
+@media (min-width: 768px) {
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3-wrap { margin-top: var(--pb3-mt-d); margin-bottom: var(--pb3-mb-d); }
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3 {
+    background-color: var(--pb3-bg);
+    padding-top: var(--pb3-pt-m);
+    padding-bottom: var(--pb3-pb-m);
+  }
+@media (min-width: 768px) {
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3 { padding-top: var(--pb3-pt-d); padding-bottom: var(--pb3-pb-d); }
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__inner { padding-inline: 1.5rem; }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) [data-width='container'] .pb3__inner { max-width: calc(var(--page-width, 1300px) + 3rem); margin-inline: auto; }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) [data-width='fluid_container'] .pb3__inner { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); margin-inline: auto; }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) [data-width='full_width'] .pb3__inner { padding-inline: 1rem; }
+@media (min-width: 992px) { :is(.sx-product-benefits-3, #sx-product-benefits-3) [data-width='full_width'] .pb3__inner { padding-inline: 0; } }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--pb3-cgap-m);
+    align-items: start;
+    width: 100%;
+  }
+@media (min-width: 992px) {
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__grid {
+      grid-template-columns: var(--pb3-img-col) var(--pb3-txt-col);
+      gap: var(--pb3-cgap-d);
+    }
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) [data-layout='reverse'] .pb3__grid { grid-template-columns: var(--pb3-txt-col) var(--pb3-img-col); }
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) [data-layout='reverse'] .pb3__media { order: 2; }
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) [data-layout='reverse'] .pb3__content { order: 1; }
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__media {
+    background-color: var(--pb3-img-bg);
+    border-radius: var(--pb3-radius);
+    overflow: hidden;
+    aspect-ratio: var(--pb3-ar-m);
+    width: 100%;
+  }
+@media (min-width: 992px) {
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__media { aspect-ratio: var(--pb3-ar-d); }
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__media img,
+  :is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pb3-content-gap);
+    min-width: 0;
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__header {
+    text-align: var(--pb3-align);
+    display: flex;
+    flex-direction: column;
+    gap: var(--pb3-hd-gap);
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__header:not(:has(> :not([hidden]))) { display: none; }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__heading {
+    margin: 0;
+    line-height: 1.1;
+    font-family: var(--pb3-hf);
+    font-weight: var(--pb3-h-weight, var(--heading-weight, 700));
+    color: var(--pb3-h-color);
+    font-size: var(--pb3-h-m);
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__desc {
+    margin: 0;
+    line-height: 1.55;
+    font-family: var(--pb3-bf);
+    color: var(--pb3-d-color);
+    font-size: var(--pb3-d-m);
+  }
+@media (min-width: 768px) {
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__heading { font-size: var(--pb3-h-d); }
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__desc { font-size: var(--pb3-d-d); }
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) :is(.pb3__heading, .pb3__desc, .pb3__item-title, .pb3__item-desc, .pb3__item-icon)[hidden] { display: none; }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__panel {
+    margin-top: var(--pb3-panel-top);
+    padding: var(--pb3-panel-pm);
+    border-radius: var(--pb3-panel-r);
+    background-color: var(--pb3-panel-bg);
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) [data-panel='glass'] .pb3__panel { box-shadow: 0 8px 28px -16px rgba(0,0,0,.08); }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) [data-panel='outline'] .pb3__panel { background-color: transparent; border: 1px solid var(--pb3-panel-line); }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) [data-panel='none'] .pb3__panel { background-color: transparent; padding: 0 !important; }
+@media (min-width: 768px) {
+    :is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__panel { padding: var(--pb3-panel-pd); }
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pb3-bgap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__item { text-align: start; }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__item-row {
+    display: flex;
+    align-items: center;
+    gap: var(--pb3-igap);
+    margin-bottom: 6px;
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__item-icon {
+    flex-shrink: 0;
+    width: var(--pb3-ib);
+    height: var(--pb3-ib);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--pb3-ib-r);
+    background: var(--pb3-ib-bg);
+    color: var(--pb3-ic);
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__item-icon svg,
+  :is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__item-icon img {
+    width: var(--pb3-icon);
+    height: var(--pb3-icon);
+    object-fit: contain;
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__item-title {
+    margin: 0;
+    line-height: 1.25;
+    font-family: var(--pb3-hf);
+    font-weight: var(--heading-weight, 700);
+    font-size: var(--pb3-title-size);
+    color: var(--pb3-t-color);
+  }
+:is(.sx-product-benefits-3, #sx-product-benefits-3) .pb3__item-desc {
+    margin: 0;
+    line-height: 1.55;
+    text-align: start;
+    font-family: var(--pb3-bf);
+    font-size: var(--pb3-desc-size);
+    color: var(--pb3-dc);
+  }

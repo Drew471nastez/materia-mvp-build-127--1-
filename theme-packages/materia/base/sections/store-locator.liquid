@@ -1,0 +1,414 @@
+{%- comment -%}
+  Materia Themes. Store locator: a list of stores; opening one shows its address, hours, phone and a map. Maps are Google's embedded map and need no key (a key saved as settings.google_maps_api_key is used when there is one); the map is only fetched when the section comes near the screen. Script: materia-sections.js (<ms-locator>).
+{%- endcomment -%}
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-sections.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign key = settings.google_maps_api_key
+  assign map_pos = s.map_position
+  unless s.show_map
+    assign map_pos = 'none'
+  endunless
+-%}
+<div class="section ms ms-sl{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};">
+  <div class="{{ s.section_width }}">
+    {%- render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: s.header_alignment, size_d: s.heading_size, size_m: s.heading_size_mobile -%}
+    <ms-locator class="ms-loc" data-map="{{ map_pos }}" data-map-label="{{ s.map_label | escape }}" style="--loc-list: {{ s.list_width }}%; --loc-h-d: {{ s.map_height }}px; --loc-h-m: {{ s.map_height_mobile }}px;">
+      <ul class="ms-loc__list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign bs = block.settings
+            assign place = bs.address | strip_html | newline_to_br | replace: '<br />', ', ' | replace: '<br>', ', ' | strip_newlines | strip
+            assign q = bs.map_query | default: place
+            assign q_url = q | url_encode
+            assign src = ''
+            if s.show_map and q != blank
+              if key != blank
+                assign src = 'https://www.google.com/maps/embed/v1/place?key=' | append: key | append: '&zoom=' | append: s.map_zoom | append: '&q=' | append: q_url
+              else
+                assign src = 'https://www.google.com/maps?output=embed&z=' | append: s.map_zoom | append: '&q=' | append: q_url
+              endif
+            endif
+            assign directions = bs.directions_link
+            if directions == blank and q != blank
+              assign directions = 'https://www.google.com/maps/dir/?api=1&destination=' | append: q_url
+            endif
+            assign first_line = bs.address | newline_to_br | split: '<br' | first | strip_html | strip
+            assign tel = bs.phone | remove: ' '
+          -%}
+          <li class="ms-loc__store{% if forloop.first %} is-on{% endif %}" data-store data-name="{{ bs.name | escape }}" data-map="{{ src | escape }}" {{ block.shopify_attributes }}>
+            <button type="button" class="ms-loc__tab" data-store-tab aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="Store-{{ sid }}-{{ forloop.index }}">
+              {%- if s.show_images -%}
+                <span class="ms-media ms-loc__thumb">
+                  {%- if bs.image != blank -%}
+                    {{ bs.image | image_url: width: 160, height: 160, crop: 'center' | image_tag: loading: 'lazy', alt: '' }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index -%}
+                  {%- endif -%}
+                </span>
+              {%- endif -%}
+              <span class="ms-loc__head">
+                <span class="ms-loc__name">{{ bs.name | default: shop.name | escape }}</span>
+                {%- if first_line != blank -%}<span class="ms-loc__city">{{ first_line | escape }}</span>{%- endif -%}
+              </span>
+              {%- render 'ms-icon', name: 'chevron', attrs: 'class="ms-loc__chev"' -%}
+            </button>
+            <div class="ms-loc__more" id="Store-{{ sid }}-{{ forloop.index }}" data-store-more{% unless forloop.first %} inert{% endunless %}>
+              <div class="ms-loc__inner">
+                <div class="ms-loc__details">
+                  {%- if bs.address != blank -%}<p class="ms-loc__line">{%- render 'ms-icon', name: 'pin' -%}<span>{{ bs.address | escape | newline_to_br }}</span></p>{%- endif -%}
+                  {%- if bs.hours != blank -%}<div class="ms-loc__line">{%- render 'ms-icon', name: 'clock' -%}<div class="rich__text-m0">{{ bs.hours }}</div></div>{%- endif -%}
+                  {%- if bs.phone != blank -%}<p class="ms-loc__line">{%- render 'ms-icon', name: 'phone' -%}<a href="tel:{{ tel | escape }}">{{ bs.phone | escape }}</a></p>{%- endif -%}
+                  {%- if bs.email != blank -%}<p class="ms-loc__line">{%- render 'ms-icon', name: 'mail' -%}<a href="mailto:{{ bs.email | strip | escape }}">{{ bs.email | escape }}</a></p>{%- endif -%}
+                  {%- if directions != blank and s.directions_label != blank -%}
+                    <div class="ms-loc__actions"><a class="ms-link" href="{{ directions | escape }}" target="_blank" rel="noopener">{{ s.directions_label | escape }}</a></div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+      {%- if s.show_map -%}
+        <div class="ms-loc__map" data-store-map>{%- render 'placeholder-image', type: 'image' -%}</div>
+      {%- endif -%}
+    </ms-locator>
+  </div>
+</div>
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.store-locator.name",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add a Store block per shop. The map works without a key and is only loaded when a visitor scrolls near it."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Visit us"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find a store"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "directions_label",
+      "label": "Directions link label",
+      "default": "Get directions"
+    },
+    {
+      "type": "header",
+      "content": "Map"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_map",
+      "label": "Show the map",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "map_position",
+      "label": "Map side",
+      "default": "right",
+      "options": [
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "map_zoom",
+      "label": "Zoom",
+      "min": 8,
+      "max": 18,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "map_height",
+      "label": "Map height on desktop",
+      "min": 320,
+      "max": 720,
+      "step": 20,
+      "default": 480,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "map_height_mobile",
+      "label": "Map height on mobile",
+      "min": 220,
+      "max": 480,
+      "step": 20,
+      "default": 320,
+      "unit": "px"
+    },
+    {
+      "type": "text",
+      "id": "map_label",
+      "label": "Map name for screen readers",
+      "default": "Map"
+    },
+    {
+      "type": "header",
+      "content": "List"
+    },
+    {
+      "type": "range",
+      "id": "list_width",
+      "label": "List width",
+      "min": 30,
+      "max": 50,
+      "step": 1,
+      "default": 38,
+      "unit": "%"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_images",
+      "label": "Show store pictures",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colours and width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 26,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "store",
+      "name": "Store",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Store name",
+          "default": "Flagship store"
+        },
+        {
+          "type": "textarea",
+          "id": "address",
+          "label": "Address",
+          "default": "12 Market Street\nSpringfield, IL 62701"
+        },
+        {
+          "type": "richtext",
+          "id": "hours",
+          "label": "Opening hours",
+          "default": "<p>Mon to Sat, 10am to 7pm<br>Sun, 11am to 5pm</p>"
+        },
+        {
+          "type": "text",
+          "id": "phone",
+          "label": "Phone",
+          "default": "+1 (555) 010-2030"
+        },
+        {
+          "type": "text",
+          "id": "email",
+          "label": "Email"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture"
+        },
+        {
+          "type": "text",
+          "id": "map_query",
+          "label": "Place shown on the map"
+        },
+        {
+          "type": "url",
+          "id": "directions_link",
+          "label": "Directions link",
+          "info": "Empty: Google Maps directions to the address."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.store-locator.presets.p1",
+      "category": "18 · Newsletter & contact",
+      "blocks": [
+        {
+          "type": "store",
+          "settings": {
+            "name": "Flagship store",
+            "address": "12 Market Street\nSpringfield, IL 62701",
+            "hours": "<p>Mon to Sat, 10am to 7pm<br>Sun, 11am to 5pm</p>",
+            "phone": "+1 (555) 010-2030"
+          }
+        },
+        {
+          "type": "store",
+          "settings": {
+            "name": "Riverside studio",
+            "address": "48 Harbour Road\nPortland, OR 97201",
+            "hours": "<p>Tue to Sat, 11am to 6pm</p>",
+            "phone": "+1 (555) 010-4050"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

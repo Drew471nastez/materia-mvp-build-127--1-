@@ -1,0 +1,49 @@
+{%- doc -%}
+  Materia Themes. Pagination of the blog grid (sections/main-blog): round page
+  numbers (the current page filled), previous / next, or a Load more button
+  (assets/mt-blog.js appends the next page's cards; without JS it is a link).
+
+  @param {object} paginate - The paginate object
+  @param {string} [style] - 'numbers', 'prev_next' or 'load_more'
+  @param {string} [grid_id] - Section id of the grid (load more)
+{%- enddoc -%}
+{%- assign p_style = style | default: 'numbers' -%}
+{%- if p_style == 'load_more' -%}
+  {%- if paginate.next -%}
+    <div class="mtb-loadmore">
+      <a
+        class="btn btn-outline mtb-loadmore__btn"
+        data-theme-button="secondary"
+        data-sl-button
+        href="{{ paginate.next.url }}"
+        data-mtb-loadmore="MtbGrid-{{ grid_id }}"
+      >{{ 'general.pagination.load_more' | t }}</a>
+    </div>
+  {%- endif -%}
+{%- else -%}
+  <nav class="mtb-pagination" aria-label="{{ 'general.pagination.label' | t }}">
+    <ul role="list">
+      {%- if paginate.previous -%}
+        <li><a class="mtb-pagination__item mtb-pagination__arrow" href="{{ paginate.previous.url }}" aria-label="{{ 'general.pagination.previous' | t }}">{% render 'mt-blog-icon', icon: 'chevron-left' %}</a></li>
+      {%- endif -%}
+      {%- if p_style == 'numbers' -%}
+        {%- for part in paginate.parts -%}
+          <li>
+            {%- if part.is_link -%}
+              <a class="mtb-pagination__item" href="{{ part.url }}" aria-label="{{ 'general.pagination.page' | t: number: part.title }}">{{ part.title }}</a>
+            {%- elsif part.title == paginate.current_page -%}
+              <span class="mtb-pagination__item is-active" aria-current="page" aria-label="{{ 'general.pagination.page' | t: number: part.title }}">{{ part.title }}</span>
+            {%- else -%}
+              <span class="mtb-pagination__item mtb-pagination__gap">{{ part.title }}</span>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        <li><span class="mtb-pagination__count">{{ 'general.pagination.page' | t: number: paginate.current_page }} / {{ paginate.pages }}</span></li>
+      {%- endif -%}
+      {%- if paginate.next -%}
+        <li><a class="mtb-pagination__item mtb-pagination__arrow" href="{{ paginate.next.url }}" aria-label="{{ 'general.pagination.next' | t }}">{% render 'mt-blog-icon', icon: 'chevron-right' %}</a></li>
+      {%- endif -%}
+    </ul>
+  </nav>
+{%- endif -%}

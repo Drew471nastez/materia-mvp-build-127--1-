@@ -1,0 +1,36 @@
+/* gallery-grid1: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-gallery-grid1 (the section wrapper class) inside :is(..., #sx-gallery-grid1) to keep id-level specificity. */
+:is(.sx-gallery-grid1, #sx-gallery-grid1) .mga-g1__frame { max-width: var(--mga-max); margin-inline: auto; background: var(--mga-bg); }
+:is(.sx-gallery-grid1, #sx-gallery-grid1) .mga-g1__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "one one" "two two" "three four";
+    column-gap: var(--mga-gap);
+    row-gap: var(--mga-row-gap-m);
+  }
+:is(.sx-gallery-grid1, #sx-gallery-grid1) .mga-g1__side { display: contents; }
+:is(.sx-gallery-grid1, #sx-gallery-grid1) [data-mga-slot] { border-radius: var(--mga-radius); aspect-ratio: 1 / 1; }
+:is(.sx-gallery-grid1, #sx-gallery-grid1) [data-mga-slot="1"] { grid-area: one; }
+:is(.sx-gallery-grid1, #sx-gallery-grid1) [data-mga-slot="2"] { grid-area: two; aspect-ratio: 2 / 1; }
+:is(.sx-gallery-grid1, #sx-gallery-grid1) [data-mga-slot="3"] { grid-area: three; }
+:is(.sx-gallery-grid1, #sx-gallery-grid1) [data-mga-slot="4"] { grid-area: four; }
+:is(.sx-gallery-grid1, #sx-gallery-grid1) [data-mga-slot] .mga-fill { transition: transform 0.4s ease, opacity 0.4s ease; }
+@media (prefers-reduced-motion: no-preference) {
+    :is(.sx-gallery-grid1, #sx-gallery-grid1) .mga-g1[data-mga-hover="fade-in"] [data-mga-slot]:hover .mga-fill { opacity: 0.8; }
+    :is(.sx-gallery-grid1, #sx-gallery-grid1) .mga-g1[data-mga-hover="zoom-in"] [data-mga-slot]:hover .mga-fill { transform: scale(1.1); }
+    :is(.sx-gallery-grid1, #sx-gallery-grid1) .mga-g1[data-mga-hover="scale-up"] [data-mga-slot]:hover .mga-fill { transform: scale(1.03); }
+  }
+@media (min-width: 750px) {
+    :is(.sx-gallery-grid1, #sx-gallery-grid1) .mga-g1__grid { grid-template-areas: none; row-gap: 0; align-items: stretch; }
+    :is(.sx-gallery-grid1, #sx-gallery-grid1) .mga-g1__side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas: "two two" "three four";
+      column-gap: var(--mga-gap);
+      row-gap: var(--mga-row-gap-d);
+      min-width: 0;
+    }
+    :is(.sx-gallery-grid1, #sx-gallery-grid1) [data-mga-slot="1"] { grid-area: auto; }
+    :is(.sx-gallery-grid1, #sx-gallery-grid1) [data-mga-slot="2"] { aspect-ratio: auto; min-height: 80px; }
+  }

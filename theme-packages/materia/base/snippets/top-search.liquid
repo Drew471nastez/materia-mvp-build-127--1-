@@ -78,7 +78,7 @@
           --color-heading: {{ search_scheme.settings.heading_color }};
           --color-primary: {{ search_scheme.settings.primary_color }};
           --color-border: {{ search_scheme.settings.border_color }};
-          --gradient-background: {% if search_scheme.settings.background_gradient != blank %}{{ search_scheme.settings.background_gradient }}{% else %}{{ search_scheme.settings.background }}{% endif %};
+          --gradient-background: {% if search_scheme.settings.background_gradient contains 'gradient' %}{{ search_scheme.settings.background_gradient }}{% else %}{{ search_scheme.settings.background }}{% endif %};
           background-color: {{ search_scheme.settings.background }};
           color: {{ search_scheme.settings.text_color }};
         {%- endif -%}

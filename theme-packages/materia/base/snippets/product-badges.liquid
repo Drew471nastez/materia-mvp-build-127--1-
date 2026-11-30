@@ -167,7 +167,7 @@
       endfor
     endif
     comment
-      Storelib availability is authoritative even without the platform inventory
+      Storelib availability is authoritative even without Shopify inventory
       management metadata. Cards use the product price; the price badge
       beside a variant uses that variant's own prices.
     endcomment
@@ -196,6 +196,27 @@
   assign new_badge_display_period = theme_st.new_badge_display_period
   assign subscription = card_product.selling_plan_groups.size
   assign custom_badge = card_product.metafields.custom.custom_product_badge.value | default: card_product.metafields.custom.custom_product_badge
+  comment
+    Tag badges (Theme settings > Product cards > Badges from tags): a product tag that starts
+    with the prefix, e.g. "badge:Bestseller", is drawn as a badge with the rest of the tag as
+    its text. Up to two per product, in the custom badge colours.
+  endcomment
+  assign tag_badges = ''
+  assign tag_prefix = theme_st.badge_tag_prefix | strip | downcase
+  if tag_prefix != blank
+    assign tag_prefix_size = tag_prefix.size
+    assign tag_badge_count = 0
+    for tag in card_product.tags
+      assign tag_start = tag | downcase | slice: 0, tag_prefix_size
+      if tag_start == tag_prefix and tag_badge_count < 2
+        assign tag_text = tag | slice: tag_prefix_size, 60 | strip
+        if tag_text != blank
+          assign tag_badges = tag_badges | append: tag_text | append: '|||'
+          assign tag_badge_count = tag_badge_count | plus: 1
+        endif
+      endif
+    endfor
+  endif
   assign show_product_badges = true
   if sticky == 'sticky'
     assign show_product_badges = false
@@ -205,6 +226,7 @@
   or sold_out
   or pre_order
   or card_product.metafields.custom.custom_product_badge
+  or tag_badges != ''
   or show_new
   or subscription > 0
 -%}
@@ -277,6 +299,16 @@
           {{ custom_badge | escape }}
         </div>
       {% endif %}
+      {%- if tag_badges != '' -%}
+        {%- assign tag_badge_list = tag_badges | split: '|||' -%}
+        {%- for tag_badge in tag_badge_list -%}
+          <div
+            class="product__badges-custom product__badges-tag product__badges-inner align-self-start px-15 pre-order inline-flex content-center subheading_weight text-center lh-normal"
+          >
+            {{ tag_badge | escape }}
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
       {% if subscription > 0 %}
         <div
           class="product__badges-custom subscription product__badges-inner align-self-start px-15 pre-order inline-flex content-center subheading_weight text-center lh-normal"

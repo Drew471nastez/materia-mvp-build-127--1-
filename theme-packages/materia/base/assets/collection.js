@@ -975,6 +975,7 @@ eventCollectionShopify.init();
         this.removeAttribute('data-facets-sticky-results');
         if (this._stickyTop != null) {
           this.style.removeProperty('--facets-sticky-top');
+          this.style.removeProperty('--facets-header-top');
           this._stickyTop = null;
         }
         if (panel) this.setPin(panel, null);
@@ -983,10 +984,16 @@ eventCollectionShopify.init();
         this._pinDirection = 0;
         return;
       }
-      const header = this.headerBottom();
-      if (header !== this._stickyTop) {
+      const headerEdge = this.headerBottom();
+      // A sticky toolbar sits under the header; the sidebar and a short grid stick under the toolbar.
+      const bar = this.querySelector(':scope > .facets-toolbar');
+      const barHeight = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
+      const header = headerEdge + barHeight;
+      if (header !== this._stickyTop || headerEdge !== this._headerEdge) {
         this._stickyTop = header;
+        this._headerEdge = headerEdge;
         this.style.setProperty('--facets-sticky-top', `${header}px`);
+        this.style.setProperty('--facets-header-top', `${headerEdge}px`);
       }
       const GAP = 24;
       const y = window.scrollY;
@@ -1404,7 +1411,9 @@ eventCollectionShopify.init();
       const rtl = getComputedStyle(this).direction === 'rtl';
       const width = Math.round(Math.max(box.width, 240));
       const height = panel.offsetHeight;
-      let left = rtl ? box.left : box.right - width;
+      // Sort by on the toolbar's start side (toolbar layout): the start edges line up instead.
+      const atStart = !!trigger.closest('[data-toolbar-layout="sort_left"]');
+      let left = rtl !== atStart ? box.left - (atStart ? 28 : 0) : box.right - width + (atStart ? 28 : 0);
       left = Math.min(Math.max(8, left), Math.max(8, document.documentElement.clientWidth - width - 8));
       let top = box.bottom + 6;
       if (height && top + height > window.innerHeight - 8 && box.top - height - 6 > 8) top = box.top - height - 6;
@@ -1472,7 +1481,7 @@ eventCollectionShopify.init();
       if (!view) return;
       const desktop = this.readCols('desktop');
       const mobile = this.readCols('mobile');
-      if (desktop >= 2 && desktop <= 4) html.setAttribute('data-facets-cols-desktop', desktop);
+      if (desktop >= 2 && desktop <= 5) html.setAttribute('data-facets-cols-desktop', desktop);
       else html.removeAttribute('data-facets-cols-desktop');
       if (mobile === 1 || mobile === 2) html.setAttribute('data-facets-cols-mobile', mobile);
       else html.removeAttribute('data-facets-cols-mobile');
@@ -1480,7 +1489,7 @@ eventCollectionShopify.init();
       const style = grid ? getComputedStyle(grid) : null;
       view.querySelectorAll('[data-facets-cols]').forEach((button) => {
         const value = style ? parseInt(style.getPropertyValue(button.dataset.facetsCols === 'mobile' ? '--cols-mobile' : '--cols-desktop'), 10) : 0;
-        button.setAttribute('aria-pressed', String(!!grid && Math.min(value, 4) === Number(button.dataset.cols)));
+        button.setAttribute('aria-pressed', String(!!grid && Math.min(value, 5) === Number(button.dataset.cols)));
       });
       const listButton = view.querySelector('[data-facets-list]');
       if (listButton) listButton.setAttribute('aria-pressed', String(!grid && !!this.querySelector('#product-grid')));
@@ -1758,4 +1767,79 @@ eventCollectionShopify.init();
   };
   bind();
   if (!window.__materiaFacetsSortDrag) document.addEventListener('DOMContentLoaded', bind, { once: true });
+})();
+
+/* The price slider (snippets/facets-price-range): two range inputs over one
+   rail. Dragging keeps the handles from crossing, fills the rail between
+   them, and writes the amounts into the From / To fields and the readout;
+   letting go fires the fields' own change, which applies the price. The
+   fields move the handles back when typed in. Delegated on the document, so
+   a redrawn filter panel needs no setup. */
+(function () {
+  if (window.__facetsRange) return;
+  window.__facetsRange = true;
+  const fmtCache = new Map();
+  const money = (root, amount) => {
+    const key = (root.dataset.locale || '') + '|' + (root.dataset.currency || '');
+    let fmt = fmtCache.get(key);
+    if (fmt === undefined) {
+      try { fmt = new Intl.NumberFormat(root.dataset.locale || undefined, { style: 'currency', currency: root.dataset.currency, maximumFractionDigits: 0 }); } catch (error) { fmt = null; }
+      fmtCache.set(key, fmt);
+    }
+    return fmt ? fmt.format(amount) : String(amount);
+  };
+  const paint = (root, low, high) => {
+    const max = Number(root.dataset.max) || 1;
+    root.style.setProperty('--lo', (low / max) * 100 + '%');
+    root.style.setProperty('--hi', (high / max) * 100 + '%');
+    const scope = root.parentNode;
+    const from = scope.querySelector('[data-facets-range-from]');
+    const to = scope.querySelector('[data-facets-range-to]');
+    if (from) from.textContent = money(root, low);
+    if (to) to.textContent = money(root, high);
+  };
+  document.addEventListener('input', (event) => {
+    const target = event.target;
+    if (!target || !target.closest) return;
+    const handle = target.closest('[data-facets-range] input[type="range"]');
+    if (handle) {
+      const root = handle.closest('[data-facets-range]');
+      const lowHandle = root.querySelector('[data-facets-range-low]');
+      const highHandle = root.querySelector('[data-facets-range-high]');
+      const max = Number(root.dataset.max) || 0;
+      let low = Number(lowHandle.value);
+      let high = Number(highHandle.value);
+      if (low > high) {
+        if (handle === lowHandle) { low = high; lowHandle.value = String(low); }
+        else { high = low; highHandle.value = String(high); }
+      }
+      // The handle being dragged stays on top, so two handles in one spot can part again.
+      lowHandle.style.zIndex = handle === lowHandle ? '2' : '1';
+      highHandle.style.zIndex = handle === highHandle ? '2' : '1';
+      paint(root, low, high);
+      const form = root.closest('form');
+      if (form) {
+        const min = form.querySelector('input[name$=".gte"]');
+        const top = form.querySelector('input[name$=".lte"]');
+        if (min) min.value = low > 0 ? String(low) : '';
+        if (top) top.value = high < max ? String(high) : '';
+      }
+      return;
+    }
+    const field = target.closest('form[data-facets-price] input[type="number"]');
+    if (!field) return;
+    const root = field.form.querySelector('[data-facets-range]');
+    if (!root) return;
+    const max = Number(root.dataset.max) || 0;
+    const read = (input, fallback) => {
+      const value = Number(String((input && input.value) || '').replace(',', '.'));
+      return input && input.value !== '' && !Number.isNaN(value) ? Math.min(max, Math.max(0, value)) : fallback;
+    };
+    let low = read(field.form.querySelector('input[name$=".gte"]'), 0);
+    let high = read(field.form.querySelector('input[name$=".lte"]'), max);
+    if (low > high) [low, high] = [high, low];
+    root.querySelector('[data-facets-range-low]').value = String(low);
+    root.querySelector('[data-facets-range-high]').value = String(high);
+    paint(root, low, high);
+  });
 })();

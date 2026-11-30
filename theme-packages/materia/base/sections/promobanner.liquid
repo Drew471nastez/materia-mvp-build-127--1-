@@ -46,20 +46,14 @@
 -%}
 {%- comment -%} The theme's scroll reveal, only when the banner is drawn in the page. {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and st.reveal != false and is_popup == false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ sid }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ sid }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
+{{ 'section-promobanner.css' | asset_url | stylesheet_tag }}
 <style>
   /* No stacking context here: the popup is fixed over the page. */
   #shopify-section-{{ sid }} {
@@ -82,18 +76,15 @@
     }
   }
   /* Remove section spacing */
-  #shopify-section-{{ sid }}:has(> [data-pbp-reset]) { margin-top: 0 !important; margin-bottom: 0 !important; }
-  #shopify-section-{{ sid }}:has(> [data-pbp-reset]) + .shopify-section,
-  .shopify-section + #shopify-section-{{ sid }}:has(> [data-pbp-reset]) { margin-top: 0 !important; }
-  :where(#shopify-section-{{ sid }}) { font-family: var(--body-font, inherit); }
-  :where(#shopify-section-{{ sid }}) :where(button, input, textarea, select, optgroup) { font-family: inherit; }
-  :where(#shopify-section-{{ sid }}) :is(h1, h2, h3, h4, h5, h6) { font-weight: var(--heading-weight, inherit); font-family: var(--heading-font, inherit); }
+  
+  
+  
+  
+  
   /* Section width (drawn in the page) */
-  #shopify-section-{{ sid }} .promo-banner-pro.container { max-width: calc(var(--page-width, 1300px) + 3rem) !important; margin-inline: auto !important; box-sizing: border-box !important; }
-  #shopify-section-{{ sid }} .promo-banner-pro.fluid_container { max-width: calc(var(--fluid-container-width, 1500px) + 3rem) !important; margin-inline: auto !important; box-sizing: border-box !important; }
-  @media (min-width: 1200px) {
-    #shopify-section-{{ sid }} .promo-banner-pro.stretch_width { padding-inline: 3rem; }
-  }
+  
+  
+  
 </style>
 {%- capture pbp_config -%}
   {"design": {{ request.design_mode | json }}, "preview": {{ st.enable_edit_mode | json }},
@@ -186,7 +177,8 @@
           {%- liquid
             assign href = btb.link
             if btb.append_discount and coupon_code != blank and href != blank
-              assign href = '/discount/' | append: coupon_code | append: '?redirect=' | append: btb.link
+              assign code_enc = coupon_code | url_encode
+              assign href = routes.root_url | append: '/' | replace: '//', '/' | append: 'discount/' | append: code_enc | append: '?redirect=' | append: btb.link
             endif
             if href == blank
               assign href = routes.all_products_collection_url
@@ -280,226 +272,70 @@
   </dialog>
 
   <style>
-    #shopify-section-{{ sid }} .promo-banner-pro { position: relative; }
-    #shopify-section-{{ sid }} [data-pg-inline] dialog[data-pg-dialog] { display: contents !important; }
-    #shopify-section-{{ sid }} .promo-banner-pro:not(.promo-banner-pro--as-popup) :is(.pbp-close, .pbp-overlay) { display: none !important; }
-    #shopify-section-{{ sid }} .pbp-text [hidden], #shopify-section-{{ sid }} .pbp-code-row [hidden] { display: none !important; }
-    #shopify-section-{{ sid }} .promo-banner-pro .pbp-overlay {
-      position: fixed; inset: 0; background: var(--pbp-overlay);
-      opacity: 0; pointer-events: none; visibility: hidden;
-      transition: opacity .3s ease, visibility 0s linear .3s;
-    }
-    #shopify-section-{{ sid }} .promo-banner-pro--as-popup .pbp-card {
-      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.96);
-      opacity: 0; pointer-events: none; visibility: hidden;
-      transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s ease, visibility 0s linear .35s;
-      z-index: 2147483647;
-      max-height: calc(var(--sl-vh, 1vh) * 100 - 24px); overflow: hidden auto; overscroll-behavior: contain;
-      max-width: var(--pbp-popup-w);
-      width: min(calc(100vw - var(--pbp-gutter, 32px)), var(--pbp-popup-w));
-      border-radius: var(--pbp-popup-radius);
-    }
-    @media (min-width: 750px) {
-      #shopify-section-{{ sid }} .promo-banner-pro--as-popup .pbp-card { width: min(92vw, var(--pbp-popup-w)); }
-    }
-    #shopify-section-{{ sid }} .promo-banner-pro--as-popup.pbp-open .pbp-overlay {
-      opacity: var(--pbp-overlay-opacity); pointer-events: auto; z-index: 2147483646;
-      visibility: visible; transition-delay: 0s;
-    }
-    #shopify-section-{{ sid }} .promo-banner-pro--as-popup.pbp-open .pbp-card {
-      opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1);
-      visibility: visible; transition-delay: 0s;
-    }
-    #shopify-section-{{ sid }} .pbp-card {
-      background: var(--pbp-bg); color: var(--pbp-text) !important;
-      border-radius: var(--pbp-radius);
-      box-shadow: 0 10px 30px rgba(0,0,0,.10);
-      padding-top: var(--pbp-top-pad);
-      padding-bottom: var(--pbp-bottom-pad);
-      padding-left: var(--pbp-pad);
-      padding-right: var(--pbp-pad);
-      max-width: 920px; width: min(92vw, 920px);
-    }
-    #shopify-section-{{ sid }} .pbp-card--inline { margin: 20px auto; }
-    #shopify-section-{{ sid }} .pbp-close {
-      position: absolute; left: 12px; top: 10px; border: none; background: transparent; outline: none;
-      font-size: 28px; line-height: 1; color: var(--pbp-close-color); opacity: .6; cursor: pointer;
-      min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
-      transition: opacity var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
-    }
-    #shopify-section-{{ sid }} .pbp-close:hover { opacity: 1; }
-    #shopify-section-{{ sid }} :is(.pbp-close, .pbp-code, .pbp-copy, .pbp-btn, .pbp-nl-submit):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; opacity: 1; }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
-    #shopify-section-{{ sid }} .pbp-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: var(--pbp-gap); align-items: stretch; }
-    #shopify-section-{{ sid }} .pbp-grid.image-left { grid-template-columns: .95fr 1.05fr; }
-    #shopify-section-{{ sid }} .pbp-grid.image-left .pbp-text { order: 2; }
-    #shopify-section-{{ sid }} .pbp-grid.image-left .pbp-image { order: 1; }
+    
+    
+    
+    
 
-    #shopify-section-{{ sid }} .pbp-text { display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pbp-text-r-pad) 0 var(--pbp-text-l-pad); }
-    #shopify-section-{{ sid }} .pbp-image { border-radius: var(--pbp-img-radius); overflow: hidden; }
-    #shopify-section-{{ sid }} .pbp-img-el { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 360px; }
-    #shopify-section-{{ sid }} .pbp-img-placeholder { background: color-mix(in srgb, var(--color-heading) 8%, var(--pbp-bg)); fill: color-mix(in srgb, var(--color-text) 30%, transparent); }
+    
+    
+    
+    
 
-    #shopify-section-{{ sid }} .pbp-eyebrow {
-      text-transform: uppercase; letter-spacing: var(--pbp-eyebrow-ls);
-      font-size: var(--pbp-eyebrow-size); font-weight: var(--subheading-weight, 700); opacity: .8; margin-bottom: 8px;
-      color: var(--pbp-eyebrow-color, inherit);
-    }
-    #shopify-section-{{ sid }} .pbp-headline { font-size: var(--pbp-headline-size); line-height: 1.0; font-weight: var(--pbp-headline-w); margin: 0 0 12px; color: var(--pbp-headline-color, inherit); }
-    #shopify-section-{{ sid }} .pbp-body { font-size: var(--pbp-body-size); margin: 0 0 18px; max-width: 420px; color: var(--pbp-body-color, inherit); }
+    
+    
+    
 
-    #shopify-section-{{ sid }} .pbp-code-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 20px; flex-wrap: wrap; }
-    #shopify-section-{{ sid }} .pbp-code-label { font-weight: 600; opacity: .9; }
-    #shopify-section-{{ sid }} .pbp-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: var(--pbp-code-size); font-weight: 700; letter-spacing: .08em;
-      border: 2px dashed var(--pbp-code-border); background: var(--pbp-code-bg); color: var(--pbp-code-color);
-      min-height: 44px; padding: 10px 12px; border-radius: 6px; cursor: pointer; transition: background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), border-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
-    }
-    #shopify-section-{{ sid }} .pbp-copy {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--pbp-copy-border);
-      background: var(--pbp-copy-bg); color: var(--pbp-copy-color); cursor: pointer; transition: background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), border-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
-    }
-    #shopify-section-{{ sid }} .pbp-code.is-copied { background: var(--pbp-code-bg-copied); border-color: var(--pbp-code-border-copied); color: var(--pbp-code-color-copied); }
-    #shopify-section-{{ sid }} .pbp-copy.is-copied { background: var(--pbp-copy-bg-copied); border-color: var(--pbp-copy-border-copied); color: var(--pbp-copy-color-copied); }
+    
+    
+    
+    
+    
+    
 
-    #shopify-section-{{ sid }} .pbp-newsletter { margin-top: 16px; max-width: 420px; }
-    #shopify-section-{{ sid }} .pbp-newsletter form { display: flex; flex-direction: column; gap: 10px; }
-    #shopify-section-{{ sid }} .pbp-newsletter .pbp-nl-email {
-      width: 100%;
-      min-height: var(--input-height, 44px);
-      padding: var(--input-padding, 12px 14px);
-      background: var(--pbp-nl-input-bg, var(--input-bg));
-      color: var(--pbp-nl-input-text, var(--input-color));
-      border: var(--inputs-border-width, 1px) solid var(--pbp-nl-input-border, var(--color-border));
-      border-radius: var(--input-border-radius, 8px);
-      font-size: var(--input-font-size, 15px);
-      outline: none;
-      transition: border-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), box-shadow var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
-    }
-    #shopify-section-{{ sid }} .pbp-newsletter .pbp-nl-email::placeholder { color: var(--input-placeholder-color); }
-    #shopify-section-{{ sid }} .pbp-newsletter .pbp-nl-email:focus-visible { border-color: var(--color-heading); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-heading) 25%, transparent); }
-    #shopify-section-{{ sid }} .pbp-newsletter .pbp-nl-submit { width: 100%; }
-    #shopify-section-{{ sid }} .pbp-newsletter .pbp-nl-success { margin: 0; color: #1c8d3a; font-size: 14px; }
-    #shopify-section-{{ sid }} .pbp-newsletter .pbp-nl-error { margin: 0; font-size: 14px; line-height: 1.45; color: color-mix(in srgb, #d92d20 72%, var(--color-text)); }
-    #shopify-section-{{ sid }} .pbp-newsletter .pbp-nl-error[hidden] { display: none; }
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     /* The button and the signup button are theme buttons
        (theme-button-contract.css); a block's own colours, and its shape with
        the theme's style off, arrive as --mb-* tokens. */
-    #shopify-section-{{ sid }} .pbp-btn { text-align: center; width: var(--pbp-btn-w); align-self: flex-start; }
+    
 
-    @media (min-width: 750px) {
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-desktop-left { text-align: start; align-items: flex-start; }
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-desktop-center { text-align: center; align-items: center; }
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-desktop-center .pbp-code-row { justify-content: center; }
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-desktop-left .pbp-code-row { justify-content: flex-start; }
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-desktop-center .pbp-btn { align-self: center; }
-      #shopify-section-{{ sid }} [data-pbp-cimg-d] .pbp-img-el { width: var(--pbp-img-w); height: var(--pbp-img-h); }
-    }
+    
 
-    @media (max-width: 749px) {
-      #shopify-section-{{ sid }} .pbp-grid, #shopify-section-{{ sid }} .pbp-grid.image-left { grid-template-columns: 1fr; }
-      #shopify-section-{{ sid }} [data-pbp-mobile-image="above"] .pbp-grid .pbp-text { order: 2; }
-      #shopify-section-{{ sid }} [data-pbp-mobile-image="above"] .pbp-grid .pbp-image { order: 1; }
-      #shopify-section-{{ sid }} .pbp-card {
-        padding-top: var(--pbp-mtop-pad);
-        padding-bottom: var(--pbp-mbottom-pad);
-        padding-left: var(--pbp-mh-pad);
-        padding-right: var(--pbp-mh-pad);
-      }
-      #shopify-section-{{ sid }} .pbp-text { padding: 0 var(--pbp-text-r-pad-m) 0 var(--pbp-text-l-pad-m); }
-      #shopify-section-{{ sid }} .pbp-img-el { min-height: 200px; max-height: 40vh; }
-      #shopify-section-{{ sid }} .pbp-eyebrow { font-size: var(--pbp-eyebrow-size-m); }
-      #shopify-section-{{ sid }} .pbp-headline { font-size: var(--pbp-headline-size-m); }
-      #shopify-section-{{ sid }} .pbp-body { font-size: var(--pbp-body-size-m); }
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-mobile-left { text-align: start; align-items: flex-start; }
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-mobile-center { text-align: center; align-items: center; }
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-mobile-center .pbp-code-row { justify-content: center; }
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-mobile-left .pbp-code-row { justify-content: flex-start; }
-      #shopify-section-{{ sid }} .pbp-text.pbp-align-mobile-center .pbp-btn { align-self: center; }
-      #shopify-section-{{ sid }} [data-pbp-cimg-m] .pbp-img-el { width: var(--pbp-img-w-m); height: var(--pbp-img-h-m); }
-      #shopify-section-{{ sid }} .pbp-close { left: 8px; top: 6px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #shopify-section-{{ sid }} :is(.pbp-overlay, .pbp-card, .pbp-close, .pbp-code, .pbp-copy, .pbp-btn, .pbp-nl-email, .pbp-nl-submit) { transition: none !important; }
-      #shopify-section-{{ sid }} .promo-banner-pro--as-popup .pbp-card { transform: translate(-50%, -50%) !important; }
-    }
+    
+    
   </style>
 
   <script src="{{ 'materia-popups.js' | asset_url }}" defer="defer"></script>
-  <script>
-    (function(){
-      var SID = {{ section.id | json }};
-      var I18N_COPIED_UPPER = {{ 'accessibility.copied_upper' | t | json }};
-      function setup(P){
-        var root = document.querySelector('.promo-banner-pro[data-section-id="' + SID + '"]');
-        if (!root || root.__pbp) return;
-        root.__pbp = true;
-        var codeBtn = root.querySelector('.pbp-code');
-        var copyBtn = root.querySelector('.pbp-copy');
-        var form = root.querySelector('.pbp-nl-formel-' + SID);
-        var api = null;
-
-        // Copy the code (the code or the icon), and say so for 3 seconds.
-        function copyCode(){
-          var code = codeBtn && codeBtn.dataset.code;
-          if (!code) return;
-          P.copy(code).catch(function(){}).then(function(){
-            codeBtn.textContent = I18N_COPIED_UPPER;
-            codeBtn.classList.add('is-copied');
-            if (copyBtn) copyBtn.classList.add('is-copied');
-            setTimeout(function(){
-              codeBtn.textContent = codeBtn.dataset.code || '';
-              codeBtn.classList.remove('is-copied');
-              if (copyBtn) copyBtn.classList.remove('is-copied');
-            }, 3000);
-          });
-        }
-        if (codeBtn) codeBtn.addEventListener('click', copyCode);
-        if (copyBtn) copyBtn.addEventListener('click', copyCode);
-
-        // The form is posted the ordinary way (the platform's CAPTCHA needs it). The platform marks every
-        // customer form on the page as posted, so the result shows only when the page came back
-        // on this form's #id; a popup reopens on it.
-        var back = form && !P.design && P.posted ? P.posted(form) : '';
-        if (form && !P.design) {
-          var okEl = form.querySelector('[data-storelib-success]');
-          var errEl = form.querySelector('[data-mt-form-errors]');
-          if (okEl) okEl.hidden = back !== 'ok';
-          if (errEl) errEl.hidden = back !== 'error';
-          if (back === 'ok') form.setAttribute('data-state', 'done');
-        }
-
-        if (!root.classList.contains('promo-banner-pro--as-popup')) return;   // drawn inline, not as a popup
-        var CFG = JSON.parse(root.getAttribute('data-popup-config') || '{}');
-        api = P.register({
-          id: SID, root: root, dialog: root.querySelector('.pbp-card'), backdrop: root.querySelector('.pbp-overlay'),
-          design: CFG.design, preview: CFG.preview, trigger: CFG.trigger, frequency: CFG.frequency,
-          open: function(){ root.classList.add('pbp-open'); },
-          close: function(){ root.classList.remove('pbp-open'); }
-        });
-        if (form) new MutationObserver(function(){
-          if (form.getAttribute('data-state') === 'done' && api) api.done(365);
-        }).observe(form, { attributes: true, attributeFilter: ['data-state'] });
-        if (back) api.show();
-        if (back === 'ok') api.done(365);
-        window['PBP_open_' + SID] = function(){ api.show(); };
-        window['PBP_close_' + SID] = function(){ api.hide(); };
-      }
-      function boot(){ (window.MateriaPopupsQueue = window.MateriaPopupsQueue || []).push(setup); }
-      boot();
-      function reload(e){ if (e.detail && String(e.detail.sectionId) === SID) boot(); }
-      document.addEventListener('storelib:section-load', reload);
-      document.addEventListener('shopify:section:load', reload);
-    })();
-  </script>
+  <script src="{{ 'promobanner.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}" data-copied="{{ 'accessibility.copied_upper' | t | escape }}"></script>
 </section>{% schema %}
 {
-  "name": "Promotion Popup Discount",
+  "name": "t:mt_sections.promobanner.name",
   "tag": "section",
-  "class": "promo-banner-pro-wrapper s-tt has-popup",
+  "class": "promo-banner-pro-wrapper s-tt has-popup sx-promobanner",
   "enabled_on": {
     "groups": [
       "custom.overlay"
@@ -824,8 +660,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Custom colours",
-      "default": false,
-      "info": "Off, the popup follows its colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -881,8 +716,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Custom fonts",
-      "default": false,
-      "info": "Off, the popup uses the theme fonts."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -1655,137 +1489,6 @@
       ]
     }
   ],
-  "presets": [
-    {
-      "name": "Promotion Popup Discount",
-      "settings": {
-        "radius": 10,
-        "reveal": true,
-        "card_bg": "#ffffff",
-        "col_gap": 28,
-        "delay_s": 20,
-        "hide_days": 2,
-        "open_mode": "exit",
-        "text_color": "#111111",
-        "close_color": "#111111",
-        "exit_intent": true,
-        "popup_width": 750,
-        "top_padding": 20,
-        "align_mobile": "center",
-        "card_padding": 30,
-        "inactivity_s": 10,
-        "popup_radius": 10,
-        "align_desktop": "center",
-        "overlay_color": "#000000",
-        "reset_spacing": true,
-        "section_width": "fluid_container",
-        "show_as_popup": true,
-        "bottom_padding": 20,
-        "overlay_opacity": 50,
-        "enable_edit_mode": true,
-        "mobile_h_padding": 20,
-        "once_per_session": true,
-        "mobile_side_gutter": 32,
-        "mobile_top_padding": 36,
-        "enable_custom_style": true,
-        "text_left_pad_mobile": 0,
-        "mobile_bottom_padding": 38,
-        "text_left_pad_desktop": 36,
-        "text_right_pad_mobile": 0,
-        "text_right_pad_desktop": 10,
-        "section_margin_top_mobile": 0,
-        "section_margin_top_desktop": 0,
-        "section_margin_bottom_mobile": 0,
-        "section_margin_bottom_desktop": 0
-      },
-      "blocks": [
-        {
-          "type": "eyebrow",
-          "settings": {
-            "text": "LIMITED TIME OFFER",
-            "color": "#111111",
-            "size_mobile": 14,
-            "size_desktop": 12,
-            "letter_spacing": 0.1,
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "headline",
-          "settings": {
-            "text": "20% OFF",
-            "color": "#111111",
-            "weight": "700",
-            "size_mobile": 40,
-            "size_desktop": 56,
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "body",
-          "settings": {
-            "text": "Use this code at checkout for 20% off every product.",
-            "color": "#111111",
-            "size_mobile": 16,
-            "size_desktop": 16,
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "coupon",
-          "settings": {
-            "code": "SAVE20",
-            "label": "USE",
-            "code_bg": "#ffffff",
-            "copy_bg": "#ffffff",
-            "code_size": 18,
-            "code_color": "#515151",
-            "copy_color": "#999999",
-            "code_border": "#999999",
-            "copy_border": "#999999",
-            "code_bg_copied": "#f0f0f0",
-            "copy_bg_copied": "#000000",
-            "code_color_copied": "#e11b1c",
-            "copy_color_copied": "#f9f9f9",
-            "code_border_copied": "#000000",
-            "copy_border_copied": "#000000",
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "button",
-          "settings": {
-            "bg": "#222222",
-            "link": "",
-            "size": 14,
-            "label": "VIEW PRODUCTS",
-            "width": 230,
-            "radius": 4,
-            "bg_hover": "#000000",
-            "text_color": "#ffffff",
-            "text_hover": "#ffffff",
-            "append_discount": true,
-            "hover_transition": 200,
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "image",
-          "settings": {
-            "alt": "Promotion image",
-            "side": "image-right",
-            "radius": 8,
-            "mobile_h": 260,
-            "mobile_w": 360,
-            "desktop_h": 360,
-            "desktop_w": 420,
-            "mobile_position": "above",
-            "enable_custom_mobile": false,
-            "enable_custom_desktop": false
-          }
-        }
-      ]
-    }
-  ]
+  "presets": []
 }
 {% endschema %}

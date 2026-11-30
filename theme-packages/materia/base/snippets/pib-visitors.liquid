@@ -1,0 +1,65 @@
+{%- doc -%}
+  Materia Themes. Visitors counter block of the product information:
+  "[count] people are viewing this right now". The number is simulated: it
+  starts inside the merchant's range and drifts by a few up or down at each
+  refresh. It is not real visitor data (the block's settings say so).
+
+  @param {block} block - The block being rendered
+
+  @example
+  {% render 'pib-visitors', block: block %}
+{%- enddoc -%}
+{%- liquid
+  assign vc = block.settings
+  assign vc_min = vc.count_min | default: 8
+  assign vc_max = vc.count_max | default: 25
+  if vc_max < vc_min
+    assign vc_max = vc_min
+  endif
+  assign vc_span = vc_max | minus: vc_min | plus: 1
+  assign vc_seed = 'now' | date: '%s' | plus: block.id.size | modulo: vc_span
+  assign vc_start = vc_min | plus: vc_seed
+  assign _mt_t1 = 'general.ui.viewing_now' | t
+  assign vc_text = vc.text | default: _mt_t1
+  assign vc_num = '<strong class="pvc__count" data-pvc-count>' | append: vc_start | append: '</strong>'
+  assign vc_style = vc.counter_style | default: 'plain'
+  assign vc_icon = vc.icon | default: 'eye'
+-%}
+<style>
+  .pvc { display: flex; justify-content: var(--pvc-align, flex-start); margin-block: var(--pvc-mt, 8px) var(--pvc-mb, 8px); }
+  .pvc__in { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font-size: var(--pvc-size, 14px); line-height: 1.35; color: var(--pvc-text, var(--color-text)); }
+  .pvc__in p { margin: 0; }
+  .pvc__count { display: inline-block; min-width: 1.2ch; color: var(--pvc-accent, var(--color-heading)); font-weight: 700; font-variant-numeric: tabular-nums; transition: opacity .25s ease, transform .25s ease; }
+  .pvc__count.is-tick { opacity: 0; transform: translateY(-3px); }
+  .pvc__icon { flex: 0 0 auto; display: inline-flex; width: 1.3em; height: 1.3em; color: var(--pvc-accent, var(--color-heading)); }
+  .pvc__icon svg { width: 100%; height: 100%; display: block; }
+  .pvc__dot { position: relative; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--pvc-dot, #22a559); }
+  .pvc__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: pvcPulse 1.8s ease-out infinite; }
+  @keyframes pvcPulse { from { opacity: .55; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+  .pvc--pill .pvc__in { padding: 7px 14px; border-radius: var(--pill-radius, 999px); background: var(--pvc-bg, color-mix(in srgb, var(--color-heading) 6%, transparent)); }
+  .pvc--boxed .pvc__in { display: flex; width: 100%; padding: 12px 14px; border: 1px solid var(--pvc-border, var(--color-border)); border-radius: var(--input-border-radius, 8px); background: var(--pvc-bg, transparent); }
+  @media (max-width: 749px) { .pvc__in { font-size: var(--pvc-size-m, 13px); } }
+  @media (prefers-reduced-motion: reduce) { .pvc__dot::after { animation: none; } .pvc__count { transition: none; } }
+</style>
+<materia-visitors
+  class="pvc pvc--{{ vc_style }}"
+  {{ block.shopify_attributes }}
+  data-min="{{ vc_min }}"
+  data-max="{{ vc_max }}"
+  data-every="{{ vc.refresh_seconds | default: 8 }}"
+  style="--pvc-align: {% case vc.alignment %}{% when 'center' %}center{% when 'right' %}flex-end{% else %}flex-start{% endcase %}; --pvc-size: {{ vc.font_size | default: 14 }}px; --pvc-size-m: {{ vc.font_size_mobile | default: 13 }}px; --pvc-mt: {{ vc.margin_top | default: 8 }}px; --pvc-mb: {{ vc.margin_bottom | default: 8 }}px;{% if vc.dot_color != blank %} --pvc-dot: {{ vc.dot_color }};{% endif %}{% if vc.enable_custom_style %}{% if vc.accent_color != blank %} --pvc-accent: {{ vc.accent_color }};{% endif %}{% if vc.box_bg != blank %} --pvc-bg: {{ vc.box_bg }};{% endif %}{% if vc.box_border != blank %} --pvc-border: {{ vc.box_border }};{% endif %}{% endif %}"
+>
+  <div class="pvc__in">
+    {%- if vc.show_dot -%}<span class="pvc__dot" aria-hidden="true"></span>{%- endif -%}
+    {%- case vc_icon -%}
+      {%- when 'eye' -%}
+        <span class="pvc__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      {%- when 'people' -%}
+        <span class="pvc__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2.1.8 3.5 2.7 3.5 5.7"/></svg></span>
+      {%- when 'flame' -%}
+        <span class="pvc__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.5 3-1.5 4.5-3 6.5C7.5 11.5 6.5 13 6.5 15a5.5 5.5 0 0 0 11 0c0-2-1-3.5-2-4.5-.3 1.5-1 2.3-2 2.8.5-3-.2-6.8-1.5-10.3z"/></svg></span>
+    {%- endcase -%}
+    <p aria-live="off">{{ vc_text | replace: '[count]', vc_num }}</p>
+  </div>
+</materia-visitors>
+<script src="{{ 'pib-visitors.js' | asset_url }}" defer="defer"></script>

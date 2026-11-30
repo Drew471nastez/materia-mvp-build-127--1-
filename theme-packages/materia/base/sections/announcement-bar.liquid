@@ -1,3 +1,15 @@
+{%- liquid
+  assign mt_own = false
+  if section.settings.style_source == 'custom'
+    assign mt_own = true
+  endif
+  assign mt_enable_custom_fonts = false
+  assign mt_enable_custom_style = false
+  if mt_own
+    assign mt_enable_custom_fonts = section.settings.enable_custom_fonts
+    assign mt_enable_custom_style = section.settings.enable_custom_style
+  endif
+-%}
 {%- if request.design_mode -%}<script src="{{ 'live-announcements.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'live-announcements-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {%- comment -%} Runtime: shopify/assets/live-announcements.js (loaded by the layout on every page) runs the slides, the marquee, the countdowns and the close button per instance (paused off screen) and applies live edits. {%- endcomment -%}
 {% render 'theme-type' %}
@@ -5,34 +17,27 @@
   assign st = section.settings
   assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
   assign __ti_scroll_animation = settings.scroll_animation | default: 'none'
-  assign fonts = st.enable_custom_fonts
-  assign custom = st.enable_custom_style
+  assign fonts = mt_enable_custom_fonts
+  assign custom = mt_enable_custom_style
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- render 'announce-frame', section: section -%}
 {%- if fonts -%}<style>{{ st.body_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
-{%- for block in section.blocks -%}{%- if block.settings.enable_custom_fonts and block.settings.font.family != blank -%}<style>{{ block.settings.font | font_face: font_display: 'swap' }}</style>{%- endif -%}{%- endfor -%}
+{%- for block in section.blocks -%}{%- if mt_own and block.settings.enable_custom_fonts and block.settings.font.family != blank -%}<style>{{ block.settings.font | font_face: font_display: 'swap' }}</style>{%- endif -%}{%- endfor -%}
 {%- liquid
   assign sid = section.id
   assign shown_count = 0
   for block in section.blocks
-    if block.settings.text != blank
+    if block.type == 'announcement' and block.settings.text != blank
       assign shown_count = shown_count | plus: 1
     endif
   endfor
@@ -42,53 +47,9 @@
   endif
   assign page = request.page_type
 -%}
-<style>
-  #shopify-section-{{ sid }} .ab2 { position: relative; z-index: 10; display: block; background: var(--ab2-bg); color: var(--ab2-text); font-family: var(--ab2-ff); font-weight: var(--ab2-fw); font-size: var(--ab2-fs); text-transform: var(--ab2-tt); text-align: center; border-bottom: var(--ab2-lw) solid var(--ab2-line); padding: var(--ab2-pt) 0 var(--ab2-pb); }
-  #shopify-section-{{ sid }} .ab2[data-home-only='true']:not([data-page='index']) { display: none; }
-  #shopify-section-{{ sid }} .ab2__inner { position: relative; width: 100%; margin-inline: auto; padding-inline: 16px; }
-  #shopify-section-{{ sid }} .ab2[data-width='container'] .ab2__inner { max-width: calc(var(--page-width, 1300px) + 3rem); }
-  #shopify-section-{{ sid }} .ab2[data-width='fluid_container'] .ab2__inner { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
-  #shopify-section-{{ sid }} .ab2[data-close='true'] .ab2__inner { padding-inline: 44px; }
-  #shopify-section-{{ sid }} .ab2__msg { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; color: var(--b-c, var(--ab2-text)); font-family: var(--b-f, inherit); font-weight: var(--b-w, inherit); line-height: 1.4; }
-  #shopify-section-{{ sid }} .ab2__text :is(p, strong, em, a, span) { font-family: inherit; color: inherit; margin: 0; }
-  #shopify-section-{{ sid }} .ab2__text a { text-decoration: underline; text-underline-offset: 3px; }
-  #shopify-section-{{ sid }} .ab2__timer { display: inline-flex; gap: 8px; align-items: baseline; font-variant-numeric: tabular-nums; color: var(--ab2-accent); white-space: nowrap; }
-  #shopify-section-{{ sid }} .ab2__timer[hidden] { display: none; }
-  #shopify-section-{{ sid }} .ab2__unit { display: inline-flex; gap: 3px; align-items: baseline; }
-  #shopify-section-{{ sid }} .ab2__num { font-weight: var(--heading-weight, 700); min-width: 2ch; }
-  #shopify-section-{{ sid }} .ab2__lbl { font-size: .85em; opacity: .85; }
-  #shopify-section-{{ sid }} .ab2__timer[data-ended='true']:has([data-an-ended]:not([hidden])) .ab2__unit { display: none; }
-  #shopify-section-{{ sid }} .ab2__slides { display: flex; align-items: center; justify-content: center; gap: 4px; }
-  #shopify-section-{{ sid }} .ab2__viewport { display: grid; flex: 1 1 auto; min-width: 0; max-width: 55rem; overflow: hidden; }
-  #shopify-section-{{ sid }} .ab2__slide { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; min-width: 0; padding-inline: 8px; }
-  #shopify-section-{{ sid }} .ab2[data-multi='true'][data-mode='slide'] .ab2__slide { opacity: 0; visibility: hidden; transform: translate3d(0, 100%, 0); transition: transform .38s cubic-bezier(.22,.61,.36,1), opacity .38s ease, visibility 0s .38s; }
-  #shopify-section-{{ sid }} .ab2[data-multi='true'][data-mode='slide'] .ab2__slide[data-leaving] { transform: translate3d(0, -100%, 0); }
-  #shopify-section-{{ sid }} .ab2[data-multi='true'][data-mode='slide'] .ab2__slide[data-active] { opacity: 1; visibility: visible; transform: none; transition: transform .38s cubic-bezier(.22,.61,.36,1), opacity .38s ease; }
-  #shopify-section-{{ sid }} .ab2__arrow { display: none; flex: 0 0 44px; width: 44px; height: 44px; align-items: center; justify-content: center; padding: 0; margin: 0; border: 0; background: transparent; color: inherit; opacity: .6; cursor: pointer; box-shadow: none; }
-  #shopify-section-{{ sid }} .ab2__arrow:hover { opacity: 1; }
-  #shopify-section-{{ sid }} .ab2[data-multi='true'][data-mode='slide'] .ab2__arrow { display: inline-flex; }
-  #shopify-section-{{ sid }} .ab2__marquee { display: none; overflow: hidden; gap: var(--ab2-gap); }
-  #shopify-section-{{ sid }} .ab2[data-multi='true'][data-mode='marquee'] .ab2__slides { display: none; }
-  #shopify-section-{{ sid }} .ab2[data-multi='true'][data-mode='marquee'] .ab2__marquee { display: flex; }
-  #shopify-section-{{ sid }} .ab2[data-multi='true'][data-mode='marquee'] .ab2__inner { padding-inline: 0; }
-  #shopify-section-{{ sid }} .ab2__group { display: flex; flex-shrink: 0; align-items: center; gap: var(--ab2-gap); width: max-content; white-space: nowrap; animation: ab2Marquee var(--ab2-speed) linear infinite; }
-  #shopify-section-{{ sid }} .ab2__marquee:hover .ab2__group, #shopify-section-{{ sid }} .ab2[data-paused] .ab2__group { animation-play-state: paused; }
-  #shopify-section-{{ sid }} .ab2__item { display: inline-flex; align-items: center; gap: var(--ab2-gap); }
-  #shopify-section-{{ sid }} .ab2__item .ab2__msg { flex-wrap: nowrap; }
-  #shopify-section-{{ sid }} .ab2__icon { display: inline-flex; color: var(--ab2-accent); font-size: .8em; }
-  #shopify-section-{{ sid }} .ab2[data-icon='none'] .ab2__icon { display: none; }
-  @keyframes ab2Marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--ab2-gap))); } }
-  #shopify-section-{{ sid }} .ab2__close { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); display: none; width: 44px; height: 44px; align-items: center; justify-content: center; padding: 0; margin: 0; border: 0; background: transparent; color: inherit; cursor: pointer; z-index: 2; box-shadow: none; }
-  #shopify-section-{{ sid }} .ab2__close svg { opacity: .6; } #shopify-section-{{ sid }} .ab2__close:hover svg { opacity: 1; }
-  #shopify-section-{{ sid }} .ab2[data-close='true'] .ab2__close { display: inline-flex; }
-  @media (max-width: 767px) { #shopify-section-{{ sid }} .ab2[data-show-mobile='false'] { display: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ sid }} .ab2__group { animation: none; }
-    #shopify-section-{{ sid }} .ab2__group[aria-hidden='true'] { display: none; }
-    #shopify-section-{{ sid }} .ab2__marquee { overflow-x: auto; }
-    #shopify-section-{{ sid }} .ab2 .ab2__slide { transition: none !important; }
-  }
-</style>
+{{ 'section-announcement-bar.css' | asset_url | stylesheet_tag }}
+{{ 'bar-mobile.css' | asset_url | stylesheet_tag }}
+
 {%- capture ab2_vars -%}
 --ab2-fs: {{ st.font_size }}px;--ab2-pt: {{ st.padding_top }}px;--ab2-pb: {{ st.padding_bottom }}px;--ab2-speed: {{ st.speed }}s;--ab2-gap: {{ st.space_between }}px;
 --ab2-fw: {% case st.font_weight %}{% when 'heading_weight' %}var(--heading-weight, 600){% when 'subheading_weight' %}var(--subheading-weight, 600){% else %}{% if fonts %}{% render 'announce-font', font: st.body_font, on: true, fallback: 'var(--body-weight, 400)', weight: true %}{% else %}var(--body-weight, 400){% endif %}{% endcase %};--ab2-tt: {% if st.uppercase %}uppercase{% else %}none{% endif %};
@@ -96,41 +57,67 @@
 --ab2-text: {% if custom %}{% render 'scheme-color', color: st.text_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %};--ab2-bg: {% if custom %}{% render 'scheme-color', color: st.background_color, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
 --ab2-accent: {% if custom %}{% render 'scheme-color', color: st.accent_color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %};--ab2-line: {% if custom %}{% render 'scheme-color', color: st.line_color, fallback: 'var(--color-border)' %}{% else %}var(--color-border){% endif %};--ab2-lw: {% if st.show_separator_line %}1px{% else %}0px{% endif %};
 {%- endcapture -%}
-<div id="announcement-bar-pro-2-{{ sid }}" class="ab2 announcement-bar-pro-2 color-{{ color_scheme }} gradient" role="region" aria-label="{{ 'accessibility.ui.announcements' | t }}" data-an-root="announcement-bar" data-an-section="{{ sid }}"{% if request.design_mode %} data-an-settings="{{ section.settings | json | escape }}"{% endif %}{% if request.design_mode %} data-an-defaults="&#123;&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;full_width&quot;,&quot;reset_spacing&quot;:true,&quot;homepage_only&quot;:true,&quot;show_mobile&quot;:true,&quot;label_days&quot;:&quot;Days&quot;,&quot;label_hours&quot;:&quot;Hours&quot;,&quot;label_minutes&quot;:&quot;Mins&quot;,&quot;label_seconds&quot;:&quot;Secs&quot;,&quot;announcement_actions&quot;:&quot;slide&quot;,&quot;icon_between_item&quot;:&quot;none&quot;,&quot;space_between&quot;:50,&quot;show_separator_line&quot;:true,&quot;enable_custom_style&quot;:false,&quot;show_close&quot;:true,&quot;enable_custom_fonts&quot;:false,&quot;body_font&quot;:&quot;assistant_n4&quot;,&quot;font_size&quot;:12,&quot;font_weight&quot;:&quot;subheading_weight&quot;,&quot;uppercase&quot;:false,&quot;reveal&quot;:true,&quot;change_every&quot;:3,&quot;speed&quot;:15,&quot;padding_top&quot;:12,&quot;padding_bottom&quot;:12,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0&#125;"{% endif %}{% if request.design_mode %} data-an-block-defaults="&#123;&quot;announcement&quot;:&#123;&quot;text&quot;:&quot;Welcome to our store&quot;,&quot;enable_custom_style&quot;:false,&quot;enable_custom_fonts&quot;:false,&quot;font&quot;:&quot;assistant_n4&quot;&#125;&#125;"{% endif %} data-width="{{ st.section_width | default: 'full_width' }}" data-reset="{% if st.reset_spacing %}true{% else %}false{% endif %}" data-mode="{% if st.announcement_actions == 'marquee' %}marquee{% else %}slide{% endif %}" data-multi="{{ multi }}" data-page="{{ page }}" data-home-only="{% if st.homepage_only %}true{% else %}false{% endif %}" data-show-mobile="{% if st.show_mobile == false %}false{% else %}true{% endif %}" data-close="{% if st.show_close %}true{% else %}false{% endif %}" data-icon="{{ st.icon_between_item | default: 'none' }}" data-interval="{{ st.change_every | default: 3 }}" data-sticky-announcement="false"{% if fonts %} data-own-font data-own-weight{% endif %} style="{{ ab2_vars | strip_newlines }}">
-  <div class="ab2__inner">
+<div id="announcement-bar-pro-2-{{ sid }}" data-bar-look="{{ section.settings.bar_style | default: 'plain' }}" data-m="{{ section.settings.mobile_layout | default: 'compact' }}" class="ab2 announcement-bar-pro-2 color-{{ color_scheme }} gradient" role="region" aria-label="{{ 'accessibility.ui.announcements' | t | escape }}" data-an-root="announcement-bar" data-an-section="{{ sid }}"{% if request.design_mode %} data-an-settings="{{ section.settings | json | escape }}"{% endif %}{% if request.design_mode %} data-an-defaults="&#123;&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;full_width&quot;,&quot;reset_spacing&quot;:true,&quot;homepage_only&quot;:true,&quot;show_mobile&quot;:true,&quot;label_days&quot;:&quot;Days&quot;,&quot;label_hours&quot;:&quot;Hours&quot;,&quot;label_minutes&quot;:&quot;Mins&quot;,&quot;label_seconds&quot;:&quot;Secs&quot;,&quot;announcement_actions&quot;:&quot;slide&quot;,&quot;icon_between_item&quot;:&quot;none&quot;,&quot;space_between&quot;:50,&quot;show_separator_line&quot;:true,&quot;enable_custom_style&quot;:false,&quot;show_close&quot;:true,&quot;enable_custom_fonts&quot;:false,&quot;body_font&quot;:&quot;assistant_n4&quot;,&quot;font_size&quot;:12,&quot;font_weight&quot;:&quot;subheading_weight&quot;,&quot;uppercase&quot;:false,&quot;reveal&quot;:true,&quot;change_every&quot;:3,&quot;speed&quot;:15,&quot;padding_top&quot;:12,&quot;padding_bottom&quot;:12,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0&#125;"{% endif %}{% if request.design_mode %} data-an-block-defaults="&#123;&quot;announcement&quot;:&#123;&quot;text&quot;:&quot;Free shipping on orders over $75&quot;,&quot;enable_custom_style&quot;:false,&quot;enable_custom_fonts&quot;:false,&quot;font&quot;:&quot;assistant_n4&quot;&#125;&#125;"{% endif %} data-width="{{ st.section_width | default: 'full_width' }}" data-reset="{% if st.reset_spacing %}true{% else %}false{% endif %}" data-mode="{% if st.announcement_actions == 'marquee' %}marquee{% else %}slide{% endif %}" data-multi="{{ multi }}" data-page="{{ page }}" data-home-only="{% if st.homepage_only %}true{% else %}false{% endif %}" data-show-mobile="{% if st.show_mobile == false %}false{% else %}true{% endif %}" data-close="{% if st.show_close %}true{% else %}false{% endif %}" data-icon="{{ st.icon_between_item | default: 'none' }}" data-interval="{{ st.change_every | default: 3 }}" data-sticky-announcement="false"{% if fonts %} data-own-font data-own-weight{% endif %} style="{{ ab2_vars | strip_newlines }}">
+  {%- assign cd = section.blocks | where: 'type', 'countdown' | first -%}
+  <div class="ab2__inner"{% if cd %} data-cd="{{ cd.settings.position | default: 'after' }}" data-cd-mobile="{{ cd.settings.mobile_layout | default: 'stack' }}"{% endif %}>
     <div class="ab2__slides" data-an-slides>
-      <button type="button" class="ab2__arrow" data-an-prev aria-label="{{ 'accessibility.ui.previous_announcement' | t }}"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><path d="M7 1 1 7l6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="ab2__arrow" data-an-prev aria-label="{{ 'accessibility.ui.previous_announcement' | t | escape }}"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><path d="M7 1 1 7l6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="ab2__viewport" aria-live="off">
         {%- assign shown = 0 -%}
         {%- for block in section.blocks -%}
+          {%- if block.type != 'announcement' -%}{%- continue -%}{%- endif -%}
           {%- assign bs = block.settings -%}
-          {%- assign bfont = false -%}{%- if bs.enable_custom_fonts and bs.font.family != blank -%}{%- assign bfont = true -%}{%- endif -%}
+          {%- assign bfont = false -%}{%- if mt_own and bs.enable_custom_fonts and bs.font.family != blank -%}{%- assign bfont = true -%}{%- endif -%}
           {%- assign active = false -%}{%- if bs.text != blank and shown == 0 -%}{%- assign active = true -%}{%- assign shown = 1 -%}{%- endif -%}
           <div class="ab2__slide" {% render 'announce-block', block: block %}{% if active %} data-active{% elsif multi %} aria-hidden="true"{% endif %}{% if bs.text == blank %} hidden{% endif %}>
-            <span class="ab2__msg"{% if bfont %} data-own-font data-own-weight{% endif %} style="{% if bs.enable_custom_style %}--b-c: {% render 'scheme-color', color: bs.color, fallback: 'var(--ab2-text)' %};{% endif %}{% if bfont %}--b-f: {% render 'announce-font', font: bs.font, on: true, fallback: 'inherit' %};--b-w: {{ bs.font.weight | default: 400 }};{% endif %}">{% render 'announce-ab2-message', block: block, section: section %}</span>
+            <span class="ab2__msg"{% if bfont %} data-own-font data-own-weight{% endif %} style="{% if mt_own and bs.enable_custom_style %}--b-c: {% render 'scheme-color', color: bs.color, fallback: 'var(--ab2-text)' %};{% endif %}{% if bfont %}--b-f: {% render 'announce-font', font: bs.font, on: true, fallback: 'inherit' %};--b-w: {{ bs.font.weight | default: 400 }};{% endif %}">{% render 'announce-ab2-message', block: block, section: section %}</span>
           </div>
         {%- endfor -%}
       </div>
-      <button type="button" class="ab2__arrow" data-an-next aria-label="{{ 'accessibility.ui.next_announcement' | t }}"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="ab2__arrow" data-an-next aria-label="{{ 'accessibility.ui.next_announcement' | t | escape }}"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="ab2__marquee" data-an-track>
       {%- for i in (1..4) -%}
         <div class="ab2__group"{% if forloop.first %} data-an-group{% else %} aria-hidden="true" data-an-copies{% endif %}>
           {%- for block in section.blocks -%}
+            {%- if block.type != 'announcement' -%}{%- continue -%}{%- endif -%}
             {%- assign bs = block.settings -%}
-            {%- assign bfont = false -%}{%- if bs.enable_custom_fonts and bs.font.family != blank -%}{%- assign bfont = true -%}{%- endif -%}
-            <span class="ab2__item" data-an-copy="{{ block.id }}"{% if bs.text == blank %} hidden{% endif %}><span class="ab2__msg"{% if bfont %} data-own-font data-own-weight{% endif %} style="{% if bs.enable_custom_style %}--b-c: {% render 'scheme-color', color: bs.color, fallback: 'var(--ab2-text)' %};{% endif %}{% if bfont %}--b-f: {% render 'announce-font', font: bs.font, on: true, fallback: 'inherit' %};--b-w: {{ bs.font.weight | default: 400 }};{% endif %}">{% render 'announce-ab2-message', block: block, section: section %}</span><span class="ab2__icon" aria-hidden="true">{% if st.icon_between_item == 'star' %}{% render 'announce-icon', icon: 'fa-star' %}{% else %}{% render 'announce-icon', icon: 'fa-circle' %}{% endif %}</span></span>
+            {%- assign bfont = false -%}{%- if mt_own and bs.enable_custom_fonts and bs.font.family != blank -%}{%- assign bfont = true -%}{%- endif -%}
+            <span class="ab2__item" data-an-copy="{{ block.id }}"{% if bs.text == blank %} hidden{% endif %}><span class="ab2__msg"{% if bfont %} data-own-font data-own-weight{% endif %} style="{% if mt_own and bs.enable_custom_style %}--b-c: {% render 'scheme-color', color: bs.color, fallback: 'var(--ab2-text)' %};{% endif %}{% if bfont %}--b-f: {% render 'announce-font', font: bs.font, on: true, fallback: 'inherit' %};--b-w: {{ bs.font.weight | default: 400 }};{% endif %}">{% render 'announce-ab2-message', block: block, section: section %}</span><span class="ab2__icon" aria-hidden="true">{% if st.icon_between_item == 'star' %}{% render 'announce-icon', icon: 'fa-star' %}{% else %}{% render 'announce-icon', icon: 'fa-circle' %}{% endif %}</span></span>
           {%- endfor -%}
         </div>
       {%- endfor -%}
     </div>
+    {%- if cd -%}
+      {%- liquid
+        assign cs = cd.settings
+        assign cd_own = cs.enable_custom_style
+        if mt_own == false
+          assign cd_own = false
+        endif
+        assign t_days = 'sections.countdown.days' | t
+        assign t_hours = 'sections.countdown.hrs' | t
+        assign t_min = 'sections.countdown.min' | t
+        assign t_sec = 'sections.countdown.sec' | t
+      -%}
+      <div class="ab2__cd" data-cd-style="{{ cs.style | default: 'boxes' }}"{% unless cs.show_labels %} data-cd-nolabels{% endunless %} style="--cd-size: {{ cs.digit_size | default: 15 }}px;--cd-size-m: {{ cs.digit_size_mobile | default: 13 }}px;{% if cd_own %}--cd-digit: {% render 'scheme-color', color: cs.digit_color, fallback: 'var(--ab2-accent)' %};--cd-tile: {% render 'scheme-color', color: cs.tile_color, fallback: 'color-mix(in srgb, var(--ab2-accent) 12%, transparent)' %};--cd-label: {% render 'scheme-color', color: cs.label_color, fallback: 'currentColor' %};--cd-heading: {% render 'scheme-color', color: cs.heading_color, fallback: 'currentColor' %};{% endif %}" {{ cd.shopify_attributes }}>
+        {%- if cs.heading != blank -%}<span class="ab2__cd-heading">{{ cs.heading }}</span>{%- endif -%}
+        <span class="ab2__timer ab2__cd-timer" data-an-timer data-end="{{ cs.end_date | escape }}" role="timer" aria-live="off"{% if cs.end_date == blank %} hidden{% endif %}>
+          <span class="ab2__unit"><span class="ab2__num" data-u="d">00</span><span class="ab2__lbl">{{ cs.label_days | default: t_days | escape }}</span></span><span class="ab2__cd-sep" aria-hidden="true">:</span>
+          <span class="ab2__unit"><span class="ab2__num" data-u="h">00</span><span class="ab2__lbl">{{ cs.label_hours | default: t_hours | escape }}</span></span><span class="ab2__cd-sep" aria-hidden="true">:</span>
+          <span class="ab2__unit"><span class="ab2__num" data-u="m">00</span><span class="ab2__lbl">{{ cs.label_minutes | default: t_min | escape }}</span></span><span class="ab2__cd-sep" aria-hidden="true">:</span>
+          <span class="ab2__unit"><span class="ab2__num" data-u="s">00</span><span class="ab2__lbl">{{ cs.label_seconds | default: t_sec | escape }}</span></span>
+          <span class="ab2__ended" data-an-ended hidden>{{ cs.ended_text | escape }}</span>
+        </span>
+      </div>
+    {%- endif -%}
   </div>
-  <button type="button" class="ab2__close announcement-bar-close" data-an-close aria-label="{{ 'accessibility.ui.close_announcement' | t }}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m1 1 10 10M11 1 1 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  <button type="button" class="ab2__close announcement-bar-close" data-an-close aria-label="{{ 'accessibility.ui.close_announcement' | t | escape }}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m1 1 10 10M11 1 1 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
 </div>
 {% schema %}
 {
-  "name": "Announcement Bar Pro 2",
-  "class": "section-announcement-bar section-edge-bleed s-tt has-overlay",
+  "name": "Slider countdown",
+  "class": "section-announcement-bar section-edge-bleed s-tt has-overlay sx-announcement-bar",
   "limit": 1,
   "enabled_on": {
     "groups": [
@@ -143,63 +130,7 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "full_width",
-      "label": "Section width"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "homepage_only",
-      "default": true,
-      "label": "Home page only"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_mobile",
-      "default": true,
-      "label": "Show on mobile"
-    },
-    {
-      "type": "header",
       "content": "Content"
-    },
-    {
-      "type": "paragraph",
-      "content": "Each Announcement block is one message, with an optional countdown."
     },
     {
       "type": "text",
@@ -280,7 +211,99 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "full_width",
+      "label": "Section width"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "homepage_only",
+      "default": true,
+      "label": "Home page only"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "default": true,
+      "label": "Show on mobile"
+    },
+    {
+      "type": "header",
       "content": "Appearance"
+    },
+    {
+      "type": "select",
+      "id": "bar_style",
+      "label": "Bar style",
+      "options": [
+        {
+          "value": "plain",
+          "label": "Plain"
+        },
+        {
+          "value": "tint",
+          "label": "Soft tint"
+        },
+        {
+          "value": "lines",
+          "label": "Top and bottom lines"
+        },
+        {
+          "value": "card",
+          "label": "Rounded card"
+        }
+      ],
+      "default": "plain"
+    },
+    {
+      "type": "select",
+      "id": "style_source",
+      "label": "Style",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme settings"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "theme"
     },
     {
       "type": "checkbox",
@@ -293,31 +316,31 @@
       "id": "enable_custom_style",
       "label": "Enable custom styling",
       "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
     },
     {
       "type": "color",
       "id": "text_color",
       "label": "Text",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
       "id": "background_color",
       "label": "Background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
       "id": "accent_color",
       "label": "Countdown and icons",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
       "id": "line_color",
       "label": "Bottom line",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_separator_line }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_style and section.settings.show_separator_line }}"
     },
     {
       "type": "checkbox",
@@ -334,14 +357,14 @@
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
       "default": false,
-      "info": "Off: the bar follows Theme settings > Typography."
+      "visible_if": "{{ section.settings.style_source == 'custom' }}"
     },
     {
       "type": "font_picker",
       "id": "body_font",
       "label": "Font",
       "default": "assistant_n4",
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+      "visible_if": "{{ section.settings.style_source == 'custom' and section.settings.enable_custom_fonts }}"
     },
     {
       "type": "range",
@@ -378,40 +401,6 @@
       "id": "uppercase",
       "label": "Uppercase",
       "default": false
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "change_every",
-      "min": 3,
-      "max": 6,
-      "step": 1,
-      "label": "Change every",
-      "unit": "s",
-      "default": 3,
-      "visible_if": "{{ section.settings.announcement_actions == 'slide' }}",
-      "info": "Pauses on hover and for visitors who reduce motion."
-    },
-    {
-      "type": "range",
-      "id": "speed",
-      "label": "Marquee loop duration",
-      "default": 15,
-      "min": 3,
-      "max": 30,
-      "step": 1,
-      "unit": "s",
-      "visible_if": "{{ section.settings.announcement_actions == 'marquee' }}",
-      "info": "Seconds per loop; lower is faster."
     },
     {
       "type": "header",
@@ -460,6 +449,30 @@
       "content": "Mobile"
     },
     {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Phone layout",
+      "options": [
+        {
+          "value": "compact",
+          "label": "Compact"
+        },
+        {
+          "value": "stacked",
+          "label": "Stacked"
+        },
+        {
+          "value": "text",
+          "label": "Text only"
+        },
+        {
+          "value": "hide",
+          "label": "Hidden"
+        }
+      ],
+      "default": "compact"
+    },
+    {
       "type": "range",
       "id": "section_margin_top_mobile",
       "label": "Top margin (mobile)",
@@ -476,9 +489,43 @@
       "max": 300,
       "step": 4,
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "change_every",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "label": "Change every",
+      "unit": "s",
+      "default": 3,
+      "visible_if": "{{ section.settings.announcement_actions == 'slide' }}",
+      "info": "Pauses on hover."
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Marquee loop duration",
+      "default": 15,
+      "min": 3,
+      "max": 30,
+      "step": 1,
+      "unit": "s",
+      "visible_if": "{{ section.settings.announcement_actions == 'marquee' }}",
+      "info": "Seconds per loop; lower is faster."
     }
   ],
-  "max_blocks": 5,
+  "max_blocks": 6,
   "blocks": [
     {
       "type": "announcement",
@@ -491,20 +538,19 @@
         {
           "type": "inline_richtext",
           "id": "text",
-          "default": "Welcome to our store",
+          "default": "Free shipping on orders over $75",
           "label": "Text"
         },
         {
           "type": "text",
           "id": "countdown_deadline",
           "label": "Countdown end",
-          "info": "MM-DD-YYYY HH:MM, e.g. 12-31-2027 18:00; empty for none."
+          "info": "MM-DD-YYYY HH:MM"
         },
         {
           "type": "text",
           "id": "ended_text",
           "label": "Text when the countdown ends",
-          "info": "Leave empty to show zeros.",
           "visible_if": "{{ block.settings.countdown_deadline != blank }}"
         },
         {
@@ -515,13 +561,14 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false
+          "default": false,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "color",
           "id": "color",
           "label": "Text",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         },
         {
           "type": "header",
@@ -531,36 +578,222 @@
           "type": "checkbox",
           "id": "enable_custom_fonts",
           "label": "Enable custom font",
-          "default": false
+          "default": false,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
         },
         {
           "type": "font_picker",
           "id": "font",
           "label": "Font",
           "default": "assistant_n4",
-          "visible_if": "{{ block.settings.enable_custom_fonts }}"
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_fonts }}"
+        }
+      ]
+    },
+    {
+      "type": "countdown",
+      "name": "Countdown",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "end_date",
+          "label": "Ends on",
+          "default": "11/21/2030 23:59",
+          "info": "MM/DD/YYYY HH:MM"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Text before the timer",
+          "default": "Ends in"
+        },
+        {
+          "type": "text",
+          "id": "ended_text",
+          "label": "Text when it ends",
+          "default": "Offer ended"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select",
+          "id": "position",
+          "label": "Position",
+          "options": [
+            {
+              "value": "after",
+              "label": "After the messages"
+            },
+            {
+              "value": "before",
+              "label": "Before the messages"
+            }
+          ],
+          "default": "after"
+        },
+        {
+          "type": "select",
+          "id": "mobile_layout",
+          "label": "On phones",
+          "options": [
+            {
+              "value": "stack",
+              "label": "Below the messages"
+            },
+            {
+              "value": "inline",
+              "label": "Beside the messages"
+            }
+          ],
+          "default": "stack"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "boxes",
+              "label": "Boxes"
+            },
+            {
+              "value": "plain",
+              "label": "Plain"
+            },
+            {
+              "value": "pill",
+              "label": "Pill"
+            },
+            {
+              "value": "outline",
+              "label": "Outlined boxes"
+            }
+          ],
+          "default": "boxes"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_labels",
+          "label": "Unit labels",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "label_days",
+          "label": "Days",
+          "visible_if": "{{ block.settings.show_labels }}"
+        },
+        {
+          "type": "text",
+          "id": "label_hours",
+          "label": "Hours",
+          "visible_if": "{{ block.settings.show_labels }}"
+        },
+        {
+          "type": "text",
+          "id": "label_minutes",
+          "label": "Minutes",
+          "visible_if": "{{ block.settings.show_labels }}"
+        },
+        {
+          "type": "text",
+          "id": "label_seconds",
+          "label": "Seconds",
+          "visible_if": "{{ block.settings.show_labels }}"
+        },
+        {
+          "type": "range",
+          "id": "digit_size",
+          "label": "Digit size (desktop)",
+          "min": 11,
+          "max": 28,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "range",
+          "id": "digit_size_mobile",
+          "label": "Digit size (mobile)",
+          "min": 10,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 13
+        },
+        {
+          "type": "header",
+          "content": "Colors"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Custom colors",
+          "default": false,
+          "visible_if": "{{ section.settings.style_source == 'custom' }}"
+        },
+        {
+          "type": "color",
+          "id": "digit_color",
+          "label": "Digits",
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "tile_color",
+          "label": "Boxes",
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "label_color",
+          "label": "Labels",
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Text",
+          "visible_if": "{{ section.settings.style_source == 'custom' and block.settings.enable_custom_style }}"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Announcement Bar – Slider & Countdown",
-      "category": "18 · Header & announcements",
+      "name": "Slider countdown",
+      "category": "02 · Announcement bars & header",
       "settings": {
-        "homepage_only": false
+        "homepage_only": false,
+        "enable_custom_style": true,
+        "background_color": "#fbefe5",
+        "text_color": "#3b2416",
+        "accent_color": "#c2410c",
+        "line_color": "#efd9c7",
+        "show_close": false,
+        "font_size": 13
       },
       "blocks": [
         {
           "type": "announcement",
           "settings": {
-            "text": "Write your first announcement"
+            "text": "<strong>Winter sale</strong> up to 30% off outerwear"
           }
         },
         {
           "type": "announcement",
           "settings": {
-            "text": "Add a second message"
+            "text": "Free shipping on orders over $75"
+          }
+        },
+        {
+          "type": "countdown",
+          "settings": {
+            "end_date": "11/21/2030 23:59",
+            "heading": "Ends in"
           }
         }
       ]

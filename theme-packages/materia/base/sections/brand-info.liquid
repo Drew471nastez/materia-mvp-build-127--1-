@@ -32,38 +32,30 @@
 </style>
 {%- endif -%}
 {% render 'logos-style', section: section, bp: 769 %}
+{{ 'section-brand-info.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if fonts -%}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{%- endif %}
-  #shopify-section-{{ sid }} .bi { margin-top: var(--bi-mt); margin-bottom: var(--bi-mb); }
-  #shopify-section-{{ sid }} .bi-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--bi-cgap); row-gap: var(--bi-rgap-m); align-items: stretch; }
-  #shopify-section-{{ sid }} .bi-col { display: flex; flex-direction: column; min-width: 0; align-items: flex-start; text-align: left; }
-  #shopify-section-{{ sid }} .bi[data-ta-l-m='center'] .bi-col--left, #shopify-section-{{ sid }} .bi[data-ta-r-m='center'] .bi-col--right { align-items: center; text-align: center; }
-  #shopify-section-{{ sid }} .bi[data-ta-l-m='right'] .bi-col--left, #shopify-section-{{ sid }} .bi[data-ta-r-m='right'] .bi-col--right { align-items: flex-end; text-align: right; }
-  #shopify-section-{{ sid }} .bi[data-order-m='right_first'] .bi-col--left { order: 2; }
-  #shopify-section-{{ sid }} .bi-b { margin: var(--b-mt, 0px) 0 var(--b-mb, 0px); padding: 0; max-width: 100%; }
-  #shopify-section-{{ sid }} .bi-eyebrow { color: var(--b-c); font-size: var(--b-fs-m); font-weight: var(--b-fw, var(--subheading-weight, 500)); letter-spacing: var(--b-ls, 1px); text-transform: uppercase; line-height: 1.4; }
-  #shopify-section-{{ sid }} .bi-heading { color: var(--b-c); font-size: var(--b-fs-m); overflow-wrap: break-word; }
-  #shopify-section-{{ sid }} .bi-heading[data-own-weight] { font-weight: var(--b-fw); }
-  #shopify-section-{{ sid }} .bi-heading[data-own-size] { letter-spacing: var(--bi-hls); line-height: var(--heading-line-height, 1.2); }
-  #shopify-section-{{ sid }} .bi-paragraph { color: var(--b-c); font-size: var(--b-fs-m); font-weight: var(--b-fw, inherit); line-height: var(--bi-plh); }
-  #shopify-section-{{ sid }} .bi-paragraph p { margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; }
-  #shopify-section-{{ sid }} .bi-paragraph p + p { margin-top: 1em; }
-  #shopify-section-{{ sid }} .bi-paragraph a { color: var(--lg-link); text-decoration: underline; }
-  #shopify-section-{{ sid }} .bi-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--b-c); font-size: var(--b-fs-m); font-weight: var(--b-fw, 600); text-transform: var(--b-tt, none); letter-spacing: var(--b-ls, 0px); line-height: 1.3; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; transition: color var(--btn-anim-duration, .2s) ease; }
-  #shopify-section-{{ sid }} .bi-link a:hover { color: var(--b-ch); }
-  #shopify-section-{{ sid }} .bi-divider { border: 0; border-top: var(--b-th, 1px) solid var(--lg-rule); width: 100%; max-width: var(--b-w, 100%); height: 0; }
-  #shopify-section-{{ sid }} .bi-spacer { height: var(--b-h, 24px); }
-  @media (min-width: 769px) {
-    #shopify-section-{{ sid }} .bi-grid { grid-template-columns: minmax(0, var(--bi-lw)) minmax(0, var(--bi-rw)); row-gap: var(--bi-rgap-d); align-items: var(--bi-va); }
-    #shopify-section-{{ sid }} .bi .bi-col { order: 0; align-items: flex-start; text-align: left; }
-    #shopify-section-{{ sid }} .bi[data-ta-l='center'] .bi-col--left, #shopify-section-{{ sid }} .bi[data-ta-r='center'] .bi-col--right { align-items: center; text-align: center; }
-    #shopify-section-{{ sid }} .bi[data-ta-l='right'] .bi-col--left, #shopify-section-{{ sid }} .bi[data-ta-r='right'] .bi-col--right { align-items: flex-end; text-align: right; }
-    #shopify-section-{{ sid }} .bi-b { font-size: var(--b-fs-d, var(--b-fs-m)); }
-    #shopify-section-{{ sid }} .bi-link a { font-size: var(--b-fs-d); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #shopify-section-{{ sid }} .bi-link a { transition: none; }
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </style>
 {%- capture link_c -%}{% if own %}{% render 'scheme-color', color: st.custom_link_color, fallback: 'var(--color-link, var(--color-heading))' %}{% else %}var(--color-link, var(--color-heading)){% endif %}{%- endcapture -%}
 {%- capture link_h -%}{% if own %}{% render 'scheme-color', color: st.custom_link_hover_color, fallback: 'var(--color-link-hover, var(--color-text))' %}{% else %}var(--color-link-hover, var(--color-text)){% endif %}{%- endcapture -%}
@@ -125,46 +117,10 @@
   </div>
 </div>{% schema %}
 {
-  "name": "Brand info",
+  "name": "t:mt_sections.brand-info.name",
   "tag": "section",
-  "class": "editorial-statement-section s-tt",
+  "class": "editorial-statement-section s-tt sx-brand-info",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Container"
-        },
-        {
-          "value": "fluid",
-          "label": "Fluid"
-        },
-        {
-          "value": "full",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -258,6 +214,42 @@
           "label": "Right"
         }
       ]
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container"
+        },
+        {
+          "value": "fluid",
+          "label": "Fluid"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -1262,9 +1254,10 @@
     }
   ],
   "presets": [
+    {"name": "★ Brand Statement", "category": "01 · Popular picks", "blocks": [{"type": "heading", "settings": {"column": "left", "text": "A short statement about your brand"}}, {"type": "paragraph", "settings": {"column": "right", "text": "<p>Use this space to tell customers what your brand is about. Share the story behind it, the values that guide you, and why you started. Keep it human and specific.</p>"}}, {"type": "paragraph", "settings": {"column": "right", "text": "<p>Add a second paragraph for extra context, a mission line, or a promise to your customers. You can edit or remove this text anytime in the theme editor.</p>"}}, {"type": "link", "settings": {"column": "right", "text": "ABOUT US"}}]},
     {
-      "name": "Brand Statement",
-      "category": "12 · Text",
+      "name": "t:mt_sections.brand-info.presets.p1",
+      "category": "11 · Text",
       "blocks": [
         {
           "type": "heading",

@@ -27,7 +27,7 @@
     endcase
   endif
   if og_image == blank
-    assign og_image = settings.logo
+    assign og_image = shop.brand.logo
   endif
 
   if request.page_type == 'product'
@@ -57,14 +57,60 @@
   <meta property="og:price:currency" content="{{ cart.currency.iso_code }}">
 {%- endif -%}
 
-{%- liquid
-  # The X / Twitter handle from Theme settings > Social media (a full x.com or twitter.com link, or a bare handle).
-  assign mt_x = settings.social_x | default: settings.twitter | strip
-  assign mt_x_handle = mt_x | split: '?' | first | split: '/' | last | remove: '@' | strip
--%}
-{%- if mt_x_handle != blank -%}
-  <meta name="twitter:site" content="@{{ mt_x_handle | escape }}">
+{%- comment -%} The store's X (Twitter) account from Theme settings > Social media, as @handle. {%- endcomment -%}
+{%- assign x_link = settings.social_x | default: settings.twitter -%}
+{%- if x_link != blank -%}
+  {%- assign x_handle = x_link | split: '?' | first | split: '#' | first | remove: 'https://' | remove: 'http://' | remove: 'www.' | remove: 'twitter.com/' | remove: 'x.com/' | split: '/' | first | remove: '@' -%}
+  {%- if x_handle != blank -%}
+    <meta name="twitter:site" content="@{{ x_handle | escape }}">
+  {%- endif -%}
 {%- endif -%}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ og_title | escape }}">
 <meta name="twitter:description" content="{{ og_description | escape }}">
+{%- comment -%}
+  Home page structured data: who the store is (Organization, with its logo and
+  social profiles from Theme settings) and the site search (WebSite), so search
+  engines can show the store's name, logo and a search box.
+{%- endcomment -%}
+{%- if request.page_type == 'index' -%}
+  {%- liquid
+    assign org_logo = shop.brand.logo
+    assign same_as = ''
+    assign profile_keys = 'facebook,instagram,twitter,social_x,youtube,tiktok,pinterest,vimeo,linkedin,tumblr,snapchat,social_threads' | split: ','
+    for key in profile_keys
+      assign profile = settings[key]
+      if profile != blank and profile contains 'http'
+        assign same_as = same_as | append: profile | append: '|||'
+      endif
+    endfor
+    assign same_as = same_as | split: '|||' | uniq
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": {{ shop.name | strip | json }},
+      "url": {{ request.origin | append: routes.root_url | json }}
+      {%- if org_logo != blank -%},
+      "logo": {{ org_logo | image_url: width: 600 | prepend: 'https:' | json }}
+      {%- endif -%}
+      {%- if same_as.size > 0 -%},
+      "sameAs": {{ same_as | json }}
+      {%- endif %}
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | strip | json }},
+      "url": {{ request.origin | append: routes.root_url | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "{{ request.origin | append: routes.search_url | append: '?q=' }}{search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+{%- endif -%}

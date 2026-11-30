@@ -23,4 +23,17 @@
 
 .shopify-section[data-announcement-spacing="true"] + .shopify-section{margin-block-start:0!important}
 .shopify-section:has(> .abp4[data-reset="true"]){padding-top:0!important;padding-bottom:0!important}
-.shopify-section:has(> .abp4[data-reset="true"]) + .shopify-section{margin-block-start:0!important}
+.shopify-section:has(> .abp4[data-reset="true"]) + .shopify-section{margin-block-start:0!important}/* Countdown style: boxes (default) and pill; plain is the original look. */
+.abp4[data-cd-style='boxes'] .abp4__countdown{align-items:flex-start;gap:5px}
+.abp4[data-cd-style='boxes'] .abp4__digit{display:inline-grid;place-items:center;min-width:2.05em;padding:.32em .3em;border-radius:6px;background:var(--ab-tile,color-mix(in srgb,var(--ab-digit,currentColor) 12%,transparent))}
+.abp4[data-cd-style='boxes'] .abp4__sep{padding-top:.32em}
+.abp4[data-cd-style='boxes'] .abp4__label{font-size:9px;letter-spacing:.06em;text-transform:uppercase;margin-top:5px}
+.abp4[data-cd-style='pill'] .abp4__countdown{align-items:center;gap:6px;padding:.4em .9em;border-radius:999px;background:var(--ab-tile,color-mix(in srgb,var(--ab-digit,currentColor) 12%,transparent))}
+.abp4[data-cd-style='pill'] .abp4__unit{flex-direction:row;align-items:baseline;gap:2px;min-width:0}
+.abp4[data-cd-style='pill'] .abp4__label{margin:0;font-size:.72em;max-width:none}
+/* Outline, underline and text buttons take the bar's text colour unless customised. */
+.abp4__btn[data-theme-button]:is([data-button-appearance='outline'],[data-button-appearance='underline'],[data-button-appearance='ghost']):not([data-bar-custom]){--mb-text:currentColor;--mb-border:currentColor;color:var(--ab-text,inherit)}
+.abp4__btn[data-theme-button][data-button-appearance='ghost']{text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.abp4__digit{transition:none}}
+/* Theme-shaped buttons are sized for a slim bar (Theme settings > Buttons still sets the shape and colours). */
+.abp4__btn--block[data-theme-button]:not([data-own-shape]){--mb-padding-y:min(var(--btn-padding-y,14px),9px);--mb-padding-x:min(var(--btn-padding-x,26px),20px);--mb-font-size:min(var(--btn-font-size,14px),13px);line-height:1.2}

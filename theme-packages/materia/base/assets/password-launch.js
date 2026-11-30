@@ -36,3 +36,57 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();
   setInterval(paint,1000);window.MateriaPasswordLaunch={paint};
 })();
+
+/* Password entry (Coming soon page): the link opens a panel that slides open, or a pop-up.
+   A wrong password comes back from Shopify with an error: the entry is open again on load
+   and the field has focus. One set of listeners on the document, so editor redraws add none. */
+(() => {
+  if (window.MateriaPasswordEntry) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const focusField = root => { const f = root && root.querySelector('input[type=password]'); if (f) setTimeout(() => f.focus({preventScroll: true}), 30); };
+  const setPanel = (wrap, open, animate) => {
+    const btn = wrap.querySelector('[data-pw-toggle]'), body = wrap.querySelector('[data-pw-body]'); if (!btn || !body) return;
+    if (body._pwAnim) { body._pwAnim.cancel(); body._pwAnim = null; }
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      body.hidden = false;
+      if (animate && !reduced.matches && body.animate) {
+        const h = body.scrollHeight;
+        body._pwAnim = body.animate([{height: '0px', opacity: 0}, {height: h + 'px', opacity: 1}], {duration: 320, easing: 'cubic-bezier(.22,1,.36,1)'});
+        body._pwAnim.onfinish = () => { body._pwAnim = null; };
+      }
+      focusField(body);
+    } else if (animate && !reduced.matches && body.animate) {
+      const h = body.scrollHeight;
+      body._pwAnim = body.animate([{height: h + 'px', opacity: 1}, {height: '0px', opacity: 0}], {duration: 240, easing: 'ease'});
+      body._pwAnim.onfinish = () => { body.hidden = true; body._pwAnim = null; };
+    } else body.hidden = true;
+  };
+  const closeDialog = dialog => {
+    if (!dialog || !dialog.open || dialog.classList.contains('is-closing')) return;
+    if (reduced.matches) return dialog.close();
+    dialog.classList.add('is-closing');
+    setTimeout(() => { dialog.classList.remove('is-closing'); dialog.close(); }, 220);
+  };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-pw-toggle],[data-pw-open],[data-pw-close]');
+    if (t) {
+      if (t.matches('[data-pw-toggle]')) { const wrap = t.closest('[data-pw-panel]'); setPanel(wrap, t.getAttribute('aria-expanded') !== 'true', true); }
+      else if (t.matches('[data-pw-open]')) { const d = t.parentElement.querySelector('[data-pw-dialog]'); if (d && !d.open) { d.showModal(); focusField(d); } }
+      else closeDialog(t.closest('[data-pw-dialog]'));
+      return;
+    }
+    if (e.target.matches && e.target.matches('[data-pw-dialog]')) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog(e.target); }
+  });
+  document.addEventListener('cancel', e => { if (e.target.matches && e.target.matches('[data-pw-dialog]')) { e.preventDefault(); closeDialog(e.target); } }, true);
+  const restore = (root = document) => {
+    root.querySelectorAll('[data-pw-error]').forEach(err => {
+      const wrap = err.closest('[data-pw-panel]'), dialog = err.closest('[data-pw-dialog]');
+      if (wrap) setPanel(wrap, true, false);
+      else if (dialog && !dialog.open) { dialog.showModal(); focusField(dialog); }
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => restore(), {once: true}); else restore();
+  document.addEventListener('shopify:section:load', e => restore(e.target));
+  window.MateriaPasswordEntry = {restore};
+})();

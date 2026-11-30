@@ -1,0 +1,12 @@
+/* login-popup: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-login-popup (the section wrapper class) inside :is(..., #sx-login-popup) to keep id-level specificity. */
+#login-popup { font-family: var(--body-font, inherit); background: var(--color-background); color: var(--ap-t-c, var(--color-text)); }
+#login-popup .ap-popup__inner { max-width: 420px; margin-inline: auto; padding-inline: 20px; text-align: center; }
+#login-popup .ap__h { color: var(--ap-h-c, var(--color-heading)); margin: 0 0 8px; }
+#login-popup .ap__t { color: var(--ap-t-c, var(--color-text)); margin: 0; }
+#login-popup .bls-login-popup[aria-hidden="true"] { display: none; }
+#login-popup .ap__form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+#login-popup .ap__field { display: flex; flex-direction: column; gap: 6px; text-align: start; }
+#login-popup .ap__field input, #login-popup .ap__btn { width: 100%; }
+#login-popup .ap__msg { margin: 0; text-align: start; }
+#login-popup .ap-popup__forgot { align-self: flex-start; min-height: 0; padding: 0; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; }

@@ -2,19 +2,14 @@
 {%- liquid
   assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default'
 -%}
+{{ 'section-bundle-item.css' | asset_url | stylesheet_tag }}
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+
 <style>
   /* Section width */
   {%- case section.settings.section_width -%}
@@ -175,8 +170,8 @@
 </div>
 {% schema %}
 {
-  "class": "s-tt",
-"name": "Bundle item",
+  "class": "s-tt sx-bundle-item",
+"name": "t:mt_sections.bundle-item.name",
   "settings": [
     {
       "type": "header",

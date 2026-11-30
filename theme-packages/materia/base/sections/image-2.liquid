@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Image 2: one image, optionally linked. Colours follow the
@@ -34,11 +27,12 @@
   assign image_alt = st.image_alt | default: st.image.alt
   assign link = st.link
 -%}
+{{ 'section-image-2.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} { isolation: isolate; position: relative; }
-  #shopify-section-{{ sid }} *, #shopify-section-{{ sid }} *::before, #shopify-section-{{ sid }} *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }}:has(> [data-mgb-reset='true']) { margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
-  #shopify-section-{{ sid }}:has(> [data-mgb-reset='true']) + .shopify-section { margin-top: 0 !important; }
+  
+  
+  
+  
   #shopify-section-{{ sid }} .img2 {
     --img2-bg: {% if st.enable_custom_style %}{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
     --img2-pt-m: {{ st.padding_top_mobile | default: 0 }}px;
@@ -63,8 +57,8 @@
     #shopify-section-{{ sid }} .img2 { --img2-pt: var(--img2-pt-d); --img2-pb: var(--img2-pb-d); --img2-px: var(--img2-px-d); }
   }
   #shopify-section-{{ sid }} .img2[data-full='true'] { padding-left: 0; padding-right: 0; }
-  #shopify-section-{{ sid }} .img2__inner { width: 100%; max-width: var(--page-width, 1300px); margin-inline: auto; }
-  #shopify-section-{{ sid }} .img2[data-full='true'] .img2__inner { max-width: none; }
+  
+  
   #shopify-section-{{ sid }} .img2__media {
     position: relative;
     width: 100%;
@@ -76,15 +70,15 @@
   }
   #shopify-section-{{ sid }} .img2[data-full='true'] .img2__media { border-radius: 0; }
   #shopify-section-{{ sid }} .img2__media :is(img, a) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #shopify-section-{{ sid }} .img2__media img { object-fit: var(--img2-fit); object-position: var(--img2-pos); margin: 0; }
-  #shopify-section-{{ sid }} .img2__media img[data-mgb-placeholder] { object-fit: cover; }
-  #shopify-section-{{ sid }} .img2__media a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; }
+  
+  
+  
 </style>
 
 <div id="img2-{{ sid }}" class="img2 section sec__image-2 color-{{ color_scheme }} gradient" data-section-id="{{ sid }}" data-mgb="image-2" data-mgb-section="{{ sid }}" data-mgb-reset="{{ st.reset_spacing }}" data-full="{{ st.full_bleed }}" data-mgb-placeholder-src="{{ placeholder }}" {% if request.design_mode %}data-mgb-settings="{{ st | json | escape }}"{% endif %} {% if request.design_mode %}data-mgb-defaults='{&quot;color_scheme&quot;:&quot;default&quot;,&quot;reset_spacing&quot;:true,&quot;full_bleed&quot;:false,&quot;aspect_w&quot;:16,&quot;aspect_h&quot;:9,&quot;radius&quot;:16,&quot;fit&quot;:&quot;cover&quot;,&quot;focal&quot;:&quot;center&quot;,&quot;enable_custom_style&quot;:false,&quot;padding_top_desktop&quot;:60,&quot;padding_bottom_desktop&quot;:60,&quot;side_padding_desktop&quot;:32,&quot;padding_top_mobile&quot;:40,&quot;padding_bottom_mobile&quot;:40,&quot;side_padding_mobile&quot;:20}'{% endif %}>
   <div class="img2__inner">
     <div class="img2__media">
-      {%- if link != blank -%}<a class="img2__link" href="{{ link }}" aria-label="{{ image_alt | default: 'Open link' | escape }}">{%- endif -%}
+      {%- if link != blank -%}<a class="img2__link" href="{{ link }}" aria-label="{% assign _mt_t1 = 'general.ui.open_link' | t %}{{ image_alt | default: _mt_t1 | escape }}">{%- endif -%}
       {%- if st.image != blank -%}
         <img
           src="{{ st.image | image_url: width: 1800 }}"
@@ -101,28 +95,13 @@
       {%- if link != blank -%}</a>{%- endif -%}
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Image 2",
+  "name": "t:mt_sections.image-2.name",
   "tag": "section",
-  "class": "section sec__image-2 s-tt",
+  "class": "section sec__image-2 s-tt sx-image-2",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove section spacing",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Image"
@@ -135,8 +114,7 @@
     {
       "type": "text",
       "id": "image_alt",
-      "label": "Image alt text",
-      "info": "Describes the image for screen readers. Leave empty to use the alt text saved with the image."
+      "label": "Image alt text"
     },
     {
       "type": "url",
@@ -229,6 +207,22 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove section spacing",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
@@ -310,12 +304,52 @@
       "step": 2,
       "unit": "px",
       "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "Image",
-      "category": "06 · Gallery & video"
+      "name": "t:mt_sections.image-2.presets.p1",
+      "category": "10 · Gallery & video"
     }
   ]
 }

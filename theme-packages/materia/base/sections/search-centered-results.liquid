@@ -16,20 +16,20 @@
   {%- liquid
     assign res = predictive_search.resources
     assign has_any = false
-    if res.products.size > 0 or res.collections.size > 0 or res.pages.size > 0 or res.queries.size > 0
+    if res.products.size > 0 or res.collections.size > 0 or res.pages.size > 0 or res.articles.size > 0 or res.queries.size > 0
       assign has_any = true
     endif
   -%}
   <div class="sc-predictive" data-sc-mode="predictive" data-terms="{{ predictive_search.terms | escape }}">
     {%- if has_any -%}
-      {%- if res.queries.size > 0 or res.collections.size > 0 or res.pages.size > 0 -%}
+      {%- if res.queries.size > 0 or res.collections.size > 0 or res.pages.size > 0 or res.articles.size > 0 -%}
         <div class="sc-links">
           {%- if res.queries.size > 0 -%}
             <div class="sc-links__group">
               <h3 class="sc-heading">{{ 'general.search.suggestions' | t }}</h3>
               <ul class="sc-list" role="list">
                 {%- for q in res.queries limit: 5 -%}
-                  <li><a class="sc-link" href="{{ q.url }}">{{ q.styled_text }}</a></li>
+                  <li><a class="sc-link sc-link--query" href="{{ q.url }}">{{ q.styled_text }}</a></li>
                 {%- endfor -%}
               </ul>
             </div>
@@ -40,6 +40,16 @@
               <ul class="sc-list" role="list">
                 {%- for c in res.collections limit: 5 -%}
                   <li><a class="sc-link" href="{{ c.url }}">{{ c.title | escape }}</a></li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+          {%- if res.articles.size > 0 -%}
+            <div class="sc-links__group">
+              <h3 class="sc-heading">{{ 'templates.search.article' | t }}</h3>
+              <ul class="sc-list" role="list">
+                {%- for article in res.articles limit: 5 -%}
+                  <li><a class="sc-link" href="{{ article.url }}">{{ article.title | escape }}</a></li>
                 {%- endfor -%}
               </ul>
             </div>
@@ -66,7 +76,16 @@
           </div>
         </div>
       {%- endif -%}
-      <a class="sc-view-all" href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}">
+      {%- liquid
+        comment
+          The search page's type, as the header forms send it: Shopify only understands product, article and page.
+        endcomment
+        assign sc_type = 'product'
+        if settings.search_result == 'all'
+          assign sc_type = 'product,article,page'
+        endif
+      -%}
+      <a class="sc-view-all" href="{{ routes.search_url }}?type={{ sc_type | url_encode }}&options%5Bprefix%5D=last&q={{ predictive_search.terms | url_encode }}">
         {{- 'general.search.view_all' | t -}}
       </a>
     {%- else -%}
@@ -135,7 +154,7 @@
 
 {% schema %}
 {
-  "name": "Search results (centered)",
+  "name": "t:mt_sections.search-centered-results.name",
   "settings": []
 }
 {% endschema %}

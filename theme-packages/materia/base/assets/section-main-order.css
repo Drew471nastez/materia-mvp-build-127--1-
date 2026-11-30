@@ -1,0 +1,13 @@
+/* main-order: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-main-order (the section wrapper class) inside :is(..., #sx-main-order) to keep id-level specificity. */
+:is(.sx-main-order, #sx-main-order) .ap-order__back { margin: 0 0 12px; }
+:is(.sx-main-order, #sx-main-order) .ap-order__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+@media (min-width: 990px) { :is(.sx-main-order, #sx-main-order) .ap-order__grid { grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); } }
+:is(.sx-main-order, #sx-main-order) .ap-order__grid > * { min-width: 0; }
+:is(.sx-main-order, #sx-main-order) .ap-order__sku,
+  :is(.sx-main-order, #sx-main-order) .ap-order__props,
+  :is(.sx-main-order, #sx-main-order) .ap-order__discount { font-size: .9em; margin-top: 4px; }
+:is(.sx-main-order, #sx-main-order) .ap-order__props span { display: block; }
+:is(.sx-main-order, #sx-main-order) .ap-table { min-width: 460px; }
+:is(.sx-main-order, #sx-main-order) .ap-table tfoot th { font-weight: 400; color: var(--ap-t-c, var(--color-text)); }
+:is(.sx-main-order, #sx-main-order) .ap-card .ap__t { margin: 0 0 8px; }

@@ -12,28 +12,17 @@
   assign custom = st.enable_custom_style
 -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {% render 'account-pages-base', sid: sid %}
 {% render 'account-pages-font-face', st: st %}
-<style>
-  #shopify-section-{{ sid }}:has([data-ap-reset]) { padding-top: 0 !important; padding-bottom: 0 !important; }
-  #shopify-section-{{ sid }} .page-default .page-title { text-align: var(--ap-title-align, center); }
-  #shopify-section-{{ sid }} .page-default .page-title h1 { color: var(--ap-h-c, var(--color-heading)); }
-  #shopify-section-{{ sid }} .page-default .rte { max-width: var(--ap-text-w, none); margin-inline: auto; color: var(--ap-t-c, inherit); }
-</style>
+{{ 'section-page-default.css' | asset_url | stylesheet_tag }}
+
 {%- capture fonts -%}{% render 'account-pages-font-vars', st: st %}{%- endcapture -%}
 <div
   class="section{% if section_st.padding_top < 30 %} pt-min{% endif %}{% if section_st.padding_bottom < 30 %} pb-min{% endif %} page-default color-{{ color_scheme }} gradient"
@@ -44,7 +33,8 @@
   style="--section-pt: {{ section_st.padding_top }}; --section-pb: {{ section_st.padding_bottom }}; --max-width: 50rem; --ap-title-align: {{ st.title_alignment | default: 'center' }};{% if st.text_width > 0 %} --ap-text-w: {{ st.text_width }}px;{% endif %}{% if custom and st.heading_color != blank %} --ap-h-c: {{ st.heading_color }};{% endif %}{% if custom and st.text_color != blank %} --ap-t-c: {{ st.text_color }};{% endif %}{{ fonts }}"
 >
   <div class="{{ section_width }}" data-ap-width>
-    <div class="page-title" data-ap-show="show_title"{% if st.show_title == false %} hidden{% endif %}>
+    {%- comment -%} With the title switched off it stays the page's h1 for screen readers and search engines, only out of sight. {%- endcomment -%}
+    <div class="page-title{% if st.show_title == false and request.design_mode != true %} visually-hidden{% endif %}" data-ap-show="show_title"{% if st.show_title == false and request.design_mode %} hidden{% endif %}>
       <h1>{{ page.title | escape }}</h1>
     </div>
     <div class="rte">
@@ -53,9 +43,55 @@
   </div>
 </div>{% schema %}
 {
-  "class": "s-tt",
-"name": "Page content",
+  "class": "s-tt sx-page-default",
+  "name": "t:mt_sections.page-default.name",
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_title",
+      "label": "Show page title",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "title_alignment",
+      "label": "Title alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "visible_if": "{{ section.settings.show_title }}"
+    },
+    {
+      "type": "range",
+      "id": "text_width",
+      "label": "Text width",
+      "min": 0,
+      "max": 1200,
+      "step": 20,
+      "default": 0,
+      "unit": "px",
+      "info": "0 uses the full section width."
+    },
     {
       "type": "header",
       "content": "General"
@@ -98,61 +134,13 @@
     },
     {
       "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_title",
-      "label": "Show page title",
-      "default": true,
-      "info": "The title and text are the page's own, written in the page editor."
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "select",
-      "id": "title_alignment",
-      "label": "Title alignment",
-      "default": "center",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ],
-      "visible_if": "{{ section.settings.show_title }}"
-    },
-    {
-      "type": "range",
-      "id": "text_width",
-      "label": "Text width",
-      "min": 0,
-      "max": 1200,
-      "step": 20,
-      "default": 0,
-      "unit": "px",
-      "info": "0 uses the full section width."
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -174,8 +162,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",

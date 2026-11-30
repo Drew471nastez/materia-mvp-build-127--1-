@@ -1,0 +1,161 @@
+{%- comment -%}
+  Materia Themes. Spacer: empty space between two sections, with its own height on desktop and on mobile and an optional line.
+{%- endcomment -%}
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-sections.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+-%}
+<div class="ms color-{{ scheme }}{% unless s.transparent %} gradient{% endunless %}"{% if s.transparent %} style="background: transparent;"{% endif %}>
+  <div class="{{ s.section_width }}">
+    <div class="ms-spacer" style="--sp-d: {{ s.height }}px; --sp-m: {{ s.height_mobile }}px; --sp-line: {{ s.line_thickness }}px;" aria-hidden="true">
+      {%- if s.show_line -%}<hr class="ms-spacer__line"{% if s.line_color != blank and s.line_color.alpha != 0 %} style="border-top-color: {{ s.line_color }};"{% endif %}>{%- endif -%}
+    </div>
+  </div>
+</div>
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.spacer.name",
+  "tag": "section",
+  "class": "s-tt",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Height"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Height on desktop",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "default": 80,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "Height on mobile",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Line"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line",
+      "label": "Show a line",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "line_thickness",
+      "label": "Line thickness",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 1,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Line colour",
+      "info": "Empty: follows the colour scheme."
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Line width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent",
+      "label": "No background",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {"name": "★ Spacer", "category": "01 · Popular picks"},
+    {
+      "name": "t:mt_sections.spacer.presets.p1",
+      "category": "20 · Layout & custom code"
+    }
+  ]
+}
+{% endschema %}

@@ -5,19 +5,12 @@
 {%- assign fb_accessibility_field = 'accessibility.field' | t -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -270,22 +263,10 @@
   #shopify-section-{{ sid }} .cfs__textarea { min-height: var(--cfs-ta-h); resize: vertical; }
 
   /* Submit button: the theme button, or this section's colours and shape */
-  /* As tall as a field, never a sliver of a button; beside the contact
-     details it starts at the fields' left edge rather than floating in the
-     middle of the form; on a phone it is as wide as the fields (round 21). */
   #shopify-section-{{ sid }} .cfs__submit {
     grid-column: 1 / -1;
     justify-self: var(--cfs-flex);
-    min-height: var(--input-height, 48px);
-    min-width: 168px;
-    margin-top: 4px;
     cursor: pointer;
-  }
-  @media (min-width: 900px) {
-    #shopify-section-{{ sid }} .cfs__grid:has(> .cfs__side-col) .cfs__submit { justify-self: start; }
-  }
-  @media (max-width: 599.98px) {
-    #shopify-section-{{ sid }} .cfs__submit { justify-self: stretch; width: 100%; }
   }
   #shopify-section-{{ sid }} .cfs__submit[data-cfs-full] { justify-self: stretch; width: 100%; }
   #shopify-section-{{ sid }} .cfs__submit:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 3px; }
@@ -426,15 +407,15 @@
       {%- comment -%}---- FORM COLUMN ----{%- endcomment -%}
       <div class="cfs__form-col">
         {%- assign form_id = 'cfs-form-' | append: sid -%}
-        {%- form 'contact', id: form_id, class: 'cfs__form-tag' -%}
+        {%- form 'contact', id: form_id, class: 'cfs__form-tag' -%}{%- render 'contact-form-guard' -%}
           {%- comment -%} The fields' wrapper carries the section's field values (Match theme fields off) and type switches. {%- endcomment -%}
           <div class="cfs__form" data-cfs-form{% if own_field %} data-cfs-own-field{% endif %}{% if sec_font %} data-own-font{% endif %}{% if label_weight != 'theme' %} data-own-weight{% endif %} style="{{ cfs_field_vars | strip_newlines }}">
           {%- if form.posted_successfully? -%}
-            <div class="cfs__success" role="status" data-mt-result>{{ st.success_message | default: 'Thanks for reaching out. We will get back to you shortly.' }}</div>
+            <div class="cfs__success" role="status" data-mt-result>{% assign _mt_t1 = 'general.ui.contact_thanks' | t %}{{ st.success_message | default: _mt_t1 }}</div>
           {%- endif -%}
           {%- if form.errors -%}
             <div class="cfs__errors" role="alert">
-              <strong>{{ st.error_message | default: 'Please check the following:' }}</strong>
+              <strong>{% assign _mt_t2 = 'templates.contact.form.check_following' | t %}{{ st.error_message | default: _mt_t2 }}</strong>
               <ul>
                 {%- for field in form.errors -%}
                   <li>{{ form.errors.messages[field] }}</li>
@@ -566,10 +547,11 @@
 </section>
 
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
   "class": "s-tt",
-"name": "Contact Form Simple",
+  "name": "t:mt_sections.contact-form-simple.name",
   "settings": [
     {
       "type": "header",
@@ -640,7 +622,6 @@
       "id": "submit_label",
       "label": "Button label",
       "default": "Send message",
-      "info": "Legacy: used only when the section has no submit button block",
       "visible_if": "{{ false }}"
     },
     {
@@ -977,8 +958,7 @@
       "type": "checkbox",
       "id": "use_theme_fields",
       "label": "Match theme fields",
-      "default": true,
-      "info": "On: fields follow Theme settings > Forms and fields."
+      "default": true
     },
     {
       "type": "color",
@@ -1255,6 +1235,46 @@
       "default": 0,
       "unit": "px",
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1292,7 +1312,6 @@
               "label": "H4"
             }
           ],
-          "info": "Legacy: the heading is always an h2 (the hero holds the page's h1).",
           "visible_if": "{{ false }}"
         },
         {
@@ -1681,8 +1700,8 @@
   ],
   "presets": [
     {
-      "name": "Contact Form – Custom Fields",
-      "category": "15 · Newsletter & contact",
+      "name": "t:mt_sections.contact-form-simple.presets.p1",
+      "category": "18 · Newsletter & contact",
       "blocks": [
         {
           "type": "heading"

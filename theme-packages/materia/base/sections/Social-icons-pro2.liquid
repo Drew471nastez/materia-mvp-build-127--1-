@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -161,51 +154,15 @@
 --sip-icon-h: {{ s.icon_height }}px; --sip-icon-h-m: {{ s.mobile_icon_height }}px; --sip-icon-gap: {{ s.icon_gap }}px; --sip-icon-gap-m: {{ s.mobile_icon_gap }}px;
 {%- endcapture -%}
 <div class="ti-section-wrap {{ s.section_width | default: 'container' }} color-{{ color_scheme }} gradient" data-sd-root="social-icons-pro2" data-sd-section="{{ section.id }}"{% if request.design_mode %} data-sd-settings="{{ section.settings | json | escape }}"{% endif %}{% if request.design_mode %} data-sd-socials="{{ sip_socials | escape }}"{% endif %}{% unless s.reveal %} data-ti-no-reveal{% endunless %}>
-<style>
-  #loud-{{ section.id }} { background-color: var(--sip-bg) !important; width: 100%; box-sizing: border-box; padding: var(--sip-py-m) var(--sip-px-m); overflow: hidden; }
-  #loud-{{ section.id }} .loud-container { position: relative; margin: 0 auto; background-color: var(--sip-box-bg) !important; border-radius: var(--sip-radius); box-shadow: var(--sip-shadow); border: var(--sip-bw) solid var(--sip-border); max-width: var(--sip-maxw); padding: var(--sip-box-py-m) var(--sip-box-px-m); }
-  #loud-{{ section.id }} .loud-headline { margin: 0; padding: 0 0 var(--sip-hs) 0; }
-  #loud-{{ section.id }} .loud-headline > * { text-align: var(--sip-align-m); }
-  #loud-{{ section.id }} .loud-h { font-size: var(--sip-h-m); font-family: var(--sip-h-font, var(--heading-font, inherit)); font-weight: var(--sip-h-weight, var(--heading-weight, inherit)); line-height: var(--sip-h-lh, var(--heading-line-height, 1.2)); margin: 0 0 var(--sip-gap) 0; padding: 0; color: var(--sip-h-color) !important; }
-  #loud-{{ section.id }} .loud-p { font-size: var(--sip-p-m); font-family: var(--sip-p-font, inherit); font-weight: var(--sip-p-weight, inherit); line-height: var(--sip-p-lh, inherit); margin: 0 0 var(--sip-gap) 0; padding: 0 20px; color: var(--sip-p-color) !important; }
-  #loud-{{ section.id }} .loud-grid { display: grid; grid-template-columns: 1fr; position: relative; z-index: 2; }
-  #loud-{{ section.id }} .loud-col { text-align: center; }
-  #loud-{{ section.id }} .loud-col .loud-link { display: inline-block; position: relative; margin: 0 var(--sip-icon-gap-m) 0 0; transition: opacity var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); text-decoration: none; }
-  #loud-{{ section.id }} .loud-col .loud-link:last-child { margin: 0; }
-  #loud-{{ section.id }} .loud-col .loud-link::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
-  #loud-{{ section.id }} .loud-col a.loud-link:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 4px; }
-  #loud-{{ section.id }} .loud-col .loud-link[data-sip-unlinked] { opacity: .45; }
-  #loud-{{ section.id }} .loud-col .loud-icon { display: inline-block; vertical-align: middle; height: var(--sip-icon-h-m); aspect-ratio: 1; -webkit-mask: var(--loud-icon) center / contain no-repeat; mask: var(--loud-icon) center / contain no-repeat; background-color: var(--loud-icon-color, var(--color-heading)); transition: opacity var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); }
-  #loud-{{ section.id }} .loud-col .loud-icon:hover { opacity: 0.7; }
-  @media (min-width: 801px) {
-    #loud-{{ section.id }} { padding: var(--sip-py) var(--sip-px); }
-    #loud-{{ section.id }}[data-sip-show="mobile"] { display: none; }
-    #loud-{{ section.id }} .loud-container { padding: var(--sip-box-py) var(--sip-box-px); }
-    #loud-{{ section.id }} .loud-headline > * { text-align: var(--sip-align); }
-    #loud-{{ section.id }} .loud-h { font-size: var(--sip-h-d); }
-    #loud-{{ section.id }} .loud-p { font-size: var(--sip-p-d); }
-    #loud-{{ section.id }} .loud-col .loud-link { margin: 0 var(--sip-icon-gap) 0 0; }
-    #loud-{{ section.id }} .loud-col .loud-icon { height: var(--sip-icon-h); }
-  }
-  @media (max-width: 800px) {
-    #loud-{{ section.id }}[data-sip-show="desktop"] { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #loud-{{ section.id }} .loud-col :is(.loud-link, .loud-icon) { transition: none; }
-  }
-  #loud-{{ section.id }} .loud-icon--instagram { --loud-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'%3E%3Cpath fill='none' stroke='black' d='M11 3.5H12M4.5 0.5H10.5C12.7091 0.5 14.5 2.29086 14.5 4.5V10.5C14.5 12.7091 12.7091 14.5 10.5 14.5H4.5C2.29086 14.5 0.5 12.7091 0.5 10.5V4.5C0.5 2.29086 2.29086 0.5 4.5 0.5ZM7.5 10.5C5.84315 10.5 4.5 9.15685 4.5 7.5C4.5 5.84315 5.84315 4.5 7.5 4.5C9.15685 4.5 10.5 5.84315 10.5 7.5C10.5 9.15685 9.15685 10.5 7.5 10.5Z'%3E%3C/path%3E%3C/svg%3E"); }
-  #loud-{{ section.id }} .loud-icon--facebook { --loud-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2.03998C6.5 2.03998 2 6.52998 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.84998C10.44 7.33998 11.93 5.95998 14.22 5.95998C15.31 5.95998 16.45 6.14998 16.45 6.14998V8.61998H15.19C13.95 8.61998 13.56 9.38998 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96C15.9164 21.5878 18.0622 20.3855 19.6099 18.57C21.1576 16.7546 22.0054 14.4456 22 12.06C22 6.52998 17.5 2.03998 12 2.03998Z'%3E%3C/path%3E%3C/svg%3E"); }
-  #loud-{{ section.id }} .loud-icon--youtube { --loud-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='black' d='M31.331,8.248c-0.368-1.386-1.452-2.477-2.829-2.848C25.906,4.727,15.9,4.727,15.9,4.727s-10.007,0-12.502,0.673C2.021,5.77,0.936,6.861,0.567,8.248c-0.669,2.512-0.669,7.752-0.669,7.752s0,5.24,0.669,7.752c0.368,1.386,1.453,2.477,2.83,2.847c2.495,0.673,12.501,0.673,12.501,0.673s10.007,0,12.502-0.673c1.377-0.37,2.461-1.462,2.829-2.847c0.669-2.512,0.669-7.752,0.669-7.752S32,10.76,31.331,8.248z M12.727,20.758V11.242l8.364,4.758L12.727,20.758z'%3E%3C/path%3E%3C/svg%3E"); }
-  #loud-{{ section.id }} .loud-icon--tiktok { --loud-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='black' d='M24.562,7.613c-1.508-0.983-2.597-2.557-2.936-4.391c-0.073-0.396-0.114-0.804-0.114-1.221h-4.814l-0.008,19.292c-0.081,2.16-1.859,3.894-4.039,3.894c-0.677,0-1.315-0.169-1.877-0.465c-1.288-0.678-2.169-2.028-2.169-3.582c0-2.231,1.815-4.047,4.046-4.047c0.417,0,0.816,0.069,1.194,0.187v-4.914c-0.391-0.053-0.788-0.087-1.194-0.087c-4.886,0-8.86,3.975-8.86,8.86c0,2.998,1.498,5.65,3.783,7.254c1.439,1.01,3.19,1.606,5.078,1.606c4.886,0,8.86-3.975,8.86-8.86V11.357c1.888,1.355,4.201,2.154,6.697,2.154v-4.814c-1.345,0-2.597-0.4-3.647-1.085Z'%3E%3C/path%3E%3C/svg%3E"); }
-  #loud-{{ section.id }} .loud-icon--x { --loud-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='black' d='M18.42,14.009L27.891,3h-2.244l-8.224,9.559L10.855,3H3.28l9.932,14.455L3.28,29h2.244l8.684-10.095l6.936,10.095h7.576l-10.301-14.991h0Zm-3.074,3.573l-1.006-1.439L6.333,4.69h3.447l6.462,9.243l1.006,1.439l8.4,12.015h-3.447l-6.854-9.804h0Z'%3E%3C/path%3E%3C/svg%3E"); }
-</style>
+{{ 'section-social-icons-pro2.css' | asset_url | stylesheet_tag }}
+
 {%- for block in section.blocks -%}
   {%- if block.type == 'headline' or block.type == 'subheading' -%}
     {%- if block.settings.enable_custom_fonts or s.enable_custom_font -%}{%- if block.settings.font.family != blank -%}<style>{{ block.settings.font | font_face: font_display: 'swap' }}</style>{%- endif -%}{%- endif -%}
   {%- endif -%}
 {%- endfor -%}
 
-<div id="loud-{{ section.id }}" class="loud-wrap" loud-wrap data-sip-show="{{ s.show_on_device | default: 'all' }}" style="{{ sip_vars | strip_newlines }}">
+<div id="loud-{{ section.id }}" data-sx="social-icons-pro2-1" class="loud-wrap" loud-wrap data-sip-show="{{ s.show_on_device | default: 'all' }}" style="{{ sip_vars | strip_newlines }}">
   <div class="loud-container" loud-container>
     <div class="loud-headline" loud-column>
       {%- for block in section.blocks -%}
@@ -316,11 +273,176 @@
 <!-- ti-theme:end -->
 
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "class": "s-tt",
-"name": "Social Icons Pro",
+  "class": "s-tt sx-social-icons-pro2",
+  "name": "t:mt_sections.social-icons-pro2.name",
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mastercard",
+      "default": true,
+      "label": "Show Instagram",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "mastercard_color",
+      "label": "Instagram color",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "url",
+      "id": "mastercard_url",
+      "label": "Instagram link",
+      "default": "/",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paypal",
+      "default": true,
+      "label": "Show Facebook",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "paypal_color",
+      "label": "Facebook color",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "url",
+      "id": "paypal_url",
+      "label": "Facebook link",
+      "default": "/",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_visa",
+      "default": true,
+      "label": "Show YouTube",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "visa_color",
+      "label": "YouTube color",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "url",
+      "id": "visa_url",
+      "label": "YouTube link",
+      "default": "/",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_apple_pay",
+      "default": true,
+      "label": "Show TikTok",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "apple_pay_color",
+      "label": "TikTok color",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "url",
+      "id": "apple_pay_url",
+      "label": "TikTok link",
+      "default": "/",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_google_pay",
+      "default": true,
+      "label": "Show X",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "google_pay_color",
+      "label": "X color",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "url",
+      "id": "google_pay_url",
+      "label": "X link",
+      "default": "/",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "text_alignment",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "headline_spacing",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Space below the text",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "element_spacing",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Space between headline and text",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "container_max_width",
+      "min": 100,
+      "max": 2000,
+      "step": 100,
+      "unit": "px",
+      "label": "Box max width",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "icon_height",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Icon size (desktop)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "icon_gap",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Gap between icons (desktop)",
+      "default": 50
+    },
     {
       "type": "header",
       "content": "General"
@@ -389,185 +511,6 @@
     },
     {
       "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_mastercard",
-      "default": true,
-      "label": "Show Instagram",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "mastercard_color",
-      "label": "Instagram color",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "url",
-      "id": "mastercard_url",
-      "label": "Instagram link",
-      "default": "/",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_paypal",
-      "default": true,
-      "label": "Show Facebook",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "paypal_color",
-      "label": "Facebook color",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "url",
-      "id": "paypal_url",
-      "label": "Facebook link",
-      "default": "/",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_visa",
-      "default": true,
-      "label": "Show YouTube",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "visa_color",
-      "label": "YouTube color",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "url",
-      "id": "visa_url",
-      "label": "YouTube link",
-      "default": "/",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_apple_pay",
-      "default": true,
-      "label": "Show TikTok",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "apple_pay_color",
-      "label": "TikTok color",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "url",
-      "id": "apple_pay_url",
-      "label": "TikTok link",
-      "default": "/",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_google_pay",
-      "default": true,
-      "label": "Show X",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "google_pay_color",
-      "label": "X color",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "url",
-      "id": "google_pay_url",
-      "label": "X link",
-      "default": "/",
-      "info": "Legacy: used only when the section has no Social icon block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "text_alignment",
-      "id": "text_alignment",
-      "label": "Text alignment",
-      "default": "center"
-    },
-    {
-      "type": "range",
-      "id": "headline_spacing",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "label": "Space below the text",
-      "default": 13
-    },
-    {
-      "type": "range",
-      "id": "element_spacing",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "label": "Space between headline and text",
-      "default": 15
-    },
-    {
-      "type": "range",
-      "id": "container_max_width",
-      "min": 100,
-      "max": 2000,
-      "step": 100,
-      "unit": "px",
-      "label": "Box max width",
-      "default": 1200
-    },
-    {
-      "type": "range",
-      "id": "icon_height",
-      "min": 10,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "label": "Icon size (desktop)",
-      "default": 40
-    },
-    {
-      "type": "range",
-      "id": "icon_gap",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "label": "Gap between icons (desktop)",
-      "default": 50
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
@@ -629,7 +572,6 @@
       "id": "enable_custom_font",
       "label": "Custom fonts (all text blocks)",
       "default": false,
-      "info": "Legacy: each Headline and Text block has its own custom font switch.",
       "visible_if": "{{ false }}"
     },
     {
@@ -789,6 +731,46 @@
       "default": 0,
       "unit": "px",
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1064,7 +1046,7 @@
           "type": "url",
           "id": "link",
           "label": "Link",
-          "info": "Empty: the link in Theme settings > Social media. An icon with no link is hidden from visitors."
+          "info": "Empty: the link in Theme settings > Social media."
         },
         {
           "type": "header",
@@ -1087,7 +1069,7 @@
   ],
   "presets": [
     {
-      "name": "Social Icons",
+      "name": "t:mt_sections.social-icons-pro2.presets.p1",
       "category": "16 · Social media",
       "blocks": [
         {

@@ -1,0 +1,591 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'product_tabs', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Product tabs",
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "default": "underline",
+      "options": [
+        {
+          "value": "underline",
+          "label": "Underline"
+        },
+        {
+          "value": "pills",
+          "label": "Pills"
+        },
+        {
+          "value": "boxed",
+          "label": "Boxed"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icons",
+      "label": "Show icons",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Tab alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Phone layout",
+      "default": "scroll",
+      "options": [
+        {
+          "value": "scroll",
+          "label": "Scrolling tabs"
+        },
+        {
+          "value": "accordion",
+          "label": "Accordion"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "tab_size",
+      "label": "Tab text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "content_size",
+      "label": "Content text size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Active color"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Tab 1"
+    },
+    {
+      "type": "text",
+      "id": "tab_1_label",
+      "label": "Label",
+      "default": "Description"
+    },
+    {
+      "type": "select",
+      "id": "tab_1_icon",
+      "label": "Icon",
+      "default": "heart",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "ruler",
+          "label": "Ruler"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "return",
+          "label": "Return"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        }
+      ],
+      "visible_if": "{{ block.settings.tab_1_label != blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_1_image",
+      "label": "Custom icon",
+      "visible_if": "{{ block.settings.tab_1_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "tab_1_source",
+      "label": "Content",
+      "default": "description",
+      "visible_if": "{{ block.settings.tab_1_label != blank }}",
+      "options": [
+        {
+          "value": "description",
+          "label": "Product description"
+        },
+        {
+          "value": "custom",
+          "label": "Custom text"
+        },
+        {
+          "value": "page",
+          "label": "Page"
+        },
+        {
+          "value": "metafield",
+          "label": "Product metafield"
+        }
+      ]
+    },
+    {
+      "type": "richtext",
+      "id": "tab_1_content",
+      "label": "Text",
+      "visible_if": "{{ block.settings.tab_1_source == 'custom' }}"
+    },
+    {
+      "type": "page",
+      "id": "tab_1_page",
+      "label": "Page"
+    },
+    {
+      "type": "text",
+      "id": "tab_1_metafield",
+      "label": "Metafield",
+      "placeholder": "custom.material",
+      "visible_if": "{{ block.settings.tab_1_source == 'metafield' }}"
+    },
+    {
+      "type": "header",
+      "content": "Tab 2"
+    },
+    {
+      "type": "text",
+      "id": "tab_2_label",
+      "label": "Label",
+      "default": "Shipping"
+    },
+    {
+      "type": "select",
+      "id": "tab_2_icon",
+      "label": "Icon",
+      "default": "truck",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "ruler",
+          "label": "Ruler"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "return",
+          "label": "Return"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        }
+      ],
+      "visible_if": "{{ block.settings.tab_2_label != blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_2_image",
+      "label": "Custom icon",
+      "visible_if": "{{ block.settings.tab_2_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "tab_2_source",
+      "label": "Content",
+      "default": "custom",
+      "visible_if": "{{ block.settings.tab_2_label != blank }}",
+      "options": [
+        {
+          "value": "description",
+          "label": "Product description"
+        },
+        {
+          "value": "custom",
+          "label": "Custom text"
+        },
+        {
+          "value": "page",
+          "label": "Page"
+        },
+        {
+          "value": "metafield",
+          "label": "Product metafield"
+        }
+      ]
+    },
+    {
+      "type": "richtext",
+      "id": "tab_2_content",
+      "label": "Text",
+      "default": "<p>Free shipping on orders over $75. Orders leave our warehouse within 1–2 business days, with tracking sent by email.</p>",
+      "visible_if": "{{ block.settings.tab_2_source == 'custom' }}"
+    },
+    {
+      "type": "page",
+      "id": "tab_2_page",
+      "label": "Page"
+    },
+    {
+      "type": "text",
+      "id": "tab_2_metafield",
+      "label": "Metafield",
+      "placeholder": "custom.material",
+      "visible_if": "{{ block.settings.tab_2_source == 'metafield' }}"
+    },
+    {
+      "type": "header",
+      "content": "Tab 3"
+    },
+    {
+      "type": "text",
+      "id": "tab_3_label",
+      "label": "Label",
+      "default": "Ingredients"
+    },
+    {
+      "type": "select",
+      "id": "tab_3_icon",
+      "label": "Icon",
+      "default": "leaf",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "ruler",
+          "label": "Ruler"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "return",
+          "label": "Return"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        }
+      ],
+      "visible_if": "{{ block.settings.tab_3_label != blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_3_image",
+      "label": "Custom icon",
+      "visible_if": "{{ block.settings.tab_3_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "tab_3_source",
+      "label": "Content",
+      "default": "custom",
+      "visible_if": "{{ block.settings.tab_3_label != blank }}",
+      "options": [
+        {
+          "value": "description",
+          "label": "Product description"
+        },
+        {
+          "value": "custom",
+          "label": "Custom text"
+        },
+        {
+          "value": "page",
+          "label": "Page"
+        },
+        {
+          "value": "metafield",
+          "label": "Product metafield"
+        }
+      ]
+    },
+    {
+      "type": "richtext",
+      "id": "tab_3_content",
+      "label": "Text",
+      "default": "<p>Made with carefully sourced ingredients. No artificial colors, no fillers. Full list on the pack.</p>",
+      "visible_if": "{{ block.settings.tab_3_source == 'custom' }}"
+    },
+    {
+      "type": "page",
+      "id": "tab_3_page",
+      "label": "Page"
+    },
+    {
+      "type": "text",
+      "id": "tab_3_metafield",
+      "label": "Metafield",
+      "placeholder": "custom.material",
+      "visible_if": "{{ block.settings.tab_3_source == 'metafield' }}"
+    },
+    {
+      "type": "header",
+      "content": "Tab 4"
+    },
+    {
+      "type": "text",
+      "id": "tab_4_label",
+      "label": "Label"
+    },
+    {
+      "type": "select",
+      "id": "tab_4_icon",
+      "label": "Icon",
+      "default": "info",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "ruler",
+          "label": "Ruler"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "info",
+          "label": "Info"
+        },
+        {
+          "value": "return",
+          "label": "Return"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        }
+      ],
+      "visible_if": "{{ block.settings.tab_4_label != blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "tab_4_image",
+      "label": "Custom icon",
+      "visible_if": "{{ block.settings.tab_4_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "tab_4_source",
+      "label": "Content",
+      "default": "custom",
+      "visible_if": "{{ block.settings.tab_4_label != blank }}",
+      "options": [
+        {
+          "value": "description",
+          "label": "Product description"
+        },
+        {
+          "value": "custom",
+          "label": "Custom text"
+        },
+        {
+          "value": "page",
+          "label": "Page"
+        },
+        {
+          "value": "metafield",
+          "label": "Product metafield"
+        }
+      ]
+    },
+    {
+      "type": "richtext",
+      "id": "tab_4_content",
+      "label": "Text",
+      "visible_if": "{{ block.settings.tab_4_source == 'custom' }}"
+    },
+    {
+      "type": "page",
+      "id": "tab_4_page",
+      "label": "Page"
+    },
+    {
+      "type": "text",
+      "id": "tab_4_metafield",
+      "label": "Metafield",
+      "placeholder": "custom.material",
+      "visible_if": "{{ block.settings.tab_4_source == 'metafield' }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product tabs"
+    }
+  ]
+}
+{% endschema %}

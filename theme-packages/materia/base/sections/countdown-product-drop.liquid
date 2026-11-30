@@ -87,19 +87,12 @@
   endif
 -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and st.reveal -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ sid }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ sid }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- if fonts -%}
 <style>
@@ -108,25 +101,19 @@
 </style>
 {%- endif -%}
 {%- for block in section.blocks -%}{%- if block.settings.enable_custom_fonts and block.settings.font.family != blank -%}<style>{{ block.settings.font | font_face: font_display: 'swap' }}</style>{%- endif -%}{%- endfor -%}
+{{ 'section-countdown-product-drop.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} { position: relative; isolation: isolate; }
+  
   #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--pdc-mt-m, {{ mt_m }}px) !important; margin-bottom: var(--pdc-mb-m, {{ mb_m }}px) !important; }
   @media (min-width: 768px) {
     #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--pdc-mt-d, {{ mt_d }}px) !important; margin-bottom: var(--pdc-mb-d, {{ mb_d }}px) !important; }
   }
   #shopify-section-{{ sid }}:has(> .pdc[data-reset='true']) + .shopify-section { margin-top: 0 !important; }
-  #shopify-section-{{ sid }} .pdc, #shopify-section-{{ sid }} .pdc *, #shopify-section-{{ sid }} .pdc *::before, #shopify-section-{{ sid }} .pdc *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .pdc [hidden] { display: none !important; }
+  
+  
   /* Visitors: nothing without a date, and nothing once it ended when the section hides itself. */
-  #shopify-section-{{ sid }} .pdc[data-state='unset']:not([data-r7p-editor]),
-  #shopify-section-{{ sid }} .pdc[data-state='ended'][data-after='hide']:not([data-r7p-editor]) { display: none; }
-  #shopify-section-{{ sid }} .pdc {
-    display: block;
-    background: var(--pdc-bg);
-    color: var(--color-text);
-    padding: var(--pdc-pt-m) 0 var(--pdc-pb-m);
-    font-family: var(--pdc-body-font);
-  }
+  
+  
   #shopify-section-{{ sid }} .pdc__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -146,13 +133,7 @@
     margin: 0;
     min-width: 0;
   }
-  #shopify-section-{{ sid }} .pdc__frame {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    border-radius: var(--rounded-radius, 8px);
-    background: var(--pdc-card);
-  }
+  
   #shopify-section-{{ sid }} .pdc__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
   #shopify-section-{{ sid }} .pdc__caption { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   #shopify-section-{{ sid }} .pdc .pdc__title { margin: 0; font-family: var(--pdc-heading-font); font-size: 1.7rem; line-height: 1.3; color: var(--color-heading); overflow-wrap: anywhere; }
@@ -359,74 +340,14 @@
       {%- endif -%}
     </div>
   </div>
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Product Drop Countdown",
+  "name": "t:mt_sections.countdown-product-drop.name",
   "tag": "section",
-  "class": "section-countdown-product-drop s-tt",
+  "class": "section-countdown-product-drop s-tt sx-countdown-product-drop",
   "max_blocks": 4,
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "show_section_on",
-      "label": "Show on",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "label": "All"
-        },
-        {
-          "value": "mobile",
-          "label": "Mobile"
-        },
-        {
-          "value": "desktop",
-          "label": "Desktop"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true,
-      "info": "Turn off to set top and bottom margins under Desktop spacing and Mobile."
-    },
     {
       "type": "header",
       "content": "Content"
@@ -439,16 +360,15 @@
     {
       "type": "text",
       "id": "end_iso",
+      "default": "2030-11-21T18:00",
       "label": "Goes on sale",
-      "placeholder": "2026-12-31T18:00",
-      "info": "Year-month-day, then the 24-hour time, for example 2026-12-31T18:00. Empty: visitors see nothing until you add it."
+      "placeholder": "2026-12-31T18:00"
     },
     {
       "type": "select",
       "id": "time_zone",
       "label": "Time zone",
       "default": "visitor",
-      "info": "A UTC offset makes it one moment everywhere. Pick the offset in force on that date, for example UTC-07:00 for Los Angeles in summer.",
       "options": [
         {
           "value": "visitor",
@@ -581,14 +501,73 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "show_section_on",
+      "label": "Show on",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "All"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -640,8 +619,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -666,16 +644,6 @@
       "step": 2,
       "unit": "px",
       "default": 44
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
     },
     {
       "type": "header",
@@ -778,6 +746,52 @@
       "unit": "px",
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -829,8 +843,7 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "default": false,
-          "info": "Off: the theme's section heading size."
+          "default": false
         },
         {
           "type": "range",
@@ -987,8 +1000,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colours follow Theme settings > Buttons."
+          "default": false
         },
         {
           "type": "color",
@@ -1073,8 +1085,8 @@
   ],
   "presets": [
     {
-      "name": "Countdown – Product Drop",
-      "category": "08 · Promotions & countdowns",
+      "name": "t:mt_sections.countdown-product-drop.presets.p1",
+      "category": "09 · Promotions & countdowns",
       "blocks": [
         {
           "type": "heading"

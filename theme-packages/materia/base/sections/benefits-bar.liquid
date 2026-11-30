@@ -7,19 +7,12 @@
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- liquid
   assign __ti_scroll_animation = settings.scroll_animation | default: 'none'
@@ -182,9 +175,10 @@ aria-label="{{ 'accessibility.next' | t }}"
 {%- if request.design_mode -%}
 {%- comment -%} The builder runs a redrawn or newly added section's inline scripts: load the script if this page did not have it yet, or set this section up again. {%- endcomment -%}
 <script>(function(){if(window.MateriaBenefitsBar)return window.MateriaBenefitsBar.init();if(document.querySelector('script[data-bb-boot]'))return;var s=document.createElement('script');s.src="{{ 'benefits-bar.js' | asset_url }}";s.setAttribute('data-bb-boot','');document.head.appendChild(s);})();</script>
-{%- endif -%}{% schema %}
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Benefits Bar",
+  "name": "t:mt_sections.benefits-bar.name",
   "tag": "section",
   "class": "section-benefits-bar s-tt",
   "disabled_on": {
@@ -194,6 +188,39 @@ aria-label="{{ 'accessibility.next' | t }}"
     ]
   },
   "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "bar_width",
+      "min": 50,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Bar width (desktop)",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "icons_per_row_desktop",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "label": "Items per row (desktop)",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "horizontal_gap_desktop",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between items (desktop)",
+      "default": 12
+    },
     {
       "type": "header",
       "content": "General"
@@ -236,47 +263,13 @@ aria-label="{{ 'accessibility.next' | t }}"
     },
     {
       "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "bar_width",
-      "min": 50,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "label": "Bar width (desktop)",
-      "default": 64
-    },
-    {
-      "type": "range",
-      "id": "icons_per_row_desktop",
-      "min": 3,
-      "max": 6,
-      "step": 1,
-      "label": "Items per row (desktop)",
-      "default": 4
-    },
-    {
-      "type": "range",
-      "id": "horizontal_gap_desktop",
-      "min": 0,
-      "max": 50,
-      "step": 2,
-      "unit": "px",
-      "label": "Gap between items (desktop)",
-      "default": 12
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "select",
@@ -344,8 +337,7 @@ aria-label="{{ 'accessibility.next' | t }}"
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Use a custom font",
-      "default": false,
-      "info": "Off: the font follows Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -407,16 +399,6 @@ aria-label="{{ 'accessibility.next' | t }}"
           "label": "Black"
         }
       ]
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
     },
     {
       "type": "header",
@@ -625,6 +607,52 @@ aria-label="{{ 'accessibility.next' | t }}"
       "step": 4,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -841,9 +869,10 @@ aria-label="{{ 'accessibility.next' | t }}"
     }
   ],
   "presets": [
+    {"name": "★ Benefits Bar – Icons", "category": "01 · Popular picks", "blocks": [{"type": "icon", "settings": {"icon": "shipping_fast", "icon_title": "Fast dispatch"}}, {"type": "icon", "settings": {"icon": "undo_alt", "icon_title": "Easy returns"}}, {"type": "icon", "settings": {"icon": "lock", "icon_title": "Secure checkout"}}, {"type": "icon", "settings": {"icon": "headset", "icon_title": "Real support"}}]},
     {
-      "name": "Benefits Bar – Icons",
-      "category": "05 · Benefits & features",
+      "name": "t:mt_sections.benefits-bar.presets.p1",
+      "category": "06 · Benefits & features",
       "blocks": [
         {
           "type": "icon",

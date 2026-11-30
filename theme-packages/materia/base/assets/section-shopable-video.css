@@ -1,0 +1,17 @@
+/* shopable-video: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-shopable-video (the section wrapper class) inside :is(..., #sx-shopable-video) to keep id-level specificity. */
+:is(.sx-shopable-video, #sx-shopable-video) .sv { background: var(--sv-bg, var(--color-background)); font-family: var(--sv-bfont, var(--body-font)); }
+:is(.sx-shopable-video, #sx-shopable-video) .sv *, :is(.sx-shopable-video, #sx-shopable-video) .sv *::before, :is(.sx-shopable-video, #sx-shopable-video) .sv *::after { box-sizing: border-box; }
+:is(.sx-shopable-video, #sx-shopable-video) .sv__inner.full_width { max-width: none; padding-inline: 0; }
+:is(.sx-shopable-video, #sx-shopable-video) .sv-card {
+    position: relative; overflow: hidden; isolation: isolate; aspect-ratio: var(--sv-ratio); border-radius: var(--sv-radius);
+    background: color-mix(in srgb, var(--color-text) 10%, var(--color-background));
+  }
+:is(.sx-shopable-video, #sx-shopable-video) .sv-card--has-media { background: #111; }
+:is(.sx-shopable-video, #sx-shopable-video) .sv-card > :is(video, img, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+:is(.sx-shopable-video, #sx-shopable-video) .sv-card > img.sv-card__placeholder { object-fit: cover; }
+:is(.sx-shopable-video, #sx-shopable-video) .sv-card__overlay {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: color-mix(in srgb, var(--sv-overlay-color, #000) calc(var(--sv-overlay) * 100%), transparent);
+  }
+:is(.sx-shopable-video, #sx-shopable-video) .sv-card__cta svg { width: 14px; height: 14px; }

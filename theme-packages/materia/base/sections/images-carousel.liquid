@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Gallery Scrolling Logos: one or two rows of images that
@@ -58,14 +51,15 @@
   endif
   assign second_count = total | minus: first_count
 -%}
+{{ 'section-images-carousel.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} { isolation: isolate; position: relative; }
-  #shopify-section-{{ sid }} *, #shopify-section-{{ sid }} *::before, #shopify-section-{{ sid }} *::after { box-sizing: border-box; }
+  
+  
   #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--mgb-mt-m, {{ st.section_margin_top_mobile | default: 0 }}px) !important; margin-bottom: var(--mgb-mb-m, {{ st.section_margin_bottom_mobile | default: 0 }}px) !important; }
   @media (min-width: 768px) {
     #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--mgb-mt-d, {{ st.section_margin_top_desktop | default: 0 }}px) !important; margin-bottom: var(--mgb-mb-d, {{ st.section_margin_bottom_desktop | default: 0 }}px) !important; }
   }
-  #shopify-section-{{ sid }}:has(> [data-mgb-reset='true']) { padding-top: 0 !important; padding-bottom: 0 !important; }
+  
   #shopify-section-{{ sid }}:has(> [data-mgb-reset='true']) + .shopify-section { margin-top: 0 !important; }
   #shopify-section-{{ sid }} .mq {
     --mq-bg: {% if custom %}{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
@@ -108,13 +102,13 @@
   #shopify-section-{{ sid }} .mq[data-pause-hover='true'] .mq__row:hover .mq__track,
   #shopify-section-{{ sid }} .mq[data-paused='true'] .mq__track,
   #shopify-section-{{ sid }} .mq[data-offscreen='true'] .mq__track { animation-play-state: paused; }
-  @keyframes mgb-mq-{{ sid }} { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-100% / var(--mq-k, 2)), 0, 0); } }
+  
   #shopify-section-{{ sid }} .mq__group { display: flex; flex: 0 0 auto; align-items: center; gap: var(--mq-gap); padding-inline-end: var(--mq-gap); margin: 0; }
   #shopify-section-{{ sid }} .mq__item { flex: 0 0 auto; width: calc(var(--mq-wb) * var(--mq-scale)); height: calc(var(--mq-hb) * var(--mq-scale)); border-radius: var(--mq-radius); overflow: hidden; margin: 0; }
   #shopify-section-{{ sid }} .mq__item img { display: block; width: 100%; height: 100%; margin: 0; object-fit: var(--mq-fit); border-radius: inherit; }
   #shopify-section-{{ sid }} .mq__item img[data-mgb-placeholder] { object-fit: cover; }
   #shopify-section-{{ sid }} .mq__pause { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; margin: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--mq-bg); color: var(--color-heading); cursor: pointer; }
-  #shopify-section-{{ sid }} .mq__pause:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  
   #shopify-section-{{ sid }} .mq__pause svg { width: 16px; height: 16px; }
   #shopify-section-{{ sid }} .mq__pause [data-icon='play'], #shopify-section-{{ sid }} .mq[data-paused='true'] .mq__pause [data-icon='pause'] { display: none; }
   #shopify-section-{{ sid }} .mq[data-paused='true'] .mq__pause [data-icon='play'] { display: block; }
@@ -127,7 +121,7 @@
   }
 </style>
 
-<section id="m-section--{{ sid }}" class="mq m-section m-scrolling-image-section color-{{ color_scheme }} gradient" data-mgb="images-carousel" data-mgb-section="{{ sid }}" data-mgb-reset="{{ st.reset_spacing }}" data-mgb-anim="{{ settings.scroll_animation | default: 'none' }}" data-width="{{ st.section_width | default: 'full_width' }}" data-pause-hover="{{ st.pause_on_hover }}" data-pause-button="{{ st.show_pause_button }}" data-static1="{% if st.speed > 0 %}false{% else %}true{% endif %}" data-static2="{% if st.speed_second_scrolling > 0 %}false{% else %}true{% endif %}" data-mgb-placeholder-src="{{ placeholder }}" {% if request.design_mode %}data-mgb-settings="{{ st | json | escape }}"{% endif %} {% if request.design_mode %}data-mgb-defaults="{&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;full_width&quot;,&quot;reset_spacing&quot;:true,&quot;make_images_square&quot;:false,&quot;image_width&quot;:170,&quot;image_height&quot;:110,&quot;image_fit&quot;:&quot;cover&quot;,&quot;image_border_radius&quot;:10,&quot;slider_scale&quot;:1,&quot;direction&quot;:&quot;right&quot;,&quot;speed&quot;:176,&quot;pause_on_hover&quot;:true,&quot;show_pause_button&quot;:true,&quot;enable_second_scrolling&quot;:false,&quot;second_direction&quot;:&quot;left&quot;,&quot;speed_second_scrolling&quot;:47,&quot;scroll_gap&quot;:20,&quot;enable_custom_style&quot;:false,&quot;enable_custom_font&quot;:false,&quot;reveal&quot;:true,&quot;item_gap&quot;:20,&quot;padding_top&quot;:30,&quot;padding_bottom&quot;:30,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;overall_size_mobile&quot;:0.9,&quot;speed_mobile&quot;:26,&quot;item_gap_mobile&quot;:16,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0}"{% endif %} {% if request.design_mode %}data-mgb-block-defaults="{&quot;image_block&quot;:{}}"{% endif %} aria-label="{{ 'accessibility.ui.logos' | t }}">
+<section id="m-section--{{ sid }}" class="mq m-section m-scrolling-image-section color-{{ color_scheme }} gradient" data-mgb="images-carousel" data-mgb-section="{{ sid }}" data-mgb-reset="{{ st.reset_spacing }}" data-mgb-anim="{{ settings.scroll_animation | default: 'none' }}" data-width="{{ st.section_width | default: 'full_width' }}" data-pause-hover="{{ st.pause_on_hover }}" data-pause-button="{{ st.show_pause_button }}" data-static1="{% if st.speed > 0 %}false{% else %}true{% endif %}" data-static2="{% if st.speed_second_scrolling > 0 %}false{% else %}true{% endif %}" data-mgb-placeholder-src="{{ placeholder }}" {% if request.design_mode %}data-mgb-settings="{{ st | json | escape }}"{% endif %} {% if request.design_mode %}data-mgb-defaults="{&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;full_width&quot;,&quot;reset_spacing&quot;:true,&quot;make_images_square&quot;:false,&quot;image_width&quot;:170,&quot;image_height&quot;:110,&quot;image_fit&quot;:&quot;cover&quot;,&quot;image_border_radius&quot;:10,&quot;slider_scale&quot;:1,&quot;direction&quot;:&quot;right&quot;,&quot;speed&quot;:176,&quot;pause_on_hover&quot;:true,&quot;show_pause_button&quot;:true,&quot;enable_second_scrolling&quot;:false,&quot;second_direction&quot;:&quot;left&quot;,&quot;speed_second_scrolling&quot;:47,&quot;scroll_gap&quot;:20,&quot;enable_custom_style&quot;:false,&quot;enable_custom_font&quot;:false,&quot;reveal&quot;:true,&quot;item_gap&quot;:20,&quot;padding_top&quot;:30,&quot;padding_bottom&quot;:30,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;overall_size_mobile&quot;:0.9,&quot;speed_mobile&quot;:26,&quot;item_gap_mobile&quot;:16,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0}"{% endif %} {% if request.design_mode %}data-mgb-block-defaults="{&quot;image_block&quot;:{}}"{% endif %} aria-label="{{ 'accessibility.ui.logos' | t | escape }}">
   <div class="mq__inner">
     {%- for row in (1..rows) -%}
       {%- liquid
@@ -170,54 +164,15 @@
       </div>
     {%- endfor -%}
   </div>
-  <button class="mq__pause" type="button" data-mq-pause aria-pressed="false" aria-label="{{ 'accessibility.ui.pause_scrolling' | t }}">
+  <button class="mq__pause" type="button" data-mq-pause aria-pressed="false" aria-label="{{ 'accessibility.ui.pause_scrolling' | t | escape }}">
     <svg data-icon="pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
     <svg data-icon="play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M4 2.5v11a.8.8 0 0 0 1.2.7l9-5.5a.8.8 0 0 0 0-1.4l-9-5.5A.8.8 0 0 0 4 2.5z"/></svg>
   </button>
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Gallery Scrolling Logos",
+  "name": "t:mt_sections.images-carousel.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove section spacing",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Images"
@@ -315,8 +270,7 @@
       "max": 200,
       "unit": "s",
       "step": 2,
-      "default": 176,
-      "info": "Seconds for one full loop. Higher is slower; 0 stops the row."
+      "default": 176
     },
     {
       "type": "checkbox",
@@ -379,6 +333,46 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove section spacing",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
@@ -398,26 +392,13 @@
       "id": "enable_custom_font",
       "label": "Override theme font (legacy)",
       "default": false,
-      "info": "Kept for saved sections. This section shows no text.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "text",
       "id": "font_family",
       "label": "Google font family (legacy)",
-      "info": "Kept for saved sections. This section shows no text.",
       "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses the theme animation from Theme settings."
     },
     {
       "type": "header",
@@ -526,6 +507,53 @@
       "step": 4,
       "default": 0,
       "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses the theme animation from Theme settings."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -541,16 +569,15 @@
         {
           "type": "text",
           "id": "image_alt",
-          "label": "Image alt text",
-          "info": "For example the brand name. Leave empty to use the alt text saved with the image."
+          "label": "Image alt text"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Gallery – Scrolling Strip",
-      "category": "06 · Gallery & video",
+      "name": "t:mt_sections.images-carousel.presets.p1",
+      "category": "10 · Gallery & video",
       "blocks": [
         {
           "type": "image_block"
@@ -573,6 +600,6 @@
       ]
     }
   ],
-  "class": "section-edge-bleed s-tt"
+  "class": "section-edge-bleed s-tt sx-images-carousel"
 }
 {% endschema %}

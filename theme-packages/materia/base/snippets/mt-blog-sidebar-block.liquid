@@ -1,0 +1,175 @@
+{%- doc -%}
+  Materia Themes. One sidebar block of the blog page (sections/main-blog):
+  categories, popular posts, tags, promo banner or text / newsletter.
+  Headed blocks fold on phones when `collapsible` is on (assets/mt-blog.js
+  keeps them open on larger screens).
+
+  @param {object} block - The section block
+  @param {boolean} [collapsible] - Fold on phones
+  @param {boolean} [preview] - Theme editor with an empty blog: sample entries
+{%- enddoc -%}
+{%- liquid
+  assign bs = block.settings
+  assign anim = settings.scroll_animation | default: 'none'
+  assign headed = true
+  if block.type == 'promo' or bs.title == blank
+    assign headed = false
+  endif
+  assign use_details = false
+  if collapsible and headed
+    assign use_details = true
+  endif
+  assign blog_handle = blog.handle | default: 'news'
+  assign the_blog = blogs[blog_handle]
+-%}
+{%- capture body -%}
+  {%- case block.type -%}
+    {%- when 'categories' -%}
+      <ul class="mtb-cats" role="list">
+        {%- if bs.source == 'menu' and bs.menu != blank -%}
+          {%- for link in bs.menu.links -%}
+            <li><a href="{{ link.url }}"{% if link.active or link.current %} aria-current="page" class="is-active"{% endif %}>{{ link.title | escape }}</a></li>
+          {%- endfor -%}
+        {%- elsif the_blog.all_tags.size > 0 -%}
+          {%- if bs.show_all -%}
+            <li><a href="{{ the_blog.url }}"{% if current_tags == blank and request.page_type == 'blog' %} aria-current="page" class="is-active"{% endif %}>{{ 'blogs.article.label_all' | t }}</a></li>
+          {%- endif -%}
+          {%- for tag in the_blog.all_tags limit: bs.limit -%}
+            {%- assign t_handle = tag | handle -%}
+            <li><a href="{{ the_blog.url }}/tagged/{{ t_handle }}"{% if current_tags contains tag %} aria-current="page" class="is-active"{% endif %}>{{ tag | escape }}</a></li>
+          {%- endfor -%}
+        {%- elsif preview -%}
+          {%- assign samples = 'All,Life style,Fashion,Tips & tricks,Inspiration,News' | split: ',' -%}
+          {%- for s in samples -%}<li><a href="#"{% if forloop.first %} class="is-active"{% endif %}>{{ s }}</a></li>{%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+    {%- when 'popular_posts' -%}
+      {%- liquid
+        assign picked_count = 0
+        if bs.source == 'picked'
+          for i in (1..4)
+            assign key = 'article_' | append: i
+            if bs[key] != blank
+              assign picked_count = picked_count | plus: 1
+            endif
+          endfor
+        endif
+      -%}
+      <ul class="mtb-popular" role="list">
+        {%- if bs.source == 'picked' and picked_count > 0 -%}
+          {%- for i in (1..4) -%}
+            {%- assign key = 'article_' | append: i -%}
+            {%- if bs[key] != blank -%}
+              {%- render 'mt-blog-mini-post', post: bs[key], show_date: bs.show_date, index: i -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- elsif the_blog.articles_count > 0 -%}
+          {%- for post in the_blog.articles limit: bs.count -%}
+            {%- render 'mt-blog-mini-post', post: post, show_date: bs.show_date, index: forloop.index -%}
+          {%- endfor -%}
+        {%- elsif preview -%}
+          {%- for i in (1..bs.count) -%}
+            {%- render 'mt-blog-mini-post', show_date: bs.show_date, index: i -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+    {%- when 'tags' -%}
+      <ul class="mtb-tags" role="list">
+        {%- if the_blog.all_tags.size > 0 -%}
+          {%- for tag in the_blog.all_tags limit: bs.limit -%}
+            {%- assign t_handle = tag | handle -%}
+            <li><a class="mtb-tag{% if current_tags contains tag %} is-active{% endif %}" href="{{ the_blog.url }}/tagged/{{ t_handle }}"{% if current_tags contains tag %} aria-current="page"{% endif %}>{{ tag | escape }}</a></li>
+          {%- endfor -%}
+        {%- elsif preview -%}
+          {%- assign samples = 'Fashion,Life style,Beauty,Trends,Summer,Tips,Style' | split: ',' -%}
+          {%- for s in samples -%}<li><a class="mtb-tag" href="#">{{ s }}</a></li>{%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+    {%- when 'text' -%}
+      {%- if bs.text != blank -%}<div class="mtb-widget__text">{{ bs.text }}</div>{%- endif -%}
+      {%- if bs.show_newsletter -%}
+        {%- assign form_id = 'MtbNews-' | append: block.id -%}
+        {%- form 'customer', id: form_id, class: 'mtb-news' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="mtb-form-msg mtb-form-msg--ok" role="status">{{ 'newsletter.success' | t }}</p>
+          {%- elsif form.errors -%}
+            <p class="mtb-form-msg mtb-form-msg--err" role="alert">{{ form.errors | default_errors }}</p>
+          {%- endif -%}
+          <label class="visually-hidden" for="{{ form_id }}-email">{{ 'newsletter.label' | t }}</label>
+          <input class="mtb-input" id="{{ form_id }}-email" type="email" name="contact[email]" autocomplete="email" required placeholder="{{ 'newsletter.label' | t | escape }}" aria-required="true">
+          <button type="submit" class="btn btn-primary mtb-news__btn" data-theme-button="primary" data-sl-button>{%- if bs.button_label != blank -%}{{ bs.button_label | escape }}{%- else -%}{{ 'newsletter.button_label' | t }}{%- endif -%}</button>
+        {%- endform -%}
+      {%- endif -%}
+  {%- endcase -%}
+{%- endcapture -%}
+
+{%- liquid
+  comment
+    A list block with nothing to list (no tags, no posts yet) is left out on the storefront.
+  endcomment
+  assign empty_list = false
+  if block.type == 'categories' or block.type == 'popular_posts' or block.type == 'tags'
+    unless body contains '<li'
+      assign empty_list = true
+    endunless
+  endif
+-%}
+{%- if empty_list -%}
+  {%- if request.design_mode -%}<div class="mtb-widget" {{ block.shopify_attributes }}>{%- if bs.title != blank -%}<h2 class="mtb-widget__title">{{ bs.title | escape }}</h2>{%- endif -%}<p class="mtb-form__hint" style="text-align:start">Shows once the blog has posts{% if block.type != 'popular_posts' %} with tags{% endif %}.</p></div>{%- endif -%}
+{%- elsif block.type == 'promo' -%}
+  {%- liquid
+    case bs.ratio
+      when 'tall'
+        assign p_ratio = '2 / 3'
+      when 'square'
+        assign p_ratio = '1 / 1'
+      else
+        assign p_ratio = '3 / 4'
+    endcase
+    assign p_tag = 'div'
+    if bs.link != blank
+      assign p_tag = 'a'
+    endif
+  -%}
+  <div class="mtb-widget mtb-widget--promo{% if anim != 'none' %} scroll-trigger {{ anim }}{% endif %}" {{ block.shopify_attributes }}>
+    <div class="mtb-promo" style="--mtb-promo-ratio: {{ p_ratio }}; --mtb-promo-overlay: {{ bs.overlay_opacity | divided_by: 100.0 }}; --mtb-promo-text: {{ bs.text_color }};">
+      <div class="mtb-promo__media">
+        {%- if bs.image != blank -%}
+          {%- assign p_alt = bs.image.alt | default: bs.heading | escape -%}
+          {{ bs.image | image_url: width: 800 | image_tag: widths: '360, 480, 600, 800', sizes: '(min-width: 990px) 380px, 100vw', loading: 'lazy', alt: p_alt }}
+        {%- else -%}
+          {%- render 'placeholder-image', type: 'lifestyle-2', class: 'mtb-promo__ph' -%}
+        {%- endif -%}
+      </div>
+      <div class="mtb-promo__content">
+        {%- if bs.label != blank -%}<p class="mtb-promo__label">{{ bs.label | escape }}</p>{%- endif -%}
+        {%- if bs.heading != blank -%}<p class="mtb-promo__title">{{ bs.heading | escape }}</p>{%- endif -%}
+        {%- if bs.show_wave -%}
+          <svg class="mtb-promo__wave" width="72" height="8" viewBox="0 0 72 8" fill="none" aria-hidden="true" focusable="false"><path d="M1 4c3.5-4 7-4 10.5 0s7 4 10.5 0 7-4 10.5 0 7 4 10.5 0 7-4 10.5 0 7 4 10.5 0 7-4 7 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        {%- endif -%}
+        {%- if bs.button_label != blank -%}
+          <{{ p_tag }} class="mtb-promo__btn"{% if bs.link != blank %} href="{{ bs.link }}"{% if bs.new_tab %} target="_blank" rel="noopener"{% endif %}{% endif %}>{{ bs.button_label | escape }}</{{ p_tag }}>
+        {%- elsif bs.link != blank -%}
+          <a class="mtb-promo__cover" href="{{ bs.link }}"{% if bs.new_tab %} target="_blank" rel="noopener"{% endif %}><span class="visually-hidden">{{ bs.heading | escape }}</span></a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- elsif use_details -%}
+  <details class="mtb-widget mtb-widget--{{ block.type }}" open data-mtb-collapse {{ block.shopify_attributes }}>
+    <summary class="mtb-widget__head">
+      <h2 class="mtb-widget__title">{{ bs.title | escape }}</h2>
+      {% render 'mt-blog-icon', icon: 'plus' %}
+    </summary>
+    <div class="mtb-widget__body">{{ body }}</div>
+  </details>
+{%- else -%}
+  <div class="mtb-widget mtb-widget--{{ block.type }}" {{ block.shopify_attributes }}>
+    {%- if headed -%}<h2 class="mtb-widget__title">{{ bs.title | escape }}</h2>{%- endif -%}
+    <div class="mtb-widget__body">{{ body }}</div>
+  </div>
+{%- endif -%}

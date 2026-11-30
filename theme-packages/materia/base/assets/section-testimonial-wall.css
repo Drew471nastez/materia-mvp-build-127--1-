@@ -1,0 +1,11 @@
+/* testimonial-wall: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-testimonial-wall (the section wrapper class) inside :is(..., #sx-testimonial-wall) to keep id-level specificity. */
+:is(.sx-testimonial-wall, #sx-testimonial-wall) .r7w__clip { display: grid; grid-template-rows: 1fr; overflow: hidden; transition: grid-template-rows .4s cubic-bezier(.3, 1, .3, 1); }
+:is(.sx-testimonial-wall, #sx-testimonial-wall) .r7w[data-instant] .r7w__clip { transition: none; }
+:is(.sx-testimonial-wall, #sx-testimonial-wall) .r7w__inner { min-height: 0; }
+:is(.sx-testimonial-wall, #sx-testimonial-wall) .r7w__wall { column-count: 1; column-gap: var(--r7t-gap); margin-bottom: calc(var(--r7t-gap) * -1); }
+:is(.sx-testimonial-wall, #sx-testimonial-wall) .r7w[data-few="true"][data-align="center"] .r7w__wall { margin-inline: auto; }
+:is(.sx-testimonial-wall, #sx-testimonial-wall) .r7w[data-collapse="always"][data-open="false"] .r7w__clip { grid-template-rows: var(--r7w-part); -webkit-mask-image: linear-gradient(to top, transparent, #000 96px); mask-image: linear-gradient(to top, transparent, #000 96px); }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-testimonial-wall, #sx-testimonial-wall) .r7w__clip { transition: none; }
+  }

@@ -110,3 +110,10 @@
     :is(.s-announcement-code-bar,#_) .acb__chip, :is(.s-announcement-code-bar,#_) .acb__swap > * { transition: none; }
     :is(.s-announcement-code-bar,#_) .acb__code:active .acb__chip { transform: none; }
   }
+/* Code chip styles (Discount code > Style). Dashed is the original look. */
+:is(.s-announcement-code-bar,#_) .acb__codewrap[data-chip='solid'] .acb__chip { border-style: solid; border-color: var(--acb-chip-line); }
+:is(.s-announcement-code-bar,#_) .acb__codewrap[data-chip='outline'] .acb__chip { border-style: solid; background: transparent; }
+:is(.s-announcement-code-bar,#_) .acb__codewrap[data-chip='solid']:not([data-chip-custom]) .acb__chip { background: var(--color-heading, currentColor); color: var(--color-background, #fff); border-color: transparent; }
+:is(.s-announcement-code-bar,#_) .acb__codewrap[data-chip='solid']:not([data-chip-custom]) .acb__code:hover .acb__chip { background: color-mix(in srgb, var(--color-heading, currentColor) 85%, var(--color-background, #fff)); }
+:is(.s-announcement-code-bar,#_) .acb__codewrap[data-chip='soft'] .acb__chip { border-color: transparent; background: color-mix(in srgb, currentColor 12%, transparent); }
+:is(.s-announcement-code-bar,#_) .acb__btn { margin-block: -4px; }

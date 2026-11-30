@@ -1,0 +1,23 @@
+/* image-with-text-multirow: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-image-with-text-multirow (the section wrapper class) inside :is(..., #sx-image-with-text-multirow) to keep id-level specificity. */
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__rows { display: flex; flex-direction: column; gap: var(--iwm-rg-m); }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__row { display: flex; flex-direction: column; align-items: center; gap: var(--iwm-cg-m); background: var(--iwm-row-bg, transparent); padding: var(--iwm-row-pad, 0px); border-radius: var(--iwm-row-r, 0px); }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__media, :is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__text { width: 100%; min-width: 0; }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__media { overflow: hidden; border-radius: var(--iwm-r); aspect-ratio: var(--iwm-ar); background: var(--iwm-img-bg, color-mix(in srgb, var(--color-text) 8%, var(--color-background))); }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__media img { width: 100%; height: 100%; display: block; object-fit: var(--iwm-fit); }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__text { display: flex; flex-direction: column; gap: var(--iwm-cgap); align-items: var(--iwm-ai-m); text-align: var(--iwm-ta-m); }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__text > * { margin: 0; max-width: 100%; }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__caption { font-size: var(--iwm-cap-size); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; line-height: 1.2; color: var(--iwm-cap-c, inherit); }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm .iwm__heading { font-size: var(--iwm-h-m); font-weight: var(--iwm-hw, var(--tg-hw, var(--heading-weight, 700))); line-height: 1.1; letter-spacing: -0.01em; color: var(--iwm-head-c, var(--color-heading)); }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__body { font-size: var(--iwm-b-m); line-height: 1.6; max-width: 540px; color: var(--iwm-body-c, inherit); }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__body p { margin: 0 0 .5em; }
+:is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__body > :last-child { margin-bottom: 0; }
+@media (min-width: 900px) {
+  :is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__rows { gap: var(--iwm-rg-d); }
+  :is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__row { flex-direction: row; gap: var(--iwm-cg-d); }
+  :is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__row[data-side="right"] { flex-direction: row-reverse; }
+  :is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__text { flex: 0 0 var(--iwm-tw); width: auto; align-items: var(--iwm-ai-d); text-align: var(--iwm-ta-d); }
+  :is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__media { flex: 1 1 0; width: auto; }
+  :is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm .iwm__heading { font-size: var(--iwm-h-d); }
+  :is(.sx-image-with-text-multirow, #sx-image-with-text-multirow) .iwm__body { font-size: var(--iwm-b-d); }
+}

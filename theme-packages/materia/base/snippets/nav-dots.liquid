@@ -1,0 +1,26 @@
+{%- doc -%}
+  Materia Themes. The theme's pagination dots for carousels (assets/nav-dots.js + nav-dots.css).
+  A carousel either drives it (el.set(index, count) and the "nav-dots:go" event) or lets it bind
+  to a scroll-snap track by selector. Prints the stylesheet and script tags; the browser loads
+  them once however many carousels a page has.
+
+  @param {string} [style] - dots, bars, line or numbers (default dots)
+  @param {string} [align] - left, center or right (default center)
+  @param {string} [track] - CSS selector of a scroll-snap track to bind to (standalone use)
+  @param {string} [class] - Extra classes
+  @param {string} [attrs] - Extra attributes, printed as given
+
+  @example
+  {% render 'nav-dots', style: section.settings.dots_style, class: 'mt-rail__dots', attrs: 'data-rail-dots data-on' %}
+{%- enddoc -%}
+{{ 'nav-dots.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'nav-dots.js' | asset_url }}" defer="defer"></script>
+<nav-dots
+  class="nav-dots{% if class != blank %} {{ class }}{% endif %}"
+  data-style="{{ style | default: 'dots' | escape }}"
+  data-align="{{ align | default: 'center' | escape }}"
+  data-label="{{ 'accessibility.go_to_slide' | t | escape }}"
+  {% if track != blank %}data-track="{{ track | escape }}"{% endif %}
+  {{ attrs }}
+  hidden
+></nav-dots>

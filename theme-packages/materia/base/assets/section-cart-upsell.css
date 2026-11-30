@@ -1,0 +1,9 @@
+/* cart-upsell: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-cart-upsell (the section wrapper class) inside :is(..., #sx-cart-upsell) to keep id-level specificity. */
+:is(.sx-cart-upsell, #sx-cart-upsell) {
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-cart-upsell, #sx-cart-upsell)) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--heading-weight, inherit);
+  }
+:is(.sx-cart-upsell, #sx-cart-upsell) { isolation: isolate; position: relative; }

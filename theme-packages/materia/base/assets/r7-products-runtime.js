@@ -7,6 +7,7 @@
   if (window.MateriaR7ProductsRuntime || window.MateriaR7Products || (window.Shopify && window.Shopify.designMode)) return;
   const SEL = '[data-r7k-root]';
   const KEY = 'materia__recently-viewed-products', MAX = 25;
+  const HKEY = 'materia__recently-viewed-handles';
   const NAMES = ['recently-viewed', 'product-duo'];
   const roots = new Map();
   const cache = new Map();
@@ -85,8 +86,17 @@
   function readIds() {
     try { const v = JSON.parse(window.localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.map(String).filter(okId) : []; } catch (_) { return []; }
   }
-  function record(id) {
+  /* Product handles by id, so a card can also be drawn from the product's own page (see byHandle). */
+  function readHandles() {
+    try { const v = JSON.parse(window.localStorage.getItem(HKEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; }
+  }
+  function rememberHandle(id, handle) {
+    if (!okId(String(id || '')) || !/^[\w-]{1,255}$/.test(String(handle || ''))) return;
+    try { const h = readHandles(); if (h[id] === handle) return; h[id] = handle; const keep = new Set(readIds()); keep.add(String(id)); for (const k of Object.keys(h)) if (!keep.has(k)) delete h[k]; window.localStorage.setItem(HKEY, JSON.stringify(h)); } catch (_) {}
+  }
+  function record(id, handle) {
     id = String(id || ''); if (!okId(id)) return;
+    if (handle) rememberHandle(id, handle);
     try {
       const ids = readIds();
       if (ids[0] === id) return;
@@ -109,6 +119,26 @@
         .catch(e => { cache.delete(href); throw e; }));
     }
     return cache.get(href);
+  }
+  /* Fallback that always works: any product search can't return (a store whose search doesn't
+     index ids, a product hidden from search) is drawn from its own page, one small request each:
+       /products/<handle>?section_id=rv-card
+     (sections/rv-card draws the same card as this section). Cards keep the visitor's order. */
+  const cardCache = new Map();
+  function byHandle(ids, res) {
+    const handles = readHandles(), missing = ids.filter(id => !res.found.has(id) && handles[id]);
+    if (!missing.length) return res;
+    const root = ((window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/').replace(/\/?$/, '/');
+    return Promise.all(missing.map(id => {
+      const href = root + 'products/' + encodeURIComponent(handles[id]) + '?section_id=rv-card';
+      if (!cardCache.has(href)) cardCache.set(href, fetch(href, {credentials: 'same-origin', headers: {Accept: 'text/html'}})
+        .then(r => r.ok ? r.text() : '').then(html => {
+          if (!html) return null;
+          const doc = new DOMParser().parseFromString(html, 'text/html'), card = doc.querySelector('[data-rv-card][data-rv-id]'), from = doc.querySelector('[data-r7k-root="recently-viewed"]');
+          return card ? {card, sid: from ? from.dataset.r7kSection || '' : ''} : null;
+        }).catch(() => null));
+      return cardCache.get(href).then(hit => { if (hit && hit.card.dataset.rvId === id) res.found.set(id, hit.card); if (hit && !res.sid) res.sid = hit.sid; });
+    })).then(() => res);
   }
   /* The answer's cards carry the answer's section id in their form ids: give them this section's, so two rows never share an id. */
   const IDREFS = ['id', 'for', 'form', 'aria-controls', 'aria-labelledby', 'aria-describedby'];
@@ -144,7 +174,7 @@
     track.setAttribute('aria-busy', 'true');
     setCount(root, st, Math.min(limit, ids.length));
     root.hidden = false;
-    cards(root.dataset.rvUrl || '/search', ids).then(({found, sid}) => {
+    cards(root.dataset.rvUrl || '/search', ids).catch(() => ({found: new Map(), sid: ''})).then(res => byHandle(ids, res)).then(({found, sid}) => {
       if (st.listKey !== key || !root.isConnected) return;
       const mine = root.dataset.r7kSection || '', list = [];
       for (const id of ids) if (found.has(id) && list.length < limit) list.push(adopt(found.get(id), sid, mine));
@@ -174,7 +204,7 @@
     const st = {name, root, ac: new AbortController(), frame: 0, p: 0};
     roots.set(root, st);
     bindTrack(root, st);
-    if (waiting(root)) { record(root.dataset.rvCurrent); load(root, st); }
+    if (waiting(root)) { record(root.dataset.rvCurrent, root.dataset.rvHandle); load(root, st); }
   }
   function drop(root, st) {
     st.ac.abort();

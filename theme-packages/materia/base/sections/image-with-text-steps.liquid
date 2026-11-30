@@ -6,19 +6,12 @@
 {%- assign fb_accessibility_step_title = 'accessibility.step_title' | t -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -112,7 +105,7 @@
   {%- endif -%}
 </style>
 
-<div class="section iws-steps{{ reset_spacing }} color-{{ color_scheme }} gradient" data-msr="steps"{% if s.enable_custom_fonts %} data-own-font{% endif %} data-msr-section="{{ sid }}" {% if request.design_mode %}data-msr-settings="{{ s | json | escape }}"{% endif %} {% if request.design_mode %}data-msr-defaults='{"color_scheme":"default","section_width":"container","reset_spacing":true,"image_position":"left","column_valign":"center","image_width_pct":50,"gap_desktop":64,"text_gap":18,"image_alt":"","image_aspect_desktop":"4 / 5","image_radius":16,"step_style":"dot","marker_size":32,"marker_font_size":14,"line_style":"solid","line_thickness":2,"step_gap_inline":16,"step_gap_below":22,"steps_margin_top":12,"custom_colors":false,"step_title_size":18,"step_desc_size":14,"use_theme_button":true,"button_size":15,"button_pad_x":26,"button_pad_y":14,"button_radius":100,"button_margin_top":8,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","padding_top":60,"padding_bottom":60,"side_padding_desktop":24,"image_aspect":"4 / 5","gap_mobile":32,"side_padding_mobile":16}'{% endif %} {% if request.design_mode %}data-msr-block-defaults='{"eyebrow":{"text":"Why us","custom_style":false,"size":12},"heading":{"text":"Built for results.","tag":"h2","custom_style":false,"weight":"700","size_desktop":40,"size_mobile":28},"subheading":{"text":"&lt;p>Quality you can feel, simplicity you can trust.&lt;/p>","max_width":560,"custom_style":false,"size":15},"step":{"title":"Step title","description":"&lt;p>Add a short description that explains this step.&lt;/p>","enable_custom_style":false},"button":{"label":"Shop now"}}'{% endif %} data-msr-placeholder="{{ placeholder_src }}" style="{{ st_style | strip_newlines }}">
+<div class="section iws-steps{{ reset_spacing }} color-{{ color_scheme }} gradient" data-msr="steps"{% if s.enable_custom_fonts %} data-own-font{% endif %} data-msr-section="{{ sid }}" {% if request.design_mode %}data-msr-settings="{{ s | json | escape }}"{% endif %} {% if request.design_mode %}data-msr-defaults='{"color_scheme":"default","section_width":"container","reset_spacing":true,"image_position":"left","column_valign":"center","image_width_pct":50,"gap_desktop":64,"text_gap":18,"image_alt":"","image_aspect_desktop":"4 / 5","image_radius":16,"step_style":"dot","marker_size":32,"marker_font_size":14,"line_style":"solid","line_thickness":2,"step_gap_inline":16,"step_gap_below":22,"steps_margin_top":12,"custom_colors":false,"step_title_size":18,"step_desc_size":14,"use_theme_button":true,"button_size":15,"button_pad_x":26,"button_pad_y":14,"button_radius":100,"button_margin_top":8,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","padding_top":60,"padding_bottom":60,"side_padding_desktop":24,"image_aspect":"4 / 5","gap_mobile":32,"side_padding_mobile":16}'{% endif %} {% if request.design_mode %}data-msr-block-defaults='{"eyebrow":{"text":"Why us","custom_style":false,"size":12},"heading":{"text":"Built for results.","tag":"h2","custom_style":false,"weight":"700","size_desktop":40,"size_mobile":28},"subheading":{"text":"&lt;p>Quality you can feel, simplicity you can trust.&lt;/p>","max_width":560,"custom_style":false,"size":15},"step":{"title":"Step title","description":"&lt;p>Add a short description that explains this step.&lt;/p>","enable_custom_style":false},"button":{"label":"Shop now"}}'{% endif %} {% if request.design_mode %}data-msr-placeholder="{{ placeholder_src }}"{% endif %} style="{{ st_style | strip_newlines }}">
   <div class="iws" data-section-id="{{ sid }}" data-width="{{ s.section_width | default: 'container' }}">
     <div class="iws__inner">
 
@@ -191,53 +184,130 @@
 {%- comment -%} Live edits: shopify/assets/media-live-stats-reels.js (loaded on every page). {%- endcomment -%}
 
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Image With Text Steps",
+  "name": "t:mt_sections.image-with-text-steps.name",
   "tag": "section",
   "class": "section s-image-with-text-steps s-tt",
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "info": "Text, headings, markers and the button follow this scheme unless you pick your own colours below.",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "container",
-      "info": "Default follows Theme settings › Layout › page width. Full width takes the image to the screen edge."
+      "content": "Button"
     },
     {
       "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove the theme's space between sections",
+      "id": "use_theme_button",
+      "label": "Use theme button style",
       "default": true
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Button text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_pad_x",
+      "label": "Button horizontal padding",
+      "min": 12,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 26,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_pad_y",
+      "label": "Button vertical padding",
+      "min": 8,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 100,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_margin_top",
+      "label": "Space above button",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image description (alt text)"
+    },
+    {
+      "type": "image_picker",
+      "id": "placeholder_url",
+      "label": "Fallback image",
+      "info": "Shown when no image is picked."
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_desktop",
+      "label": "Image shape (desktop)",
+      "default": "4 / 5",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "4:5"
+        },
+        {
+          "value": "3 / 4",
+          "label": "3:4"
+        },
+        {
+          "value": "16 / 9",
+          "label": "16:9"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 16
     },
     {
       "type": "header",
@@ -308,61 +378,6 @@
       "step": 1,
       "unit": "px",
       "default": 18
-    },
-    {
-      "type": "header",
-      "content": "Image"
-    },
-    {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Image"
-    },
-    {
-      "type": "text",
-      "id": "image_alt",
-      "label": "Image description (alt text)",
-      "info": "Describes the picture for screen readers."
-    },
-    {
-      "type": "image_picker",
-      "id": "placeholder_url",
-      "label": "Fallback image",
-      "info": "Shown when no image is picked."
-    },
-    {
-      "type": "select",
-      "id": "image_aspect_desktop",
-      "label": "Image shape (desktop)",
-      "default": "4 / 5",
-      "options": [
-        {
-          "value": "1 / 1",
-          "label": "Square"
-        },
-        {
-          "value": "4 / 5",
-          "label": "4:5"
-        },
-        {
-          "value": "3 / 4",
-          "label": "3:4"
-        },
-        {
-          "value": "16 / 9",
-          "label": "16:9"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "image_radius",
-      "label": "Image corner radius",
-      "min": 0,
-      "max": 40,
-      "step": 1,
-      "unit": "px",
-      "default": 16
     },
     {
       "type": "header",
@@ -487,14 +502,53 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "container"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove the theme's space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "custom_colors",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Colours, step text sizes and button colours. Off follows the colour scheme and Theme settings."
+      "default": false
     },
     {
       "type": "color",
@@ -579,71 +633,6 @@
       "id": "button_bg_hover",
       "label": "Button background on hover",
       "visible_if": "{{ section.settings.custom_colors }}"
-    },
-    {
-      "type": "header",
-      "content": "Button"
-    },
-    {
-      "type": "checkbox",
-      "id": "use_theme_button",
-      "label": "Use theme button style",
-      "info": "On: colours, size and shape follow Theme settings › Buttons. Off: set them below.",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "button_size",
-      "label": "Button text size",
-      "min": 12,
-      "max": 20,
-      "step": 1,
-      "unit": "px",
-      "default": 15,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_pad_x",
-      "label": "Button horizontal padding",
-      "min": 12,
-      "max": 48,
-      "step": 1,
-      "unit": "px",
-      "default": 26,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_pad_y",
-      "label": "Button vertical padding",
-      "min": 8,
-      "max": 28,
-      "step": 1,
-      "unit": "px",
-      "default": 14,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_radius",
-      "label": "Button corner radius",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 100,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_margin_top",
-      "label": "Space above button",
-      "min": 0,
-      "max": 60,
-      "step": 2,
-      "unit": "px",
-      "default": 8
     },
     {
       "type": "header",
@@ -746,6 +735,46 @@
       "step": 2,
       "unit": "px",
       "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -768,7 +797,6 @@
           "type": "checkbox",
           "id": "custom_style",
           "label": "Enable custom styling",
-          "info": "Off: follows the colour scheme and Theme settings › Typography.",
           "default": false
         },
         {
@@ -820,7 +848,6 @@
               "label": "H3"
             }
           ],
-          "info": "Kept for saved content. The heading is always an h2.",
           "visible_if": "{{ false }}"
         },
         {
@@ -831,7 +858,6 @@
           "type": "checkbox",
           "id": "custom_style",
           "label": "Enable custom styling",
-          "info": "Off: colour, font, size and weight follow the colour scheme and Theme settings › Typography.",
           "default": false
         },
         {
@@ -926,7 +952,6 @@
           "type": "checkbox",
           "id": "custom_style",
           "label": "Enable custom styling",
-          "info": "Off: colour, font and size follow the colour scheme and Theme settings › Typography.",
           "default": false
         },
         {
@@ -1021,8 +1046,8 @@
   ],
   "presets": [
     {
-      "name": "Image with Text – Steps",
-      "category": "04 · Image & text",
+      "name": "t:mt_sections.image-with-text-steps.presets.p1",
+      "category": "07 · Image & text",
       "blocks": [
         {
           "type": "heading",

@@ -1,0 +1,8 @@
+/* scroll-text-banner: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-scroll-text-banner (the section wrapper class) inside :is(..., #sx-scroll-text-banner) to keep id-level specificity. */
+:is(.sx-scroll-text-banner, #sx-scroll-text-banner) .stw--armed .stw__w {
+    opacity: var(--stw-dim);
+  }
+:is(.sx-scroll-text-banner, #sx-scroll-text-banner) .stw--armed .stw__w.is-on {
+    opacity: 1;
+  }

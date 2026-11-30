@@ -1,0 +1,114 @@
+/* collection-circles: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-collection-circles (the section wrapper class) inside :is(..., #sx-collection-circles) to keep id-level specificity. */
+:is(.sx-collection-circles, #sx-collection-circles) { isolation: isolate; position: relative; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc {
+    --cc-edge: 1.5rem;
+    font-family: var(--body-font, inherit); color: var(--color-text);
+    padding-top: var(--cc-pt-m, 32px); padding-bottom: var(--cc-pb-m, 32px);
+  }
+:is(.sx-collection-circles, #sx-collection-circles) .cc[data-bg] { background: var(--cc-bg); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc, :is(.sx-collection-circles, #sx-collection-circles) .cc *, :is(.sx-collection-circles, #sx-collection-circles) .cc *::before, :is(.sx-collection-circles, #sx-collection-circles) .cc *::after { box-sizing: border-box; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__inner { width: 100%; margin-inline: auto; }
+:is(.sx-collection-circles, #sx-collection-circles) [hidden]:is(.cc__heading, .cc__arrow) { display: none !important; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__heading {
+    --size: clamp(2rem, calc(2rem + (24 - 20) * var(--responsive-rate, 0px)), 2.4rem);
+    margin: 0 0 1.4rem; padding-inline: var(--cc-edge);
+    font-size: calc(var(--heading-font-scale, 1) * var(--size));
+    color: var(--ccb-color, var(--cc-title, var(--color-heading))); text-align: start; text-wrap: balance; overflow-wrap: anywhere;
+  }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__heading[data-own-style] { font-size: var(--ccb-fs-m, calc(var(--heading-font-scale, 1) * var(--size))); font-weight: var(--ccb-weight, var(--heading-weight)); text-transform: var(--ccb-case, var(--heading-text-transform)) !important; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc[data-heading-size='small'] .cc__heading { --size: clamp(1.6rem, calc(1.6rem + (18 - 16) * var(--responsive-rate, 0px)), 1.8rem); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc[data-heading-size='large'] .cc__heading { --size: clamp(2.6rem, calc(2.6rem + (36 - 26) * var(--responsive-rate, 0px)), 3.6rem); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc[data-align='center'] .cc__heading { text-align: center; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__viewport { position: relative; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__track {
+    position: relative; display: flex; align-items: flex-start; gap: var(--cc-gap-m, 16px);
+    margin: 0; padding: 6px var(--cc-edge); list-style: none;
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--cc-edge);
+    -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    scrollbar-width: none; touch-action: pan-x pan-y;
+  }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__track::-webkit-scrollbar { display: none; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__track:focus-visible { outline: 2px solid var(--color-heading); outline-offset: -2px; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__item { --cc-w: var(--cci-size-m, var(--cc-size-m, 72px)); flex: 0 0 var(--cc-w); width: var(--cc-w); min-width: 0; margin: 0; padding: 0; scroll-snap-align: start; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc[data-align='center'] .cc__item:first-child { margin-inline-start: auto; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc[data-align='center'] .cc__item:last-child { margin-inline-end: auto; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__link { display: block; color: inherit; text-decoration: none; outline: none; -webkit-tap-highlight-color: transparent; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__media { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid transparent; transition: border-color .3s ease, box-shadow .3s ease, transform .3s cubic-bezier(.2,.7,.2,1); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc[data-ring='true'] .cc__media { padding: 3px; border-color: var(--cci-bc, var(--cc-ring, var(--color-border))); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc .cc__item[data-own-ring] .cc__media { padding: 3px; border-width: var(--cci-bw, 1px); border-color: var(--cci-bc, var(--cc-ring, var(--color-border))); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__pic { display: block; position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--cc-image-bg, color-mix(in srgb, var(--color-text) 8%, var(--color-background))); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s cubic-bezier(.2,.7,.2,1), opacity .3s ease; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__ph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__name {
+    margin: var(--cci-space, 1rem) max(calc(-1 * min(12px, var(--cc-edge))), calc(2px - var(--cc-gap-m, 16px) / 2)) 0;
+    font-size: var(--cci-font-m, var(--cc-font-m, 13px)); text-align: center; line-height: 1.3;
+    font-weight: var(--cci-weight, var(--heading-weight));
+    color: var(--cci-color, var(--cc-title, var(--color-heading)));
+    overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    transition: color .3s ease;
+  }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__item[data-own-style] .cc__name { text-transform: var(--cci-case, var(--heading-text-transform)) !important; }
+:is(.sx-collection-circles, #sx-collection-circles) a.cc__link:focus-visible .cc__media { outline: 2px solid var(--cci-color, var(--cc-title, var(--color-heading))); outline-offset: 2px; }
+:is(.sx-collection-circles, #sx-collection-circles) a.cc__link:active .cc__media { transform: scale(.96); }
+@media (hover: hover) {
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__item[data-hover='zoom'] a.cc__link:hover .cc__img { transform: scale(1.08); }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__item[data-hover='lift'] a.cc__link:hover .cc__media { transform: translateY(-4px); box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--color-heading) 45%, transparent); }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__item[data-hover='ring'] a.cc__link:hover .cc__media { border-color: var(--cci-color, var(--cc-title, var(--color-heading))); box-shadow: 0 0 0 1px var(--cci-color, var(--cc-title, var(--color-heading))); }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__item[data-hover='fade'] a.cc__link:hover .cc__img { opacity: .72; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__item:not([data-hover='none']) a.cc__link:hover .cc__name { color: color-mix(in srgb, var(--cci-color, var(--cc-title, var(--color-heading))) 78%, var(--color-background)); }
+  }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__arrow {
+    position: absolute; z-index: 2; top: calc(6px + var(--cc-size, 112px) / 2); margin-top: -22px;
+    width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+    border: 1px solid var(--color-border); border-radius: 50%;
+    background: var(--color-background); color: var(--color-heading); cursor: pointer;
+    transition: opacity .2s ease, transform .2s ease; -webkit-tap-highlight-color: transparent;
+  }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__arrow--prev { inset-inline-start: max(4px, calc(var(--cc-edge) - 22px)); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__arrow--next { inset-inline-end: max(4px, calc(var(--cc-edge) - 22px)); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__arrow svg { width: 18px; height: 18px; display: block; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__arrow:dir(rtl) svg { transform: scaleX(-1); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__arrow[disabled] { opacity: 0; pointer-events: none; }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__arrow:active { transform: scale(.92); }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__arrow:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }
+@media (max-width: 767px), (hover: none) {
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__arrow { display: none; }
+  }
+:is(.sx-collection-circles, #sx-collection-circles) .cc__empty { margin: 0; padding: 24px var(--cc-edge); text-align: center; font-size: 14px; color: var(--color-text); }
+@media (min-width: 768px) {
+    :is(.sx-collection-circles, #sx-collection-circles) .cc { padding-top: var(--cc-pt, 64px); padding-bottom: var(--cc-pb, 64px); }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-width='full_width'] { --cc-edge: .6rem; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__heading { margin-bottom: 2rem; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__track { gap: var(--cc-gap, 28px); }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__item { --cc-w: var(--cci-size, var(--cc-size, 112px)); }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-ring='true'] .cc__media, :is(.sx-collection-circles, #sx-collection-circles) .cc .cc__item[data-own-ring] .cc__media { padding: 4px; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__name { margin: var(--cci-space, 1.2rem) max(calc(-1 * min(12px, var(--cc-edge))), calc(2px - var(--cc-gap, 28px) / 2)) 0; font-size: var(--cci-font, var(--cc-font, 15px)); }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__heading[data-own-style] { font-size: var(--ccb-fs, calc(var(--heading-font-scale, 1) * var(--size))); }
+  }
+@media (max-width: 767px) {
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-mobile='grid'] .cc__track { display: grid; grid-template-columns: repeat(var(--cc-cols-m, 3), minmax(0, 1fr)); row-gap: 20px; overflow: visible; scroll-snap-type: none; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-mobile='grid'] .cc__item { width: auto; margin: 0 !important; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-mobile='grid'] .cc__media { width: min(100%, var(--cc-w)); margin-inline: auto; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-mobile='grid'] .cc__name { margin-inline: 0; }
+  }
+@media (min-width: 1025px) {
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-width='container'] .cc__inner { width: 90%; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-width='fluid_container'] .cc__inner { width: 95%; }
+  }
+@media (min-width: 1200px) {
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-width='container'] .cc__inner { max-width: calc(var(--page-width, 1300px) + 3rem); }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-width='fluid_container'] .cc__inner { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-width='stretch_width'] { --cc-edge: 3rem; }
+  }
+:is(.sx-collection-circles, #sx-collection-circles) .cc[data-show-on='mobile'] { display: none; }
+@media (max-width: 767px) {
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-show-on='mobile'] { display: block; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc[data-show-on='desktop'] { display: none; }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-collection-circles, #sx-collection-circles) :is(.cc__media, .cc__img, .cc__arrow, .cc__name) { transition: none; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__item a.cc__link:hover .cc__img, :is(.sx-collection-circles, #sx-collection-circles) .cc__item a.cc__link:hover .cc__media, :is(.sx-collection-circles, #sx-collection-circles) a.cc__link:active .cc__media, :is(.sx-collection-circles, #sx-collection-circles) .cc__arrow:active { transform: none; }
+    :is(.sx-collection-circles, #sx-collection-circles) .cc__track { scroll-behavior: auto; }
+  }

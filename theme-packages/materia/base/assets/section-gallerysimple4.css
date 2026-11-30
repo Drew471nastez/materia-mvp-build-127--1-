@@ -1,0 +1,9 @@
+/* gallerysimple4: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-gallerysimple4 (the section wrapper class) inside :is(..., #sx-gallerysimple4) to keep id-level specificity. */
+:is(.sx-gallerysimple4, #sx-gallerysimple4) { isolation: isolate; position: relative; }
+:is(.sx-gallerysimple4, #sx-gallerysimple4) *, :is(.sx-gallerysimple4, #sx-gallerysimple4) *::before, :is(.sx-gallerysimple4, #sx-gallerysimple4) *::after { box-sizing: border-box; }
+:is(.sx-gallerysimple4, #sx-gallerysimple4):has(> [data-mgb-reset='true']) { margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+:is(.sx-gallerysimple4, #sx-gallerysimple4):has(> [data-mgb-reset='true']) + .shopify-section { margin-top: 0 !important; }
+:is(.sx-gallerysimple4, #sx-gallerysimple4) .gs4__inner { max-width: min(100%, var(--gs4-max)); margin: 0 auto; padding: var(--gs4-pad); }
+:is(.sx-gallerysimple4, #sx-gallerysimple4) .gs4__header { padding: var(--gs4-hpad); text-align: center; }
+:is(.sx-gallerysimple4, #sx-gallerysimple4) .gs4__item a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; }

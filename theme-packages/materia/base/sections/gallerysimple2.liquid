@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Gallery Simple 5: a tagline, heading and button over a
@@ -50,14 +43,15 @@
   assign button_link = bb.button_link
   assign html_id = st.html_id | handleize
 -%}
+{{ 'section-gallerysimple2.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} { isolation: isolate; position: relative; }
-  #shopify-section-{{ sid }} *, #shopify-section-{{ sid }} *::before, #shopify-section-{{ sid }} *::after { box-sizing: border-box; }
+  
+  
   #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--mgb-mt-m, {{ st.section_margin_top_mobile | default: 0 }}px) !important; margin-bottom: var(--mgb-mb-m, {{ st.section_margin_bottom_mobile | default: 0 }}px) !important; }
   @media (min-width: 768px) {
     #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--mgb-mt-d, {{ st.section_margin_top_desktop | default: 0 }}px) !important; margin-bottom: var(--mgb-mb-d, {{ st.section_margin_bottom_desktop | default: 0 }}px) !important; }
   }
-  #shopify-section-{{ sid }}:has(> [data-mgb-reset='true']) { padding-top: 0 !important; padding-bottom: 0 !important; }
+  
   #shopify-section-{{ sid }}:has(> [data-mgb-reset='true']) + .shopify-section { margin-top: 0 !important; }
   {%- if st.enable_custom_fonts %}
     {%- if st.heading_font.family %}{{ st.heading_font | font_face: font_display: 'swap' }}{% endif %}
@@ -101,7 +95,7 @@
   }
   #shopify-section-{{ sid }} .gs2[data-width='container'] { max-width: calc(var(--page-width, 1300px) + 3rem); margin-inline: auto; }
   #shopify-section-{{ sid }} .gs2[data-width='fluid_container'] { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); margin-inline: auto; }
-  @media (min-width: 1200px) { #shopify-section-{{ sid }} .gs2[data-width='stretch_width'] { padding-inline: 3rem; } }
+  
   #shopify-section-{{ sid }} .gs2__container { display: flex; flex-direction: var(--gs2-placement); align-items: center; gap: 24px; padding-block: var(--gs2-pad); padding-inline: 20px; margin: 0 auto; position: relative; overflow-x: clip; }
   #shopify-section-{{ sid }} .gs2__content { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; position: relative; z-index: 2; }
   #shopify-section-{{ sid }} .gs2__tagline { max-width: var(--gs2-head-max); width: 100%; margin: 0; padding-bottom: var(--gs2-tag-pb); color: var(--gs2-tag-color); font-size: var(--gs2-tag-size); font-weight: var(--gs2-tag-weight); font-family: var(--gs2-body-font); }
@@ -112,11 +106,11 @@
   }
   @media (min-width: 768px) { #shopify-section-{{ sid }} .gs2__heading { --gs2-h-size: var(--gs2-h-size-d); --gs2-h-pb: var(--gs2-h-pb-d); } }
   #shopify-section-{{ sid }} .gs2__btn { font-family: var(--gs2-body-font); }
-  #shopify-section-{{ sid }} .gs2__btn[data-own-font] { --mb-font: var(--gs2-body-font); }
-  #shopify-section-{{ sid }} .gs2__btn[data-gs2-shape='custom'] { --mb-padding-y: var(--gs2-btn-py-m); --mb-padding-x: var(--gs2-btn-px-m); --mb-font-size: var(--gs2-btn-size-m); }
-  @media (min-width: 768px) { #shopify-section-{{ sid }} .gs2__btn[data-gs2-shape='custom'] { --mb-padding-y: var(--gs2-btn-py-d); --mb-padding-x: var(--gs2-btn-px-d); --mb-font-size: var(--gs2-btn-size-d); } }
-  #shopify-section-{{ sid }} .gs2__btn[data-gs2-hover='none'] { --mb-hover-bg: var(--mb-rest); --mb-hover-text: var(--mb-ink); --mb-hover-border: var(--mb-line); }
-  #shopify-section-{{ sid }} .gs2__btn:focus-visible, #shopify-section-{{ sid }} .gs2__arrow:focus-visible, #shopify-section-{{ sid }} .gs2__list:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+  
+  
+  
+  
+  
   #shopify-section-{{ sid }} .gs2__stage { width: 100%; max-width: 420px; margin: 0 auto; position: relative; z-index: 1; }
   #shopify-section-{{ sid }} .gs2__list { display: flex; flex-direction: column; gap: 20px; width: 100%; margin: 0; padding: 0; list-style: none; }
   #shopify-section-{{ sid }} .gs2__item { position: relative; width: 100%; margin: 0; padding-bottom: var(--gs2-img-pb); }
@@ -196,7 +190,7 @@
       {%- endfor -%}
     </div>
     <div class="gs2__stage loudz__grid">
-      <div class="gs2__list" data-mgb-track tabindex="0" role="region" aria-label="{{ hb.heading | strip_html | default: 'Gallery' | escape }}">
+      <div class="gs2__list" data-mgb-track tabindex="0" role="region" aria-label="{% assign _mt_t1 = 'general.ui.gallery' | t %}{{ hb.heading | strip_html | default: _mt_t1 | escape }}">
         {%- for block in section.blocks -%}
           {%- if block.type == 'gallery_image_02' -%}
             {%- assign b = block.settings -%}
@@ -212,19 +206,20 @@
         {%- endfor -%}
       </div>
       <div class="gs2__nav loudz__nav-arrows">
-        <button class="gs2__arrow loudz__arrow prev-arrow" type="button" data-mgb-prev aria-label="{{ 'accessibility.ui.previous_image' | t }}">
+        <button class="gs2__arrow loudz__arrow prev-arrow" type="button" data-mgb-prev aria-label="{{ 'accessibility.ui.previous_image' | t | escape }}">
           <svg viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true" focusable="false"><path d="M768 903.232l-50.432 56.768L256 512l461.568-448 50.432 56.768L364.928 512z"/></svg>
         </button>
-        <button class="gs2__arrow loudz__arrow next-arrow" type="button" data-mgb-next aria-label="{{ 'accessibility.ui.next_image' | t }}">
+        <button class="gs2__arrow loudz__arrow next-arrow" type="button" data-mgb-next aria-label="{{ 'accessibility.ui.next_image' | t | escape }}">
           <svg viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true" focusable="false"><path d="M256 120.768L306.432 64 768 512l-461.568 448L256 903.232 659.072 512z"/></svg>
         </button>
       </div>
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Gallery Simple 5",
-  "class": "loudz-section loudz-gallery-2 s-tt",
+  "name": "t:mt_sections.gallerysimple2.name",
+  "class": "loudz-section loudz-gallery-2 s-tt sx-gallerysimple2",
   "tag": "section",
   "max_blocks": 11,
   "disabled_on": {
@@ -233,6 +228,56 @@
     ]
   },
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Latest interior designs",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "inner_width_px",
+      "label": "Content width",
+      "min": 600,
+      "max": 2000,
+      "step": 100,
+      "unit": "px",
+      "default": 1100,
+      "info": "Width of the image collage on desktop."
+    },
+    {
+      "type": "range",
+      "id": "desktop_heading_max_width",
+      "label": "Text width (desktop)",
+      "min": 400,
+      "max": 1200,
+      "step": 50,
+      "unit": "px",
+      "default": 700
+    },
     {
       "type": "header",
       "content": "General"
@@ -275,57 +320,6 @@
     },
     {
       "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "tagline",
-      "label": "Tagline",
-      "default": "Latest interior designs",
-      "info": "Legacy: used only when the section has no Eyebrow block",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "inner_width_px",
-      "label": "Content width",
-      "min": 600,
-      "max": 2000,
-      "step": 100,
-      "unit": "px",
-      "default": 1100,
-      "info": "Width of the image collage on desktop."
-    },
-    {
-      "type": "range",
-      "id": "desktop_heading_max_width",
-      "label": "Text width (desktop)",
-      "min": 400,
-      "max": 1200,
-      "step": 50,
-      "unit": "px",
-      "default": 700
-    },
-    {
-      "type": "header",
-      "content": "Images"
-    },
-    {
-      "type": "range",
-      "id": "image_border_radius",
-      "label": "Image corner radius",
-      "min": 0,
-      "max": 50,
-      "step": 2,
-      "unit": "px",
-      "default": 4
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
@@ -350,7 +344,6 @@
       "type": "color",
       "id": "section_bg",
       "label": "Section background (legacy)",
-      "info": "Kept for saved sections. Used when Background is empty.",
       "visible_if": "{{ false }}"
     },
     {
@@ -460,7 +453,6 @@
         }
       ],
       "default": "inherit",
-      "info": "Kept for saved sections. Set the weight on the Heading block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -526,17 +518,6 @@
       "step": 1,
       "unit": "px",
       "default": 16
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses the theme animation from Theme settings."
     },
     {
       "type": "header",
@@ -712,6 +693,53 @@
     },
     {
       "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses the theme animation from Theme settings."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    },
+    {
+      "type": "header",
       "content": "Advanced"
     },
     {
@@ -736,8 +764,7 @@
           "type": "inline_richtext",
           "id": "text",
           "label": "Text",
-          "default": "Latest interior designs",
-          "info": "Short text above the heading. Size and weight are under the section's Typography."
+          "default": "Latest interior designs"
         },
         {
           "type": "checkbox",
@@ -904,8 +931,7 @@
           "type": "checkbox",
           "id": "use_theme_button",
           "label": "Use theme button style",
-          "default": true,
-          "info": "Off: set this button's size, corners and hover here."
+          "default": true
         },
         {
           "type": "select",
@@ -1073,8 +1099,8 @@
   ],
   "presets": [
     {
-      "name": "Gallery – Split with Text",
-      "category": "06 · Gallery & video",
+      "name": "t:mt_sections.gallerysimple2.presets.p1",
+      "category": "10 · Gallery & video",
       "blocks": [
         {
           "type": "eyebrow"

@@ -151,12 +151,11 @@
                   </span>
                   {{ 'products.product.pickup_availability.pick_up_available' | t }},
                   {{ availability.pick_up_time | downcase }}
+                {%- else -%}
+                  <span class="pickup-availability-none">{{ 'products.product.pickup_availability.pick_up_unavailable_at_html' | t: location_name: availability.location.name }}</span>
                 {% endif %}
               </p>
               {%- assign address = availability.location.address -%}
-              {%- assign pick_up_availabilities = product_variant.store_availabilities
-                | where: 'pick_up_enabled', true
-              -%}
               <address class="pickup-availability-address heading-color font-style-normal">
                 <ul class="list-none p-0">
                   <li class="mb-2">

@@ -1,0 +1,59 @@
+{%- doc -%}
+  Materia Themes. Header of the Simple product grid and Products with feature
+  tile sections, drawn from their Eyebrow, Heading, Text and Button blocks.
+
+  @param {object} blocks - section.blocks
+  @param {string} [fallback_href] - Where a button with no link goes
+  @param {string} [slot] - 'header' (texts and a header button) or 'bottom' (a button below the products)
+
+  @example
+  {% render 'mt-products-head', blocks: section.blocks, fallback_href: collection.url, slot: 'header' %}
+{%- enddoc -%}
+{%- liquid
+  assign h_slot = slot | default: 'header'
+  assign h_has = false
+  for block in blocks
+    case block.type
+      when 'eyebrow', 'heading', 'text'
+        if h_slot == 'header' and block.settings.text != blank
+          assign h_has = true
+        endif
+      when 'button'
+        if block.settings.position == h_slot and block.settings.label != blank
+          assign h_has = true
+        endif
+    endcase
+  endfor
+-%}
+{%- if h_has -%}
+  {%- if h_slot == 'header' -%}
+    <div class="mtp-head">
+      <div class="mtp-head__text">
+        {%- for block in blocks -%}
+          {%- if block.settings.text == blank -%}{%- continue -%}{%- endif -%}
+          {%- case block.type -%}
+            {%- when 'eyebrow' -%}
+              <p class="mtp-eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+            {%- when 'heading' -%}
+              <h2 class="mtp-heading heading-letter-spacing" style="--fs-d: {{ block.settings.size }}px; --fs-m: {{ block.settings.size_mobile }}px;" {{ block.shopify_attributes }}>{{ block.settings.text }}</h2>
+            {%- when 'text' -%}
+              <div class="mtp-text rich__text-m0" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+      {%- for block in blocks -%}
+        {%- if block.type == 'button' and block.settings.position == 'header' and block.settings.label != blank -%}
+          <a class="mtp-btn" data-theme-button="{{ block.settings.style }}" data-sl-button href="{{ block.settings.link | default: fallback_href }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <div class="mtp-bottom">
+      {%- for block in blocks -%}
+        {%- if block.type == 'button' and block.settings.position == 'bottom' and block.settings.label != blank -%}
+          <a class="mtp-btn" data-theme-button="{{ block.settings.style }}" data-sl-button href="{{ block.settings.link | default: fallback_href }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+{%- endif -%}

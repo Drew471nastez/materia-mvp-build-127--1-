@@ -81,8 +81,7 @@
     style="--animation-order: {{ indexFor }};"
   {% endif %}
 >
-  {%- comment -%} The card's pill: the article's first tag, never its handle (round 21); none without a tag. {%- endcomment -%}
-  {% assign blog_name = article.tags | first %}
+  {% assign blog_name = article.handle | split: '/' | first %}
   <div class="blog-posts-image hover-effect{% if layout == 'list' %} w-full col-sm-w-custom{% endif %}">
     <a
       class="rounded overflow-hidden block"
@@ -113,17 +112,18 @@
       {% if blog_name != blank %}
         <div class="blog-posts-category fs-13 subheading_weight mb-15 text-{{ content_alignment }}">
           <a
-            href="{{ blog.url | default: article.url }}"
+            href="{{ blog.url }}"
+            aria-label="{{ blog_name | capitalize }}"
             class="inline-flex btn-rounded border py-8 px-20 lh-normal no-underline heading-color"
           >
-            <span>{{ blog_name | escape }}</span>
+            <span>{{ blog_name | capitalize }}</span>
           </a>
         </div>
       {% endif %}
     {%- endif -%}
     {%- if article.title != blank -%}
       <h3 class="blog-posts-title fs-20 mt-0 mb-10 heading-letter-spacing">
-        <a href="{{ article.url }}" arial-label="{{ article.title }}" class="no-underline heading-color">
+        <a href="{{ article.url }}" aria-label="{{ article.title | escape }}" class="no-underline heading-color">
           {{ article.title }}
         </a>
       </h3>
@@ -146,7 +146,7 @@
         {%- if show_date -%}
           <div class="blog-posts-date">
             <span>
-              {{ article.published_at | date: '%b %d %Y' }}
+              {{ article.published_at | date: format: 'abbreviated_date' }}
             </span>
           </div>
         {%- endif -%}

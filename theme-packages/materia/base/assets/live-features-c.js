@@ -395,13 +395,15 @@
       for (const el of root.querySelectorAll('[data-fc-type="count_box"]')) {
         const b = st.block(el), n = el.querySelector('.loudecoms-count-up');
         data(n, 'value', String(Math.round(num(b.number))));
-        text(n, groups(b.number, sep)); text(el.querySelector('p'), b.text);
+        if (st.done !== false) text(n, groups(b.number, sep));   // not while a count runs (start)
+        text(el.querySelector('p'), b.text);
         own(el.querySelector('h3'), 'weight', !!weight); hide(el.querySelector('.loudecoms-plus'), !bool(s.enable_plus_sign));
       }
     },
     start(root, st, signal) {
-      /* Final numbers stay in the editor (and the library preview) and under reduced motion. */
-      if (design() || reduce.matches) return;
+      /* Counts up once as on the storefront, in the theme editor too; final numbers under reduced
+         motion and in a section the editor redraws while it is on screen. */
+      if (reduce.matches || window.mtIsRedraw?.(root)) return;
       const items = [...root.querySelectorAll('.loudecoms-count-up')], sep = bool(st.s.enable_dot_spacer) ? '.' : ',';
       if (!items.length) return;
       st.done = false;

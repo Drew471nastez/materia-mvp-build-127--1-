@@ -15,26 +15,22 @@
 @media (min-width: 1200px) { :is(.sec__collection-tab[data-ct-width="stretch_width"],#__ct) .ti-tabs__inner { padding-inline: 3rem; } }
 
 .pt-section:is(.sec__collection-tab,#__ct) { padding-top: var(--ct-pt); }
-/* Never under --product-row-space (critical.css): the cards' Add to cart bar keeps room below. */
-.pb-section:is(.sec__collection-tab,#__ct) { padding-bottom: max(var(--ct-pb), var(--product-row-space, 0px)); }
+.pb-section:is(.sec__collection-tab,#__ct) { padding-bottom: var(--ct-pb); }
 
 /* Reveal on scroll (live site only: data-ct-reveal is printed outside the builder).
-   Shown by default; collection-tab.js arms it (ct-armed) only when it starts
-   below the screen, and an armed one waits at --reveal-from-opacity (0.4),
-   never at 0, so it is never a blank band (r25). */
-.ti-tabs.ct-armed:is(.sec__collection-tab[data-ct-reveal],#__ct) { opacity: var(--reveal-from-opacity, 0.4); will-change: opacity, transform; }
-.ti-tabs.ct-armed.is-revealed:is(.sec__collection-tab[data-ct-reveal],#__ct) { opacity: 1; }
-.ti-tabs.ct-armed:is(.sec__collection-tab[data-ct-reveal="fade-in"],.sec__collection-tab[data-ct-reveal="fade"],#__ct) { transition: opacity .8s ease; }
-.ti-tabs.ct-armed:is(.sec__collection-tab[data-ct-reveal="slide-in"],#__ct) { transform: translateX(-20px); transition: opacity .8s ease, transform .8s ease; }
-.ti-tabs.ct-armed.is-revealed:is(.sec__collection-tab[data-ct-reveal="slide-in"],#__ct) { transform: none; }
-.ti-tabs.ct-armed:is(.sec__collection-tab[data-ct-reveal="smooth-fade-up"],#__ct) { transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; }
-.ti-tabs.ct-armed.is-revealed:is(.sec__collection-tab[data-ct-reveal="smooth-fade-up"],#__ct) { transform: none; }
-.ti-tabs.ct-armed:is(.sec__collection-tab[data-ct-reveal="blur_up"],#__ct) { transform: translateY(12px); filter: blur(4px); transition: opacity .8s ease, transform .8s ease, filter .8s ease; }
-.ti-tabs.ct-armed.is-revealed:is(.sec__collection-tab[data-ct-reveal="blur_up"],#__ct) { transform: none; filter: none; }
-.ti-tabs.ct-armed:is(.sec__collection-tab[data-ct-reveal="slide_side"],#__ct) { transform: translateX(-28px); transition: opacity .8s ease, transform .8s ease; }
-.ti-tabs.ct-armed.is-revealed:is(.sec__collection-tab[data-ct-reveal="slide_side"],#__ct) { transform: none; }
-.ti-tabs.ct-armed:is(.sec__collection-tab[data-ct-reveal="mask_reveal"],#__ct) { opacity: 1; clip-path: inset(0 0 35% 0); transform: translateY(10px); transition: clip-path .8s ease, transform .8s ease; }
-.ti-tabs.ct-armed.is-revealed:is(.sec__collection-tab[data-ct-reveal="mask_reveal"],#__ct) { clip-path: inset(0 0 0 0); transform: none; }
+   Nothing is hidden by this file alone: collection-tab.js marks a section that
+   starts below the first screen with data-ct-armed (its first observer report),
+   and only then is it held for its reveal; one in the first screen simply shows.
+   Opacity and transform only, so the compositor plays it; will-change only
+   while armed (the attribute is removed once the reveal has played). */
+.ti-tabs:is(.sec__collection-tab[data-ct-reveal][data-ct-armed],#__ct) { opacity: 0; will-change: opacity, transform; transition: opacity .8s ease, transform .8s cubic-bezier(.16, 1, .3, 1); }
+.ti-tabs.is-revealed:is(.sec__collection-tab[data-ct-reveal][data-ct-armed],#__ct) { opacity: 1; transform: none; }
+.ti-tabs:is(.sec__collection-tab[data-ct-reveal="slide-in"][data-ct-armed],#__ct) { transform: translateX(-20px); }
+.ti-tabs:is(.sec__collection-tab[data-ct-reveal="smooth-fade-up"][data-ct-armed],#__ct) { transform: translateY(20px); }
+.ti-tabs:is(.sec__collection-tab[data-ct-reveal="blur_up"][data-ct-armed],#__ct) { transform: translateY(12px) scale(.985); }
+.ti-tabs:is(.sec__collection-tab[data-ct-reveal="slide_side"][data-ct-armed],#__ct) { transform: translateX(-28px); }
+.ti-tabs:is(.sec__collection-tab[data-ct-reveal="mask_reveal"][data-ct-armed],#__ct) { transform: translateY(18px) scaleY(.96); transform-origin: 50% 0; }
+.ti-tabs.is-revealed:is(.sec__collection-tab[data-ct-reveal][data-ct-armed],#__ct) { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .ti-tabs:is(.sec__collection-tab[data-ct-reveal],#__ct) { transition: none !important; transform: none !important; opacity: 1 !important; }
 }
@@ -52,27 +48,27 @@
 }
 :is(.sec__collection-tab[data-ct-h="h1"],#__ct) .ti-tabs__heading {
   font-family: var(--type-h1-font, var(--heading-font, inherit));
-  font-size: var(--type-h1-size, 36px);
+  font-size: var(--type-h1-size, calc(var(--heading-font-scale, 1) * 36px));
   font-weight: var(--type-h1-weight, var(--heading-weight, 700));
-  line-height: var(--type-h1-line-height, 1.2);
-  letter-spacing: var(--type-h1-letter-spacing, normal);
-  text-transform: var(--type-h1-transform, none);
+  line-height: var(--type-h1-line-height, var(--heading-line-height, 1.2));
+  letter-spacing: var(--type-h1-letter-spacing, var(--heading-letter-spacing, normal));
+  text-transform: var(--type-h1-transform, var(--heading-text-transform, none));
 }
 :is(.sec__collection-tab[data-ct-h="h2"],#__ct) .ti-tabs__heading {
   font-family: var(--type-h2-font, var(--heading-font, inherit));
-  font-size: var(--type-h2-size, 30px);
+  font-size: var(--type-h2-size, calc(var(--heading-font-scale, 1) * 30px));
   font-weight: var(--type-h2-weight, var(--heading-weight, 700));
-  line-height: var(--type-h2-line-height, 1.2);
-  letter-spacing: var(--type-h2-letter-spacing, normal);
-  text-transform: var(--type-h2-transform, none);
+  line-height: var(--type-h2-line-height, var(--heading-line-height, 1.2));
+  letter-spacing: var(--type-h2-letter-spacing, var(--heading-letter-spacing, normal));
+  text-transform: var(--type-h2-transform, var(--heading-text-transform, none));
 }
 :is(.sec__collection-tab[data-ct-h="h3"],#__ct) .ti-tabs__heading {
   font-family: var(--type-h3-font, var(--heading-font, inherit));
-  font-size: var(--type-h3-size, 20px);
+  font-size: var(--type-h3-size, calc(var(--heading-font-scale, 1) * 20px));
   font-weight: var(--type-h3-weight, var(--heading-weight, 700));
-  line-height: var(--type-h3-line-height, 1.2);
-  letter-spacing: var(--type-h3-letter-spacing, normal);
-  text-transform: var(--type-h3-transform, none);
+  line-height: var(--type-h3-line-height, var(--heading-line-height, 1.2));
+  letter-spacing: var(--type-h3-letter-spacing, var(--heading-letter-spacing, normal));
+  text-transform: var(--type-h3-transform, var(--heading-text-transform, none));
 }
 :is(.sec__collection-tab,#__ct) .ti-tabs__subheading {
   max-width: var(--ct-s-max);
@@ -82,20 +78,20 @@
 :is(.sec__collection-tab[data-ct-s="body_large"],#__ct) .ti-tabs__subheading {
   font-family: var(--type-body_large-font, var(--body-font, inherit));
   font-size: var(--type-body_large-size, 18px);
-  font-weight: var(--type-body_large-weight, 400);
-  line-height: var(--type-body_large-line-height, 1.6);
+  font-weight: var(--type-body_large-weight, var(--body-weight, 400));
+  line-height: var(--type-body_large-line-height, var(--body-line-height, 1.6));
 }
 :is(.sec__collection-tab[data-ct-s="body"],#__ct) .ti-tabs__subheading {
   font-family: var(--type-body-font, var(--body-font, inherit));
-  font-size: var(--type-body-size, 16px);
-  font-weight: var(--type-body-weight, 400);
-  line-height: var(--type-body-line-height, 1.6);
+  font-size: var(--type-body-size, var(--body-font-size, 16px));
+  font-weight: var(--type-body-weight, var(--body-weight, 400));
+  line-height: var(--type-body-line-height, var(--body-line-height, 1.6));
 }
 :is(.sec__collection-tab[data-ct-s="body_small"],#__ct) .ti-tabs__subheading {
   font-family: var(--type-body_small-font, var(--body-font, inherit));
   font-size: var(--type-body_small-size, 14px);
-  font-weight: var(--type-body_small-weight, 400);
-  line-height: var(--type-body_small-line-height, 1.6);
+  font-weight: var(--type-body_small-weight, var(--body-weight, 400));
+  line-height: var(--type-body_small-line-height, var(--body-line-height, 1.6));
 }
 :is(.sec__collection-tab[data-ct-align="center"],#__ct) .ti-tabs__subheading { margin-inline: auto; }
 :is(.sec__collection-tab[data-ct-align="right"],#__ct) .ti-tabs__subheading { margin-left: auto; margin-right: 0; }
@@ -112,9 +108,9 @@
 @media (min-width: 768px) {
   :is(.sec__collection-tab,#__ct) .ti-tabs__header { margin-bottom: var(--ct-hgap-d); }
   :is(.sec__collection-tab[data-ct-hc],#__ct) .ti-tabs__heading { font-size: var(--ct-h-size-d); }
-  :is(.sec__collection-tab:not([data-ct-hc])[data-ct-h="h1"],#__ct) .ti-tabs__heading { font-size: var(--type-h1-size, 56px); }
-  :is(.sec__collection-tab:not([data-ct-hc])[data-ct-h="h2"],#__ct) .ti-tabs__heading { font-size: var(--type-h2-size, 36px); }
-  :is(.sec__collection-tab:not([data-ct-hc])[data-ct-h="h3"],#__ct) .ti-tabs__heading { font-size: var(--type-h3-size, 24px); }
+  :is(.sec__collection-tab:not([data-ct-hc])[data-ct-h="h1"],#__ct) .ti-tabs__heading { font-size: var(--type-h1-size, calc(var(--heading-font-scale, 1) * 56px)); }
+  :is(.sec__collection-tab:not([data-ct-hc])[data-ct-h="h2"],#__ct) .ti-tabs__heading { font-size: var(--type-h2-size, calc(var(--heading-font-scale, 1) * 36px)); }
+  :is(.sec__collection-tab:not([data-ct-hc])[data-ct-h="h3"],#__ct) .ti-tabs__heading { font-size: var(--type-h3-size, calc(var(--heading-font-scale, 1) * 24px)); }
   :is(.sec__collection-tab[data-ct-sc],#__ct) .ti-tabs__subheading { font-size: var(--ct-s-size-d); }
 }
 :is(.sec__collection-tab,#__ct) .ti-tabs__subheading > :first-child { margin-top: 0; }
@@ -192,10 +188,10 @@
 }
 :is(.sec__collection-tab:not([data-ct-custom]),#__ct) .ti-tabs__btn {
   font-family: var(--type-button-font, var(--btn-font, inherit));
-  font-size: var(--type-button-size, 15px);
-  font-weight: var(--type-button-weight, 500);
-  letter-spacing: var(--type-button-letter-spacing, normal);
-  text-transform: var(--type-button-transform, none);
+  font-size: var(--type-button-size, var(--btn-font-size, 15px));
+  font-weight: var(--type-button-weight, var(--btn-font-weight, 500));
+  letter-spacing: var(--type-button-letter-spacing, var(--btn-letter-spacing, normal));
+  text-transform: var(--type-button-transform, var(--btn-text-transform, none));
 }
 :is(.sec__collection-tab,#__ct) .ti-tabs__btn-text { white-space: nowrap; }
 :is(.sec__collection-tab,#__ct) .ti-tabs__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -295,3 +291,43 @@
   font-size: var(--ct-empty-fs);
 }
 :is(.sec__collection-tab,#__ct) .ti-tabs__loadmore-wrap { margin-top: var(--ct-loadmore-gap); text-align: center; }
+
+/* ---------- Carousel layout (Layout on desktop: Carousel / Carousel on mobile) ----------
+   The product row stops wrapping and scrolls sideways with snap points; each card keeps the width its
+   per-row setting gives it. The controls row (arrows, dots or progress bar) shows only when the row
+   actually scrolls; collection-tab.js decides that. */
+@media (min-width: 768px) {
+  [data-collection-tab]:is([data-ct-display='carousel'],#__ct) .ct-track { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  [data-collection-tab]:is([data-ct-display='carousel'],#__ct) .ct-track::-webkit-scrollbar { display: none; }
+  [data-collection-tab]:is([data-ct-display='carousel'],#__ct) .ct-track > * { scroll-snap-align: start; }
+}
+@media (max-width: 767.98px) {
+  [data-collection-tab]:is([data-ct-mcarousel='true'],#__ct) .ct-track { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  [data-collection-tab]:is([data-ct-mcarousel='true'],#__ct) .ct-track::-webkit-scrollbar { display: none; }
+  [data-collection-tab]:is([data-ct-mcarousel='true'],#__ct) .ct-track > * { scroll-snap-align: start; }
+  [data-collection-tab]:is([data-ct-mcarousel='true'],#__ct) .ti-tabs__loadmore-wrap { display: none; }
+}
+[data-collection-tab]:is([data-ct-display],#__ct) .ct-track.is-dragging.is-dragging { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; user-select: none; }
+[data-collection-tab]:is([data-ct-display],#__ct) .ct-track.is-dragging a { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { [data-collection-tab] .ct-track { scroll-behavior: auto !important; } }
+
+.ct-ui { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; }
+.ct-ui[hidden] { display: none; }
+.ct-ui__arrow { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--color-heading, #111) 18%, transparent); background: var(--color-background, #fff); color: var(--color-heading, #111); cursor: pointer; transition: border-color .2s ease, background-color .2s ease, opacity .2s ease; }
+.ct-ui__arrow:hover { border-color: var(--color-heading, #111); }
+.ct-ui__arrow:disabled { opacity: .35; cursor: default; }
+.ct-ui__progress { position: relative; flex: 0 1 220px; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--color-heading, #111) 14%, transparent); overflow: hidden; }
+.ct-ui__progress > span { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: var(--color-heading, #111); transform-origin: left center; transform: scaleX(var(--ct-progress, 0)); transition: transform .25s ease; }
+.ct-ui .ct-ui__dots { margin: 0; }
+
+/* ---------- Tab header: dropdown ---------- */
+:is(.sec__collection-tab[data-ct-header='dropdown'],#__ct) .ti-tabs__nav { display: none; }
+.ct-select-wrap { display: flex; justify-content: var(--ct-select-justify, center); margin-bottom: var(--ct-tab-mb, 30px); }
+[data-collection-tab][data-ct-tabs-align='left'] .ct-select-wrap { --ct-select-justify: flex-start; }
+[data-collection-tab][data-ct-tabs-align='right'] .ct-select-wrap { --ct-select-justify: flex-end; }
+.ct-select { min-width: 220px; max-width: 100%; }
+
+/* ---------- View all link under each tab ---------- */
+.ct-view-all-wrap { display: flex; justify-content: center; margin-top: 22px; }
+.ct-view-all { color: var(--color-heading, inherit); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.ct-view-all:hover { text-decoration-thickness: 2px; }

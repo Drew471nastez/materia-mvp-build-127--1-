@@ -1,0 +1,50 @@
+/* Materia Themes. Age verification (sections/age-verifier.liquid).
+   The wrapper is see-through; behind the card the page is blurred, covered by a colour or a
+   picture. The card carries the colour scheme; fonts, heading scale, buttons, fields and corners
+   come from Theme settings unless "Enable custom styling" / "Enable custom fonts" are on. */
+html.av-locked, html.av-locked body { overflow: hidden !important; }
+.av { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 20px; background: transparent !important; }
+.av[hidden], .av [hidden] { display: none !important; }
+.av__shade { position: absolute; inset: 0; overflow: hidden; }
+.av__shade::after { content: ''; position: absolute; inset: 0; background: var(--av-shade-color, #000); opacity: var(--av-shade, .55); }
+.av--bg-blur .av__shade { -webkit-backdrop-filter: blur(var(--av-blur, 14px)); backdrop-filter: blur(var(--av-blur, 14px)); }
+.av--bg-solid .av__shade::after { opacity: 1; background: var(--av-shade-color, #000); }
+.av--bg-solid .av__shade { background: var(--av-shade-color, #000); }
+.av__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.av__card {
+  position: relative; width: min(var(--av-w, 480px), 100%); max-height: calc(100dvh - 40px); overflow: auto; outline: none; overscroll-behavior: contain;
+  background: var(--av-bg, var(--color-background, #fff)); color: var(--av-text, var(--color-text, #555));
+  border-radius: var(--av-radius, var(--rounded-radius, 0px)); box-shadow: 0 30px 80px -30px rgb(0 0 0 / .5);
+  text-align: center; font-family: var(--av-body-font, var(--body-font, inherit)); font-weight: var(--av-body-weight, var(--body-weight, 400));
+  font-size: var(--body-font-size, 16px);
+}
+.av__body { padding: 44px 40px 36px; display: grid; gap: 22px; }
+.av__logo { display: flex; justify-content: center; }
+.av__logo img { display: block; width: var(--av-logo-w, 120px); height: auto; }
+.av__shopname { font-family: var(--heading-font, inherit); font-size: 1.4em; font-weight: 600; color: var(--av-heading, var(--color-heading, #111)); }
+.av__step { display: grid; gap: 14px; }
+.av .av__title { margin: 0; line-height: var(--heading-line-height, 1.15); color: var(--av-heading, var(--color-heading, #111)); outline: none; }
+.av[data-custom] .av__title { font-size: var(--av-h-d); }
+.av[data-own-font] .av__title { font-family: var(--av-heading-font, var(--heading-font)); font-weight: var(--av-heading-weight, var(--heading-weight)); }
+.av__text { line-height: 1.55; }
+.av__text p, .av__foot p { margin: 0; }
+.av__actions { display: grid; gap: 10px; margin-top: 6px; }
+.av__btn { width: 100%; justify-content: center; }
+.av__date { display: grid; gap: 12px; margin-top: 6px; }
+.av__fields { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; }
+.av__fields .av__field--year { order: initial; }
+.av__field { display: grid; gap: 6px; text-align: left; }
+.av__field span { font-size: .78em; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+.av__field input { width: 100%; text-align: center; font-variant-numeric: tabular-nums; }
+.av__error { margin: 0; color: var(--notify-error, #c62828); font-size: .9em; }
+.av__foot { font-size: .8em; opacity: .7; }
+.av__back { justify-self: center; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-size: .9em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; opacity: .8; }
+.av__back:hover { opacity: 1; }
+.av [data-av-denied]:not([hidden]) { animation: avIn .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes avIn { from { opacity: 0; transform: translateY(6px); } }
+@media (max-width: 640px) {
+  .av { padding: 16px; }
+  .av__body { padding: 36px 22px 28px; gap: 18px; }
+  .av[data-custom] .av__title { font-size: var(--av-h-m); }
+}
+@media (prefers-reduced-motion: reduce) { .av [data-av-denied]:not([hidden]) { animation: none; } }

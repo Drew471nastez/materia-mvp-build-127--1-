@@ -172,11 +172,23 @@
         set(el, '--acb-chip-hover', mine ? color(b.bg_color, 'color-mix(in srgb, currentColor 8%, transparent)') : 'color-mix(in srgb, currentColor 8%, transparent)');
         set(el, '--acb-chip-text', mine ? color(b.text_color, 'var(--color-heading)') : 'var(--color-heading)');
         set(el, '--acb-chip-line', mine ? color(b.border_color, 'currentColor') : 'currentColor');
+        attr(el, 'data-chip', b.chip_style || 'dashed'); flag(el, 'data-chip-custom', mine);
       } else if (type === 'link') {
         text(el, b.label); hide(el, !b.label);
         const url = href(b.link);
         if (url) attr(el, 'href', url); else if (el.hasAttribute('href')) el.removeAttribute('href');
-        put(el, '--b-c', mine ? color(b.color, 'var(--acb-text)') : '');
+        const style = b.button_style || 'primary', local = {outline: 'outline', soft: 'soft', underline: 'underline', text: 'ghost'}[style] || '';
+        attr(el, 'data-bar-style', style);
+        attr(el, 'data-theme-button', style === 'secondary' ? 'secondary' : 'primary');
+        if (local) { attr(el, 'data-button-local-appearance', local); attr(el, 'data-button-appearance', local); } else el.removeAttribute('data-button-local-appearance');
+        flag(el, 'data-bar-custom', mine);
+        const line = ['outline', 'underline', 'text'].includes(style), ink = mine ? color(b.bg_color, '') || color(b.color, '') : '';
+        put(el, '--mb-bg', mine && !line ? color(b.bg_color, '') : ''); put(el, '--mb-border', mine ? (line ? ink : color(b.bg_color, '')) : '');
+        put(el, '--mb-text', mine ? (line ? ink : color(b.color, '')) : '');
+        put(el, '--mb-hover-bg', mine && !line ? color(b.bg_hover, '') : ''); put(el, '--mb-hover-border', mine && !line ? color(b.bg_hover, '') : '');
+        put(el, '--mb-hover-text', mine ? (line ? color(b.bg_hover, '') : color(b.color_hover, '')) : '');
+        put(el, '--mb-radius', mine ? px(b.radius, 6) : ''); put(el, '--mb-font-size', mine ? px(b.font_size, 13) : '');
+        put(el, '--mb-padding-x', mine ? px(b.padding_x, 16) : ''); put(el, '--mb-padding-y', mine ? px(b.padding_y, 7) : '');
       }
     }
   }

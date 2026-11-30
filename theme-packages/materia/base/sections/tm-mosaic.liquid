@@ -1,0 +1,568 @@
+{%- comment -%}
+  Materia Themes. Review mosaic: a masonry wall of mixed reviews (text cards, photo cards and video
+  cards), cut off with a soft fade and a "Show more" button. Videos play when tapped
+  (assets/tm-media.js).
+{%- endcomment -%}
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+{{ 'section-tm-reviews.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'tm-media.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign s = section.settings
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign t_play = 'accessibility.play_video' | t
+  if t_play contains 'translation missing'
+    assign t_play = 'Play video'
+  endif
+-%}
+<div class="section ms tmm-sec{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};{% if s.star_color != blank and s.star_color.alpha != 0.0 %} --tm-star: {{ s.star_color }};{% endif %}">
+  <div class="{{ s.section_width }}">
+    {%- render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: s.header_alignment, size_d: s.heading_size, size_m: s.heading_size_mobile -%}
+    <div class="tmm" data-tm-more{% if s.collapse %} data-collapsed{% endif %} data-card="{{ s.card_style }}" style="--tmm-cols-d: {{ s.columns_desktop }}; --tmm-cols-m: {{ s.columns_mobile }}; --tmm-gap: {{ s.gap }}px; --tmm-h-d: {{ s.collapsed_height }}px; --tmm-h-m: {{ s.collapsed_height_mobile }}px;">
+      <div class="tmm__clip" data-tm-more-body>
+      <div class="tmm__wall">
+        {%- for block in section.blocks -%}
+          {%- assign bs = block.settings -%}
+          {%- case block.type -%}
+            {%- when 'video' -%}
+              <figure class="tmm__card tmm__card--video" {{ block.shopify_attributes }}>
+                {%- render 'tm-video', video: bs.video, poster: bs.poster, ratio: '4/5', index: forloop.index, label: t_play -%}
+                <figcaption class="tmm__over">
+                  {%- if bs.caption != blank -%}<span class="tmm__cap">{{ bs.caption | escape }}</span>{%- endif -%}
+                  <span class="tmm__over-by">
+                    {%- if bs.author != blank -%}<span class="tmm__over-name">{{ bs.author | escape }}</span>{%- endif -%}
+                    {%- if bs.role != blank -%}<span class="tmm__over-role">{{ bs.role | escape }}</span>{%- endif -%}
+                  </span>
+                </figcaption>
+              </figure>
+            {%- when 'photo' -%}
+              <figure class="tmm__card tmm__card--photo" {{ block.shopify_attributes }}>
+                <div class="tmm__img">
+                  {%- if bs.image != blank -%}
+                    {{ bs.image | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, 50vw', widths: '360, 540, 720, 900', alt: bs.image.alt | escape }}
+                  {%- else -%}
+                    {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index, ratio: '4/3' -%}
+                  {%- endif -%}
+                </div>
+                <div class="tmm__body">
+                  {%- if bs.rating > 0 -%}{%- render 'tm-stars', rating: bs.rating, style: 'stars' -%}{%- endif -%}
+                  {%- if bs.text != blank -%}<blockquote class="tmm__text">{{ bs.text }}</blockquote>{%- endif -%}
+                  {%- render 'tm-by', author: bs.author, role: bs.role, avatar: bs.avatar, show_avatar: false -%}
+                </div>
+              </figure>
+            {%- else -%}
+              <figure class="tmm__card" {{ block.shopify_attributes }}>
+                <div class="tmm__body">
+                  {%- render 'tm-by', author: bs.author, role: bs.role, avatar: bs.avatar, show_avatar: s.show_avatars, index: forloop.index -%}
+                  {%- if bs.rating > 0 -%}{%- render 'tm-stars', rating: bs.rating, style: 'stars' -%}{%- endif -%}
+                  {%- if bs.text != blank -%}<blockquote class="tmm__text">{{ bs.text }}</blockquote>{%- endif -%}
+                  {%- if bs.date != blank -%}<span class="tmm__date">{{ bs.date | escape }}</span>{%- endif -%}
+                </div>
+              </figure>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+      </div>
+      {%- if s.collapse -%}
+        <div class="tmm__more">
+          <button type="button" class="ms-btn" data-theme-button="{{ s.more_style }}" data-sl-button data-tm-more-btn aria-expanded="false" data-less="{{ s.less_label | escape }}">{{ s.more_label | escape }}</button>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+{%- if s.section_animation != blank and s.section_animation != 'theme' -%}<span hidden data-section-anim="{{ s.section_animation | escape }}"></span>{%- endif -%}
+
+{% schema %}
+{
+  "name": "Testimonial – Mosaic",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 24,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Real people, real results"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on phones",
+      "default": "1",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card style",
+      "default": "soft",
+      "options": [
+        {
+          "value": "soft",
+          "label": "Soft"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        },
+        {
+          "value": "shadow",
+          "label": "Shadow"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_avatars",
+      "label": "Profile photos",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star color",
+      "alpha": true
+    },
+    {
+      "type": "header",
+      "content": "Show more"
+    },
+    {
+      "type": "checkbox",
+      "id": "collapse",
+      "label": "Cut off with Show more",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "collapsed_height",
+      "label": "Height before Show more on desktop",
+      "min": 400,
+      "max": 1400,
+      "step": 20,
+      "default": 560,
+      "unit": "px",
+      "visible_if": "{{ section.settings.collapse }}"
+    },
+    {
+      "type": "range",
+      "id": "collapsed_height_mobile",
+      "label": "Height before Show more on phones",
+      "min": 400,
+      "max": 1600,
+      "step": 20,
+      "default": 820,
+      "unit": "px",
+      "visible_if": "{{ section.settings.collapse }}"
+    },
+    {
+      "type": "text",
+      "id": "more_label",
+      "label": "Button",
+      "default": "Show more reviews",
+      "visible_if": "{{ section.settings.collapse }}"
+    },
+    {
+      "type": "text",
+      "id": "less_label",
+      "label": "Button when open",
+      "default": "Show less",
+      "visible_if": "{{ section.settings.collapse }}"
+    },
+    {
+      "type": "select",
+      "id": "more_style",
+      "label": "Button style",
+      "default": "secondary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ],
+      "visible_if": "{{ section.settings.collapse }}"
+    },
+    {
+      "type": "header",
+      "content": "Colors and width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "default": 36,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Written review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Name",
+          "default": "Customer"
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "Handle or role"
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Photo"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Rating",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "default": 0,
+          "info": "0 hides the stars."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Review",
+          "default": "<p>Share what this customer loved.</p>"
+        },
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Date"
+        }
+      ]
+    },
+    {
+      "type": "photo",
+      "name": "Photo review",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Name",
+          "default": "Customer"
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "Handle or role"
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Photo"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Rating",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Review",
+          "default": "<p>Share what this customer loved.</p>"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Video review",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "image_picker",
+          "id": "poster",
+          "label": "Cover image"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Name",
+          "default": "Customer"
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "Handle or role"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonial – Mosaic",
+      "category": "08 · Testimonials",
+      "blocks": [
+        {
+          "type": "photo",
+          "settings": {
+            "author": "Mia S.",
+            "role": "Weekend player",
+            "text": "<p>I play for fun and this made the game feel easy again. Spin, control, all of it.</p>"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "author": "Ben A.",
+            "role": "@ben.plays",
+            "rating": 5,
+            "text": "<p>Took it on a week-long trip and it held everything with room to spare. Still looks brand new.</p>",
+            "date": "12 Mar 2026"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "author": "Chloe H.",
+            "role": "Junior player",
+            "text": "<p>I wanted something that would grow with me. This one is perfect for me.</p>"
+          }
+        },
+        {
+          "type": "video",
+          "settings": {
+            "author": "Paul J.",
+            "role": "Content creator",
+            "caption": "Unboxing and first hit"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "author": "Alex T.",
+            "role": "Coach",
+            "rating": 5,
+            "text": "<p>I recommend it to all my students. It's built well and works for every level.</p>"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "author": "Sara W.",
+            "role": "@sarawins",
+            "text": "<p>Needed something for a tournament and this ticked every box. Fair price too.</p>",
+            "date": "2 Apr 2026"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "author": "Rob K.",
+            "role": "Club member",
+            "rating": 4,
+            "text": "<p>Stylish and comfortable straight out of the box. The details are really well thought out.</p>"
+          }
+        },
+        {
+          "type": "photo",
+          "settings": {
+            "author": "Nina F.",
+            "role": "Beginner",
+            "rating": 5,
+            "text": "<p>Light, easy to carry, and the colour is even nicer in person.</p>"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "author": "Tom E.",
+            "role": "@tom.on.court",
+            "text": "<p>Surprised by how durable it is. Months of use and not a scratch.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

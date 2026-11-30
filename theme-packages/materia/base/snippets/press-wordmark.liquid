@@ -1,0 +1,193 @@
+{%- doc -%}
+  Materia Themes. A publication wordmark for an empty logo slot in the Logos and
+  press sections: a typographic stand-in drawn in CSS (assets/press-wordmark.css),
+  not a copy of any logo file. An uploaded logo image always wins over it.
+
+  "auto" picks a publication: from the given name when it matches a known outlet,
+  otherwise by position, so a row of empty slots shows different outlets.
+  A name that matches no outlet gives no wordmark (the section shows the name).
+  "none" gives no wordmark.
+
+  @param {string} [pub] - Publication key from the block's select (auto, none or an outlet)
+  @param {number} [index] - 1-based position, used by auto
+  @param {string} [name] - Text the merchant typed for the outlet, used by auto
+  @param {boolean} [ph] - Marks the wordmark as the slot's stand-in for the editor's live image swap
+  @param {string} [class] - Extra class
+
+  @example
+  {% render 'press-wordmark', pub: block.settings.publication_mark, index: forloop.index %}
+{%- enddoc -%}
+{%- liquid
+  assign k = pub | default: 'auto'
+  if k == 'auto'
+    assign k = ''
+    if name != blank
+      assign n = name | strip_html | downcase | replace: '’', "'" | remove: "'" | remove: ' ' | remove: '.' | remove: '-' | remove: '+' | remove: '&' | strip
+      if n.size > 3 and n contains 'the'
+        assign first3 = n | slice: 0, 3
+        if first3 == 'the'
+          assign n = n | slice: 3, 80
+        endif
+      endif
+      case n
+        when 'newyorktimes', 'nytimes', 'nyt'
+          assign k = 'nyt'
+        when 'forbes'
+          assign k = 'forbes'
+        when 'vogue'
+          assign k = 'vogue'
+        when 'gq'
+          assign k = 'gq'
+        when 'elle'
+          assign k = 'elle'
+        when 'cosmopolitan', 'cosmo'
+          assign k = 'cosmo'
+        when 'womenshealth'
+          assign k = 'womens_health'
+        when 'menshealth'
+          assign k = 'mens_health'
+        when 'allure'
+          assign k = 'allure'
+        when 'byrdie'
+          assign k = 'byrdie'
+        when 'refinery29'
+          assign k = 'refinery29'
+        when 'buzzfeed'
+          assign k = 'buzzfeed'
+        when 'harpersbazaar', 'bazaar'
+          assign k = 'bazaar'
+        when 'glamour'
+          assign k = 'glamour'
+        when 'instyle'
+          assign k = 'instyle'
+        when 'businessinsider', 'insider'
+          assign k = 'insider'
+        when 'techcrunch'
+          assign k = 'techcrunch'
+        when 'wired'
+          assign k = 'wired'
+        when 'guardian'
+          assign k = 'guardian'
+        when 'goodhousekeeping'
+          assign k = 'good_housekeeping'
+        when 'oprahdaily', 'oprah'
+          assign k = 'oprah'
+        when 'shape'
+          assign k = 'shape'
+        when 'healthline'
+          assign k = 'healthline'
+        when 'wellgood', 'wellandgood'
+          assign k = 'wellgood'
+        when 'mindbodygreen'
+          assign k = 'mindbodygreen'
+        when 'today', 'todayshow'
+          assign k = 'today'
+        when 'mensjournal'
+          assign k = 'mens_journal'
+        when 'bustle'
+          assign k = 'bustle'
+        else
+          assign k = 'none'
+      endcase
+    endif
+    if k == ''
+      assign rot = 'nyt,vogue,healthline,forbes,womens_health,allure,gq,elle,bazaar,wired,byrdie,mindbodygreen' | split: ','
+      assign i = index | default: 1 | minus: 1 | modulo: rot.size
+      assign k = rot[i]
+    endif
+  endif
+  case k
+    when 'nyt'
+      assign t = 'The New York Times'
+    when 'forbes'
+      assign t = 'Forbes'
+    when 'vogue'
+      assign t = 'Vogue'
+    when 'gq'
+      assign t = 'GQ'
+    when 'elle'
+      assign t = 'Elle'
+    when 'cosmo'
+      assign t = 'Cosmopolitan'
+    when 'womens_health'
+      assign t = "Women's Health"
+    when 'mens_health'
+      assign t = "Men's Health"
+    when 'allure'
+      assign t = 'Allure'
+    when 'byrdie'
+      assign t = 'Byrdie'
+    when 'refinery29'
+      assign t = 'Refinery29'
+    when 'buzzfeed'
+      assign t = 'BuzzFeed'
+    when 'bazaar'
+      assign t = "Harper's Bazaar"
+    when 'glamour'
+      assign t = 'Glamour'
+    when 'instyle'
+      assign t = 'InStyle'
+    when 'insider'
+      assign t = 'Business Insider'
+    when 'techcrunch'
+      assign t = 'TechCrunch'
+    when 'wired'
+      assign t = 'Wired'
+    when 'guardian'
+      assign t = 'The Guardian'
+    when 'good_housekeeping'
+      assign t = 'Good Housekeeping'
+    when 'oprah'
+      assign t = 'Oprah Daily'
+    when 'shape'
+      assign t = 'Shape'
+    when 'healthline'
+      assign t = 'Healthline'
+    when 'wellgood'
+      assign t = 'Well+Good'
+    when 'mindbodygreen'
+      assign t = 'mindbodygreen'
+    when 'today'
+      assign t = 'Today'
+    when 'mens_journal'
+      assign t = "Men's Journal"
+    when 'bustle'
+      assign t = 'Bustle'
+    else
+      assign t = ''
+  endcase
+-%}
+{%- if t != blank -%}
+<span class="pwm pwm--{{ k }}{% if class != blank %} {{ class }}{% endif %}" role="img" aria-label="{{ t | escape }}"{% if ph %} data-lg-ph{% endif %}>
+  {%- case k -%}
+    {%- when 'nyt' -%}<span aria-hidden="true">The New York Times</span>
+    {%- when 'forbes' -%}<span aria-hidden="true">Forbes</span>
+    {%- when 'vogue' -%}<span aria-hidden="true">VOGUE</span>
+    {%- when 'gq' -%}<span aria-hidden="true">GQ</span>
+    {%- when 'elle' -%}<span aria-hidden="true">ELLE</span>
+    {%- when 'cosmo' -%}<span aria-hidden="true">COSMOPOLITAN</span>
+    {%- when 'womens_health' -%}<span aria-hidden="true"><small>Women’s</small>Health</span>
+    {%- when 'mens_health' -%}<span aria-hidden="true"><small>Men’s</small>Health</span>
+    {%- when 'allure' -%}<span aria-hidden="true">allure</span>
+    {%- when 'byrdie' -%}<span aria-hidden="true">BYRDIE</span>
+    {%- when 'refinery29' -%}<span aria-hidden="true">REFINERY29</span>
+    {%- when 'buzzfeed' -%}<span aria-hidden="true">BuzzFeed</span>
+    {%- when 'bazaar' -%}<span aria-hidden="true"><small>Harper’s</small>BAZAAR</span>
+    {%- when 'glamour' -%}<span aria-hidden="true">GLAMOUR</span>
+    {%- when 'instyle' -%}<span aria-hidden="true">InStyle</span>
+    {%- when 'insider' -%}<span aria-hidden="true">BUSINESS<br>INSIDER</span>
+    {%- when 'techcrunch' -%}<span aria-hidden="true"><b>T</b><b>C</b>TechCrunch</span>
+    {%- when 'wired' -%}<span aria-hidden="true"><b>W</b><i>I</i><b>R</b><i>E</i><b>D</b></span>
+    {%- when 'guardian' -%}<span aria-hidden="true">The<br>Guardian</span>
+    {%- when 'good_housekeeping' -%}<span aria-hidden="true">Good Housekeeping</span>
+    {%- when 'oprah' -%}<span aria-hidden="true">Oprah<small>DAILY</small></span>
+    {%- when 'shape' -%}<span aria-hidden="true">SHAPE</span>
+    {%- when 'healthline' -%}<span aria-hidden="true">healthline</span>
+    {%- when 'wellgood' -%}<span aria-hidden="true">WELL<em>+</em>GOOD</span>
+    {%- when 'mindbodygreen' -%}<span aria-hidden="true">mindbodygreen</span>
+    {%- when 'today' -%}<span aria-hidden="true">TODAY</span>
+    {%- when 'mens_journal' -%}<span aria-hidden="true">MEN’S JOURNAL</span>
+    {%- when 'bustle' -%}<span aria-hidden="true">BUSTLE</span>
+  {%- endcase -%}
+</span>
+{%- endif -%}

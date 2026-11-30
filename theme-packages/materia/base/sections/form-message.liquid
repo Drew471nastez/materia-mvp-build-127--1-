@@ -38,8 +38,24 @@
 </div>{% schema %}
 {
   "class": "s-tt",
-"name": "Form message",
+  "name": "t:mt_sections.form-message.name",
   "settings": [
+    {
+      "type": "header",
+      "content": "Messages"
+    },
+    {
+      "type": "text",
+      "id": "success_text",
+      "label": "Newsletter success",
+      "default": "Thanks for subscribing."
+    },
+    {
+      "type": "text",
+      "id": "error_text",
+      "label": "Newsletter error",
+      "default": "That email is not valid, or it is already subscribed."
+    },
     {
       "type": "header",
       "content": "General"
@@ -73,22 +89,6 @@
         }
       ],
       "default": "container"
-    },
-    {
-      "type": "header",
-      "content": "Messages"
-    },
-    {
-      "type": "text",
-      "id": "success_text",
-      "label": "Newsletter success",
-      "default": "Thanks for subscribing."
-    },
-    {
-      "type": "text",
-      "id": "error_text",
-      "label": "Newsletter error",
-      "default": "That email is not valid, or it is already subscribed."
     }
   ]
 }

@@ -41,8 +41,8 @@
   const warmCheckout = () => {
     if (checkoutWarm) return;
     checkoutWarm = true;
-    // The platform's checkout runs on the store's own domain: nothing to open ahead.
-    if (window.Shopify && window.Shopify.shop && !window.Shopify.storelib) return;
+    // Shopify checkout runs on the store's own domain: nothing to open ahead.
+    if (window.Shopify && window.Shopify.shop) return;
     for (const href of ['https://js.stripe.com', 'https://api.stripe.com']) {
       const link = document.createElement('link');
       link.rel = 'preconnect'; link.href = href; link.crossOrigin = 'anonymous';

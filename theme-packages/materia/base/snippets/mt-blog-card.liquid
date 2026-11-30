@@ -1,0 +1,113 @@
+{%- doc -%}
+  Materia Themes. One blog post card for the blog page (sections/main-blog) and
+  Related posts (sections/related-articles): picture, tag pill, title, excerpt
+  and "Post by <author> <date>". Styled by assets/section-mt-blog.css.
+  With no `article` and `preview: true` it draws a sample card (theme editor
+  only, while the blog has no posts): a placeholder picture and sample text.
+
+  @param {object} [article] - The article
+  @param {boolean} [preview] - Draw a sample card instead (no article)
+  @param {number} [index] - Position in the list (placeholder drawing, reveal order)
+  @param {string} [heading_tag] - Title tag, 'h2' or 'h3'
+  @param {string} [blog_url] - The blog's url (tag links); default blog.url
+  @param {boolean} [show_image] - Show the picture
+  @param {boolean} [show_tag] - Show the tag pill
+  @param {boolean} [show_excerpt] - Show the excerpt
+  @param {boolean} [show_author] - Show the author
+  @param {boolean} [show_date] - Show the date
+  @param {boolean} [show_comments] - Show the number of comments
+  @param {boolean} [comments_enabled] - The blog takes comments
+  @param {string} [columns] - Columns on desktop (image sizes)
+  @param {string} [columns_mobile] - Columns on phones (image sizes)
+  @param {boolean} [reveal] - Scroll reveal (Theme settings > Animations)
+
+  @example
+  {% render 'mt-blog-card', article: post, index: forloop.index, show_image: true, show_tag: true %}
+{%- enddoc -%}
+{%- liquid
+  assign idx = index | default: 1
+  assign h_tag = heading_tag | default: 'h3'
+  assign cols = columns | default: 3 | plus: 0
+  assign cols_m = columns_mobile | default: 1 | plus: 0
+  assign anim = settings.scroll_animation | default: 'none'
+
+  if article != blank
+    assign c_url = article.url
+    assign c_title = article.title | escape
+    assign c_author = article.author
+    assign c_date = article.published_at
+    assign c_tag = article.tags.first
+    assign c_tag_url = ''
+    assign c_blog_url = blog_url | default: blog.url
+    if c_tag != blank and c_blog_url != blank
+      assign c_tag_handle = c_tag | handle
+      assign c_tag_url = c_blog_url | append: '/tagged/' | append: c_tag_handle
+    endif
+    assign c_excerpt = article.excerpt_or_content | strip_html | strip_newlines | truncatewords: 45, '…'
+    assign c_comments = article.comments_count
+  else
+    assign c_url = '#'
+    assign c_title = 'Your blog post title goes here'
+    assign c_author = 'Author name'
+    assign c_date = 'now'
+    assign c_tag = 'Life style'
+    assign c_tag_url = ''
+    assign c_excerpt = 'Share stories, tips and news with your customers. Write a post in Online Store > Blog posts and it shows here with its picture, tag, excerpt, author and date.'
+    assign c_comments = 0
+  endif
+
+  capture img_sizes
+    echo '(min-width: 1200px) calc((min(100vw, ' | append: settings.page_width | append: 'px) - 400px) / ' | append: cols | append: '), (min-width: 750px) calc((100vw - 80px) / 2), calc((100vw - 32px) / ' | append: cols_m | append: ')'
+  endcapture
+-%}
+<article
+  class="mtb-card{% if reveal and anim != 'none' %} scroll-trigger {{ anim }}{% endif %}"
+  {% if reveal and anim != 'none' %}data-cascade style="--animation-order: {{ idx }};"{% endif %}
+>
+  {%- if show_image != false -%}
+    <a class="mtb-card__media" href="{{ c_url }}" tabindex="-1" aria-hidden="true">
+      {%- if article.image != blank -%}
+        {%- assign c_alt = article.image.alt | default: article.title | escape -%}
+        {{- article.image | image_url: width: 1100 | image_tag:
+          widths: '360, 480, 550, 720, 900, 1100',
+          sizes: img_sizes,
+          alt: c_alt,
+          loading: 'lazy',
+          class: 'mtb-card__img'
+        -}}
+      {%- else -%}
+        {%- render 'placeholder-image', type: 'lifestyle', index: idx, class: 'mtb-card__img' -%}
+      {%- endif -%}
+    </a>
+  {%- endif -%}
+  <div class="mtb-card__body">
+    {%- if show_tag != false and c_tag != blank -%}
+      <div class="mtb-card__tag">
+        {%- if c_tag_url != blank -%}
+          <a class="mtb-pill" href="{{ c_tag_url }}">{{ c_tag | escape }}</a>
+        {%- else -%}
+          <span class="mtb-pill">{{ c_tag | escape }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    <{{ h_tag }} class="mtb-card__title">
+      <a href="{{ c_url }}">{{ c_title }}</a>
+    </{{ h_tag }}>
+    {%- if show_excerpt != false and c_excerpt != blank -%}
+      <p class="mtb-card__excerpt">{{ c_excerpt }}</p>
+    {%- endif -%}
+    {%- if show_author != false or show_date != false or show_comments -%}
+      <div class="mtb-meta mtb-card__meta">
+        {%- if show_author != false and c_author != blank -%}
+          <span class="mtb-meta__item">{{ 'blog_post.post_by' | t }} <span class="mtb-meta__author">{{ c_author | escape }}</span></span>
+        {%- endif -%}
+        {%- if show_date != false -%}
+          <time class="mtb-meta__item" datetime="{{ c_date | date: '%Y-%m-%d' }}">{{ c_date | date: format: 'abbreviated_date' }}</time>
+        {%- endif -%}
+        {%- if show_comments and comments_enabled -%}
+          <span class="mtb-meta__item">{{ 'blogs.article.comments' | t: count: c_comments }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>

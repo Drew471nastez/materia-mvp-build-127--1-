@@ -1,0 +1,256 @@
+/* Materia Themes. WhatsApp chat button (sections/whatsapp-chat). */
+.wac {
+  --wac-green: #25d366;
+  --wac-bg: var(--wac-green);
+  --wac-fg: #fff;
+  --wac-lift: 0px;
+  --wac-s: var(--wac-size, 56px);
+  position: fixed;
+  z-index: 99;
+  bottom: calc(var(--wac-y, 24px) + env(safe-area-inset-bottom, 0px));
+  right: var(--wac-x, 24px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-direction: row;
+  background: none;
+  color: var(--color-text, #222);
+  pointer-events: none;
+  translate: 0 calc(0px - var(--wac-lift));
+  transition: translate .35s cubic-bezier(.22, 1, .36, 1), opacity .35s ease, visibility 0s;
+  font-family: var(--font-body-family, inherit);
+}
+.wac[data-side='left'] { right: auto; left: var(--wac-x, 24px); flex-direction: row-reverse; }
+.wac > * { pointer-events: auto; }
+.wac[data-wait] { visibility: hidden; opacity: 0; translate: 0 calc(12px - var(--wac-lift)); transition: translate .35s cubic-bezier(.22, 1, .36, 1), opacity .35s ease, visibility 0s .35s; }
+.wac[data-page-off] { opacity: .45; }
+
+.wac[data-style='scheme'] { --wac-bg: var(--color-button, var(--color-heading, #111)); --wac-fg: var(--color-button-text, var(--color-background, #fff)); }
+.wac[data-style='outline'] { --wac-bg: var(--color-background, #fff); --wac-fg: var(--wac-green); }
+.wac[data-style='dark'] { --wac-bg: #111; --wac-fg: #fff; }
+
+/* button */
+.wac__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: var(--wac-s);
+  height: var(--wac-s);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wac-bg);
+  color: var(--wac-fg);
+  box-shadow: 0 10px 28px -10px rgb(0 0 0 / .35), 0 2px 6px rgb(0 0 0 / .08);
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease;
+  flex: 0 0 auto;
+}
+.wac[data-style='outline'] .wac__btn { box-shadow: inset 0 0 0 2px currentColor, 0 10px 24px -12px rgb(0 0 0 / .3); }
+.wac__btn:hover { transform: translateY(-2px) scale(1.03); }
+.wac__btn:active { transform: scale(.95); }
+.wac__btn:focus-visible, .wac__start:focus-visible, .wac__x:focus-visible { outline: 2px solid var(--color-heading, #111); outline-offset: 3px; }
+.wac__icon { display: grid; place-items: center; width: 54%; aspect-ratio: 1; }
+.wac__icon .wa-glyph { width: 100%; height: 100%; display: block; }
+.wac[data-style='pill'] .wac__btn { width: auto; padding-inline: calc(var(--wac-s) * .28) calc(var(--wac-s) * .36); }
+.wac[data-style='pill'] .wac__icon { width: calc(var(--wac-s) * .5); }
+.wac__pill-text { font-weight: 600; font-size: 15px; line-height: 1; white-space: nowrap; }
+
+/* attention ring */
+.wac[data-pulse] .wac__btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--wac-bg) 55%, transparent);
+  animation: wac-pulse 2.6s cubic-bezier(.22, 1, .36, 1) 1.2s 3;
+  pointer-events: none;
+}
+.wac[data-style='outline'][data-pulse] .wac__btn::before { box-shadow: 0 0 0 0 color-mix(in srgb, var(--wac-fg) 45%, transparent); }
+@keyframes wac-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--wac-bg) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 16px transparent; } }
+
+/* unread dot */
+.wac__dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  font: 700 10px/14px var(--font-body-family, sans-serif);
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--color-background, #fff);
+  transform: scale(1);
+  transition: transform .25s ease;
+}
+.wac__dot:not(:empty) { min-width: 18px; height: 18px; line-height: 18px; top: -2px; right: -2px; }
+.wac__dot[data-seen] { transform: scale(0); }
+.wac[data-style='pill'] .wac__dot { right: 4px; }
+
+/* label bubble */
+.wac__label {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--color-background, #fff);
+  color: var(--color-heading, #111);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 8px 26px -10px rgb(0 0 0 / .28), 0 1px 3px rgb(0 0 0 / .06);
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.wac[data-open] .wac__label { opacity: 0; transform: translateX(6px); }
+
+/* greeting card */
+.wac__card {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  right: 0;
+  width: min(340px, calc(100vw - 2 * var(--wac-x, 24px)));
+  border-radius: 18px;
+  background: var(--color-background, #fff);
+  color: var(--color-text, #333);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / .4), 0 2px 8px rgb(0 0 0 / .06);
+  overflow: hidden;
+  transform-origin: 100% 100%;
+  opacity: 0;
+  transform: translateY(10px) scale(.96);
+  transition: opacity .28s ease, transform .32s cubic-bezier(.22, 1, .36, 1);
+}
+.wac[data-side='left'] .wac__card { right: auto; left: 0; transform-origin: 0 100%; }
+.wac__card[hidden] { display: block; visibility: hidden; pointer-events: none; }
+.wac[data-open] .wac__card { opacity: 1; transform: none; visibility: visible; pointer-events: auto; }
+.wac__card-head { display: flex; align-items: center; gap: 12px; padding: 16px 14px 16px 16px; background: #075e54; color: #fff; }
+.wac[data-style='scheme'] .wac__card-head, .wac[data-style='dark'] .wac__card-head { background: var(--wac-bg); color: var(--wac-fg); }
+.wac__avatar { position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; }
+.wac__avatar > img, .wac__avatar > svg { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; background: rgb(255 255 255 / .9); }
+.wac__online { position: absolute; right: 0; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--wac-green); box-shadow: 0 0 0 2px #075e54; }
+.wac[data-style='scheme'] .wac__online, .wac[data-style='dark'] .wac__online { box-shadow: 0 0 0 2px var(--wac-bg); }
+.wac__who { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.wac__name { font-weight: 700; font-size: 15px; line-height: 1.25; color: inherit; }
+.wac__status { font-size: 12.5px; line-height: 1.3; opacity: .82; }
+.wac__x { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .14); color: inherit; cursor: pointer; }
+.wac__x svg { width: 14px; height: 14px; }
+.wac__card-body {
+  padding: 18px 16px 6px;
+  background-color: color-mix(in srgb, var(--color-text, #111) 4%, var(--color-background, #fff));
+  background-image: radial-gradient(color-mix(in srgb, var(--color-text, #111) 7%, transparent) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+.wac__bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 92%;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 4px 14px 14px 14px;
+  background: var(--color-background, #fff);
+  color: var(--color-heading, #111);
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .08);
+}
+.wac__start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 16px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+/* The (1,x,x) :is(.wac,#_) weight keeps theme-wide link and button hovers from repainting the button. */
+:is(.wac,#_) {
+  --wac-start-bg: var(--wac-green);
+  --wac-start-fg: #fff;
+  --wac-start-bg-h: #1ebe5b;
+  --wac-start-fg-h: var(--wac-start-fg);
+}
+:is(.wac,#_)[data-style='scheme'], :is(.wac,#_)[data-style='dark'] { --wac-start-bg: var(--wac-bg); --wac-start-fg: var(--wac-fg); --wac-start-bg-h: color-mix(in srgb, var(--wac-bg) 88%, #fff); }
+:is(.wac,#_) .wac__start,
+:is(.wac,#_) .wac__start:visited {
+  background: var(--wac-start-bg-c, var(--wac-start-bg));
+  background-image: none;
+  color: var(--wac-start-fg-c, var(--wac-start-fg));
+  text-decoration: none;
+  box-shadow: none;
+  opacity: 1;
+  transition: background-color .22s ease, color .22s ease, box-shadow .22s ease;
+}
+:is(.wac,#_) .wac__start:hover,
+:is(.wac,#_) .wac__start:focus-visible {
+  background: var(--wac-start-bg-hc, var(--wac-start-bg-h));
+  background-image: none;
+  color: var(--wac-start-fg-hc, var(--wac-start-fg-h));
+  text-decoration: none;
+  box-shadow: inset 0 0 0 999px rgb(255 255 255 / .04);
+}
+:is(.wac,#_) .wac__start:active { background: var(--wac-start-bg-hc, var(--wac-start-bg-h)); filter: brightness(.96); }
+:is(.wac,#_) .wac__start * { color: inherit; }
+.wac__start .wa-glyph { width: 20px; height: 20px; }
+
+@media screen and (max-width: 749px) {
+  .wac { --wac-s: var(--wac-size-m, 48px); bottom: calc(var(--wac-y-m, 16px) + env(safe-area-inset-bottom, 0px)); right: var(--wac-x-m, 14px); gap: 8px; }
+  .wac[data-side='left'] { right: auto; left: var(--wac-x-m, 14px); }
+  .wac:not([data-label-mobile]) .wac__label { display: none; }
+  .wac__label { padding: 8px 12px; font-size: 13px; }
+  .wac__card { width: min(320px, calc(100vw - 2 * var(--wac-x-m, 14px))); }
+  .wac[data-style='pill'] .wac__pill-text { font-size: 14px; }
+  .wac[data-no-mobile] { display: none; }
+}
+@media screen and (min-width: 750px) {
+  .wac[data-no-desktop] { display: none; }
+}
+.shopify-design-mode .wac[data-no-mobile], .shopify-design-mode .wac[data-no-desktop] { display: flex; opacity: .45; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wac, .wac__btn, .wac__card, .wac__label, .wac__dot { transition: none !important; }
+  .wac[data-pulse] .wac__btn::before { animation: none; }
+}
+
+/* The round button and the close button keep their own colours on hover, whatever theme-wide button rules say. */
+:is(.wac,#_) .wac__btn,
+:is(.wac,#_) .wac__btn:hover,
+:is(.wac,#_) .wac__btn:focus-visible,
+:is(.wac,#_) .wac__btn:active { background: var(--wac-bg); background-image: none; color: var(--wac-fg); border: 0; text-decoration: none; }
+:is(.wac,#_) .wac__btn:hover { box-shadow: 0 14px 30px -10px rgb(0 0 0 / .38), 0 2px 6px rgb(0 0 0 / .08); }
+:is(.wac,#_)[data-style='outline'] .wac__btn:hover { box-shadow: inset 0 0 0 2px currentColor, 0 14px 28px -12px rgb(0 0 0 / .34); }
+:is(.wac,#_) .wac__x { background: rgb(255 255 255 / .14); background-image: none; color: inherit; border: 0; box-shadow: none; transition: background-color .2s ease; }
+:is(.wac,#_) .wac__x:hover { background: rgb(255 255 255 / .26); color: inherit; }
+
+/* Editor only: shown when the WhatsApp number is missing or not a full international number. */
+.wac__warn { position: absolute; bottom: calc(100% + 10px); right: 0; max-width: 260px; padding: 8px 12px; border-radius: 10px; background: #fff4e5; color: #7a4a00; font-size: 12px; line-height: 1.35; box-shadow: 0 6px 18px -8px rgb(0 0 0 / .3); }
+.wac[data-side='left'] .wac__warn { right: auto; left: 0; }
+.wac[data-open] .wac__warn { display: none; }
+
+/* Add section preview: no fixed position (it would sit outside the thumbnail), the card shown open. */
+.wac[data-preview] { position: relative; inset: auto; translate: none; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; padding: 24px; min-height: 360px; justify-content: flex-end; visibility: visible; opacity: 1; }
+.wac[data-preview][data-side='left'] { align-items: flex-start; }
+.wac[data-preview] .wac__card { position: static; inset: auto; opacity: 1; visibility: visible; transform: none; translate: none; scale: 1; pointer-events: auto; }
+.wac[data-preview] .wac__btn::before { animation: none; }
+
+/* Shown only when the browser blocks the WhatsApp tab: the link, ready to copy. */
+
+/* Editor only: WhatsApp can't open from the editor's sandboxed canvas, so the link is offered to copy. */
+.wac__note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff4e5; color: #6b4300; font-size: 12px; line-height: 1.4; text-align: left; }
+.wac__note[hidden] { display: none; }
+.wac__note p { margin: 0 0 8px; }
+.wac__note-row { display: flex; gap: 6px; }
+.wac__note input { flex: 1 1 auto; min-width: 0; padding: 6px 8px; font: inherit; font-size: 12px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: #fff; color: #111; }
+.wac__note button { flex: none; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 600; border: 0; border-radius: 6px; background: #6b4300; color: #fff; cursor: pointer; }
+.wac > .wac__note { position: absolute; bottom: calc(100% + 10px); right: 0; width: 280px; box-shadow: 0 6px 18px -8px rgb(0 0 0 / .3); }
+.wac[data-side='left'] > .wac__note { right: auto; left: 0; }
+.wac__card .wac__note { margin: 0 12px 12px; }

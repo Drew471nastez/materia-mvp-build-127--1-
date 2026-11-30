@@ -1,13 +1,33 @@
-{%- assign preview_product = product | default: page.product -%}
-{%- if preview_product.id != blank -%}
-{%- render 'variant-picker-block', product: preview_product, block: block, section: section -%}
-{%- else -%}
-{%- render 'editor-block-preview', block: block, title: 't:sections.main-product.blocks.variant_picker.name', message: 'Choose a product with variants to preview its option selector.' -%}
-{%- endif -%}{% schema %}
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'variant_picker', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
 {
-  "type": "variant_picker",
   "name": "Variant picker",
-  "limit": 1,
   "settings": [
     {
       "type": "header",
@@ -31,8 +51,7 @@
           "value": "variant_images",
           "label": "Images"
         }
-      ],
-      "info": "Images use each variant’s product image; colors use the general Variant Swatches settings."
+      ]
     },
     {
       "type": "select",
@@ -49,32 +68,6 @@
         }
       ],
       "default": "swatches"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_size_guide",
-      "label": "Show size guide",
-      "default": false
-    },
-    {
-      "type": "text",
-      "id": "size_guide_label",
-      "label": "Link text",
-      "default": "Size guide",
-      "visible_if": "{{ block.settings.show_size_guide }}"
-    },
-    {
-      "type": "page",
-      "id": "size_guide_page",
-      "label": "Size chart page",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "richtext",
-      "id": "size_guide_content",
-      "label": "Size guide",
-      "info": "Table, text or image",
-      "visible_if": "{{ block.settings.show_size_guide }}"
     },
     {
       "type": "header",
@@ -132,6 +125,29 @@
       "id": "picker_border_color",
       "label": "Border",
       "visible_if": "{{ block.settings.enable_picker_custom }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Variant picker"
     }
   ]
 }

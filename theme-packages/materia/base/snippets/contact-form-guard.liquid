@@ -1,0 +1,21 @@
+{%- doc -%}
+  Materia Themes. Rendered just inside every theme contact form ({% form 'contact' %}).
+  - A honeypot field: hidden from people and screen readers, so only bots fill it in;
+    assets/contact-form-guard.js then stops the form from being sent.
+  - Loads the guard script, which also shows clear messages under fields that need
+    fixing (instead of the browser's bubbles), moves focus to the first one, and stops
+    the form being sent twice.
+
+  @example
+  {% form 'contact' %}{% render 'contact-form-guard' %}...{% endform %}
+{%- enddoc -%}
+<div class="mt-hp" aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;"
+  data-mt-guard-text
+  data-required="{{ 'general.contact_form.error_required' | t | escape }}"
+  data-email="{{ 'general.contact_form.error_email' | t | escape }}"
+  data-choose="{{ 'general.contact_form.error_choose' | t | escape }}"
+  data-tick="{{ 'general.contact_form.error_tick' | t | escape }}"
+  data-invalid="{{ 'general.contact_form.error_invalid' | t | escape }}">
+  <label>{{ 'accessibility.ui.leave_empty' | t }}<input type="text" name="mt_hp_website" value="" tabindex="-1" autocomplete="off"></label>
+</div>
+<script src="{{ 'contact-form-guard.js' | asset_url }}" defer="defer"></script>

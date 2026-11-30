@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Hero Collage: the text (eyebrow, heading, text and up to
@@ -94,59 +87,8 @@
 -%}
 {%- if st.enable_custom_fonts -%}<style>{% if st.heading_font.family %}{{ st.heading_font | font_face: font_display: 'swap' }}{% endif %}{% if st.body_font.family %}{{ st.body_font | font_face: font_display: 'swap' }}{% endif %}</style>{%- endif -%}
 {%- render 'r7-hero-style', section: section -%}
-<style>
-  #shopify-section-{{ sid }} .hcl{padding-block:calc(var(--r7h-pt-m,40px)*var(--sl-space-scale,1)) calc(var(--r7h-pb-m,40px)*var(--sl-space-scale,1))}
-  #shopify-section-{{ sid }} .hcl__grid{display:flex;flex-direction:column;gap:calc(32px*var(--sl-space-scale,1))}
-  #shopify-section-{{ sid }} .hcl__content{display:flex;justify-content:var(--r7h-items,flex-start);min-width:0}
-  #shopify-section-{{ sid }} .hcl__media{min-width:0}
-  #shopify-section-{{ sid }} .hcl__media[hidden]{display:none}
-  #shopify-section-{{ sid }} .hcl__track{display:flex;gap:var(--hcl-gap,16px);margin:0;padding:0;list-style:none}
-  #shopify-section-{{ sid }} .hcl__tile{position:relative;display:block;min-width:0;aspect-ratio:var(--hcl-ratio,1 / 1);overflow:hidden;border-radius:var(--hcl-radius,var(--rounded-radius,0px));background:color-mix(in srgb,var(--color-heading) 7%,var(--color-background));color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
-  #shopify-section-{{ sid }} .hcl__img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block;transition:transform .35s ease}
-  #shopify-section-{{ sid }} .hcl__img[data-r7h-empty]{object-fit:cover}
-  #shopify-section-{{ sid }} a.hcl__tile:active{opacity:.85}
-  #shopify-section-{{ sid }} a.hcl__tile:focus-visible{outline:2px solid var(--color-heading);outline-offset:-2px}
-  @media (hover:hover){
-    #shopify-section-{{ sid }} a.hcl__tile:hover .hcl__img{transform:scale(1.04)}
-  }
-  #shopify-section-{{ sid }} .hcl__nav{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-  #shopify-section-{{ sid }} .hcl__nav[hidden]{display:none}
-  #shopify-section-{{ sid }} .hcl__arrow{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;border:1px solid var(--color-border);border-radius:var(--btn-radius,0px);background:transparent;color:var(--color-heading);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s ease}
-  #shopify-section-{{ sid }} .hcl__arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-  #shopify-section-{{ sid }} .hcl__arrow:active{opacity:.6}
-  #shopify-section-{{ sid }} .hcl__arrow:focus-visible{outline:2px solid var(--color-heading);outline-offset:2px}
-  #shopify-section-{{ sid }} .hcl__arrow:disabled{opacity:.35;cursor:default}
-  #shopify-section-{{ sid }} .hcl__frame:dir(rtl) .hcl__arrow svg{transform:scaleX(-1)}
-  @media (max-width:767px){
-    #shopify-section-{{ sid }} .hcl__frame{padding-inline:1.5rem}
-    #shopify-section-{{ sid }} .hcl[data-media-first] .hcl__media{order:-1}
-    #shopify-section-{{ sid }} .hcl__track{overflow-x:auto;overflow-y:hidden;margin-inline:-1.5rem;padding-inline:1.5rem;scroll-padding-inline:1.5rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}
-    #shopify-section-{{ sid }} .hcl__track::-webkit-scrollbar{display:none}
-    #shopify-section-{{ sid }} .hcl__track:focus-visible{outline:2px solid var(--color-heading);outline-offset:-2px}
-    #shopify-section-{{ sid }} .hcl__tile{flex:0 0 var(--hcl-tile-m,75%);scroll-snap-align:start}
-    #shopify-section-{{ sid }} .hcl[data-count="1"] .hcl__tile{flex-basis:100%}
-  }
-  @media (min-width:768px){
-    #shopify-section-{{ sid }} .hcl{padding-block:calc(var(--r7h-pt-d,80px)*var(--sl-space-scale,1)) calc(var(--r7h-pb-d,80px)*var(--sl-space-scale,1))}
-    #shopify-section-{{ sid }} .hcl__frame.stretch_width{padding-inline:3rem}
-    #shopify-section-{{ sid }} .hcl__frame.full_width .hcl__content{padding-inline-start:3rem}
-    #shopify-section-{{ sid }} .hcl[data-side="left"] .hcl__frame.full_width .hcl__content{padding-inline:0 3rem}
-    #shopify-section-{{ sid }} .hcl__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--hcl-media,45%));align-items:center;gap:calc(48px*var(--sl-space-scale,1))}
-    #shopify-section-{{ sid }} .hcl[data-side="left"] .hcl__grid{grid-template-columns:minmax(0,var(--hcl-media,45%)) minmax(0,1fr)}
-    #shopify-section-{{ sid }} .hcl[data-side="left"] .hcl__media{order:-1}
-    #shopify-section-{{ sid }} .hcl[data-count="0"] .hcl__grid{grid-template-columns:minmax(0,1fr)}
-    #shopify-section-{{ sid }} .hcl__track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding-bottom:var(--hcl-offset,32px)}
-    #shopify-section-{{ sid }} .hcl__tile:nth-child(even){top:var(--hcl-offset,32px)}
-    #shopify-section-{{ sid }} .hcl[data-count="1"] .hcl__track{grid-template-columns:minmax(0,1fr);padding-bottom:0}
-    #shopify-section-{{ sid }} .hcl[data-count="3"] .hcl__tile:nth-child(1){grid-column:1;grid-row:1 / span 2;aspect-ratio:auto;height:100%}
-    #shopify-section-{{ sid }} .hcl[data-count="3"] .hcl__tile:nth-child(n+2){grid-column:2;top:var(--hcl-offset,32px)}
-    #shopify-section-{{ sid }} .hcl__nav{display:none}
-  }
-  @media (prefers-reduced-motion:reduce){
-    #shopify-section-{{ sid }} .hcl__img,#shopify-section-{{ sid }} .hcl__arrow{transition:none}
-    #shopify-section-{{ sid }} a.hcl__tile:hover .hcl__img{transform:none}
-  }
-</style>
+{{ 'section-hero-collage.css' | asset_url | stylesheet_tag }}
+
 <div class="r7h hcl color-{{ color_scheme }}" data-r7h="collage" data-r7h-section="{{ sid }}"{% if request.design_mode %} data-r7h-settings="{{ st | json | escape }}"{% endif %} data-r7h-placeholder="{{ r7_ph | escape }}" data-side="{{ r7_side }}" data-count="{{ r7_count }}"{% if st.mobile_image_first %} data-media-first{% endif %}{% if st.reset_spacing %} data-reset-spacing{% endif %}{% if r7_hf != '' or r7_bf != '' %} data-own-font{% endif %} style="--r7h-gap:{{ st.content_gap | default: 16 }}px;--r7h-max:{{ st.content_max_width | default: 520 }}px;--r7h-align:{{ r7_align }};--r7h-items:{{ r7_items }};--r7h-pt-d:{{ st.padding_top_desktop | default: 0 }}px;--r7h-pb-d:{{ st.padding_bottom_desktop | default: 0 }}px;--r7h-pt-m:{{ st.padding_top_mobile | default: 0 }}px;--r7h-pb-m:{{ st.padding_bottom_mobile | default: 0 }}px;--hcl-media:{{ st.media_width_desktop | default: 45 }}%;--hcl-ratio:{{ r7_ratio }};--hcl-gap:{{ st.collage_gap | default: 0 }}px;--hcl-offset:{{ st.collage_offset_desktop | default: 0 }}px;--hcl-tile-m:{{ st.tile_width_mobile | default: 75 }}%;{% if st.enable_custom_style %}--r7h-bg:{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %};--hcl-radius:{{ st.image_radius | default: 0 }}px;{% endif %}{% if r7_hf != '' %}--r7h-hf:{{ r7_hf | escape }};{% endif %}{% if r7_bf != '' %}--r7h-bf:{{ r7_bf | escape }};{% endif %}">
   <div class="hcl__frame {{ st.section_width | default: 'container' }}" data-r7h-frame>
     <div class="hcl__grid">
@@ -174,50 +116,56 @@
       </div>
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Hero Collage",
+  "class": "s-tt sx-hero-collage",
+  "name": "t:mt_sections.hero-collage.name",
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
+      "content": "Pictures"
     },
     {
       "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
+      "id": "image_aspect_ratio",
+      "label": "Picture shape",
+      "default": "square",
       "options": [
         {
-          "value": "container",
-          "label": "Default"
+          "value": "portrait",
+          "label": "Portrait"
         },
         {
-          "value": "fluid_container",
-          "label": "Fluid container"
+          "value": "square",
+          "label": "Square"
         },
         {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
+          "value": "landscape",
+          "label": "Wide"
         }
       ]
     },
     {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove section spacing",
-      "default": true
+      "type": "range",
+      "id": "collage_gap",
+      "label": "Gap between pictures",
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "collage_offset_desktop",
+      "label": "Offset (desktop)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 32,
+      "info": "How far the second column sits below the first."
     },
     {
       "type": "header",
@@ -291,48 +239,43 @@
     },
     {
       "type": "header",
-      "content": "Pictures"
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "image_aspect_ratio",
-      "label": "Picture shape",
-      "default": "square",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
       "options": [
         {
-          "value": "portrait",
-          "label": "Portrait"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "square",
-          "label": "Square"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "landscape",
-          "label": "Wide"
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
         }
       ]
     },
     {
-      "type": "range",
-      "id": "collage_gap",
-      "label": "Gap between pictures",
-      "min": 4,
-      "max": 32,
-      "step": 2,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "collage_offset_desktop",
-      "label": "Offset (desktop)",
-      "min": 0,
-      "max": 80,
-      "step": 4,
-      "unit": "px",
-      "default": 32,
-      "info": "How far the second column sits below the first."
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove section spacing",
+      "default": true
     },
     {
       "type": "header",
@@ -447,8 +390,7 @@
       "max": 90,
       "step": 5,
       "unit": "%",
-      "default": 75,
-      "info": "Less than 100% leaves the next picture peeking in, so the row reads as swipeable."
+      "default": 75
     },
     {
       "type": "checkbox",
@@ -495,6 +437,46 @@
       "step": 4,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -846,8 +828,7 @@
         {
           "type": "text",
           "id": "alt",
-          "label": "Picture description",
-          "info": "Read aloud by screen readers. A picture with a link needs one."
+          "label": "Picture description"
         },
         {
           "type": "url",
@@ -859,8 +840,8 @@
   ],
   "presets": [
     {
-      "name": "Hero – Collage",
-      "category": "01 · Hero & slideshows",
+      "name": "t:mt_sections.hero-collage.presets.p1",
+      "category": "03 · Hero & slideshows",
       "blocks": [
         {
           "type": "eyebrow"

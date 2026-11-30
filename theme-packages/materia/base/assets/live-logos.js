@@ -388,7 +388,7 @@
         '--pi-hlh': ownLh ? String(s.headline_line_height) : 'var(--heading-line-height, 1.2)', '--pi-tlh': s.text_line_height != null && s.text_line_height !== '' && s.text_line_height !== 'inherit' ? String(s.text_line_height) : 'var(--body-line-height, 1.6)',
         '--pi-icon-h-d': px(num(s.icon_height, 40)), '--pi-icon-h-m': px(num(s.mobile_icon_height, 29)), '--pi-icon-gap-d': px(s.icon_gap), '--pi-icon-gap-m': px(s.mobile_icon_gap)};
       for (const k in v) put(root, k, v[k]);
-      for (const k of ['visa', 'mastercard', 'discover', 'paypal', 'apple_pay', 'google_pay', 'shop_pay']) put(c.q('[data-lg-pay="' + k + '"]'), 'hidden', !bool(s['show_' + k]));
+      for (const k of ['visa', 'mastercard', 'american_express', 'discover', 'paypal', 'apple_pay', 'google_pay', 'shop_pay']) put(c.q('[data-lg-pay="' + k + '"]'), 'hidden', !bool(s['show_' + k]));
       /* a line height of its own wins over Theme settings > Typography on the heading */
       for (const h of c.qa('.lg__heading')) put(h, '@data-own-size', ownLh || null);
       head(c);
@@ -438,7 +438,7 @@
     document.addEventListener('shopify:block:deselect', () => { st.editorHold = false; }, sig);
     const restart = () => {
       if (st.timer) { clearInterval(st.timer); st.timer = 0; }
-      if (root.dataset.autoplay !== 'true' || design() || reduced.matches || !st.visible || document.hidden || tabEls().length < 2) return;
+      if (root.dataset.autoplay !== 'true' || reduced.matches || !st.visible || document.hidden || tabEls().length < 2) return;
       st.timer = setInterval(() => { if (hold || st.editorHold || !root.isConnected) return; const n = tabEls().length; activate(((pending === null ? current : pending) + 1) % n); }, Math.max(3, num(root.dataset.interval, 6)) * 1000);
     };
     st.tabs = {activate, restart, sync: () => { const n = tabEls().length; if (current >= n) { current = 0; pending = null; } panels().forEach((p, k) => { p.hidden = k !== (pending === null ? current : pending); }); mark(pending === null ? current : pending); }};

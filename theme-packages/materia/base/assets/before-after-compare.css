@@ -1,0 +1,134 @@
+/* Materia Themes. Before/after comparison (sections/before-and-after-image). */
+@property --pos { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+
+.bac {
+  background: var(--gradient-background, var(--color-background));
+  color: var(--color-text);
+  padding: var(--bac-pad-m) 16px;
+  margin-top: var(--bac-mt-m, 0px);
+  margin-bottom: var(--bac-mb-m, 0px);
+}
+@media (min-width: 750px) {
+  .bac { padding: var(--bac-pad) 24px; margin-top: var(--bac-mt, 0px); margin-bottom: var(--bac-mb, 0px); }
+}
+.bac__inner { max-width: var(--bac-max, 1200px); margin-inline: auto; }
+.bac--full_width .bac__inner { max-width: none; }
+
+/* Header */
+.bac__head { display: grid; gap: 12px; justify-items: center; text-align: center; margin-bottom: var(--bac-head-gap, 32px); }
+.bac[data-align='left'] .bac__head { justify-items: start; text-align: left; }
+.bac__heading { margin: 0; color: var(--color-heading); }
+.bac__text { max-width: 640px; color: var(--color-text); }
+.bac__text > :first-child { margin-top: 0; } .bac__text > :last-child { margin-bottom: 0; }
+.bac__btn { margin-top: 6px; }
+.bac__link { margin-top: 6px; color: var(--color-heading); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Grid / stack / carousel */
+.bac__grid { display: grid; gap: var(--bac-gap-m, 16px); grid-template-columns: 1fr; }
+@media (min-width: 750px) {
+  .bac__grid { gap: var(--bac-gap, 24px); grid-template-columns: repeat(var(--bac-cols, 1), minmax(0, 1fr)); }
+  .bac[data-cols='2'] .bac__grid { --bac-cols: 2; }
+  .bac[data-cols='3'] .bac__grid { --bac-cols: 3; }
+}
+@media (max-width: 749px) {
+  .bac[data-mobile='carousel'] .bac__grid {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; gap: var(--bac-gap-m, 16px);
+    overscroll-behavior-x: contain;
+  }
+  .bac[data-mobile='carousel'] .bac__grid::-webkit-scrollbar { display: none; }
+  .bac[data-mobile='carousel'] .bac__item { flex: 0 0 86%; scroll-snap-align: start; }
+  .bac__dots { margin-top: 16px; }
+}
+@media (min-width: 750px) { .bac__dots { display: none !important; } }
+
+.bac__item { margin: 0; min-width: 0; }
+.bac__caption { margin-top: 10px; font-size: .92em; color: var(--color-text); text-align: center; font-family: var(--bac-font, inherit); }
+.bac__note { margin: 12px 0 0; font-size: 12px; opacity: .65; text-align: center; }
+
+/* The comparison frame */
+ba-compare.bac__frame {
+  position: relative; display: block; overflow: hidden; isolation: isolate;
+  aspect-ratio: var(--bac-ratio, 4 / 5); border-radius: var(--bac-radius, 0px); box-shadow: var(--bac-shadow, none);
+  background: color-mix(in srgb, var(--color-text, #111) 6%, var(--color-background, #fff));
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y; cursor: ew-resize;
+  transition: --pos .45s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, transform .3s ease;
+}
+ba-compare.bac__frame[data-orient='vertical'] { touch-action: pan-x; cursor: ns-resize; }
+ba-compare.bac__frame.is-dragging, ba-compare.bac__frame.is-following { transition: box-shadow .3s ease, transform .3s ease; }
+.bac[data-mobile='carousel'] ba-compare.bac__frame { touch-action: pan-x pan-y; }
+@media (min-width: 750px) { .bac[data-mobile='carousel'] ba-compare.bac__frame { touch-action: pan-y; } .bac[data-mobile='carousel'] ba-compare.bac__frame[data-orient='vertical'] { touch-action: pan-x; } }
+
+.bac__layer { position: absolute; inset: 0; }
+.bac__layer img, .bac__layer picture { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.bac__layer--before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); z-index: 1; }
+[data-orient='vertical'] > .bac__layer--before { clip-path: inset(0 0 calc(100% - var(--pos)) 0); }
+.bac__bw img { filter: grayscale(1); }
+
+/* Labels */
+.bac__label {
+  position: absolute; z-index: 2; pointer-events: none;
+  padding: .45em .85em; border-radius: 999px; line-height: 1;
+  font-family: var(--bac-font, var(--body-font, inherit)); font-weight: var(--bac-font-weight, 600);
+  font-size: var(--bac-label-size-m, 12px); letter-spacing: .06em; text-transform: uppercase;
+  background: var(--bac-label-bg, rgb(0 0 0 / var(--bac-label-shade, .4)));
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: opacity .25s ease;
+}
+@media (min-width: 750px) { .bac__label { font-size: var(--bac-label-size, 13px); } }
+.bac__label--before { color: var(--bac-before-text, #fff); inset-inline-start: var(--bac-label-edge-m, 12px); }
+.bac__label--after { color: var(--bac-after-text, #fff); inset-inline-end: var(--bac-label-edge-m, 12px); }
+.bac[data-labels='bottom'] .bac__label { bottom: var(--bac-label-edge-m, 12px); }
+.bac[data-labels='top'] .bac__label { top: var(--bac-label-edge-m, 12px); }
+@media (min-width: 750px) {
+  .bac__label--before { inset-inline-start: var(--bac-label-edge, 16px); }
+  .bac__label--after { inset-inline-end: var(--bac-label-edge, 16px); }
+  .bac[data-labels='bottom'] .bac__label { bottom: var(--bac-label-edge, 16px); }
+  .bac[data-labels='top'] .bac__label { top: var(--bac-label-edge, 16px); }
+}
+/* Vertical: before on top, after at the bottom */
+[data-orient='vertical'] > .bac__label--before { inset-inline: var(--bac-label-edge-m, 12px) auto; top: var(--bac-label-edge-m, 12px); bottom: auto; }
+[data-orient='vertical'] > .bac__label--after { inset-inline: var(--bac-label-edge-m, 12px) auto; bottom: var(--bac-label-edge-m, 12px); top: auto; }
+/* A label hides when the handle covers it */
+ba-compare[data-hide-before] > .bac__label--before, ba-compare[data-hide-after] > .bac__label--after { opacity: 0; }
+
+/* Handle */
+.bac__handle {
+  position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--pos); width: 44px; margin-left: -22px;
+  display: grid; place-items: center; outline: none; touch-action: none; cursor: inherit;
+  color: var(--bac-handle, #fff);
+}
+[data-orient='vertical'] > .bac__handle { left: 0; right: 0; top: var(--pos); bottom: auto; width: auto; height: 44px; margin: -22px 0 0; }
+.bac__line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: currentColor; box-shadow: 0 0 6px rgb(0 0 0 / .25); }
+[data-orient='vertical'] .bac__line { top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 2px; margin: -1px 0 0; }
+.bac__knob {
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: currentColor; box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.bac__knob svg { color: var(--bac-handle-icon, var(--color-heading, #111)); }
+[data-orient='vertical'] .bac__knob svg { transform: rotate(90deg); }
+ba-compare.is-dragging .bac__knob { transform: scale(.94); }
+.bac__handle:focus-visible .bac__knob { box-shadow: 0 0 0 3px var(--color-background, #fff), 0 0 0 5px var(--color-heading, #111); }
+.bac[data-handle='line'] .bac__knob { width: 14px; height: 44px; border-radius: 99px; background: transparent; box-shadow: none; }
+.bac[data-handle='line'] .bac__knob svg { display: none; }
+.bac[data-handle='line'] .bac__handle:focus-visible .bac__line { box-shadow: 0 0 0 2px var(--color-heading, #111); }
+.bac[data-handle='circle'] .bac__line { display: none; }
+.bac[data-handle='circle'] .bac__knob { background: rgb(255 255 255 / .35); border: 2px solid currentColor; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.bac[data-handle='circle'] .bac__knob svg { color: currentColor; }
+
+/* Hover effects */
+@media (hover: hover) {
+  .bac[data-hover='scale_in'] ba-compare:hover { transform: scale(1.015); }
+  .bac[data-hover='shadow'] ba-compare:hover { box-shadow: 0 22px 44px -18px rgb(0 0 0 / .35); }
+  .bac[data-hover='zoom_in'] ba-compare .bac__layer img { transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+  .bac[data-hover='zoom_in'] ba-compare:hover .bac__layer img { transform: scale(1.04); }
+  .bac[data-hover='fade_in'] ba-compare .bac__label { opacity: .75; }
+  .bac[data-hover='fade_in'] ba-compare:hover .bac__label { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ba-compare.bac__frame, .bac__knob, .bac__label, .bac__layer img { transition: none !important; }
+  .bac ba-compare:hover, .bac ba-compare:hover .bac__layer img { transform: none !important; }
+}

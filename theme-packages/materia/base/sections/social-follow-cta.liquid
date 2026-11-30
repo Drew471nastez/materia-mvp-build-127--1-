@@ -6,19 +6,12 @@
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Follow Us: heading and subheading blocks, then one large
@@ -122,11 +115,153 @@
 {%- if request.design_mode -%}
 {%- comment -%} The builder runs a redrawn or newly added section's inline scripts: load the controller if this page did not have it yet, or set this section up. {%- endcomment -%}
 {%- if request.design_mode -%}<script>(function(){if(window.MateriaR7Connect)return window.MateriaR7Connect.scan();if(document.querySelector('script[data-r7n-boot]'))return;var s=document.createElement('script');s.src="{{ 'live-r7-connect.js' | asset_url }}";s.setAttribute('data-r7n-boot','');document.head.appendChild(s);})();</script>{%- endif -%}
-{%- endif -%}{% schema %}
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Follow Us",
+  "name": "t:mt_sections.social-follow-cta.name",
   "class": "section-r7n s-tt",
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "button_prefix",
+      "label": "Words before the network name",
+      "info": "For example Follow us on. Empty shows the name only."
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "secondary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_button",
+      "label": "Match theme button",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "button_size",
+      "label": "Size",
+      "default": "medium",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 4,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Pictures"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Picture shape",
+      "default": "square",
+      "options": [
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_gap",
+      "label": "Gap between pictures",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows on mobile",
+      "default": true,
+      "info": "On a phone the pictures swipe sideways."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "buttons_layout",
+      "label": "Buttons",
+      "default": "inline",
+      "options": [
+        {
+          "value": "inline",
+          "label": "In a row"
+        },
+        {
+          "value": "grid",
+          "label": "Equal width"
+        }
+      ]
+    },
     {
       "type": "header",
       "content": "General"
@@ -189,159 +324,13 @@
     },
     {
       "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "paragraph",
-      "content": "A follow button shows for each link in Theme settings > Social media."
-    },
-    {
-      "type": "text",
-      "id": "button_prefix",
-      "label": "Words before the network name",
-      "info": "For example Follow us on. Empty shows the name only."
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "select",
-      "id": "content_alignment",
-      "label": "Alignment",
-      "default": "center",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "buttons_layout",
-      "label": "Buttons",
-      "default": "inline",
-      "options": [
-        {
-          "value": "inline",
-          "label": "In a row"
-        },
-        {
-          "value": "grid",
-          "label": "Equal width"
-        }
-      ]
-    },
-    {
-      "type": "header",
-      "content": "Pictures"
-    },
-    {
-      "type": "select",
-      "id": "image_ratio",
-      "label": "Picture shape",
-      "default": "square",
-      "options": [
-        {
-          "value": "square",
-          "label": "Square"
-        },
-        {
-          "value": "portrait",
-          "label": "Portrait"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "image_gap",
-      "label": "Gap between pictures",
-      "min": 0,
-      "max": 32,
-      "step": 2,
-      "unit": "px",
-      "default": 12
-    },
-    {
-      "type": "checkbox",
-      "id": "show_arrows",
-      "label": "Show arrows on mobile",
-      "default": true,
-      "info": "On a phone the pictures swipe sideways."
-    },
-    {
-      "type": "header",
-      "content": "Button"
-    },
-    {
-      "type": "select",
-      "id": "button_style",
-      "label": "Button style",
-      "default": "secondary",
-      "options": [
-        {
-          "value": "primary",
-          "label": "Primary"
-        },
-        {
-          "value": "secondary",
-          "label": "Secondary"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "use_theme_button",
-      "label": "Match theme button",
-      "default": true
-    },
-    {
-      "type": "select",
-      "id": "button_size",
-      "label": "Size",
-      "default": "medium",
-      "options": [
-        {
-          "value": "small",
-          "label": "Small"
-        },
-        {
-          "value": "medium",
-          "label": "Medium"
-        },
-        {
-          "value": "large",
-          "label": "Large"
-        }
-      ],
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_radius",
-      "label": "Corner radius",
-      "min": 0,
-      "max": 60,
-      "step": 1,
-      "unit": "px",
-      "default": 4,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme and Theme settings > Buttons."
+      "default": false
     },
     {
       "type": "color",
@@ -387,8 +376,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -403,17 +391,6 @@
       "label": "Text and button font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Follows Theme settings > Animations."
     },
     {
       "type": "header",
@@ -506,6 +483,53 @@
       "unit": "px",
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Follows Theme settings > Animations."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -764,21 +788,20 @@
         {
           "type": "text",
           "id": "alt",
-          "label": "Picture description",
-          "info": "Read out by screen readers. Empty uses the picture's own description."
+          "label": "Picture description"
         },
         {
           "type": "url",
           "id": "link",
-          "label": "Link",
-          "info": "For example the post on your social page, or the product in it."
+          "label": "Link"
         }
       ]
     }
   ],
   "presets": [
+    {"name": "★ Follow Us", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}, {"type": "image"}, {"type": "image"}, {"type": "image"}, {"type": "image"}]},
     {
-      "name": "Follow Us",
+      "name": "t:mt_sections.social-follow-cta.presets.p1",
       "category": "16 · Social media",
       "blocks": [
         {

@@ -1,0 +1,128 @@
+{%- doc -%}
+  Materia Themes. Product information block "Ask a question": a link or button that opens a
+  modal with a contact form about this product (Shopify's contact form, so messages arrive in
+  the store's email). The message is started with the product and the chosen variant, and
+  hidden fields carry the product, its address and the variant. After sending, Shopify reloads
+  the page; the modal opens again on its thank-you message (or on its errors).
+
+  @param {object} block - The block
+  @param {object} product - The product on the page
+  @param {object} [section] - The section (for unique ids)
+
+  @example
+  {% render 'pib-ask-question', block: block, product: product, section: section %}
+{%- enddoc -%}
+{%- liquid
+  assign s = block.settings
+  assign aid = section.id | append: '-' | append: block.id
+  assign form_id = 'AskForm-' | append: aid
+  assign _mt_t1 = 'products.product.addons.ask_question' | t
+  assign label = s.label | default: _mt_t1
+  assign heading = s.heading | default: label
+  assign _mt_t2 = 'general.ui.question_about' | t
+  assign q_prefix = s.message_prefix | default: _mt_t2
+  assign variant = product.selected_or_first_available_variant
+  assign start_message = q_prefix | append: ' ' | append: product.title
+  if product.has_only_default_variant == false and variant != blank
+    assign start_message = start_message | append: ' (' | append: variant.title | append: ')'
+  endif
+  assign phone_mode = s.phone_field | default: 'optional'
+  assign scheme = s.modal_scheme.id | default: s.modal_scheme | default: 'default'
+  assign btn_label = s.button_label
+  if btn_label == blank
+    assign btn_label = 'templates.contact.form.send_contact' | t
+  endif
+  assign done_text = s.success_text
+  if done_text == blank
+    assign done_text = 'templates.contact.form.post_success' | t
+  endif
+  assign name_label = 'templates.contact.form.name' | t | remove: '*' | strip
+  assign email_label = 'templates.contact.form.email' | t | remove: '*' | strip
+  assign phone_label = 'templates.contact.form.phone' | t | remove: '*' | strip
+  assign body_label = 'templates.contact.form.comment' | t | remove: '*' | strip
+-%}
+{{ 'pib-ask-question.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'pib-ask-question.js' | asset_url }}" defer="defer"></script>
+<ask-question
+  class="paq paq--{{ s.trigger_style | default: 'link' }} paq--{{ s.alignment | default: 'left' }}{% if s.enable_custom_style and s.button_bg != blank %} paq--btn-bg{% endif %}{% if s.enable_custom_style and s.button_text != blank %} paq--btn-text{% endif %}"
+  data-form-id="{{ form_id }}"
+  data-prefix="{{ q_prefix | escape }}"
+  data-title="{{ product.title | escape }}"
+  data-url="{{ request.origin }}{{ product.url }}"
+  data-mobile="{{ s.mobile_layout | default: 'sheet' }}"
+  style="--paq-mt: {{ s.margin_top | default: 8 }}px; --paq-mb: {{ s.margin_bottom | default: 8 }}px;{% if s.enable_custom_style %}{% if s.trigger_color != blank %} --paq-trigger: {{ s.trigger_color }};{% endif %}{% if s.modal_bg != blank %} --paq-bg: {{ s.modal_bg }};{% endif %}{% if s.modal_text != blank %} --paq-text: {{ s.modal_text }};{% endif %}{% if s.button_bg != blank %} --paq-btn-bg: {{ s.button_bg }};{% endif %}{% if s.button_text != blank %} --paq-btn-text: {{ s.button_text }};{% endif %}{% endif %}"
+  {{ block.shopify_attributes }}
+>
+  <button type="button" class="paq__trigger" data-paq-open aria-haspopup="dialog" aria-controls="AskDialog-{{ aid }}">
+    {%- case s.icon -%}
+      {%- when 'question' -%}<svg class="paq__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+      {%- when 'chat' -%}<svg class="paq__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a7.5 7.5 0 0 1-11.2 6.5L4 20l1.5-4.6A7.5 7.5 0 1 1 20 12Z"/></svg>
+      {%- when 'mail' -%}<svg class="paq__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>
+    {%- endcase -%}
+    <span class="paq__label">{{ label | escape }}</span>
+  </button>
+
+  <dialog id="AskDialog-{{ aid }}" class="paq__dialog color-{{ scheme }} paq__dialog--{{ s.mobile_layout | default: 'sheet' }}" aria-labelledby="AskTitle-{{ aid }}" data-paq-dialog>
+    <div class="paq__panel" data-paq-panel>
+      <span class="paq__handle" aria-hidden="true"></span>
+      <button type="button" class="paq__close" data-paq-close aria-label="{{ 'accessibility.close' | t }}">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="AskTitle-{{ aid }}" class="paq__title h4">{{ heading | escape }}</h2>
+      {%- if s.intro != blank -%}<div class="paq__intro rte">{{ s.intro }}</div>{%- endif -%}
+      {%- if s.show_product != false -%}
+        <div class="paq__product">
+          {%- if product.featured_media != blank -%}
+            {{ product.featured_media | image_url: width: 160 | image_tag: class: 'paq__thumb', alt: '', loading: 'lazy', width: 64, height: 64 }}
+          {%- endif -%}
+          <div class="paq__product-text">
+            <span class="paq__product-title">{{ product.title | escape }}</span>
+            <span class="paq__product-variant" data-paq-variant{% if product.has_only_default_variant %} hidden{% endif %}>{{ variant.title | escape }}</span>
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- form 'contact', id: form_id, class: 'paq__form', data-paq-form: '' -%}
+        {%- render 'contact-form-guard' -%}
+        {%- if form.posted_successfully? -%}
+          <div class="paq__done" role="status" data-paq-done>
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>
+            <p>{{ done_text | escape }}</p>
+          </div>
+        {%- endif -%}
+        {%- if form.errors -%}
+          <div class="paq__errors" role="alert" data-paq-errors>{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <div class="paq__fields" data-paq-fields>
+          <input type="hidden" name="contact[product]" value="{{ product.title | escape }}{% unless product.has_only_default_variant %} – {{ variant.title | escape }}{% endunless %}" data-paq-product>
+          <input type="hidden" name="contact[product_url]" value="{{ request.origin }}{{ product.url }}{% unless product.has_only_default_variant %}?variant={{ variant.id }}{% endunless %}" data-paq-product-url>
+          <div class="paq__row{% if phone_mode != 'hidden' %} paq__row--two{% endif %}">
+            <div class="paq__field cp-field">
+              <label for="AskName-{{ aid }}">{{ name_label }}</label>
+              <input id="AskName-{{ aid }}" type="text" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}" required>
+            </div>
+            <div class="paq__field cp-field">
+              <label for="AskEmail-{{ aid }}">{{ email_label }}</label>
+              <input id="AskEmail-{{ aid }}" type="email" name="contact[email]" autocomplete="email" spellcheck="false" autocapitalize="off" value="{{ form.email | default: customer.email | escape }}" required>
+            </div>
+          </div>
+          {%- if phone_mode != 'hidden' -%}
+            <div class="paq__field cp-field">
+              <label for="AskPhone-{{ aid }}">{{ phone_label }}</label>
+              <input id="AskPhone-{{ aid }}" type="tel" name="contact[phone]" autocomplete="tel" value="{{ form.phone | escape }}"{% if phone_mode == 'required' %} required{% endif %}>
+            </div>
+          {%- endif -%}
+          <div class="paq__field cp-field">
+            <label for="AskBody-{{ aid }}">{{ body_label }}</label>
+            <textarea id="AskBody-{{ aid }}" name="contact[body]" rows="5" required data-paq-body data-start="{{ start_message | escape }}">{% if form.body != blank %}{{ form.body | escape }}{% else %}{{ start_message | escape }}&#10;{% endif %}</textarea>
+          </div>
+          {%- if s.consent_text != blank -%}<p class="paq__consent">{{ s.consent_text }}</p>{%- endif -%}
+          <button type="submit" class="paq__submit btn btn-primary" data-theme-button="primary">{{ btn_label | escape }}</button>
+        </div>
+      {%- endform -%}
+    </div>
+  </dialog>
+  {%- unless product.has_only_default_variant -%}
+    <script type="application/json" data-paq-variants>{ {%- for v in product.variants -%}"{{ v.id }}": {{ v.title | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%} }</script>
+  {%- endunless -%}
+</ask-question>

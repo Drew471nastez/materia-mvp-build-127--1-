@@ -1,26 +1,37 @@
-{%- assign preview_product = product | default: page.product -%}
-{%- assign preview_form = 'product-form-' | append: section.id -%}
-{%- render 'product-personalization', product: preview_product, block: block, section: section, product_form_id: preview_form -%}{% schema %}
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'product_custom_field', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
 {
-  "type": "product_custom_field",
   "name": "Personalization fields",
-  "limit": 1,
   "settings": [
     {
       "type": "header",
       "content": "Content"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_field_text",
-      "label": "Enable field text",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_field_image",
-      "label": "Enable field image",
-      "default": true
     },
     {
       "type": "text",
@@ -29,34 +40,37 @@
       "default": "Make it yours"
     },
     {
-      "type": "text",
-      "id": "field_image_label",
-      "label": "Field label",
-      "visible_if": "{{ block.settings.enable_field_image }}",
-      "default": "Upload a photo"
-    },
-    {
       "type": "inline_richtext",
       "id": "description",
       "label": "Description",
       "default": "Add a name, note, or photo to your item."
     },
     {
+      "type": "header",
+      "content": "Short text"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_field_text",
+      "label": "Show a short text field",
+      "default": true
+    },
+    {
       "type": "text",
       "id": "field_label",
-      "label": "Field label",
+      "label": "Label",
       "default": "Personalization"
     },
     {
       "type": "text",
       "id": "field_placeholder",
-      "label": "Text placeholder",
+      "label": "Placeholder",
       "default": "Enter a name or note"
     },
     {
       "type": "checkbox",
       "id": "field_required",
-      "label": "Text is required",
+      "label": "Required",
       "default": false
     },
     {
@@ -69,9 +83,106 @@
       "default": 200
     },
     {
+      "type": "header",
+      "content": "Long note"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_field_note",
+      "label": "Show a long note field",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "note_label",
+      "label": "Label",
+      "default": "Gift message",
+      "visible_if": "{{ block.settings.enable_field_note }}"
+    },
+    {
+      "type": "text",
+      "id": "note_placeholder",
+      "label": "Placeholder",
+      "default": "Write your message",
+      "visible_if": "{{ block.settings.enable_field_note }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "note_required",
+      "label": "Required",
+      "default": false,
+      "visible_if": "{{ block.settings.enable_field_note }}"
+    },
+    {
+      "type": "range",
+      "id": "note_max_length",
+      "label": "Maximum characters",
+      "min": 50,
+      "max": 1000,
+      "step": 50,
+      "default": 300,
+      "visible_if": "{{ block.settings.enable_field_note }}"
+    },
+    {
+      "type": "header",
+      "content": "Dropdown"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_field_select",
+      "label": "Show a dropdown",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "select_label",
+      "label": "Label",
+      "default": "Engraving font",
+      "visible_if": "{{ block.settings.enable_field_select }}"
+    },
+    {
+      "type": "text",
+      "id": "select_options",
+      "label": "Choices",
+      "default": "Classic, Script, Block",
+      "info": "Separate choices with commas.",
+      "visible_if": "{{ block.settings.enable_field_select }}"
+    },
+    {
+      "type": "text",
+      "id": "select_placeholder",
+      "label": "First line",
+      "default": "Choose",
+      "visible_if": "{{ block.settings.enable_field_select }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "select_required",
+      "label": "Required",
+      "default": false,
+      "visible_if": "{{ block.settings.enable_field_select }}"
+    },
+    {
+      "type": "header",
+      "content": "Photo upload"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_field_image",
+      "label": "Show a photo upload",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "field_image_label",
+      "label": "Label",
+      "visible_if": "{{ block.settings.enable_field_image }}",
+      "default": "Upload a photo"
+    },
+    {
       "type": "checkbox",
       "id": "field_image_required",
-      "label": "Photo is required",
+      "label": "Required",
       "default": false,
       "visible_if": "{{ block.settings.enable_field_image }}"
     },
@@ -80,6 +191,93 @@
       "id": "upload_help",
       "label": "Upload help",
       "default": "JPG, PNG or WebP, up to 10 MB."
+    },
+    {
+      "type": "header",
+      "content": "Tick box"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_field_checkbox",
+      "label": "Show a tick box",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "checkbox_label",
+      "label": "Label",
+      "default": "Gift wrap",
+      "visible_if": "{{ block.settings.enable_field_checkbox }}"
+    },
+    {
+      "type": "text",
+      "id": "checkbox_value",
+      "label": "Saved as",
+      "default": "Yes",
+      "visible_if": "{{ block.settings.enable_field_checkbox }}"
+    },
+    {
+      "type": "header",
+      "content": "Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_counter",
+      "label": "Show a character counter",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false,
+      "info": "Off follows the colour scheme."
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Personalization fields"
     }
   ]
 }

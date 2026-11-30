@@ -188,6 +188,23 @@
   {%- if s.show_heading and heading_text != blank -%}
     <p class="bp-heading">{{ heading_text }}</p>
   {%- endif -%}
+  {%- liquid
+    comment
+      Theme editor only: when no shown pill has text, three sample pills stand in.
+    endcomment
+    assign bp_sample = false
+    if request.design_mode
+      assign bp_sample = true
+      for i in (1..6)
+        assign k_enable = 'pill' | append: i | append: '_enable'
+        assign k_text = 'pill' | append: i | append: '_text'
+        if s[k_enable] and s[k_text] != blank
+          assign bp_sample = false
+        endif
+      endfor
+    endif
+    assign bp_samples = 'Immune boost|Improved mood|Skin health' | split: '|'
+  -%}
   <ul class="bp-list" role="list">
     {%- for i in (1..6) -%}
       {%- capture k_enable -%}pill{{ i }}_enable{%- endcapture -%}
@@ -209,6 +226,7 @@
       {%- assign p_ic_o   = s[k_ic_o] -%}
       {%- assign p_bg_o   = s[k_bg_o] -%}
       {%- assign p_tc_o   = s[k_tc_o] -%}
+      {%- if bp_sample and i <= 3 -%}{%- assign p_enable = true -%}{%- assign p_text = bp_samples[forloop.index0] -%}{%- endif -%}
 
       {%- if p_enable and p_text != blank -%}
         {%- capture pill_inline -%}

@@ -1,6 +1,6 @@
 {%- doc -%}
   Materia Themes. The video player of the Image, Video and Video 2 sections.
-  Draws a hosted video, a video file URL, a YouTube or Vimeo link, or
+  Draws a Shopify-hosted video, a video file URL, a YouTube or Vimeo link, or
   a cover image, with a play button, overlay and mute button. Playback
   (autoplay only while on screen, never under reduced motion) and live edits
   are run by media-live-image-video.js, so nothing here plays on its own.
@@ -105,17 +105,17 @@
     {%- when 'file' -%}
       <video class="ivp__video" src="{{ ivp_src }}" playsinline preload="{% if lazy %}none{% else %}metadata{% endif %}"{% if autoplay or muted %} muted{% endif %}{% if loop %} loop{% endif %}{% if controls %} controls{% endif %}{% if ivp_poster != '' %} poster="{{ ivp_poster }}"{% endif %}{% if label != blank %} aria-label="{{ label | escape }}"{% endif %}{% if title != blank %} title="{{ title | escape }}"{% endif %}></video>
     {%- when 'youtube' -%}
-      <iframe class="ivp__frame" data-src="https://www.youtube-nocookie.com/embed/{{ ivp_id | escape }}?autoplay={{ ivp_auto }}&mute={% if autoplay or muted %}1{% else %}0{% endif %}&loop={{ ivp_loop }}&playlist={{ ivp_id | escape }}&controls={{ ivp_controls }}&playsinline=1&rel=0&modestbranding=1" title="{{ title | default: label | default: 'Video' | escape }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>
+      <iframe class="ivp__frame" data-src="https://www.youtube-nocookie.com/embed/{{ ivp_id | escape }}?autoplay={{ ivp_auto }}&mute={% if autoplay or muted %}1{% else %}0{% endif %}&loop={{ ivp_loop }}&playlist={{ ivp_id | escape }}&controls={{ ivp_controls }}&playsinline=1&rel=0&modestbranding=1" title="{% assign _mt_t1 = 'general.ui.video' | t %}{{ title | default: label | default: _mt_t1 | escape }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>
     {%- when 'vimeo' -%}
-      <iframe class="ivp__frame" data-src="https://player.vimeo.com/video/{{ ivp_id | escape }}?autoplay={{ ivp_auto }}&muted={% if autoplay or muted %}1{% else %}0{% endif %}&loop={{ ivp_loop }}&controls={{ ivp_controls }}&playsinline=1&dnt=1" title="{{ title | default: label | default: 'Video' | escape }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>
+      <iframe class="ivp__frame" data-src="https://player.vimeo.com/video/{{ ivp_id | escape }}?autoplay={{ ivp_auto }}&muted={% if autoplay or muted %}1{% else %}0{% endif %}&loop={{ ivp_loop }}&controls={{ ivp_controls }}&playsinline=1&dnt=1" title="{% assign _mt_t2 = 'general.ui.video' | t %}{{ title | default: label | default: _mt_t2 | escape }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>
   {%- endcase -%}
   <div class="ivp__ph" aria-hidden="true"{% if ivp_kind != 'none' or ivp_poster != '' %} hidden{% endif %}>{%- render 'placeholder-image', type: ph_type, class: 'ivp__ph-art' -%}<svg viewBox="0 0 64 64" width="64" height="64" focusable="false"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2"/><path d="M26 21v22l18-11z" fill="currentColor"/></svg></div>
   <span class="ivp__overlay" aria-hidden="true"></span>
-  <button type="button" class="ivp__play" data-iv-play aria-label="{{ 'accessibility.play_video' | t }}"{% unless ivp_kind == 'file' and ivp_play != 'none' and controls != true %} hidden{% endunless %}>
+  <button type="button" class="ivp__play" data-iv-play aria-label="{{ 'accessibility.play_video' | t | escape }}"{% unless ivp_kind == 'file' and ivp_play != 'none' and controls != true %} hidden{% endunless %}>
     <svg class="ivp__icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
     <svg class="ivp__icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
   </button>
-  <button type="button" class="ivp__mute" data-iv-mute aria-label="{{ 'accessibility.ui.turn_sound_on' | t }}" aria-pressed="false"{% unless mute_btn and ivp_kind == 'file' %} hidden{% endunless %}>
+  <button type="button" class="ivp__mute" data-iv-mute aria-label="{{ 'accessibility.ui.turn_sound_on' | t | escape }}" aria-pressed="false"{% unless mute_btn and ivp_kind == 'file' %} hidden{% endunless %}>
     <svg class="ivp__icon-muted" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 5M21 9l-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
     <svg class="ivp__icon-sound" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a4 4 0 010 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
   </button>

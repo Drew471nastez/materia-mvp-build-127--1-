@@ -1,0 +1,303 @@
+{%- comment -%}
+  Materia Themes. Blog banner: a full-width picture with an overlay, a centred
+  breadcrumb, the page title (the one h1 of the blog page) and one line of
+  description. Shared styles: assets/section-mt-blog.css.
+{%- endcomment -%}
+{% render 'theme-type' %}
+{{ 'section-mt-blog.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign st = section.settings
+  assign scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign anim = settings.scroll_animation | default: 'none'
+
+  assign title = st.heading
+  if title == blank
+    case request.page_type
+      when 'blog'
+        assign title = blog.title
+      when 'article'
+        assign title = blog.title
+      when 'page'
+        assign title = page.title
+      else
+        assign title = page_title
+    endcase
+  endif
+  if title == blank
+    assign title = 'Blog'
+  endif
+
+  assign current_tag = current_tags.first
+
+  case st.height
+    when 'small'
+      assign min_h = 280
+      assign min_h_m = 220
+    when 'large'
+      assign min_h = 520
+      assign min_h_m = 340
+    when 'adapt'
+      assign min_h = 0
+      assign min_h_m = 0
+    else
+      assign min_h = 400
+      assign min_h_m = 280
+  endcase
+-%}
+<style>
+  #shopify-section-{{ section.id }} {
+    --mtb-pt: {{ st.margin_top }}px;
+    --mtb-pb: {{ st.margin_bottom }}px;
+  }
+</style>
+<div
+  class="mtb-banner color-{{ scheme }} mtb-banner--{{ st.section_width }} mtb-banner--{{ st.alignment }}"
+  style="--mtb-banner-h: {{ min_h }}px; --mtb-banner-h-m: {{ min_h_m }}px; --mtb-overlay: {{ st.overlay_opacity | divided_by: 100.0 }}; --mtb-banner-text: {{ st.text_color }}; --mtb-banner-radius: {{ st.radius }}px; --mtb-banner-title: {{ st.heading_size }}px;{% if st.height == 'adapt' and st.image != blank %} --mtb-banner-ratio: {{ st.image.aspect_ratio }};{% endif %}"
+>
+  <div class="mtb-banner__frame{% if st.section_width != 'full' %} {{ st.section_width }}{% endif %}">
+    <div class="mtb-banner__inner{% if st.height == 'adapt' %} mtb-banner__inner--adapt{% endif %}{% if st.show_image == false %} mtb-banner__inner--plain{% endif %}">
+      {%- if st.show_image -%}
+        <div class="mtb-banner__media" aria-hidden="true">
+          {%- if st.image != blank -%}
+            {%- if st.image_mobile != blank -%}
+              <picture>
+                <source media="(max-width: 749px)" srcset="{{ st.image_mobile | image_url: width: 1000 }} 1000w, {{ st.image_mobile | image_url: width: 750 }} 750w" sizes="100vw">
+                {{ st.image | image_url: width: 3000 | image_tag: widths: '750, 1100, 1500, 1920, 2400, 3000', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: '' }}
+              </picture>
+            {%- else -%}
+              {%- assign focal = 'object-position: ' | append: st.image.presentation.focal_point -%}
+              {{ st.image | image_url: width: 3000 | image_tag: widths: '750, 1100, 1500, 1920, 2400, 3000', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: '', style: focal }}
+            {%- endif -%}
+          {%- else -%}
+            {%- render 'placeholder-image', type: 'hero-apparel-1', class: 'mtb-banner__ph' -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      <div class="mtb-banner__content{% if anim != 'none' %} scroll-trigger {{ anim }}{% endif %}">
+        {%- if st.show_breadcrumb -%}
+          <nav class="mtb-crumbs mtb-crumbs--dot" aria-label="{{ 'accessibility.ui.breadcrumb' | t | escape }}">
+            <ol>
+              <li><a href="{{ routes.root_url }}">{{ 'general.breadcrumb.home' | t }}</a></li>
+              {%- if request.page_type == 'blog' and current_tag != blank -%}
+                <li><a href="{{ blog.url }}">{{ blog.title | escape }}</a></li>
+                <li><span aria-current="page">{{ current_tag | escape }}</span></li>
+              {%- elsif request.page_type == 'article' -%}
+                <li><a href="{{ blog.url }}">{{ blog.title | escape }}</a></li>
+                <li><span aria-current="page">{{ article.title | escape }}</span></li>
+              {%- else -%}
+                <li><span aria-current="page">{{ blog.title | default: title | escape }}</span></li>
+              {%- endif -%}
+            </ol>
+          </nav>
+        {%- endif -%}
+        {%- if request.page_type == 'article' -%}
+          <p class="mtb-banner__title h1">{{ title | escape }}</p>
+        {%- else -%}
+          <h1 class="mtb-banner__title">
+            {%- if current_tag != blank and st.heading == blank -%}{{ current_tag | escape }}{%- else -%}{{ title | escape }}{%- endif -%}
+          </h1>
+        {%- endif -%}
+        {%- if st.show_description and st.description != blank -%}
+          <div class="mtb-banner__text">{{ st.description }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:mt_sections.main-blog-banner.name",
+  "tag": "section",
+  "class": "section s-tt mtb-section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "info": "Used around the banner and when the picture is turned off.",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "default": "full",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "container",
+          "label": "Page width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner radius",
+      "info": "Wide and page width only.",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "label": "Show breadcrumb",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Empty uses the blog's title (or the selected tag)."
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show description",
+      "default": true
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "Discover style insights and trends on our lifestyle blog."
+    },
+    {
+      "type": "header",
+      "content": "Picture"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show picture",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Picture",
+      "info": "1920 × 600 px or larger."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Phone picture"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 35
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text over the picture",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "default": "medium",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to picture"
+        },
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "category": "17 · Blog",
+      "name": "t:mt_sections.main-blog-banner.presets.p1"
+    }
+  ]
+}
+{% endschema %}

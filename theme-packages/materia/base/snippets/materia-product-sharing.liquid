@@ -3,28 +3,19 @@
   Share on product pages). Facebook, X, Pinterest, Email and Copy link.
   Params: product, section.
 
-  @param {product} [product] - The product to share (or pass url, title and image)
+  @param {product} product - The product to render
   @param {section} section - The section being rendered
-  @param {string} [url] - A blog post's url to share instead of the product's
-  @param {string} [title] - Its title
-  @param {image} [image] - Its image
 
   @example
   {% render 'materia-product-sharing', product: product, section: section %}
 {%- enddoc -%}
 {%- liquid
-  comment
-    Also shares a blog post: pass url, title and image (an article's), else the product's.
-  endcomment
-  assign share_path = url | default: product.url
-  assign share_name = title | default: product.title
-  assign share_img = image | default: product.featured_image
-  assign share_url = request.origin | append: share_path
-  assign share_title = share_name | url_encode
+  assign share_url = request.origin | append: product.url
+  assign share_title = product.title | url_encode
   assign share_link = share_url | url_encode
   assign share_image = ''
-  if share_img != blank
-    assign share_image = share_img | image_url: width: 1200 | prepend: 'https:' | url_encode
+  if product.featured_image != blank
+    assign share_image = product.featured_image | image_url: width: 1200 | prepend: 'https:' | url_encode
   endif
   assign share_uid = 'mt-share-' | append: section.id
 -%}
@@ -47,7 +38,7 @@
       </a>
     </li>
     <li>
-      <a class="mt-share__btn" href="mailto:?subject={{ share_title }}&body={{ share_link }}" aria-label="{{ 'accessibility.ui.share_email' | t }}">
+      <a class="mt-share__btn" href="mailto:?subject={{ share_title }}&body={{ share_link }}" aria-label="{{ 'accessibility.ui.share_email' | t | escape }}">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 5.5h18v13H3z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="m3.5 6 8.5 7 8.5-7"/></svg>
       </a>
     </li>

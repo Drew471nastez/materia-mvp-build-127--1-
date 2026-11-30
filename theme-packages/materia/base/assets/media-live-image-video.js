@@ -246,6 +246,14 @@
         const sized = bool(b.enable_custom_size); cls(el, 'loud-block--sized', sized);
         if (sized) { set(el, '--iv-size-d', px(heading ? b.headline_size : b.text_size)); set(el, '--iv-size-m', px(heading ? b.mobile_headline_size : b.mobile_text_size)); } else { unset(el, '--iv-size-d'); unset(el, '--iv-size-m'); }
       }
+      /* Eyebrow and button blocks (data-iv-extra) count as content; text position and shade follow the settings live. */
+      for (const ex of root.querySelectorAll('[data-iv-extra]')) if (!ex.hidden) shown++;
+      const sec = q('.loud-section');
+      if (sec) {
+        const pos = s.text_position && s.text_position !== 'above' ? s.text_position : null;
+        attr(sec, 'data-iv-pos', pos); attr(sec, 'data-iv-tone', pos ? (s.over_text_tone || 'light') : null);
+        sec.style.setProperty('--iv-scrim', String(num(s.over_scrim == null ? 35 : s.over_scrim) / 100));
+      }
       hide(q('.loud-headline'), shown === 0);
       const useUrl = bool(s.enable_custom_url_video) && String(s.custom_video_url || '').trim();
       const box = root.querySelector('[data-iv-player]');

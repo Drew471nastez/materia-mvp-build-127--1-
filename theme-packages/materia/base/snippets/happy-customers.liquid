@@ -137,7 +137,9 @@
   }
 </style>
 
-{%- assign hc_words = false -%}{%- if s.heading != blank -%}{%- assign hc_words = true -%}{%- endif -%}{%- if s.show_stars and filled_count > 0 -%}{%- assign hc_words = true -%}{%- endif -%}{%- if s.show_rating_text and s.rating_text != blank -%}{%- assign hc_words = true -%}{%- endif -%}
+{%- assign hc_heading = s.heading -%}
+{%- if request.design_mode and hc_heading == blank -%}{%- unless s.show_rating_text and s.rating_text != blank -%}{%- assign hc_heading = 'Loved by 10,000+ happy customers' -%}{%- endunless -%}{%- endif -%}
+{%- assign hc_words = false -%}{%- if hc_heading != blank -%}{%- assign hc_words = true -%}{%- endif -%}{%- if s.show_stars and filled_count > 0 -%}{%- assign hc_words = true -%}{%- endif -%}{%- if s.show_rating_text and s.rating_text != blank -%}{%- assign hc_words = true -%}{%- endif -%}
 <div id="{{ block_id }}" class="happy-customers-block"{% unless hc_words or request.design_mode or page.in_editor %} hidden{% endunless %} {{ block.shopify_attributes }}>
   <div class="hc-row">
     {%- if s.show_avatars -%}
@@ -170,16 +172,16 @@
       </div>
     {%- endif -%}
     <div class="hc-text-wrap">
-      {%- if s.heading != blank -%}
-        <span class="hc-heading">{{ s.heading }}</span>
+      {%- if hc_heading != blank -%}
+        <span class="hc-heading">{{ hc_heading }}</span>
       {%- endif -%}
       {%- assign hc_show_stars = false -%}{%- if s.show_stars and filled_count > 0 -%}{%- assign hc_show_stars = true -%}{%- endif -%}
       {%- assign hc_show_text = false -%}{%- if s.show_rating_text and s.rating_text != blank -%}{%- assign hc_show_text = true -%}{%- endif -%}
       {%- comment -%} The rating words show beside the stars, or alone when there are no stars to show. {%- endcomment -%}
       {%- if hc_show_stars or hc_show_text -%}
         {%- comment -%} Stars alone are one image with their rating as its name; beside the rating words the rating is read as hidden text, so the words are read too. {%- endcomment -%}
-        <span class="hc-stars"{% if hc_show_stars and hc_show_text == false %} role="img" aria-label="{{ 'accessibility.ui.rating_out_of' | t: rating: filled_count, total: total_stars }}"{% endif %}>
-          {%- if hc_show_stars and hc_show_text -%}<span class="visually-hidden">{{ 'accessibility.ui.rating_out_of' | t: rating: filled_count, total: total_stars }}</span>{%- endif -%}
+        <span class="hc-stars"{% if hc_show_stars and hc_show_text == false %} role="img" aria-label="{{ filled_count }} out of {{ total_stars }} stars"{% endif %}>
+          {%- if hc_show_stars and hc_show_text -%}<span class="visually-hidden">{{ filled_count }} out of {{ total_stars }} stars</span>{%- endif -%}
           {%- if hc_show_stars -%}{%- for n in (1..total_stars) -%}
             {%- assign idx = forloop.index -%}
             {%- assign cls = '' -%}

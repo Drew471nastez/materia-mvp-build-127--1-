@@ -1,7 +1,7 @@
 {%- doc -%}
   Materia Themes. The account pages' side menu (main-account,
   main-addresses). Its words are the section's settings (st): nav_dashboard,
-  nav_addresses, nav_wishlist and nav_logout. Log out is the platform's logout
+  nav_addresses, nav_wishlist and nav_logout. Log out is Shopify's logout
   address, which signs the customer out and goes back to the store.
   Params: st (section.settings)
 
@@ -10,7 +10,7 @@
   @example
   {% render 'customer-nav', st: st %}
 {%- enddoc -%}
-<nav class="ap-nav" aria-label="{{ st.nav_dashboard | default: 'Account' | escape }}" data-ap-aria="nav_dashboard">
+<nav class="ap-nav" aria-label="{% assign _mt_t1 = 'customer.account.title' | t %}{{ st.nav_dashboard | default: _mt_t1 | escape }}" data-ap-aria="nav_dashboard">
   <a
     href="{{ routes.account_url }}"
     class="ap-nav__link no-underline{% if request.path != blank and request.path == routes.account_url %} active{% endif %}"

@@ -1,0 +1,12 @@
+/* promotionalpopup2: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-promotionalpopup2 (the section wrapper class) inside :is(..., #sx-promotionalpopup2) to keep id-level specificity. */
+:is([data-sx="promotionalpopup2-1"], #sx-promotionalpopup2) {
+    --loudz-heading-size: var(--pp2-h-m); --loudz-description-size: var(--pp2-d-m); --loudz-input-font-size: var(--pp2-in-m); --loudz-button-font-size: var(--pp2-b-m);
+    --loudz-popup-align: center; --loudz-popup-justify: center; --loudz-popup-inset: 0; --loudz-popup-height: calc(var(--sl-vh, 1vh) * 100); --loudz-popup-width: 100vw;
+  }
+@media (min-width: 768px) {
+    :is([data-sx="promotionalpopup2-1"], #sx-promotionalpopup2) {
+      --loudz-heading-size: var(--pp2-h-d); --loudz-description-size: var(--pp2-d-d); --loudz-input-font-size: var(--pp2-in-d); --loudz-button-font-size: var(--pp2-b-d);
+      --loudz-popup-align: var(--pp2-align-d); --loudz-popup-justify: var(--pp2-justify-d); --loudz-popup-inset: var(--pp2-inset-d); --loudz-popup-height: var(--pp2-height-d); --loudz-popup-width: var(--pp2-width-d);
+    }
+  }

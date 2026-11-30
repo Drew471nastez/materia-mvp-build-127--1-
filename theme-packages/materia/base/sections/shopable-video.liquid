@@ -1,20 +1,14 @@
 {%- if request.design_mode -%}<script src="{{ 'media-live-stats-reels.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'media-stats-reels-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+{{ 'social-commerce.css' | asset_url | stylesheet_tag }}<script src="{{ 'social-commerce.js' | asset_url }}" defer="defer"></script>{{ 'materia-blocks.css' | asset_url | stylesheet_tag }}<script src="{{ 'materia-blocks.js' | asset_url }}" defer="defer"></script>
 {% render 'theme-type' %}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay), when "Reveal on scroll" is on. {%- endcomment -%}
 {%- if section.settings.reveal and settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -136,6 +130,7 @@
 {%- endif -%}
 {%- endcapture -%}
 {% render 'media-msr-carousel-css', sid: sid %}
+{{ 'section-shopable-video.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if s.enable_custom_fonts -%}
     {%- if s.heading_font.family != blank -%}{{ s.heading_font | font_face: font_display: 'swap' }}{%- endif -%}
@@ -153,11 +148,11 @@
   @media (min-width: 768px) {
     #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--msr-mt-d) !important; margin-bottom: var(--msr-mb-d) !important; }
   }
-  #shopify-section-{{ sid }} .sv { background: var(--sv-bg, var(--color-background)); font-family: var(--sv-bfont, var(--body-font)); }
-  #shopify-section-{{ sid }} .sv *, #shopify-section-{{ sid }} .sv *::before, #shopify-section-{{ sid }} .sv *::after { box-sizing: border-box; }
+  
+  
   /* Width and side gutters come from the theme's container classes (critical.css). */
   #shopify-section-{{ sid }} .sv__inner { margin-inline: auto; }
-  #shopify-section-{{ sid }} .sv__inner.full_width { max-width: none; padding-inline: 0; }
+  
   #shopify-section-{{ sid }} .sv__header { text-align: var(--sv-align); margin-bottom: 30px; }
   #shopify-section-{{ sid }} .sv__eyebrow { margin: 0 0 5px; color: var(--b-color, var(--color-text)); font-weight: var(--subheading-weight, 600); font-family: var(--b-font, var(--sv-bfont, var(--body-font))); }
   #shopify-section-{{ sid }} .sv__heading { margin: 0 0 10px; color: var(--b-color, var(--color-heading)); font-family: var(--b-font, var(--sv-hfont, var(--heading-font))); }
@@ -171,17 +166,11 @@
   #shopify-section-{{ sid }} .sv__desc[data-size="true"] p { font-size: inherit; line-height: inherit; }
 
   /* Card: a dark media surface; the headline over it is light so it reads over any video. */
-  #shopify-section-{{ sid }} .sv-card {
-    position: relative; overflow: hidden; isolation: isolate; aspect-ratio: var(--sv-ratio); border-radius: var(--sv-radius);
-    background: color-mix(in srgb, var(--color-text) 10%, var(--color-background));
-  }
-  #shopify-section-{{ sid }} .sv-card--has-media { background: #111; }
-  #shopify-section-{{ sid }} .sv-card > :is(video, img, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
-  #shopify-section-{{ sid }} .sv-card > img.sv-card__placeholder { object-fit: cover; }
-  #shopify-section-{{ sid }} .sv-card__overlay {
-    position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: color-mix(in srgb, var(--sv-overlay-color, #000) calc(var(--sv-overlay) * 100%), transparent);
-  }
+  
+  
+  
+  
+  
   #shopify-section-{{ sid }} .sv-card__content {
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: var(--sv-card-padding);
     display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; color: var(--sv-ink, #fff);
@@ -194,7 +183,7 @@
   }
   #shopify-section-{{ sid }} .sv-card:not(.sv-card--has-media) .sv-card__heading { color: var(--sv-ink, var(--color-heading)); text-shadow: none; }
   #shopify-section-{{ sid }} .sv-card__cta { pointer-events: auto; }
-  #shopify-section-{{ sid }} .sv-card__cta svg { width: 14px; height: 14px; }
+  
   #shopify-section-{{ sid }} .sv-card__play {
     position: absolute; top: 6px; right: 6px; z-index: 3; width: 44px; height: 44px; padding: 0; border: 0; background: none;
     color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
@@ -249,7 +238,7 @@
 
     {%- if videos.size > 0 -%}
       <div class="msr-car" data-msr-carousel data-mode="carousel" style="--msr-cols-m: {{ columns_mobile }}; --msr-cols-d: {{ columns }}; --msr-gap: {{ s.column_gap | default: 0 }}px; --msr-p-m: {{ videos.size | minus: columns_mobile | plus: 1 | at_least: 1 }}; --msr-p-d: {{ videos.size | minus: columns | plus: 1 | at_least: 1 }};">
-        <div class="msr-car__track" data-msr-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ heading_label | strip | default: 'Videos' | escape }}">
+        <div class="msr-car__track" data-msr-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="{% assign _mt_t1 = 'general.ui.videos' | t %}{{ heading_label | strip | default: _mt_t1 | escape }}">
           {%- for block in videos -%}
             {%- assign b = block.settings -%}
             {%- liquid
@@ -297,6 +286,7 @@
                   <img class="sv-card__placeholder" src="{%- render 'placeholder-image', type: 'lifestyle', index: forloop.index, scheme: color_scheme, ratio: '3/4', format: 'url' -%}" alt="" width="300" height="400" loading="lazy" decoding="async">
                 {%- endif -%}
 
+                {%- if s.open_player -%}<button type="button" class="sv-card__open" data-sc-open="{{ forloop.index0 }}" aria-haspopup="dialog" aria-label="{{ 'accessibility.play_video' | t }} {{ forloop.index }}"></button>{%- endif -%}
                 <div class="sv-card__overlay" aria-hidden="true"{% unless has_content %} hidden{% endunless %}></div>
                 <div class="sv-card__content" data-pos="{{ b.content_position | default: 'bottom' }}"{% unless has_content %} hidden{% endunless %}>
                   <h3 class="sv-card__heading" data-sv-card-heading{% if b.heading == blank %} hidden{% endif %}>{{ b.heading | escape }}</h3>
@@ -316,7 +306,7 @@
 
                 {%- if b.product != blank -%}
                   {%- assign p = b.product -%}
-                  <a class="sv-card__product" href="{{ p.url }}">
+                  <a class="sv-card__product" href="{{ p.url }}"{% if s.open_player %} data-sc-open="{{ forloop.index0 }}" aria-haspopup="dialog"{% endif %}>
                     {%- if p.featured_image != blank -%}
                       <img src="{{ p.featured_image | image_url: width: 80 }}" alt="" width="32" height="32" loading="lazy" decoding="async">
                     {%- endif -%}
@@ -333,13 +323,55 @@
         {%- render 'media-msr-carousel-controls', count: videos.size, cols_d: columns, cols_m: columns_mobile, loop: s.infinite, arrows: s.show_arrow, dots: dots, mobile_only: mobile_only, style: s.pagination_style, position: s.pagination_position -%}
       </div>
     {%- endif -%}
+    <sc-shop>
+      {%- if s.open_player and videos.size > 0 -%}
+        {%- for block in videos -%}
+          {%- liquid
+            assign b = block.settings
+            assign pv_src = ''
+            if b.local_video != blank
+              for source in b.local_video.sources
+                if source.format == 'mp4' or source.mime_type == 'video/mp4'
+                  assign pv_src = source.url
+                  break
+                endif
+              endfor
+              if pv_src == blank
+                assign pv_src = b.local_video.sources.first.url
+              endif
+            endif
+            assign pv_poster = b.poster_image
+            if pv_poster == blank and b.local_video != blank
+              assign pv_poster = b.local_video.preview_image
+            endif
+          -%}
+          <template data-sc-item>
+            {%- if pv_src != blank -%}
+              <div data-sc-media data-kind="video" data-src="{{ pv_src | escape }}"{% if pv_poster != blank %} data-poster="{{ pv_poster | image_url: width: 900 }}"{% endif %}></div>
+            {%- elsif b.video_url != blank and b.video_url.type == 'youtube' -%}
+              <div data-sc-media data-kind="embed" data-embed="https://www.youtube.com/embed/{{ b.video_url.id }}?autoplay=1&amp;playsinline=1&amp;rel=0" data-alt="{{ b.heading | escape }}"></div>
+            {%- elsif b.video_url != blank and b.video_url.type == 'vimeo' -%}
+              <div data-sc-media data-kind="embed" data-embed="https://player.vimeo.com/video/{{ b.video_url.id }}?autoplay=1&amp;playsinline=1" data-alt="{{ b.heading | escape }}"></div>
+            {%- elsif pv_poster != blank -%}
+              <div data-sc-media data-kind="image" data-image="{{ pv_poster | image_url: width: 1200 }}" data-alt="{{ pv_poster.alt | escape }}"></div>
+            {%- endif -%}
+            <div data-sc-panel-content>
+              {%- if b.heading != blank -%}<p class="sc-viewer__caption" data-sc-caption><strong>{{ b.heading | escape }}</strong></p>{%- endif -%}
+              {%- if b.product != blank -%}{%- render 'sc-product', product: b.product, show_vendor: s.show_vendor -%}{%- endif -%}
+            </div>
+          </template>
+        {%- endfor -%}
+        {%- render 'sc-viewer', kind: 'video', title: s.player_title, scheme: color_scheme -%}
+      {%- endif -%}
+    </sc-shop>
   </div>
 </div>
 {%- comment -%} Carousel, video playback and live edits: shopify/assets/media-live-stats-reels.js (loaded on every page). {%- endcomment -%}
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "class": "s-tt",
-"name": "Shoppable Video",
+  "class": "s-tt sx-shopable-video",
+  "name": "t:mt_sections.shopable-video.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -348,46 +380,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Container"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove the theme's space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -416,22 +408,109 @@
       "type": "inline_richtext",
       "id": "subheading",
       "label": "Top text",
-      "info": "Legacy: used only when the section has no Eyebrow block",
       "visible_if": "{{ false }}"
     },
     {
       "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
-      "info": "Legacy: used only when the section has no Heading block",
       "visible_if": "{{ false }}"
     },
     {
       "type": "richtext",
       "id": "description",
       "label": "Description",
-      "info": "Legacy: used only when the section has no Subheading block",
       "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Video"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Card shape",
+      "default": "portrait",
+      "options": [
+        {
+          "value": "tall",
+          "label": "Tall (9:16: Reels / TikTok)"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (16:9)"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "custom_ratio",
+      "label": "Custom shape",
+      "info": "Width:height, for example 4:5.",
+      "default": "4:5",
+      "visible_if": "{{ section.settings.image_ratio == 'custom' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay_videos",
+      "label": "Play videos in view",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "muted",
+      "label": "Start muted",
+      "default": true,
+      "visible_if": "{{ section.settings.autoplay_videos == false }}",
+      "info": "Videos that play in view are always muted."
+    },
+    {
+      "type": "checkbox",
+      "id": "loop_videos",
+      "label": "Loop videos",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_controls",
+      "label": "Show video controls",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Player"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_player",
+      "label": "Open a full-screen player on tap",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "player_title",
+      "label": "Player title",
+      "default": "Shop this video",
+      "visible_if": "{{ section.settings.open_player }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show product vendor",
+      "default": false,
+      "visible_if": "{{ section.settings.open_player }}"
     },
     {
       "type": "header",
@@ -554,8 +633,7 @@
       "type": "checkbox",
       "id": "autoplay_carousel",
       "label": "Autoplay carousel",
-      "default": false,
-      "info": "Stops on hover, focus, when off screen and for reduced motion."
+      "default": false
     },
     {
       "type": "range",
@@ -567,73 +645,6 @@
       "unit": "s",
       "default": 5,
       "visible_if": "{{ section.settings.autoplay_carousel }}"
-    },
-    {
-      "type": "header",
-      "content": "Video"
-    },
-    {
-      "type": "select",
-      "id": "image_ratio",
-      "label": "Card shape",
-      "default": "portrait",
-      "options": [
-        {
-          "value": "tall",
-          "label": "Tall (9:16: Reels / TikTok)"
-        },
-        {
-          "value": "portrait",
-          "label": "Portrait (3:4)"
-        },
-        {
-          "value": "square",
-          "label": "Square (1:1)"
-        },
-        {
-          "value": "landscape",
-          "label": "Landscape (16:9)"
-        },
-        {
-          "value": "custom",
-          "label": "Custom"
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "id": "custom_ratio",
-      "label": "Custom shape",
-      "info": "Width:height, for example 4:5.",
-      "default": "4:5",
-      "visible_if": "{{ section.settings.image_ratio == 'custom' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "autoplay_videos",
-      "label": "Play videos in view",
-      "default": true,
-      "info": "Muted, only while the card is on screen, and never for visitors who ask for reduced motion."
-    },
-    {
-      "type": "checkbox",
-      "id": "muted",
-      "label": "Start muted",
-      "default": true,
-      "visible_if": "{{ section.settings.autoplay_videos == false }}",
-      "info": "Videos that play in view are always muted."
-    },
-    {
-      "type": "checkbox",
-      "id": "loop_videos",
-      "label": "Loop videos",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_controls",
-      "label": "Show video controls",
-      "default": false
     },
     {
       "type": "header",
@@ -671,6 +682,46 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove the theme's space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
@@ -689,7 +740,6 @@
       "type": "color",
       "id": "section_bg",
       "label": "Background (legacy)",
-      "info": "Kept for saved content; used when Background is empty and custom styling is on.",
       "visible_if": "{{ false }}"
     },
     {
@@ -750,17 +800,6 @@
       "step": 1,
       "unit": "px",
       "default": 18
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses the animation in Theme settings."
     },
     {
       "type": "header",
@@ -834,6 +873,53 @@
       "max": 300,
       "step": 4,
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses the animation in Theme settings."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -868,7 +954,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: uses the theme's text size.",
           "default": false
         },
         {
@@ -963,7 +1048,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: uses the theme's heading size.",
           "default": false
         },
         {
@@ -1044,7 +1128,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: uses the theme's text size.",
           "default": false
         },
         {
@@ -1125,8 +1208,7 @@
           "accept": [
             "youtube",
             "vimeo"
-          ],
-          "info": "YouTube or Vimeo"
+          ]
         },
         {
           "type": "image_picker",
@@ -1161,9 +1243,10 @@
     }
   ],
   "presets": [
+    {"name": "★ Shoppable Video", "category": "01 · Popular picks", "blocks": [{"type": "eyebrow"}, {"type": "heading"}, {"type": "subheading"}, {"type": "video", "settings": {"heading": "New drop", "cta_label": "Shop now", "content_position": "bottom"}}, {"type": "video", "settings": {"heading": "Behind the scenes", "content_position": "bottom"}}, {"type": "video", "settings": {"heading": "Customer favorite", "content_position": "bottom"}}, {"type": "video", "settings": {"heading": "Style guide", "content_position": "bottom"}}]},
     {
-      "name": "Shoppable Video",
-      "category": "06 · Gallery & video",
+      "name": "t:mt_sections.shopable-video.presets.p1",
+      "category": "10 · Gallery & video",
       "blocks": [
         {
           "type": "eyebrow"

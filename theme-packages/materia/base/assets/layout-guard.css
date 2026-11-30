@@ -18,12 +18,7 @@ lite-youtube, model-viewer, .shopify-installments {
 /* The page keeps its scrollbar space while a drawer, search or popup
    locks scrolling, so nothing shifts and the fixed header is not cut.
    The old compensation (body padding, header margin) is switched off. */
-html { --mat-sbw: 0px !important; }
-/* Only where a scrollbar takes room (classic scrollbars, the script in
-   layout/theme.liquid): where it takes none (overlay scrollbars, a headless
-   browser drawing the covers) a stable gutter was an empty 15px strip down
-   the right. */
-html.sl-sb-room { scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; --mat-sbw: 0px !important; }
 body { padding-right: 0 !important; }
 /* Buttons press and release smoothly; a loading button keeps its size and
    swaps its label for the spinner with a fade instead of snapping. */

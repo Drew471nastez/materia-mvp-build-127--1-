@@ -75,19 +75,12 @@
   endif
 -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and st.reveal -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- if use_cf and st.custom_font_url != blank and st.custom_font_family != blank -%}
 <style>
@@ -160,6 +153,9 @@
   #shopify-section-{{ section.id }} .stm__viewport:hover .stm__track,
   #shopify-section-{{ section.id }} .stm__viewport:focus-within .stm__track { animation-play-state: var(--stm-pause); }
   #shopify-section-{{ section.id }} .stm[data-lt-offscreen] .stm__track { animation-play-state: paused; }
+  #shopify-section-{{ section.id }} .stm__item--img { display: inline-flex; align-items: center; line-height: 0; }
+  #shopify-section-{{ section.id }} .stm__item--img :is(img, svg) { display: block; height: var(--stm-img-h-m); width: auto; max-width: none; object-fit: contain; }
+  @media (min-width: 750px) { #shopify-section-{{ section.id }} .stm__item--img :is(img, svg) { height: var(--stm-img-h-d); } }
   @keyframes stm-scroll-{{ section.id | handle }} {
     from { transform: translateX(0); }
     to { transform: translateX(calc(-100% - var(--stm-gap))); }
@@ -226,7 +222,16 @@
       <div class="stm__track"{% if i > 1 %} aria-hidden="true"{% endif %}>
         {%- for block in section.blocks -%}
           {%- assign b = block.settings -%}
-          {%- if b.text != blank -%}
+          {%- if block.type == 'image' -%}
+            <span class="stm__item stm__item--img" data-lt-block="{{ block.id }}" data-lt-type="image"{% if i == 1 %} {% if request.design_mode %}data-lt-settings="{{ b | json | escape }}"{% endif %} {{ block.shopify_attributes }}{% endif %} style="--stm-img-h-d: {{ b.height_d | default: 40 }}px; --stm-img-h-m: {{ b.height_m | default: 28 }}px;">
+              {%- if b.image != blank -%}
+                {{ b.image | image_url: height: 240 | image_tag: loading: 'lazy', alt: b.alt, height: b.height_d, widths: '120, 240' }}
+              {%- elsif request.design_mode -%}
+                <svg viewBox="0 0 120 60" width="80" height="40" aria-hidden="true" focusable="false"><rect width="120" height="60" rx="8" fill="currentColor" opacity=".12"/><circle cx="40" cy="24" r="8" fill="currentColor" opacity=".3"/><path d="M18 50l22-18 14 12 14-10 34 16z" fill="currentColor" opacity=".3"/></svg>
+              {%- endif -%}
+            </span>
+            {%- if sep != blank and b.image != blank or sep != blank and request.design_mode -%}<span class="stm__sep" aria-hidden="true">{{ sep | escape }}</span>{%- endif -%}
+          {%- elsif b.text != blank -%}
             {%- capture word_ink -%}{% if b.enable_custom_style %}{% render 'scheme-color', color: b.color, fallback: '' %}{% endif %}{%- endcapture -%}
             <span class="stm__item" data-lt-block="{{ block.id }}" data-lt-type="word"{% if i == 1 %} {% if request.design_mode %}data-lt-settings="{{ b | json | escape }}"{% endif %} {{ block.shopify_attributes }}{% endif %}{% if b.use_outline_text %} data-outline{% endif %} style="--stm-outline: {{ b.outline_width | default: 2 }}px;{% if word_ink != blank %} --stm-word-ink: {{ word_ink | strip }};{% endif %}">{{ b.text | escape }}</span>
             {%- if sep != blank -%}<span class="stm__sep" aria-hidden="true">{{ sep | escape }}</span>{%- endif -%}
@@ -238,7 +243,7 @@
   </div>
 </div>{% schema %}
 {
-  "name": "Scrolling Text",
+  "name": "t:mt_sections.scrolling-text.name",
   "tag": "section",
   "class": "section-scrolling-text s-tt",
   "max_blocks": 50,
@@ -431,14 +436,12 @@
       "type": "text",
       "id": "custom_font_url",
       "label": "Custom font URL",
-      "info": "Legacy: used with the font family name when both are set.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "text",
       "id": "custom_font_family",
       "label": "Font family name",
-      "info": "Legacy: used with the font URL when both are set.",
       "visible_if": "{{ false }}"
     },
     {
@@ -744,12 +747,50 @@
           "visible_if": "{{ block.settings.enable_custom_style }}"
         }
       ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Transparent PNG or SVG works best."
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Alt text"
+        },
+        {
+          "type": "range",
+          "id": "height_d",
+          "label": "Height (desktop)",
+          "min": 16,
+          "max": 120,
+          "step": 2,
+          "unit": "px",
+          "default": 40
+        },
+        {
+          "type": "range",
+          "id": "height_m",
+          "label": "Height (mobile)",
+          "min": 12,
+          "max": 80,
+          "step": 2,
+          "unit": "px",
+          "default": 28
+        }
+      ]
     }
   ],
   "presets": [
+    {"name": "★ Scrolling Text", "category": "01 · Popular picks", "settings": {"text_size": 80, "text_size_mobile": 40, "font_weight": "700", "duration": 40, "direction": "normal"}, "blocks": [{"type": "word", "settings": {"text": "Create.", "use_outline_text": false}}, {"type": "word", "settings": {"text": "Inspire.", "use_outline_text": true}}, {"type": "word", "settings": {"text": "Make.", "use_outline_text": false}}, {"type": "word", "settings": {"text": "Repeat.", "use_outline_text": true}}, {"type": "word", "settings": {"text": "Imagine.", "use_outline_text": false}}, {"type": "word", "settings": {"text": "Repeat.", "use_outline_text": true}}]},
     {
-      "name": "Scrolling Text",
-      "category": "12 · Text",
+      "name": "t:mt_sections.scrolling-text.presets.p1",
+      "category": "11 · Text",
       "settings": {
         "text_size": 80,
         "text_size_mobile": 40,

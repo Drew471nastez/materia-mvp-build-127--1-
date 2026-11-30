@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Product Shop The Look.
@@ -174,7 +167,7 @@
               <a href="{{ p.url }}" class="pstl__card" data-pd-block="{{ block.id }}" data-pd-type="product" {{ block.shopify_attributes }}>
                 <div class="pstl__card-image">
                   {%- if p.featured_image -%}
-                    {%- assign mt_img_alt_1 = p.featured_image.alt | default: p.title -%}{{ p.featured_image | image_url: width: 320 | image_tag: loading: 'lazy', decoding: 'async', alt: mt_img_alt_1, widths: '120, 240, 320' }}
+                    {%- assign mt_img_alt = p.featured_image.alt | default: p.title -%}{{ p.featured_image | image_url: width: 320 | image_tag: loading: 'lazy', decoding: 'async', alt: mt_img_alt, widths: '120, 240, 320' }}
                   {%- else -%}
                     {%- render 'placeholder-image', type: 'product-1', class: 'placeholder-svg' -%}
                   {%- endif -%}
@@ -196,7 +189,7 @@
                 <div class="pstl__card-info">
                   <p class="pstl__card-vendor" hidden></p>
                   <h3 class="pstl__card-title">{{ 'accessibility.product_title' | t }}</h3>
-                  <p class="pstl__card-price"{% unless s.show_price %} hidden{% endunless %}><span>Choose a product</span></p>
+                  <p class="pstl__card-price"{% unless s.show_price %} hidden{% endunless %}><span>{{ 'products.product.choose_product' | t }}</span></p>
                 </div>
                 <span class="pstl__card-cta" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
               </div>
@@ -206,51 +199,92 @@
       {%- endif -%}
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Product Shop The Look",
+  "name": "t:mt_sections.product-shop-the-look.name",
   "tag": "section",
   "class": "section s-tt",
   "settings": [
     {
       "type": "header",
-      "content": "General"
+      "content": "Image"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "url",
+      "id": "placeholder_url",
+      "label": "Fallback image URL",
+      "visible_if": "{{ false }}"
     },
     {
       "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
+      "id": "image_aspect_desktop",
+      "label": "Image aspect ratio (desktop)",
+      "default": "auto",
       "options": [
         {
-          "value": "container",
-          "label": "Default"
+          "value": "auto",
+          "label": "Auto (use height slider)"
         },
         {
-          "value": "fluid_container",
-          "label": "Fluid container"
+          "value": "1 / 1",
+          "label": "Square (1:1)"
         },
         {
-          "value": "stretch_width",
-          "label": "Stretched"
+          "value": "4 / 5",
+          "label": "Portrait (4:5)"
         },
         {
-          "value": "full_width",
-          "label": "Full width"
+          "value": "3 / 4",
+          "label": "3:4"
+        },
+        {
+          "value": "2 / 3",
+          "label": "2:3"
+        },
+        {
+          "value": "3 / 2",
+          "label": "3:2 (landscape)"
+        },
+        {
+          "value": "4 / 3",
+          "label": "4:3 (landscape)"
+        },
+        {
+          "value": "16 / 9",
+          "label": "16:9 (widescreen)"
+        },
+        {
+          "value": "21 / 9",
+          "label": "21:9 (ultra-wide)"
         }
       ]
     },
     {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
+      "type": "range",
+      "id": "image_min_height",
+      "label": "Image height (desktop)",
+      "min": 240,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 520,
+      "visible_if": "{{ section.settings.image_aspect_desktop == 'auto' }}"
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 16
     },
     {
       "type": "header",
@@ -321,87 +355,6 @@
       "step": 2,
       "unit": "px",
       "default": 18
-    },
-    {
-      "type": "header",
-      "content": "Image"
-    },
-    {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Image"
-    },
-    {
-      "type": "url",
-      "id": "placeholder_url",
-      "label": "Fallback image URL",
-      "info": "Legacy: an image address used only when no image is chosen. Choose the image above instead.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "select",
-      "id": "image_aspect_desktop",
-      "label": "Image aspect ratio (desktop)",
-      "default": "auto",
-      "options": [
-        {
-          "value": "auto",
-          "label": "Auto (use height slider)"
-        },
-        {
-          "value": "1 / 1",
-          "label": "Square (1:1)"
-        },
-        {
-          "value": "4 / 5",
-          "label": "Portrait (4:5)"
-        },
-        {
-          "value": "3 / 4",
-          "label": "3:4"
-        },
-        {
-          "value": "2 / 3",
-          "label": "2:3"
-        },
-        {
-          "value": "3 / 2",
-          "label": "3:2 (landscape)"
-        },
-        {
-          "value": "4 / 3",
-          "label": "4:3 (landscape)"
-        },
-        {
-          "value": "16 / 9",
-          "label": "16:9 (widescreen)"
-        },
-        {
-          "value": "21 / 9",
-          "label": "21:9 (ultra-wide)"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "image_min_height",
-      "label": "Image height (desktop)",
-      "min": 240,
-      "max": 900,
-      "step": 10,
-      "unit": "px",
-      "default": 520,
-      "visible_if": "{{ section.settings.image_aspect_desktop == 'auto' }}"
-    },
-    {
-      "type": "range",
-      "id": "image_radius",
-      "label": "Image corner radius",
-      "min": 0,
-      "max": 40,
-      "step": 1,
-      "unit": "px",
-      "default": 16
     },
     {
       "type": "header",
@@ -545,6 +498,46 @@
       "step": 1,
       "unit": "px",
       "default": 8
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -743,6 +736,46 @@
       "step": 2,
       "unit": "px",
       "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -821,7 +854,6 @@
               "label": "H3"
             }
           ],
-          "info": "Legacy: the heading is always an h2; the hero holds the page's h1.",
           "visible_if": "{{ false }}"
         },
         {
@@ -916,14 +948,12 @@
           "type": "text",
           "id": "custom_title",
           "label": "Custom title",
-          "info": "Legacy: the card shows the product title.",
           "visible_if": "{{ false }}"
         },
         {
           "type": "text",
           "id": "fallback_price",
           "label": "Fallback price",
-          "info": "Legacy: prices come from the product and are never typed in.",
           "visible_if": "{{ false }}"
         }
       ]
@@ -931,8 +961,8 @@
   ],
   "presets": [
     {
-      "name": "Shop the Look – Product Cards",
-      "category": "03 · Products",
+      "name": "t:mt_sections.product-shop-the-look.presets.p1",
+      "category": "04 · Products",
       "blocks": [
         {
           "type": "eyebrow",

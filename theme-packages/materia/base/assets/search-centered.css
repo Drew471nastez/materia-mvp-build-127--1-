@@ -119,7 +119,7 @@
   transition-delay: 0s;
   animation: sc-spin .7s linear infinite;
 }
-@keyframes sc-spin { to { transform: rotate(360deg); } }
+@keyframes sc-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
 .search-centered__body {
   flex: 1 1 auto;
   min-height: 0;
@@ -310,3 +310,33 @@
   #search-form.search-overlay--centered,
   #search-form.search-overlay--centered.open { transform: none; }
 }
+
+/* Suggestions: Shopify marks the suggested completion; what the shopper typed stays unmarked and is bold. */
+.sc-link--query { font-weight: 600; }
+.sc-link--query mark { background: none; color: inherit; font-weight: 400; opacity: .75; }
+
+/* The result the arrow keys highlight (aria-activedescendant on the field), the same soft
+   tint and ring as the popup and drawer search types. */
+.search-centered [role="option"] { transition: background-color .15s ease, box-shadow .15s ease; }
+.search-centered .sc-link[aria-selected="true"] {
+  background: color-mix(in srgb, var(--color-heading, #111) 6%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-heading, #111) 18%, transparent);
+  border-radius: var(--input-border-radius, 6px);
+  padding-inline: 6px; margin-inline: -6px;
+  text-decoration: none;
+}
+.search-centered .sc-card[aria-selected="true"] {
+  background: color-mix(in srgb, var(--color-heading, #111) 6%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-heading, #111) 6%, transparent), 0 0 0 8px color-mix(in srgb, var(--color-heading, #111) 18%, transparent);
+  border-radius: var(--input-border-radius, 6px);
+}
+.search-centered .sc-chip[aria-selected="true"] {
+  background: color-mix(in srgb, var(--color-text, currentColor) 10%, var(--color-background, transparent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-heading, #111) 18%, transparent);
+}
+.search-centered .sc-view-all[aria-selected="true"] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-heading, #111) 25%, transparent);
+  border-radius: var(--input-border-radius, 6px);
+  padding-inline: 6px; margin-inline: -6px;
+}
+@media (prefers-reduced-motion: reduce) { .search-centered [role="option"] { transition: none; } }

@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -47,9 +40,6 @@
   if s.animate
     assign pending = true
   endif
-  if request.design_mode
-    assign pending = false
-  endif
   assign stat_blocks = section.blocks | where: 'type', 'stat'
 -%}
 {%- capture scp_style -%}
@@ -72,6 +62,7 @@
   {%- if s.body_font.family != blank -%}--scp-bfont: {{ s.body_font.family }}, {{ s.body_font.fallback_families | default: 'sans-serif' }};{%- endif -%}
 {%- endif -%}
 {%- endcapture -%}
+{{ 'section-stat-counter-pro.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if s.enable_custom_fonts -%}
     {%- if s.heading_font.family != blank -%}{{ s.heading_font | font_face: font_display: 'swap' }}{%- endif -%}
@@ -82,23 +73,17 @@
     --fd-mt-d: {{ s.section_margin_top_desktop | default: 0 }}px; --fd-mb-d: {{ s.section_margin_bottom_desktop | default: 0 }}px;
     margin-top: var(--fd-mt-m) !important; margin-bottom: var(--fd-mb-m) !important;
   }
-  #shopify-section-{{ sid }} [hidden] { display: none !important; }
-  #shopify-section-{{ sid }} .scp-section {
-    background: var(--scp-section-bg, var(--color-background)); color: var(--scp-text, var(--color-text));
-    font-family: var(--scp-bfont, var(--body-font)); --scp-accent-c: var(--scp-accent, var(--color-primary));
-  }
+  
+  
   #shopify-section-{{ sid }} .scp-body { max-width: var(--scp-max-width); margin-inline: auto; }
-  #shopify-section-{{ sid }} .full_width > .scp-body { padding-inline: 16px; }
+  
   #shopify-section-{{ sid }} .fd-header { display: flex; flex-direction: column; gap: 8px; margin: 0 0 30px; }
-  #shopify-section-{{ sid }} .fd-header.text-center { align-items: center; }
-  #shopify-section-{{ sid }} .fd-header.text-right { align-items: flex-end; }
-  #shopify-section-{{ sid }} .fd-header.text-left { align-items: flex-start; }
+  
+  
+  
   #shopify-section-{{ sid }} .fd-header > * { margin: 0; max-width: 100%; }
-  #shopify-section-{{ sid }} .fd-eyebrow { color: var(--b-color, var(--scp-text, var(--color-text))); font-size: var(--b-size, inherit); }
-  #shopify-section-{{ sid }} .fd-heading {
-    font-family: var(--b-font, var(--scp-hfont, var(--heading-font))); font-weight: var(--b-weight, var(--heading-weight, 700));
-    color: var(--b-color, var(--scp-text, var(--color-heading))); font-size: var(--b-size-m, calc(var(--heading-font-scale, 1) * var(--h2-size, 3.6rem)));
-  }
+  
+  
   #shopify-section-{{ sid }} .fd-sub { color: var(--b-color, var(--scp-text, var(--color-text))); font-size: var(--b-size, inherit); max-width: var(--b-max, 640px); }
   #shopify-section-{{ sid }} .scp-grid { display: grid; grid-template-columns: repeat(var(--scp-cols-mb), minmax(0, 1fr)); gap: var(--scp-gap); }
   #shopify-section-{{ sid }} .scp-item {
@@ -108,11 +93,8 @@
   #shopify-section-{{ sid }} .scp-section[data-style='card'] .scp-item { background: var(--scp-card-bg, color-mix(in srgb, var(--color-text) 6%, transparent)); border-radius: var(--scp-card-radius); padding: 28px 18px; }
   #shopify-section-{{ sid }} .scp-ring { width: var(--scp-ring); height: var(--scp-ring); max-width: 100%; aspect-ratio: 1; position: relative; flex-shrink: 0; }
   #shopify-section-{{ sid }} .scp-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; display: block; overflow: visible; }
-  #shopify-section-{{ sid }} .scp-ring__track { fill: none; stroke: var(--scp-track, var(--color-border)); stroke-width: var(--scp-ring-th); }
-  #shopify-section-{{ sid }} .scp-ring__fill {
-    fill: none; stroke: var(--scp-accent-c); stroke-width: var(--scp-ring-th); stroke-linecap: round;
-    stroke-dasharray: 289.03; stroke-dashoffset: var(--fd-off, 0); transition: stroke-dashoffset var(--fd-dur) cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
+  
+  
   #shopify-section-{{ sid }} .scp-ring__inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--scp-accent-c); }
   #shopify-section-{{ sid }} .scp-value-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 100%; }
   #shopify-section-{{ sid }} .scp-icon { display: inline-flex; width: 22px; height: 22px; color: var(--scp-accent-c); }
@@ -134,14 +116,14 @@
   }
   #shopify-section-{{ sid }} .scp-trend { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; }
   #shopify-section-{{ sid }} .scp-trend svg { width: 10px; height: 10px; }
-  #shopify-section-{{ sid }} .scp-trend--up { --t: var(--scp-trend-up, rgb(22, 163, 74)); }
-  #shopify-section-{{ sid }} .scp-trend--down { --t: var(--scp-trend-down, rgb(220, 38, 38)); }
+  
+  
   #shopify-section-{{ sid }} .scp-trend--up, #shopify-section-{{ sid }} .scp-trend--down { background: color-mix(in srgb, var(--t) 14%, transparent); color: var(--t); }
   #shopify-section-{{ sid }} .scp-trend--flat { background: color-mix(in srgb, var(--color-text) 10%, transparent); color: inherit; }
   #shopify-section-{{ sid }} .scp-trend:not(.scp-trend--up) [data-arrow='up'],
   #shopify-section-{{ sid }} .scp-trend:not(.scp-trend--down) [data-arrow='down'],
   #shopify-section-{{ sid }} .scp-trend:not(.scp-trend--flat) [data-arrow='flat'] { display: none; }
-  #shopify-section-{{ sid }} .scp-section[data-fd-reveal='pending'] .scp-ring__fill { stroke-dashoffset: 289.03; }
+  
   #shopify-section-{{ sid }} .scp-section[data-fd-reveal='pending'] .scp-number { opacity: 0; }
   #shopify-section-{{ sid }} .scp-section:not([data-fd-reveal]) .scp-ring__fill { transition: none; }
   @media (prefers-reduced-motion: reduce) {
@@ -219,11 +201,12 @@
 {%- comment -%} Count up, ring fill and live edits: shopify/assets/live-features-d.js (loaded on every page). {%- endcomment -%}
 
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Stat Counter Pro",
+  "name": "t:mt_sections.stat-counter-pro.name",
   "tag": "section",
-  "class": "section-stat-counter-pro s-tt",
+  "class": "section-stat-counter-pro s-tt sx-stat-counter-pro",
   "disabled_on": {
     "groups": [
       "header",
@@ -231,67 +214,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Container"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove theme spacing between sections",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "subheading",
-      "label": "Eyebrow text",
-      "info": "Legacy: used only when the section has no Eyebrow block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Title",
-      "info": "Legacy: used only when the section has no Heading block.",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "richtext",
-      "id": "description",
-      "label": "Subtext",
-      "info": "Legacy: used only when the section has no Subheading block.",
-      "visible_if": "{{ false }}"
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -386,6 +308,64 @@
       "unit": "px",
       "default": 18,
       "visible_if": "{{ section.settings.style_mode == 'card' }}"
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove theme spacing between sections",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Eyebrow text",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Subtext",
+      "visible_if": "{{ false }}"
     },
     {
       "type": "header",
@@ -513,35 +493,6 @@
     },
     {
       "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "animate",
-      "label": "Count up when in view",
-      "default": true,
-      "info": "On the live store each number counts up and its ring fills once. The editor and reduced motion show the final values."
-    },
-    {
-      "type": "range",
-      "id": "duration",
-      "label": "Count duration",
-      "min": 600,
-      "max": 4000,
-      "step": 100,
-      "unit": "ms",
-      "default": 1800,
-      "visible_if": "{{ section.settings.animate }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses the theme animation from Theme settings."
-    },
-    {
-      "type": "header",
       "content": "Desktop spacing"
     },
     {
@@ -612,6 +563,70 @@
       "max": 300,
       "step": 4,
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "animate",
+      "label": "Count up when in view",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "duration",
+      "label": "Count duration",
+      "min": 600,
+      "max": 4000,
+      "step": 100,
+      "unit": "ms",
+      "default": 1800,
+      "visible_if": "{{ section.settings.animate }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses the theme animation from Theme settings."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -888,8 +903,8 @@
   ],
   "presets": [
     {
-      "name": "Stat Counter – Rings",
-      "category": "11 · Stats & counters",
+      "name": "t:mt_sections.stat-counter-pro.presets.p1",
+      "category": "13 · Stats & counters",
       "blocks": [
         {
           "type": "eyebrow",

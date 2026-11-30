@@ -22,8 +22,8 @@
   endif
 
   comment
-    Rating: the standard product rating metafields (on Storelib, its own reviews), written by
-    a reviews app, Judge.me, Loox, Yotpo, Okendo...:
+    Rating: Shopify's standard product rating metafields, written by
+    Shopify Product Reviews, Judge.me, Loox, Yotpo, Okendo...:
     reviews.rating (type rating: value.rating, value.scale_max) and
     reviews.rating_count (integer). A json copy of the rating keeps its
     numbers under "value" / "scale_max". Hidden without a rating and a count.
@@ -48,7 +48,8 @@
     endif
   endif
 
-  assign qv_color_names = st.color_swatch_trigger | default: 'Color' | downcase | split: ','
+  assign _mt_t1 = 'products.product.color' | t
+  assign qv_color_names = st.color_swatch_trigger | default: _mt_t1 | downcase | split: ','
   assign qv_scheme = st.qv_color_scheme.id | default: 'scheme-1'
   assign qv_fit = st.qv_image_fit | default: 'cover'
   assign qv_show_qty = true
@@ -71,9 +72,9 @@
         {%- for media in qv_media limit: 10 -%}
           <div class="qv__slide" data-media-id="{{ media.id }}">
             {%- if forloop.first -%}
-              {%- assign mt_img_alt_1 = media.alt | default: product.title -%}{{ media | image_url: width: 1100 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 768px) 550px, 100vw', widths: '400, 550, 800, 1100', alt: mt_img_alt_1}}
+              {%- assign mt_img_alt = media.alt | default: product.title -%}{{ media | image_url: width: 1100 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 768px) 550px, 100vw', widths: '400, 550, 800, 1100', alt: mt_img_alt }}
             {%- else -%}
-              {%- assign mt_img_alt_2 = media.alt | default: product.title -%}{{ media | image_url: width: 1100 | image_tag: loading: 'lazy', sizes: '(min-width: 768px) 550px, 100vw', widths: '400, 550, 800, 1100', alt: mt_img_alt_2}}
+              {%- assign mt_img_alt = media.alt | default: product.title -%}{{ media | image_url: width: 1100 | image_tag: loading: 'lazy', sizes: '(min-width: 768px) 550px, 100vw', widths: '400, 550, 800, 1100', alt: mt_img_alt }}
             {%- endif -%}
           </div>
         {%- else -%}
@@ -216,8 +217,10 @@
                     if qv_terms_url == blank and shop.terms_of_service.url != blank
                       assign qv_terms_url = shop.terms_of_service.url
                     endif
-                    assign qv_terms_link = st.cart_terms_link_label | default: 'terms & conditions'
-                    assign qv_terms_label = st.cart_terms_label | default: 'I agree with the LINK'
+                    assign _mt_t2 = 'general.ui.terms_conditions' | t
+                    assign qv_terms_link = st.cart_terms_link_label | default: _mt_t2
+                    assign _mt_t3 = 'general.ui.agree_link' | t
+                    assign qv_terms_label = st.cart_terms_label | default: _mt_t3
                     assign qv_terms_html = qv_terms_label | escape
                     if qv_terms_url != blank
                       assign qv_terms_link = '<a href="' | append: qv_terms_url | append: '" class="underline" target="_blank" rel="noopener">' | append: qv_terms_link | append: '</a>'
@@ -275,7 +278,7 @@
       {%- endif -%}
 
       {%- if st.qv_show_details_link != false -%}
-        <a class="qv__more mt-more-link" href="{{ product.url }}"><span class="mt-more-link__label">{{ 'products.product.general.view_full_details' | t }}</span><svg class="mt-more-link__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
+        <a class="qv__more" href="{{ product.url }}">{{ 'products.product.general.view_full_details' | t }} <span aria-hidden="true">&raquo;</span></a>
       {%- endif -%}
       <script type="application/json" data-qv-variants>{{ product.variants | json }}</script>
     </div>
@@ -291,7 +294,7 @@
       var money = function (c) { try { return window.Shopify && Shopify.formatMoney ? Shopify.formatMoney(c, window.cartStrings && cartStrings.money_format) : (c / 100).toFixed(2); } catch (e) { return (c / 100).toFixed(2); } };
       var variants = []; try { variants = JSON.parse(root.querySelector('[data-qv-variants]').textContent); } catch (e) {}
       var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var T = { add: {{ 'products.product.add_to_cart' | t | json }}, sold: {{ 'products.product.sold_out' | t | json }}, na: {{ 'products.product.unavailable' | t | default: 'Unavailable' | json }} };
+      var T = { add: {{ 'products.product.add_to_cart' | t | json }}, sold: {{ 'products.product.sold_out' | t | json }}, na: {% assign _mt_t4 = 'products.product.unavailable' | t %}{{ 'products.product.unavailable' | t | default: _mt_t4 | json }} };
 
       {%- comment -%} Swatches: the theme's own fill (colour, option swatch or variant image). {%- endcomment %}
       if (typeof SwatchInit !== 'undefined') {
@@ -371,7 +374,7 @@
       {%- comment -%} Terms: Buy it now stays locked until the box is ticked. {%- endcomment %}
       var terms = root.querySelector('[data-qv-terms]'), dyn = root.querySelector('[data-qv-dynamic]');
       if (terms && dyn) {
-        {%- comment -%} The drawer checkout's states (minicart.css .btn-checkout[data-requires-terms]). the platform's button manages its own disabled attribute, so while locked its wrapper is inert: no click, no focus. A click on the faded button points at the box. {%- endcomment %}
+        {%- comment -%} The drawer checkout's states (minicart.css .btn-checkout[data-requires-terms]). Shopify's button manages its own disabled attribute, so while locked its wrapper is inert: no click, no focus. A click on the faded button points at the box. {%- endcomment %}
         var pay = dyn.querySelector('.shopify-payment-button') || dyn;
         var lock = function () {
           var off = !terms.checked;
@@ -424,7 +427,7 @@
 
 {% schema %}
 {
-  "name": "Quick view",
+  "name": "t:mt_sections.product-quickview.name",
   "tag": "section",
   "class": "section-product-quickview",
   "settings": []

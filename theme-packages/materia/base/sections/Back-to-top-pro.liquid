@@ -1,3 +1,7 @@
+{%- liquid
+  assign fb_btt = 'popup.back_to_top' | t
+  assign fb_top = 'popup.top' | t
+-%}
 {%- if request.design_mode -%}<script src="{{ 'live-page-popups.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'live-page-popups-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'theme-type' %}
 {%- liquid
@@ -49,238 +53,237 @@
   {%- endcase -%}
 </style>
 {%- liquid
-  assign horizontal_position = section.settings.horizontal_position
-  assign horizontal_dst_to_edge = section.settings.horizontal_dst_to_edge
-  assign horizontal_dst_to_edge_mobile = section.settings.horizontal_dst_to_edge_mobile
-  assign vertical_dst_to_edge = section.settings.vertical_dst_to_edge
-  assign vertical_dst_to_edge_mobile = section.settings.vertical_dst_to_edge_mobile
+  assign st = section.settings
+  assign sid = section.id
+  assign horizontal_position = st.horizontal_position
+  assign shape = st.shape | default: 'circle'
+  assign icon = st.icon | default: 'double_chevron'
+  assign pstyle = st.progress_style | default: 'fill'
+  if pstyle == 'ring' and shape != 'circle'
+    assign pstyle = 'bar'
+  endif
+  assign show_unit = st.show_after_unit | default: 'px'
+  assign size_d = st.circle_size | default: 46
+  assign size_m = st.circle_size_mobile | default: 46
+  assign icon_pct = st.icon_size | default: 40
 
-  assign circle_size = section.settings.circle_size
-  assign circle_size_mobile = section.settings.circle_size_mobile
-  assign progress_thickness = section.settings.progress_thickness
-
-  assign circle_bg_color = pg_s_circle_bg_color
-  if circle_bg_color == blank or circle_bg_color.alpha == 0
-    assign circle_bg_color = 'var(--color-background)'
-  endif
-  assign circle_bg_hover_color = pg_s_circle_bg_hover_color
-  if circle_bg_hover_color == blank or circle_bg_hover_color.alpha == 0
-    assign circle_bg_hover_color = 'var(--color-primary)'
-  endif
-  assign progress_color = pg_s_progress_color
-  if progress_color == blank or progress_color.alpha == 0
-    assign progress_color = 'var(--color-border)'
-  endif
-  assign progress_active_color = pg_s_progress_active_color
-  if progress_active_color == blank or progress_active_color.alpha == 0
-    assign progress_active_color = 'var(--color-primary)'
-  endif
-  assign arrow_color = pg_s_arrow_color
-  if arrow_color == blank or arrow_color.alpha == 0
-    assign arrow_color = 'var(--color-heading)'
-  endif
-  assign arrow_hover_color = pg_s_arrow_hover_color
-  if arrow_hover_color == blank or arrow_hover_color.alpha == 0
-    assign arrow_hover_color = 'var(--color-background)'
+  assign radius = '50%'
+  if shape == 'rounded'
+    assign radius = '12px'
+    if settings.enable_rounded and settings.rounded_corner != blank
+      assign radius = settings.rounded_corner | at_least: 4 | append: 'px'
+    endif
+  elsif shape == 'pill'
+    assign radius = '999px'
   endif
 
-  assign hide_on_mobile = section.settings.hide_on_mobile
+  comment
+    Colours: the colour scheme's, unless "Enable custom styling" is on and a colour is chosen.
+    The fill (or ring) is the heading colour in "fills up" style and the accent colour as a ring.
+  endcomment
+  assign c_bg = pg_s_circle_bg_color
+  if c_bg == blank or c_bg.alpha == 0
+    assign c_bg = 'var(--color-background)'
+  endif
+  assign c_bg_hover = pg_s_circle_bg_hover_color
+  if c_bg_hover == blank or c_bg_hover.alpha == 0
+    assign c_bg_hover = c_bg
+  endif
+  assign c_track = pg_s_progress_color
+  if c_track == blank or c_track.alpha == 0
+    assign c_track = 'var(--color-border)'
+  endif
+  assign c_fill = pg_s_progress_active_color
+  if c_fill == blank or c_fill.alpha == 0
+    if pstyle == 'fill'
+      assign c_fill = 'var(--color-heading)'
+    else
+      assign c_fill = 'var(--color-primary, var(--color-heading))'
+    endif
+  endif
+  assign c_icon = pg_s_arrow_color
+  if c_icon == blank or c_icon.alpha == 0
+    assign c_icon = 'var(--color-heading)'
+  endif
+  assign c_icon_on = pg_s_arrow_hover_color
+  if c_icon_on == blank or c_icon_on.alpha == 0
+    assign c_icon_on = 'var(--color-background)'
+  endif
 -%}
 
+{%- capture btt_icon -%}
+  {%- case icon -%}
+    {%- when 'custom' -%}
+      {%- if st.icon_image != blank -%}
+        {{ st.icon_image | image_url: width: 96 | image_tag: class: 'btt__img', alt: '', loading: 'lazy', width: 48, height: 48 }}
+      {%- else -%}
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      {%- endif -%}
+    {%- when 'chevron' -%}
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {%- when 'arrow' -%}
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {%- when 'arrow_bar' -%}
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 4h12M12 20V9M7 13.5l5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {%- else -%}
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M17 18L12 13L7 18M17 11L12 6L7 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  {%- endcase -%}
+{%- endcapture -%}
+
 {%- style -%}
-  .buttontoppro .top-{{ section.id }} {
+  .buttontoppro .btt-{{ sid }} {
+    --btt-size: {{ size_m }}px;
+    --btt-radius: {{ radius }};
+    --btt-bg: {{ c_bg }};
+    --btt-bg-hover: {{ c_bg_hover }};
+    --btt-track: {{ c_track }};
+    --btt-fill: {{ c_fill }};
+    --btt-icon: {{ c_icon }};
+    --btt-icon-on: {{ c_icon_on }};
+    --btt-ring: {{ st.progress_thickness | default: 4 }}px;
+    --p: 0;
     position: fixed;
     z-index: 100;
-    {%- comment %}Lifted over the phone bar or the sticky Add to cart with translate, which slides
-       on the compositor: an animated bottom laid the button out again on every frame,
-       each one a layout shift. Same place as bottom: max(distance, inset + 12px).{% endcomment %}
-    bottom: {{ vertical_dst_to_edge_mobile }}px;
-    translate: 0 calc(0px - max(0px, var(--materia-bottom-inset, 0px) + 12px + env(safe-area-inset-bottom, 0px) - {{ vertical_dst_to_edge_mobile }}px));
+    {%- comment %}Lifted over the phone bar, the sticky Add to cart or an open cookie banner by
+       translate (--materia-bottom-inset, written by materia-popups.js), which slides on the compositor.{% endcomment %}
+    bottom: {{ st.vertical_dst_to_edge_mobile }}px;
+    translate: 0 calc(0px - max(0px, var(--materia-bottom-inset, 0px) + 12px + env(safe-area-inset-bottom, 0px) - {{ st.vertical_dst_to_edge_mobile }}px));
     {%- case horizontal_position -%}
-      {%- when 'left' -%} left: {{ horizontal_dst_to_edge_mobile }}px;
-      {%- when 'center' -%} left: 50%; margin-left: calc({{ circle_size_mobile }}px / -2);
-      {%- else -%} right: {{ horizontal_dst_to_edge_mobile }}px;
+      {%- when 'left' -%} left: {{ st.horizontal_dst_to_edge_mobile }}px;
+      {%- when 'center' -%} left: 50%; transform-origin: center;
+      {%- else -%} right: {{ st.horizontal_dst_to_edge_mobile }}px;
     {%- endcase %}
-    display: block;
-    min-width: 44px; min-height: 44px;
-    margin-block: 0; padding: 0;
-    border: 0; background: none; color: inherit; font: inherit;
-    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: var(--btt-size);
+    min-height: 44px;
+    {%- if shape == 'pill' %}
+    min-width: 44px;
+    padding-inline: calc(var(--btt-size) * .42);
+    {%- else %}
+    width: var(--btt-size);
+    min-width: 44px;
+    {%- endif %}
+    margin: 0;
+    padding-block: 0;
+    border: 0;
+    border-radius: var(--btt-radius);
+    background: var(--btt-bg);
+    color: var(--btt-icon);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .02em;
     cursor: pointer;
+    isolation: isolate;
+    overflow: hidden;
+    {%- if st.shadow != false %}
+    box-shadow: 0 6px 22px -6px rgb(0 0 0 / .22), 0 2px 6px -2px rgb(0 0 0 / .12);
+    {%- endif %}
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(8px) scale(0.85);
-    transition: opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s linear .35s, translate .3s ease;
+    {%- case st.entrance -%}
+      {%- when 'fade' -%} transform: {% if horizontal_position == 'center' %}translateX(-50%){% else %}none{% endif %};
+      {%- when 'slide' -%} transform: {% if horizontal_position == 'center' %}translateX(-50%) {% endif %}translateY(16px);
+      {%- else -%} transform: {% if horizontal_position == 'center' %}translateX(-50%) {% endif %}scale(.4);
+    {%- endcase %}
+    transition: opacity .32s ease, transform .42s cubic-bezier(.2, .9, .25, 1.15), visibility 0s linear .42s, translate .3s ease, background-color .25s ease, color .25s ease;
+    -webkit-tap-highlight-color: transparent;
   }
-  .buttontoppro .top-{{ section.id }}.is-visible {
+  .buttontoppro .btt-{{ sid }}.is-visible,
+  .buttontoppro .btt-{{ sid }}.is-preview {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transform: none;
+    transform: {% if horizontal_position == 'center' %}translateX(-50%){% else %}none{% endif %};
     transition-delay: 0s;
   }
-  .buttontoppro .top-{{ section.id }}:focus-visible { outline: 2px solid {{ arrow_color }}; outline-offset: 3px; }
-
-  .buttontoppro .top-circle-{{ section.id }} {
-    position: relative;
-    display: block;
-    width: {{ circle_size_mobile }}px;
-    height: {{ circle_size_mobile }}px;
-    min-width: 44px; min-height: 44px;
-    border-radius: 50%;
-    isolation: isolate;
-  }
-
-  .buttontoppro .top-circle-{{ section.id }}::after {
-    position: absolute;
-    content: "";
-    inset: 0;
-    z-index: -1;
-    border-radius: 50%;
-    background: {{ circle_bg_color }};
-    border: {{ progress_thickness }}px solid {{ progress_color }};
-    transition: background 0.3s ease, border-color 0.3s ease;
-  }
-
-  .buttontoppro .top-{{ section.id }}:hover .top-circle-{{ section.id }}::after {
-    background: {{ circle_bg_hover_color }};
-  }
-
-  .buttontoppro .top-progress-circle-{{ section.id }} {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  .buttontoppro .top-progress-circle-{{ section.id }} path {
-    stroke: {{ progress_active_color }};
-    stroke-width: {{ progress_thickness }};
-    fill: none;
-  }
-
-  .buttontoppro .top-arrow-{{ section.id }} {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 2;
-    width: 35%;
-    height: 35%;
-  }
-
-  .buttontoppro .top-arrow-{{ section.id }} path {
-    stroke: {{ arrow_color }};
-    transition: stroke 0.3s ease;
-  }
-
-  .buttontoppro .top-{{ section.id }}:hover .top-arrow-{{ section.id }} path {
-    stroke: {{ arrow_hover_color }};
-  }
-
-  @media (min-width: 1024px) {
-    .buttontoppro .top-{{ section.id }} {
-      bottom: {{ vertical_dst_to_edge }}px;
-      translate: 0 calc(0px - max(0px, var(--materia-bottom-inset, 0px) + 12px - {{ vertical_dst_to_edge }}px));
-      {%- case horizontal_position -%}
-        {%- when 'left' -%} left: {{ horizontal_dst_to_edge }}px;
-        {%- when 'center' -%} margin-left: calc({{ circle_size }}px / -2);
-        {%- else -%} right: {{ horizontal_dst_to_edge }}px;
-      {%- endcase %}
-    }
-    .buttontoppro .top-circle-{{ section.id }} {
-      width: {{ circle_size }}px;
-      height: {{ circle_size }}px;
-    }
-    {%- comment %}At the very end of the page the button sat over the footer's last line (Terms of
-       service, the payment badges). That line keeps its side clear.{% endcomment %}
-    {%- unless horizontal_position == 'center' %}
-    .footer__bottom .footer_bottom-inner { padding-inline-{% if horizontal_position == 'left' %}start{% else %}end{% endif %}: {{ circle_size | plus: 16 }}px; }
-    {%- endunless %}
-  }
-
-  {%- if hide_on_mobile %}
-  @media (max-width: 1023px) {
-    .buttontoppro .top-{{ section.id }} { display: none !important; }
+  {%- if st.hover_lift != false %}
+  @media (hover: hover) {
+    .buttontoppro .btt-{{ sid }}.is-visible:hover { transform: {% if horizontal_position == 'center' %}translateX(-50%) {% endif %}translateY(-3px); }
   }
   {%- endif %}
+  .buttontoppro .btt-{{ sid }}:hover { background: var(--btt-bg-hover); }
+  .buttontoppro .btt-{{ sid }}:active { transform: {% if horizontal_position == 'center' %}translateX(-50%) {% endif %}scale(.94); }
+  .buttontoppro .btt-{{ sid }}:focus-visible { outline: 2px solid var(--btt-icon); outline-offset: 3px; }
 
+  .buttontoppro .btt-{{ sid }} .btt__icons { position: relative; display: block; width: calc(var(--btt-size) * {{ icon_pct | divided_by: 100.0 }}); min-width: 12px; aspect-ratio: 1; flex: 0 0 auto; z-index: 2; }
+  .buttontoppro .btt-{{ sid }} .btt__icon { position: absolute; inset: 0; display: grid; place-items: center; color: var(--btt-icon); transition: color .25s ease; }
+  .buttontoppro .btt-{{ sid }} .btt__icon svg, .buttontoppro .btt-{{ sid }} .btt__icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .buttontoppro .btt-{{ sid }} .btt__text { position: relative; z-index: 2; white-space: nowrap; color: var(--btt-icon); }
+
+  {%- comment %} "Fills up as you scroll": the fill rises from the bottom (transform only), and a second copy of
+     the icon in the "on fill" colour is cut to the filled part, so the icon turns colour exactly where the fill is. {% endcomment %}
+  .buttontoppro .btt-{{ sid }} .btt__fill { position: absolute; inset: 0; z-index: 1; background: var(--btt-fill); transform: scaleY(var(--p)); transform-origin: 50% 100%; will-change: transform; }
+  .buttontoppro .btt-{{ sid }} .btt__icon--on { color: var(--btt-icon-on); clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); }
+  .buttontoppro .btt-{{ sid }} .btt__label-on { position: absolute; inset: 0; z-index: 3; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-inline: inherit; color: var(--btt-icon-on); clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0); pointer-events: none; }
+  .buttontoppro .btt-{{ sid }} .btt__label-on .btt__icon, .buttontoppro .btt-{{ sid }} .btt__label-on .btt__text { color: var(--btt-icon-on); }
+
+  {%- comment %} Ring (circle only) and bar (rounded or pill): the track and the progress drawn over it. {% endcomment %}
+  .buttontoppro .btt-{{ sid }}.btt--ring { overflow: visible; }
+  .buttontoppro .btt-{{ sid }} .btt__ring { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .buttontoppro .btt-{{ sid }} .btt__ring circle { fill: none; stroke-width: calc(var(--btt-ring) * 100 / var(--btt-size-n, 46)); }
+  .buttontoppro .btt-{{ sid }} .btt__ring .btt__track { stroke: var(--btt-track); }
+  .buttontoppro .btt-{{ sid }} .btt__ring .btt__prog { stroke: var(--btt-fill); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p) * 100); transform: rotate(-90deg); transform-origin: 50% 50%; }
+  .buttontoppro .btt-{{ sid }} .btt__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: var(--btt-ring); background: var(--btt-track); }
+  .buttontoppro .btt-{{ sid }} .btt__bar::after { content: ""; position: absolute; inset: 0; background: var(--btt-fill); transform: scaleX(var(--p)); transform-origin: 0 50%; }
+
+  @media (min-width: 1024px) {
+    .buttontoppro .btt-{{ sid }} {
+      --btt-size: {{ size_d }}px;
+      bottom: {{ st.vertical_dst_to_edge }}px;
+      translate: 0 calc(0px - max(0px, var(--materia-bottom-inset, 0px) + 12px - {{ st.vertical_dst_to_edge }}px));
+      {%- case horizontal_position -%}
+        {%- when 'left' -%} left: {{ st.horizontal_dst_to_edge }}px;
+        {%- when 'center' -%}
+        {%- else -%} right: {{ st.horizontal_dst_to_edge }}px;
+      {%- endcase %}
+    }
+  }
+  {%- if st.hide_on_mobile %}
+  @media (max-width: 1023px) {
+    .buttontoppro .btt-{{ sid }} { display: none !important; }
+  }
+  {%- endif %}
   @media (prefers-reduced-motion: reduce) {
-    .buttontoppro .top-{{ section.id }} { transform: none; transition: opacity .01s linear, visibility 0s; }
+    .buttontoppro .btt-{{ sid }} { transition: opacity .01s linear, visibility 0s; }
+    .buttontoppro .btt-{{ sid }}.is-visible:hover, .buttontoppro .btt-{{ sid }}:active { transform: {% if horizontal_position == 'center' %}translateX(-50%){% else %}none{% endif %}; }
   }
 {%- endstyle -%}
 
-<div class="buttontoppro {{ section.settings.section_width | default: 'full_width' }}" data-pg-root="back-to-top-pro" data-pg-section="{{ section.id }}">
-  <button type="button" class="top-{{ section.id }}" data-back-to-top="{{ section.id }}" data-show-after="{{ section.settings.show_after | default: 300 }}" aria-label="{{ section.settings.label | default: 'Back to top' | escape }}">
-    <span class="top-circle-{{ section.id }} color-{{ color_scheme }}" data-pg-scheme>
-      <svg class="top-progress-circle-{{ section.id }}" width="100%" height="100%" viewBox="-1 -1 102 102" aria-hidden="true" focusable="false">
-        <path class="progress-path-{{ section.id }}" d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98" pathLength="100" style="stroke-dasharray: 100; stroke-dashoffset: 100;"></path>
-      </svg>
-      <svg class="top-arrow-{{ section.id }}" width="100%" height="100%" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-        <path d="M17 18L12 13L7 18M17 11L12 6L7 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </span>
+<div class="buttontoppro {{ st.section_width | default: 'full_width' }}" data-pg-root="back-to-top-pro" data-pg-section="{{ sid }}">
+  <button
+    type="button"
+    class="btt-{{ sid }} btt btt--{{ shape }} btt--{{ pstyle }} color-{{ color_scheme }}"
+    data-pg-scheme
+    data-back-to-top="{{ sid }}"
+    data-show-unit="{{ show_unit }}"
+    data-show-after="{% if show_unit == 'percent' %}{{ st.show_after_percent | default: 20 }}{% else %}{{ st.show_after | default: 300 }}{% endif %}"
+    data-btt-size="{{ size_d }}"
+    aria-label="{{ st.label | default: fb_btt | escape }}"
+  >
+    {%- if pstyle == 'fill' -%}<span class="btt__fill" aria-hidden="true"></span>{%- endif -%}
+    {%- if pstyle == 'ring' -%}
+      <svg class="btt__ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="btt__track" cx="50" cy="50" r="48" pathLength="100"/><circle class="btt__prog" cx="50" cy="50" r="48" pathLength="100"/></svg>
+    {%- endif -%}
+    {%- if pstyle == 'bar' -%}<span class="btt__bar" aria-hidden="true"></span>{%- endif -%}
+    <span class="btt__icons" aria-hidden="true"><span class="btt__icon">{{ btt_icon }}</span>{%- if pstyle == 'fill' and shape != 'pill' -%}<span class="btt__icon btt__icon--on">{{ btt_icon }}</span>{%- endif -%}</span>
+    {%- if shape == 'pill' -%}
+      <span class="btt__text" aria-hidden="true">{{ st.pill_text | default: fb_top | escape }}</span>
+      {%- if pstyle == 'fill' -%}<span class="btt__label-on" aria-hidden="true"><span class="btt__icons"><span class="btt__icon">{{ btt_icon }}</span></span><span class="btt__text">{{ st.pill_text | default: fb_top | escape }}</span></span>{%- endif -%}
+    {%- endif -%}
   </button>
 </div>
 
 <script src="{{ 'materia-popups.js' | asset_url }}" defer="defer"></script>
-<script>
-(function(){
-  var SID = {{ section.id | json }};
-  function setup(){
-    var btn = document.querySelector('[data-back-to-top="' + SID + '"]');
-    if (!btn || btn.__btt) return;
-    btn.__btt = true;
-    // A redraw sets up the new button: the old one's listeners go with it.
-    if (window['__bttStop_' + SID]) window['__bttStop_' + SID]();
-    var path = btn.querySelector('.progress-path-' + SID);
-    var showAfter = parseInt(btn.getAttribute('data-show-after'), 10) || 0;
-    var frame = 0, shown = null, pageH = 0;
-    // The page's height comes from a ResizeObserver (reported after layout),
-    // not from scrollHeight on each scroll frame: reading it while the page
-    // still had layout to do forced that layout inside the frame (80-100ms).
-    if ('ResizeObserver' in window) {
-      var ro = new ResizeObserver(function(es){ pageH = es[es.length - 1].contentRect.height; queue(); });
-      ro.observe(document.body);
-    }
-    // One read per frame: how far down the page is, as the ring and the reveal.
-    function update(){
-      frame = 0;
-      var y = window.scrollY;
-      var max = (pageH || document.documentElement.scrollHeight) - window.innerHeight;
-      var on = y > showAfter;
-      if (on !== shown) { shown = on; btn.classList.toggle('is-visible', on); }
-      if (path) path.style.strokeDashoffset = String(100 - (max > 0 ? Math.min(1, y / max) : 0) * 100);
-    }
-    function queue(){ if (!frame) frame = requestAnimationFrame(update); }
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue, { passive: true });
-    btn.addEventListener('click', function(){
-      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-      // Keyboard users continue from the top of the page.
-      var start = document.querySelector('#MainContent, main, [role="main"]');
-      if (start) {
-        if (!start.hasAttribute('tabindex')) start.setAttribute('tabindex', '-1');
-        try { start.focus({ preventScroll: true }); } catch (e) {}
-      }
-    });
-    // First read in the next frame, not at DOMContentLoaded: the page height
-    // read here forced the page's first layout inside this script.
-    queue();
-    window['__bttStop_' + SID] = function(){ if (ro) ro.disconnect(); window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue); cancelAnimationFrame(frame); frame = 0; };
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup, { once: true }); else setup();
-  function reload(e){ if (e.detail && String(e.detail.sectionId) === SID) setup(); }
-  document.addEventListener('storelib:section-load', reload);
-  document.addEventListener('shopify:section:load', reload);
-})();
-</script>
+<script src="{{ 'back-to-top-pro.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
 {% schema %}
 {
   "class": "s-tt",
-"name": "Back To Top Pro",
+  "name": "t:mt_sections.back-to-top-pro.name",
   "enabled_on": {
     "groups": [
       "custom.overlay"
@@ -289,17 +292,197 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
+      "content": "Button"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
+      "type": "select",
+      "id": "progress_style",
+      "label": "Scroll progress",
+      "default": "fill",
+      "options": [
+        {
+          "value": "fill",
+          "label": "Fills up as you scroll"
+        },
+        {
+          "value": "ring",
+          "label": "Ring around the button"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "Shape",
+      "default": "circle",
+      "options": [
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "rounded",
+          "label": "Rounded square"
+        },
+        {
+          "value": "pill",
+          "label": "Pill with text"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "pill_text",
+      "label": "Pill text",
+      "default": "Top",
+      "visible_if": "{{ section.settings.shape == 'pill' }}"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "default": "double_chevron",
+      "options": [
+        {
+          "value": "double_chevron",
+          "label": "Double chevron"
+        },
+        {
+          "value": "chevron",
+          "label": "Chevron"
+        },
+        {
+          "value": "arrow",
+          "label": "Arrow"
+        },
+        {
+          "value": "arrow_bar",
+          "label": "Arrow to top"
+        },
+        {
+          "value": "custom",
+          "label": "My own image"
+        }
+      ]
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_image",
+      "label": "Icon image",
+      "info": "A square PNG or SVG works best.",
+      "visible_if": "{{ section.settings.icon == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 20,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "default": 40
+    },
+    {
+      "type": "checkbox",
+      "id": "shadow",
+      "label": "Shadow",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "entrance",
+      "label": "How it appears",
+      "default": "scale",
+      "options": [
+        {
+          "value": "scale",
+          "label": "Pop in"
+        },
+        {
+          "value": "slide",
+          "label": "Slide up"
+        },
+        {
+          "value": "fade",
+          "label": "Fade"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "hover_lift",
+      "label": "Lift on hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Size"
+    },
+    {
+      "type": "range",
+      "id": "circle_size",
+      "label": "Size",
+      "min": 20,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 46
+    },
+    {
+      "type": "range",
+      "id": "circle_size_mobile",
+      "label": "Size on phones",
+      "min": 20,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 46
+    },
+    {
+      "type": "range",
+      "id": "progress_thickness",
+      "label": "Ring or bar thickness",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 4,
+      "visible_if": "{{ section.settings.progress_style != 'fill' and section.settings.progress_style != 'none' }}"
     },
     {
       "type": "header",
       "content": "Behaviour"
+    },
+    {
+      "type": "select",
+      "id": "show_after_unit",
+      "label": "Show after",
+      "default": "px",
+      "options": [
+        {
+          "value": "px",
+          "label": "A distance"
+        },
+        {
+          "value": "percent",
+          "label": "A share of the page"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "show_after_percent",
+      "label": "Show after scrolling",
+      "min": 5,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 20,
+      "visible_if": "{{ section.settings.show_after_unit == 'percent' }}"
     },
     {
       "type": "range",
@@ -309,7 +492,8 @@
       "max": 1500,
       "step": 50,
       "unit": "px",
-      "default": 300
+      "default": 300,
+      "visible_if": "{{ section.settings.show_after_unit != 'percent' }}"
     },
     {
       "type": "text",
@@ -389,37 +573,13 @@
     },
     {
       "type": "header",
-      "content": "Size"
+      "content": "General"
     },
     {
-      "type": "range",
-      "id": "circle_size",
-      "label": "Size",
-      "min": 20,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
-      "default": 46
-    },
-    {
-      "type": "range",
-      "id": "circle_size_mobile",
-      "label": "Size on phones",
-      "min": 20,
-      "max": 100,
-      "step": 2,
-      "unit": "px",
-      "default": 46
-    },
-    {
-      "type": "range",
-      "id": "progress_thickness",
-      "label": "Ring width",
-      "min": 1,
-      "max": 10,
-      "step": 1,
-      "unit": "px",
-      "default": 4
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "header",
@@ -429,43 +589,42 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Custom colours",
-      "default": false,
-      "info": "Off, the popup follows its colour scheme."
+      "default": false
     },
     {
       "type": "color",
       "id": "circle_bg_color",
-      "label": "Fill",
+      "label": "Button colour",
       "visible_if": "{{ section.settings.enable_custom_style == true }}"
     },
     {
       "type": "color",
       "id": "circle_bg_hover_color",
-      "label": "Hover fill",
+      "label": "Button colour on hover",
       "visible_if": "{{ section.settings.enable_custom_style == true }}"
     },
     {
       "type": "color",
       "id": "arrow_color",
-      "label": "Arrow",
+      "label": "Icon colour",
       "visible_if": "{{ section.settings.enable_custom_style == true }}"
     },
     {
       "type": "color",
       "id": "arrow_hover_color",
-      "label": "Hover arrow",
+      "label": "Icon colour over the fill",
       "visible_if": "{{ section.settings.enable_custom_style == true }}"
     },
     {
       "type": "color",
       "id": "progress_color",
-      "label": "Ring",
+      "label": "Track colour",
       "visible_if": "{{ section.settings.enable_custom_style == true }}"
     },
     {
       "type": "color",
       "id": "progress_active_color",
-      "label": "Ring progress",
+      "label": "Fill or progress colour",
       "visible_if": "{{ section.settings.enable_custom_style == true }}"
     },
     {
@@ -497,28 +656,6 @@
       ]
     }
   ],
-  "presets": [
-    {
-      "name": "Back To Top Pro",
-      "settings": {
-        "arrow_color": "#000000",
-        "circle_size": 46,
-        "hide_on_mobile": false,
-        "progress_color": "#f5f5f5",
-        "circle_bg_color": "#ffffff",
-        "arrow_hover_color": "#ffffff",
-        "circle_size_mobile": 46,
-        "progress_thickness": 8,
-        "enable_custom_style": true,
-        "horizontal_position": "right",
-        "vertical_dst_to_edge": 110,
-        "circle_bg_hover_color": "#cbbeb0",
-        "progress_active_color": "#000000",
-        "horizontal_dst_to_edge": 30,
-        "vertical_dst_to_edge_mobile": 90,
-        "horizontal_dst_to_edge_mobile": 18
-      }
-    }
-  ]
+  "presets": []
 }
 {% endschema %}

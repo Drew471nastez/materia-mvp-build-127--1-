@@ -1,4 +1,5 @@
 {%- if request.design_mode -%}<script src="{{ 'live-logos.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'live-logos-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+{{ 'press-wordmark.css' | asset_url | stylesheet_tag }}
 {% render 'theme-type' %}
 {%- comment -%}
   Materia Themes. Brand logo: a row of brand logos that scrolls as a carousel
@@ -68,15 +69,16 @@
 -%}
 {% render 'logos-style', section: section, bp: 768, margins: true %}
 {% render 'logos-carousel-style', section: section %}
+{{ 'section-brand-logo.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if fonts -%}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{%- endif %}
-  #shopify-section-{{ sid }} .bl__link { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; color: inherit; text-decoration: none; border-radius: var(--rounded-radius, 8px); }
-  #shopify-section-{{ sid }} .bl__frame { display: flex; align-items: center; justify-content: center; width: min(100%, var(--bl-w)); aspect-ratio: var(--bl-ar); opacity: var(--bl-op); color: var(--lg-text); border-radius: var(--rounded-radius, 8px); overflow: hidden; transition: opacity var(--btn-anim-duration, .3s) ease; }
-  #shopify-section-{{ sid }} .bl[data-framed='true'] .bl__frame { border: 1px solid var(--color-border); padding: 12px; }
-  #shopify-section-{{ sid }} .bl__link:hover .bl__frame, #shopify-section-{{ sid }} .bl__link:focus-visible .bl__frame { opacity: 1; }
-  #shopify-section-{{ sid }} .bl__frame > img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  #shopify-section-{{ sid }} .bl__frame > svg { display: block; width: 100%; height: auto; max-height: 100%; }
-  @media (prefers-reduced-motion: reduce) { #shopify-section-{{ sid }} .bl__frame { transition: none; } }
+  
+  
+  
+  
+  
+  
+  
 </style>
 <div class="lg bl sec__brand-logo color-{{ scheme }} gradient" {% render 'logos-root', part: 'attrs', section: section, type: 'brand-logo', width: st.section_width, fonts: fonts %} data-head-align="{{ st.header_alignment | default: 'center' }}" data-framed="{% if st.framed %}true{% else %}false{% endif %}" data-reveal="{% if st.reveal %}true{% else %}false{% endif %}"{% if request.design_mode %} data-lg-defaults="&#123;&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;fluid_container&quot;,&quot;reset_spacing&quot;:true,&quot;header_alignment&quot;:&quot;center&quot;,&quot;open_link_newtab&quot;:true,&quot;heading&quot;:&quot;Brand logo&quot;,&quot;header_size&quot;:&quot;medium&quot;,&quot;items_per_row&quot;:6,&quot;column_gap&quot;:30,&quot;img_width&quot;:300,&quot;image_ratio&quot;:&quot;adapt&quot;,&quot;logo_opacity&quot;:100,&quot;framed&quot;:true,&quot;enable_custom_fonts&quot;:false,&quot;heading_font&quot;:&quot;assistant_n4&quot;,&quot;body_font&quot;:&quot;assistant_n4&quot;,&quot;show_arrow&quot;:false,&quot;carousel_pagination&quot;:&quot;disable&quot;,&quot;pagination_style&quot;:&quot;pill&quot;,&quot;pagination_position&quot;:&quot;center&quot;,&quot;infinite&quot;:false,&quot;autoplay&quot;:false,&quot;autorotate_speed&quot;:5,&quot;reveal&quot;:false,&quot;padding_top&quot;:0,&quot;padding_bottom&quot;:0,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;items_per_row_mobile&quot;:1,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0&#125;"{% endif %}{% if request.design_mode %} data-lg-block-defaults="&#123;&quot;eyebrow&quot;:&#123;&quot;text&quot;:&quot;Our brands&quot;,&quot;enable_custom_style&quot;:false,&quot;size&quot;:13,&quot;uppercase&quot;:true&#125;,&quot;heading&quot;:&#123;&quot;text&quot;:&quot;Brands we stock&quot;,&quot;tag&quot;:&quot;h2&quot;,&quot;enable_custom_style&quot;:false,&quot;size_desktop&quot;:32,&quot;size_mobile&quot;:26&#125;,&quot;subheading&quot;:&#123;&quot;text&quot;:&quot;&lt;p&gt;A few of the labels you will find in our shop.&lt;/p&gt;&quot;,&quot;enable_custom_style&quot;:false,&quot;size_desktop&quot;:16,&quot;size_mobile&quot;:15&#125;,&quot;button&quot;:&#123;&quot;label&quot;:&quot;View all brands&quot;,&quot;button_style&quot;:&quot;primary&quot;,&quot;full_width&quot;:false,&quot;enable_custom_style&quot;:false,&quot;use_theme_button&quot;:true,&quot;padding_x&quot;:26,&quot;padding_y&quot;:14,&quot;radius&quot;:8,&quot;border_width&quot;:1,&quot;font_size&quot;:14,&quot;font_weight&quot;:&quot;600&quot;,&quot;uppercase&quot;:false&#125;,&quot;brand_items&quot;:&#123;&#125;&#125;"{% endif %} style="{% render 'logos-root', section: section, fonts: fonts, hfont: st.heading_font, bfont: st.body_font, pt_d: st.padding_top, pb_d: st.padding_bottom, pt_m: st.padding_top, pb_m: st.padding_bottom, px_d: 24, px_m: 16 %}--bl-w: {{ st.img_width | default: 300 }}px;--bl-op: {{ st.logo_opacity | default: 100 }}%;--bl-ar: {{ ratio }};">
   <template data-lg-ph>{% render 'logos-ph' %}</template>
@@ -108,10 +110,12 @@
     <div class="lgc" id="lgc-{{ sid }}" data-lg-carousel data-arrows="{% if st.show_arrow %}both{% else %}hide{% endif %}" data-pagination="{{ st.carousel_pagination | default: 'disable' }}" data-pstyle="{{ st.pagination_style | default: 'dot' }}" data-loop="{% if st.infinite %}true{% else %}false{% endif %}" data-autoplay="{% if st.autoplay %}true{% else %}false{% endif %}" data-speed="{{ st.autorotate_speed | default: 5 }}" data-fit-d="{% if count <= per_d %}true{% else %}false{% endif %}" data-fit-t="{% if count <= per_t %}true{% else %}false{% endif %}" data-fit-m="{% if count <= per_m %}true{% else %}false{% endif %}" style="--per-d: {{ per_d }};--per-t: {{ per_t }};--per-m: {{ per_m }};--gap-d: {{ st.column_gap | default: 0 }}px;--gap-m: {{ st.column_gap | default: 0 }}px;--count: {{ count | at_least: 1 }};--dots-justify: {{ dots_justify }};">
       <div class="lgc__stage">
       {%- render 'logos-carousel-nav', part: 'arrows', section: section, loop: st.infinite -%}
-      <ul class="lgc__track" role="list" tabindex="0" aria-label="{{ 'accessibility.ui.brand_logos' | t }}">
+      {%- assign bl_i = 0 -%}
+      <ul class="lgc__track{% if st.wordmark_tone == 'brand' %} pwm-tone-brand{% endif %}" role="list" tabindex="0" aria-label="{{ 'accessibility.ui.brand_logos' | t | escape }}">
         {%- for block in section.blocks -%}
           {%- if block.type == 'brand_items' -%}
             {%- assign b = block.settings -%}
+            {%- assign bl_i = bl_i | plus: 1 -%}
             <li class="lgc__slide bl__item{{ anim_class }}" data-lg-reveal-item {% render 'logos-block', block: block %}>
               {%- capture frame -%}
                 <span class="bl__frame" data-lg-img>
@@ -122,7 +126,9 @@
                   {%- elsif demo != blank -%}
                     <img src="{{ demo }}" alt="" width="{{ demo_wh[0] | default: 240 }}" height="{{ demo_wh[1] | default: 120 }}" loading="lazy" decoding="async">
                   {%- else -%}
-                    {%- render 'logos-ph' -%}
+                    {%- capture bl_mark -%}{%- render 'press-wordmark', pub: b.publication_mark, index: bl_i, ph: true -%}{%- endcapture -%}
+                    {%- assign bl_mark = bl_mark | strip -%}
+                    {%- if bl_mark != blank -%}{{ bl_mark }}{%- else -%}{%- render 'logos-ph' -%}{%- endif -%}
                   {%- endif -%}
                 </span>
               {%- endcapture -%}
@@ -141,9 +147,9 @@
   </div>
 </div>{% schema %}
 {
-  "name": "Brand logo",
+  "name": "t:mt_sections.brand-logo.name",
   "tag": "section",
-  "class": "section s-tt",
+  "class": "section s-tt sx-brand-logo",
   "disabled_on": {
     "groups": [
       "header",
@@ -152,46 +158,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Container"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "fluid_container",
-      "label": "Section width"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -227,28 +193,24 @@
       "id": "heading",
       "default": "Brand logo",
       "label": "Heading",
-      "info": "Legacy: used only when the section has no heading block",
       "visible_if": "{{ false }}"
     },
     {
       "type": "richtext",
       "id": "description",
       "label": "Description",
-      "info": "Legacy: used only when the section has no heading block",
       "visible_if": "{{ false }}"
     },
     {
       "type": "checkbox",
       "id": "show_view_all_button",
       "label": "Show view all link",
-      "info": "Legacy: used only when the section has no button block",
       "visible_if": "{{ false }}"
     },
     {
       "type": "url",
       "id": "view_all_button_link",
       "label": "View all link",
-      "info": "Legacy: used only when the section has no button block",
       "visible_if": "{{ false }}"
     },
     {
@@ -270,31 +232,7 @@
           "label": "Large"
         }
       ],
-      "info": "Legacy: used only when the section has no heading block",
       "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "items_per_row",
-      "label": "Logos per row (desktop)",
-      "min": 4,
-      "max": 6,
-      "step": 1,
-      "default": 6
-    },
-    {
-      "type": "range",
-      "id": "column_gap",
-      "label": "Gap between logos",
-      "min": 0,
-      "max": 50,
-      "step": 5,
-      "default": 30,
-      "unit": "px"
     },
     {
       "type": "header",
@@ -347,6 +285,69 @@
     },
     {
       "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "items_per_row",
+      "label": "Logos per row (desktop)",
+      "min": 4,
+      "max": 6,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Gap between logos",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "default": 30,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "fluid_container",
+      "label": "Section width"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
@@ -388,6 +389,83 @@
       "label": "Body font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_desktop",
+      "label": "Top margin",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_desktop",
+      "label": "Bottom margin",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "type": "range",
+      "id": "items_per_row_mobile",
+      "label": "Logos per row (mobile)",
+      "min": 1,
+      "max": 3,
+      "step": 0.5,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_mobile",
+      "label": "Top margin (mobile)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom margin (mobile)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "unit": "px"
     },
     {
       "type": "header",
@@ -511,81 +589,20 @@
       "default": false
     },
     {
-      "type": "header",
-      "content": "Desktop spacing"
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "label": "Top padding",
-      "default": 0,
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "label": "Bottom padding",
-      "default": 0,
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top_desktop",
-      "label": "Top margin",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom_desktop",
-      "label": "Bottom margin",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "unit": "px"
-    },
-    {
-      "type": "header",
-      "content": "Mobile"
-    },
-    {
-      "type": "range",
-      "id": "items_per_row_mobile",
-      "label": "Logos per row (mobile)",
-      "min": 1,
-      "max": 3,
-      "step": 0.5,
-      "default": 1
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top_mobile",
-      "label": "Top margin (mobile)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom_mobile",
-      "label": "Bottom margin (mobile)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "unit": "px"
+      "type": "select",
+      "id": "wordmark_tone",
+      "label": "Publication colors",
+      "default": "text",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text color"
+        },
+        {
+          "value": "brand",
+          "label": "Brand colors"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -978,6 +995,135 @@
           "info": "320 x 320 .png recommended"
         },
         {
+          "type": "select",
+          "id": "publication_mark",
+          "label": "Publication",
+          "info": "Shows when no logo image is set.",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "nyt",
+              "label": "The New York Times"
+            },
+            {
+              "value": "vogue",
+              "label": "Vogue"
+            },
+            {
+              "value": "healthline",
+              "label": "Healthline"
+            },
+            {
+              "value": "forbes",
+              "label": "Forbes"
+            },
+            {
+              "value": "womens_health",
+              "label": "Women's Health"
+            },
+            {
+              "value": "allure",
+              "label": "Allure"
+            },
+            {
+              "value": "gq",
+              "label": "GQ"
+            },
+            {
+              "value": "elle",
+              "label": "Elle"
+            },
+            {
+              "value": "bazaar",
+              "label": "Harper's Bazaar"
+            },
+            {
+              "value": "cosmo",
+              "label": "Cosmopolitan"
+            },
+            {
+              "value": "glamour",
+              "label": "Glamour"
+            },
+            {
+              "value": "instyle",
+              "label": "InStyle"
+            },
+            {
+              "value": "byrdie",
+              "label": "Byrdie"
+            },
+            {
+              "value": "refinery29",
+              "label": "Refinery29"
+            },
+            {
+              "value": "mindbodygreen",
+              "label": "mindbodygreen"
+            },
+            {
+              "value": "wellgood",
+              "label": "Well+Good"
+            },
+            {
+              "value": "shape",
+              "label": "Shape"
+            },
+            {
+              "value": "mens_health",
+              "label": "Men's Health"
+            },
+            {
+              "value": "mens_journal",
+              "label": "Men's Journal"
+            },
+            {
+              "value": "good_housekeeping",
+              "label": "Good Housekeeping"
+            },
+            {
+              "value": "oprah",
+              "label": "Oprah Daily"
+            },
+            {
+              "value": "today",
+              "label": "Today"
+            },
+            {
+              "value": "bustle",
+              "label": "Bustle"
+            },
+            {
+              "value": "buzzfeed",
+              "label": "BuzzFeed"
+            },
+            {
+              "value": "insider",
+              "label": "Business Insider"
+            },
+            {
+              "value": "techcrunch",
+              "label": "TechCrunch"
+            },
+            {
+              "value": "wired",
+              "label": "Wired"
+            },
+            {
+              "value": "guardian",
+              "label": "The Guardian"
+            }
+          ]
+        },
+        {
           "type": "url",
           "id": "link",
           "label": "Link"
@@ -987,8 +1133,8 @@
   ],
   "presets": [
     {
-      "name": "Brand Logos",
-      "category": "10 · Logos & press",
+      "name": "t:mt_sections.brand-logo.presets.p1",
+      "category": "12 · Logos & press",
       "settings": {
         "padding_top": 40,
         "padding_bottom": 40,
@@ -1002,22 +1148,40 @@
           }
         },
         {
-          "type": "brand_items"
+          "type": "brand_items",
+          "settings": {
+            "publication_mark": "vogue"
+          }
         },
         {
-          "type": "brand_items"
+          "type": "brand_items",
+          "settings": {
+            "publication_mark": "nyt"
+          }
         },
         {
-          "type": "brand_items"
+          "type": "brand_items",
+          "settings": {
+            "publication_mark": "healthline"
+          }
         },
         {
-          "type": "brand_items"
+          "type": "brand_items",
+          "settings": {
+            "publication_mark": "forbes"
+          }
         },
         {
-          "type": "brand_items"
+          "type": "brand_items",
+          "settings": {
+            "publication_mark": "allure"
+          }
         },
         {
-          "type": "brand_items"
+          "type": "brand_items",
+          "settings": {
+            "publication_mark": "gq"
+          }
         }
       ]
     }

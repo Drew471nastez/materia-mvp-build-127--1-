@@ -1,3 +1,6 @@
+{%- liquid
+  assign fb_see_offer = 'popup.see_offer' | t
+-%}
 {%- if request.design_mode -%}<script src="{{ 'live-page-popups.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'live-page-popups-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'theme-type' %}
 {%- comment -%}
@@ -48,20 +51,8 @@
     assign ib_frequency = 'after_days'
   endif
 -%}
+{{ 'section-promotional-image-popup.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ section.id }} { position: static; }
-  :where(#shopify-section-{{ section.id }}) { font-family: var(--body-font, inherit); }
-  :where(#shopify-section-{{ section.id }}) :where(button, input, textarea, select, optgroup) { font-family: inherit; }
-  /* "Open on button click" draws its button in the page; otherwise the
-     section takes no room (the popup itself is fixed over the page). */
-  #shopify-section-{{ section.id }} .section-{{ section.id }} {
-    text-align: center;
-    padding-top: var(--ib-pad-t, 10px);
-    padding-bottom: var(--ib-pad-b, 10px);
-  }
-  #shopify-section-{{ section.id }} [data-pg-root]:not([data-ib-mode="click"]) .section-{{ section.id }} {
-    display: none !important;
-  }
   {%- unless request.design_mode %}
   #shopify-section-{{ section.id }}:has([data-pg-root]:not([data-ib-mode="click"])) {
     height: 0 !important;
@@ -70,111 +61,6 @@
     padding: 0 !important;
   }
   {%- endunless %}
-  .promobanner-button-{{ section.id }} { cursor: pointer; }
-
-  /* Popup container (overlay) */
-  .promobanner-popup-{{ section.id }} {
-    width: 100% !important;
-    height: 100% !important;
-    top: 0;
-    left: 0;
-    position: fixed;
-    display: flex;
-    align-items: var(--ib-v, center);
-    justify-content: var(--ib-h, center);
-    opacity: 0;
-    visibility: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    pointer-events: none;
-    background: rgba(0, 0, 0, var(--ib-overlay-o, .5));
-    padding: 16px;
-    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
-    z-index: 2147483646;
-  }
-  .promobanner-popup-{{ section.id }}.active {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition-delay: 0s;
-  }
-  .promobanner-popup-{{ section.id }} .promobanner-popup-inner-{{ section.id }} {
-    transform: translateY(16px) scale(.98);
-    transition: transform .4s cubic-bezier(.2,.8,.2,1);
-  }
-  .promobanner-popup-{{ section.id }}.active .promobanner-popup-inner-{{ section.id }} { transform: none; }
-  .promobanner-popup-inner-{{ section.id }} {
-    position: relative;
-    max-width: var(--ib-w-m, 100%);
-    border: var(--ib-border, 0px) solid var(--color-border);
-    background: var(--ib-bg, var(--color-background));
-    border-radius: var(--ib-radius, 0px);
-    overflow: hidden;
-    z-index: 2147483647;
-  }
-  .promobanner-popup-inner-{{ section.id }} .promobanner-placeholder { width: 100%; height: 100%; display: block; background: color-mix(in srgb, var(--color-heading) 8%, var(--color-background)); fill: color-mix(in srgb, var(--color-text) 30%, transparent); }
-  .promobanner-popup-inner-{{ section.id }} [data-ib-link] { display: contents; }
-
-  .promobanner-popup-image-desktop-{{ section.id }},
-  .promobanner-popup-image-mobile-{{ section.id }} { margin: 0 auto; }
-  .promobanner-popup-image-desktop-{{ section.id }} img,
-  .promobanner-popup-image-mobile-{{ section.id }} img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: var(--ib-img-radius, 0px);
-  }
-  @media (min-width: 1024px) {
-    .promobanner-popup-inner-{{ section.id }} { max-width: var(--ib-w-d, 60%); }
-    .promobanner-popup-image-desktop-{{ section.id }} { display: block; width: var(--ib-iw-d, 100%); height: var(--ib-ih-d, 300px); }
-    .promobanner-popup-image-mobile-{{ section.id }} { display: none; }
-  }
-  @media (max-width: 1023px) {
-    .promobanner-popup-image-mobile-{{ section.id }} { display: block; width: var(--ib-iw-m, 100%); height: var(--ib-ih-m, 200px); }
-    .promobanner-popup-image-desktop-{{ section.id }} { display: none; }
-    #shopify-section-{{ section.id }} [data-ib-phone-off] .section-{{ section.id }},
-    #shopify-section-{{ section.id }} [data-ib-phone-off] .promobanner-popup-{{ section.id }} { display: none !important; }
-  }
-
-  .promobanner-popup-close-{{ section.id }} {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, .35);
-    border: none;
-    cursor: pointer;
-    z-index: 2147483647;
-  }
-  .promobanner-popup-close-{{ section.id }} svg { width: 24px; height: 24px; }
-  .promobanner-popup-close-{{ section.id }} svg path {
-    fill: var(--ib-close, #ffffff);
-    transition: filter var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
-  }
-  .promobanner-popup-close-{{ section.id }}:hover { background: rgba(0, 0, 0, .55); }
-
-  /* Picture on hover */
-  #shopify-section-{{ section.id }} [data-ib-hover="smooth_fade"] .promobanner-popup-inner-{{ section.id }} img,
-  #shopify-section-{{ section.id }} [data-ib-hover="smooth_blink"] .promobanner-popup-inner-{{ section.id }} img { transition: opacity 0.3s ease; }
-  #shopify-section-{{ section.id }} [data-ib-hover="smooth_fade"] .promobanner-popup-inner-{{ section.id }} img:hover { opacity: 0.8; }
-  #shopify-section-{{ section.id }} [data-ib-hover="smooth_blink"] .promobanner-popup-inner-{{ section.id }} img:hover { animation: ib-blink-{{ section.id }} 1s linear infinite; }
-  @keyframes ib-blink-{{ section.id }} { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-  #shopify-section-{{ section.id }} [data-ib-hover="smooth_shadow"] .promobanner-popup-inner-{{ section.id }} img { transition: box-shadow 0.3s ease; }
-  #shopify-section-{{ section.id }} [data-ib-hover="smooth_shadow"] .promobanner-popup-inner-{{ section.id }} img:hover { box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5); }
-
-  .promobanner-popup-close-{{ section.id }}:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) {
-    .promobanner-popup-{{ section.id }},
-    .promobanner-popup-{{ section.id }} img,
-    .promobanner-popup-close-{{ section.id }} svg path,
-    .promobanner-popup-{{ section.id }} .promobanner-popup-inner-{{ section.id }} { transition: none !important; animation: none !important; transform: none !important; }
-  }
 </style>
 {%- capture ib_config -%}
   {"design": {{ request.design_mode | json }}, "preview": {{ st.show_in_builder | json }}, "phoneOff": {{ st.hide_on_mobile | json }},
@@ -188,18 +74,18 @@
 {%- endcapture -%}
 {% render 'page-popup-dialog', sid: section.id, st: st %}
 <div class="pg-root" data-pg-root="promotional-image-popup" data-pg-section="{{ section.id }}"{% if request.design_mode %} data-pg-settings="{{ st | json | escape }}"{% endif %} data-pg-i18n="{{ ib_alt_default | escape }}"{% if st.enable_custom_fonts %} data-pg-fonts data-own-font{% endif %} data-ib-mode="{{ st.display_options }}"{% if st.hide_on_mobile %} data-ib-phone-off{% endif %} data-ib-hover="{{ im.image_hover_animation | default: 'none' }}" style="{{ ib_vars | strip_newlines | strip }}">
-<div class="section-{{ section.id }} promobanner-{{ section.id }} color-{{ color_scheme }}" data-pg-scheme>
+<div class="section-{{ section.id }} pip-section promobanner-{{ section.id }} color-{{ color_scheme }}" data-pg-scheme>
   <div class="section-{{ section.id }}-settings">
-    <button type="button" class="btn-primary promobanner-button-{{ section.id }}" data-theme-button="primary" data-sl-button data-popup-open="{{ section.id }}" aria-haspopup="dialog" data-ib-button>{{ st.button_label | default: 'See the offer' }}</button>
+    <button type="button" class="btn-primary promobanner-button-{{ section.id }} pip-button" data-theme-button="primary" data-sl-button data-popup-open="{{ section.id }}" aria-haspopup="dialog" data-ib-button>{{ st.button_label | default: fb_see_offer }}</button>
   </div>
 </div>
 
 <dialog class="pg-dialog" data-pg-dialog aria-label="{{ ib_alt | escape }}">
-<div class="promobanner-popup-{{ section.id }}" data-popup-root="{{ section.id }}" data-pg-frame data-popup-config="{{ ib_config | strip_newlines | escape }}" aria-hidden="true">
-  <div class="promobanner-popup-inner-{{ section.id }} color-{{ color_scheme }}" data-pg-card data-pg-scheme tabindex="-1"{% if block_image != blank %} data-pg-block="{{ block_image.id }}" data-pg-type="image"{% if request.design_mode %} data-pg-settings="{{ block_image.settings | json | escape }}"{% endif %} {{ block_image.shopify_attributes }}{% endif %}>
+<div class="promobanner-popup-{{ section.id }} pip-popup" data-popup-root="{{ section.id }}" data-pg-frame data-popup-config="{{ ib_config | strip_newlines | escape }}" aria-hidden="true">
+  <div class="promobanner-popup-inner-{{ section.id }} pip-inner color-{{ color_scheme }}" data-pg-card data-pg-scheme tabindex="-1"{% if block_image != blank %} data-pg-block="{{ block_image.id }}" data-pg-type="image"{% if request.design_mode %} data-pg-settings="{{ block_image.settings | json | escape }}"{% endif %} {{ block_image.shopify_attributes }}{% endif %}>
     {%- for ib_view in (1..2) -%}
       {%- if ib_view == 1 -%}{%- assign ib_img = im.image_desktop -%}{%- assign ib_class = 'desktop' -%}{%- assign ib_sizes = '(min-width: 1024px) 60vw' -%}{%- else -%}{%- assign ib_img = im.image_mobile | default: im.image_desktop -%}{%- assign ib_class = 'mobile' -%}{%- assign ib_sizes = '100vw' -%}{%- endif -%}
-    <div class="promobanner-popup-image-{{ ib_class }}-{{ section.id }}" data-ib-view="{{ ib_class }}">
+    <div class="promobanner-popup-image-{{ ib_class }}-{{ section.id }} pip-img-{{ ib_class }}" data-ib-view="{{ ib_class }}">
       <template data-pg-ph>{{ 'lifestyle-2' | placeholder_svg_tag: 'promobanner-placeholder' }}</template>
       <a data-ib-link{% if im.image_link != blank %} href="{{ im.image_link }}"{% endif %}>
       {%- if ib_img != blank -%}
@@ -214,7 +100,7 @@
       </a>
     </div>
     {%- endfor -%}
-    <button type="button" class="promobanner-popup-close-{{ section.id }}" data-popup-close aria-label="{{ 'accessibility.close' | t }}">
+    <button type="button" class="promobanner-popup-close-{{ section.id }} pip-close" data-popup-close aria-label="{{ 'accessibility.close' | t }}">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path fill-rule="evenodd" clip-rule="evenodd" d="M12 10.586l-7.293-7.293-1.414 1.414L10.586 12l-7.293 7.293 1.414 1.414L12 13.414l7.293 7.293 1.414-1.414L13.414 12l7.293-7.293-1.414-1.414L12 10.586z"></path>
       </svg>
@@ -225,35 +111,12 @@
 </div>
 
 <script src="{{ 'materia-popups.js' | asset_url }}" defer="defer"></script>
-<script>
-(function(){
-  var SID = {{ section.id | json }};
-  function setup(P){
-    var root = document.querySelector('[data-popup-root="' + SID + '"]');
-    if (!root || root.__ib) return;
-    root.__ib = true;
-    var CFG = JSON.parse(root.getAttribute('data-popup-config') || '{}');
-    // "Hide on phones": the banner is not offered below 1024px.
-    if (CFG.phoneOff && !CFG.design && window.matchMedia && matchMedia('(max-width: 1023px)').matches) return;
-    P.register({
-      id: SID, root: root, dialog: root.querySelector('.promobanner-popup-inner-' + SID), backdrop: root,
-      design: CFG.design, preview: CFG.preview, trigger: CFG.trigger, frequency: CFG.frequency,
-      open: function(){ root.classList.add('active'); },
-      close: function(){ root.classList.remove('active'); }
-    });
-  }
-  function boot(){ (window.MateriaPopupsQueue = window.MateriaPopupsQueue || []).push(setup); }
-  boot();
-  function reload(e){ if (e.detail && String(e.detail.sectionId) === SID) boot(); }
-  document.addEventListener('storelib:section-load', reload);
-  document.addEventListener('shopify:section:load', reload);
-})();
-</script>
+<script src="{{ 'promotional-image-popup.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
 
 {% schema %}
 {
-  "class": "s-tt has-popup",
-"name": "Image Banner Popup",
+  "class": "s-tt has-popup sx-pip",
+  "name": "t:mt_sections.promotional-image-popup.name",
   "enabled_on": {
     "groups": [
       "custom.overlay"
@@ -375,14 +238,12 @@
       "type": "image_picker",
       "id": "image_desktop",
       "label": "Image",
-      "info": "Legacy: used only when the popup has no Banner image block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "image_picker",
       "id": "image_mobile",
       "label": "Image on phones",
-      "info": "Legacy: used only when the popup has no Banner image block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -394,7 +255,6 @@
       "type": "url",
       "id": "image_link",
       "label": "Link",
-      "info": "Legacy: used only when the popup has no Banner image block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -402,7 +262,6 @@
       "id": "lazy",
       "label": "Load when needed",
       "default": true,
-      "info": "Legacy: used only when the popup has no Banner image block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -414,7 +273,6 @@
       "step": 1,
       "unit": "%",
       "default": 100,
-      "info": "Legacy: used only when the popup has no Banner image block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -426,7 +284,6 @@
       "step": 10,
       "unit": "px",
       "default": 300,
-      "info": "Legacy: used only when the popup has no Banner image block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -438,7 +295,6 @@
       "step": 1,
       "unit": "%",
       "default": 100,
-      "info": "Legacy: used only when the popup has no Banner image block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -450,7 +306,6 @@
       "step": 10,
       "unit": "px",
       "default": 200,
-      "info": "Legacy: used only when the popup has no Banner image block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -567,8 +422,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Custom colours",
-      "default": false,
-      "info": "Off, the popup follows its colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -600,8 +454,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Custom fonts",
-      "default": false,
-      "info": "Off, the popup uses the theme fonts."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -735,50 +588,6 @@
       ]
     }
   ],
-  "presets": [
-    {
-      "name": "Image Banner Popup",
-      "settings": {
-        "lazy": true,
-        "percent": 50,
-        "seconds": 10,
-        "image_link": "",
-        "hide_on_mobile": false,
-        "display_options": "after_scrolling",
-        "promobanner_width": 60,
-        "close_button_color": "#ffffff",
-        "image_width_mobile": 100,
-        "promobanner_radius": 4,
-        "enable_custom_style": true,
-        "image_height_mobile": 200,
-        "image_width_desktop": 100,
-        "promobanner_overlay": 50,
-        "section_padding_top": 10,
-        "image_height_desktop": 300,
-        "hide_promobanner_days": 0,
-        "section_padding_bottom": 10,
-        "promobanner_width_mobile": 100,
-        "promobanner_border_thickness": 0,
-        "popup_container_background_color": "#ffffff",
-        "promobanner_vertical_position_mobile": "center",
-        "promobanner_horizontal_position_mobile": "center"
-      },
-      "blocks": [
-        {
-          "type": "image",
-          "settings": {
-            "lazy": true,
-            "image_link": "",
-            "image_width_mobile": 100,
-            "image_border_radius": 0,
-            "image_height_mobile": 200,
-            "image_width_desktop": 100,
-            "image_height_desktop": 300,
-            "image_hover_animation": "none"
-          }
-        }
-      ]
-    }
-  ]
+  "presets": []
 }
 {% endschema %}

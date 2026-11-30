@@ -34,7 +34,7 @@
         const sets = track.querySelectorAll(':scope > .scol__set'); if (!sets.length) continue;
         const period = track.scrollWidth / sets.length, row = track.parentElement;
         if (!period) continue;
-        const need = Math.max(2, Math.ceil(row.clientWidth / period) + 1);
+        const need = Math.min(24, Math.max(2, Math.ceil(row.clientWidth / period) + 1));
         for (let i = sets.length; i < need; i++) { const copy = sets[sets.length - 1].cloneNode(true); copy.setAttribute('data-cl-copy', ''); copy.setAttribute('aria-hidden', 'true'); track.append(copy); }
         const n = Math.max(need, sets.length);
         track.style.setProperty('--scol-shift', n > 2 ? -(track.scrollWidth / n) + 'px' : '-50%');
@@ -47,13 +47,14 @@
       const x0 = () => { const m = new DOMMatrixReadOnly(getComputedStyle(track).transform); return m.m41; };
       row.addEventListener('pointerdown', e => {
         if (st.reduced.matches || (e.pointerType === 'mouse' && e.button !== 0)) return;
-        down = {x: e.clientX, id: e.pointerId, start: x0(), moved: false, p: period()};
+        const p = period(); if (!(p > 0)) return;
+        down = {x: e.clientX, id: e.pointerId, start: x0(), moved: false, p};
       }, sig);
       row.addEventListener('pointermove', e => {
         if (!down || e.pointerId !== down.id) return;
         const dx = e.clientX - down.x;
         if (!down.moved) { if (Math.abs(dx) < 8) return; down.moved = true; row.classList.add('is-grabbing'); try { row.setPointerCapture(e.pointerId); } catch (_) {} track.style.animation = 'none'; }
-        let v = down.start + dx; while (v <= -down.p) v += down.p; while (v > 0) v -= down.p;
+        let v = down.start + dx; if (down.p > 0) { v %= down.p; if (v > 0) v -= down.p; }
         down.v = v; track.style.transform = 'translateX(' + v + 'px)';
       }, sig);
       const end = () => {

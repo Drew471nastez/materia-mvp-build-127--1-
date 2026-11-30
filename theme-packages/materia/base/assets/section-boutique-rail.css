@@ -1,0 +1,282 @@
+/* Materia Themes. Boutique rail (sections/boutique-rail.liquid, <boutique-rail> in section-boutique-rail.js).
+   Garments hang on a rail; hovering one turns it to face the shopper while its neighbours slide aside and
+   its hanger swings; a click opens the focus view, a centred card with its pictures, options and Add to cart.
+   Every movement is transform or opacity. The per-section values arrive as variables on .brail:
+   --brail-h / --brail-hm (garment height), --brail-gap / --brail-gapm, --brail-pt / --brail-pb /
+   --brail-ptm / --brail-pbm (padding), --side-gap, --turn, --swing, --brail-ov (overlay), --brail-bg-color (Custom color background). */
+
+.brail, .brail *, .brail *::before, .brail *::after { box-sizing: border-box; }
+.brail {
+  --g-h: var(--brail-hm, 230px);
+  --gap: var(--brail-gapm, 6px);
+  --side-box: calc(var(--g-h) * 0.42);
+  --front-box: calc(var(--g-h) * 0.86);
+  --shift: calc((var(--front-box) - var(--side-box)) / 2 + var(--side-gap, 14px));
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --line: var(--color-border, color-mix(in srgb, var(--color-text) 14%, transparent));
+  /* A custom element is inline by default: block, so the padding applies. */
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--gradient-background, var(--color-background));
+  color: var(--color-text);
+  padding-block: var(--brail-ptm, 36px) var(--brail-pbm, 36px);
+}
+.brail[data-style='color'] { background: color-mix(in srgb, var(--color-text) 5%, var(--color-background)); }
+.brail[data-style='custom'] { background: var(--brail-bg-color, var(--color-background)); }
+.brail[data-full='true'] { min-height: calc(100svh - var(--header-offset, 0px)); display: flex; flex-direction: column; justify-content: center; }
+@media (min-width: 990px) {
+  .brail { --g-h: var(--brail-h, 300px); --gap: var(--brail-gap, 0px); padding-block: var(--brail-pt, 56px) var(--brail-pb, 56px); }
+}
+
+/* Background pictures: the section's, and one per collection tab (cross-fade on switch) */
+.brail__bg { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.brail__bg.is-on { opacity: 1; }
+.brail__bg img, .brail__bg svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.brail__bg::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / var(--brail-ov, 0)); }
+.brail__inner { position: relative; z-index: 1; }
+
+/* Heading: eyebrow, or the collections as tabs */
+.brail__head { text-align: center; padding-inline: 20px; margin-bottom: clamp(18px, 3vw, 36px); }
+.brail__eyebrow { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--color-heading); }
+.brail__eyebrow > span + span { padding-left: 12px; border-left: 1px solid var(--line); opacity: .6; }
+.brail__eyebrow a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 2px; transition: background-size .35s var(--ease); }
+@media (hover: hover) { .brail__eyebrow a:hover { background-size: 100% 1px; } }
+.brail__tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 0; padding: 0; }
+.brail__tab {
+  position: relative; padding: 8px 14px; border: 0; background: none; cursor: pointer; color: var(--color-heading);
+  font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; opacity: .5; transition: opacity .25s ease;
+}
+.brail__tab + .brail__tab::before { content: ''; position: absolute; left: 0; top: 30%; bottom: 30%; width: 1px; background: currentColor; opacity: .35; }
+.brail__tab::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 1px; background: currentColor; transform: scaleX(0); transition: transform .4s var(--ease); }
+.brail__tab[aria-pressed='true'] { opacity: 1; }
+.brail__tab[aria-pressed='true']::after { transform: none; }
+@media (hover: hover) { .brail__tab:hover { opacity: .85; } }
+.brail__eyebrow a:focus-visible, .brail__tab:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.brail__heading { margin: 14px 0 0; color: var(--color-heading); text-wrap: balance; }
+/* The theme has no h0 size: Extra large is set here, a step above the theme's h1. */
+.brail__heading.h0 { font-size: clamp(40px, 6.4vw, 88px); line-height: 1.02; }
+
+/* The rail */
+.brail__stage { position: relative; }
+.brail__bar { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 3px; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, #e9e9e9 0%, #b9b9b9 45%, #8d8d8d 100%); box-shadow: 0 2px 4px rgb(0 0 0 / .12); }
+.brail__bar::before, .brail__bar::after { content: ''; position: absolute; top: -5px; width: 16px; height: 16px; border-radius: 3px; background: linear-gradient(180deg, #ddd, #9a9a9a); }
+.brail__bar::before { left: 0; }
+.brail__bar::after { right: 0; }
+.brail__track {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-start; gap: var(--gap);
+  list-style: none; margin: 0; padding: 0 20px 24px;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-padding-inline: 20px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x pan-y;
+}
+.brail__track[hidden] { display: none; }
+.brail__track::-webkit-scrollbar { display: none; }
+@media (min-width: 990px) { .brail__track { justify-content: safe center; scroll-snap-type: none; padding-inline: 40px; } }
+.brail__item { position: relative; flex: 0 0 var(--side-box); scroll-snap-align: center; transition: transform var(--turn, 550ms) var(--ease); }
+
+.brail__g {
+  position: relative; display: block; width: var(--side-box); height: calc(var(--g-h) * var(--k, 1) + 34px);
+  margin: 0; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; font: inherit;
+  transform-origin: 50% 14px; -webkit-tap-highlight-color: transparent; outline: none;
+}
+.brail__g:focus-visible .brail__pic { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 8px; }
+.brail__g--sample { cursor: default; }
+.brail__hook { position: absolute; top: 4px; left: 50%; width: 22px; height: 30px; transform: translateX(-50%); color: #8c8c8c; }
+.brail__tag {
+  position: absolute; top: 30px; left: 50%; z-index: 3; transform: translateX(calc(-50% + 10px)) rotate(-4deg);
+  padding: 3px 6px; border-radius: 3px; background: #fff; color: #111; box-shadow: 0 1px 3px rgb(0 0 0 / .18);
+  font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums;
+  transition: transform var(--turn, 550ms) var(--ease);
+}
+.brail__pic { position: absolute; left: 50%; top: 26px; width: var(--front-box); height: calc(var(--g-h) * var(--k, 1)); transform: translateX(-50%); pointer-events: none; perspective: 900px; transition: transform var(--turn, 550ms) var(--ease), opacity .45s ease; }
+/* A picture fades in once it has loaded (no pop-in); the script marks it ready. */
+html.js .brail__pic:not(.is-ready) { opacity: 0; }
+.brail__pic img, .brail__pic svg {
+  position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0;
+  backface-visibility: hidden; transition: transform var(--turn, 550ms) var(--ease), opacity var(--turn, 550ms) var(--ease);
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / .14));
+}
+.brail__side { transform: rotateY(0deg); }
+.brail__front { transform: rotateY(-90deg); opacity: 0; }
+/* Product photos with a background hang as tidy cards: a narrow crop on the rail, the whole picture when it turns.
+   Both are centred across the hanger and hang from its hook. */
+.brail__pic--card img { inset: 4px 0 auto; margin: 0 auto; object-position: 50% 50%; border-radius: 6px; background: #fff; filter: none; box-shadow: 0 14px 26px -14px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .04); }
+.brail__pic--card .brail__side { width: calc(var(--side-box) * .94); height: calc(var(--side-box) * 1.38); object-fit: cover; }
+.brail__pic--card .brail__front { width: calc(var(--front-box) * .9); height: min(100%, calc(var(--front-box) * 1.12)); object-fit: contain; padding: 6px; }
+.brail--no-hooks .brail__hook { display: none; }
+.brail--no-hooks .brail__pic { top: 12px; }
+.brail--no-hooks .brail__tag { top: 22px; }
+
+/* Hover (and keyboard focus): the garment turns to face you, its neighbours slide aside, the hanger swings
+   (the swing is a small damped pendulum run in script). One class on the track, none on the page. */
+@media (hover: hover) and (pointer: fine) {
+  .brail__track.has-hot .brail__item { transform: translateX(calc(-1 * var(--shift))); }
+  .brail__track.has-hot .brail__item.is-hot { transform: none; z-index: 2; }
+  .brail__track.has-hot .brail__item.is-hot ~ .brail__item { transform: translateX(var(--shift)); }
+  .brail__item.is-hot .brail__side { transform: rotateY(90deg); opacity: 0; }
+  .brail__item.is-hot .brail__front { transform: rotateY(0deg); opacity: 1; }
+  .brail__item.is-hot .brail__tag { transform: translateX(calc(-50% + var(--front-box) * .28)) rotate(-4deg); }
+  .brail__item.is-hot .brail__pic { transform: translate(-50%, -6px); }
+}
+/* The garment chosen in the editor turns to face you, as on hover */
+.brail__item.is-picked .brail__side { transform: rotateY(90deg); opacity: 0; }
+.brail__item.is-picked .brail__front { transform: rotateY(0deg); opacity: 1; }
+.brail__g.is-swinging { will-change: rotate; }
+
+/* Garments drop onto the rail when it comes into view, and when a collection tab is opened (script only:
+   without it they simply hang). */
+html.js .brail [data-drop]:not(.is-in) .brail__g { opacity: 0; transform: translateY(-48px); }
+.brail [data-drop].is-in .brail__g { transition: opacity .5s ease, transform var(--brail-drop, 900ms) cubic-bezier(.34, 1.4, .64, 1); transition-delay: calc(min(var(--i, 0), 14) * 55ms); }
+.brail .brail__track.is-leaving .brail__g, .brail [data-drop].is-in.is-leaving .brail__g { opacity: 0; transform: translateY(-28px); transition: opacity .26s ease, transform .32s var(--ease); transition-delay: calc(min(var(--i, 0), 8) * 18ms); }
+
+/* Arrows (desktop, when the rail is wider than the screen) */
+.brail__arrow { position: absolute; top: calc(26px + var(--g-h) / 2); z-index: 4; transform: translateY(-50%); display: none; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--color-background) 85%, transparent); color: var(--color-heading); box-shadow: 0 4px 18px rgb(0 0 0 / .12); cursor: pointer; transition: opacity .25s ease; }
+.brail__arrow--prev { left: 16px; }
+.brail__arrow--next { right: 16px; }
+.brail__arrow[disabled] { opacity: 0; pointer-events: none; }
+@media (min-width: 990px) { .brail[data-overflow] .brail__arrow { display: grid; } }
+
+/* Caption (the hovered garment's name takes its place in the same cell, so nothing below moves), dots, button */
+.brail__foot { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 8px 20px 0; text-align: center; }
+.brail__lines { display: grid; width: 100%; max-width: 52ch; min-height: 1.5em; line-height: 1.5; font-size: 15px; font-weight: 500; color: var(--color-heading); }
+.brail__lines > * { grid-area: 1 / 1; align-self: center; margin: 0; transition: opacity .28s ease, transform .36s var(--ease); }
+.brail__caption { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.brail__name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(5px); }
+.brail__name small { margin-left: 8px; font-size: inherit; font-weight: 400; opacity: .65; }
+.brail.is-naming .brail__name { opacity: 1; transform: none; }
+.brail.is-naming .brail__caption { opacity: 0; transform: translateY(-5px); }
+.brail__dots { display: inline-flex; gap: 5px; padding: 6px 10px; border-radius: 99px; background: color-mix(in srgb, var(--color-text) 6%, transparent); }
+.brail__dots:empty { display: none; }
+.brail__dot { width: 5px; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--color-text) 25%, transparent); transition: background-color .3s ease, transform .3s var(--ease); }
+.brail__dot.is-on { background: var(--color-heading); transform: scale(1.5); }
+@media (min-width: 990px) { .brail__dots { display: none; } }
+@media (max-width: 989px) {
+  .brail__head { margin-bottom: 14px; }
+  .brail__tab { padding: 8px 10px; letter-spacing: .14em; }
+  .brail__tab::after { left: 10px; right: 10px; }
+  .brail__lines { font-size: 14px; }
+}
+
+/* Focus view: a modal <dialog> holding a centred card (the same on a phone and a computer). The backdrop
+   fades; the card scales from .96 and fades in (about 300 ms) and out (about 220 ms): transform and opacity
+   only. The card never exceeds the screen (100dvh, safe-area insets): its top row stays put and the rest
+   scrolls inside it. The page under it does not scroll. */
+.brail__focus { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--color-text); overflow: hidden; overscroll-behavior: contain; }
+.brail__focus::backdrop { background: transparent; }
+.brail__focus.is-closing { pointer-events: none; }
+/* The view opens and closes as one movement (the card, with the backdrop): nothing inside it runs a transition of its own meanwhile. */
+.brail__focus.is-opening .bf *, .brail__focus.is-closing .bf * { transition: none !important; }
+.bf__bg { position: fixed; inset: 0; z-index: 0; background: rgb(0 0 0 / .45); }
+.brail__focus[data-glass] .bf__bg { background: color-mix(in srgb, var(--color-background) var(--bf-glass, 80%), transparent); -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); }
+.bf__wrap { position: fixed; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; height: 100%; height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.bf { position: relative; display: flex; flex-direction: column; width: min(480px, 100%); max-height: 100%; overflow: hidden;
+  border-radius: var(--bf-r, clamp(0px, var(--card-radius, 16px), 24px)); background: var(--color-background); color: var(--color-text); box-shadow: 0 30px 70px -20px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .04); }
+.bf__top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 8px 8px; }
+.bf__navs { display: flex; gap: 2px; }
+.bf__body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0 16px max(18px, env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 990px) {
+  .bf { width: min(980px, 100%); }
+  .bf__top { padding: 14px 14px 10px 12px; }
+  .bf__body { grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); gap: 32px; align-items: start; padding: 0 28px 28px; }
+}
+.bf__close, .bf__nav { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: max(1px, var(--btn-border-width, 1px)) solid transparent; background: transparent; color: var(--color-heading); cursor: pointer; transition: border-color .2s ease, background-color .2s ease, color .2s ease, opacity .2s ease; }
+.bf__close { border-color: var(--color-border); }
+.bf__nav svg { width: 20px; height: 20px; }
+.bf__nav:disabled { opacity: .3; cursor: default; }
+.bf__nav[hidden] { display: none; }
+@media (hover: hover) {
+  .bf__close:hover { border-color: var(--color-heading); background: var(--color-heading); color: var(--color-background); }
+  .bf__nav:not(:disabled):hover { border-color: var(--color-border); }
+}
+
+/* The pictures: a row that scrolls sideways and snaps, one picture at a time; each is centred in its frame. */
+.bf__media { --bf-mh: clamp(220px, 46dvh, 460px); position: relative; min-width: 0; }
+@media (max-height: 640px) { .bf__media { --bf-mh: clamp(180px, 38dvh, 320px); } }
+@media (min-width: 990px) { .bf__media { --bf-mh: min(calc(100dvh - 176px), 600px); } }
+.bf__slides { display: flex; height: var(--bf-mh); border-radius: var(--bf-media-r, 0); background: color-mix(in srgb, var(--color-text) 4%, var(--color-background)); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; outline: 0; }
+.bf__slides::-webkit-scrollbar { display: none; }
+.bf__slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; margin: 0; }
+.bf__slide img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; border: 0; -webkit-user-drag: none; user-select: none; }
+.bf__inav { position: absolute; top: calc(var(--bf-mh) / 2); z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; margin-top: -19px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--color-background) 90%, transparent); color: var(--color-heading); box-shadow: 0 2px 10px rgb(0 0 0 / .12); cursor: pointer; transition: opacity .2s ease, background-color .2s ease, color .2s ease; }
+.bf__inav--prev { left: 10px; }
+.bf__inav--next { right: 10px; }
+.bf__inav[hidden] { display: none; }
+.bf__inav:disabled { opacity: 0; pointer-events: none; }
+@media (hover: hover) { .bf__inav:hover { background: var(--color-heading); color: var(--color-background); } }
+/* The dots sit under the picture with room of their own, never on its edge. */
+.bf__dots { display: flex; justify-content: center; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 14px auto 0; padding: 4px 2px; }
+.bf__dots[hidden] { display: none; }
+.bf__dot { position: relative; flex: none; width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--color-heading) 28%, transparent); cursor: pointer; transition: background-color .25s ease, transform .3s var(--ease, ease); }
+.bf__dot[aria-current='true'] { background: var(--color-heading); transform: scale(1.35); }
+.bf__dot::before { content: ''; position: absolute; inset: -9px -5px; }
+
+.bf__info { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.bf__count { font-size: 11px; letter-spacing: .14em; opacity: .6; font-variant-numeric: tabular-nums; }
+.bf__title { margin: 0; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.15; color: var(--color-heading); }
+.bf__price { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; margin: 0; font-size: 16px; font-weight: 600; color: var(--color-heading); }
+.bf__price s { font-weight: 400; opacity: .55; font-size: 14px; }
+.bf__opts { display: flex; flex-direction: column; gap: 16px; }
+.bf__opts:empty { display: none; }
+.bf__opt { border: 0; margin: 0; padding: 0; min-width: 0; }
+.bf__opt legend { display: flex; gap: 6px; padding: 0; margin-bottom: 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.bf__opt legend span { opacity: .65; }
+.bf__opt legend b { font-weight: 600; letter-spacing: .04em; text-transform: none; color: var(--color-heading); }
+.bf__vals { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Pills: the theme's button corners and border width; the chosen one wears the primary button colours. */
+.bf__val { position: relative; min-width: 44px; height: 42px; padding: 0 14px; border-radius: var(--btn-radius, 99px); border: max(1px, var(--btn-border-width, 1px)) solid var(--color-border); background: transparent; color: var(--color-heading); font: inherit; font-size: 13px; cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease; }
+@media (hover: hover) { .bf__val:hover { border-color: var(--color-heading); } }
+.bf__val[aria-pressed='true'] { background: var(--btn-primary-bg-color, var(--color-heading)); border-color: var(--btn-primary-bg-color, var(--color-heading)); color: var(--btn-primary-color, var(--color-background)); }
+.bf__val.is-off { opacity: .45; text-decoration: line-through; }
+/* Colour swatches: the option value's swatch colour or picture (or the variant's picture), as Theme settings > Variant swatches say. */
+.bf__sw { position: relative; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--color-border); background: transparent; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease; }
+.bf__sw span { position: absolute; inset: 3px; border-radius: 50%; background: var(--sw, #ccc) center / cover no-repeat; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+.bf__sw[aria-pressed='true'] { border-color: var(--color-heading); box-shadow: 0 0 0 1px var(--color-heading); }
+.bf__sw.is-off { opacity: .55; }
+.bf__sw.is-off::after { content: ''; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 1.5px; background: var(--color-heading); transform: rotate(45deg); }
+.bf__select { width: 100%; height: 46px; padding: 0 40px 0 14px; border-radius: var(--input-radius, var(--btn-radius, 8px)); border: 1px solid var(--color-border); background: var(--color-background) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23777' stroke-width='1.5'/%3E%3C/svg%3E") right 14px center no-repeat; color: var(--color-heading); font: inherit; font-size: 14px; -webkit-appearance: none; appearance: none; }
+.bf__val:focus-visible, .bf__sw:focus-visible, .bf__select:focus-visible, .bf__dot:focus-visible, .bf__close:focus-visible, .bf__nav:focus-visible, .bf__inav:focus-visible, .bf__plus:focus-visible { outline: 2px solid color-mix(in srgb, var(--color-heading) 55%, transparent); outline-offset: 2px; }
+/* Quantity and Add to cart on one row: the theme's quantity box and primary button. */
+.bf__buy { display: flex; gap: 10px; align-items: stretch; }
+.bf__buy .quantity { flex: none; min-height: 50px; }
+.bf__buy .quantity > button, .bf__buy .quantity > input { height: 48px !important; }
+.bf__buy .quantity > button { flex-basis: 38px; width: 38px !important; min-width: 38px; }
+.bf__buy .quantity svg { width: 12px; height: 12px; }
+.bf__atc { flex: 1 1 auto; width: 100%; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin: 0; }
+.bf__atc[aria-busy='true'] { opacity: .7; pointer-events: none; }
+.bf__atc[aria-busy='true']::before { content: ''; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: brailSpin .7s linear infinite; }
+.bf__atc.is-added { pointer-events: none; }
+.bf__msg { margin: 0; font-size: 13px; }
+.bf__msg:empty { display: none; }
+.bf__cart, .bf__more a { color: var(--color-link, var(--color-heading)); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 4px; transition: color .2s ease, text-decoration-color .2s ease; }
+@media (hover: hover) { .bf__cart:hover, .bf__more a:hover { color: var(--color-link-hover, var(--color-heading)); text-decoration-color: currentColor; } }
+.bf__cart { font-size: 13px; align-self: flex-start; }
+.bf__cart[hidden], .bf__more a[hidden] { display: none; }
+.bf__with { display: flex; flex-direction: column; gap: 8px; }
+.bf__with[hidden] { display: none; }
+.bf__with-h { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .65; }
+.bf__pairs { display: flex; flex-direction: column; gap: 8px; }
+.bf__pair { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; border: 1px solid var(--color-border); border-radius: var(--card-radius, 8px); }
+.bf__pair img { width: 52px; height: 60px; object-fit: contain; border-radius: 4px; background: color-mix(in srgb, var(--color-text) 5%, var(--color-background)); }
+.bf__pair a { display: block; color: var(--color-heading); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .bf__pair a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.bf__pair span { display: block; font-size: 13px; opacity: .7; }
+.bf__plus { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: var(--btn-radius, 50%); border: max(1px, var(--btn-border-width, 1px)) solid var(--color-border); background: none; color: var(--color-heading); cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+@media (hover: hover) { .bf__plus:hover { border-color: var(--color-heading); } }
+.bf__plus svg { transition: transform .3s ease; }
+.bf__plus.is-done { background: var(--btn-primary-bg-color, var(--color-heading)); border-color: var(--btn-primary-bg-color, var(--color-heading)); color: var(--btn-primary-color, var(--color-background)); }
+.bf__plus.is-done svg { transform: rotate(45deg) scale(0); }
+.bf__plus.is-done::after { content: ''; position: absolute; width: 12px; height: 7px; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg); }
+.bf__plus[aria-busy='true'] { opacity: .5; pointer-events: none; }
+.bf__plus:disabled { opacity: .4; cursor: default; }
+.bf__more { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid var(--color-border); font-size: 13px; }
+.bf__more span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75; }
+@keyframes brailSpin { to { transform: rotate(360deg); } }
+html.brail-lock { overflow: hidden; scrollbar-gutter: stable; }
+@media (prefers-reduced-motion: reduce) {
+  .brail *, .brail__focus * { transition: none !important; animation: none !important; }
+  html.js .brail [data-drop]:not(.is-in) .brail__g { opacity: 1; transform: none; }
+}

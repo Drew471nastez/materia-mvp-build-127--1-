@@ -1,0 +1,37 @@
+/* Materia Themes. Waves divider (sections/waves-divider.liquid). Colours, sizes and spacing come from the
+   section's --wd-* variables. */
+:is(div.waves-divider-wrapper,#_) {
+  border-top: solid var(--wd-border) var(--wd-bw);
+  border-bottom: solid var(--wd-border) var(--wd-bw);
+  margin-top: calc(var(--wd-mt) * 0.75px);
+  margin-bottom: calc(var(--wd-mb) * 0.75px);
+  background-color: var(--wd-bg) !important;
+  background-image: var(--wd-gradient);
+}
+:is(div.waves-divider-wrapper,#_) .wd-settings {
+  margin: 0 auto;
+  max-width: var(--wd-maxw);
+  padding: calc(var(--wd-pt) * 0.75px) var(--wd-px-m) calc(var(--wd-pb) * 0.75px);
+}
+:is(div.waves-divider-wrapper,#_) .wd-item { transform: var(--wd-rotate); }
+:is(div.waves-divider-wrapper,#_) .wd-item svg {
+  color: var(--wd-wave) !important;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  max-height: var(--wd-h-m);
+}
+:is(div.waves-divider-wrapper,#_) .wd-p2 > use { opacity: 0.4; }
+:is(div.waves-divider-wrapper,#_) .wd-p3 > use { opacity: 0.3; }
+:is(div.waves-divider-wrapper,#_) .wd-p4 > use { opacity: 0.2; }
+@media (min-width: 1024px) {
+  :is(div.waves-divider-wrapper,#_) {
+    margin-top: calc(var(--wd-mt) * 1px);
+    margin-bottom: calc(var(--wd-mb) * 1px);
+  }
+  :is(div.waves-divider-wrapper,#_) .wd-settings {
+    padding: calc(var(--wd-pt) * 1px) var(--wd-px-d) calc(var(--wd-pb) * 1px);
+  }
+  :is(div.waves-divider-wrapper,#_) .wd-item svg { max-height: var(--wd-h-d); }
+}

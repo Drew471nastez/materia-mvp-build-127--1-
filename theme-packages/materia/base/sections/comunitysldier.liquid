@@ -25,47 +25,39 @@
   on. Live edits come from assets/live-testimonials.js.
 {%- endcomment -%}
 {%- if scroll_anim != blank and scroll_anim != 'none' and st.reveal -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ sid }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ sid }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ scroll_anim | json }});
-  })();
-</script>
 {%- endif -%}
 {% render 'live-testimonials-style', sid: sid %}
+{{ 'section-comunitysldier.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if fonts -%}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{%- endif %}
-  #shopify-section-{{ sid }} { position: static; }
-  #shopify-section-{{ sid }} .cfs { background: var(--cfs-bg); color: var(--cfs-text); padding-top: var(--cfs-pt); padding-bottom: var(--cfs-pb); font-family: var(--cfs-bf); }
-  #shopify-section-{{ sid }} .cfs *, #shopify-section-{{ sid }} .cfs *::before, #shopify-section-{{ sid }} .cfs *::after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .cfs__wrap { max-width: var(--cfs-max); margin: 0 auto; padding-inline: 24px; }
-  #shopify-section-{{ sid }} .cfs__heading { margin: 0 0 24px; text-align: center; color: var(--b-c); font-family: var(--cfs-hf); font-weight: var(--heading-weight, 700); line-height: 1.15; font-size: var(--b-fs-m); }
-  #shopify-section-{{ sid }} .cfs__card { padding: clamp(20px, 4vw, 36px); background: var(--cfs-card-bg); border-radius: var(--cfs-radius); box-shadow: 0 8px 28px rgba(16, 24, 40, .08); }
-  #shopify-section-{{ sid }} .cfs__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
-  #shopify-section-{{ sid }} .cfs__head[hidden] { display: none; }
-  #shopify-section-{{ sid }} .cfs__score-row { display: flex; align-items: center; gap: 10px; }
-  #shopify-section-{{ sid }} .cfs__score { color: var(--cfs-score-c); font-family: var(--cfs-hf); font-weight: var(--heading-weight, 700); font-size: clamp(28px, 5vw, 40px); line-height: 1; }
-  #shopify-section-{{ sid }} .cfs__source { text-align: end; font-size: 14px; line-height: 1.5; color: var(--cfs-muted-c); }
-  #shopify-section-{{ sid }} .cfs__count { display: block; color: var(--cfs-text); font-weight: 700; }
-  #shopify-section-{{ sid }} .cfs__note { display: block; margin-top: 2px; font-size: 13px; }
-  #shopify-section-{{ sid }} .cfs__rows { display: flex; flex-direction: column; gap: 20px; }
-  #shopify-section-{{ sid }} .cfs__row { display: flex; flex-direction: column; gap: 8px; }
-  #shopify-section-{{ sid }} .cfs__q { margin: 0; color: var(--cfs-q-c); font-family: var(--cfs-hf); font-weight: var(--heading-weight, 700); font-size: 15px; line-height: 1.35; }
-  #shopify-section-{{ sid }} .cfs__scale { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--cfs-muted-c); }
-  #shopify-section-{{ sid }} .cfs__bar { position: relative; height: var(--cfs-bar-h); margin: 4px calc(var(--cfs-marker) / 2) 0; background: var(--cfs-track); border-radius: 999px; }
-  #shopify-section-{{ sid }} .cfs__fill { position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--cfs-fill); border-radius: 999px; }
-  #shopify-section-{{ sid }} .cfs__row[data-empty] :is(.cfs__fill, .cfs__marker) { display: none; }
-  #shopify-section-{{ sid }} .cfs__marker { position: absolute; top: 50%; left: var(--v); width: var(--cfs-marker); height: var(--cfs-marker); border-radius: 50%; background: var(--cfs-marker-c); transform: translate(-50%, -50%); box-shadow: 0 0 0 4px var(--cfs-card-bg), 0 2px 6px rgba(0, 0, 0, .18); }
-  @media (min-width: 750px) {
-    #shopify-section-{{ sid }} .cfs__heading { font-size: var(--b-fs-d); }
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </style>
 <div class="lt-frame" data-width="{{ st.section_width | default: 'full_width' }}">
 <div class="cfs color-{{ color_scheme }} gradient" data-lt-root="comunitysldier" data-section-id="{{ sid }}"{% if request.design_mode %} data-lt-settings="{{ st | json | escape }}"{% endif %}{% if fonts %} data-own-font{% endif %} style="--cfs-bg: {% render 'live-testimonials-color', on: custom, color: st.section_bg, fallback: 'var(--color-background)' %};--cfs-text: {% render 'live-testimonials-color', on: custom, color: st.text_color, fallback: 'var(--color-text)' %};--cfs-card-bg: {% render 'live-testimonials-color', on: custom, color: st.card_bg, fallback: 'color-mix(in srgb, var(--color-text) 4%, var(--color-background))' %};--cfs-score-c: {% render 'live-testimonials-color', on: custom, color: st.score_color, fallback: 'var(--color-heading)' %};--cfs-q-c: {% render 'live-testimonials-color', on: custom, color: st.question_color, fallback: 'var(--color-heading)' %};--cfs-muted-c: {% render 'live-testimonials-color', on: custom, color: st.muted_color, fallback: 'color-mix(in srgb, var(--color-text) 72%, transparent)' %};--lt-star-on: {% render 'live-testimonials-color', on: custom, color: st.star_color, fallback: 'var(--color-primary)' %};--lt-star-off: {% render 'live-testimonials-color', on: custom, color: st.star_empty_color, fallback: 'var(--color-border)' %};--cfs-track: {% render 'live-testimonials-color', on: custom, color: st.bar_track_color, fallback: 'var(--color-border)' %};--cfs-fill: {% render 'live-testimonials-color', on: custom, color: st.bar_fill_color, fallback: 'var(--color-heading)' %};--cfs-marker-c: {% render 'live-testimonials-color', on: custom, color: st.marker_color, fallback: 'var(--color-heading)' %};--cfs-hf: {% if fonts and st.heading_font.family != blank %}{{ st.heading_font.family }}, {{ st.heading_font.fallback_families | default: 'sans-serif' }}{% else %}var(--heading-font){% endif %};--cfs-bf: {% if fonts and st.body_font.family != blank %}{{ st.body_font.family }}, {{ st.body_font.fallback_families | default: 'sans-serif' }}{% else %}var(--body-font){% endif %};--cfs-pt: {{ st.padding_top | default: 0 }}px;--cfs-pb: {{ st.padding_bottom | default: 0 }}px;--cfs-max: {{ st.max_width | default: 760 }}px;--cfs-radius: {{ st.card_radius | default: 0 }}px;--cfs-bar-h: {{ st.bar_height | default: 4 }}px;--cfs-marker: {{ st.marker_size | default: 18 }}px;--lt-star-size: 22px;">
@@ -136,11 +128,12 @@
     </div>
   </div>
 </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Community Feedback Slider",
+  "name": "t:mt_sections.comunitysldier.name",
   "tag": "section",
-  "class": "section-community-feedback-slider s-tt s-lt",
+  "class": "section-community-feedback-slider s-tt s-lt sx-comunitysldier",
   "disabled_on": {
     "groups": [
       "header",
@@ -148,80 +141,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "full_width"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_header",
-      "label": "Show rating header",
-      "default": true,
-      "info": "Legacy: used only when the section has no Rating summary block. ",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "overall_score",
-      "label": "Score (display)",
-      "info": "Legacy: used only when the section has no Rating summary block. ",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "range",
-      "id": "overall_score_int",
-      "min": 0,
-      "max": 5,
-      "step": 1,
-      "label": "Filled stars",
-      "default": 0,
-      "info": "Legacy: used only when the section has no Rating summary block. ",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "review_count",
-      "label": "Review count text",
-      "info": "Legacy: used only when the section has no Rating summary block. ",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "source_note",
-      "label": "Source note",
-      "info": "Legacy: used only when the section has no Rating summary block. ",
-      "visible_if": "{{ false }}"
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -268,14 +187,82 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "full_width"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show rating header",
+      "default": true,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "overall_score",
+      "label": "Score (display)",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "range",
+      "id": "overall_score_int",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "label": "Filled stars",
+      "default": 0,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "review_count",
+      "label": "Review count text",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "source_note",
+      "label": "Source note",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -351,8 +338,7 @@
       "id": "enable_custom_fonts",
       "type": "checkbox",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "id": "heading_font",
@@ -367,17 +353,6 @@
       "label": "Body font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses Theme settings > Animations."
     },
     {
       "type": "header",
@@ -402,6 +377,53 @@
       "unit": "px",
       "label": "Bottom padding",
       "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses Theme settings > Animations."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -457,8 +479,7 @@
         {
           "id": "score",
           "type": "text",
-          "label": "Score",
-          "info": "A number from 0 to 5, from your own reviews. The stars fill to it. Empty: no score and no stars."
+          "label": "Score"
         },
         {
           "id": "count",
@@ -500,8 +521,7 @@
           "type": "checkbox",
           "id": "show_value",
           "label": "Show the average answer",
-          "default": false,
-          "info": "Off: the bar shows no answer. Turn it on once you have real answers."
+          "default": false
         },
         {
           "type": "range",
@@ -520,8 +540,8 @@
   ],
   "presets": [
     {
-      "name": "Community Feedback Slider",
-      "category": "07 · Reviews & testimonials",
+      "name": "t:mt_sections.comunitysldier.presets.p1",
+      "category": "08 · Testimonials",
       "blocks": [
         {
           "type": "heading"

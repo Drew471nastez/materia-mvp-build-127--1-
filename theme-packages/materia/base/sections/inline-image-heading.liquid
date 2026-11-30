@@ -52,19 +52,12 @@
 -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- if st.reset_spacing -%}
 <style data-rs-bulletproof>
@@ -255,13 +248,72 @@
       </h2>
     {%- endif -%}
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Inline Image Heading",
+  "name": "t:mt_sections.inline-image-heading.name",
   "tag": "section",
   "class": "section-inline-image-heading s-tt",
   "max_blocks": 30,
   "settings": [
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "range",
+      "id": "image_size",
+      "label": "Image size (desktop)",
+      "min": 24,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "image_gap",
+      "label": "Space around images",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "image_offset_y",
+      "label": "Image vertical nudge",
+      "min": -40,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
     {
       "type": "header",
       "content": "General"
@@ -305,64 +357,6 @@
       "id": "reset_spacing",
       "label": "Remove default space around section",
       "default": false
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "select",
-      "id": "content_alignment",
-      "label": "Alignment",
-      "default": "center",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ]
-    },
-    {
-      "type": "header",
-      "content": "Images"
-    },
-    {
-      "type": "range",
-      "id": "image_size",
-      "label": "Image size (desktop)",
-      "min": 24,
-      "max": 200,
-      "step": 2,
-      "unit": "px",
-      "default": 64
-    },
-    {
-      "type": "range",
-      "id": "image_gap",
-      "label": "Space around images",
-      "min": 0,
-      "max": 40,
-      "step": 1,
-      "unit": "px",
-      "default": 6
-    },
-    {
-      "type": "range",
-      "id": "image_offset_y",
-      "label": "Image vertical nudge",
-      "min": -40,
-      "max": 40,
-      "step": 2,
-      "unit": "px",
-      "default": 0
     },
     {
       "type": "header",
@@ -489,16 +483,6 @@
     },
     {
       "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Desktop spacing"
     },
     {
@@ -616,7 +600,6 @@
       "id": "show_eyebrow",
       "label": "Show eyebrow",
       "default": true,
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -624,7 +607,6 @@
       "id": "eyebrow",
       "label": "Eyebrow text",
       "default": "Crafted with intention",
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -636,7 +618,6 @@
       "step": 1,
       "unit": "px",
       "default": 14,
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -648,7 +629,6 @@
       "step": 1,
       "unit": "px",
       "default": 13,
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -670,7 +650,6 @@
           "label": "Bold"
         }
       ],
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -678,7 +657,6 @@
       "id": "eyebrow_uppercase",
       "label": "Uppercase eyebrow",
       "default": false,
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -690,7 +668,6 @@
       "step": 1,
       "unit": "px",
       "default": 1,
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -702,14 +679,12 @@
       "step": 2,
       "unit": "px",
       "default": 24,
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "color",
       "id": "eyebrow_color",
       "label": "Eyebrow color",
-      "info": "Legacy: used only when the section has no Eyebrow block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -735,8 +710,53 @@
           "label": "Paragraph"
         }
       ],
-      "visible_if": "{{ false }}",
-      "info": "The heading is always an h2."
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -884,8 +904,7 @@
         {
           "type": "collection",
           "id": "collection",
-          "label": "Link to collection",
-          "info": "The picture links to this collection. With no image picked, the collection image shows."
+          "label": "Link to collection"
         },
         {
           "type": "range",
@@ -903,8 +922,8 @@
   ],
   "presets": [
     {
-      "name": "Inline Image Heading",
-      "category": "12 · Text",
+      "name": "t:mt_sections.inline-image-heading.presets.p1",
+      "category": "11 · Text",
       "settings": {
         "section_width": "fluid_container",
         "content_alignment": "center",

@@ -1,23 +1,16 @@
 {% render 'theme-type' %}
 {%- comment -%}
-  Materia Themes. Sign in (/account/login): the platform's customer_login form
+  Materia Themes. Sign in (/account/login): Shopify's customer_login form
   (email and password) and the recover_customer_password form behind
   "Forgot your password?". The register column links to /account/register. Live edits: shopify/assets/live-account-pages.js.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-  <style>
+  <style data-mt-reveal>
     #shopify-section-{{ section.id }}.scroll-trigger {
       --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
       --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
     }
   </style>
-  <script>
-    (function(){
-      var el = document.getElementById('shopify-section-{{ section.id }}');
-      if (!el || el.classList.contains('scroll-trigger')) return;
-      el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-    })();
-  </script>
 {%- endif -%}
 {%- liquid
   assign st = section.settings
@@ -28,6 +21,7 @@
 -%}
 {% render 'account-pages-base', sid: sid %}
 {% render 'account-pages-font-face', st: st %}
+{{ 'section-main-login.css' | asset_url | stylesheet_tag }}
 <style>
   #shopify-section-{{ sid }} {
     margin-top: {{ st.section_margin_top_mobile | default: 0 }}px;
@@ -39,16 +33,16 @@
       margin-bottom: {{ st.section_margin_bottom_desktop | default: 0 }}px;
     }
   }
-  #shopify-section-{{ sid }} .ap-login__grid { display: grid; grid-template-columns: 1fr; gap: var(--ap-gap-m, 40px); }
+  
   @media (min-width: 768px) {
     #shopify-section-{{ sid }} .ap-login__grid:has(> .ap-login__side:not([hidden])) { grid-template-columns: 1fr 1fr; gap: var(--ap-gap-d, 60px); }
     #shopify-section-{{ sid }} .ap-login__grid:not(:has(> .ap-login__side:not([hidden]))) { max-width: 560px; margin-inline: auto; }
   }
   #shopify-section-{{ sid }} .ap-login__side .ap__t { margin-bottom: 24px; }
-  #shopify-section-{{ sid }} .ap-login__side .ap__btn { display: inline-flex; }
+  
   #shopify-section-{{ sid }} .ap-login__recover-form { margin-top: 16px; }
-  #shopify-section-{{ sid }} .ap-login__recover summary { cursor: pointer; list-style: none; }
-  #shopify-section-{{ sid }} .ap-login__recover summary::-webkit-details-marker { display: none; }
+  
+  
   #shopify-section-{{ sid }} .ap-login__recover[open] { display: flex; flex-direction: column; gap: 12px; }
 </style>
 {%- capture fonts -%}{% render 'account-pages-font-vars', st: st %}{%- endcapture -%}
@@ -91,7 +85,7 @@
               aria-required="true"
             >
           </div>
-          {%- comment -%} classic customer accounts sign in with a password. {%- endcomment -%}
+          {%- comment -%} Shopify classic customer accounts sign in with a password. {%- endcomment -%}
           <div class="ap__field">
             <label for="CustomerPassword-{{ sid }}"><span>{{ 'customer.login_page.password' | t }}</span><span class="ap__req" aria-hidden="true">*</span></label>
             <input
@@ -138,10 +132,116 @@
   </div>
 </div>{% schema %}
 {
-  "name": "Sign in",
+  "name": "t:mt_sections.main-login.name",
   "tag": "section",
-  "class": "section-main-login s-tt",
+  "class": "section-main-login s-tt sx-main-login",
   "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Sign in"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Enter your email and password to see your orders and check out faster.</p>"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email placeholder",
+      "default": "you@example.com"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Sign in"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_register",
+      "label": "Show new customer column",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "register_heading",
+      "label": "New customer heading",
+      "default": "New customer?",
+      "visible_if": "{{ section.settings.show_register }}"
+    },
+    {
+      "type": "richtext",
+      "id": "register_text",
+      "label": "New customer text",
+      "default": "<p>Create an account to track orders and save your details.</p>",
+      "visible_if": "{{ section.settings.show_register }}"
+    },
+    {
+      "type": "text",
+      "id": "register_button_label",
+      "label": "New customer button",
+      "default": "Create an account",
+      "visible_if": "{{ section.settings.show_register }}"
+    },
+    {
+      "type": "header",
+      "content": "Messages"
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "Incorrect email or password. Check them and try again."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60,
+      "visible_if": "{{ section.settings.show_register }}"
+    },
     {
       "type": "header",
       "content": "General"
@@ -184,120 +284,13 @@
     },
     {
       "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Sign in"
-    },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "Text",
-      "default": "<p>Enter your email and we will send you a code to sign in. There is no password to remember.</p>"
-    },
-    {
-      "type": "text",
-      "id": "email_label",
-      "label": "Email label",
-      "default": "Email"
-    },
-    {
-      "type": "text",
-      "id": "email_placeholder",
-      "label": "Email placeholder",
-      "default": "you@example.com"
-    },
-    {
-      "type": "text",
-      "id": "button_label",
-      "label": "Button label",
-      "default": "Email me a code"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_register",
-      "label": "Show new customer column",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "register_heading",
-      "label": "New customer heading",
-      "default": "New customer?",
-      "visible_if": "{{ section.settings.show_register }}"
-    },
-    {
-      "type": "richtext",
-      "id": "register_text",
-      "label": "New customer text",
-      "default": "<p>Sign in with any email and your account is made for you.</p>",
-      "visible_if": "{{ section.settings.show_register }}"
-    },
-    {
-      "type": "text",
-      "id": "register_button_label",
-      "label": "New customer button",
-      "default": "Create an account",
-      "visible_if": "{{ section.settings.show_register }}"
-    },
-    {
-      "type": "header",
-      "content": "Messages"
-    },
-    {
-      "type": "text",
-      "id": "error_message",
-      "label": "Error message",
-      "default": "We could not send a code to that email. Check it and try again."
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "select",
-      "id": "content_alignment",
-      "label": "Text alignment",
-      "default": "left",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "column_gap",
-      "label": "Column gap (desktop)",
-      "min": 0,
-      "max": 120,
-      "step": 4,
-      "unit": "px",
-      "default": 60,
-      "visible_if": "{{ section.settings.show_register }}"
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -319,8 +312,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Enable custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",

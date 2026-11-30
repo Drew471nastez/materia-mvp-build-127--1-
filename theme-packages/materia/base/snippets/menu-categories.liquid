@@ -18,8 +18,10 @@
   assign mc_size = block_st.image_size | default: 56
   assign mc_cols = block_st.columns | default: 3
   assign mc_thumb_w = mc_size | times: 2
+  assign mc_thumb_sizes = mc_size | append: 'px'
   if mc_layout == 'tiles'
     assign mc_thumb_w = mc_size | times: 3
+    assign mc_thumb_sizes = 1030 | divided_by: mc_cols | append: 'px'
   endif
   assign mc_links = false
   if block_st.show_links != false and link.links.size > 0
@@ -57,7 +59,7 @@
               {%- if mc_img != 'none' -%}
                 <span class="mm-cats__img mm-cats__img--{{ mc_img }}" aria-hidden="true">
                   {%- if mc_collection.featured_image != blank -%}
-                    {{ mc_collection.featured_image | image_url: width: mc_thumb_w | image_tag: loading: 'lazy', decoding: 'async', alt: '', width: mc_thumb_w, height: mc_thumb_w }}
+                    {{ mc_collection.featured_image | image_url: width: mc_thumb_w | image_tag: loading: 'lazy', decoding: 'async', alt: '', width: mc_thumb_w, height: mc_thumb_w, sizes: mc_thumb_sizes }}
                   {%- else -%}
                     <span class="mm-cats__initial">{{ mc_collection.title | slice: 0 | upcase }}</span>
                   {%- endif -%}

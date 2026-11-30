@@ -64,21 +64,49 @@
   }
 </style>
 
+{%- liquid
+  comment
+    Theme editor only: when no shown pill has a title yet, sample pills stand in
+    (the first two), so an added block never looks empty.
+  endcomment
+  assign dp_sample = false
+  if request.design_mode
+    assign dp_sample = true
+    for i in (1..4)
+      assign k_en = 'pill_' | append: i | append: '_enable'
+      assign k_t1 = 'pill_' | append: i | append: '_title'
+      if b[k_en] and b[k_t1] != blank
+        assign dp_sample = false
+      endif
+    endfor
+  endif
+  assign dp_sample_t1 = 'Fast delivery|2-year warranty|Easy returns|Secure checkout' | split: '|'
+  assign dp_sample_t2 = 'Ships in 1–2 business days|Covered from day one|30 days to change your mind|Encrypted payments' | split: '|'
+-%}
 <div id="dpills-{{ uid }}" class="dpills" {{ block.shopify_attributes }}>
   {%- for i in (1..4) -%}
     {%- assign k_en = 'pill_' | append: i | append: '_enable' -%}
     {%- assign k_icon = 'pill_' | append: i | append: '_icon' -%}
     {%- assign k_t1 = 'pill_' | append: i | append: '_title' -%}
     {%- assign k_t2 = 'pill_' | append: i | append: '_subtitle' -%}
-    {%- if b[k_en] and b[k_t1] != blank -%}
+    {%- assign dp_t1 = b[k_t1] -%}
+    {%- assign dp_t2 = b[k_t2] -%}
+    {%- assign dp_on = b[k_en] -%}
+    {%- if dp_sample and i <= 2 -%}
+      {%- assign dp_idx = i | minus: 1 -%}
+      {%- assign dp_t1 = dp_sample_t1[dp_idx] -%}
+      {%- assign dp_t2 = dp_sample_t2[dp_idx] -%}
+      {%- assign dp_on = true -%}
+    {%- endif -%}
+    {%- if dp_on and dp_t1 != blank -%}
       <div class="dpills__item">
         {%- assign ic = b[k_icon] -%}
         {%- if ic != blank and ic != 'none' -%}
           <span class="dpills__icon">{%- assign dp_icon_size = b.icon_size | default: 22 -%}{%- assign dp_icon_color = b.icon_color | default: '#1B1B1B' -%}{%- render 'benefits-icon', icon: ic, size: dp_icon_size, color: dp_icon_color, stroke_width: 1.9 -%}</span>
         {%- endif -%}
         <span class="dpills__txt">
-          <span class="dpills__t1">{{ b[k_t1] | escape }}</span>
-          {%- if b[k_t2] != blank -%}<span class="dpills__t2">{{ b[k_t2] | escape }}</span>{%- endif -%}
+          <span class="dpills__t1">{{ dp_t1 | escape }}</span>
+          {%- if dp_t2 != blank -%}<span class="dpills__t2">{{ dp_t2 | escape }}</span>{%- endif -%}
         </span>
       </div>
     {%- endif -%}

@@ -1,14 +1,37 @@
-{%- assign preview_product = product | default: page.product -%}
-{%- assign preview_form = 'product-form-' | append: section.id -%}
-{%- render 'upsell-pro', current_product: preview_product, product: preview_product, block: block, section: section, product_form_id: preview_form -%}{% schema %}
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'upsell_pro', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
 {
-  "type": "upsell_pro",
-  "name": "Upsell Pro",
-  "limit": 2,
+  "name": "Upsell products",
   "settings": [
     {
       "type": "paragraph",
-      "content": "Shows other products to add with this one. Prices come from each product and the option chosen. Items are added at their own price: Storelib checkout takes a saving off only for a bundle or checkout offer set up under Products › Upsells and bundles, or a discount code."
+      "content": "Pick products to sell with this one. They're added at their own price."
     },
     {
       "type": "header",
@@ -18,8 +41,7 @@
       "type": "select",
       "id": "source",
       "label": "Product source",
-      "info": "Auto shows any manual products first, then fills up to Max products with products recommended for this one (its collection, else the whole shop), never the product itself.",
-      "default": "manual",
+      "default": "auto",
       "options": [
         {
           "value": "manual",
@@ -270,7 +292,7 @@
       "type": "text",
       "id": "custom_subtitle",
       "label": "Custom subtitle text",
-      "visible_if": "{{ block.settings.show_subtitle }}"
+      "visible_if": "{{ block.settings.subtitle_source == 'custom' }}"
     },
     {
       "type": "checkbox",
@@ -325,15 +347,13 @@
           "value": "both",
           "label": "Both"
         }
-      ],
-      "info": "Main buttons include this selection in the product Add to cart and Buy now. Buy now uses cart checkout, including existing cart items and required cart terms."
+      ]
     },
     {
       "type": "checkbox",
       "id": "show_button",
       "label": "Show block Add to cart button",
-      "default": true,
-      "info": "Choose Main buttons above to purchase this selection without its own button."
+      "default": true
     },
     {
       "type": "select",
@@ -349,8 +369,7 @@
           "value": "selected",
           "label": "Tick and add"
         }
-      ],
-      "info": "Tick and add: the buyer ticks products and adds them in one step, with the total shown."
+      ]
     },
     {
       "type": "checkbox",
@@ -414,8 +433,7 @@
       "type": "checkbox",
       "id": "custom_style",
       "label": "Use the custom style below",
-      "default": false,
-      "info": "On: the colours, corners, borders and spacing below are used (an empty colour follows the colour scheme). Off: everything follows the colour scheme and Theme settings > Buttons."
+      "default": false
     },
     {
       "type": "color",
@@ -545,6 +563,52 @@
       "id": "custom_picker_border",
       "label": "Option picker border",
       "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "color",
+      "id": "own_heading_color",
+      "label": "Heading colour",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "own_text_color",
+      "label": "Text colour",
+      "visible_if": "{{ block.settings.custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom fonts"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false,
+      "info": "Off follows Theme settings > Typography."
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "assistant_n4",
+      "visible_if": "{{ block.settings.enable_custom_fonts }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Upsell products"
     }
   ]
 }

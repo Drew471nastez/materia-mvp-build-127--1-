@@ -32,19 +32,12 @@
 {%- assign fb_accessibility_before = 'Before' -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -314,7 +307,7 @@
 </style>
 
 {%- comment -%} before-after-controls.css and before-after-controls.js are linked once per page: the CSS and hero-image-one.js from layout/theme.storelib's <head>, every other script by the tags at the top of this file. {%- endcomment -%}
-<section data-before-after-controls data-ba-placeholder="{{ placeholder | escape }}" data-ba-section="{{ section.id }}" data-ba-settings="{{ section.settings | json | escape }}" data-ba-defaults='{"color_scheme":"default","section_width":"full_width","show_section_on":"all","section_max_width_desktop":1100,"enable_custom_style":false,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","header_gap":16,"gap_header_images":56,"image_aspect":"1 / 1","image_radius":18,"show_labels":true,"before_rotate":-3,"after_rotate":3,"images_max_width":900,"images_gap_desktop":24,"images_gap_mobile":8,"arrow_style":"curved","arrow_size":110,"arrow_size_mobile":80,"arrow_animation":"none","reset_spacing":true,"padding_top_desktop":96,"padding_bottom_desktop":96,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"padding_top_mobile":56,"padding_bottom_mobile":56,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0}' data-ba-block-defaults='{"trust":{"enable_custom_style":false,"show_avatars":true,"show_placeholders":true,"avatar_size":41,"avatar_overlap":18,"avatar_border_width":2,"text":"Loved by 1,000+","rating_text_size":14,"enable_custom_fonts":false,"font":"assistant_n4"},"heading":{"enable_custom_style":false,"text":"See the difference yourself","tag":"h2","weight_enable":false,"weight":"800","size_enable":false,"size_desktop":48,"size_mobile":32,"line_height":1.1,"tracking":0,"enable_custom_fonts":false,"font":"assistant_n4"},"subheading":{"enable_custom_style":false,"text":"&lt;p>Real results from real customers. See what changed, side by side.&lt;/p>","weight_enable":false,"weight":"400","size_enable":false,"size":17,"line_height":1.5,"max_width":640,"enable_custom_fonts":false,"font":"assistant_n4"},"button":{"enable_custom_style":false,"text":"Shop now","link":"/","use_theme_button":true,"border_width":0,"radius":100,"size":16,"weight_enable":false,"weight":"700","enable_custom_fonts":false,"font":"assistant_n4","pad_x":36,"pad_y":14},"before":{"enable_custom_style":false,"label":"Before"},"after":{"enable_custom_style":false,"label":"After"}}' class="bar color-{{ color_scheme }} gradient {{ section.settings.section_width | default: 'full_width' }}" id="bar-{{ sid }}">
+<section data-before-after-controls {% if request.design_mode %}data-ba-placeholder="{{ placeholder | escape }}"{% endif %} data-ba-section="{{ section.id }}" data-ba-settings="{{ section.settings | json | escape }}" data-ba-defaults='{"color_scheme":"default","section_width":"full_width","show_section_on":"all","section_max_width_desktop":1100,"enable_custom_style":false,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","header_gap":16,"gap_header_images":56,"image_aspect":"1 / 1","image_radius":18,"show_labels":true,"before_rotate":-3,"after_rotate":3,"images_max_width":900,"images_gap_desktop":24,"images_gap_mobile":8,"arrow_style":"curved","arrow_size":110,"arrow_size_mobile":80,"arrow_animation":"none","reset_spacing":true,"padding_top_desktop":96,"padding_bottom_desktop":96,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"padding_top_mobile":56,"padding_bottom_mobile":56,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0}' data-ba-block-defaults='{"trust":{"enable_custom_style":false,"show_avatars":true,"show_placeholders":true,"avatar_size":41,"avatar_overlap":18,"avatar_border_width":2,"text":"Loved by 1,000+","rating_text_size":14,"enable_custom_fonts":false,"font":"assistant_n4"},"heading":{"enable_custom_style":false,"text":"See the difference yourself","tag":"h2","weight_enable":false,"weight":"800","size_enable":false,"size_desktop":48,"size_mobile":32,"line_height":1.1,"tracking":0,"enable_custom_fonts":false,"font":"assistant_n4"},"subheading":{"enable_custom_style":false,"text":"&lt;p>Real results from real customers. See what changed, side by side.&lt;/p>","weight_enable":false,"weight":"400","size_enable":false,"size":17,"line_height":1.5,"max_width":640,"enable_custom_fonts":false,"font":"assistant_n4"},"button":{"enable_custom_style":false,"text":"Shop now","link":"/","use_theme_button":true,"border_width":0,"radius":100,"size":16,"weight_enable":false,"weight":"700","enable_custom_fonts":false,"font":"assistant_n4","pad_x":36,"pad_y":14},"before":{"enable_custom_style":false,"label":"Before"},"after":{"enable_custom_style":false,"label":"After"}}' class="bar color-{{ color_scheme }} gradient {{ section.settings.section_width | default: 'full_width' }}" id="bar-{{ sid }}">
   <div class="bar__inner">
 
     {%- comment -%}========== HEADER (blocks: trust, heading, subheading, button) ==========={%- endcomment -%}
@@ -437,7 +430,7 @@
 
     {%- comment -%}========== IMAGES + ARROW ==========={%- endcomment -%}
     <div class="bar__images">
-      <div class="bar__img-card bar__img-card--before" data-ba-ph="{{ placeholder }}" data-ba-block="{{ before_block.id }}" data-ba-type="before" data-ba-settings="{{ before_block.settings | json | escape }}"
+      <div class="bar__img-card bar__img-card--before" {% if request.design_mode %}data-ba-ph="{{ placeholder }}"{% endif %} data-ba-block="{{ before_block.id }}" data-ba-type="before" data-ba-settings="{{ before_block.settings | json | escape }}"
            {% if before_block %}{{ before_block.shopify_attributes }}{% endif %}>
         {%- if before_block and before_block.settings.image -%}
           <img src="{{ before_block.settings.image | image_url: width: 1200 }}"
@@ -484,7 +477,7 @@
         {%- endcase -%}
       </span>
 
-      <div class="bar__img-card bar__img-card--after" data-ba-ph="{{ placeholder_after }}" data-ba-block="{{ after_block.id }}" data-ba-type="after" data-ba-settings="{{ after_block.settings | json | escape }}"
+      <div class="bar__img-card bar__img-card--after" {% if request.design_mode %}data-ba-ph="{{ placeholder_after }}"{% endif %} data-ba-block="{{ after_block.id }}" data-ba-type="after" data-ba-settings="{{ after_block.settings | json | escape }}"
            {% if after_block %}{{ after_block.shopify_attributes }}{% endif %}>
         {%- if after_block and after_block.settings.image -%}
           <img src="{{ after_block.settings.image | image_url: width: 1200 }}"
@@ -517,105 +510,11 @@
 {% render 'before-after-initial', section:section %}
 
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Before And After Reveal",
+  "name": "t:mt_sections.before-and-after-reveal.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "show_section_on",
-      "label": "Show section on",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "label": "All Devices"
-        },
-        {
-          "value": "mobile",
-          "label": "Only Mobile"
-        },
-        {
-          "value": "desktop",
-          "label": "Only Desktop"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove the theme's space between sections",
-      "info": "The margin sliders below still apply.",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "section_max_width_desktop",
-      "label": "Content max width",
-      "min": 600,
-      "max": 1500,
-      "step": 10,
-      "unit": "px",
-      "default": 1100
-    },
-    {
-      "type": "range",
-      "id": "header_gap",
-      "label": "Gap between header blocks",
-      "min": 4,
-      "max": 60,
-      "step": 2,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "gap_header_images",
-      "label": "Gap header → images",
-      "min": 0,
-      "max": 120,
-      "step": 4,
-      "unit": "px",
-      "default": 56
-    },
     {
       "type": "header",
       "content": "Images"
@@ -714,6 +613,40 @@
     },
     {
       "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "section_max_width_desktop",
+      "label": "Content max width",
+      "min": 600,
+      "max": 1500,
+      "step": 10,
+      "unit": "px",
+      "default": 1100
+    },
+    {
+      "type": "range",
+      "id": "header_gap",
+      "label": "Gap between header blocks",
+      "min": 4,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "gap_header_images",
+      "label": "Gap header → images",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "header",
       "content": "Labels"
     },
     {
@@ -805,6 +738,67 @@
           "label": "Spin"
         }
       ]
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "show_section_on",
+      "label": "Show section on",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "All Devices"
+        },
+        {
+          "value": "mobile",
+          "label": "Only Mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Only Desktop"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove the theme's space between sections",
+      "info": "The margin sliders below still apply.",
+      "default": true
     },
     {
       "type": "header",
@@ -956,6 +950,46 @@
       "max": 300,
       "step": 5,
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -969,6 +1003,45 @@
           "id": "enable_custom_style",
           "label": "Enable custom styling",
           "default": false
+        },
+        {
+          "type": "header",
+          "content": "Text"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "Loved by 1,000+"
+        },
+        {
+          "type": "color",
+          "id": "rating_text_color",
+          "label": "Trust text color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "range",
+          "id": "rating_text_size",
+          "label": "Trust text size",
+          "min": 11,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_fonts",
+          "label": "Enable custom fonts",
+          "default": false
+        },
+        {
+          "type": "font_picker",
+          "id": "font",
+          "label": "Font",
+          "default": "assistant_n4",
+          "visible_if": "{{ block.settings.enable_custom_fonts }}"
         },
         {
           "type": "header",
@@ -1051,45 +1124,6 @@
           "id": "avatar_placeholder_bg",
           "label": "Avatar placeholder bg",
           "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "header",
-          "content": "Text"
-        },
-        {
-          "type": "inline_richtext",
-          "id": "text",
-          "label": "Text",
-          "default": "Loved by 1,000+"
-        },
-        {
-          "type": "color",
-          "id": "rating_text_color",
-          "label": "Trust text color",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
-        },
-        {
-          "type": "range",
-          "id": "rating_text_size",
-          "label": "Trust text size",
-          "min": 11,
-          "max": 22,
-          "step": 1,
-          "unit": "px",
-          "default": 14
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_custom_fonts",
-          "label": "Enable custom fonts",
-          "default": false
-        },
-        {
-          "type": "font_picker",
-          "id": "font",
-          "label": "Font",
-          "default": "assistant_n4",
-          "visible_if": "{{ block.settings.enable_custom_fonts }}"
         }
       ]
     },
@@ -1180,7 +1214,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: uses the theme's heading size.",
           "default": false
         },
         {
@@ -1303,7 +1336,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: uses the theme's body text size.",
           "default": false
         },
         {
@@ -1563,8 +1595,8 @@
   ],
   "presets": [
     {
-      "name": "Before & After – Reveal",
-      "category": "09 · Comparisons",
+      "name": "t:mt_sections.before-and-after-reveal.presets.p1",
+      "category": "14 · Comparisons",
       "blocks": [
         {
           "type": "trust"

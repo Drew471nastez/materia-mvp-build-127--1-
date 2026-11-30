@@ -18,19 +18,12 @@
 -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- if st.reset_spacing -%}
 <style data-rs-bulletproof>
@@ -40,37 +33,8 @@
 {%- endif -%}
 {% render 'features-a-root', section: section, part: 'css' %}
 {% render 'features-a-root', section: section, part: 'fonts' %}
-<style>
-  :is(#_, .bic) .bic__box { margin-block: var(--bic-vm-m); }
-  :is(#_, .bic) .bic__heading { margin: var(--bic-h-above) auto var(--bic-h-below); font-size: var(--bic-h-m); text-align: var(--bic-h-align); color: var(--bic-h-color); }
-  :is(#_, .bic) .bic__heading[data-own-weight] { font-weight: var(--bic-h-w); }
-  :is(#_, .bic) .bic__list { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(var(--bic-cols-m), minmax(0, 1fr)); gap: 32px var(--bic-gap); }
-  :is(#_, .bic) .bic__item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; min-width: 0; }
-  :is(#_, .bic) .bic__icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: var(--bic-icon-m); height: var(--bic-icon-m); color: var(--bic-icon-color); overflow: hidden; }
-  :is(#_, .bic[data-circle="true"]) .bic__icon { border-radius: 50%; background: var(--bic-icon-bg); padding: calc(var(--bic-icon-m) * .22); }
-  :is(#_, .bic) .bic__icon svg { width: 100%; height: 100%; display: block; fill: currentColor; }
-  :is(#_, .bic) .bic__icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  :is(#_, .bic[data-circle="true"]) .bic__icon:has(> img) { padding: 0; }
-  :is(#_, .bic[data-circle="true"]) .bic__icon img { border-radius: 50%; }
-  :is(#_, .bic) .bic__icon .bic__ph { opacity: .35; }
-  :is(#_, .bic) .bic__text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  :is(#_, .bic) .bic__title { margin: 0; font-size: var(--bic-title-m); color: var(--bic-title-color); }
-  :is(#_, .bic) .bic__desc { margin: 0; font-size: var(--bic-desc-m); line-height: 1.5; color: var(--bic-desc-color); }
-  @media (max-width: 767px) {
-    :is(#_, .bic[data-mobile="slider"]) .bic__list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 4px; }
-    :is(#_, .bic[data-mobile="slider"]) .bic__list::-webkit-scrollbar { display: none; }
-    :is(#_, .bic[data-mobile="slider"]) .bic__item { flex: 0 0 min(220px, 70%); scroll-snap-align: start; }
-  }
-  @media (min-width: 768px) {
-    :is(#_, .bic) .bic__box { margin-block: var(--bic-vm-d); }
-    :is(#_, .bic) .bic__heading { font-size: var(--bic-h-d); max-width: var(--bic-w); }
-    :is(#_, .bic) .bic__list { grid-template-columns: repeat(var(--bic-cols-d), minmax(0, 1fr)); max-width: var(--bic-w); row-gap: 48px; }
-    :is(#_, .bic) .bic__icon { width: var(--bic-icon-d); height: var(--bic-icon-d); }
-    :is(#_, .bic[data-circle="true"]) .bic__icon { padding: calc(var(--bic-icon-d) * .22); }
-    :is(#_, .bic) .bic__title { font-size: var(--bic-title-d); }
-    :is(#_, .bic) .bic__desc { font-size: var(--bic-desc-d); }
-  }
-</style>
+{{ 'section-benefits-icons2.css' | asset_url | stylesheet_tag }}
+
 <section class="bic color-{{ scheme }} gradient"
   {% render 'features-a-root', section: section, part: 'attrs', type: 'benefits-icons2', width: st.section_width %}
   data-mobile="{{ mobile }}" data-circle="{% if st.make_icons_circle %}true{% else %}false{% endif %}"
@@ -84,7 +48,7 @@
         {%- break -%}
       {%- endif -%}
     {%- endfor -%}
-    <ul class="bic__list" role="list"{% if mobile == 'slider' %} tabindex="0" aria-label="{{ 'accessibility.ui.benefits' | t }}"{% endif %}>
+    <ul class="bic__list" role="list"{% if mobile == 'slider' %} tabindex="0" aria-label="{{ 'accessibility.ui.benefits' | t | escape }}"{% endif %}>
       {%- for block in section.blocks -%}
         {%- if block.type != 'icon' -%}{%- continue -%}{%- endif -%}
         {%- liquid
@@ -117,11 +81,45 @@
       {%- endfor -%}
     </ul>
   </div>
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "class": "s-tt",
-"name": "Benefits Icons",
+  "class": "s-tt sx-benefits-icons2",
+  "name": "t:mt_sections.benefits-icons2.name",
   "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "inner_width",
+      "min": 70,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Content width (desktop)",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "icons_per_row_desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "label": "Items per row (desktop)",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "space_between_icons",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between items",
+      "default": 24
+    },
     {
       "type": "header",
       "content": "General"
@@ -164,47 +162,13 @@
     },
     {
       "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "inner_width",
-      "min": 70,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "label": "Content width (desktop)",
-      "default": 70
-    },
-    {
-      "type": "range",
-      "id": "icons_per_row_desktop",
-      "min": 2,
-      "max": 6,
-      "step": 1,
-      "label": "Items per row (desktop)",
-      "default": 4
-    },
-    {
-      "type": "range",
-      "id": "space_between_icons",
-      "min": 0,
-      "max": 40,
-      "step": 2,
-      "unit": "px",
-      "label": "Gap between items",
-      "default": 24
-    },
-    {
-      "type": "header",
       "content": "Appearance"
     },
     {
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -254,8 +218,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Use custom fonts",
-      "default": false,
-      "info": "Off: fonts follow Theme settings > Typography."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -290,16 +253,6 @@
       "unit": "px",
       "label": "Text size (desktop)",
       "default": 14
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
     },
     {
       "type": "header",
@@ -462,6 +415,52 @@
       "step": 4,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -520,8 +519,7 @@
           "type": "checkbox",
           "id": "enable_custom_style",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: colour and weight follow the theme."
+          "default": false
         },
         {
           "type": "color",
@@ -809,8 +807,8 @@
   ],
   "presets": [
     {
-      "name": "Benefits Icons",
-      "category": "05 · Benefits & features",
+      "name": "t:mt_sections.benefits-icons2.presets.p1",
+      "category": "06 · Benefits & features",
       "blocks": [
         {
           "type": "heading"

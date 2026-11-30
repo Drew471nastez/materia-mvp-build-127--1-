@@ -57,19 +57,12 @@
 -%}
 {%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
 {%- if theme_anim and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style>
   #shopify-section-{{ section.id }} {
@@ -116,19 +109,6 @@
   style="--rm-heading-c: {% if ss.use_custom_text %}{% render 'scheme-color', color: ss.heading_color, fallback: 'var(--color-heading, currentColor)' %}{% else %}var(--color-heading, currentColor){% endif %}; --rm-text-c: {% if ss.use_custom_text %}{% render 'scheme-color', color: ss.text_color, fallback: 'var(--color-text, currentColor)' %}{% else %}var(--color-text, currentColor){% endif %}; --rm3-bg: {% if ss.use_custom_bg %}{% render 'scheme-color', color: ss.section_bg_color, fallback: 'var(--color-background, transparent)' %}{% else %}var(--color-background, transparent){% endif %}; --rm3-pt-m: {{ ss.section_padding_top_mobile | default: 40 }}px; --rm3-pb-m: {{ ss.section_padding_bottom_mobile | default: 40 }}px; --rm3-pt-d: {{ ss.section_padding_top | default: 60 }}px; --rm3-pb-d: {{ ss.section_padding_bottom | default: 60 }}px;"
 >
   {{ 'section-banner3.css' | asset_url | stylesheet_tag }}
-<style>
-/* Reveal on scroll (CSS only), used when the theme's own scroll animation is off */@keyframes rm3-in-{{ section.id }} {
-      from { opacity: 0; translate: var(--rm-reveal-from-y, none); scale: var(--rm-reveal-from-scale, none); }
-      to { opacity: 1; translate: none; scale: none; }
-    }
-@supports (animation-timeline: view()) {
-      #rm-hero-{{ section.id }}[data-reveal] {
-        animation: rm3-in-{{ section.id }} linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry var(--rm-reveal-range, 60%);
-      }
-    }
-</style>
 
   <div class="rm3__container rm3__container--{{ ss.section_width | default: 'stretch_width' }}">
     <div
@@ -172,319 +152,13 @@
     </div>
   </div>
 </section>
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Promo Banner 3",
+  "name": "t:mt_sections.banner3.name",
   "tag": "section",
   "class": "section section-edge-bleed s-tt",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "stretch_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Page width"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove the theme's default space between sections",
-      "default": true
-    },
-    {
-      "id": "text_align",
-      "type": "select",
-      "label": "Text alignment",
-      "default": "center",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ]
-    },
-    {
-      "id": "max_width",
-      "type": "range",
-      "label": "Content max width",
-      "min": 480,
-      "max": 1400,
-      "step": 10,
-      "unit": "px",
-      "default": 760
-    },
-    {
-      "type": "select",
-      "id": "heading_tag",
-      "label": "Heading level",
-      "info": "The heading level follows the page outline; the saved choice is kept.",
-      "default": "h2",
-      "options": [
-        {
-          "value": "h1",
-          "label": "H1"
-        },
-        {
-          "value": "h2",
-          "label": "H2"
-        },
-        {
-          "value": "h3",
-          "label": "H3"
-        }
-      ],
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "header",
-      "content": "Style & Colors"
-    },
-    {
-      "type": "checkbox",
-      "id": "use_custom_text",
-      "label": "Enable custom text colours",
-      "default": false
-    },
-    {
-      "type": "color",
-      "id": "heading_color",
-      "label": "Heading colour",
-      "default": "#000000",
-      "visible_if": "{{ section.settings.use_custom_text }}"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "Text colour",
-      "default": "#0f0f0f",
-      "visible_if": "{{ section.settings.use_custom_text }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "use_custom_bg",
-      "label": "Enable custom background",
-      "default": false
-    },
-    {
-      "id": "section_bg_color",
-      "type": "color",
-      "label": "Section background colour",
-      "visible_if": "{{ section.settings.use_custom_bg }}"
-    },
-    {
-      "id": "bg_color",
-      "type": "color",
-      "label": "Banner background colour",
-      "visible_if": "{{ section.settings.use_custom_bg }}"
-    },
-    {
-      "id": "enable_bg_gradient",
-      "type": "checkbox",
-      "label": "Enable background gradient",
-      "default": false,
-      "visible_if": "{{ section.settings.use_custom_bg }}"
-    },
-    {
-      "id": "bg_gradient",
-      "type": "color_background",
-      "label": "Background gradient",
-      "visible_if": "{{ section.settings.use_custom_bg }}"
-    },
-    {
-      "id": "overlay_color",
-      "type": "color",
-      "label": "Tint overlay",
-      "info": "Leave empty for a black tint. Set the strength with Tint opacity.",
-      "visible_if": "{{ section.settings.use_custom_bg }}"
-    },
-    {
-      "id": "overlay_opacity",
-      "type": "range",
-      "label": "Tint opacity",
-      "min": 0,
-      "max": 90,
-      "step": 1,
-      "unit": "%",
-      "default": 0,
-      "visible_if": "{{ section.settings.use_custom_bg }}"
-    },
-    {
-      "type": "select",
-      "id": "banner_surface",
-      "label": "Banner background",
-      "info": "Soft tint makes the banner stand out from the section so its corners, border and shadow show. Custom background colours override this.",
-      "default": "soft",
-      "options": [
-        {
-          "value": "soft",
-          "label": "Soft tint of the colour scheme"
-        },
-        {
-          "value": "section",
-          "label": "Same as the section"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "banner_tint",
-      "label": "Tint strength",
-      "min": 2,
-      "max": 20,
-      "step": 1,
-      "unit": "%",
-      "default": 6,
-      "visible_if": "{{ section.settings.banner_surface == 'soft' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "use_theme_radius",
-      "label": "Use the theme's card corner radius",
-      "default": false
-    },
-    {
-      "id": "section_border_radius",
-      "type": "range",
-      "label": "Banner corner radius",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "default": 0,
-      "visible_if": "{{ section.settings.use_theme_radius == false }}"
-    },
-    {
-      "type": "range",
-      "id": "banner_border_width",
-      "label": "Banner border",
-      "min": 0,
-      "max": 4,
-      "step": 1,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "color",
-      "id": "banner_border_color",
-      "label": "Banner border colour",
-      "info": "Leave empty to follow the colour scheme's border colour.",
-      "visible_if": "{{ section.settings.banner_border_width > 0 }}"
-    },
-    {
-      "type": "select",
-      "id": "banner_shadow",
-      "label": "Banner shadow",
-      "default": "none",
-      "options": [
-        {
-          "value": "none",
-          "label": "None"
-        },
-        {
-          "value": "sm",
-          "label": "Small"
-        },
-        {
-          "value": "md",
-          "label": "Medium"
-        },
-        {
-          "value": "lg",
-          "label": "Large"
-        }
-      ]
-    },
-    {
-      "type": "header",
-      "content": "Animation & Behavior"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "info": "Follows Theme settings > Animations when that is on, otherwise uses the style below.",
-      "default": true
-    },
-    {
-      "type": "select",
-      "id": "reveal_style",
-      "label": "Reveal style",
-      "default": "fade_up",
-      "options": [
-        {
-          "value": "fade",
-          "label": "Fade"
-        },
-        {
-          "value": "fade_up",
-          "label": "Fade up"
-        },
-        {
-          "value": "zoom",
-          "label": "Zoom"
-        }
-      ],
-      "visible_if": "{{ section.settings.reveal }}"
-    },
-    {
-      "type": "range",
-      "id": "reveal_range",
-      "label": "Reveal finishes at",
-      "info": "How far into view the banner is when fully shown.",
-      "min": 20,
-      "max": 100,
-      "step": 10,
-      "unit": "%",
-      "default": 60,
-      "visible_if": "{{ section.settings.reveal }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "hover_lift",
-      "label": "Lift the banner on hover",
-      "default": false
-    },
-    {
-      "type": "checkbox",
-      "id": "show_desktop",
-      "label": "Show on desktop",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Layout & Spacing"
@@ -598,6 +272,254 @@
       "step": 4,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "stretch_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove the theme's default space between sections",
+      "default": true
+    },
+    {
+      "id": "text_align",
+      "type": "select",
+      "label": "Text alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "id": "max_width",
+      "type": "range",
+      "label": "Content max width",
+      "min": 480,
+      "max": 1400,
+      "step": 10,
+      "unit": "px",
+      "default": 760
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "default": "h2",
+      "options": [
+        {
+          "value": "h1",
+          "label": "H1"
+        },
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "h3",
+          "label": "H3"
+        }
+      ],
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Style & Colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_text",
+      "label": "Enable custom text colours",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading colour",
+      "default": "#000000",
+      "visible_if": "{{ section.settings.use_custom_text }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text colour",
+      "default": "#0f0f0f",
+      "visible_if": "{{ section.settings.use_custom_text }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_bg",
+      "label": "Enable custom background",
+      "default": false
+    },
+    {
+      "id": "section_bg_color",
+      "type": "color",
+      "label": "Section background colour",
+      "visible_if": "{{ section.settings.use_custom_bg }}"
+    },
+    {
+      "id": "bg_color",
+      "type": "color",
+      "label": "Banner background colour",
+      "visible_if": "{{ section.settings.use_custom_bg }}"
+    },
+    {
+      "id": "enable_bg_gradient",
+      "type": "checkbox",
+      "label": "Enable background gradient",
+      "default": false,
+      "visible_if": "{{ section.settings.use_custom_bg }}"
+    },
+    {
+      "id": "bg_gradient",
+      "type": "color_background",
+      "label": "Background gradient",
+      "visible_if": "{{ section.settings.use_custom_bg }}"
+    },
+    {
+      "id": "overlay_color",
+      "type": "color",
+      "label": "Tint overlay",
+      "visible_if": "{{ section.settings.use_custom_bg }}"
+    },
+    {
+      "id": "overlay_opacity",
+      "type": "range",
+      "label": "Tint opacity",
+      "min": 0,
+      "max": 90,
+      "step": 1,
+      "unit": "%",
+      "default": 0,
+      "visible_if": "{{ section.settings.use_custom_bg }}"
+    },
+    {
+      "type": "select",
+      "id": "banner_surface",
+      "label": "Banner background",
+      "default": "soft",
+      "options": [
+        {
+          "value": "soft",
+          "label": "Soft tint of the colour scheme"
+        },
+        {
+          "value": "section",
+          "label": "Same as the section"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "banner_tint",
+      "label": "Tint strength",
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "unit": "%",
+      "default": 6,
+      "visible_if": "{{ section.settings.banner_surface == 'soft' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_radius",
+      "label": "Use the theme's card corner radius",
+      "default": false
+    },
+    {
+      "id": "section_border_radius",
+      "type": "range",
+      "label": "Banner corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.use_theme_radius == false }}"
+    },
+    {
+      "type": "range",
+      "id": "banner_border_width",
+      "label": "Banner border",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "banner_border_color",
+      "label": "Banner border colour",
+      "info": "Leave empty to follow the colour scheme's border colour.",
+      "visible_if": "{{ section.settings.banner_border_width > 0 }}"
+    },
+    {
+      "type": "select",
+      "id": "banner_shadow",
+      "label": "Banner shadow",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "sm",
+          "label": "Small"
+        },
+        {
+          "value": "md",
+          "label": "Medium"
+        },
+        {
+          "value": "lg",
+          "label": "Large"
+        }
+      ]
     },
     {
       "type": "header",
@@ -718,6 +640,97 @@
       "step": 4,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation & Behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "reveal_style",
+      "label": "Reveal style",
+      "default": "fade_up",
+      "options": [
+        {
+          "value": "fade",
+          "label": "Fade"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade up"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom"
+        }
+      ],
+      "visible_if": "{{ section.settings.reveal }}"
+    },
+    {
+      "type": "range",
+      "id": "reveal_range",
+      "label": "Reveal finishes at",
+      "info": "How far into view the banner is when fully shown.",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "default": 60,
+      "visible_if": "{{ section.settings.reveal }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "hover_lift",
+      "label": "Lift the banner on hover",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_desktop",
+      "label": "Show on desktop",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -911,6 +924,19 @@
         },
         {
           "type": "header",
+          "content": "Layout & Spacing"
+        },
+        {
+          "id": "max_width",
+          "type": "range",
+          "label": "Max width (characters, 0 is no limit)",
+          "min": 0,
+          "max": 80,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "type": "header",
           "content": "Style & Colors"
         },
         {
@@ -1041,19 +1067,6 @@
         },
         {
           "type": "header",
-          "content": "Layout & Spacing"
-        },
-        {
-          "id": "max_width",
-          "type": "range",
-          "label": "Max width (characters, 0 is no limit)",
-          "min": 0,
-          "max": 80,
-          "step": 1,
-          "default": 0
-        },
-        {
-          "type": "header",
           "content": "Mobile"
         },
         {
@@ -1083,6 +1096,19 @@
           "type": "text",
           "label": "Subheading text",
           "default": "See our pieces in real-life settings, from weekend escapes to daily city life."
+        },
+        {
+          "type": "header",
+          "content": "Layout & Spacing"
+        },
+        {
+          "id": "max_width",
+          "type": "range",
+          "label": "Max width (characters, 0 is no limit)",
+          "min": 0,
+          "max": 90,
+          "step": 1,
+          "default": 0
         },
         {
           "type": "header",
@@ -1227,19 +1253,6 @@
         },
         {
           "type": "header",
-          "content": "Layout & Spacing"
-        },
-        {
-          "id": "max_width",
-          "type": "range",
-          "label": "Max width (characters, 0 is no limit)",
-          "min": 0,
-          "max": 90,
-          "step": 1,
-          "default": 0
-        },
-        {
-          "type": "header",
           "content": "Mobile"
         },
         {
@@ -1291,7 +1304,6 @@
           "type": "checkbox",
           "id": "use_theme_button",
           "label": "Use theme sizing and corners",
-          "info": "On uses theme text size, padding and corners. Off enables the custom size and shape controls below. Custom colours and font weight apply in either mode.",
           "default": true,
           "visible_if": "{{ block.settings.enable_custom_style }}"
         },
@@ -1323,8 +1335,7 @@
           "step": 1,
           "unit": "px",
           "default": 0,
-          "visible_if": "{{ block.settings.enable_custom_style }}",
-          "info": "Applies with custom styling enabled and Use theme sizing and corners switched off."
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
           "id": "radius",
@@ -1335,8 +1346,7 @@
           "step": 10,
           "unit": "px",
           "default": 40,
-          "visible_if": "{{ block.settings.enable_custom_style }}",
-          "info": "Applies with custom styling enabled and Use theme sizing and corners switched off."
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
           "id": "pad_h",
@@ -1347,8 +1357,7 @@
           "step": 1,
           "unit": "px",
           "default": 20,
-          "visible_if": "{{ block.settings.enable_custom_style }}",
-          "info": "Applies with custom styling enabled and Use theme sizing and corners switched off."
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
           "id": "pad_v",
@@ -1359,8 +1368,7 @@
           "step": 1,
           "unit": "px",
           "default": 10,
-          "visible_if": "{{ block.settings.enable_custom_style }}",
-          "info": "Applies with custom styling enabled and Use theme sizing and corners switched off."
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
           "id": "weight",
@@ -1408,8 +1416,7 @@
           "step": 1,
           "unit": "px",
           "default": 17,
-          "visible_if": "{{ block.settings.enable_custom_style }}",
-          "info": "Applies with custom styling enabled and Use theme sizing and corners switched off."
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
           "type": "header",
@@ -1424,16 +1431,15 @@
           "step": 1,
           "unit": "px",
           "default": 17,
-          "visible_if": "{{ block.settings.enable_custom_style }}",
-          "info": "Applies with custom styling enabled and Use theme sizing and corners switched off."
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Promo Banner – Centered",
-      "category": "08 · Promotions & countdowns",
+      "name": "t:mt_sections.banner3.presets.p1",
+      "category": "09 · Promotions & countdowns",
       "settings": {
         "enable_bg_gradient": false,
         "bg_gradient": "",

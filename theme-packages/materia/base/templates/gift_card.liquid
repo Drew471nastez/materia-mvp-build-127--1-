@@ -7,13 +7,16 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta http-equiv="Permissions-Policy" content="clipboard-write=(self)">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="{{ settings.color_schemes.first.settings.background }}">
+    <meta name="theme-color" content="{%- for scheme in settings.color_schemes limit: 1 -%}{{ scheme.settings.background }}{%- endfor -%}">
     <link rel="canonical" href="{{ canonical_url }}">
 
-    {%- if settings.favicon != blank -%}
+    {%- if settings.use_favicon != false and settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
     {%- endif -%}
 
+    {%- unless settings.font_heading_system.system? and settings.font_body_system.system? -%}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- endunless -%}
 
     {%- assign formatted_balance = gift_card.balance | money_without_trailing_zeros | strip_html -%}
 
@@ -22,57 +25,100 @@
     <meta name="description" content="{{ 'gift_cards.issued.subtext' | t }}">
     {{ content_for_header }}
     {% render 'font-variables' %}
+    <style>{%- render 'color-schemes-css' -%}</style>
     {{ 'template-giftcard.css' | asset_url | stylesheet_tag }}
     {% if request.design_mode %}
       {{ 'design-mode.css' | asset_url | stylesheet_tag: preload: true }}
     {% endif %}
   </head>
 
-  <body class="gradient gift-card">
-    <header>
-      <h2>{{ shop.name }}</h2>
-      <p class="text">{{ 'gift_cards.issued.subtext' | t }}</p>
-      <div class="gift-card__price">
-        <h1>
-          {% if settings.show_currency_code %}
-            {{ gift_card.balance | money_with_currency }}
-          {% else %}
-            {{ gift_card.balance | money }}
-          {% endif %}
-        </h1>
-        {%- if gift_card.enabled == false or gift_card.expired -%}
-          <p class="badge badge--expired">{{ 'gift_cards.issued.expired' | t }}</p>
+  {%- liquid
+    assign gc_scheme = settings.color_schemes | first
+    assign gc_radius = 0
+    if settings.enable_rounded
+      assign gc_radius = settings.rounded_corner
+    endif
+    assign gc_inactive = false
+    if gift_card.enabled == false or gift_card.expired
+      assign gc_inactive = true
+    endif
+  -%}
+  <body
+    class="gradient gift-card color-{{ gc_scheme.id }}"
+    style="--gc-btn-bg: {{ gc_scheme.settings.btn_primary_background | default: gc_scheme.settings.heading_color }}; --gc-btn-text: {{ gc_scheme.settings.btn_primary_color | default: gc_scheme.settings.background }}; --gc-radius: {{ gc_radius }}px; --gc-card-radius: {{ settings.card_radius | default: 12 }}px;"
+  >
+    <main class="gc">
+      <header class="gc__head">
+        {%- if shop.brand.logo != blank -%}
+          <a href="{{ shop.url }}" class="gc__logo">
+            {{ shop.brand.logo | image_url: width: 360 | image_tag: alt: shop.name, loading: 'eager', widths: '180, 360', sizes: '180px' }}
+          </a>
+        {%- else -%}
+          <a href="{{ shop.url }}" class="gc__shop">{{ shop.name }}</a>
         {%- endif -%}
-      </div>
-      {% if gift_card.expires_on %}
-        {%- assign gift_card_expiration_date = gift_card.expires_on | date: format: 'date' -%}
-        <p class="gift-card__text">
-          {{ 'gift_cards.issued.expiration_date' | t: expires_on: gift_card_expiration_date }}
-        </p>
-      {% endif %}
-    </header>
+        <p class="gc__sub">{{ 'gift_cards.issued.subtext' | t }}</p>
+      </header>
 
-    <main class="flex flex-column align-center">
-      <div class="gift-card__image-wrapper">
-        <img
-          class="gift-card__image"
-          src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
-          alt=""
-          height="{{ 570 | divided_by: 1.5 }}"
-          width="570"
-          loading="eager"
-        >
-      </div>
-      <div class="gift-card__qr-code" data-identifier="{{ gift_card.qr_identifier }}"></div>
-      <div class="gift-card__buttons no-print">
-        <p
-          id="gift-card-code"
-          class="gift-card__number"
-        >
-          {{ gift_card.code | format_code }}
-        </p>
+      <section class="gc__card{% if gc_inactive %} gc__card--off{% endif %}">
+        <div class="gc__art">
+          <img
+            class="gift-card__image"
+            src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
+            alt=""
+            height="380"
+            width="570"
+            loading="eager"
+          >
+        </div>
+        <div class="gc__value">
+          <h1 class="gc__amount">
+            {%- if settings.show_currency_code -%}
+              {{ gift_card.balance | money_with_currency }}
+            {%- else -%}
+              {{ gift_card.balance | money }}
+            {%- endif -%}
+          </h1>
+          {%- if gift_card.balance != gift_card.initial_value -%}
+            <p class="gc__note">
+              {%- if settings.show_currency_code -%}
+                {%- assign gc_initial = gift_card.initial_value | money_with_currency -%}
+              {%- else -%}
+                {%- assign gc_initial = gift_card.initial_value | money -%}
+              {%- endif -%}
+              <s>{{ gc_initial }}</s>
+            </p>
+          {%- endif -%}
+          {%- if gc_inactive -%}
+            <p class="gc__badge">{{ 'gift_cards.issued.expired' | t }}</p>
+          {%- endif -%}
+          {%- if gift_card.expires_on -%}
+            {%- assign gift_card_expiration_date = gift_card.expires_on | date: format: 'date' -%}
+            <p class="gc__note">{{ 'gift_cards.issued.expiration_date' | t: expires_on: gift_card_expiration_date }}</p>
+          {%- endif -%}
+        </div>
+
+        <div class="gc__code">
+          <span class="gc__label">{{ 'gift_cards.issued.gift_card_code' | t }}</span>
+          <p id="gift-card-code" class="gift-card__number">{{ gift_card.code | format_code }}</p>
+          <button type="button" class="gift-card__copy-button gc__btn gc__btn--ghost no-print">
+            {{ 'gift_cards.issued.copy_code' | t }}
+          </button>
+          <p class="gift-card__copy-success" role="status"></p>
+          <template>{{ 'gift_cards.issued.copy_code_success' | t }}</template>
+        </div>
+
+        <div class="gift-card__qr-code" data-identifier="{{ gift_card.qr_identifier }}"></div>
+      </section>
+
+      <div class="gc__actions no-print">
+        <a href="{{ shop.url }}" class="gc__btn" target="_blank" rel="noopener" aria-describedby="a11y-new-window-message">
+          {{ 'gift_cards.issued.shop_link' | t }}
+        </a>
+        <button type="button" class="gc__btn gc__btn--ghost" data-gc-print>
+          {{ 'gift_cards.issued.print_gift_card' | t }}
+        </button>
         {%- if gift_card.pass_url -%}
-          <a href="{{ gift_card.pass_url }}" class="gift_card__apple-wallet no-print">
+          <a href="{{ gift_card.pass_url }}" class="gift_card__apple-wallet">
             <img
               src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
               width="120"
@@ -82,20 +128,6 @@
             >
           </a>
         {%- endif -%}
-        <p class="gift-card__copy-success form__message" role="status"></p>
-        <button type="button" class="gift-card__copy-button button--secondary button">{{ 'gift_cards.issued.copy_code' | t }}</button>
-        <template class="">
-          {{ 'gift_cards.issued.copy_code_success' | t }}
-        </template>
-        <a
-          href="{{ shop.url }}"
-          class="button countinue_shop"
-          target="_blank"
-          rel="noopener"
-          aria-describedby="a11y-new-window-message"
-        >
-          {{ 'gift_cards.issued.shop_link' | t }}
-        </a>
       </div>
     </main>
 
@@ -119,6 +151,8 @@
   var template = document.getElementsByTagName("template")[0];
   var clonedTemplate = template.content.cloneNode(true);
   var isMessageDisplayed = false
+  var printButton = document.querySelector('[data-gc-print]');
+  if (printButton) printButton.addEventListener('click', function () { window.print(); });
   document
   .querySelector('.gift-card__copy-button')
   .addEventListener('click', () => {

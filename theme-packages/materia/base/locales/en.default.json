@@ -1,8 +1,17 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "accessibility": {
     "skip_to_text": "Skip to content",
     "refresh_page": "Choosing a selection results in a full page refresh.",
-    "unit_price_separator": "TODO",
+    "unit_price_separator": "per",
     "link_messages": {
       "new_window": "Opens in a new window."
     },
@@ -51,6 +60,7 @@
     "split_right_image": "Split right image",
     "image_over_text": "Image over text",
     "scrolling_image": "Scrolling image",
+    "shopify": "Shopify",
     "video_thumbnail": "Video thumbnail",
     "play_video": "Play video",
     "product_benefits_placeholder": "Product benefits placeholder",
@@ -243,7 +253,11 @@
       "was": "Was",
       "now": "Now",
       "tagged": "tagged \"{{ tags }}\"",
-      "description": "Description"
+      "description": "Description",
+      "breadcrumb": "Breadcrumb",
+      "media_viewer": "Media viewer",
+      "open_video_viewer": "Open video in media viewer",
+      "remove_discount": "Remove discount {{ code }}"
     }
   },
   "page_sale": {
@@ -357,7 +371,7 @@
       "cart_edit": "Edit Option",
       "remove_title": "Remove",
       "close": "Close",
-      "subtitle": "Your cart is empty.",
+      "subtitle": "Your cart is currently empty!.",
       "empty": "Your cart is empty",
       "description": "You may check out all the available products and buy some in the shop.",
       "timeout_message": "Your reservation has ended.",
@@ -426,6 +440,17 @@
       "login": {
         "title": "Have an account?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">Log in</a> to check out faster."
+      },
+      "terms_required": "Please agree to the terms to continue.",
+      "loyalty": {
+        "points": "points",
+        "learn_more": "How it works"
+      },
+      "fsb": {
+        "you": "You",
+        "goal": "Free shipping",
+        "tier_message": "You're only {{ amount }} away from {{ reward }}!",
+        "tier_done": "You've unlocked every reward!"
       }
     },
     "page_cart": {
@@ -452,7 +477,119 @@
     "view_all": "View All",
     "policies_html": "I agree to the <a href=\"/policies/privacy-policy\" target=\"_blank\" title=\"Privacy Policy\"><strong>Privacy Policy</strong></a> of the website.",
     "close": "Close",
-    "carousel_products": "Products"
+    "carousel_products": "Products",
+    "terms": {
+      "required": "Please agree to the terms to continue."
+    },
+    "contact_form": {
+      "error_required": "Please fill in this field.",
+      "error_email": "Please enter a valid email address, like name@example.com.",
+      "error_choose": "Please choose an option.",
+      "error_tick": "Please tick this box to continue.",
+      "error_invalid": "Please check this field."
+    },
+    "compare": {
+      "before": "Before",
+      "after": "After"
+    },
+    "ui": {
+      "cards": "Cards",
+      "gallery": "Gallery",
+      "show_more": "Show more",
+      "terms_conditions": "terms & conditions",
+      "agree_link": "I agree with the LINK",
+      "pause_gallery": "Pause gallery",
+      "open_link": "Open link",
+      "wishlist_removed": "Removed from your wishlist",
+      "saved_one": "1 saved product",
+      "saved_many": "[count] saved products",
+      "view": "View",
+      "email_invalid": "Enter a valid email address.",
+      "subscribed": "Subscribed",
+      "network_error": "That did not go through. Check your connection and try again.",
+      "add_bundle": "Add bundle to cart",
+      "adding_to_cart": "Adding to cart",
+      "added_to_cart": "Added to cart",
+      "items_add_failed": "These could not be added. Try again.",
+      "item_add_failed": "This could not be added. Try again.",
+      "add_chosen": "Add chosen items",
+      "copy_the_code": "Copy the code",
+      "more": "More",
+      "play_pause": "Play or pause",
+      "mute_unmute": "Mute or unmute",
+      "contact_thanks": "Thanks for reaching out. We will get back to you shortly.",
+      "testimonials": "Testimonials",
+      "prev_testimonials": "Previous testimonials",
+      "next_testimonials": "Next testimonials",
+      "countdown_need_date": "Add an end date to show the countdown.",
+      "open_image_link": "Open image link",
+      "videos": "Videos",
+      "video": "Video",
+      "look": "Look",
+      "add_to_bag": "Add to bag",
+      "drag": "Drag",
+      "code_thanks": "Thanks! Here is your code:",
+      "articles": "Articles",
+      "garment": "Garment",
+      "countdown_units": "DAYS|HOURS|MIN|SEC",
+      "follow": "Follow",
+      "comparison_table": "Comparison table",
+      "product_benefits": "Product benefits",
+      "subscribe_failed": "Unable to subscribe. Please try again.",
+      "preview_no_save": "Preview complete. No email was saved.",
+      "subscribed_preview": "Subscribed (preview)",
+      "email_address": "Email address",
+      "email_placeholder": "you@example.com",
+      "join_waitlist": "Join the waitlist",
+      "owner_login": "Website owner? Log in",
+      "low_stock_label": "Low stock:",
+      "units_left": "Only [count] units left in stock",
+      "personalization": "Personalization",
+      "upload_photo": "Upload a photo",
+      "note": "Note",
+      "option": "Option",
+      "name_or_note": "Enter a name or note",
+      "choose": "Choose",
+      "image_types": "Choose a JPG, PNG or WebP image.",
+      "no_reviews": "No reviews yet",
+      "in_the_last": "in the last",
+      "your_question": "Your question",
+      "what_to_know": "What would you like to know?",
+      "link_copied": "Link copied",
+      "copy_link_manually": "Select and copy the link above.",
+      "only_left": "Only [count] left",
+      "saved_wishlist": "Saved to wishlist",
+      "question_about": "Question about:",
+      "size_chart": "Size chart",
+      "only_left_comma": "Only [count] left,",
+      "backorder_comma": "On backorder,",
+      "viewing_now": "[count] people are viewing this right now",
+      "from": "From",
+      "to": "To",
+      "countdown_ended": "Countdown ended",
+      "invalid_end_date": "Choose a valid end date and time.",
+      "countdown": "Countdown",
+      "sign_in_or_create": "Sign in or create account",
+      "hurry_left": "Hurry! Only [count] left in stock",
+      "include": "Include",
+      "product_details": "Product details",
+      "accept": "Accept",
+      "decline": "Decline",
+      "cookies": "Cookies",
+      "preferences": "Preferences",
+      "necessary": "Necessary (always on)",
+      "analytics": "Analytics",
+      "marketing": "Marketing",
+      "personalisation": "Personalisation",
+      "save_choices": "Save choices",
+      "recommendations": "Recommendations",
+      "low_stock_soon": "Only {qty} left of {name} — order soon!",
+      "on_the_list": "Thanks, you're on the list.",
+      "already_on_list": "You're already on the list."
+    },
+    "meta": {
+      "tagged": "tagged \"{{ tags }}\""
+    }
   },
   "blogs": {
     "article": {
@@ -580,15 +717,22 @@
         "send_contact": "Send Your Message",
         "post_success": "Thanks for contacting us. We'll get back to you as soon as possible.",
         "error_heading": "Please adjust the following:",
-        "message": "Message"
+        "message": "Message",
+        "label_name": "Name",
+        "label_email": "Email",
+        "label_phone": "Phone",
+        "order_number": "Order number",
+        "subject": "Subject",
+        "choose_subject": "Choose a subject",
+        "website": "Website",
+        "check_following": "Please check the following:"
       }
     }
   },
   "main_menu": {
     "horizontal": {
       "close": "Close",
-      "title": "Menu",
-      "more": "More"
+      "title": "Menu"
     },
     "vertical": {
       "title": "Categories",
@@ -930,7 +1074,13 @@
       "default": "Default",
       "regular_price": "Regular price",
       "sale_price": "Sale price",
-      "unit_price": "Unit price"
+      "unit_price": "Unit price",
+      "low_stock_count": "Only {{ count }} left",
+      "choose_product": "Choose a product",
+      "items_word": {
+        "one": "item",
+        "other": "items"
+      }
     },
     "facets": {
       "product_count": {
@@ -942,6 +1092,14 @@
         "other": "{{ count }} products"
       },
       "sort_by_label": "Sort by:"
+    },
+    "info_badge": {
+      "eco_html": "Made with <strong>recycled materials</strong> and plastic-free packaging",
+      "made_to_order_html": "<strong>Made to order</strong>, just for you. Ships in 5 to 7 days",
+      "warranty_html": "Covered by our <strong>2-year warranty</strong>",
+      "secure_html": "<strong>Secure checkout</strong> with encrypted payment",
+      "small_batch_html": "<strong>Small batch.</strong> Once it is gone, it is gone",
+      "support_html": "<strong>Real people, real help.</strong> We reply within 24 hours"
     }
   },
   "sections": {
@@ -999,7 +1157,6 @@
     },
     "collection_template": {
       "empty": "Nothing matches those filters",
-      "empty_collection": "No products here yet",
       "title": "Collection",
       "use_fewer_filters_html": "Try loosening your selection or <a class=\"{{ class }}\" href=\"{{ link }}\">clear all filters</a>."
     },
@@ -1008,6 +1165,12 @@
     },
     "video_with_text_overlay": {
       "alt": "Video with text overlay"
+    },
+    "countdown": {
+      "days": "Days",
+      "hrs": "Hrs",
+      "min": "Min",
+      "sec": "Sec"
     }
   },
   "section": {
@@ -1028,7 +1191,15 @@
   "popup": {
     "do_not": "No, thanks! don't show again",
     "copy": "Copy coupon code",
-    "copied": "Copied"
+    "copied": "Copied",
+    "reveal": "Reveal",
+    "spinning": "Spinning",
+    "no_win": "Better luck next time",
+    "see_offer": "See the offer",
+    "back_to_top": "Back to top",
+    "top": "Top",
+    "someone": "Someone",
+    "latest_orders": "Latest orders"
   },
   "newsletter_popup": {
     "do_not_show_again": "No, thanks! don't show again"

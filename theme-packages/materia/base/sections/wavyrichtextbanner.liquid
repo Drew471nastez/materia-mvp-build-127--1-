@@ -8,19 +8,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -40,19 +33,14 @@
     }
   {%- endif -%}
 </style>
+{{ 'section-wavyrichtextbanner.css' | asset_url | stylesheet_tag }}
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+
 
 <style>
   /* ── Theme typography (from your Typography Preset) ── */
@@ -416,7 +404,7 @@
 										{%- endif %}
 										{%- endif %}
 										{% if buttons_block.settings.primary_button_behaviour == "link" %}
-											href="{{ buttons_block.settings.primary_button_link }}"
+											href="{{ buttons_block.settings.primary_button_link | default: routes.all_products_collection_url }}"
 										{% else %}
 											role="button" tabindex="0"
 											data-scroll-to-top
@@ -441,7 +429,7 @@
 										style="{%- if btn_own -%}{%- render 'button-overrides', bg: buttons_block.settings.secondary_background_color, text: buttons_block.settings.secondary_text_color, border: buttons_block.settings.secondary_border_color, hover_bg: buttons_block.settings.secondary_hover_background, hover_text: buttons_block.settings.secondary_hover_text -%}{%- endif -%}{%- if buttons_block.settings.use_theme_button == false -%}{%- render 'button-overrides', custom: true, radius: buttons_block.settings.secondary_button_corner, padding_y: 16, padding_x: 20, font_size: 14, weight: bw -%}{%- endif -%}"
 										{%- endif %}
 										{%- endif %}
-									href="{{ buttons_block.settings.secondary_button_link }}"
+									href="{{ buttons_block.settings.secondary_button_link | default: routes.all_products_collection_url }}"
 									aria-label="{{ buttons_block.settings.secondary_button_label | escape }}"
 								>
 									{{- buttons_block.settings.secondary_button_label | escape -}}
@@ -484,21 +472,7 @@
 	</div>
 </section>
 {%- if section.settings.enable_wave_animation -%}
-<script>
-  /* Waves hold still under reduced motion and while off screen */
-  (function(){
-    var root = document.querySelector('.Loudz-{{ section.id | handle }}.LoudzWavyBannerSection');
-    if (!root || root.dataset.waveInit) return;
-    root.dataset.waveInit = '1';
-    var svgs = root.querySelectorAll('svg');
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function setRun(on){ svgs.forEach(function(s){ if (s.pauseAnimations) { on ? s.unpauseAnimations() : s.pauseAnimations(); } }); }
-    if (reduce) { setRun(false); return; }
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function(es){ es.forEach(function(e){ setRun(e.isIntersecting); }); }).observe(root);
-    }
-  })();
-</script>
+<script src="{{ 'wavy-banner-waves.js' | asset_url }}" defer="defer" data-sid="{{ section.id | handle }}"></script>
 {%- endif -%}
 
 
@@ -551,61 +525,16 @@
 {% endstyle %}
 {% render 'text-controls-initial', section: section, kind: 'wavyrichtextbanner' %}
 {%- comment -%} text-section-controls.css and text-section-controls.js are linked once per page: the CSS and hero-image-one.js from layout/theme.storelib's <head>, every other script by the tags at the top of this file. {%- endcomment -%}
-{% render 'wavy-title-initial', section:section, kind:'wavyrichtextbanner' %}{% schema %}
+{% render 'wavy-title-initial', section:section, kind:'wavyrichtextbanner' %}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Wavy Richtext Banner",
+  "name": "t:mt_sections.wavyrichtextbanner.name",
   "disabled_on": {
     "groups": [
       "header"
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove section gap",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -656,8 +585,7 @@
           "label": "Sweeping arc"
         }
       ],
-      "default": "type5",
-      "info": "Each silhouette stays distinct while animating. Applies to the top and bottom edges."
+      "default": "type5"
     },
     {
       "type": "select",
@@ -708,8 +636,7 @@
       "type": "color",
       "id": "section_bg",
       "label": "Panel background",
-      "visible_if": "{{ section.settings.enable_custom_style }}",
-      "info": "Fills the text panel. Unset wave colour follows this same background."
+      "visible_if": "{{ section.settings.enable_custom_style }}"
     },
     {
       "type": "color",
@@ -723,6 +650,52 @@
       "id": "outer_background",
       "label": "Surrounding background",
       "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove section gap",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
     },
     {
       "type": "header",
@@ -747,28 +720,6 @@
       "label": "Body font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Wave animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_wave_animation",
-      "label": "Animate waves",
-      "default": true,
-      "info": "Runs in the editor and storefront. Pauses off screen and under reduced motion."
-    },
-    {
-      "type": "range",
-      "id": "wave_duration",
-      "label": "Wave duration",
-      "min": 4,
-      "max": 30,
-      "step": 1,
-      "unit": "s",
-      "default": 12,
-      "visible_if": "{{ section.settings.enable_wave_animation }}"
     },
     {
       "type": "header",
@@ -873,6 +824,63 @@
       "max": 300,
       "step": 4,
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Wave animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_wave_animation",
+      "label": "Animate waves",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "wave_duration",
+      "label": "Wave duration",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "unit": "s",
+      "default": 12,
+      "visible_if": "{{ section.settings.enable_wave_animation }}"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -904,6 +912,22 @@
           "unit": "px",
           "label": "Size",
           "default": 32
+        },
+        {
+          "type": "header",
+          "content": "Custom styling"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
           "type": "header",
@@ -953,22 +977,6 @@
           "label": "Font",
           "default": "sans_serif_n4",
           "visible_if": "{{ block.settings.heading_alternative_font }}"
-        },
-        {
-          "type": "header",
-          "content": "Custom styling"
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_custom_style",
-          "label": "Enable custom styling",
-          "default": false
-        },
-        {
-          "type": "color",
-          "id": "heading_color",
-          "label": "Color",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
         }
       ]
     },
@@ -1000,6 +1008,22 @@
           "unit": "px",
           "label": "Size",
           "default": 16
+        },
+        {
+          "type": "header",
+          "content": "Custom styling"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "caption_color",
+          "label": "Color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
         },
         {
           "type": "header",
@@ -1037,22 +1061,6 @@
           "label": "Font",
           "default": "sans_serif_n4",
           "visible_if": "{{ block.settings.caption_alternative_font }}"
-        },
-        {
-          "type": "header",
-          "content": "Custom styling"
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_custom_style",
-          "label": "Enable custom styling",
-          "default": false
-        },
-        {
-          "type": "color",
-          "id": "caption_color",
-          "label": "Color",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
         }
       ]
     },
@@ -1087,6 +1095,22 @@
         },
         {
           "type": "header",
+          "content": "Custom styling"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "description_color",
+          "label": "Color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "header",
           "content": "Typography"
         },
         {
@@ -1101,22 +1125,6 @@
           "label": "Font",
           "default": "sans_serif_n4",
           "visible_if": "{{ block.settings.description_alternative_font }}"
-        },
-        {
-          "type": "header",
-          "content": "Custom styling"
-        },
-        {
-          "type": "checkbox",
-          "id": "enable_custom_style",
-          "label": "Enable custom styling",
-          "default": false
-        },
-        {
-          "type": "color",
-          "id": "description_color",
-          "label": "Color",
-          "visible_if": "{{ block.settings.enable_custom_style }}"
         }
       ]
     },
@@ -1254,43 +1262,6 @@
         },
         {
           "type": "header",
-          "content": "Typography"
-        },
-        {
-          "type": "select",
-          "id": "button_font_weight",
-          "label": "Button Font Weight",
-          "options": [
-            {
-              "value": "theme",
-              "label": "Theme"
-            },
-            {
-              "value": "100",
-              "label": "Thin"
-            },
-            {
-              "value": "300",
-              "label": "Light"
-            },
-            {
-              "value": "400",
-              "label": "Regular"
-            },
-            {
-              "value": "600",
-              "label": "Semi-bold"
-            },
-            {
-              "value": "700",
-              "label": "Bold"
-            }
-          ],
-          "default": "theme",
-          "visible_if": "{{ block.settings.use_theme_button == false }}"
-        },
-        {
-          "type": "header",
           "content": "Custom styling"
         },
         {
@@ -1358,14 +1329,51 @@
           "id": "secondary_hover_text",
           "label": "secondary hover text",
           "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "select",
+          "id": "button_font_weight",
+          "label": "Button Font Weight",
+          "options": [
+            {
+              "value": "theme",
+              "label": "Theme"
+            },
+            {
+              "value": "100",
+              "label": "Thin"
+            },
+            {
+              "value": "300",
+              "label": "Light"
+            },
+            {
+              "value": "400",
+              "label": "Regular"
+            },
+            {
+              "value": "600",
+              "label": "Semi-bold"
+            },
+            {
+              "value": "700",
+              "label": "Bold"
+            }
+          ],
+          "default": "theme",
+          "visible_if": "{{ block.settings.use_theme_button == false }}"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Rich Text – Wave Banner",
-      "category": "12 · Text",
+      "name": "t:mt_sections.wavyrichtextbanner.presets.p1",
+      "category": "11 · Text",
       "blocks": [
         {
           "type": "caption"
@@ -1382,6 +1390,6 @@
       ]
     }
   ],
-  "class": "section-edge-bleed"
+  "class": "section-edge-bleed sx-wavyrichtextbanner"
 }
 {% endschema %}

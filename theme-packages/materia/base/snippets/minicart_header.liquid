@@ -31,7 +31,7 @@
       <a
         id="cart-icon-bubble"
         href="{{ routes.cart_url }}"
-        arial-label="{{ 'general.cart.label' | t }}"
+        aria-label="{{ 'general.cart.label' | t }}"
         class="no-underline {% if template != 'cart' and action_after_add_cart != 'go_to_cart_page' %}minicart__action{% endif %} header-icon header-color {{ btn_size }} inline-flex content-center  {% if action_after_add_cart == 'show_popup' %}show-overlay{% else %}overlayminicart{% endif %}"
       >
         {%- if as_text -%}
@@ -44,15 +44,9 @@
         {%- else -%}
           <h-count class="relative lh-1 fs-0">
             {% if type != 'header_mega' %}
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M5 8.5h14l-1.1 10.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8L5 8.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                <path d="M8.5 11V7.5a3.5 3.5 0 1 1 7 0V11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
+              {% render 'header-icon', name: 'cart', style: section.settings.icon_style, size: 20 %}
             {% else %}
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M5 8.5h14l-1.1 10.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8L5 8.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                <path d="M8.5 11V7.5a3.5 3.5 0 1 1 7 0V11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
+              {% render 'header-icon', name: 'cart', style: section.settings.icon_style, size: 24 %}
             {% endif %}
             <span class="absolute lh-1 cart-count h-count inline-flex align-center justify-content-center rounded-50 overflow-hidden fs-10">
               {%- if cart.item_count < 100 -%}

@@ -155,7 +155,7 @@
   endif
 %}
 <div
-  class="{% if type != 'single' %}grid grid-cols{% else %}flex flex-cols gap flex-wrap section{% if desktop_main_image_position == 'right' %} flex-row-reverse{% endif %}{% endif %}"
+  class="{% if type != 'single' %}grid grid-cols{% else %}flex flex-cols gap flex-wrap{% if desktop_main_image_position == 'right' %} flex-row-reverse{% endif %}{% endif %}"
   style="{% if type != 'single' %}{%- if product.media.size > 0 -%}--col-number: 1;--col-desktop: 2;--col-desktop-small: 2;{%- else -%}--col-number: 1{%- endif -%}{% else %}--col-gap: 30px;--col-width: {{ desktop_media_width }}%;{% endif %}"
 >
   {% assign product_media = product.media %}
@@ -209,7 +209,7 @@
         {%- endif -%}
         {%- assign product_form_id = 'product-form-' | append: section.id -%}
         {%- render 'product-info-blocks', section: section, product: product, type: type, product_form_id: product_form_id, enable_skeleton_loading: enable_skeleton_loading, products_group: products_group, user_variants_image_group: user_variants_image_group, fb_accessibility_default: fb_accessibility_default, fb_accessibility_product_label: fb_accessibility_product_label, fb_accessibility_use_code: fb_accessibility_use_code, fb_accessibility_payment_badges: fb_accessibility_payment_badges -%}
-        {%- assign psl_view_label = section.settings.view_link_label -%}{%- if psl_view_label == blank -%}{%- assign psl_view_label = 'products.product.general.view_full_details' | t -%}{%- endif -%}
+        {% assign _mt_t1 = 'accessibility.view_product' | t %}{%- assign psl_view_label = section.settings.view_link_label | default: _mt_t1 -%}
         {%- comment -%} Always drawn, hidden when off, so the builder's Link to the product page shows it live. {%- endcomment -%}
         <a
           {% unless section.settings.show_view_link %}hidden{% endunless %}
@@ -218,10 +218,13 @@
           {% else %}
             href="{{ product.url }}"
           {% endif %}
-          class="mt-25 product-singe__view-all-button pdp-view-link mt-more-link"
+          class="mt-25 product-singe__view-all-button heading_weight heading-color inline-flex align-center gap-8 no-underline lh-normal pdp-view-link"
         >
-          <span class="mt-more-link__label" data-fp-view-label>{{ psl_view_label | escape }}</span>
-          <svg class="mt-more-link__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+          <span data-fp-view-label>{{ psl_view_label | escape }}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7"/>
+            <polyline points="7 7 17 7 17 17"/>
+          </svg>
         </a>
       </div>
   </motion-element>

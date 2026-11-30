@@ -466,7 +466,7 @@ storelib-product-offers .native-up-check { width:20px; height:20px; margin:0; ac
   --po-depth-hover: 0 1px 2px rgba(17, 17, 17, .05), 0 10px 22px -12px rgba(17, 17, 17, .22);
   --po-line-soft: color-mix(in srgb, var(--po-card-line) 70%, transparent);
 }
-.po:not([data-style="bold"]):not([data-style="list"]):not([data-style="minimal"]):not([data-style="accent"]):not([data-style="editorial"]):not([data-style="contrast"]) :is(.po-line, .po-tier__card) {
+.po:not([data-style="bold"]):not([data-style="list"]):not([data-style="minimal"]):not([data-style="accent"]):not([data-style="editorial"]):not([data-style="contrast"]:not([data-style="soft_tint"]):not([data-style="outline_accent"]):not([data-style="filled_accent"]):not([data-style="pill_rows"]):not([data-style="gradient_badge"]):not([data-style="hairline"]):not([data-style="dark"]):not([data-style="glass"])) :is(.po-line, .po-tier__card) {
   border-color: var(--po-line-soft);
   box-shadow: var(--po-depth);
 }
@@ -475,7 +475,7 @@ storelib-product-offers .native-up-check { width:20px; height:20px; margin:0; ac
   border-color: color-mix(in srgb, var(--po-sel) 38%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--po-sel) 14%, transparent), var(--po-depth);
 }
-.po:not([data-style="bold"]):not([data-style="list"]):not([data-style="minimal"]):not([data-style="accent"]):not([data-style="editorial"]):not([data-style="contrast"]) .po-tier:hover .po-tier__card { box-shadow: var(--po-depth-hover); }
+.po:not([data-style="bold"]):not([data-style="list"]):not([data-style="minimal"]):not([data-style="accent"]):not([data-style="editorial"]):not([data-style="contrast"]:not([data-style="soft_tint"]):not([data-style="outline_accent"]):not([data-style="filled_accent"]):not([data-style="pill_rows"]):not([data-style="gradient_badge"]):not([data-style="hairline"]):not([data-style="dark"]):not([data-style="glass"])) .po-tier:hover .po-tier__card { box-shadow: var(--po-depth-hover); }
 .po-line[data-excluded] { opacity: 1; border-style: dashed; box-shadow: none; }
 .po-line { padding: 10px 12px; gap: 6px 12px; }
 .po-line__label { gap: 10px; }
@@ -508,7 +508,7 @@ storelib-product-offers .native-up-check { width:20px; height:20px; margin:0; ac
 }
 /* Quantity offer: the chosen tier keeps the card colour with a ring in the
    highlight colour, the same language as the bundle's ticked rows. */
-.po-qty:not([data-style="bold"]):not([data-style="list"]):not([data-style="minimal"]):not([data-style="accent"]):not([data-style="editorial"]):not([data-style="contrast"]) .po-tier__radio:checked + .po-tier__card {
+.po-qty:not([data-style="bold"]):not([data-style="list"]):not([data-style="minimal"]):not([data-style="accent"]):not([data-style="editorial"]):not([data-style="contrast"]):not([data-style="soft_tint"]):not([data-style="outline_accent"]):not([data-style="filled_accent"]):not([data-style="pill_rows"]):not([data-style="gradient_badge"]):not([data-style="hairline"]):not([data-style="dark"]):not([data-style="glass"]) .po-tier__radio:checked + .po-tier__card {
   background: var(--po-c-bg, var(--po-card-bg));
   border-color: color-mix(in srgb, var(--po-sel) 60%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--po-sel) 60%, transparent), var(--po-depth);
@@ -622,3 +622,124 @@ pair-with [data-add-btn][hidden] { display:none !important; }
 
 /* Clean up offer-summary markup from older cached builder renders. */
 [data-selected-purchase-price], [data-offer-unit-price-label] { display: none !important; }
+/* Per-card add errors (Upsell products, Pair with) and editor-only setup notes. */
+.upsell-pro [data-action-error], pair-with .pw-message { margin: 8px 0 0; font-size: .9em; flex-basis: 100%; color: var(--color-error, #b42318); }
+.po-setup-note { margin: 8px 0 0; padding: 6px 8px; border: 1px dashed #c0392b; border-radius: 4px; color: #c0392b; background: none; font-size: 12px; line-height: 1.4; }
+/* Recommended products swapped in after load fade in (opacity only). */
+.upsell-card--enter { animation: upsell-card-in .28s ease-out both; }
+@keyframes upsell-card-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .upsell-card--enter { animation: none; } }
+
+/* ==========================================================================
+   Quantity offer: smooth selection (every style)
+   Calm and regular: no press, bounce or scale. The picked card's colours,
+   border and ring ease in over 200ms, the dot or check eases in, and prices
+   never change width (tabular figures). Nothing moves, so the layout never
+   shifts.
+   ========================================================================== */
+.po-qty { --po-pick-ease: cubic-bezier(.22, 1, .36, 1); --po-sel-bg: var(--po-c-sel-bg, var(--po-soft)); --po-sel-ink: var(--po-c-sel-ink, var(--po-card-ink)); }
+.po-qty .po-tier__card {
+  transition: border-color .2s var(--po-pick-ease), background-color .2s var(--po-pick-ease), box-shadow .2s var(--po-pick-ease), color .2s var(--po-pick-ease), opacity .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.po-qty :is(.po-tier__prices, .po-tier__total, .po-tier__compare, .po-tier__each, .po-tier__yousave, .po-tier__save) { font-variant-numeric: tabular-nums; }
+.po-qty .po-tier__dot::after { transition: transform .2s var(--po-pick-ease); }
+.po-qty .po-note { transition: opacity .25s ease; }
+.po-qty .po-note[data-dim] { opacity: 0; }
+
+/* Selected card colours (Custom style > Selected card background / text) */
+.po-qty[data-sel-bg] .po-tier__radio:checked + .po-tier__card { background: var(--po-c-sel-bg) !important; }
+.po-qty[data-sel-ink] .po-tier__radio:checked + .po-tier__card,
+.po-qty[data-sel-ink] .po-tier__radio:checked + .po-tier__card :is(.po-tier__label, .po-tier__total, .po-tier__caption, .po-tier__each) { color: var(--po-c-sel-ink) !important; }
+
+/* Selected indicator: check mark (square box with a tick) or none */
+.po-qty[data-indicator="check"] .po-tier__dot { border-radius: calc(var(--po-radius) * .35); }
+.po-qty[data-indicator="check"] .po-tier__dot::after {
+  width: 5px; height: 10px; border-radius: 0; background: none;
+  border: solid var(--po-badge-ink, #fff); border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg) scale(0);
+}
+.po-qty[data-indicator="check"] .po-tier__radio:checked + .po-tier__card .po-tier__dot { background: var(--po-sel); border-color: var(--po-sel); transition: background-color .2s ease, border-color .2s ease; }
+.po-qty[data-indicator="check"] .po-tier__radio:checked + .po-tier__card .po-tier__dot::after { transform: translateY(-1px) rotate(45deg) scale(1); }
+.po-qty[data-indicator="none"] .po-tier__dot { display: none; }
+.po-qty[data-indicator="none"] .po-tier__card { grid-template-columns: minmax(0, 1fr) auto; }
+.po-qty[data-indicator="none"][data-style="image_tiles"] .po-tier__card { grid-template-columns: none; }
+
+/* ---------- New styles ---------- */
+/* Soft tint: the chosen card is tinted with the accent, no heavy border */
+.po-qty[data-style="soft_tint"] .po-tier__card { border-color: transparent; background: color-mix(in srgb, var(--po-card-ink) 4%, var(--po-card-bg)); }
+.po-qty[data-style="soft_tint"] .po-tier:hover .po-tier__card { border-color: transparent; background: color-mix(in srgb, var(--po-sel) 7%, var(--po-card-bg)); }
+.po-qty[data-style="soft_tint"] .po-tier__radio:checked + .po-tier__card { border-color: transparent; box-shadow: none; background: color-mix(in srgb, var(--po-sel) 14%, var(--po-card-bg)); }
+.po-qty[data-style="soft_tint"] .po-tier__save, .po-qty[data-style="soft_tint"] .po-tier__yousave { font-weight: 600; }
+
+/* Thick outline: no fill, a strong accent outline on the choice */
+.po-qty[data-style="outline_accent"] .po-tier__card { background: transparent; }
+.po-qty[data-style="outline_accent"] .po-tier__radio:checked + .po-tier__card { background: transparent; border-color: var(--po-sel); box-shadow: 0 0 0 2px var(--po-sel) inset, 0 6px 18px -10px color-mix(in srgb, var(--po-sel) 60%, transparent); }
+
+/* Filled selection: the chosen card fills with the accent, text turns light */
+.po-qty[data-style="filled_accent"] .po-tier__radio:checked + .po-tier__card { background: var(--po-sel); border-color: var(--po-sel); box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--po-sel) 80%, transparent); }
+.po-qty[data-style="filled_accent"] .po-tier__radio:checked + .po-tier__card,
+.po-qty[data-style="filled_accent"] .po-tier__radio:checked + .po-tier__card :is(.po-tier__label, .po-tier__total, .po-tier__caption, .po-tier__each, .po-tier__save, .po-tier__yousave, .po-tier__compare) { color: var(--po-c-sel-ink, var(--po-badge-ink, #fff)); }
+.po-qty[data-style="filled_accent"] .po-tier__radio:checked + .po-tier__card .po-tier__dot { border-color: currentColor; }
+.po-qty[data-style="filled_accent"] .po-tier__radio:checked + .po-tier__card .po-tier__dot::after { background: currentColor; }
+.po-qty[data-style="filled_accent"][data-indicator="check"] .po-tier__radio:checked + .po-tier__card .po-tier__dot { background: var(--po-badge-ink, #fff); border-color: var(--po-badge-ink, #fff); }
+.po-qty[data-style="filled_accent"][data-indicator="check"] .po-tier__radio:checked + .po-tier__card .po-tier__dot::after { border-color: var(--po-sel); }
+.po-qty[data-style="filled_accent"] .po-tier__radio:checked + .po-tier__card .po-tier__badge { background: var(--po-badge-ink, #fff); color: var(--po-sel); }
+
+/* Pill rows: compact fully rounded rows */
+.po-qty[data-style="pill_rows"] .po-tiers { gap: 8px; }
+.po-qty[data-style="pill_rows"] .po-tier__card { border-radius: 999px; min-height: 48px; padding: 8px 18px 8px 14px; }
+.po-qty[data-style="pill_rows"] .po-tier--badged .po-tier__card { padding-top: 8px; }
+.po-qty[data-style="pill_rows"] .po-tier__badge { right: 22px; }
+.po-qty[data-style="pill_rows"] .po-tier__prices { flex-direction: row; align-items: baseline; gap: 8px; }
+.po-qty[data-style="pill_rows"] .po-tier__each { display: none; }
+.po-qty[data-style="pill_rows"] .po-tier__radio:checked + .po-tier__card { box-shadow: 0 0 0 1px var(--po-sel) inset; }
+
+/* Gradient ribbon: the badged (popular) tier wears a gradient ribbon */
+.po-qty[data-style="gradient_badge"] .po-tier__badge {
+  background: linear-gradient(100deg, var(--po-c-badge-bg, var(--po-sel)), color-mix(in srgb, var(--po-c-badge-bg, var(--po-sel)) 55%, #ff7a59));
+  color: var(--po-badge-ink, #fff); border: 0; box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--po-sel) 70%, transparent);
+}
+.po-qty[data-style="gradient_badge"] .po-tier--badged .po-tier__card { border-color: color-mix(in srgb, var(--po-sel) 45%, var(--po-card-line)); }
+.po-qty[data-style="gradient_badge"] .po-tier__radio:checked + .po-tier__card { box-shadow: 0 0 0 1px var(--po-sel) inset, 0 12px 26px -18px color-mix(in srgb, var(--po-sel) 80%, transparent); }
+
+/* Hairline list: rows separated by hairlines, the choice marked by its dot and weight */
+.po-qty[data-style="hairline"] .po-tiers { gap: 0; border-top: 1px solid var(--po-card-line); }
+.po-qty[data-style="hairline"] .po-tier__card { box-shadow: none; border: 0; border-bottom: 1px solid var(--po-card-line); border-radius: 0; background: transparent; padding-inline: 4px; }
+.po-qty[data-style="hairline"] .po-tier:hover .po-tier__card { background: transparent; }
+.po-qty[data-style="hairline"] .po-tier__radio:checked + .po-tier__card { background: transparent; box-shadow: none; border-color: var(--po-card-line); }
+.po-qty[data-style="hairline"] .po-tier__radio:checked + .po-tier__card .po-tier__label { font-weight: 700; }
+.po-qty[data-style="hairline"] .po-tier--badged .po-tier__card { padding-top: 14px; }
+
+/* Dark cards */
+.po-qty[data-style="dark"] { --po-dark: var(--po-c-bg, #141414); --po-dark-ink: var(--po-c-text, #f4f4f4); }
+.po-qty[data-style="dark"] .po-tier__card { background: var(--po-dark); color: var(--po-dark-ink); border-color: color-mix(in srgb, var(--po-dark-ink) 14%, transparent); }
+.po-qty[data-style="dark"] .po-tier__card :is(.po-tier__label, .po-tier__total) { color: var(--po-c-heading, #fff); }
+.po-qty[data-style="dark"] .po-tier:hover .po-tier__card { border-color: color-mix(in srgb, var(--po-dark-ink) 35%, transparent); }
+.po-qty[data-style="dark"] .po-tier__radio:checked + .po-tier__card { border-color: var(--po-c-selected, var(--po-dark-ink)); box-shadow: 0 0 0 1px var(--po-c-selected, var(--po-dark-ink)) inset; background: color-mix(in srgb, var(--po-dark-ink) 8%, var(--po-dark)); }
+.po-qty[data-style="dark"] .po-tier__dot { border-color: color-mix(in srgb, var(--po-dark-ink) 50%, transparent); }
+.po-qty[data-style="dark"] .po-tier__dot::after { background: var(--po-c-selected, var(--po-dark-ink)); }
+.po-qty[data-style="dark"] .po-tier__radio:checked + .po-tier__card .po-tier__dot { border-color: var(--po-c-selected, var(--po-dark-ink)); }
+.po-qty[data-style="dark"] .po-tier__save, .po-qty[data-style="dark"] .po-tier__yousave { color: var(--po-c-save, #7ee2a8); }
+.po-qty[data-style="dark"] .po-tier__badge { background: var(--po-c-badge-bg, var(--po-dark-ink)); color: var(--po-c-badge-text, var(--po-dark)); }
+
+/* Frosted glass */
+.po-qty[data-style="glass"] .po-tier__card {
+  background: color-mix(in srgb, var(--po-card-bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  border-color: color-mix(in srgb, #fff 55%, var(--po-card-line));
+  box-shadow: 0 1px 0 color-mix(in srgb, #fff 60%, transparent) inset, 0 10px 24px -18px rgb(0 0 0 / .35);
+}
+.po-qty[data-style="glass"] .po-tier__radio:checked + .po-tier__card { background: color-mix(in srgb, var(--po-sel) 10%, color-mix(in srgb, var(--po-card-bg) 70%, transparent)); border-color: var(--po-sel); box-shadow: 0 0 0 1px var(--po-sel) inset, 0 14px 28px -18px rgb(0 0 0 / .45); }
+
+@media (prefers-reduced-motion: reduce) {
+  .po-qty .po-tier__card, .po-qty .po-tier__dot::after, .po-qty .po-note { transition: none; }
+}
+
+/* Bundle rows and upsell cards: the same calm pick as the quantity tiers.
+   Colours, borders and shadows ease; nothing presses, bounces or scales. */
+.po-bundle .po-line, .upsell-pro .upsell-card { transition-property: border-color, background-color, box-shadow, opacity; transition-duration: .2s; transition-timing-function: cubic-bezier(.22, 1, .36, 1); -webkit-tap-highlight-color: transparent; }
+.po-bundle .po-check svg { transition: opacity .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .po-bundle .po-line, .upsell-pro .upsell-card, .po-bundle .po-check svg { transition: none; }
+}

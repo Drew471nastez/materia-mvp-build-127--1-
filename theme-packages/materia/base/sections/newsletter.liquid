@@ -64,53 +64,7 @@
       {%- if nl_mb_d > 0 %} margin-bottom: {{ nl_mb_d }}px !important;{% elsif nl_mb_m > 0 %} margin-bottom: 0 !important;{% endif %}
     }
   }
-  /* Form fields follow Theme settings > Forms and fields */
-  #shopify-section-{{ section.id }} .nl-form { display:flex; flex-wrap:wrap; width:100%; }
-  #shopify-section-{{ section.id }} .nl-form > :not(.newsletter-inner):not([data-nl-result]):not([data-nl-hint]):not(.nl-hp):not(.nl-success):not(input[type="hidden"]):not([hidden]):not([aria-hidden="true"]) { flex:1 1 100%; max-width:100%; margin-top:10px; display:flex; justify-content:inherit; }
-  #shopify-section-{{ section.id }} .nl-form .nl-input { flex:1 1 240px; min-width:0; width:auto; margin:0; }
-  #shopify-section-{{ section.id }} .nl-form .nl-input {
-    min-height: var(--input-height, 50px);
-    padding: var(--input-padding, 1rem 16px);
-    border: var(--inputs-border-width, 1px) solid var(--color-border);
-    border-radius: var(--input-border-radius, 4px);
-    background-color: var(--input-bg, var(--color-background));
-    color: var(--input-color, var(--color-text));
-    font-size: var(--input-font-size, 16px);
-    box-sizing: border-box;
-    transition: border-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), box-shadow var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
-  }
-  #shopify-section-{{ section.id }} .nl-form .nl-input::placeholder { color: var(--input-placeholder-color, currentColor); opacity: 1; }
-  #shopify-section-{{ section.id }} .nl-form .nl-input:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }
-  #shopify-section-{{ section.id }} .nl-form .nl-button { flex:0 0 auto; position:relative; box-sizing:border-box; min-height: var(--input-height, 50px); height: var(--input-height, 50px); margin:0; display:inline-grid; place-items:center; white-space:nowrap; line-height:1; transition: opacity .2s ease; }
-  #shopify-section-{{ section.id }} .nl-form .nl-button::before, #shopify-section-{{ section.id }} .nl-form .nl-button::after { content:none !important; display:none !important; }
-  /* One sign-up row everywhere (round 20). The form took the width of its
-     words, so the field was 240px wide and the button wrapped under it
-     (Night shop's footer, Clothing, Merch, Notion templates, Posters), and
-     each shop's row was a different width. Now: up to 520px wide, placed as
-     the heading is; field and button on one line and one height on a
-     computer; one under the other, both full width, on a phone. */
-  #shopify-section-{{ section.id }} [data-nl-submit] { width: 100%; max-width: 520px; }
-  #shopify-section-{{ section.id }} [data-nl-layout]:not([data-nl-layout="horizontal"]) [data-nl-box]:not(.content-box) { width: 100%; }
-  #shopify-section-{{ section.id }} [data-nl-submit].text-left { margin-inline: 0 auto; }
-  #shopify-section-{{ section.id }} [data-nl-submit].text-center { margin-inline: auto; }
-  #shopify-section-{{ section.id }} [data-nl-submit].text-right { margin-inline: auto 0; }
-  #shopify-section-{{ section.id }} [data-nl-layout="horizontal"] [data-nl-submit] { flex: 1 1 360px; }
-  #shopify-section-{{ section.id }} .nl-form .newsletter-inner { flex-wrap: nowrap; align-items: stretch; }
-  #shopify-section-{{ section.id }} .nl-form .nl-input { flex: 1 1 auto; height: var(--input-height, 50px); }
-  /* Beside the form on a computer; above it, as wide as it, below that: the
-     heading was as wide as its words and centred in the row, so it started
-     10px in from the field (Night shop). */
-  @media (max-width: 767.98px) {
-    /* Only the horizontal layout (heading beside the form) breaks onto two rows here; in the column layout a full flex basis made the heading take all the height and pushed the form out of view. */
-    #shopify-section-{{ section.id }} [data-nl-layout="horizontal"] [data-nl-box] > [data-ct-header] { flex: 1 1 100%; width: 100%; }
-  }
-  @media (max-width: 749.98px) {
-    #shopify-section-{{ section.id }} [data-nl-submit] { max-width: none; }
-    #shopify-section-{{ section.id }} .nl-form .newsletter-inner { flex-direction: column; }
-    #shopify-section-{{ section.id }} .nl-form .nl-input,
-    #shopify-section-{{ section.id }} .nl-form .nl-button { flex: 0 0 auto; width: 100%; }
-  }
-  #shopify-section-{{ section.id }} .nl-spinner { width:18px; height:18px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; visibility:hidden; animation: nl-spin-{{ section.id }} .7s linear infinite; }
+#shopify-section-{{ section.id }} .nl-spinner { width:18px; height:18px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; visibility:hidden; animation: nl-spin-{{ section.id }} .7s linear infinite; }
   @keyframes nl-spin-{{ section.id }} { to { transform: rotate(360deg); } }
 #shopify-section-{{ section.id }} .newsletter-button-measure { visibility:hidden; pointer-events:none; }
   #shopify-section-{{ section.id }} [data-nl-result] { min-height:1.5em; margin:6px 0 0; width:100%; }
@@ -200,39 +154,37 @@
   {%- if nl_own_shape -%}--mb-radius:{{ section_st.button_radius | default: 4 }}px;--mb-font-size:{{ section_st.button_size | default: 15 }}px;--mb-padding-x:{{ section_st.button_pad_x | default: 28 }}px;--mb-padding-y:{{ section_st.button_pad_y | default: 12 }}px;{%- endif -%}
 {%- endcapture -%}
 {%- if sec_font -%}<style>{{ section_st.heading_font | font_face: font_display: 'swap' }}{{ section_st.body_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
+{{ 'section-newsletter-2.css' | asset_url | stylesheet_tag }}
 <style>
-  @media screen and (min-width: 768px) {
-    #shopify-section-{{ section.id }} [data-nl-layout="horizontal"] .sec__newsletter .section__header { flex: 0 0 30%; }
-    #shopify-section-{{ section.id }} [data-nl-layout="horizontal"] .sec_newsletter_note { width: auto; margin-inline: 0; }
-  }
-  #shopify-section-{{ section.id }} .newsletter-icon { color: var(--nl-icon-c, var(--color-heading)); }
-  #shopify-section-{{ section.id }} .newsletter-icon[hidden] { display: none !important; }
-  #shopify-section-{{ section.id }} .newsletter-icon :is(svg, img) { width: var(--nl-icon, 40px); height: var(--nl-icon, 40px); }
-  #shopify-section-{{ section.id }} .newsletter-icon img { height: auto; }
-  #shopify-section-{{ section.id }} .nl-overlay { background: var(--nl-ov-c, #000000); opacity: var(--nl-ov, 0); }
-  #shopify-section-{{ section.id }} .ct-header[hidden] { display: none !important; }
-  #shopify-section-{{ section.id }} .newsletter-note[hidden] { display: none !important; }
-  #shopify-section-{{ section.id }} .subcribe-input[data-own-font] { --body-font: var(--ct-bf); }
-  #shopify-section-{{ section.id }} .newsletter-note[data-own-font] { font-family: var(--ct-bf, var(--body-font)); }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   /* Sign-up states, driven by the data-state materia-forms.js puts on the form (sending, done, error) */
-  #shopify-section-{{ section.id }} [data-nl-form] .nl-msg { margin: 0; font-size: 14px; line-height: 1.5; }
-  #shopify-section-{{ section.id }} [data-nl-form] [data-nl-result] .nl-msg { display: none; }
-  #shopify-section-{{ section.id }} [data-nl-form][data-state="error"] [data-nl-msg="error"] { display: block; color: var(--nl-error, color-mix(in srgb, #d92d20 72%, var(--color-text))); }
+  
+  
+  
   #shopify-section-{{ section.id }} [data-nl-form][data-state="done"] [data-nl-msg="done"] { display: block; color: var(--color-heading, currentColor); animation: nl-done-out-{{ section.id }} 400ms ease {{ section_st.success_duration | default: 5 }}s forwards; }
-  @keyframes nl-done-out-{{ section.id }} { to { opacity: 0; visibility: hidden; } }
+  
   @media (prefers-reduced-motion: reduce) { #shopify-section-{{ section.id }} [data-nl-form][data-state="done"] [data-nl-msg="done"] { animation-duration: 1ms; } }
-  #shopify-section-{{ section.id }} .nl-success { margin: 12px 0 0; font-size: 15px; line-height: 1.5; font-weight: 600; }
+  
   #shopify-section-{{ section.id }} .nl-success:not([hidden]) { display: block; width: 100%; color: var(--color-heading, currentColor); }
   #shopify-section-{{ section.id }} .nl-success[hidden] { display: none !important; }
-  #shopify-section-{{ section.id }} [data-nl-submit], #shopify-section-{{ section.id }} [data-nl-form], #shopify-section-{{ section.id }} [data-nl-form] .nl-button, #shopify-section-{{ section.id }} [data-nl-form] .nl-input { position: relative; z-index: 2; pointer-events: auto; }
-  #shopify-section-{{ section.id }} [data-nl-form] .nl-button { cursor: pointer; }
-  #shopify-section-{{ section.id }} [data-nl-form][data-state="sending"] .nl-button { opacity: .85; cursor: progress; pointer-events: none; }
+  
+  
+  
   /* Honeypot: off screen, never focusable, bots that fill it fail validation and the form never sends */
   #shopify-section-{{ section.id }} .nl-hp { position: absolute !important; left: -10000px !important; top: auto !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; pointer-events: none !important; }
-  #shopify-section-{{ section.id }} .nl-form .nl-input:user-invalid { border-color: var(--nl-error, color-mix(in srgb, #d92d20 72%, var(--color-text))); }
+  
   #shopify-section-{{ section.id }} [data-nl-hint] { display: none; margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--nl-error, color-mix(in srgb, #d92d20 72%, var(--color-text))); width: 100%; }
   #shopify-section-{{ section.id }} [data-nl-form]:has(.nl-input:user-invalid) [data-nl-hint], #shopify-section-{{ section.id }} [data-nl-form]:has(.nl-input[aria-invalid="true"]) [data-nl-hint] { display: block; }
-  #shopify-section-{{ section.id }} [data-nl-form][data-state="sending"] [data-nl-label] { visibility: hidden; }
+  
   #shopify-section-{{ section.id }} .nl-spinner { animation-play-state: paused; }
   #shopify-section-{{ section.id }} [data-nl-form][data-state="sending"] .nl-spinner { visibility: visible; animation-play-state: running; }
   /* After a sign-up the button reads Subscribed, then returns to Subscribe so another address can be sent */
@@ -243,7 +195,7 @@
   #shopify-section-{{ section.id }} [data-nl-form][data-state="done"]:has(.nl-input:focus) [data-nl-msg="done"] { display: none; }
   @keyframes nl-show-{{ section.id }} { to { visibility: visible; } }
   @keyframes nl-hide-{{ section.id }} { to { visibility: hidden; } }
-  #shopify-section-{{ section.id }} .nl-button:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }
+  
 </style>
 <div class="{{ section_width }}" data-ct-root="newsletter" data-ct-section="{{ section.id }}"{% if request.design_mode %} data-ct-settings="{{ section.settings | json | escape }}"{% endif %} data-ct-w="{{ section_width }}" data-ct-width data-nl-layout="{{ form_layout }}">
   <div
@@ -319,7 +271,8 @@
             endif
             assign nl_email_label = section_st.email_label | strip
             if nl_email_label == blank
-              assign nl_email_label = section_st.email_placeholder | default: 'Email'
+              assign _mt_t1 = 'accessibility.email' | t
+              assign nl_email_label = section_st.email_placeholder | default: _mt_t1
             endif
             assign nl_button_style = section_st.button_style | default: 'primary'
             assign nl_success_ms = section_st.success_duration | default: 5 | times: 1000
@@ -333,7 +286,7 @@
             <span
               hidden
               data-mt-words
-              data-success-message="{{ section_st.success_text | default: "Thanks, you're on the list." | escape }}"
+              data-success-message="{% assign _mt_t1 = 'general.ui.on_the_list' | t %}{{ section_st.success_text | default: _mt_t1 | escape }}"
               data-already-message="{{ section_st.already_text | escape }}"
               data-invalid-message="{{ section_st.invalid_text | escape }}"
               data-error-message="{{ section_st.error_text | escape }}"
@@ -350,7 +303,7 @@
                 type="email"
                 required
                 name="contact[email]"
-                title="{{ section_st.invalid_text | default: 'Enter a valid email address.' | escape }}"
+                title="{% assign _mt_t2 = 'general.ui.email_invalid' | t %}{{ section_st.invalid_text | default: _mt_t2 | escape }}"
                 pattern="(?=[^@]{1,64}@)(?!.*@(gmial|gmai|gamil|gnail|gmal|gmaill|hotmial|hotmal|hotmai|yaho|yahooo|outlok|outloo|iclod|icoud)\.)(?!.*\.(con|cmo|ocm|comm|vom|xom|coom|nett|ogr)$)[A-Za-z0-9_%+\-]+(\.[A-Za-z0-9_%+\-]+)*@([A-Za-z0-9]([A-Za-z0-9\-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}"
                 minlength="6"
                 maxlength="254"
@@ -373,21 +326,21 @@
                 <span class="newsletter-button-stack">
                   <span data-nl-label data-inline-label class="newsletter-button-state" data-ct-default="{{ 'newsletter.button_label' | t | escape }}">{{- nl_button_label -}}</span>
                   <span class="newsletter-button-state nl-spinner" aria-hidden="true"></span>
-                  <span data-nl-subscribed data-subscribed-label class="newsletter-button-state newsletter-button-measure" aria-hidden="true">{{ section_st.subscribed_button_text | default: 'Subscribed' | escape_once }}</span>
+                  <span data-nl-subscribed data-subscribed-label class="newsletter-button-state newsletter-button-measure" aria-hidden="true">{% assign _mt_t3 = 'general.ui.subscribed' | t %}{{ section_st.subscribed_button_text | default: _mt_t3 | escape_once }}</span>
                 </span>
               </button>
             </div>
-            <p class="nl-msg" id="NewsletterHint-{{ section.id }}" data-nl-hint>{{ section_st.invalid_text | default: 'Enter a valid email address.' | escape }}</p>
+            <p class="nl-msg" id="NewsletterHint-{{ section.id }}" data-nl-hint>{% assign _mt_t4 = 'general.ui.email_invalid' | t %}{{ section_st.invalid_text | default: _mt_t4 | escape }}</p>
             <div data-nl-result role="status" aria-live="polite">
-              <p class="nl-msg nl-msg--error" data-nl-msg="error">{{ section_st.error_text | default: 'That did not go through. Check your connection and try again.' | escape }}</p>
-              <p class="nl-msg nl-msg--done" data-nl-msg="done">{{ section_st.success_text | default: "Thanks, you're on the list." | escape }}</p>
-              {%- if form.posted_successfully? -%}<p class="nl-msg nl-success" style="display:block" data-mt-result>{{ section_st.success_text | default: "Thanks, you're on the list." | escape }}</p>{%- endif -%}
+              <p class="nl-msg nl-msg--error" data-nl-msg="error">{% assign _mt_t5 = 'general.ui.network_error' | t %}{{ section_st.error_text | default: _mt_t5 | escape }}</p>
+              <p class="nl-msg nl-msg--done" data-nl-msg="done">{% assign _mt_t2 = 'general.ui.on_the_list' | t %}{{ section_st.success_text | default: _mt_t2 | escape }}</p>
+              {%- if form.posted_successfully? -%}<p class="nl-msg nl-success" style="display:block" data-mt-result>{% assign _mt_t3 = 'general.ui.on_the_list' | t %}{{ section_st.success_text | default: _mt_t3 | escape }}</p>{%- endif -%}
               {%- if form.errors -%}
                 {%- capture nl_err -%}{%- for field in form.errors -%}{{ form.errors.translated_fields[field] }} {{ form.errors.messages[field] }} {% endfor -%}{%- endcapture -%}
                 {%- if nl_err contains 'taken' or nl_err contains 'already' -%}
-                  <p class="nl-msg nl-success" style="display:block" data-mt-form-errors="{{ nl_err | strip | escape }}">{{ section_st.already_text | default: "You're already on the list." | escape }}</p>
+                  <p class="nl-msg nl-success" style="display:block" data-mt-form-errors="{{ nl_err | strip | escape }}">{% assign _mt_t4 = 'general.ui.already_on_list' | t %}{{ section_st.already_text | default: _mt_t4 | escape }}</p>
                 {%- else -%}
-                  <p class="nl-msg" style="display:block;color:var(--nl-error, color-mix(in srgb, #d92d20 72%, var(--color-text)))" role="alert" data-mt-form-errors="{{ nl_err | strip | escape }}">{{ section_st.invalid_text | default: 'Enter a valid email address.' | escape }}</p>
+                  <p class="nl-msg" style="display:block;color:var(--nl-error, color-mix(in srgb, #d92d20 72%, var(--color-text)))" role="alert" data-mt-form-errors="{{ nl_err | strip | escape }}">{% assign _mt_t6 = 'general.ui.email_invalid' | t %}{{ section_st.invalid_text | default: _mt_t6 | escape }}</p>
                 {%- endif -%}
               {%- endif -%}
             </div>
@@ -399,11 +352,12 @@
   </div>
 </div>
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Newsletter",
+  "name": "t:mt_sections.newsletter.name",
   "tag": "section",
-  "class": "section s-newsletter s-tt",
+  "class": "section s-newsletter s-tt sx-newsletter",
   "disabled_on": {
     "groups": [
       "header",
@@ -414,46 +368,6 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "fluid_container",
-      "label": "Section width"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Content"
     },
     {
@@ -461,21 +375,18 @@
       "id": "heading",
       "default": "Newsletters",
       "label": "Heading",
-      "info": "Legacy: used only when the section has no heading block",
       "visible_if": "{{ false }}"
     },
     {
       "type": "richtext",
       "id": "description",
       "label": "Description",
-      "info": "Legacy: used only when the section has no subheading block",
       "visible_if": "{{ false }}"
     },
     {
       "type": "text",
       "id": "email_label",
       "label": "Email field label",
-      "info": "Read out by screen readers. Empty uses the placeholder.",
       "default": "Email address"
     },
     {
@@ -540,6 +451,124 @@
       "id": "error_text",
       "label": "Could not send message",
       "default": "That did not go through. Check your connection and try again."
+    },
+    {
+      "type": "header",
+      "content": "Content box"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_content_background",
+      "label": "Show content box",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "content_box_opacity",
+      "label": "Content box opacity",
+      "default": 100,
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "visible_if": "{{ section.settings.show_content_background }}"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "primary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_button",
+      "label": "Match theme button",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 4,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Button text size",
+      "min": 11,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_pad_x",
+      "label": "Button padding (sides)",
+      "min": 8,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 28,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "range",
+      "id": "button_pad_y",
+      "label": "Button padding (top and bottom)",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.use_theme_button == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "bg_overlay_color",
+      "label": "Overlay color",
+      "default": "#000000",
+      "visible_if": "{{ section.settings.background_image != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "bg_overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 0,
+      "visible_if": "{{ section.settings.background_image != blank }}"
     },
     {
       "type": "header",
@@ -641,177 +670,6 @@
     },
     {
       "type": "header",
-      "content": "Background image"
-    },
-    {
-      "type": "image_picker",
-      "id": "background_image",
-      "label": "Background image"
-    },
-    {
-      "type": "color",
-      "id": "bg_overlay_color",
-      "label": "Overlay color",
-      "default": "#000000",
-      "visible_if": "{{ section.settings.background_image != blank }}"
-    },
-    {
-      "type": "range",
-      "id": "bg_overlay_opacity",
-      "label": "Overlay opacity",
-      "info": "0 = no overlay",
-      "min": 0,
-      "max": 90,
-      "step": 5,
-      "unit": "%",
-      "default": 0,
-      "visible_if": "{{ section.settings.background_image != blank }}"
-    },
-    {
-      "type": "header",
-      "content": "Content box"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_content_background",
-      "label": "Show content box",
-      "default": false
-    },
-    {
-      "type": "range",
-      "id": "content_box_opacity",
-      "label": "Content box opacity",
-      "default": 100,
-      "min": 10,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "visible_if": "{{ section.settings.show_content_background }}"
-    },
-    {
-      "type": "header",
-      "content": "Appearance"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_custom_style",
-      "label": "Enable custom styling",
-      "default": false
-    },
-    {
-      "type": "color",
-      "id": "icon_color",
-      "label": "Icon color",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_icon }}"
-    },
-    {
-      "type": "color",
-      "id": "content_background",
-      "label": "Content box color",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_content_background }}"
-    },
-    {
-      "type": "color",
-      "id": "button_bg",
-      "label": "Button background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "button_text",
-      "label": "Button text",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "button_border",
-      "label": "Button border",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "button_bg_hover",
-      "label": "Button background on hover",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "button_text_hover",
-      "label": "Button text on hover",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "header",
-      "content": "Button"
-    },
-    {
-      "type": "select",
-      "id": "button_style",
-      "label": "Button style",
-      "default": "primary",
-      "options": [
-        {
-          "value": "primary",
-          "label": "Primary"
-        },
-        {
-          "value": "secondary",
-          "label": "Secondary"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "use_theme_button",
-      "label": "Match theme button",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "button_radius",
-      "label": "Button corner radius",
-      "min": 0,
-      "max": 60,
-      "step": 1,
-      "unit": "px",
-      "default": 4,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_size",
-      "label": "Button text size",
-      "min": 11,
-      "max": 24,
-      "step": 1,
-      "unit": "px",
-      "default": 15,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_pad_x",
-      "label": "Button padding (sides)",
-      "min": 8,
-      "max": 60,
-      "step": 1,
-      "unit": "px",
-      "default": 28,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "range",
-      "id": "button_pad_y",
-      "label": "Button padding (top and bottom)",
-      "min": 4,
-      "max": 30,
-      "step": 1,
-      "unit": "px",
-      "default": 12,
-      "visible_if": "{{ section.settings.use_theme_button == false }}"
-    },
-    {
-      "type": "header",
       "content": "Email field"
     },
     {
@@ -868,6 +726,98 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "fluid_container",
+      "label": "Section width"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_icon }}"
+    },
+    {
+      "type": "color",
+      "id": "content_background",
+      "label": "Content box color",
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_content_background }}"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_text",
+      "label": "Button text",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_border",
+      "label": "Button border",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_hover",
+      "label": "Button background on hover",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "button_text_hover",
+      "label": "Button text on hover",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
       "content": "Typography"
     },
     {
@@ -909,16 +859,6 @@
       "id": "body_font",
       "label": "Body font",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true
     },
     {
       "type": "header",
@@ -987,12 +927,59 @@
       "step": 4,
       "default": 0,
       "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "presets": [
+    {"name": "★ Newsletter", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}]},
     {
-      "name": "Newsletter",
-      "category": "15 · Newsletter & contact",
+      "name": "t:mt_sections.newsletter.presets.p1",
+      "category": "18 · Newsletter & contact",
       "blocks": [
         {
           "type": "heading"

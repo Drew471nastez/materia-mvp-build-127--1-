@@ -1,7 +1,8 @@
 {%- doc -%}
   Materia Themes — Specs Badge block.
-  Pill-shaped badge with customizable bg, border, text. Theme-connected by default.
-  Pass `block`.
+  One to three short badges ("Premium quality ingredients") in a chosen style.
+  Styles take their colours from the colour scheme; "Custom" uses the block's own colours.
+  Styles live in assets/specs-badge.css.
 
   @param {block} block - The block being rendered
 
@@ -11,37 +12,70 @@
 {%- liquid
   assign s = block.settings
   assign block_id = 'specs-badge-' | append: block.id
+  assign sb_style = s.style | default: 'soft'
+  assign sb_icon = s.icon | default: 'none'
+  assign sb_texts = ''
+  assign sb_text = s.text
+  if request.design_mode and sb_text == blank and s.text_2 == blank and s.text_3 == blank
+    assign sb_text = 'Premium quality ingredients'
+  endif
+  assign sb_has = false
+  if sb_text != blank or s.text_2 != blank or s.text_3 != blank
+    assign sb_has = true
+  endif
 -%}
-
+{{ 'specs-badge.css' | asset_url | stylesheet_tag }}
 <style>
   #{{ block_id }} {
-    padding-top: {{ s.padding_top | default: 8 }}px;
-    padding-bottom: {{ s.padding_bottom | default: 8 }}px;
-    text-align: {{ s.alignment | default: 'left' }};
-  }
-  #{{ block_id }} .specs-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: {{ s.padding_y | default: 8 }}px {{ s.padding_x | default: 14 }}px;
-    border-radius: {{ s.border_radius | default: 999 }}px;
-    border: {{ s.border_width | default: 1 }}px solid {% if s.border_color != blank %}{{ s.border_color }}{% else %}var(--color-border, rgba(0,0,0,0.12)){% endif %};
-    background: {% if s.bg_color != blank %}{{ s.bg_color }}{% else %}transparent{% endif %};
-    color: {% if s.text_color != blank %}{{ s.text_color }}{% else %}var(--color-text, #111){% endif %};
-    font-size: {{ s.font_size | default: 13 }}px;
-    font-weight: {{ s.font_weight | default: '500' }};
-    line-height: 1.3;
-    white-space: nowrap;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  @media (max-width: 749px) {
-    #{{ block_id }} .specs-badge {
-      font-size: {{ s.font_size_mobile | default: 12 }}px;
-    }
+    --sb-pt: {{ s.padding_top | default: 8 }}px;
+    --sb-pb: {{ s.padding_bottom | default: 8 }}px;
+    --sb-px: {{ s.padding_x | default: 14 }}px;
+    --sb-py: {{ s.padding_y | default: 8 }}px;
+    --sb-radius: {{ s.border_radius | default: 999 }}px;
+    --sb-bw: {{ s.border_width | default: 1 }}px;
+    --sb-fs: {{ s.font_size | default: 13 }}px;
+    --sb-fs-m: {{ s.font_size_mobile | default: 12 }}px;
+    --sb-fw: {{ s.font_weight | default: '500' }};
+    {%- if sb_style == 'custom' %}
+    {%- if s.text_color != blank %} --sb-fg: {{ s.text_color }};{% endif %}
+    {%- if s.bg_color != blank %} --sb-bg: {{ s.bg_color }};{% endif %}
+    {%- if s.border_color != blank %} --sb-line: {{ s.border_color }};{% endif %}
+    {%- if s.icon_color != blank %} --sb-accent: {{ s.icon_color }};{% endif %}
+    {%- endif %}
   }
 </style>
-
-<div id="{{ block_id }}" class="specs-badge-block"{% if s.text == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}>
-  <span class="specs-badge"{% if s.text == blank %} hidden{% endif %}>{{ s.text }}</span>
+<div id="{{ block_id }}" class="specs-badge-block sb--{{ sb_style }} sb-align--{{ s.alignment | default: 'left' }}"{% unless sb_has %} hidden{% endunless %} {{ block.shopify_attributes }}>
+  {%- for i in (1..3) -%}
+    {%- liquid
+      case i
+        when 1
+          assign t = sb_text
+        when 2
+          assign t = s.text_2
+        else
+          assign t = s.text_3
+      endcase
+    -%}
+    {%- if t != blank -%}
+      <span class="specs-badge">
+        {%- if sb_icon != 'none' -%}
+          <span class="specs-badge__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              {%- case sb_icon -%}
+                {%- when 'check' -%}<path d="M5 12.5l4.2 4.2L19 7"/>
+                {%- when 'leaf' -%}<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>
+                {%- when 'shield' -%}<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>
+                {%- when 'star' -%}<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z"/>
+                {%- when 'sparkle' -%}<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/>
+                {%- when 'truck' -%}<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>
+                {%- when 'heart' -%}<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>
+                {%- when 'bolt' -%}<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/>
+              {%- endcase -%}
+            </svg>
+          </span>
+        {%- endif -%}
+        <span class="specs-badge__text">{{ t }}</span>
+      </span>
+    {%- endif -%}
+  {%- endfor -%}
 </div>

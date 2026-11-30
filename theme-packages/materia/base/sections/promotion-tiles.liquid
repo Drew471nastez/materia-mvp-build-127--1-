@@ -1,0 +1,445 @@
+{%- comment -%}
+  Materia Themes. Promotion tiles: one to three picture tiles (label, heading, text, link) for an offer or a category, for the top of a collection page or anywhere else.
+{%- endcomment -%}
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-sections.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign y = 'flex-end'
+  if s.content_vertical == 'top'
+    assign y = 'flex-start'
+  elsif s.content_vertical == 'middle'
+    assign y = 'center'
+  endif
+  assign x = 'flex-start'
+  assign ta = 'start'
+  if s.content_horizontal == 'center'
+    assign x = 'center'
+    assign ta = 'center'
+  endif
+-%}
+<div class="section ms ms-pts{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};">
+  <div class="{{ s.section_width }}">
+    {%- render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: s.header_alignment, size_d: s.heading_size, size_m: s.heading_size_mobile -%}
+    <div class="ms-tiles" data-layout="{{ s.layout }}" data-mobile="{{ s.mobile_layout }}" data-count="{{ section.blocks.size }}" style="--pt-cols: {{ section.blocks.size | at_least: 1 }}; --pt-h-d: {{ s.height }}px; --pt-h-m: {{ s.height_mobile }}px; --pt-gap-d: {{ s.gap }}px; --pt-gap-m: {{ s.gap_mobile }}px; --pt-y: {{ y }}; --pt-x: {{ x }}; --pt-ta: {{ ta }}; --pt-fs-d: {{ s.title_size }}px; --pt-fs-m: {{ s.title_size_mobile }}px;">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign bs = block.settings
+          assign shade = bs.overlay | divided_by: 100.0
+        -%}
+        <a class="ms-tile"{% if bs.link != blank %} href="{{ bs.link }}"{% endif %} data-tone="{{ bs.text_tone }}" style="--pt-overlay: {{ shade }};" {{ block.shopify_attributes }}>
+          {%- if bs.image != blank -%}
+            {{ bs.image | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '400, 700, 1000, 1600', sizes: '(min-width: 768px) 50vw, 100vw' }}
+          {%- else -%}
+            {%- render 'placeholder-image', type: 'lifestyle', index: forloop.index -%}
+          {%- endif -%}
+          <span class="ms-tile__body">
+            {%- if bs.label != blank -%}<span class="ms-tile__label">{{ bs.label | escape }}</span>{%- endif -%}
+            {%- if bs.heading != blank -%}<span class="ms-tile__title h3 heading-letter-spacing">{{ bs.heading }}</span>{%- endif -%}
+            {%- if bs.text != blank -%}<span class="ms-tile__text">{{ bs.text | escape }}</span>{%- endif -%}
+            {%- if bs.button_label != blank -%}<span class="ms-tile__cta">{{ bs.button_label | escape }}</span>{%- endif -%}
+          </span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.promotion-tiles.name",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Tile widths on desktop",
+      "default": "equal",
+      "options": [
+        {
+          "value": "equal",
+          "label": "All the same"
+        },
+        {
+          "value": "first_wide",
+          "label": "First one wider"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Height on desktop",
+      "min": 200,
+      "max": 600,
+      "step": 20,
+      "default": 320,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "Height on mobile",
+      "min": 160,
+      "max": 480,
+      "step": 20,
+      "default": 240,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap on desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Gap on mobile",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "On mobile",
+      "default": "stack",
+      "options": [
+        {
+          "value": "stack",
+          "label": "Stack"
+        },
+        {
+          "value": "swipe",
+          "label": "Swipe sideways"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_vertical",
+      "label": "Text position",
+      "default": "bottom",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "middle",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_horizontal",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Tile heading size on desktop",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Tile heading size on mobile",
+      "min": 16,
+      "max": 36,
+      "step": 1,
+      "default": 22,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colours and width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 26,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Picture"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "This week"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Up to 30% off"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Selected styles while they last."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Link label",
+          "default": "Shop the offer"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "The whole tile is the link."
+        },
+        {
+          "type": "select",
+          "id": "text_tone",
+          "label": "Text colour",
+          "default": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "dark",
+              "label": "Dark"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "overlay",
+          "label": "Picture shade",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "default": 25,
+          "unit": "%"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.promotion-tiles.presets.p1",
+      "category": "09 · Promotions & countdowns",
+      "blocks": [
+        {
+          "type": "tile",
+          "settings": {
+            "label": "This week",
+            "heading": "Up to 30% off",
+            "text": "Selected styles while they last.",
+            "button_label": "Shop the offer"
+          }
+        },
+        {
+          "type": "tile",
+          "settings": {
+            "label": "New",
+            "heading": "Just landed",
+            "text": "The latest arrivals in one place.",
+            "button_label": "See what is new"
+          }
+        },
+        {
+          "type": "tile",
+          "settings": {
+            "label": "",
+            "heading": "Gifts under $50",
+            "text": "Small things that feel like a lot.",
+            "button_label": "Find a gift"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

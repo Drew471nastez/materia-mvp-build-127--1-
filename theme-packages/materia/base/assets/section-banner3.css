@@ -151,9 +151,20 @@
 @media (max-width: 749px){
       :is(div.rm-hero,#_)[data-button-full-mobile] .rm-hero__btn{ width: 100%; }
     }
-html:is(.shopify-design-mode,.mt-editor) :is(div.rm-hero,#_){animation:none!important;opacity:1!important;translate:none!important;scale:none!important;}
 :is(div.rm-hero,#_)[data-reveal="fade_up"] { --rm-reveal-from-y: 0 32px; }
 :is(div.rm-hero,#_)[data-reveal="zoom"] { --rm-reveal-from-scale: 0.96; }
 @media (prefers-reduced-motion: reduce){
       :is(div.rm-hero,#_) { animation: none !important; transition: none !important; transform: none !important; translate: none !important; scale: none !important; }
+    }
+/* Reveal on scroll (CSS only), used when the theme's own scroll animation is off */
+@keyframes rm3-in-sx {
+      from { opacity: 0; translate: var(--rm-reveal-from-y, none); scale: var(--rm-reveal-from-scale, none); }
+      to { opacity: 1; translate: none; scale: none; }
+    }
+@supports (animation-timeline: view()) {
+      :is(div.rm-hero,#_)[data-reveal] {
+        animation: rm3-in-sx linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry var(--rm-reveal-range, 60%);
+      }
     }

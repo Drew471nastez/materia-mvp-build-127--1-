@@ -7,7 +7,14 @@
   Colours come from the colour scheme (or Cart Drawer > bar fill colour).
   Style (Theme settings > Cart Drawer > Free-shipping bar style):
   "truck" = striped accent fill with a round truck badge riding the fill end
-  and the message below; "minimal" = message + icon above a slim track.
+  and the message below; "minimal" = message + icon above a slim track;
+  "card", "steps" and "glow" use the minimal markup, styled in cart-drawer.css / cart-page.css.
+  "marker" = bordered track with a "You" marker riding the fill, the goal label in the empty part
+  and the start / goal amounts under the ends. "milestones" / "milestones_line" = reward tiers
+  (free shipping, tier 2, tier 3 or the free gift) as round nodes on a thick track, a "You're only
+  X away from Y" heading and, in the card, an optional product slider. cart-components.js keeps
+  the tiers live (materiaSyncTiers); styles in free-shipping-bar.css.
+  Where it shows: Theme settings > Cart drawer > Show progress in (placement: 'drawer' | 'page').
 
   Inputs: order (cents), threshold (store currency, as typed in Theme
   settings), msg_tpl (with [[amount]] / {{ amount }}), msg_done, msg_now
@@ -22,10 +29,19 @@
   @param {number} percent - Percent
   @param {boolean} reached - Reached
   @param {string} threshold - Free-shipping order amount
+  @param {string} [placement] - 'drawer' or 'page', checked against the "Show progress in" setting
 
   @example
   {% render 'free-shipping-bar', order: cart.total_price, threshold: shipping_rate, money_sample: fsb_sample, msg_tpl: fsb_tpl, msg_done: fsb_done, msg_now: fsb_now, reached: fsb_reached, percent: fsb_percent, class: 'border-0 border-bottom mt-15 pb-25' %}
 {%- enddoc -%}
+{%- liquid
+  assign fsb_where = settings.free_shipping_placement | default: 'both'
+  assign fsb_show = true
+  if placement != blank and fsb_where != 'both' and fsb_where != placement
+    assign fsb_show = false
+  endif
+-%}
+{%- if fsb_show -%}
 {%- liquid
   assign fsb_percent = percent | default: 0
   if fsb_percent > 100
@@ -34,6 +50,137 @@
   assign fsb_ratio = fsb_percent | divided_by: 100.0
   assign fsb_style = settings.free_shipping_bar_style | default: 'truck'
 -%}
+{%- liquid
+  assign fsb_new = false
+  if fsb_style == 'marker' or fsb_style == 'milestones' or fsb_style == 'milestones_line'
+    assign fsb_new = true
+  endif
+  if fsb_style == 'milestones' or fsb_style == 'milestones_line'
+    comment
+      Tiers in store currency. Tier 1 is the free-shipping amount; tier 3 can come
+      from the free gift settings. Positions are shares of the largest amount.
+    endcomment
+    assign t1 = threshold | times: 1.0
+    assign t2 = settings.fsb_tier2_amount | strip | times: 1.0
+    assign t3 = 0
+    assign t3_label = settings.fsb_tier3_label
+    if settings.fsb_tier3_source == 'gift'
+      if settings.cd_gift_enable and settings.cd_gift_product != blank
+        assign t3 = settings.cd_gift_threshold | strip | times: 1.0
+        if t3_label == blank
+          assign t3_label = settings.cd_gift_product.title
+        endif
+      endif
+    elsif settings.fsb_tier3_source == 'own'
+      assign t3 = settings.fsb_tier3_amount | strip | times: 1.0
+    endif
+    assign order_units = order | divided_by: 100.0
+    comment
+      Nodes sit evenly along the track (like steps); the fill moves through each
+      step in proportion to the amounts on either side of it.
+    endcomment
+    assign t_n = 1
+    assign r1 = 0
+    assign r2 = 0
+    assign r3 = 0
+    if t2 > 0
+      assign t_n = t_n | plus: 1
+      if t2 < t1
+        assign r1 = r1 | plus: 1
+      else
+        assign r2 = r2 | plus: 1
+      endif
+    endif
+    if t3 > 0
+      assign t_n = t_n | plus: 1
+      if t3 < t1
+        assign r1 = r1 | plus: 1
+      else
+        assign r3 = r3 | plus: 1
+      endif
+    endif
+    if t2 > 0 and t3 > 0
+      if t3 < t2
+        assign r2 = r2 | plus: 1
+      else
+        assign r3 = r3 | plus: 1
+      endif
+    endif
+    assign s0 = t1
+    assign s1 = 0
+    assign s2 = 0
+    if r1 == 1
+      assign s1 = t1
+    elsif r1 == 2
+      assign s2 = t1
+    endif
+    if t2 > 0
+      if r2 == 0
+        assign s0 = t2
+      elsif r2 == 1
+        assign s1 = t2
+      else
+        assign s2 = t2
+      endif
+    endif
+    if t3 > 0
+      if r3 == 0
+        assign s0 = t3
+      elsif r3 == 1
+        assign s1 = t3
+      else
+        assign s2 = t3
+      endif
+    endif
+    assign t_ratio = 1
+    assign prev_amt = 0
+    for r in (0..2)
+      if r >= t_n
+        break
+      endif
+      case r
+        when 0
+          assign cur_amt = s0
+        when 1
+          assign cur_amt = s1
+        else
+          assign cur_amt = s2
+      endcase
+      if order_units < cur_amt
+        assign span = cur_amt | minus: prev_amt
+        assign part = order_units | minus: prev_amt | divided_by: span
+        if part < 0
+          assign part = 0
+        endif
+        assign t_ratio = r | plus: part | divided_by: t_n
+        break
+      endif
+      assign prev_amt = cur_amt
+    endfor
+    assign fsb_goal_t = 'general.cart.fsb.goal' | t
+    assign t1_label = settings.fsb_tier1_label | default: fsb_goal_t
+    assign fsb_l1 = t1_label | json
+    assign tiers_json = '[{"amount":' | append: t1 | append: ',"label":' | append: fsb_l1 | append: '}'
+    if t2 > 0
+      assign fsb_l2 = settings.fsb_tier2_label | json
+      assign tiers_json = tiers_json | append: ',{"amount":' | append: t2 | append: ',"label":' | append: fsb_l2 | append: '}'
+    endif
+    if t3 > 0
+      assign fsb_l3 = t3_label | json
+      assign tiers_json = tiers_json | append: ',{"amount":' | append: t3 | append: ',"label":' | append: fsb_l3 | append: '}'
+    endif
+    assign tiers_json = tiers_json | append: ']'
+  endif
+-%}
+{%- capture fsb_tok_amount -%}{amount}{%- endcapture -%}{%- capture fsb_tok_reward -%}{reward}{%- endcapture -%}
+{%- liquid
+  assign fsb_def_msg = 'general.cart.fsb.tier_message' | t: amount: fsb_tok_amount, reward: fsb_tok_reward
+  assign fsb_def_done = 'general.cart.fsb.tier_done' | t
+  assign fsb_def_goal = 'general.cart.fsb.goal' | t
+  assign fsb_def_you = 'general.cart.fsb.you' | t
+  assign fsb_def_add = 'products.product.add_to_cart' | t
+-%}
+{%- if fsb_new -%}{{ 'free-shipping-bar.css' | asset_url | stylesheet_tag }}{%- endif -%}
 <free-ship-progress-bar
   data-order="{{ order }}"
   data-fe-amount="{{ threshold }}"
@@ -41,9 +188,149 @@
   data-fe-unavaiable="{{ msg_tpl | escape }}"
   data-fe-avaiable="{{ msg_done | escape }}"
   class="fsb fsb--{{ fsb_style }} block cart_shipping cart_threshold{% if reached %} cart_shipping_free{% endif %} {{ class }}"
-  style="--fs-progress: {{ fsb_ratio }};"
+  data-align="{{ settings.free_shipping_text_align | default: 'left' }}"
+  {%- if tiers_json != blank and fsb_style contains 'milestones' %} data-tiers="{{ tiers_json | escape }}" data-tier-msg="{{ settings.fsb_tier_message | default: fsb_def_msg | escape }}" data-tier-done="{{ settings.fsb_tier_done | default: fsb_def_done | escape }}"{% endif %}
+  style="--fs-progress: {{ fsb_ratio }};{% if fsb_style contains 'milestones' %} --fsb-tp: {{ t_ratio }};{% endif %} --fsb-msg-size: {{ settings.free_shipping_text_size | default: 13 }}px;"
 >
-  {%- if fsb_style == 'truck' -%}
+  {%- if fsb_style == 'marker' -%}
+  <div class="fsb-mk">
+    <div class="fsb-mk__rail">
+      <div class="fsb__track fsb-mk__track" role="progressbar" aria-label="{{ 'general.cart.shipping.title' | t | escape }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ fsb_percent | round }}">
+        <span class="fsb__fill progress percent_shipping_bar" style="width: {{ fsb_percent }}%; --fs-progress: {{ fsb_ratio }};"></span>
+        <span class="fsb-mk__goal">{{ settings.fsb_goal_label | default: fsb_def_goal | escape }}</span>
+      </div>
+      <span class="fsb-mk__marker" aria-hidden="true">
+        <span class="fsb-mk__you">{{ settings.fsb_marker_label | default: fsb_def_you | escape }}</span>
+        <span class="fsb-mk__box">
+          <svg class="fsb__glyph fsb__glyph--truck" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.1 2.1 1.7 3.5 1.7s2.6-.6 3.5-1.7"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.8"/></svg>
+          <svg class="fsb__glyph fsb__glyph--done" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.5 4.2 4.2 8.8-9.4"/></svg>
+        </span>
+      </span>
+    </div>
+    <div class="fsb-mk__ends">
+      <span data-fsb-start>{{ 0 | money }}</span>
+      <span data-fsb-goal>{%- assign fsb_goal_cents = threshold | times: 100 -%}{{ fsb_goal_cents | money }}</span>
+    </div>
+    <div class="fsb__msg free-shipping-message cart-thres cart_thres_1" aria-live="polite">
+      {%- if reached -%}{{ msg_done }}{%- else -%}{{ msg_now }}{%- endif -%}
+    </div>
+  </div>
+  {%- elsif fsb_style == 'milestones' or fsb_style == 'milestones_line' -%}
+  {%- capture fsb_icon_check -%}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.5 2.5 4.8-5"/></svg>{%- endcapture -%}
+  <div class="fsb-ms">
+    {%- liquid
+      assign next_label = ''
+      assign next_amt = 0
+      if order_units < t1
+        assign next_label = t1_label
+        assign next_amt = t1
+      endif
+      if t2 > 0 and order_units < t2
+        if next_amt == 0 or t2 < next_amt
+          assign next_label = settings.fsb_tier2_label
+          assign next_amt = t2
+        endif
+      endif
+      if t3 > 0 and order_units < t3
+        if next_amt == 0 or t3 < next_amt
+          assign next_label = t3_label
+          assign next_amt = t3
+        endif
+      endif
+      assign next_left = next_amt | minus: order_units
+    -%}
+    <p class="fsb-ms__head" data-fsb-tier-msg aria-live="polite">
+      {%- if next_label != blank -%}
+        {%- assign next_cents = next_left | times: 100 | round -%}
+        {%- capture next_price -%}<span class="price">{{ next_cents | money }}</span>{%- endcapture -%}
+        {{ settings.fsb_tier_message | default: fsb_def_msg | escape | replace: fsb_tok_amount, next_price | replace: fsb_tok_reward, next_label }}
+      {%- else -%}
+        {{ settings.fsb_tier_done | default: fsb_def_done | escape }}
+      {%- endif -%}
+    </p>
+    <div class="fsb-ms__rail">
+      <div class="fsb__track fsb-ms__track" role="progressbar" aria-label="{{ 'general.cart.shipping.title' | t | escape }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ t_ratio | times: 100 | round }}">
+        <span class="fsb__fill progress percent_shipping_bar"></span>
+      </div>
+      {%- for i in (1..3) -%}
+        {%- liquid
+          case i
+            when 1
+              assign trank = r1
+              assign ta = t1
+              assign tl = t1_label
+              assign ti = 'truck'
+            when 2
+              assign trank = r2
+              assign ta = t2
+              assign tl = settings.fsb_tier2_label
+              assign ti = settings.fsb_tier2_icon | default: 'discount'
+            when 3
+              assign trank = r3
+              assign ta = t3
+              assign tl = t3_label
+              assign ti = settings.fsb_tier3_icon | default: 'gift'
+          endcase
+        -%}
+        {%- if ta > 0 -%}
+          {%- assign tpos = trank | plus: 1 | times: 100.0 | divided_by: t_n -%}
+          <div class="fsb-ms__node{% if order_units >= ta %} is-reached{% endif %}{% if tpos >= 85 %} is-end{% elsif tpos <= 15 %} is-start{% endif %}" data-fsb-tier data-amount="{{ ta }}" style="--pos: {{ tpos }}%;">
+            <span class="fsb-ms__dot" aria-hidden="true">
+              <span class="fsb-ms__ic fsb-ms__ic--done">{{ fsb_icon_check }}</span>
+              <span class="fsb-ms__ic fsb-ms__ic--todo">
+                {%- case ti -%}
+                  {%- when 'gift' -%}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5h14V12M12 8v11.5M12 8c-1.6-3.4-5.8-3.6-5.8-1.2C6.2 8.2 9 8 12 8Zm0 0c1.6-3.4 5.8-3.6 5.8-1.2 0 1.4-2.8 1.2-5.8 1.2Z"/></svg>
+                  {%- when 'star' -%}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.6-5 2.6.9-5.6-4-3.9 5.6-.8Z"/></svg>
+                  {%- when 'truck' -%}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 16.5V7.2c0-.6.5-1.2 1.2-1.2h9.6c.6 0 1.2.5 1.2 1.2v9.3"/><path d="M14.5 9.5h3.2c.4 0 .8.2 1 .5l2.5 3.3c.2.2.3.5.3.8v2.4h-2"/><path d="M9 16.5h4.5"/><circle cx="6.5" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg>
+                  {%- else -%}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.6V4.5c0-.6.4-1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-6.1 6.1a1.4 1.4 0 0 1-2 0Z"/><path d="m9.5 14.5 5-5"/><circle cx="9.6" cy="9.6" r=".6" fill="currentColor"/><circle cx="14.4" cy="14.4" r=".6" fill="currentColor"/></svg>
+                {%- endcase -%}
+              </span>
+            </span>
+            <span class="fsb-ms__label">{{ tl | escape }}</span>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%- if fsb_style == 'milestones' and settings.fsb_reward_products.size > 0 -%}
+      {%- liquid
+        assign has_reward = false
+        for rp in settings.fsb_reward_products
+          if rp.available
+            assign has_reward = true
+            break
+          endif
+        endfor
+      -%}
+      {%- if has_reward -%}
+      <div class="fsb-rewards" data-fsb-rewards>
+        <button type="button" class="fsb-rewards__nav fsb-rewards__nav--prev" data-fsb-nav="-1" aria-label="{{ 'accessibility.ui.previous_slide' | t | escape }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div class="fsb-rewards__track" data-fsb-track tabindex="0">
+          {%- for rp in settings.fsb_reward_products -%}
+            {%- unless rp.available -%}{%- continue -%}{%- endunless -%}
+            {%- assign rv = rp.selected_or_first_available_variant -%}
+            <form class="fsb-rewards__slide" action="{{ routes.cart_add_url }}" method="post">
+              <input type="hidden" name="id" value="{{ rv.id }}">
+              <input type="hidden" name="quantity" value="1">
+              <div class="fsb-rewards__row">
+                <span class="fsb-rewards__media">
+                  {%- assign rimg = rv.featured_image | default: rp.featured_image -%}
+                  {%- if rimg -%}{%- assign ralt = rp.title | escape -%}{{ rimg | image_url: width: 120 | image_tag: loading: 'lazy', width: 56, height: 56, alt: ralt }}{%- endif -%}
+                </span>
+                <span class="fsb-rewards__info">
+                  <span class="fsb-rewards__title">{{ rp.title | escape }}</span>
+                  <span class="fsb-rewards__price">{{ rv.price | money }}{% if rv.compare_at_price > rv.price %} <s>{{ rv.compare_at_price | money }}</s>{% endif %}</span>
+                </span>
+              </div>
+              <button type="submit" class="btn btn-primary fsb-rewards__add" data-theme-button="primary"><span class="pc-atc__label">{{ settings.fsb_reward_button | default: fsb_def_add | escape }}</span></button>
+            </form>
+          {%- endfor -%}
+        </div>
+        <button type="button" class="fsb-rewards__nav fsb-rewards__nav--next" data-fsb-nav="1" aria-label="{{ 'accessibility.ui.next_slide' | t | escape }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+  {%- elsif fsb_style == 'truck' -%}
   <div class="fsb__bar">
     <div class="fsb__track" role="progressbar" aria-label="{{ 'general.cart.shipping.title' | t | escape }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ fsb_percent | round }}">
       <span class="fsb__fill progress percent_shipping_bar" style="width: {{ fsb_percent }}%; --fs-progress: {{ fsb_ratio }};"></span>
@@ -83,3 +370,4 @@
   </div>
   {%- endif -%}
 </free-ship-progress-bar>
+{%- endif -%}

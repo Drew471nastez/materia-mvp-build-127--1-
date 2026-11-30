@@ -15,7 +15,8 @@
 {%- liquid
   assign bs = block.settings
   assign uid = block.id
-  assign title = bs.title | default: 'Size guide'
+  assign _mt_t1 = 'general.product.size_guide' | t
+  assign title = bs.title | default: _mt_t1
 -%}
 {%- capture st_body -%}{%- render 'size-chart-body', block: block, product: product -%}{%- endcapture -%}
 {%- liquid

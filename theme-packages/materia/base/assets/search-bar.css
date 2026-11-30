@@ -1,0 +1,99 @@
+/* Materia Themes. Header search "Input bar" (snippets/search-bar.liquid, assets/search-bar.js).
+   The field takes the header's own text colour (header-color), so it follows the header
+   colour scheme, the transparent header and the sticky header. The results panel uses
+   Theme settings > Search > Look colour scheme. */
+search-bar.msb { position: relative; display: none; align-items: center; color: inherit; font: inherit; }
+@media (min-width: 1025px) {
+  search-bar.msb--header { display: flex; width: var(--msb-width, 320px); max-width: 34vw; margin-inline: 4px 8px; }
+  .msb-toggle-mobile { display: none !important; }
+}
+@media (max-width: 1024.98px) {
+  search-bar.msb--mobile-row { display: flex; width: 100%; }
+}
+.msb__form { position: relative; display: flex; align-items: center; width: 100%; margin: 0; }
+.msb__icon { position: absolute; inset-inline-start: 16px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: currentColor; opacity: .75; pointer-events: none; }
+/* The theme paints every field from an !important rule inside @layer materia-fields
+   (theme-button-contract.css); a layered !important outranks an unlayered one, so the
+   bar's field rules sit in the same layer with a more specific selector. */
+@layer materia-fields {
+  search-bar.msb .msb__form .msb__input {
+    -webkit-appearance: none; appearance: none; box-sizing: border-box;
+    width: 100% !important; height: 44px !important; min-height: 44px !important; margin: 0;
+    padding: 0 40px 0 44px !important;
+    font: inherit !important; font-size: 15px !important; line-height: 1 !important;
+    color: currentColor !important; -webkit-text-fill-color: currentColor; caret-color: currentColor;
+    background: transparent !important; border: 1px solid transparent !important; box-shadow: none !important;
+    border-radius: 999px !important; outline: none !important;
+    transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+  }
+  search-bar.msb.msb--filled .msb__form .msb__input { background: color-mix(in srgb, currentColor 7%, transparent) !important; }
+  search-bar.msb.msb--outlined .msb__form .msb__input { border-color: color-mix(in srgb, currentColor 22%, transparent) !important; }
+  search-bar.msb.msb--rounded .msb__form .msb__input { border-radius: var(--input-border-radius, 10px) !important; }
+  search-bar.msb.msb--square .msb__form .msb__input { border-radius: 0 !important; }
+  /* Phones and tablets: 16px so iOS Safari doesn't zoom the page when the field is tapped. */
+  @media (max-width: 1024.98px) { search-bar.msb .msb__form .msb__input { font-size: 16px !important; } }
+  search-bar.msb .msb__form .msb__input::placeholder { color: currentColor; opacity: .6; }
+  search-bar.msb .msb__form .msb__input::-webkit-search-cancel-button,
+  search-bar.msb .msb__form .msb__input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+  search-bar.msb .msb__form .msb__input:hover { border-color: color-mix(in srgb, currentColor 28%, transparent) !important; }
+  search-bar.msb .msb__form .msb__input:focus { border-color: color-mix(in srgb, currentColor 45%, transparent) !important; background: color-mix(in srgb, currentColor 4%, transparent) !important; }
+}
+/* No field-focus box inside the bar: the border darkens on focus instead. */
+search-bar.msb .msb__form .msb__input:focus,
+search-bar.msb .msb__form .msb__input:focus-visible { outline: none !important; box-shadow: none !important; }
+
+.msb__clear {
+  position: absolute; inset-inline-end: 8px; top: 50%; translate: 0 -50%;
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: currentColor; opacity: .7; cursor: pointer;
+}
+.msb__clear[hidden] { display: none; }
+.msb__clear:hover { opacity: 1; background: color-mix(in srgb, currentColor 8%, transparent); }
+.msb__spinner {
+  position: absolute; inset-inline-end: 42px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: 50%;
+  opacity: 0; transition: opacity .15s ease; pointer-events: none;
+}
+search-bar.is-loading .msb__spinner { opacity: .8; animation: msbSpin .7s linear infinite; }
+@keyframes msbSpin { to { transform: rotate(360deg); } }
+
+/* Results panel */
+.msb__panel {
+  position: absolute; z-index: 60; top: calc(100% + 10px); inset-inline-end: 0;
+  width: min(600px, 92vw); max-height: min(70vh, 640px); overflow: auto; overscroll-behavior: contain;
+  background: var(--color-background, #fff); color: var(--color-text, #111);
+  border: 1px solid var(--color-border, rgb(0 0 0 / .08)); border-radius: max(var(--rounded-radius, 12px), 12px);
+  box-shadow: 0 24px 48px -20px rgb(0 0 0 / .25), 0 8px 20px -12px rgb(0 0 0 / .12);
+  text-align: start; animation: msbIn .18s ease-out;
+}
+.msb__panel[hidden] { display: none; }
+@keyframes msbIn { from { opacity: 0; transform: translateY(-4px); } }
+.msb__results.search-centered {
+  --sc-gutter: 20px;
+  --sc-radius: var(--rounded-radius, 12px);
+  --sc-soft: color-mix(in srgb, var(--color-text, currentColor) 5%, var(--color-background, transparent));
+  --sc-line: var(--color-border, color-mix(in srgb, var(--color-text, currentColor) 12%, transparent));
+  --sc-muted: color-mix(in srgb, var(--color-text, currentColor) 62%, transparent);
+  padding: 20px;
+}
+.msb__results.search-centered .sc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.msb__results.search-centered .sc-links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-bottom: 18px; }
+
+/* Phones and tablets: the panel fills the screen under the field */
+@media (max-width: 1024.98px) {
+  .msb__panel {
+    position: fixed; top: var(--msb-sheet-top, 120px); bottom: 0; inset-inline: 0; width: auto; max-height: none;
+    border-radius: 16px 16px 0 0; border-bottom: 0; animation: msbUp .22s ease-out;
+  }
+  .msb__results.search-centered .sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @keyframes msbUp { from { opacity: 0; transform: translateY(12px); } }
+}
+
+/* The full-width bar under the header (phones and tablets, "On phones and tablets: Full-width bar") */
+.msb-mobile-row { padding: 0 0 12px; background: var(--gradient-background, var(--color-background)); color: var(--color-heading, var(--color-text)); }
+@media (min-width: 1025px) { .msb-mobile-row { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .msb__panel { animation: none; }
+  search-bar.is-loading .msb__spinner { animation: none; }
+}

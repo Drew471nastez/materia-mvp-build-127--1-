@@ -68,11 +68,28 @@
 </style>
 
 <div id="{{ block_id }}" class="benefits-stack-block" {{ block.shopify_attributes }}>
+  {%- liquid
+    comment
+      Theme editor only: with every text cleared, four sample benefits stand in.
+    endcomment
+    assign bst_sample = false
+    if request.design_mode
+      assign bst_sample = true
+      for n in (1..6)
+        assign t_key = 'text_' | append: n
+        if s[t_key] != blank
+          assign bst_sample = false
+        endif
+      endfor
+    endif
+    assign bst_samples = 'Premium quality|Fast results|Gentle formula|Made to last' | split: '|'
+  -%}
   <div class="benefits-stack">
     {%- for n in (1..6) -%}
       {%- assign t_key = 'text_' | append: n -%}
       {%- assign i_key = 'icon_' | append: n -%}
       {%- assign t_val = s[t_key] -%}
+      {%- if bst_sample and n <= 4 -%}{%- assign t_val = bst_samples[forloop.index0] -%}{%- endif -%}
       {%- assign i_val = s[i_key] -%}
       {%- if t_val != blank -%}
         <div class="benefits-stack__item">

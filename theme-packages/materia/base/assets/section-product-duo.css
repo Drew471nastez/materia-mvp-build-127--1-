@@ -1,0 +1,6 @@
+/* product-duo: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-product-duo (the section wrapper class) inside :is(..., #sx-product-duo) to keep id-level specificity. */
+:is(.sx-product-duo, #sx-product-duo) { isolation: isolate; position: relative; }
+:is(.sx-product-duo, #sx-product-duo):has(> .r7duo[hidden]) { display: none !important; }
+:is(.sx-product-duo, #sx-product-duo) .r7duo[data-btn-width='fit'] .r7duo__btn { display: inline-flex; width: auto; max-width: 100%; }
+:is(.sx-product-duo, #sx-product-duo) .r7duo[data-btn-width='fit'] .r7duo__form { display: block; }

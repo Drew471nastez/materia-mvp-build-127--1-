@@ -1,0 +1,27 @@
+/* Materia Themes — Review card block. */
+.mt-rcard{--rc-star-off:color-mix(in srgb,var(--color-text,#111) 18%,transparent);display:block;position:relative;margin-top:var(--rc-pt,8px);margin-bottom:var(--rc-pb,8px)}
+.mt-rcard__track{display:grid}
+.mt-rcard__slide{grid-area:1/1;margin:0;display:flex;align-items:flex-start;gap:14px;padding:14px 44px 14px 14px;border-radius:14px;opacity:0;visibility:hidden;transform:translateX(8px);transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
+.mt-rcard__slide.is-active{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s}
+.mt-rcard--soft .mt-rcard__slide{background:var(--rc-bg,color-mix(in srgb,var(--color-text,#111) 5%,transparent))}
+.mt-rcard--bordered .mt-rcard__slide{background:var(--rc-bg,transparent);border:1px solid color-mix(in srgb,var(--color-text,#111) 14%,transparent)}
+.mt-rcard--shadow .mt-rcard__slide{background:var(--rc-bg,var(--color-background,#fff));box-shadow:0 6px 22px rgba(0,0,0,.08)}
+.mt-rcard--minimal .mt-rcard__slide{background:var(--rc-bg,transparent);padding-left:0}
+.mt-rcard__avatar{flex:0 0 auto;width:58px;height:58px;overflow:hidden;border-radius:10px;background:color-mix(in srgb,var(--color-text,#111) 9%,transparent);display:flex;align-items:center;justify-content:center}
+.mt-rcard--avatar-circle .mt-rcard__avatar{border-radius:50%}
+.mt-rcard--avatar-square .mt-rcard__avatar{border-radius:4px}
+.mt-rcard__avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.mt-rcard__initial{font-weight:600;font-size:20px;color:var(--color-heading,#111)}
+.mt-rcard__body{min-width:0;flex:1}
+.mt-rcard__head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-bottom:4px}
+.mt-rcard__name{font-weight:600;font-size:15px;color:var(--color-heading,var(--color-text,#111))}
+.mt-rcard__stars{display:inline-flex;gap:1px}
+.mt-rcard__star{width:15px;height:15px;display:block}
+.mt-rcard .mt-rcard__text{margin:0;padding:0;border:0;background:none;box-shadow:none;quotes:none;font-size:14px;line-height:1.5;color:color-mix(in srgb,var(--color-text,#111) 85%,transparent);font-style:normal;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.mt-rcard .mt-rcard__text::before,.mt-rcard .mt-rcard__text::after{content:none;display:none}
+.mt-rcard .mt-rcard__text p{margin:0}
+.mt-rcard__next{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--color-background,#fff);color:var(--color-heading,#111);box-shadow:0 2px 8px rgba(0,0,0,.1);transition:transform .2s ease,box-shadow .2s ease}
+.mt-rcard__next:hover{transform:translateY(-50%) translateX(2px);box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.mt-rcard__next:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.mt-rcard__next svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){.mt-rcard__slide,.mt-rcard__slide.is-active{transition:none;transform:none}}

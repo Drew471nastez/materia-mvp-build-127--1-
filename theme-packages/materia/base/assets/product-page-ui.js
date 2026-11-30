@@ -21,7 +21,7 @@
   // Browsers that animate <details> in CSS (::details-content + interpolate-size).
   var cssAccordion = supports("interpolate-size: allow-keywords") && supports("selector(::details-content)");
 
-  // The builder canvas (an iframe, or standard design mode).
+  // The builder canvas (an iframe, or Shopify-style design mode).
   var editor = (function () {
     try {
       return !!(window.Shopify && window.Shopify.designMode) ||
@@ -429,17 +429,19 @@
   function icon(path) {
     return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
   }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function buildLightbox() {
     var d = document.createElement("dialog");
     d.className = "mt-lb";
-    d.setAttribute("aria-label", "Media viewer");
+    var S = window.mtUiStrings || {};
+    d.setAttribute("aria-label", S.media_viewer || "Media viewer");
     d.setAttribute("data-no-image-carry", "");
     d.innerHTML =
       '<div class="mt-lb__track" tabindex="-1"></div>' +
       '<p class="mt-lb__count" aria-live="polite"></p>' +
-      '<button type="button" class="mt-lb__btn mt-lb__close" aria-label="Close">' + icon('<path d="M6 6l12 12M18 6 6 18"/>') + "</button>" +
-      '<button type="button" class="mt-lb__btn mt-lb__prev" aria-label="Previous media">' + icon('<path d="m15 18-6-6 6-6"/>') + "</button>" +
-      '<button type="button" class="mt-lb__btn mt-lb__next" aria-label="Next media">' + icon('<path d="m9 18 6-6-6-6"/>') + "</button>";
+      '<button type="button" class="mt-lb__btn mt-lb__close" aria-label="' + esc(S.close || (window.mtUiStrings||{}).close || "Close") + '">' + icon('<path d="M6 6l12 12M18 6 6 18"/>') + "</button>" +
+      '<button type="button" class="mt-lb__btn mt-lb__prev" aria-label="' + esc(S.previous_media || "Previous media") + '">' + icon('<path d="m15 18-6-6 6-6"/>') + "</button>" +
+      '<button type="button" class="mt-lb__btn mt-lb__next" aria-label="' + esc(S.next_media || "Next media") + '">' + icon('<path d="m9 18 6-6-6-6"/>') + "</button>";
     document.body.appendChild(d);
     var track = d.querySelector(".mt-lb__track");
     var count = d.querySelector(".mt-lb__count");
@@ -888,7 +890,7 @@
       if (media.closest('.media-thumb-swiper, .thumbnail-slide, .swiper-slide-duplicate') || !media.querySelector('video,iframe') || media.querySelector('[data-mt-expand-video]')) return;
       var button = document.createElement('button');
       button.type = 'button'; button.className = 'mt-media-expand'; button.dataset.mtExpandVideo = '';
-      button.setAttribute('aria-label','Open video in media viewer');
+      button.setAttribute('aria-label',(window.mtUiStrings && window.mtUiStrings.open_video_viewer) || 'Open video in media viewer');
       button.innerHTML = icon('<path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>');
       media.appendChild(button);
     });

@@ -60,7 +60,7 @@
     const name=chart.name || chart.title || '';
     if(name){const title=document.createElement('p');title.className='mt-size-chart__name';const strong=document.createElement('strong');strong.textContent=name;title.append(strong);box.append(title);}
     if(both){
-      const controls=document.createElement('div');controls.className='mt-size-chart__units';controls.setAttribute('role','radiogroup');controls.setAttribute('aria-label','Units');
+      const controls=document.createElement('div');controls.className='mt-size-chart__units';controls.setAttribute('role','radiogroup');controls.setAttribute('aria-label',(window.mtUiStrings&&window.mtUiStrings.units)|| (window.mtUiStrings||{}).units || 'Units');
       const group='mt-size-unit-live-'+(++sequence);
       ['cm','in'].forEach(unit=>{const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name=group;input.value=unit;input.checked=unit===baseUnit;label.append(input,document.createTextNode(' '+unit));controls.append(label);});
       box.append(controls);
@@ -68,9 +68,9 @@
     (both?['cm','in']:['one']).forEach(unit=>{
       const data=unit==='cm'?(cm.length?cm:converted('cm')):unit==='in'?(inch.length?inch:converted('in')):rows.length?rows:cm.length?cm:inch;
       const shownUnit=unit==='one'?(chart.unit||''):unit;
-      const scroll=document.createElement('div');scroll.className='mt-size-chart__scroll';scroll.dataset.unit=unit;scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',(name||'Size chart')+(unit==='one'?'':' ('+unit+')'));
+      const scroll=document.createElement('div');scroll.className='mt-size-chart__scroll';scroll.dataset.unit=unit;scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',(name|| (window.mtUiStrings||{}).size_chart || 'Size chart')+(unit==='one'?'':' ('+unit+')'));
       const table=document.createElement('table');table.className='mt-size-chart__table';table.dataset.unit=unit;
-      const head=table.createTHead().insertRow();columns.forEach((col,i)=>{const th=document.createElement('th');th.scope='col';th.textContent=columnName(col)+(shownUnit && isMeasure(col,i)?' ('+shownUnit+')':'');head.append(th);});
+      const head=table.createTHead().insertRow();columns.forEach((col,i)=>{const th=document.createElement('th');th.scope='col';const measured=shownUnit && isMeasure(col,i);th.textContent=(measured?columnName(col).replace(/\s*\((?:cm|in|inches)\)\s*$/i,''):columnName(col))+(measured?' ('+shownUnit+')':'');head.append(th);});
       const body=table.createTBody();data.forEach(row=>{const tr=body.insertRow();row.forEach((value,i)=>{const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=String(value??'');tr.append(cell);});});
       scroll.append(table);box.append(scroll);
     });
@@ -82,7 +82,7 @@
     try {
       const imageUrl=new URL(imageAddress,location.href);
       if(imageAddress && ['http:','https:'].includes(imageUrl.protocol)) {
-        chartImage=document.createElement('img');chartImage.className='mt-size-chart__image';chartImage.src=imageUrl.href;chartImage.alt=name || 'Size chart';chartImage.loading='lazy';chartImage.decoding='async';
+        chartImage=document.createElement('img');chartImage.className='mt-size-chart__image';chartImage.src=imageUrl.href;chartImage.alt=name || (window.mtUiStrings||{}).size_chart || 'Size chart';chartImage.loading='lazy';chartImage.decoding='async';
         if(chart.image?.width && chart.image?.height){chartImage.width=chart.image.width;chartImage.height=chart.image.height;}
       }
     } catch (_) {}

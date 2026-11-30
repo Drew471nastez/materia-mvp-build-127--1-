@@ -1,0 +1,913 @@
+{%- comment -%}
+  Materia Themes. Products with feature tile: a picture tile with its own
+  eyebrow, heading, text and button (the "Tile: …" blocks) beside a grid or
+  carousel of the theme's product cards. The tile stacks above the products
+  on mobile. Shared styles and script: assets/materia-blocks.*
+{%- endcomment -%}
+{{ 'materia-blocks.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-blocks.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign list = s.collection.products
+  assign fallback_href = s.collection.url | default: routes.all_products_collection_url | default: '/collections/all'
+  if s.source == 'manual'
+    assign list = s.product_list
+  endif
+-%}
+{%- liquid
+  assign fb_load_more = 'general.pagination.load_more' | t
+  assign fb_view_all = 'accessibility.view_all' | t
+  assign tile_href = s.tile_link
+  assign tile_has_content = false
+  for block in section.blocks
+    case block.type
+      when 'tile_eyebrow', 'tile_heading', 'tile_text'
+        if block.settings.text != blank
+          assign tile_has_content = true
+        endif
+      when 'tile_button'
+        if block.settings.label != blank
+          assign tile_has_content = true
+        endif
+    endcase
+  endfor
+-%}
+{%- liquid
+  # More products (Products > More products): on desktop with the grid layout, only the first rows show;
+  # Load more reveals the next rows, View all links to the collection.
+  assign more_mode = s.more_products | default: 'all'
+  assign rows_d = s.rows_desktop | default: 2
+  assign more_limit = rows_d | times: s.columns_desktop
+  assign more_on = false
+  if more_mode != 'all' and s.layout_desktop == 'grid' and s.products_to_show > more_limit
+    assign more_on = true
+  endif
+  assign more_label = s.load_more_label | default: fb_load_more
+-%}
+{{ 'section-products-feature-tile.css' | asset_url | stylesheet_tag }}
+<style>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  #shopify-section-{{ sid }} .mtp-tile { position: relative; display: flex; overflow: hidden; min-height: {{ s.tile_height_mobile }}px; border-radius: var(--card-radius, var(--rounded-radius, 0px)); background: color-mix(in srgb, var(--color-text) 6%, transparent); color: var(--tile-c, var(--color-text)); isolation: isolate; }
+  
+  
+  #shopify-section-{{ sid }} .mtp-tile__media { position: absolute; inset: 0; z-index: -2; }
+  #shopify-section-{{ sid }} .mtp-tile__media > :is(img, svg) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.22, 1, .36, 1); }
+  
+  #shopify-section-{{ sid }} .mtp-tile::after { content: ''; position: absolute; inset: 0; z-index: -1; background: #000; opacity: {{ s.tile_overlay | divided_by: 100.0 }}; pointer-events: none; }
+  #shopify-section-{{ sid }} .mtp-tile__body { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 24px; align-items: flex-start; justify-content: flex-end; }
+  #shopify-section-{{ sid }} .mtp-tile[data-pos='top'] .mtp-tile__body { justify-content: flex-start; }
+  #shopify-section-{{ sid }} .mtp-tile[data-pos='center'] .mtp-tile__body { justify-content: center; }
+  #shopify-section-{{ sid }} .mtp-tile[data-align='center'] .mtp-tile__body { align-items: center; text-align: center; }
+  #shopify-section-{{ sid }} .mtp-tile__eyebrow { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  #shopify-section-{{ sid }} .mtp-tile__heading { margin: 0; font-size: var(--fs-m, 24px); line-height: 1.15; color: var(--tile-h, var(--color-heading)); }
+  #shopify-section-{{ sid }} .mtp-tile__text { font-size: 15px; max-width: 34ch; }
+  #shopify-section-{{ sid }} .mtp-tile__text p { margin: 0 0 .5em; }
+  #shopify-section-{{ sid }} .mtp-tile__text p:last-child { margin: 0; }
+  #shopify-section-{{ sid }} .mtp-tile__btn { margin-top: 6px; position: relative; z-index: 2; }
+  #shopify-section-{{ sid }} .mtp-tile__cover { position: absolute; inset: 0; z-index: 1; }
+  #shopify-section-{{ sid }} .mtp-tile__media > .mtp-tile__img-m + .mtp-tile__img { display: none; }
+  @media (min-width: 768px) {
+    #shopify-section-{{ sid }} .mtp-tile__media > .mtp-tile__img-m { display: none; }
+    #shopify-section-{{ sid }} .mtp-tile__media > .mtp-tile__img-m + .mtp-tile__img { display: block; }
+    #shopify-section-{{ sid }} .mtp-split { grid-template-columns: minmax(0, {{ s.tile_width }}fr) minmax(0, {{ 100 | minus: s.tile_width }}fr); gap: {{ s.gap_desktop }}px; align-items: stretch; }
+    #shopify-section-{{ sid }} .mtp-split[data-tile='right'] { grid-template-columns: minmax(0, {{ 100 | minus: s.tile_width }}fr) minmax(0, {{ s.tile_width }}fr); }
+    #shopify-section-{{ sid }} .mtp-split[data-tile='right'] .mtp-tile { order: 2; }
+    #shopify-section-{{ sid }} .mtp-tile { min-height: 420px; height: 100%; }
+    #shopify-section-{{ sid }} .mtp-tile__body { padding: 36px; }
+    #shopify-section-{{ sid }} .mtp-tile__heading { font-size: var(--fs-d, 30px); }
+    #shopify-section-{{ sid }} .mt-rail { --rail-nav-top: 36%; }
+  }
+  @media (prefers-reduced-motion: reduce) { #shopify-section-{{ sid }} .mtp-tile__media > :is(img, svg) { transition: none; } }
+  #shopify-section-{{ sid }} .mtp-tile__media > video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #shopify-section-{{ sid }} .mtp-more { display: none; justify-content: center; margin-top: 28px; }
+  @media (min-width: 768px) {
+    {%- if s.tile_sticky %}
+    #shopify-section-{{ sid }} .mtp-split[data-sticky] { align-items: start; }
+    #shopify-section-{{ sid }} .mtp-split[data-sticky] .mtp-tile { position: sticky; top: calc(var(--header-sticky-height, var(--header-height, 0px)) + 20px); height: min(680px, calc(100vh - var(--header-height, 0px) - 40px)); }
+    {%- endif %}
+    {%- if more_on %}
+    #shopify-section-{{ sid }} .mtp-split__products:not([data-mtp-js]) .mt-rail__track > :nth-child(n+{{ more_limit | plus: 1 }}),
+    #shopify-section-{{ sid }} .mtp-split__products .mt-rail__track > [data-mtp-hide] { display: none; }
+    #shopify-section-{{ sid }} .mtp-more { display: flex; }
+    #shopify-section-{{ sid }} .mtp-more[hidden] { display: none; }
+    {%- endif %}
+  }
+</style>
+<div class="section mtp{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" data-align="{{ s.header_alignment }}" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};">
+  <div class="{{ s.section_width }}">
+    {%- render 'mt-products-head', blocks: section.blocks, fallback_href: fallback_href, slot: 'header' -%}
+    <div class="mtp-split" data-tile="{{ s.tile_position }}"{% if s.tile_sticky %} data-sticky{% endif %}>
+      <div class="mtp-tile" data-text="{{ s.tile_text_color }}" data-pos="{{ s.tile_content_position }}" data-align="{{ s.tile_text_alignment }}">
+        <div class="mtp-tile__media">
+          {%- if s.tile_video != blank -%}
+            {{ s.tile_video | video_tag: autoplay: true, muted: true, loop: true, playsinline: true, controls: false, preload: 'metadata', image_size: '1400x', class: 'mtp-tile__video' }}
+          {%- elsif s.tile_image != blank -%}
+            {%- if s.tile_image_mobile != blank -%}
+              {{ s.tile_image_mobile | image_url: width: 900 | image_tag: loading: 'lazy', widths: '450, 750, 900', sizes: '100vw', class: 'mtp-tile__img-m' }}
+            {%- endif -%}
+            {{ s.tile_image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '480, 720, 960, 1400', sizes: '(min-width: 768px) 40vw, 100vw', class: 'mtp-tile__img' }}
+          {%- else -%}
+            {%- render 'placeholder-image', type: 'lifestyle', index: 1 -%}
+          {%- endif -%}
+        </div>
+        {%- if tile_href != blank -%}<a class="mtp-tile__cover" href="{{ tile_href }}" aria-label="{{ 'accessibility.shop_now' | t | escape }}" tabindex="-1"></a>{%- endif -%}
+        {%- if tile_has_content -%}
+          <div class="mtp-tile__body">
+            {%- for block in section.blocks -%}
+              {%- case block.type -%}
+                {%- when 'tile_eyebrow' -%}
+                  {%- if block.settings.text != blank -%}<p class="mtp-tile__eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>{%- endif -%}
+                {%- when 'tile_heading' -%}
+                  {%- if block.settings.text != blank -%}<h3 class="mtp-tile__heading heading-letter-spacing" style="--fs-d: {{ block.settings.size }}px; --fs-m: {{ block.settings.size_mobile }}px;" {{ block.shopify_attributes }}>{{ block.settings.text }}</h3>{%- endif -%}
+                {%- when 'tile_text' -%}
+                  {%- if block.settings.text != blank -%}<div class="mtp-tile__text" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>{%- endif -%}
+                {%- when 'tile_button' -%}
+                  {%- if block.settings.label != blank -%}<a class="mtp-tile__btn" data-theme-button="{{ block.settings.style }}" data-sl-button href="{{ block.settings.link | default: fallback_href }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>{%- endif -%}
+              {%- endcase -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+      <div class="mtp-split__products"{% if more_on %} data-mtp-more="{{ more_mode }}" data-mtp-step="{{ more_limit }}"{% endif %}>
+        {%- render 'mt-product-rail', dots_style: s.dots_style, products: list, limit: s.products_to_show, section_id: sid, container: s.section_width, cols_d: s.columns_desktop, cols_m: s.columns_mobile, layout_d: s.layout_desktop, layout_m: s.layout_mobile, gap_d: s.gap_desktop, gap_m: s.gap_mobile, arrows: s.show_arrows, dots: s.show_dots, show_vendor: s.show_vendor, show_rating: s.show_rating, show_swatches: s.show_swatches, show_badges: s.show_badges, show_add_to_cart: s.show_add_to_cart, show_action: s.show_action, show_price: s.show_price -%}
+        {%- if more_on -%}
+          <div class="mtp-more" data-mtp-more-wrap>
+            {%- if more_mode == 'load_more' -%}
+              <button type="button" class="mtp-more__btn" data-theme-button="secondary" data-sl-button data-mtp-load>{{ more_label | escape }}</button>
+            {%- else -%}
+              <a class="mtp-more__btn" data-theme-button="secondary" data-sl-button href="{{ fallback_href }}">{{ s.load_more_label | default: fb_view_all | escape }}</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+    {%- render 'mt-products-head', blocks: section.blocks, fallback_href: fallback_href, slot: 'bottom' -%}
+  </div>
+</div>
+
+{%- if more_on -%}
+<script src="{{ 'products-more.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.products-feature-tile.name",
+  "tag": "section",
+  "class": "s-tt sx-products-feature-tile",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Show",
+      "default": "collection",
+      "options": [
+        {
+          "value": "collection",
+          "label": "A collection"
+        },
+        {
+          "value": "manual",
+          "label": "Hand-picked products"
+        }
+      ]
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "product_list",
+      "id": "product_list",
+      "label": "Products",
+      "limit": 24
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 24,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "select",
+      "id": "more_products",
+      "label": "More products",
+      "options": [
+        {
+          "value": "all",
+          "label": "Show them all"
+        },
+        {
+          "value": "load_more",
+          "label": "Load more button"
+        },
+        {
+          "value": "view_all",
+          "label": "View all link"
+        }
+      ],
+      "default": "all"
+    },
+    {
+      "type": "range",
+      "id": "rows_desktop",
+      "label": "Rows shown first (desktop)",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2,
+      "visible_if": "{{ section.settings.more_products != 'all' }}"
+    },
+    {
+      "type": "text",
+      "id": "load_more_label",
+      "label": "Button text",
+      "placeholder": "Load more",
+      "visible_if": "{{ section.settings.more_products != 'all' }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout on desktop"
+    },
+    {
+      "type": "select",
+      "id": "layout_desktop",
+      "label": "Layout",
+      "default": "grid",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Products per row",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "label": "Gap",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "dots_style",
+      "label": "Dots style",
+      "default": "dots",
+      "options": [
+        {
+          "value": "dots",
+          "label": "Dots"
+        },
+        {
+          "value": "bars",
+          "label": "Bars"
+        },
+        {
+          "value": "line",
+          "label": "Line"
+        },
+        {
+          "value": "numbers",
+          "label": "Numbers"
+        }
+      ],
+      "visible_if": "{{ section.settings.show_dots }}"
+    },
+    {
+      "type": "header",
+      "content": "Product card",
+      "info": "From Theme settings > Product cards."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show rating",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_swatches",
+      "label": "Show colour swatches",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "Show badges",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_action",
+      "label": "Show quick view and wishlist",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show add to cart",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Feature tile",
+      "info": "Its texts and button are blocks (Tile: …)."
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_image",
+      "label": "Picture"
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_image_mobile",
+      "label": "Picture on mobile (optional)"
+    },
+    {
+      "type": "video",
+      "id": "tile_video",
+      "label": "Video (instead of the picture)",
+      "info": "Plays silently on a loop."
+    },
+    {
+      "type": "url",
+      "id": "tile_link",
+      "label": "Link for the whole tile (optional)"
+    },
+    {
+      "type": "select",
+      "id": "tile_position",
+      "label": "Position on desktop",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "tile_width",
+      "label": "Width on desktop",
+      "default": "33",
+      "options": [
+        {
+          "value": "25",
+          "label": "A quarter"
+        },
+        {
+          "value": "33",
+          "label": "A third"
+        },
+        {
+          "value": "40",
+          "label": "Two fifths"
+        },
+        {
+          "value": "50",
+          "label": "Half"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "tile_sticky",
+      "label": "Tile stays in view while scrolling (desktop)",
+      "default": false,
+      "info": "Best with the grid layout and several rows of products."
+    },
+    {
+      "type": "select",
+      "id": "tile_content_position",
+      "label": "Content position",
+      "default": "bottom",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "tile_text_alignment",
+      "label": "Content alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "tile_overlay",
+      "label": "Picture overlay",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "tile_text_color",
+      "label": "Text colour",
+      "default": "light",
+      "options": [
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "scheme",
+          "label": "From the colour scheme"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "tile_height_mobile",
+      "label": "Height on mobile",
+      "min": 200,
+      "max": 560,
+      "step": 20,
+      "unit": "px",
+      "default": 360
+    },
+    {
+      "type": "header",
+      "content": "Colours and width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Layout on mobile"
+    },
+    {
+      "type": "select",
+      "id": "layout_mobile",
+      "label": "Layout",
+      "default": "grid",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Products per row",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Gap",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "name": "Eyebrow",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "New in"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Heading",
+          "default": "Picked for you"
+        },
+        {
+          "type": "range",
+          "id": "size",
+          "label": "Size on desktop",
+          "min": 20,
+          "max": 64,
+          "step": 1,
+          "unit": "px",
+          "default": 32
+        },
+        {
+          "type": "range",
+          "id": "size_mobile",
+          "label": "Size on mobile",
+          "min": 18,
+          "max": 48,
+          "step": 1,
+          "unit": "px",
+          "default": 26
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>A short line about this selection.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "View all"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Empty: the selected collection."
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "default": "secondary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "position",
+          "label": "Position",
+          "default": "bottom",
+          "options": [
+            {
+              "value": "header",
+              "label": "Beside the heading"
+            },
+            {
+              "value": "bottom",
+              "label": "Below the products"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tile_eyebrow",
+      "name": "Tile: eyebrow",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "The edit"
+        }
+      ]
+    },
+    {
+      "type": "tile_heading",
+      "name": "Tile: heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Heading",
+          "default": "Everyday pieces, made well"
+        },
+        {
+          "type": "range",
+          "id": "size",
+          "label": "Size on desktop",
+          "min": 18,
+          "max": 56,
+          "step": 1,
+          "unit": "px",
+          "default": 30
+        },
+        {
+          "type": "range",
+          "id": "size_mobile",
+          "label": "Size on mobile",
+          "min": 16,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "default": 24
+        }
+      ]
+    },
+    {
+      "type": "tile_text",
+      "name": "Tile: text",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Tell shoppers what ties these products together.</p>"
+        }
+      ]
+    },
+    {
+      "type": "tile_button",
+      "name": "Tile: button",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Shop the edit"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Empty: the selected collection."
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "default": "primary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.products-feature-tile.presets.p1",
+      "category": "04 · Products",
+      "blocks": [
+        {
+          "type": "tile_eyebrow"
+        },
+        {
+          "type": "tile_heading"
+        },
+        {
+          "type": "tile_text"
+        },
+        {
+          "type": "tile_button"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

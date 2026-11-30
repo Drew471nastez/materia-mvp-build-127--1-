@@ -1,0 +1,357 @@
+{%- comment -%}
+  Materia Themes. GENERATED theme block for Product information
+  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
+  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+{%- endcomment -%}
+{%- liquid
+  assign pib_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign pib_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign pib_vig = false
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign pib_vig = true
+  endif
+  assign pib_form = 'product-form-' | append: section.id
+  assign pib_fb_default = 'accessibility.default' | t
+  assign pib_fb_label = 'accessibility.product_label' | t
+  assign pib_fb_code = 'accessibility.use_code' | t
+  assign pib_fb_pay = 'accessibility.payment_badges' | t
+-%}
+{%- render 'pib-one', block: block, pib_type: 'gift_callout', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+
+{% schema %}
+{
+  "name": "Gift callout",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Title",
+      "default": "Free gift with $150+ orders"
+    },
+    {
+      "type": "text",
+      "id": "badge",
+      "label": "Badge",
+      "default": "Worth $25"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "A travel tumbler comes free with every order over $150. While supplies last."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Gift image"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "drop",
+          "label": "Drop"
+        },
+        {
+          "value": "flask",
+          "label": "Flask"
+        },
+        {
+          "value": "sun",
+          "label": "Sun"
+        },
+        {
+          "value": "bolt",
+          "label": "Bolt"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "shield",
+          "label": "Shield"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "bee",
+          "label": "Bee"
+        },
+        {
+          "value": "citrus",
+          "label": "Citrus"
+        },
+        {
+          "value": "gem",
+          "label": "Mineral"
+        },
+        {
+          "value": "seed",
+          "label": "Seed"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "flame",
+          "label": "Flame"
+        },
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "truck",
+          "label": "Truck"
+        },
+        {
+          "value": "gift",
+          "label": "Gift"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "refresh",
+          "label": "Returns"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        },
+        {
+          "value": "award",
+          "label": "Award"
+        }
+      ],
+      "default": "gift"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "card",
+          "label": "Card"
+        },
+        {
+          "value": "ticket",
+          "label": "Coupon ticket"
+        },
+        {
+          "value": "banner",
+          "label": "Image banner"
+        },
+        {
+          "value": "ribbon",
+          "label": "Ribbon"
+        },
+        {
+          "value": "sticker",
+          "label": "Sticker badge"
+        },
+        {
+          "value": "split",
+          "label": "Split"
+        },
+        {
+          "value": "progress",
+          "label": "Progress first"
+        },
+        {
+          "value": "inline",
+          "label": "Inline line"
+        },
+        {
+          "value": "luxe",
+          "label": "Luxe dark"
+        }
+      ],
+      "default": "card"
+    },
+    {
+      "type": "select",
+      "id": "border",
+      "label": "Border",
+      "options": [
+        {
+          "value": "dashed",
+          "label": "Dashed"
+        },
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "double",
+          "label": "Double"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "default": "dashed"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress",
+      "label": "Show cart progress",
+      "default": true
+    },
+    {
+      "type": "number",
+      "id": "threshold",
+      "label": "Spend amount",
+      "default": 150
+    },
+    {
+      "type": "text",
+      "id": "progress_text",
+      "label": "Progress text",
+      "info": "[amount] shows what is left",
+      "default": "Add [amount] more to claim it"
+    },
+    {
+      "type": "text",
+      "id": "done_text",
+      "label": "Unlocked text",
+      "default": "Unlocked! Your gift ships with this order."
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        {
+          "value": "lime",
+          "label": "Lime"
+        },
+        {
+          "value": "blue",
+          "label": "Soft blue"
+        },
+        {
+          "value": "rose",
+          "label": "Rose"
+        },
+        {
+          "value": "mint",
+          "label": "Mint"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "kraft",
+          "label": "Kraft"
+        },
+        {
+          "value": "neon",
+          "label": "Dark neon"
+        },
+        {
+          "value": "minimal",
+          "label": "Minimal"
+        }
+      ],
+      "default": "lime"
+    },
+    {
+      "type": "select",
+      "id": "color_source",
+      "label": "Colors",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme settings"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "theme"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "visible_if": "{{ block.settings.color_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "visible_if": "{{ block.settings.color_source == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "visible_if": "{{ block.settings.color_source == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Space above",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Space below",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    }
+  ],
+  "presets": [
+    {
+      "name": "Gift callout"
+    }
+  ]
+}
+{% endschema %}

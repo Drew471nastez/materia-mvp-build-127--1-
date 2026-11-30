@@ -1,0 +1,23 @@
+/* promotion-banner: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-promotion-banner (the section wrapper class) inside :is(..., #sx-promotion-banner) to keep id-level specificity. */
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__box {
+    position: relative; display: flex; min-height: var(--pmb-min); overflow: hidden; border-radius: var(--pmb-radius); isolation: isolate;
+    background: color-mix(in srgb, var(--color-text) 7%, var(--color-background)); color: var(--color-text); text-decoration: none;
+  }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb[data-text='light'] .pmb__box { color: #fff; --color-heading: #fff; --color-text: #fff; }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb[data-text='dark'] .pmb__box { color: #111; --color-heading: #111; --color-text: #111; }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__media { position: absolute; inset: 0; z-index: -2; }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__media > img, :is(.sx-promotion-banner, #sx-promotion-banner) .pmb__media > video, :is(.sx-promotion-banner, #sx-promotion-banner) .pmb__media > svg, :is(.sx-promotion-banner, #sx-promotion-banner) .pmb__media > .placeholder-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__inner { display: flex; width: 100%; padding: clamp(24px, 6vw, 40px) clamp(20px, 5vw, 32px); justify-content: var(--pmb-jc-m); align-items: var(--pmb-ai-m); text-align: var(--pmb-ta-m); }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__eyebrow { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__heading { margin: 0; color: var(--color-heading); }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__text { font-size: 16px; line-height: 1.55; }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__text p { margin: 0 0 .5em; }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__text p:last-child { margin: 0; }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__timer-label { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+:is(.sx-promotion-banner, #sx-promotion-banner) .pmb__num { font-size: 22px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--color-heading); }
+:is(.sx-promotion-banner, #sx-promotion-banner) a.pmb__box:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(.sx-promotion-banner, #sx-promotion-banner) .pmb__media > img { transition: transform 1.2s cubic-bezier(.22, 1, .36, 1); }
+    :is(.sx-promotion-banner, #sx-promotion-banner) a.pmb__box:hover .pmb__media > img { transform: scale(1.03); }
+  }

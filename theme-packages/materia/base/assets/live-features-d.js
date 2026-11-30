@@ -7,8 +7,9 @@
 
    Rings and counters: on the storefront a root drawn with data-fd-reveal="pending" fills
    its rings and counts its numbers up once, the first time it comes into view; the numbers
-   count only while the section is on screen. In the builder (no data-fd-reveal) and under
-   reduced motion the final values show at once, and a live edit never replays them. */
+   count only while the section is on screen. The theme editor does the same; a section it
+   redraws while on screen, and reduced motion, show the final values at once, and a live
+   edit never replays them. */
 (() => {
   if (window.MateriaFeaturesD) return;
   const roots = new Map();
@@ -80,11 +81,13 @@
     const done = () => {
       if (root.dataset.fdReveal !== 'pending') return;
       io.disconnect(); root.dataset.fdReveal = 'done';
-      const ms = reduce.matches ? 0 : duration();
+      const ms = reduce.matches || redrawn ? 0 : duration();
       for (const el of root.querySelectorAll('[data-fd-count]')) count(el, st, ms);
     };
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) done(); }, {threshold: 0.25});
-    if (reduce.matches) done(); else io.observe(root);
+    // The theme editor drew this section again while it was on screen: final values at once.
+    const redrawn = !!window.mtIsRedraw?.(root);
+    if (reduce.matches || redrawn) done(); else io.observe(root);
     st.cleanup.push(() => io.disconnect());
     st.settle = () => settle(st);
   }

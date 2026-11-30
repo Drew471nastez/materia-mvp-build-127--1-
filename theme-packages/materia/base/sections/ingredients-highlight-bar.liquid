@@ -250,14 +250,7 @@
   }
 {%- endstyle -%}
 {%- if scroll_animation != 'none' -%}
-  <script>
-    (function(){
-      var el = document.getElementById('shopify-section-{{ sid }}');
-      if (el && !el.classList.contains('scroll-trigger')) {
-        el.classList.add('scroll-trigger', {{ scroll_animation | json }});
-      }
-    })();
-  </script>
+  <style data-mt-reveal></style>
 {%- endif -%}
 {%- capture root_vars -%}
   --ihb-bg: {% if custom %}{% render 'scheme-color', color: s.background_color, fallback: 'var(--gradient-background, var(--color-background))' %}{% else %}var(--gradient-background, var(--color-background)){% endif %};
@@ -294,7 +287,7 @@
       {%- endif -%}
     {%- endfor -%}
     <div class="ihb__scroller" data-ihb-scroller>
-      <button type="button" class="ihb__arrow ihb__arrow--prev" aria-label="{{ 'accessibility.previous' | t | default: 'Previous' }}" hidden>
+      <button type="button" class="ihb__arrow ihb__arrow--prev" aria-label="{% assign _mt_t1 = 'accessibility.previous' | t %}{{ 'accessibility.previous' | t | default: _mt_t1 }}" hidden>
         <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <ul class="ihb__items" role="list" data-ihb-track>
@@ -321,15 +314,16 @@
         {%- endif -%}
       {%- endfor -%}
       </ul>
-      <button type="button" class="ihb__arrow ihb__arrow--next" aria-label="{{ 'accessibility.next' | t | default: 'Next' }}" hidden>
+      <button type="button" class="ihb__arrow ihb__arrow--next" aria-label="{% assign _mt_t2 = 'accessibility.next' | t %}{{ 'accessibility.next' | t | default: _mt_t2 }}" hidden>
         <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>
       </button>
     </div>
   </div>
   {%- if request.design_mode -%}<template data-fc-icons>{%- assign fc_icons = 'check,shield,award,medal,star,thumbs_up,microscope,test_tube,flask,leaf,sprout,hand_plant,paw,bone,heart,target,dumbbell,fire,bolt,bottle,shaker,cup,droplet,sparkles,gift,truck,clock' | split: ',' -%}{%- for name in fc_icons -%}<span data-icon="{{ name }}">{% render 'features-c-bar-icon', icon: name %}</span>{%- endfor -%}</template>{%- endif -%}
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Benefits Bar 3",
+  "name": "t:mt_sections.ingredients-highlight-bar.name",
   "tag": "section",
   "class": "section-ingredients-highlight-bar s-tt",
   "disabled_on": {
@@ -339,40 +333,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -422,6 +382,40 @@
       "max": 3,
       "step": 0.1,
       "default": 1.6
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
     },
     {
       "type": "header",
@@ -713,6 +707,46 @@
       "step": 2,
       "unit": "px",
       "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1004,8 +1038,8 @@
   ],
   "presets": [
     {
-      "name": "Benefits Bar – Ingredients",
-      "category": "05 · Benefits & features",
+      "name": "t:mt_sections.ingredients-highlight-bar.presets.p1",
+      "category": "06 · Benefits & features",
       "blocks": [
         {
           "type": "heading"

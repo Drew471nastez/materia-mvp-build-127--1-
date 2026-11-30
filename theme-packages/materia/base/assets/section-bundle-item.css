@@ -1,0 +1,9 @@
+/* bundle-item: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-bundle-item (the section wrapper class) inside :is(..., #sx-bundle-item) to keep id-level specificity. */
+:is(.sx-bundle-item, #sx-bundle-item) {
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-bundle-item, #sx-bundle-item)) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--heading-weight, inherit);
+  }
+:is(.sx-bundle-item, #sx-bundle-item) { isolation: isolate; position: relative; }

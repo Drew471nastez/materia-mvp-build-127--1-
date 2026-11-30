@@ -236,10 +236,11 @@
       </div>
     {%- endif -%}
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
   "class": "s-tt",
-"name": "Collections Display",
+  "name": "t:mt_sections.collection-list.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -251,67 +252,24 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Content"
     },
     {
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "info": "Legacy: used only when the section has no Heading block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "richtext",
       "id": "description",
       "label": "Description",
-      "info": "Legacy: used only when the section has no Description block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "checkbox",
       "id": "show_view_all_button",
       "label": "Show view all button",
-      "info": "Legacy: used only when the section has no View all button block.",
       "visible_if": "{{ false }}"
     },
     {
@@ -329,22 +287,102 @@
           "label": "Below the grid (centered)"
         }
       ],
-      "info": "Legacy: used only when the section has no View all button block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "text",
       "id": "view_all_label",
       "label": "View all label",
-      "info": "Legacy: used only when the section has no View all button block.",
       "visible_if": "{{ false }}"
     },
     {
       "type": "url",
       "id": "view_all_url",
       "label": "View all link",
-      "info": "Legacy: used only when the section has no View all button block.",
       "visible_if": "{{ false }}"
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image shape",
+      "default": "square",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "custom_ratio",
+      "label": "Custom shape",
+      "info": "Width / height, for example 4/5.",
+      "visible_if": "{{ section.settings.image_ratio == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity",
+      "label": "Image shade",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "rounded_image",
+      "label": "Round images",
+      "visible_if": "{{ section.settings.collection_information_position == 'below_image' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "image_custom_width",
+      "label": "Custom image width",
+      "visible_if": "{{ section.settings.collection_information_position == 'below_image' }}"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Image width",
+      "min": 100,
+      "max": 300,
+      "step": 5,
+      "default": 200,
+      "unit": "px",
+      "visible_if": "{{ section.settings.collection_information_position == 'below_image' and section.settings.image_custom_width }}"
+    },
+    {
+      "type": "range",
+      "id": "information_spacing",
+      "label": "Space above names",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 12,
+      "unit": "px",
+      "visible_if": "{{ section.settings.collection_information_position == 'below_image' }}"
     },
     {
       "type": "header",
@@ -437,86 +475,43 @@
     },
     {
       "type": "header",
-      "content": "Images"
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "image_ratio",
-      "label": "Image shape",
-      "default": "square",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
       "options": [
         {
-          "value": "adapt",
-          "label": "Adapt to image"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "square",
-          "label": "Square (1:1)"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "portrait",
-          "label": "Portrait (3:4)"
+          "value": "stretch_width",
+          "label": "Stretched"
         },
         {
-          "value": "landscape",
-          "label": "Landscape (4:3)"
-        },
-        {
-          "value": "custom",
-          "label": "Custom"
+          "value": "full_width",
+          "label": "Full width"
         }
       ]
     },
     {
-      "type": "text",
-      "id": "custom_ratio",
-      "label": "Custom shape",
-      "info": "Width / height, for example 4/5.",
-      "visible_if": "{{ section.settings.image_ratio == 'custom' }}"
-    },
-    {
-      "type": "range",
-      "id": "image_overlay_opacity",
-      "label": "Image shade",
-      "min": 0,
-      "max": 80,
-      "step": 5,
-      "unit": "%",
-      "default": 0
-    },
-    {
       "type": "checkbox",
-      "id": "rounded_image",
-      "label": "Round images",
-      "visible_if": "{{ section.settings.collection_information_position == 'below_image' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "image_custom_width",
-      "label": "Custom image width",
-      "visible_if": "{{ section.settings.collection_information_position == 'below_image' }}"
-    },
-    {
-      "type": "range",
-      "id": "image_width",
-      "label": "Image width",
-      "min": 100,
-      "max": 300,
-      "step": 5,
-      "default": 200,
-      "unit": "px",
-      "visible_if": "{{ section.settings.collection_information_position == 'below_image' and section.settings.image_custom_width }}"
-    },
-    {
-      "type": "range",
-      "id": "information_spacing",
-      "label": "Space above names",
-      "min": 0,
-      "max": 30,
-      "step": 1,
-      "default": 12,
-      "unit": "px",
-      "visible_if": "{{ section.settings.collection_information_position == 'below_image' }}"
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -526,8 +521,7 @@
       "type": "checkbox",
       "id": "enable_custom_bg",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -663,6 +657,83 @@
       "label": "Body font",
       "default": "assistant_n4",
       "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "default": 50,
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "default": 50,
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_desktop",
+      "label": "Top margin (desktop px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_desktop",
+      "label": "Bottom margin (desktop px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "type": "range",
+      "id": "items_per_row_mobile",
+      "label": "Collections per row (mobile)",
+      "min": 1,
+      "max": 3,
+      "step": 0.5,
+      "default": 1.5
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_mobile",
+      "label": "Top margin (mobile px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom margin (mobile px)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
     },
     {
       "type": "header",
@@ -820,81 +891,40 @@
       "visible_if": "{{ section.settings.display_mode == 'carousel' }}"
     },
     {
-      "type": "header",
-      "content": "Desktop spacing"
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "label": "Top padding",
-      "default": 50,
-      "min": 0,
-      "max": 200,
-      "step": 2,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "label": "Bottom padding",
-      "default": 50,
-      "min": 0,
-      "max": 200,
-      "step": 2,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top_desktop",
-      "label": "Top margin (desktop px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom_desktop",
-      "label": "Bottom margin (desktop px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "header",
-      "content": "Mobile"
-    },
-    {
-      "type": "range",
-      "id": "items_per_row_mobile",
-      "label": "Collections per row (mobile)",
-      "min": 1,
-      "max": 3,
-      "step": 0.5,
-      "default": 1.5
-    },
-    {
-      "type": "range",
-      "id": "section_margin_top_mobile",
-      "label": "Top margin (mobile px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
-    },
-    {
-      "type": "range",
-      "id": "section_margin_bottom_mobile",
-      "label": "Bottom margin (mobile px)",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "default": 0,
-      "visible_if": "{{ section.settings.reset_spacing == false }}"
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -987,8 +1017,9 @@
     }
   ],
   "presets": [
+    {"name": "★ Collection Cards", "settings": {"display_mode": "grid", "items_per_row": 4, "column_gap": 10, "header_alignment": "left"}, "blocks": [{"type": "heading", "settings": {"text": "Best collections"}}, {"type": "subheading", "settings": {"text": "<p>Our latest pieces, sorted by collection.</p>"}}, {"type": "collection"}, {"type": "collection"}, {"type": "collection"}, {"type": "collection"}], "category": "01 · Popular picks"},
     {
-      "name": "Collection Cards",
+      "name": "t:mt_sections.collection-list.presets.p1",
       "settings": {
         "display_mode": "grid",
         "items_per_row": 4,
@@ -1021,7 +1052,7 @@
           "type": "collection"
         }
       ],
-      "category": "02 · Collections"
+      "category": "05 · Collections"
     }
   ]
 }

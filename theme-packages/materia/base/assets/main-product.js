@@ -384,7 +384,7 @@ customElements.define("sold-product", SoldProduct);
         if (submitBtn) submitBtn.setAttribute("disabled", "disabled");
         const formData = new FormData(form);
         for (const [name,value] of formData.entries()) if (value instanceof File && !value.name && !value.size) formData.delete(name);
-        fetch("/cart/add.js", {
+        fetch(((window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/') + 'cart/add.js', {
           method: "POST",
           body: formData,
           headers: { Accept: "application/json" },
@@ -392,7 +392,7 @@ customElements.define("sold-product", SoldProduct);
           .then(async response => {
             const result = await response.json();
             if (!response.ok || Number(result.status) >= 400) throw new Error(result.description || result.message || window.cartStrings?.error || 'Could not add this item.');
-            window.location.href = "/checkout";
+            window.location.href = ((window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/') + 'checkout';
           })
           .catch(error => {
             submitBtn?.removeAttribute('disabled');
@@ -448,8 +448,8 @@ customElements.define("sold-product", SoldProduct);
   }, 200);
 })();
 
-/* Replace the platform's locale-driven "Buy it now" label on the dynamic checkout
-   button with a shorter "Buy Now". Re-runs whenever the platform lazily renders
+/* Replace Shopify's locale-driven "Buy it now" label on the dynamic checkout
+   button with a shorter "Buy Now". Re-runs whenever Shopify lazily renders
    or re-renders the payment button (variant change, drawer reopen, etc.). */
 (function renameBuyNow() {
   const TARGET = "Buy Now";
@@ -480,7 +480,7 @@ customElements.define("sold-product", SoldProduct);
   } else {
     run();
   }
-  // Re-apply on DOM mutations (the platform often renders the button asynchronously).
+  // Re-apply on DOM mutations (Shopify often renders the button asynchronously).
   if ("MutationObserver" in window) {
     const mo = new MutationObserver((muts) => {
       for (const m of muts) {
@@ -491,7 +491,7 @@ customElements.define("sold-product", SoldProduct);
     });
     mo.observe(document.documentElement, { subtree: true, childList: true });
   }
-  // Last-resort polling for ~3s after load to catch slow the platform hydration.
+  // Last-resort polling for ~3s after load to catch slow Shopify hydration.
   let count = 0;
   const interval = setInterval(() => {
     run();
@@ -893,9 +893,9 @@ class ProductGrouped extends HTMLElement {
       .then((state) => {
         const parsedState = JSON.parse(state);
         if (parsedState.items) {
-          window.location.href = "/checkout";
+          window.location.href = ((window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/') + 'checkout';
         } else {
-          handleErrorMessagePopup(parsedState.description || parsedState.message || "This item could not be added. Please try again.");
+          handleErrorMessagePopup(parsedState.description || parsedState.message || ((window.cartStrings && window.cartStrings.error) || "This item could not be added. Please try again."));
         }
       })
       .catch((e) => {
@@ -929,7 +929,7 @@ class ProductGrouped extends HTMLElement {
         return response.text();
       })
       .then((state) => {
-        fetch("/cart.json")
+        fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+"cart.json")
           .then((res) => res.json())
           .then((cart) => {
             if (cart.item_count != undefined) {
@@ -954,10 +954,15 @@ class ProductGrouped extends HTMLElement {
           .catch((error) => {
             throw error;
           });
-        const parsedState = JSON.parse(state);
-        if (parsedState.message) {
-          handleErrorMessagePopup(parsedState.description);
-          if (!content) return;
+        let parsedState = null;
+        try { parsedState = JSON.parse(state); } catch (_) {}
+        // Busy (429) or a refused add: show why instead of failing silently.
+        if (!parsedState) {
+          handleErrorMessagePopup(((window.cartStrings && window.cartStrings.error) || "Too many requests right now. Please try again in a moment."));
+        } else if (parsedState.message || parsedState.status >= 400) {
+          handleErrorMessagePopup(parsedState.description || parsedState.message);
+        } else if (!cart || !parsedState.sections) {
+          window.location.href = (window.routes && window.routes.cart_url) || "/cart";
         } else {
           parsedState.items.forEach((e) => {
             if (e.quantity > 0) {
@@ -1086,11 +1091,17 @@ class ProductBoughtTogether extends HTMLElement {
       .then((response) => response.text())
       .then(async (responseText) => {
         const html = new DOMParser().parseFromString(responseText, "text/html");
+        const together = html.querySelector(".bought-together");
+        // Nothing left to buy together (products gone, unpublished or sold out): hide the box.
+        if (!together || !together.querySelector(".product-bought-together-item")) {
+          this.hidden = true;
+          return;
+        }
         document.getElementById("product-bought-together").innerHTML =
-          html.querySelector(".bought-together").innerHTML;
+          together.innerHTML;
       })
       .catch((e) => {
-        throw error;
+        console.error(e);
       })
       .finally(() => {
         this.eventProductBoughTogetherAction();
@@ -1312,12 +1323,28 @@ class ProductBoughtTogether extends HTMLElement {
     }
     config.body = formData;
     target.classList.add("loading");
+    let added = false;
+    const box = target.closest(".box-total") || target.parentElement;
+    let note = box && box.querySelector("[data-bought-together-message]");
+    if (note) { note.hidden = true; note.textContent = ""; }
     fetch(`${routes.cart_add_url}.js`, config)
-      .then((response) => {
-        return response.text();
+      .then(async (response) => {
+        const text = await response.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (_) {}
+        if (!response.ok || !data || (data.status && Number(data.status) >= 400)) {
+          // Shopify's own reason (such as "All 2 … are in your cart."), else a friendly line.
+          throw new Error(
+            response.status === 429 || response.status >= 500 || !data
+              ? "Too many requests right now. Please try again in a moment."
+              : data.description || data.message || (window.cartStrings && window.cartStrings.error) || "These items could not be added. Please try again."
+          );
+        }
+        added = true;
+        return text;
       })
       .then((state) => {
-        fetch("/cart.json")
+        fetch(((window.Shopify&&window.Shopify.routes&&window.Shopify.routes.root)||'/')+"cart.json")
           .then((res) => res.json())
           .then((cart) => {
             if (cart.item_count != undefined) {
@@ -1343,6 +1370,10 @@ class ProductBoughtTogether extends HTMLElement {
             throw error;
           });
         const parsedState = JSON.parse(state);
+        if (!cart || !parsedState.sections) {
+          window.location.href = (window.routes && window.routes.cart_url) || "/cart";
+          return;
+        }
         cart.getSectionsToRender().forEach((section) => {
           const elementToReplace = document.getElementById(section.id);
           const html = new DOMParser().parseFromString(
@@ -1360,10 +1391,21 @@ class ProductBoughtTogether extends HTMLElement {
         cart.cartAction();
       })
       .catch((e) => {
-        throw e;
+        if (!box) return;
+        if (!note) {
+          note = document.createElement("p");
+          note.dataset.boughtTogetherMessage = "";
+          note.setAttribute("role", "alert");
+          note.className = "mt-12";
+          note.style.color = "var(--color-error, #b42318)";
+          target.after(note);
+        }
+        note.textContent = e.message;
+        note.hidden = false;
       })
       .finally(() => {
         target.classList.remove("loading");
+        if (!added || !cart) return;
         cart.open();
         const cartRecommend = document.querySelector(".cart-recommend");
         if (
@@ -1426,9 +1468,7 @@ customElements.define("product-bought-together", ProductBoughtTogether);
 
 document.addEventListener("DOMContentLoaded", function () {
   function addProductEntry(productJson, storedProducts) {
-    /* A product page with no product yet (the builder's sample page, an empty shop) writes its JSON as null: nothing to remember. */
-    if (!productJson || productJson.id == null) return;
-    if (!Array.isArray(storedProducts)) storedProducts = [];
+    if (storedProducts === null) storedProducts = [];
 
     var currentProductID = productJson.id.toString();
     if (!storedProducts.includes(currentProductID)) {
@@ -1455,12 +1495,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const prodData = document.querySelector("[data-product-json]");
   if (prodData != null) {
+    var productJson = JSON.parse(prodData.innerHTML);
+    var storedProducts = JSON.parse(
+      localStorage.getItem("materia__recently-viewed-products")
+    );
+    addProductEntry(productJson, storedProducts);
     try {
-      var productJson = JSON.parse(prodData.innerHTML);
-      var storedProducts = JSON.parse(
-        localStorage.getItem("materia__recently-viewed-products")
-      );
-      addProductEntry(productJson, storedProducts);
+      var rvHandles = JSON.parse(localStorage.getItem("materia__recently-viewed-handles") || "{}") || {};
+      if (productJson.handle && rvHandles[productJson.id] !== productJson.handle) {
+        rvHandles[productJson.id] = productJson.handle;
+        localStorage.setItem("materia__recently-viewed-handles", JSON.stringify(rvHandles));
+      }
     } catch (e) {}
   }
 });

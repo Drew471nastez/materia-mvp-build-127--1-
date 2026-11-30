@@ -14,7 +14,7 @@
     endif
   endfor
 -%}
-<section id="Quote-{{ section.id }}" class="tq-section color-{{ scheme }}" style="{% render 'testimonial-quote-vars', controls: s, kind: 'section' %}" data-photos="{% if s.enable_reviewer_photo == false %}false{% else %}true{% endif %}" data-collapse="{% if s.truncate_quotes == false %}false{% else %}true{% endif %}" data-peek="{% if s.show_peek != false and count > per_row %}true{% else %}false{% endif %}" data-testimonial-quote="{{ section.id }}" data-settings="{{ s | json | escape }}">
+<section id="Quote-{{ section.id }}" class="tq-section color-{{ scheme }}" style="--mt-av-size: {{ section.settings.avatar_size | default: 48 }}px; --mt-av-radius: {% case section.settings.avatar_shape %}{% when 'rounded' %}26%{% when 'square' %}0px{% else %}50%{% endcase %}; {% render 'testimonial-quote-vars', controls: s, kind: 'section' %}" data-photos="{% if s.enable_reviewer_photo == false %}false{% else %}true{% endif %}" data-collapse="{% if s.truncate_quotes == false %}false{% else %}true{% endif %}" data-peek="{% if s.show_peek != false and count > per_row %}true{% else %}false{% endif %}" data-testimonial-quote="{{ section.id }}" data-settings="{{ s | json | escape }}">
   <div class="tq-inner"><div class="tq-layout">
     {%- capture intro -%}
       {%- for block in section.blocks -%}
@@ -34,7 +34,7 @@
     {%- assign intro = intro | strip -%}
     {%- if intro != blank -%}<div class="tq-intro">{{ intro }}</div>{%- endif -%}
     <div class="tq-carousel">
-      <ul id="QuoteTrack-{{ section.id }}" class="tq-track" data-testimonial-row data-drag-scroll tabindex="0" aria-label="{{ s.track_label | default: 'Testimonials' | escape }}">
+      <ul id="QuoteTrack-{{ section.id }}" class="tq-track" data-testimonial-row data-drag-scroll tabindex="0" aria-label="{% assign _mt_t1 = 'general.ui.testimonials' | t %}{{ s.track_label | default: _mt_t1 | escape }}">
         {%- for block in section.blocks -%}
           {%- if block.type == 'testimonial' and block.hidden != true -%}
             {%- liquid
@@ -55,7 +55,7 @@
                     <span class="tq-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{ star_path }}" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span style="width:{{ fill }}%"><svg viewBox="0 0 24 24"><path d="{{ star_path }}" fill="{% if s.stars_shape == 'outline_stars' %}none{% else %}currentColor{% endif %}" stroke="currentColor" stroke-width="1.4"/></svg></span></span>
                   {%- endfor -%}
                 </div>
-              <blockquote class="tq-quote"><p id="QuoteText-{{ section.id }}-{{ block.id }}" class="tq-quote-text">{{ b.testimonial_text | escape }}</p><button class="tq-expand" type="button" aria-expanded="false" aria-controls="QuoteText-{{ section.id }}-{{ block.id }}" hidden>{{ s.read_more_label | default: 'Read more' | escape }}</button></blockquote>
+              <blockquote class="tq-quote"><p id="QuoteText-{{ section.id }}-{{ block.id }}" class="tq-quote-text">{{ b.testimonial_text | escape }}</p><button class="tq-expand" type="button" aria-expanded="false" aria-controls="QuoteText-{{ section.id }}-{{ block.id }}" hidden>{% assign _mt_t2 = 'blog_post.read_more' | t %}{{ s.read_more_label | default: _mt_t2 | escape }}</button></blockquote>
                 <div class="tq-author">
                   {%- if s.enable_reviewer_photo != false and b.author_photo != blank -%}<img class="tq-avatar" src="{% render 'offer-image-url', image: b.author_photo, escaped: true %}" alt="{{ b.author_name | escape }}" width="48" height="48" loading="lazy" decoding="async">{%- endif -%}
                   <div><p class="tq-name">{{ b.author_name | escape }}</p><p class="tq-meta">{{ b.author_additional_text | escape }}</p></div>
@@ -64,12 +64,13 @@
           {%- endif -%}
         {%- endfor -%}
       </ul>
-      {%- if count > 1 -%}<div class="tq-navigation"{% if s.show_navigation == false %} hidden{% endif %}><button class="tq-prev" type="button" aria-controls="QuoteTrack-{{ section.id }}" aria-label="{{ s.previous_label | default: 'Previous testimonials' | escape }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button class="tq-next" type="button" aria-controls="QuoteTrack-{{ section.id }}" aria-label="{{ s.next_label | default: 'Next testimonials' | escape }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m10 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>{%- endif -%}
+      {%- if count > 1 -%}<div class="tq-navigation"{% if s.show_navigation == false %} hidden{% endif %}><button class="tq-prev" type="button" aria-controls="QuoteTrack-{{ section.id }}" aria-label="{% assign _mt_t3 = 'general.ui.prev_testimonials' | t %}{{ s.previous_label | default: _mt_t3 | escape }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button class="tq-next" type="button" aria-controls="QuoteTrack-{{ section.id }}" aria-label="{% assign _mt_t4 = 'general.ui.next_testimonials' | t %}{{ s.next_label | default: _mt_t4 | escape }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m10 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>{%- endif -%}
     </div>
   </div></div>
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Testimonial Quote Block",
+  "name": "t:mt_sections.testimonial2.name",
   "disabled_on": {
     "groups": [
       "header",
@@ -79,26 +80,6 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "range",
-      "id": "section_width",
-      "min": 70,
-      "max": 100,
-      "step": 1,
-      "unit": "%",
-      "label": "Section width (%)",
-      "default": 90
-    },
-    {
-      "type": "header",
       "content": "Content"
     },
     {
@@ -106,6 +87,38 @@
       "id": "enable_reviewer_photo",
       "label": "Reviewer photo",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "avatar_shape",
+      "label": "Profile image shape",
+      "options": [
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "rounded",
+          "label": "Rounded"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ],
+      "default": "circle",
+      "visible_if": "{{ section.settings.enable_reviewer_photo }}"
+    },
+    {
+      "type": "range",
+      "id": "avatar_size",
+      "label": "Profile image size",
+      "min": 28,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 48,
+      "visible_if": "{{ section.settings.enable_reviewer_photo }}"
     },
     {
       "type": "text",
@@ -228,8 +241,7 @@
           "label": "Border outline"
         }
       ],
-      "default": "color",
-      "info": "Outline cards have a transparent background. Custom border color applies to either style."
+      "default": "color"
     },
     {
       "type": "range",
@@ -313,6 +325,26 @@
     },
     {
       "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "section_width",
+      "min": 70,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "label": "Section width (%)",
+      "default": 90
+    },
+    {
+      "type": "header",
       "content": "Appearance"
     },
     {
@@ -356,8 +388,7 @@
       "type": "color",
       "id": "testimonial_box_color",
       "label": "Card background",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.testimonial_box_style != 'border' }}",
-      "info": "Review blocks with their own custom card color override this section color."
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.testimonial_box_style != 'border' }}"
     },
     {
       "type": "color",
@@ -515,6 +546,46 @@
       "unit": "px",
       "label": "Margin (mobile)",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -848,8 +919,8 @@
   ],
   "presets": [
     {
-      "name": "Testimonial Carousel – Quotes",
-      "category": "07 · Reviews & testimonials",
+      "name": "t:mt_sections.testimonial2.presets.p1",
+      "category": "08 · Testimonials",
       "blocks": [
         {
           "type": "heading"

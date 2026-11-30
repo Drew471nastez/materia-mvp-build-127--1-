@@ -1,0 +1,40 @@
+{%- comment -%}
+  Materia Themes. One Recently viewed card for the product whose page this is drawn on.
+  Not a section merchants add: the Recently viewed script asks for it with the Section Rendering API,
+    /products/<handle>?section_id=rv-card
+  when the store's search can't return a product the visitor viewed, and moves the card into the
+  Recently viewed row. It draws the same card, with the same options, as sections/recently-viewed.
+{%- endcomment -%}
+<div data-r7k-root="recently-viewed" data-r7k-section="{{ section.id }}">
+  {%- if product != blank -%}
+    <ul>
+      <li class="r7rv__item" data-rv-card data-rv-id="{{ product.id }}">
+        {% render 'product-item',
+          card_product: product,
+          section_id: section.id,
+          container: 'fluid_container',
+          colunm: 5,
+          colunm_mobile: 2,
+          padding: 0,
+          template_enable_action: true,
+          template_enable_product_vendor: true,
+          template_enable_rate: true,
+          template_enable_product_short_description: true,
+          template_enable_color_swatches: true,
+          template_enable_price: true,
+          template_enable_add_cart: true,
+          template_enable_product_badges: true,
+          scroll_animation: 'none',
+          indexFor: 1
+        %}
+      </li>
+    </ul>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:mt_sections.rv-card.name",
+  "settings": []
+}
+{% endschema %}

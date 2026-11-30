@@ -1,0 +1,21 @@
+/* countdown-product-drop: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-countdown-product-drop (the section wrapper class) inside :is(..., #sx-countdown-product-drop) to keep id-level specificity. */
+:is(.sx-countdown-product-drop, #sx-countdown-product-drop) { position: relative; isolation: isolate; }
+:is(.sx-countdown-product-drop, #sx-countdown-product-drop) .pdc, :is(.sx-countdown-product-drop, #sx-countdown-product-drop) .pdc *, :is(.sx-countdown-product-drop, #sx-countdown-product-drop) .pdc *::before, :is(.sx-countdown-product-drop, #sx-countdown-product-drop) .pdc *::after { box-sizing: border-box; }
+:is(.sx-countdown-product-drop, #sx-countdown-product-drop) .pdc [hidden] { display: none !important; }
+:is(.sx-countdown-product-drop, #sx-countdown-product-drop) .pdc[data-state='unset']:not([data-r7p-editor]),
+  :is(.sx-countdown-product-drop, #sx-countdown-product-drop) .pdc[data-state='ended'][data-after='hide']:not([data-r7p-editor]) { display: none; }
+:is(.sx-countdown-product-drop, #sx-countdown-product-drop) .pdc {
+    display: block;
+    background: var(--pdc-bg);
+    color: var(--color-text);
+    padding: var(--pdc-pt-m) 0 var(--pdc-pb-m);
+    font-family: var(--pdc-body-font);
+  }
+:is(.sx-countdown-product-drop, #sx-countdown-product-drop) .pdc__frame {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: var(--rounded-radius, 8px);
+    background: var(--pdc-card);
+  }

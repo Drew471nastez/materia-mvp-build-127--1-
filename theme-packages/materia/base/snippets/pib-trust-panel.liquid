@@ -1,0 +1,148 @@
+{%- doc -%}
+  Materia Themes. Trust panel block of the product information: a bordered
+  card of rows separated by lines: a rating row, a highlight row, up to two
+  expandable rows and the store's payment icons. Each row can be switched
+  off. Expandable rows are native <details class="mt-acc"> (product-page-ui
+  animates them).
+
+  @param {block} block - The block being rendered
+
+  @example
+  {% render 'pib-trust-panel', block: block %}
+{%- enddoc -%}
+{%- liquid
+  assign tp = block.settings
+  assign tp_rating = tp.rating_value | default: 4.8
+  assign tp_fill = tp_rating | times: 20.0 | at_most: 100 | at_least: 0
+  assign tp_rating_text = tp_rating | append: ''
+  unless tp_rating_text contains '.'
+    assign tp_rating_text = tp_rating_text | append: '.0'
+  endunless
+  assign tp_label = tp.rating_label | replace: '[rating]', tp_rating_text
+  assign tp_star_style = tp.star_style | default: 'tiles'
+
+  assign tp_methods = ''
+  if tp.show_payments
+    if tp.payments_source == 'custom'
+      assign tp_methods = tp.payments_custom | downcase | replace: ' ', ''
+    else
+      assign tp_methods = shop.enabled_payment_types | join: ','
+      if tp_methods == blank and request.design_mode
+        assign tp_methods = 'visa,master,american_express,paypal,apple_pay,google_pay'
+      endif
+    endif
+  endif
+  assign tp_methods = tp_methods | split: ','
+
+  assign tp_rows = 0
+  if tp.show_rating
+    assign tp_rows = tp_rows | plus: 1
+  endif
+  if tp.show_highlight and tp.highlight_text != blank
+    assign tp_rows = tp_rows | plus: 1
+  endif
+  if tp.show_details and tp.details_heading != blank
+    assign tp_rows = tp_rows | plus: 1
+  endif
+  if tp.show_details and tp.details_heading_2 != blank
+    assign tp_rows = tp_rows | plus: 1
+  endif
+  if tp_methods.size > 0
+    assign tp_rows = tp_rows | plus: 1
+  endif
+  assign tp_radius = 'var(--card-radius, 12px)'
+  unless tp.use_theme_radius
+    assign tp_radius = tp.border_radius | default: 12 | append: 'px'
+  endunless
+-%}
+<style>
+  .ptp { margin-block: var(--ptp-mt, 16px) var(--ptp-mb, 16px); border: var(--ptp-bw, 1px) solid var(--ptp-border, var(--color-border)); border-radius: var(--ptp-radius, 12px); background: var(--ptp-bg, transparent); color: var(--color-text); font-size: var(--ptp-size, 15px); line-height: 1.45; overflow: hidden; }
+  .ptp__row { display: flex; align-items: center; gap: 12px; padding: var(--ptp-pad, 16px) calc(var(--ptp-pad, 16px) + 2px); }
+  .ptp__row + .ptp__row, .ptp__row + .ptp__acc, .ptp__acc + .ptp__row, .ptp__acc + .ptp__acc { border-top: var(--ptp-bw, 1px) solid var(--ptp-border, var(--color-border)); }
+  .ptp__row p { margin: 0; }
+  .ptp__row strong, .ptp__rating-label { color: var(--color-heading); font-weight: 700; }
+  .ptp__rating-label { font-size: 1.06em; letter-spacing: .01em; }
+  .ptp__stars { position: relative; display: inline-flex; flex: 0 0 auto; gap: var(--ptp-star-gap, 3px); line-height: 0; }
+  .ptp__s { display: grid; place-items: center; width: var(--ptp-star, 22px); height: var(--ptp-star, 22px); }
+  .ptp__s svg { width: 72%; height: 72%; display: block; }
+  .ptp__stars--tiles .ptp__s { background: color-mix(in srgb, var(--color-text) 22%, transparent); color: #fff; }
+  .ptp__stars--tiles .ptp__stars-fill .ptp__s { background: var(--ptp-star-color, #1e9b63); }
+  .ptp__stars--plain { --ptp-star-gap: 1px; }
+  .ptp__stars--plain .ptp__s { color: color-mix(in srgb, var(--color-text) 25%, transparent); }
+  .ptp__stars--plain .ptp__s svg { width: 100%; height: 100%; }
+  .ptp__stars--plain .ptp__stars-fill .ptp__s { color: var(--ptp-star-color, #1e9b63); }
+  .ptp__stars-fill { position: absolute; inset: 0 auto 0 0; display: inline-flex; gap: var(--ptp-star-gap, 3px); overflow: hidden; width: var(--ptp-fill, 100%); }
+  .ptp__s { flex: 0 0 auto; }
+  .ptp__icon { flex: 0 0 auto; display: inline-flex; width: 20px; height: 20px; color: var(--color-heading); }
+  .ptp .mt-acc.ptp__acc { border-bottom: 0; padding-inline: calc(var(--ptp-pad, 16px) + 2px); }
+  .ptp .mt-acc.ptp__acc > summary { padding-block: var(--ptp-pad, 16px); }
+  .ptp .mt-acc.ptp__acc > summary .mt-acc__title { font-size: 1em; font-weight: 700; }
+  .ptp .mt-acc__inner { font-size: .95em; padding-bottom: var(--ptp-pad, 16px); }
+  .ptp__pay { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .ptp__pay li { display: inline-flex; line-height: 0; }
+  .ptp__pay svg { height: var(--ptp-pay, 24px); width: auto; display: block; }
+  @media (max-width: 749px) {
+    .ptp { font-size: var(--ptp-size-m, 14px); }
+    .ptp__row { padding: calc(var(--ptp-pad, 16px) - 2px) var(--ptp-pad, 16px); gap: 10px; flex-wrap: wrap; }
+    .ptp .mt-acc.ptp__acc { padding-inline: var(--ptp-pad, 16px); }
+    .ptp__s { width: calc(var(--ptp-star, 22px) - 2px); height: calc(var(--ptp-star, 22px) - 2px); }
+  }
+</style>
+<div
+  class="ptp"
+  {{ block.shopify_attributes }}
+  {% if tp_rows == 0 %}{% unless request.design_mode %}hidden{% endunless %}{% endif %}
+  style="--ptp-radius: {{ tp_radius }}; --ptp-pad: {{ tp.row_padding | default: 16 }}px; --ptp-size: {{ tp.font_size | default: 15 }}px; --ptp-size-m: {{ tp.font_size_mobile | default: 14 }}px; --ptp-bw: {{ tp.border_width | default: 1 }}px; --ptp-star: {{ tp.star_size | default: 22 }}px; --ptp-star-color: {{ tp.star_color | default: '#1e9b63' }}; --ptp-fill: {{ tp_fill }}%; --ptp-pay: {{ tp.payment_icon_height | default: 24 }}px; --ptp-mt: {{ tp.margin_top | default: 16 }}px; --ptp-mb: {{ tp.margin_bottom | default: 16 }}px;{% if tp.enable_custom_style %}{% if tp.panel_bg != blank %} --ptp-bg: {{ tp.panel_bg }};{% endif %}{% if tp.panel_border != blank %} --ptp-border: {{ tp.panel_border }};{% endif %}{% endif %}"
+>
+  {%- if tp.show_rating -%}
+    {%- capture tp_star -%}<span class="ptp__s"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.5 9.6l6.6-.9z"/></svg></span>{%- endcapture -%}
+    <div class="ptp__row ptp__row--rating">
+      <span class="ptp__stars ptp__stars--{{ tp_star_style }}" role="img" aria-label="{{ tp_rating_text }} / 5">
+        {{ tp_star }}{{ tp_star }}{{ tp_star }}{{ tp_star }}{{ tp_star }}
+        <span class="ptp__stars-fill" aria-hidden="true">{{ tp_star }}{{ tp_star }}{{ tp_star }}{{ tp_star }}{{ tp_star }}</span>
+      </span>
+      {%- if tp_label != blank -%}<p class="ptp__rating-label">{{ tp_label | escape }}</p>{%- endif -%}
+    </div>
+  {%- endif -%}
+  {%- if tp.show_highlight and tp.highlight_text != blank -%}
+    <div class="ptp__row ptp__row--highlight">
+      {%- if tp.highlight_icon != blank and tp.highlight_icon != 'none' -%}
+        <span class="ptp__icon" aria-hidden="true">{%- render 'guarantee-icon', icon: tp.highlight_icon, stroke: 1.6 -%}</span>
+      {%- endif -%}
+      <p>{{ tp.highlight_text }}</p>
+    </div>
+  {%- endif -%}
+  {%- if tp.show_details -%}
+    {%- if tp.details_heading != blank -%}
+      <details class="mt-acc ptp__acc" data-mt-acc-key="{{ block.id }}-1"{% if tp.details_open %} open{% endif %}>
+        <summary>
+          <h4 class="mt-acc__title">{{ tp.details_heading | escape }}</h4>
+          <svg class="mt-acc__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="mt-acc__body"><div class="mt-acc__inner rte">{{ tp.details_content }}</div></div>
+      </details>
+    {%- endif -%}
+    {%- if tp.details_heading_2 != blank -%}
+      <details class="mt-acc ptp__acc" data-mt-acc-key="{{ block.id }}-2">
+        <summary>
+          <h4 class="mt-acc__title">{{ tp.details_heading_2 | escape }}</h4>
+          <svg class="mt-acc__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="mt-acc__body"><div class="mt-acc__inner rte">{{ tp.details_content_2 }}</div></div>
+      </details>
+    {%- endif -%}
+  {%- endif -%}
+  {%- if tp_methods.size > 0 -%}
+    <div class="ptp__row ptp__row--payments">
+      <ul class="ptp__pay" role="list">
+        {%- for tp_method in tp_methods -%}
+          {%- if tp_method == blank -%}{%- continue -%}{%- endif -%}
+          <li>{%- render 'payment-icon', method: tp_method, icon_class: 'ptp__pay-icon' -%}</li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+  {%- if tp_rows == 0 and request.design_mode -%}
+    <p class="pib-note" style="margin:0;padding:14px 16px;">Trust panel: switch on a row in this block.</p>
+  {%- endif -%}
+</div>

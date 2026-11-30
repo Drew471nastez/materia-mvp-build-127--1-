@@ -2,19 +2,12 @@
 {%- comment -%} Runtime, once per page (the CSS and hero-image-one.js from layout/theme.storelib, every other script from the tags at the top of this file): shopify/assets/slideshow-live.js and live-blog-slideshow.js. The image effects and slide changes are this section's own CSS and script (data-ss-fx, --fxi, data-ss-change); slideshow-pointer.js and the data-slideshow-pointer rules in slideshow.css are no longer used by it. {%- endcomment -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false and section.settings.reveal != 'false' -%}
-<style>
+<style data-mt-reveal="live">
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger') || document.documentElement.classList.contains('shopify-design-mode') || (window.Shopify && window.Shopify.designMode)) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -167,7 +160,24 @@
   assign theme_st  = settings
   assign section_width = section_st.section_width
   assign slide_height = section_st.slide_height
-  assign color_scheme = section_st.color_scheme.id | default: section_st.color_scheme
+  assign sh_desktop = section_st.desktop_height
+  assign sh_mobile = section_st.mobile_height
+  # Height presets are fixed heights: they use the same path as "Custom".
+  case slide_height
+    when 'small'
+      assign sh_desktop = 420
+      assign sh_mobile = 300
+      assign slide_height = 'custom'
+    when 'medium'
+      assign sh_desktop = 560
+      assign sh_mobile = 380
+      assign slide_height = 'custom'
+    when 'large'
+      assign sh_desktop = 720
+      assign sh_mobile = 480
+      assign slide_height = 'custom'
+  endcase
+  assign color_scheme = section_st.color_scheme.id | default: section_st.color_scheme | default: 'default'
   assign show_arrow = section_st.show_arrow
   assign carousel_pagination = section_st.carousel_pagination
   assign slide_effect = section_st.slide_effect
@@ -232,7 +242,7 @@
 {%- endcapture -%}
 {%- capture style -%}
 --section-pt: {{ section_st.padding_top }};--section-pb: {{ section_st.padding_bottom }}; {%- if slide_height == 'custom' -%}
-  --height: {{ section_st.mobile_height }}px;--height-desktop: {{ section_st.desktop_height }}px;
+  --height: {{ sh_mobile }}px;--height-desktop: {{ sh_desktop }}px;
   {% endif %}
   {%- comment -%} Image effect intensity (1 to 10) for shopify/assets/slideshow.css. The same sums as before the effects moved there; live-blog-slideshow.js repeats them for a live edit. {%- endcomment -%}
   {%- assign fxi = section_st.image_effect_intensity | default: 5 | times: 1.0 -%}
@@ -244,81 +254,23 @@
   Section-level styles: split-images layout + custom button colors override.
   Scoped to this section instance so multiple slideshows don't collide.
 {%- endcomment -%}
+{{ 'section-slideshow.css' | asset_url | stylesheet_tag }}
 <style>
-  #{{ section.id }} .banner__media--split {
-    background: transparent;
-  }
-  #{{ section.id }} .banner__media-split {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--split-gap, 0px);
-    width: 100%;
-    height: 100%;
-  }
-  #{{ section.id }} .banner__media-split-left,
-  #{{ section.id }} .banner__media-split-right {
-    position: relative;
-    overflow: hidden;
-    height: 100%;
-  }
-  #{{ section.id }} .banner__split-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  @media (max-width: 767.98px) {
-    #{{ section.id }} .banner__media-split {
-      grid-template-columns: 1fr;
-      grid-template-rows: 1fr 1fr;
-    }
-    #{{ section.id }} .banner__media-split--hide-mobile {
-      display: none !important;
-    }
-  }
+  
+  
+  
+  
+  
   /* Hide mobile-primary on desktop, show on mobile */
-  #{{ section.id }} .banner__split-mobile-primary { display: none; }
-  @media (max-width: 767.98px) {
-    #{{ section.id }} .banner__split-mobile-primary {
-      display: block;
-      position: absolute; inset: 0;
-      width: 100%; height: 100%;
-    }
-    #{{ section.id }} .banner__split-mobile-primary img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-  }
+  
+  
   /* Slide video / iframe — fills the slide using cover behavior so
      external YouTube / Vimeo / direct .mp4 sources match the visual
      style of an image slide. Iframes can't use object-fit, so we use
      a `transform: scale + min-width/height` trick to ensure no letterbox
      bars regardless of the source aspect ratio. */
-  #{{ section.id }} .banner__media video.slideshow {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  #{{ section.id }} .banner__media iframe.slideshow {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    /* 177.78vh = 16:9 aspect ratio in width terms — use vmax / aspect
-       trick so the iframe fully covers the slide on every screen
-       ratio without black bars. */
-    width: 177.78vh;
-    height: 56.25vw;
-    min-width: 100%;
-    min-height: 100%;
-    transform: translate(-50%, -50%);
-    border: 0;
-    display: block;
-    pointer-events: none;
-  }
+  
+  
   /* Image effects: drawn further down in this file, keyed by the root's data-ss-fx and --fxi. */
   {%- if section_st.btn_custom_enable -%}
   /* Custom button colours and shape, for this slideshow only. They enter the
@@ -434,15 +386,15 @@
     margin-bottom: {{ section_st.des_spacing_bottom }}px !important;
     color: var(--color-text) !important;
   }
-  #{{ section.id }} :is(.sec__content-subheading, .sec__content-heading, .sec__content-des) :is(p, strong, em, a, span:not(.hero-accent)) { color: inherit !important; }
-  #{{ section.id }} .sec__content { align-self: stretch !important; }
-  #{{ section.id }} .sec__content-inner { background: transparent !important; max-width: 100% !important; }
-  #{{ section.id }} .sec__content-btn { align-items: stretch !important; }
+  
+  
+  
+  
   /* Pagination position: pagination-styles.css centres every styled pagination; the position setting wins here. */
-  #{{ section.id }} [data-pagination-style] .swiper-pagination.justify-content-left { justify-content: flex-start; }
-  #{{ section.id }} [data-pagination-style] .swiper-pagination.justify-content-right { justify-content: flex-end; }
+  
+  
   /* Pagination: Mobile only hides it from 768px (the flex class would otherwise keep it shown). */
-  @media (min-width: 768px) { #{{ section.id }} .swiper-pagination.hidden-md { display: none !important; } }
+  
   @media (min-width: 768px) {
     #{{ section.id }} .sec__content-subheading { font-size: {{ section_st.subheading_font_size }}px !important; }
     #{{ section.id }} .sec__content-heading { font-size: {{ section_st.heading_font_size }}px !important; }
@@ -474,7 +426,7 @@
       padding: 0 !important;
       min-height: 0 !important;
       {%- if slide_height == 'custom' %}
-      height: {{ section_st.mobile_height }}px !important;
+      height: {{ sh_mobile }}px !important;
       aspect-ratio: auto !important;
       {%- else %}
       height: auto !important;
@@ -493,59 +445,16 @@
   {%- endif -%}
 
   /* Trust badges / social proof */
-  #{{ section.id }} .banner__badges {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--badge-gap, 12px);
-    margin-top: var(--badge-space-above, 18px);
-    margin-bottom: var(--badge-space-below, 0px);
-  }
-  #{{ section.id }} .banner__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--badge-fs, 14px);
-    line-height: 1.25;
-    color: var(--badge-text, inherit);
-  }
-  #{{ section.id }} .banner__badge-text {
-    font-weight: var(--badge-weight, 500);
-    letter-spacing: .2px;
-  }
+  
+  
+  
   /* Phones: a badge too wide for one line puts its text under the stars, both on the badge row's alignment, instead of stars on one side and wrapped text on the other. */
-  @media (max-width: 767.98px) {
-    #{{ section.id }} .banner__badges { width: 100%; }
-    #{{ section.id }} .banner__badge { flex-wrap: wrap; justify-content: inherit; row-gap: 6px; max-width: 100%; }
-    #{{ section.id }} .banner__badge-text { text-align: inherit; }
-  }
-  #{{ section.id }} .banner__badge svg {
-    width: calc(var(--badge-fs, 14px) + 7px);
-    height: calc(var(--badge-fs, 14px) + 7px);
-    flex: 0 0 auto;
-    color: var(--badge-accent, #f5a623);
-    stroke: currentColor;
-  }
+  
+  
   /* Star rating widget — empty row + clipped gold overlay for half stars */
-  #{{ section.id }} .badge-stars {
-    position: relative;
-    display: inline-block;
-    white-space: nowrap;
-    line-height: 1;
-    font-size: calc(var(--badge-fs, 14px) + 3px);
-    letter-spacing: 1px;
-  }
-  #{{ section.id }} .badge-stars__bg {
-    color: var(--badge-star-empty, color-mix(in srgb, var(--badge-accent, #f5a623) 28%, transparent));
-  }
-  #{{ section.id }} .badge-stars__fg {
-    position: absolute;
-    top: 0;
-    inset-inline-start: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    color: var(--badge-accent, #f5a623);
-  }
+  
+  
+  
   /* Tablet (768-991px): the theme applies the slide's content max width only
      from 992px, so on a tablet the text ran full width over the picture. Keep
      it to the setting, at least 60% so the heading still has room. */
@@ -559,85 +468,7 @@
 {%- comment -%} Image effects, all drawn here: the root's data-ss-fx picks one, --fxi (1 to 10) sets its strength. {%- endcomment -%}
 {%- capture fxr -%}#{{ section.id }}{%- endcapture -%}
 {%- capture fxt %} .banner__media > :not(iframe):not(.ss-fx-vig){% endcapture -%}
-<style>
-  {{ fxr }} {
-    --fx-kb: calc(1.04 + var(--fxi, 5) * 0.016);
-    --fx-zoom: calc(1.03 + var(--fxi, 5) * 0.015);
-    --fx-pan-s: calc(1.06 + var(--fxi, 5) * 0.014);
-    --fx-pan-x: calc((var(--fx-pan-s) - 1) * 45%);
-    --fx-zp: calc(1.06 + var(--fxi, 5) * 0.016);
-    --fx-zp-o: calc((var(--fx-zp) - 1) * 35%);
-    --fx-mt-s: calc(1.06 + var(--fxi, 5) * 0.012);
-    --fx-mt-o: calc((var(--fx-mt-s) - 1) * 30%);
-    --fx-blur: calc(var(--fxi, 5) * 1.6px);
-    --fx-vig: calc(0.2 + var(--fxi, 5) * 0.06);
-    --fx-dur-in: calc(0.7s + var(--fxi, 5) * 0.09s);
-    --fx-dur-loop: calc(24s - var(--fxi, 5) * 1.2s);
-    --fx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  {{ fxr }}[data-ss-fx]:not([data-ss-fx="none"]) .banner__media { overflow: hidden; }
-  {{ fxr }}[data-ss-fx]:not([data-ss-fx="none"]){{ fxt }} { transform-origin: 50% 50%; backface-visibility: hidden; }
-  {{ fxr }} .ss-fx-vig { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(0,0,0,var(--fx-vig)) 100%); }
 
-  /* Parallax: the picture moves slower than the page as it scrolls (script sets --fx-py). */
-  {{ fxr }}[data-ss-fx="parallax"]{{ fxt }} { transform: translate3d(0, var(--fx-py, 0px), 0) scale(calc(1 + var(--fxi, 5) * 0.03)); will-change: transform; }
-
-  /* Ken Burns: slow zoom and drift, always running. */
-  {{ fxr }}[data-ss-fx="ken_burns"]{{ fxt }} { animation: ssfx-kb calc(26s - var(--fxi, 5) * 1.4s) ease-in-out infinite alternate both; will-change: transform; }
-  @keyframes ssfx-kb { from { transform: translate3d(0, 0, 0) scale(1.02); } to { transform: translate3d(-1.5%, -1%, 0) scale(var(--fx-kb)); } }
-
-  /* Mouse track: follows the pointer on desktop (script sets --fx-mx / --fx-my); a gentle drift on touch screens. */
-  {{ fxr }}[data-ss-fx="mouse_track"] .banner__media { perspective: 1400px; }
-  {{ fxr }}[data-ss-fx="mouse_track"]{{ fxt }} { transform: translate3d(calc(var(--fx-mx, 0) * var(--fx-mt-o) * -1), calc(var(--fx-my, 0) * var(--fx-mt-o) * -1), 0) rotateY(calc(var(--fx-mx, 0) * var(--fxi, 5) * 0.22deg)) rotateX(calc(var(--fx-my, 0) * var(--fxi, 5) * -0.22deg)) scale(var(--fx-mt-s)); will-change: transform; }
-  @media (hover: none) {
-    {{ fxr }}[data-ss-fx="mouse_track"]{{ fxt }} { animation: ssfx-drift calc(20s - var(--fxi, 5) * 0.8s) ease-in-out infinite alternate both; }
-  }
-  @keyframes ssfx-drift { from { transform: translate3d(calc(var(--fx-mt-o) * -1), 0, 0) scale(var(--fx-mt-s)); } to { transform: translate3d(var(--fx-mt-o), calc(var(--fx-mt-o) * -0.5), 0) scale(var(--fx-mt-s)); } }
-
-  /* Zoom in / out: on hover with a mouse; on touch screens the slide on show zooms by itself. */
-  {{ fxr }}[data-ss-fx="zoom_in"]{{ fxt }} { transform: scale(1); transition: transform 1.4s var(--fx-ease); will-change: transform; }
-  {{ fxr }}[data-ss-fx="zoom_out"]{{ fxt }} { transform: scale(var(--fx-zoom)); transition: transform 1.4s var(--fx-ease); will-change: transform; }
-  @media (hover: hover) {
-    {{ fxr }}[data-ss-fx="zoom_in"]:hover{{ fxt }} { transform: scale(var(--fx-zoom)); }
-    {{ fxr }}[data-ss-fx="zoom_out"]:hover{{ fxt }} { transform: scale(1); }
-  }
-  @media (hover: none) {
-    {{ fxr }}[data-ss-fx="zoom_in"] .ss-fx-on{{ fxt }} { animation: ssfx-zin 7s var(--fx-ease) both; }
-    {{ fxr }}[data-ss-fx="zoom_out"] .ss-fx-on{{ fxt }} { animation: ssfx-zout 7s var(--fx-ease) both; }
-  }
-  @keyframes ssfx-zin { from { transform: scale(1); } to { transform: scale(var(--fx-zoom)); } }
-  @keyframes ssfx-zout { from { transform: scale(var(--fx-zoom)); } to { transform: scale(1); } }
-
-  /* Slow pans, edge to edge without showing a border. */
-  {{ fxr }}[data-ss-fx="pan_right"]{{ fxt }} { animation: ssfx-pan var(--fx-dur-loop) ease-in-out infinite alternate both; will-change: transform; }
-  {{ fxr }}[data-ss-fx="pan_left"]{{ fxt }} { animation: ssfx-pan var(--fx-dur-loop) ease-in-out infinite alternate-reverse both; will-change: transform; }
-  @keyframes ssfx-pan { from { transform: translate3d(calc(var(--fx-pan-x) * -1), 0, 0) scale(var(--fx-pan-s)); } to { transform: translate3d(var(--fx-pan-x), 0, 0) scale(var(--fx-pan-s)); } }
-
-  /* Zoom + pan, cinematic. */
-  {{ fxr }}[data-ss-fx="zoom_pan"]{{ fxt }} { animation: ssfx-zp calc(var(--fx-dur-loop) + 4s) ease-in-out infinite alternate both; will-change: transform; }
-  @keyframes ssfx-zp { from { transform: translate3d(0, 0, 0) scale(1.02); } to { transform: translate3d(calc(var(--fx-zp-o) * -1), calc(var(--fx-zp-o) * -0.6), 0) scale(var(--fx-zp)); } }
-
-  /* Entrances: play each time a slide comes on. */
-  {{ fxr }}[data-ss-fx="blur_in"] .ss-fx-on{{ fxt }} { animation: ssfx-blur var(--fx-dur-in) var(--fx-ease) both; }
-  @keyframes ssfx-blur { from { filter: blur(var(--fx-blur)); transform: scale(1.06); } to { filter: blur(0); transform: scale(1); } }
-  {{ fxr }}[data-ss-fx="fade_in"] .ss-fx-on{{ fxt }} { animation: ssfx-fade var(--fx-dur-in) ease-out both; }
-  @keyframes ssfx-fade { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
-  {{ fxr }}[data-ss-fx="reveal_up"] .ss-fx-on{{ fxt }} { animation: ssfx-reveal calc(var(--fx-dur-in) + 0.2s) cubic-bezier(0.65, 0, 0.35, 1) both; }
-  @keyframes ssfx-reveal { from { clip-path: inset(100% 0 0 0); transform: translate3d(0, calc(var(--fxi, 5) * 0.8%), 0) scale(1.06); } to { clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0) scale(1); } }
-
-  /* Vignette pulse, with a slow breath on the picture. */
-  {{ fxr }}[data-ss-fx="vignette"] .ss-fx-vig { display: block; animation: ssfx-vig calc(9s - var(--fxi, 5) * 0.4s) ease-in-out infinite alternate both; }
-  {{ fxr }}[data-ss-fx="vignette"]{{ fxt }} { animation: ssfx-breathe calc(12s - var(--fxi, 5) * 0.4s) ease-in-out infinite alternate both; }
-  @keyframes ssfx-vig { from { opacity: 0.35; } to { opacity: 1; } }
-  @keyframes ssfx-breathe { from { transform: scale(1); } to { transform: scale(1.03); } }
-
-  /* Off screen: nothing runs. */
-  {{ fxr }}[data-ss-fx-off]{{ fxt }}, {{ fxr }}[data-ss-fx-off] .ss-fx-vig { animation-play-state: paused; }
-
-  @media (prefers-reduced-motion: reduce) {
-    {{ fxr }}{{ fxt }}, {{ fxr }} .ss-fx-vig { animation: none !important; transition: none !important; transform: none !important; filter: none !important; clip-path: none !important; opacity: 1 !important; }
-  }
-</style>
 {%- capture chr -%}#{{ section.id }}{%- endcapture -%}
 {%- comment -%} The slides waiting off stage are drawn in their resting state from the first paint (every slide but the first, before the slider starts), so nothing is still settling when the first change comes. :where keeps the specificity of the slide on show winning. {%- endcomment -%}
 {%- capture chw %} :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])){% endcapture -%}
@@ -647,57 +478,55 @@
 <style>
   /* Slide change: one timing for the slider and for everything drawn on it. */
   {{ chr }} { --ss-ch-dur: {{ ss_speed }}ms; --ss-ch-ease: cubic-bezier(0.22, 0.61, 0.36, 1); --swiper-wrapper-transition-timing-function: var(--ss-ch-ease); }
-  {{ chr }}[data-ss-change] .swiper-initialized .swiper-slide { overflow: hidden; backface-visibility: hidden; }
-  {{ chr }}[data-ss-change]{{ chi }} { transform-origin: 50% 50%; backface-visibility: hidden; }
+  
+  
 
   /* Slide push: the slides move, the picture and words trail inside them. */
-  {{ chr }}[data-ss-change="slide_push"]{{ chi }} { transform: translate3d(32%, 0, 0); transition: transform var(--ss-ch-dur) var(--ss-ch-ease); }
-  {{ chr }}[data-ss-change="slide_push"]{{ cha }} { transform: translate3d(-32%, 0, 0); }
-  {{ chr }}[data-ss-change="slide_push"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; }
+  
+  
+  
 
   /* Coverflow: the slide on show is flat, its neighbours turn away and step back. */
-  {{ chr }}[data-ss-change="coverflow"] .swiper-initialized .swiper-slide { perspective: 1600px; }
-  {{ chr }}[data-ss-change="coverflow"]{{ chi }} { transform: rotateY(28deg) scale(0.82); opacity: 0.55; transition: transform var(--ss-ch-dur) var(--ss-ch-ease), opacity var(--ss-ch-dur) var(--ss-ch-ease); }
-  {{ chr }}[data-ss-change="coverflow"]{{ cha }} { transform: rotateY(-28deg) scale(0.82); }
-  {{ chr }}[data-ss-change="coverflow"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; opacity: 1; }
+  
+  
+  
+  
 
   /* Stacked changes: the new slide comes in on top, the old one holds still under it until it is covered. */
-  {{ chf }}{{ chw }} { z-index: 1; pointer-events: none; opacity: 0 !important; transition: opacity 0s linear var(--ss-ch-dur) !important; }
-  {{ chf }} .swiper-initialized .swiper-slide.swiper-slide-active { z-index: 2; pointer-events: auto; opacity: 1 !important; transition: opacity var(--ss-ch-dur) var(--ss-ch-ease) !important; }
-  {{ chr }}:is([data-ss-change="stack_up"], [data-ss-change="slide_over"]) .swiper-initialized .swiper-slide.swiper-slide-active { transition: none !important; }
-  {{ chr }}[data-ss-change="zoom_reveal"] .swiper-initialized .swiper-slide.swiper-slide-active { transition: opacity calc(var(--ss-ch-dur) * 0.5) ease-out !important; }
+  
+  
+  
+  
 
   /* Fade & scale: fades in while settling from a slight zoom. */
-  {{ chr }}[data-ss-change="fade_scale"]{{ chi }} { transform: scale(1.08); transition: transform 0s linear var(--ss-ch-dur); }
-  {{ chr }}[data-ss-change="fade_scale"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; transition: transform calc(var(--ss-ch-dur) * 1.5) var(--ss-ch-ease); }
+  
+  
 
   /* Stack up: the new slide rises from the bottom over the old one. */
-  {{ chr }}[data-ss-change="stack_up"]{{ chi }} { transform: translate3d(0, 100%, 0); transition: transform 0s linear var(--ss-ch-dur); }
-  {{ chr }}[data-ss-change="stack_up"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; transition: transform var(--ss-ch-dur) var(--ss-ch-ease); }
+  
+  
 
   /* Slide over: the new slide slides across the old one, from the side it is coming from. */
-  {{ chr }}[data-ss-change="slide_over"]{{ chi }} { transform: translate3d(-100%, 0, 0); transition: transform 0s linear var(--ss-ch-dur); }
-  {{ chr }}[data-ss-change="slide_over"]{{ cha }} { transform: translate3d(100%, 0, 0); }
-  {{ chr }}[data-ss-change="slide_over"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; transition: transform var(--ss-ch-dur) var(--ss-ch-ease); }
+  
+  
+  
 
   /* Zoom reveal: the new slide opens out from the centre while it settles. */
-  {{ chr }}[data-ss-change="zoom_reveal"]{{ chi }} { clip-path: inset(14% 14% 14% 14%); transform: scale(1.14); transition: clip-path 0s linear var(--ss-ch-dur), transform 0s linear var(--ss-ch-dur); }
-  {{ chr }}[data-ss-change="zoom_reveal"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { clip-path: inset(0 0 0 0); transform: none; transition: clip-path var(--ss-ch-dur) var(--ss-ch-ease), transform calc(var(--ss-ch-dur) * 1.4) var(--ss-ch-ease); }
+  
+  
 
   /* Creative: the old slide drifts back and away while the new one glides in, fading in over it
      (the old one stays opaque under it, as in the other stacked changes, so the background never shows between). */
-  {{ chr }}[data-ss-change="creative"]{{ chi }} { transform: translate3d(-18%, 0, 0) scale(0.92); transition: transform var(--ss-ch-dur) var(--ss-ch-ease); }
-  {{ chr }}[data-ss-change="creative"]{{ cha }} { transform: translate3d(28%, 0, 0) scale(0.92); }
-  {{ chr }}[data-ss-change="creative"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; }
+  
+  
+  
 
-  @media (prefers-reduced-motion: reduce) {
-    {{ chr }}[data-ss-change]{{ chi }} { transition: none !important; transform: none !important; clip-path: none !important; opacity: 1 !important; }
-  }
+  
 </style>
 {%- comment -%} live-blog-slideshow.js is linked by the tag at the top of this file (once per page); slideshow-live.js is builder-only, from layout/theme.storelib's loader. {%- endcomment -%}
 <div
   id="{{ section.id }}"
-  class="section{% if section_st.padding_top < 30 %} pt-min{% endif %}{% if section_st.padding_bottom < 30 %} pb-min{% endif %} gradient slideshow {{ slide_effect }} color-{{ color_scheme }}{{ reset_spacing }}"
+  class="ss-root section{% if section_st.padding_top < 30 %} pt-min{% endif %}{% if section_st.padding_bottom < 30 %} pb-min{% endif %} gradient slideshow {{ slide_effect }} color-{{ color_scheme }}{{ reset_spacing }}"
   style="{{ style | strip | strip_newlines }}"
   data-slideshow-settings="{{ section.settings | json | escape }}" {% if request.design_mode %}data-slideshow-defaults='{"section_width":"full_width","slide_effect":"slide","subheading_font_size":15,"subheading_font_size_mobile":15,"subheading_font_weight":"body_weight","subheading_spacing_bottom":10,"heading_font_size":72,"heading_font_size_mobile":39,"heading_font_weight":"heading_weight","heading_spacing_bottom":12,"des_font_size":15,"des_font_size_mobile":15,"des_font_weight":"body_weight","des_spacing_bottom":40,"btn_custom_enable":false,"btn_radius_override":8,"btn_padding_y_override":14,"btn_padding_x_override":26,"btn_text_transform_override":"none","image_effect":"none","image_effect_intensity":5,"show_arrow":true,"arrow_visibility":"hover","arrow_show_mobile":false,"arrow_shape":"theme","arrow_style":"theme","arrow_size":48,"arrow_bg":"#ffffff","arrow_icon_color":"#121212","arrow_border_color":"#121212","arrow_hover_bg":"#121212","arrow_hover_icon_color":"#ffffff","autoplay":false,"autorotate_speed":5,"slide_loop":true,"carousel_pagination":"show_dots","pagination_style":"pill","pagination_position":"center","reveal":true,"slide_height":"full_screen","desktop_height":800,"padding_top":0,"padding_bottom":0,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"mobile_height":360,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0,"reset_spacing":true}'{% endif %} {% if request.design_mode %}data-slide-defaults='{"subheading":"Top text","heading":"Hero Slideshow","enable_accent_heading":false,"accent_heading_color":"#e0a536","accent_heading_italic":false,"description":"&lt;p>Tell your brand&#39;s story through images&lt;/p>","slider_effect":"effect_fadeindown","first_button_label":"Shop Now","overlay_opacity":0,"split_images_enable":false,"split_gap":0,"split_mobile_use_primary":false,"content_position":"middle-center","content_position_mobile":"middle-center","content_alignment":"center","content_alignment_mobile":"center","content_width":"container","content_max_width":100,"content_padding_block":60,"content_padding_inline":30,"content_background":"#fff","content_box_opacity":100,"enable_trust_badges":false,"trust_badge_position":"below_buttons","trust_badge_accent_color":"#f5a623","trust_badge_font_size":14,"badge_text_weight":"500","trust_badge_space_above":18,"trust_badge_space_below":0,"trust_badge_gap":12,"badge_1_type":"icon","badge_1_rating":0,"badge_1_icon":"shield_check","badge_1_text":"Secure checkout","badge_2_type":"none","badge_2_rating":0,"badge_2_icon":"refresh","badge_2_text":"","badge_3_type":"none","badge_3_rating":0,"badge_3_icon":"truck","badge_3_text":"","enable_custom_fonts":false,"subheading_font":"assistant_n4","heading_font":"assistant_n4","description_font":"assistant_n4","enable_custom_font_weights":false,"subheading_weight":"500","heading_weight":"700","description_weight":"400","enable_custom_colors":false}'{% endif %} data-id="{{ section.id }}" data-ss-fx="{{ section_st.image_effect | default: 'none' }}" data-ss-width="{{ section_st.section_width }}" data-ss-change="{{ ss_change }}"
 >
@@ -1021,7 +850,7 @@
                       -%}
                       {%- if b_type == 'stars' -%}
                         <span class="banner__badge"{% unless b_rating > 0 %} hidden{% endunless %}>
-                          <span class="badge-stars" role="img" aria-label="{{ 'accessibility.ui.rating_out_of' | t: rating: b_rating, total: 5 }}">
+                          <span class="badge-stars" role="img" aria-label="{{ b_rating }} out of 5 stars">
                             <span class="badge-stars__bg">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
                             <span class="badge-stars__fg" style="width: {{ star_fill }}%">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
                           </span>
@@ -1119,9 +948,6 @@
                           endif
                         endfor
                         assign poster = local_video.preview_image | image_url: width: 1100
-                        if block_st.video_poster != blank
-                          assign poster = block_st.video_poster | image_url: width: 1600
-                        endif
                       -%}
                       <video
                         class="slideshow"
@@ -1158,9 +984,7 @@
                           assign vimeo_id = video_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | last
                         endif
                         assign poster_url = ''
-                        if block_st.video_poster != blank
-                          assign poster_url = block_st.video_poster | image_url: width: 1600
-                        elsif image != blank
+                        if image != blank
                           assign poster_url = image | image_url: width: 1200
                         endif
                       -%}
@@ -1226,7 +1050,7 @@
                     {%- liquid
                       assign demo_srcset = ''
                       assign demo_srcset_mobile = ''
-                      if demo_src contains '/files/' and demo_src contains '&width='
+                      if demo_src contains 'cdn.shopify.com' and demo_src contains '&width='
                         assign demo_parts = demo_src | split: '&width='
                         assign demo_max = demo_parts[1] | split: '&' | first | plus: 0
                         if demo_max > 800
@@ -1239,7 +1063,7 @@
                           assign demo_srcset = demo_srcset | append: demo_src | append: ' ' | append: demo_max | append: 'w'
                         endif
                       endif
-                      if demo_src_mobile contains '/files/' and demo_src_mobile contains '&width='
+                      if demo_src_mobile contains 'cdn.shopify.com' and demo_src_mobile contains '&width='
                         assign demo_parts = demo_src_mobile | split: '&width='
                         assign demo_max = demo_parts[1] | split: '&' | first | plus: 0
                         if demo_max > 800
@@ -1411,12 +1235,12 @@
             class="swiper-actions flex block-md content-center gap-10 mb-30 mb-md-0 original-style{% if section_st.arrow_visibility == 'always' %} show-arrow{% endif %}{% if section_st.arrow_show_mobile %} show-on-mobile{% endif %}"
             data-arrow-style="{{ section_st.arrow_style | default: 'theme' }}"
           >
-            <button type="button" class="swiper-arrow swiper-arrow--prev original-style swiper-button-prev inline-flex content-center" data-ss-arrow aria-label="{{ 'accessibility.ui.previous_slide' | t }}" aria-controls="swiper-{{ section.id }}">
+            <button type="button" class="swiper-arrow swiper-arrow--prev original-style swiper-button-prev inline-flex content-center" data-ss-arrow aria-label="{{ 'accessibility.ui.previous_slide' | t | escape }}" aria-controls="swiper-{{ section.id }}">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
                 <use href="#icon-slider-prev" />
               </svg>
             </button>
-            <button type="button" class="swiper-arrow swiper-arrow--next original-style swiper-button-next inline-flex content-center" data-ss-arrow aria-label="{{ 'accessibility.ui.next_slide' | t }}" aria-controls="swiper-{{ section.id }}">
+            <button type="button" class="swiper-arrow swiper-arrow--next original-style swiper-button-next inline-flex content-center" data-ss-arrow aria-label="{{ 'accessibility.ui.next_slide' | t | escape }}" aria-controls="swiper-{{ section.id }}">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
                 <use href="#icon-slider-next" />
               </svg>
@@ -1441,171 +1265,16 @@
           slider.refreshSlideshow();
         })();
       </script>
-      <script>
-        (function () {
-          /* Slide change: keep the slider on its slide or fade mode and the drawn change in step, also after a live edit. */
-          (function () {
-            var r = document.getElementById('{{ section.id }}');
-            if (!r || r.__ssCh) return;
-            r.__ssCh = true;
-            var slideModes = { slide: 1, slide_push: 1, coverflow: 1 };
-            var busy = false;
-            function apply() {
-              /* a redrawn section is a new root with its own script: this one stops touching the slider */
-              if (busy || !r.isConnected) return;
-              var ch = r.getAttribute('data-ss-change') || 'slide';
-              var mode = slideModes[ch] ? 'slide' : 'fade';
-              var speed = slideModes[ch] ? 750 : (ch === 'fade' ? 800 : 900);
-              busy = true;
-              if (r.getAttribute('data-ss-change') !== ch) r.setAttribute('data-ss-change', ch);
-              r.style.setProperty('--ss-ch-dur', speed + 'ms');
-              var slider = document.getElementById('swiper-{{ section.id }}');
-              if (slider && (slider.getAttribute('data-effect') !== mode || slider.getAttribute('data-speed') !== String(speed))) {
-                slider.setAttribute('data-effect', mode);
-                slider.setAttribute('data-speed', String(speed));
-                /* a slider already in this mode only takes the new timing; another script writing the
-                   setting's own value onto data-effect is put right without a restart */
-                var sw = slider.swiper;
-                if (sw && !sw.destroyed && sw.params.effect === mode) { if (sw.params.speed) sw.params.speed = speed; }
-                else if (sw && typeof slider.refreshSlideshow === 'function') { sw.destroy(true, true); slider.refreshSlideshow(); }
-              }
-              busy = false;
-              guard(slider);
-            }
-            /* In fade mode the drawn change holds each slide's opacity, so a change that ends where it began
-               (a short drag springing back) has no transition to end on: finish it once its time is up,
-               so the slider never stays "moving" and autoplay goes on. */
-            function guard(slider) {
-              var sw = slider && slider.swiper;
-              if (!sw || sw.destroyed || sw.__ssChGuard || typeof sw.on !== 'function') return;
-              sw.__ssChGuard = true;
-              var t = 0;
-              sw.on('transitionStart', function () {
-                clearTimeout(t);
-                if (sw.params.effect !== 'fade') return;
-                t = setTimeout(function () {
-                  if (sw.destroyed || !sw.animating) return;
-                  var el = sw.slides[sw.activeIndex] || sw.slides[0];
-                  if (el) el.dispatchEvent(new Event('transitionend'));
-                }, (parseFloat(sw.params.speed) || 800) + 150);
-              });
-              sw.on('transitionEnd', function () { clearTimeout(t); });
-            }
-            apply();
-            if (window.MutationObserver) {
-              /* A new data-slideshow-settings brings its slide change in; a live edit sets data-ss-change itself. */
-              new MutationObserver(function (list) {
-                for (var i = 0; i < list.length; i++) if (list[i].attributeName === 'data-slideshow-settings') {
-                  try { var s = JSON.parse(r.getAttribute('data-slideshow-settings') || '{}'); if (s.slide_effect && r.getAttribute('data-ss-change') !== s.slide_effect) { r.setAttribute('data-ss-change', s.slide_effect); return; } } catch (e) {}
-                }
-                apply();
-              }).observe(r, { attributes: true, attributeFilter: ['data-slideshow-settings', 'data-ss-change'] });
-              var sl = document.getElementById('swiper-{{ section.id }}');
-              if (sl) new MutationObserver(apply).observe(sl, { attributes: true, attributeFilter: ['data-effect', 'data-speed', 'class'] });
-            }
-          })();
-          /* Image effects: which slide is on, scroll parallax, pointer tracking, pause off screen. */
-          var root = document.getElementById('{{ section.id }}');
-          if (!root || root.__ssFx) return;
-          root.__ssFx = true;
-          var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-          function reduced() { return !!(mq && mq.matches); }
-          function fx() { return root.getAttribute('data-ss-fx') || 'none'; }
-          function fxi() { var v = parseFloat(getComputedStyle(root).getPropertyValue('--fxi')); return isNaN(v) ? 5 : Math.max(1, Math.min(10, v)); }
-          function adopt() {
-            var legacy = root.getAttribute('data-slideshow-pointer');
-            if (legacy !== null) { root.removeAttribute('data-slideshow-pointer'); if (legacy) root.setAttribute('data-ss-fx', legacy); }
-          }
-          function adoptSettings() {
-            try {
-              var s = JSON.parse(root.getAttribute('data-slideshow-settings') || '{}');
-              if (s.image_effect) root.setAttribute('data-ss-fx', s.image_effect);
-              if (s.image_effect_intensity) root.style.setProperty('--fxi', s.image_effect_intensity);
-            } catch (e) {}
-          }
-          adopt();
-
-          var syncQueued = false;
-          function sync() {
-            syncQueued = false;
-            var active = root.querySelector('.swiper-slide-active') || root.querySelector('[data-first-slide]');
-            var slides = root.querySelectorAll('.swiper-slide');
-            for (var i = 0; i < slides.length; i++) {
-              var on = slides[i] === active;
-              if (slides[i].classList.contains('ss-fx-on') !== on) slides[i].classList.toggle('ss-fx-on', on);
-            }
-          }
-          function queueSync() { if (!syncQueued) { syncQueued = true; requestAnimationFrame(sync); } }
-          sync();
-
-          var onScreen = true, pQueued = false;
-          function parallax() {
-            pQueued = false;
-            if (!root.isConnected) { window.removeEventListener('scroll', queueParallax); window.removeEventListener('resize', queueParallax); return; }
-            if (fx() !== 'parallax' || reduced()) { root.style.removeProperty('--fx-py'); return; }
-            var r = root.getBoundingClientRect(), vh = window.innerHeight || 1;
-            var media = root.querySelector('.ss-fx-on .banner__media') || root.querySelector('.banner__media');
-            var h = media ? media.offsetHeight : r.height;
-            var p = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2);
-            p = Math.max(-1, Math.min(1, p));
-            var max = h * (fxi() * 0.03) / 2 * 0.92;
-            root.style.setProperty('--fx-py', (-p * max).toFixed(2) + 'px');
-          }
-          function queueParallax() { if (!pQueued && onScreen) { pQueued = true; requestAnimationFrame(parallax); } }
-          window.addEventListener('scroll', queueParallax, { passive: true });
-          window.addEventListener('resize', queueParallax, { passive: true });
-          parallax();
-
-          var tx = 0, ty = 0, cx = 0, cy = 0, mRaf = 0;
-          function mStep() {
-            mRaf = 0;
-            cx += (tx - cx) * 0.09; cy += (ty - cy) * 0.09;
-            if (Math.abs(tx - cx) < 0.0005 && Math.abs(ty - cy) < 0.0005) { cx = tx; cy = ty; } else { mRaf = requestAnimationFrame(mStep); }
-            root.style.setProperty('--fx-mx', cx.toFixed(4));
-            root.style.setProperty('--fx-my', cy.toFixed(4));
-          }
-          function mGo() { if (!mRaf) mRaf = requestAnimationFrame(mStep); }
-          root.addEventListener('pointermove', function (e) {
-            if (e.pointerType === 'touch' || fx() !== 'mouse_track' || reduced()) return;
-            var r = root.getBoundingClientRect();
-            tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
-            ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
-            mGo();
-          }, { passive: true });
-          /* back to rest: the pointer leaves, the effect changes or motion is reduced */
-          function rest() { tx = 0; ty = 0; mGo(); }
-          root.addEventListener('pointerleave', rest);
-          root.addEventListener('mouseleave', rest);
-          if (mq) { var onMq = function () { rest(); queueParallax(); }; if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
-
-          if (window.IntersectionObserver) {
-            new IntersectionObserver(function (entries) {
-              onScreen = entries[0].isIntersecting;
-              if (onScreen) { root.removeAttribute('data-ss-fx-off'); queueParallax(); } else { root.setAttribute('data-ss-fx-off', ''); }
-            }, { rootMargin: '100px 0px' }).observe(root);
-          }
-          if (window.MutationObserver) {
-            var wrapper = root.querySelector('.swiper-wrapper');
-            if (wrapper) new MutationObserver(queueSync).observe(wrapper, { subtree: true, attributes: true, attributeFilter: ['class'] });
-            new MutationObserver(function (list) {
-              for (var i = 0; i < list.length; i++) {
-                if (list[i].attributeName === 'data-slideshow-pointer') adopt();
-                if (list[i].attributeName === 'data-slideshow-settings') adoptSettings();
-              }
-              if (fx() !== 'mouse_track') rest();
-              queueSync(); queueParallax();
-            }).observe(root, { attributes: true, attributeFilter: ['data-slideshow-pointer', 'data-slideshow-settings', 'data-ss-fx'] });
-          }
-        })();
-      </script>
+      <script src="{{ 'slideshow-change.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
     {% endif %}
   </div>
 </div>
 
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Slideshow",
+  "name": "t:mt_sections.slideshow.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -1618,42 +1287,77 @@
   "settings": [
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Colour scheme"
+      "content": "Media"
     },
     {
       "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
+      "id": "image_effect",
+      "label": "Image effect",
+      "default": "none",
       "options": [
         {
-          "value": "container",
-          "label": "Default"
+          "value": "none",
+          "label": "None"
         },
         {
-          "value": "fluid_container",
-          "label": "Fluid container"
+          "value": "parallax",
+          "label": "Parallax (scroll)"
         },
         {
-          "value": "stretch_width",
-          "label": "Stretched"
+          "value": "ken_burns",
+          "label": "Ken Burns (slow zoom drift)"
         },
         {
-          "value": "full_width",
-          "label": "Full width"
+          "value": "mouse_track",
+          "label": "Mouse track (3D tilt)"
+        },
+        {
+          "value": "zoom_in",
+          "label": "Zoom in on hover"
+        },
+        {
+          "value": "zoom_out",
+          "label": "Zoom out on hover"
+        },
+        {
+          "value": "pan_right",
+          "label": "Slow pan right"
+        },
+        {
+          "value": "pan_left",
+          "label": "Slow pan left"
+        },
+        {
+          "value": "blur_in",
+          "label": "Blur → sharp on enter"
+        },
+        {
+          "value": "vignette",
+          "label": "Vignette pulse"
+        },
+        {
+          "value": "fade_in",
+          "label": "Fade in (soft cross-fade)"
+        },
+        {
+          "value": "zoom_pan",
+          "label": "Zoom + pan (cinematic)"
+        },
+        {
+          "value": "reveal_up",
+          "label": "Reveal up (clip wipe)"
         }
       ]
     },
     {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
+      "type": "range",
+      "id": "image_effect_intensity",
+      "label": "Effect intensity",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "visible_if": "{{ section.settings.image_effect != 'none' }}"
     },
     {
       "type": "header",
@@ -1673,6 +1377,18 @@
         {
           "value": "adapt",
           "label": "Adapt to image"
+        },
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
         },
         {
           "value": "custom",
@@ -1827,77 +1543,43 @@
     },
     {
       "type": "header",
-      "content": "Media"
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "image_effect",
-      "label": "Image effect",
-      "default": "none",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
       "options": [
         {
-          "value": "none",
-          "label": "None"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "parallax",
-          "label": "Parallax (scroll)"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "ken_burns",
-          "label": "Ken Burns (slow zoom drift)"
+          "value": "stretch_width",
+          "label": "Stretched"
         },
         {
-          "value": "mouse_track",
-          "label": "Mouse track (3D tilt)"
-        },
-        {
-          "value": "zoom_in",
-          "label": "Zoom in on hover"
-        },
-        {
-          "value": "zoom_out",
-          "label": "Zoom out on hover"
-        },
-        {
-          "value": "pan_right",
-          "label": "Slow pan right"
-        },
-        {
-          "value": "pan_left",
-          "label": "Slow pan left"
-        },
-        {
-          "value": "blur_in",
-          "label": "Blur → sharp on enter"
-        },
-        {
-          "value": "vignette",
-          "label": "Vignette pulse"
-        },
-        {
-          "value": "fade_in",
-          "label": "Fade in (soft cross-fade)"
-        },
-        {
-          "value": "zoom_pan",
-          "label": "Zoom + pan (cinematic)"
-        },
-        {
-          "value": "reveal_up",
-          "label": "Reveal up (clip wipe)"
+          "value": "full_width",
+          "label": "Full width"
         }
       ]
     },
     {
-      "type": "range",
-      "id": "image_effect_intensity",
-      "label": "Effect intensity",
-      "min": 1,
-      "max": 10,
-      "step": 1,
-      "default": 5,
-      "visible_if": "{{ section.settings.image_effect != 'none' }}"
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -1907,7 +1589,6 @@
       "type": "select",
       "id": "arrow_style",
       "label": "Arrow style",
-      "info": "Theme follows the colour scheme and Theme settings > Buttons. Custom uses the size and colours below, with a plain colour change on hover.",
       "default": "theme",
       "options": [
         {
@@ -1971,8 +1652,7 @@
       "type": "checkbox",
       "id": "btn_custom_enable",
       "label": "Custom button colours and shape",
-      "default": false,
-      "info": "Off: the buttons follow Theme settings > Buttons."
+      "default": false
     },
     {
       "type": "range",
@@ -2219,86 +1899,6 @@
     },
     {
       "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "select",
-      "id": "slide_effect",
-      "label": "Slide change",
-      "options": [
-        {
-          "value": "fade",
-          "label": "Fade in"
-        },
-        {
-          "value": "slide",
-          "label": "Slide"
-        },
-        {
-          "value": "coverflow",
-          "label": "Coverflow"
-        },
-        {
-          "value": "creative",
-          "label": "Creative"
-        },
-        {
-          "value": "fade_scale",
-          "label": "Fade & scale"
-        },
-        {
-          "value": "slide_push",
-          "label": "Slide push"
-        },
-        {
-          "value": "stack_up",
-          "label": "Stack up"
-        },
-        {
-          "value": "slide_over",
-          "label": "Slide over"
-        },
-        {
-          "value": "zoom_reveal",
-          "label": "Zoom reveal"
-        }
-      ],
-      "default": "slide"
-    },
-    {
-      "type": "checkbox",
-      "id": "autoplay",
-      "label": "Autoplay",
-      "default": false,
-      "info": "Pauses on hover, on touch, off screen, in a hidden tab and when the visitor prefers reduced motion."
-    },
-    {
-      "type": "range",
-      "id": "autorotate_speed",
-      "label": "Change slide every",
-      "max": 12,
-      "min": 2,
-      "step": 1,
-      "unit": "s",
-      "default": 5,
-      "visible_if": "{{ section.settings.autoplay }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "slide_loop",
-      "label": "Loop slides",
-      "info": "After the last slide comes the first.",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses your global Animations & motion setting."
-    },
-    {
-      "type": "header",
       "content": "Desktop spacing"
     },
     {
@@ -2424,6 +2024,121 @@
       "step": 4,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "slide_effect",
+      "label": "Slide change",
+      "options": [
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "slide",
+          "label": "Slide"
+        },
+        {
+          "value": "coverflow",
+          "label": "Coverflow"
+        },
+        {
+          "value": "creative",
+          "label": "Creative"
+        },
+        {
+          "value": "fade_scale",
+          "label": "Fade & scale"
+        },
+        {
+          "value": "slide_push",
+          "label": "Slide push"
+        },
+        {
+          "value": "stack_up",
+          "label": "Stack up"
+        },
+        {
+          "value": "slide_over",
+          "label": "Slide over"
+        },
+        {
+          "value": "zoom_reveal",
+          "label": "Zoom reveal"
+        }
+      ],
+      "default": "slide"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autorotate_speed",
+      "label": "Change slide every",
+      "max": 12,
+      "min": 2,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "slide_loop",
+      "label": "Loop slides",
+      "info": "After the last slide comes the first.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses your global Animations & motion setting."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -2491,14 +2206,13 @@
           "type": "checkbox",
           "id": "enable_accent_heading",
           "label": "Accent words in the heading",
-          "default": false,
-          "info": "Highlight specific words inside the heading with their own colour and optional italic."
+          "default": false
         },
         {
           "type": "text",
           "id": "accent_heading_text",
           "label": "Accent words",
-          "info": "Type the word(s) from the heading you want accented, separated by spaces. Each matching word is styled.",
+          "info": "Words from the heading, separated by spaces.",
           "visible_if": "{{ block.settings.enable_accent_heading }}"
         },
         {
@@ -2540,13 +2254,7 @@
           "type": "url",
           "id": "video_url",
           "label": "Video link",
-          "info": "YouTube, Vimeo, or a direct .mp4 / .webm / .mov file URL. Used only when 'Local video' is empty. Overrides the desktop / mobile image when present."
-        },
-        {
-          "type": "image_picker",
-          "id": "video_poster",
-          "label": "Poster image",
-          "info": "Shown until the video plays."
+          "info": "YouTube, Vimeo or a .mp4/.webm/.mov link."
         },
         {
           "type": "range",
@@ -2562,7 +2270,6 @@
           "type": "checkbox",
           "id": "split_images_enable",
           "label": "Two images side by side",
-          "info": "When on, the slide shows two side-by-side images instead of one full-width background. Ideal for diptych hero layouts.",
           "default": false
         },
         {
@@ -2594,7 +2301,6 @@
           "type": "checkbox",
           "id": "split_mobile_use_primary",
           "label": "One image on mobile",
-          "info": "When ON, the slide hides the left/right split layout on mobile and uses the image picker below for a single mobile-only image. Recommended for narrow screens where a diptych feels cramped.",
           "default": false,
           "visible_if": "{{ block.settings.split_images_enable }}"
         },
@@ -2602,7 +2308,7 @@
           "type": "image_picker",
           "id": "split_mobile_primary_image",
           "label": "Mobile image (two images)",
-          "info": "Shown on mobile when 'On mobile show primary image' is enabled. Recommended 600 × 800 px.",
+          "info": "Recommended 600 × 800 px.",
           "visible_if": "{{ block.settings.split_images_enable and block.settings.split_mobile_use_primary }}"
         },
         {
@@ -2860,7 +2566,6 @@
           "type": "color",
           "id": "trust_badge_star_empty_color",
           "label": "Unfilled star color",
-          "info": "The color of the empty part of a star rating (the remainder above the filled amount). Leave blank for a faint tint of the star color.",
           "visible_if": "{{ block.settings.enable_trust_badges }}"
         },
         {
@@ -3243,8 +2948,7 @@
           "type": "checkbox",
           "id": "enable_custom_colors",
           "label": "Enable custom styling",
-          "default": false,
-          "info": "Off: this slide follows the colour scheme."
+          "default": false
         },
         {
           "type": "color",
@@ -3520,8 +3224,9 @@
     }
   ],
   "presets": [
+    {"name": "★ Slideshow", "blocks": [{"type": "slider_item"}, {"type": "slider_item"}, {"type": "slider_item"}], "category": "01 · Popular picks"},
     {
-      "name": "Slideshow",
+      "name": "t:mt_sections.slideshow.presets.p1",
       "blocks": [
         {
           "type": "slider_item"
@@ -3533,7 +3238,7 @@
           "type": "slider_item"
         }
       ],
-      "category": "01 · Hero & slideshows"
+      "category": "03 · Hero & slideshows"
     }
   ],
   "class": "section-edge-bleed"

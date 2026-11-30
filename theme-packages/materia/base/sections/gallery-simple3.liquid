@@ -25,19 +25,12 @@
 {%- capture label_style -%}{%- if custom -%}{% render 'button-overrides', text: s.button_text_color %}{%- endif -%}{%- endcapture -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {% render 'media-galleries-a-base', section: section %}
 {%- if s.enable_custom_fonts and s.heading_font.family -%}<style>{{ s.heading_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
@@ -51,86 +44,8 @@
   with a link shows its button over the image on hover or keyboard focus, and
   always on touch screens.
 {%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} .mga-s3 { color: var(--mga-text-color); }
-  #shopify-section-{{ section.id }} .mga-s3__frame { max-width: var(--mga-max); margin-inline: auto; padding-inline: var(--mga-gap); background: var(--mga-bg); }
-  #shopify-section-{{ section.id }} .mga-s3__head {
-    display: grid;
-    gap: 12px;
-    justify-items: var(--mga-align);
-    margin: 0 0 40px;
-    text-align: var(--mga-align);
-  }
-  #shopify-section-{{ section.id }} .mga-s3__head:not(:has(> :not([hidden]))) { display: none; }
-  #shopify-section-{{ section.id }} .mga-s3__sub {
-    max-width: 640px;
-    color: var(--mga-sub-color, var(--mga-text-color));
-    font-family: var(--mga-sub-font, var(--body-font));
-    font-weight: var(--body-weight, 400);
-    font-size: var(--mga-sub-size, var(--body-font-size, 16px));
-    line-height: var(--body-line-height, 1.5);
-    overflow-wrap: anywhere;
-  }
-  #shopify-section-{{ section.id }} .mga-s3__sub > :first-child { margin-top: 0; }
-  #shopify-section-{{ section.id }} .mga-s3__sub > :last-child { margin-bottom: 0; }
-  #shopify-section-{{ section.id }} .mga-s3__title {
-    margin: 0;
-    color: var(--mga-heading-color);
-    font-family: var(--mga-heading-font);
-    font-weight: var(--mga-heading-weight);
-    font-size: var(--mga-heading-size-m);
-    line-height: var(--heading-line-height, 1.2);
-    text-align: var(--mga-align);
-    overflow-wrap: anywhere;
-  }
-  #shopify-section-{{ section.id }} .mga-s3__grid {
-    display: grid;
-    grid-template-columns: repeat(var(--mga-cols-m), minmax(0, 1fr));
-    gap: var(--mga-gap);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  #shopify-section-{{ section.id }} .mga-s3__media {
-    aspect-ratio: 100 / var(--mga-ratio);
-    border-radius: var(--mga-radius);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  }
-  #shopify-section-{{ section.id }} .mga-s3__media .mga-fill { transition: transform 0.3s ease, opacity 0.3s ease; }
-  @media (prefers-reduced-motion: no-preference) {
-    #shopify-section-{{ section.id }} .mga-s3[data-mga-hover="fade"] .mga-s3__media:hover .mga-fill { opacity: 0.7; }
-    #shopify-section-{{ section.id }} .mga-s3[data-mga-hover="smooth-zoomin-long"] .mga-s3__media .mga-fill { transition-duration: 0.8s; }
-    #shopify-section-{{ section.id }} .mga-s3[data-mga-hover="smooth-zoomin-long"] .mga-s3__media:hover .mga-fill { transform: scale(1.1); }
-    #shopify-section-{{ section.id }} .mga-s3[data-mga-hover="smooth-zoomin"] .mga-s3__media:hover .mga-fill { transform: scale(1.03); }
-    #shopify-section-{{ section.id }} .mga-s3[data-mga-hover="smooth-shadow"] .mga-s3__media:hover { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
-    #shopify-section-{{ section.id }} .mga-s3[data-mga-hover="smooth-fade-up"] .mga-s3__media:hover { transform: translateY(-8px); }
-    #shopify-section-{{ section.id }} .mga-s3[data-mga-hover="smooth-fade-up"] .mga-s3__media:hover .mga-fill { opacity: 0.8; }
-  }
-  #shopify-section-{{ section.id }} .mga-s3__overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px 15px;
-    background: color-mix(in srgb, var(--color-background) 45%, transparent);
-    text-decoration: none;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-  #shopify-section-{{ section.id }} .mga-s3__media:is(:hover, :focus-within) .mga-s3__overlay { opacity: 1; }
-  #shopify-section-{{ section.id }} .mga-s3__overlay:focus-visible { outline: none; }
-  #shopify-section-{{ section.id }} .mga-s3__overlay:focus-visible .mga-s3__btn { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-  #shopify-section-{{ section.id }} .mga-s3__btn { pointer-events: auto; }
-  @media (hover: none) {
-    #shopify-section-{{ section.id }} .mga-s3__overlay { opacity: 1; background: none; align-items: flex-end; }
-  }
-  @media (min-width: 750px) {
-    #shopify-section-{{ section.id }} .mga-s3__title { font-size: var(--mga-heading-size-d); }
-    #shopify-section-{{ section.id }} .mga-s3__grid { grid-template-columns: repeat(var(--mga-cols-d), minmax(0, 1fr)); }
-  }
-</style>
+{{ 'section-gallery-simple3.css' | asset_url | stylesheet_tag }}
+
 <div
   class="mga mga-s3 color-{{ color_scheme }} gradient {{ s.custom_class | escape }}"
   data-mga-section="{{ section.id }}"
@@ -190,34 +105,13 @@
       {%- endfor -%}
     </ul>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Gallery Simple 3",
+  "name": "t:mt_sections.gallery-simple3.name",
   "tag": "section",
-  "class": "gallery-3 s-tt",
+  "class": "gallery-3 s-tt sx-gallery-simple3",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "checkbox",
-      "id": "is_fullwidth",
-      "default": false,
-      "label": "Full width"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove the theme's space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -226,7 +120,6 @@
       "type": "inline_richtext",
       "id": "heading_text",
       "label": "Heading",
-      "info": "Legacy: used only when the section has no Heading block",
       "visible_if": "{{ false }}"
     },
     {
@@ -260,39 +153,7 @@
         }
       ],
       "default": "h2",
-      "visible_if": "{{ false }}",
-      "info": "The heading is always an h2, so the page keeps one h1."
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "number",
-      "id": "container_max_width",
-      "label": "Content max width (px)",
-      "default": 1320,
-      "info": "Leave at 0 for no limit.",
-      "visible_if": "{{ section.settings.is_fullwidth == false }}"
-    },
-    {
-      "type": "range",
-      "id": "columns_desktop",
-      "label": "Images per row (desktop)",
-      "min": 1,
-      "max": 6,
-      "step": 1,
-      "default": 4
-    },
-    {
-      "type": "range",
-      "id": "gutter",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "label": "Gap between images",
-      "default": 10
+      "visible_if": "{{ false }}"
     },
     {
       "type": "header",
@@ -369,6 +230,59 @@
       "id": "lazyload",
       "default": true,
       "label": "Load images as they scroll into view"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "number",
+      "id": "container_max_width",
+      "label": "Content max width (px)",
+      "default": 1320,
+      "info": "Leave at 0 for no limit.",
+      "visible_if": "{{ section.settings.is_fullwidth == false }}"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Images per row (desktop)",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "gutter",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Gap between images",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "checkbox",
+      "id": "is_fullwidth",
+      "default": false,
+      "label": "Full width"
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove the theme's space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -461,8 +375,7 @@
       "id": "use_theme_font",
       "default": false,
       "label": "Theme body font",
-      "visible_if": "{{ false }}",
-      "info": "Theme fonts now apply by default. Use Enable custom fonts instead."
+      "visible_if": "{{ false }}"
     },
     {
       "type": "header",
@@ -593,8 +506,47 @@
       "type": "textarea",
       "id": "custom_css",
       "label": "Custom CSS",
-      "default": " /",
-      "info": "Add extra CSS code here"
+      "default": " /"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -625,7 +577,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: uses the section's heading size.",
           "default": false
         },
         {
@@ -692,7 +643,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: uses the theme's body text size.",
           "default": false
         },
         {
@@ -734,8 +684,7 @@
         {
           "type": "text",
           "id": "alt",
-          "label": "Image description",
-          "info": "Read by screen readers. Leave empty to use the image’s own alt text."
+          "label": "Image description"
         },
         {
           "type": "url",
@@ -754,8 +703,8 @@
   ],
   "presets": [
     {
-      "name": "Gallery – Grid with Heading",
-      "category": "06 · Gallery & video",
+      "name": "t:mt_sections.gallery-simple3.presets.p1",
+      "category": "10 · Gallery & video",
       "settings": {
         "is_fullwidth": true,
         "gutter": 15,

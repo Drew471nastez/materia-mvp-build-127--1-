@@ -27,6 +27,8 @@
   assign drawer_terms_enabled = false
   if theme_st.enable_cart_terms
     assign drawer_terms_enabled = true
+  elsif theme_st.terms_enable and theme_st.terms_on_cart_drawer != false
+    assign drawer_terms_enabled = true
   endif
   comment
     In the editor the preview cart is usually empty. Draw the tools, footer
@@ -162,7 +164,7 @@
               </div>
             {%- endunless -%}
           </div>
-          <div class="cart-rec__track" data-cart-rec-track role="region" aria-label="{{ recommendations_heading | default: 'Recommendations' | escape }}" tabindex="0">
+          <div class="cart-rec__track" data-cart-rec-track role="region" aria-label="{% assign _mt_t1 = 'general.ui.recommendations' | t %}{{ recommendations_heading | default: _mt_t1 | escape }}" tabindex="0">
             {{- rec_cards_html -}}
           </div>
         </cart-rec-carousel>
@@ -247,6 +249,13 @@
   {% if drawer_parts %}
     <div class="cart-footer{% if action_after_add_cart == 'show_popup' %} mt-30{% endif %}">
       {%- comment -%} Cart drawer addons rendered ABOVE the gray totals container {%- endcomment -%}
+      {%- if settings.cd_gift_enable and settings.cd_gift_product != blank -%}
+        {%- liquid
+          assign gift_v = settings.cd_gift_product.selected_or_first_available_variant
+          assign gift_cents = settings.cd_gift_threshold | remove: ',' | strip | times: 100 | round
+        -%}
+        <script type="application/json" data-cd-gift>{"variant": {{ gift_v.id | json }}, "available": {{ gift_v.available | json }}, "threshold": {{ gift_cents | json }}}</script>
+      {%- endif -%}
       <div class="cart-drawer-addons-row px-30">
         {%- render 'cart-drawer-addons', slot: 'above_subtotal' -%}
       </div>
@@ -291,7 +300,8 @@
               if drawer_terms_link_url == blank and shop.terms_of_service.url != blank
                 assign drawer_terms_link_url = shop.terms_of_service.url
               endif
-              assign drawer_terms_link_label = settings.cart_terms_link_label | default: 'terms & conditions'
+              assign _mt_t2 = 'general.ui.terms_conditions' | t
+              assign drawer_terms_link_label = settings.cart_terms_link_label | default: _mt_t2
               assign drawer_terms_label = settings.cart_terms_label
               if drawer_terms_label == blank
                 assign drawer_terms_label = 'I agree with the LINK'
@@ -303,6 +313,13 @@
                 assign drawer_terms_link_html = drawer_terms_link_label
               endif
               assign drawer_terms_label_html = drawer_terms_label_html | replace: 'LINK', drawer_terms_link_html
+              if theme_st.enable_cart_terms != true and theme_st.terms_text != blank
+                assign drawer_terms_label_html = theme_st.terms_text
+              endif
+              assign drawer_terms_hint = 'general.cart.terms_required' | t
+              if drawer_terms_hint contains 'translation missing'
+                assign drawer_terms_hint = 'Please tick the box to agree before you check out.'
+              endif
             -%}
             <cart-terms class="cart-terms cart-terms--drawer block mt-15 mb-10">
               <label class="cart-terms__field flex align-start gap-10 pointer">
@@ -318,6 +335,7 @@
                 </span>
                 <span class="cart-terms__text fs-small">{{ drawer_terms_label_html }}</span>
               </label>
+              <p class="cart-terms__hint" id="cart-terms-hint-drawer" role="alert" hidden>{{ drawer_terms_hint }}</p>
             </cart-terms>
           {%- endif -%}
           {%- render 'cart-drawer-addons', slot: 'above_checkout' -%}
@@ -330,13 +348,40 @@
             <span>{{ 'general.cart.viewcart' | t }}</span>
           </a>
           {%- endif -%}
-          {%- if drawer_buttons == 'both' or drawer_buttons == 'checkout' or drawer_buttons == 'checkout_continue' -%}
+          {%- liquid
+            assign express_mode = settings.cd_express_mode | default: 'below'
+            assign express_ok = false
+            if additional_checkout_buttons and express_mode != 'off' and cart.item_count > 0
+              assign express_ok = true
+            endif
+            assign show_checkout = false
+            if drawer_buttons == 'both' or drawer_buttons == 'checkout' or drawer_buttons == 'checkout_continue'
+              assign show_checkout = true
+            endif
+            if express_ok and express_mode == 'instead'
+              assign show_checkout = false
+            endif
+          -%}
+          {%- capture express_html -%}
+            <div class="cda-express cda-express--{{ express_mode }}" data-cda-express{% if drawer_terms_enabled %} data-terms-gated="drawer" inert aria-disabled="true"{% endif %}>
+              <div class="additional-checkout-buttons additional-checkout-buttons--vertical">{{ content_for_additional_checkout_buttons }}</div>
+            </div>
+          {%- endcapture -%}
+          {%- if express_ok and express_mode == 'above' -%}{{ express_html }}{%- endif -%}
+          {%- liquid
+            assign beside_row = false
+            if show_checkout and express_ok and express_mode == 'beside'
+              assign beside_row = true
+            endif
+          -%}
+          {%- if beside_row -%}<div class="cda-checkout-row--beside">{%- endif -%}
+          {%- if show_checkout -%}
           <button
             type="submit"
             class="btn-primary w-full btn-checkout"
             name="checkout"
             form="minicart"
-            {% if drawer_terms_enabled %}data-requires-terms="drawer" aria-disabled="true" disabled{% endif %}
+            {% if drawer_terms_enabled %}data-requires-terms="drawer" aria-disabled="true" aria-describedby="cart-terms-hint-drawer" disabled{% endif %}
           >
             {%- liquid
               assign co_mode = settings.cart_checkout_label | default: 'checkout'
@@ -358,6 +403,9 @@
             {%- endif -%}
           </button>
           {%- endif -%}
+          {%- if express_ok and express_mode == 'beside' -%}{{ express_html }}{%- endif -%}
+          {%- if beside_row -%}</div>{%- endif -%}
+          {%- if express_ok and express_mode == 'below' or express_ok and express_mode == 'instead' -%}{{ express_html }}{%- endif -%}
           {%- if drawer_buttons == 'continue_shopping' or drawer_buttons == 'checkout_continue' -%}
           <button type="button" class="action mb-10 btn-outline w-full text-center close-cart materia-continue-shopping">
             <span>{{ 'general.continue_shopping' | t }}</span>

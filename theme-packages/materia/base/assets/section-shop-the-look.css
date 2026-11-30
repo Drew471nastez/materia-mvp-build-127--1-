@@ -1,0 +1,57 @@
+/* shop-the-look: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-shop-the-look (the section wrapper class) inside :is(..., #sx-shop-the-look) to keep id-level specificity. */
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl { padding-top: var(--pch-pt); padding-bottom: var(--pch-pb); background: var(--pch-bg); color: var(--color-text); overflow-x: clip; box-sizing: border-box; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__inner { width: 100%; margin-inline: auto; padding-inline: 1.5rem; box-sizing: border-box; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl[data-width="container"] .stl__inner { max-width: calc(var(--page-width, 1300px) + 3rem); }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl[data-width="fluid_container"] .stl__inner { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl[data-width="stretch_width"] .stl__inner { padding-inline: 3rem; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__stage { position: relative; display: block; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__media { border-radius: var(--pch-radius); overflow: hidden; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__img, :is(.sx-shop-the-look, #sx-shop-the-look) .stl__placeholder { width: 100%; height: auto; display: block; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__placeholder { aspect-ratio: 16 / 10; background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); fill: color-mix(in srgb, var(--color-text) 35%, transparent); }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__img--mobile { display: none; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-spot { --x: var(--x-m, 50%); --y: var(--y-m, 50%); position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; z-index: 2; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-spot[data-open] { z-index: 5; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-spot[hidden] { display: none; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: max(44px, calc(var(--pch-dot) + 14px)); height: max(44px, calc(var(--pch-dot) + 14px)); display: grid; place-items: center; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-dot:focus-visible { outline: 2px solid var(--pch-dot-bg); outline-offset: 2px; border-radius: 50%; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-dot__core { width: var(--pch-dot); height: var(--pch-dot); border-radius: 50%; background: var(--pch-dot-bg); box-shadow: 0 1px 5px rgba(0, 0, 0, .35); transition: transform .2s ease; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl[data-pulse="true"] .pch-dot__core { animation: stl-pulse 2.4s cubic-bezier(.45, 0, .55, 1) infinite; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-dot:hover .pch-dot__core, :is(.sx-shop-the-look, #sx-shop-the-look) .pch-dot[aria-expanded="true"] .pch-dot__core { transform: scale(1.18); }
+@keyframes stl-pulse { 0% { box-shadow: 0 1px 5px rgba(0, 0, 0, .35), 0 0 0 0 color-mix(in srgb, var(--pch-dot-bg) 55%, transparent); } 70%, 100% { box-shadow: 0 1px 5px rgba(0, 0, 0, .35), 0 0 0 12px transparent; } }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__label { position: absolute; top: 0; left: calc(var(--pch-dot) / 2 + 2px); transform: translateY(-50%); display: flex; align-items: center; pointer-events: none; transition: opacity .2s ease, visibility .2s ease; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__label::before { content: ""; flex: 0 0 auto; width: 16px; height: 2px; background: var(--pch-dot-bg); }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__label-text { display: block; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--pch-pop-bg); color: var(--pch-title); border: 1px solid var(--pch-line); font-family: var(--pch-bf); font-size: 11px; font-weight: var(--subheading-weight, 600); letter-spacing: .08em; text-transform: uppercase; line-height: 1; padding: 6px 9px; border-radius: 4px; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-spot[data-flip-m] .stl__label { left: auto; right: calc(var(--pch-dot) / 2 + 2px); flex-direction: row-reverse; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl[data-labels="false"] .stl__label, :is(.sx-shop-the-look, #sx-shop-the-look) .pch-spot[data-open] .stl__label { opacity: 0; visibility: hidden; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-pop { position: absolute; top: 0; left: calc(var(--pch-dot) / 2 + 14px); transform: translate(var(--pch-shift, 0px), -50%); width: min(240px, calc(100vw - 32px)); box-sizing: border-box; background: var(--pch-pop-bg); color: var(--pch-pop-ink); border: 1px solid var(--pch-line); border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); padding: 10px; animation: pch-pop-in .18s ease both; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-pop[data-place="left"] { left: auto; right: calc(var(--pch-dot) / 2 + 14px); transform: translate(0, -50%); }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-pop[data-place="below"] { left: 0; top: calc(var(--pch-dot) / 2 + 14px); transform: translateX(calc(-50% + var(--pch-shift, 0px))); }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-pop[data-place="above"] { left: 0; top: auto; bottom: calc(var(--pch-dot) / 2 + 14px); transform: translateX(calc(-50% + var(--pch-shift, 0px))); }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-pop[hidden] { display: none !important; }
+@keyframes pch-pop-in { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__card-row { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__card-media { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 6px; overflow: hidden; background: var(--pch-line); }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__card-info { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__card-title { margin: 0; font-family: var(--pch-hf); font-size: 14px; font-weight: var(--heading-weight, 600); line-height: 1.3; color: var(--pch-title); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__card-price { margin: 0; font-family: var(--pch-bf); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__card-price s { opacity: .6; }
+:is(.sx-shop-the-look, #sx-shop-the-look) .pch-badge { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 2px 6px; border-radius: 4px; background: var(--pch-title); color: var(--pch-pop-bg); }
+:is(.sx-shop-the-look, #sx-shop-the-look) .stl__card-link { margin-top: 10px; width: 100%; }
+:is(.sx-shop-the-look, #sx-shop-the-look) [data-pch-hide] { display: none !important; }
+@media (min-width: 750px) {
+    :is(.sx-shop-the-look, #sx-shop-the-look) .pch-spot { --x: var(--x-d, 50%); --y: var(--y-d, 50%); }
+    :is(.sx-shop-the-look, #sx-shop-the-look) .pch-spot[data-flip-m] .stl__label { left: calc(var(--pch-dot) / 2 + 2px); right: auto; flex-direction: row; }
+    :is(.sx-shop-the-look, #sx-shop-the-look) .pch-spot[data-flip-d] .stl__label { left: auto; right: calc(var(--pch-dot) / 2 + 2px); flex-direction: row-reverse; }
+    :is(.sx-shop-the-look, #sx-shop-the-look) .stl__label-text { max-width: 24ch; }
+  }
+@media (max-width: 749.98px) {
+    :is(.sx-shop-the-look, #sx-shop-the-look) .stl[data-has-mobile="true"] .stl__img--desktop { display: none; }
+    :is(.sx-shop-the-look, #sx-shop-the-look) .stl[data-has-mobile="true"] .stl__img--mobile { display: block; }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-shop-the-look, #sx-shop-the-look) .stl[data-pulse="true"] .pch-dot__core { animation: none; }
+    :is(.sx-shop-the-look, #sx-shop-the-look) .pch-dot__core, :is(.sx-shop-the-look, #sx-shop-the-look) .stl__label { transition: none; }
+    :is(.sx-shop-the-look, #sx-shop-the-look) .pch-pop { animation: none; }
+  }

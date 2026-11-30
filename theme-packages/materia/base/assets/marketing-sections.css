@@ -46,3 +46,8 @@
 
 /* Canvas redraws must not re-arm the hero's wrapper reveal. Child motion remains opt-in or continuous. */
 .shopify-section:has([data-mk-kind=pro][data-mk-editing=true]),.mk-shell[data-mk-kind=pro][data-mk-editing=true]{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}
+/* Star rating of the social proof row (the same drawing as the other hero sections; this file is the only stylesheet these sections load). */
+.mk-ref-stars .hi1__stars{display:inline-flex;align-items:center;gap:3px;flex:none}
+.mk-ref-stars .hi1__star{display:block;position:relative;flex:none;width:var(--hi1-star,18px);height:var(--hi1-star,18px);color:var(--hi1-empty,var(--color-border))}
+.mk-ref-stars :is(.hi1__star>svg,.hi1__star-fill>svg){display:block;width:var(--hi1-star,18px);min-width:var(--hi1-star,18px);max-width:none;height:var(--hi1-star,18px);fill:currentColor}
+.mk-ref-stars .hi1__star-fill{position:absolute;inset-block-start:0;inset-inline-start:0;height:100%;overflow:hidden;color:var(--hi1-filled,var(--color-heading))}

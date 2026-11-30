@@ -1,0 +1,26 @@
+{%- doc -%}
+  Materia Themes. Reviewer line (photo, name, handle or role) for the review sections.
+
+  @param {string} [author] - Name
+  @param {string} [role] - Handle or role, shown under the name
+  @param {object} [avatar] - Image
+  @param {boolean} [show_avatar] - Draw the photo (a neutral placeholder when empty)
+  @param {number} [index] - Varies the placeholder
+{%- enddoc -%}
+{%- if author != blank or role != blank -%}
+  <figcaption class="tm-by">
+    {%- if show_avatar -%}
+      <span class="tm-avatar">
+        {%- if avatar != blank -%}
+          {{ avatar | image_url: width: 96, height: 96, crop: 'center' | image_tag: loading: 'lazy', alt: '', width: 40, height: 40 }}
+        {%- else -%}
+          {%- render 'placeholder-image', type: 'avatar', index: index -%}
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+    <span class="tm-by__text">
+      {%- if author != blank -%}<span class="tm-by__name">{{ author | escape }}</span>{%- endif -%}
+      {%- if role != blank -%}<span class="tm-by__role">{{ role | escape }}</span>{%- endif -%}
+    </span>
+  </figcaption>
+{%- endif -%}

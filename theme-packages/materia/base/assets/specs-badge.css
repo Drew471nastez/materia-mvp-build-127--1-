@@ -1,0 +1,44 @@
+/* Materia Themes — Specs badge styles. Colours come from the colour scheme unless the
+   block's style is Custom, which sets --sb-fg / --sb-bg / --sb-line / --sb-accent. */
+.specs-badge-block{padding-top:var(--sb-pt,8px);padding-bottom:var(--sb-pb,8px);display:flex;flex-wrap:wrap;gap:8px}
+.specs-badge-block.sb-align--center{justify-content:center}
+.specs-badge-block.sb-align--right{justify-content:flex-end}
+.specs-badge-block .specs-badge{
+  --_fg:var(--sb-fg,var(--color-text,#111));
+  --_accent:var(--sb-accent,var(--color-primary,var(--color-heading,#111)));
+  display:inline-flex;align-items:center;gap:7px;max-width:100%;
+  padding:var(--sb-py) var(--sb-px);border-radius:var(--sb-radius);
+  border:var(--sb-bw) solid var(--sb-line,transparent);
+  background:var(--sb-bg,transparent);color:var(--_fg);
+  font-size:var(--sb-fs);font-weight:var(--sb-fw);line-height:1.3;letter-spacing:.01em
+}
+.specs-badge-block .specs-badge__text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.specs-badge-block .specs-badge__icon{display:inline-flex;flex:0 0 auto;width:1.15em;height:1.15em;color:var(--_accent)}
+.specs-badge-block .specs-badge__icon svg{width:100%;height:100%;display:block}
+@media (max-width:749px){.specs-badge-block .specs-badge{font-size:var(--sb-fs-m)}}
+
+/* Pill soft */
+.sb--soft .specs-badge{background:var(--sb-bg,color-mix(in srgb,var(--color-text,#111) 6%,transparent))}
+/* Outline */
+.sb--outline .specs-badge{border-color:var(--sb-line,color-mix(in srgb,var(--color-text,#111) 22%,transparent))}
+/* Solid accent */
+.sb--accent .specs-badge{background:var(--sb-bg,var(--color-button,var(--color-primary,#111)));color:var(--sb-fg,var(--color-button-text,#fff))}
+.sb--accent .specs-badge__icon{color:currentColor}
+/* Icon chip: tinted pill with the icon in a solid circle */
+.sb--chip .specs-badge{background:var(--sb-bg,color-mix(in srgb,var(--_accent) 9%,transparent));padding-left:calc(var(--sb-py) * .6)}
+.sb--chip .specs-badge__icon{width:1.7em;height:1.7em;padding:.32em;border-radius:50%;background:var(--_accent);color:var(--color-background,#fff)}
+/* Gradient */
+.sb--gradient .specs-badge{background:var(--sb-bg,linear-gradient(120deg,var(--color-primary,#4f46e5),color-mix(in srgb,var(--color-primary,#4f46e5) 55%,#ec4899)));color:var(--sb-fg,#fff)}
+.sb--gradient .specs-badge__icon{color:currentColor}
+/* Dark */
+.sb--dark .specs-badge{background:var(--sb-bg,var(--color-heading,#111));color:var(--sb-fg,var(--color-background,#fff))}
+.sb--dark .specs-badge__icon{color:var(--sb-accent,currentColor)}
+/* Minimal: no box, just icon and text */
+.sb--minimal .specs-badge{padding-left:0;padding-right:0;background:none;border:0}
+.specs-badge-block.sb--minimal{column-gap:18px}
+/* Glass */
+.sb--glass .specs-badge{background:var(--sb-bg,color-mix(in srgb,var(--color-background,#fff) 62%,transparent));border-color:var(--sb-line,color-mix(in srgb,var(--color-text,#111) 12%,transparent));-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+/* Tag: square with an accent edge */
+.sb--tag .specs-badge{border-radius:min(var(--sb-radius),6px);background:var(--sb-bg,color-mix(in srgb,var(--color-text,#111) 5%,transparent));box-shadow:inset 3px 0 0 var(--_accent)}
+/* Custom keeps the old look: own colours, theme border by default */
+.sb--custom .specs-badge{border-color:var(--sb-line,var(--color-border,rgba(0,0,0,.12)))}

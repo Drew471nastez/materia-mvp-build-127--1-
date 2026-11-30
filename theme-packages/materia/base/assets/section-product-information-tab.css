@@ -1,0 +1,9 @@
+/* product-information-tab: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-product-information-tab (the section wrapper class) inside :is(..., #sx-product-information-tab) to keep id-level specificity. */
+:is(.sx-product-information-tab, #sx-product-information-tab) {
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-product-information-tab, #sx-product-information-tab)) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--heading-weight, inherit);
+  }
+:is(.sx-product-information-tab, #sx-product-information-tab) { isolation: isolate; position: relative; }

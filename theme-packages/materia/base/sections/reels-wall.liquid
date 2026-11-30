@@ -5,19 +5,12 @@
 -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay), when "Reveal on scroll" is on. {%- endcomment -%}
 {%- if section.settings.reveal and settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -98,6 +91,7 @@
 {%- endif -%}
 {%- endcapture -%}
 {% render 'media-msr-carousel-css', sid: sid %}
+{{ 'section-reels-wall.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if s.enable_custom_fonts -%}
     {%- if s.heading_font.family != blank -%}{{ s.heading_font | font_face: font_display: 'swap' }}{%- endif -%}
@@ -112,11 +106,11 @@
   @media (min-width: 768px) {
     #shopify-section-{{ sid }}#shopify-section-{{ sid }} { margin-top: var(--msr-mt-d) !important; margin-bottom: var(--msr-mb-d) !important; }
   }
-  #shopify-section-{{ sid }} .rw { background: var(--rw-bg, var(--color-background)); font-family: var(--rw-bfont, var(--body-font)); }
-  #shopify-section-{{ sid }} .rw *, #shopify-section-{{ sid }} .rw *::before, #shopify-section-{{ sid }} .rw *::after { box-sizing: border-box; }
+  
+  
   /* Width and side gutters come from the theme's container classes (critical.css). */
   #shopify-section-{{ sid }} .rw__inner { margin-inline: auto; }
-  #shopify-section-{{ sid }} .rw__inner.full_width { max-width: none; padding-inline: 0; }
+  
   #shopify-section-{{ sid }} .rw__header { text-align: var(--rw-align); margin-bottom: 30px; }
   #shopify-section-{{ sid }} .rw__header > * { margin: var(--b-above, 0px) 0 var(--b-below, 0px); font-size: var(--b-size-m); }
   #shopify-section-{{ sid }} .rw__eyebrow { color: var(--rw-eyebrow-color, var(--color-text)); font-weight: var(--b-weight, var(--subheading-weight, 600)); }
@@ -131,7 +125,7 @@
     border-radius: var(--rw-radius); background: var(--rw-tile-bg, #111); color: var(--rw-tile-text, #fff);
   }
   #shopify-section-{{ sid }} .rw-tile > :is(video, img, iframe, svg.placeholder-image) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
-  #shopify-section-{{ sid }} .rw-tile > .rw-tile__placeholder { opacity: 1; }
+  
   #shopify-section-{{ sid }} .rw-tile__overlay {
     position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(to top, rgb(0 0 0 / calc(var(--rw-overlay) * 1.6)) 0%, rgb(0 0 0 / calc(var(--rw-overlay) * 0.5)) 35%, transparent 65%);
@@ -164,7 +158,7 @@
     padding: 2px; border: 0; background: none; color: #fff; cursor: pointer; font: inherit; font-size: 11px; text-shadow: 0 1px 4px rgb(0 0 0 / .5);
   }
   #shopify-section-{{ sid }} .rw-action svg { width: 28px; height: 28px; filter: drop-shadow(0 2px 6px rgb(0 0 0 / .4)); }
-  #shopify-section-{{ sid }} .rw-action[aria-pressed='true'] svg path { fill: var(--rw-accent, currentColor); }
+  
   #shopify-section-{{ sid }} .rw-action:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 8px; }
   #shopify-section-{{ sid }} .rw-content {
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 14px 56px 14px 14px;
@@ -176,7 +170,7 @@
     font-size: var(--rw-caption-size); line-height: 1.4; opacity: .92; color: var(--rw-tile-text, #fff); pointer-events: none;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  #shopify-section-{{ sid }} .rw-cta { --mb-padding-y: 8px; --mb-padding-x: 16px; --mb-font-size: 13px; }
+  
   #shopify-section-{{ sid }} .rw-product {
     display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px 6px 6px; border-radius: 999px;
     background: var(--color-background); color: var(--color-heading); text-decoration: none; box-shadow: 0 4px 14px rgb(0 0 0 / .18);
@@ -238,11 +232,12 @@
 {%- comment -%} Carousel, video playback and live edits: shopify/assets/media-live-stats-reels.js (loaded on every page). {%- endcomment -%}
 
 
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Reels Wall",
+  "name": "t:mt_sections.reels-wall.name",
   "tag": "section",
-  "class": "section-reels-wall s-tt",
+  "class": "section-reels-wall s-tt sx-reels-wall",
   "disabled_on": {
     "groups": [
       "header",
@@ -250,6 +245,10 @@
     ]
   },
   "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add a Reel block per video. Use 9:16 videos with a cover picture."
+    },
     {
       "type": "header",
       "content": "General"
@@ -459,8 +458,7 @@
       "type": "checkbox",
       "id": "autoplay_videos",
       "label": "Play videos in view",
-      "default": true,
-      "info": "Muted, only while the reel is on screen, and never for visitors who ask for reduced motion."
+      "default": true
     },
     {
       "type": "checkbox",
@@ -528,7 +526,6 @@
       "type": "color",
       "id": "section_bg",
       "label": "Background (legacy)",
-      "info": "Kept for saved content; used when Background is empty and custom styling is on.",
       "visible_if": "{{ false }}"
     },
     {
@@ -627,6 +624,42 @@
       "label": "Reveal on scroll",
       "default": true,
       "info": "Uses the animation in Theme settings."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     },
     {
       "type": "header",
@@ -822,7 +855,6 @@
           "type": "checkbox",
           "id": "size_enable",
           "label": "Custom size",
-          "info": "Off: uses the theme's heading size.",
           "default": false
         },
         {
@@ -920,7 +952,8 @@
         {
           "type": "richtext",
           "id": "text",
-          "label": "Text"
+          "label": "Text",
+          "default": "<p>See how our customers wear and use their favourites.</p>"
         },
         {
           "type": "header",
@@ -1015,6 +1048,10 @@
       "type": "reel",
       "name": "Reel",
       "settings": [
+        {
+          "type": "paragraph",
+          "content": "Use a vertical 9:16 video. A cover picture shows until the video plays (and for visitors who prefer reduced motion)."
+        },
         {
           "type": "text",
           "id": "heading",
@@ -1124,8 +1161,8 @@
   ],
   "presets": [
     {
-      "name": "Reels Wall",
-      "category": "06 · Gallery & video",
+      "name": "t:mt_sections.reels-wall.presets.p1",
+      "category": "10 · Gallery & video",
       "blocks": [
         {
           "type": "top_text"
@@ -1172,7 +1209,10 @@
             "cta_label": "Get the look"
           }
         }
-      ]
+      ],
+      "settings": {
+        "columns_mobile": 1.5
+      }
     }
   ]
 }

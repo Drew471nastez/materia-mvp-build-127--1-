@@ -24,6 +24,15 @@
 {%- enddoc -%}
 {%- liquid
   assign show_counts = section_st.show_filter_counts
+  comment
+    Long lists (a brand list of 40) scroll inside their group after this many
+    rows (section setting; 0 shows every value).
+  endcomment
+  assign scroll_after = section_st.filter_scroll_after | default: 8 | plus: 0
+  assign swatch_grid = false
+  if section_st.color_filter_style == 'grid'
+    assign swatch_grid = true
+  endif
   assign color_options = 'Color,Colour'
   if settings.color_swatch_trigger != blank
     assign color_options = settings.color_swatch_trigger | split: ','
@@ -74,6 +83,9 @@
         all_products, so its options still count.
       {%- endcomment -%}
       {%- if results.filters == blank and kind == 'collection' -%}
+        {%- if request.design_mode and section_st.filter_preview_message != blank -%}
+          <p class="facets-preview-notice">{{ section_st.filter_preview_message | escape }}</p>
+        {%- endif -%}
         {%- liquid
           assign pv_products = results.products
           if pv_products.size == 0
@@ -229,16 +241,17 @@
             <div class="facets-group__content">
               {%- if pv_group == 'price' -%}
                 <form class="facets-price" action="{{ base_url }}" method="get" novalidate data-facets-price>
+                  {%- render 'facets-price-range', off: section_st.show_price_slider, range_max: pv_range, max_cents: pv_max, min_label: section_st.price_min_label, max_label: section_st.price_max_label -%}
                   <div class="facets-price__fields">
                     <label class="facets-price__field">
-                      <span class="facets-price__name">{{ section_st.price_min_label | default: 'From' }}</span>
+                      <span class="facets-price__name">{% assign _mt_t1 = 'general.ui.from' | t %}{{ section_st.price_min_label | default: _mt_t1 }}</span>
                       <span class="facets-price__box">
                         <span class="facets-price__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
                         <input class="facets-price__input" type="number" name="filter.v.price.gte" inputmode="decimal" min="0" max="{{ pv_range }}" step="any" placeholder="{{ pv_floor }}" data-facets-key="price-min">
                       </span>
                     </label>
                     <label class="facets-price__field">
-                      <span class="facets-price__name">{{ section_st.price_max_label | default: 'To' }}</span>
+                      <span class="facets-price__name">{% assign _mt_t2 = 'general.ui.to' | t %}{{ section_st.price_max_label | default: _mt_t2 }}</span>
                       <span class="facets-price__box">
                         <span class="facets-price__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
                         <input class="facets-price__input" type="number" name="filter.v.price.lte" inputmode="decimal" min="0" max="{{ pv_range }}" step="any" placeholder="{{ pv_range }}" data-facets-key="price-max">
@@ -270,7 +283,7 @@
                     assign pv_list = pv_mine | split: '|'
                   endif
                 -%}
-                <ul class="facets-values{% if is_color %} facets-values--swatch{% elsif is_size %} facets-values--chips{% endif %}" role="list">
+                <ul class="facets-values{% if is_color %} facets-values--swatch{% if swatch_grid %} facets-values--swatch-grid{% endif %}{% elsif is_size %} facets-values--chips{% endif %}{% if scroll_after > 0 and pv_list.size > scroll_after %} facets-values--scroll{% endif %}" role="list"{% if scroll_after > 0 %} style="--facets-rows: {{ scroll_after }};"{% endif %}>
                   {%- for v in pv_list limit: 100 -%}
                     {%- if v != blank -%}
                       {%- liquid
@@ -408,9 +421,10 @@
               -%}
               <form class="facets-price" action="{{ base_url }}" method="get" novalidate data-facets-price>
                 {%- if kind == 'search' -%}<input type="hidden" name="q" value="{{ terms | escape }}">{%- endif -%}
+                {%- render 'facets-price-range', off: section_st.show_price_slider, range_max: range_max, max_cents: filter.range_max, low: min_shown, high: max_shown, min_label: section_st.price_min_label, max_label: section_st.price_max_label -%}
                 <div class="facets-price__fields">
                   <label class="facets-price__field">
-                    <span class="facets-price__name">{{ section_st.price_min_label | default: 'From' }}</span>
+                    <span class="facets-price__name">{% assign _mt_t3 = 'general.ui.from' | t %}{{ section_st.price_min_label | default: _mt_t3 }}</span>
                     <span class="facets-price__box">
                       <span class="facets-price__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
                       <input
@@ -428,7 +442,7 @@
                     </span>
                   </label>
                   <label class="facets-price__field">
-                    <span class="facets-price__name">{{ section_st.price_max_label | default: 'To' }}</span>
+                    <span class="facets-price__name">{% assign _mt_t4 = 'general.ui.to' | t %}{{ section_st.price_max_label | default: _mt_t4 }}</span>
                     <span class="facets-price__box">
                       <span class="facets-price__currency" aria-hidden="true">{{ cart.currency.symbol }}</span>
                       <input
@@ -449,7 +463,7 @@
                 <button type="submit" class="facets-price__apply btn btn-secondary" data-theme-button="secondary" data-button-role="secondary" data-facets-key="price-apply">{{ 'collections.sidebar.apply' | t }}</button>
               </form>
             {%- else -%}
-              <ul class="facets-values{% if is_color %} facets-values--swatch{% elsif is_size %} facets-values--chips{% endif %}" role="list">
+              <ul class="facets-values{% if is_color %} facets-values--swatch{% if swatch_grid %} facets-values--swatch-grid{% endif %}{% elsif is_size %} facets-values--chips{% endif %}{% if scroll_after > 0 and filter.values.size > scroll_after %} facets-values--scroll{% endif %}" role="list"{% if scroll_after > 0 %} style="--facets-rows: {{ scroll_after }};"{% endif %}>
                 {%- for value in filter.values -%}
                   {%- liquid
                     assign value_disabled = false

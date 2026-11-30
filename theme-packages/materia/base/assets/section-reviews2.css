@@ -1,0 +1,47 @@
+/* reviews2: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-reviews2 (the section wrapper class) inside :is(..., #sx-reviews2) to keep id-level specificity. */
+:is(.sx-reviews2, #sx-reviews2) { position: static; }
+:is(.sx-reviews2, #sx-reviews2) .tcp { background: var(--tcp-bg); color: var(--tcp-text); padding-top: var(--tcp-pt); padding-bottom: var(--tcp-pb); font-family: var(--tcp-bf); overflow: hidden; }
+:is(.sx-reviews2, #sx-reviews2) .tcp *, :is(.sx-reviews2, #sx-reviews2) .tcp *::before, :is(.sx-reviews2, #sx-reviews2) .tcp *::after { box-sizing: border-box; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__head { max-width: 900px; margin: 0 auto var(--tcp-head-gap); padding-inline: 24px; text-align: var(--tcp-align); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__head:not(:has(> :not([hidden]))) { display: none; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__eyebrow, :is(.sx-reviews2, #sx-reviews2) .tcp__heading, :is(.sx-reviews2, #sx-reviews2) .tcp__sub { color: var(--b-c); margin: var(--b-above, 0) 0 var(--b-below, 0); font-size: var(--b-fs-m); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__eyebrow { letter-spacing: .12em; text-transform: uppercase; font-family: var(--tcp-bf); font-weight: var(--b-w, 700); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__heading { font-family: var(--tcp-hf); font-weight: var(--b-w, var(--heading-weight, 700)); line-height: 1.12; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__sub { font-family: var(--tcp-bf); font-weight: var(--b-w, var(--body-weight, 400)); line-height: 1.55; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__sub p { margin: 0; font: inherit; color: inherit; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__sub p + p { margin-top: .6em; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__rows { display: flex; flex-direction: column; gap: var(--tcp-row-gap); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__row { position: relative; display: flex; width: 100%; overflow: hidden; }
+:is(.sx-reviews2, #sx-reviews2) .tcp[data-fade="true"] .tcp__row::before, :is(.sx-reviews2, #sx-reviews2) .tcp[data-fade="true"] .tcp__row::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 3; width: var(--tcp-fade-size); pointer-events: none; }
+:is(.sx-reviews2, #sx-reviews2) .tcp[data-fade="true"] .tcp__row::before { left: 0; background: linear-gradient(90deg, var(--tcp-fade), transparent); }
+:is(.sx-reviews2, #sx-reviews2) .tcp[data-fade="true"] .tcp__row::after { right: 0; background: linear-gradient(270deg, var(--tcp-fade), transparent); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__track { display: flex; flex-shrink: 0; gap: var(--tcp-gap); padding-right: var(--tcp-gap); will-change: transform; animation: mt-tcp-drift var(--tcp-speed) linear infinite; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__row--reverse .tcp__track { animation-direction: reverse; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__row:hover .tcp__track, :is(.sx-reviews2, #sx-reviews2) .tcp__row:focus-within .tcp__track, :is(.sx-reviews2, #sx-reviews2) .tcp[data-lt-paused] .tcp__track { animation-play-state: paused; }
+@keyframes mt-tcp-drift { from { transform: translateX(0); } to { transform: translateX(-25%); } }
+:is(.sx-reviews2, #sx-reviews2) .tcp__card { display: flex; flex: 0 0 auto; flex-direction: column; width: var(--tcp-card-w-m); padding: 18px; background: var(--tcp-card-bg); color: var(--tcp-card-c); border-radius: var(--tcp-radius); box-shadow: 0 1px 0 rgba(0, 0, 0, .03); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__avatar { flex: 0 0 auto; width: var(--mt-av-size, 54px); height: var(--mt-av-size, 54px); border-radius: var(--mt-av-radius, 50%); overflow: hidden; background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); color: color-mix(in srgb, var(--color-text) 35%, var(--color-background)); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__avatar img, :is(.sx-reviews2, #sx-reviews2) .tcp__avatar svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__name { margin: 0 0 2px; color: inherit; font-family: var(--tcp-hf); font-weight: var(--heading-weight, 700); font-size: 17px; line-height: 1.2; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__role { margin: 0; color: var(--tcp-role-c); font-size: 14px; line-height: 1.3; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__body { flex: 1; margin: 0 0 18px; font-size: 15px; line-height: 1.55; color: inherit; white-space: pre-line; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__card .lt-stars { gap: 4px; margin-top: auto; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__card .lt-star { border-radius: 2px; background: linear-gradient(90deg, var(--lt-star-on) var(--lt-fill), var(--lt-star-off) var(--lt-fill)); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__card .lt-star::before { content: none; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__card .lt-star svg { width: 65%; height: 65%; margin: 17.5%; fill: var(--btn-primary-color, #fff); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__cta { margin-top: 36px; text-align: center; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__cta[hidden] { display: none; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+@media (min-width: 768px) {
+    :is(.sx-reviews2, #sx-reviews2) .tcp__eyebrow, :is(.sx-reviews2, #sx-reviews2) .tcp__heading, :is(.sx-reviews2, #sx-reviews2) .tcp__sub { font-size: var(--b-fs-d); }
+    :is(.sx-reviews2, #sx-reviews2) .tcp__card { width: var(--tcp-card-w); padding: 22px; }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-reviews2, #sx-reviews2) .tcp__track { animation: none; transform: none; padding-inline: 16px; }
+    :is(.sx-reviews2, #sx-reviews2) .tcp__row { overflow-x: auto; scroll-snap-type: x proximity; }
+    :is(.sx-reviews2, #sx-reviews2) .tcp__row::before, :is(.sx-reviews2, #sx-reviews2) .tcp__row::after { display: none; }
+    :is(.sx-reviews2, #sx-reviews2) .tcp__card[data-copy] { display: none; }
+    :is(.sx-reviews2, #sx-reviews2) .tcp__card { scroll-snap-align: start; }
+  }

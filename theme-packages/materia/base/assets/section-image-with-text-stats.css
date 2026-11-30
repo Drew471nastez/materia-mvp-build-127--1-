@@ -1,0 +1,35 @@
+/* image-with-text-stats: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-image-with-text-stats (the section wrapper class) inside :is(..., #sx-image-with-text-stats) to keep id-level specificity. */
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws {
+    --iws-slot-bg: color-mix(in srgb, var(--color-text) 10%, var(--color-background));
+    background: var(--iws-bg, var(--color-background));
+    color: var(--iws-text, var(--color-text));
+    font-family: var(--iws-bfont, var(--body-font));
+    padding: var(--iws-pt-m) var(--iws-px-m) var(--iws-pb-m);
+    box-sizing: border-box;
+  }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws *, :is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws *::before, :is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws *::after { box-sizing: border-box; }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) [hidden] { display: none !important; }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__grid { display: flex; flex-direction: column; gap: var(--iws-gap-m); }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws--no-media .iws__media { display: none; }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__media-grid--single { flex-direction: column; }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__media-grid--side_by_side { flex-direction: row; }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__media-grid--carousel {
+    flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; touch-action: pan-x pan-y;
+  }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__media-grid--carousel:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 3px; }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__media-grid--carousel.iws--dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__media-grid--carousel.iws--dragging * { pointer-events: none; }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__slot {
+    flex: 0 0 auto; position: relative; overflow: hidden; isolation: isolate;
+    border-radius: var(--iws-media-radius); aspect-ratio: var(--iws-ratio); background: var(--iws-slot-bg);
+  }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__stat-ring-bg { stroke: var(--iws-ring-bg, var(--color-border)); }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws__stat-ring-fill {
+    stroke: var(--iws-accent, var(--color-primary)); stroke-linecap: round;
+    stroke-dasharray: 175.93; stroke-dashoffset: var(--iws-off, 0);
+    transition: stroke-dashoffset 1.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws[data-iws-reveal='pending'] .iws__stat-ring-fill { stroke-dashoffset: 175.93; }
+:is(.sx-image-with-text-stats, #sx-image-with-text-stats) .iws[data-iws-reveal='pending'] .iws__stat-percent { opacity: 0; }

@@ -5,15 +5,8 @@
   Storelib's own (data-storelib-bundle, -track, -language-suggest,
   -release), added after the last section of the page, not this file's.
 {%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+{{ 'section-custom-colors.css' | asset_url | stylesheet_tag }}
+
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
@@ -50,7 +43,8 @@
 {%- if colors != blank -%}<style data-custom-colors>{{ colors }}</style>{%- endif %}
 {% schema %}
 {
-  "name": "Custom colors",
+  "name": "t:mt_sections.custom-colors.name",
+  "class": "sx-custom-colors",
   "settings": [],
   "blocks": [
     {

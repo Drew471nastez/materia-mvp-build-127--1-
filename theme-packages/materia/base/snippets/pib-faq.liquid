@@ -1,0 +1,95 @@
+{%- doc -%}
+  Materia Themes. FAQ block of the product information: one block holds up
+  to six questions and answers. Rows are native <details class="mt-acc">
+  (they open with no script; product-page-ui animates them). Blank
+  questions are not drawn.
+
+  @param {block} block - The block being rendered
+  @param {product} [product] - The product (for "use product description")
+
+  @example
+  {% render 'pib-faq', block: block, product: product %}
+{%- enddoc -%}
+{%- liquid
+  assign fq = block.settings
+  assign fq_style = fq.faq_style | default: 'lines'
+  assign fq_count = 0
+  for i in (1..6)
+    assign qk = 'question_' | append: i
+    if fq[qk] != blank
+      assign fq_count = fq_count | plus: 1
+    endif
+  endfor
+  assign fq_group = ''
+  unless fq.allow_multiple
+    assign fq_group = 'faq-' | append: block.id
+  endunless
+  assign fq_drawn = 0
+-%}
+<style>
+  .pfaq { margin-block: var(--pfaq-mt, 8px) var(--pfaq-mb, 8px); font-size: var(--pfaq-a-size, inherit); }
+  .pfaq__heading { margin: 0 0 10px; color: var(--color-heading); font-family: var(--heading-font, inherit); font-size: calc(var(--pfaq-q-size, 16px) + 4px); font-weight: var(--heading-weight, 600); line-height: 1.25; }
+  .pfaq .mt-acc { --mt-acc-icon-size: var(--pfaq-icon, 20px); border-color: var(--pfaq-border, var(--color-border)); }
+  .pfaq .mt-acc > summary { gap: 12px; padding-block: var(--pfaq-pad, 14px); }
+  .pfaq .mt-acc > summary .mt-acc__title { font-size: var(--pfaq-q-size, 16px); font-weight: var(--pfaq-q-weight, 500); line-height: 1.35; }
+  .pfaq .mt-acc__icon { color: var(--pfaq-icon-color, var(--color-heading)); width: var(--pfaq-icon, 20px); height: var(--pfaq-icon, 20px); }
+  .pfaq .mt-acc__inner { font-size: var(--pfaq-a-size, inherit); line-height: 1.6; }
+  .pfaq--lines .mt-acc:first-of-type { border-top: 1px solid var(--pfaq-border, var(--color-border)); }
+  .pfaq--cards { display: grid; gap: 10px; }
+  .pfaq--cards .pfaq__heading { margin-bottom: 2px; }
+  .pfaq--cards .mt-acc { border: 1px solid var(--pfaq-border, var(--color-border)); border-radius: var(--pfaq-radius, var(--card-radius, 12px)); background: var(--pfaq-bg, transparent); padding-inline: 16px; transition: border-color .25s ease, box-shadow .25s ease; }
+  .pfaq--cards .mt-acc[open]:not(.is-closing) { border-color: color-mix(in srgb, var(--color-heading) 45%, var(--pfaq-border, var(--color-border))); }
+  .pfaq--minimal .mt-acc { border: 0; }
+  .pfaq--minimal .mt-acc > summary { padding-block: calc(var(--pfaq-pad, 14px) * .6); }
+  .pfaq--minimal .mt-acc__inner { padding-bottom: 10px; }
+  @media (max-width: 749px) {
+    .pfaq .mt-acc > summary .mt-acc__title { font-size: var(--pfaq-q-size-m, var(--pfaq-q-size, 15px)); }
+    .pfaq--cards .mt-acc { padding-inline: 14px; }
+  }
+</style>
+<div
+  class="pfaq pfaq--{{ fq_style }}"
+  {{ block.shopify_attributes }}
+  {% if fq_count == 0 %}{% unless request.design_mode %}hidden{% endunless %}{% endif %}
+  style="--pfaq-q-size: {{ fq.question_size | default: 16 }}px; --pfaq-q-size-m: {{ fq.question_size_mobile | default: 15 }}px; --pfaq-q-weight: {{ fq.question_weight | default: '500' }}; --pfaq-a-size: {{ fq.answer_size | default: 14 }}px; --pfaq-pad: {{ fq.row_padding | default: 14 }}px; --pfaq-icon: {{ fq.icon_size | default: 20 }}px; --pfaq-mt: {{ fq.margin_top | default: 8 }}px; --pfaq-mb: {{ fq.margin_bottom | default: 8 }}px;{% if fq.enable_custom_style %}{% if fq.faq_border_color != blank %} --pfaq-border: {{ fq.faq_border_color }};{% endif %}{% if fq.faq_bg != blank %} --pfaq-bg: {{ fq.faq_bg }};{% endif %}{% if fq.faq_icon_color != blank %} --pfaq-icon-color: {{ fq.faq_icon_color }};{% endif %}{% endif %}"
+>
+  {%- if fq.heading != blank -%}<h3 class="pfaq__heading">{{ fq.heading | escape }}</h3>{%- endif -%}
+  {%- for i in (1..6) -%}
+    {%- liquid
+      assign qk = 'question_' | append: i
+      assign ak = 'answer_' | append: i
+      assign ik = 'icon_' | append: i
+      assign fq_q = fq[qk]
+      assign fq_a = fq[ak]
+      assign fq_i = fq[ik] | default: 'none'
+      if fq_q == blank
+        continue
+      endif
+      assign fq_drawn = fq_drawn | plus: 1
+      assign fq_desc = false
+      if i == 1 and fq.use_product_description and product.description != blank
+        assign fq_a = product.description
+        assign fq_desc = true
+      endif
+      assign fq_open = false
+      if fq_drawn == 1 and fq.first_open
+        assign fq_open = true
+      endif
+    -%}
+    <details class="mt-acc pfaq__row" data-mt-acc-key="{{ block.id }}-{{ i }}"{% if fq_group != blank %} name="{{ fq_group }}"{% endif %}{% if fq_open %} open{% endif %}>
+      <summary>
+        {%- if fq_i != 'none' -%}
+          <span class="mt-acc__icon" aria-hidden="true">{%- render 'guarantee-icon', icon: fq_i, stroke: 1.6 -%}</span>
+        {%- endif -%}
+        <h4 class="mt-acc__title">{{ fq_q | escape }}</h4>
+        <svg class="mt-acc__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="mt-acc__body">
+        <div class="mt-acc__inner rte{% if fq_desc %} product_description{% endif %}">{{ fq_a }}</div>
+      </div>
+    </details>
+  {%- endfor -%}
+  {%- if fq_count == 0 and request.design_mode -%}
+    <p class="pib-note">FAQ: add a question in this block to show it here.</p>
+  {%- endif -%}
+</div>

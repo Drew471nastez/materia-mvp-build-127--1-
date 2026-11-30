@@ -1,4 +1,5 @@
 {%- if request.design_mode -%}<script src="{{ 'live-r7-trust.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'r7-trust-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+{{ 'press-wordmark.css' | asset_url | stylesheet_tag }}
 {% render 'theme-type' %}
 {%- liquid
   assign st = section.settings
@@ -17,26 +18,19 @@
   are in shopify/assets/live-r7-trust.js.
 {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- liquid
   assign design = request.design_mode
   assign item_count = 0
   for block in section.blocks
     if block.type == 'mention'
-      if design or block.settings.title != blank or block.settings.logo != blank or block.settings.publication != blank
+      if design or block.settings.title != blank or block.settings.logo != blank or block.settings.publication != blank or block.settings.publication_mark != 'none'
         assign item_count = item_count | plus: 1
       endif
     endif
@@ -186,16 +180,22 @@
       {%- endfor -%}
     </div>
     {%- if item_count > 0 -%}
-    <ul class="pm__list" role="list" data-r7g-track>
+    {%- assign pm_i = 0 -%}
+    <ul class="pm__list{% if st.wordmark_tone == 'brand' %} pwm-tone-brand{% endif %}" role="list" data-r7g-track>
       {%- for block in section.blocks -%}
         {%- if block.type == 'mention' -%}
         {%- assign bs = block.settings -%}
-        {%- if design or bs.title != blank or bs.logo != blank or bs.publication != blank -%}
+        {%- assign pm_i = pm_i | plus: 1 -%}
+        {%- capture pm_mark -%}{%- if bs.logo == blank -%}{%- render 'press-wordmark', pub: bs.publication_mark, index: pm_i, name: bs.publication, ph: true -%}{%- endif -%}{%- endcapture -%}
+        {%- assign pm_mark = pm_mark | strip -%}
+        {%- if design or bs.title != blank or bs.logo != blank or bs.publication != blank or pm_mark != blank -%}
         <li class="pm__item" data-r7g-block="{{ block.id }}" data-r7g-type="mention"{% if design %} data-r7g-settings="{% capture pmb_json %}{"logo":{% if bs.logo != blank %}{{ bs.logo | image_url: width: 480 | json }}{% else %}""{% endif %},"publication":{{ bs.publication | append: '' | json }},"title":{{ bs.title | append: '' | json }},"date":{{ bs.date | append: '' | json }},"url":{{ bs.url | append: '' | json }}}{% endcapture %}{{ pmb_json | escape }}"{% endif %} {{ block.shopify_attributes }}>
           <a class="pm__link"{% if bs.url != blank %} href="{{ bs.url }}"{% endif %}>
-            <div class="pm__logo"{% if design == false and bs.logo == blank and bs.publication == blank %} hidden{% endif %}>
+            <div class="pm__logo"{% if design == false and bs.logo == blank and bs.publication == blank and pm_mark == blank %} hidden{% endif %}>
               {%- if bs.logo != blank -%}
                 <img class="pm__img" src="{{ bs.logo | image_url: width: 480 }}" srcset="{{ bs.logo | image_url: width: 240 }} 240w, {{ bs.logo | image_url: width: 480 }} 480w" sizes="180px" width="{{ bs.logo.width | default: 240 }}" height="{{ bs.logo.height | default: 80 }}" alt="{{ bs.publication | default: bs.logo.alt | escape }}" loading="lazy" decoding="async">
+              {%- elsif pm_mark != blank -%}
+                {{ pm_mark }}
               {%- elsif bs.publication != blank -%}
                 <span class="pm__name">{{ bs.publication | escape }}</span>
               {%- elsif design -%}
@@ -218,51 +218,12 @@
     {%- endif -%}
   </div>
 </div>
-{%- endif -%}{% schema %}
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
   "class": "s-tt",
-"name": "Press Mentions",
+  "name": "t:mt_sections.press-mentions.name",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "fluid_container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Container"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove default space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Content"
@@ -273,6 +234,37 @@
       "label": "Link text",
       "default": "Read the article",
       "info": "Shown on each mention that has a link."
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Logo height",
+      "min": 16,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "select",
+      "id": "logo_style",
+      "label": "Logo colour",
+      "default": "original",
+      "info": "Touch screens always show the colours.",
+      "options": [
+        {
+          "value": "original",
+          "label": "Original"
+        },
+        {
+          "value": "mono",
+          "label": "Grey until hover"
+        }
+      ]
     },
     {
       "type": "header",
@@ -322,34 +314,43 @@
     },
     {
       "type": "header",
-      "content": "Images"
+      "content": "General"
     },
     {
-      "type": "range",
-      "id": "logo_height",
-      "label": "Logo height",
-      "min": 16,
-      "max": 64,
-      "step": 2,
-      "unit": "px",
-      "default": 28
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "logo_style",
-      "label": "Logo colour",
-      "default": "original",
-      "info": "Touch screens always show the colours.",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
       "options": [
         {
-          "value": "original",
-          "label": "Original"
+          "value": "container",
+          "label": "Container"
         },
         {
-          "value": "mono",
-          "label": "Grey until hover"
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
         }
       ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove default space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -359,8 +360,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Enable custom styling",
-      "default": false,
-      "info": "Off: colours follow the colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -549,6 +549,62 @@
       "unit": "px",
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "wordmark_tone",
+      "label": "Publication colors",
+      "default": "text",
+      "options": [
+        {
+          "value": "text",
+          "label": "Text color"
+        },
+        {
+          "value": "brand",
+          "label": "Brand colors"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -673,14 +729,141 @@
         {
           "type": "image_picker",
           "id": "logo",
-          "label": "Publication logo",
-          "info": "Optional. Without one, the publication's name is shown."
+          "label": "Publication logo"
+        },
+        {
+          "type": "select",
+          "id": "publication_mark",
+          "label": "Publication",
+          "info": "Shows when no logo image is set.",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "nyt",
+              "label": "The New York Times"
+            },
+            {
+              "value": "vogue",
+              "label": "Vogue"
+            },
+            {
+              "value": "healthline",
+              "label": "Healthline"
+            },
+            {
+              "value": "forbes",
+              "label": "Forbes"
+            },
+            {
+              "value": "womens_health",
+              "label": "Women's Health"
+            },
+            {
+              "value": "allure",
+              "label": "Allure"
+            },
+            {
+              "value": "gq",
+              "label": "GQ"
+            },
+            {
+              "value": "elle",
+              "label": "Elle"
+            },
+            {
+              "value": "bazaar",
+              "label": "Harper's Bazaar"
+            },
+            {
+              "value": "cosmo",
+              "label": "Cosmopolitan"
+            },
+            {
+              "value": "glamour",
+              "label": "Glamour"
+            },
+            {
+              "value": "instyle",
+              "label": "InStyle"
+            },
+            {
+              "value": "byrdie",
+              "label": "Byrdie"
+            },
+            {
+              "value": "refinery29",
+              "label": "Refinery29"
+            },
+            {
+              "value": "mindbodygreen",
+              "label": "mindbodygreen"
+            },
+            {
+              "value": "wellgood",
+              "label": "Well+Good"
+            },
+            {
+              "value": "shape",
+              "label": "Shape"
+            },
+            {
+              "value": "mens_health",
+              "label": "Men's Health"
+            },
+            {
+              "value": "mens_journal",
+              "label": "Men's Journal"
+            },
+            {
+              "value": "good_housekeeping",
+              "label": "Good Housekeeping"
+            },
+            {
+              "value": "oprah",
+              "label": "Oprah Daily"
+            },
+            {
+              "value": "today",
+              "label": "Today"
+            },
+            {
+              "value": "bustle",
+              "label": "Bustle"
+            },
+            {
+              "value": "buzzfeed",
+              "label": "BuzzFeed"
+            },
+            {
+              "value": "insider",
+              "label": "Business Insider"
+            },
+            {
+              "value": "techcrunch",
+              "label": "TechCrunch"
+            },
+            {
+              "value": "wired",
+              "label": "Wired"
+            },
+            {
+              "value": "guardian",
+              "label": "The Guardian"
+            }
+          ]
         },
         {
           "type": "text",
           "id": "publication",
-          "label": "Publication name",
-          "info": "Also read out by screen readers for the logo."
+          "label": "Publication name"
         },
         {
           "type": "inline_richtext",
@@ -704,8 +887,8 @@
   ],
   "presets": [
     {
-      "name": "Press Mentions",
-      "category": "10 · Logos & press",
+      "name": "★ Press Mentions",
+      "category": "01 · Popular picks",
       "blocks": [
         {
           "type": "heading"
@@ -714,13 +897,52 @@
           "type": "subheading"
         },
         {
-          "type": "mention"
+          "type": "mention",
+          "settings": {
+            "publication_mark": "nyt"
+          }
         },
         {
-          "type": "mention"
+          "type": "mention",
+          "settings": {
+            "publication_mark": "vogue"
+          }
         },
         {
-          "type": "mention"
+          "type": "mention",
+          "settings": {
+            "publication_mark": "healthline"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.press-mentions.presets.p1",
+      "category": "12 · Logos & press",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "subheading"
+        },
+        {
+          "type": "mention",
+          "settings": {
+            "publication_mark": "nyt"
+          }
+        },
+        {
+          "type": "mention",
+          "settings": {
+            "publication_mark": "vogue"
+          }
+        },
+        {
+          "type": "mention",
+          "settings": {
+            "publication_mark": "healthline"
+          }
         }
       ]
     }

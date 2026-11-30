@@ -1,0 +1,37 @@
+/* benefits-bar-pro: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-benefits-bar-pro (the section wrapper class) inside :is(..., #sx-benefits-bar-pro) to keep id-level specificity. */
+:is(#_, .bbp) .bbp__heading { margin: 0 0 1.25rem; text-align: var(--bbp-align); color: var(--bbp-hc, var(--color-heading)); line-height: 1.2; font-size: var(--bbp-hm); }
+:is(#_, .bbp) .bbp__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+:is(#_, .bbp) .bbp__item { position: relative; min-width: 0; }
+:is(#_, .bbp) .bbp__link { display: flex; align-items: center; justify-content: var(--bbp-justify); gap: 1rem; min-height: 44px; text-decoration: none; color: inherit; height: 100%; padding: .5rem; border-radius: 8px; transition: transform .25s ease; }
+:is(#_, .bbp) a.bbp__link:hover { transform: translateY(-3px); }
+:is(#_, .bbp) .bbp__icon { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: var(--bbp-icon-size); height: var(--bbp-icon-size); color: var(--bbp-icon-color); }
+:is(#_, .bbp[data-icon-style="circle"], .bbp[data-icon-style="rounded_square"]) .bbp__icon { width: calc(var(--bbp-icon-size) + 22px); height: calc(var(--bbp-icon-size) + 22px); padding: 11px; background-color: var(--bbp-icon-bg); border-radius: 12px; }
+:is(#_, .bbp[data-icon-style="circle"]) .bbp__icon { border-radius: 50%; }
+:is(#_, .bbp) .bbp__icon svg { width: 100%; height: 100%; display: block; fill: currentColor; stroke: currentColor; stroke-width: var(--bbp-stroke); stroke-linejoin: round; overflow: visible; }
+:is(#_, .bbp) .bbp__icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+:is(#_, .bbp) .bbp__text { min-width: 0; text-align: var(--bbp-align); display: flex; flex-direction: column; gap: 3px; }
+:is(#_, .bbp) .bbp__title { display: block; margin: 0; font-size: var(--bbp-ts-m); line-height: 1.3; color: var(--bbp-title); }
+:is(#_, .bbp) .bbp__subtitle { display: block; margin: 0; font-size: var(--bbp-ss-m); line-height: 1.35; color: var(--bbp-sub); opacity: var(--bbp-sub-o); }
+:is(#_, .bbp[data-dividers="true"]) .bbp__item:not(:last-child)::after { content: ""; position: absolute; top: 12%; bottom: 12%; right: calc(var(--bbp-gap) / -2); width: 1px; background-color: var(--bbp-divider); pointer-events: none; }
+@media (max-width: 767px) {
+    :is(#_, .bbp[data-dividers="true"][data-mobile="two_column"]) .bbp__item:nth-child(2n)::after { display: none; }
+    :is(#_, .bbp[data-mobile="one_column"]) .bbp__list { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    :is(#_, .bbp[data-mobile="one_column"]) .bbp__link { justify-content: flex-start; }
+    :is(#_, .bbp[data-mobile="one_column"]) .bbp__text { text-align: left; }
+    :is(#_, .bbp[data-dividers="true"][data-mobile="one_column"]) .bbp__item:not(:last-child)::after { top: auto; bottom: -7px; right: 0; left: 0; width: auto; height: 1px; }
+    :is(#_, .bbp[data-mobile="carousel_scroll"]) .bbp__list { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(62%, 1fr); gap: var(--bbp-gap); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 6px; scrollbar-width: none; }
+    :is(#_, .bbp[data-mobile="carousel_scroll"]) .bbp__list::-webkit-scrollbar { display: none; }
+    :is(#_, .bbp[data-mobile="carousel_scroll"]) .bbp__item { scroll-snap-align: start; }
+    :is(#_, .bbp[data-mobile="carousel_scroll"]) .bbp__item::after { display: none; }
+  }
+@media (min-width: 768px) {
+    :is(#_, .bbp) .bbp__heading { font-size: var(--bbp-hd); }
+    :is(#_, .bbp) .bbp__list { grid-template-columns: repeat(var(--bbp-cols), minmax(0, 1fr)); gap: var(--bbp-gap); }
+    :is(#_, .bbp) .bbp__title { font-size: var(--bbp-ts-d); }
+    :is(#_, .bbp) .bbp__subtitle { font-size: var(--bbp-ss-d); }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(#_, .bbp) .bbp__link { transition: none; }
+    :is(#_, .bbp) a.bbp__link:hover { transform: none; }
+  }

@@ -7,19 +7,12 @@
 {%- assign fb_accessibility_main_image_label = 'accessibility.main_image_label' | t -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -72,35 +65,33 @@
 -%}
 {%- capture dot_a -%}{% if own %}{% render 'scheme-color', color: st.dot_color, fallback: 'var(--color-border)' %}{% else %}var(--color-border){% endif %}{%- endcapture -%}
 {% render 'media-benefits-style', section: section, bp: 900 %}
+{{ 'section-dual-image-with-text.css' | asset_url | stylesheet_tag }}
 <style>
   {%- if st.enable_custom_fonts -%}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{%- endif %}
-  #shopify-section-{{ sid }} .itd__stage { position: relative; width: 100%; aspect-ratio: var(--m-ar); isolation: isolate; }
-  #shopify-section-{{ sid }} .itd__img { position: absolute; width: var(--b-size); height: var(--b-size); border-radius: var(--b-r); overflow: hidden; background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); color: var(--color-text); transform: rotate(var(--b-rot)); }
-  #shopify-section-{{ sid }} .itd__img > img, #shopify-section-{{ sid }} .itd__img > svg { width: 100%; height: 100%; display: block; }
-  #shopify-section-{{ sid }} .itd__img > svg.mlb__ph { background: none; }
-  #shopify-section-{{ sid }} .itd__img > img { object-fit: var(--b-fit); object-position: var(--b-px) var(--b-py); }
-  #shopify-section-{{ sid }} .itd__img[data-shadow='true'] { box-shadow: 0 24px 60px -20px rgb(0 0 0 / .25); }
-  #shopify-section-{{ sid }} .itd__main { top: 0; left: 0; z-index: 2; }
-  #shopify-section-{{ sid }} .itd__main[data-anchor='top_right'] { left: auto; right: 0; }
-  #shopify-section-{{ sid }} .itd__main[data-anchor='bottom_left'] { top: auto; bottom: 0; }
-  #shopify-section-{{ sid }} .itd__main[data-anchor='bottom_right'] { top: auto; left: auto; bottom: 0; right: 0; }
-  #shopify-section-{{ sid }} .itd__accent { z-index: 1; bottom: var(--b-oy); right: var(--b-ox); transform: rotate(var(--b-rot)) scale(calc(var(--b-scale) / 100)); border: var(--b-bw) solid var(--b-bc); box-sizing: content-box; }
-  #shopify-section-{{ sid }} .itd[data-accent-front='true'] .itd__main { z-index: 1; }
-  #shopify-section-{{ sid }} .itd[data-accent-front='true'] .itd__accent { z-index: 2; }
-  #shopify-section-{{ sid }} .itd__accent[data-anchor='top_left'] { bottom: auto; right: auto; top: var(--b-oy); left: var(--b-ox); }
-  #shopify-section-{{ sid }} .itd__accent[data-anchor='top_right'] { bottom: auto; top: var(--b-oy); }
-  #shopify-section-{{ sid }} .itd__accent[data-anchor='bottom_left'] { right: auto; left: var(--b-ox); }
-  #shopify-section-{{ sid }} .itd__accent[data-anchor='center'] { bottom: auto; right: auto; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(var(--b-rot)) scale(calc(var(--b-scale) / 100)); }
-  #shopify-section-{{ sid }} .itd__accent[data-shadow='true'] { box-shadow: 0 18px 44px -16px rgb(0 0 0 / .3); }
-  @media (max-width: 899px) {
-    #shopify-section-{{ sid }} .itd__accent { width: var(--b-size-m); height: var(--b-size-m); }
-    #shopify-section-{{ sid }} .itd__accent[data-hide-m='true'] { display: none; }
-  }
-  #shopify-section-{{ sid }} .itd__dot { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; opacity: calc(var(--itd-do) / 100); display: none; }
-  #shopify-section-{{ sid }} .itd[data-dots='true'] .itd__dot { display: block; }
-  #shopify-section-{{ sid }} .itd[data-dots-front='true'] .itd__dot { z-index: 3; }
-  #shopify-section-{{ sid }} .itd__dot--a { width: var(--itd-ds); height: var(--itd-ds); background: var(--itd-dca); top: var(--itd-ay); left: var(--itd-ax); }
-  #shopify-section-{{ sid }} .itd__dot--b { width: var(--itd-ds-b); height: var(--itd-ds-b); background: var(--itd-dcb); top: var(--itd-by); left: var(--itd-bx); }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </style>
 
 <div id="itd-{{ sid }}" class="itd mlb section sec__image-text-dual color-{{ color_scheme }} gradient" data-section-id="{{ sid }}" data-mlb-root="dual-image-with-text" {% render 'media-benefits-root', section: section, part: 'attrs', side: st.image_position, align: st.content_align, align_m: st.content_align_mobile %} data-dots="{% if st.show_dots %}true{% else %}false{% endif %}" data-dots-front="{% if st.dots_behind_main %}false{% else %}true{% endif %}" data-accent-front="{{ accent_front }}"{% if request.design_mode %} data-mlb-defaults="&#123;&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;container&quot;,&quot;reset_spacing&quot;:true,&quot;image_position&quot;:&quot;left&quot;,&quot;text_column_width&quot;:45,&quot;content_align&quot;:&quot;left&quot;,&quot;content_gap&quot;:16,&quot;aspect_ratio_w&quot;:4,&quot;aspect_ratio_h&quot;:4,&quot;show_dots&quot;:false,&quot;dots_behind_main&quot;:true,&quot;dot_size&quot;:60,&quot;dot_opacity&quot;:60,&quot;dot_a_x&quot;:28,&quot;dot_a_y&quot;:30,&quot;dot_b_x&quot;:60,&quot;dot_b_y&quot;:70,&quot;enable_custom_style&quot;:false,&quot;enable_custom_fonts&quot;:false,&quot;heading_font&quot;:&quot;assistant_n4&quot;,&quot;body_font&quot;:&quot;assistant_n4&quot;,&quot;gap_desktop&quot;:84,&quot;padding_top_desktop&quot;:100,&quot;padding_bottom_desktop&quot;:100,&quot;side_padding_desktop&quot;:32,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;content_align_mobile&quot;:&quot;left&quot;,&quot;mobile_order&quot;:&quot;media_first&quot;,&quot;gap_mobile&quot;:32,&quot;padding_top_mobile&quot;:60,&quot;padding_bottom_mobile&quot;:60,&quot;side_padding_mobile&quot;:16,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0&#125;"{% endif %}{% if request.design_mode %} data-mlb-block-defaults="&#123;&quot;main_image&quot;:&#123;&quot;anchor&quot;:&quot;top_left&quot;,&quot;size&quot;:65,&quot;rotation&quot;:0,&quot;fit&quot;:&quot;cover&quot;,&quot;position_x&quot;:50,&quot;position_y&quot;:50,&quot;radius&quot;:12,&quot;shadow&quot;:false&#125;,&quot;accent_image&quot;:&#123;&quot;anchor&quot;:&quot;bottom_right&quot;,&quot;size&quot;:65,&quot;offset_x&quot;:0,&quot;offset_y&quot;:0,&quot;rotation&quot;:0,&quot;scale&quot;:100,&quot;above_main&quot;:true,&quot;fit&quot;:&quot;cover&quot;,&quot;position_x&quot;:50,&quot;position_y&quot;:50,&quot;radius&quot;:12,&quot;shadow&quot;:true,&quot;border_width&quot;:0,&quot;enable_custom_style&quot;:false,&quot;size_mobile&quot;:60,&quot;hide_on_mobile&quot;:false&#125;,&quot;eyebrow&quot;:&#123;&quot;text&quot;:&quot;New collection&quot;,&quot;enable_custom_style&quot;:false,&quot;size&quot;:12&#125;,&quot;heading&quot;:&#123;&quot;text&quot;:&quot;Two images, one story&quot;,&quot;tag&quot;:&quot;h2&quot;,&quot;enable_custom_style&quot;:false,&quot;size_desktop&quot;:44,&quot;size_mobile&quot;:32&#125;,&quot;subheading&quot;:&#123;&quot;text&quot;:&quot;&lt;p&gt;Pair large text with an image to tell a story, explain a detail about your product, or describe a new promotion.&lt;/p&gt;&quot;,&quot;enable_custom_style&quot;:false,&quot;size_desktop&quot;:17,&quot;size_mobile&quot;:15&#125;,&quot;button&quot;:&#123;&quot;label&quot;:&quot;Shop now&quot;,&quot;button_style&quot;:&quot;primary&quot;,&quot;full_width&quot;:false,&quot;enable_custom_style&quot;:false,&quot;use_theme_button&quot;:true,&quot;padding_x&quot;:26,&quot;padding_y&quot;:14,&quot;radius&quot;:8,&quot;border_width&quot;:1,&quot;font_size&quot;:14,&quot;font_weight&quot;:&quot;600&quot;,&quot;uppercase&quot;:false&#125;&#125;"{% endif %} style="{% render 'media-benefits-root', section: section, part: 'vars', tw: st.text_column_width, gap_d: st.gap_desktop, gap_m: st.gap_mobile %}--m-ar: {{ st.aspect_ratio_w | default: 4 }} / {{ st.aspect_ratio_h | default: 4 }};--itd-ds: {{ dot_size }}px;--itd-ds-b: {{ dot_size_b }}px;--itd-do: {{ st.dot_opacity | default: 60 }};--itd-ax: {{ st.dot_a_x | default: 0 }}%;--itd-ay: {{ st.dot_a_y | default: 0 }}%;--itd-bx: {{ st.dot_b_x | default: 0 }}%;--itd-by: {{ st.dot_b_y | default: 0 }}%;--itd-dca: {{ dot_a }};--itd-dcb: {% if own %}{% render 'scheme-color', color: st.dot_color_b, fallback: dot_a %}{% else %}{{ dot_a }}{% endif %};">
@@ -151,51 +142,34 @@
       </div>
     </div>
   </div>
-</div>{% schema %}
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Image & Text Dual",
+  "name": "t:mt_sections.dual-image-with-text.name",
   "tag": "section",
-  "class": "section sec__image-text-dual s-tt",
+  "class": "section sec__image-text-dual s-tt sx-dual-image-with-text",
   "settings": [
     {
       "type": "header",
-      "content": "General"
+      "content": "Images"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
+      "type": "range",
+      "id": "aspect_ratio_w",
+      "label": "Image area ratio width",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "default": 4
     },
     {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
+      "type": "range",
+      "id": "aspect_ratio_h",
+      "label": "Image area ratio height",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "default": 4
     },
     {
       "type": "header",
@@ -256,28 +230,6 @@
       "step": 2,
       "unit": "px",
       "default": 16
-    },
-    {
-      "type": "header",
-      "content": "Images"
-    },
-    {
-      "type": "range",
-      "id": "aspect_ratio_w",
-      "label": "Image area ratio width",
-      "min": 1,
-      "max": 16,
-      "step": 1,
-      "default": 4
-    },
-    {
-      "type": "range",
-      "id": "aspect_ratio_h",
-      "label": "Image area ratio height",
-      "min": 1,
-      "max": 16,
-      "step": 1,
-      "default": 4
     },
     {
       "type": "header",
@@ -361,6 +313,46 @@
       "unit": "%",
       "default": 70,
       "visible_if": "{{ section.settings.show_dots }}"
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -583,6 +575,46 @@
       "step": 4,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1003,7 +1035,6 @@
               "label": "H3"
             }
           ],
-          "info": "Kept for saved content. The heading is an h2.",
           "visible_if": "{{ false }}"
         },
         {
@@ -1205,8 +1236,7 @@
           "type": "checkbox",
           "id": "use_theme_button",
           "label": "Use theme button shape",
-          "default": true,
-          "info": "Theme settings > Buttons sets the corners, padding and text size."
+          "default": true
         },
         {
           "type": "range",
@@ -1299,8 +1329,8 @@
   ],
   "presets": [
     {
-      "name": "Image with Text – Dual Images",
-      "category": "04 · Image & text",
+      "name": "t:mt_sections.dual-image-with-text.presets.p1",
+      "category": "07 · Image & text",
       "blocks": [
         {
           "type": "main_image"

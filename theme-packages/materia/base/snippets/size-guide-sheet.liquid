@@ -26,7 +26,8 @@
   if sg_body contains 'data-size-chart-remote'
     assign sg_remote = true
   endif
-  assign sg_label = sg.size_guide_label | default: 'Size chart'
+  assign _mt_t1 = 'general.ui.size_chart' | t
+  assign sg_label = sg.size_guide_label | default: _mt_t1
   assign sg_id = 'SizeChart-' | append: section.id | append: '-' | append: block.id
 -%}
 {%- if sg_has or sg_remote -%}

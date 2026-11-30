@@ -1,0 +1,553 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "page-heading": {
+      "type": "page-heading",
+      "settings": {
+        "height": "adapt",
+        "alignment": "left",
+        "padding_top": 24,
+        "reset_spacing": true,
+        "section_width": "container",
+        "padding_bottom": 0,
+        "overlay_opacity": 0
+      },
+      "name": "Page heading",
+      "disabled": true,
+      "blocks": {
+        "breadcrumb_kg6gTP": {
+          "type": "breadcrumb",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "breadcrumb_kg6gTP"
+      ]
+    },
+    "slideshow_CwBbLj": {
+      "type": "slideshow",
+      "settings": {
+        "reveal": true,
+        "autoplay": false,
+        "show_arrow": true,
+        "padding_top": 0,
+        "btn_first_bg": "",
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
+        "image_effect": "none",
+        "slide_effect": "fade",
+        "slide_height": "custom",
+        "btn_second_bg": "",
+        "des_font_size": 15,
+        "mobile_height": 310,
+        "reset_spacing": true,
+        "section_width": "full_width",
+        "btn_first_text": "",
+        "desktop_height": 390,
+        "padding_bottom": 0,
+        "btn_second_text": "",
+        "des_font_weight": "body_weight",
+        "autorotate_speed": 5,
+        "btn_first_border": "",
+        "pagination_style": "pill",
+        "btn_custom_enable": false,
+        "btn_second_border": "",
+        "heading_font_size": 69,
+        "heading_uppercase": false,
+        "btn_first_bg_hover": "",
+        "des_spacing_bottom": 40,
+        "btn_radius_override": 8,
+        "btn_second_bg_hover": "",
+        "carousel_pagination": "show_dots",
+        "content_below_image": false,
+        "heading_font_weight": "heading_weight",
+        "pagination_position": "center",
+        "btn_first_text_hover": "",
+        "des_font_size_mobile": 15,
+        "subheading_font_size": 15,
+        "btn_second_text_hover": "",
+        "btn_padding_x_override": 26,
+        "btn_padding_y_override": 14,
+        "heading_spacing_bottom": 12,
+        "image_effect_intensity": 5,
+        "subheading_font_weight": "body_weight",
+        "heading_font_size_mobile": 39,
+        "section_margin_top_mobile": 0,
+        "subheading_spacing_bottom": 10,
+        "section_margin_top_desktop": 0,
+        "btn_text_transform_override": "none",
+        "subheading_font_size_mobile": 15,
+        "section_margin_bottom_mobile": 0,
+        "section_margin_bottom_desktop": 0
+      },
+      "name": "Slideshow",
+      "blocks": {
+        "slider_item_NBzkMf": {
+          "type": "slider_item",
+          "settings": {
+            "heading": "About Us",
+            "split_gap": 0,
+            "video_url": "",
+            "subheading": "",
+            "description": "<p>Nutrition at the highest echelon, all in one formula, PRIME1 is our family.</p>",
+            "badge_1_icon": "shield_check",
+            "badge_1_text": "Trusted by 1,250+ customers",
+            "badge_1_type": "stars",
+            "badge_2_icon": "refresh",
+            "badge_2_text": "30-Day Money-Back Guarantee",
+            "badge_2_type": "none",
+            "badge_3_icon": "truck",
+            "badge_3_text": "Free shipping worldwide",
+            "badge_3_type": "none",
+            "heading_font": "assistant_n4",
+            "content_width": "container",
+            "heading_color": "",
+            "slider_effect": "effect_fadeindown",
+            "badge_1_rating": 4.5,
+            "badge_2_rating": 5,
+            "badge_3_rating": 5,
+            "heading_weight": "700",
+            "first_button_bg": "",
+            "overlay_opacity": 45,
+            "subheading_font": "assistant_n4",
+            "trust_badge_gap": 12,
+            "content_position": "middle-center",
+            "description_font": "assistant_n4",
+            "second_button_bg": "",
+            "subheading_color": "",
+            "badge_text_weight": "500",
+            "content_alignment": "center",
+            "content_max_width": 100,
+            "description_color": "",
+            "first_button_link": "",
+            "subheading_weight": "500",
+            "content_background": "#ffffff",
+            "description_weight": "400",
+            "first_button_color": "",
+            "first_button_label": "",
+            "first_button_style": false,
+            "second_button_link": "",
+            "accent_heading_text": "",
+            "content_box_opacity": 100,
+            "enable_custom_fonts": false,
+            "enable_trust_badges": false,
+            "second_button_color": "",
+            "second_button_label": "",
+            "second_button_style": false,
+            "split_images_enable": false,
+            "accent_heading_color": "#e0a536",
+            "enable_custom_colors": false,
+            "trust_badge_position": "below_buttons",
+            "accent_heading_italic": false,
+            "content_padding_block": 60,
+            "enable_accent_heading": false,
+            "first_button_hover_bg": "",
+            "trust_badge_font_size": 14,
+            "content_padding_inline": 30,
+            "second_button_hover_bg": "",
+            "trust_badge_text_color": "",
+            "show_content_background": false,
+            "trust_badge_space_above": 18,
+            "trust_badge_space_below": 0,
+            "content_alignment_mobile": "center",
+            "first_button_hover_color": "",
+            "split_mobile_use_primary": false,
+            "trust_badge_accent_color": "#f5a623",
+            "second_button_hover_color": "",
+            "enable_custom_font_weights": false,
+            "trust_badge_star_empty_color": ""
+          }
+        }
+      },
+      "block_order": [
+        "slider_item_NBzkMf"
+      ]
+    },
+    "waves_divider_EFDdC3": {
+      "type": "waves-divider",
+      "settings": {
+        "reveal": true,
+        "full_width": true,
+        "margin_top": 0,
+        "section_bg": "#ffffff",
+        "wave_color": "#121212",
+        "padding_top": 0,
+        "wave_height": 58,
+        "wave_rotate": true,
+        "border_color": "#000000",
+        "wave_color_2": "#ff0000",
+        "wave_variant": "curve",
+        "content_width": 120,
+        "margin_bottom": 0,
+        "reset_spacing": true,
+        "section_width": "full_width",
+        "padding_bottom": 0,
+        "background_color": "#ffffff",
+        "border_thickness": 0,
+        "padding_horizontal": 0,
+        "wave_height_mobile": 46,
+        "background_gradient": "",
+        "enable_custom_style": true,
+        "enable_second_color": false,
+        "padding_horizontal_mobile": 0,
+        "section_margin_top_mobile": 0,
+        "section_margin_top_desktop": 0,
+        "section_margin_bottom_mobile": 0,
+        "section_margin_bottom_desktop": 0
+      },
+      "name": "Waves Divider 2"
+    },
+    "image_and_video_text_4XdREa": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "aspect_h": 5,
+        "aspect_w": 5,
+        "body_font": "assistant_n4",
+        "image_fit": "cover",
+        "video_url": "",
+        "gap_mobile": 32,
+        "media_type": "image",
+        "section_bg": "#ffffff",
+        "text_color": "#0f172a",
+        "content_gap": 16,
+        "gap_desktop": 64,
+        "heading_font": "assistant_n4",
+        "image_radius": 12,
+        "content_align": "left",
+        "overlay_color": "#000000",
+        "reset_spacing": true,
+        "section_width": "container",
+        "enable_overlay": false,
+        "image_position": "left",
+        "overlay_opacity": 30,
+        "text_column_width": 50,
+        "padding_top_mobile": 60,
+        "enable_custom_fonts": false,
+        "enable_custom_style": true,
+        "padding_top_desktop": 100,
+        "side_padding_mobile": 20,
+        "content_align_mobile": "left",
+        "side_padding_desktop": 32,
+        "padding_bottom_mobile": 60,
+        "padding_bottom_desktop": 40,
+        "section_margin_top_mobile": 0,
+        "section_margin_top_desktop": 0,
+        "section_margin_bottom_mobile": 0,
+        "section_margin_bottom_desktop": 0
+      },
+      "name": "Image & Video with Text",
+      "blocks": {
+        "heading_eayYG3": {
+          "type": "heading",
+          "settings": {
+            "tag": "h2",
+            "text": "The Origin Story (Who We Are &amp; Why We Started)",
+            "color": "#0f172a",
+            "size_mobile": 32,
+            "size_desktop": 44,
+            "enable_custom_style": true
+          }
+        },
+        "subheading_dGT6rr": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>We started with one frustration: supplements full of fillers and promises. So we built the formula we wanted to take ourselves, with clinically studied doses, nothing hidden, and a taste you look forward to.</p>",
+            "color": "#475569",
+            "size_mobile": 15,
+            "size_desktop": 17,
+            "enable_custom_style": true
+          }
+        },
+        "button_FrjciT": {
+          "type": "button",
+          "settings": {
+            "bg": "#0f172a",
+            "link": "shopify://collections/all",
+            "color": "#ffffff",
+            "label": "Shop now",
+            "radius": 8,
+            "bg_hover": "#ffffff",
+            "font_size": 14,
+            "padding_x": 26,
+            "padding_y": 14,
+            "uppercase": false,
+            "full_width": false,
+            "color_hover": "#0f172a",
+            "font_weight": "600",
+            "border_color": "#0f172a",
+            "border_width": 1,
+            "border_color_hover": "#0f172a",
+            "enable_custom_style": true
+          }
+        }
+      },
+      "block_order": [
+        "heading_eayYG3",
+        "subheading_dGT6rr",
+        "button_FrjciT"
+      ]
+    },
+    "social_icons_pro2_Ga3iNT": {
+      "type": "Social-icons-pro2",
+      "settings": {
+        "reveal": true,
+        "icon_gap": 50,
+        "visa_url": "/",
+        "show_visa": true,
+        "paypal_url": "/",
+        "visa_color": "#252525",
+        "icon_height": 40,
+        "show_paypal": true,
+        "paypal_color": "#252525",
+        "apple_pay_url": "/",
+        "reset_spacing": true,
+        "section_width": "full_width",
+        "google_pay_url": "/",
+        "mastercard_url": "/",
+        "show_apple_pay": true,
+        "show_on_device": "all",
+        "text_alignment": "center",
+        "apple_pay_color": "#252525",
+        "element_spacing": 15,
+        "mobile_icon_gap": 24,
+        "show_google_pay": true,
+        "show_mastercard": true,
+        "container_radius": 0,
+        "container_shadow": false,
+        "google_pay_color": "#252525",
+        "headline_spacing": 13,
+        "mastercard_color": "#252525",
+        "enable_custom_font": false,
+        "mobile_icon_height": 31,
+        "container_max_width": 1200,
+        "enable_custom_style": true,
+        "container_border_size": 0,
+        "mobile_text_alignment": "center",
+        "container_border_color": "#000000",
+        "section_background_color": "#ffffff",
+        "section_margin_top_mobile": 0,
+        "container_background_color": "rgba(0,0,0,0)",
+        "section_margin_top_desktop": 0,
+        "section_padding_left_right": 30,
+        "section_padding_top_bottom": 30,
+        "container_padding_left_right": 0,
+        "container_padding_top_bottom": 0,
+        "section_margin_bottom_mobile": 0,
+        "section_margin_bottom_desktop": 0,
+        "mobile_section_padding_left_right": 9,
+        "mobile_section_padding_top_bottom": 30,
+        "mobile_container_padding_left_right": 0,
+        "mobile_container_padding_top_bottom": 0
+      },
+      "name": "Social Icons Pro",
+      "blocks": {
+        "headline_qEVjPV": {
+          "type": "headline",
+          "settings": {
+            "font": "system_ui_n4",
+            "size": 37,
+            "text": "Follow us on socials",
+            "color": "#353535",
+            "line_height": "inherit",
+            "mobile_size": 34
+          },
+          "disabled": true
+        },
+        "subheading_7cVx9D": {
+          "type": "subheading",
+          "settings": {
+            "font": "system_ui_n4",
+            "size": 15,
+            "text": "Follow us on social media for updates, exclusive content, and more!",
+            "color": "#353535",
+            "line_height": "inherit",
+            "mobile_size": 15
+          },
+          "disabled": true
+        }
+      },
+      "block_order": [
+        "headline_qEVjPV",
+        "subheading_7cVx9D"
+      ]
+    },
+    "image_and_video_text_xYtHXK": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "aspect_h": 5,
+        "aspect_w": 5,
+        "body_font": "assistant_n4",
+        "image_fit": "cover",
+        "video_url": "",
+        "gap_mobile": 32,
+        "media_type": "image",
+        "section_bg": "#ffffff",
+        "text_color": "#0f172a",
+        "content_gap": 16,
+        "gap_desktop": 64,
+        "heading_font": "assistant_n4",
+        "image_radius": 12,
+        "content_align": "left",
+        "overlay_color": "#000000",
+        "reset_spacing": true,
+        "section_width": "container",
+        "enable_overlay": false,
+        "image_position": "right",
+        "overlay_opacity": 30,
+        "text_column_width": 50,
+        "padding_top_mobile": 60,
+        "enable_custom_fonts": false,
+        "enable_custom_style": true,
+        "padding_top_desktop": 40,
+        "side_padding_mobile": 20,
+        "content_align_mobile": "center",
+        "side_padding_desktop": 32,
+        "padding_bottom_mobile": 60,
+        "padding_bottom_desktop": 100,
+        "section_margin_top_mobile": 0,
+        "section_margin_top_desktop": 0,
+        "section_margin_bottom_mobile": 0,
+        "section_margin_bottom_desktop": 0
+      },
+      "name": "Image & Video with Text",
+      "blocks": {
+        "heading_WFFgHf": {
+          "type": "heading",
+          "settings": {
+            "tag": "h2",
+            "text": "The Mission (What We Stand For)",
+            "color": "#0f172a",
+            "size_mobile": 32,
+            "size_desktop": 44,
+            "enable_custom_style": true
+          }
+        },
+        "subheading_n9nBde": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Make performance nutrition honest. Every ingredient is listed with its dose, every batch is third-party tested, and every order is backed by a 30-day money-back guarantee.</p>",
+            "color": "#475569",
+            "size_mobile": 15,
+            "size_desktop": 17,
+            "enable_custom_style": true
+          }
+        },
+        "button_EKFYeq": {
+          "type": "button",
+          "settings": {
+            "bg": "#0f172a",
+            "link": "shopify://collections/all",
+            "color": "#ffffff",
+            "label": "Shop now",
+            "radius": 8,
+            "bg_hover": "#ffffff",
+            "font_size": 14,
+            "padding_x": 26,
+            "padding_y": 14,
+            "uppercase": false,
+            "full_width": false,
+            "color_hover": "#0f172a",
+            "font_weight": "600",
+            "border_color": "#0f172a",
+            "border_width": 1,
+            "border_color_hover": "#0f172a",
+            "enable_custom_style": true
+          }
+        }
+      },
+      "block_order": [
+        "heading_WFFgHf",
+        "subheading_n9nBde",
+        "button_EKFYeq"
+      ]
+    },
+    "about_values": {
+      "type": "custom-content",
+      "settings": {
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "header_alignment": "center",
+        "heading": "What we stand for"
+      },
+      "blocks": {
+        "icon_box_0": {
+          "type": "icon_box",
+          "settings": {
+            "icon": "shield",
+            "heading": "Third-party tested",
+            "text": "<p>Every batch is checked by an independent lab before it ships.</p>",
+            "alignment": "center",
+            "card": true
+          }
+        },
+        "icon_box_1": {
+          "type": "icon_box",
+          "settings": {
+            "icon": "leaf",
+            "heading": "Clean ingredients",
+            "text": "<p>No fillers, no proprietary blends. Every dose on the label.</p>",
+            "alignment": "center",
+            "card": true
+          }
+        },
+        "icon_box_2": {
+          "type": "icon_box",
+          "settings": {
+            "icon": "heart",
+            "heading": "30-day guarantee",
+            "text": "<p>Not for you? Send it back within 30 days for a full refund.</p>",
+            "alignment": "center",
+            "card": true
+          }
+        }
+      },
+      "block_order": [
+        "icon_box_0",
+        "icon_box_1",
+        "icon_box_2"
+      ]
+    },
+    "about_cta": {
+      "type": "custom-content",
+      "settings": {
+        "padding_top": 24,
+        "padding_bottom": 72,
+        "header_alignment": "center"
+      },
+      "blocks": {
+        "text_0": {
+          "type": "text",
+          "settings": {
+            "heading": "Questions about the formula?",
+            "text": "<p>Our team answers every message within one working day.</p>",
+            "button_label": "Contact us",
+            "button_link": "/pages/contact",
+            "alignment": "center",
+            "width_desktop": "100",
+            "heading_size": 30
+          }
+        }
+      },
+      "block_order": [
+        "text_0"
+      ]
+    }
+  },
+  "order": [
+    "page-heading",
+    "slideshow_CwBbLj",
+    "waves_divider_EFDdC3",
+    "image_and_video_text_4XdREa",
+    "about_values",
+    "social_icons_pro2_Ga3iNT",
+    "image_and_video_text_xYtHXK",
+    "about_cta"
+  ]
+}

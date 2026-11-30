@@ -1,0 +1,30 @@
+/* benefits2: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-benefits2 (the section wrapper class) inside :is(..., #sx-benefits2) to keep id-level specificity. */
+:is(#_, .pbp) .pbp__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: center; max-width: 1200px; margin-inline: auto; }
+:is(#_, .pbp) .pbp__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; align-items: start; }
+:is(#_, .pbp) .pbp__list:not(:has(> li)) { display: none; }
+:is(#_, .pbp) .pbp__feature { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+:is(#_, .pbp) .pbp__icon { display: inline-flex; align-items: center; justify-content: center; color: var(--pbp-icon); }
+:is(#_, .pbp) .pbp__icon :is(svg) { width: var(--pbp-icon-size); height: var(--pbp-icon-size); display: block; }
+:is(#_, .pbp) .pbp__feature[data-circle="true"] .pbp__icon { width: var(--pbp-circle-size); height: var(--pbp-circle-size); border-radius: var(--pbp-circle-radius); background: var(--pbp-circle-bg); }
+:is(#_, .pbp) .pbp__title { margin: 0; font-size: var(--pbp-title-size); color: var(--pbp-title); }
+:is(#_, .pbp) .pbp__title[data-own-weight] { font-weight: var(--pbp-title-w); }
+:is(#_, .pbp) .pbp__desc { margin: 0; font-size: var(--pbp-desc-size); line-height: 1.55; color: var(--pbp-desc); max-width: 36ch; }
+:is(#_, .pbp) .pbp__media { position: relative; width: 100%; max-width: 340px; margin-inline: auto; aspect-ratio: 5 / 6; border-radius: var(--pbp-radius); box-shadow: var(--pbp-shadow); overflow: hidden; transition: transform .3s ease, opacity .3s ease; }
+:is(#_, .pbp) .pbp__media :is(img, video, svg) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+:is(#_, .pbp) .pbp__media .pbp__ph { display: block; }
+:is(#_, .pbp[data-hover="fade-in"]) .pbp__media:hover { opacity: .8; }
+:is(#_, .pbp[data-hover="zoom-in"]) .pbp__media:hover :is(img, video, svg) { transform: scale(1.1); }
+:is(#_, .pbp[data-hover="scale-in"]) .pbp__media:hover { transform: scale(1.04); }
+:is(#_, .pbp[data-hover="fade-in-up"]) .pbp__media:hover { transform: translateY(-10px); }
+:is(#_, .pbp[data-hover="rotate-in"]) .pbp__media:hover { transform: rotate(3deg); }
+:is(#_, .pbp[data-hover="slide-in-left"]) .pbp__media:hover { transform: translateX(-10px); }
+:is(#_, .pbp[data-hover="flip-in"]) .pbp__media:hover { transform: perspective(900px) rotateY(12deg); }
+@media (min-width: 768px) {
+    :is(#_, .pbp) .pbp__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; }
+    :is(#_, .pbp) .pbp__media { max-width: 500px; }
+    :is(#_, .pbp) .pbp__list { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(#_, .pbp) .pbp__media, :is(#_, .pbp) .pbp__media :is(img, video, svg) { transition: none !important; transform: none !important; }
+  }

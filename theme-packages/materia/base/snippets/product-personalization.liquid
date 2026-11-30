@@ -11,28 +11,77 @@
 {%- liquid
   assign st = block.settings
   assign field_id = section.id | append: '-' | append: block.id
-  assign text_label = st.field_label | default: 'Personalization'
-  assign image_label = st.field_image_label | default: 'Upload a photo'
+  assign _mt_t1 = 'general.ui.personalization' | t
+  assign text_label = st.field_label | default: _mt_t1
+  assign _mt_t2 = 'general.ui.upload_photo' | t
+  assign image_label = st.field_image_label | default: _mt_t2
+  assign _mt_t3 = 'general.ui.note' | t
+  assign note_label = st.note_label | default: _mt_t3
+  assign _mt_t4 = 'general.ui.option' | t
+  assign select_label = st.select_label | default: _mt_t4
+  assign _mt_t5 = 'general.cart.gift.short' | t
+  assign check_label = st.checkbox_label | default: _mt_t5
+  assign select_values = st.select_options | split: ','
+  assign text_max = st.field_max_length | default: 200
+  assign note_max = st.note_max_length | default: 500
+  assign any_field = false
+  if st.enable_field_text != false or st.enable_field_image != false or st.enable_field_note or st.enable_field_checkbox
+    assign any_field = true
+  endif
+  if st.enable_field_select and select_values.size > 0
+    assign any_field = true
+  endif
 -%}
+{%- if any_field -%}
 <div class="product-personalization mb-20" data-personalization data-block-preview-root="{{ block.id }}" {{ block.shopify_attributes }}>
   {%- if st.heading != blank -%}<h2 class="h6 mt-0 mb-10">{{ st.heading }}</h2>{%- endif -%}
   {%- if st.description != blank -%}<div class="product-personalization__description">{{ st.description }}</div>{%- endif -%}
-  <product-property class="product-personalization__fields">
+  <product-property class="product-personalization__fields" data-form-id="{{ product_form_id }}">
     {%- if st.enable_field_text != false -%}
       <div class="product-personalization__field">
-        <label for="PersonalizationText-{{ field_id }}">{{ text_label | escape_once }}</label>
-        <input id="PersonalizationText-{{ field_id }}" form="{{ product_form_id }}" type="text" class="text product-personalization__input" name="properties[{{ text_label | escape_once }}]" placeholder="{{ st.field_placeholder | default: 'Enter a name or note' | escape_once }}"{% if st.field_required %} required{% endif %} maxlength="{{ st.field_max_length | default: 200 }}" autocomplete="off">
+        <label for="PersonalizationText-{{ field_id }}">{{ text_label | escape_once }}{% if st.field_required %} <span aria-hidden="true">*</span>{% endif %}</label>
+        <input id="PersonalizationText-{{ field_id }}" form="{{ product_form_id }}" type="text" class="text product-personalization__input" name="properties[{{ text_label | escape_once }}]" placeholder="{% assign _mt_t6 = 'general.ui.name_or_note' | t %}{{ st.field_placeholder | default: _mt_t6 | escape_once }}"{% if st.field_required %} required{% endif %} maxlength="{{ text_max }}" autocomplete="off"{% if st.show_counter %} data-count aria-describedby="PersonalizationTextCount-{{ field_id }}"{% endif %}>
+        {%- if st.show_counter -%}<p id="PersonalizationTextCount-{{ field_id }}" class="product-personalization__count" data-counter aria-live="off">0 / {{ text_max }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if st.enable_field_note -%}
+      <div class="product-personalization__field">
+        <label for="PersonalizationNote-{{ field_id }}">{{ note_label | escape_once }}{% if st.note_required %} <span aria-hidden="true">*</span>{% endif %}</label>
+        <textarea id="PersonalizationNote-{{ field_id }}" form="{{ product_form_id }}" class="product-personalization__input product-personalization__input--area" name="properties[{{ note_label | escape_once }}]" rows="3" placeholder="{{ st.note_placeholder | escape_once }}"{% if st.note_required %} required{% endif %} maxlength="{{ note_max }}"{% if st.show_counter %} data-count aria-describedby="PersonalizationNoteCount-{{ field_id }}"{% endif %}></textarea>
+        {%- if st.show_counter -%}<p id="PersonalizationNoteCount-{{ field_id }}" class="product-personalization__count" data-counter aria-live="off">0 / {{ note_max }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if st.enable_field_select and select_values.size > 0 -%}
+      <div class="product-personalization__field">
+        <label for="PersonalizationSelect-{{ field_id }}">{{ select_label | escape_once }}{% if st.select_required %} <span aria-hidden="true">*</span>{% endif %}</label>
+        <select id="PersonalizationSelect-{{ field_id }}" form="{{ product_form_id }}" class="product-personalization__input product-personalization__input--select" name="properties[{{ select_label | escape_once }}]"{% if st.select_required %} required{% endif %}>
+          <option value="">{% assign _mt_t7 = 'general.ui.choose' | t %}{{ st.select_placeholder | default: _mt_t7 | escape_once }}</option>
+          {%- for value in select_values -%}
+            {%- assign v = value | strip -%}
+            {%- if v != blank -%}<option value="{{ v | escape_once }}">{{ v | escape_once }}</option>{%- endif -%}
+          {%- endfor -%}
+        </select>
       </div>
     {%- endif -%}
     {%- if st.enable_field_image != false -%}
       <div class="product-personalization__field">
-        <label for="PersonalizationImage-{{ field_id }}">{{ image_label | escape_once }}</label>
+        <label for="PersonalizationImage-{{ field_id }}">{{ image_label | escape_once }}{% if st.field_image_required %} <span aria-hidden="true">*</span>{% endif %}</label>
         <input id="PersonalizationImage-{{ field_id }}" form="{{ product_form_id }}" type="file"{% if st.field_image_required %} required{% endif %} class="file product-personalization__input" name="properties[{{ image_label | escape_once }}]" accept="image/jpeg,image/png,image/webp" aria-describedby="PersonalizationHelp-{{ field_id }}">
-        <p id="PersonalizationHelp-{{ field_id }}" class="product-personalization__help">{{ st.upload_help | default: 'Choose a JPG, PNG or WebP image.' | escape_once }}</p>
+        <p id="PersonalizationHelp-{{ field_id }}" class="product-personalization__help">{% assign _mt_t8 = 'general.ui.image_types' | t %}{{ st.upload_help | default: _mt_t8 | escape_once }}</p>
       </div>
+    {%- endif -%}
+    {%- if st.enable_field_checkbox -%}
+      <label class="product-personalization__check" for="PersonalizationCheck-{{ field_id }}">
+        <input id="PersonalizationCheck-{{ field_id }}" form="{{ product_form_id }}" type="checkbox" name="properties[{{ check_label | escape_once }}]" value="{% assign _mt_t9 = 'accessibility.yes' | t %}{{ st.checkbox_value | default: _mt_t9 | escape_once }}">
+        <span>{{ check_label | escape_once }}</span>
+      </label>
     {%- endif -%}
   </product-property>
 </div>
+<script src="{{ 'product-personalization.js' | asset_url }}" defer="defer" data-bid="{{ block.id }}"></script>
+{%- elsif request.design_mode -%}
+  <p class="pib-note" {{ block.shopify_attributes }}>Personalization fields: switch on at least one field in this block.</p>
+{%- endif -%}
 <style>
 .product-personalization { min-width:0; color:var(--color-text); }
 .product-personalization__description { margin:0 0 16px; line-height:1.5; }
@@ -43,4 +92,11 @@
 .product-personalization__input[type=file] { padding:8px; height:auto; line-height:1.5; }
 .product-personalization__input::file-selector-button { min-height:36px; padding:6px 12px; margin-inline-end:12px; border:1px solid var(--color-border); border-radius:var(--input-radius,6px); background:var(--color-background); color:var(--color-heading); font:inherit; cursor:pointer; }
 .product-personalization__help { margin:0; font-size:.85em; line-height:1.5; opacity:.8; }
+.product-personalization__input--area { min-height:92px; resize:vertical; line-height:1.5; }
+.product-personalization__input--select { appearance:auto; cursor:pointer; }
+.product-personalization__count { margin:0; font-size:.8em; line-height:1.4; opacity:.7; text-align:end; font-variant-numeric:tabular-nums; }
+.product-personalization__count.is-full { opacity:1; color:var(--color-heading); font-weight:600; }
+.product-personalization__check { display:flex!important; align-items:center; gap:10px; min-height:44px; cursor:pointer; position:static!important; transform:none!important; padding:0!important; }
+.product-personalization__check input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--color-heading); cursor:pointer; }
+.product-personalization__input:focus-visible { outline:2px solid var(--color-heading); outline-offset:1px; }
 </style>

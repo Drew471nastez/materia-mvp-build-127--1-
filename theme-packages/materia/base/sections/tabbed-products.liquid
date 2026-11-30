@@ -1,0 +1,681 @@
+{%- comment -%}
+  Materia Themes. Tabbed products: each Tab block is a collection (or hand-picked products) shown as the theme's own product cards, as a grid or a carousel per device. Only the open tab's products are drawn with the page; the others wait in a <template> until their tab is opened. Styles: assets/materia-sections.css, script: materia-sections.js (<ms-tabs>).
+{%- endcomment -%}
+{{ 'materia-blocks.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-blocks.js' | asset_url }}" defer="defer"></script>
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'materia-sections.js' | asset_url }}" defer="defer"></script>
+{% render 'theme-type' %}
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+-%}
+<div class="section ms ms-tp{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};{% case s.mobile_peek %}{% when 'none' %} --rail-peek: 0;{% when 'half' %} --rail-peek: .5;{% endcase %}">
+  <div class="{{ s.section_width }}">
+    {%- render 'ms-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, align: s.header_alignment, size_d: s.heading_size, size_m: s.heading_size_mobile -%}
+    <ms-tabs class="ms-tabs" data-style="{{ s.tab_style }}">
+      {%- if section.blocks.size > 0 -%}
+        <div class="ms-tabs__bar" data-align="{{ s.tab_alignment }}">
+          <div class="ms-tabs__list" role="tablist" aria-label="{{ s.heading | strip_html | escape }}" style="--tab-fs: {{ s.tab_size }}px;">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign fallback = 'Tab ' | append: forloop.index
+                assign title = block.settings.title | default: block.settings.collection.title | default: fallback
+              -%}
+              <button type="button" class="ms-tab" role="tab" id="Tab-{{ sid }}-{{ forloop.index }}" aria-controls="Panel-{{ sid }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" {{ block.shopify_attributes }}>{{ title | escape }}</button>
+            {%- endfor -%}
+          </div>
+        </div>
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign bs = block.settings
+            assign list = bs.collection.products
+            assign href = bs.link | default: bs.collection.url
+            if bs.source == 'manual'
+              assign list = bs.product_list
+              assign href = bs.link
+            endif
+          -%}
+          <div class="ms-tabs__panel" role="tabpanel" id="Panel-{{ sid }}-{{ forloop.index }}" aria-labelledby="Tab-{{ sid }}-{{ forloop.index }}"{% unless forloop.first %} hidden{% endunless %}>
+            {%- unless forloop.first -%}<template>{%- endunless -%}
+            {%- render 'mt-product-rail', image_ratio: s.image_ratio, card_design: s.card_design, dots_style: s.dots_style, products: list, limit: s.products_to_show, section_id: sid, container: s.section_width, cols_d: s.columns_desktop, cols_m: s.columns_mobile, layout_d: s.layout_desktop, layout_m: s.layout_mobile, gap_d: s.gap_desktop, gap_m: s.gap_mobile, arrows: s.show_arrows, dots: s.show_dots, show_vendor: s.show_vendor, show_rating: s.show_rating, show_swatches: s.show_swatches, show_badges: s.show_badges, show_add_to_cart: s.show_add_to_cart, show_action: s.show_action, show_price: s.show_price -%}
+            {%- if s.view_all_label != blank and href != blank -%}
+              <div class="ms-bottom">{%- if s.view_all_type == 'link' -%}<a class="ms-link btn-link" href="{{ href }}">{{ s.view_all_label | escape }}</a>{%- else -%}<a class="ms-btn" data-size="{{ s.view_all_size | default: 'medium' }}" data-theme-button="{{ s.view_all_style }}" data-sl-button href="{{ href }}">{{ s.view_all_label | escape }}</a>{%- endif -%}</div>
+            {%- endif -%}
+            {%- unless forloop.first -%}</template>{%- endunless -%}
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        {%- render 'mt-product-rail', image_ratio: s.image_ratio, card_design: s.card_design, dots_style: s.dots_style, limit: s.products_to_show, section_id: sid, container: s.section_width, cols_d: s.columns_desktop, cols_m: s.columns_mobile, layout_d: s.layout_desktop, layout_m: s.layout_mobile, gap_d: s.gap_desktop, gap_m: s.gap_mobile, arrows: s.show_arrows, dots: s.show_dots, show_vendor: s.show_vendor, show_rating: s.show_rating, show_swatches: s.show_swatches, show_badges: s.show_badges, show_add_to_cart: s.show_add_to_cart, show_action: s.show_action, show_price: s.show_price -%}
+      {%- endif -%}
+    </ms-tabs>
+  </div>
+</div>
+
+{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "name": "t:mt_sections.tabbed-products.name",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Shop by edit"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find your next favourite"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Switch tabs to browse each selection.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products per tab",
+      "min": 2,
+      "max": 24,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all label",
+      "default": "View all",
+      "info": "Shown under a tab that has a collection or a link."
+    },
+    {
+      "type": "select",
+      "id": "view_all_style",
+      "label": "View all style",
+      "default": "secondary",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "view_all_type",
+      "label": "\"View all\" shows as",
+      "default": "button",
+      "options": [
+        {
+          "value": "button",
+          "label": "Button"
+        },
+        {
+          "value": "link",
+          "label": "Text link"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "view_all_size",
+      "label": "Button size",
+      "default": "medium",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "visible_if": "{{ section.settings.view_all_type == 'button' }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout on desktop"
+    },
+    {
+      "type": "select",
+      "id": "layout_desktop",
+      "label": "Layout",
+      "default": "grid",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Products per row",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "label": "Gap",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "dots_style",
+      "label": "Dots style",
+      "default": "dots",
+      "options": [
+        {
+          "value": "dots",
+          "label": "Dots"
+        },
+        {
+          "value": "bars",
+          "label": "Bars"
+        },
+        {
+          "value": "line",
+          "label": "Line"
+        },
+        {
+          "value": "numbers",
+          "label": "Numbers"
+        }
+      ],
+      "visible_if": "{{ section.settings.show_dots }}"
+    },
+    {
+      "type": "header",
+      "content": "Product card",
+      "info": "From Theme settings > Product cards."
+    },
+    {
+      "type": "select",
+      "id": "card_design",
+      "label": "Card design",
+      "info": "\"Theme settings\" uses Theme settings > Product cards.",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "Theme settings"
+        },
+        {
+          "value": "classic",
+          "label": "Classic"
+        },
+        {
+          "value": "minimal",
+          "label": "Minimal"
+        },
+        {
+          "value": "boxed",
+          "label": "Boxed"
+        },
+        {
+          "value": "overlay",
+          "label": "Overlay"
+        },
+        {
+          "value": "editorial",
+          "label": "Editorial"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Picture shape",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "Theme settings"
+        },
+        {
+          "value": "adapt",
+          "label": "Original"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "portrait_4_5",
+          "label": "Portrait (4:5)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show rating",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_swatches",
+      "label": "Show colour swatches",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "Show badges",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_action",
+      "label": "Show quick view and wishlist",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show add to cart",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Tabs"
+    },
+    {
+      "type": "select",
+      "id": "tab_style",
+      "label": "Tab style",
+      "default": "underline",
+      "options": [
+        {
+          "value": "underline",
+          "label": "Underline"
+        },
+        {
+          "value": "pills",
+          "label": "Pills"
+        },
+        {
+          "value": "buttons",
+          "label": "Buttons"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "tab_alignment",
+      "label": "Tab alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "tab_size",
+      "label": "Tab text size",
+      "min": 13,
+      "max": 24,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colours and width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 26,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Layout on mobile"
+    },
+    {
+      "type": "select",
+      "id": "layout_mobile",
+      "label": "Layout",
+      "default": "carousel",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Products per row",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_peek",
+      "label": "Next card peeking in (carousel)",
+      "default": "small",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "small",
+          "label": "A sliver"
+        },
+        {
+          "value": "half",
+          "label": "Half a card"
+        }
+      ],
+      "visible_if": "{{ section.settings.layout_mobile == 'carousel' }}"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Gap",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Tab title",
+          "info": "Empty: the collection's name."
+        },
+        {
+          "type": "select",
+          "id": "source",
+          "label": "Show",
+          "default": "collection",
+          "options": [
+            {
+              "value": "collection",
+              "label": "A collection"
+            },
+            {
+              "value": "manual",
+              "label": "Hand-picked products"
+            }
+          ]
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "product_list",
+          "id": "product_list",
+          "label": "Products",
+          "limit": 24
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "View all link",
+          "info": "Empty: the selected collection."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.tabbed-products.presets.p1",
+      "category": "04 · Products",
+      "blocks": [
+        {
+          "type": "tab",
+          "settings": {
+            "title": "New in"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "title": "Best sellers"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "title": "On sale"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

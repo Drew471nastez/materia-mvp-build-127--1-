@@ -1,0 +1,243 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumb": {
+      "type": "breadcrumb",
+      "settings": {}
+    },
+    "main": {
+      "type": "main-product-tb",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_sticky_content_on_desktop": true,
+        "image_zoom": "open_lightbox",
+        "padding_top": 0,
+        "padding_bottom": 60,
+        "desktop_layout": "thumbnail_left",
+        "desktop_media_width": 50
+      },
+      "blocks": {
+        "title_1": {
+          "type": "title",
+          "settings": {}
+        },
+        "lod_rating_badge_1": {
+          "type": "lod_rating_badge",
+          "settings": {}
+        },
+        "price_1": {
+          "type": "price",
+          "settings": {}
+        },
+        "variant_picker_1": {
+          "type": "variant_picker",
+          "settings": {}
+        },
+        "buy_buttons_1": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "in_stock_1": {
+          "type": "in_stock",
+          "settings": {}
+        },
+        "payment_badges_1": {
+          "type": "payment_badges",
+          "settings": {}
+        },
+        "horizontal_benefits_1": {
+          "type": "horizontal_benefits",
+          "settings": {}
+        },
+        "faq_1": {
+          "type": "faq",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "title_1",
+        "lod_rating_badge_1",
+        "price_1",
+        "variant_picker_1",
+        "buy_buttons_1",
+        "in_stock_1",
+        "payment_badges_1",
+        "horizontal_benefits_1",
+        "faq_1"
+      ]
+    },
+    "tabs": {
+      "type": "content-tabs",
+      "settings": {},
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "heading": "Everything You Need, All In One Place"
+          }
+        },
+        "highlight_2": {
+          "type": "highlight",
+          "settings": {
+            "icon": "seal",
+            "text": "Crafted with care"
+          }
+        },
+        "highlight_3": {
+          "type": "highlight",
+          "settings": {
+            "icon": "shield",
+            "text": "Built to last"
+          }
+        },
+        "highlight_4": {
+          "type": "highlight",
+          "settings": {
+            "icon": "heart",
+            "text": "Loved by many"
+          }
+        },
+        "tab_5": {
+          "type": "tab",
+          "settings": {
+            "title": "Made Simple",
+            "description": "A clean, considered approach to the things that matter, made to fit into your everyday.",
+            "badge_1": "POPULAR"
+          }
+        },
+        "tab_6": {
+          "type": "tab",
+          "settings": {
+            "title": "Thoughtful Design",
+            "description": "Every detail is refined with intention, so it feels right from the first use.",
+            "badge_1": "NEW"
+          }
+        },
+        "tab_7": {
+          "type": "tab",
+          "settings": {
+            "title": "Built To Last",
+            "description": "Quality you can rely on day after day, made with care and meant to stay with you.",
+            "badge_1": "PREMIUM"
+          }
+        },
+        "tab_8": {
+          "type": "tab",
+          "settings": {
+            "title": "Loved By Many",
+            "description": "Join a growing community who made this part of their routine and never looked back.",
+            "badge_1": "TOP RATED",
+            "badge_2": "FAVORITE"
+          }
+        },
+        "button_9": {
+          "type": "button",
+          "settings": {
+            "label": "Explore more"
+          }
+        },
+        "footer_10": {
+          "type": "footer",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "highlight_2",
+        "highlight_3",
+        "highlight_4",
+        "tab_5",
+        "tab_6",
+        "tab_7",
+        "tab_8",
+        "button_9",
+        "footer_10"
+      ]
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {}
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {},
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "heading_1"
+      ]
+    },
+    "info_tabs": {
+      "type": "product-information-tab",
+      "blocks": {
+        "tab_description": {
+          "type": "description",
+          "settings": {
+            "title": "Description"
+          }
+        },
+        "tab_shipping": {
+          "type": "custom_tab",
+          "settings": {
+            "title": "Shipping & returns",
+            "tab_content": "content",
+            "content_rich": "<p>Orders are packed within 1 to 2 working days and sent with tracking. You can return unworn items within 30 days of delivery.</p>",
+            "page": ""
+          }
+        },
+        "tab_care": {
+          "type": "custom_tab",
+          "settings": {
+            "title": "Care",
+            "tab_content": "content",
+            "content_rich": "<p>Follow the care label on the product. Wash cold, inside out, and dry flat to keep the shape and colour.</p>",
+            "page": ""
+          }
+        }
+      },
+      "block_order": [
+        "tab_description",
+        "tab_shipping",
+        "tab_care"
+      ],
+      "settings": {
+        "tab_alignment": "left",
+        "color_scheme": "",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_custom_style": false,
+        "tab_color": "",
+        "tab_active_color": "",
+        "text_color": "",
+        "tab_size": 16,
+        "tab_gap": 60,
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "tab_gap_mobile": 30,
+        "reveal": true
+      }
+    }
+  },
+  "order": [
+    "breadcrumb",
+    "main",
+    "info_tabs",
+    "tabs",
+    "related",
+    "recently_viewed"
+  ]
+}

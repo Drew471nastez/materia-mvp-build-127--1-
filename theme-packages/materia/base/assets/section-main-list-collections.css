@@ -1,0 +1,79 @@
+/* main-list-collections: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-main-list-collections (the section wrapper class) inside :is(..., #sx-main-list-collections) to keep id-level specificity. */
+:is(.sx-main-list-collections, #sx-main-list-collections) { font-weight: var(--body-weight, inherit); isolation: isolate; position: relative; }
+:where(:is(.sx-main-list-collections, #sx-main-list-collections)) :is(h1, h2, h3, h4, h5, h6) { font-weight: var(--heading-weight, inherit); }
+:is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn-white,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-items .collection-item__name.btn-white,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-items .collection-item__name.btn {
+    --btn-bg: var(--btn-primary-bg-color) !important;
+    --btn-bg-gradient: var(--btn-primary-bg-graident-color, var(--btn-primary-bg-color)) !important;
+    --btn-color: var(--btn-primary-color) !important;
+    --btn-border-color: var(--btn-primary-border-color, var(--btn-primary-bg-color)) !important;
+    background: var(--btn-primary-bg-color) !important;
+    background: var(--btn-primary-bg-graident-color, var(--btn-primary-bg-color)) !important;
+    color: var(--btn-primary-color) !important;
+    border: var(--btn-border-width, 1px) solid var(--btn-primary-border-color, var(--btn-primary-bg-color)) !important;
+    transition: background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), background var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), border-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease) !important;
+  }
+:is(.sx-main-list-collections, #sx-main-list-collections) loadmore-button .btn-primary {
+    transition: background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), border-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item__name.btn,
+    :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item__name.btn-white,
+    :is(.sx-main-list-collections, #sx-main-list-collections) loadmore-button .btn-primary { transition: none !important; }
+  }
+:is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn-white *,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn *,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-items .collection-item__name.btn-white *,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-items .collection-item__name.btn * {
+    color: var(--btn-primary-color) !important;
+  }
+:is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn-white:hover,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn-white:focus-visible,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn:hover,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn:focus-visible,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-items .collection-item__name.btn-white:hover,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-items .collection-item__name.btn-white:focus-visible,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item:hover .collection-item__name.btn-white,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-items:hover .collection-item__name.btn-white {
+    --btn-bg: var(--btn-primary-hover-bg-color, var(--btn-primary-bg-color)) !important;
+    --btn-color: var(--btn-primary-hover-color, var(--btn-primary-color)) !important;
+    --btn-border-color: var(--btn-primary-hover-border-color, var(--btn-primary-hover-bg-color, var(--btn-primary-bg-color))) !important;
+    background: var(--btn-primary-hover-bg-color, var(--btn-primary-bg-color)) !important;
+    background: var(--btn-primary-hover-bg-color-graident, var(--btn-primary-hover-bg-color, var(--btn-primary-bg-color))) !important;
+    color: var(--btn-primary-hover-color, var(--btn-primary-color)) !important;
+    border-color: var(--btn-primary-hover-border-color, var(--btn-primary-hover-bg-color, var(--btn-primary-bg-color))) !important;
+  }
+:is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn-white:hover *,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item .collection-item__name.btn:hover *,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-items .collection-item__name.btn-white:hover *,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item:hover .collection-item__name.btn-white *,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-items:hover .collection-item__name.btn-white * {
+    color: var(--btn-primary-hover-color, var(--btn-primary-color)) !important;
+  }
+:is(.sx-main-list-collections, #sx-main-list-collections) loadmore-button .button.btn-primary,
+  :is(.sx-main-list-collections, #sx-main-list-collections) loadmore-button a.btn-primary {
+    --btn-bg: var(--btn-primary-bg-color) !important;
+    --btn-color: var(--btn-primary-color) !important;
+    --btn-border-color: var(--btn-primary-border-color, var(--btn-primary-bg-color)) !important;
+    background: var(--btn-primary-bg-color) !important;
+    color: var(--btn-primary-color) !important;
+    border: var(--btn-border-width, 1px) solid var(--btn-primary-border-color, var(--btn-primary-bg-color)) !important;
+  }
+:is(.sx-main-list-collections, #sx-main-list-collections) loadmore-button .button.btn-primary:hover,
+  :is(.sx-main-list-collections, #sx-main-list-collections) loadmore-button a.btn-primary:hover {
+    background: var(--btn-primary-hover-bg-color, var(--btn-primary-bg-color)) !important;
+    color: var(--btn-primary-hover-color, var(--btn-primary-color)) !important;
+    border-color: var(--btn-primary-hover-border-color, var(--btn-primary-hover-bg-color)) !important;
+  }
+:is(.sx-main-list-collections, #sx-main-list-collections) .collection-item__name,
+  :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item__name-inner {
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: auto;
+  }
+@media (max-width: 767px) {
+    :is(.sx-main-list-collections, #sx-main-list-collections) .collection-item__name { --mb-padding-x: 12px; }
+  }

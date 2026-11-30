@@ -2,6 +2,7 @@
 {%- liquid
   assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default'
 -%}
+{{ 'section-product-bough-together.css' | asset_url | stylesheet_tag }}
 <style>
   /* Section width */
   {%- case section.settings.section_width -%}
@@ -33,17 +34,11 @@
 </style>
 <style>
   /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  #shopify-section-{{ section.id }} {
-    font-weight: var(--body-weight, inherit);
-  }
-  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
+  
+  
 </style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
-<style>
-  #shopify-section-{{ section.id }} { isolation: isolate; position: relative; }
-</style>
+
 {%- comment -%}
   Materia Themes. Developed By Materia Themes.
 {%- endcomment -%}
@@ -340,10 +335,10 @@
                                 {% if selected %}
                                   selected="true"
                                 {% endif %}
-                                data-image="{{ variant.featured_image | default: image | image_url }}"
+                                data-image="{{ variant.featured_image | default: image | image_url: width: 400 }}"
                                 data-compare-price="{{ variant.compare_at_price | default: variant.price }}"
                                 data-price="{{ variant.price }}"
-                                data-option="{{ variant.title }}"
+                                data-option="{{ variant.title | escape }}"
                               >
                                 {{ variant.title }}
                               </option>
@@ -385,8 +380,8 @@
 </div>
 {% schema %}
 {
-  "class": "s-tt",
-"name": "Bought together",
+  "class": "s-tt sx-product-bough-together",
+"name": "t:mt_sections.product-bough-together.name",
   "settings": [
     {
       "type": "header",

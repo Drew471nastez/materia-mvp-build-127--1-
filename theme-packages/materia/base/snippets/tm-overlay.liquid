@@ -1,0 +1,12 @@
+{%- doc -%}
+  Materia Themes. Name (and role) printed over the bottom of a photo or video card in the review sections.
+
+  @param {string} [author] - Name
+  @param {string} [role] - Role or handle
+{%- enddoc -%}
+{%- if author != blank or role != blank -%}
+  <figcaption class="tm-over">
+    {%- if author != blank -%}<span class="tm-over__name">{{ author | escape }}</span>{%- endif -%}
+    {%- if role != blank -%}<span class="tm-over__role">{{ role | escape }}</span>{%- endif -%}
+  </figcaption>
+{%- endif -%}

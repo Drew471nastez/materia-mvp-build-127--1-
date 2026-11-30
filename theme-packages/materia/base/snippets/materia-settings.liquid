@@ -1,0 +1,247 @@
+{%- doc -%}
+  Materia Themes. Theme settings that apply to the whole store and have no
+  section of their own: the extra gap between sections, the side a "from the
+  side" reveal comes from, the page loading bar, message colours, the wishlist
+  switch, the terms checkbox (product and create-account pages; the cart prints
+  its own) and the store's custom CSS. Rendered last in the head by
+  layout/theme.liquid, so its rules come after the theme's stylesheets.
+  With every setting at its default it prints nothing visible.
+
+  @example
+  {% render 'materia-settings' %}
+{%- enddoc -%}
+{%- liquid
+  assign ms_gap_d = settings.section_gap_desktop | default: 0 | plus: 0
+  assign ms_gap_m = settings.section_gap_mobile | default: 0 | plus: 0
+  assign ms_bar = settings.page_loading_bar
+  if request.design_mode
+    assign ms_bar = false
+  endif
+  assign ms_terms_product = false
+  assign ms_terms_register = false
+  if settings.terms_enable and settings.terms_text != blank
+    if settings.terms_on_product_page and request.page_type == 'product'
+      assign ms_terms_product = true
+    endif
+    if settings.terms_on_register and request.page_type == 'customers/register'
+      assign ms_terms_register = true
+    endif
+  endif
+  assign ms_needs_js = false
+  if ms_bar or ms_terms_product or ms_terms_register
+    assign ms_needs_js = true
+  endif
+-%}
+{%- if ms_needs_js -%}
+  {{ 'materia-settings.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'materia-settings.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+{%- comment -%}
+  Focus rings are for keyboard navigation only. Browsers also show the keyboard ring after script
+  moves focus (a pop-up closed with Esc hands focus back to what opened it), which mouse and touch
+  shoppers see as a stray box around a picture or slider. The page remembers how it is being used:
+  a pointer press marks it "pointer", Tab or an arrow key marks it "keyboard"; rings show only for
+  keyboard navigation. Fields you type into keep their focus colour.
+{%- endcomment -%}
+<script>
+  (function () {
+    var root = document.documentElement;
+    if (root.hasAttribute('data-mt-modality')) return;
+    /* Pointer until the shopper really presses Tab or an arrow key in the page: focus moved by script
+       (a dialog closing, a slider, the theme editor selecting a block from its sidebar, whose clicks never
+       reach this page) never draws a ring for mouse and touch shoppers. */
+    root.setAttribute('data-mt-modality', 'pointer');
+    var KEYS = { Tab: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Home: 1, End: 1, PageUp: 1, PageDown: 1 };
+    var pointer = function () { root.setAttribute('data-mt-modality', 'pointer'); };
+    document.addEventListener('pointerdown', pointer, true);
+    document.addEventListener('keydown', function (e) { if (e.isTrusted && KEYS[e.key] && !e.metaKey && !e.ctrlKey && !e.altKey) root.setAttribute('data-mt-modality', 'keyboard'); }, true);
+    ['shopify:section:select', 'shopify:block:select', 'shopify:section:load', 'shopify:section:deselect', 'shopify:block:deselect'].forEach(function (n) { document.addEventListener(n, pointer); });
+  })();
+</script>
+{%- if request.visual_preview_mode -%}
+  {%- comment -%}
+    The Add section picker shows a still render of the section. Content that waits for a scroll or
+    fades in from a script would be captured invisible ("No preview available" or a blank card), so
+    in that preview everything is shown at once: script entrance animations jump to their end and
+    scroll reveals are already revealed. Only the picker's preview render is affected.
+  {%- endcomment -%}
+  <script>
+    (function () {
+      document.documentElement.classList.add('mt-preview');
+      var A = Element.prototype.animate;
+      if (!A || A.__mtPreview) return;
+      Element.prototype.animate = function (keyframes, options) {
+        var a = A.call(this, keyframes, options);
+        try { if (!(options && typeof options === 'object' && options.iterations === Infinity)) a.finish(); } catch (e) {}
+        return a;
+      };
+      Element.prototype.animate.__mtPreview = true;
+    })();
+  </script>
+  <style>
+    html.mt-preview :is(.scroll-trigger, .scroll-trigger--offscreen, .scroll-trigger--armed, motion-element, .faq1, .faq5, .faq6, .brail [data-drop] .brail__g, .brail__track.is-leaving .brail__g) {
+      opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; animation: none !important; transition: none !important;
+    }
+    /* Scroll text banner: words dim until they are scrolled past; in the still preview they all show. */
+    html.mt-preview .stw--armed .stw__w { opacity: 1 !important; transition: none !important; }
+    /* text-section-controls.css forces the dim inside @layer materia-controls, and a layered !important outranks
+       an unlayered one, so the same rule also sits in that layer with a more specific selector. */
+    @layer materia-controls { html.mt-preview scroll-text-banner.stw--armed .stw__text .stw__w { opacity: 1 !important; transition: none !important; } }
+  </style>
+{%- endif -%}
+<style id="materia-settings">
+  {%- if request.design_mode %}
+  /* MT-OVERLAY-SCROLL. Theme editor: the overlay group (pop-ups, bottom bar, back to top, order notification) is
+     drawn at the very end of the page. Its section boxes were what the editor scrolled to on select, hide or show,
+     which threw the preview to the bottom of the page. Without a box of their own there is nothing to scroll to;
+     every part inside keeps its own fixed position and layering. The storefront is unchanged. */
+  .shopify-section-group-overlay-group { display: contents !important; }
+  {%- endif %}
+  /* MT-FOCUS: no focus box after a mouse click or tap; keyboard focus rings are untouched. */
+  html[data-mt-modality='pointer'] :focus-visible:not(input:not([type='range'], [type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='image'], [type='color'], [type='file']), textarea, select),
+  html[data-mt-modality='pointer'] :focus-visible:not(input, textarea, select) * { outline: none !important; }
+  html[data-mt-modality='pointer'] :focus:not(input:not([type='range'], [type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='image'], [type='color'], [type='file']), textarea, select),
+  html[data-mt-modality='pointer'] :focus:not(input, textarea, select) * { outline: none !important; }
+  /* MT-NOTES: product page and featured product blocks print no helper sentences in the preview; the guidance
+     sits in each block's settings. Blocks with nothing to show print nothing (samples that help stay). */
+  .pib-note, .po-setup-note, .mt-countdown-preview-note, .pv__sample-note,
+  .materia-block-preview:not(.materia-block-preview--commerce),
+  .materia-block-preview--commerce > :is(.materia-block-preview__title, .materia-block-preview__message) { display: none !important; }
+  .materia-block-preview--commerce { border: 0 !important; padding: 0 !important; }
+  :is(.ptp, .pfaq):has(> .pib-note:only-child) { display: none !important; }
+  /* Sliders never get a box around the whole track: their thumb shows keyboard focus. */
+  input[type='range']:focus, input[type='range']:focus-visible { outline: none; }
+  {%- if ms_gap_d > 0 or ms_gap_m > 0 %}
+  /* Theme settings > Layout & spacing > Extra gap between every section. */
+  #MainContent > .shopify-section:not(:first-child):not(:empty) { margin-top: {{ ms_gap_m }}px; }
+  @media (min-width: 768px) {
+    #MainContent > .shopify-section:not(:first-child):not(:empty) { margin-top: {{ ms_gap_d }}px; }
+  }
+  {%- endif %}
+  {%- if settings.scroll_animation == 'slide_side' and settings.reveal_side == 'right' %}
+  /* Fade in right: the side reveal starts from the right (left in right-to-left stores). */
+  .scroll-trigger.slide_side { --reveal-dir: -1; }
+  :is([dir='rtl'], .rtl) .scroll-trigger.slide_side,
+  .scroll-trigger.slide_side:is([dir='rtl'], .rtl) { --reveal-dir: 1; }
+  {%- endif %}
+  {%- if settings.scroll_animation != 'none' and settings.scroll_animation != blank %}
+  /* MT-SECTION-ANIM: a section's own "Entrance animation" set to from left / from right. */
+  .shopify-section.slide_side[data-reveal-side='left'] { --reveal-dir: 1; }
+  .shopify-section.slide_side[data-reveal-side='right'] { --reveal-dir: -1; }
+  :is([dir='rtl'], .rtl) .shopify-section.slide_side[data-reveal-side='left'] { --reveal-dir: -1; }
+  :is([dir='rtl'], .rtl) .shopify-section.slide_side[data-reveal-side='right'] { --reveal-dir: 1; }
+  {%- else %}
+  /* MT-SECTION-ANIM: Animations is None for the store, yet a section chose its own entrance. */
+  @media (prefers-reduced-motion: no-preference) {
+    .mt-sa--armed { opacity: 0; }
+    .mt-sa--play { animation: mtSaFade 700ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+    .mt-sa--play.mt-sa--fade_up { animation-name: mtSaUp; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+    .mt-sa--play.mt-sa--left { animation-name: mtSaLeft; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+    .mt-sa--play.mt-sa--right { animation-name: mtSaRight; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+    .mt-sa--play.mt-sa--zoom { animation-name: mtSaZoom; }
+  }
+  @keyframes mtSaFade { from { opacity: 0; } }
+  @keyframes mtSaUp { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+  @keyframes mtSaLeft { from { opacity: 0; transform: translate3d(-28px, 0, 0); } }
+  @keyframes mtSaRight { from { opacity: 0; transform: translate3d(28px, 0, 0); } }
+  @keyframes mtSaZoom { from { opacity: 0; transform: scale(0.97); } }
+  :is([dir='rtl'], .rtl) .mt-sa--play.mt-sa--left { animation-name: mtSaRight; }
+  :is([dir='rtl'], .rtl) .mt-sa--play.mt-sa--right { animation-name: mtSaLeft; }
+  {%- endif %}
+  {%- if settings.notify_success_color != blank %}
+  :root :is(.success, .message-success) {
+    --color-success: {{ settings.notify_success_color }};
+    --background-success: color-mix(in srgb, {{ settings.notify_success_color }} 14%, #fff);
+    --border-color-success: color-mix(in srgb, {{ settings.notify_success_color }} 34%, #fff);
+  }
+  {%- endif %}
+  {%- if settings.notify_error_color != blank %}
+  :root :is(.errors, .error, .message-error, .dmp_error-message) {
+    --color-error: {{ settings.notify_error_color }};
+    --background-error: color-mix(in srgb, {{ settings.notify_error_color }} 14%, #fff);
+    --border-color-error: color-mix(in srgb, {{ settings.notify_error_color }} 34%, #fff);
+  }
+  {%- endif %}
+  {%- if settings.wishlist_mode == 'off' %}
+  /* Theme settings > Wishlist > Off: the theme's own hearts and wishlist links step aside. */
+  .header__wishlist, .mobile-nav-actions__wishlist, .wishlist-icon-bubble, .product-item__button-wishlist, .qv__wish, .pdp-wishlist { display: none !important; }
+  {%- endif %}
+  {%- if ms_bar %}
+  :root {
+    --mt-load-color: {{ settings.page_loading_bar_color | default: 'var(--color-heading, #111)' }};
+    --mt-load-height: {{ settings.page_loading_bar_height | default: 3 }}px;
+    --mt-load-logo-width: {{ settings.page_loading_logo_width | default: 80 }}px;
+  }
+  {%- endif %}
+</style>
+{%- if settings.scroll_animation == 'slide_side' and settings.reveal_side == 'right' -%}
+  <script>document.documentElement.setAttribute('data-reveal-side', 'right');</script>
+{%- endif -%}
+{%- if settings.scroll_animation == 'none' or settings.scroll_animation == blank -%}
+  {%- comment -%} MT-SECTION-ANIM: with the store's Animations at None the theme's reveal scripts are not loaded,
+    so a section that chose its own entrance is revealed here: below the first screen it waits hidden and
+    plays once as it comes into view; on screen, or with reduced motion, it simply shows. {%- endcomment -%}
+  <script>
+    (function () {
+      if (window.MateriaSectionAnim) return; window.MateriaSectionAnim = true;
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var KINDS = { fade: 1, fade_up: 1, left: 1, right: 1, zoom: 1 };
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          io.unobserve(e.target);
+          var s = e.target;
+          s.classList.remove('mt-sa--armed'); s.classList.add('mt-sa--play');
+          s.addEventListener('animationend', function done(ev) { if (ev.target !== s) return; s.removeEventListener('animationend', done); s.classList.remove('mt-sa--play', 'mt-sa--' + s.dataset.mtSa); }, false);
+        });
+      }, { rootMargin: '0px 0px -6% 0px' });
+      function arm(root) {
+        var list = root.matches && root.matches('.shopify-section') ? [root] : [].slice.call(root.querySelectorAll('.shopify-section'));
+        list.forEach(function (s) {
+          var mark = s.querySelector('[data-section-anim]'), kind = mark && mark.getAttribute('data-section-anim');
+          if (!kind || !KINDS[kind] || s.dataset.mtSa) return;
+          s.dataset.mtSa = kind;
+          if (s.getBoundingClientRect().top < window.innerHeight * 0.94) return;
+          s.classList.add('mt-sa--armed', 'mt-sa--' + kind);
+          io.observe(s);
+        });
+      }
+      var start = function () { arm(document); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+      document.addEventListener('shopify:section:load', function (e) { if (e.target) { io.unobserve(e.target); delete e.target.dataset.mtSa; e.target.classList.remove('mt-sa--armed', 'mt-sa--play'); arm(e.target); } });
+    })();
+  </script>
+{%- endif -%}
+{%- if ms_bar -%}
+  <template id="mt-page-loading">
+    <div class="mt-load" aria-hidden="true">
+      <span class="mt-load__bar"></span>
+      {%- if settings.page_loading_logo != blank -%}
+        <span class="mt-load__logo">
+          {%- assign ms_logo_w = settings.page_loading_logo_width | default: 80 | times: 2 -%}
+          <img src="{{ settings.page_loading_logo | image_url: width: ms_logo_w }}" alt="" width="{{ settings.page_loading_logo.width }}" height="{{ settings.page_loading_logo.height }}" loading="lazy" decoding="async">
+        </span>
+      {%- endif -%}
+    </div>
+  </template>
+{%- endif -%}
+{%- if ms_terms_product or ms_terms_register -%}
+  <template id="mt-terms" data-where="{% if ms_terms_product %}product{% else %}register{% endif %}">
+    <div class="mt-terms" data-mt-terms>
+      <label class="mt-terms__label">
+        <input type="checkbox" class="mt-terms__input" data-mt-terms-input aria-describedby="mt-terms-error">
+        <span class="mt-terms__box" aria-hidden="true"></span>
+        <span class="mt-terms__text">{{ settings.terms_text }}</span>
+      </label>
+      <p class="mt-terms__error" id="mt-terms-error" role="alert" hidden>{{ 'general.terms.required' | t }}</p>
+    </div>
+  </template>
+{%- endif -%}
+{%- comment -%} Words the stylesheets show in text-only header mode, in the shopper's language. {%- endcomment -%}
+<style>:root{--mt-label-wishlist: {{ 'mobile_navbar.wishlist' | t | json }};}</style>
+{%- if settings.custom_css != blank -%}
+  {%- comment -%} The store's own CSS. A closing style tag inside it would end the block early, so it is taken out. {%- endcomment -%}
+  <style id="materia-custom-css">
+    {{ settings.custom_css | replace: '</style', '' | replace: '</STYLE', '' | replace: '<script', '' }}
+  </style>
+{%- endif -%}

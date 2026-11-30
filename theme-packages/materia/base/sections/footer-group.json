@@ -1,0 +1,113 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "custom_text": "Prime1",
+        "padding_top": 24,
+        "show_social": true,
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
+        "reset_spacing": true,
+        "section_width": "fluid_container",
+        "copyright_text": "© 2026 Materia Themes. All rights reserved.",
+        "heading_weight": "600",
+        "padding_bottom": 0,
+        "separator_line": "all-page",
+        "arrow_icon_size": 14,
+        "link_hover_color": "",
+        "custom_text_color": "#222a48",
+        "heading_transform": "none",
+        "custom_text_italic": false,
+        "custom_elements_gap": 22,
+        "enable_custom_image": false,
+        "enable_custom_style": true,
+        "footer_heading_size": 17,
+        "enable_custom_text_big": true,
+        "enable_country_selector": true,
+        "custom_image_size_mobile": 168,
+        "enable_language_selector": true,
+        "custom_image_size_desktop": 144,
+        "custom_text_font_size_mobile": 94,
+        "custom_text_font_size_desktop": 264
+      },
+      "name": "Footer",
+      "blocks": {
+        "payment_badges-1793654564570-5uij8": {
+          "type": "payment_badges",
+          "settings": {
+            "alignment": "right",
+            "enable_amex": true,
+            "enable_visa": true,
+            "content_width": "33.333%",
+            "enable_klarna": false,
+            "enable_paypal": true,
+            "enable_apple_pay": true,
+            "enable_google_pay": true,
+            "enable_mastercard": true
+          }
+        },
+        "store_info_tUhcyD": {
+          "type": "store_info",
+          "settings": {
+            "show_logo": true,
+            "top_offset": -26,
+            "image_width": 110,
+            "store_email": true,
+            "store_phone": true,
+            "content_width": "33.333%",
+            "store_address": true,
+            "store_heading": ""
+          }
+        },
+        "link_list_JTq77M": {
+          "type": "link_list",
+          "settings": {
+            "menu": "main-menu",
+            "heading": "",
+            "content_width": "16%"
+          }
+        },
+        "link_list_x4zwRH": {
+          "type": "link_list",
+          "settings": {
+            "menu": "footer",
+            "heading": "Main",
+            "content_width": "16%"
+          }
+        },
+        "newsletter_Rk8BD6": {
+          "type": "newsletter",
+          "settings": {
+            "note": "",
+            "heading": "Sign Up to Newsletter",
+            "description": "Sign up for 10% off your first purchase and free shipping. Updates information on Sales and Offers.",
+            "button_label": "Sign Up",
+            "content_width": "33.333%",
+            "email_placeholder": "Enter your email..."
+          }
+        }
+      },
+      "block_order": [
+        "payment_badges-1793654564570-5uij8",
+        "store_info_tUhcyD",
+        "link_list_JTq77M",
+        "link_list_x4zwRH",
+        "newsletter_Rk8BD6"
+      ]
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

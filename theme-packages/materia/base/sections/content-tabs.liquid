@@ -2,19 +2,12 @@
 {% render 'theme-type' %}
 {%- comment -%} Connect to the theme's global Animations & motion settings (Theme settings > Animations). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 {%- comment -%}
   Materia Themes. Content Tabs: a heading, a row of highlights, a swipeable
@@ -151,7 +144,7 @@
     {%- endif -%}
 
     {%- if tab_count > 0 -%}
-      <div class="ctabs__track" data-ctabs-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ heading_block.settings.heading | strip_html | default: 'Cards' | escape }}">
+      <div class="ctabs__track" data-ctabs-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="{% assign _mt_t1 = 'general.ui.cards' | t %}{{ heading_block.settings.heading | strip_html | default: _mt_t1 | escape }}">
         {%- assign tab_i = 0 -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'tab' -%}
@@ -214,10 +207,10 @@
       </div>
 
       <div class="ctabs__nav"{% unless st.show_arrows %} hidden{% endunless %}>
-        <button type="button" class="ctabs__arrow" data-ctabs-prev aria-label="{{ 'accessibility.previous' | t | default: 'Previous' }}">
+        <button type="button" class="ctabs__arrow" data-ctabs-prev aria-label="{% assign _mt_t2 = 'accessibility.previous' | t %}{{ 'accessibility.previous' | t | default: _mt_t2 }}">
           <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
-        <button type="button" class="ctabs__arrow" data-ctabs-next aria-label="{{ 'accessibility.next' | t | default: 'Next' }}">
+        <button type="button" class="ctabs__arrow" data-ctabs-next aria-label="{% assign _mt_t3 = 'accessibility.next' | t %}{{ 'accessibility.next' | t | default: _mt_t3 }}">
           <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </button>
       </div>
@@ -253,80 +246,13 @@
   The carousel runs in assets/live-features-c.js, which the layout loads on
   every page. This copy only starts when that file is missing.
 {%- endcomment -%}
-<script>
-  (function () {
-  function init() {
-    if (window.MateriaFeaturesC) return;
-    var root = document.getElementById('shopify-section-{{ sid }}');
-    if (!root) return;
-    var track = root.querySelector('[data-ctabs-track]');
-    if (!track || track.dataset.ctabsInit) return;
-    track.dataset.ctabsInit = '1';
-    var prev = root.querySelector('[data-ctabs-prev]');
-    var next = root.querySelector('[data-ctabs-next]');
-    function step() {
-      var card = track.querySelector('.ctabs__card');
-      if (!card) return track.clientWidth;
-      var styles = getComputedStyle(track);
-      return card.getBoundingClientRect().width + (parseFloat(styles.columnGap || styles.gap) || 0);
-    }
-    function update() {
-      if (!prev || !next) return;
-      var max = track.scrollWidth - track.clientWidth - 2;
-      prev.disabled = track.scrollLeft <= 2;
-      next.disabled = track.scrollLeft >= max;
-    }
-    if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
-    if (next) next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
-    track.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
-    // The arrows are set once the browser has laid the track out.
-    if ('ResizeObserver' in window) new ResizeObserver(function () { if (track.isConnected) update(); }).observe(track);
-    else window.requestAnimationFrame(update);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
-  })();
-</script>{% schema %}
+<script src="{{ 'content-tabs-run.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Content Tabs",
+  "name": "t:mt_sections.content-tabs.name",
   "tag": "section",
   "class": "section-content-tabs s-content-tabs s-tt",
   "settings": [
-    {
-      "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid",
-          "label": "Wide"
-        },
-        {
-          "value": "stretch",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
     {
       "type": "header",
       "content": "Layout"
@@ -469,6 +395,42 @@
       "step": 1,
       "unit": "px",
       "default": 26
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -679,6 +641,46 @@
       "step": 10,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -1134,8 +1136,8 @@
   ],
   "presets": [
     {
-      "name": "Content Tabs",
-      "category": "12 · Text",
+      "name": "t:mt_sections.content-tabs.presets.p1",
+      "category": "11 · Text",
       "blocks": [
         {
           "type": "heading",

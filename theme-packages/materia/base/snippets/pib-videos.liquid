@@ -1,0 +1,168 @@
+{%- doc -%}
+  Materia Themes. Product information block "Product videos": a row of video
+  cards (Shopify-hosted files or YouTube / Vimeo links). A card opens a large
+  player (or plays in place). Arrows and dots only show when the row scrolls.
+
+  @param {object} block - The block
+  @param {object} [product] - The product on the page (for the cover's alt text)
+
+  @example
+  {% render 'pib-videos', block: block, product: product %}
+{%- enddoc -%}
+{%- liquid
+  assign s = block.settings
+  assign vids = ''
+  for i in (1..6)
+    assign en = 'v' | append: i | append: '_enable'
+    assign vk = 'v' | append: i
+    assign uk = 'v' | append: i | append: '_url'
+    assign u = s[uk] | strip
+    if s[en]
+      if s[vk] != blank or u != blank
+        assign vids = vids | append: i | append: ','
+      endif
+    endif
+  endfor
+  assign vids = vids | split: ','
+  assign per_d = s.per_row_d | default: '3'
+  assign per_m = s.per_row_m | default: '1.2'
+  assign ratio = s.ratio | default: '9/16'
+  assign play_size = s.play_size | default: 44
+  assign pv_title = product.title | default: shop.name
+-%}
+{%- if vids.size > 0 -%}
+  {{ 'block-pv.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'block-pv.js' | asset_url }}" defer="defer"></script>
+  <pib-videos
+    id="PV-{{ block.id }}"
+    class="pv{% if s.show_bg %} pv--panel{% endif %} pv--play-{{ s.play_show | default: 'always' }}"
+    data-popup="{{ s.enable_popup }}"
+    data-autoplay="{{ s.autoplay }}"
+    data-preview="{{ s.autoplay_in_view }}"
+    style="--pv-mt: {{ s.mt_d | default: 16 }}px; --pv-mb: {{ s.mb_d | default: 16 }}px; --pv-pl: {{ s.pl_d | default: 0 }}px; --pv-pr: {{ s.pr_d | default: 0 }}px; --pv-mt-m: {{ s.mt_m | default: 12 }}px; --pv-mb-m: {{ s.mb_m | default: 12 }}px; --pv-pl-m: {{ s.pl_m | default: 0 }}px; --pv-pr-m: {{ s.pr_m | default: 0 }}px; --pv-gap-d: {{ s.gap_d | default: 12 }}px; --pv-gap-m: {{ s.gap_m | default: 10 }}px; --pv-per-d: {{ per_d }}; --pv-per-m: {{ per_m }}; --pv-ratio: {{ ratio }}; --pv-card-radius: {{ s.video_radius | default: 12 }}px; --pv-radius: {{ s.section_radius | default: 16 }}px; --pv-play: {{ play_size }}px;{% if s.show_bg and s.bg != blank %} --pv-bg: {{ s.bg }};{% endif %}{% if s.play_color != blank %} --pv-play-color: {{ s.play_color }};{% endif %}{% if s.enable_custom_style and s.own_heading_color != blank %} --pv-heading: {{ s.own_heading_color }};{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if s.heading != blank -%}
+      <p class="pv__heading">{{ s.heading | escape }}</p>
+    {%- endif -%}
+    <div class="pv__wrap">
+      <div class="pv__track" data-track role="list">
+        {%- for vi in vids -%}
+          {%- liquid
+            assign vk = 'v' | append: vi
+            assign uk = 'v' | append: vi | append: '_url'
+            assign pk = 'v' | append: vi | append: '_poster'
+            assign vid_obj = s[vk]
+            assign url_val = s[uk] | strip
+            assign poster = s[pk]
+            if poster == blank and vid_obj != blank
+              assign poster = vid_obj.preview_image
+            endif
+            assign label = 'accessibility.play_video' | t
+          -%}
+          <div class="pv__card" role="listitem" data-card>
+            <button
+              type="button"
+              class="pv__open"
+              data-open
+              data-type="{% if vid_obj != blank %}hosted{% else %}external{% endif %}"
+              {% if vid_obj == blank %}data-url="{{ url_val | escape }}"{% endif %}
+              {% if vid_obj != blank and vid_obj.aspect_ratio %}data-aspect="{{ vid_obj.aspect_ratio }}"{% endif %}
+              aria-label="{{ label }} {{ forloop.index }}"
+            >
+              {%- if poster != blank -%}
+                {{ poster | image_url: width: 720 | image_tag: class: 'pv__poster', alt: pv_title, loading: 'lazy', widths: '240, 360, 480, 720', sizes: '(min-width: 750px) 240px, 60vw' }}
+              {%- else -%}
+                <span class="pv__poster pv__poster--empty" aria-hidden="true"></span>
+              {%- endif -%}
+              {%- if vid_obj != blank and s.autoplay_in_view -%}
+                {{ vid_obj | video_tag: class: 'pv__preview', muted: true, loop: true, playsinline: true, controls: false, preload: 'none', image_size: '720x' }}
+              {%- endif -%}
+              <span class="pv__play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>
+              </span>
+            </button>
+            {%- if vid_obj != blank -%}
+              <template data-hosted>
+                {{ vid_obj | video_tag: controls: true, playsinline: true, preload: 'metadata', image_size: '1440x' }}
+              </template>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- if s.show_arrows -%}
+        <button type="button" class="pv__arrow pv__arrow--prev" data-prev aria-label="{{ 'accessibility.previous' | t }}" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="pv__arrow pv__arrow--next" data-next aria-label="{{ 'accessibility.next' | t }}" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      {%- endif -%}
+    </div>
+    {%- if s.show_dots -%}
+      {%- render 'nav-dots', class: 'pv__dots', attrs: 'data-dots' -%}
+    {%- endif -%}
+    <dialog class="pv__lb" data-lb aria-label="{{ label }}">
+      <div class="pv__lb-stage" data-stage></div>
+      <button type="button" class="pv__lb-close" data-close aria-label="{{ 'accessibility.close' | t }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button type="button" class="pv__lb-nav pv__lb-nav--prev" data-lb-prev aria-label="{{ 'accessibility.previous' | t }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button type="button" class="pv__lb-nav pv__lb-nav--next" data-lb-next aria-label="{{ 'accessibility.next' | t }}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </dialog>
+  </pib-videos>
+{%- elsif request.design_mode -%}
+  {%- comment -%}
+    Theme editor, no video chosen yet: three sample cards drawn exactly like real ones (same row,
+    ratio, play button and settings), so the block can be laid out before videos exist. Shoppers never
+    see them: on the storefront an empty block prints nothing.
+  {%- endcomment -%}
+  {{ 'block-pv.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'block-pv.js' | asset_url }}" defer="defer"></script>
+  <pib-videos
+    id="PV-{{ block.id }}"
+    class="pv pv--sample{% if s.show_bg %} pv--panel{% endif %} pv--play-{{ s.play_show | default: 'always' }}"
+    data-popup="false"
+    style="--pv-mt: {{ s.mt_d | default: 16 }}px; --pv-mb: {{ s.mb_d | default: 16 }}px; --pv-pl: {{ s.pl_d | default: 0 }}px; --pv-pr: {{ s.pr_d | default: 0 }}px; --pv-mt-m: {{ s.mt_m | default: 12 }}px; --pv-mb-m: {{ s.mb_m | default: 12 }}px; --pv-pl-m: {{ s.pl_m | default: 0 }}px; --pv-pr-m: {{ s.pr_m | default: 0 }}px; --pv-gap-d: {{ s.gap_d | default: 12 }}px; --pv-gap-m: {{ s.gap_m | default: 10 }}px; --pv-per-d: {{ per_d }}; --pv-per-m: {{ per_m }}; --pv-ratio: {{ ratio }}; --pv-card-radius: {{ s.video_radius | default: 12 }}px; --pv-radius: {{ s.section_radius | default: 16 }}px; --pv-play: {{ play_size }}px;{% if s.show_bg and s.bg != blank %} --pv-bg: {{ s.bg }};{% endif %}{% if s.play_color != blank %} --pv-play-color: {{ s.play_color }};{% endif %}{% if s.enable_custom_style and s.own_heading_color != blank %} --pv-heading: {{ s.own_heading_color }};{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if s.heading != blank -%}
+      <p class="pv__heading">{{ s.heading | escape }}</p>
+    {%- endif -%}
+    <div class="pv__wrap">
+      <div class="pv__track" data-track role="list">
+        {%- for t in (1..3) -%}
+          {%- liquid
+            case t
+              when 1
+                assign ph_type = 'lifestyle-1'
+              when 2
+                assign ph_type = 'lifestyle-2'
+              else
+                assign ph_type = 'image'
+            endcase
+          -%}
+          <div class="pv__card" role="listitem">
+            <span class="pv__open pv__open--sample" aria-hidden="true">
+              <span class="pv__poster pv__poster--sample">{% render 'placeholder-image', type: ph_type, ratio: ratio %}</span>
+              <span class="pv__play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>
+              </span>
+            </span>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+    <p class="pib-note pv__sample-note">Sample videos (only shown in the theme editor). Add your own in "Video 1" to "Video 6": a video file or a YouTube / Vimeo link.</p>
+  </pib-videos>
+  <style>
+    #PV-{{ block.id }} .pv__open--sample { cursor: default; }
+    #PV-{{ block.id }} .pv__poster--sample { display: block; width: 100%; height: 100%; overflow: hidden; }
+    #PV-{{ block.id }} .pv__poster--sample > * { display: block; width: 100% !important; height: 100% !important; object-fit: cover; }
+    #PV-{{ block.id }} .pv__sample-note { margin-top: 10px; font-size: 12px; opacity: .7; }
+  </style>
+{%- endif -%}

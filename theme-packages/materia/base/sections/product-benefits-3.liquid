@@ -1,24 +1,17 @@
-<script src="{{ 'live-features-c.js' | asset_url }}" defer="defer"></script>
+{%- if request.design_mode -%}<script src="{{ 'live-features-c.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'live-features-c-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'theme-type' %}
 {%- liquid
-  assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default-color-scheme'
+  assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default'
 -%}
 {%- assign fb_accessibility_product_benefits_image = 'accessibility.product_benefits_image' | t -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -51,7 +44,10 @@
   assign sid = section.id
   assign custom = st.enable_custom_style
   assign fonts = st.enable_custom_fonts
-  assign placeholder = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 500%22%3E%3Ccircle cx=%22172%22 cy=%22224%22 r=%2214%22 fill=%22%23888%22 fill-opacity=%22.35%22/%3E%3Cpath d=%22M140 292l40-46 25 28 20-18 35 36z%22 fill=%22%23888%22 fill-opacity=%22.35%22/%3E%3C/svg%3E'
+  capture placeholder
+    render 'placeholder-image', type: 'product-3', scheme: color_scheme, ratio: '4/5', format: 'url'
+  endcapture
+  assign placeholder = placeholder | strip
   assign panel_style = st.panel_style | default: 'glass'
   case st.image_shape
     when 'square'
@@ -69,161 +65,47 @@
   assign soft = 'color-mix(in srgb, var(--color-text) 5%, var(--color-background))'
 -%}
 {%- if fonts -%}{% style %}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{% endstyle %}{%- endif -%}
+{{ 'section-product-benefits-3.css' | asset_url | stylesheet_tag }}
 <style>
-  #shopify-section-{{ sid }} { isolation: isolate; position: relative; }
-  #shopify-section-{{ sid }} *, #shopify-section-{{ sid }} *:before, #shopify-section-{{ sid }} *:after { box-sizing: border-box; }
-  #shopify-section-{{ sid }} .pb3-wrap {
-    display: block;
-    margin-top: var(--pb3-mt-m);
-    margin-bottom: var(--pb3-mb-m);
-    font-family: var(--pb3-bf);
-  }
-  @media (min-width: 768px) {
-    #shopify-section-{{ sid }} .pb3-wrap { margin-top: var(--pb3-mt-d); margin-bottom: var(--pb3-mb-d); }
-  }
-  #shopify-section-{{ sid }} .pb3 {
-    background-color: var(--pb3-bg);
-    padding-top: var(--pb3-pt-m);
-    padding-bottom: var(--pb3-pb-m);
-  }
-  @media (min-width: 768px) {
-    #shopify-section-{{ sid }} .pb3 { padding-top: var(--pb3-pt-d); padding-bottom: var(--pb3-pb-d); }
-  }
-  #shopify-section-{{ sid }} .pb3__inner { padding-inline: 1.5rem; }
-  #shopify-section-{{ sid }} [data-width='container'] .pb3__inner { max-width: calc(var(--page-width, 1300px) + 3rem); margin-inline: auto; }
-  #shopify-section-{{ sid }} [data-width='fluid_container'] .pb3__inner { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); margin-inline: auto; }
-  #shopify-section-{{ sid }} [data-width='full_width'] .pb3__inner { padding-inline: 1rem; }
-  @media (min-width: 992px) { #shopify-section-{{ sid }} [data-width='full_width'] .pb3__inner { padding-inline: 0; } }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   /* Grid: picture and content */
-  #shopify-section-{{ sid }} .pb3__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--pb3-cgap-m);
-    align-items: start;
-    width: 100%;
-  }
-  @media (min-width: 992px) {
-    #shopify-section-{{ sid }} .pb3__grid {
-      grid-template-columns: var(--pb3-img-col) var(--pb3-txt-col);
-      gap: var(--pb3-cgap-d);
-    }
-    #shopify-section-{{ sid }} [data-layout='reverse'] .pb3__grid { grid-template-columns: var(--pb3-txt-col) var(--pb3-img-col); }
-    #shopify-section-{{ sid }} [data-layout='reverse'] .pb3__media { order: 2; }
-    #shopify-section-{{ sid }} [data-layout='reverse'] .pb3__content { order: 1; }
-  }
-  #shopify-section-{{ sid }} .pb3__media {
-    background-color: var(--pb3-img-bg);
-    border-radius: var(--pb3-radius);
-    overflow: hidden;
-    aspect-ratio: var(--pb3-ar-m);
-    width: 100%;
-  }
-  @media (min-width: 992px) {
-    #shopify-section-{{ sid }} .pb3__media { aspect-ratio: var(--pb3-ar-d); }
-  }
-  #shopify-section-{{ sid }} .pb3__media img,
-  #shopify-section-{{ sid }} .pb3__media video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  #shopify-section-{{ sid }} .pb3__content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--pb3-content-gap);
-    min-width: 0;
-  }
-  #shopify-section-{{ sid }} .pb3__header {
-    text-align: var(--pb3-align);
-    display: flex;
-    flex-direction: column;
-    gap: var(--pb3-hd-gap);
-  }
-  #shopify-section-{{ sid }} .pb3__header:not(:has(> :not([hidden]))) { display: none; }
-  #shopify-section-{{ sid }} .pb3__heading {
-    margin: 0;
-    line-height: 1.1;
-    font-family: var(--pb3-hf);
-    font-weight: var(--pb3-h-weight, var(--heading-weight, 700));
-    color: var(--pb3-h-color);
-    font-size: var(--pb3-h-m);
-  }
-  #shopify-section-{{ sid }} .pb3__desc {
-    margin: 0;
-    line-height: 1.55;
-    font-family: var(--pb3-bf);
-    color: var(--pb3-d-color);
-    font-size: var(--pb3-d-m);
-  }
-  @media (min-width: 768px) {
-    #shopify-section-{{ sid }} .pb3__heading { font-size: var(--pb3-h-d); }
-    #shopify-section-{{ sid }} .pb3__desc { font-size: var(--pb3-d-d); }
-  }
-  #shopify-section-{{ sid }} :is(.pb3__heading, .pb3__desc, .pb3__item-title, .pb3__item-desc, .pb3__item-icon)[hidden] { display: none; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   /* Benefit panel: glass, flat, outline or none */
-  #shopify-section-{{ sid }} .pb3__panel {
-    margin-top: var(--pb3-panel-top);
-    padding: var(--pb3-panel-pm);
-    border-radius: var(--pb3-panel-r);
-    background-color: var(--pb3-panel-bg);
-  }
-  #shopify-section-{{ sid }} [data-panel='glass'] .pb3__panel { box-shadow: 0 8px 28px -16px rgba(0,0,0,.08); }
-  #shopify-section-{{ sid }} [data-panel='outline'] .pb3__panel { background-color: transparent; border: 1px solid var(--pb3-panel-line); }
-  #shopify-section-{{ sid }} [data-panel='none'] .pb3__panel { background-color: transparent; padding: 0 !important; }
-  @media (min-width: 768px) {
-    #shopify-section-{{ sid }} .pb3__panel { padding: var(--pb3-panel-pd); }
-  }
-  #shopify-section-{{ sid }} .pb3__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--pb3-bgap);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  #shopify-section-{{ sid }} .pb3__item { text-align: start; }
-  #shopify-section-{{ sid }} .pb3__item-row {
-    display: flex;
-    align-items: center;
-    gap: var(--pb3-igap);
-    margin-bottom: 6px;
-  }
-  #shopify-section-{{ sid }} .pb3__item-icon {
-    flex-shrink: 0;
-    width: var(--pb3-ib);
-    height: var(--pb3-ib);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--pb3-ib-r);
-    background: var(--pb3-ib-bg);
-    color: var(--pb3-ic);
-  }
-  #shopify-section-{{ sid }} .pb3__item-icon svg,
-  #shopify-section-{{ sid }} .pb3__item-icon img {
-    width: var(--pb3-icon);
-    height: var(--pb3-icon);
-    object-fit: contain;
-  }
-  #shopify-section-{{ sid }} .pb3__item-title {
-    margin: 0;
-    line-height: 1.25;
-    font-family: var(--pb3-hf);
-    font-weight: var(--heading-weight, 700);
-    font-size: var(--pb3-title-size);
-    color: var(--pb3-t-color);
-  }
-  #shopify-section-{{ sid }} .pb3__item-desc {
-    margin: 0;
-    line-height: 1.55;
-    text-align: start;
-    font-family: var(--pb3-bf);
-    font-size: var(--pb3-desc-size);
-    color: var(--pb3-dc);
-  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </style>
 {%- capture root_vars -%}
   --pb3-bg: {% if custom %}{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
@@ -241,7 +123,7 @@
   --pb3-pt-d: {{ st.padding_top_desktop | default: 0 }}px; --pb3-pb-d: {{ st.padding_bottom_desktop | default: 0 }}px; --pb3-pt-m: {{ st.padding_top_mobile | default: 0 }}px; --pb3-pb-m: {{ st.padding_bottom_mobile | default: 0 }}px;
   --pb3-mt-d: {{ st.section_margin_top_desktop | default: 0 }}px; --pb3-mb-d: {{ st.section_margin_bottom_desktop | default: 0 }}px; --pb3-mt-m: {{ st.section_margin_top_mobile | default: 0 }}px; --pb3-mb-m: {{ st.section_margin_bottom_mobile | default: 0 }}px;
 {%- endcapture -%}
-<section class="pb3-wrap color-{{ color_scheme }} gradient" data-fc-root="product-benefits-3" data-fc-section="{{ sid }}" data-fc-settings="{{ st | json | escape }}" data-width="{{ st.section_width | default: 'container' }}" data-layout="{{ st.layout | default: 'image_left' }}" data-panel="{{ panel_style }}"{% if fonts %} data-own-font{% endif %}{% unless st.reveal %} data-ti-no-reveal{% endunless %} style="{{ root_vars | strip_newlines }}">
+<section class="pb3-wrap color-{{ color_scheme }} gradient" data-fc-root="product-benefits-3" data-fc-section="{{ sid }}" {% if request.design_mode %}data-fc-settings="{{ st | json | escape }}"{% endif %} data-width="{{ st.section_width | default: 'container' }}" data-layout="{{ st.layout | default: 'image_left' }}" data-panel="{{ panel_style }}"{% if fonts %} data-own-font{% endif %}{% unless st.reveal %} data-ti-no-reveal{% endunless %} style="{{ root_vars | strip_newlines }}">
   <div class="pb3">
     <div class="pb3__inner">
       <div class="pb3__grid">
@@ -254,13 +136,13 @@
           -%}
           {%- if has_shopify_video -%}
             <video data-pb3-video autoplay muted loop playsinline webkit-playsinline preload="metadata"
-                   {% if st.video_poster != blank %}poster="{{ st.video_poster | image_url: width: 1600 }}"{% elsif st.video_shopify.preview_image %}poster="{{ st.video_shopify.preview_image | image_url: width: 1200 }}"{% endif %}>
+                   {% if st.video_shopify.preview_image %}poster="{{ st.video_shopify.preview_image | image_url: width: 1200 }}"{% endif %}>
               {%- for source in st.video_shopify.sources -%}
                 <source src="{{ source.url }}" type="{{ source.mime_type }}">
               {%- endfor -%}
             </video>
           {%- elsif st.video != blank -%}
-            <video data-pb3-video autoplay muted loop playsinline webkit-playsinline preload="metadata"{% if st.video_poster != blank %} poster="{{ st.video_poster | image_url: width: 1600 }}"{% endif %}>
+            <video data-pb3-video autoplay muted loop playsinline webkit-playsinline preload="metadata">
               <source src="{{ st.video }}" type="video/mp4">
             </video>
           {%- elsif st.image -%}
@@ -284,7 +166,7 @@
           <div class="pb3__header">
             {%- for block in section.blocks -%}
               {%- assign bs = block.settings -%}
-              {%- capture battrs -%}data-fc-block="{{ block.id }}" data-fc-type="{{ block.type }}" data-fc-settings="{{ bs | json | escape }}" {{ block.shopify_attributes }}{% if bs.text == blank %} hidden{% endif %}{%- endcapture -%}
+              {%- capture battrs -%}data-fc-block="{{ block.id }}" data-fc-type="{{ block.type }}" {% if request.design_mode %}data-fc-settings="{{ bs | json | escape }}"{% endif %} {{ block.shopify_attributes }}{% if bs.text == blank %} hidden{% endif %}{%- endcapture -%}
               {%- case block.type -%}
                 {%- when 'heading' -%}
                   {%- assign own_w = false -%}
@@ -303,7 +185,7 @@
                   {%- if block.type == 'benefit' -%}
                     {%- assign bs = block.settings -%}
                     {%- assign c = bs.enable_custom_style -%}
-                    <li class="pb3__item" data-fc-block="{{ block.id }}" data-fc-type="benefit" data-fc-settings="{{ bs | json | escape }}" {{ block.shopify_attributes }} style="--pb3-ic: {% if c %}{% render 'scheme-color', color: bs.icon_color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}; --pb3-ib-bg: {% if c %}{% render 'scheme-color', color: bs.icon_box_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}; --pb3-t-color: {% if c %}{% render 'scheme-color', color: bs.title_color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}; --pb3-dc: {% if c %}{% render 'scheme-color', color: bs.desc_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %};">
+                    <li class="pb3__item" data-fc-block="{{ block.id }}" data-fc-type="benefit" {% if request.design_mode %}data-fc-settings="{{ bs | json | escape }}"{% endif %} {{ block.shopify_attributes }} style="--pb3-ic: {% if c %}{% render 'scheme-color', color: bs.icon_color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}; --pb3-ib-bg: {% if c %}{% render 'scheme-color', color: bs.icon_box_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}; --pb3-t-color: {% if c %}{% render 'scheme-color', color: bs.title_color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}; --pb3-dc: {% if c %}{% render 'scheme-color', color: bs.desc_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %};">
                       <div class="pb3__item-row">
                         <span class="pb3__item-icon" aria-hidden="true"{% if bs.icon_source == 'none' %} hidden{% endif %}>
                           {%- case bs.icon_source -%}
@@ -315,7 +197,7 @@
                               {%- if bs.svg_code != blank -%}{{ bs.svg_code }}{%- endif -%}
                             {%- when 'none' -%}
                             {%- else -%}
-                              {%- render 'benefits-icon', icon: bs.icon, size: st.icon_size | default: 20 -%}
+                              {%- assign pb_icon_size = st.icon_size | default: 20 -%}{%- render 'benefits-icon', icon: bs.icon, size: pb_icon_size -%}
                           {%- endcase -%}
                         </span>
                         <h3 class="pb3__item-title"{% if bs.title == blank %} hidden{% endif %}>{{ bs.title | escape }}</h3>
@@ -332,49 +214,101 @@
     </div>
   </div>
   {%- if request.design_mode -%}<template data-fc-icons>{%- assign fc_icons = 'truck,shipping,shield,lock,heart,star,check,headphones,envelope,chat,tag,gift,globe,leaf,award,clock,card,wallet,lightning,recycle,sparkle,box,refresh,user,calendar,handshake,gem,organic,fire,crown' | split: ',' -%}{%- for name in fc_icons -%}<span data-icon="{{ name }}">{% render 'benefits-icon', icon: name, size: 20 %}</span>{%- endfor -%}</template>{%- endif -%}
-</section>{% schema %}
+</section>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
 {
-  "name": "Product Benefits 3",
+  "class": "s-tt sx-product-benefits-3",
+  "name": "t:mt_sections.product-benefits-3.name",
   "settings": [
     {
       "type": "header",
-      "content": "General"
+      "content": "Media"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default-color-scheme"
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "video",
+      "id": "video_shopify",
+      "label": "Video"
+    },
+    {
+      "type": "url",
+      "id": "video",
+      "label": "Video address (mp4)",
+      "info": "Used when no video is uploaded."
     },
     {
       "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
+      "id": "image_shape",
+      "label": "Image corners",
+      "default": "soft",
       "options": [
         {
-          "value": "container",
-          "label": "Default"
+          "value": "square",
+          "label": "Square"
         },
         {
-          "value": "fluid_container",
-          "label": "Fluid container"
+          "value": "soft",
+          "label": "Soft"
         },
         {
-          "value": "stretch_width",
-          "label": "Stretched"
+          "value": "rounded",
+          "label": "Rounded"
         },
         {
-          "value": "full_width",
-          "label": "Full width"
+          "value": "extra-rounded",
+          "label": "Extra rounded"
         }
-      ]
+      ],
+      "visible_if": "{{ section.settings.image_radius_custom_enabled == false }}"
     },
     {
       "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
+      "id": "image_radius_custom_enabled",
+      "label": "Custom corner radius",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "image_radius_custom",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ section.settings.image_radius_custom_enabled }}"
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_desktop",
+      "label": "Image ratio (desktop)",
+      "default": "3 / 4",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "1:1 Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "4:5 Portrait"
+        },
+        {
+          "value": "3 / 4",
+          "label": "3:4 Portrait"
+        },
+        {
+          "value": "4 / 3",
+          "label": "4:3 Landscape"
+        },
+        {
+          "value": "16 / 9",
+          "label": "16:9 Landscape"
+        }
+      ]
     },
     {
       "type": "header",
@@ -551,100 +485,43 @@
     },
     {
       "type": "header",
-      "content": "Media"
+      "content": "General"
     },
     {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Image"
-    },
-    {
-      "type": "video",
-      "id": "video_shopify",
-      "label": "Video",
-      "info": "Plays muted on a loop instead of the image. Stops when visitors ask for reduced motion."
-    },
-    {
-      "type": "url",
-      "id": "video",
-      "label": "Video address (mp4)",
-      "info": "Used when no video is uploaded."
-    },
-    {
-      "type": "image_picker",
-      "id": "video_poster",
-      "label": "Poster image",
-      "info": "Shown until the video plays."
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "image_shape",
-      "label": "Image corners",
-      "default": "soft",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
       "options": [
         {
-          "value": "square",
-          "label": "Square"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "soft",
-          "label": "Soft"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "rounded",
-          "label": "Rounded"
+          "value": "stretch_width",
+          "label": "Stretched"
         },
         {
-          "value": "extra-rounded",
-          "label": "Extra rounded"
+          "value": "full_width",
+          "label": "Full width"
         }
-      ],
-      "visible_if": "{{ section.settings.image_radius_custom_enabled == false }}"
+      ]
     },
     {
       "type": "checkbox",
-      "id": "image_radius_custom_enabled",
-      "label": "Custom corner radius",
-      "default": false
-    },
-    {
-      "type": "range",
-      "id": "image_radius_custom",
-      "label": "Corner radius",
-      "min": 0,
-      "max": 80,
-      "step": 2,
-      "unit": "px",
-      "default": 16,
-      "visible_if": "{{ section.settings.image_radius_custom_enabled }}"
-    },
-    {
-      "type": "select",
-      "id": "image_aspect_desktop",
-      "label": "Image ratio (desktop)",
-      "default": "3 / 4",
-      "options": [
-        {
-          "value": "1 / 1",
-          "label": "1:1 Square"
-        },
-        {
-          "value": "4 / 5",
-          "label": "4:5 Portrait"
-        },
-        {
-          "value": "3 / 4",
-          "label": "3:4 Portrait"
-        },
-        {
-          "value": "4 / 3",
-          "label": "4:3 Landscape"
-        },
-        {
-          "value": "16 / 9",
-          "label": "16:9 Landscape"
-        }
-      ]
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -723,17 +600,6 @@
       "step": 1,
       "unit": "px",
       "default": 14
-    },
-    {
-      "type": "header",
-      "content": "Animation"
-    },
-    {
-      "type": "checkbox",
-      "id": "reveal",
-      "label": "Reveal on scroll",
-      "default": true,
-      "info": "Uses Theme settings > Animations."
     },
     {
       "type": "header",
@@ -888,6 +754,53 @@
       "step": 4,
       "default": 0,
       "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true,
+      "info": "Uses Theme settings > Animations."
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
     }
   ],
   "blocks": [
@@ -925,8 +838,6 @@
               "label": "H3"
             }
           ],
-          "hidden": true,
-          "info": "Kept for saved content. The heading is an h2.",
           "visible_if": "{{ false }}"
         },
         {
@@ -1293,8 +1204,8 @@
   ],
   "presets": [
     {
-      "name": "Product Benefits 3",
-      "category": "Features",
+      "name": "t:mt_sections.product-benefits-3.presets.p1",
+      "category": "06 · Benefits & features",
       "blocks": [
         {
           "type": "heading"

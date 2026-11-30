@@ -1,3 +1,7 @@
+{%- liquid
+  assign fb_email = 'newsletter.label' | t
+  assign fb_subscribe = 'newsletter.button_label' | t
+-%}
 {%- if request.design_mode -%}<script src="{{ 'live-page-popups.js' | asset_url }}" defer="defer"></script>{%- else -%}<script src="{{ 'live-page-popups-runtime.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'theme-type' %}
 {%- comment -%}
@@ -21,19 +25,12 @@
   endif
 -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and pn_is_popup == false -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ sid }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ sid }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style>
   #shopify-section-{{ sid }} {
@@ -501,7 +498,7 @@
   if st.hide_days > 0
     assign pn_days = st.hide_days
   endif
-  assign pn_placeholder_text = fb.placeholder_text | default: 'Email address'
+  assign pn_placeholder_text = fb.placeholder_text | default: fb_email
   assign pn_icon_source = ib.icon_source | default: 'default_svg'
   assign pn_preset_icon = ib.preset_icon | default: 'envelope'
 -%}
@@ -562,7 +559,7 @@
 			<div class="loudz__image-wrapper" data-pn-image>
 				<template data-pg-ph>{{ 'lifestyle-1' | placeholder_svg_tag: 'loudz__img loudz__placeholder' }}</template>
 				{%- if st.image != blank -%}
-					{%- assign mt_img_alt_1 = st.image.alt | default: shop.name -%}{{ st.image | image_url: width: 900 | image_tag: loading: 'lazy', class: 'loudz__img', alt: mt_img_alt_1, sizes: '(min-width: 768px) 50vw, 100vw', widths: '360,540,720,900' }}
+					{%- assign mt_img_alt = st.image.alt | default: shop.name -%}{{ st.image | image_url: width: 900 | image_tag: loading: 'lazy', class: 'loudz__img', alt: mt_img_alt, sizes: '(min-width: 768px) 50vw, 100vw', widths: '360,540,720,900' }}
 				{%- else -%}
 					{{ 'lifestyle-1' | placeholder_svg_tag: 'loudz__img loudz__placeholder' }}
 				{%- endif -%}
@@ -574,12 +571,12 @@
 				     style="--pn-icon-size: {{ ib.icon_size | default: 72 }}px; --pn-icon-color: {% render 'scheme-color', color: c_i, fallback: 'var(--color-heading)' %};"
 				     {{ block_image.shopify_attributes }}>
 					{%- assign pn_names = 'envelope,gift,star,heart,percent,sparkle,fire,bell,lock,tag' | split: ',' -%}{%- for pn_name in pn_names -%}<template data-pn-icon="{{ pn_name }}">{%- render 'cpnb-preset-icon', name: pn_name -%}</template>{%- endfor -%}
-					<template data-pn-icon="theme_logo">{%- if settings.logo != blank -%}{{ settings.logo | image_url: width: 400 | image_tag: loading: 'lazy', alt: shop.name, class: 'loudz__logo' }}{%- else -%}<span class="loudz__logo-fallback">{{ shop.name }}</span>{%- endif -%}</template>
+					<template data-pn-icon="theme_logo">{%- if shop.brand.logo != blank -%}{{ shop.brand.logo | image_url: width: 400 | image_tag: loading: 'lazy', alt: shop.name, class: 'loudz__logo' }}{%- else -%}<span class="loudz__logo-fallback">{{ shop.name }}</span>{%- endif -%}</template>
 					<template data-pn-icon="default_svg"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 9.66679L11.3846 11.0001L14.5 8.00012M3.02832 10.0001L10.2246 14.8167C10.8661 15.2444 11.1869 15.4582 11.5336 15.5413C11.8399 15.6147 12.1593 15.6147 12.4657 15.5413C12.8124 15.4582 13.1332 15.2444 13.7747 14.8167L20.971 10.0001M10.2981 4.06892L4.49814 7.71139C3.95121 8.05487 3.67775 8.2266 3.4794 8.45876C3.30385 8.66424 3.17176 8.90317 3.09111 9.16112C3 9.45256 3 9.77548 3 10.4213V16.8001C3 17.9202 3 18.4803 3.21799 18.9081C3.40973 19.2844 3.71569 19.5904 4.09202 19.7821C4.51984 20.0001 5.0799 20.0001 6.2 20.0001H17.8C18.9201 20.0001 19.4802 20.0001 19.908 19.7821C20.2843 19.5904 20.5903 19.2844 20.782 18.9081C21 18.4803 21 17.9202 21 16.8001V10.4213C21 9.77548 21 9.45256 20.9089 9.16112C20.8282 8.90317 20.6962 8.66424 20.5206 8.45876C20.3223 8.2266 20.0488 8.05487 19.5019 7.71139L13.7019 4.06891C13.0846 3.68129 12.776 3.48747 12.4449 3.41192C12.152 3.34512 11.848 3.34512 11.5551 3.41192C11.224 3.48747 10.9154 3.68129 10.2981 4.06892Z" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"></path></svg></template>
 					<div class="loudz__icon-art" data-pn-icon-art>
 					{%- case pn_icon_source -%}
 						{%- when 'theme_logo' -%}
-							{%- if settings.logo != blank -%}{{ settings.logo | image_url: width: 400 | image_tag: loading: 'lazy', alt: shop.name, class: 'loudz__logo' }}{%- else -%}<span class="loudz__logo-fallback">{{ shop.name }}</span>{%- endif -%}
+							{%- if shop.brand.logo != blank -%}{{ shop.brand.logo | image_url: width: 400 | image_tag: loading: 'lazy', alt: shop.name, class: 'loudz__logo' }}{%- else -%}<span class="loudz__logo-fallback">{{ shop.name }}</span>{%- endif -%}
 						{%- when 'upload' -%}
 							{%- if ib.icon != blank -%}{{ ib.icon | image_url: width: 400 | image_tag: loading: 'lazy', alt: shop.name }}{%- else -%}{%- render 'cpnb-preset-icon', name: pn_preset_icon -%}{%- endif -%}
 						{%- when 'custom_svg' -%}
@@ -597,7 +594,7 @@
 				{%- endif -%}
 				<h2 class="loudz__heading" id="loudz-title-{{ sid }}"{% unless hb.weight == 'theme' %} data-own-weight{% endunless %}{% if block_heading != blank %} data-pg-block="{{ block_heading.id }}" data-pg-type="heading"{% if request.design_mode %} data-pg-settings="{{ hb | json | escape }}"{% endif %} {{ block_heading.shopify_attributes }}{% endif %}>{{ hb.text }}</h2>
 				<p{% if block_description != blank %} data-pg-block="{{ block_description.id }}" data-pg-type="description"{% if request.design_mode %} data-pg-settings="{{ db | json | escape }}"{% endif %} {{ block_description.shopify_attributes }}{% endif %}>{{ db.text }}</p>
-				{%- comment -%} The store's customer form (tag newsletter), posted the ordinary way so the platform's spam check (CAPTCHA) can add its token; the page comes back on the form's #id and the popup reopens on the result. {%- endcomment -%}
+				{%- comment -%} The store's customer form (tag newsletter), posted the ordinary way so Shopify's spam check (CAPTCHA) can add its token; the page comes back on the form's #id and the popup reopens on the result. {%- endcomment -%}
 				{%- assign pn_form_id = 'PromoNewsletterForm-' | append: sid -%}
 				{%- assign pn_success = fb.success_text | strip -%}
 				{%- if pn_success == blank -%}{%- assign pn_success = 'newsletter.success' | t -%}{%- endif -%}
@@ -606,7 +603,7 @@
 					<input type="hidden" name="contact[tags]" value="newsletter">
 					<input type="hidden" name="contact[accepts_marketing]" value="true">
 					<span hidden data-mt-words data-success-message="{{ pn_success | escape }}" data-already-message="{{ pn_success | escape }}" data-invalid-message="{{ 'newsletter.error' | t | escape }}" data-error-message="{{ 'newsletter.error' | t | escape }}"></span>
-					<input type="email" name="contact[email]" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required placeholder="{{ pn_placeholder_text | escape }}" aria-label="{{ pn_placeholder_text | default: 'Email' | escape }}" data-popup-autofocus>
+					<input type="email" name="contact[email]" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required placeholder="{{ pn_placeholder_text | escape }}" aria-label="{{ pn_placeholder_text | default: fb_email | escape }}" data-popup-autofocus>
 					{%- liquid
 					  assign pn_phone_req = 'false'
 					  if fb.phone_required
@@ -618,7 +615,7 @@
 					  endif
 					-%}
 					{%- render 'cpnb-phone-field', scope: sid, default_country: fb.phone_default_country, phone_placeholder: fb.phone_placeholder, required: pn_phone_req, off: pn_phone_off -%}
-					<button class="loudz__submit-button btn-primary" type="submit" data-theme-button="primary" data-sl-button{% unless pn_use_theme_button %} data-own-shape{% endunless %}{% if block_button != blank %} data-pg-block="{{ block_button.id }}" data-pg-type="button"{% if request.design_mode %} data-pg-settings="{{ bb | json | escape }}"{% endif %} {{ block_button.shopify_attributes }}{% endif %}>{{ bb.button_text | default: 'Subscribe Now!' }}</button>
+					<button class="loudz__submit-button btn-primary" type="submit" data-theme-button="primary" data-sl-button{% unless pn_use_theme_button %} data-own-shape{% endunless %}{% if block_button != blank %} data-pg-block="{{ block_button.id }}" data-pg-type="button"{% if request.design_mode %} data-pg-settings="{{ bb | json | escape }}"{% endif %} {{ block_button.shopify_attributes }}{% endif %}>{{ bb.button_text | default: fb_subscribe }}</button>
 					<p class="loudz__success" role="status" data-storelib-success hidden>{{ pn_success | escape }}</p>
 					{%- if form.errors -%}
 						{%- capture pn_err -%}{%- for field in form.errors -%}{{ form.errors.translated_fields[field] }} {{ form.errors.messages[field] }} {% endfor -%}{%- endcapture -%}
@@ -638,50 +635,10 @@
 </div>
 
 <script src="{{ 'materia-popups.js' | asset_url }}" defer="defer"></script>
-<script>
-(function(){
-  var SID = {{ section.id | json }};
-  function setup(P){
-    var root = document.getElementById('loudz-' + SID);
-    if (!root || root.__pn2 || root.hasAttribute('data-pg-inline')) return;
-    root.__pn2 = true;
-    var CFG = JSON.parse(root.getAttribute('data-popup-config') || '{}');
-    var popup = root.querySelector('.loudz__popup');
-    var box = root.querySelector('.loudz__container');
-    var form = root.querySelector('form');
-    var api = P.register({
-      id: SID, root: root, dialog: box, backdrop: popup,
-      design: CFG.design, preview: CFG.preview, trigger: CFG.trigger, frequency: CFG.frequency,
-      open: function(){ popup.classList.add('active'); box.classList.add('active'); },
-      close: function(){ popup.classList.remove('active'); box.classList.remove('active'); }
-    });
-    // Signed up (materia-forms.js marks the form done): not offered again for 30 days.
-    if (form) new MutationObserver(function(){
-      if (form.getAttribute('data-state') === 'done' && api) api.done(30);
-    }).observe(form, { attributes: true, attributeFilter: ['data-state'] });
-    // Back from the post (the page comes back on this form's #id): reopen on the result.
-    var back = form && !CFG.design && P.posted ? P.posted(form) : '';
-    if (back && api) {
-      if (back === 'ok') {
-        var msg = form.querySelector('[data-storelib-success]'); if (msg) msg.hidden = false;
-        var err = form.querySelector('[data-mt-form-errors]'); if (err) err.hidden = true;
-        form.setAttribute('data-state', 'done');
-      }
-      api.show();
-    }
-    window['openPromoNewsletter_' + SID] = function(){ api.show(); };
-    window['closePromoNewsletter_' + SID] = function(){ api.hide(); };
-  }
-  function boot(){ (window.MateriaPopupsQueue = window.MateriaPopupsQueue || []).push(setup); }
-  boot();
-  function reload(e){ if (e.detail && String(e.detail.sectionId) === SID) boot(); }
-  document.addEventListener('storelib:section-load', reload);
-  document.addEventListener('shopify:section:load', reload);
-})();
-</script>
+<script src="{{ 'promonewsletterpopup-2.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
 {% schema %}
 {
-  "name": "Promotional Newsletter 2",
+  "name": "t:mt_sections.promonewsletterpopup-2.name",
   "class": "loudz-section loudz-newsletter-3 s-tt has-popup",
   "tag": "section",
   "enabled_on": {
@@ -821,7 +778,6 @@
       "id": "enable_customization_mode",
       "label": "Keep open in the builder",
       "default": true,
-      "info": "Legacy: the same as Show in the builder.",
       "visible_if": "{{ false }}"
     },
     {
@@ -1065,8 +1021,7 @@
       "type": "checkbox",
       "id": "enable_custom_style",
       "label": "Custom colours",
-      "default": false,
-      "info": "Off, the popup follows its colour scheme."
+      "default": false
     },
     {
       "type": "color",
@@ -1163,8 +1118,7 @@
       "type": "checkbox",
       "id": "enable_custom_fonts",
       "label": "Custom fonts",
-      "default": false,
-      "info": "Off, the popup uses the theme fonts."
+      "default": false
     },
     {
       "type": "font_picker",
@@ -1678,8 +1632,7 @@
           "max": 24,
           "step": 1,
           "unit": "px",
-          "default": 16,
-          "info": "Used with Appearance > Theme fields off. Phones never go below 16px, so a field does not zoom in when tapped."
+          "default": 16
         },
         {
           "type": "select",
@@ -1856,129 +1809,6 @@
       ]
     }
   ],
-  "presets": [
-    {
-      "name": "Promotional Newsletter 2",
-      "settings": {
-        "hide_days": 1,
-        "open_mode": "exit",
-        "exit_intent": false,
-        "inner_width": 800,
-        "input_color": "#000000",
-        "popup_delay": 10,
-        "inactivity_s": 10,
-        "overlay_color": "#000000",
-        "reset_spacing": true,
-        "overlay_opacity": 50,
-        "render_as_popup": true,
-        "background_color": "#ffffff",
-        "enable_edit_mode": false,
-        "mobile_top_space": 12,
-        "once_per_session": true,
-        "popup_link_color": "#000000",
-        "desktop_top_space": 12,
-        "mobile_icon_width": 72,
-        "desktop_icon_width": 72,
-        "input_border_color": "#808080",
-        "mobile_top_padding": 0,
-        "background_gradient": "",
-        "desktop_top_padding": 0,
-        "enable_custom_style": true,
-        "input_border_radius": 6,
-        "popup_border_radius": 10,
-        "mobile_bottom_padding": 60,
-        "mobile_form_top_space": 32,
-        "mobile_image_position": "column",
-        "desktop_bottom_padding": 0,
-        "desktop_form_top_space": 32,
-        "desktop_image_position": "row",
-        "input_background_color": "#ffffff",
-        "input_border_thickness": 1,
-        "input_placeholder_color": "#808080",
-        "mobile_button_top_space": 12,
-        "top_text_to_heading_gap": 0,
-        "desktop_button_top_space": 12,
-        "mobile_heading_top_space": 16,
-        "desktop_heading_top_space": 16,
-        "enable_customization_mode": false,
-        "section_margin_top_mobile": 0,
-        "section_margin_top_desktop": 0,
-        "section_margin_bottom_mobile": 0,
-        "section_margin_bottom_desktop": 0,
-        "desktop_gap_between_image_form": 50
-      },
-      "blocks": [
-        {
-          "type": "image",
-          "settings": {
-            "icon_size": 72,
-            "icon_color": "#1c1c1c",
-            "icon_source": "preset",
-            "preset_icon": "envelope",
-            "disable_icon": true,
-            "custom_svg_code": "",
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "heading",
-          "settings": {
-            "text": "Get our offers first",
-            "color": "#000000",
-            "weight": "700",
-            "size_mobile": 24,
-            "size_desktop": 29,
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "description",
-          "settings": {
-            "text": "Leave your email and we will send our offers to you first.",
-            "color": "#4b4d6c",
-            "weight": "400",
-            "size_mobile": 16,
-            "size_desktop": 16,
-            "enable_custom_style": true
-          }
-        },
-        {
-          "type": "form",
-          "settings": {
-            "input_weight": "400",
-            "collect_phone": false,
-            "phone_required": false,
-            "placeholder_text": "Email address",
-            "input_size_mobile": 16,
-            "phone_placeholder": "Phone number",
-            "input_size_desktop": 16,
-            "phone_default_country": "US"
-          }
-        },
-        {
-          "type": "button",
-          "settings": {
-            "button_text": "Subscribe Now!",
-            "button_weight": "700",
-            "hover_transition": 250,
-            "button_background": "#000000",
-            "button_text_color": "#ffffff",
-            "button_text_hover": "#ffffff",
-            "button_size_mobile": 16,
-            "button_size_desktop": 16,
-            "enable_custom_style": true,
-            "button_border_radius": 8,
-            "button_background_hover": "#222222"
-          }
-        },
-        {
-          "type": "dismiss",
-          "settings": {
-            "text": "No thanks"
-          }
-        }
-      ]
-    }
-  ]
+  "presets": []
 }
 {% endschema %}

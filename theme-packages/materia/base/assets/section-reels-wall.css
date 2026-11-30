@@ -1,0 +1,8 @@
+/* reels-wall: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-reels-wall (the section wrapper class) inside :is(..., #sx-reels-wall) to keep id-level specificity. */
+:is(.sx-reels-wall, #sx-reels-wall) .rw { background: var(--rw-bg, var(--color-background)); font-family: var(--rw-bfont, var(--body-font)); }
+:is(.sx-reels-wall, #sx-reels-wall) .rw *, :is(.sx-reels-wall, #sx-reels-wall) .rw *::before, :is(.sx-reels-wall, #sx-reels-wall) .rw *::after { box-sizing: border-box; }
+:is(.sx-reels-wall, #sx-reels-wall) .rw__inner.full_width { max-width: none; padding-inline: 0; }
+:is(.sx-reels-wall, #sx-reels-wall) .rw-tile > .rw-tile__placeholder { opacity: 1; }
+:is(.sx-reels-wall, #sx-reels-wall) .rw-action[aria-pressed='true'] svg path { fill: var(--rw-accent, currentColor); }
+:is(.sx-reels-wall, #sx-reels-wall) .rw-cta { --mb-padding-y: 8px; --mb-padding-x: 16px; --mb-font-size: 13px; }
