@@ -15,15 +15,18 @@
 @media (min-width: 1200px) { :is(.sec__collection-tab[data-ct-width="stretch_width"],#__ct) .ti-tabs__inner { padding-inline: 3rem; } }
 
 .pt-section:is(.sec__collection-tab,#__ct) { padding-top: var(--ct-pt); }
-.pb-section:is(.sec__collection-tab,#__ct) { padding-bottom: var(--ct-pb); }
+/* Never under --product-row-space (critical.css): the cards' Add to cart bar keeps room below. */
+.pb-section:is(.sec__collection-tab,#__ct) { padding-bottom: max(var(--ct-pb), var(--product-row-space, 0px)); }
 
 /* Reveal on scroll (live site only: data-ct-reveal is printed outside the builder).
    Nothing is hidden by this file alone: collection-tab.js marks a section that
    starts below the first screen with data-ct-armed (its first observer report),
    and only then is it held for its reveal; one in the first screen simply shows.
    Opacity and transform only, so the compositor plays it; will-change only
-   while armed (the attribute is removed once the reveal has played). */
-.ti-tabs:is(.sec__collection-tab[data-ct-reveal][data-ct-armed],#__ct) { opacity: 0; will-change: opacity, transform; transition: opacity .8s ease, transform .8s cubic-bezier(.16, 1, .3, 1); }
+   while armed (the attribute is removed once the reveal has played).
+   An armed one waits at --reveal-from-opacity (0.4), never at 0, so it is
+   never a blank band (r25). */
+.ti-tabs:is(.sec__collection-tab[data-ct-reveal][data-ct-armed],#__ct) { opacity: var(--reveal-from-opacity, 0.4); will-change: opacity, transform; transition: opacity .8s ease, transform .8s cubic-bezier(.16, 1, .3, 1); }
 .ti-tabs.is-revealed:is(.sec__collection-tab[data-ct-reveal][data-ct-armed],#__ct) { opacity: 1; transform: none; }
 .ti-tabs:is(.sec__collection-tab[data-ct-reveal="slide-in"][data-ct-armed],#__ct) { transform: translateX(-20px); }
 .ti-tabs:is(.sec__collection-tab[data-ct-reveal="smooth-fade-up"][data-ct-armed],#__ct) { transform: translateY(20px); }
