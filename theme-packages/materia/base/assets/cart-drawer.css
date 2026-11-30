@@ -2995,7 +2995,7 @@ html.materia-drawer-restoring .overlayminicart::after { transition: none !import
 .cda-eta--banner { justify-content: center; text-align: center; background: color-mix(in srgb, var(--cda-eta-accent) 10%, transparent); }
 .cda-eta--banner .cda-eta__label { flex: 0 1 auto; }
 
-/* Express checkout buttons (Shopify's dynamic checkout) under, over, next to or instead of the checkout button */
+/* Express checkout buttons (the platform's dynamic checkout) under, over, next to or instead of the checkout button */
 .cda-express { --shopify-accelerated-checkout-button-block-size: max(44px, var(--btn-height, 48px)); --shopify-accelerated-checkout-button-border-radius: var(--buttons-radius, 6px); --shopify-accelerated-checkout-inline-alignment: center; }
 .cda-express .additional-checkout-buttons { margin: 0; }
 .cda-express--below { margin-top: 10px; }

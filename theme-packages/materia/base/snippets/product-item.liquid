@@ -645,7 +645,7 @@
               <product-form class="product-item__product-form pc-form pc-form--{{ pc_place }}">
                 {%- form 'product', card_product, id: product_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
                   <input type="hidden" name="id" value="{{ pc_variant.id }}" disabled>
-                  {%- comment -%} A minimum order quantity (Shopify quantity rules, B2B) is added in one go; 1 would be refused. {%- endcomment -%}
+                  {%- comment -%} A minimum order quantity (the platform's quantity rules, B2B) is added in one go; 1 would be refused. {%- endcomment -%}
                   {%- if pc_variant.quantity_rule.min > 1 -%}<input type="hidden" name="quantity" value="{{ pc_variant.quantity_rule.min }}">{%- endif -%}
                   <button
                     id="{{ product_form_id }}-submit"

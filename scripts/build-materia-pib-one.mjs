@@ -38,7 +38,7 @@ export function buildPibOne(source) {
   Materia Themes. GENERATED from snippets/product-info-blocks (do not edit by hand;
   scripts/build-materia-pib-one.mjs writes it): draws ONE product information block
   for Product information on theme blocks (sections/main-product-tb + blocks/*.liquid).
-  On Shopify a theme block's block.type reads "@theme", so each blocks/<type>.liquid
+  On the platform a theme block's block.type reads "@theme", so each blocks/<type>.liquid
   passes its own type as pib_type and this file switches on that.
 
   @param {object} block - The theme block

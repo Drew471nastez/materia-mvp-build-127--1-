@@ -2,7 +2,7 @@
   Materia Themes. GENERATED from snippets/product-info-blocks (do not edit by hand;
   scripts/build-materia-pib-one.mjs writes it): draws ONE product information block
   for Product information on theme blocks (sections/main-product-tb + blocks/*.liquid).
-  On Shopify a theme block's block.type reads "@theme", so each blocks/<type>.liquid
+  On the platform a theme block's block.type reads "@theme", so each blocks/<type>.liquid
   passes its own type as pib_type and this file switches on that.
 
   @param {object} block - The theme block
@@ -2429,7 +2429,7 @@ Pick the source:
   {%- assign pd_source = bs.custom_description -%}
 {%- endif -%}
 {%- comment -%}
-  Add block preview: Shopify draws the block with no description to hand, so it would
+  Add block preview: the editor draws the block with no description to hand, so it would
   come out empty ("No preview available"). The preview shows sample copy instead.
 {%- endcomment -%}
 {%- if request.visual_preview_mode -%}
