@@ -2,7 +2,7 @@
       (function () {
         var S = [
           "/theme-previews/_base/a/hero-pro-scrolling.bf6b55deae4e.js",
-          "/theme-previews/_base/a/hero-product-two.b4d642948fd3.js",
+          "/theme-previews/_base/a/hero-product-two.220ea0076b39.js",
           "/theme-previews/_base/a/hero-product-one.eeb25630e984.js",
           "/theme-previews/_base/a/hero-product-three.bedd39234b58.js",
           "/theme-previews/_base/a/marketing-sections.8d0be547e0e8.js",

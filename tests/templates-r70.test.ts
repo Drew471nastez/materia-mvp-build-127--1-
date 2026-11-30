@@ -85,8 +85,10 @@ function main() {
   check("  both are fonts the theme loads", loadable.has("Fraunces") && loadable.has("Schibsted Grotesk") && loadable.has("Instrument Serif") && loadable.has("Geist"))
   const bookHero = page("authorbook", "index.json").sections.hero
   check("the hero says Plain words sell., then the formats under the button", bookHero.blocks.section_heading_1.settings.heading_text === "Plain words sell." && bookHero.block_order.at(-1) === "section_para_4" && /PDF and EPUB/.test(bookHero.blocks.section_para_4.settings.p_text))
-  const book = webpSize(join(TEMPLATES, "authorbook", "assets", "authorbook-book.webp"))
-  check("the book picture is the rendered paperback and e-reader: transparent, about 1600 wide", !!book && book.alpha && book.w >= 1400 && book.w <= 1700, book)
+  /* Changed on purpose (r73): the owner wanted one real looking ebook, so the hero shows the flat cover as Hero Product 2's CSS 3D book instead of a rendered paperback and e-reader. */
+  const coverFile = readFileSync(join(TEMPLATES, "authorbook", "assets", "authorbook-cover.webp"))
+  const book = webpSize(join(TEMPLATES, "authorbook", "assets", "authorbook-cover.webp")) ?? (coverFile.toString("ascii", 12, 16) === "VP8 " ? { alpha: false, w: coverFile.readUInt16LE(26) & 0x3fff, h: coverFile.readUInt16LE(28) & 0x3fff } : null)
+  check("the hero's book is the flat cover, stood up as a 3D book", !!book && book.w >= 900 && bookHero.settings.media_style === "book" && /authorbook-cover\.webp$/.test(bookHero.settings.body_bg_image) && bookHero.settings.book_title === "Say it plainly." && bookHero.settings.book_author === "Hanna Reyes", book)
   check("  its drawing sources are kept", ["authorbook-scene.html", "authorbook-cover.html", "authorbook-spine.html", "README.txt"].every((f) => existsSync(join(ROOT, "scripts", "theme-templates", "draw-r70", f))))
 
   console.log("\nSTOIC")
