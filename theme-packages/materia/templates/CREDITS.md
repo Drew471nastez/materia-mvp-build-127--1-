@@ -454,7 +454,7 @@ Ebook (round 23, remade in round 25, round 26 and round 28; round 30 changed the
 
 | authorbook | assets/authorbook-author.webp | https://images.unsplash.com/photo-1616587224717-f502f5b0c4dd | Unsplash License |
 | authorbook | assets/authorbook-home.webp | https://images.unsplash.com/photo-1616587226157-48e49175ee20 | Unsplash License |
-| authorbook | assets/authorbook-book.webp | Drawn for this template | Storelib |
+| authorbook | assets/authorbook-cover.webp | Drawn for this template | Storelib |
 | authorbook | assets/authorbook-spread-week.webp | Drawn for this template | Storelib |
 | authorbook | assets/authorbook-logo.webp | Drawn for this template | Storelib |
 | authorbook | assets/authorbook-reader-1.webp | Drawn for this template | Storelib |

@@ -18,3 +18,6 @@ challenge (Hold the Line)
 
 lutshop (Coldframe)
   lutshop-grade.py: the hero pair from one Unsplash photograph: Teal Hour graded and log flattened.
+
+Round 73: assets/authorbook-book.webp is gone. The hero shows assets/authorbook-cover.webp through Hero Product 2's
+  3D book style (CSS); scripts/theme-templates/draw-r73/draw-authorbook.mjs draws the cover and the product picture.
