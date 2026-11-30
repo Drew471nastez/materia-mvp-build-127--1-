@@ -581,6 +581,8 @@ const SUITES = [
   "tests/product-cards-r70.test.ts",
   /* Round 71: Discount price retired from every theme; a template's own sections (sound packs, XP, VSL, Retro...) offered by Add section and the AI only on that template's websites, a placed one kept. Browser half: scripts/check-section-library-r71.mjs. */
   "tests/section-library-r71.test.ts",
+  /* Round 72: the 37 files of the owner's export that were built on an older Materia, each merged by hand so every Storelib fix (rounds 26 to 71) and every owner change is kept; the re-merged sections draw live and in the editor. */
+  "tests/rebased-r72.test.ts",
   "tests/admin-logic.test.ts",
   "tests/cron-reachable.test.ts",
   "tests/theme-presets.test.ts",
