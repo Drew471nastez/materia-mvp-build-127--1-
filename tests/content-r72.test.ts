@@ -249,7 +249,8 @@ async function main() {
       const errs = Object.values(out.errors).flat()
       check(`/pages/${key} draws with no error, and shows the store's email, not the theme vendor's`, errs.length === 0 && !out.html.includes("materiathemes.com") && (key !== "size-guide" || out.html.includes("hello@fernfield.shop")), errs.slice(0, 3))
     }
-    const all = ["page.size-guide", "page.stores", "page.shipping-returns", "page.faqs", "page.contact"].map((f) => read(`templates/${f}.json`)).join("")
+    const all = ["page.size-guide", "page.stores", "page.shipping-returns"].map((f) => read(`templates/${f}.json`)).join("")
+    check("the export's About, Contact and FAQ pages are not the base theme's: every template has its own, and his were a supplement store's", !["page.about", "page.contact", "page.faqs"].some((f) => existsSync(join(BASE, `templates/${f}.json`))))
     check("no page of the base theme names the theme vendor's address", !all.includes("materiathemes.com"))
     check("Contact bar: an Email item left empty is the store's own address, and off the live page while the store has none", read("sections/contact-bar.liquid").includes("assign cb_value = shop.email") && read("sections/contact-bar.liquid").includes("bs.kind == 'mail' and cb_value == blank and href == blank and request.design_mode != true"))
   }
