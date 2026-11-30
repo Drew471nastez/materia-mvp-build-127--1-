@@ -233,7 +233,8 @@ async function editsOf(built: BuiltSite, key: string, at: number): Promise<EditR
           for (const f of fields) {
             if (String(f.type) === "checkbox" && /image|logo|media|background|icon/.test(f.id) && /enable|show|use/.test(f.id)) settings[f.id] = true
             const own = String(f.type) === "select" ? (f.options ?? []).map((o) => String((o as { value: unknown }).value)).find((v) => /^(custom|image|custom_image|custom_logo|custom_icon|upload|picture)$/.test(v)) : undefined
-            if (own && /type|source|style|media|kind/.test(f.id)) settings[f.id] = own
+            /* Changed on purpose (r72): the owner's Back to top names its choice "icon" (My own image shows the picture). */
+            if (own && /type|source|style|media|kind|^icon$/.test(f.id)) settings[f.id] = own
           }
         }
         s.settings = { ...(s.settings ?? {}) }
@@ -302,6 +303,8 @@ const KNOWN_ISSUES: Record<string, string> = {}
 const DRAWS_NOTHING_ALONE: Record<string, string> = {
   /* Changed on purpose (templates round 19): Night shop's sky is a fixed layer behind the whole page, drawn by its script; the section itself has no height. */
   "space-starfield": "the night sky is a fixed background behind every page, drawn by its script, and takes no room of its own",
+  /* Changed on purpose (r72): the owner's Spacer is empty room between two sections, a line only when it is switched on. */
+  spacer: "empty room between two sections; its line is off until the merchant switches it on",
 }
 
 async function main() {
