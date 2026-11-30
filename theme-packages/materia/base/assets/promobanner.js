@@ -34,7 +34,7 @@
         if (codeBtn) codeBtn.addEventListener('click', copyCode);
         if (copyBtn) copyBtn.addEventListener('click', copyCode);
 
-        // The form is posted the ordinary way (Shopify's CAPTCHA needs it). Shopify marks every
+        // The form is posted the ordinary way (the platform's CAPTCHA needs it). The platform marks every
         // customer form on the page as posted, so the result shows only when the page came back
         // on this form's #id; a popup reopens on it.
         var back = form && !P.design && P.posted ? P.posted(form) : '';

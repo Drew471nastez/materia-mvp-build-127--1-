@@ -123,8 +123,8 @@
 
     // The email goes to Storelib's Subscribers through the form itself
     // (data-storelib-form="subscribe"); the spin starts on that same submit.
-    // The wheel spins first and shows the prize; then the form is sent to Shopify the
-    // ordinary way (requestSubmit), so Shopify's spam check (CAPTCHA) can add its token.
+    // The wheel spins first and shows the prize; then the form is sent to the platform the
+    // ordinary way (requestSubmit), so the platform's spam check (CAPTCHA) can add its token.
     // While data-sw-hold is on the form, the theme's form script leaves this submit alone.
     // The page comes back (on the form's #id) with the result: the popup reopens on the prize
     // the wheel stopped on, or on the form with its error (sending it again keeps that prize).
@@ -144,7 +144,7 @@
     } else if (back === 'error') {
       api.show();
     } else if (form) {
-      // Shopify marks every customer form on the page; the error belongs to another form.
+      // The platform marks every customer form on the page; the error belongs to another form.
       var errX = form.querySelector('[data-mt-form-errors]'); if (errX && !design) errX.hidden = true;
     }
     if (form) form.addEventListener('submit', function(e){
@@ -152,7 +152,7 @@
       var email = form.querySelector('input[type="email"]');
       if (email && email.checkValidity && !email.checkValidity()) return;
       e.preventDefault();
-      // The theme's form script and Shopify's CAPTCHA see only the submit that sends the form.
+      // The theme's form script and the platform's CAPTCHA see only the submit that sends the form.
       e.stopImmediatePropagation();
       if (running) return;
       if (design) { run(); return; }
