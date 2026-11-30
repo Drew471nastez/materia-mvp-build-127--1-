@@ -9,8 +9,10 @@
     var stage = root.querySelector('[data-pb4h-stage]');
     if (stage && !stage.__pb4hInit) {
       stage.__pb4hInit = true;
-      // The theme editor drew this section again while it was on screen: the lines are simply there.
-      if (window.mtIsRedraw && window.mtIsRedraw(root)) stage.classList.add('pb4h--revealed');
+      // A section the theme editor draws again after a setting change shows its lines at once;
+      // on a page load (storefront and editor alike) they draw as the stage scrolls into view.
+      if (stage.closest('[data-mt-redrawn]') || (window.mtIsRedraw && window.mtIsRedraw(root)) || !('IntersectionObserver' in window)) { stage.classList.add('pb4h--revealed'); }
+      else {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (e.isIntersecting) {
@@ -21,6 +23,7 @@
       }, { threshold: 0.25, rootMargin: '0px 0px -80px 0px' });
       io.observe(stage);
       stage.__pb4hIO = io;
+      }
     }
 
     var slider = root.querySelector('[data-pb4h-slider]');

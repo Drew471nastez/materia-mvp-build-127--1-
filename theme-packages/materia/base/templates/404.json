@@ -1,13 +1,5 @@
 {
   "sections": {
-    "divider_zDJB6F": {
-      "type": "divider",
-      "settings": {
-        "reset_spacing": false,
-        "section_width": "container"
-      },
-      "name": "Divider"
-    },
     "main": {
       "type": "page-404",
       "settings": {
@@ -16,7 +8,6 @@
         "section_width": "fluid_container",
         "padding_bottom": 56
       },
-      "name": "404 page",
       "blocks": {
         "image_VQTRFT": {
           "type": "image",
@@ -58,7 +49,8 @@
         "heading_6nj4md",
         "subheading_yFdKEQ",
         "button_4yrfiE"
-      ]
+      ],
+      "name": "404 page"
     },
     "recently_viewed": {
       "type": "recently-viewed",
@@ -75,7 +67,6 @@
     }
   },
   "order": [
-    "divider_zDJB6F",
     "main",
     "recently_viewed"
   ]

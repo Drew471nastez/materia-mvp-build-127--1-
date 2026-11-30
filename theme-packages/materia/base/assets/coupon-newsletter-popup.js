@@ -61,7 +61,7 @@
         if (form.getAttribute('data-state') === 'done') subscribed();
       }).observe(form, { attributes: true, attributeFilter: ['data-state'] });
       if (CFG.design) form.addEventListener('submit', function(e){ e.preventDefault(); subscribed(); });
-      // The form is posted the ordinary way (Shopify's CAPTCHA needs it): the page comes back
+      // The form is posted the ordinary way (the platform's CAPTCHA needs it): the page comes back
       // on this form's #id with the result, and the popup reopens on it (the code, or the error).
       var back = CFG.design || !P.posted ? '' : P.posted(form);
       if (back === 'ok') { if (api) api.show(); subscribed(); }

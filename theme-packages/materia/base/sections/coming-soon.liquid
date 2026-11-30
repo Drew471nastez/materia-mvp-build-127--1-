@@ -35,6 +35,25 @@
     },
     {
       "type": "text",
+      "id": "password_summary",
+      "label": "Password link",
+      "info": "Opens the password field, on a website that asks for a password.",
+      "default": "Have the password?"
+    },
+    {
+      "type": "text",
+      "id": "password_label",
+      "label": "Password field label",
+      "default": "Password"
+    },
+    {
+      "type": "text",
+      "id": "password_button",
+      "label": "Password button",
+      "default": "Enter"
+    },
+    {
+      "type": "text",
       "id": "owner_login_label",
       "label": "Owner link label",
       "default": "Website owner? Log in",
@@ -118,13 +137,6 @@
       "visible_if": "{{ section.settings.show_footer }}"
     },
     {
-      "type": "checkbox",
-      "id": "show_powered_by",
-      "label": "Show \"Powered by Shopify\"",
-      "default": false,
-      "visible_if": "{{ section.settings.show_footer }}"
-    },
-    {
       "type": "text",
       "id": "days_label",
       "label": "Days label",
@@ -196,7 +208,8 @@
           "value": "live",
           "label": "Save emails"
         }
-      ]
+      ],
+      "info": "Preview only never saves email addresses. Save subscribers sends a real sign-up from the theme editor, saved to your customers."
     },
     {
       "type": "text",
@@ -255,6 +268,13 @@
       "type": "text",
       "id": "custom_bg_video_url",
       "label": "Or video address (.mp4)",
+      "visible_if": "{{ section.settings.enable_custom_video_background and section.settings.custom_bg_video == blank }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "video_poster",
+      "label": "Poster image",
+      "info": "Shown until the video plays.",
       "visible_if": "{{ section.settings.enable_custom_video_background and section.settings.custom_bg_video == blank }}"
     },
     {
