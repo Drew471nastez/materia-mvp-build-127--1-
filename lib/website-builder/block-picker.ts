@@ -230,14 +230,14 @@ export function placePicker(
  *
  * A phone's strip is the canvas's width and never shorter than `floor` of the
  * room, so the list under it does not move. Round 75, on a computer (`hug`):
- * the card is the block's own size, down to 160 by 64. It used to be the
+ * the card is the block's own size, down to 120 by 64. It used to be the
  * canvas's width and at least half its height whatever it held, and a 28px
  * row of pills was a strip floating in a 450 by 255 card.
  */
 export function previewStrip(area: { w: number; h: number }, pad: number, inset: number, below = 0, floor = 0.5, hug = false): { w: number; minW: number; minH: number; maxH: number; inset: number } {
   const w = Math.max(1, Math.round(area.w - pad * 2))
   const maxH = Math.max(1, Math.round(area.h - pad * 2 - below))
-  if (hug) return { w, minW: Math.min(w, 160), minH: Math.min(maxH, 64), maxH, inset }
+  if (hug) return { w, minW: Math.min(w, 120), minH: Math.min(maxH, 64), maxH, inset }
   const minH = Math.min(maxH, Math.max(96, Math.round(maxH * floor)))
   return { w, minW: w, minH, maxH, inset }
 }

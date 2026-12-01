@@ -10,7 +10,7 @@
  *
  *   PLACE   the block is put into its section as the section is now, among
  *           the blocks of its level, so the info column lays it out
- *   CARD    on a computer the card is the block's size (160 by 64 at least),
+ *   CARD    on a computer the card is the block's size (120 by 64 at least),
  *           a block wider than the room takes the room's whole width
  *   NOTES   an icon or "Nothing to show yet" sits on a modest card
  *
@@ -42,7 +42,7 @@ const PICKER = "components/website-builder/editor/block-picker.tsx"
 console.log("\nThe card is the block's size (a computer)")
 {
   const room = previewStrip({ w: 498, h: 558 }, 24, PICKER_SIZE.inset, 0, 0.5, true)
-  check("as wide as the canvas allows, down to 160 by 64", room.w === 450 && room.minW === 160 && room.minH === 64 && room.maxH === 510, room)
+  check("as wide as the canvas allows, down to 120 by 64", room.w === 450 && room.minW === 120 && room.minH === 64 && room.maxH === 510, room)
   /* The owner's pills, in Materia's info column (396 wide at 1440), one line 28 tall. */
   const pills = fitPreview({ x: 700, y: 400, w: 396, h: 28 }, { w: 1134, h: 900 }, room, 16)
   check("a row of pills in its column: its own size", pills.scale === 1, pills)
@@ -52,8 +52,8 @@ console.log("\nThe card is the block's size (a computer)")
   /* The same row drawn at the page's width, as it was. */
   const before = fitPreview({ x: 0, y: 0, w: 1134, h: 28 }, { w: 1134, h: 28 }, previewStrip({ w: 498, h: 558 }, 24, 20), 16)
   check("  (drawn at the page's width it was a third of its size, in a half-height card)", before.scale < 0.4 && before.paneH === 255, before)
-  const narrow = fitPreview({ x: 0, y: 0, w: 90, h: 20 }, { w: 400, h: 20 }, room, 16)
-  check("a narrow block: its own size, in the middle of a card no narrower than 160", narrow.scale === 1 && narrow.paneW === 160 && Math.abs(narrow.left - (160 - narrow.width) / 2) < 0.01, narrow)
+  const narrow = fitPreview({ x: 100, y: 100, w: 60, h: 20 }, { w: 400, h: 300 }, room, 16)
+  check("a narrow block: its own size, in the middle of a card no narrower than 120", narrow.scale === 1 && narrow.paneW === 120 && Math.abs(narrow.left - (narrow.paneW - narrow.width) / 2) < 0.01, narrow)
   const wide = fitPreview({ x: 100, y: 100, w: 560, h: 200 }, { w: 800, h: 500 }, room, 16)
   check("a block wider than the room takes all of it: three quarters of its size, not a third", wide.paneW === 450 && wide.width === 450 && Math.abs(wide.scale - 450 / 592) < 1e-9, wide)
   const tall = fitPreview({ x: 700, y: 100, w: 396, h: 1200 }, { w: 1134, h: 2000 }, room, 16)
