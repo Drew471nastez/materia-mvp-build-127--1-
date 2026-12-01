@@ -96,6 +96,13 @@ function measure(sid) {
   /* Hidden away: inside a closed popup, drawer or modal, or a template. */
   const away = (el) => { for (let n = el; n && n !== sec; n = n.parentElement) { if (n.tagName === "DIALOG" && !n.open) return true; const cs = getComputedStyle(n); if (cs.display === "none" || cs.visibility === "hidden") return true } return false }
   const clipped = (el) => { for (let n = el.parentElement; n && n !== sec.parentElement; n = n.parentElement) { const cs = getComputedStyle(n); if (/(hidden|auto|scroll|clip)/.test(cs.overflowX) || cs.position === "fixed") return true } return false }
+  /* A size a stylesheet gives the svg itself (a progress ring drawn at its ring's size is meant): a blown-up icon is one no rule sizes, its stylesheet missing or never written. */
+  const sizedByRule = (el) => {
+    if (el.getAttribute("width") || el.getAttribute("height") || el.style.width || el.style.height) return true
+    const walk = (rules) => { for (const r of rules) { if (r.cssRules && !r.selectorText) { if (walk(r.cssRules)) return true; continue } try { if (r.selectorText && (r.style.width || r.style.height) && el.matches(r.selectorText)) return true } catch {} } return false }
+    for (const sh of document.styleSheets) { try { if (!sh.disabled && walk(sh.cssRules)) return true } catch {} }
+    return false
+  }
   /* icon / wide */
   for (const svg of sec.querySelectorAll("svg")) {
     if (svg.parentElement?.closest("svg") || away(svg) || !shown(svg)) continue
@@ -107,7 +114,7 @@ function measure(sid) {
     const small = vbw > 0 && vbw <= 64 && vbh <= 64
     /* An icon drawn past 64px and past one and a half times its own drawing (a 64px 404 glyph shown at 96 is meant). */
     const side = Math.max(r.width, r.height)
-    if (small && side > 64 && side > 1.5 * Math.max(vbw, vbh)) out.push({ kind: "icon", at: where(svg), size: `${Math.round(r.width)}x${Math.round(r.height)} (viewBox ${vbw}x${vbh})` })
+    if (small && side > 64 && side > 1.5 * Math.max(vbw, vbh) && !sizedByRule(svg)) out.push({ kind: "icon", at: where(svg), size: `${Math.round(r.width)}x${Math.round(r.height)} (viewBox ${vbw}x${vbh})` })
     else if (r.width > sr.width + 2) out.push({ kind: "wide", at: where(svg), size: `${Math.round(r.width)} > ${Math.round(sr.width)}` })
   }
   for (const img of sec.querySelectorAll("img")) {
