@@ -37,6 +37,21 @@
  *              not loaded, once the step has settled
  *   reloads    navigations of the editor's own window (a whole reload)
  *
+ * MEASURED (round 74, before the fixes in this round, then after):
+ *
+ *   MBPS=3 CPU=2       a block added to Main product: 5 of its stylesheets
+ *                      never loaded and 146 of its 218 elements were styled
+ *                      otherwise than a fresh drawing, until a reload; after:
+ *                      0 and 0. The rest of the theme arriving, nothing
+ *                      pressed: a second document loaded over the page on
+ *                      screen (1 frame added); after: none. Blank frames 0,
+ *                      documents holding two pages 0, editor reloads 0, new
+ *                      pages at their top: before and after.
+ *   EARLY=1 QUICK=1    Product picked as the canvas came up: the sections
+ *   MBPS=3 CPU=4       list named Product beside Home on the canvas for 14
+ *                      samples (700 ms; 3.4 s from listed 7.5 s to seen
+ *                      10.9 s); after: 1 sample (listed 9.6 s, seen 9.8 s).
+ *
  *   node scripts/check-editor-page-switch-r74.mjs           (CPU=2, PAGE_MS=400)
  *   OUT=<dir> node scripts/check-editor-page-switch-r74.mjs  (frames as PNG)
  *   EXPECT=1  fails on any blank, mixed, error, twice, css or reload
@@ -197,8 +212,8 @@ const INSTRUMENT = () => {
     live.set(sid, n)
     if (n > 1) say("doubleload", { id, sid })
   }, true)
-  /* Who turns a stylesheet link off. */
-  try {
+  /* DEBUG=1: who turns main-product.css's links off, and each such link followed (how the round 74 cause was found). */
+  if (window.__r74debug) try {
     const d = Object.getOwnPropertyDescriptor(HTMLLinkElement.prototype, "disabled")
     Object.defineProperty(HTMLLinkElement.prototype, "disabled", { configurable: true, get() { return d.get.call(this) }, set(v) { if (/main-product/.test(this.getAttribute("href") ?? "")) say("link", { id, what: `disabled = ${v} from ${new Error().stack.split("\n").slice(2, 6).join(" <- ").replace(/https?:[^ )]*\//g, "")}` }); d.set.call(this, v) } })
     const sa = Element.prototype.setAttribute
@@ -206,8 +221,7 @@ const INSTRUMENT = () => {
     const ta = Element.prototype.toggleAttribute
     Element.prototype.toggleAttribute = function (n, f) { if (n === "disabled" && this.tagName === "LINK") say("link", { id, what: `toggleAttribute disabled from ${new Error().stack.split("\n").slice(2, 6).join(" <- ").replace(/https?:[^ )]*\//g, "")}` }); return ta.call(this, n, f) }
   } catch { /* none */ }
-  /* DEBUG_LINKS: every stylesheet link the canvas adds, followed. */
-  if (window.R74_LINKS !== false) {
+  if (window.__r74debug) {
     const watchLinks = () => new MutationObserver((list) => {
       for (const m of list) {
         for (const n of m.addedNodes) {
@@ -276,6 +290,7 @@ try {
   const cdp = await page.createCDPSession()
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU })
   await page.evaluateOnNewDocument(() => { try { localStorage.setItem("wb-compat:probe-install", "1") } catch { /* none */ } })
+  if (process.env.DEBUG) await page.evaluateOnNewDocument(() => { window.__r74debug = true })
   await page.evaluateOnNewDocument(INSTRUMENT)
 
   /* What the canvas frames say. */
