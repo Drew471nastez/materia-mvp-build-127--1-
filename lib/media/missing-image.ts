@@ -122,8 +122,57 @@ export function installMissingImageGuard(doc: Document, fallback: string, mark =
     const list = root.querySelectorAll("img")
     for (let i = 0; i < list.length; i++) check(list[i])
   }
+  /*
+    BEFORE THE CAMERA, THE PICTURE ITSELF (round 74). A picture sized
+    through the optimizer (/_next/image) that fails is asked for once more
+    as the file itself, every <source> and srcset set aside: an optimizer
+    that refuses one size (a quota, a size it was never asked for before,
+    a timeout) is no reason to show a picture as missing when the file is
+    there (the owner filmed a product page with the camera where the card
+    that led to it showed the photo, at a smaller size). And a page's own
+    retry (Storelib's: a sized file name asked for again without its size,
+    data-sl-sized) runs first: the camera only when that one fails too.
+  */
+  const original = (img: HTMLImageElement): string | null => {
+    if (img.hasAttribute("data-sl-unsized")) return null
+    const at = img.currentSrc || img.getAttribute("src") || ""
+    const m = /\/_next\/image\?(?:[^#]*&)?url=([^&#]+)/.exec(at)
+    if (!m) return null
+    try {
+      const raw = decodeURIComponent(m[1])
+      return /^(https?:\/\/|\/(?!\/))/i.test(raw) ? raw : null
+    } catch {
+      return null
+    }
+  }
+  const retried = new WeakSet<HTMLImageElement>()
   const onError = (e: Event) => {
-    if (isImg(e.target)) swap(e.target)
+    const img = e.target
+    if (!isImg(img) || kept(img)) return
+    if (img.hasAttribute("data-sl-sized") && !retried.has(img)) {
+      retried.add(img)
+      return
+    }
+    const raw = original(img)
+    if (raw) {
+      img.setAttribute("data-sl-unsized", "")
+      const set = img.getAttribute("srcset")
+      if (set !== null) {
+        img.setAttribute("data-sl-srcset", set)
+        img.removeAttribute("srcset")
+      }
+      const pic = img.parentElement
+      if (pic && pic.tagName === "PICTURE") {
+        const sources = pic.querySelectorAll("source[srcset]")
+        for (let i = 0; i < sources.length; i++) {
+          sources[i].setAttribute("data-sl-srcset", sources[i].getAttribute("srcset") || "")
+          sources[i].removeAttribute("srcset")
+        }
+      }
+      img.setAttribute("src", raw)
+      return
+    }
+    swap(img)
   }
   /* A new, working address (a variant chosen, a lazy picture filled in): a photo again. */
   const onLoad = (e: Event) => {

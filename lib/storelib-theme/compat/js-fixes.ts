@@ -79,6 +79,26 @@ export const THEME_JS_FIXES: readonly JsFix[] = [
     find: "  var __variant = __variantRaw ? Number(__variantRaw) : null;\n  var __pid = __pidRaw ? Number(__pidRaw) : null;",
     replace: "  var __variant = __variantRaw || null;\n  var __pid = __pidRaw || null;",
   },
+  /*
+    Round 74, the header's lists (theme.js HoverIntent). A list closed 180ms
+    after the pointer left it, so the diagonal move from MORE to its last
+    link, which crosses the list's edge, closed it on the way (measured with
+    scripts/check-site-navigation-r74.mjs: closed after a 260ms crossing).
+    It now waits 350ms. And a list already open is left open when the hover
+    settles on it again, instead of being closed and opened (its slide played
+    a second time), which a press that opens it first
+    (./navigation-fix.ts) would otherwise cause.
+  */
+  {
+    file: "theme.js",
+    find: "    exitDelay: exitTime,",
+    replace: "    exitDelay: Math.max(exitTime, 350),",
+  },
+  {
+    file: "theme.js",
+    find: "    if (distance < config.sensitivity) {\n      clearTimeout(exitTimer);\n",
+    replace: "    if (distance < config.sensitivity) {\n      clearTimeout(exitTimer);\n      if (targetElem.isActive) return;\n",
+  },
 ]
 
 /** The script as it is served: an installed Materia script with the fixes above, any other exactly as it came. */
