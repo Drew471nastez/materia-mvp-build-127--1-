@@ -111,33 +111,47 @@ export function cropFor(block: Rect, stage: { w: number; h: number }, pane: { w:
 }
 
 /**
- * THE PREVIEW BOX, SIZED TO WHAT IT SHOWS. The pane has a width of its own
- * (the card's) and takes the height the scaled block needs, between `minH`
- * and `maxH`, so a divider gets a short box and a picture a tall one, and
- * nothing floats in a box made for something else. A phone passes the same
- * number for both, so the list under the preview never moves as it changes.
+ * THE PREVIEW BOX, SIZED TO WHAT IT SHOWS. The pane takes the height the
+ * scaled block needs, between `minH` and `maxH`, so a divider gets a short
+ * box and a picture a tall one, and nothing floats in a box made for
+ * something else. A phone passes the same number for both, so the list under
+ * the preview never moves as it changes.
  *
- * The block is laid out at the section's real width, then scaled as one
- * piece to fit: `left`, `top`, `width` and `height` are the box that holds
- * the scaled window (the crop), in the pane's own pixels.
+ * Round 75: and the width it needs, between `minW` and `w` (the canvas's
+ * room). A block is shown at its own size where it fits, never above it; one
+ * wider than the room is scaled to the room's whole width, the window's own
+ * `pad` (the theme's ground around the block) standing in for the inset, so
+ * a block in a product's info column is drawn at nine tenths of its size
+ * rather than at eight. `paneW` and `paneH` are the card; `left`, `top`,
+ * `width` and `height` are the box that holds the scaled window (the crop),
+ * in the card's own pixels.
  */
 export function fitPreview(
   shown: Rect,
   stage: { w: number; h: number },
-  pane: { w: number; minH: number; maxH: number; inset: number },
+  pane: { w: number; minH: number; maxH: number; inset: number; minW?: number },
   pad = 16,
   maxScale = 1,
-): { scale: number; window: Rect; paneH: number; left: number; top: number; width: number; height: number } {
-  const room = { w: Math.max(1, pane.w - pane.inset * 2), h: Math.max(1, pane.maxH - pane.inset * 2) }
-  const { scale, window: win } = cropFor(shown, stage, room, pad, maxScale)
+): { scale: number; window: Rect; paneW: number; paneH: number; left: number; top: number; width: number; height: number } {
+  const room = { w: Math.max(1, pane.w), h: Math.max(1, pane.maxH - pane.inset * 2) }
+  /*
+    Scaled by the width alone: a block taller than the room keeps its size and shows its top, as far down as the
+    room goes. Scaled to the height as well, a product's reviews were drawn at two fifths (5px text), a list of
+    rows at a fifth.
+  */
+  const { scale, window: whole } = cropFor(shown, stage, { w: room.w, h: Number.MAX_SAFE_INTEGER }, pad, maxScale)
+  const win = whole.h * scale > room.h ? { ...whole, h: room.h / scale } : whole
   const width = Math.round(win.w * scale * 100) / 100
   const height = Math.round(win.h * scale * 100) / 100
+  const minW = Math.min(room.w, pane.minW ?? room.w)
+  const paneW = Math.round(Math.max(minW, Math.min(room.w, width + pane.inset * 2)))
   const paneH = Math.round(Math.max(pane.minH, Math.min(pane.maxH, height + pane.inset * 2)))
   return {
     scale,
     window: win,
+    paneW,
     paneH,
-    left: Math.round(((pane.w - width) / 2) * 100) / 100,
+    left: Math.round(((paneW - width) / 2) * 100) / 100,
     top: Math.round(((paneH - height) / 2) * 100) / 100,
     width,
     height,
@@ -171,7 +185,7 @@ export function splitChoices<C extends PickerChoice>(shown: readonly C[], reason
  * sidebar) and between `minH` and `maxH` tall: as tall as the list wants
  * inside those, and never taller than the window.
  */
-export const PICKER_SIZE = { list: 260, width: 760, minWidth: 640, minH: 420, maxH: 560, gap: 8, margin: 12, canvasPad: 24, inset: 20 }
+export const PICKER_SIZE = { list: 260, width: 760, minWidth: 640, minH: 420, maxH: 560, gap: 8, margin: 12, canvasPad: 24, inset: 12 }
 
 export interface PickerPlace {
   mode: "beside" | "center"
@@ -210,17 +224,22 @@ export function placePicker(
 
 /**
  * THE STRIP THE BLOCK IS SHOWN ON. The preview side is a quiet canvas; on it
- * a strip of the section (its own background) as wide as the canvas allows,
- * as tall as the scaled block, never shorter than `floor` of the room (so a
- * line of text is not a sliver in a big grey field) and never taller than the
- * room. `area` is the canvas, `pad` its padding, `below` what a caption under
- * the strip takes.
+ * a strip of the section (its own background) no wider than the canvas
+ * allows and never taller than the room. `area` is the canvas, `pad` its
+ * padding, `below` what a caption under the strip takes.
+ *
+ * A phone's strip is the canvas's width and never shorter than `floor` of the
+ * room, so the list under it does not move. Round 75, on a computer (`hug`):
+ * the card is the block's own size, down to 160 by 64. It used to be the
+ * canvas's width and at least half its height whatever it held, and a 28px
+ * row of pills was a strip floating in a 450 by 255 card.
  */
-export function previewStrip(area: { w: number; h: number }, pad: number, inset: number, below = 0, floor = 0.5): { w: number; minH: number; maxH: number; inset: number } {
+export function previewStrip(area: { w: number; h: number }, pad: number, inset: number, below = 0, floor = 0.5, hug = false): { w: number; minW: number; minH: number; maxH: number; inset: number } {
   const w = Math.max(1, Math.round(area.w - pad * 2))
   const maxH = Math.max(1, Math.round(area.h - pad * 2 - below))
+  if (hug) return { w, minW: Math.min(w, 160), minH: Math.min(maxH, 64), maxH, inset }
   const minH = Math.min(maxH, Math.max(96, Math.round(maxH * floor)))
-  return { w, minH, maxH, inset }
+  return { w, minW: w, minH, maxH, inset }
 }
 
 /** The editor's phone layout starts under this width (its sections sheet, its bottom bar): the picker is a sheet there. */
@@ -243,4 +262,17 @@ export function typesAt(section: { blocks?: { id: string; type: string; blocks?:
   let level: Level = section.blocks ?? []
   for (const id of parent) level = (level.find((b) => b.id === id)?.blocks ?? []) as Level
   return new Set(level.map((b) => b.type))
+}
+
+/**
+ * HOW WIDE A BLOCK IS WHERE IT LANDS, when its section marks none of its
+ * blocks to measure (round 75; Add block's preview otherwise measures the
+ * level's own blocks in the section as it is drawn). A product section's
+ * blocks sit in its info column: about two fifths of a wide page, 360 to
+ * 560. A list of products, and any other section, gives its blocks its
+ * width; so does a phone's page, where the info column is the page.
+ */
+export function fallbackBlockWidth(sectionType: string, width: number): number {
+  if (width >= 750 && /(^|[-_])product([-_]|$)/.test(sectionType) && !/products|recommend|related|grid|list/.test(sectionType)) return Math.round(Math.max(360, Math.min(560, width * 0.42)))
+  return width
 }

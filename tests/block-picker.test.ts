@@ -95,12 +95,13 @@ function main() {
     check("a short block at its own size, in a short pane, not a tall one", heading.scale === 1 && heading.paneH === Math.max(72, 40 + 32 + 28), heading)
     check("  the crop in the middle of the pane, the size of the scaled window", Math.abs(heading.left - (392 - heading.width) / 2) < 0.01 && Math.abs(heading.top - (heading.paneH - heading.height) / 2) < 0.01 && heading.width === 332 && heading.height === 72, heading)
     const image = fitPreview({ x: 111, y: 0, w: 912, h: 684 }, { w: 1134, h: 800 }, pane, 16)
-    check("a block wider than the pane is scaled as one piece to its width, never cut", Math.abs(image.width - (392 - 28)) < 0.5 && image.window.w === 912 + 32 && image.scale < 1, image)
+    /* Changed on purpose (round 75): a block wider than the room takes the room's whole width, its window's own pad standing in for the inset. */
+    check("a block wider than the pane is scaled as one piece to its width, never cut", Math.abs(image.width - 392) < 0.5 && image.window.w === 912 + 32 && image.scale < 1 && image.paneW === 392, image)
     check("  and the pane is as tall as the scaled block", Math.abs(image.paneH - Math.round(image.height + 28)) <= 1 && image.paneH <= pane.maxH, image)
     const tall = fitPreview({ x: 0, y: 0, w: 400, h: 3000 }, { w: 400, h: 3000 }, pane, 0)
     check("a very tall block stops at the ceiling, scaled to fit it", tall.paneH === 400 && Math.abs(tall.height - (400 - 28)) < 0.5, tall)
     const divider = fitPreview({ x: 111, y: 300, w: 912, h: 1 }, { w: 1134, h: 600 }, pane, 16)
-    check("a divider gets the floor, and the full width of the pane", divider.paneH === 72 && Math.abs(divider.width - 364) < 0.5, divider)
+    check("a divider gets the floor, and the full width of the pane", divider.paneH === 72 && Math.abs(divider.width - 392) < 0.5, divider)
     const phone = fitPreview({ x: 16, y: 10, w: 358, h: 40 }, { w: 390, h: 200 }, { w: 356, minH: 140, maxH: 140, inset: 12 }, 16)
     check("a phone's pane is one height whatever it shows, so the list under it never moves", phone.paneH === 140, phone)
   }
@@ -142,7 +143,7 @@ function main() {
   console.log("\nThe strip the block is shown on (round 36)")
   {
     const strip = previewStrip({ w: 498, h: 558 }, 24, 20)
-    check("as wide as the canvas less its padding", strip.w === 450, strip)
+    check("as wide as the canvas less its padding", strip.w === 450 && strip.minW === 450, strip)
     check("  no taller than the canvas's room, no shorter than half of it", strip.maxH === 510 && strip.minH === 255, strip)
     const captioned = previewStrip({ w: 498, h: 558 }, 24, 20, 40)
     check("  a caption under it takes its room from the strip", captioned.maxH === 470, captioned)
