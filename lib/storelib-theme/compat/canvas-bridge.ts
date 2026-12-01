@@ -1708,6 +1708,37 @@ export const CANVAS_BRIDGE = `
     as a <style> in this task, so it applies before the section is put in,
     with no request to wait for; a link otherwise, waited for (2s at most).
   */
+  /*
+    ═══════════════════════════════════════════════════════════════════════
+     A KEPT STYLESHEET IS NEVER LEFT OFF BEFORE IT HAS LOADED (round 74)
+    ═══════════════════════════════════════════════════════════════════════
+    The owner: "when I add certain blocks ... it bugs the whole theme".
+    Materia's layout keeps one live copy of each stylesheet: a script in its
+    theme.liquid switches the extra copies off and the next one back on when
+    the live one leaves the page. The copy kept here goes in while the
+    section's own copy is still on the page, so the theme switched it off at
+    once, before it had loaded, and back on when the section was swapped.
+    Chrome drops a stylesheet's load when its link is switched off while
+    loading, and switching it back on does not load it again: a block added
+    to Main product left Main product without main-product.css and four
+    more stylesheets until the editor was reloaded (146 of its 218 elements
+    styled otherwise than the same page drawn fresh, scripts/check-editor-
+    page-switch-r74.mjs). Until it has loaded, the copy kept here is switched
+    back on the moment anything switches it off, which costs nothing (the
+    load goes on); once it has, the theme switches it off and on as it likes.
+  */
+  var loadOn = function (l) {
+    if (typeof MutationObserver !== "function") return;
+    var mo = new MutationObserver(function () {
+      if (l.sheet) { mo.disconnect(); return; }
+      if (l.disabled) l.disabled = false;
+    });
+    mo.observe(l, { attributes: true, attributeFilter: ["disabled"] });
+    var stop = function () { mo.disconnect(); };
+    l.addEventListener("load", stop, { once: true });
+    l.addEventListener("error", stop, { once: true });
+    setTimeout(stop, 10000);
+  };
   var keep = function (href, text) {
     if (kept[href]) return kept[href];
     var inline = typeof text === "string";
@@ -1733,6 +1764,8 @@ export const CANVAS_BRIDGE = `
         Object.defineProperty(l, "rel", { configurable: true, get: function () { return "storelib-kept"; }, set: function () {} });
         Object.defineProperty(l, "disabled", { configurable: true, get: function () { return false; }, set: function () {} });
       } catch (e) {}
+      /* An attribute write (setAttribute("disabled")) still reaches it: loadOn undoes that until it has loaded. */
+      loadOn(l);
     }
     l.__slHref = href;
     l.setAttribute("data-sl", "");

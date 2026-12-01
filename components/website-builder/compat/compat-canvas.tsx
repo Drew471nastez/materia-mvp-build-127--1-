@@ -143,6 +143,11 @@ export interface CompatCanvasProps {
   onIntent?: (href: string) => void
   /** The page on screen has changed: `${pageKey}|${productId}`, the moment the new one is drawn in front (the sections panel swaps its list at this). */
   onPageShown?: (page: string) => void
+  /**
+   * Another page could not be drawn (round 74): the page on screen stays, and the editor is told which one failed
+   * (`${pageKey}|${productId}`), so its sections list goes back to agreeing with the canvas and it can say so.
+   */
+  onPageFailed?: (page: string) => void
   /** The website's own address (https://name.storelib.com or its domain): what a link shows under the pointer. */
   siteUrl?: string
   /** Something pressed in the page that only the live site does (checkout, Buy it now, signing in): the builder says so. */
@@ -296,6 +301,34 @@ const themeId = (t: object | null) => {
   let id = themeIds.get(t)
   if (!id) themeIds.set(t, (id = ++themeCount))
   return id
+}
+
+/*
+  ═══════════════════════════════════════════════════════════════════════
+   THE REST OF THE THEME ARRIVING IS NOT ANOTHER PAGE (round 74)
+  ═══════════════════════════════════════════════════════════════════════
+  Which files a page is drawn from is part of its document's key (docKey): a
+  file the theme gains or loses loads the page again. It counted every file,
+  and an imported theme's sections come in two reads (round 68: the page's
+  part, then the other ~350 sections a few seconds later). So the page on
+  screen was loaded again a few seconds after the editor opened, with nobody
+  touching anything: its entrance played again, its pop-ups opened again, its
+  sliders started over (scripts/check-editor-page-switch-r74.mjs, "the rest
+  of the theme comes in": two documents loaded, now none). And every page
+  kept loaded for going back to it had the old count in its key, so none of
+  them was ever brought back.
+
+  A section's file is drawn into the page only where the page shows that
+  section, and a change to one is a change to that section's markup, which
+  the page takes in place (planPatch). So only the files outside sections/
+  (the layout, snippets, assets, locales: what every page is drawn with) are
+  counted. The page's own sections are always in hand before it is drawn
+  (sourcesCover, in the editor).
+*/
+export function pageFilesShape(files: Record<string, string>): number {
+  let n = 0
+  for (const k in files) if (!k.startsWith("sections/")) n++
+  return n
 }
 
 /* Kept apart (./compat-files) so the editor can ask for the files before this canvas's code has arrived. */
@@ -840,7 +873,7 @@ export function CompatCanvas(props: CompatCanvasProps) {
   /* Which page is drawn, in which files: a different one is always loaded again. */
   /* Which page it is (the address a visitor would be on), then which files it is drawn from (a file added or taken away is loaded again). */
   const pageIdFor = (pageKey: string, productId: string | null, account: string | null) => `${installId}:${langCode}:${pageKey}:${pageKey === "product" ? productId ?? "" : ""}:${account ?? ""}`
-  const docKeyFor = (pageKey: string, productId: string | null, account: string | null) => `${pageIdFor(pageKey, productId, account)}|${rows ? Object.keys(rows).length : 0}:${sources === undefined ? "" : Object.keys(sources).length}`
+  const docKeyFor = (pageKey: string, productId: string | null, account: string | null) => `${pageIdFor(pageKey, productId, account)}|${rows ? pageFilesShape(rows) : 0}:${sources === undefined ? "" : pageFilesShape(sources)}`
   const docKey = docKeyFor(pageKey, productId, accountPath)
   /* What a page drawn now is drawn with besides its sections (themeId, above). */
   const stamp = `${themeId(compatTheme)}|${dataKey}|${stockKey}|${props.siteUrl ?? ""}`
@@ -1356,11 +1389,11 @@ export function CompatCanvas(props: CompatCanvasProps) {
       html = preparedHtml(list) ?? draw(list)
     } catch (e) {
       console.error("[compat-canvas] the page could not be drawn", e)
+      reportLoadProblem("compat-canvas", e)
       /* With nothing on screen yet, that is said, with Try again; otherwise the page on screen stays. */
-      if (!front()) {
-        reportLoadProblem("compat-canvas", e)
-        setFailure("draw")
-      }
+      if (!front()) setFailure("draw")
+      /* Another page than the one on screen: the editor is told, so nothing beside the canvas says it is there (round 74). */
+      else if (front()!.key.split("|")[0] !== pageIdFor(pageKey, productId, accountPath)) props.onPageFailed?.(`${pageKey}|${productId ?? ""}`)
       return
     }
     /* What the page on screen is now drawn with: a theme value under a finger is written from here (applyLiveTheme). */

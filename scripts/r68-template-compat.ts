@@ -33,6 +33,13 @@ export async function load(id: string) {
       /* As app/api/website-builder/themes/[installId]/files/route.ts answers the two parts. */
       const types = partTypes(q.get("types"))
       const rest = types ? null : partTypes(q.get("rest"))
+      /* Round 74: these sections alone (the route's `sections=`). */
+      const only = types || rest ? null : partTypes(q.get("sections"))
+      if (only) {
+        const files = Object.fromEntries(only.map((t) => [`sections/${t}.storelib`, sources[`sections/${t}.storelib`]]).filter(([, v]) => v !== undefined))
+        for (const t of sectionTagNames(files)) if (sources[`sections/${t}.storelib`] !== undefined) files[`sections/${t}.storelib`] = sources[`sections/${t}.storelib`]
+        return { files, settings_schema: null, part: "sections" }
+      }
       if (rest) {
         const not = new Set(partSectionPaths(rest))
         return { files: Object.fromEntries(Object.entries(sources).filter(([p]) => p.startsWith("sections/") && !not.has(p))), settings_schema: null, part: "rest" }
