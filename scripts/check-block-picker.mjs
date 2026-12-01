@@ -189,7 +189,8 @@ const GEOMETRY = `
       empty: !!pane.querySelector("[data-preview-empty]"),
       pane: { w: r1(pr.width), h: r1(pr.height) },
       painted: painted ? { w: r1(painted.right - painted.left), h: r1(painted.bottom - painted.top) } : null,
-      inside: !!painted && painted.left >= pr.left - 1 && painted.right <= pr.right + 1 && painted.top >= pr.top - 1 && painted.bottom <= pr.bottom + 1,
+      /* Changed on purpose (round 75): a block taller than the card keeps its size and shows its top, so only its sides and its top must be inside. */
+      inside: !!painted && painted.left >= pr.left - 1 && painted.right <= pr.right + 1 && painted.top >= pr.top - 1 && (painted.bottom <= pr.bottom + 1 || painted.bottom - painted.top > pr.height),
       fill: painted ? r1(Math.max((painted.right - painted.left) / pr.width, (painted.bottom - painted.top) / pr.height) * 100) : 0,
       scale: Math.round(declared * 1000) / 1000,
       scaleOnScreen: Math.round(onScreen * 1000) / 1000,

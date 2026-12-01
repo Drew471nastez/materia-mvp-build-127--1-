@@ -26,6 +26,23 @@
  * every block that draws something (an icon or "Nothing to show yet" is not
  * a drawing and is listed apart).
  *
+ * MEASURED at 1440 by 900 (canvas 1134 wide, Materia's info column 396),
+ * before this round's fix, then after, blocks that draw something:
+ *
+ *   clothing  271 drawn   smallest text median 9 -> 13px, p10 4.3 -> 5.2
+ *                         card empty median 0.75 -> 0.22, p90 0.92 -> 0.40
+ *                         scale median 0.73 -> 1; missing the bar 252 -> 68
+ *   fitness   160 drawn   text p10 4.7 -> 10.3; empty median 0.80 -> 0.27;
+ *                         missing the bar 142 -> 21
+ *   ebooks    167 drawn   text p10 4.7 -> 5.5; empty median 0.77 -> 0.27;
+ *                         missing the bar 149 -> 26
+ *
+ * What is left is genuinely wide: a header's mega menu panels and menu
+ * blocks (1134, the page's width; Materia also offers them in its
+ * slideshow and banner sections), a testimonial slider whose track runs
+ * past its column (712 to 889), a home section's full width rows (736 to
+ * 1067); or genuinely tiny: a 51px country picker.
+ *
  *   node scripts/check-block-previews-r75.mjs
  *   TEMPLATE=materia/fitness PAGES=product node scripts/check-block-previews-r75.mjs
  *   SHOTS=<dir> NAMES=pills,countdown   (screenshots of the cards whose choice matches)
