@@ -1,9 +1,32 @@
+{%- comment -%}theme-check-disable UnusedAssign{%- endcomment -%}
 {%- comment -%}
   Materia Themes. GENERATED theme block for Product information
-  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
-  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+  (sections/main-product-tb and sections/featured-product-tb). The markup is this block's own branch of snippets/pib-one (generated from the
+  live snippets/product-info-blocks), inlined so it draws exactly what the product page draws.
 {%- endcomment -%}
 {%- liquid
+  comment
+    The product comes from the nearest product setting (Featured product on theme
+    blocks) or the product page. Featured product also draws its blocks as 'single'
+    (its schema alone has desktop_main_image_position, which always holds a value).
+  endcomment
+  assign pib_type_ctx = nil
+  assign product = closest.product | default: product
+  if section.settings.desktop_main_image_position != blank
+    assign pib_type_ctx = 'single'
+    if product == blank
+      assign product = collections.all.products.first
+    endif
+  endif
+  comment
+    The editor's Add block preview can draw a block with no product in reach: it then
+    borrows the store's first product, so the preview shows real content.
+  endcomment
+  if product == blank
+    if request.visual_preview_mode or request.design_mode
+      assign product = collections.all.products.first
+    endif
+  endif
   assign pib_group = nil
   if product.metafields.custom.product_grouped != blank
     for pg_b in section.blocks
@@ -23,11 +46,325 @@
   assign pib_fb_code = 'accessibility.use_code' | t
   assign pib_fb_pay = 'accessibility.payment_badges' | t
 -%}
-{%- render 'pib-one', block: block, pib_type: 'social_proof_inline', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+{%- liquid
+  assign pib_type = 'social_proof_inline'
+  assign type = pib_type_ctx
+  assign product_form_id = pib_form
+  assign enable_skeleton_loading = false
+  assign products_group = pib_group
+  assign user_variants_image_group = pib_vig
+  assign fb_accessibility_default = pib_fb_default
+  assign fb_accessibility_product_label = pib_fb_label
+  assign fb_accessibility_use_code = pib_fb_code
+  assign fb_accessibility_payment_badges = pib_fb_pay
+-%}
+{%- capture pib_blk_out -%}
+{%- assign pib_t = pib_type | default: block.type -%}
+{%- assign pib_drawn = '' -%}
+{%- assign block_st = block.settings -%}
+{%- liquid
+  assign pib_gate = false
+  if block_st.enable_custom_style or block_st.custom_style
+    assign pib_gate = true
+  endif
+  assign pib_text = 'none'
+  assign pib_heading = 'none'
+  if pib_gate
+    capture pib_text
+      render 'scheme-color', color: block_st.own_text_color, fallback: 'none'
+    endcapture
+    capture pib_heading
+      render 'scheme-color', color: block_st.own_heading_color, fallback: 'none'
+    endcapture
+  endif
+  assign pib_hf = ''
+  assign pib_bf = ''
+  if block_st.enable_custom_fonts
+    if block_st.heading_font.family != blank
+      assign pib_hf = block_st.heading_font.family | append: ', ' | append: block_st.heading_font.fallback_families
+    endif
+    if block_st.body_font.family != blank
+      assign pib_bf = block_st.body_font.family | append: ', ' | append: block_st.body_font.fallback_families
+    endif
+  endif
+  assign pib_scope = '#shopify-section-' | append: section.id | append: ' [data-pib-block="' | append: block.id | append: '"]'
+-%}
+{%- if pib_hf != blank or pib_bf != blank or pib_text != 'none' or pib_heading != 'none' -%}
+  <style data-pib-style="{{ block.id }}">
+    {%- if block_st.enable_custom_fonts -%}{{ block_st.heading_font | font_face: font_display: 'swap' }}{{ block_st.body_font | font_face: font_display: 'swap' }}{%- endif -%}
+    {%- if pib_text != 'none' %} {{ pib_scope }} { --color-text: {{ pib_text }}; color: {{ pib_text }}; } {{ pib_scope }} :where(p, li, span, div, a, label, strong, em, small, td, th, dt, dd, .rte *):not(.btn, [data-sl-button], button, [data-theme-button], :is(.btn, [data-sl-button], button, [data-theme-button], h1, h2, h3, h4, h5, h6, .heading, .heading-color) *) { color: {{ pib_text }} !important; }{% endif -%}
+    {%- if pib_heading != 'none' %} {{ pib_scope }} { --color-heading: {{ pib_heading }}; } {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title), {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title) * { color: {{ pib_heading }} !important; }{% endif -%}
+    {%- if pib_hf != blank %} {{ pib_scope }} { --heading-font: {{ pib_hf }}; }{% endif -%}
+    {%- if pib_bf != blank %} {{ pib_scope }} { --body-font: {{ pib_bf }}; --btn-font: {{ pib_bf }}; --mb-font: {{ pib_bf }}; font-family: var(--body-font); }{% endif %}
+  </style>
+{%- endif -%}
+<div class="pib-own" data-pib-block="{{ block.id }}" data-pib-type="{{ pib_t }}"{% if block_st.enable_custom_fonts %} data-own-font data-own-weight data-own-size{% endif %}{% if request.design_mode %} data-pib-own="{&quot;enable_custom_style&quot;:{% if block_st.enable_custom_style %}true{% else %}false{% endif %},&quot;custom_style&quot;:{% if block_st.custom_style %}true{% else %}false{% endif %},&quot;own_text_color&quot;:{{ block_st.own_text_color | append: '' | json | escape }},&quot;own_heading_color&quot;:{{ block_st.own_heading_color | append: '' | json | escape }},&quot;enable_custom_fonts&quot;:{% if block_st.enable_custom_fonts %}true{% else %}false{% endif %},&quot;heading_font&quot;:{{ pib_hf | json | escape }},&quot;body_font&quot;:{{ pib_bf | json | escape }}}"{% endif %} style="display: contents">
+          {%- capture pib_out -%}
+          {%- case pib_t -%}
+            {%- when 'social_proof_inline' -%}
+{%- assign s = block.settings -%}
+{%- assign sp_label = s.label_text -%}
+{%- if request.design_mode and sp_label == blank -%}{%- assign sp_label = 'Loved by <strong>10,000+</strong> customers' -%}{%- endif -%}
+
+{%- assign r_times = s.rating | times: 10 -%}
+{%- assign r_round = r_times | round -%}
+{%- assign r_norm  = r_round | divided_by: 10.0 -%}
+{%- assign full    = r_norm | floor -%}
+{%- assign frac    = r_norm | minus: full -%}
+{%- assign half    = 0 -%}{% if frac >= 0.5 %}{% assign half = 1 %}{% endif %}
+{%- assign next_i  = full | plus: 1 -%}
+
+{% style %}
+#SP-{{ block.id }}{
+  margin: {{ s.mt_d | default: 8 }}px {{ s.pr_d | default: 0 }}px {{ s.mb_d | default: 8 }}px {{ s.pl_d | default: 0 }}px;
+}
+@media (max-width:749px){
+  #SP-{{ block.id }}{
+    margin: {{ s.mt_m | default: 6 }}px {{ s.pr_m | default: 0 }}px {{ s.mb_m | default: 6 }}px {{ s.pl_m | default: 0 }}px;
+  }
+}
+
+#SP-{{ block.id }} .sp-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: {{ s.gap_avatars_text | default: 8 }}px;
+  background: {{ s.bg_color | default: 'transparent' }} !important;
+  border-radius: {{ s.bg_radius | default: 0 }}px;
+  padding: {{ s.bg_padding_y | default: 0 }}px {{ s.bg_padding_x | default: 0 }}px;
+}
+
+/* Fix: when no text or avatars, remove the phantom gap */
+#SP-{{ block.id }} .sp-wrap:empty,
+#SP-{{ block.id }} .sp-wrap:has(.sp-stars:only-child) {
+  justify-content: flex-start;
+  gap: 0;
+}
+
+#SP-{{ block.id }} .sp-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+
+#SP-{{ block.id }} .sp-avatar {
+  width: {{ s.avatar_size | default: 22 }}px;
+  height: {{ s.avatar_size | default: 22 }}px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  background: #ddd;
+  border: {{ s.avatar_border_width | default: 2 }}px solid {{ s.avatar_border_color | default: '#fff' }};
+  box-sizing: content-box;
+}
+
+#SP-{{ block.id }} .sp-avatar + .sp-avatar {
+  margin-left: calc(-1 * ({{ s.avatar_overlap | default: 55 }} / 100) * {{ s.avatar_size | default: 22 }}px);
+}
+
+#SP-{{ block.id }} .sp-text {
+  margin: 0;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: {{ s.text_color | default: 'var(--color-text)' }} !important;
+  font-size: {{ s.text_size | default: 16 }}px;
+  font-weight: {{ s.text_weight | default: '600' }};
+}
+
+/* Stars alignment fix; Gap: text and stars sets the space after the text. */
+#SP-{{ block.id }} .sp-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 0 !important;
+}
+#SP-{{ block.id }} .sp-text + .sp-stars {
+  margin-left: calc({{ s.gap_text_stars | default: 4 }}px - {{ s.gap_avatars_text | default: 8 }}px) !important;
+}
+
+#SP-{{ block.id }} .sp-star {
+  width: {{ s.star_size | default: 18 }}px;
+  height: {{ s.star_size | default: 18 }}px;
+  display: inline-block;
+}
+
+#SP-{{ block.id }} .sp-star svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: {{ s.star_color | default: '#F39C33' }} !important;
+}
+
+#SP-{{ block.id }} .sp-star--empty svg {
+  fill: #E6E6E6;
+}
+
+#SP-{{ block.id }} .sp-star--half {
+  position: relative;
+}
+
+#SP-{{ block.id }} .sp-star--half svg {
+  fill: #E6E6E6;
+}
+
+#SP-{{ block.id }} .sp-star--half::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  background: {{ s.star_color | default: '#F39C33' }} !important;
+  -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12 3.7l2.1 4.25 4.7.68-3.4 3.31.8 4.64L12 14.96 7.8 16.58l.8-4.64L5.2 8.63l4.7-.68L12 3.7z"/></svg>') no-repeat center/contain;
+          mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12 3.7l2.1 4.25 4.7.68-3.4 3.31.8 4.64L12 14.96 7.8 16.58l.8-4.64L5.2 8.63l4.7-.68L12 3.7z"/></svg>') no-repeat center/contain;
+}
+{% endstyle %}
+
+{%- assign ph_url = 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201600%201000%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F1F5F9%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23E2E8F0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20fill%3D%22url(%23g)%22%20width%3D%221600%22%20height%3D%221000%22/%3E%3Ccircle%20cx%3D%22800%22%20cy%3D%22500%22%20r%3D%22120%22%20fill%3D%22%23CBD5E1%22%20opacity%3D%220.6%22/%3E%3C/svg%3E' -%}
+
+<div id="SP-{{ block.id }}"{% if sp_label == blank %}{% unless s.show_stars and s.rating > 0 %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endunless %}{% endif %} {{ block.shopify_attributes }}>
+  <div class="sp-wrap">
+    {%- if s.show_avatars -%}
+      <div class="sp-avatars" aria-hidden="true">
+        {%- if s.a1_en -%}
+          <span class="sp-avatar">
+            {%- if s.a1 != blank -%}
+              <img src="{{ s.a1 | image_url: width: 120 }}" alt="" width="120" height="{{ 120 | divided_by: s.a1.aspect_ratio | round }}" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            {%- else -%}
+              <img src="{{ ph_url }}" alt="" width="1600" height="1000" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+        {%- if s.a2_en -%}
+          <span class="sp-avatar">
+            {%- if s.a2 != blank -%}
+              <img src="{{ s.a2 | image_url: width: 120 }}" alt="" width="120" height="{{ 120 | divided_by: s.a2.aspect_ratio | round }}" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            {%- else -%}
+              <img src="{{ ph_url }}" alt="" width="1600" height="1000" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+        {%- if s.a3_en -%}
+          <span class="sp-avatar">
+            {%- if s.a3 != blank -%}
+              <img src="{{ s.a3 | image_url: width: 120 }}" alt="" width="120" height="{{ 120 | divided_by: s.a3.aspect_ratio | round }}" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            {%- else -%}
+              <img src="{{ ph_url }}" alt="" width="1600" height="1000" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+        {%- if s.a4_en -%}
+          <span class="sp-avatar">
+            {%- if s.a4 != blank -%}
+              <img src="{{ s.a4 | image_url: width: 120 }}" alt="" width="120" height="{{ 120 | divided_by: s.a4.aspect_ratio | round }}" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            {%- else -%}
+              <img src="{{ ph_url }}" alt="" width="1600" height="1000" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if sp_label != blank -%}<p class="sp-text">{{ sp_label }}</p>{%- endif -%}
+
+    {%- if s.show_stars and s.rating > 0 -%}
+      <span class="sp-stars" aria-hidden="true">
+        {%- for i in (1..5) -%}
+          {%- assign cls = '' -%}
+          {%- if i <= full -%}
+            {%- assign cls = '' -%}
+          {%- elsif i == next_i and half == 1 -%}
+            {%- assign cls = 'sp-star--half' -%}
+          {%- else -%}
+            {%- assign cls = 'sp-star--empty' -%}
+          {%- endif -%}
+          <span class="sp-star {{ cls }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3.7l2.1 4.25 4.7.68-3.4 3.31.8 4.64L12 14.96 7.8 16.58l.8-4.64L5.2 8.63l4.7-.68L12 3.7z"/>
+            </svg>
+          </span>
+        {%- endfor -%}
+      </span>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- endcase -%}
+{%- endcapture -%}
+{{- pib_out -}}
+{%- comment -%}
+  Editor safety net: a block whose output has nothing to see (no text, picture,
+  icon or control) gets a short note in the theme editor, so an added block is
+  never an empty box. Visitors never see it.
+{%- endcomment -%}
+{%- if request.design_mode -%}
+  {%- liquid
+    assign pib_skip = ',divider_pro,@app,custom_liquid,buy_buttons,variant_picker,pickup_avaiability,'
+    assign pib_key = ',' | append: pib_t | append: ','
+    assign pib_empty = false
+    unless pib_skip contains pib_key
+      assign pib_vis = pib_out | strip_html | strip
+      if pib_vis == blank
+        assign pib_empty = true
+        if pib_out contains '<img' or pib_out contains '<svg' or pib_out contains '<input' or pib_out contains '<select' or pib_out contains '<button' or pib_out contains '<iframe' or pib_out contains '<video' or pib_out contains '<table'
+          assign pib_empty = false
+        endif
+      endif
+    endunless
+  -%}
+  {%- if pib_empty -%}
+    {%- assign pib_title = pib_t | replace: 'lod_', '' | replace: '_block', '' | replace: '_', ' ' | capitalize -%}
+    {%- render 'editor-block-preview', block: block, type: pib_t, title: pib_title, message: 'This block has no content yet. Add text or pick content in its settings to show it here.' -%}
+  {%- endif -%}
+{%- endif -%}
+</div>
+{% endcapture -%}
+{%- liquid
+  comment
+    One root element carries the editor attributes, like the platform's own theme blocks
+    ("tag": null). The inner markup's copies are removed so the editor finds one block.
+  endcomment
+  assign pib_attrs = block.shopify_attributes
+  if pib_attrs != blank
+    assign pib_blk_out = pib_blk_out | replace: pib_attrs, ''
+  endif
+-%}
+<div id="shopify-block-{{ block.id }}" class="shopify-block" data-mt-type="social_proof_inline" {{ block.shopify_attributes }}>
+{%- if request.visual_preview_mode -%}
+  {%- comment -%}
+    Add block preview: the editor draws this block on its own, without the section's
+    stylesheets or a page to scroll. Load the product page styles, show the block at once,
+    and if it has nothing to draw without a real product, show a sample of what it adds.
+  {%- endcomment -%}
+  {{ 'main-product.css' | asset_url | stylesheet_tag }}
+  {{ 'product-page-ui.css' | asset_url | stylesheet_tag }}
+  <div class="mt-block-preview" style="padding:6px 0;min-height:24px">
+    {%- liquid
+      assign pib_out_text = pib_blk_out | strip_html | strip
+      assign pib_out_media = false
+      if pib_blk_out contains '<img' or pib_blk_out contains '<svg' or pib_blk_out contains '<video'
+        assign pib_out_media = true
+      endif
+    -%}
+    {%- liquid
+      assign pib_use_sample = false
+      if pib_out_text == blank and pib_out_media == false
+        assign pib_use_sample = true
+      endif
+    -%}
+    {%- if pib_use_sample -%}
+      <p class="mt-block-preview__sample">Social proof avatars</p>
+    {%- else -%}
+      {{ pib_blk_out }}
+    {%- endif -%}
+  </div>
+{%- else -%}
+  {{- pib_blk_out -}}
+{%- endif -%}
+</div>
 
 {% schema %}
 {
   "name": "Social proof avatars",
+  "tag": null,
   "settings": [
     {
       "type": "header",
@@ -430,7 +767,8 @@
   ],
   "presets": [
     {
-      "name": "Social proof avatars"
+      "name": "Social proof avatars",
+      "category": "Product"
     }
   ]
 }

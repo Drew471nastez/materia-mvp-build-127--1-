@@ -1,12 +1,3 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the store's theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "breadcrumb": {
@@ -15,70 +6,76 @@
     },
     "main": {
       "type": "main-product-tb",
+      "blocks": {
+        "product-details": {
+          "type": "_product-details",
+          "static": true,
+          "settings": {},
+          "blocks": {
+            "title_1": {
+              "type": "title",
+              "settings": {}
+            },
+            "simple_rating_1": {
+              "type": "simple_rating",
+              "settings": {}
+            },
+            "price_1": {
+              "type": "price",
+              "settings": {}
+            },
+            "short_description_1": {
+              "type": "short_description",
+              "settings": {}
+            },
+            "variant_picker_1": {
+              "type": "variant_picker",
+              "settings": {}
+            },
+            "buy_buttons_1": {
+              "type": "buy_buttons",
+              "settings": {}
+            },
+            "in_stock_1": {
+              "type": "in_stock",
+              "settings": {}
+            },
+            "money_back_guarantee_1": {
+              "type": "money_back_guarantee",
+              "settings": {}
+            },
+            "social_proof_inline_1": {
+              "type": "social_proof_inline",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "title_1",
+            "simple_rating_1",
+            "price_1",
+            "short_description_1",
+            "variant_picker_1",
+            "buy_buttons_1",
+            "in_stock_1",
+            "money_back_guarantee_1",
+            "social_proof_inline_1"
+          ]
+        }
+      },
       "settings": {
         "color_scheme": "default",
         "section_width": "container",
         "reset_spacing": true,
+        "desktop_layout": "thumbnail_bottom",
+        "desktop_media_width": 50,
         "enable_sticky_content_on_desktop": true,
         "image_zoom": "open_lightbox",
         "padding_top": 0,
-        "padding_bottom": 60,
-        "desktop_layout": "thumbnail_bottom",
-        "desktop_media_width": 50
-      },
-      "blocks": {
-        "title_1": {
-          "type": "title",
-          "settings": {}
-        },
-        "simple_rating_1": {
-          "type": "simple_rating",
-          "settings": {}
-        },
-        "price_1": {
-          "type": "price",
-          "settings": {}
-        },
-        "short_description_1": {
-          "type": "short_description",
-          "settings": {}
-        },
-        "variant_picker_1": {
-          "type": "variant_picker",
-          "settings": {}
-        },
-        "buy_buttons_1": {
-          "type": "buy_buttons",
-          "settings": {}
-        },
-        "in_stock_1": {
-          "type": "in_stock",
-          "settings": {}
-        },
-        "money_back_guarantee_1": {
-          "type": "money_back_guarantee",
-          "settings": {}
-        },
-        "social_proof_inline_1": {
-          "type": "social_proof_inline",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "title_1",
-        "simple_rating_1",
-        "price_1",
-        "short_description_1",
-        "variant_picker_1",
-        "buy_buttons_1",
-        "in_stock_1",
-        "money_back_guarantee_1",
-        "social_proof_inline_1"
-      ]
+        "padding_bottom": 60
+      }
     },
     "how_to": {
       "type": "how-to-use",
-      "settings": {},
       "blocks": {
         "heading_1": {
           "type": "heading",
@@ -113,11 +110,11 @@
         "step_2",
         "step_3",
         "step_4"
-      ]
+      ],
+      "settings": {}
     },
     "benefits": {
       "type": "image-with-text-benefits",
-      "settings": {},
       "blocks": {
         "media_1": {
           "type": "media",
@@ -138,37 +135,37 @@
         "benefit_4": {
           "type": "benefit",
           "settings": {
-            "icon_source": "library",
-            "icon_name": "drop",
             "heading": "Deep hydration",
-            "text": "<p>Locks in moisture for up to 24 hours so skin stays soft and supple.</p>"
+            "text": "<p>Locks in moisture for up to 24 hours so skin stays soft and supple.</p>",
+            "icon_source": "library",
+            "icon_name": "drop"
           }
         },
         "benefit_5": {
           "type": "benefit",
           "settings": {
-            "icon_source": "library",
-            "icon_name": "leaf",
             "heading": "Clean ingredients",
-            "text": "<p>Plant-based formula, free from parabens, sulfates, and synthetic dyes.</p>"
+            "text": "<p>Plant-based formula, free from parabens, sulfates, and synthetic dyes.</p>",
+            "icon_source": "library",
+            "icon_name": "leaf"
           }
         },
         "benefit_6": {
           "type": "benefit",
           "settings": {
-            "icon_source": "library",
-            "icon_name": "sparkle",
             "heading": "Visible glow",
-            "text": "<p>Brightens dull skin and restores a radiant, healthy-looking finish.</p>"
+            "text": "<p>Brightens dull skin and restores a radiant, healthy-looking finish.</p>",
+            "icon_source": "library",
+            "icon_name": "sparkle"
           }
         },
         "benefit_7": {
           "type": "benefit",
           "settings": {
-            "icon_source": "library",
-            "icon_name": "shield",
             "heading": "All-day protection",
-            "text": "<p>A lightweight barrier that defends against pollution and dryness.</p>"
+            "text": "<p>A lightweight barrier that defends against pollution and dryness.</p>",
+            "icon_source": "library",
+            "icon_name": "shield"
           }
         },
         "footnote_8": {
@@ -187,11 +184,11 @@
         "benefit_6",
         "benefit_7",
         "footnote_8"
-      ]
+      ],
+      "settings": {}
     },
     "testimonials": {
       "type": "testimonials",
-      "settings": {},
       "blocks": {
         "eyebrow_1": {
           "type": "eyebrow",
@@ -231,11 +228,11 @@
         "testimonial_4",
         "testimonial_5",
         "testimonial_6"
-      ]
+      ],
+      "settings": {}
     },
     "faq": {
       "type": "faq-pro",
-      "settings": {},
       "blocks": {
         "heading_1": {
           "type": "heading",
@@ -288,7 +285,8 @@
         "faqitem_5",
         "faqitem_6",
         "button_7"
-      ]
+      ],
+      "settings": {}
     },
     "related": {
       "type": "related-products",
@@ -346,7 +344,6 @@
     },
     "recently_viewed": {
       "type": "recently-viewed",
-      "settings": {},
       "blocks": {
         "heading": {
           "type": "heading",
@@ -357,7 +354,8 @@
       },
       "block_order": [
         "heading"
-      ]
+      ],
+      "settings": {}
     }
   },
   "order": [

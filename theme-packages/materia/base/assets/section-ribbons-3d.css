@@ -1,0 +1,108 @@
+/* Materia Themes. 3D ribbons (sections/ribbons-3d). Only transform and opacity animate. */
+.r3d {
+  --r3d-bg: #161616;
+  --r3d-ff: 'Oswald', 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  --r3d-fw: 700;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: var(--r3d-h, 300px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  background: linear-gradient(160deg, var(--r3d-bg), var(--r3d-bg2, var(--r3d-bg)));
+  font-family: var(--r3d-ff);
+  font-weight: var(--r3d-fw);
+  font-size: var(--r3d-fs, 88px);
+  line-height: 1;
+  contain: paint;
+}
+.r3d--upper .r3d__word { text-transform: uppercase; }
+.r3d__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.r3d__shade { position: absolute; inset: 0; z-index: -1; background: #000; opacity: var(--r3d-shade, .1); }
+
+.r3d__stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  perspective: var(--r3d-persp, 1400px);
+  perspective-origin: 50% 40%;
+  transform-style: preserve-3d;
+}
+.r3d__ribbon {
+  position: relative;
+  width: 124%;
+  margin-inline-start: -12%;
+  color: var(--rb-text, #fff);
+  opacity: var(--rb-op, 1);
+  transform: rotateX(var(--r3d-tilt, 6deg)) rotate(var(--rb-angle, -4deg)) translateZ(var(--rb-z, 0px));
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.r3d__ribbon:not(.r3d__ribbon--bare) {
+  background: var(--rb-bg, #ffc400);
+  padding-block: .14em;
+  box-shadow: 0 .18em .4em rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.r3d__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: r3d-x var(--rb-dur, 34s) linear infinite;
+}
+.r3d__ribbon[data-dir="right"] .r3d__track { animation-direction: reverse; }
+.r3d.is-off .r3d__track,
+.r3d--still .r3d__track { animation-play-state: paused; }
+.r3d--still .r3d__track { animation: none; }
+.r3d__group { display: flex; flex: none; align-items: center; gap: .42em; padding-inline-end: .42em; }
+.r3d__word { white-space: nowrap; letter-spacing: -.005em; padding-block: .04em; }
+.r3d__word--outline {
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, .025em) var(--rb-text, #fff);
+}
+.r3d__sep { display: inline-flex; flex: none; color: var(--rb-text, #fff); }
+.r3d__icon { width: .62em; height: .62em; stroke-width: 2.2; }
+.r3d__sep--emoji { font-size: .62em; line-height: 1; }
+@keyframes r3d-x { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+
+/* Stacked: bands overlap a little, like layers in front of each other. */
+.r3d[data-layout="stack"] .r3d__stage { display: flex; flex-direction: column; justify-content: center; gap: .02em; padding-block: .3em; }
+.r3d[data-layout="stack"] .r3d__ribbon + .r3d__ribbon { margin-top: -.12em; }
+.r3d[data-layout="stack"] .r3d__ribbon:nth-child(2) { z-index: 2; }
+
+/* Crossing: two bands across the section in an X. */
+.r3d[data-layout="cross"] .r3d__stage { position: absolute; inset: 0; }
+.r3d[data-layout="cross"] .r3d__ribbon { position: absolute; top: 50%; left: 0; margin-top: -.6em; }
+.r3d[data-layout="cross"] .r3d__ribbon:nth-child(1) { margin-top: -.95em; }
+.r3d[data-layout="cross"] .r3d__ribbon:nth-child(2) { margin-top: -.25em; z-index: 2; }
+.r3d[data-layout="cross"] .r3d__ribbon:nth-child(3) { margin-top: .45em; }
+
+/* Floating badge */
+.r3d__badge {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  width: clamp(64px, 1.45em, 150px);
+  aspect-ratio: 1;
+  margin-top: calc(clamp(64px, 1.45em, 150px) / -2);
+  filter: drop-shadow(0 .14em .18em rgba(0, 0, 0, .35));
+  animation: r3d-float 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.r3d__badge--center { left: 58%; }
+.r3d__badge--right { right: 7%; }
+.r3d__badge--left { left: 7%; }
+.r3d__badge-svg { width: 100%; height: 100%; display: block; }
+.r3d--still .r3d__badge { animation: none; transform: rotate(-12deg); }
+@keyframes r3d-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-12deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(-4deg); }
+}
+
+@media (max-width: 749px) {
+  .r3d { min-height: var(--r3d-h-m, 200px); font-size: var(--r3d-fs-m, 46px); }
+  .r3d__badge { width: 56px; margin-top: -28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r3d__track, .r3d__badge { animation: none; }
+}

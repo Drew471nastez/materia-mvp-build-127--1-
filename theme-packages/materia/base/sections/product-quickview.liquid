@@ -173,6 +173,22 @@
         </div>
         {%- form 'product', product, id: qv_form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form', class: 'qv__form-inner' -%}
           <input type="hidden" name="id" value="{{ qv_variant.id }}" disabled data-qv-id>
+          {%- if product.selling_plan_groups.size > 0 -%}
+            {{ 'qv-plan.css' | asset_url | stylesheet_tag }}
+            {%- assign qv_sp_selected = qv_variant.selected_selling_plan_allocation.selling_plan.id -%}
+            {%- if product.requires_selling_plan and qv_sp_selected == blank -%}{%- assign qv_sp_selected = product.selling_plan_groups.first.selling_plans.first.id -%}{%- endif -%}
+            <label class="qv__plan">
+              <span class="qv__plan-label">{{ 'products.product.purchase_options' | t }}</span>
+              <select name="selling_plan" class="qv__plan-select">
+                {%- unless product.requires_selling_plan -%}<option value="">{{ 'products.product.one_time_purchase' | t }}</option>{%- endunless -%}
+                {%- for group in product.selling_plan_groups -%}
+                  <optgroup label="{{ group.name | escape }}">
+                    {%- for plan in group.selling_plans -%}<option value="{{ plan.id }}"{% if plan.id == qv_sp_selected %} selected{% endif %}>{{ plan.name | escape }}</option>{%- endfor -%}
+                  </optgroup>
+                {%- endfor -%}
+              </select>
+            </label>
+          {%- endif -%}
           <div class="qv__buy{% unless qv_show_qty %} qv__buy--no-qty{% endunless %}">
             {%- if qv_show_qty -%}
               <div class="qv__qty">

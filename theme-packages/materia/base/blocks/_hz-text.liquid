@@ -1,0 +1,14 @@
+{%- comment -%} Materia Themes. TEMPORARY Add block preview test (Horizon pattern). Remove after the test. {%- endcomment -%}
+<div class="hz-test hz-test-text" style="padding:8px 0" {{ block.shopify_attributes }}>
+  {{ block.settings.text }}
+</div>
+{% schema %}
+{
+  "name": "HZ test text",
+  "tag": null,
+  "settings": [
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Preview test text block.</p>" }
+  ],
+  "presets": [{ "name": "HZ test text", "category": "Test" }]
+}
+{% endschema %}

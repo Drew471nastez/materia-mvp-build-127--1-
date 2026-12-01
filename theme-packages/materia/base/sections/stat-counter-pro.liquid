@@ -782,7 +782,7 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "default": "<p>Add a short line about what these numbers count.</p>"
+          "default": "<p>Numbers we are proud of.</p>"
         },
         {
           "type": "checkbox",
@@ -832,7 +832,8 @@
         {
           "type": "text",
           "id": "value",
-          "label": "Number"
+          "label": "Number",
+          "default": "92"
         },
         {
           "type": "text",
@@ -851,13 +852,14 @@
           "type": "text",
           "id": "suffix",
           "label": "Suffix",
-          "info": "e.g. %, K, M, +"
+          "info": "e.g. %, K, M, +",
+          "default": "%"
         },
         {
           "type": "text",
           "id": "label",
           "label": "Label",
-          "default": "Stat label"
+          "default": "Customer satisfaction"
         },
         {
           "type": "text",
@@ -921,24 +923,43 @@
         {
           "type": "subheading",
           "settings": {
-            "text": "<p>Replace these with your own numbers.</p>"
+            "text": "<p>Numbers our customers helped us reach.</p>"
           }
         },
         {
           "type": "stat",
-          "settings": {}
+          "settings": {
+            "value": "92",
+            "suffix": "%",
+            "label": "Saw results in 4 weeks"
+          }
         },
         {
           "type": "stat",
-          "settings": {}
+          "settings": {
+            "value": "4.8",
+            "ring_max": "5",
+            "decimals": 1,
+            "suffix": "/5",
+            "label": "Average rating"
+          }
         },
         {
           "type": "stat",
-          "settings": {}
+          "settings": {
+            "value": "15,000",
+            "ring_max": "20000",
+            "suffix": "+",
+            "label": "Orders shipped"
+          }
         },
         {
           "type": "stat",
-          "settings": {}
+          "settings": {
+            "value": "98",
+            "suffix": "%",
+            "label": "Would recommend us"
+          }
         }
       ]
     }

@@ -89,7 +89,7 @@
 
 
 </style>
-<div id="iwm-{{ sid }}" class="tg iwm section sec__image-text-multirow color-{{ color_scheme }} gradient" data-tg-root="multirow"{% render 'media-tg-own', st: st %} data-tg-section="{{ sid }}" data-tg-placeholder="{{ placeholder }}"{% if request.design_mode %} data-tg-settings="{{ st | json | escape }}"{% endif %}{% if request.design_mode %} data-tg-defaults='{"color_scheme":"default","section_width":"container","reset_spacing":true,"alternate_rows":true,"content_align":"left","text_column_width":50,"row_gap_desktop":80,"col_gap_desktop":60,"content_gap":14,"image_aspect_w":1,"image_aspect_h":1,"image_fit":"cover","image_radius":12,"enable_custom_style":false,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","caption_size":12,"heading_size_desktop":40,"heading_weight":"theme","body_size_desktop":16,"padding_top_desktop":100,"padding_bottom_desktop":100,"side_padding_desktop":32,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"content_align_mobile":"left","row_gap_mobile":40,"col_gap_mobile":24,"heading_size_mobile":30,"body_size_mobile":14,"padding_top_mobile":60,"padding_bottom_mobile":60,"side_padding_mobile":20,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0}'{% endif %}{% if request.design_mode %} data-tg-block-defaults='{"row":{"caption":"CAPTION","heading":"Row","heading_tag":"h3","body":"\u003cp>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.\u003c/p>","btn_label":"Button label","image_position":"auto","content_align_desktop":"section","content_align_mobile":"section","row_padding":0,"row_radius":0,"enable_custom_style":false,"row_bg":"rgba(0,0,0,0)","use_theme_button":true,"btn_padding_x":26,"btn_padding_y":14,"btn_radius":8,"btn_border_width":1,"btn_font_size":14,"btn_font_weight":"500"}}'{% endif %}
+<div id="iwm-{{ sid }}" class="tg iwm section sec__image-text-multirow color-{{ color_scheme }} gradient" data-tg-root="multirow"{% render 'media-tg-own', st: st %} data-tg-section="{{ sid }}" data-tg-placeholder="{{ placeholder }}"{% if request.design_mode %} data-tg-settings="{{ st | json | escape }}"{% endif %}{% if request.design_mode %} data-tg-defaults='{"color_scheme":"default","section_width":"container","reset_spacing":true,"alternate_rows":true,"content_align":"left","text_column_width":50,"row_gap_desktop":80,"col_gap_desktop":60,"content_gap":14,"image_aspect_w":1,"image_aspect_h":1,"image_fit":"cover","image_radius":12,"enable_custom_style":false,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","caption_size":12,"heading_size_desktop":40,"heading_weight":"theme","body_size_desktop":16,"padding_top_desktop":100,"padding_bottom_desktop":100,"side_padding_desktop":32,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"content_align_mobile":"left","row_gap_mobile":40,"col_gap_mobile":24,"heading_size_mobile":30,"body_size_mobile":14,"padding_top_mobile":60,"padding_bottom_mobile":60,"side_padding_mobile":20,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0}'{% endif %}{% if request.design_mode %} data-tg-block-defaults='{"row":{"caption":"CAPTION","heading":"Row","heading_tag":"h3","body":"\u003cp>Thoughtfully designed, carefully made and built to last. Every detail is there for a reason.\u003c/p>","btn_label":"Button label","image_position":"auto","content_align_desktop":"section","content_align_mobile":"section","row_padding":0,"row_radius":0,"enable_custom_style":false,"row_bg":"rgba(0,0,0,0)","use_theme_button":true,"btn_padding_x":26,"btn_padding_y":14,"btn_radius":8,"btn_border_width":1,"btn_font_size":14,"btn_font_weight":"500"}}'{% endif %}
   style="{% render 'media-tg-vars', st: st, text_color: true %}--iwm-ai-d:{{ ai }};--iwm-ta-d:{{ ta }};--iwm-ai-m:{{ ai_m }};--iwm-ta-m:{{ ta_m }};--iwm-tw:{{ st.text_column_width | default: 50 }}%;--iwm-rg-d:{{ st.row_gap_desktop | default: 80 }}px;--iwm-rg-m:{{ st.row_gap_mobile | default: 40 }}px;--iwm-cg-d:{{ st.col_gap_desktop | default: 60 }}px;--iwm-cg-m:{{ st.col_gap_mobile | default: 24 }}px;--iwm-cgap:{{ st.content_gap | default: 14 }}px;--iwm-ar:{{ st.image_aspect_w | default: 1 }} / {{ st.image_aspect_h | default: 1 }};--iwm-r:{% if st.image_radius_theme %}var(--card-radius, {{ st.image_radius | default: 12 }}px){% else %}{{ st.image_radius | default: 12 }}px{% endif %};--iwm-fit:{{ st.image_fit | default: 'cover' }};--iwm-cap-size:{{ st.caption_size | default: 12 }}px;--iwm-h-d:{{ st.heading_size_desktop | default: 40 }}px;--iwm-h-m:{{ st.heading_size_mobile | default: 30 }}px;{% if hw != '' %}--iwm-hw:{{ hw }};{% endif %}--iwm-b-d:{{ st.body_size_desktop | default: 16 }}px;--iwm-b-m:{{ st.body_size_mobile | default: 14 }}px;{% if st.enable_custom_style %}--iwm-img-bg:{% render 'scheme-color', color: st.image_bg, fallback: 'initial' %};--iwm-cap-c:{% render 'scheme-color', color: st.caption_color, fallback: 'initial' %};--iwm-head-c:{% render 'scheme-color', color: st.heading_color, fallback: 'initial' %};--iwm-body-c:{% render 'scheme-color', color: st.body_color, fallback: 'initial' %};{% endif %}">
   <div class="tg__inner iwm__inner">
     <div class="iwm__rows">
@@ -715,7 +715,7 @@
           "type": "richtext",
           "id": "body",
           "label": "Body",
-          "default": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.</p>"
+          "default": "<p>Thoughtfully designed, carefully made and built to last. Every detail is there for a reason.</p>"
         },
         {
           "type": "text",
@@ -967,6 +967,7 @@
     }
   ],
   "presets": [
+    {"name": "Image with Text – Multirow", "category": "01 · Popular picks", "blocks": [{"type": "row", "settings": {"caption": "The product", "heading": "Lead with your best photo"}}, {"type": "row", "settings": {"caption": "In use", "heading": "Made for every room"}}, {"type": "row", "settings": {"caption": "The details", "heading": "Point out what is easy to miss"}}, {"type": "row", "settings": {"caption": "Delivery", "heading": "What happens after checkout"}}]},
     {
       "name": "t:mt_sections.image-with-text-multirow.presets.p1",
       "category": "07 · Image & text",
@@ -982,7 +983,7 @@
           "type": "row",
           "settings": {
             "caption": "In use",
-            "heading": "Show it where it belongs"
+            "heading": "Made for every room"
           }
         },
         {
@@ -996,7 +997,7 @@
           "type": "row",
           "settings": {
             "caption": "Delivery",
-            "heading": "Say what happens after checkout"
+            "heading": "What happens after checkout"
           }
         }
       ]

@@ -1,0 +1,530 @@
+{%- comment -%}
+  Materia Themes. Wellness ribbons: 3D scrolling ribbons, clean-label claims in crossing bands. Every ribbon section shares
+  snippets/ribbons-3d and has the same Design picker (ten looks); this one starts on Organic.
+{%- endcomment -%}
+{% render 'ribbons-3d', section: section %}
+
+{% schema %}
+{
+  "name": "t:mt_sections.ribbons-wellness.name",
+  "tag": "section",
+  "class": "section-r3d",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "custom.overlay"
+    ]
+  },
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "select",
+      "id": "design",
+      "label": "Design",
+      "options": [
+        {
+          "value": "custom",
+          "label": "Custom"
+        },
+        {
+          "value": "black_friday",
+          "label": "Black Friday"
+        },
+        {
+          "value": "crossing",
+          "label": "High protein"
+        },
+        {
+          "value": "christmas",
+          "label": "Christmas"
+        },
+        {
+          "value": "new_year",
+          "label": "New Year"
+        },
+        {
+          "value": "valentine",
+          "label": "Valentine"
+        },
+        {
+          "value": "summer",
+          "label": "Summer sale"
+        },
+        {
+          "value": "organic",
+          "label": "Organic"
+        },
+        {
+          "value": "vegan",
+          "label": "Vegan"
+        },
+        {
+          "value": "back_in_stock",
+          "label": "Back in stock"
+        },
+        {
+          "value": "free_shipping",
+          "label": "Free shipping"
+        }
+      ],
+      "default": "organic"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "stack",
+          "label": "Stacked"
+        },
+        {
+          "value": "cross",
+          "label": "Crossing"
+        }
+      ],
+      "default": "stack",
+      "visible_if": "{{ section.settings.design == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Height",
+      "min": 120,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "Height on phones",
+      "min": 100,
+      "max": 420,
+      "step": 10,
+      "unit": "px",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "depth",
+      "label": "3D depth",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 50,
+      "visible_if": "{{ section.settings.design == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#161616",
+      "visible_if": "{{ section.settings.design == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "bg_color_2",
+      "label": "Gradient color",
+      "visible_if": "{{ section.settings.design == 'custom' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Background image"
+    },
+    {
+      "type": "range",
+      "id": "image_overlay",
+      "label": "Image darkening",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 10,
+      "visible_if": "{{ section.settings.bg_image != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "select",
+      "id": "font",
+      "label": "Font",
+      "options": [
+        {
+          "value": "display",
+          "label": "Display font"
+        },
+        {
+          "value": "heading",
+          "label": "Theme heading"
+        },
+        {
+          "value": "body",
+          "label": "Theme body"
+        }
+      ],
+      "default": "display"
+    },
+    {
+      "type": "font_picker",
+      "id": "display_font",
+      "label": "Display font",
+      "default": "oswald_n7",
+      "visible_if": "{{ section.settings.font == 'display' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase",
+      "label": "Uppercase",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 24,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "label": "Text size on phones",
+      "min": 16,
+      "max": 90,
+      "step": 2,
+      "unit": "px",
+      "default": 46
+    },
+    {
+      "type": "header",
+      "content": "Badge"
+    },
+    {
+      "type": "select",
+      "id": "badge",
+      "label": "Floating badge",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "tag",
+          "label": "Percent tag"
+        },
+        {
+          "value": "gift",
+          "label": "Gift"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "snowflake",
+          "label": "Snowflake"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        }
+      ],
+      "default": "none",
+      "visible_if": "{{ section.settings.design == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "Badge color",
+      "default": "#ff4d6d",
+      "visible_if": "{{ section.settings.design == 'custom' and section.settings.badge != 'none' }}"
+    },
+    {
+      "type": "select",
+      "id": "badge_position",
+      "label": "Badge position",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.design == 'custom' and section.settings.badge != 'none' }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "ribbon",
+      "name": "Ribbon",
+      "settings": [
+        {
+          "type": "text",
+          "id": "words",
+          "label": "Words, separated by |",
+          "default": "Black Friday | 50% off sitewide"
+        },
+        {
+          "type": "select",
+          "id": "pattern",
+          "label": "Fill",
+          "options": [
+            {
+              "value": "alternate",
+              "label": "Alternate filled and outlined"
+            },
+            {
+              "value": "fill",
+              "label": "All filled"
+            },
+            {
+              "value": "outline",
+              "label": "All outlined"
+            },
+            {
+              "value": "first",
+              "label": "First filled, rest outlined"
+            }
+          ],
+          "default": "alternate"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_band",
+          "label": "Show band",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "band_color",
+          "label": "Band color",
+          "default": "#ffc400"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "range",
+          "id": "angle",
+          "label": "Angle",
+          "min": -20,
+          "max": 20,
+          "step": 1,
+          "unit": "°",
+          "default": -4
+        },
+        {
+          "type": "range",
+          "id": "speed",
+          "label": "Seconds per pass",
+          "min": 8,
+          "max": 90,
+          "step": 2,
+          "unit": "s",
+          "default": 34
+        },
+        {
+          "type": "select",
+          "id": "direction",
+          "label": "Direction",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "depth",
+          "label": "Depth",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "opacity",
+          "label": "Opacity",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 100
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon between words",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "emoji",
+              "label": "Emoji"
+            },
+            {
+              "value": "flower",
+              "label": "Flower"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "bolt",
+              "label": "Bolt"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "sprout",
+              "label": "Sprout"
+            },
+            {
+              "value": "snowflake",
+              "label": "Snowflake"
+            },
+            {
+              "value": "sun",
+              "label": "Sun"
+            },
+            {
+              "value": "percent",
+              "label": "Percent"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "box",
+              "label": "Box"
+            }
+          ],
+          "default": "sparkle"
+        },
+        {
+          "type": "text",
+          "id": "emoji",
+          "label": "Emoji",
+          "default": "✨",
+          "visible_if": "{{ block.settings.icon == 'emoji' }}"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.ribbons-wellness.presets.p1",
+      "category": "09 · Promotions & countdowns",
+      "settings": {
+        "layout": "cross",
+        "bg_color": "#f4f1e6",
+        "bg_color_2": "#e2dcc4",
+        "badge": "leaf",
+        "badge_color": "#5a8f29",
+        "badge_position": "right",
+        "height": 320,
+        "text_size": 68,
+        "design": "organic"
+      },
+      "blocks": [
+        {
+          "type": "ribbon",
+          "settings": {
+            "words": "Non-GMO | Certified organic",
+            "pattern": "alternate",
+            "band_color": "#5a8f29",
+            "text_color": "#ffffff",
+            "angle": 5,
+            "speed": 34,
+            "direction": "left",
+            "icon": "sprout"
+          }
+        },
+        {
+          "type": "ribbon",
+          "settings": {
+            "words": "Grown slow | No pesticides",
+            "pattern": "alternate",
+            "band_color": "#c5e063",
+            "text_color": "#1f3a12",
+            "angle": -6,
+            "speed": 30,
+            "direction": "right",
+            "icon": "leaf"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

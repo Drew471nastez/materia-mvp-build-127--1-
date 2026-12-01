@@ -74,6 +74,8 @@
     if (dots) dots.addEventListener('nav-dots:go', function (e) { var pages = Math.max(1, Math.round(max() / page()) + 1); var to = pages > 1 ? (e.detail.index / (pages - 1)) * max() : 0; track.scrollTo({ left: rtl() ? -to : to, behavior: 'smooth' }); restart(); });
     // Mouse drag (touch and trackpads scroll natively).
     var drag = null;
+    // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+    track.setAttribute('data-drag-scroll', '');
     track.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || e.button !== 0 || !carouselOn(section) || max() < 4) return;
       drag = { x: e.clientX, left: track.scrollLeft, moved: false, id: e.pointerId };

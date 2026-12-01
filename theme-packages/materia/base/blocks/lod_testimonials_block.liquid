@@ -1,9 +1,32 @@
+{%- comment -%}theme-check-disable UnusedAssign{%- endcomment -%}
 {%- comment -%}
   Materia Themes. GENERATED theme block for Product information
-  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
-  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+  (sections/main-product-tb and sections/featured-product-tb). The markup is this block's own branch of snippets/pib-one (generated from the
+  live snippets/product-info-blocks), inlined so it draws exactly what the product page draws.
 {%- endcomment -%}
 {%- liquid
+  comment
+    The product comes from the nearest product setting (Featured product on theme
+    blocks) or the product page. Featured product also draws its blocks as 'single'
+    (its schema alone has desktop_main_image_position, which always holds a value).
+  endcomment
+  assign pib_type_ctx = nil
+  assign product = closest.product | default: product
+  if section.settings.desktop_main_image_position != blank
+    assign pib_type_ctx = 'single'
+    if product == blank
+      assign product = collections.all.products.first
+    endif
+  endif
+  comment
+    The editor's Add block preview can draw a block with no product in reach: it then
+    borrows the store's first product, so the preview shows real content.
+  endcomment
+  if product == blank
+    if request.visual_preview_mode or request.design_mode
+      assign product = collections.all.products.first
+    endif
+  endif
   assign pib_group = nil
   if product.metafields.custom.product_grouped != blank
     for pg_b in section.blocks
@@ -23,11 +46,415 @@
   assign pib_fb_code = 'accessibility.use_code' | t
   assign pib_fb_pay = 'accessibility.payment_badges' | t
 -%}
-{%- render 'pib-one', block: block, pib_type: 'lod_testimonials_block', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+{%- liquid
+  assign pib_type = 'lod_testimonials_block'
+  assign type = pib_type_ctx
+  assign product_form_id = pib_form
+  assign enable_skeleton_loading = false
+  assign products_group = pib_group
+  assign user_variants_image_group = pib_vig
+  assign fb_accessibility_default = pib_fb_default
+  assign fb_accessibility_product_label = pib_fb_label
+  assign fb_accessibility_use_code = pib_fb_code
+  assign fb_accessibility_payment_badges = pib_fb_pay
+-%}
+{%- capture pib_blk_out -%}
+{%- assign pib_t = pib_type | default: block.type -%}
+{%- assign pib_drawn = '' -%}
+{%- assign block_st = block.settings -%}
+{%- liquid
+  assign pib_gate = false
+  if block_st.enable_custom_style or block_st.custom_style
+    assign pib_gate = true
+  endif
+  assign pib_text = 'none'
+  assign pib_heading = 'none'
+  if pib_gate
+    capture pib_text
+      render 'scheme-color', color: block_st.own_text_color, fallback: 'none'
+    endcapture
+    capture pib_heading
+      render 'scheme-color', color: block_st.own_heading_color, fallback: 'none'
+    endcapture
+  endif
+  assign pib_hf = ''
+  assign pib_bf = ''
+  if block_st.enable_custom_fonts
+    if block_st.heading_font.family != blank
+      assign pib_hf = block_st.heading_font.family | append: ', ' | append: block_st.heading_font.fallback_families
+    endif
+    if block_st.body_font.family != blank
+      assign pib_bf = block_st.body_font.family | append: ', ' | append: block_st.body_font.fallback_families
+    endif
+  endif
+  assign pib_scope = '#shopify-section-' | append: section.id | append: ' [data-pib-block="' | append: block.id | append: '"]'
+-%}
+{%- if pib_hf != blank or pib_bf != blank or pib_text != 'none' or pib_heading != 'none' -%}
+  <style data-pib-style="{{ block.id }}">
+    {%- if block_st.enable_custom_fonts -%}{{ block_st.heading_font | font_face: font_display: 'swap' }}{{ block_st.body_font | font_face: font_display: 'swap' }}{%- endif -%}
+    {%- if pib_text != 'none' %} {{ pib_scope }} { --color-text: {{ pib_text }}; color: {{ pib_text }}; } {{ pib_scope }} :where(p, li, span, div, a, label, strong, em, small, td, th, dt, dd, .rte *):not(.btn, [data-sl-button], button, [data-theme-button], :is(.btn, [data-sl-button], button, [data-theme-button], h1, h2, h3, h4, h5, h6, .heading, .heading-color) *) { color: {{ pib_text }} !important; }{% endif -%}
+    {%- if pib_heading != 'none' %} {{ pib_scope }} { --color-heading: {{ pib_heading }}; } {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title), {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title) * { color: {{ pib_heading }} !important; }{% endif -%}
+    {%- if pib_hf != blank %} {{ pib_scope }} { --heading-font: {{ pib_hf }}; }{% endif -%}
+    {%- if pib_bf != blank %} {{ pib_scope }} { --body-font: {{ pib_bf }}; --btn-font: {{ pib_bf }}; --mb-font: {{ pib_bf }}; font-family: var(--body-font); }{% endif %}
+  </style>
+{%- endif -%}
+<div class="pib-own" data-pib-block="{{ block.id }}" data-pib-type="{{ pib_t }}"{% if block_st.enable_custom_fonts %} data-own-font data-own-weight data-own-size{% endif %}{% if request.design_mode %} data-pib-own="{&quot;enable_custom_style&quot;:{% if block_st.enable_custom_style %}true{% else %}false{% endif %},&quot;custom_style&quot;:{% if block_st.custom_style %}true{% else %}false{% endif %},&quot;own_text_color&quot;:{{ block_st.own_text_color | append: '' | json | escape }},&quot;own_heading_color&quot;:{{ block_st.own_heading_color | append: '' | json | escape }},&quot;enable_custom_fonts&quot;:{% if block_st.enable_custom_fonts %}true{% else %}false{% endif %},&quot;heading_font&quot;:{{ pib_hf | json | escape }},&quot;body_font&quot;:{{ pib_bf | json | escape }}}"{% endif %} style="display: contents">
+          {%- capture pib_out -%}
+          {%- case pib_t -%}
+            {%- when 'lod_testimonials_block' -%}
+{%- assign bs = block.settings -%}
+
+{%- assign _has_any = false -%}
+{%- assign has_testimonial_content = false -%}
+{%- for i in (1..5) -%}
+  {%- assign enabled_key = 't' | append: i | append: '_enable' -%}
+  {%- assign text_key = 't' | append: i | append: '_text' -%}
+  {%- assign title_key = 't' | append: i | append: '_title' -%}
+  {%- assign author_key = 't' | append: i | append: '_author' -%}
+  {%- if bs[enabled_key] != false -%}
+    {%- assign _has_any = true -%}
+    {%- if bs[text_key] != blank or bs[title_key] != blank or bs[author_key] != blank -%}{%- assign has_testimonial_content = true -%}{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- comment -%} Theme editor only: with every testimonial empty, sample reviews stand in. {%- endcomment -%}
+{%- assign tm_sample = false -%}
+{%- if request.design_mode and has_testimonial_content == false -%}
+  {%- assign tm_sample = true -%}
+  {%- assign has_testimonial_content = true -%}
+{%- endif -%}
+{%- assign tm_titles = 'Impressed right away|Will order again|Great value|Highly recommended|Exactly what I wanted' | split: '|' -%}
+{%- assign tm_texts = 'The quality is even better than I expected. It arrived quickly and was very well packed.|I have tried a lot of similar products and this is the one I keep coming back to.|Works exactly as described. Customer service answered my question within hours.|Fast shipping and excellent quality. I have already recommended it to friends.|Matches the description perfectly and looks even better in person.' | split: '|' -%}
+{%- assign tm_authors = 'Emma R.|Daniel K.|Sofia M.|James P.|Olivia T.' | split: '|' -%}
+{%- if _has_any -%}
+{% style %}
+.lod-testimonial-section-{{ block.id }}{
+  --items-per-row: {{ bs.cards_per_row }} !important;
+  --items-gap: {{ bs.cards_gap }}px !important;
+  --mobile-peek-width: {{ bs.mobile_peek_percentage }}% !important;
+
+  /* Trustpilot-style star variables (desktop) */
+  --lod-star-tile: {{ bs.star_size }}px;
+  --lod-star-glyph: {{ bs.star_icon_scale_d }}%;
+  --lod-star-radius: {{ bs.star_radius }}px;
+
+  display:block;
+  width:100% !important;
+  margin-top: {{ bs.section_margin_top }}px !important;
+  margin-bottom: {{ bs.section_margin_bottom }}px !important;
+  background-color: transparent !important;
+}
+
+.lod-testimonial-wrapper-{{ block.id }}{ position:relative !important; width:100% !important; }
+
+/* RIGHT EDGE FADE (adapts to background color via --fade-color) */
+.lod-testimonial-wrapper-{{ block.id }}::after{
+  content:"" !important;
+  position:absolute !important;
+  top:0 !important;
+  right:0 !important;
+  width:60px !important;
+  height:100% !important;
+  pointer-events:none !important;
+  background: linear-gradient(to left, var(--color-background) 0%, rgba(0,0,0,0) 70%) !important;
+  transition: opacity .3s ease !important;
+}
+
+.lod-testimonial-container-{{ block.id }}{
+  display:flex !important; flex-wrap:nowrap !important;
+  overflow-x:auto !important; scroll-behavior:auto !important;
+  scrollbar-width:none !important; -ms-overflow-style:none !important;
+  gap: var(--items-gap) !important; padding:0 !important; user-select:none !important;
+  width:100% !important; box-sizing:border-box !important; scroll-snap-type:x proximity !important;
+  transition:none !important;
+}
+.lod-testimonial-container-{{ block.id }}::-webkit-scrollbar{ display:none !important; }
+.lod-testimonial-container-{{ block.id }}.grabbing{ cursor:grabbing !important; scroll-behavior:auto !important; }
+
+/* Desktop: add +20px right padding and keep it even when last card is active */
+@media (min-width:750px){
+  .lod-testimonial-container-{{ block.id }}{
+    padding-right: 20px !important;
+    scroll-padding-right: 20px !important;
+  }
+}
+
+.lod-testimonial-wrapper-{{ block.id }}.last-card-active-{{ block.id }} .lod-testimonial-container-{{ block.id }}{
+  padding-left: var(--mobile-peek-width) !important;
+  padding-right: 0 !important;
+  scroll-padding-left: var(--mobile-peek-width) !important;
+  scroll-padding-right: 0 !important;
+  scroll-snap-type: none !important;
+}
+/* Override last-card on desktop so the extra 20px still applies */
+@media (min-width:750px){
+  .lod-testimonial-wrapper-{{ block.id }}.last-card-active-{{ block.id }} .lod-testimonial-container-{{ block.id }}{
+    padding-right: 20px !important;
+    scroll-padding-right: 20px !important;
+  }
+}
+
+.lod-testimonial-block-{{ block.id }}{
+  min-width: calc((100% / var(--items-per-row)) - (var(--items-gap) * (var(--items-per-row) - 1) / var(--items-per-row))) !important;
+  width:     calc((100% / var(--items-per-row)) - (var(--items-gap) * (var(--items-per-row) - 1) / var(--items-per-row))) !important;
+  flex: 0 0  calc((100% / var(--items-per-row)) - (var(--items-gap) * (var(--items-per-row) - 1) / var(--items-per-row))) !important;
+  scroll-snap-align:start !important; scroll-snap-stop:always !important;
+  padding: {{ bs.card_padding }}px !important;
+  background: {% if bs.enable_custom_style %}{{ bs.card_background_color }}{% else %}var(--color-background){% endif %} !important;
+  border-radius: {{ bs.card_border_radius }}px !important;
+  box-sizing:border-box !important;
+  box-shadow:none !important;
+  transform:none !important; transition:none !important;
+}
+@media (min-width: 1024px){
+  .lod-testimonial-block-{{ block.id }}{
+    max-width: 280px !important; /* adjust this value until it looks right */
+  }
+}
+.lod-testimonial-block-{{ block.id }}:hover{ transform:none !important; transition:none !important; box-shadow:none !important; }
+
+.lod-testimonial-header-{{ block.id }}{ display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:10px !important; margin-bottom:12px !important; }
+
+/* ==== TRUSTPILOT-STYLE STARS ==== */
+.lod-testimonial-stars-{{ block.id }}{ display:inline-flex !important; align-items:center !important; gap: {{ bs.star_gap }}px !important; }
+
+.lod-testimonial-stars-{{ block.id }} .lod-star{
+  position:relative !important; flex:0 0 auto !important;
+  width:var(--lod-star-tile) !important; height:var(--lod-star-tile) !important;
+  border-radius:var(--lod-star-radius) !important; overflow:hidden !important;
+}
+
+.lod-testimonial-stars-{{ block.id }} .lod-star__tile{
+  position:absolute !important; inset:0 !important;
+  background: {% if bs.enable_custom_style %}{{ bs.star_background_color }}{% else %}var(--color-heading){% endif %} !important;
+}
+
+.lod-testimonial-stars-{{ block.id }} .lod-star--empty .lod-star__tile{
+  background: {% if bs.enable_custom_style %}{{ bs.star_empty_background_color }}{% else %}var(--color-border){% endif %} !important;
+}
+
+.lod-testimonial-stars-{{ block.id }} .lod-star__icon{
+  position:absolute !important; inset:0 !important; display:grid !important; place-items:center !important;
+}
+.lod-testimonial-stars-{{ block.id }} .lod-star__icon svg{
+  width:var(--lod-star-glyph) !important; height:var(--lod-star-glyph) !important;
+  fill: {% if bs.enable_custom_style %}{{ bs.star_color }}{% else %}var(--color-background){% endif %} !important; display:block !important;
+}
+/* ==== /STARS ==== */
+
+.lod-testimonial-verified-{{ block.id }}{
+  display:{% if bs.show_verified_badge %}inline-flex{% else %}none{% endif %} !important;
+  align-items:center !important; justify-content:center !important;
+  color: {% if bs.enable_custom_style %}{{ bs.verified_text_color }}{% else %}var(--color-background){% endif %} !important; font-size: {{ bs.verified_text_size }}px !important;
+  background-color: {% if bs.enable_custom_style %}{{ bs.verified_icon_bg_color }}{% else %}var(--color-heading){% endif %} !important;
+  padding: {{ bs.verified_badge_padding_y }}px {{ bs.verified_badge_padding_x }}px !important;
+  border-radius: {{ bs.verified_badge_radius }}px !important; line-height:1 !important;
+}
+
+.lod-testimonial-content-{{ block.id }}{ margin-bottom:10px !important; }
+.lod-testimonial-title-{{ block.id }}{ font-size:{{ bs.title_size }}px !important; font-weight:600 !important; margin:0 0 10px 0 !important; word-break:break-word !important; line-height:1 !important; color:{% if bs.enable_custom_style %}{{ bs.title_text_color }}{% else %}var(--color-heading){% endif %} !important; }
+.lod-testimonial-text-{{ block.id }} { font-size:{{ bs.text_size }}px !important; line-height:1.5 !important; color:{% if bs.enable_custom_style %}{{ bs.testimonial_text_color }}{% else %}var(--color-text){% endif %} !important; word-break:break-word !important; }
+.lod-testimonial-author-{{ block.id }}{ font-size:{{ bs.author_size }}px !important; font-weight:500 !important; color:{% if bs.enable_custom_style %}{{ bs.author_text_color }}{% else %}var(--color-text){% endif %} !important; word-break:break-word !important; line-height:1 !important; }
+
+.lod-testimonial-nav-container-{{ block.id }}{
+  position:absolute !important; top:50% !important; left:0 !important; right:0 !important; transform:translateY(-50%) !important;
+  pointer-events:none !important; opacity:0 !important; transition:opacity .3s ease !important;
+}
+.lod-testimonial-wrapper-{{ block.id }}:hover .lod-testimonial-nav-container-{{ block.id }}{ opacity:1 !important; }
+
+.lod-testimonial-nav-button-{{ block.id }}.prev{ position:absolute !important; left:10px !important; }
+.lod-testimonial-nav-button-{{ block.id }}.next{ position:absolute !important; right:10px !important; }
+.lod-testimonial-nav-button-{{ block.id }}{
+  background: {% if bs.enable_custom_style %}{{ bs.nav_background_color }}{% else %}var(--color-background){% endif %} !important; color: {% if bs.enable_custom_style %}{{ bs.nav_arrow_color }}{% else %}var(--color-heading){% endif %} !important;
+  border:1px solid {% if bs.enable_custom_style %}{{ bs.nav_arrow_color }}{% else %}var(--color-heading){% endif %} !important; width:44px !important; height:44px !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  border-radius:50% !important; cursor:pointer !important; transition:opacity .2s ease,background-color .2s ease !important; pointer-events:auto !important; padding:0 !important; position:relative !important;
+}
+.lod-testimonial-nav-button-{{ block.id }} > svg{ width:24px !important; height:24px !important; fill:{% if bs.enable_custom_style %}{{ bs.nav_arrow_color }}{% else %}var(--color-heading){% endif %} !important; position:absolute !important; left:50% !important; top:50% !important; transform:translate(-50%,-50%) !important; }
+.lod-testimonial-nav-button-{{ block.id }}.prev > svg{ margin-left:-1px !important; }
+.lod-testimonial-nav-button-{{ block.id }}.next > svg{ margin-left: 1px !important; }
+.lod-testimonial-nav-button-{{ block.id }}.hidden{ opacity:0 !important; pointer-events:none !important; }
+
+@media (max-width:749px){
+  .lod-testimonial-block-{{ block.id }}{ min-width:calc(100% - var(--mobile-peek-width)) !important; width:calc(100% - var(--mobile-peek-width)) !important; flex:0 0 calc(100% - var(--mobile-peek-width)) !important; }
+  .lod-testimonial-block-{{ block.id }}:last-child{ scroll-snap-align:end !important; }
+  .lod-testimonial-container-{{ block.id }}{ overflow-x:auto !important; padding:10px var(--mobile-peek-width) 10px 0 !important; scroll-padding-left:0 !important; scroll-padding-right:var(--mobile-peek-width) !important; scroll-snap-type:x mandatory !important; touch-action:pan-x pan-y !important; -webkit-overflow-scrolling:touch !important; cursor:grab !important; }
+
+  .lod-testimonial-section-{{ block.id }}{
+    --lod-star-tile: {{ bs.star_size_mobile }}px;
+    --lod-star-glyph: {{ bs.star_icon_scale_m }}%;
+  }
+
+  .lod-testimonial-nav-container-{{ block.id }}{ display:none !important; }
+  .lod-testimonial-title-{{ block.id }}{ font-size:{{ bs.title_size_mobile }}px !important; }
+  .lod-testimonial-text-{{ block.id }} { font-size:{{ bs.text_size_mobile }}px !important; }
+  .lod-testimonial-author-{{ block.id }}{ font-size:{{ bs.author_size_mobile }}px !important; }
+}
+{% unless bs.enable_custom_style %}
+.lod-testimonial-section-{{ block.id }} {font-family:var(--body-font,inherit);}
+.lod-testimonial-title-{{ block.id }},.lod-testimonial-text-{{ block.id }},.lod-testimonial-author-{{ block.id }} {font-size:var(--body-font-size,16px)!important;line-height:var(--body-line-height,1.5)!important;}
+{% endunless %}
+@media(prefers-reduced-motion:reduce){.lod-testimonial-section-{{ block.id }} *{transition:none!important;scroll-behavior:auto!important;}}
+{% endstyle %}
+
+<product-testimonials{% unless has_testimonial_content %} data-testimonial-empty{% if request.design_mode %} data-editor-preview{% endif %}{% endunless %} class="lod-testimonial-section-{{ block.id }}" {{ block.shopify_attributes }}>
+  <div class="lod-testimonial-wrapper-{{ block.id }}">
+    <div class="lod-testimonial-container-{{ block.id }}" data-testimonial-row id="lod-testimonial-container-{{ block.id }}">
+      {%- capture _items -%}
+        {%- if bs.t1_enable != false -%}1,{%- endif -%}
+        {%- if bs.t2_enable != false -%}2,{%- endif -%}
+        {%- if bs.t3_enable != false -%}3,{%- endif -%}
+        {%- if bs.t4_enable != false -%}4,{%- endif -%}
+        {%- if bs.t5_enable != false -%}5,{%- endif -%}
+      {%- endcapture -%}
+      {%- assign _items = _items | split: ',' -%}
+
+      {%- for idx in _items -%}
+        {%- if idx != blank -%}
+          {%- assign key_title  = 't' | append: idx | append: '_title'  -%}
+          {%- assign key_text   = 't' | append: idx | append: '_text'   -%}
+          {%- assign key_author = 't' | append: idx | append: '_author' -%}
+          {%- assign key_rating = 't' | append: idx | append: '_rating' -%}
+          {%- assign tm_title = bs[key_title] -%}
+          {%- assign tm_text = bs[key_text] -%}
+          {%- assign tm_author = bs[key_author] -%}
+          {%- if tm_sample -%}
+            {%- assign tm_i = idx | plus: 0 | minus: 1 -%}
+            {%- assign tm_title = tm_titles[tm_i] -%}
+            {%- assign tm_text = tm_texts[tm_i] -%}
+            {%- assign tm_author = tm_authors[tm_i] -%}
+          {%- endif -%}
+
+          {%- assign rating_int = bs[key_rating] | default: 5 | plus: 0 -%}
+          {%- if rating_int < 2 -%}{%- assign rating_int = 2 -%}{%- endif -%}
+          {%- if rating_int > 5 -%}{%- assign rating_int = 5 -%}{%- endif -%}
+
+          <div class="lod-testimonial-block-{{ block.id }}">
+            <div class="lod-testimonial-header-{{ block.id }}">
+              <div class="lod-testimonial-stars-{{ block.id }}">
+                {%- for i in (1..5) -%}
+                  {%- assign is_empty = false -%}
+                  {%- if i > rating_int -%}{%- assign is_empty = true -%}{%- endif -%}
+                  <span class="lod-star{% if is_empty %} lod-star--empty{% endif %}">
+                    <span class="lod-star__tile"></span>
+                    <span class="lod-star__icon">
+                      {%- if bs.star_style == 'custom' and bs.custom_star_image != blank -%}
+                        <img src="{{ bs.custom_star_image | image_url: width: 96 }}" alt="" width="48" height="48" loading="lazy" decoding="async" style="width:var(--lod-star-glyph);height:var(--lod-star-glyph);object-fit:contain;display:block;{% if is_empty %}opacity:.35;{% endif %}">
+                      {%- else -%}
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.7l2.1 4.25 4.7.68-3.4 3.31.8 4.64L12 14.96 7.8 16.58l.8-4.64L5.2 8.63l4.7-.68L12 3.7z"/></svg>
+                      {%- endif -%}
+                    </span>
+                  </span>
+                {%- endfor -%}
+              </div>
+            </div>
+
+            <div class="lod-testimonial-content-{{ block.id }}">
+              {% unless has_testimonial_content %}<span class="mt-testimonial-sample" aria-hidden="true">“<span></span><span></span><span></span></span>{% endunless %}
+              <div class="lod-testimonial-title-{{ block.id }}">{{ tm_title }}</div>
+              <div class="lod-testimonial-text-{{ block.id }}">{{ tm_text }}</div>
+            </div>
+
+            <div class="lod-testimonial-author-wrapper-{{ block.id }}" style="display:flex!important;align-items:baseline!important;gap:10px!important;">
+              <div class="lod-testimonial-author-{{ block.id }}">{{ tm_author }}</div>
+              <div class="lod-testimonial-verified-{{ block.id }}"><span>{{ bs.verified_text }}</span></div>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="lod-testimonial-nav-container-{{ block.id }}">
+      <button type="button" aria-label="{{ 'accessibility.previous' | t }}" data-testimonial-prev class="lod-testimonial-nav-button-{{ block.id }} prev" id="prev-{{ block.id }}">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </button>
+      <button type="button" aria-label="{{ 'accessibility.next' | t }}" data-testimonial-next class="lod-testimonial-nav-button-{{ block.id }} next" id="next-{{ block.id }}">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+      </button>
+    </div>
+  </div>
+</product-testimonials>
+
+{%- endif -%}
+
+{%- endcase -%}
+{%- endcapture -%}
+{{- pib_out -}}
+{%- comment -%}
+  Editor safety net: a block whose output has nothing to see (no text, picture,
+  icon or control) gets a short note in the theme editor, so an added block is
+  never an empty box. Visitors never see it.
+{%- endcomment -%}
+{%- if request.design_mode -%}
+  {%- liquid
+    assign pib_skip = ',divider_pro,@app,custom_liquid,buy_buttons,variant_picker,pickup_avaiability,'
+    assign pib_key = ',' | append: pib_t | append: ','
+    assign pib_empty = false
+    unless pib_skip contains pib_key
+      assign pib_vis = pib_out | strip_html | strip
+      if pib_vis == blank
+        assign pib_empty = true
+        if pib_out contains '<img' or pib_out contains '<svg' or pib_out contains '<input' or pib_out contains '<select' or pib_out contains '<button' or pib_out contains '<iframe' or pib_out contains '<video' or pib_out contains '<table'
+          assign pib_empty = false
+        endif
+      endif
+    endunless
+  -%}
+  {%- if pib_empty -%}
+    {%- assign pib_title = pib_t | replace: 'lod_', '' | replace: '_block', '' | replace: '_', ' ' | capitalize -%}
+    {%- render 'editor-block-preview', block: block, type: pib_t, title: pib_title, message: 'This block has no content yet. Add text or pick content in its settings to show it here.' -%}
+  {%- endif -%}
+{%- endif -%}
+</div>
+{% endcapture -%}
+{%- liquid
+  comment
+    One root element carries the editor attributes, like the platform's own theme blocks
+    ("tag": null). The inner markup's copies are removed so the editor finds one block.
+  endcomment
+  assign pib_attrs = block.shopify_attributes
+  if pib_attrs != blank
+    assign pib_blk_out = pib_blk_out | replace: pib_attrs, ''
+  endif
+-%}
+<div id="shopify-block-{{ block.id }}" class="shopify-block" data-mt-type="lod_testimonials_block" {{ block.shopify_attributes }}>
+{%- if request.visual_preview_mode -%}
+  {%- comment -%}
+    Add block preview: the editor draws this block on its own, without the section's
+    stylesheets or a page to scroll. Load the product page styles, show the block at once,
+    and if it has nothing to draw without a real product, show a sample of what it adds.
+  {%- endcomment -%}
+  {{ 'main-product.css' | asset_url | stylesheet_tag }}
+  {{ 'product-page-ui.css' | asset_url | stylesheet_tag }}
+  <div class="mt-block-preview" style="padding:6px 0;min-height:24px">
+    {%- liquid
+      assign pib_out_text = pib_blk_out | strip_html | strip
+      assign pib_out_media = false
+      if pib_blk_out contains '<img' or pib_blk_out contains '<svg' or pib_blk_out contains '<video'
+        assign pib_out_media = true
+      endif
+    -%}
+    {%- liquid
+      assign pib_use_sample = false
+      if pib_out_text == blank and pib_out_media == false
+        assign pib_use_sample = true
+      endif
+    -%}
+    {%- if pib_use_sample -%}
+      <p class="mt-block-preview__sample">Testimonials</p>
+    {%- else -%}
+      {{ pib_blk_out }}
+    {%- endif -%}
+  </div>
+{%- else -%}
+  {{- pib_blk_out -}}
+{%- endif -%}
+</div>
 
 {% schema %}
 {
   "name": "Testimonials",
+  "tag": null,
   "settings": [
     {
       "type": "header",
@@ -740,7 +1167,8 @@
   ],
   "presets": [
     {
-      "name": "Testimonials"
+      "name": "Testimonials",
+      "category": "Product"
     }
   ]
 }

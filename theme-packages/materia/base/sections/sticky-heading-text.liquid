@@ -58,26 +58,6 @@
 {%- endif -%}
 {%- render 'r7-text-base', section: section, p: 'sht' -%}
 {{ 'section-sticky-heading-text.css' | asset_url | stylesheet_tag }}
-<style>
-  
-  /* One size up from the theme's section heading, moving with the screen the way the theme's own headings do. */
-  
-  
-  
-  
-  
-  /* The number sits above its text on a phone and beside it from 768px. */
-  
-  
-  
-  
-  
-  
-  
-  
-  /* Pinned only where there is room for it: two columns, and a screen tall enough to hold the heading side. */
-  
-</style>
 {%- capture r7_bg -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}{%- endcapture -%}
 {%- capture sht_num -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.number_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %}{%- endcapture -%}
 {%- capture sht_title -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.item_heading_color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}{%- endcapture -%}
@@ -896,7 +876,7 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "default": "<p>Add a paragraph or two. Texts added here scroll past the heading on desktop.</p>"
+          "default": "<p>Every product we make starts with a simple idea: make everyday things better, and make them to last.</p>"
         },
         {
           "type": "text",
@@ -932,28 +912,28 @@
           "type": "text",
           "settings": {
             "heading": "What we make",
-            "text": "<p>Describe your products in a few plain sentences: what they are, who they are for and what sets them apart.</p>"
+            "text": "<p>Our products are made for people who care about quality, with simple designs that fit into everyday life.</p>"
           }
         },
         {
           "type": "text",
           "settings": {
             "heading": "How it is made",
-            "text": "<p>Write about the materials, the people who make your products and the steps between an idea and a finished piece.</p>"
+            "text": "<p>We work with trusted makers and carefully sourced materials, testing every piece before it reaches you.</p>"
           }
         },
         {
           "type": "text",
           "settings": {
             "heading": "How we send it",
-            "text": "<p>Say where orders ship from, how they are packed and how long they take to arrive.</p>"
+            "text": "<p>Orders ship within one business day in recyclable packaging and usually arrive in 2–4 days.</p>"
           }
         },
         {
           "type": "text",
           "settings": {
             "heading": "After you buy",
-            "text": "<p>Explain returns and repairs, and how a customer reaches you when something is not right.</p>"
+            "text": "<p>Not quite right? Returns are free within 30 days, and our team replies within one business day.</p>"
           }
         }
       ]

@@ -32,11 +32,6 @@
       /* full bleed */
   {%- endcase -%}
 </style>
-<style>
-  /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  
-  
-</style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
 
 {%- comment -%}
@@ -86,7 +81,7 @@
                     assign current_variant = product.selected_or_first_available_variant
                     assign image = current_variant.featured_image | default: product.featured_image
                   -%}
-                  <a class="img-url" href="{{ product.url | within: collection }}" title="{{ product.title | escape }}" tabindex="-1" aria-hidden="true">
+                  <a class="img-url" href="{{ product.url }}" title="{{ product.title | escape }}" tabindex="-1" aria-hidden="true">
                     {% assign product_media = product.featured_media %}
                     {%- if product_media -%}
                       {%- liquid
@@ -160,7 +155,7 @@
                     <div class="product-group_info">
                       <a
                         class="product-item__name unset heading-style no-underline block lh-normal"
-                        href="{{ product.url | within: collection }}"
+                        href="{{ product.url }}"
                         aria-label="{{ product.title | escape }}"
                       >
                         {{ product.title }}

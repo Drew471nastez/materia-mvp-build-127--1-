@@ -1,0 +1,986 @@
+{%- comment -%}
+  Materia Themes. GENERATED: Featured product on theme blocks (blocks/*.liquid, the same
+  blocks as the product page). Markup from sections/featured-product and
+  snippets/product-single-layout; regenerate with tools/tb-gen.py after either changes.
+  Each block finds the product through closest.product (this section's Product setting).
+{%- endcomment -%}
+{%- if request.design_mode -%}<script src="{{ 'live-products-a.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+{% render 'theme-type' %}
+{%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
+{%- if section.settings.reveal == false -%}<span data-ti-no-reveal hidden></span>{%- endif -%}
+{%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' and section.settings.reveal != false -%}
+<style data-mt-reveal>
+  #shopify-section-{{ section.id }}.scroll-trigger {
+    --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
+    --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
+  }
+</style>
+{%- endif -%}
+<style data-rs-bulletproof>
+  {%- if section.settings.reset_spacing -%}
+    /* reset_spacing: bulletproof override of ALL section spacing mechanisms */
+    #shopify-section-{{ section.id }},
+    #shopify-section-{{ section.id }} > .section,
+    #shopify-section-{{ section.id }} > section,
+    #shopify-section-{{ section.id }} > div,
+    #shopify-section-{{ section.id }} > div > .section {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+    }
+    #shopify-section-{{ section.id }} + .shopify-section,
+    #shopify-section-{{ section.id }} + section,
+    .shopify-section + #shopify-section-{{ section.id }} {
+      margin-top: 0 !important;
+    }
+  {%- endif -%}
+</style>
+{%- liquid
+  assign __ti_scroll_animation = settings.scroll_animation | default: 'none'
+  assign __ti_reveal = section.settings.reveal
+-%}
+<style>
+  /* Section isolation — prevent CSS/JS bleed between sections */
+  #shopify-section-{{ section.id }} {
+    isolation: isolate;
+    position: relative;
+  }
+  /* Aggressive theme typography */
+  :where(#shopify-section-{{ section.id }}) {
+    font-family: var(--body-font, inherit);
+  }
+  :where(#shopify-section-{{ section.id }}) :where(button, input, textarea, select, optgroup) {
+    font-family: inherit;
+  }
+  /* Theme font-weight inheritance — sections inherit theme weights by default.
+     Specific font-weight rules in section CSS still override these. */
+  #shopify-section-{{ section.id }} {
+    font-weight: var(--body-weight, inherit);
+  }
+  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--heading-weight, inherit);
+  }
+  :where(#shopify-section-{{ section.id }}) :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--heading-font, inherit);
+  }
+  /* Section margin sliders (mobile-first). The values are variables, so the
+     builder's live edits (live-products-a.js) only change a variable. */
+  #shopify-section-{{ section.id }} {
+    --fp-mt-m: {{ section.settings.section_margin_top_mobile | default: 0 }}px;
+    --fp-mb-m: {{ section.settings.section_margin_bottom_mobile | default: 0 }}px;
+    --fp-mt-d: {{ section.settings.section_margin_top_desktop | default: 0 }}px;
+    --fp-mb-d: {{ section.settings.section_margin_bottom_desktop | default: 0 }}px;
+    margin-top: var(--fp-mt-m);
+    margin-bottom: var(--fp-mb-m);
+  }
+  @media (min-width: 768px) {
+    #shopify-section-{{ section.id }} {
+      margin-top: var(--fp-mt-d);
+      margin-bottom: var(--fp-mb-d);
+    }
+  }
+  /* Section wrapper spans its parent's full width without breaking out of
+     the editor preview. The section + first child span 100% so backgrounds
+     reach edge-to-edge but the editor inspector outline stays inside the
+     iframe viewport. */
+  #shopify-section-{{ section.id }} {
+    max-width: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+  }
+  #shopify-section-{{ section.id }} > :where(div, section, header, footer, aside, main, article):first-child {
+    max-width: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Section width — universal selector that works regardless of inner
+     markup. Targets both:
+       1) Theme container classes (.container/.fluid_container/etc.) — for
+          sections that have an inner wrapper with that class
+       2) The section's first-child div — for sections that don't have a
+          named inner wrapper. The padding-inline sets the max content
+          area while the wrapper itself stays 100% wide so any background
+          stays edge-to-edge. */
+  {%- case section.settings.section_width -%}
+    {%- when 'container' -%}
+      #shopify-section-{{ section.id }} .container,
+      #shopify-section-{{ section.id }}:not(.no-section-width-wrap) > :is(div, section, header, footer, aside, main, article):first-child {
+        max-width: calc(var(--page-width, 1300px) + 3rem) !important;
+        margin-inline: auto !important;
+        box-sizing: border-box !important;
+      }
+    {%- when 'fluid_container' -%}
+      #shopify-section-{{ section.id }} .fluid_container,
+      #shopify-section-{{ section.id }}:not(.no-section-width-wrap) > :is(div, section, header, footer, aside, main, article):first-child {
+        max-width: calc(var(--fluid-container-width, 1500px) + 3rem) !important;
+        margin-inline: auto !important;
+        box-sizing: border-box !important;
+      }
+    {%- when 'stretch_width' -%}
+      /* Stretched: no max-width; tighter side padding handled below */
+      @media (min-width: 1200px) {
+        #shopify-section-{{ section.id }} .stretch_width,
+        #shopify-section-{{ section.id }}:not(.no-section-width-wrap) > :is(div, section, header, footer, aside, main, article):first-child {
+          padding-inline: 3rem;
+        }
+      }
+    {%- when 'full_width' -%}
+      /* full bleed — no constraints */
+  {%- endcase -%}
+  /* Reset spacing */
+  {%- if section.settings.reset_spacing -%}
+    #shopify-section-{{ section.id }} { margin-bottom: 0 !important; margin-top: 0 !important; }
+    #shopify-section-{{ section.id }} + .shopify-section { margin-top: 0 !important; }
+  {%- endif -%}
+</style>
+<!-- ti-theme:start -->
+{%- comment -%}
+  Materia Themes. Developed By Materia Themes.
+{%- endcomment -%}
+{%- liquid
+  assign section_st = section.settings
+  assign section_width = section_st.section_width
+  assign color_scheme = section_st.color_scheme.id | default: section_st.color_scheme
+  assign center = section_st.center
+  if section_st.reset_spacing
+    assign reset_spacing = ' remove_spacing'
+  endif
+  assign product = section_st.product
+  if product == blank
+    assign product = collections.all.products.first
+  endif
+  assign first_3_d_model = product.media | where: 'media_type', 'model' | first
+  assign desktop_layout = section_st.desktop_layout
+  assign image_list = ''
+  assign filtered_images = ''
+  assign scroll_animation = settings.scroll_animation
+-%}
+{% for image in product.media %}
+  {% if image.alt == 'image-360' and image.media_type == 'image' %}
+    {% capture filtered_images %}{{ filtered_images }}{{ image.preview_image | image_url }},{% endcapture %}
+  {% endif %}
+{% endfor %}
+{% assign filtered_images = filtered_images | split: ',' | compact %}
+{% for image in filtered_images %}
+  {% capture image_json %}"{{ image }}"{%- unless forloop.last -%},{%- endunless -%}{% endcapture %}
+  {% capture image_list %}{{ image_list }}{{ image_json }}{% endcapture %}
+{% endfor %}
+{{ 'main-product.css' | asset_url | stylesheet_tag }}
+{%- capture style -%}
+      --section-pt: {{ section_st.padding_top }}; --section-pb: {{ section_st.padding_bottom }}; --gap: {{ section_st.space_between_text }}px; --speed: {{ section_st.speed }}s; --font-size: {{ section_st.font_size }};
+{%- endcapture -%}
+{%- comment -%} Square product images: snippets/product-media-layout draws every slide and thumbnail 1:1. {%- endcomment -%}
+<style>
+  /* Show thumbnails, Show dynamic checkout buttons and
+     Link to the product page: switched by the root's data attributes, so a
+     live edit in the builder needs no redraw. */
+  #shopify-section-{{ section.id }} [data-fp-thumbs="false"] :is(.media-thumb-swiper, .thumbnail-slide, [class*="thumb-"]) { display: none !important; }
+  #shopify-section-{{ section.id }} [data-fp-checkout="false"] .btn-checkout-dynamic { display: none !important; }
+  #shopify-section-{{ section.id }} .pdp-view-link[hidden] { display: none !important; }
+  #shopify-section-{{ section.id }} .sec__featured-product { color: var(--color-text); }
+</style>
+<link rel="stylesheet" href="{{ 'component-deferred-media.css' | asset_url }}" media="print" onload="this.media='all'"><noscript>{{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}</noscript>
+{%- if first_3_d_model -%}
+  {{ 'component-product-model.css' | asset_url | stylesheet_tag }}
+  <link
+    id="ModelViewerOverride"
+    rel="stylesheet"
+    href="{{ 'component-model-viewer-ui.css' | asset_url }}"
+  >
+{% endif %}
+{% if image_list.size != 0 %}
+  <script src="{{ 'js-cloudimage-360-view.min.js' | asset_url }}" defer="defer"></script>
+{% endif %}
+{%- comment -%} The same media options as Main product: hover zoom, dots on a phone. {%- endcomment -%}
+{%- assign fp_zoom = section_st.image_zoom | default: 'no_zoom' -%}
+{%- if fp_zoom == 'external_zoom' or fp_zoom == 'inner_zoom_circle' or fp_zoom == 'inner_zoom_square' -%}
+  <link rel="stylesheet" href="{{ 'photoswipe.css' | asset_url }}" media="print" onload="this.media='all'"><noscript>{{ 'photoswipe.css' | asset_url | stylesheet_tag }}</noscript>
+{%- endif -%}
+{%- if section_st.enable_nav_dots_mobile -%}
+  {%- render 'product-extras', mode: 'nav_dots', section_id: section.id -%}
+{%- endif -%}
+{%- capture fp_live -%}{"color_scheme":{{ color_scheme | json }},"section_width":{{ section_width | json }},"padding_top":{{ section_st.padding_top | json }},"padding_bottom":{{ section_st.padding_bottom | json }},"center":{% if center %}true{% else %}false{% endif %},"show_thumbnails":{% if section_st.show_thumbnails == false %}false{% else %}true{% endif %},"enable_dynamic_checkout":{% if section_st.enable_dynamic_checkout == false %}false{% else %}true{% endif %},"desktop_media_width":{{ section_st.desktop_media_width | json }},"desktop_main_image_position":{{ section_st.desktop_main_image_position | json }},"enable_sticky_content_on_desktop":{% if section_st.enable_sticky_content_on_desktop == false %}false{% else %}true{% endif %},"show_view_link":{% if section_st.show_view_link %}true{% else %}false{% endif %},"view_link_label":{{ section_st.view_link_label | json }},"reset_spacing":{% if section_st.reset_spacing %}true{% else %}false{% endif %},"section_margin_top_desktop":{{ section_st.section_margin_top_desktop | json }},"section_margin_bottom_desktop":{{ section_st.section_margin_bottom_desktop | json }},"section_margin_top_mobile":{{ section_st.section_margin_top_mobile | json }},"section_margin_bottom_mobile":{{ section_st.section_margin_bottom_mobile | json }}}{%- endcapture -%}
+<div
+  class="product__item-js section{% if section_st.padding_top < 30 %} pt-min{% endif %}{% if section_st.padding_bottom < 30 %} pb-min{% endif %} sec__featured-product color-{{ color_scheme }} gradient{{ reset_spacing }} {% if center == true %} feature_product-center {% endif %}"
+  style="{{ style | strip | strip_newlines }}"
+  data-desktop-layout="{{ desktop_layout }}"
+  data-mobile-layout="{{ section_st.mobile_options | default: 'show_thumbnails' }}"
+  data-color-trigger="{{ settings.color_swatch_trigger }}"
+  data-section="{{ section.id }}"
+  data-zoom="no_zoom"
+  data-type-element="feature_product"
+  data-pa-root="featured-product"
+  data-pa-section="{{ section.id }}"{% if request.design_mode %}
+  data-pa-settings="{{ fp_live | escape }}"{% endif %}
+  data-fp-thumbs="{% if section_st.show_thumbnails == false %}false{% else %}true{% endif %}"
+  data-fp-checkout="{% if section_st.enable_dynamic_checkout == false %}false{% else %}true{% endif %}"
+>
+  <div
+    class="featured-product__content {{ section_width }} "
+
+  >
+    {%- assign type = 'single' -%}
+{{ 'countdown.css' | asset_url | stylesheet_tag }}
+{{ 'product-page-ui.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-page-ui.js' | asset_url }}" defer="defer"></script>
+{{ 'product-view-link.css' | asset_url | stylesheet_tag }}
+{% liquid
+  assign theme_st = settings
+  assign desktop_layout = section.settings.desktop_layout
+  assign user_variants_image_group = false
+  comment
+    A product sold as a group (custom.product_grouped) swaps the options and
+    buy buttons for the group list, but only when a Product grouped block is
+    there to show that list.
+  endcomment
+  assign products_group = nil
+  if product.metafields.custom.product_grouped != blank
+    for pg_b in section.blocks
+      if pg_b.type == 'product_grouped'
+        assign products_group = product.metafields.custom.product_grouped
+        break
+      endif
+    endfor
+  endif
+  assign desktop_media_width = section.settings.desktop_media_width
+  assign desktop_main_image_position = section.settings.desktop_main_image_position
+  assign media = product.media
+  assign show_wishlist = theme_st.show_wishlist
+  assign show_compare = false
+  if theme_st.color_swatch_trigger != blank and theme_st.enable_color_swatches != false
+    assign option_color_name = theme_st.color_swatch_trigger | split: ','
+  else
+    assign option_color_name = 'Color'
+  endif
+  assign position = 1
+  for opt in product.options_with_values
+    for color_trigger_name in option_color_name
+      if opt.name == color_trigger_name
+        assign position = opt.position
+      endif
+    endfor
+  endfor
+  assign default_color_option = ''
+  if position == 1
+    assign default_color_option = product.selected_or_first_available_variant.option1
+  elsif position == 2
+    assign default_color_option = product.selected_or_first_available_variant.option2
+  elsif position == 3
+    assign default_color_option = product.selected_or_first_available_variant.option3
+  endif
+  if product.metafields.custom.use_variants_image_group != blank and product.metafields.custom.use_variants_image_group
+    assign user_variants_image_group = true
+    assign alt_tags = ''
+    assign first = true
+    for image in product.media
+      if image.alt != blank
+        assign exclude_image = false
+        for option in product.options_with_values
+          for value in option.values
+            if image.alt == value
+              assign exclude_image = true
+            endif
+          endfor
+        endfor
+        if exclude_image == false
+          if first
+            assign alt_tags = image.alt
+            assign first = false
+          else
+            assign alt_tags = alt_tags | append: ', ' | append: image.alt
+          endif
+        endif
+      endif
+    endfor
+    assign variant_media = product.media | where: 'alt', default_color_option
+    assign alt_tags_list = alt_tags | split: ', '
+    assign other_media = ''
+    assign added_alts = ''
+    for image in product.media
+      for alt_tag in alt_tags_list
+        if image.alt == alt_tag
+          if added_alts contains alt_tag
+          else
+            assign other_media = other_media | append: image.alt | append: ','
+            assign added_alts = added_alts | append: alt_tag | append: ','
+          endif
+        endif
+      endfor
+    endfor
+    assign combined_media = variant_media
+    assign other_media_array = other_media | split: ','
+    for alt_tag in other_media_array
+      assign media_to_add = product.media | where: 'alt', alt_tag
+      assign combined_media = combined_media | concat: media_to_add
+    endfor
+    assign media = combined_media
+  endif
+  if media.size == 0
+    assign media = product.media
+  endif
+  assign scroll_animation = settings.scroll_animation | strip
+        
+%}
+{% liquid
+  assign enable_rtl = settings.rtl
+  assign iso_code = request.locale.iso_code
+  assign lis_language_rtl = settings.language_rtl
+  if lis_language_rtl != blank
+    if iso_code != blank and lis_language_rtl contains iso_code
+      assign enable_rtl = true
+    endif
+  endif
+%}
+<div
+  class="{% if type != 'single' %}grid grid-cols{% else %}flex flex-cols gap flex-wrap{% if desktop_main_image_position == 'right' %} flex-row-reverse{% endif %}{% endif %}"
+  style="{% if type != 'single' %}{%- if product.media.size > 0 -%}--col-number: 1;--col-desktop: 2;--col-desktop-small: 2;{%- else -%}--col-number: 1{%- endif -%}{% else %}--col-gap: 30px;--col-width: {{ desktop_media_width }}%;{% endif %}"
+>
+  {% assign product_media = product.media %}
+  {% comment %} Product media {% endcomment %}
+
+  {% comment %} Case product has image {% endcomment %}
+  {%- if product_media.size > 0 and section.settings.product != blank -%}
+
+      <div {%  if scroll_animation == 'slide_in' and settings.zoom_image == true %} data-animation="slide_in" {% endif %}  class="{% if type != 'single' %}product-single__media{% else %}product-detail__media col-md-w-custom w-full{% endif %}">
+        {% comment %} logic check ratio of image{% endcomment %}
+        {%- liquid
+          assign psl_lightbox = true
+          if section.settings.enable_lightbox == false
+            assign psl_lightbox = false
+          endif
+        -%}
+        {% render 'media-gallery',
+          images: media,
+          section_st: section.settings,
+          theme_st: theme_st,
+          product: product,
+          section: section,
+          desktop_layout: desktop_layout,
+          type: type,
+          lightbox: psl_lightbox
+        %}
+      </div>
+
+  {%- elsif type == 'single' -%}
+    {%- comment -%} No product picked, or a product without pictures: the column keeps its place. {%- endcomment -%}
+    <div class="product-detail__media col-md-w-custom w-full">
+      {%- render 'product-media-placeholder', section_st: section.settings, product: section.settings.product -%}
+    </div>
+  {%- endif -%}
+
+  {% comment %} Product infomration {% endcomment %}
+  <motion-element
+    class="{% if type != 'single' %}product-single__information w-full relative white-gradient   {% else %}product-detail__information col-md-remaining w-full{% endif %} product-featured scroll-trigger slide_in"
+   data-motion-delay="{% if type == "quickview" %} 0 {% else %} 0 {% endif %}"
+    data-motion="fade-up"
+  >
+      <div
+        {% if type != 'single' %}
+          class="{% if product_media.size > 0 %} absolute-md  inset-0 custom-scrollbar overflow-x-hidden {% endif %} px-15 px-md-30 py-30 "
+        {% elsif section.settings.enable_sticky_content_on_desktop != false %}
+          class="sticky top-30"
+        {% endif %}
+      >
+        {%- if type == 'single' and section.settings.image_zoom == 'external_zoom' -%}
+          <div class="zoom-external-area"></div>
+        {%- endif -%}
+        {%- assign product_form_id = 'product-form-' | append: section.id -%}
+        {%- capture fp_details_out -%}{% content_for 'block', type: '_product-details', id: 'product-details', closest.product: product %}{%- endcapture -%}{{ fp_details_out }}
+        {% assign _mt_t1 = 'accessibility.view_product' | t %}{%- assign psl_view_label = section.settings.view_link_label | default: _mt_t1 -%}
+        {%- comment -%} Always drawn, hidden when off, so the builder's Link to the product page shows it live. {%- endcomment -%}
+        <a
+          {% unless section.settings.show_view_link %}hidden{% endunless %}
+          {% if product == blank %}
+            role="link" aria-disabled="true"
+          {% else %}
+            href="{{ product.url }}"
+          {% endif %}
+          class="mt-25 product-singe__view-all-button heading_weight heading-color inline-flex align-center gap-8 no-underline lh-normal pdp-view-link"
+        >
+          <span data-fp-view-label>{{ psl_view_label | escape }}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7"/>
+            <polyline points="7 7 17 7 17 17"/>
+          </svg>
+        </a>
+      </div>
+  </motion-element>
+</div>
+
+  </div>
+  {%- render 'product-variant-media-json', product: product -%}
+  {%- unless product.has_only_default_variant -%}
+    <script type="application/json" class="productVariantsQty">
+      [
+        {%- for variant in product.variants -%}
+          { "id": {{ variant.id | json }}, "option": {{ variant.option1 | append: '' | json }}, "qty": {{ variant.inventory_quantity | default: 0 | json }}, "available": {% if variant.available %}true{% else %}false{% endif %}, "mamagement": {{ variant.inventory_management | append: '' | json }}, "incoming": {% if variant.incoming %}true{% else %}false{% endif %}, "incoming_date": {{ variant.next_incoming_date | append: '' | json }} }
+          {%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    </script>
+  {%- endunless -%}
+  {%- if first_3_d_model -%}
+    <script type="application/json" id="ProductJSON-{{ product.id }}">
+      {{ product.media | where: 'media_type', 'model' | json }}
+    </script>
+    <script src="{{ 'product-model.js' | asset_url }}" defer></script>
+  {% endif %}
+</div>
+
+
+{%- liquid
+  assign fp_fx = false
+  for fp_b in section.blocks
+    if fp_b.type == 'bundle' or fp_b.settings.discount_percent != nil or fp_b.type == 'upsell_pro' or fp_b.settings.max_products != nil or fp_b.type == 'pair_with_upsell' or fp_b.settings.card_border_color != nil
+      assign fp_fx = true
+    endif
+  endfor
+-%}
+{%- if fp_fx or fp_details_out contains 'data-fp-conf' -%}
+<style>
+  #shopify-section-{{ section.id }} .fp-bb { transition: background-color .3s ease, color .3s ease, box-shadow .3s ease, opacity .2s ease, transform .18s cubic-bezier(.2,.7,.2,1); }
+  #shopify-section-{{ section.id }} .fp-bb:active { transform: scale(.985); }
+  #shopify-section-{{ section.id }} .fp-bb--loading { pointer-events: none; cursor: progress; opacity: .9; }
+  #shopify-section-{{ section.id }} .fp-bb--added { pointer-events: none; }
+  #shopify-section-{{ section.id }} .fp-ab--loading { pointer-events: none; cursor: progress; opacity: .6; transition: opacity .15s ease; }
+  #shopify-section-{{ section.id }} .fp-bb__inner { display: inline-flex; align-items: center; justify-content: center; gap: 8px; animation: fpBbIn .3s cubic-bezier(.2,.7,.2,1) both; }
+  #shopify-section-{{ section.id }} .fp-bb__spin { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: fpBbSpin .7s linear infinite; }
+  #shopify-section-{{ section.id }} .fp-bb__check { flex: none; width: 18px; height: 18px; }
+  #shopify-section-{{ section.id }} .fp-bb__check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: fpBbDraw .42s .08s cubic-bezier(.2,.7,.2,1) forwards; }
+  #shopify-section-{{ section.id }} .fp-bb--error { animation: fpBbShake .4s ease; }
+  @keyframes fpBbIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes fpBbSpin { to { transform: rotate(360deg); } }
+  @keyframes fpBbDraw { to { stroke-dashoffset: 0; } }
+  @keyframes fpBbShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ section.id }} .fp-bb, #shopify-section-{{ section.id }} .fp-bb__inner, #shopify-section-{{ section.id }} .fp-bb--error { transition: none; animation: none; }
+    #shopify-section-{{ section.id }} .fp-bb__check path { animation: none; stroke-dashoffset: 0; }
+    #shopify-section-{{ section.id }} .fp-bb__spin { animation-duration: 1.6s; }
+  }
+</style>
+<script type="application/json" data-fp-confs>[{%- assign fp_sep = false -%}
+{%- for fp_b in section.blocks -%}
+{%- if fp_b.type == 'bundle' or fp_b.settings.discount_percent != nil -%}
+      {%- if fp_sep -%},{%- endif -%}{"kind": "full", "bundle": true, "label": {% assign _mt_t1 = 'general.ui.add_bundle' | t %}{{ fp_b.settings.button_label | default: _mt_t1 | json }}, "adding": {% assign _mt_t2 = 'general.ui.adding_to_cart' | t %}{{ fp_b.settings.adding_label | default: _mt_t2 | json }}, "added": {% assign _mt_t3 = 'general.ui.added_to_cart' | t %}{{ fp_b.settings.added_label | default: _mt_t3 | json }}, "error": {% assign _mt_t4 = 'general.ui.items_add_failed' | t %}{{ fp_b.settings.error_text | default: _mt_t4 | json }}, "open": {% if fp_b.settings.open_cart_after_add == false %}false{% else %}true{% endif %} }{%- assign fp_sep = true -%}
+{%- elsif fp_b.type == 'upsell_pro' or fp_b.settings.max_products != nil -%}
+      {%- if fp_sep -%},{%- endif -%}{"kind": "full", "label": {% assign _mt_t5 = 'general.ui.add_chosen' | t %}{{ fp_b.settings.add_selected_label | default: _mt_t5 | json }}, "adding": {% assign _mt_t6 = 'general.ui.add_chosen' | t %}{{ fp_b.settings.add_selected_label | default: _mt_t6 | json }}, "added": {% assign _mt_t7 = 'accessibility.added' | t %}{{ fp_b.settings.added_text | default: _mt_t7 | json }}, "error": {% assign _mt_t8 = 'general.ui.item_add_failed' | t %}{{ fp_b.settings.error_text | default: _mt_t8 | json }}, "open": true }{%- assign fp_sep = true -%}
+      {%- if fp_sep -%},{%- endif -%}{"kind": "light", "label": {% assign _mt_t9 = 'accessibility.add' | t %}{{ fp_b.settings.upsell_button_text | default: _mt_t9 | json }}, "added": {% assign _mt_t10 = 'accessibility.added' | t %}{{ fp_b.settings.added_text | default: _mt_t10 | json }}, "open": {% if fp_b.settings.open_drawer_after_add %}true{% else %}false{% endif %} }{%- assign fp_sep = true -%}
+{%- elsif fp_b.type == 'pair_with_upsell' or fp_b.settings.card_border_color != nil -%}
+      {%- if fp_sep -%},{%- endif -%}{"kind": "light", "label": {% assign _mt_t11 = 'accessibility.add_product' | t %}{{ fp_b.settings.btn_label | default: _mt_t11 | json }}, "added": {% assign _mt_t12 = 'accessibility.added' | t %}{{ fp_b.settings.btn_label_added | default: _mt_t12 | json }}, "open": {% if fp_b.settings.open_drawer_after_add %}true{% else %}false{% endif %} }{%- assign fp_sep = true -%}
+{%- endif -%}
+{%- endfor -%}
+]</script>
+<script src="{{ 'featured-product-fx.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
+{%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
+{% schema %}
+{
+  "class": "s-tt has-overlay",
+  "name": "t:mt_sections.featured-product.name",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "custom.overlay"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Pick a product"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_color_swatches",
+      "label": "Show color swatches in product info",
+      "default": true,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_link",
+      "label": "Link to the product page",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "view_link_label",
+      "label": "Link text",
+      "default": "View product",
+      "visible_if": "{{ section.settings.show_view_link }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "label": "Thumbnails layout",
+      "default": "thumbnail_bottom",
+      "options": [
+        {
+          "value": "thumbnail_left",
+          "label": "Thumbnails on the left"
+        },
+        {
+          "value": "thumbnail_bottom",
+          "label": "Thumbnails below"
+        },
+        {
+          "value": "hidden_thumbnail",
+          "label": "Hide thumbnails"
+        },
+        {
+          "value": "grid_1_column",
+          "label": "Grid, one column"
+        },
+        {
+          "value": "grid_2_column",
+          "label": "Grid, two columns"
+        },
+        {
+          "value": "stack",
+          "label": "Stack"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "desktop_media_width",
+      "label": "Media width (desktop)",
+      "default": 50,
+      "min": 30,
+      "max": 60,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "select",
+      "id": "desktop_main_image_position",
+      "label": "Main image position (desktop)",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "center",
+      "label": "Center product information",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_thumbnails",
+      "label": "Show thumbnails",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_dynamic_checkout",
+      "label": "Show dynamic checkout buttons",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image_square",
+      "label": "Square product images",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_lightbox",
+      "label": "Open images full screen",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_content_on_desktop",
+      "label": "Sticky media",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "label": "Zoom on hover (computer)",
+      "default": "no_zoom",
+      "options": [
+        {
+          "value": "no_zoom",
+          "label": "No zoom"
+        },
+        {
+          "value": "inner_zoom_circle",
+          "label": "Round lens"
+        },
+        {
+          "value": "inner_zoom_square",
+          "label": "Square lens"
+        },
+        {
+          "value": "external_zoom",
+          "label": "Beside the image"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_autoplay",
+      "label": "Auto-play product videos",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "Loop product videos",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_controls",
+      "label": "Show video controls",
+      "default": true,
+      "info": "Play, timeline, sound and full screen on each product video."
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal",
+      "label": "Reveal on scroll",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "default": 32,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "info": "A little less on a phone."
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "default": 32,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_desktop",
+      "label": "Top margin (desktop)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_desktop",
+      "label": "Bottom margin (desktop)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "type": "select",
+      "id": "mobile_options",
+      "label": "Thumbnails on phones",
+      "default": "show_thumbnails",
+      "options": [
+        {
+          "value": "show_thumbnails",
+          "label": "Show"
+        },
+        {
+          "value": "hidden_thumbnail",
+          "label": "Hide"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_slides_per_view",
+      "label": "Images per row (mobile)",
+      "default": "1",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 (full image)"
+        },
+        {
+          "value": "1.1",
+          "label": "1.1 (subtle peek)"
+        },
+        {
+          "value": "1.2",
+          "label": "1.2 (peek next)"
+        },
+        {
+          "value": "1.3",
+          "label": "1.3"
+        },
+        {
+          "value": "1.5",
+          "label": "1.5 (half peek)"
+        },
+        {
+          "value": "1.8",
+          "label": "1.8"
+        },
+        {
+          "value": "2",
+          "label": "2 (two per row)"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_nav_dots_mobile",
+      "label": "Dots on mobile",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_mobile",
+      "label": "Top margin (mobile)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom margin (mobile)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.featured-product-tb.presets.p0",
+      "blocks": {
+        "product-details": {
+          "type": "_product-details",
+          "static": true,
+          "blocks": {
+            "badges_1": {
+              "type": "badges"
+            },
+            "title_2": {
+              "type": "title"
+            },
+            "price_3": {
+              "type": "price"
+            },
+            "short_description_4": {
+              "type": "short_description"
+            },
+            "variant_picker_5": {
+              "type": "variant_picker"
+            },
+            "buy_buttons_6": {
+              "type": "buy_buttons",
+              "settings": {
+                "show_dynamic_checkout": true
+              }
+            },
+            "money_back_guarantee_7": {
+              "type": "money_back_guarantee"
+            }
+          },
+          "block_order": [
+            "badges_1",
+            "title_2",
+            "price_3",
+            "short_description_4",
+            "variant_picker_5",
+            "buy_buttons_6",
+            "money_back_guarantee_7"
+          ]
+        }
+      },
+      "category": "01 · Popular picks",
+      "block_order": []
+    },
+    {
+      "name": "t:mt_sections.featured-product-tb.presets.p1",
+      "blocks": {
+        "product-details": {
+          "type": "_product-details",
+          "static": true,
+          "blocks": {
+            "badges_1": {
+              "type": "badges"
+            },
+            "title_2": {
+              "type": "title"
+            },
+            "price_3": {
+              "type": "price"
+            },
+            "short_description_4": {
+              "type": "short_description"
+            },
+            "variant_picker_5": {
+              "type": "variant_picker"
+            },
+            "buy_buttons_6": {
+              "type": "buy_buttons",
+              "settings": {
+                "show_dynamic_checkout": true
+              }
+            },
+            "money_back_guarantee_7": {
+              "type": "money_back_guarantee"
+            }
+          },
+          "block_order": [
+            "badges_1",
+            "title_2",
+            "price_3",
+            "short_description_4",
+            "variant_picker_5",
+            "buy_buttons_6",
+            "money_back_guarantee_7"
+          ]
+        }
+      },
+      "category": "04 · Products",
+      "block_order": []
+    }
+  ]
+}
+{% endschema %}

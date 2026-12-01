@@ -33,11 +33,6 @@
   </style>
 {%- endif -%}
 {{ 'section-breadcrumb-2.css' | asset_url | stylesheet_tag }}
-<style>
-  /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  
-  
-</style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
 
 {%- comment -%}
@@ -100,11 +95,12 @@
 <style>
 #shopify-section-{{ section.id }} .bc__trail {
     display: flex; align-items: center; flex-wrap: nowrap; gap: 0; min-width: 0;
-    margin: 0; padding: 0; list-style: none;
+    margin: 0; padding: 0; list-style: none; overflow: hidden;
     justify-content: var(--bc-justify, flex-start);
     {%- unless show_nav %} flex: 1;{% endunless %}
   }
   #shopify-section-{{ section.id }} .bc__item { display: inline-flex; align-items: center; min-width: 0; flex: none; }
+  #shopify-section-{{ section.id }} .bc__item:last-child { flex: 0 1 auto; min-width: 0; }
 #shopify-section-{{ section.id }} .bc__current {
     color: var(--bc-current); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
   }
@@ -135,8 +131,11 @@
     #shopify-section-{{ section.id }} .bc__btn::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; }
   }
   @media (max-width: 749px) {
-    #shopify-section-{{ section.id }} .bc__item { flex: 0 0 auto; }
+    #shopify-section-{{ section.id }} .bc__trail { flex: 1 1 auto; }
+    #shopify-section-{{ section.id }} .bc__item { flex: 0 1 auto; min-width: 2.5em; }
+    #shopify-section-{{ section.id }} .bc__item:first-child { flex: none; min-width: 0; }
     #shopify-section-{{ section.id }} .bc__item:last-child { flex: 1 1 0; min-width: 40%; }
+    #shopify-section-{{ section.id }} .bc__item > .bc__link { max-width: 100%; }
     #shopify-section-{{ section.id }} .bc__link { display: inline-block; max-width: 30vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
   }
   @media (prefers-reduced-motion: reduce) {

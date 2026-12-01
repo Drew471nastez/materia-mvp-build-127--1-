@@ -27,11 +27,6 @@
   {%- endif -%}
 </style>
 {{ 'section-main-cart-items.css' | asset_url | stylesheet_tag }}
-<style>
-  /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  
-  
-</style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
 
 {%- comment -%}
@@ -43,75 +38,6 @@
   the block root, so live-cart-search.js changes it live; colours follow the
   cart's scheme until a block's custom styling is on.
 {%- endcomment -%}
-<style>
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  /* Simple rating */
-  
-  
-  
-  /* Happy customers */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  /* Benefits pills */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  /* Info box: the shared info-box-block, on the cart's scheme until custom styling is on */
-  
-  
-  
-  /* the accordion look of product-page-ui.css, which the cart page does not load */
-  
-  
-  
-  
-  
-  
-  
-  
-  /* Divider */
-  
-  /* Guarantee badge */
-  
-  
-  
-  /* Social proof avatars */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  /* Spacing of the cart's own blocks (shipping bar, note, estimate, coupon, subtotal) */
-  
-  
-</style>
 
 {%- comment -%}
   Cart-page colour-scheme adaptation.
@@ -1245,41 +1171,7 @@
                           </button>
                         </div>
                         {%- if cart_page_terms_on -%}
-                          <script>
-                            (function () {
-                              if (window.__cartTermsInit) return;
-                              window.__cartTermsInit = true;
-                              function bindTermsCheckbox(box) {
-                                if (!box || box.__termsBound) return;
-                                box.__termsBound = true;
-                                var scope = box.getAttribute('id') === 'cart-terms-agree-drawer' ? 'drawer' : 'page';
-                                function sync() {
-                                  var checked = box.checked;
-                                  document.querySelectorAll('[data-requires-terms="' + scope + '"]').forEach(function (btn) {
-                                    if (checked) {
-                                      btn.removeAttribute('disabled');
-                                      btn.removeAttribute('aria-disabled');
-                                    } else {
-                                      btn.setAttribute('disabled', '');
-                                      btn.setAttribute('aria-disabled', 'true');
-                                    }
-                                  });
-                                }
-                                box.addEventListener('change', sync);
-                                sync();
-                              }
-                              function scan() {
-                                bindTermsCheckbox(document.getElementById('cart-terms-agree'));
-                                bindTermsCheckbox(document.getElementById('cart-terms-agree-drawer'));
-                              }
-                              scan();
-                              document.addEventListener('DOMContentLoaded', scan);
-                              // Re-scan when cart drawer / cart-items re-renders
-                              document.addEventListener('cart:refresh', scan);
-                              document.addEventListener('cart:updated', scan);
-                              new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
-                            })();
-                          </script>
+                          <script src="{{ 'cart-terms.js' | asset_url }}" defer="defer"></script>
                         {%- endif -%}
                         {%- if additional_checkout_buttons -%}
                           <div class="cart__dynamic-checkout-buttons mt-10 additional-checkout-buttons"{% if cart_page_terms_on %} data-terms-gated="page" inert aria-disabled="true"{% endif %}>
@@ -1567,41 +1459,7 @@
                     </button>
                   </div>
                   {%- if cart_page_terms_on -%}
-                    <script>
-                      (function () {
-                        if (window.__cartTermsInit) return;
-                        window.__cartTermsInit = true;
-                        function bindTermsCheckbox(box) {
-                          if (!box || box.__termsBound) return;
-                          box.__termsBound = true;
-                          var scope = box.getAttribute('id') === 'cart-terms-agree-drawer' ? 'drawer' : 'page';
-                          function sync() {
-                            var checked = box.checked;
-                            document.querySelectorAll('[data-requires-terms="' + scope + '"]').forEach(function (btn) {
-                              if (checked) {
-                                btn.removeAttribute('disabled');
-                                btn.removeAttribute('aria-disabled');
-                              } else {
-                                btn.setAttribute('disabled', '');
-                                btn.setAttribute('aria-disabled', 'true');
-                              }
-                            });
-                          }
-                          box.addEventListener('change', sync);
-                          sync();
-                        }
-                        function scan() {
-                          bindTermsCheckbox(document.getElementById('cart-terms-agree'));
-                          bindTermsCheckbox(document.getElementById('cart-terms-agree-drawer'));
-                        }
-                        scan();
-                        document.addEventListener('DOMContentLoaded', scan);
-                        // Re-scan when cart drawer / cart-items re-renders
-                        document.addEventListener('cart:refresh', scan);
-                        document.addEventListener('cart:updated', scan);
-                        new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
-                      })();
-                    </script>
+                    <script src="{{ 'cart-terms.js' | asset_url }}" defer="defer"></script>
                   {%- endif -%}
                   {%- if additional_checkout_buttons -%}
                     <div class="cart__dynamic-checkout-buttons mt-10 additional-checkout-buttons"{% if cart_page_terms_on %} data-terms-gated="page" inert aria-disabled="true"{% endif %}>

@@ -1,0 +1,44 @@
+{% doc %}
+  The editor's still previews only (Add section, Add block): videos and embedded players are not
+  loaded, so the picture is ready fast. Each video keeps its poster; an embed (YouTube, Vimeo,
+  maps) becomes a plain placeholder box of the same size. Visitors and the editor never get this.
+
+  @example
+  {% render 'preview-media' %}
+{% enddoc %}
+<style>
+  .mt-pv-embed { display: block; width: 100%; height: 100%; min-height: 160px; background: rgba(var(--color-foreground, 0, 0, 0), 0.06); }
+</style>
+<script>
+  (function () {
+    var EMBED = /youtube|youtu\.be|vimeo|google\.[a-z.]+\/maps|maps\.google/i;
+    function calm(node) {
+      if (!node || node.nodeType !== 1) return;
+      var list = node.matches && node.matches('video, iframe') ? [node] : node.querySelectorAll ? node.querySelectorAll('video, iframe') : [];
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (el.tagName === 'VIDEO') {
+          el.removeAttribute('autoplay');
+          el.autoplay = false;
+          el.preload = 'none';
+          try { el.pause(); } catch (e) {}
+        } else {
+          var src = el.getAttribute('src') || el.getAttribute('data-src') || '';
+          if (!EMBED.test(src)) continue;
+          var box = document.createElement('span');
+          box.className = 'mt-pv-embed ' + (el.className || '');
+          box.setAttribute('aria-hidden', 'true');
+          if (el.width) box.style.width = el.width + 'px';
+          if (el.height) box.style.height = el.height + 'px';
+          el.replaceWith(box);
+        }
+      }
+    }
+    new MutationObserver(function (records) {
+      for (var r = 0; r < records.length; r++) {
+        var added = records[r].addedNodes;
+        for (var n = 0; n < added.length; n++) calm(added[n]);
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>

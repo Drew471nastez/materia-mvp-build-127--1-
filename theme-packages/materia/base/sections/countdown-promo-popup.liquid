@@ -28,62 +28,6 @@
   endif
 -%}
 {{ 'section-countdown-promo-popup.css' | asset_url | stylesheet_tag }}
-<style>
-  
-  
-  
-
-  
-  
-
-  
-  
-  
-
-  /* Two columns: the picture on the chosen side (desktop) */
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  
-  
-
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-
-  
-
-  
-
-  
-</style>
 
 {%- capture cdp_config -%}
   {"design": {{ request.design_mode | json }}, "preview": {{ st.editor_mode | json }}, "hideEnded": {% if st.hide_when_ended == false %}false{% else %}true{% endif %},
@@ -885,7 +829,8 @@
   ],
   "presets": [
     {
-      "name": "Countdown Promo Popup",
+      "name": "Countdown popup",
+      "category": "19 · Popups & notifications",
       "settings": {
         "cd_gap": 8,
         "card_bg": "#1d1d1f",

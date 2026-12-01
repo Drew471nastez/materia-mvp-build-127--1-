@@ -85,7 +85,8 @@
   --ns-count-align: {{ count_align }}; --ns-count-justify: {% if count_align == 'left' %}flex-start{% elsif count_align == 'right' %}flex-end{% else %}center{% endif %};
   --ns-desc-d: {{ st.description_size | default: 15 }}px; --ns-desc-m: {{ st.mobile_description_size | default: 15 }}px; --ns-plus-size: {{ st.plus_size | default: 37 }}px;
 {%- endcapture -%}
-<div class="ns color-{{ color_scheme }}" data-fc-root="number-stats" data-ns-sep="{{ sep }}" data-fc-section="{{ sid }}" {% if request.design_mode %}data-fc-settings="{{ st | json | escape }}"{% endif %} data-width="{{ st.section_width | default: 'full_width' }}"{% if fonts %} data-own-font{% endif %} style="{{ root_vars | strip_newlines }}">
+{%- assign ns_cols = section.blocks | where: "type", "count_box" | size | at_most: 5 | at_least: 1 -%}
+<div class="ns color-{{ color_scheme }}" data-ns-style="{{ st.stat_style | default: 'plain' }}" data-fc-root="number-stats" data-ns-sep="{{ sep }}" data-fc-section="{{ sid }}" {% if request.design_mode %}data-fc-settings="{{ st | json | escape }}"{% endif %} data-width="{{ st.section_width | default: 'full_width' }}"{% if fonts %} data-own-font{% endif %} style="--ns-cols: {{ ns_cols }}; {{ root_vars | strip_newlines }}">
 <div id="loudecoms-{{ sid }}" data-sx="number-stats-1" class="loudecoms-section gradient" data-image="{% if st.section_background_image != blank %}true{% else %}false{% endif %}" loudecoms-section>
   <div class="loudecoms-container" loudecoms-container>
     <div class="loudecoms-headline">
@@ -112,11 +113,33 @@
       {%- for block in section.blocks -%}
         {%- if block.type == 'count_box' -%}
           {%- liquid
-            assign raw = block.settings.number | default: 0 | round
+            assign bs = block.settings
+            assign dec = bs.decimals | default: 0
+            assign dsep = '.'
+            if sep == '.'
+              assign dsep = ','
+            endif
+            assign rawf = bs.number | default: 0 | plus: 0
             assign neg = ''
-            if raw < 0
+            if rawf < 0
               assign neg = '-'
-              assign raw = raw | times: -1
+              assign rawf = rawf | times: -1
+            endif
+            assign raw = rawf | floor
+            if dec > 0
+              assign rawr = rawf | round: dec
+              assign raw = rawr | floor
+              assign mult = 10
+              if dec == 2
+                assign mult = 100
+              endif
+              assign frac = rawr | minus: raw | times: mult | round
+              assign frac_s = frac | append: ''
+              if dec == 2 and frac < 10
+                assign frac_s = '0' | append: frac_s
+              endif
+            else
+              assign raw = rawf | round
             endif
             assign digits = raw | append: ''
             assign len = digits.size
@@ -130,13 +153,42 @@
                 assign formatted = formatted | append: sep
               endif
             endfor
+            if dec > 0
+              assign formatted = formatted | append: dsep | append: frac_s
+            endif
+            assign suffix = ''
+            case bs.suffix
+              when 'plus'
+                assign suffix = '+'
+              when 'percent'
+                assign suffix = '%'
+              when 'k'
+                assign suffix = 'K+'
+              when 'm'
+                assign suffix = 'M+'
+              when 'star'
+                assign suffix = '★'
+              when 'out_of_5'
+                assign suffix = '/5'
+              when 'x'
+                assign suffix = 'x'
+              when 'custom'
+                assign suffix = bs.suffix_custom
+              when 'none'
+                assign suffix = ''
+              else
+                if st.enable_plus_sign
+                  assign suffix = '+'
+                endif
+            endcase
           -%}
-          <div class="loudecoms-col"{% if block.settings.number == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} data-fc-block="{{ block.id }}" data-fc-type="count_box" {% if request.design_mode %}data-fc-settings="{{ block.settings | json | escape }}"{% endif %} {{ block.shopify_attributes }}>
+          <div class="loudecoms-col"{% if bs.number == blank %}{% unless request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} data-fc-block="{{ block.id }}" data-fc-type="count_box" {% if request.design_mode %}data-fc-settings="{{ bs | json | escape }}"{% endif %} {{ block.shopify_attributes }}>
             <h3{% if count_w != '' %} data-own-weight{% endif %}>
-              <span class="loudecoms-count-up" data-value="{{ block.settings.number | default: 0 | round }}">{{ formatted }}</span>
-              <span class="loudecoms-plus" aria-hidden="true"{% unless st.enable_plus_sign %} hidden{% endunless %}>+</span>
+              <span class="loudecoms-prefix"{% if bs.prefix == blank %} hidden{% endif %}>{{ bs.prefix | escape }}</span>
+              <span class="loudecoms-count-up" data-value="{{ bs.number | default: 0 }}" data-decimals="{{ dec }}">{{ formatted }}</span>
+              <span class="loudecoms-plus" aria-hidden="true"{% if suffix == blank %} hidden{% endif %}>{{ suffix | escape }}</span>
             </h3>
-            <p>{{ block.settings.text | escape }}</p>
+            <p>{{ bs.text | escape }}</p>
           </div>
         {%- endif -%}
       {%- endfor -%}
@@ -156,8 +208,8 @@
     {
       "type": "checkbox",
       "id": "enable_plus_sign",
-      "label": "Show plus sign",
-      "default": false
+      "label": "Plus sign after numbers",
+      "default": true
     },
     {
       "type": "checkbox",
@@ -165,6 +217,38 @@
       "label": "Dot as thousands separator",
       "default": false,
       "info": "Shows 5.000 instead of 5,000."
+    },
+    {
+      "type": "select",
+      "id": "stat_style",
+      "label": "Style",
+      "options": [
+        {
+          "value": "plain",
+          "label": "Plain"
+        },
+        {
+          "value": "cards",
+          "label": "Cards"
+        },
+        {
+          "value": "dividers",
+          "label": "Dividers"
+        },
+        {
+          "value": "minimal",
+          "label": "Minimal row"
+        },
+        {
+          "value": "dark",
+          "label": "Dark bold"
+        },
+        {
+          "value": "accent",
+          "label": "Accent numbers"
+        }
+      ],
+      "default": "plain"
     },
     {
       "type": "header",
@@ -868,7 +952,7 @@
           "type": "inline_richtext",
           "id": "content",
           "label": "Subheadline",
-          "default": "Add a line about what these numbers mean. Leave it empty to hide it."
+          "default": "Real results from real customers."
         },
         {
           "type": "header",
@@ -974,7 +1058,7 @@
     },
     {
       "type": "count_box",
-      "name": "Count Box",
+      "name": "Number",
       "settings": [
         {
           "type": "header",
@@ -983,19 +1067,141 @@
         {
           "type": "number",
           "id": "number",
-          "label": "Number"
+          "label": "Number",
+          "default": 15000
+        },
+        {
+          "type": "select",
+          "id": "decimals",
+          "label": "Decimals",
+          "options": [
+            {
+              "value": "0",
+              "label": "None"
+            },
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ],
+          "default": "0"
+        },
+        {
+          "type": "text",
+          "id": "prefix",
+          "label": "Before the number",
+          "info": "For example $"
+        },
+        {
+          "type": "select",
+          "id": "suffix",
+          "label": "After the number",
+          "options": [
+            {
+              "value": "section",
+              "label": "Plus sign setting"
+            },
+            {
+              "value": "plus",
+              "label": "+"
+            },
+            {
+              "value": "percent",
+              "label": "%"
+            },
+            {
+              "value": "k",
+              "label": "K+"
+            },
+            {
+              "value": "m",
+              "label": "M+"
+            },
+            {
+              "value": "star",
+              "label": "★"
+            },
+            {
+              "value": "out_of_5",
+              "label": "/5"
+            },
+            {
+              "value": "x",
+              "label": "x"
+            },
+            {
+              "value": "custom",
+              "label": "Custom"
+            },
+            {
+              "value": "none",
+              "label": "Nothing"
+            }
+          ],
+          "default": "section"
+        },
+        {
+          "type": "text",
+          "id": "suffix_custom",
+          "label": "Custom text",
+          "visible_if": "{{ block.settings.suffix == 'custom' }}"
         },
         {
           "type": "text",
           "id": "text",
-          "label": "Text",
-          "default": "Reached"
+          "label": "Label",
+          "default": "Five-star reviews"
         }
       ]
     }
   ],
   "presets": [
-    {"name": "★ Count Up Banner", "category": "01 · Popular picks", "blocks": [{"type": "headline", "settings": {"content": "Numbers Don't Lie"}}, {"type": "subheadline", "settings": {"content": "Add a line about what these numbers mean. Leave it empty to hide it."}}, {"type": "count_box", "settings": {"text": "Reached"}}, {"type": "count_box", "settings": {"text": "Reached"}}, {"type": "count_box", "settings": {"text": "Reached"}}]},
+    {
+      "name": "Count Up Banner",
+      "category": "01 · Popular picks",
+      "blocks": [
+        {
+          "type": "headline",
+          "settings": {
+            "content": "Numbers that speak for us"
+          }
+        },
+        {
+          "type": "subheadline",
+          "settings": {
+            "content": "Real results from real customers."
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 15000,
+            "text": "Five-star reviews",
+            "suffix": "section"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 200,
+            "text": "Happy customers",
+            "suffix": "k"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 98,
+            "text": "Would buy again",
+            "suffix": "percent"
+          }
+        }
+      ]
+    },
     {
       "name": "t:mt_sections.number-stats.presets.p1",
       "category": "13 · Stats & counters",
@@ -1003,31 +1209,211 @@
         {
           "type": "headline",
           "settings": {
-            "content": "Numbers Don't Lie"
+            "content": "Numbers that speak for us"
           }
         },
         {
           "type": "subheadline",
           "settings": {
-            "content": "Add a line about what these numbers mean. Leave it empty to hide it."
+            "content": "Real results from real customers."
           }
         },
         {
           "type": "count_box",
           "settings": {
-            "text": "Reached"
+            "number": 15000,
+            "text": "Five-star reviews",
+            "suffix": "section"
           }
         },
         {
           "type": "count_box",
           "settings": {
-            "text": "Reached"
+            "number": 200,
+            "text": "Happy customers",
+            "suffix": "k"
           }
         },
         {
           "type": "count_box",
           "settings": {
-            "text": "Reached"
+            "number": 98,
+            "text": "Would buy again",
+            "suffix": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brand milestones",
+      "category": "13 · Stats & counters",
+      "settings": {
+        "stat_style": "dividers"
+      },
+      "blocks": [
+        {
+          "type": "headline",
+          "settings": {
+            "content": "Built one order at a time"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 12,
+            "text": "Years in business",
+            "suffix": "none"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 40,
+            "text": "Countries shipped to",
+            "suffix": "section"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 1,
+            "text": "Orders delivered",
+            "suffix": "m"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 120,
+            "text": "Team members",
+            "suffix": "section"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product results",
+      "category": "13 · Stats & counters",
+      "settings": {
+        "stat_style": "cards"
+      },
+      "blocks": [
+        {
+          "type": "headline",
+          "settings": {
+            "content": "Results you can feel"
+          }
+        },
+        {
+          "type": "subheadline",
+          "settings": {
+            "content": "After 30 days of daily use."
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 94,
+            "text": "Felt more energy",
+            "suffix": "percent"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 87,
+            "text": "Slept better",
+            "suffix": "percent"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 91,
+            "text": "Noticed clearer focus",
+            "suffix": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Minimal stats row",
+      "category": "13 · Stats & counters",
+      "settings": {
+        "stat_style": "minimal"
+      },
+      "blocks": [
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 4.9,
+            "text": "Average rating",
+            "suffix": "star",
+            "decimals": "1"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 30,
+            "text": "Day money-back guarantee",
+            "suffix": "none"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 50,
+            "text": "Five-star reviews",
+            "suffix": "k"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 24,
+            "text": "Hour support",
+            "suffix": "none"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dark bold stats",
+      "category": "13 · Stats & counters",
+      "settings": {
+        "stat_style": "dark"
+      },
+      "blocks": [
+        {
+          "type": "headline",
+          "settings": {
+            "content": "Trusted worldwide"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 500,
+            "text": "Customers worldwide",
+            "suffix": "k"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 4.8,
+            "text": "Rated by shoppers",
+            "suffix": "out_of_5",
+            "decimals": "1"
+          }
+        },
+        {
+          "type": "count_box",
+          "settings": {
+            "number": 99,
+            "text": "Orders shipped on time",
+            "suffix": "percent"
           }
         }
       ]

@@ -59,10 +59,10 @@
                       {%- assign order_url = order.customer_url | default: order.action_url | default: order.url -%}
                       {%- assign order_name = order.name | default: order.number | default: order.order_number -%}
                       <tr class="loadmore-item">
-                        <td>{% if order_url != blank %}<a class="ap__link" href="{{ order_url }}">{{ order_name }}</a>{% else %}{{ order_name }}{% endif %}</td>
-                        <td>{% if order.created_at != blank %}{{ order.created_at | date: format: 'abbreviated_date' }}{% else %}{{ order.date }}{% endif %}</td>
-                        <td>{{ order.fulfillment_status_label | default: order.status | default: order.financial_status_label }}</td>
-                        <td>{% if order.total_price != blank %}{{ order.total_price | money }}{% else %}{{ order.total }}{% endif %}</td>
+                        <td class="ap-history__order">{% if order_url != blank %}<a class="ap__link" href="{{ order_url }}">{{ order_name }}</a>{% else %}{{ order_name }}{% endif %}</td>
+                        <td data-label="{{ st.date_label | escape }}">{% if order.created_at != blank %}{{ order.created_at | date: format: 'abbreviated_date' }}{% else %}{{ order.date }}{% endif %}</td>
+                        <td data-label="{{ st.status_label | escape }}">{{ order.fulfillment_status_label | default: order.status | default: order.financial_status_label }}</td>
+                        <td data-label="{{ st.total_label | escape }}">{% if order.total_price != blank %}{{ order.total_price | money }}{% else %}{{ order.total }}{% endif %}</td>
                       </tr>
                     {%- endfor -%}
                   </tbody>

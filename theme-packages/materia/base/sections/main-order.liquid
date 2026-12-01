@@ -51,7 +51,7 @@
             <tbody>
               {%- for line_item in order.line_items -%}
                 <tr>
-                  <td>
+                  <td class="ap-order__item">
                     {%- if line_item.product.url != blank -%}<a class="ap__link" href="{{ line_item.product.url }}">{{ line_item.title }}</a>{%- else -%}{{ line_item.title }}{%- endif -%}
                     {%- if line_item.sku != blank -%}<div class="ap-order__sku">{{ line_item.sku }}</div>{%- endif -%}
                     {%- assign property_size = line_item.properties | size -%}
@@ -72,24 +72,24 @@
                       <div><a class="ap__link" href="{{ line_item.fulfillment.tracking_url }}" data-ap-text="track_label">{{ st.track_label | escape }}</a></div>
                     {%- endif -%}
                   </td>
-                  <td>
-                    {%- if line_item.original_price != line_item.final_price -%}<s>{{ line_item.original_price | money }}</s> {{ line_item.final_price | money }}{%- else -%}{{ line_item.original_price | money }}{%- endif -%}
+                  <td data-label="{{ st.price_label | escape }}">
+                    <span>{%- if line_item.original_price != line_item.final_price -%}<s>{{ line_item.original_price | money }}</s> {{ line_item.final_price | money }}{%- else -%}{{ line_item.original_price | money }}{%- endif -%}</span>
                   </td>
-                  <td>{{ line_item.quantity }}</td>
-                  <td>{{ line_item.final_line_price | default: line_item.line_price | money }}</td>
+                  <td data-label="{{ st.quantity_label | escape }}">{{ line_item.quantity }}</td>
+                  <td data-label="{{ st.total_label | escape }}">{{ line_item.final_line_price | default: line_item.line_price | money }}</td>
                 </tr>
               {%- endfor -%}
             </tbody>
             <tfoot>
               <tr><th scope="row" colspan="3" data-ap-text="subtotal_label">{{ st.subtotal_label | escape }}</th><td>{{ order.line_items_subtotal_price | money }}</td></tr>
-              {%- for discount in order.discounts -%}
-                <tr><th scope="row" colspan="3">{{ discount.code }}</th><td>-{{ discount.savings | money }}</td></tr>
+              {%- for discount_application in order.cart_level_discount_applications -%}
+                <tr><th scope="row" colspan="3">{{ discount_application.title | escape }}</th><td>-{{ discount_application.total_allocated_amount | money }}</td></tr>
               {%- endfor -%}
               {%- for shipping_method in order.shipping_methods -%}
                 <tr><th scope="row" colspan="3"><span data-ap-text="shipping_label">{{ st.shipping_label | escape }}</span> ({{ shipping_method.title }})</th><td>{{ shipping_method.price | money }}</td></tr>
               {%- endfor -%}
               {%- for tax_line in order.tax_lines -%}
-                <tr><th scope="row" colspan="3"><span data-ap-text="tax_label">{{ st.tax_label | escape }}</span> ({{ tax_line.title }} {{ tax_line.rate | times: 100 }}%)</th><td>{{ tax_line.price | money }}</td></tr>
+                <tr><th scope="row" colspan="3"><span data-ap-text="tax_label">{{ st.tax_label | escape }}</span> ({{ tax_line.title | escape }} {{ tax_line.rate_percentage }}%)</th><td>{{ tax_line.price | money }}</td></tr>
               {%- endfor -%}
               <tr><th scope="row" colspan="3" data-ap-text="total_label">{{ st.total_label | escape }}</th><td>{{ order.total_price | money }} {{ order.currency }}</td></tr>
             </tfoot>

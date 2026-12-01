@@ -1,0 +1,76 @@
+/* Materia Themes. Icon marquee (sections/scrolling-icon-bar). */
+.imq {
+  --imq-bg: var(--color-background, #fff);
+  --imq-text: var(--color-text, #111);
+  --imq-accent: currentColor;
+  --imq-ff: var(--font-heading-family, inherit);
+  --imq-fw: 500;
+  position: relative;
+  overflow: hidden;
+  background: var(--imq-bg);
+  color: var(--imq-text);
+  padding-block: var(--imq-pt) var(--imq-pb);
+  font-family: var(--imq-ff);
+  font-weight: var(--imq-fw);
+  font-size: var(--imq-fs);
+  line-height: 1.2;
+}
+.imq--upper .imq__text { text-transform: uppercase; letter-spacing: .04em; }
+.imq__viewport { overflow: hidden; width: 100%; min-width: 0; }
+.imq__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: imq-x var(--imq-dur, 36s) linear infinite;
+}
+.imq[data-dir="right"] .imq__track { animation-direction: reverse; }
+.imq[data-hover-pause]:hover .imq__track,
+.imq.is-off .imq__track,
+.imq--still .imq__track { animation-play-state: paused; }
+.imq--still .imq__track { animation: none; }
+.imq__group { display: flex; flex: none; align-items: center; gap: var(--imq-gap); padding-inline-end: var(--imq-gap); }
+.imq__item { display: inline-flex; align-items: center; gap: .55em; white-space: nowrap; flex: none; }
+.imq__link { display: inline-flex; align-items: center; gap: inherit; color: inherit; text-decoration: none; }
+.imq__link:hover .imq__text { text-decoration: underline; text-underline-offset: .18em; }
+.imq__text p { display: inline; margin: 0; }
+.imq__media { display: inline-flex; color: var(--imq-accent); flex: none; }
+.imq__icon { width: var(--imq-icon); height: var(--imq-icon); display: block; }
+.imq__img { width: var(--imq-icon); height: var(--imq-icon); object-fit: contain; display: block; }
+.imq__emoji { font-size: calc(var(--imq-icon) * .85); line-height: 1; display: inline-block; }
+.imq__sep { flex: none; opacity: .55; color: var(--imq-accent); font-size: .8em; line-height: 1; }
+.imq__sep--dot { width: .32em; height: .32em; border-radius: 50%; background: currentColor; }
+.imq__sep--line { width: 1px; height: 1.1em; background: currentColor; opacity: .3; }
+@keyframes imq-x { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+
+/* Styles. "Style colors" (.imq--design) sets each look's own colours; scheme/custom keep the variables. */
+.imq--design[data-style="line"] { --imq-bg: #fff; --imq-text: #1d1d1b; --imq-accent: #1d1d1b; border-block: 1px solid #ececec; }
+.imq[data-style="line"] { --imq-fw: 400; }
+.imq--design[data-style="olive"] { --imq-bg: #42431f; --imq-text: #f2f0e4; --imq-accent: #f2f0e4; }
+.imq[data-style="olive"] { --imq-fw: 400; }
+.imq--design[data-style="bold"] { --imq-bg: #eefbbf; --imq-text: #111; --imq-accent: #111; }
+.imq[data-style="bold"] { --imq-fw: 900; }
+.imq[data-style="bold"] .imq__text { letter-spacing: .01em; font-weight: 900; -webkit-text-stroke: .015em currentColor; }
+.imq[data-style="bold"] .imq__emoji { font-size: calc(var(--imq-icon) * 1em); }
+.imq[data-style="pill"] .imq__item {
+  padding: .5em 1em .5em .7em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--imq-accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--imq-accent) 18%, transparent);
+}
+.imq--design[data-style="pill"] { --imq-bg: #faf8f4; --imq-text: #2b2722; --imq-accent: #7a5c3a; }
+.imq--design[data-style="night"] { --imq-bg: #0e0e10; --imq-text: #f5f5f0; --imq-accent: #d9b56a; }
+.imq[data-style="night"] { --imq-fw: 600; }
+.imq--design[data-style="soft"] { --imq-text: #3a2340; --imq-accent: #c2447a; background: linear-gradient(90deg, #fde8f0, #efe7fb 55%, #e3f0fb); }
+.imq[data-style="stamp"] .imq__item { padding: .35em .8em; border: 2px solid currentColor; border-radius: 4px; transform: rotate(-1.5deg); }
+.imq[data-style="stamp"] .imq__item:nth-child(4n+3) { transform: rotate(1.5deg); }
+.imq--design[data-style="stamp"] { --imq-bg: #fff4e2; --imq-text: #c2361b; --imq-accent: #c2361b; }
+.imq[data-style="stamp"] { --imq-fw: 800; }
+.imq[data-style="stamp"] .imq__group { padding-block: .35em; }
+
+@media (max-width: 749px) {
+  .imq { font-size: var(--imq-fs-m); padding-block: var(--imq-pt-m) var(--imq-pb-m); }
+  .imq__group { gap: var(--imq-gap-m); padding-inline-end: var(--imq-gap-m); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .imq__track { animation: none; }
+}

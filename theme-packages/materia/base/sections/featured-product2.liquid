@@ -7,19 +7,12 @@
 {%- assign fb_accessibility_product_title = 'accessibility.product_title' | t -%}
 {%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
-<style>
+<style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
     --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
     --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
   }
 </style>
-<script>
-  (function(){
-    var el = document.getElementById('shopify-section-{{ section.id }}');
-    if (!el || el.classList.contains('scroll-trigger')) return;
-    el.classList.add('scroll-trigger', {{ settings.scroll_animation | json }});
-  })();
-</script>
 {%- endif -%}
 <style data-rs-bulletproof>
   {%- if section.settings.reset_spacing -%}
@@ -166,7 +159,7 @@
 {%- if sticky -%}
 <script src="{{ 'product-page-ui.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
-<div class="section psh-root color-{{ color_scheme }} gradient{% if s.reset_spacing %} remove_spacing{% endif %}" data-pb-root="featured-product2" data-pb-section="{{ sid }}" data-pb-settings="{{ pb_json | escape }}" data-pb-defaults='{"color_scheme":"default","section_width":"full_width","reset_spacing":true,"image_position":"left","image_width_pct":50,"column_valign":"center","text_align":"left","enable_sticky_content_on_desktop":true,"gap_desktop":56,"text_gap":14,"sub_max_width":560,"desc_max_width":560,"cta_margin_top":12,"image_aspect_desktop":"4 / 5","image_radius":20,"enable_custom_style":false,"rating_star_color":"#E2A938","use_theme_button":true,"cta_size":15,"cta_pad_x":24,"cta_pad_y":14,"cta_radius":100,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","rating_size":13,"padding_top":49,"padding_bottom":49,"side_padding_desktop":24,"image_aspect_mobile":"4 / 5","gap_mobile":24,"side_padding_mobile":16}' data-pb-block-defaults='{"eyebrow":{"text":"Spotlight","enable_custom_style":false,"size":12},"heading":{"tag":"h2","enable_custom_style":false,"size_desktop":52,"size_mobile":32},"subheading":{"text":"&lt;p>Add a short introduction here.&lt;/p>","enable_custom_style":false,"size":16},"rating":{"show":true,"reviews_label":"reviews"},"price":{"enable_custom_style":false,"size":22,"show_sale_badge":true,"sale_badge_text":"Save","offer_unit_price_label":"Product price (per item)","selected_offer_total_label":"Selected total"},"description":{"use_product_description":true,"truncate_chars":220,"enable_custom_style":false,"size":15},"buttons":{"primary_action":"link","primary_label":"Shop now"}}' data-pb-title="{{ title_fallback | escape }}" data-pb-name="{{ feat.title | escape }}" data-pb-product-url="{{ feat.url | default: routes.all_products_collection_url | default: '/collections/all' }}" data-width="{{ s.section_width | default: 'full_width' }}" style="{{ psh_vars | strip_newlines | strip }}">
+<div class="section psh-root color-{{ color_scheme }} gradient{% if s.reset_spacing %} remove_spacing{% endif %}" data-pb-root="featured-product2" data-pb-section="{{ sid }}" data-pb-settings="{{ pb_json | escape }}" data-pb-defaults='{"color_scheme":"default","section_width":"full_width","reset_spacing":true,"image_position":"left","image_width_pct":50,"column_valign":"center","text_align":"left","enable_sticky_content_on_desktop":true,"gap_desktop":56,"text_gap":14,"sub_max_width":560,"desc_max_width":560,"cta_margin_top":12,"image_aspect_desktop":"4 / 5","image_radius":20,"enable_custom_style":false,"rating_star_color":"#E2A938","use_theme_button":true,"cta_size":15,"cta_pad_x":24,"cta_pad_y":14,"cta_radius":100,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","rating_size":13,"padding_top":49,"padding_bottom":49,"side_padding_desktop":24,"image_aspect_mobile":"4 / 5","gap_mobile":24,"side_padding_mobile":16}' data-pb-block-defaults='{"eyebrow":{"text":"Spotlight","enable_custom_style":false,"size":12},"heading":{"tag":"h2","enable_custom_style":false,"size_desktop":52,"size_mobile":32},"subheading":{"text":"&lt;p>Our best seller, made for everyday use.&lt;/p>","enable_custom_style":false,"size":16},"rating":{"show":true,"reviews_label":"reviews"},"price":{"enable_custom_style":false,"size":22,"show_sale_badge":true,"sale_badge_text":"Save","offer_unit_price_label":"Product price (per item)","selected_offer_total_label":"Selected total"},"description":{"use_product_description":true,"truncate_chars":220,"enable_custom_style":false,"size":15},"buttons":{"primary_action":"link","primary_label":"Shop now"}}' data-pb-title="{{ title_fallback | escape }}" data-pb-name="{{ feat.title | escape }}" data-pb-product-url="{{ feat.url | default: routes.all_products_collection_url | default: '/collections/all' }}" data-width="{{ s.section_width | default: 'full_width' }}" style="{{ psh_vars | strip_newlines | strip }}">
   <div class="psh" data-section-id="{{ sid }}">
     <div class="psh__inner">
       {%- liquid
@@ -328,7 +321,7 @@
 </div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "Product Spotlight Hero",
+  "name": "t:mt_sections.featured-product2.name",
   "tag": "section",
   "class": "section s-tt sx-featured-product2",
   "settings": [
@@ -963,7 +956,7 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "default": "<p>Add a short introduction here.</p>"
+          "default": "<p>Our best seller, made for everyday use.</p>"
         },
         {
           "type": "checkbox",
@@ -1775,7 +1768,7 @@
           "type": "richtext",
           "id": "answer_3",
           "label": "Answer 3",
-          "default": "<p>Add your care or usage instructions here so customers know how to keep the product at its best.</p>"
+          "default": "<p>Store in a cool, dry place and keep the lid closed after each use.</p>"
         },
         {
           "type": "select",
@@ -3853,7 +3846,7 @@
   ],
   "presets": [
     {
-      "name": "Featured Product – Spotlight",
+      "name": "t:mt_sections.featured-product2.presets.p1",
       "category": "04 · Products",
       "blocks": [
         {

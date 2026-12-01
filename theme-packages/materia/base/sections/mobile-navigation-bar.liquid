@@ -219,6 +219,9 @@
           {%- endif -%}
           <a
             id="cart-icon-bubble-mobile"
+            data-name-label="{{ _label | escape }}"
+            data-count-one="{{ 'sections.header.cart_count' | t: count: 1 }}"
+            data-count-other="{{ 'sections.header.cart_count' | t: count: 2 }}"
             href="{{ routes.cart_url }}"
             class="no-underline lh-normal inline-flex content-center flex-column text-center{% if request.path == "/cart" %} active{% endif %}"
             aria-label="{{ _label }}"
@@ -252,6 +255,9 @@
           {%- endif -%}
           <a
             id="wishlist-icon-bubble-mobile"
+            data-name-label="{{ _label | escape }}"
+            data-count-one="{{ 'sections.header.cart_count' | t: count: 1 }}"
+            data-count-other="{{ 'sections.header.cart_count' | t: count: 2 }}"
             href="{%- render 'wishlist-url' -%}"
             class="wishlist-icon-bubble no-underline lh-normal inline-flex content-center flex-column text-center"
             aria-label="{{ _label }}"
@@ -892,7 +898,8 @@
   ],
   "presets": [
     {
-      "name": "Mobile navigation bar",
+      "name": "Mobile bottom bar",
+      "category": "19 · Popups & notifications",
       "settings": {
         "height": 62,
         "reveal": true,

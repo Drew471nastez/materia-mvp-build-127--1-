@@ -30,11 +30,6 @@
   {%- endif -%}
 </style>
 {{ 'section-main-search.css' | asset_url | stylesheet_tag }}
-<style>
-  /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  
-  
-</style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
 
 {%- comment -%}
@@ -235,7 +230,7 @@
     {%- capture ms_suggest -%}
       {%- if ms_popular.size > 0 -%}
         <div class="ms-popular">
-          <p class="ms-popular__title">{{ section_st.popular_heading | default: 'general.search.quick_search' | t | escape }}</p>
+          <p class="ms-popular__title">{%- assign ms_popular_fallback = 'general.search.quick_search' | t -%}{{ section_st.popular_heading | default: ms_popular_fallback | escape }}</p>
           <ul class="ms-popular__list" role="list">
             {%- for term in ms_popular -%}
               {%- assign t_clean = term | strip -%}
@@ -248,7 +243,7 @@
       {%- endif -%}
       {%- if ms_featured != blank and ms_featured.products_count > 0 -%}
         <div class="ms-featured">
-          <h2 class="ms-featured__title h4"{% if ms_hf %} data-own-font{% endif %}>{{ section_st.featured_heading | default: 'general.search.popular_products' | t | escape }}</h2>
+          <h2 class="ms-featured__title h4"{% if ms_hf %} data-own-font{% endif %}>{%- assign ms_featured_fallback = 'general.search.popular_products' | t -%}{{ section_st.featured_heading | default: ms_featured_fallback | escape }}</h2>
           <div class="facets-grid ms-featured__grid" style="--cols-desktop: {{ products_column }};--cols-tablet: {% if products_column > 3 %}3{% else %}{{ products_column }}{% endif %};--cols-mobile: {{ items_per_row_mobile }};--grid-gap: {{ section_st.column_gap }}px;">
             {%- for fp in ms_featured.products limit: ms_featured_count -%}
               <div class="grid__item">

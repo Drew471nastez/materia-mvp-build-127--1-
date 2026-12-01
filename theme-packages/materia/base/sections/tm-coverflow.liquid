@@ -1,0 +1,552 @@
+{%- comment -%}
+  Materia Themes. Video reviews in a 3D coverflow: the middle card sits in front, the others step back
+  smaller and fainter on each side. Drag, swipe, arrows, dots or a click on a side card moves it; the
+  middle video can play muted on its own or with sound on tap. Without scripts (Add section preview)
+  the cards are already placed by the inline --o / --a values below.
+  Styles: assets/section-tm-coverflow.css. Behaviour: assets/tm-coverflow.js.
+{%- endcomment -%}
+{{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+{{ 'section-tm-coverflow.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'tm-coverflow.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign s = section.settings
+  assign scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+  assign n = section.blocks.size
+  assign center = n | minus: 1 | divided_by: 2
+  assign half = n | divided_by: 2
+  assign t_prev = 'accessibility.previous' | t
+  assign t_next = 'accessibility.next' | t
+  assign t_go = 'accessibility.go_to_slide' | t
+  assign t_play = 'accessibility.play_video' | t
+  assign t_verified = 'sections.testimonial.verified_buyer' | t
+  assign depth = s.depth | divided_by: 100.0
+  assign sp = depth | times: 0.4 | plus: 0.8
+  assign sp_m = sp | times: 0.78
+  case s.card_ratio
+    when '2/3'
+      assign hw = 1.5
+    when '3/4'
+      assign hw = 1.3333
+    else
+      assign hw = 1.7778
+  endcase
+-%}
+<div class="section ms tmcf-sec{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient"
+  style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }}; --cf-w: {{ s.card_width }}px; --cf-w-m: {{ s.card_width_mobile }}px; --cf-ratio: {{ s.card_ratio }}; --cf-hw: {{ hw }}; --cf-depth: {{ depth }}; --cf-sp: {{ sp }}; --cf-sp-m: {{ sp_m }}; --cf-rot: {{ s.rotation }}deg; --cf-radius: {{ s.radius }}px;{% if s.colors == 'custom' %} --cf-text: {{ s.card_text }}; --cf-link: {{ s.link_color }}; --cf-badge: {{ s.badge_color }}; --cf-arrow-bg: {{ s.arrow_bg }}; --cf-arrow: {{ s.arrow_icon }};{% endif %}">
+  <div class="{{ s.section_width }}">
+    {%- if s.eyebrow != blank or s.heading != blank or s.subheading != blank -%}
+      <div class="tmcf__head" data-align="{{ s.header_alignment }}">
+        {%- if s.eyebrow != blank -%}<p class="ms-eyebrow tmcf__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+        {%- if s.heading != blank -%}<h2 class="tmcf__heading heading-letter-spacing" style="--fs-d: {{ s.heading_size }}px; --fs-m: {{ s.heading_size_mobile }}px;">{{ s.heading }}</h2>{%- endif -%}
+        {%- if s.subheading != blank -%}<p class="tmcf__sub">{{ s.subheading }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+    <tm-coverflow class="tmcf" data-sides="{{ s.side_cards }}" data-loop="{{ s.loop }}" data-rotate="{{ s.autorotate }}" data-autoplay="{{ s.autoplay_video }}" data-start="{{ center }}"{% if s.shadow %} data-shadow{% endif %} role="region" aria-roledescription="carousel" aria-label="{{ s.eyebrow | default: s.heading | strip_html | escape }}">
+      <div class="tmcf__stage" data-stage tabindex="0">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign bs = block.settings
+            assign i = forloop.index0
+            assign o = i | minus: center
+            if s.loop and o > half
+              assign o = o | minus: n
+            elsif s.loop and o < 0
+              assign lim = half | times: -1
+              if o < lim
+                assign o = o | plus: n
+              endif
+            endif
+            assign a = o | abs
+            case a
+              when 0
+                assign x = 0
+              when 1
+                assign x = 0.75
+              when 2
+                assign x = 1.31
+              when 3
+                assign x = 1.73
+              else
+                assign x = 2.05
+            endcase
+            if o < 0
+              assign x = x | times: -1
+            endif
+            assign hue = forloop.index | times: 47 | modulo: 360
+            assign z = 50 | minus: a
+            assign src_url = bs.video_url | strip
+            assign pname = bs.product.title | default: bs.product_title
+          -%}
+          <article class="tmcf__card" data-card data-i="{{ i }}"{% if a > s.side_cards %} data-out{% endif %}{% if a > 1 %} data-far{% endif %}{% if a == 0 %} data-center{% endif %} style="--o: {{ o }}; --a: {{ a }}; --x: {{ x }}; z-index: {{ z }}; --h: {{ hue }};" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ n }}" {{ block.shopify_attributes }}>
+            <div class="tmcf__media" data-media>
+              {%- if bs.poster != blank -%}
+                {{ bs.poster | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 400px, 300px', widths: '300, 400, 600, 800', class: 'tmcf__img', alt: bs.poster.alt | escape }}
+              {%- elsif bs.video != blank -%}
+                {{ bs.video.preview_image | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 400px, 300px', widths: '300, 400, 600, 800', class: 'tmcf__img', alt: bs.video.alt | escape }}
+              {%- else -%}
+                <div class="tmcf__ph" aria-hidden="true">{%- render 'placeholder-image', type: 'lifestyle', index: forloop.index, class: 'tmcf__img' -%}</div>
+              {%- endif -%}
+              {%- if bs.video != blank -%}
+                <template data-src>{{ bs.video | video_tag: playsinline: true, preload: 'metadata', loop: true, image_size: '800x' }}</template>
+              {%- elsif src_url != blank -%}
+                <template data-src><video playsinline preload="metadata" loop src="{{ src_url | escape }}"></video></template>
+              {%- endif -%}
+            </div>
+            <div class="tmcf__shade" aria-hidden="true"></div>
+            <div class="tmcf__info">
+              {%- if bs.author != blank -%}
+                <p class="tmcf__name">{{ bs.author | escape }}
+                  {%- if bs.verified -%}
+                    <svg class="tmcf__badge" viewBox="0 0 24 24" role="img" aria-label="{{ t_verified | escape }}"><path fill="currentColor" d="M12 1.5l2.4 1.8 3-.2 1 2.8 2.6 1.6-.7 2.9 1.2 2.7-2.2 2 .1 3-2.9.8-1.5 2.6-2.9-.8L12 22.5l-2.1-2.3-2.9.8-1.5-2.6-2.9-.8.1-3-2.2-2 1.2-2.7-.7-2.9 2.6-1.6 1-2.8 3 .2z"/><path d="M8 12.3l2.6 2.6L16.2 9.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  {%- endif -%}
+                </p>
+              {%- endif -%}
+              {%- if pname != blank -%}<p class="tmcf__product">{{ pname | escape }}</p>{%- endif -%}
+              {%- if bs.link_label != blank and bs.product != blank or bs.link_label != blank and request.design_mode -%}
+                <a class="tmcf__link" {% if bs.product != blank %}href="{{ bs.product.url }}"{% else %}role="link" aria-disabled="true"{% endif %} tabindex="-1">{{ bs.link_label | escape }} <span aria-hidden="true">→</span></a>
+              {%- endif -%}
+            </div>
+            {%- if bs.video != blank or src_url != blank -%}
+              <button type="button" class="tmcf__play" data-play aria-label="{{ t_play | escape }}" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+            {%- else -%}
+              <span class="tmcf__play tmcf__play--still" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+        {%- if s.show_arrows and n > 1 -%}
+          <button type="button" class="tmcf__nav tmcf__nav--prev" data-prev aria-label="{{ t_prev | escape }}"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="tmcf__nav tmcf__nav--next" data-next aria-label="{{ t_next | escape }}"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        {%- endif -%}
+      </div>
+      {%- if s.show_dots and n > 1 -%}
+        <div class="tmcf__dots">
+          {%- for block in section.blocks -%}
+            <button type="button" class="tmcf__dot" data-dot="{{ forloop.index0 }}" aria-label="{{ t_go | escape }} {{ forloop.index }}"{% if forloop.index0 == center %} aria-current="true"{% endif %}></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </tm-coverflow>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:mt_sections.tm-coverflow.name",
+  "tag": "section",
+  "class": "s-tt",
+  "max_blocks": 16,
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Verified reviews"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Over 5,000 people trust us"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subheading",
+      "label": "Text",
+      "default": "Real customers, real routines. Press play and see for yourself."
+    },
+    {
+      "type": "select",
+      "id": "header_alignment",
+      "label": "Heading alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size on desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size on mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "Card width on desktop",
+      "min": 200,
+      "max": 400,
+      "step": 10,
+      "default": 300,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_width_mobile",
+      "label": "Card width on mobile",
+      "min": 160,
+      "max": 300,
+      "step": 10,
+      "default": 210,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "card_ratio",
+      "label": "Card shape",
+      "default": "9/16",
+      "options": [
+        {
+          "value": "9/16",
+          "label": "Story"
+        },
+        {
+          "value": "2/3",
+          "label": "Tall"
+        },
+        {
+          "value": "3/4",
+          "label": "Portrait"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "side_cards",
+      "label": "Cards on each side",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "depth",
+      "label": "Depth",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 50,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "rotation",
+      "label": "Tilt",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 0,
+      "unit": "°"
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "shadow",
+      "label": "Shadow",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Loop",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autorotate",
+      "label": "Rotate every",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 0,
+      "unit": "s",
+      "info": "0 turns it off"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay_video",
+      "label": "Autoplay the center video, muted",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Dots",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "colors",
+      "label": "Card colors",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme settings"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "card_text",
+      "label": "Card text",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.colors == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link",
+      "default": "#6aa8ff",
+      "visible_if": "{{ section.settings.colors == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "Verified badge",
+      "default": "#3b82f6",
+      "visible_if": "{{ section.settings.colors == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg",
+      "label": "Arrow background",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.colors == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_icon",
+      "label": "Arrow icon",
+      "default": "#111111",
+      "visible_if": "{{ section.settings.colors == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "fluid_container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 56,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 56,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video review",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Video"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "Or video file URL",
+          "info": ".mp4 link"
+        },
+        {
+          "type": "image_picker",
+          "id": "poster",
+          "label": "Cover image"
+        },
+        {
+          "type": "header",
+          "content": "Reviewer"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Name",
+          "default": "Maya R."
+        },
+        {
+          "type": "checkbox",
+          "id": "verified",
+          "label": "Verified badge",
+          "default": true
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "product_title",
+          "label": "Product name",
+          "info": "Shown when no product is picked"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link text",
+          "default": "View product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.tm-coverflow.presets.p1",
+      "category": "08 · Testimonials",
+      "blocks": [
+        {
+          "type": "video",
+          "settings": {
+            "author": "Maya R.",
+            "product_title": "Linen Lounge Set"
+          }
+        },
+        {
+          "type": "video",
+          "settings": {
+            "author": "Jordan T.",
+            "product_title": "Everyday Tote"
+          }
+        },
+        {
+          "type": "video",
+          "settings": {
+            "author": "Priya S.",
+            "product_title": "Cloud Knit Throw"
+          }
+        },
+        {
+          "type": "video",
+          "settings": {
+            "author": "Elena M.",
+            "product_title": "Linen Lounge Set"
+          }
+        },
+        {
+          "type": "video",
+          "settings": {
+            "author": "Sam K.",
+            "product_title": "Ceramic Pour-Over"
+          }
+        },
+        {
+          "type": "video",
+          "settings": {
+            "author": "Noor A.",
+            "product_title": "Everyday Tote"
+          }
+        },
+        {
+          "type": "video",
+          "settings": {
+            "author": "Chris L.",
+            "product_title": "Cloud Knit Throw"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

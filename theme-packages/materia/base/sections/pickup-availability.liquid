@@ -99,7 +99,7 @@
               {% render 'responsive-image', type: 'product', image: image, image_alt: image_alt, class: 'rounded-5' %}
             </div>
           {% else %}
-            {% render 'placeholder-render', class: 'rounded-5', type: 'product', index: forloop.index %}
+            {% render 'placeholder-render', class: 'rounded-5', type: 'product', index: 1 %}
           {% endif %}
           <div class="product-pickup__infos">
             <h3 class="my-0 text-size" id="PickupAvailabilityHeading">
@@ -152,7 +152,7 @@
                   {{ 'products.product.pickup_availability.pick_up_available' | t }},
                   {{ availability.pick_up_time | downcase }}
                 {%- else -%}
-                  <span class="pickup-availability-none">{{ 'products.product.pickup_availability.pick_up_unavailable_at_html' | t: location_name: availability.location.name }}</span>
+                  <span class="pickup-availability-none">{%- assign pickup_loc_safe = availability.location.name | escape -%}{{ 'products.product.pickup_availability.pick_up_unavailable_at_html' | t: location_name: pickup_loc_safe }}</span>
                 {% endif %}
               </p>
               {%- assign address = availability.location.address -%}

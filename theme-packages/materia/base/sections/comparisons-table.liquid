@@ -66,7 +66,7 @@
   assign spx = 'text_col_width:%,col_gap_desktop,col_gap_mobile,text_gap,feature_size,col_head_size,cell_pad_y,table_radius,table_max_width,label_col_pct:%,mark_size,pattern_height,padding_top_desktop,padding_bottom_desktop,padding_top_mobile,padding_bottom_mobile,left_padding_desktop,right_padding_desktop,left_padding_mobile,right_padding_mobile'
   assign sc = 'section_bg,text_color,table_bg,table_divider,table_head_bg,table_head_color,feature_color,mark_bg_neutral,mark_color_neutral,mark_bg_brand,mark_color_brand,mark_color_no,pattern_color_1,pattern_color_2'
   assign sf = 'enable_custom_fonts:heading_font,enable_custom_fonts:body_font'
-  assign sa = 'section_width,text_position,text_align,column_valign,yes_icon_style,no_icon_style,pattern_style,reset_spacing'
+  assign sa = 'table_style,phone_layout,section_width,text_position,text_align,column_valign,yes_icon_style,no_icon_style,pattern_style,reset_spacing'
   assign sa_list = sa | split: ','
   assign stx = 'check_label,cross_label'
   assign e_px = 'size,letter_spacing:em'
@@ -229,7 +229,7 @@
                   {%- for col in columns -%}
                     {%- assign v = vals[forloop.index0] | default: 'no' | strip -%}
                     {%- if v == blank -%}{%- assign v = 'no' -%}{%- endif -%}
-                    <td{% if col.settings.is_brand %} data-brand{% endif %}>
+                    <td data-label="{{ col.settings.title | escape }}"{% if col.settings.is_brand %} data-brand{% endif %}>
                       <span class="cmp__m" data-fb-bcsv="{{ row.id }}:values" data-i="{{ forloop.index0 }}" data-v="{{ v }}">
                         <span class="cmp__yes"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{% for y in yes_styles %}<use class="u-{{ y }}" href="#fbcmp-{{ sid }}-{{ y }}"/>{% endfor %}</svg><span class="fb-vh" data-fb-t="check_label">{{ st.check_label }}</span></span>
                         <span class="cmp__no"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{% for n in no_styles %}<use class="u-{{ n }}" href="#fbcmp-{{ sid }}-{{ n }}"/>{% endfor %}</svg><span class="fb-vh" data-fb-t="cross_label">{{ st.cross_label }}</span></span>
@@ -542,6 +542,50 @@
     },
     {
       "type": "select",
+      "id": "table_style",
+      "label": "Table style",
+      "default": "capsule",
+      "options": [
+        {
+          "value": "capsule",
+          "label": "Capsule"
+        },
+        {
+          "value": "clean",
+          "label": "Clean outline"
+        },
+        {
+          "value": "striped",
+          "label": "Striped"
+        },
+        {
+          "value": "bold",
+          "label": "Bold header"
+        },
+        {
+          "value": "minimal",
+          "label": "Minimal lines"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "phone_layout",
+      "label": "Phone layout",
+      "default": "table",
+      "options": [
+        {
+          "value": "table",
+          "label": "Table (scrolls sideways)"
+        },
+        {
+          "value": "cards",
+          "label": "Cards"
+        }
+      ]
+    },
+    {
+      "type": "select",
       "id": "section_width",
       "label": "Section width",
       "default": "full_width",
@@ -720,7 +764,7 @@
       "max": 240,
       "step": 4,
       "unit": "px",
-      "default": 120
+      "default": 80
     },
     {
       "type": "range",
@@ -730,7 +774,7 @@
       "max": 320,
       "step": 4,
       "unit": "px",
-      "default": 140
+      "default": 80
     },
     {
       "type": "range",
@@ -785,7 +829,7 @@
       "max": 200,
       "step": 4,
       "unit": "px",
-      "default": 80
+      "default": 56
     },
     {
       "type": "range",
@@ -795,7 +839,7 @@
       "max": 240,
       "step": 4,
       "unit": "px",
-      "default": 120
+      "default": 56
     },
     {
       "type": "range",
@@ -1347,6 +1391,259 @@
           }
         }
       ]
+    },
+    {
+      "name": "Comparison Table – Clean",
+      "category": "14 · Comparisons",
+      "blocks": [
+        {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Comparison"
+          }
+        },
+        {
+          "type": "heading",
+          "settings": {
+            "text": "How we compare",
+            "highlight_text": "compare"
+          }
+        },
+        {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Your product next to two common alternatives, feature by feature.</p>"
+          }
+        },
+        {
+          "type": "column_header",
+          "settings": {
+            "title": "Ours",
+            "is_brand": true
+          }
+        },
+        {
+          "type": "column_header",
+          "settings": {
+            "title": "Brand A",
+            "is_brand": false
+          }
+        },
+        {
+          "type": "column_header",
+          "settings": {
+            "title": "Brand B",
+            "is_brand": false
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Clean, third-party tested ingredients",
+            "values": "yes,no,yes"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Free shipping and returns",
+            "values": "yes,yes,no"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "30-day money-back guarantee",
+            "values": "yes,no,no"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "No artificial colours or fillers",
+            "values": "yes,no,yes"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Made in small batches",
+            "values": "yes,no,no"
+          }
+        }
+      ],
+      "settings": {
+        "table_style": "clean"
+      }
+    },
+    {
+      "name": "Comparison Table – Striped",
+      "category": "14 · Comparisons",
+      "blocks": [
+        {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Comparison"
+          }
+        },
+        {
+          "type": "heading",
+          "settings": {
+            "text": "How we compare",
+            "highlight_text": "compare"
+          }
+        },
+        {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Your product next to two common alternatives, feature by feature.</p>"
+          }
+        },
+        {
+          "type": "column_header",
+          "settings": {
+            "title": "Ours",
+            "is_brand": true
+          }
+        },
+        {
+          "type": "column_header",
+          "settings": {
+            "title": "Brand A",
+            "is_brand": false
+          }
+        },
+        {
+          "type": "column_header",
+          "settings": {
+            "title": "Brand B",
+            "is_brand": false
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Clean, third-party tested ingredients",
+            "values": "yes,no,yes"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Free shipping and returns",
+            "values": "yes,yes,no"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "30-day money-back guarantee",
+            "values": "yes,no,no"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "No artificial colours or fillers",
+            "values": "yes,no,yes"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Made in small batches",
+            "values": "yes,no,no"
+          }
+        }
+      ],
+      "settings": {
+        "table_style": "striped",
+        "phone_layout": "cards"
+      }
+    },
+    {
+      "name": "Comparison Table – Bold",
+      "category": "14 · Comparisons",
+      "blocks": [
+        {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Comparison"
+          }
+        },
+        {
+          "type": "heading",
+          "settings": {
+            "text": "How we compare",
+            "highlight_text": "compare"
+          }
+        },
+        {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Your product next to two common alternatives, feature by feature.</p>"
+          }
+        },
+        {
+          "type": "column_header",
+          "settings": {
+            "title": "Ours",
+            "is_brand": true
+          }
+        },
+        {
+          "type": "column_header",
+          "settings": {
+            "title": "Brand A",
+            "is_brand": false
+          }
+        },
+        {
+          "type": "column_header",
+          "settings": {
+            "title": "Brand B",
+            "is_brand": false
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Clean, third-party tested ingredients",
+            "values": "yes,no,yes"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Free shipping and returns",
+            "values": "yes,yes,no"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "30-day money-back guarantee",
+            "values": "yes,no,no"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "No artificial colours or fillers",
+            "values": "yes,no,yes"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Made in small batches",
+            "values": "yes,no,no"
+          }
+        }
+      ],
+      "settings": {
+        "table_style": "bold"
+      }
     }
   ]
 }

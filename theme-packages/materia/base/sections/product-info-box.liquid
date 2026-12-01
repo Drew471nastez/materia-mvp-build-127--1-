@@ -184,47 +184,6 @@
 {%- endif -%}
 
 {{ 'section-product-info-box.css' | asset_url | stylesheet_tag }}
-<style>
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  /* Top message row */
-  
-  
-  
-  
-  
-  
-  
-
-  /* Expandable row */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  /* Payment badges */
-  
-  
-  
-
-  
-</style>
 {%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
@@ -460,7 +419,7 @@
           "type": "richtext",
           "id": "text",
           "label": "Message",
-          "default": "<p>Say what delivery costs and when it is free, if it is.</p>"
+          "default": "<p>Free shipping on orders over $50.</p>"
         },
         {
           "type": "checkbox",
@@ -534,7 +493,7 @@
           "type": "richtext",
           "id": "body",
           "label": "Text",
-          "default": "<p>Say where orders ship from, when they leave and how long delivery takes.</p>"
+          "default": "<p>Orders leave our warehouse within one business day and usually arrive in 2–4 days.</p>"
         },
         {
           "type": "checkbox",

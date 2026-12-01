@@ -83,3 +83,74 @@
 @media (min-width: 760px) {
     :is(.sx-comparisons-table, #sx-comparisons-table) .cmp { padding: var(--fb-padding_top_desktop) var(--fb-right_padding_desktop) var(--fb-padding_bottom_desktop) var(--fb-left_padding_desktop); }
     }
+
+/* ---- Accuracy fixes (every style) ----
+   The brand column's name sits in its header cell, on the same line as the other
+   column names; the capsule keeps only an optional logo image above the table. */
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp { --cx-acc: var(--fb-cap_bg, var(--btn-primary-bg-color, var(--color-heading))); --cx-acc-text: var(--fb-cap_text, var(--btn-primary-color, var(--color-background))); --cx-line: var(--fb-table_divider, color-mix(in srgb, var(--color-text) 12%, transparent)); --cx-tbg: var(--fb-table_bg, var(--color-background)); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp__head[data-brand] > span { visibility: visible; color: var(--cx-acc-text); font-family: var(--hf); font-weight: 800; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp__logo-text { display: none; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp__logo { top: calc(var(--ov) * .5 - 14px); }
+@container (min-width: 760px) { :is(.sx-comparisons-table, #sx-comparisons-table) .cmp__logo { top: calc(var(--ov) * .5 - 16px); } }
+/* Yes and no marks share one size so the grid reads evenly. */
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp__no svg { width: 60%; height: 60%; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp__no { opacity: .5; }
+/* Room for the table's shadow inside its scroll frame, so it isn't cut into a hard edge. */
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp__scroll { padding: 0 14px 18px; margin: 0 -14px -18px; max-width: calc(var(--fb-table_max_width) + 28px); }
+/* When the table scrolls sideways, the pinned feature column casts a soft edge. */
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp__scroll[data-overflow] .cmp__feature { box-shadow: 8px 0 10px -8px rgba(0, 0, 0, .22); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp__table :is(th, td) { transition: background-color .2s ease; }
+
+/* ---- Table styles ---- */
+/* Capsule (default): the brand column as a raised pill. */
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='capsule'] .cmp__table { box-shadow: 0 10px 30px rgba(0, 0, 0, .08); }
+
+/* Clean outline: hairline frame, rows divided, brand column tinted with an accent outline. */
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='clean'] .cmp__table { box-shadow: none; border: 1px solid var(--cx-line); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='clean'] .cmp__table :is(th, td) { border-bottom-color: var(--cx-line); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='clean'] .cmp__capsule { background: color-mix(in srgb, var(--cx-acc) 7%, var(--cx-tbg)); border: 1.5px solid var(--cx-acc); border-radius: 16px; box-shadow: none; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='clean'] .cmp__head[data-brand] > span { color: var(--cx-acc); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='clean'] td[data-brand] .cmp__yes { background: var(--cx-acc); color: var(--cx-acc-text); }
+
+/* Striped: soft alternating rows, brand column filled with the accent. */
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='striped'] .cmp__table { box-shadow: none; overflow: hidden; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='striped'] .cmp__table :is(th, td) { border-bottom: 0; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='striped'] .cmp__table tbody tr:nth-child(odd) > * { background: color-mix(in srgb, var(--color-text) 5%, var(--cx-tbg)); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='striped'] .cmp__table tbody tr:nth-child(odd) > td[data-brand] { background: transparent; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='striped'] .cmp__capsule { border-radius: 18px; box-shadow: 0 12px 28px color-mix(in srgb, var(--cx-acc) 30%, transparent); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='striped'] td[data-brand] .cmp__yes { background: var(--cx-acc-text); color: var(--cx-acc); }
+
+/* Bold header: dark header band, square-ish accent column, heavier marks. */
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='bold'] .cmp__table { box-shadow: none; border: 2px solid var(--color-heading); overflow: hidden; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='bold'] .cmp__table thead :is(th, td) { background: var(--color-heading); color: var(--color-background) !important; border-bottom: 0; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='bold'] .cmp__table tbody :is(th, td) { border-bottom: 1.5px solid color-mix(in srgb, var(--color-heading) 18%, transparent); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='bold'] .cmp__capsule { border-radius: 10px; box-shadow: none; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='bold'] .cmp__table thead .cmp__head[data-brand] { background: transparent; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='bold'] .cmp__head[data-brand] > span { color: var(--cx-acc-text); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='bold'] .cmp__feature { font-weight: 800; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='bold'] td[data-brand] .cmp__yes { background: var(--cx-acc-text); color: var(--cx-acc); }
+
+/* Minimal lines: no frame or shadow, hairlines only, brand column a faint wash. */
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='minimal'] .cmp__table { box-shadow: none; background: transparent; border-radius: 0; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='minimal'] .cmp__table :is(th, td) { border-bottom-color: var(--cx-line); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='minimal'] .cmp__feature { background: var(--fb-section_bg, var(--color-background)); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='minimal'] .cmp__capsule { background: color-mix(in srgb, var(--cx-acc) 6%, transparent); border-radius: 0; box-shadow: none; }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='minimal'] .cmp__head[data-brand] > span { color: var(--cx-acc); }
+:is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-table_style='minimal'] td[data-brand] .cmp__yes { background: var(--cx-acc); color: var(--cx-acc-text); }
+
+/* ---- Phone layout: cards (one card per feature, every brand labelled) ---- */
+@container (max-width: 559px) {
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__scroll { overflow: visible; padding: 0; margin: 0; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__box { min-width: 0; padding-block: 0; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__capsule,
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__table thead { display: none; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] :is(.cmp__table, .cmp__table tbody) { display: grid; gap: 12px; background: transparent; box-shadow: none; border: 0; border-radius: 0; overflow: visible; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__table tbody tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); background: var(--cx-tbg); border: 1px solid var(--cx-line); border-radius: 14px; overflow: hidden; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__table tbody tr > * { background: transparent !important; border: 0 !important; padding: 10px 6px !important; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__table tbody .cmp__feature { grid-column: 1 / -1; position: static !important; box-shadow: none !important; padding: 12px 14px 4px !important; font-size: 14px; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__table tbody td { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 12px !important; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__table tbody td::before { content: attr(data-label); font-size: 11px; line-height: 1.2; opacity: .7; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__table tbody td[data-brand] { background: color-mix(in srgb, var(--cx-acc) 9%, transparent) !important; }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] .cmp__table tbody td[data-brand]::before { opacity: 1; font-weight: 700; color: var(--cx-acc); }
+  :is(.sx-comparisons-table, #sx-comparisons-table) .cmp[data-phone_layout='cards'] td[data-brand] .cmp__yes { background: var(--cx-acc); color: var(--cx-acc-text); }
+}

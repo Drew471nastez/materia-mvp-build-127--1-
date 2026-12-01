@@ -21,13 +21,19 @@
     });
     var confs = [];
     try { confs = JSON.parse((__s.previousElementSibling && __s.previousElementSibling.matches('[data-fp-confs]') ? __s.previousElementSibling.textContent : '') || '[]'); } catch (err) { confs = []; }
+    // On theme blocks each bundle / upsell / pair block prints its own labels next to it.
+    root.querySelectorAll('script[data-fp-conf]').forEach(function (el) {
+      try { confs = confs.concat(JSON.parse(el.textContent || '[]')); } catch (err) {}
+    });
     var fullBundle = null;
     for (var ci = 0; ci < confs.length; ci++) { if (confs[ci].bundle) { fullBundle = confs[ci]; break; } }
     var WRAP = '[class*="bundle"], [data-bundle], [data-block-type="bundle"], [class*="upsell"], [class*="pair"], [data-upsell]';
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var pending = null;
 
-    if (!window.__fpCartFetchPatched && window.fetch) {
+    // Never wrap the browser's fetch / XHR inside the theme editor or its previews.
+    var mtEditor = !!(window.Shopify && (window.Shopify.designMode || window.Shopify.visualPreviewMode)) || document.documentElement.classList.contains('shopify-design-mode') || document.documentElement.classList.contains('mt-preview');
+    if (!mtEditor && !window.__fpCartFetchPatched && window.fetch) {
       window.__fpCartFetchPatched = true;
       var nativeFetch = window.fetch;
       window.fetch = function(input, init){
@@ -43,7 +49,7 @@
         return p;
       };
     }
-    if (!window.__fpCartXhrPatched && window.XMLHttpRequest) {
+    if (!mtEditor && !window.__fpCartXhrPatched && window.XMLHttpRequest) {
       window.__fpCartXhrPatched = true;
       var xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
       XMLHttpRequest.prototype.open = function(m, u){ this.__fpWatch = String(m || 'GET').toUpperCase() !== 'GET' && /cart/i.test(String(u || '')); return xo.apply(this, arguments); };

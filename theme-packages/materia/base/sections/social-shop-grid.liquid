@@ -211,7 +211,7 @@
               assign bc = b.color
             endif
           -%}
-          {%- capture battrs -%} data-sd-block="{{ block.id }}" data-sd-type="{{ block.type }}"{% if request.design_mode %} data-sd-settings="{{ block.settings | json | escape }}"{% endif %} {{ block.shopify_attributes }}{% if bc != blank %} data-ssg-c style="--ssg-c: {{ bc }};"{% endif %}{%- endcapture -%}
+          {%- capture battrs %} data-sd-block="{{ block.id }}" data-sd-type="{{ block.type }}"{% if request.design_mode %} data-sd-settings="{{ block.settings | json | escape }}"{% endif %} {{ block.shopify_attributes }}{% if bc != blank %} data-ssg-c style="--ssg-c: {{ bc }};"{% endif %}{%- endcapture -%}
           {%- case block.type -%}
             {%- when 'eyebrow' -%}
               <p class="m-0 mb-5 fs-custom subheading_weight ssg-eyebrow"{{ battrs }}{% if ssg_bf %} data-own-font{% endif %}{% if b.text == blank %} hidden{% endif %}>{{ b.text | escape }}</p>

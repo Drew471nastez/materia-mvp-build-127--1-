@@ -1,0 +1,958 @@
+{%- comment -%}
+  Materia Themes. Guarantees: a row of promises (money-back, free returns, secure checkout, ratings)
+  in one of several looks picked with Style. Everything is drawn with CSS, so the section shows the
+  same with or without script, in the editor and in the Add section preview.
+  Colours come from the colour scheme until Custom colors is on; fonts follow Theme settings.
+  Styles: assets/section-guarantees.css. Icons: snippets/gu-icon.
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign sid = section.id
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign gstyle = st.style | default: 'trust_pill'
+  assign custom = st.custom_colors
+-%}
+{%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
+<style data-mt-reveal>
+  #shopify-section-{{ sid }}.scroll-trigger { --animation-duration: {{ settings.animation_duration | default: 700 }}ms; --animation-delay: {{ settings.animation_delay | default: 0 }}ms; }
+</style>
+{%- endif -%}
+{{ 'section-guarantees.css' | asset_url | stylesheet_tag }}
+{%- capture gvars -%}
+  --gu-pt: {{ st.padding_top }}px; --gu-pb: {{ st.padding_bottom }}px;
+  --gu-pt-m: {{ st.padding_top | times: 0.75 | round }}px; --gu-pb-m: {{ st.padding_bottom | times: 0.75 | round }}px;
+  --gu-star: {{ st.star_color | default: '#00b67a' }};
+  {%- if custom -%}
+    {%- if st.accent_color != blank %} --gu-accent: {{ st.accent_color }};{% endif -%}
+    {%- if st.text_color != blank %} --gu-text: {{ st.text_color }};{% endif -%}
+    {%- if st.panel_color != blank %} --gu-panel: {{ st.panel_color }};{% endif -%}
+    {%- if st.border_color != blank %} --gu-border: {{ st.border_color }};{% endif -%}
+    {%- if st.background_gradient != blank %} --gu-bg: {{ st.background_gradient }};{% endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+<div class="gu color-{{ color_scheme }}{% if custom %} gu--custom{% endif %}" data-gu-style="{{ gstyle }}" data-gu-mobile="{{ st.mobile_layout | default: 'scroll' }}" data-gu-width="{{ st.section_width | default: 'container' }}" style="{{ gvars | strip_newlines }}">
+  <div class="gu__wrap">
+    {%- if st.heading != blank or st.text != blank -%}
+      <div class="gu__head">
+        {%- if st.heading != blank -%}<h2 class="gu__heading">{{ st.heading }}</h2>{%- endif -%}
+        {%- if st.text != blank -%}<p class="gu__text">{{ st.text }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+    <div class="gu__body">
+      {%- if gstyle == 'split' -%}
+        <div class="gu__media">
+          {%- if st.image != blank -%}
+            {{ st.image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400, 600, 800, 1000, 1200', sizes: '(min-width: 990px) 45vw, 100vw', class: 'gu__img' }}
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'gu__img gu__img--ph' }}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      <ul class="gu__list" role="list">
+        {%- for block in section.blocks -%}
+          {%- assign bs = block.settings -%}
+          <li class="gu__item gu__item--{{ bs.icon_type }}" {{ block.shopify_attributes }}>
+            {%- if bs.link != blank -%}<a class="gu__link" href="{{ bs.link }}">{%- endif -%}
+            {%- case bs.icon_type -%}
+              {%- when 'stars' -%}
+                {%- liquid
+                  assign rating = bs.rating | default: 5
+                  assign pct = rating | times: 20
+                -%}
+                <span class="gu__stars" role="img" aria-label="{{ rating }} / 5" style="--gu-rate: {{ pct }}%;">
+                  {%- for i in (1..5) -%}<span class="gu__tile"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l2.7 5.9 6.4.7-4.8 4.3 1.3 6.3L12 16.8 6.4 20l1.3-6.3L2.9 9.4l6.4-.7z"/></svg></span>{%- endfor -%}
+                </span>
+              {%- when 'emoji' -%}
+                {%- if bs.emoji != blank -%}<span class="gu__emoji" aria-hidden="true">{{ bs.emoji }}</span>{%- endif -%}
+              {%- when 'image' -%}
+                {%- if bs.image != blank -%}<span class="gu__icon gu__icon--img">{{ bs.image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', class: 'gu__icon-img' }}</span>{%- endif -%}
+              {%- when 'none' -%}
+              {%- else -%}
+                <span class="gu__icon" aria-hidden="true">{% render 'gu-icon', icon: bs.icon %}</span>
+            {%- endcase -%}
+            <span class="gu__copy">
+              {%- if bs.title != blank -%}<span class="gu__title">{{ bs.title }}</span>{%- endif -%}
+              {%- if bs.subtitle != blank -%}<span class="gu__sub">{{ bs.subtitle }}</span>{%- endif -%}
+            </span>
+            {%- if bs.link != blank -%}</a>{%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+      {%- if gstyle == 'split' and st.button_label != blank -%}
+        <a class="btn btn-primary gu__btn" data-theme-button="primary" href="{{ st.button_link | default: routes.all_products_collection_url }}">{{ st.button_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:mt_sections.guarantees.name",
+  "tag": "section",
+  "class": "section-guarantees",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        {
+          "value": "trust_pill",
+          "label": "Trust pill bar"
+        },
+        {
+          "value": "pastel_pill",
+          "label": "Pastel pill"
+        },
+        {
+          "value": "cards",
+          "label": "Icon cards"
+        },
+        {
+          "value": "seals",
+          "label": "Round seals"
+        },
+        {
+          "value": "split",
+          "label": "Image and list"
+        },
+        {
+          "value": "inline",
+          "label": "Minimal row"
+        },
+        {
+          "value": "dark",
+          "label": "Dark banner"
+        },
+        {
+          "value": "ribbon",
+          "label": "Ribbon strip"
+        },
+        {
+          "value": "checklist",
+          "label": "Checklist card"
+        },
+        {
+          "value": "certificate",
+          "label": "Certificate"
+        },
+        {
+          "value": "glass",
+          "label": "Glass row"
+        },
+        {
+          "value": "numbered",
+          "label": "Numbered steps"
+        },
+        {
+          "value": "tiles",
+          "label": "Gradient tiles"
+        }
+      ],
+      "default": "trust_pill"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "visible_if": "{{ section.settings.style == 'split' }}"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "visible_if": "{{ section.settings.style == 'split' }}"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "visible_if": "{{ section.settings.style == 'split' }}"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Phone layout",
+      "options": [
+        {
+          "value": "scroll",
+          "label": "Swipe row"
+        },
+        {
+          "value": "wrap",
+          "label": "Wrap"
+        },
+        {
+          "value": "stack",
+          "label": "Stack"
+        }
+      ],
+      "default": "scroll"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star tiles",
+      "default": "#00b67a"
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_colors",
+      "label": "Custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "panel_color",
+      "label": "Pill or card",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page"
+        },
+        {
+          "value": "full",
+          "label": "Full"
+        }
+      ],
+      "default": "container"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Guarantee",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon_type",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "icon",
+              "label": "Line icon"
+            },
+            {
+              "value": "emoji",
+              "label": "Emoji"
+            },
+            {
+              "value": "stars",
+              "label": "Star tiles"
+            },
+            {
+              "value": "image",
+              "label": "Image"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ],
+          "default": "icon"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Line icon",
+          "options": [
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "return",
+              "label": "Return"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "money",
+              "label": "Money"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "support",
+              "label": "Support"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            }
+          ],
+          "default": "shield",
+          "visible_if": "{{ block.settings.icon_type == 'icon' }}"
+        },
+        {
+          "type": "text",
+          "id": "emoji",
+          "label": "Emoji",
+          "default": "✨",
+          "visible_if": "{{ block.settings.icon_type == 'emoji' }}"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Rating",
+          "min": 1,
+          "max": 5,
+          "step": 0.1,
+          "default": 5,
+          "visible_if": "{{ block.settings.icon_type == 'stars' }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "visible_if": "{{ block.settings.icon_type == 'image' }}"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Title",
+          "default": "30-day money-back guarantee"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "t:mt_sections.guarantees.presets.p1",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "trust_pill"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "stars",
+            "title": "Excellent",
+            "rating": 5
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "none",
+            "title": "Rated “Excellent” by our customers"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "none",
+            "title": "Happy customers, every order"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p2",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "pastel_pill",
+        "star_color": "#e85aa8"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "emoji",
+            "title": "Bestie approved",
+            "emoji": "🌸"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "emoji",
+            "title": "100% cute & cruelty-free",
+            "emoji": "🎀"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "stars",
+            "title": "Gorgeous",
+            "rating": 5
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "emoji",
+            "title": "Customers love it",
+            "emoji": "💖"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p3",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "cards",
+        "heading": "Shop with confidence",
+        "text": "Every order is covered, start to finish.",
+        "mobile_layout": "stack"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Money-back guarantee",
+            "icon": "money",
+            "subtitle": "Not happy? Get a full refund within 30 days."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Free returns",
+            "icon": "return",
+            "subtitle": "Send it back free, no questions asked."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Secure checkout",
+            "icon": "lock",
+            "subtitle": "Encrypted payments with trusted providers."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Fast shipping",
+            "icon": "truck",
+            "subtitle": "Most orders ship within 24 hours."
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p4",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "seals",
+        "heading": "Our promise to you"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "30-day guarantee",
+            "icon": "award"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Free shipping",
+            "icon": "truck"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Lifetime support",
+            "icon": "support"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Ethically made",
+            "icon": "leaf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p5",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "split",
+        "heading": "Risk-free, from cart to doorstep",
+        "text": "Try it for 30 days. If it isn't right, we'll make it right.",
+        "button_label": "Shop now",
+        "mobile_layout": "stack"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Full refund in 30 days",
+            "icon": "money",
+            "subtitle": "No forms, no hassle."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Free exchanges",
+            "icon": "return",
+            "subtitle": "Swap sizes or colors for free."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Checkout you can trust",
+            "icon": "lock",
+            "subtitle": "Your details stay private."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Real humans on support",
+            "icon": "support",
+            "subtitle": "Replies within one business day."
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p6",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "inline"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Free shipping over $50",
+            "icon": "truck"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "30-day returns",
+            "icon": "return"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "Secure payment",
+            "icon": "lock"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "title": "2-year warranty",
+            "icon": "shield"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p7",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "trust_pill"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "stars",
+            "title": "Excellent",
+            "rating": 4.8
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "none",
+            "title": "30-day money-back guarantee"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "none",
+            "title": "Free returns, no questions asked"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p8",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "ribbon"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "truck",
+            "title": "Free shipping over $50"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "return",
+            "title": "30-day returns"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "lock",
+            "title": "Secure checkout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p9",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "checklist",
+        "heading": "Our promise to you"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "check",
+            "title": "Love it or your money back",
+            "subtitle": "Full refund within 60 days."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "check",
+            "title": "Ships within 24 hours",
+            "subtitle": "Tracked delivery on every order."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "check",
+            "title": "Real people, real support",
+            "subtitle": "Replies within one business day."
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p10",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "certificate",
+        "heading": "The 60-day happiness guarantee",
+        "text": "Try it for two full months. If it isn't right for you, we'll refund every cent."
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "award",
+            "title": "Full refund"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "return",
+            "title": "Free return label"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "clock",
+            "title": "Processed in 48h"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p11",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "glass"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "emoji",
+            "emoji": "🚚",
+            "title": "Free shipping",
+            "subtitle": "On orders over $50"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "emoji",
+            "emoji": "↩️",
+            "title": "Easy returns",
+            "subtitle": "30 days, on us"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "emoji",
+            "emoji": "🔒",
+            "title": "Secure payment",
+            "subtitle": "Encrypted checkout"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "emoji",
+            "emoji": "💬",
+            "title": "Here to help",
+            "subtitle": "7 days a week"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p12",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "numbered",
+        "heading": "Shop with confidence"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "none",
+            "title": "Order today",
+            "subtitle": "Dispatched within 24 hours."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "none",
+            "title": "Try it at home",
+            "subtitle": "Use it for a full 30 days."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "none",
+            "title": "Keep it or return it",
+            "subtitle": "Free returns, full refund."
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:mt_sections.guarantees.presets.p13",
+      "category": "06 · Benefits & features",
+      "settings": {
+        "style": "tiles"
+      },
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "money",
+            "title": "Money-back guarantee",
+            "subtitle": "60 days, no fuss"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "truck",
+            "title": "Fast, free delivery",
+            "subtitle": "Orders over $50"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "leaf",
+            "title": "Clean ingredients",
+            "subtitle": "Nothing artificial"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon_type": "icon",
+            "icon": "support",
+            "title": "Friendly support",
+            "subtitle": "Real humans, fast replies"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

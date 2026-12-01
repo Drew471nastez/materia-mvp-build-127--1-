@@ -90,6 +90,8 @@
   /* Drag with a mouse or pen (touch keeps native momentum scrolling); swallow the click after a real drag. */
   function draggable(track, signal) {
     let down = false, dragged = false, startX = 0, startScroll = 0;
+    // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+    track.setAttribute('data-drag-scroll', '');
     track.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button) return; down = true; dragged = false; startX = e.clientX; startScroll = track.scrollLeft; }, {signal});
     track.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - startX; if (!dragged && Math.abs(dx) > 4) { dragged = true; track.classList.add('is-dragging'); try { track.setPointerCapture(e.pointerId); } catch (_) {} } if (dragged) { track.scrollLeft = startScroll - dx; e.preventDefault(); } }, {signal});
     const end = e => { if (!down) return; down = false; track.classList.remove('is-dragging'); try { track.releasePointerCapture(e.pointerId); } catch (_) {} };
@@ -168,10 +170,11 @@
       const track = root.querySelector('[data-ctabs-track]');
       if (!track) return;
       const prev = root.querySelector('[data-ctabs-prev]'), next = root.querySelector('[data-ctabs-next]');
-      const update = () => { if (!prev || !next || !track.isConnected) return; const max = track.scrollWidth - track.clientWidth - 2; prev.disabled = track.scrollLeft <= 2; next.disabled = track.scrollLeft >= max; };
+      const dir = () => getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+      const update = () => { if (!prev || !next || !track.isConnected) return; const max = track.scrollWidth - track.clientWidth - 2, x = Math.abs(track.scrollLeft); prev.disabled = x <= 2; next.disabled = x >= max; };
       st.update = () => requestAnimationFrame(update);
-      prev?.addEventListener('click', () => track.scrollBy({left: -stepOf(track, '.ctabs__card'), behavior: behaviour()}), {signal});
-      next?.addEventListener('click', () => track.scrollBy({left: stepOf(track, '.ctabs__card'), behavior: behaviour()}), {signal});
+      prev?.addEventListener('click', () => track.scrollBy({left: -dir() * stepOf(track, '.ctabs__card'), behavior: behaviour()}), {signal});
+      next?.addEventListener('click', () => track.scrollBy({left: dir() * stepOf(track, '.ctabs__card'), behavior: behaviour()}), {signal});
       track.addEventListener('scroll', st.update, {passive: true, signal});
       const ro = new ResizeObserver(() => update()); ro.observe(track); signal.addEventListener('abort', () => ro.disconnect());
       draggable(track, signal); keys(track, '.ctabs__card', signal);
@@ -287,7 +290,8 @@
         timer = setInterval(() => {
           if (!grid.isConnected) return stop();
           const max = grid.scrollWidth - grid.clientWidth;
-          if (grid.scrollLeft >= max - 2) grid.scrollTo({left: 0, behavior: behaviour()}); else grid.scrollBy({left: stepOf(grid, '.htu__step'), behavior: behaviour()});
+          const d = getComputedStyle(grid).direction === 'rtl' ? -1 : 1;
+          if (Math.abs(grid.scrollLeft) >= max - 2) grid.scrollTo({left: 0, behavior: behaviour()}); else grid.scrollBy({left: d * stepOf(grid, '.htu__step'), behavior: behaviour()});
         }, delay);
       };
       st.timer = () => timer;
@@ -341,12 +345,14 @@
       const update = () => {
         if (!track.isConnected) return;
         const max = track.scrollWidth - track.clientWidth;
-        if (!desk.matches || max <= 1) { hide(prev, true); hide(next, true); } else { hide(prev, track.scrollLeft <= 2); hide(next, track.scrollLeft >= max - 2); }
+        const x = Math.abs(track.scrollLeft);
+        if (!desk.matches || max <= 1) { hide(prev, true); hide(next, true); } else { hide(prev, x <= 2); hide(next, x >= max - 2); }
         const scrolls = max > 1; if (scrolls) track.tabIndex = 0; else track.removeAttribute('tabindex');
       };
       st.update = () => requestAnimationFrame(update);
-      prev.addEventListener('click', () => track.scrollBy({left: -track.clientWidth * 0.7, behavior: behaviour()}), {signal});
-      next.addEventListener('click', () => track.scrollBy({left: track.clientWidth * 0.7, behavior: behaviour()}), {signal});
+      const ihbDir = () => getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+      prev.addEventListener('click', () => track.scrollBy({left: -ihbDir() * track.clientWidth * 0.7, behavior: behaviour()}), {signal});
+      next.addEventListener('click', () => track.scrollBy({left: ihbDir() * track.clientWidth * 0.7, behavior: behaviour()}), {signal});
       track.addEventListener('scroll', st.update, {passive: true, signal});
       desk.addEventListener('change', st.update, {signal});
       track.addEventListener('load', st.update, {capture: true, signal});
@@ -356,11 +362,11 @@
   };
 
   /* ---------------------------------------------------------------- Count Up Banner */
-  const groups = (n, sep) => { const v = Math.round(num(n)), s = String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, sep); return (v < 0 ? '-' : '') + s; };
+  const groups = (n, sep, dec = 0) => { dec = Math.max(0, Math.min(2, +dec || 0)); const v = num(n), a = Math.abs(v).toFixed(dec).split('.'), s = a[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep) + (dec ? (sep === '.' ? ',' : '.') + a[1] : ''); return (v < 0 && +a.join('') ? '-' : '') + s; };
   const countUp = {
     paint(root, st) {
       const s = st.s, on = bool(s.enable_custom_style), fo = bool(s.override_fonts), sep = bool(s.enable_dot_spacer) ? '.' : ',';
-      scheme(root, s); data(root, 'width', s.section_width || 'full_width'); own(root, 'font', fo);
+      scheme(root, s); data(root, 'width', s.section_width || 'full_width'); own(root, 'font', fo); data(root, 'nsStyle', s.stat_style || 'plain'); root.style.setProperty('--ns-cols', String(Math.max(1, Math.min(5, root.querySelectorAll('[data-fc-type="count_box"]').length))));
       const box = root.querySelector('.loudecoms-section'), img = src(s.section_background_image);
       data(box, 'image', img ? 'true' : 'false');
       const weight = {light: '300', normal: '400', bold: '700'}[s.count_font_weight] || null, align = s.count_alignment || 'center';
@@ -394,10 +400,14 @@
       if (Object.keys(st.edits).length || st.edits_b.size) st.done = true;
       for (const el of root.querySelectorAll('[data-fc-type="count_box"]')) {
         const b = st.block(el), n = el.querySelector('.loudecoms-count-up');
-        data(n, 'value', String(Math.round(num(b.number))));
-        if (st.done !== false) text(n, groups(b.number, sep));   // not while a count runs (start)
+        const dec = Math.max(0, Math.min(2, num(b.decimals))), sfx = {plus: '+', percent: '%', k: 'K+', m: 'M+', star: '★', out_of_5: '/5', x: 'x', none: '', custom: b.suffix_custom || ''}[b.suffix] ?? (bool(s.enable_plus_sign) ? '+' : '');
+        data(n, 'value', String(num(b.number))); data(n, 'decimals', String(dec));
+        if (st.done !== false) text(n, groups(b.number, sep, dec));   // not while a count runs (start)
         text(el.querySelector('p'), b.text);
-        own(el.querySelector('h3'), 'weight', !!weight); hide(el.querySelector('.loudecoms-plus'), !bool(s.enable_plus_sign));
+        const pre = el.querySelector('.loudecoms-prefix'), plus = el.querySelector('.loudecoms-plus');
+        if (pre) { text(pre, b.prefix || ''); hide(pre, blank(b.prefix)); }
+        text(plus, sfx); hide(plus, !sfx);
+        own(el.querySelector('h3'), 'weight', !!weight);
       }
     },
     start(root, st, signal) {
@@ -407,9 +417,9 @@
       const items = [...root.querySelectorAll('.loudecoms-count-up')], sep = bool(st.s.enable_dot_spacer) ? '.' : ',';
       if (!items.length) return;
       st.done = false;
-      for (const el of items) el.textContent = groups(0, sep);
+      for (const el of items) el.textContent = groups(0, sep, el.dataset.decimals);
       let frame = 0;
-      const finish = () => { cancelAnimationFrame(frame); for (const el of items) el.textContent = groups(el.dataset.value, bool(st.s.enable_dot_spacer) ? '.' : ','); };
+      const finish = () => { cancelAnimationFrame(frame); for (const el of items) el.textContent = groups(el.dataset.value, bool(st.s.enable_dot_spacer) ? '.' : ',', el.dataset.decimals); };
       const io = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
@@ -418,7 +428,7 @@
         const step = now => {
           if (st.done || !root.isConnected) return finish();
           const t = Math.min((now - t0) / 2000, 1), e = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-          for (const el of items) { const v = groups(num(el.dataset.value) * e, sep); if (el.textContent !== v) el.textContent = v; }
+          for (const el of items) { const v = groups(num(el.dataset.value) * e, sep, el.dataset.decimals); if (el.textContent !== v) el.textContent = v; }
           if (t < 1) frame = requestAnimationFrame(step); else { st.done = true; finish(); }
         };
         frame = requestAnimationFrame(step);

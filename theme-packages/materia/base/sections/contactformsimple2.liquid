@@ -187,51 +187,6 @@
 <div class="ti-section-wrap {{ section.settings.section_width | default: 'container' }}" data-ct-root="contactformsimple2" data-ct-section="{{ section.id }}"{% if request.design_mode %} data-ct-settings="{{ section.settings | json | escape }}"{% endif %} data-ct-w="{{ section.settings.section_width | default: 'container' }}" data-ct-width>
 <section id="contact-{{ section.id }}" data-sx="contactformsimple2-1" class="contact-pro color-{{ color_scheme }} gradient" data-ct-scheme style="{{ cp_vars | strip_newlines }}"{% if cp_btn_set or st.enable_button_gradient and cp_custom %} data-cp-own-button{% endif %}{% unless st.enable_right_card %} data-cp-flat{% endunless %}>
   {{ 'section-contactformsimple2.css' | asset_url | stylesheet_tag }}
-<style>
-    
-    
-    
-    
-
-    /* Left panel */
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-    /* Right panel card + form */
-    
-    
-    
-    
-    
-    
-    
-
-    /* Submit button: the theme button, or this section's colours and shape */
-    
-    
-    
-    
-    
-
-    /* Alerts */
-    
-    
-    
-    
-  </style>
 
   <div class="cp-wrap">
     <div class="cp-grid">

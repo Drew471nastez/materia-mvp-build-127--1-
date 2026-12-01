@@ -29,21 +29,6 @@
 {% render 'account-pages-base', sid: sid %}
 {% render 'account-pages-font-face', st: st %}
 {{ 'section-page-404.css' | asset_url | stylesheet_tag }}
-<style>
-  
-  
-  
-  
-  
-  
-  
-  
-  /* a block's own weight (Custom weight on) wins over the section's heading weight rule (snippets/theme-type) */
-  
-  
-  
-  
-</style>
 {%- capture fonts -%}{% render 'account-pages-font-vars', st: st %}{%- endcapture -%}
 <div
   class="section{% if section_st.padding_top < 30 %} pt-min{% endif %}{% if section_st.padding_bottom < 30 %} pb-min{% endif %} sec__collection-list color-{{ color_scheme }} gradient"

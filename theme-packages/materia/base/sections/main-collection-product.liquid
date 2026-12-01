@@ -105,18 +105,6 @@
     - Editor preview: CSS + section:load JS catches the re-render fade
     - Hovers / AJAX / loading state: never touched
 {%- endcomment -%}
-<style>
-  /* Outer wrapper chain — force visible. Uses > AND descendant for safety.
-     A card playing the theme's scroll reveal (animation.js arms it only
-     below the first screen, for one run) is left to it. */
-  
-  /* Theme's specific pre-reveal classes — neutralize on outer wrappers only */
-  
-  /* Theme's "before-reveal" wrapper that holds opacity-0 — but ONLY at the
-     outer wrapper level. Inner .invisible (used by Add-to-Cart hover toggle)
-     stays untouched. */
-  
-</style>
 
 <script src="{{ 'collection-fade-fix.js' | asset_url }}" defer="defer" data-sid="{{ section.id }}"></script>
 

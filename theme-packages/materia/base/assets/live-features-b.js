@@ -139,6 +139,8 @@
     const up = e => { if (!drag) return; if (drag.moved) { try { sc.releasePointerCapture(e.pointerId); } catch (_) {} } drag = null; sc.removeAttribute('data-dragging'); };
     const nodrag = e => e.preventDefault();
     sc.addEventListener('scroll', queue, {passive: true});
+    // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+    sc.setAttribute('data-drag-scroll', '');
     sc.addEventListener('pointerdown', down); sc.addEventListener('pointermove', move); sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up); sc.addEventListener('dragstart', nodrag);
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(queue) : null;
     if (ro) { ro.observe(sc); if (sc.firstElementChild) ro.observe(sc.firstElementChild); }

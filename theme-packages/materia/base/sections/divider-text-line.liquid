@@ -36,44 +36,6 @@
 <style>{{ b_text.settings.font | font_face: font_display: 'swap' }}</style>
 {%- endif -%}
 {{ 'section-divider-text-line.css' | asset_url | stylesheet_tag }}
-<style>
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  /* Where the text sits: the lines and the link take their places round it. */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  /* On a narrow screen a long link label ends in an ellipsis at 40% of the row, and the text wraps. */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-</style>
 {%- capture dtl_vars -%}
 --dtl-pt: {{ st.padding_top | default: 0 }}px; --dtl-pb: {{ st.padding_bottom | default: 0 }}px; --dtl-pt-m: {{ st.padding_top_mobile | default: 0 }}px; --dtl-pb-m: {{ st.padding_bottom_mobile | default: 0 }}px; --dtl-w: {{ st.width_pct | default: 100 }}%; --dtl-gap: {{ st.label_gap | default: 0 }}px; --dtl-t: {{ st.thickness | default: 1 }}px; --dtl-style: {{ st.style | default: 'solid' }};
 {%- if custom -%}

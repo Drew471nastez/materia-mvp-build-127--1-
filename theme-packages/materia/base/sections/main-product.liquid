@@ -45,7 +45,7 @@
 {%- endcomment -%}
 {%- render 'main-product-body', section: section, product: product -%}{% schema %}
 {
-  "name": "Product information",
+  "name": "t:mt_sections.main-product.name",
   "tag": "section",
   "class": "section main-product-section s-tt",
   "settings": [
@@ -3989,7 +3989,7 @@
               "label": "Grid"
             }
           ],
-          "default": "row"
+          "default": "marquee"
         },
         {
           "type": "range",
@@ -14694,7 +14694,7 @@
           "type": "richtext",
           "id": "answer_3",
           "label": "Answer 3",
-          "default": "<p>Add your care or usage instructions here so customers know how to keep the product at its best.</p>"
+          "default": "<p>Store in a cool, dry place and keep the lid closed after each use.</p>"
         },
         {
           "type": "select",
@@ -15953,7 +15953,7 @@
         {
           "type": "richtext",
           "id": "content",
-          "default": "<p>Use this row to share shipping details, materials, care instructions or anything else your customers should know before they buy.</p>",
+          "default": "<p>Free shipping on orders over $50. Easy returns within 30 days.</p>",
           "label": "Content"
         },
         {
@@ -17460,7 +17460,7 @@
           "type": "richtext",
           "id": "content",
           "label": "Content",
-          "default": "<p>Add product details here.</p>"
+          "default": "<p>Made from premium materials and finished with care.</p>"
         },
         {
           "type": "header",
@@ -22814,7 +22814,7 @@
           "type": "richtext",
           "id": "custom_description",
           "label": "Custom description",
-          "default": "<p>Write your custom description here…</p>",
+          "default": "<p>Made from premium materials and designed to fit right into your everyday routine.</p>",
           "info": "Also used when none",
           "visible_if": "{{ block.settings.enable_custom_description }}"
         },
@@ -23572,6 +23572,17 @@
           "id": "option_label",
           "label": "Option list name",
           "default": "Option"
+        },
+        {
+          "type": "select",
+          "id": "variant_style",
+          "label": "Option picker",
+          "options": [
+            { "value": "pills", "label": "Buttons" },
+            { "value": "dropdown", "label": "Dropdown" }
+          ],
+          "default": "pills",
+          "info": "Buttons show for up to 4 options; more use a dropdown."
         },
         {
           "type": "header",
@@ -26706,7 +26717,7 @@
         {
           "type": "richtext",
           "id": "content",
-          "default": "<p>Describe the materials, ingredients or fabric of this product, where it's made and how to look after it.</p>",
+          "default": "<p>Made from carefully sourced materials. Store in a cool, dry place.</p>",
           "label": "Modern Collapsible Content"
         },
         {

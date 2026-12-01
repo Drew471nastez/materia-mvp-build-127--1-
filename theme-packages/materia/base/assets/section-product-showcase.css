@@ -67,8 +67,8 @@
 :is(.sx-product-showcase, #sx-product-showcase) .ps-btn[data-own-shape] { font-size: var(--mb-font-size); padding: var(--mb-padding-y) var(--mb-padding-x); border-radius: var(--mb-radius); }
 :is(.sx-product-showcase, #sx-product-showcase) .ps-btn { align-self: center; margin-top: 6px; cursor: pointer; }
 :is(.sx-product-showcase, #sx-product-showcase) [hidden]:is(.ps-heading, .ps-desc, .ps-rating, .ps-stars, .ps-reviews, .ps-benefits, .ps-benefit, .ps-btn, .ps-arrows, .ps-price) { display: none !important; }
-:is(.sx-product-showcase, #sx-product-showcase) .ps-slide.is-entering :is(.ps-col-left, .ps-col-center, .ps-col-right) { animation: ps-fade-{{ sid }} .6s ease both; }
-@keyframes ps-fade-{{ sid }} { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+:is(.sx-product-showcase, #sx-product-showcase) .ps-slide.is-entering :is(.ps-col-left, .ps-col-center, .ps-col-right) { animation: ps-fade-sx .6s ease both; }
+@keyframes ps-fade-sx { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (min-width: 750px) {
     :is(.sx-product-showcase, #sx-product-showcase) .ps-section { padding-top: var(--ps-pt); padding-bottom: var(--ps-pb); }
     :is(.sx-product-showcase, #sx-product-showcase) .ps-slide { grid-template-columns: 1.05fr 0.95fr 1.05fr; gap: 48px; text-align: start; }

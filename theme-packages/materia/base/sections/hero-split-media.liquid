@@ -40,6 +40,12 @@
   elsif section.index > 2
     assign r7_eager = false
   endif
+  comment
+    On the home page the store logo is the h1.
+  endcomment
+  if request.page_type == 'index'
+    assign r7_tag = 'h2'
+  endif
 
   capture r7_ph
     render 'placeholder-image', type: 'lifestyle-1', scheme: color_scheme, ratio: '4/3', format: 'url'
@@ -691,7 +697,7 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "default": "<p>Add a short line about what is new and why it is worth a look.</p>"
+          "default": "<p>Fresh arrivals, made for the season ahead.</p>"
         },
         {
           "type": "checkbox",

@@ -92,58 +92,6 @@
 -%}
 {%- if fonts -%}{% style %}{{ st.heading_font | font_face: font_display: 'swap' }}{{ st.body_font | font_face: font_display: 'swap' }}{% endstyle %}{%- endif -%}
 {{ 'section-product-benefits-2.css' | asset_url | stylesheet_tag }}
-<style>
-  
-  
-  
-  
-  
-  
-  /* Section width */
-  
-  
-  
-  
-  
-
-  /* Header (top text / heading / subheading blocks) */
-  
-  
-  
-  
-  
-  
-  
-  
-
-  /* Main grid: tabs + image */
-  
-  
-  
-  
-  
-  
-  
-  /* Phones: where the picture sits among the benefits */
-  
-
-  /* Benefit tabs: five styles */
-  
-  
-  
-  
-  
-  
-  
-  
-  /* Cover-fit picture: it fills the whole icon box, clipped to its corners */
-  
-  
-  
-  
-  
-  
-</style>
 {%- capture root_vars -%}
   --pb2-bg: {% if custom %}{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
   --pb2-img-bg: {% if custom %}{% render 'scheme-color', color: st.image_bg, fallback: soft %}{% else %}{{ soft }}{% endif %};
@@ -1281,7 +1229,7 @@
           "settings": {
             "icon": "truck",
             "title": "Shipping",
-            "description": "Tell customers how and when their order ships."
+            "description": "Orders ship within one business day."
           }
         },
         {
@@ -1289,7 +1237,7 @@
           "settings": {
             "icon": "refresh",
             "title": "Easy returns",
-            "description": "Explain your return policy in a sentence."
+            "description": "Free returns within 30 days."
           }
         }
       ]

@@ -3,11 +3,6 @@
   assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default'
 -%}
 {{ 'section-cart-quick-edit.css' | asset_url | stylesheet_tag }}
-<style>
-  /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  
-  
-</style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
 
 <style>
@@ -111,7 +106,7 @@
                 {% endif %}
               {% endfor %}
               {% if first_image_found == false %}
-                {% render 'placeholder-render', class: 'rounded-5', type: 'product', index: forloop.index %}
+                {% render 'placeholder-render', class: 'rounded-5', type: 'product', index: 1 %}
               {% endif %}
             {% endif %}
           </div>

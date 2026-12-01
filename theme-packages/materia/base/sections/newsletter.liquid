@@ -170,7 +170,7 @@
   
   
   
-  #shopify-section-{{ section.id }} [data-nl-form][data-state="done"] [data-nl-msg="done"] { display: block; color: var(--color-heading, currentColor); animation: nl-done-out-{{ section.id }} 400ms ease {{ section_st.success_duration | default: 5 }}s forwards; }
+  #shopify-section-{{ section.id }} [data-nl-form][data-state="done"] [data-nl-msg="done"] { display: block; color: var(--color-heading, currentColor); animation: nl-done-out-sx 400ms ease {{ section_st.success_duration | default: 5 }}s forwards; }
   
   @media (prefers-reduced-motion: reduce) { #shopify-section-{{ section.id }} [data-nl-form][data-state="done"] [data-nl-msg="done"] { animation-duration: 1ms; } }
   
@@ -976,7 +976,7 @@
     }
   ],
   "presets": [
-    {"name": "★ Newsletter", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}]},
+    {"name": "Newsletter", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}]},
     {
       "name": "t:mt_sections.newsletter.presets.p1",
       "category": "18 · Newsletter & contact",

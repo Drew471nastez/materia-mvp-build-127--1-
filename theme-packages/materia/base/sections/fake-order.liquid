@@ -450,6 +450,11 @@
 {%- endif -%}{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
+  "enabled_on": {
+    "groups": [
+      "custom.overlay"
+    ]
+  },
   "class": "s-tt",
   "name": "t:mt_sections.fake-order.name",
   "settings": [

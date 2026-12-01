@@ -119,7 +119,7 @@
   
 </style>
 
-<div class="ps-section color-{{ color_scheme }} gradient" data-pb-root="product-showcase" data-pb-section="{{ sid }}" data-pb-settings="{{ pb_json | escape }}" data-pb-defaults='{"color_scheme":"default","section_width":"fluid_container","content_max_width":1300,"left_vertical_align":"center","image_max_height":560,"image_border_radius":12,"show_arrows":true,"arrow_size":48,"autoplay":false,"autoplay_speed":6,"enable_custom_style":false,"enable_gradient":false,"gradient_degrees":"135deg","check_icon_style":"check","use_theme_button":true,"button_radius":8,"button_padding_v":18,"button_padding_h":44,"button_font_size":17,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","heading_size_desktop":56,"heading_use_custom_weight":false,"heading_weight":"800","heading_letter_spacing":0,"heading_uppercase":"none","description_size_desktop":19,"star_size":26,"reviews_size":17,"benefit_size":18,"padding_top":80,"padding_bottom":80,"heading_size_mobile":34,"description_size_mobile":16,"padding_top_mobile":48,"padding_bottom_mobile":48}' data-pb-block-defaults='{"slide":{"heading":"Your Product Name","description":"Describe your product in a sentence or two. Highlight what makes it different and why customers keep coming back for it.","button_text":"Shop Now","benefit_1":"Benefit number one","benefit_2":"Benefit number two","benefit_3":"Benefit number three","benefit_4":"Benefit number four","star_rating":0}}' data-pb-fallback-href="{{ routes.all_products_collection_url | default: '/collections/all' }}" data-width="{{ s.section_width | default: 'fluid_container' }}" data-autoplay="{% if s.autoplay %}true{% else %}false{% endif %}" data-autoplay-speed="{{ s.autoplay_speed | default: 6 }}" style="{{ ps_vars | strip_newlines | strip }}">
+<div class="ps-section color-{{ color_scheme }} gradient" data-pb-root="product-showcase" data-pb-section="{{ sid }}" data-pb-settings="{{ pb_json | escape }}" data-pb-defaults='{"color_scheme":"default","section_width":"fluid_container","content_max_width":1300,"left_vertical_align":"center","image_max_height":560,"image_border_radius":12,"show_arrows":true,"arrow_size":48,"autoplay":false,"autoplay_speed":6,"enable_custom_style":false,"enable_gradient":false,"gradient_degrees":"135deg","check_icon_style":"check","use_theme_button":true,"button_radius":8,"button_padding_v":18,"button_padding_h":44,"button_font_size":17,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","heading_size_desktop":56,"heading_use_custom_weight":false,"heading_weight":"800","heading_letter_spacing":0,"heading_uppercase":"none","description_size_desktop":19,"star_size":26,"reviews_size":17,"benefit_size":18,"padding_top":80,"padding_bottom":80,"heading_size_mobile":34,"description_size_mobile":16,"padding_top_mobile":48,"padding_bottom_mobile":48}' data-pb-block-defaults='{"slide":{"heading":"Your Product Name","description":"Our best seller, made with quality materials and loved for how simple it makes every day.","button_text":"Shop Now","benefit_1":"Made from premium materials","benefit_2":"Ships within one business day","benefit_3":"30-day easy returns","benefit_4":"Loved by thousands of customers","star_rating":0}}' data-pb-fallback-href="{{ routes.all_products_collection_url | default: '/collections/all' }}" data-width="{{ s.section_width | default: 'fluid_container' }}" data-autoplay="{% if s.autoplay %}true{% else %}false{% endif %}" data-autoplay-speed="{{ s.autoplay_speed | default: 6 }}" style="{{ ps_vars | strip_newlines | strip }}">
   <template data-pb-icon="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></template><template data-pb-icon="check_circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polyline points="16.5 8.8 10.5 15.2 7.5 12.2"/></svg></template><template data-pb-icon="check_circle_filled"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path class="ps-check-cut" d="M17 8.5 L10.4 15.4 L7 12.1" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></template><template data-pb-icon="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></template><template data-pb-icon="star"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="12 2 14.7 8.6 21.8 9.2 16.4 13.9 18.1 20.8 12 17.1 5.9 20.8 7.6 13.9 2.2 9.2 9.3 8.6"/></svg></template><template data-pb-icon="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></template>
   <div class="ps-inner">
     <div class="ps-viewport" role="region" aria-roledescription="carousel" aria-label="{{ 'general.carousel_products' | t }}" data-ps-viewport>
@@ -852,7 +852,7 @@
           "type": "textarea",
           "id": "description",
           "label": "Description",
-          "default": "Describe your product in a sentence or two. Highlight what makes it different and why customers keep coming back for it.",
+          "default": "Our best seller, made with quality materials and loved for how simple it makes every day.",
           "info": "Empty: the start of the product description."
         },
         {
@@ -871,25 +871,25 @@
           "type": "text",
           "id": "benefit_1",
           "label": "Benefit 1",
-          "default": "Benefit number one"
+          "default": "Made from premium materials"
         },
         {
           "type": "text",
           "id": "benefit_2",
           "label": "Benefit 2",
-          "default": "Benefit number two"
+          "default": "Ships within one business day"
         },
         {
           "type": "text",
           "id": "benefit_3",
           "label": "Benefit 3",
-          "default": "Benefit number three"
+          "default": "30-day easy returns"
         },
         {
           "type": "text",
           "id": "benefit_4",
           "label": "Benefit 4",
-          "default": "Benefit number four"
+          "default": "Loved by thousands of customers"
         },
         {
           "type": "text",
@@ -928,12 +928,12 @@
         {
           "type": "slide",
           "settings": {
-            "heading": "Your First Product",
-            "description": "Describe your product in a sentence or two. Highlight what makes it different and why customers keep coming back for it.",
-            "benefit_1": "Benefit number one",
-            "benefit_2": "Benefit number two",
-            "benefit_3": "Benefit number three",
-            "benefit_4": "Benefit number four",
+            "heading": "Our best seller",
+            "description": "Our best seller, made with quality materials and loved for how simple it makes every day.",
+            "benefit_1": "Made from premium materials",
+            "benefit_2": "Ships within one business day",
+            "benefit_3": "30-day easy returns",
+            "benefit_4": "Loved by thousands of customers",
             "button_text": "Shop Now"
           }
         },
@@ -942,9 +942,9 @@
           "settings": {
             "heading": "Your Second Product",
             "description": "Swap in your own copy here. Each slide is its own product with its own image, rating, benefits and button.",
-            "benefit_1": "Highlight a key feature",
-            "benefit_2": "Add a reason to buy",
-            "benefit_3": "Mention a guarantee",
+            "benefit_1": "Premium materials",
+            "benefit_2": "Free shipping over $50",
+            "benefit_3": "30-day money-back guarantee",
             "button_text": "Shop Now"
           }
         }

@@ -3,5 +3,5 @@
 :is(.sx-images-carousel, #sx-images-carousel) { isolation: isolate; position: relative; }
 :is(.sx-images-carousel, #sx-images-carousel) *, :is(.sx-images-carousel, #sx-images-carousel) *::before, :is(.sx-images-carousel, #sx-images-carousel) *::after { box-sizing: border-box; }
 :is(.sx-images-carousel, #sx-images-carousel):has(> [data-mgb-reset='true']) { padding-top: 0 !important; padding-bottom: 0 !important; }
-@keyframes mgb-mq-{{ sid }} { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-100% / var(--mq-k, 2)), 0, 0); } }
+@keyframes mgb-mq-sx { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-100% / var(--mq-k, 2)), 0, 0); } }
 :is(.sx-images-carousel, #sx-images-carousel) .mq__pause:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }

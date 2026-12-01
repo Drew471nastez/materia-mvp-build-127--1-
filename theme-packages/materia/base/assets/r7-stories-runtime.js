@@ -19,22 +19,25 @@
     const prev = () => root.querySelector('[data-r7s-prev]'), next = () => root.querySelector('[data-r7s-next]');
     const smooth = () => reduced.matches ? 'auto' : 'smooth';
     const max = () => Math.max(0, track.scrollWidth - track.clientWidth);
+    /* Positions are logical (0 at the row's start), so right-to-left rows, whose scrollLeft runs negative, work the same. */
+    const sg = () => getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+    const pos = () => track.scrollLeft * sg();
     /* Where the row can rest: each card's start, the last ones folded into the end of the row. */
     const stops = () => {
-      const m = max(), box = track.getBoundingClientRect(), edge = parseFloat(getComputedStyle(track).paddingInlineStart) || 0, x = track.scrollLeft, out = [];
+      const m = max(), box = track.getBoundingClientRect(), edge = parseFloat(getComputedStyle(track).paddingInlineStart) || 0, x = pos(), rtl = sg() < 0, out = [];
       for (const it of track.querySelectorAll(':scope > .sc__card')) {
-        const p = Math.round(Math.min(m, Math.max(0, it.getBoundingClientRect().left - box.left + x - edge)));
+        const r = it.getBoundingClientRect(), p = Math.round(Math.min(m, Math.max(0, (rtl ? box.right - r.right : r.left - box.left) + x - edge)));
         if (!out.length || p > out[out.length - 1] + 1) out.push(p);
       }
       return out.length ? out : [0];
     };
     const nearest = (list, x) => list.reduce((b, p, i) => Math.abs(p - x) < Math.abs(list[b] - x) ? i : b, 0);
-    const go = left => { track.scrollTo({left, behavior: smooth()}); };
-    const step = dir => { const list = stops(), x = track.scrollLeft; const to = dir > 0 ? list.find(p => p > x + 2) : [...list].reverse().find(p => p < x - 2); if (to != null) go(to); return to != null; };
+    const go = left => { track.scrollTo({left: left * sg(), behavior: smooth()}); };
+    const step = dir => { const list = stops(), x = pos(); const to = dir > 0 ? list.find(p => p > x + 2) : [...list].reverse().find(p => p < x - 2); if (to != null) go(to); return to != null; };
     const measure = () => {
       st.queued = 0;
       if (!track.isConnected) return;
-      const m = max(), x = track.scrollLeft, over = m > 1, list = stops();
+      const m = max(), x = pos(), over = m > 1, list = stops();
       if (root.getAttribute('data-over') !== String(over)) root.setAttribute('data-over', String(over));
       const p = prev(), n = next();
       if (p && p.disabled !== (!over || x <= 1)) p.disabled = !over || x <= 1;
@@ -78,7 +81,7 @@
       play.timer = setTimeout(() => {
         play.timer = 0;
         if (!allowed() || !track.isConnected) return;
-        if (track.scrollLeft >= max() - 1) go(0); else step(1);
+        if (pos() >= max() - 1) go(0); else step(1);
         arm();
       }, (num(root.getAttribute('data-speed')) || 5) * 1000);
     };

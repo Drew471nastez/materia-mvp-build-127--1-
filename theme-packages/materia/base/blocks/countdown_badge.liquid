@@ -1,9 +1,32 @@
+{%- comment -%}theme-check-disable UnusedAssign{%- endcomment -%}
 {%- comment -%}
   Materia Themes. GENERATED theme block for Product information
-  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
-  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+  (sections/main-product-tb and sections/featured-product-tb). The markup is this block's own branch of snippets/pib-one (generated from the
+  live snippets/product-info-blocks), inlined so it draws exactly what the product page draws.
 {%- endcomment -%}
 {%- liquid
+  comment
+    The product comes from the nearest product setting (Featured product on theme
+    blocks) or the product page. Featured product also draws its blocks as 'single'
+    (its schema alone has desktop_main_image_position, which always holds a value).
+  endcomment
+  assign pib_type_ctx = nil
+  assign product = closest.product | default: product
+  if section.settings.desktop_main_image_position != blank
+    assign pib_type_ctx = 'single'
+    if product == blank
+      assign product = collections.all.products.first
+    endif
+  endif
+  comment
+    The editor's Add block preview can draw a block with no product in reach: it then
+    borrows the store's first product, so the preview shows real content.
+  endcomment
+  if product == blank
+    if request.visual_preview_mode or request.design_mode
+      assign product = collections.all.products.first
+    endif
+  endif
   assign pib_group = nil
   if product.metafields.custom.product_grouped != blank
     for pg_b in section.blocks
@@ -23,11 +46,286 @@
   assign pib_fb_code = 'accessibility.use_code' | t
   assign pib_fb_pay = 'accessibility.payment_badges' | t
 -%}
-{%- render 'pib-one', block: block, pib_type: 'countdown_badge', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+{%- liquid
+  assign pib_type = 'countdown_badge'
+  assign type = pib_type_ctx
+  assign product_form_id = pib_form
+  assign enable_skeleton_loading = false
+  assign products_group = pib_group
+  assign user_variants_image_group = pib_vig
+  assign fb_accessibility_default = pib_fb_default
+  assign fb_accessibility_product_label = pib_fb_label
+  assign fb_accessibility_use_code = pib_fb_code
+  assign fb_accessibility_payment_badges = pib_fb_pay
+-%}
+{%- capture pib_blk_out -%}
+{%- assign pib_t = pib_type | default: block.type -%}
+{%- assign pib_drawn = '' -%}
+{%- assign block_st = block.settings -%}
+{%- liquid
+  assign pib_gate = false
+  if block_st.enable_custom_style or block_st.custom_style
+    assign pib_gate = true
+  endif
+  assign pib_text = 'none'
+  assign pib_heading = 'none'
+  if pib_gate
+    capture pib_text
+      render 'scheme-color', color: block_st.own_text_color, fallback: 'none'
+    endcapture
+    capture pib_heading
+      render 'scheme-color', color: block_st.own_heading_color, fallback: 'none'
+    endcapture
+  endif
+  assign pib_hf = ''
+  assign pib_bf = ''
+  if block_st.enable_custom_fonts
+    if block_st.heading_font.family != blank
+      assign pib_hf = block_st.heading_font.family | append: ', ' | append: block_st.heading_font.fallback_families
+    endif
+    if block_st.body_font.family != blank
+      assign pib_bf = block_st.body_font.family | append: ', ' | append: block_st.body_font.fallback_families
+    endif
+  endif
+  assign pib_scope = '#shopify-section-' | append: section.id | append: ' [data-pib-block="' | append: block.id | append: '"]'
+-%}
+{%- if pib_hf != blank or pib_bf != blank or pib_text != 'none' or pib_heading != 'none' -%}
+  <style data-pib-style="{{ block.id }}">
+    {%- if block_st.enable_custom_fonts -%}{{ block_st.heading_font | font_face: font_display: 'swap' }}{{ block_st.body_font | font_face: font_display: 'swap' }}{%- endif -%}
+    {%- if pib_text != 'none' %} {{ pib_scope }} { --color-text: {{ pib_text }}; color: {{ pib_text }}; } {{ pib_scope }} :where(p, li, span, div, a, label, strong, em, small, td, th, dt, dd, .rte *):not(.btn, [data-sl-button], button, [data-theme-button], :is(.btn, [data-sl-button], button, [data-theme-button], h1, h2, h3, h4, h5, h6, .heading, .heading-color) *) { color: {{ pib_text }} !important; }{% endif -%}
+    {%- if pib_heading != 'none' %} {{ pib_scope }} { --color-heading: {{ pib_heading }}; } {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title), {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title) * { color: {{ pib_heading }} !important; }{% endif -%}
+    {%- if pib_hf != blank %} {{ pib_scope }} { --heading-font: {{ pib_hf }}; }{% endif -%}
+    {%- if pib_bf != blank %} {{ pib_scope }} { --body-font: {{ pib_bf }}; --btn-font: {{ pib_bf }}; --mb-font: {{ pib_bf }}; font-family: var(--body-font); }{% endif %}
+  </style>
+{%- endif -%}
+<div class="pib-own" data-pib-block="{{ block.id }}" data-pib-type="{{ pib_t }}"{% if block_st.enable_custom_fonts %} data-own-font data-own-weight data-own-size{% endif %}{% if request.design_mode %} data-pib-own="{&quot;enable_custom_style&quot;:{% if block_st.enable_custom_style %}true{% else %}false{% endif %},&quot;custom_style&quot;:{% if block_st.custom_style %}true{% else %}false{% endif %},&quot;own_text_color&quot;:{{ block_st.own_text_color | append: '' | json | escape }},&quot;own_heading_color&quot;:{{ block_st.own_heading_color | append: '' | json | escape }},&quot;enable_custom_fonts&quot;:{% if block_st.enable_custom_fonts %}true{% else %}false{% endif %},&quot;heading_font&quot;:{{ pib_hf | json | escape }},&quot;body_font&quot;:{{ pib_bf | json | escape }}}"{% endif %} style="display: contents">
+          {%- capture pib_out -%}
+          {%- case pib_t -%}
+            {%- when 'countdown_badge' -%}
+{%- assign bs = block.settings -%}
+{%- capture badge_end -%}{%- render 'countdown-schedule', controls: bs -%}{%- endcapture -%}
+{%- assign badge_end = badge_end | strip -%}
+{%- comment -%} Theme editor only: with no end date yet, the timer previews a countdown three days ahead, with a note. Visitors never see an invented deadline. {%- endcomment -%}
+{%- assign cd_preview = false -%}
+{%- if request.design_mode and badge_end == blank -%}
+  {%- assign cd_preview = true -%}
+  {%- assign cd_z = 'now' | date: '%z' -%}
+  {%- assign cd_zm = cd_z | slice: 3, 2 -%}
+  {%- assign cd_zone = cd_z | slice: 0, 3 | append: ':' | append: cd_zm -%}
+  {%- assign badge_end = 'now' | date: '%s' | plus: 259200 | date: '%Y-%m-%dT%H:%M:%S' | append: cd_zone -%}
+{%- endif -%}
+{%- assign cd_hours = bs.restart_hours | times: 3600 -%}
+{%- assign cd_minutes = bs.restart_minutes | times: 60 -%}
+{%- assign cd_restart = bs.restart_days | times: 86400 | plus: cd_hours | plus: cd_minutes | plus: bs.restart_seconds -%}
+
+<product-countdown-badge data-invalid="{% if badge_end == blank %}true{% else %}false{% endif %}" data-end="{{ badge_end | escape }}" data-on-end="{{ bs.on_end | default: 'zeros' }}" data-restart="{{ cd_restart }}" id="CountdownBadge-{{ block.id }}"
+     class="cd-badge"{% if request.design_mode %} data-editor-preview{% endif %}
+     {{ block.shopify_attributes }}
+     role="region"
+     aria-label="{{ 'accessibility.countdown_badge' | t }}"
+     style="
+       /* visual */
+       --cd-bg: {% if bs.enable_custom_style %}{{ bs.bg_color }}{% else %}var(--color-background){% endif %};
+       --cd-border: {% if bs.enable_custom_style %}{{ bs.border_color }}{% else %}var(--color-border){% endif %};
+       --cd-radius: {% if bs.enable_custom_style %}{{ bs.radius }}px{% else %}var(--input-border-radius,6px){% endif %};
+
+       /* heading */
+       --cd-heading-color: {% if bs.enable_custom_style %}{{ bs.heading_color }}{% else %}var(--color-heading){% endif %} !important;
+       --cd-heading-size-d: {% if bs.enable_custom_style %}{{ bs.heading_size_d }}px{% else %}var(--body-font-size,16px){% endif %};
+       --cd-heading-size-m: {% if bs.enable_custom_style %}{{ bs.heading_size_m }}px{% else %}var(--body-font-size,16px){% endif %};
+       --cd-heading-weight: {% if bs.enable_custom_style %}{{ bs.heading_weight }}{% else %}var(--heading-weight,600){% endif %};
+
+       /* numbers + labels */
+       --cd-number-color: {% if bs.enable_custom_style %}{{ bs.number_color }}{% else %}var(--color-heading){% endif %} !important;
+       --cd-number-size-d: {% if bs.enable_custom_style %}{{ bs.number_size_d }}px{% else %}var(--body-font-size,16px){% endif %};
+       --cd-number-size-m: {% if bs.enable_custom_style %}{{ bs.number_size_m }}px{% else %}var(--body-font-size,16px){% endif %};
+       --cd-number-weight: {% if bs.enable_custom_style %}{{ bs.number_weight }}{% else %}var(--heading-weight,600){% endif %};
+       --cd-label-color: {% if bs.enable_custom_style %}{{ bs.label_color }}{% else %}var(--color-text){% endif %} !important;
+       --cd-label-weight: {% if bs.enable_custom_style %}{{ bs.label_weight }}{% else %}var(--body-weight,400){% endif %};
+
+       /* layout gaps */
+       --cd-gap: {{ bs.item_gap | default: 6 }}px;
+
+       /* inner paddings */
+       --cd-pl-d: {{ bs.pad_left_d | default: 16 }}px;
+       --cd-pr-d: {{ bs.pad_right_d | default: 16 }}px;
+       --cd-pl-m: {{ bs.pad_left_m | default: 12 }}px;
+       --cd-pr-m: {{ bs.pad_right_m | default: 12 }}px;
+
+       /* outside spacing */
+       --cd-mt-d: {{ bs.section_pt_d | default: 0 }}px;
+       --cd-mb-d: {{ bs.section_pb_d | default: 0 }}px;
+       --cd-mt-m: {{ bs.section_pt_m | default: 0 }}px;
+       --cd-mb-m: {{ bs.section_pb_m | default: 0 }}px;
+
+       /* width control (px, fixed visual width) */
+       --cd-width-d: {{ bs.timer_width_d_px | default: 520 }}px;
+       --cd-width-m: {{ bs.timer_width_m_px | default: 320 }}px;
+     ">
+  <div class="cd-card">
+    <div class="cd-heading">{{ bs.heading_text }}</div>
+
+    <div class="cd-row">
+      <div class="cd-item">
+        <span class="cd-num" data-cd="days">00</span>
+        <span class="cd-label">{{ bs.days_label }}</span>
+      </div>
+
+      <span class="cd-sep">:</span>
+
+      <div class="cd-item">
+        <span class="cd-num" data-cd="hours">00</span>
+        <span class="cd-label">{{ bs.hours_label }}</span>
+      </div>
+
+      <span class="cd-sep">:</span>
+
+      <div class="cd-item">
+        <span class="cd-num" data-cd="mins">00</span>
+        <span class="cd-label">{{ bs.mins_label }}</span>
+      </div>
+
+      <span class="cd-sep">:</span>
+
+      <div class="cd-item">
+        <span class="cd-num" data-cd="secs">00</span>
+        <span class="cd-label">{{ bs.secs_label }}</span>
+      </div>
+    </div>
+
+    <div class="cd-ended" hidden>{{ bs.ended_text }}</div>
+  </div>
+{%- if cd_preview -%}<p class="mt-countdown-preview-note" style="margin:6px 0 0;font-size:12px;opacity:.7;">Preview: set an end date in this block to show the countdown in your store.</p>{%- endif -%}
+<p data-countdown-status>{% assign _mt_t5 = 'general.ui.invalid_end_date' | t %}{{ bs.invalid_date_label | default: _mt_t5 | escape }}</p>
+</product-countdown-badge>
+
+{{ 'block-countdownbadge.css' | asset_url | stylesheet_tag }}
+<style>
+{% unless bs.enable_custom_style %}
+  #CountdownBadge-{{ block.id }}{--cd-bg:var(--color-background);--cd-border:var(--color-border);--cd-radius:var(--input-border-radius,6px);--cd-heading-color:var(--color-heading)!important;--cd-number-color:var(--color-heading)!important;--cd-label-color:var(--color-text)!important;}
+  #CountdownBadge-{{ block.id }} :is(.cd-heading,.cd-num,.cd-label){font-size:inherit;font-weight:inherit;}
+  #CountdownBadge-{{ block.id }} .cd-heading{font-weight:var(--heading-weight,600);}
+  {% endunless %}
+/* Heading */#CountdownBadge-{{ block.id }} .cd-heading{
+    margin: 0 0 6px 0;
+    color: var(--cd-heading-color);
+    font-size: var(--cd-heading-size-d);
+    font-weight: var(--cd-heading-weight);
+    line-height: 1.25;
+  }
+  @media (max-width:768px){
+    #CountdownBadge-{{ block.id }} .cd-heading{
+      font-size: var(--cd-heading-size-m);
+    }
+  }
+/* Numbers + labels */#CountdownBadge-{{ block.id }} .cd-num{
+    color: var(--cd-number-color);
+    font-size: var(--cd-number-size-d);
+    font-weight: var(--cd-number-weight);
+    line-height: 1;
+  }
+  @media (max-width:768px){
+    #CountdownBadge-{{ block.id }} .cd-num{
+      font-size: var(--cd-number-size-m);
+    }
+  }
+#CountdownBadge-{{ block.id }} .cd-label{
+    color: var(--cd-label-color);
+    font-weight: var(--cd-label-weight);
+    line-height: 1.1;
+  }
+#CountdownBadge-{{ block.id }} .cd-sep{
+    color: var(--cd-number-color);
+    font-weight: var(--cd-number-weight);
+    line-height: 1;
+  }
+/* Ended text */#CountdownBadge-{{ block.id }} .cd-ended{
+    margin-top: 6px;
+    color: var(--cd-number-color);
+    font-weight: var(--cd-number-weight);
+  }
+</style>
+
+{%- endcase -%}
+{%- endcapture -%}
+{{- pib_out -}}
+{%- comment -%}
+  Editor safety net: a block whose output has nothing to see (no text, picture,
+  icon or control) gets a short note in the theme editor, so an added block is
+  never an empty box. Visitors never see it.
+{%- endcomment -%}
+{%- if request.design_mode -%}
+  {%- liquid
+    assign pib_skip = ',divider_pro,@app,custom_liquid,buy_buttons,variant_picker,pickup_avaiability,'
+    assign pib_key = ',' | append: pib_t | append: ','
+    assign pib_empty = false
+    unless pib_skip contains pib_key
+      assign pib_vis = pib_out | strip_html | strip
+      if pib_vis == blank
+        assign pib_empty = true
+        if pib_out contains '<img' or pib_out contains '<svg' or pib_out contains '<input' or pib_out contains '<select' or pib_out contains '<button' or pib_out contains '<iframe' or pib_out contains '<video' or pib_out contains '<table'
+          assign pib_empty = false
+        endif
+      endif
+    endunless
+  -%}
+  {%- if pib_empty -%}
+    {%- assign pib_title = pib_t | replace: 'lod_', '' | replace: '_block', '' | replace: '_', ' ' | capitalize -%}
+    {%- render 'editor-block-preview', block: block, type: pib_t, title: pib_title, message: 'This block has no content yet. Add text or pick content in its settings to show it here.' -%}
+  {%- endif -%}
+{%- endif -%}
+</div>
+{% endcapture -%}
+{%- liquid
+  comment
+    One root element carries the editor attributes, like the platform's own theme blocks
+    ("tag": null). The inner markup's copies are removed so the editor finds one block.
+  endcomment
+  assign pib_attrs = block.shopify_attributes
+  if pib_attrs != blank
+    assign pib_blk_out = pib_blk_out | replace: pib_attrs, ''
+  endif
+-%}
+<div id="shopify-block-{{ block.id }}" class="shopify-block" data-mt-type="countdown_badge" {{ block.shopify_attributes }}>
+{%- if request.visual_preview_mode -%}
+  {%- comment -%}
+    Add block preview: the editor draws this block on its own, without the section's
+    stylesheets or a page to scroll. Load the product page styles, show the block at once,
+    and if it has nothing to draw without a real product, show a sample of what it adds.
+  {%- endcomment -%}
+  {{ 'main-product.css' | asset_url | stylesheet_tag }}
+  {{ 'product-page-ui.css' | asset_url | stylesheet_tag }}
+  <div class="mt-block-preview" style="padding:6px 0;min-height:24px">
+    {%- liquid
+      assign pib_out_text = pib_blk_out | strip_html | strip
+      assign pib_out_media = false
+      if pib_blk_out contains '<img' or pib_blk_out contains '<svg' or pib_blk_out contains '<video'
+        assign pib_out_media = true
+      endif
+    -%}
+    {%- liquid
+      assign pib_use_sample = false
+      if pib_out_text == blank and pib_out_media == false
+        assign pib_use_sample = true
+      endif
+    -%}
+    {%- if product == blank -%}{%- assign pib_use_sample = true -%}{%- endif -%}
+    {%- assign pib_use_sample = true -%}
+    {%- if pib_use_sample -%}
+      <p style="margin:0;font-size:14px;line-height:1.5"><span style="padding:6px 12px;border-radius:999px;background:#fff1f0;color:#b42318">Sale ends in 02:14:36</span></p>
+    {%- else -%}
+      {{ pib_blk_out }}
+    {%- endif -%}
+  </div>
+{%- else -%}
+  {{- pib_blk_out -}}
+{%- endif -%}
+</div>
 
 {% schema %}
 {
   "name": "Countdown badge",
+  "tag": null,
   "settings": [
     {
       "type": "header",
@@ -520,7 +818,8 @@
   ],
   "presets": [
     {
-      "name": "Countdown badge"
+      "name": "Countdown badge",
+      "category": "Product"
     }
   ]
 }

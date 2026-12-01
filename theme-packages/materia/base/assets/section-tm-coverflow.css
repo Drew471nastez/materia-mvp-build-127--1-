@@ -1,0 +1,87 @@
+/* Materia Themes. Testimonial – Coverflow (sections/tm-coverflow). Cards are placed only with
+   transform and opacity from per-card variables: --o offset from the middle (signed), --a its size,
+   --x horizontal step in card widths. tm-coverflow.js updates them every frame while moving. */
+.tmcf-sec { overflow: hidden; }
+.tmcf__head { display: flex; flex-direction: column; gap: 10px; margin-bottom: clamp(24px, 3.2vw, 40px); }
+.tmcf__head[data-align='center'] { align-items: center; text-align: center; }
+.tmcf__eyebrow { font-size: 11px; letter-spacing: .14em; }
+.tmcf__heading { margin: 0; font-size: var(--fs-m, 28px); line-height: 1.12; text-wrap: balance; }
+.tmcf__sub { margin: 0; max-width: 46ch; opacity: .85; }
+@media screen and (min-width: 750px) { .tmcf__heading { font-size: var(--fs-d, 40px); } }
+
+.tmcf { display: block; --w: var(--cf-w-m, 210px); --spx: var(--cf-sp-m, .78); }
+@media screen and (min-width: 750px) { .tmcf { --w: var(--cf-w, 300px); --spx: var(--cf-sp, 1); } }
+.tmcf__stage {
+  position: relative; height: calc(var(--w) * var(--cf-hw, 1.7778) + 8px);
+  perspective: 1400px; perspective-origin: 50% 50%; outline: none;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; direction: ltr;
+}
+.tmcf.is-dragging .tmcf__stage { cursor: grabbing; }
+.tmcf__stage:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 8px; }
+
+.tmcf__card {
+  --sc: calc(1 / (1 + var(--a) * (.2 + .3 * var(--cf-depth, .5))));
+  position: absolute; top: 50%; left: 50%; width: var(--w); aspect-ratio: var(--cf-ratio, 9/16);
+  margin: calc(var(--w) * var(--cf-hw, 1.7778) / -2) 0 0 calc(var(--w) / -2);
+  border-radius: var(--cf-radius, 12px); overflow: hidden; background: hsl(var(--h, 30) 30% 88%);
+  transform: translate3d(calc(var(--x) * var(--w) * var(--spx, 1)), 0, calc(var(--a) * -90px * var(--cf-depth, .5)))
+             rotateY(calc(var(--o) * var(--cf-rot, 0deg) * -1)) scale(var(--sc));
+  transform-origin: 50% 50%; backface-visibility: hidden; will-change: transform;
+  color: var(--cf-text, #fff); isolation: isolate; opacity: var(--fade, 1);
+}
+.tmcf[data-shadow] .tmcf__card { box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); }
+.tmcf__card[data-out] { visibility: hidden; }
+/* Without the script (Add-section preview) phones show one card each side. */
+@media screen and (max-width: 749px) { .tmcf__card[data-far] { visibility: hidden; } }
+.tmcf__card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 4; will-change: opacity;
+  background: var(--color-background, #fff); opacity: calc(min(var(--a), 4) * .16);
+}
+.tmcf__media, .tmcf__ph { position: absolute; inset: 0; }
+.tmcf__media img, .tmcf__media video, .tmcf__media svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.tmcf__media video { opacity: 0; transition: opacity .3s ease; z-index: 1; }
+.tmcf__media video.is-on { opacity: 1; }
+.tmcf__ph { background: linear-gradient(160deg, hsl(var(--h, 30) 45% 86%), hsl(calc(var(--h, 30) + 40) 35% 70%)); }
+.tmcf__ph svg { opacity: .35; mix-blend-mode: multiply; }
+.tmcf__shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 48%, rgba(0,0,0,.62) 100%); }
+
+.tmcf__info { position: absolute; left: 0; right: 64px; bottom: 0; z-index: 3; padding: 0 16px 16px; line-height: 1.25; }
+.tmcf__name { margin: 0 0 3px; font-weight: 700; font-size: 20px; display: flex; align-items: center; gap: 5px; color: inherit; }
+.tmcf__badge { width: 15px; height: 15px; flex: none; color: var(--cf-badge, #3b82f6); }
+.tmcf__product { margin: 0 0 4px; font-size: 13px; opacity: .92; color: inherit; }
+.tmcf__link { font-size: 13px; font-weight: 600; color: var(--cf-link, #6aa8ff); text-decoration: none; }
+.tmcf__link:hover { text-decoration: underline; }
+.tmcf__play {
+  position: absolute; right: 14px; bottom: 14px; z-index: 3; width: 46px; height: 46px; padding: 0;
+  display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.55);
+  background: rgba(0,0,0,.34); color: #fff; cursor: pointer;
+  transition: background-color .2s ease, transform .2s ease;
+}
+.tmcf__play svg { width: 22px; height: 22px; margin: 0; display: block; transform: translateX(-1px); }
+.tmcf__play:hover { background: rgba(0,0,0,.45); }
+.tmcf__card.is-playing .tmcf__play { opacity: 0; pointer-events: none; }
+.tmcf__card.is-playing .tmcf__shade { opacity: .4; }
+.tmcf__card:not([data-center]) .tmcf__info, .tmcf__card:not([data-center]) .tmcf__play { pointer-events: none; }
+
+.tmcf__nav {
+  position: absolute; top: 50%; z-index: 200; width: 42px; height: 42px; margin-top: -21px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--cf-arrow-bg, #fff); color: var(--cf-arrow, #111); box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  transition: transform .2s ease;
+}
+.tmcf__nav svg { width: 16px; height: 16px; display: block; }
+.tmcf__nav:hover { transform: scale(1.06); }
+.tmcf__nav--prev { left: calc(50% - var(--w) * 1.75); }
+.tmcf__nav--next { right: calc(50% - var(--w) * 1.75); }
+@media screen and (max-width: 749px) {
+  .tmcf__nav--prev { left: 4px; } .tmcf__nav--next { right: 4px; }
+  .tmcf__nav { width: 36px; height: 36px; margin-top: -18px; }
+  .tmcf__name { font-size: 16px; }
+  .tmcf__play { width: 38px; height: 38px; right: 10px; bottom: 10px; }
+  .tmcf__info { padding: 0 12px 12px; right: 52px; }
+}
+.tmcf__dots { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+.tmcf__dot { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 1px solid currentColor; background: transparent; opacity: .5; cursor: pointer; }
+.tmcf__dot[aria-current='true'] { background: currentColor; opacity: 1; }
+.tmcf img { -webkit-user-drag: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .tmcf__nav, .tmcf__play, .tmcf__media video { transition: none; } }

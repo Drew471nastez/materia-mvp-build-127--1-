@@ -167,7 +167,7 @@
   }
   #shopify-section-{{ sid }} .faq5__a a { color: inherit; text-decoration: underline; }
 
-  {%- if reveal and scroll_animation != 'none' and request.design_mode != true -%}
+  {%- if reveal and scroll_animation != 'none' and request.design_mode != true and request.visual_preview_mode != true -%}
     {%- comment -%}
       Round 69: the section's colour is always there. Its own reveal plays on
       what is inside it, never on the root that carries the colour (the page's
@@ -1169,7 +1169,7 @@
     }
   ],
   "presets": [
-    {"name": "★ FAQ – With Image", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}, {"type": "faq_item", "settings": {"question": "How do I place an order?", "answer": "<p>Add what you want to your cart and go to checkout. You get an email as soon as the order is placed.</p>"}}, {"type": "faq_item", "settings": {"question": "When will my order ship?", "answer": "<p>Delivery options and times are shown at checkout. A tracking link follows by email once the order leaves.</p>"}}, {"type": "faq_item", "settings": {"question": "Can I return an item?", "answer": "<p>Yes. The returns page explains the steps and how long you have to send something back.</p>"}}, {"type": "faq_item", "settings": {"question": "How do I contact you?", "answer": "<p>Use the contact page or reply to your order email and we will get back to you.</p>"}}]},
+    {"name": "FAQ – With Image", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}, {"type": "faq_item", "settings": {"question": "How do I place an order?", "answer": "<p>Add what you want to your cart and go to checkout. You get an email as soon as the order is placed.</p>"}}, {"type": "faq_item", "settings": {"question": "When will my order ship?", "answer": "<p>Delivery options and times are shown at checkout. A tracking link follows by email once the order leaves.</p>"}}, {"type": "faq_item", "settings": {"question": "Can I return an item?", "answer": "<p>Yes. The returns page explains the steps and how long you have to send something back.</p>"}}, {"type": "faq_item", "settings": {"question": "How do I contact you?", "answer": "<p>Use the contact page or reply to your order email and we will get back to you.</p>"}}]},
     {
       "name": "t:mt_sections.faq5.presets.p1",
       "category": "15 · FAQ",
