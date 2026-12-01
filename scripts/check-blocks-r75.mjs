@@ -239,8 +239,8 @@ for (const [ti, template] of templates.entries()) {
   const withBlocks = site.types.filter((t) => site.blockTypesOf(t).length)
   const pool = args.includes("--all") ? site.types : withBlocks
   /* Beyond the first template, the same section files: only what its own pages hold. */
-  const own = new Set(site.pageSections())
-  let sections = value("--sections", null)?.split(",") ?? (ti === 0 ? pool : pool.filter((t) => own.has(t)))
+  const own = new Set(args.includes("--product-page") ? site.productPageSections() : site.pageSections())
+  let sections = value("--sections", null)?.split(",") ?? (ti === 0 && !args.includes("--own") ? pool : pool.filter((t) => own.has(t)))
   /* --from: carry on a sweep from this section (the ones before it were swept). */
   if (value("--from", null) && sections.includes(value("--from", null))) sections = sections.slice(sections.indexOf(value("--from", null)))
   console.log(`\n${template}: ${sections.length} sections${BEFORE ? ` (one-live-copy script as ${BEFORE})` : ""}`)
