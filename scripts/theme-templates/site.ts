@@ -179,7 +179,7 @@ export function siteFor(imported: ImportedTemplate, shop: { name: string; produc
 }
 
 /** The site on a local port. `productsDir` holds the sample products' pictures. */
-export async function serve(built: BuiltSite, productsDir: string, opts: { eager?: boolean; cart?: CartEntry[]; post?: (html: string) => string } = {}): Promise<{ base: string; server: Server; missing: string[] }> {
+export async function serve(built: BuiltSite, productsDir: string, opts: { eager?: boolean; cart?: CartEntry[]; post?: (html: string) => string; assetCache?: string } = {}): Promise<{ base: string; server: Server; missing: string[] }> {
   const { site, theme, imported } = built
   const missing: string[] = []
   const server = createServer(async (req, res) => {
@@ -209,7 +209,8 @@ export async function serve(built: BuiltSite, productsDir: string, opts: { eager
       if (picture) { res.writeHead(200, { "Content-Type": MIME[extname(name).toLowerCase()] ?? "application/octet-stream", "Cache-Control": "public, max-age=3600" }); res.end(Buffer.from(picture)); return }
       const a = themeAsset(theme, name, () => theme.pageContext({ template: "index", path: "/", designMode: false, products: [], collections: [], menus: {}, shop: { name: "" } }))
       if (!a) { missing.push(url.pathname); res.writeHead(404); res.end(); return }
-      res.writeHead(200, { "Content-Type": a.type }); res.end(a.body); return
+      /* assetCache: what the live asset route sends (immutable for a year, the address carries the version), so a probe of page changes is not reading every stylesheet again. */
+      res.writeHead(200, { "Content-Type": a.type, ...(opts.assetCache ? { "Cache-Control": opts.assetCache } : {}) }); res.end(a.body); return
     }
     /* A visitor with something in the cart: any address asked with ?__cart, and the scripts of the page it drew. */
     const cart = opts.cart && (url.searchParams.has("__cart") || /[?&]__cart\b/.test(String(req.headers.referer ?? ""))) ? opts.cart : []
