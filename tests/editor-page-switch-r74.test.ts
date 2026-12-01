@@ -51,6 +51,7 @@ import { GET as installGet } from "@/app/api/website-builder/themes/[installId]/
 import { GET as sectionsGet } from "@/app/api/website-builder/themes/[installId]/sections/route"
 import { GET as filesGet } from "@/app/api/website-builder/themes/[installId]/files/route"
 import * as nextCache from "../scripts/speed18/shims/next-cache"
+import { materiaLayout } from "./_materia-layout"
 
 let passed = 0
 let failed = 0
@@ -137,7 +138,8 @@ async function main() {
     flush()
     check("and on again", offNow() === false)
     check("every kept <link> is guarded", /l\.rel = "stylesheet"; l\.href = href;[\s\S]{0,2500}?loadOn\(l\);\n {4}\}/.test(CANVAS_BRIDGE))
-    const layout = read("theme-packages/materia/base/layout/theme.liquid")
+    /* Round 75: the export moved the script to snippets/head-guards.liquid; the layout is read as drawn. */
+    const layout = materiaLayout()
     check("the theme's one-live-copy script that made this necessary is still there (so the guard is still needed)", /l\.disabled=true/.test(layout) && /l\.disabled=false/.test(layout))
   }
 

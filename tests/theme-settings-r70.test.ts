@@ -45,6 +45,7 @@ import { parse as parseConsent } from "@/lib/consent/consent"
 import { importTemplate } from "../scripts/theme-templates/site"
 import { auditSite, auditCart } from "../scripts/theme-templates/fixtures"
 import { answer } from "@/lib/storelib-theme/compat/site"
+import { materiaLayout } from "./_materia-layout"
 
 let passed = 0
 let failed = 0
@@ -115,7 +116,7 @@ void (async () => {
     const theme = code(M + "assets/theme.css")
     check("messages read the status colours, the same greens, reds and ambers otherwise", /--color-success: var\(--status-success, #137f24\)/.test(theme) && /--color-error: var\(--status-error, #d0473e\)/.test(theme) && /color: var\(--status-warning, #907341\)/.test(theme))
     check("the toast reads the notification colours", /own\('--notification-bg'\) \|\| pick\('--color-heading'\)/.test(code(M + "assets/materia-forms.js")))
-    check("written last in the head's style, after the older store-wide colours", /\}\{% render 'global-settings-styles' %\}\n    \{% endstyle %\}/.test(code(M + "layout/theme.liquid")))
+    check("written last in the head's style, after the older store-wide colours", /\}\{% render 'global-settings-styles' %\}\n    \{% endstyle %\}/.test(materiaLayout()))
   }
 
   console.log("\nAnimations: fade from a side, the editor, reduced motion\n")
@@ -126,10 +127,10 @@ void (async () => {
     check("Fade in, Fade up, Fade left, Fade right and None are all offered", ["none", "fade_in", "fade_up", "fade_left", "fade_right"].every((v) => opts.includes(v)))
     check("a section's parts come 12px from that side; a card rises as every card does", /\.scroll-trigger\.fade_left \{[^}]*--reveal-dir: 1; --reveal-part: revealPartSide;/.test(css) && /\.scroll-trigger\.fade_right \{[^}]*--reveal-dir: -1; --reveal-part: revealPartSide;/.test(css) && /@keyframes revealPartSide \{\s*from \{ opacity: var\(--reveal-from-opacity, 0\.2\); transform: translate3d\(calc\(-12px \* var\(--reveal-dir, 1\)\), 0, 0\); \}/.test(css))
     check("both armed like every other type (the lists of types)", (css.match(/\.slide_side, \.fade_left, \.fade_right,/g) ?? []).length === 2)
-    check("the editor without animations: one class, read by animation.js as reduced motion", /\{% if request\.design_mode and settings\.animations_in_editor == false %\} mt-motion-off\{% endif %\}/.test(code(M + "layout/theme.liquid")) && /classList\.contains\('mt-motion-off'\)/.test(js))
+    check("the editor without animations: one class, read by animation.js as reduced motion", /\{% if request\.design_mode and settings\.animations_in_editor == false %\} mt-motion-off\{% endif %\}/.test(materiaLayout()) && /classList\.contains\('mt-motion-off'\)/.test(js))
     check("reduced motion still shows everything at once", /@media \(prefers-reduced-motion: reduce\) \{\s*\.scroll-trigger, \.scroll-trigger\.scroll-trigger--offscreen,/.test(css))
     const loader = code(M + "snippets/page-loader.liquid")
-    check("the loading indicator: never on arrival, never in the editor, only after 350ms of waiting", /settings\.page_loader_enable and request\.design_mode != true/.test(code(M + "layout/theme.liquid")) && /hidden aria-hidden="true"/.test(loader) && /}, 350\);/.test(loader) && /addEventListener\('pageshow', off\)/.test(loader))
+    check("the loading indicator: never on arrival, never in the editor, only after 350ms of waiting", /settings\.page_loader_enable and request\.design_mode != true/.test(materiaLayout()) && /hidden aria-hidden="true"/.test(loader) && /}, 350\);/.test(loader) && /addEventListener\('pageshow', off\)/.test(loader))
     check("the indicator's size, colour and logo come from the settings; reduced motion stops the spin", /--pl-size: \{\{ pl_size \}\}px; --pl-color: \{\{ pl_color \}\};/.test(loader) && /settings\.loading_logo != blank/.test(loader) && /prefers-reduced-motion: reduce\) \{ \.mt-page-loader__ring, \.mt-page-loader__logo \{ animation: none; \}/.test(loader))
   }
 

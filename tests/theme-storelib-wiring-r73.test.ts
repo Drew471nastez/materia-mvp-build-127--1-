@@ -281,8 +281,9 @@ async function main() {
     check("  and the request itself still goes to the cart", cartCalls.includes("POST /cart/add.js"), cartCalls)
     await fetchNow("/cart/add.js", { method: "POST", body: "{}" })
     check("  counted once per page, as the product form's add is", sent.filter((s) => s.body.eventType === "buy_click").length === 1)
+    /* Changed on purpose (r75): the owner's pib-addon.js posts to the store's root (Shopify.routes.root, "/" on Storelib) + 'cart/add.js', the same /cart/add.js. */
     /* Every new section that adds does it one of the ways the tracker counts: a form to /cart/add, or a POST to /cart/add.js. */
-    const adders: [string, string][] = [["assets/materia-blocks.js", "addUrl()"], ["assets/try-the-look.js", "cart_add_url"], ["assets/section-boutique-rail.js", "cart_add_url"], ["assets/pib-addon.js", "/cart/add.js"], ["sections/hanging-rail.liquid", "/cart/add"]]
+    const adders: [string, string][] = [["assets/materia-blocks.js", "addUrl()"], ["assets/try-the-look.js", "cart_add_url"], ["assets/section-boutique-rail.js", "cart_add_url"], ["assets/pib-addon.js", "'cart/add.js'"], ["sections/hanging-rail.liquid", "/cart/add"]]
     const off = adders.filter(([f, mark]) => !read(f).includes(mark) || !/method: ?'POST'|method="post"|action="/.test(read(f)))
     check("Try the look, Boutique rail, Hanging rail and the add-on post to /cart/add as the tracker sees it", off.length === 0, off)
   }

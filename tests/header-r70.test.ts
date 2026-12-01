@@ -158,7 +158,8 @@ async function draw(patch: Record<string, unknown>, path = "/") {
   check("the SVG holds its height before it decodes (from its viewBox)", /width="120"\s+height="36"/.test(logos.slice(logos.indexOf("header__mobile-logo header__svg-logo") - 600)))
   check("an SVG address that is not https .svg is left out", !logoOf(await draw({ logo_svg: "javascript:alert(1).svg" })).includes("svg-logo") && logoOf(await draw({ logo_svg: "https://cdn.example.com/logo.svg" })).includes("https://cdn.example.com/logo.svg"))
   const named = await draw({ logo_text: "Ines Studio" })
-  check("logo text names the logo (its alt and the link) where a picture shows", logoOf(named).includes("alt=Ines Studio") && named.includes('aria-label="Ines Studio"'))
+  /* Changed on purpose (r75): the owner's export names the logo link by what it shows (WCAG 2.5.3), its picture's alt, with no aria-label of its own. */
+  check("logo text names the logo (its alt, which names the link) where a picture shows", logoOf(named).includes("alt=Ines Studio") && !/<a\b[^>]*class="logo-img[^"]*"[^>]*aria-label=/.test(named))
 }
 
 console.log("\nRound 69's sticky fixes are kept\n")

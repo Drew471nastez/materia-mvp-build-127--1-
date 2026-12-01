@@ -227,7 +227,8 @@ async function main() {
       if (!text || !text.includes(from)) throw new Error(`INSTALLED: ${name} no longer holds ${from.slice(0, 60)}`)
       files.set(key, Buffer.from(text.replace(from, to)))
     }
-    swap("layout/theme.liquid", "main > .shopify-section ~ .shopify-section:not(.has-overlay)", "main > .shopify-section:nth-child(n+2):not(.has-overlay)")
+    /* Round 75: the export moved this rule to snippets/head-guards.liquid and starts it at the third section. */
+    swap("snippets/head-guards.liquid", "main > .shopify-section ~ .shopify-section ~ .shopify-section:not(.has-overlay)", "main > .shopify-section:nth-child(n+2):not(.has-overlay)")
     swap("assets/theme.js", "    exitDelay: Math.max(exitTime, 350),", "    exitDelay: exitTime,")
     swap("assets/theme.js", "    if (distance < config.sensitivity) {\n      /* Round 74: already open (a press opened it first, or the pointer came\n         back to it): left as it is, never closed and opened again. */\n      clearTimeout(exitTimer);\n      if (targetElem.isActive) return;\n", "    if (distance < config.sensitivity) {\n      clearTimeout(exitTimer);\n")
   }

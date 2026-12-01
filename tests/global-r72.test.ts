@@ -31,6 +31,7 @@ import { visibleFields } from "@/lib/storelib-theme/visible-if"
 import { importTemplate } from "../scripts/theme-templates/site"
 import { auditSite } from "../scripts/theme-templates/fixtures"
 import { answer } from "@/lib/storelib-theme/compat/site"
+import { materiaLayout } from "./_materia-layout"
 
 let passed = 0
 let failed = 0
@@ -126,7 +127,8 @@ void (async () => {
 
   console.log("\nLayout: the export's restructure, Storelib's parts kept\n")
   {
-    const layout = code(M + "layout/theme.liquid")
+    /* Round 75: the export split the layout into snippets; read as drawn, each snippet in its place. */
+    const layout = materiaLayout()
     check("charset and viewport first in the head", /<head>\s*<meta charset="utf-8">\s*<meta name="viewport"/.test(layout) && (layout.match(/<meta charset/g) ?? []).length === 1)
     check("the page background on <html> before any stylesheet (no white flash on a dark store)", layout.indexOf("data-page-background") > 0 && layout.indexOf("data-page-background") < layout.indexOf("stylesheet_tag"))
     check("the builder's live Theme settings are drawn in the editor", /\{%- if request\.design_mode -%\}\{% render 'theme-live' %\}\{%- endif -%\}/.test(layout))

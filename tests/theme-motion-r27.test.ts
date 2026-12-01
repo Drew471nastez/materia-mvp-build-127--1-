@@ -25,6 +25,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs"
 import { join } from "node:path"
 import { CANVAS_BRIDGE, CANVAS_DESIGN_GUARD, CANVAS_HEAD } from "../lib/storelib-theme/compat/canvas-bridge"
+import { materiaLayout } from "./_materia-layout"
 
 let passed = 0
 let failed = 0
@@ -89,7 +90,8 @@ check("it replays only for the Animations settings", /REVEAL_SETTINGS = \['scrol
 check("a done reveal takes off its parts, words and zoom marks", /function markDone[\s\S]{0,300}clearParts\(el\)/.test(js) && /unsplitWords\(part\)/.test(js) && /removeAttribute\('data-reveal-zoom'\)/.test(js))
 check("the observer measures the frame's own screen inside a frame", /root: document, threshold: 0, rootMargin: margin/.test(js))
 /* Changed on purpose (r72): the owner's export moved the safety net out of the layout into assets/reveal-failsafe.js. */
-check("the safety net plays an armed reveal rather than snapping it", /window\.MateriaReveal\.play\(el\)/.test(readFileSync(join(BASE, "assets", "reveal-failsafe.js"), "utf8")) && /'reveal-failsafe\.js' \| asset_url/.test(readFileSync(join(BASE, "layout", "theme.liquid"), "utf8")))
+/* Round 75: the export split the layout into snippets; read as drawn, each snippet in its place. */
+check("the safety net plays an armed reveal rather than snapping it", /window\.MateriaReveal\.play\(el\)/.test(readFileSync(join(BASE, "assets", "reveal-failsafe.js"), "utf8")) && /'reveal-failsafe\.js' \| asset_url/.test(materiaLayout()))
 
 console.log("\nCANVAS")
 check("the guard runs first in the canvas head", CANVAS_HEAD.startsWith(CANVAS_DESIGN_GUARD))

@@ -64,7 +64,8 @@ async function main() {
   check("product benefits 4: a redrawn section shows its lines at once, a browser without IntersectionObserver too, and the owner's unload cleanup is kept", pb4.includes("stage.closest('[data-mt-redrawn]')") && pb4.includes("!('IntersectionObserver' in window)") && pb4.includes("shopify:section:unload"))
   const g = read("assets/global.js")
   check("global.js: motion is off inside a redrawn section and inside sticky bars and dialogs (ours and the owner's)", g.includes("!!this.closest('[data-mt-redrawn]')") && g.includes("sticky-add-cart, dialog, [role=\"dialog\"]"))
-  check("global.js: the row drag glide, the never blank first frame and the owner's swatch colour fix are all there", g.includes("const gliding = new WeakMap()") && g.includes("MOTION_FROM_OPACITY") && g.includes("const cssColor ="))
+  /* Changed on purpose (r75): the owner rewrote the row drag (glide to the card with snapping off, snapping back once there), which replaces round 72's own glide. */
+  check("global.js: the row drag glide, the never blank first frame and the owner's swatch colour fix are all there", g.includes("const glides = new WeakMap()") && g.includes("const finishGlide = (row, g) =>") && g.includes("MOTION_FROM_OPACITY") && g.includes("const cssColor ="))
   const nav = read("assets/navigation.css")
   check("navigation: the fade hover keys off the hovered list, not :has(> .level0:hover) (no flash between links)", !nav.includes(":has(> .level0:hover)") && nav.includes("--menu-fade-t"))
   const hl = read("assets/header-layout.css")

@@ -36,6 +36,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { CANVAS_BRIDGE } from "../lib/storelib-theme/compat/canvas-bridge"
+import { materiaLayout } from "./_materia-layout"
 
 let passed = 0
 let failed = 0
@@ -63,7 +64,8 @@ console.log("\nbridge\n")
 
 console.log("\nlayout\n")
 {
-  const layout = source.get("layout/theme.liquid") ?? ""
+  /* Round 75: the export moved the script to snippets/head-guards.liquid; the layout is read as drawn. */
+  const layout = materiaLayout()
   const script = layout.slice(layout.indexOf("var reg={};"), layout.indexOf("observe(document.documentElement"))
   check("the one-copy script is there", script.length > 200)
   check("it leaves the builder's own copies (data-sl) alone", /function key\(l\)\{return l\.rel==='stylesheet'&&!l\.hasAttribute\('data-sl'\)/.test(script), script.slice(0, 200))

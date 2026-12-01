@@ -29,6 +29,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { THEME_MOTION_FIX_HEAD } from "@/lib/storelib-theme/compat/theme-motion-fix"
+import { materiaLayout } from "./_materia-layout"
 
 let passed = 0
 let failed = 0
@@ -46,7 +47,8 @@ const media = code(M + "snippets/smooth-media-load.liquid") + code(M + "assets/s
 const popups = code(M + "assets/materia-popups.js")
 const fit = code(M + "snippets/header-menu-fit.liquid")
 const menu = code(M + "snippets/horizontal-menu.liquid")
-const layout = code(M + "layout/theme.liquid")
+/* Round 75: the export split the layout into snippets; read as drawn, each snippet in its place. */
+const layout = materiaLayout()
 const icon = code(M + "snippets/guarantee-icon.liquid")
 const block = code(M + "snippets/hero-image-one-block.liquid")
 const heroJs = code(M + "assets/hero-image-one.js")

@@ -36,6 +36,7 @@ import { installMissingImageGuard } from "../lib/media/missing-image"
 import { answer } from "../lib/storelib-theme/compat/site"
 import { importTemplate } from "../scripts/theme-templates/site"
 import { auditSite } from "../scripts/theme-templates/fixtures"
+import { materiaLayout } from "./_materia-layout"
 
 let passed = 0
 let failed = 0
@@ -56,8 +57,9 @@ async function main() {
   check("  the earlier cut and pause are still there", /view-transition-old\(root\)\{animation:sl-page-out 1ms steps\(1,end\) both\}/.test(VIEW_TRANSITION_CSS) && /:root\[data-sl-arriving\]::view-transition-new\(\*\)[^}]*animation-play-state:paused/.test(VIEW_TRANSITION_CSS))
 
   console.log("\nTHE FIRST SECTION at its own height")
-  const layout = src("theme-packages/materia/base/layout/theme.liquid")
-  check("Materia skips the layout of sections after the first section, not after main's first child", /main > \.shopify-section ~ \.shopify-section:not\(\.has-overlay\)[^{]*\{ content-visibility: auto/.test(layout) && !/main > \.shopify-section:nth-child\(n\+2\)/.test(layout))
+  /* Changed on purpose (r75): the owner's export moved the rule to snippets/head-guards.liquid and starts it at the third section (the first two are on screen as the page opens); still counted in sections, never in main's children. */
+  const layout = materiaLayout()
+  check("Materia skips the layout of sections after the first section, not after main's first child", /main > \.shopify-section ~ \.shopify-section ~ \.shopify-section:not\(\.has-overlay\)[^{]*\{ content-visibility: auto/.test(layout) && !/main > \.shopify-section:nth-child\(/.test(layout))
   check("for installed files: the first section of main is always laid out", FIRST_SECTION_CSS === "main>.shopify-section:not(.shopify-section~.shopify-section){content-visibility:visible!important;contain-intrinsic-size:none!important}" && NAVIGATION_FIX_HEAD.includes(FIRST_SECTION_CSS))
 
   const imported = await importTemplate("materia/merch")
