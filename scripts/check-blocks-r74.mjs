@@ -180,7 +180,8 @@ function measure(sid) {
   for (const { b } of boxes) {
     const classes = new Set()
     const take = (el, d) => { for (const c of el.classList) classes.add(c); if (d < 3) for (const k of el.children) take(k, d + 1) }
-    take(b, 0)
+    /* Round 75: the owner's theme blocks wrap their markup in a div.shopify-block of their own, one level more to look through. */
+    take(b, b.classList.contains("shopify-block") ? -1 : 0)
     const own = [...classes].filter((c) => !/^(pib-own|shopify-|js-|is-|no-js|hidden|visually-hidden|small-hide|medium-hide|large-up-hide)/.test(c))
     if (own.length >= 2 && !own.some((c) => named.has(c))) out.push({ kind: "unstyled", at: where(b), size: own.slice(0, 4).join(" ") })
   }
