@@ -94,13 +94,44 @@ export function settingUses(files: Record<string, string>, layoutPath: string, m
     const text = liquidOf(source, markupOf)
     texts.set(path, { text, regions: regionsOf(text) })
   }
+  /*
+    THE LAYOUT'S OWN PARTS (round 75). Materia's export moved most of its
+    layout into snippets it renders (head-guards, theme-styles-variables,
+    body-end...): the colour schemes and the store-wide variables are now a
+    <style> of a snippet, not of layout/theme.liquid. drawLayoutStyles draws
+    the layout with every snippet it renders, so a snippet rendered by the
+    layout (or by such a part) and by nothing else is part of it: its own
+    <style> blocks are the layout's CSS too.
+  */
+  const renderers = new Map<string, Set<string>>()
+  for (const [path, { text }] of texts) {
+    for (const re of [RENDERS, RENDERS_IN_LIQUID]) {
+      for (const m of text.matchAll(re)) {
+        const set = renderers.get(m[2]) ?? new Set<string>()
+        set.add(path)
+        renderers.set(m[2], set)
+      }
+    }
+  }
+  const layoutParts = new Set<string>([layoutPath])
+  for (let grew = true; grew; ) {
+    grew = false
+    for (const [name, from] of renderers) {
+      const own = [`snippets/${name}.liquid`, `snippets/${name}.storelib`].filter((p) => texts.has(p))
+      if (!own.length || own.every((p) => layoutParts.has(p))) continue
+      if ([...from].every((p) => layoutParts.has(p))) {
+        for (const p of own) layoutParts.add(p)
+        grew = true
+      }
+    }
+  }
   /* Snippets rendered from inside the layout's CSS, and those rendered anywhere else. */
   const inCss = new Set<string>(), elsewhere = new Set<string>()
   for (const [path, { text, regions }] of texts) {
     for (const re of [RENDERS, RENDERS_IN_LIQUID]) {
       for (const m of text.matchAll(re)) {
         const name = m[2]
-        if (path === layoutPath && inside(regions, m.index!)) inCss.add(name)
+        if (layoutParts.has(path) && inside(regions, m.index!)) inCss.add(name)
         else elsewhere.add(name)
       }
     }
@@ -130,7 +161,7 @@ export function settingUses(files: Record<string, string>, layoutPath: string, m
         const before = body.slice(0, m.index! + m[1].length)
         const statement = before.slice(before.lastIndexOf("\n") + 1).replace(/^\s*\{%-?\s*/, "").replace(/^liquid\s+/, "").trim()
         const carried = !output && /^(assign|capture)\b/.test(statement)
-        const css = !carried && (wholeCss || (path === layoutPath && inside(regions, tag.index!)))
+        const css = !carried && (wholeCss || (layoutParts.has(path) && inside(regions, tag.index!)))
         const list = by.get(id) ?? []
         list.push(output && PRINTS_FIRST.test(body) ? { file: path, css, id: true } : { file: path, css })
         by.set(id, list)
