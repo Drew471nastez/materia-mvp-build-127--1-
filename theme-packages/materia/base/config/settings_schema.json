@@ -8,6 +8,18 @@
     "theme_support_url": "https://storelib.com"
   },
   {
+    "name": "Starter content",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "show_demo_pictures",
+        "label": "Show demo pictures",
+        "info": "The template's own photos, until you replace them. Turn off to see plain placeholders in every section where you have not picked a picture yet. Your header and footer keep theirs.",
+        "default": true
+      }
+    ]
+  },
+  {
     "name": "General",
     "settings": [
       {
@@ -41,368 +53,6 @@
         "id": "language_rtl",
         "label": "Right-to-left languages",
         "default": "ar,iw,he,ur,ug"
-      },
-      {
-        "type": "header",
-        "content": "Starter content"
-      },
-      {
-        "type": "checkbox",
-        "id": "show_demo_pictures",
-        "label": "Show demo pictures",
-        "info": "The template's own photos, until you replace them. Turn off to see plain placeholders in every section where you have not picked a picture yet. Your header and footer keep theirs.",
-        "default": true
-      },
-      {
-        "type": "header",
-        "content": "Store information"
-      },
-      {
-        "type": "text",
-        "id": "store_email",
-        "label": "Email"
-      },
-      {
-        "type": "text",
-        "id": "store_phone",
-        "label": "Phone"
-      },
-      {
-        "type": "text",
-        "id": "store_address",
-        "label": "Address"
-      },
-      {
-        "type": "page",
-        "id": "store_page",
-        "label": "Store or contact page"
-      },
-      {
-        "type": "checkbox",
-        "id": "storelib_show_badge",
-        "label": "Show Powered by Storelib",
-        "default": true,
-        "info": "A small line at the foot of every page. Hiding it needs a paid Storelib plan: on the Free plan it stays on your published website."
-      },
-      {
-        "type": "header",
-        "content": "Currency code"
-      },
-      {
-        "type": "checkbox",
-        "id": "show_currency_code",
-        "label": "Show currency code",
-        "default": false
-      },
-      {
-        "type": "header",
-        "content": "Tab title rotation"
-      },
-      {
-        "type": "checkbox",
-        "id": "enable_browser_tab_notifications",
-        "label": "Enable tab title rotation when away",
-        "default": true
-      },
-      {
-        "type": "text",
-        "id": "first_notification",
-        "label": "First notification message",
-        "default": "Come back!"
-      },
-      {
-        "type": "text",
-        "id": "secondary_notification",
-        "label": "Secondary notification message",
-        "default": "Your cart is waiting"
-      },
-      {
-        "type": "range",
-        "id": "tab_notification_interval",
-        "label": "Switch interval",
-        "min": 1,
-        "max": 10,
-        "step": 1,
-        "unit": "s",
-        "default": 2
-      },
-      {
-        "type": "header",
-        "content": "Tab favicon when away"
-      },
-      {
-        "type": "checkbox",
-        "id": "enable_away_favicon",
-        "label": "Swap favicon when visitor switches tabs",
-        "default": false
-      },
-      {
-        "type": "image_picker",
-        "id": "away_favicon",
-        "label": "Away favicon"
-      },
-      {
-        "type": "header",
-        "content": "Cart-aware messages"
-      },
-      {
-        "type": "checkbox",
-        "id": "enable_cart_tab_message",
-        "label": "Show cart count in tab title",
-        "default": false
-      },
-      {
-        "type": "text",
-        "id": "cart_tab_message_template",
-        "label": "Cart tab title template",
-        "default": "({count}) items in your cart"
-      },
-      {
-        "type": "header",
-        "content": "Idle / inactivity"
-      },
-      {
-        "type": "checkbox",
-        "id": "enable_idle_message",
-        "label": "Show inactivity nudge after idle period",
-        "default": false
-      },
-      {
-        "type": "range",
-        "id": "idle_threshold",
-        "label": "Idle threshold",
-        "min": 30,
-        "max": 600,
-        "step": 30,
-        "unit": "s",
-        "default": 120
-      },
-      {
-        "type": "text",
-        "id": "idle_message",
-        "label": "Idle message",
-        "default": "Still there?"
-      },
-      {
-        "type": "header",
-        "content": "How search opens"
-      },
-      {
-        "type": "select",
-        "id": "search_type",
-        "label": "Search type",
-        "default": "popup",
-        "options": [
-          {
-            "value": "popup",
-            "label": "Popup"
-          },
-          {
-            "value": "drawer",
-            "label": "Drawer"
-          },
-          {
-            "value": "centered",
-            "label": "Centered popup"
-          },
-          {
-            "value": "input_bar",
-            "label": "Input bar in the header"
-          },
-          {
-            "value": "none",
-            "label": "Search page only"
-          }
-        ]
-      },
-      {
-        "type": "select",
-        "id": "search_popup_animation",
-        "label": "Popup: open and close animation",
-        "default": "fade",
-        "options": [
-          {
-            "value": "fade",
-            "label": "Fade"
-          },
-          {
-            "value": "slide-down",
-            "label": "Slide down"
-          },
-          {
-            "value": "zoom",
-            "label": "Zoom"
-          },
-          {
-            "value": "blur",
-            "label": "Blur"
-          }
-        ]
-      },
-      {
-        "type": "header",
-        "content": "Input bar"
-      },
-      {
-        "type": "text",
-        "id": "search_bar_placeholder",
-        "label": "Placeholder text",
-        "default": "I'm looking for…",
-        "visible_if": "{{ settings.search_type == 'input_bar' }}"
-      },
-      {
-        "type": "range",
-        "id": "search_bar_width",
-        "label": "Bar width (desktop)",
-        "min": 200,
-        "max": 640,
-        "step": 10,
-        "unit": "px",
-        "default": 320,
-        "visible_if": "{{ settings.search_type == 'input_bar' }}"
-      },
-      {
-        "type": "select",
-        "id": "search_bar_shape",
-        "label": "Bar shape",
-        "options": [
-          {
-            "value": "pill",
-            "label": "Pill"
-          },
-          {
-            "value": "rounded",
-            "label": "Rounded"
-          },
-          {
-            "value": "square",
-            "label": "Square"
-          }
-        ],
-        "default": "pill",
-        "visible_if": "{{ settings.search_type == 'input_bar' }}"
-      },
-      {
-        "type": "select",
-        "id": "search_bar_fill",
-        "label": "Bar style",
-        "options": [
-          {
-            "value": "filled",
-            "label": "Filled"
-          },
-          {
-            "value": "outlined",
-            "label": "Outlined"
-          }
-        ],
-        "default": "filled",
-        "visible_if": "{{ settings.search_type == 'input_bar' }}"
-      },
-      {
-        "type": "select",
-        "id": "search_bar_mobile",
-        "label": "On phones and tablets",
-        "options": [
-          {
-            "value": "icon",
-            "label": "Search icon (opens the search popup)"
-          },
-          {
-            "value": "bar",
-            "label": "Full-width bar under the header"
-          }
-        ],
-        "default": "icon",
-        "visible_if": "{{ settings.search_type == 'input_bar' }}"
-      },
-      {
-        "type": "header",
-        "content": "Centered popup"
-      },
-      {
-        "type": "checkbox",
-        "id": "search_centered_recent",
-        "label": "Show recently viewed",
-        "default": true
-      },
-      {
-        "type": "collection",
-        "id": "search_centered_collection",
-        "label": "Products before typing",
-        "info": "Empty: newest products."
-      },
-      {
-        "type": "range",
-        "id": "search_centered_products",
-        "label": "Products shown",
-        "min": 2,
-        "max": 12,
-        "step": 1,
-        "default": 8
-      },
-      {
-        "type": "header",
-        "content": "Look"
-      },
-      {
-        "type": "color_scheme",
-        "id": "search_color_scheme",
-        "label": "Colour scheme",
-        "default": "scheme-1"
-      },
-      {
-        "type": "header",
-        "content": "Results"
-      },
-      {
-        "type": "select",
-        "id": "search_result",
-        "label": "What to search",
-        "default": "products",
-        "options": [
-          {
-            "value": "products",
-            "label": "Products only"
-          },
-          {
-            "value": "all",
-            "label": "Products, pages and articles"
-          }
-        ]
-      },
-      {
-        "type": "checkbox",
-        "id": "show_search_price",
-        "label": "Show prices in results",
-        "default": true
-      },
-      {
-        "type": "header",
-        "content": "Suggestions"
-      },
-      {
-        "type": "checkbox",
-        "id": "search_show_trending",
-        "label": "Show trending searches",
-        "default": true
-      },
-      {
-        "type": "checkbox",
-        "id": "enable_search_suggestion",
-        "label": "Show search suggestions",
-        "default": true
-      },
-      {
-        "type": "textarea",
-        "id": "popular_key_word",
-        "label": "Popular searches",
-        "default": "t-shirt, dress, crop top"
-      },
-      {
-        "type": "collection",
-        "id": "collection_suggestion",
-        "label": "Suggested collection"
       },
       {
         "type": "image_picker",
@@ -446,11 +96,33 @@
         "label": "Width on phones and tablets",
         "default": 82,
         "visible_if": "{{ false }}"
+      },
+      {
+        "type": "header",
+        "content": "Mobile navigation bar"
+      },
+      {
+        "type": "paragraph",
+        "content": "The bar itself, its items and colours are a section: open it under Overlays in the page's sections."
+      },
+      {
+        "type": "checkbox",
+        "id": "mobile_nav_hide_on_scroll",
+        "label": "Hide the bar while scrolling down",
+        "default": false,
+        "info": "It comes back as soon as the visitor scrolls up or reaches the end of the page."
+      },
+      {
+        "type": "checkbox",
+        "id": "mobile_nav_hide_on_product",
+        "label": "Hide the bar on product pages",
+        "default": false,
+        "info": "Leaves the bottom of the screen to the product's add to cart bar."
       }
     ]
   },
   {
-    "name": "Color schemes",
+    "name": "Colors",
     "settings": [
       {
         "type": "color_scheme_group",
@@ -1538,74 +1210,6 @@
       },
       {
         "type": "header",
-        "content": "Button text"
-      },
-      {
-        "type": "range",
-        "id": "btn_font_size",
-        "min": 11,
-        "max": 18,
-        "step": 1,
-        "unit": "px",
-        "label": "Button text size",
-        "default": 14
-      },
-      {
-        "type": "select",
-        "id": "btn_font_weight",
-        "label": "Button text weight",
-        "options": [
-          {
-            "value": "400",
-            "label": "Regular"
-          },
-          {
-            "value": "500",
-            "label": "Medium"
-          },
-          {
-            "value": "600",
-            "label": "Semibold"
-          },
-          {
-            "value": "700",
-            "label": "Bold"
-          }
-        ],
-        "default": "500"
-      },
-      {
-        "type": "select",
-        "id": "btn_text_transform",
-        "label": "Capitalization",
-        "options": [
-          {
-            "value": "none",
-            "label": "None"
-          },
-          {
-            "value": "uppercase",
-            "label": "Uppercase"
-          },
-          {
-            "value": "capitalize",
-            "label": "Capitalize"
-          }
-        ],
-        "default": "none"
-      },
-      {
-        "type": "range",
-        "id": "btn_letter_spacing",
-        "min": 0,
-        "max": 6,
-        "step": 1,
-        "unit": "px",
-        "label": "Letter spacing",
-        "default": 0
-      },
-      {
-        "type": "header",
         "content": "Responsive sizes"
       },
       {
@@ -1813,15 +1417,11 @@
         "unit": "%",
         "default": 130,
         "visible_if": "{{ section.settings.typo_card_title_custom }}"
-      },
-      {
-        "type": "paragraph",
-        "content": "Sections and blocks follow these settings. One with its own font option switched on uses its own."
       }
     ]
   },
   {
-    "name": "Layout and spacing",
+    "name": "Layout & spacing",
     "settings": [
       {
         "type": "header",
@@ -1863,6 +1463,26 @@
       },
       {
         "type": "range",
+        "id": "spacing_desktop",
+        "min": 0,
+        "max": 120,
+        "step": 2,
+        "unit": "px",
+        "label": "Space above the footer on desktop",
+        "default": 90
+      },
+      {
+        "type": "range",
+        "id": "space_mobile",
+        "min": 0,
+        "max": 80,
+        "step": 2,
+        "unit": "px",
+        "label": "Space above the footer on phones",
+        "default": 50
+      },
+      {
+        "type": "range",
         "id": "section_gap_desktop",
         "label": "On desktop",
         "min": 0,
@@ -1881,30 +1501,6 @@
         "step": 4,
         "unit": "px",
         "default": 0
-      },
-      {
-        "type": "header",
-        "content": "Footer"
-      },
-      {
-        "type": "range",
-        "id": "spacing_desktop",
-        "min": 0,
-        "max": 120,
-        "step": 2,
-        "unit": "px",
-        "label": "Space above the footer on desktop",
-        "default": 90
-      },
-      {
-        "type": "range",
-        "id": "space_mobile",
-        "min": 0,
-        "max": 80,
-        "step": 2,
-        "unit": "px",
-        "label": "Space above the footer on phones",
-        "default": 50
       },
       {
         "type": "header",
@@ -2036,10 +1632,6 @@
       {
         "type": "header",
         "content": "Scale"
-      },
-      {
-        "type": "paragraph",
-        "content": "Makes the theme's text, buttons, fields and spacing bigger or smaller together, for each screen size. A size set in a section's own settings stays as set. At 100% the site looks exactly as designed."
       },
       {
         "type": "header",
@@ -2214,6 +1806,74 @@
         "unit": "px",
         "label": "Border width",
         "default": 1
+      },
+      {
+        "type": "header",
+        "content": "Button text"
+      },
+      {
+        "type": "range",
+        "id": "btn_font_size",
+        "min": 11,
+        "max": 18,
+        "step": 1,
+        "unit": "px",
+        "label": "Button text size",
+        "default": 14
+      },
+      {
+        "type": "select",
+        "id": "btn_font_weight",
+        "label": "Button text weight",
+        "options": [
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semibold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          }
+        ],
+        "default": "500"
+      },
+      {
+        "type": "select",
+        "id": "btn_text_transform",
+        "label": "Capitalization",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "uppercase",
+            "label": "Uppercase"
+          },
+          {
+            "value": "capitalize",
+            "label": "Capitalize"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "btn_letter_spacing",
+        "min": 0,
+        "max": 6,
+        "step": 1,
+        "unit": "px",
+        "label": "Letter spacing",
+        "default": 0
       },
       {
         "type": "header",
@@ -2394,7 +2054,7 @@
     ]
   },
   {
-    "name": "Forms and input fields",
+    "name": "Forms and fields",
     "settings": [
       {
         "type": "paragraph",
@@ -2513,10 +2173,6 @@
       {
         "type": "header",
         "content": "Quantity controls"
-      },
-      {
-        "type": "paragraph",
-        "content": "Quantity selectors use scheme colors, body typography and field borders by default."
       },
       {
         "type": "checkbox",
@@ -2657,7 +2313,7 @@
       },
       {
         "type": "header",
-        "content": "Media"
+        "content": "Image"
       },
       {
         "type": "select",
@@ -2732,6 +2388,22 @@
         "visible_if": "{{ settings.show_secondary_image }}"
       },
       {
+        "type": "checkbox",
+        "id": "card_image_slider",
+        "label": "Image slider",
+        "default": true,
+        "info": "Replaces the second image on hover."
+      },
+      {
+        "type": "range",
+        "id": "card_image_slider_max",
+        "label": "Pictures in the slider",
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "default": 5
+      },
+      {
         "type": "select",
         "id": "product_hover_effect",
         "label": "Hover effect",
@@ -2782,22 +2454,6 @@
       },
       {
         "type": "checkbox",
-        "id": "card_image_slider",
-        "label": "Image slider",
-        "default": true,
-        "info": "Replaces the second image on hover."
-      },
-      {
-        "type": "range",
-        "id": "card_image_slider_max",
-        "label": "Pictures in the slider",
-        "min": 2,
-        "max": 8,
-        "step": 1,
-        "default": 5
-      },
-      {
-        "type": "checkbox",
         "id": "card_show_video",
         "label": "Show video as featured media",
         "default": true,
@@ -2819,7 +2475,7 @@
       },
       {
         "type": "header",
-        "content": "Variants"
+        "content": "Variant options"
       },
       {
         "type": "checkbox",
@@ -2863,7 +2519,7 @@
       },
       {
         "type": "header",
-        "content": "Product information"
+        "content": "Content"
       },
       {
         "type": "checkbox",
@@ -2928,17 +2584,6 @@
         ]
       },
       {
-        "type": "checkbox",
-        "id": "show_vendor",
-        "label": "Show vendor",
-        "default": true
-      },
-      {
-        "type": "checkbox",
-        "id": "hidden_price",
-        "label": "Hide prices"
-      },
-      {
         "type": "range",
         "id": "price_size",
         "min": 12,
@@ -2951,9 +2596,13 @@
       },
       {
         "type": "checkbox",
-        "id": "show_rate",
-        "label": "Show rating",
-        "info": "Needs a reviews app.",
+        "id": "hidden_price",
+        "label": "Hide prices"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_vendor",
+        "label": "Show vendor",
         "default": true
       },
       {
@@ -2969,6 +2618,13 @@
         "max": 40,
         "step": 1,
         "default": 15
+      },
+      {
+        "type": "checkbox",
+        "id": "show_rate",
+        "label": "Show rating",
+        "info": "Needs a reviews app.",
+        "default": true
       },
       {
         "type": "checkbox",
@@ -3009,15 +2665,12 @@
         "default": true
       },
       {
-        "type": "text",
-        "id": "badge_tag_prefix",
-        "label": "Badges from product tags: prefix",
-        "default": "badge:",
-        "info": "Tag products like badge:Bestseller."
+        "type": "paragraph",
+        "content": "Reads metafield custom.countdown_timer."
       },
       {
         "type": "header",
-        "content": "Buttons"
+        "content": "Add to cart and behaviour"
       },
       {
         "type": "checkbox",
@@ -3181,6 +2834,17 @@
       },
       {
         "type": "header",
+        "content": "Badges"
+      },
+      {
+        "type": "text",
+        "id": "badge_tag_prefix",
+        "label": "Badges from product tags: prefix",
+        "default": "badge:",
+        "info": "Tag products like badge:Bestseller."
+      },
+      {
+        "type": "header",
         "content": "Custom colours"
       },
       {
@@ -3292,12 +2956,8 @@
     ]
   },
   {
-    "name": "Product settings",
+    "name": "Quick view",
     "settings": [
-      {
-        "type": "header",
-        "content": "Quick view"
-      },
       {
         "type": "color_scheme",
         "id": "qv_color_scheme",
@@ -3359,6 +3019,19 @@
         "id": "qv_show_buy_now",
         "label": "Show Buy it now",
         "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "qv_show_terms",
+        "label": "Show in quick view",
+        "default": false
+      },
+      {
+        "type": "inline_richtext",
+        "id": "qv_terms_text",
+        "label": "Terms checkbox text",
+        "info": "Quick view only. Empty uses the shared text above.",
+        "visible_if": "{{ section.settings.qv_terms_text }}"
       },
       {
         "type": "checkbox",
@@ -3591,106 +3264,6 @@
         "type": "text",
         "id": "qv_benefit_4_text",
         "label": "Benefit 4 text"
-      },
-      {
-        "type": "header",
-        "content": "Colour swatches"
-      },
-      {
-        "type": "checkbox",
-        "id": "enable_color_swatches",
-        "label": "Show colour options as swatches",
-        "default": true
-      },
-      {
-        "type": "select",
-        "id": "swatch_item_type",
-        "label": "Swatch fill",
-        "default": "color_swatches",
-        "options": [
-          {
-            "value": "color_swatches",
-            "label": "Colour"
-          },
-          {
-            "value": "variant_images",
-            "label": "Variant image"
-          }
-        ]
-      },
-      {
-        "type": "select",
-        "id": "limit_color",
-        "label": "Swatches on a card",
-        "info": "The rest fold into a +N that opens them.",
-        "default": "default",
-        "options": [
-          {
-            "value": "default",
-            "label": "No limit"
-          },
-          {
-            "value": "3",
-            "label": "Up to 3"
-          },
-          {
-            "value": "4",
-            "label": "Up to 4"
-          },
-          {
-            "value": "5",
-            "label": "Up to 5"
-          },
-          {
-            "value": "6",
-            "label": "Up to 6"
-          }
-        ]
-      },
-      {
-        "type": "header",
-        "content": "Option names"
-      },
-      {
-        "type": "text",
-        "id": "color_swatch_trigger",
-        "label": "Colour options",
-        "info": "Option names, separated by commas.",
-        "default": "Color,Colour,Cor"
-      },
-      {
-        "type": "text",
-        "id": "size_trigger",
-        "label": "Size options",
-        "info": "Option names, separated by commas.",
-        "default": "Size, Taglia"
-      },
-      {
-        "type": "header",
-        "content": "Wishlist on the product page"
-      },
-      {
-        "type": "checkbox",
-        "id": "show_message_when_remove",
-        "label": "Show a message when removed",
-        "default": false
-      },
-      {
-        "type": "select",
-        "id": "action_when_click_added_wishlist",
-        "label": "Product page heart, once saved",
-        "info": "Product card hearts always remove.",
-        "default": "remove",
-        "options": [
-          {
-            "value": "remove",
-            "label": "Removes it"
-          },
-          {
-            "value": "go_to_page",
-            "label": "Opens wishlist"
-          }
-        ]
       }
     ]
   },
@@ -4094,7 +3667,7 @@
       {
         "type": "header",
         "content": "Custom badge",
-        "info": "Shows a product's own badge: add a custom field with the key 'badge' (one line of text) to the product in the product editor."
+        "info": "Reads the product's custom field 'badge'."
       },
       {
         "type": "color",
@@ -4111,11 +3684,240 @@
     ]
   },
   {
-    "name": "Cart",
+    "name": "Variant swatches",
     "settings": [
       {
         "type": "header",
-        "content": "Cart drawer"
+        "content": "Colour swatches"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_color_swatches",
+        "label": "Show colour options as swatches",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "swatch_item_type",
+        "label": "Swatch fill",
+        "default": "color_swatches",
+        "options": [
+          {
+            "value": "color_swatches",
+            "label": "Colour"
+          },
+          {
+            "value": "variant_images",
+            "label": "Variant image"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "limit_color",
+        "label": "Swatches on a card",
+        "info": "The rest fold into a +N that opens them.",
+        "default": "default",
+        "options": [
+          {
+            "value": "default",
+            "label": "No limit"
+          },
+          {
+            "value": "3",
+            "label": "Up to 3"
+          },
+          {
+            "value": "4",
+            "label": "Up to 4"
+          },
+          {
+            "value": "5",
+            "label": "Up to 5"
+          },
+          {
+            "value": "6",
+            "label": "Up to 6"
+          }
+        ]
+      },
+      {
+        "type": "header",
+        "content": "Option names"
+      },
+      {
+        "type": "text",
+        "id": "color_swatch_trigger",
+        "label": "Colour options",
+        "info": "Option names, separated by commas.",
+        "default": "Color,Colour,Cor"
+      },
+      {
+        "type": "text",
+        "id": "size_trigger",
+        "label": "Size options",
+        "info": "Option names, separated by commas.",
+        "default": "Size, Taglia"
+      }
+    ]
+  },
+  {
+    "name": "Count bubble",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Colours"
+      },
+      {
+        "type": "color",
+        "id": "bubble_bg",
+        "label": "Background",
+        "info": "An earlier bubble colour, used where the colour scheme has none. Colors > Count bubbles sets it now.",
+        "visible_if": "{{ section.settings.bubble_bg and section.settings.bubble_bg != 'rgba(0,0,0,0)' }}"
+      },
+      {
+        "type": "color",
+        "id": "bubble_text",
+        "label": "Text",
+        "info": "An earlier bubble colour, used where the colour scheme has none. Colors > Count bubbles sets it now.",
+        "visible_if": "{{ section.settings.bubble_text and section.settings.bubble_text != 'rgba(0,0,0,0)' }}"
+      },
+      {
+        "type": "header",
+        "content": "Shape and type"
+      },
+      {
+        "type": "select",
+        "id": "bubble_shape",
+        "label": "Shape",
+        "default": "circle",
+        "options": [
+          {
+            "value": "circle",
+            "label": "Round"
+          },
+          {
+            "value": "rounded",
+            "label": "Rounded"
+          },
+          {
+            "value": "square",
+            "label": "Square"
+          }
+        ]
+      },
+      {
+        "type": "range",
+        "id": "bubble_size",
+        "label": "Size",
+        "min": 14,
+        "max": 28,
+        "step": 1,
+        "unit": "px",
+        "default": 18
+      },
+      {
+        "type": "range",
+        "id": "bubble_font_size",
+        "label": "Font size",
+        "min": 8,
+        "max": 16,
+        "step": 1,
+        "unit": "px",
+        "default": 10
+      },
+      {
+        "type": "select",
+        "id": "bubble_font_weight",
+        "label": "Font weight",
+        "default": "600",
+        "options": [
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semibold"
+          },
+          {
+            "value": "700",
+            "label": "Bold"
+          }
+        ]
+      },
+      {
+        "type": "range",
+        "id": "bubble_border_width",
+        "label": "Border",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "unit": "px",
+        "default": 0
+      },
+      {
+        "type": "color",
+        "id": "bubble_border_color",
+        "label": "Border colour",
+        "info": "Empty follows the background behind the icon."
+      },
+      {
+        "type": "header",
+        "content": "Position and motion"
+      },
+      {
+        "type": "range",
+        "id": "bubble_offset_x",
+        "label": "Move sideways",
+        "min": -10,
+        "max": 10,
+        "step": 1,
+        "unit": "px",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "bubble_offset_y",
+        "label": "Move up or down",
+        "min": -10,
+        "max": 10,
+        "step": 1,
+        "unit": "px",
+        "default": 0
+      },
+      {
+        "type": "select",
+        "id": "bubble_animation",
+        "label": "When the number changes",
+        "default": "pop",
+        "options": [
+          {
+            "value": "pop",
+            "label": "Pop"
+          },
+          {
+            "value": "bounce",
+            "label": "Bounce"
+          },
+          {
+            "value": "none",
+            "label": "None"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Cart Drawer",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Layout and behavior"
       },
       {
         "type": "color_scheme",
@@ -4189,6 +3991,31 @@
       },
       {
         "type": "header",
+        "content": "Header count bubble"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_bubble_custom",
+        "label": "Custom bubble style",
+        "default": false,
+        "visible_if": "{{ section.settings.cart_bubble_custom }}"
+      },
+      {
+        "type": "color",
+        "id": "cart_bubble_bg",
+        "label": "Custom bubble: background",
+        "visible_if": "{{ section.settings.cart_bubble_bg and section.settings.cart_bubble_bg != 'rgba(0,0,0,0)' }}",
+        "info": "An earlier bubble colour, used where the colour scheme has none. Colors > Count bubbles sets it now."
+      },
+      {
+        "type": "color",
+        "id": "cart_bubble_color",
+        "label": "Custom bubble: text",
+        "visible_if": "{{ section.settings.cart_bubble_color and section.settings.cart_bubble_color != 'rgba(0,0,0,0)' }}",
+        "info": "An earlier bubble colour, used where the colour scheme has none. Colors > Count bubbles sets it now."
+      },
+      {
+        "type": "header",
         "content": "Footer buttons"
       },
       {
@@ -4245,6 +4072,35 @@
         "label": "Custom checkout text",
         "default": "Secure checkout",
         "info": "Add [price] to show the subtotal."
+      },
+      {
+        "type": "header",
+        "content": "Checkout agreement"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_cart_terms",
+        "label": "Show in the cart drawer",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "cart_terms_label",
+        "label": "Checkbox text",
+        "default": "I agree with the LINK",
+        "info": "LINK is replaced by the link below."
+      },
+      {
+        "type": "text",
+        "id": "cart_terms_link_label",
+        "label": "Link text",
+        "default": "terms & conditions"
+      },
+      {
+        "type": "url",
+        "id": "cart_terms_link_url",
+        "label": "Policy link",
+        "info": "Empty uses the store's terms of service."
       },
       {
         "type": "header",
@@ -5088,7 +4944,7 @@
       },
       {
         "type": "header",
-        "content": "Announcement bar and free gift"
+        "content": "Announcement bar & free gift"
       },
       {
         "type": "checkbox",
@@ -5758,7 +5614,7 @@
       },
       {
         "type": "header",
-        "content": "Express checkout and payment icons"
+        "content": "Express checkout & payment icons"
       },
       {
         "type": "select",
@@ -5968,10 +5824,15 @@
         "step": 1,
         "unit": "px",
         "default": 10
-      },
+      }
+    ]
+  },
+  {
+    "name": "Shopping Cart",
+    "settings": [
       {
         "type": "header",
-        "content": "Cart page"
+        "content": "Appearance"
       },
       {
         "type": "color_scheme",
@@ -6075,7 +5936,7 @@
       },
       {
         "type": "header",
-        "content": "Cart page recommendations"
+        "content": "Product recommendations"
       },
       {
         "type": "checkbox",
@@ -6138,178 +5999,84 @@
       },
       {
         "type": "header",
-        "content": "Count bubbles"
-      },
-      {
-        "type": "paragraph",
-        "content": "The number on the cart and wishlist icons in the header and the mobile navigation bar. Cart Drawer and Wishlist can each turn on their own colours."
-      },
-      {
-        "type": "header",
-        "content": "Count bubble colours"
-      },
-      {
-        "type": "color",
-        "id": "bubble_bg",
-        "label": "Background",
-        "info": "An earlier bubble colour, used where the colour scheme has none. Colour schemes > Count bubbles sets it now.",
-        "visible_if": "{{ section.settings.bubble_bg and section.settings.bubble_bg != 'rgba(0,0,0,0)' }}"
-      },
-      {
-        "type": "color",
-        "id": "bubble_text",
-        "label": "Text",
-        "info": "An earlier bubble colour, used where the colour scheme has none. Colour schemes > Count bubbles sets it now.",
-        "visible_if": "{{ section.settings.bubble_text and section.settings.bubble_text != 'rgba(0,0,0,0)' }}"
-      },
-      {
-        "type": "header",
-        "content": "Shape and type"
-      },
-      {
-        "type": "select",
-        "id": "bubble_shape",
-        "label": "Shape",
-        "default": "circle",
-        "options": [
-          {
-            "value": "circle",
-            "label": "Round"
-          },
-          {
-            "value": "rounded",
-            "label": "Rounded"
-          },
-          {
-            "value": "square",
-            "label": "Square"
-          }
-        ]
-      },
-      {
-        "type": "range",
-        "id": "bubble_size",
-        "label": "Size",
-        "min": 14,
-        "max": 28,
-        "step": 1,
-        "unit": "px",
-        "default": 18
-      },
-      {
-        "type": "range",
-        "id": "bubble_font_size",
-        "label": "Font size",
-        "min": 8,
-        "max": 16,
-        "step": 1,
-        "unit": "px",
-        "default": 10
-      },
-      {
-        "type": "select",
-        "id": "bubble_font_weight",
-        "label": "Font weight",
-        "default": "600",
-        "options": [
-          {
-            "value": "400",
-            "label": "Regular"
-          },
-          {
-            "value": "500",
-            "label": "Medium"
-          },
-          {
-            "value": "600",
-            "label": "Semibold"
-          },
-          {
-            "value": "700",
-            "label": "Bold"
-          }
-        ]
-      },
-      {
-        "type": "range",
-        "id": "bubble_border_width",
-        "label": "Border",
-        "min": 0,
-        "max": 4,
-        "step": 1,
-        "unit": "px",
-        "default": 0
-      },
-      {
-        "type": "color",
-        "id": "bubble_border_color",
-        "label": "Border colour",
-        "info": "Empty follows the background behind the icon."
-      },
-      {
-        "type": "header",
-        "content": "Position and motion"
-      },
-      {
-        "type": "range",
-        "id": "bubble_offset_x",
-        "label": "Move sideways",
-        "min": -10,
-        "max": 10,
-        "step": 1,
-        "unit": "px",
-        "default": 0
-      },
-      {
-        "type": "range",
-        "id": "bubble_offset_y",
-        "label": "Move up or down",
-        "min": -10,
-        "max": 10,
-        "step": 1,
-        "unit": "px",
-        "default": 0
-      },
-      {
-        "type": "select",
-        "id": "bubble_animation",
-        "label": "When the number changes",
-        "default": "pop",
-        "options": [
-          {
-            "value": "pop",
-            "label": "Pop"
-          },
-          {
-            "value": "bounce",
-            "label": "Bounce"
-          },
-          {
-            "value": "none",
-            "label": "None"
-          }
-        ]
+        "content": "Checkout agreement"
       },
       {
         "type": "checkbox",
-        "id": "cart_bubble_custom",
-        "label": "Custom bubble style",
-        "default": false,
-        "visible_if": "{{ section.settings.cart_bubble_custom }}"
+        "id": "cart_page_enable_cart_terms",
+        "label": "Show on the cart page",
+        "default": false
       },
       {
-        "type": "color",
-        "id": "cart_bubble_bg",
-        "label": "Custom bubble: background",
-        "visible_if": "{{ section.settings.cart_bubble_bg and section.settings.cart_bubble_bg != 'rgba(0,0,0,0)' }}",
-        "info": "An earlier bubble colour, used where the colour scheme has none. Colour schemes > Count bubbles sets it now."
+        "type": "text",
+        "id": "cart_page_cart_terms_label",
+        "label": "Checkbox label",
+        "default": "I agree with the LINK",
+        "visible_if": "{{ section.settings.cart_page_cart_terms_label != 'I agree with the LINK' }}",
+        "info": "Cart page only. Leave it as it was to use the shared text above."
       },
       {
-        "type": "color",
-        "id": "cart_bubble_color",
-        "label": "Custom bubble: text",
-        "visible_if": "{{ section.settings.cart_bubble_color and section.settings.cart_bubble_color != 'rgba(0,0,0,0)' }}",
-        "info": "An earlier bubble colour, used where the colour scheme has none. Colour schemes > Count bubbles sets it now."
+        "type": "text",
+        "id": "cart_page_cart_terms_link_label",
+        "label": "Link text",
+        "default": "terms & conditions",
+        "visible_if": "{{ section.settings.cart_page_cart_terms_link_label != 'terms & conditions' }}",
+        "info": "Cart page only. Leave it as it was to use the shared text above."
+      },
+      {
+        "type": "url",
+        "id": "cart_page_cart_terms_link_url",
+        "label": "Policy link",
+        "visible_if": "{{ section.settings.cart_page_cart_terms_link_url }}",
+        "info": "Cart page only. Empty uses the shared link above."
+      }
+    ]
+  },
+  {
+    "name": "Wishlist",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Wishlist app"
+      },
+      {
+        "type": "select",
+        "id": "wishlist_provider",
+        "label": "Wishlist",
+        "default": "native",
+        "options": [
+          {
+            "value": "native",
+            "label": "Materia wishlist"
+          },
+          {
+            "value": "none",
+            "label": "Off"
+          }
+        ],
+        "info": "Off hides every heart, the header's wishlist icon and its count. Wishlist apps made for other platforms do not run here: they keep their lists on that platform."
+      },
+      {
+        "type": "select",
+        "id": "wishlist_mode",
+        "label": "Wishlist",
+        "default": "builtin",
+        "options": [
+          {
+            "value": "builtin",
+            "label": "Built into the theme"
+          },
+          {
+            "value": "off",
+            "label": "Off (or handled by an app)"
+          }
+        ],
+        "info": "Kept from the owner's export. Off here also hides every heart; Wishlist above is the one to use.",
+        "visible_if": "{{ settings.wishlist_mode == 'off' }}"
+      },
+      {
+        "type": "header",
+        "content": "Header count bubble"
       },
       {
         "type": "checkbox",
@@ -6323,236 +6090,83 @@
         "id": "wishlist_bubble_bg",
         "label": "Custom bubble: background",
         "visible_if": "{{ section.settings.wishlist_bubble_bg and section.settings.wishlist_bubble_bg != 'rgba(0,0,0,0)' }}",
-        "info": "An earlier bubble colour, used where the colour scheme has none. Colour schemes > Count bubbles sets it now."
+        "info": "An earlier bubble colour, used where the colour scheme has none. Colors > Count bubbles sets it now."
       },
       {
         "type": "color",
         "id": "wishlist_bubble_color",
         "label": "Custom bubble: text",
         "visible_if": "{{ section.settings.wishlist_bubble_color and section.settings.wishlist_bubble_color != 'rgba(0,0,0,0)' }}",
-        "info": "An earlier bubble colour, used where the colour scheme has none. Colour schemes > Count bubbles sets it now."
+        "info": "An earlier bubble colour, used where the colour scheme has none. Colors > Count bubbles sets it now."
+      },
+      {
+        "type": "header",
+        "content": "Behavior"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_message_when_remove",
+        "label": "Show a message when removed",
+        "default": false
+      },
+      {
+        "type": "select",
+        "id": "action_when_click_added_wishlist",
+        "label": "Product page heart, once saved",
+        "info": "Product card hearts always remove.",
+        "default": "remove",
+        "options": [
+          {
+            "value": "remove",
+            "label": "Removes it"
+          },
+          {
+            "value": "go_to_page",
+            "label": "Opens wishlist"
+          }
+        ]
       }
     ]
   },
   {
-    "name": "Animations",
+    "name": "Search",
     "settings": [
       {
         "type": "header",
-        "content": "Scroll reveal"
+        "content": "How search opens"
       },
       {
         "type": "select",
-        "id": "scroll_animation",
-        "label": "When a section scrolls into view",
-        "default": "none",
+        "id": "search_type",
+        "label": "Search type",
+        "default": "popup",
         "options": [
+          {
+            "value": "popup",
+            "label": "Popup"
+          },
+          {
+            "value": "drawer",
+            "label": "Drawer"
+          },
+          {
+            "value": "centered",
+            "label": "Centered popup"
+          },
+          {
+            "value": "input_bar",
+            "label": "Input bar in the header"
+          },
           {
             "value": "none",
-            "label": "None"
-          },
-          {
-            "value": "subtle_rise",
-            "label": "Subtle rise (recommended)"
-          },
-          {
-            "value": "fade_in",
-            "label": "Fade in"
-          },
-          {
-            "value": "fade_up",
-            "label": "Fade up"
-          },
-          {
-            "value": "fade_left",
-            "label": "Fade in from the left"
-          },
-          {
-            "value": "fade_right",
-            "label": "Fade in from the right"
-          },
-          {
-            "value": "slide_in",
-            "label": "Slide in from below"
-          },
-          {
-            "value": "zoom_in",
-            "label": "Zoom in"
-          },
-          {
-            "value": "blur_up",
-            "label": "Blur up"
-          },
-          {
-            "value": "blur_in",
-            "label": "Blur in"
-          },
-          {
-            "value": "cinematic",
-            "label": "Cinematic (slow, soft scale)"
-          },
-          {
-            "value": "slide_side",
-            "label": "Slide in from the side"
-          },
-          {
-            "value": "stagger_up",
-            "label": "Rise in one by one"
-          },
-          {
-            "value": "mask_reveal",
-            "label": "Mask reveal (pictures open, text rises)"
-          },
-          {
-            "value": "split_text",
-            "label": "Headings word by word"
-          },
-          {
-            "value": "editorial",
-            "label": "Editorial (slow, one part after another)"
-          },
-          {
-            "value": "soft_zoom",
-            "label": "Soft zoom"
-          },
-          {
-            "value": "spring_up",
-            "label": "Spring up"
-          }
-        ],
-        "info": "Plays once, as each section reaches the screen. Pictures, buttons and the menu on the first screen show at once."
-      },
-      {
-        "type": "select",
-        "id": "reveal_side",
-        "label": "Side reveal comes from",
-        "default": "left",
-        "options": [
-          {
-            "value": "left",
-            "label": "The left (Fade in left)"
-          },
-          {
-            "value": "right",
-            "label": "The right (Fade in right)"
-          }
-        ],
-        "visible_if": "{{ settings.scroll_animation == 'slide_side' }}"
-      },
-      {
-        "type": "range",
-        "id": "animation_duration",
-        "label": "Animation duration",
-        "min": 300,
-        "max": 1400,
-        "step": 50,
-        "unit": "ms",
-        "default": 600
-      },
-      {
-        "type": "range",
-        "id": "animation_delay",
-        "label": "Animation delay before start",
-        "min": 0,
-        "max": 400,
-        "step": 20,
-        "unit": "ms",
-        "default": 0
-      },
-      {
-        "type": "range",
-        "id": "reveal_stagger",
-        "label": "Delay between items",
-        "min": 0,
-        "max": 200,
-        "step": 5,
-        "unit": "ms",
-        "default": 75,
-        "info": "Cards, and the parts of a section with Rise in one by one, Mask reveal, Headings word by word or Editorial"
-      },
-      {
-        "type": "header",
-        "content": "Image hover effect"
-      },
-      {
-        "type": "select",
-        "id": "hover_effect",
-        "label": "Hover effect",
-        "default": "hover_zoom",
-        "options": [
-          {
-            "value": "none",
-            "label": "None"
-          },
-          {
-            "value": "hover_zoom",
-            "label": "Zoom in"
-          },
-          {
-            "value": "hover_zoom_out",
-            "label": "Zoom out"
-          },
-          {
-            "value": "hover_pan",
-            "label": "Slow pan"
-          },
-          {
-            "value": "hover_fade",
-            "label": "Fade"
-          },
-          {
-            "value": "hover_reveal",
-            "label": "Show second picture"
-          },
-          {
-            "value": "hover_tilt",
-            "label": "Tilt 3D"
-          },
-          {
-            "value": "hover_lift",
-            "label": "Lift and shadow"
-          },
-          {
-            "value": "hover_slide",
-            "label": "Image slide"
-          },
-          {
-            "value": "hover_glow",
-            "label": "Subtle glow"
-          },
-          {
-            "value": "hover_brighten",
-            "label": "Brighten"
-          },
-          {
-            "value": "hover_grayscale",
-            "label": "Black and white to colour"
-          },
-          {
-            "value": "hover_blur",
-            "label": "Soft blur"
+            "label": "Search page only"
           }
         ]
       },
       {
-        "type": "header",
-        "content": "Image zoom"
-      },
-      {
-        "type": "checkbox",
-        "id": "zoom_image",
-        "label": "Zoom pictures as they scroll in",
-        "info": "Pictures in cards and sections settle from a slight zoom as they reveal. Needs a scroll reveal.",
-        "default": false
-      },
-      {
-        "type": "header",
-        "content": "Page transitions"
-      },
-      {
         "type": "select",
-        "id": "page_transition_style",
-        "label": "Page change",
+        "id": "search_popup_animation",
+        "label": "Popup: open and close animation",
         "default": "fade",
         "options": [
           {
@@ -6560,115 +6174,215 @@
             "label": "Fade"
           },
           {
-            "value": "rise",
-            "label": "Rise"
+            "value": "slide-down",
+            "label": "Slide down"
           },
           {
-            "value": "none",
-            "label": "None"
+            "value": "zoom",
+            "label": "Zoom"
+          },
+          {
+            "value": "blur",
+            "label": "Blur"
           }
-        ],
-        "info": "How one page hands over to the next on the live site. None turns page transitions off. Needs Snappier page navigation."
-      },
-      {
-        "type": "range",
-        "id": "page_transition_duration",
-        "info": "Used when Page change is Fade or Rise.",
-        "label": "Page change time",
-        "min": 120,
-        "max": 600,
-        "step": 20,
-        "unit": "ms",
-        "default": 260
+        ]
       },
       {
         "type": "header",
-        "content": "In the editor"
+        "content": "Input bar"
       },
       {
-        "type": "checkbox",
-        "id": "animations_in_editor",
-        "label": "Play animations while editing",
-        "default": true,
-        "info": "Off: sections show at once in the editor, so changes are easier to follow. The live store is not affected."
-      },
-      {
-        "type": "header",
-        "content": "Loading indicator"
-      },
-      {
-        "type": "checkbox",
-        "id": "page_loader_enable",
-        "label": "Show while the next page loads",
-        "default": false,
-        "info": "Appears only when a page takes longer than a moment to arrive, never over the first page a visitor opens."
-      },
-      {
-        "type": "image_picker",
-        "id": "loading_logo",
-        "label": "Loading logo",
-        "info": "Shown instead of the spinner. A small square picture works best.",
-        "visible_if": "{{ section.settings.page_loader_enable }}"
+        "type": "text",
+        "id": "search_bar_placeholder",
+        "label": "Placeholder text",
+        "default": "I'm looking for…",
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
       },
       {
         "type": "range",
-        "id": "loading_size",
-        "label": "Indicator size",
-        "min": 16,
-        "max": 96,
-        "step": 4,
-        "unit": "px",
-        "default": 32,
-        "visible_if": "{{ section.settings.page_loader_enable }}"
-      },
-      {
-        "type": "color",
-        "id": "loading_color",
-        "label": "Indicator colour",
-        "default": "rgba(0,0,0,0)",
-        "info": "Empty uses the heading colour.",
-        "visible_if": "{{ section.settings.page_loader_enable }}"
-      },
-      {
-        "type": "header",
-        "content": "Page loading bar"
-      },
-      {
-        "type": "checkbox",
-        "id": "page_loading_bar",
-        "label": "Show a loading bar while the next page loads",
-        "default": false
-      },
-      {
-        "type": "color",
-        "id": "page_loading_bar_color",
-        "label": "Bar colour",
-        "info": "Empty: the heading colour."
-      },
-      {
-        "type": "range",
-        "id": "page_loading_bar_height",
-        "label": "Bar thickness",
-        "min": 1,
-        "max": 6,
-        "step": 1,
-        "unit": "px",
-        "default": 3
-      },
-      {
-        "type": "image_picker",
-        "id": "page_loading_logo",
-        "label": "Logo while loading (optional)"
-      },
-      {
-        "type": "range",
-        "id": "page_loading_logo_width",
-        "label": "Logo width",
-        "min": 40,
-        "max": 200,
+        "id": "search_bar_width",
+        "label": "Bar width (desktop)",
+        "min": 200,
+        "max": 640,
         "step": 10,
         "unit": "px",
-        "default": 80
+        "default": 320,
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
+      },
+      {
+        "type": "select",
+        "id": "search_bar_shape",
+        "label": "Bar shape",
+        "options": [
+          {
+            "value": "pill",
+            "label": "Pill"
+          },
+          {
+            "value": "rounded",
+            "label": "Rounded"
+          },
+          {
+            "value": "square",
+            "label": "Square"
+          }
+        ],
+        "default": "pill",
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
+      },
+      {
+        "type": "select",
+        "id": "search_bar_fill",
+        "label": "Bar style",
+        "options": [
+          {
+            "value": "filled",
+            "label": "Filled"
+          },
+          {
+            "value": "outlined",
+            "label": "Outlined"
+          }
+        ],
+        "default": "filled",
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
+      },
+      {
+        "type": "select",
+        "id": "search_bar_mobile",
+        "label": "On phones and tablets",
+        "options": [
+          {
+            "value": "icon",
+            "label": "Search icon (opens the search popup)"
+          },
+          {
+            "value": "bar",
+            "label": "Full-width bar under the header"
+          }
+        ],
+        "default": "icon",
+        "visible_if": "{{ settings.search_type == 'input_bar' }}"
+      },
+      {
+        "type": "header",
+        "content": "Centered popup"
+      },
+      {
+        "type": "checkbox",
+        "id": "search_centered_recent",
+        "label": "Show recently viewed",
+        "default": true
+      },
+      {
+        "type": "collection",
+        "id": "search_centered_collection",
+        "label": "Products before typing",
+        "info": "Empty: newest products."
+      },
+      {
+        "type": "range",
+        "id": "search_centered_products",
+        "label": "Products shown",
+        "min": 2,
+        "max": 12,
+        "step": 1,
+        "default": 8
+      },
+      {
+        "type": "header",
+        "content": "Look"
+      },
+      {
+        "type": "color_scheme",
+        "id": "search_color_scheme",
+        "label": "Colour scheme",
+        "default": "scheme-1"
+      },
+      {
+        "type": "header",
+        "content": "Results"
+      },
+      {
+        "type": "select",
+        "id": "search_result",
+        "label": "What to search",
+        "default": "products",
+        "options": [
+          {
+            "value": "products",
+            "label": "Products only"
+          },
+          {
+            "value": "all",
+            "label": "Products, pages and articles"
+          }
+        ]
+      },
+      {
+        "type": "checkbox",
+        "id": "show_search_price",
+        "label": "Show prices in results",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Suggestions"
+      },
+      {
+        "type": "checkbox",
+        "id": "search_show_trending",
+        "label": "Show trending searches",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_search_suggestion",
+        "label": "Show search suggestions",
+        "default": true
+      },
+      {
+        "type": "textarea",
+        "id": "popular_key_word",
+        "label": "Popular searches",
+        "default": "t-shirt, dress, crop top"
+      },
+      {
+        "type": "collection",
+        "id": "collection_suggestion",
+        "label": "Suggested collection"
+      }
+    ]
+  },
+  {
+    "name": "Store Information",
+    "settings": [
+      {
+        "type": "text",
+        "id": "store_email",
+        "label": "Email"
+      },
+      {
+        "type": "text",
+        "id": "store_phone",
+        "label": "Phone"
+      },
+      {
+        "type": "text",
+        "id": "store_address",
+        "label": "Address"
+      },
+      {
+        "type": "page",
+        "id": "store_page",
+        "label": "Store or contact page"
+      },
+      {
+        "type": "checkbox",
+        "id": "storelib_show_badge",
+        "label": "Show Powered by Storelib",
+        "default": true,
+        "info": "A small line at the foot of every page. Hiding it needs a paid Storelib plan: on the Free plan it stays on your published website."
       }
     ]
   },
@@ -6920,163 +6634,544 @@
     ]
   },
   {
-    "name": "Mobile navigation",
+    "name": "Animations",
     "settings": [
       {
-        "type": "paragraph",
-        "content": "The bar itself, its items and colours are a section: open it under Overlays in the page's sections."
+        "type": "header",
+        "content": "Scroll reveal"
+      },
+      {
+        "type": "select",
+        "id": "scroll_animation",
+        "label": "When a section scrolls into view",
+        "default": "none",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "subtle_rise",
+            "label": "Subtle rise (recommended)"
+          },
+          {
+            "value": "fade_in",
+            "label": "Fade in"
+          },
+          {
+            "value": "fade_up",
+            "label": "Fade up"
+          },
+          {
+            "value": "fade_left",
+            "label": "Fade in from the left"
+          },
+          {
+            "value": "fade_right",
+            "label": "Fade in from the right"
+          },
+          {
+            "value": "slide_in",
+            "label": "Slide in from below"
+          },
+          {
+            "value": "zoom_in",
+            "label": "Zoom in"
+          },
+          {
+            "value": "blur_up",
+            "label": "Blur up"
+          },
+          {
+            "value": "blur_in",
+            "label": "Blur in"
+          },
+          {
+            "value": "cinematic",
+            "label": "Cinematic (slow, soft scale)"
+          },
+          {
+            "value": "slide_side",
+            "label": "Slide in from the side"
+          },
+          {
+            "value": "stagger_up",
+            "label": "Rise in one by one"
+          },
+          {
+            "value": "mask_reveal",
+            "label": "Mask reveal (pictures open, text rises)"
+          },
+          {
+            "value": "split_text",
+            "label": "Headings word by word"
+          },
+          {
+            "value": "editorial",
+            "label": "Editorial (slow, one part after another)"
+          },
+          {
+            "value": "soft_zoom",
+            "label": "Soft zoom"
+          },
+          {
+            "value": "spring_up",
+            "label": "Spring up"
+          }
+        ],
+        "info": "Plays once, as each section reaches the screen. Pictures, buttons and the menu on the first screen show at once."
+      },
+      {
+        "type": "select",
+        "id": "reveal_side",
+        "label": "Side reveal comes from",
+        "default": "left",
+        "options": [
+          {
+            "value": "left",
+            "label": "The left (Fade in left)"
+          },
+          {
+            "value": "right",
+            "label": "The right (Fade in right)"
+          }
+        ],
+        "visible_if": "{{ settings.scroll_animation == 'slide_side' }}"
+      },
+      {
+        "type": "range",
+        "id": "animation_duration",
+        "label": "Animation duration",
+        "min": 300,
+        "max": 1400,
+        "step": 50,
+        "unit": "ms",
+        "default": 600
+      },
+      {
+        "type": "range",
+        "id": "animation_delay",
+        "label": "Animation delay before start",
+        "min": 0,
+        "max": 400,
+        "step": 20,
+        "unit": "ms",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "reveal_stagger",
+        "label": "Delay between items",
+        "min": 0,
+        "max": 200,
+        "step": 5,
+        "unit": "ms",
+        "default": 75,
+        "info": "Cards, and the parts of a section with Rise in one by one, Mask reveal, Headings word by word or Editorial"
+      },
+      {
+        "type": "header",
+        "content": "Image hover effect"
+      },
+      {
+        "type": "select",
+        "id": "hover_effect",
+        "label": "Hover effect",
+        "default": "hover_zoom",
+        "options": [
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "hover_zoom",
+            "label": "Zoom in"
+          },
+          {
+            "value": "hover_zoom_out",
+            "label": "Zoom out"
+          },
+          {
+            "value": "hover_pan",
+            "label": "Slow pan"
+          },
+          {
+            "value": "hover_fade",
+            "label": "Fade"
+          },
+          {
+            "value": "hover_reveal",
+            "label": "Show second picture"
+          },
+          {
+            "value": "hover_tilt",
+            "label": "Tilt 3D"
+          },
+          {
+            "value": "hover_lift",
+            "label": "Lift and shadow"
+          },
+          {
+            "value": "hover_slide",
+            "label": "Image slide"
+          },
+          {
+            "value": "hover_glow",
+            "label": "Subtle glow"
+          },
+          {
+            "value": "hover_brighten",
+            "label": "Brighten"
+          },
+          {
+            "value": "hover_grayscale",
+            "label": "Black and white to colour"
+          },
+          {
+            "value": "hover_blur",
+            "label": "Soft blur"
+          }
+        ]
+      },
+      {
+        "type": "header",
+        "content": "Image zoom"
       },
       {
         "type": "checkbox",
-        "id": "mobile_nav_hide_on_scroll",
-        "label": "Hide the bar while scrolling down",
-        "default": false,
-        "info": "It comes back as soon as the visitor scrolls up or reaches the end of the page."
+        "id": "zoom_image",
+        "label": "Zoom pictures as they scroll in",
+        "info": "Pictures in cards and sections settle from a slight zoom as they reveal. Needs a scroll reveal.",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Page change"
+      },
+      {
+        "type": "select",
+        "id": "page_transition_style",
+        "label": "Page change",
+        "default": "fade",
+        "options": [
+          {
+            "value": "fade",
+            "label": "Fade"
+          },
+          {
+            "value": "rise",
+            "label": "Rise"
+          },
+          {
+            "value": "none",
+            "label": "None"
+          }
+        ],
+        "info": "How one page hands over to the next on the live site. None turns page transitions off. Needs Snappier page navigation."
+      },
+      {
+        "type": "range",
+        "id": "page_transition_duration",
+        "info": "Used when Page change is Fade or Rise.",
+        "label": "Page change time",
+        "min": 120,
+        "max": 600,
+        "step": 20,
+        "unit": "ms",
+        "default": 260
+      },
+      {
+        "type": "header",
+        "content": "In the editor"
       },
       {
         "type": "checkbox",
-        "id": "mobile_nav_hide_on_product",
-        "label": "Hide the bar on product pages",
+        "id": "animations_in_editor",
+        "label": "Play animations while editing",
+        "default": true,
+        "info": "Off: sections show at once in the editor, so changes are easier to follow. The live store is not affected."
+      },
+      {
+        "type": "header",
+        "content": "Loading indicator"
+      },
+      {
+        "type": "checkbox",
+        "id": "page_loader_enable",
+        "label": "Show while the next page loads",
         "default": false,
-        "info": "Leaves the bottom of the screen to the product's add to cart bar."
+        "info": "Appears only when a page takes longer than a moment to arrive, never over the first page a visitor opens."
+      },
+      {
+        "type": "image_picker",
+        "id": "loading_logo",
+        "label": "Loading logo",
+        "info": "Shown instead of the spinner. A small square picture works best.",
+        "visible_if": "{{ section.settings.page_loader_enable }}"
+      },
+      {
+        "type": "range",
+        "id": "loading_size",
+        "label": "Indicator size",
+        "min": 16,
+        "max": 96,
+        "step": 4,
+        "unit": "px",
+        "default": 32,
+        "visible_if": "{{ section.settings.page_loader_enable }}"
+      },
+      {
+        "type": "color",
+        "id": "loading_color",
+        "label": "Indicator colour",
+        "default": "rgba(0,0,0,0)",
+        "info": "Empty uses the heading colour.",
+        "visible_if": "{{ section.settings.page_loader_enable }}"
+      },
+      {
+        "type": "header",
+        "content": "Page loading bar"
+      },
+      {
+        "type": "checkbox",
+        "id": "page_loading_bar",
+        "label": "Show a loading bar while the next page loads",
+        "default": false
+      },
+      {
+        "type": "color",
+        "id": "page_loading_bar_color",
+        "label": "Bar colour",
+        "info": "Empty: the heading colour."
+      },
+      {
+        "type": "range",
+        "id": "page_loading_bar_height",
+        "label": "Bar thickness",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "unit": "px",
+        "default": 3
+      },
+      {
+        "type": "image_picker",
+        "id": "page_loading_logo",
+        "label": "Logo while loading (optional)"
+      },
+      {
+        "type": "range",
+        "id": "page_loading_logo_width",
+        "label": "Logo width",
+        "min": 40,
+        "max": 200,
+        "step": 10,
+        "unit": "px",
+        "default": 80
       }
     ]
   },
   {
-    "name": "GDPR and privacy",
+    "name": "Performance",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "perf_images",
+        "label": "Faster images and fonts",
+        "default": true,
+        "info": "Early connections, async decoding"
+      },
+      {
+        "type": "checkbox",
+        "id": "perf_motion",
+        "label": "Battery and motion friendly",
+        "default": true,
+        "info": "Pauses motion off screen"
+      },
+      {
+        "type": "checkbox",
+        "id": "perf_nav",
+        "label": "Snappier page navigation",
+        "default": true,
+        "info": "Preloads pages on hover"
+      },
+      {
+        "type": "checkbox",
+        "id": "perf_thirdparty",
+        "label": "Defer third-party scripts",
+        "default": false
+      },
+      {
+        "type": "image_picker",
+        "id": "preload_image",
+        "label": "Priority homepage image",
+        "info": "Top homepage picture"
+      }
+    ]
+  },
+  {
+    "name": "Browser tab",
     "settings": [
       {
         "type": "header",
-        "content": "Terms and conditions"
-      },
-      {
-        "type": "paragraph",
-        "content": "One checkbox shoppers tick before they continue. Choose where it appears below."
+        "content": "Tab title rotation"
       },
       {
         "type": "checkbox",
-        "id": "terms_enable",
-        "label": "Ask shoppers to agree to the terms",
-        "default": false
-      },
-      {
-        "type": "inline_richtext",
-        "id": "terms_text",
-        "label": "Checkbox text",
-        "default": "I agree to the <a href=\"/policies/terms-of-service\">terms and conditions</a>",
-        "info": "Select a word and add a link to your terms page."
-      },
-      {
-        "type": "checkbox",
-        "id": "terms_on_cart_page",
-        "label": "Show on the cart page",
+        "id": "enable_browser_tab_notifications",
+        "label": "Enable tab title rotation when away",
         "default": true
       },
       {
-        "type": "checkbox",
-        "id": "terms_on_cart_drawer",
-        "label": "Show in the cart drawer",
-        "default": true
+        "type": "text",
+        "id": "first_notification",
+        "label": "First notification message",
+        "default": "Come back!"
       },
       {
-        "type": "checkbox",
-        "id": "terms_on_product_page",
-        "label": "Show on the product page",
-        "default": false,
-        "info": "Shown above the buy buttons."
+        "type": "text",
+        "id": "secondary_notification",
+        "label": "Secondary notification message",
+        "default": "Your cart is waiting"
       },
       {
-        "type": "checkbox",
-        "id": "terms_on_register",
-        "label": "Show on the create account page",
-        "default": false
+        "type": "range",
+        "id": "tab_notification_interval",
+        "label": "Switch interval",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "unit": "s",
+        "default": 2
       },
       {
         "type": "header",
-        "content": "Earlier terms settings"
+        "content": "Tab favicon when away"
       },
       {
         "type": "checkbox",
-        "id": "enable_cart_terms",
-        "label": "Show in the cart drawer",
+        "id": "enable_away_favicon",
+        "label": "Swap favicon when visitor switches tabs",
         "default": false
       },
       {
-        "type": "text",
-        "id": "cart_terms_label",
-        "label": "Checkbox text",
-        "default": "I agree with the LINK",
-        "info": "LINK is replaced by the link below."
-      },
-      {
-        "type": "text",
-        "id": "cart_terms_link_label",
-        "label": "Link text",
-        "default": "terms & conditions"
-      },
-      {
-        "type": "url",
-        "id": "cart_terms_link_url",
-        "label": "Policy link",
-        "info": "Empty uses the store's terms of service."
-      },
-      {
-        "type": "checkbox",
-        "id": "cart_page_enable_cart_terms",
-        "label": "Show on the cart page",
-        "default": false
-      },
-      {
-        "type": "checkbox",
-        "id": "terms_on_product",
-        "label": "Show on product pages",
-        "default": false,
-        "info": "Above Buy it now and the express payment buttons."
-      },
-      {
-        "type": "checkbox",
-        "id": "qv_show_terms",
-        "label": "Show in quick view",
-        "default": false
-      },
-      {
-        "type": "text",
-        "id": "cart_page_cart_terms_label",
-        "label": "Checkbox label",
-        "default": "I agree with the LINK",
-        "visible_if": "{{ section.settings.cart_page_cart_terms_label != 'I agree with the LINK' }}",
-        "info": "Cart page only. Leave it as it was to use the shared text above."
-      },
-      {
-        "type": "text",
-        "id": "cart_page_cart_terms_link_label",
-        "label": "Link text",
-        "default": "terms & conditions",
-        "visible_if": "{{ section.settings.cart_page_cart_terms_link_label != 'terms & conditions' }}",
-        "info": "Cart page only. Leave it as it was to use the shared text above."
-      },
-      {
-        "type": "url",
-        "id": "cart_page_cart_terms_link_url",
-        "label": "Policy link",
-        "visible_if": "{{ section.settings.cart_page_cart_terms_link_url }}",
-        "info": "Cart page only. Empty uses the shared link above."
-      },
-      {
-        "type": "inline_richtext",
-        "id": "qv_terms_text",
-        "label": "Terms checkbox text",
-        "info": "Quick view only. Empty uses the shared text above.",
-        "visible_if": "{{ section.settings.qv_terms_text }}"
+        "type": "image_picker",
+        "id": "away_favicon",
+        "label": "Away favicon"
       },
       {
         "type": "header",
-        "content": "Cookie consent banner"
+        "content": "Cart-aware messages"
       },
       {
-        "type": "paragraph",
-        "content": "The cookie notice is shown to visitors automatically where the law requires it."
+        "type": "checkbox",
+        "id": "enable_cart_tab_message",
+        "label": "Show cart count in tab title",
+        "default": false
       },
+      {
+        "type": "text",
+        "id": "cart_tab_message_template",
+        "label": "Cart tab title template",
+        "default": "({count}) items in your cart"
+      },
+      {
+        "type": "header",
+        "content": "Idle / inactivity"
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_idle_message",
+        "label": "Show inactivity nudge after idle period",
+        "default": false
+      },
+      {
+        "type": "range",
+        "id": "idle_threshold",
+        "label": "Idle threshold",
+        "min": 30,
+        "max": 600,
+        "step": 30,
+        "unit": "s",
+        "default": 120
+      },
+      {
+        "type": "text",
+        "id": "idle_message",
+        "label": "Idle message",
+        "default": "Still there?"
+      }
+    ]
+  },
+  {
+    "name": "Currency & prices",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Currency code"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_currency_code",
+        "label": "Show currency code",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Integrations",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Product reviews app"
+      },
+      {
+        "type": "select",
+        "id": "reviews_app",
+        "label": "Review stars come from",
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Automatic (recommended)"
+          },
+          {
+            "value": "shopify",
+            "label": "Storelib Reviews"
+          },
+          {
+            "value": "none",
+            "label": "None (hide stars)"
+          }
+        ],
+        "info": "Stars on cards and the product page."
+      },
+      {
+        "type": "header",
+        "content": "Google Maps"
+      },
+      {
+        "type": "text",
+        "id": "google_maps_api_key",
+        "label": "Google Maps API key",
+        "info": "Map sections with an address then show Google's map for it through your key. Without a key they use Google's keyless embed. A map's own pasted embed code always wins."
+      },
+      {
+        "type": "header",
+        "content": "Custom CSS"
+      },
+      {
+        "type": "textarea",
+        "id": "custom_css",
+        "label": "CSS",
+        "placeholder": ".product-item__title { letter-spacing: 0.02em; }",
+        "info": "Added after the theme's own styles on every page. A mistake here can hide parts of the store."
+      }
+    ]
+  },
+  {
+    "name": "Cookies & consent",
+    "settings": [
       {
         "type": "checkbox",
         "id": "enable_cookies",
@@ -7550,142 +7645,59 @@
         "step": 1,
         "unit": "px",
         "default": 14
-      }
-    ]
-  },
-  {
-    "name": "Integrations",
-    "settings": [
-      {
-        "type": "header",
-        "content": "Maps"
-      },
-      {
-        "type": "text",
-        "id": "google_maps_api_key",
-        "label": "Google Maps API key",
-        "info": "Map sections with an address then show Google's map for it through your key. Without a key they use Google's keyless embed. A map's own pasted embed code always wins."
       },
       {
         "type": "header",
-        "content": "Product reviews"
-      },
-      {
-        "type": "select",
-        "id": "reviews_app",
-        "label": "Review stars come from",
-        "default": "auto",
-        "options": [
-          {
-            "value": "auto",
-            "label": "Automatic (recommended)"
-          },
-          {
-            "value": "shopify",
-            "label": "Storelib Reviews"
-          },
-          {
-            "value": "none",
-            "label": "None (hide stars)"
-          }
-        ],
-        "info": "Stars on cards and the product page."
+        "content": "Terms and conditions"
       },
       {
         "type": "paragraph",
-        "content": "Reviews come from Storelib Reviews: the stars on cards and the product page, the Storelib Reviews section, and its Star rating and Reviews blocks. A Judge.me, Loox, Stamped, Yotpo, Okendo or Reviews.io block kept from an imported theme is drawn as Storelib Reviews in the same place, and their reviews can be imported on the Reviews page. The apps' own scripts do not run here: they read their reviews from their own platform."
-      },
-      {
-        "type": "header",
-        "content": "Wishlist"
-      },
-      {
-        "type": "select",
-        "id": "wishlist_provider",
-        "label": "Wishlist",
-        "default": "native",
-        "options": [
-          {
-            "value": "native",
-            "label": "Materia wishlist"
-          },
-          {
-            "value": "none",
-            "label": "Off"
-          }
-        ],
-        "info": "Off hides every heart, the header's wishlist icon and its count. Wishlist apps made for other platforms do not run here: they keep their lists on that platform."
-      },
-      {
-        "type": "select",
-        "id": "wishlist_mode",
-        "label": "Wishlist",
-        "default": "builtin",
-        "options": [
-          {
-            "value": "builtin",
-            "label": "Built into the theme"
-          },
-          {
-            "value": "off",
-            "label": "Off (or handled by an app)"
-          }
-        ],
-        "info": "Kept from the owner's export. Off here also hides every heart; Wishlist above is the one to use.",
-        "visible_if": "{{ settings.wishlist_mode == 'off' }}"
-      }
-    ]
-  },
-  {
-    "name": "Advanced",
-    "settings": [
-      {
-        "type": "header",
-        "content": "Custom CSS"
-      },
-      {
-        "type": "textarea",
-        "id": "custom_css",
-        "label": "CSS",
-        "placeholder": ".product-item__title { letter-spacing: 0.02em; }",
-        "info": "Added after the theme's own styles on every page. A mistake here can hide parts of the store."
-      },
-      {
-        "type": "header",
-        "content": "Performance"
+        "content": "One checkbox shoppers tick before they continue. Choose where it appears below."
       },
       {
         "type": "checkbox",
-        "id": "perf_images",
-        "label": "Faster images and fonts",
-        "default": true,
-        "info": "Early connections, async decoding"
-      },
-      {
-        "type": "checkbox",
-        "id": "perf_motion",
-        "label": "Battery and motion friendly",
-        "default": true,
-        "info": "Pauses motion off screen"
-      },
-      {
-        "type": "checkbox",
-        "id": "perf_nav",
-        "label": "Snappier page navigation",
-        "default": true,
-        "info": "Preloads pages on hover"
-      },
-      {
-        "type": "checkbox",
-        "id": "perf_thirdparty",
-        "label": "Defer third-party scripts",
+        "id": "terms_enable",
+        "label": "Ask shoppers to agree to the terms",
         "default": false
       },
       {
-        "type": "image_picker",
-        "id": "preload_image",
-        "label": "Priority homepage image",
-        "info": "Top homepage picture"
+        "type": "inline_richtext",
+        "id": "terms_text",
+        "label": "Checkbox text",
+        "default": "I agree to the <a href=\"/policies/terms-of-service\">terms and conditions</a>",
+        "info": "Select a word and add a link to your terms page."
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_on_cart_page",
+        "label": "Show on the cart page",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_on_cart_drawer",
+        "label": "Show in the cart drawer",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_on_product_page",
+        "label": "Show on the product page",
+        "default": false,
+        "info": "Shown above the buy buttons."
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_on_product",
+        "label": "Show on product pages",
+        "default": false,
+        "info": "Above Buy it now and the express payment buttons."
+      },
+      {
+        "type": "checkbox",
+        "id": "terms_on_register",
+        "label": "Show on the create account page",
+        "default": false
       }
     ]
   }

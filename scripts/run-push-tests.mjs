@@ -1393,6 +1393,8 @@ const SUITES = [
   "tests/speed-r71.test.ts",
   /* Round 72 (u2): the owner's Materia export merged into the global files: every export setting in the sixteen categories with every Storelib id kept, the layout's restructure with theme-live and the editor's idle runtimes kept and no licence check, Storelib's reveal, popup and speed fixes with the export's new types, fast scroll, slide part and picture fade, and the four new overlay sections drawn live and in the canvas. */
   "tests/global-r72.test.ts",
+  /* Round 74: Materia's Theme settings in the owner's edited export's 24 groups, in its order with its settings in its order (Starter content first; Search, Store Information, Browser tab out of General), every one of the 597 ids and its default kept, the builder's list made from the file as it is. Pages the same byte for byte: scripts/check-theme-settings-structure-r74.ts. */
+  "tests/theme-settings-structure-r74.test.ts",
   /* Round 27: the cover's browser traced into the folded /api/website-builder entry and Add (matched with Next's own picomatch), no browser remembered with the template's picture instead and the page backing off, and one press of Add one website (a press key: replayed, waited for, the older kept) */
   "tests/cover-and-add-r27.test.ts",
   /* Round 27: a website's unchanged theme files kept once in theme_file_blobs behind STORELIB_THEME_FILE_REFS and RUN_PENDING_ROUND_27.sql: an old full-copy website and a new referencing one read the same through the storefront, the builder and the asset reads, copy on write, and the list of readers still to convert before new websites use it */

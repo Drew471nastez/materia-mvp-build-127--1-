@@ -759,7 +759,7 @@ function accountPage(site: SiteData, req: SiteRequest, path: string): Route {
     /* A theme's own form posts to /account/login; the site route sends it on to the code route with the page's language (app/api/site-theme/site). */
     const own = themeAccountTemplate(site, req, register ? "customers/register" : "customers/login", path, title, notice ? { customer_login: notice } : null)
     if (own) return own
-    /* The theme's terms box (Materia: Theme settings > GDPR and privacy > Show on the registration page), round 70. */
+    /* The theme's terms box (Materia: Theme settings > Cookies & consent > Show on the create account page), round 70. */
     const terms = register ? registerTerms(site.theme.settingsValues as Record<string, unknown>, site.shop.policies?.some((p) => p.handle === "terms-of-service") ? inLang(root, "/policies/terms-of-service") : null) : null
     return shell(site, req, path, title, signInContent({ step: "email", returnTo: back, notice, register, terms, ...lang }), register ? "customers/register" : "customers/login")
   }

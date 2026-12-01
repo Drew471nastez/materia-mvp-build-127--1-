@@ -340,7 +340,7 @@ export interface SignInView extends PageLanguage {
 
 /**
  * THE THEME'S TERMS BOX ON THE REGISTRATION PAGE (round 70). A Materia
- * store's Theme settings > GDPR and privacy > Show on the registration
+ * store's Theme settings > Cookies & consent > Show on the create account
  * page: Storelib draws the registration page itself (the email and its
  * code), so the box is drawn here, with the theme's shared words: Checkbox
  * text with LINK replaced by the link (Policy link, else the store's terms

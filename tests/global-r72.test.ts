@@ -53,14 +53,17 @@ const shown = (id: string, saved: Record<string, unknown>) => {
 }
 
 /** Every setting the owner's export adds, by the category it sits in here. */
+/* Changed on purpose (r74): the categories are now the export's own (tests/theme-settings-structure-r74.test.ts). */
 const OWNER_NEW: Record<string, string[]> = {
-  General: ["use_favicon", "search_bar_placeholder", "search_bar_width", "search_bar_shape", "search_bar_fill", "search_bar_mobile"],
-  "Forms and input fields": ["notify_success_color", "notify_error_color"],
+  General: ["use_favicon"],
+  Search: ["search_bar_placeholder", "search_bar_width", "search_bar_shape", "search_bar_fill", "search_bar_mobile"],
+  "Forms and fields": ["notify_success_color", "notify_error_color"],
   "Product cards": ["card_design", "secondary_image_effect", "card_video_featured", "card_inventory_threshold", "card_inventory_text", "badge_tag_prefix"],
-  Cart: ["free_shipping_placement", "fsb_marker_label", "fsb_goal_label", "fsb_tier1_label", "fsb_tier2_amount", "fsb_tier2_label", "fsb_tier2_icon", "fsb_tier3_source", "fsb_tier3_amount", "fsb_tier3_label", "fsb_tier3_icon", "fsb_tier_message", "fsb_tier_done", "fsb_reward_products", "fsb_reward_button", "free_shipping_text_align", "free_shipping_text_size", "cd_urgency_style", "cd_urgency_after", "cd_gift_enable", "cd_gift_product", "cd_gift_threshold", "cd_gift_progress_text", "cd_gift_done_text", "cd_savings_style", "cd_savings_include_discounts", "cd_loyalty_style", "cd_loyalty_link", "cd_loyalty_link_label", "cd_loyalty_balance_metafield", "cd_loyalty_balance_text", "cd_eta_style", "cd_express_mode"],
+  "Cart Drawer": ["free_shipping_placement", "fsb_marker_label", "fsb_goal_label", "fsb_tier1_label", "fsb_tier2_amount", "fsb_tier2_label", "fsb_tier2_icon", "fsb_tier3_source", "fsb_tier3_amount", "fsb_tier3_label", "fsb_tier3_icon", "fsb_tier_message", "fsb_tier_done", "fsb_reward_products", "fsb_reward_button", "free_shipping_text_align", "free_shipping_text_size", "cd_urgency_style", "cd_urgency_after", "cd_gift_enable", "cd_gift_product", "cd_gift_threshold", "cd_gift_progress_text", "cd_gift_done_text", "cd_savings_style", "cd_savings_include_discounts", "cd_loyalty_style", "cd_loyalty_link", "cd_loyalty_link_label", "cd_loyalty_balance_metafield", "cd_loyalty_balance_text", "cd_eta_style", "cd_express_mode"],
   Animations: ["reveal_side", "page_loading_bar", "page_loading_bar_color", "page_loading_bar_height", "page_loading_logo", "page_loading_logo_width"],
-  Integrations: ["reviews_app", "wishlist_mode"],
-  "GDPR and privacy": ["terms_enable", "terms_text", "terms_on_cart_page", "terms_on_cart_drawer", "terms_on_product_page"],
+  Integrations: ["reviews_app"],
+  Wishlist: ["wishlist_mode"],
+  "Cookies & consent": ["terms_enable", "terms_text", "terms_on_cart_page", "terms_on_cart_drawer", "terms_on_product_page"],
 }
 /** Ids both sides added (merged into one), and Storelib's own ids the export does not have. */
 const SHARED = ["section_gap_desktop", "section_gap_mobile", "card_default_image", "card_show_inventory", "google_maps_api_key", "custom_css", "terms_on_register"]
@@ -69,8 +72,9 @@ const STORELIB_OWN = ["show_demo_pictures", "storelib_show_badge", "heading_scal
 void (async () => {
   console.log("\nTheme settings: the export's settings in Storelib's sixteen categories\n")
   {
-    const want = ["General", "Color schemes", "Typography", "Layout and spacing", "Buttons", "Forms and input fields", "Product cards", "Product settings", "Product badges", "Cart", "Animations", "Social media", "Mobile navigation", "GDPR and privacy", "Integrations", "Advanced"]
-    check("the sixteen categories, in order", JSON.stringify(groups.map((g) => g.name)) === JSON.stringify(want), groups.map((g) => g.name))
+    /* Changed on purpose (r74): the export's own categories and order, Starter content first. */
+    const want = ["Starter content", "General", "Colors", "Typography", "Layout & spacing", "Buttons", "Forms and fields", "Product cards", "Quick view", "Product badges", "Variant swatches", "Count bubble", "Cart Drawer", "Shopping Cart", "Wishlist", "Search", "Store Information", "Social media", "Animations", "Performance", "Browser tab", "Currency & prices", "Integrations", "Cookies & consent"]
+    check("the export's categories, in order", JSON.stringify(groups.map((g) => g.name)) === JSON.stringify(want), groups.map((g) => g.name))
     const ids = all.filter((s) => s.id).map((s) => s.id!)
     check("no setting id twice", new Set(ids).size === ids.length, ids.filter((x, i) => ids.indexOf(x) !== i))
     const misplaced = Object.entries(OWNER_NEW).flatMap(([g, list]) => list.filter((id) => groupOf(id) !== g).map((id) => `${id}: ${groupOf(id) ?? "missing"}`))
@@ -81,8 +85,10 @@ void (async () => {
     check("597 settings: 537 before, 60 from the export", ids.length === 597, ids.length)
     check("the export's unused demo switch stays out (show_demo_pictures is the one)", !byId.has("enable_demo_images"))
     check("Right-to-left moved to General, as the export has it", groupOf("rtl") === "General" && groupOf("language_rtl") === "General")
-    check("the favicon has its switch, before it", (() => { const g = groups[0].settings!.map((s) => s.id); return g.indexOf("use_favicon") === g.indexOf("favicon") - 1 })())
-    check("custom CSS stays first in Advanced (round 70)", (groups.at(-1)?.settings ?? []).find((s) => s.id)?.id === "custom_css")
+    /* Changed on purpose (r74): General is the second group, after Starter content. */
+    check("the favicon has its switch, before it", (() => { const g = groups.find((x) => x.name === "General")!.settings!.map((s) => s.id); return g.indexOf("use_favicon") === g.indexOf("favicon") - 1 })())
+    /* Changed on purpose (r74): custom CSS sits in Integrations, as the export has it. */
+    check("custom CSS is in Integrations, as the export has it", groupOf("custom_css") === "Integrations")
   }
 
   console.log("\nLogos only in the Header; merged duplicates hidden until they hold a value\n")
@@ -96,7 +102,7 @@ void (async () => {
     check("the side reveal setting shows with Slide in from the side", !shown("reveal_side", {}) && shown("reveal_side", { scroll_animation: "slide_side" }))
     check("the input bar settings show with Input bar in the header", !shown("search_bar_width", {}) && shown("search_bar_width", { search_type: "input_bar" }) && (byId.get("search_type")?.options ?? []).some((o) => o.value === "input_bar"))
     check("Soft zoom and Spring up are offered beside Storelib's types", ["soft_zoom", "spring_up", "fade_left", "fade_right", "split_text"].every((v) => (byId.get("scroll_animation")?.options ?? []).some((o) => o.value === v)))
-    check("the terms register box stays off by default (a store with no answer is never asked)", byId.get("terms_on_register")?.default === false && groupOf("terms_on_register") === "GDPR and privacy")
+    check("the terms register box stays off by default (a store with no answer is never asked)", byId.get("terms_on_register")?.default === false && groupOf("terms_on_register") === "Cookies & consent") /* Changed on purpose (r74): was GDPR and privacy */
   }
 
   console.log("\nNo Shopify only words or plumbing in what a Storelib merchant reads\n")

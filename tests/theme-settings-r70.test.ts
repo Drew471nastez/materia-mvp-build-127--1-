@@ -64,8 +64,9 @@ const groupOf = (id: string) => groups.find((g) => (g.settings ?? []).some((s) =
 void (async () => {
   console.log("\nSixteen categories, nothing lost\n")
   {
-    const want = ["General", "Color schemes", "Typography", "Layout and spacing", "Buttons", "Forms and input fields", "Product cards", "Product settings", "Product badges", "Cart", "Animations", "Social media", "Mobile navigation", "GDPR and privacy", "Integrations", "Advanced"]
-    check("the owner's sixteen, in his order", JSON.stringify(groups.map((g) => g.name)) === JSON.stringify(want), groups.map((g) => g.name))
+    /* Changed on purpose (r74): the owner's edited export's categories and order (tests/theme-settings-structure-r74.test.ts). */
+    const want = ["Starter content", "General", "Colors", "Typography", "Layout & spacing", "Buttons", "Forms and fields", "Product cards", "Quick view", "Product badges", "Variant swatches", "Count bubble", "Cart Drawer", "Shopping Cart", "Wishlist", "Search", "Store Information", "Social media", "Animations", "Performance", "Browser tab", "Currency & prices", "Integrations", "Cookies & consent"]
+    check("the owner's categories, in his order", JSON.stringify(groups.map((g) => g.name)) === JSON.stringify(want), groups.map((g) => g.name))
     const ids = all.filter((s) => s.id).map((s) => s.id!)
     check("no setting id twice", new Set(ids).size === ids.length, ids.filter((x, i) => ids.indexOf(x) !== i))
     /* Every id round 69 had (r70-base), by the ones the templates save and the ones moved this round. */
@@ -78,8 +79,10 @@ void (async () => {
     check("the favicon is in General, with its size", groupOf("favicon") === "General" && /32 x 32/.test(byId.get("favicon")?.info ?? ""))
     check("Product cards stays where s5 fills it (point 10)", groupOf("product_style") === "Product cards")
     check("page transitions are under Animations", groupOf("page_transition_style") === "Animations" && groupOf("page_transition_duration") === "Animations")
-    check("the cookie banner and every terms box under GDPR and privacy", ["enable_cookies", "enable_cart_terms", "cart_page_enable_cart_terms", "qv_show_terms", "terms_on_product", "terms_on_register", "cart_terms_label"].every((i) => groupOf(i) === "GDPR and privacy"))
-    check("custom CSS first in Advanced, with Performance", (groups.at(-1)?.settings ?? []).find((s) => s.id)?.id === "custom_css" && groupOf("perf_nav") === "Advanced")
+    /* Changed on purpose (r74): the cookie banner and the shared terms box in Cookies & consent; each older terms box beside the part it shows on, as the export has them. */
+    check("the cookie banner and the shared terms box under Cookies & consent", ["enable_cookies", "terms_enable", "terms_on_product", "terms_on_register"].every((i) => groupOf(i) === "Cookies & consent") && groupOf("enable_cart_terms") === "Cart Drawer" && groupOf("cart_terms_label") === "Cart Drawer" && groupOf("cart_page_enable_cart_terms") === "Shopping Cart" && groupOf("qv_show_terms") === "Quick view")
+    /* Changed on purpose (r74): custom CSS in Integrations and Performance its own group, as the export has them. */
+    check("custom CSS in Integrations, Performance its own group", groupOf("custom_css") === "Integrations" && groupOf("perf_nav") === "Performance")
   }
 
   console.log("\nMerged duplicates: kept, read, shown only while they hold a value\n")
