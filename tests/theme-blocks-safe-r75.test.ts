@@ -220,5 +220,9 @@ console.log("\nsettings that put a section past the window (scripts/check-blocks
   check("Collection and image list, picture on the left: the list moves toward the picture, not out of the window", /\.cnl\[data-image-left\] \.cnl__list\{transform:translateX\(calc\(-1 \* var\(--cl-desktop_menu_offset/.test(THEME_BLOCKS_FIX_CSS) && /\.cnl\[data-image-left\] \.cnl__list \{[^}]*translateX\(calc\(-1 \* var\(--cl-desktop_menu_offset\)\)\)/.test(readFileSync(join("theme-packages", "materia", "base", "assets", "section-collectionnlist.css"), "utf8")))
 }
 
+{
+  check("Main product's gallery as a grid or stacked on a phone stays in its column (installed and new files)", /\.sec__featured-product media-gallery \.grid_scroll\{margin-left:0;margin-right:0;padding-left:0;padding-right:0/.test(THEME_BLOCKS_FIX_CSS) && /\.sec__featured-product media-gallery \.grid_scroll \{ margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0;/.test(readFileSync(join("theme-packages", "materia", "base", "assets", "main-product.css"), "utf8")))
+}
+
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

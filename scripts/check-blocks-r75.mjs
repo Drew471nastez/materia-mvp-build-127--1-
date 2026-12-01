@@ -106,7 +106,7 @@ const report = (where, section, step, width, offenders) => {
 async function newPage(width) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 })
   page.__errors = []
-  page.on("pageerror", (e) => page.__errors.push(String(e.message || e).split("\n")[0].slice(0, 160)))
+  page.on("pageerror", (e) => page.__errors.push(`${String(e.message || e).split("\n")[0].slice(0, 160)}${process.env.DEBUG ? ` at ${String(e.stack ?? "").split("\n").slice(1, 4).map((s) => s.trim().replace(/https?:[^ )]*\//g, "")).join(" < ")}` : ""}`))
   page.on("response", (r) => { const u = r.url(); if (r.status() >= 400 && /\.(css|js)(\?|$)/.test(u)) page.__errors.push(`asset ${r.status()} ${u.split("/").pop().slice(0, 80)}`) })
   return page
 }

@@ -1074,6 +1074,8 @@ variant-radios-detail fieldset:last-of-type {
     overscroll-behavior-x: contain;
   }
   .sec__featured-product media-gallery .grid_scroll > * { scroll-snap-align: start; }
+  /* Round 75: the row reached out by the row's gutter (1.5rem) from a column inset by the container's (1rem): 5px past each side of a phone. It stays in its column. */
+  .sec__featured-product media-gallery .grid_scroll { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; scroll-padding-inline: 0; }
 }
 /* A product page that opens on Main product with its picture against the
    header (top padding under 24px, a full width section): the details
