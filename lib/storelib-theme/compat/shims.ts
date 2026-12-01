@@ -375,8 +375,20 @@ const PREFETCH = `if(!EDITING&&HTMLScriptElement.supports&&HTMLScriptElement.sup
   something in the cart who clicked quickly saw the page reload by itself,
   and wait for a whole new draw. While the fill is under way the check waits
   for it (storelib:personal), or four seconds at most.
+
+  NOT A RELOAD WHERE THE PAGE CAN ASK AGAIN (round 74). The owner: "or
+  sometimes rare page reloads". Two of them were this check. When the
+  visitor's part never came (its request failed, or was cut off as a
+  prerendered page was shown), the four seconds ran out and the cart was
+  compared with the stranger's 0: anybody with something in the cart saw
+  the page they had just opened load itself again. And Back after an Add to
+  cart reloaded the page Back had brought back whole, at the top and without
+  its scroll. Now a count never received is no reason (S.storelibFillFailed),
+  and a cart that did change is put into the page by asking its part again
+  (./personal-fill.ts S.storelibRefill). Only a page drawn for this visitor
+  alone, which has no part to ask for, still loads itself again.
 */
-const BACK_FORWARD = `if(!EDITING){var cartCheck=function(){fetch("/cart.js",{credentials:"same-origin",headers:{Accept:"application/json"}}).then(function(r){return r.ok?r.json():null}).then(function(c){if(c&&Number(c.item_count)!==(typeof S.storelibCartAtDraw==="number"?S.storelibCartAtDraw:CART_AT_DRAW))location.reload()}).catch(function(){})};var cartNow=function(){if(typeof S.storelibCartAtDraw!=="number"&&S.storelibFilling){var t=setTimeout(cartCheck,4000);document.addEventListener("storelib:personal",function(){clearTimeout(t);cartCheck()},{once:true});return}cartCheck()};window.addEventListener("pageshow",function(e){if(e.persisted)cartNow()});if(document.prerendering)document.addEventListener("prerenderingchange",cartNow,{once:true})}`
+export const BACK_FORWARD = `if(!EDITING){var cartCheck=function(){if(typeof S.storelibCartAtDraw!=="number"&&S.storelibFillFailed)return;fetch("/cart.js",{credentials:"same-origin",headers:{Accept:"application/json"}}).then(function(r){return r.ok?r.json():null}).then(function(c){if(c&&Number(c.item_count)!==(typeof S.storelibCartAtDraw==="number"?S.storelibCartAtDraw:CART_AT_DRAW)){if(typeof S.storelibRefill==="function")S.storelibRefill().then(function(ok){if(!ok)location.reload()});else location.reload()}}).catch(function(){})};var cartNow=function(){if(typeof S.storelibCartAtDraw!=="number"&&S.storelibFilling){var t=setTimeout(cartCheck,4000);document.addEventListener("storelib:personal",function(){clearTimeout(t);cartCheck()},{once:true});return}cartCheck()};window.addEventListener("pageshow",function(e){if(e.persisted)cartNow()});if(document.prerendering)document.addEventListener("prerenderingchange",cartNow,{once:true})}`
 
 /*
   ONE PAGE FADES INTO THE NEXT. Between a store's own pages the browser

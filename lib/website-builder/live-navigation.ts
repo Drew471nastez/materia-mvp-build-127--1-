@@ -29,7 +29,27 @@
   then the next page is shown, whole, in one frame. The animations are a
   millisecond long and a single step so the transition still has something
   to hold paused while the page starts.
+
+  THE CUT WINS OVER A THEME'S OWN FADE (round 74). An imported theme can
+  carry its own page change, more particular than this sheet: Materia's
+  "Page change: Fade" (snippets/speed-optimization.liquid, html:root::) let
+  the page being left fade out over 120ms while the next one faded in from
+  80ms, and its layout faded both over 320ms with the header named apart
+  (theme.liquid). Measured on the owner's BESTSHOPS (merch template,
+  scripts/check-site-navigation-r74.mjs): two to three frames of every
+  page change showed both pages at once, old at 44% under new at 5%, then
+  25% under 30%; filmed, a ghost of NEW IN under the Black Sleeves page.
+  The theme's files are the store's own copy, so the rule is here: which
+  snapshot is seen is said with !important (an important declaration
+  outranks an animation), the page being left while either hold is on
+  (data-sl-arriving here, the theme's data-mt-wait-pictures) and the page
+  arriving after, never a mix of the two. A theme's movement (Materia's
+  Rise) still plays, at full opacity. No snapshot is moved between its two
+  places (group animation none): a header that was scrolled away does not
+  slide down across the next page.
 */
+const HELD = ":is([data-sl-arriving],[data-mt-wait-pictures])"
+const SHOWN = ":not([data-sl-arriving]):not([data-mt-wait-pictures])"
 export const VIEW_TRANSITION_CSS =
   "@keyframes sl-page-out{to{opacity:0}}@keyframes sl-page-in{from{opacity:0}}" +
   "@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}" +
@@ -38,6 +58,13 @@ export const VIEW_TRANSITION_CSS =
   ":root::view-transition-new(root){animation:sl-page-in 1ms steps(1,end) both}" +
   /* The page arriving waits, under the page being left, until it has started (NAVIGATION_HEAD_SCRIPT). */
   ":root[data-sl-arriving]::view-transition-group(*),:root[data-sl-arriving]::view-transition-old(*),:root[data-sl-arriving]::view-transition-new(*){animation-play-state:paused}" +
+  /* One page or the other, whatever the theme's own rules say. */
+  `html:root:root::view-transition-group(*){animation:none!important}` +
+  `html:root:root::view-transition-old(*),html:root:root::view-transition-new(*){mix-blend-mode:normal!important}` +
+  `html:root:root${HELD}::view-transition-old(*){opacity:1!important}` +
+  `html:root:root${HELD}::view-transition-new(*){opacity:0!important}` +
+  `html:root:root${SHOWN}::view-transition-old(*){opacity:0!important}` +
+  `html:root:root${SHOWN}::view-transition-new(*){opacity:1!important}` +
   "::view-transition{pointer-events:none}}"
 
 /** The element at the very end of a live page: the next page is shown once the browser has read up to it. */

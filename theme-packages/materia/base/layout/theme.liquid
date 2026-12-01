@@ -55,8 +55,11 @@ for(var k in dirty)sync(k)}).observe(document.documentElement,{childList:true,su
         schema says they hold fixed-position parts (has-overlay, has-popup, data-no-contain)
         and the main product (its sticky Add to cart bar) are left as they are. Not in the
         theme editor, where sections are selected and scrolled to from outside.
+        Below the first means after the first section, not after <main>'s first child: a
+        product page's <main> starts with a hidden size chart <div>, so its breadcrumb was
+        laid out 600px tall, then 92px, and the product jumped up as it arrived (round 74).
       {%- endcomment -%}
-      <style>main > .shopify-section:nth-child(n+2):not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section) { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 32px; }</style>
+      <style>main > .shopify-section ~ .shopify-section:not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section) { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 32px; }</style>
     {%- endunless -%}
     {%- comment -%}
       Product pictures inside a .bls-image-js area start at opacity 0.01 (critical.css) until they are

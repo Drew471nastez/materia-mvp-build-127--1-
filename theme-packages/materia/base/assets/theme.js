@@ -530,7 +530,9 @@ try { wishlistHeader.init(); } catch (e) { console.error("[theme] wishlist init"
 
 function HoverIntent(exitTime, elements, userConfig) {
   const defaultOptions = {
-    exitDelay: exitTime,
+    /* Round 74: a list stays open for 350ms after the pointer leaves it, so a
+       diagonal move to its last link, which crosses the edge, does not close it. */
+    exitDelay: Math.max(exitTime, 350),
     interval: 100,
     sensitivity: 6,
   };
@@ -562,7 +564,10 @@ function HoverIntent(exitTime, elements, userConfig) {
       distY = prevY - currY;
     const distance = Math.sqrt(distX * distX + distY * distY);
     if (distance < config.sensitivity) {
+      /* Round 74: already open (a press opened it first, or the pointer came
+         back to it): left as it is, never closed and opened again. */
       clearTimeout(exitTimer);
+      if (targetElem.isActive) return;
       if (anotherOpen(targetElem)) {
         markSwitch(targetElem);
         for (let elem of allElems) if (elem && elem.isActive) markSwitch(elem);
