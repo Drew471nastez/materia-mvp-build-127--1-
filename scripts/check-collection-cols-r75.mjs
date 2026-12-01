@@ -3,7 +3,7 @@
  * ===========================================================================
  *  THE COLLECTION PAGE'S COLUMN SWITCHER, CLICKED AND FILMED (round 75)
  * ===========================================================================
- *   node scripts/check-collection-cols-r75.mjs [--template clothing] [--out DIR]
+ *   node scripts/check-collection-cols-r75.mjs [--template clothing] [--path /collections/all] [--out DIR]
  *
  * The owner: "in the collections the changing of [columns] it's just not
  * working or flashing or glitching or stuttering". So the store's collection
@@ -34,6 +34,7 @@ const args = process.argv.slice(2)
 const value = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const template = value("--template", "clothing")
 const OUT = value("--out", null)
+const PATH = value("--path", "/collections/all")
 const root = process.cwd()
 fs.mkdirSync(path.join(root, ".wb-probe"), { recursive: true })
 const bundle = path.join(root, ".wb-probe", `cols-r75-${process.pid}.mjs`)
@@ -51,7 +52,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height } })
     const errors = []
     page.on("pageerror", (e) => errors.push(String(e.message || e)))
-    await page.goto(`${site.base}/collections/new-in`, { waitUntil: "load" })
+    await page.goto(`${site.base}${PATH}`, { waitUntil: "load" })
     await page.waitForTimeout(800)
     const buttons = await page.$$eval(`[data-facets-cols="${kind}"]`, (bs) => bs.filter((b) => b.getBoundingClientRect().width > 0).map((b) => +b.getAttribute("data-cols")))
     if (!buttons.length) { offenders.push(`${kind}: no column buttons on screen`); await page.close(); continue }
@@ -99,17 +100,19 @@ try {
         })
         const row = cards().filter((c) => c.getBoundingClientRect().width > 0)
         const firstTop = row.length ? Math.round(row[0].getBoundingClientRect().top) : 0
+        /* The grid's own tracks (a collection with fewer cards than columns still lays out that many), and the cards in its first row. */
+        const tracks = grid() ? getComputedStyle(grid()).gridTemplateColumns.split(" ").filter(Boolean).length : 0
         const cols = row.filter((c) => Math.abs(Math.round(c.getBoundingClientRect().top) - firstTop) < 4).length
         const pressed = [...document.querySelectorAll(`[data-facets-cols="${kind}"][aria-pressed="true"]`)].map((b) => +b.getAttribute("data-cols"))
         const top1 = toolbar ? toolbar.getBoundingClientRect().top : 0
-        return { frames, cols, pressed, moved: Math.round(top1 - top0), cards: row.length }
+        return { frames, cols, tracks, pressed, moved: Math.round(top1 - top0), cards: row.length }
       }, { kind, want })
       const worst = sample.frames.reduce((a, f) => ({ low: Math.min(a.low, f.low), hidden: Math.max(a.hidden, f.hidden), blank: Math.max(a.blank, f.blank), reloaded: a.reloaded + f.reloaded }), { low: 1, hidden: 0, blank: 0, reloaded: 0 })
       const expect = Math.min(want, sample.cards)
-      const line = `${kind} ${want} columns: drew ${sample.cols}, ${sample.frames.length} frames, lowest card opacity ${worst.low.toFixed(2)}, hidden ${worst.hidden}, blank pictures ${worst.blank}, pictures loaded again ${worst.reloaded}, toolbar moved ${sample.moved}px, pressed [${sample.pressed}]`
+      const line = `${kind} ${want} columns: ${sample.tracks} tracks, ${sample.cols} of ${sample.cards} cards in the first row, ${sample.frames.length} frames, lowest card opacity ${worst.low.toFixed(2)}, hidden ${worst.hidden}, blank pictures ${worst.blank}, pictures loaded again ${worst.reloaded}, toolbar moved ${sample.moved}px, pressed [${sample.pressed}]`
       lines.push(line)
       console.log(line)
-      if (sample.cols !== expect) offenders.push(`columns  ${kind} asked ${want}, drew ${sample.cols}`)
+      if (sample.tracks !== want || sample.cols !== expect) offenders.push(`columns  ${kind} asked ${want}, drew ${sample.tracks} tracks, ${sample.cols} in a row`)
       if (worst.low < 0.35 || worst.hidden || worst.blank) offenders.push(`flash    ${kind} ${want}: opacity ${worst.low.toFixed(2)}, hidden ${worst.hidden}, blank ${worst.blank}`)
       if (worst.reloaded) offenders.push(`reload   ${kind} ${want}: ${worst.reloaded} pictures loaded again`)
       if (Math.abs(sample.moved) > 4) offenders.push(`jump     ${kind} ${want}: toolbar moved ${sample.moved}px`)
