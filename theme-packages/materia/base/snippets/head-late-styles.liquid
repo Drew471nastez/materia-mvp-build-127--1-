@@ -1,0 +1,44 @@
+{% doc %}
+  Stylesheets that follow the variables: theme.css, popups, preloads, theme controls and scale, button contract, localization, print, and the product page preloads.
+  @param {boolean} use_base_css
+
+  @example
+  {% render 'head-late-styles', use_base_css: use_base_css %}
+{% enddoc %}
+    {%- unless use_base_css -%}{{ 'theme.css' | asset_url | stylesheet_tag }}{%- endunless -%}
+    {%- comment -%}
+      Popup and dialog styles: every one of them opens after the page has
+      shown (quick view, login, newsletter), so they never hold the first paint.
+    {%- endcomment -%}
+    {%- comment -%} popup.css is asked for by MateriaLateCss above. {%- endcomment -%}
+    <noscript>{{ 'popup.css' | asset_url | stylesheet_tag }}</noscript>
+    {%- comment -%}
+      The header menu and the cart drawer link their stylesheets from the body,
+      so the browser met them only halfway down the page, and the scripts and
+      the page's ready event waited on them. Requested here, with the others;
+      the drawer's at low priority so the first screen comes first.
+    {%- endcomment -%}
+    {%- comment -%} The header's own two sheets too (round 67): linked in the header section, the browser found them only as it reached the header, and drew the logo before the menu's links. {%- endcomment -%}
+    <link rel="preload" as="style" href="{{ 'header-section.css' | asset_url }}">
+    <link rel="preload" as="style" href="{{ 'header-layout.css' | asset_url }}">
+    <link rel="preload" as="style" href="{{ 'navigation.css' | asset_url }}">
+    <link rel="preload" as="style" href="{{ 'minicart.css' | asset_url }}" fetchpriority="low">
+    <link rel="preload" as="style" href="{{ 'materia-experience.css' | asset_url }}" fetchpriority="low">
+    {% render 'theme-controls' %}
+    {%- render 'theme-scale' -%}
+    {%- unless use_base_css -%}{{ 'theme-button-contract.css' | asset_url | stylesheet_tag }}{%- endunless -%}
+    {%- comment -%} Country and language pickers (top bar, header, footer, mobile menu): once here, not in each picker. {%- endcomment -%}
+    {%- unless use_base_css -%}{{ 'localization-controls.css' | asset_url | stylesheet_tag }}{%- endunless -%}
+    {%- comment -%} Printing a page: content and logo only (no bars, drawers, popups or footer). Not render-blocking. {%- endcomment -%}
+    <link rel="stylesheet" href="{{ 'print.css' | asset_url }}" media="print">
+    {%- comment -%}
+      Discover first-paint styles and deferred modules before app-injected head
+      scripts. Keep app initialization before the theme's executable scripts.
+      Product styles still render at their original component boundary; these
+      hints remove the header/body discovery waterfall without duplicate CSS.
+    {%- endcomment -%}
+    <link rel="modulepreload" href="{{ 'theme.js' | asset_url }}" fetchpriority="low">
+    {%- if request.page_type == 'product' -%}
+      <link rel="preload" as="style" href="{{ 'main-product.css' | asset_url }}">
+      <link rel="preload" as="style" href="{{ 'product-page-ui.css' | asset_url }}">
+    {%- endif -%}

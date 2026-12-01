@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "item",
         "other": "itens"
-      }
+      },
+      "purchase_options": "Opções de compra",
+      "one_time_purchase": "Compra única"
     },
     "facets": {
       "product_count": {

@@ -204,7 +204,7 @@
       endif
     endfor
     assign pp_style = s.style | default: 'plain'
-    assign pp_layout = s.layout | default: 'row'
+    assign pp_layout = s.layout | default: 'marquee'
     assign press_tone = s.logo_tone | default: 'gray'
     if s.grayscale == false and s.logo_tone == blank
       assign press_tone = 'text'

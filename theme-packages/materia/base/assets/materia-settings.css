@@ -33,3 +33,12 @@
 /* Express checkout buttons wait for the tick too. */
 [data-mt-terms-lock] .shopify-payment-button { opacity: .45; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .mt-terms__box, .mt-terms__box::after { transition: none; } .mt-terms.is-error .mt-terms__box { animation: none; } }
+
+/* Sideways rows dragged with a mouse (assets/global.js): grab cursor, and pictures and text
+   inside don't get picked up while dragging. Touch is untouched. */
+@media (hover: hover) and (pointer: fine) {
+  [data-drag-scroll], [data-testimonial-row] { cursor: grab; }
+  [data-drag-scroll].is-dragging, [data-testimonial-row].is-dragging, [data-drag-scroll].is-dragging *, [data-testimonial-row].is-dragging * { cursor: grabbing; }
+}
+[data-drag-scroll] img, [data-testimonial-row] img { -webkit-user-drag: none; user-select: none; }
+[data-drag-scroll].is-dragging a, [data-testimonial-row].is-dragging a { pointer-events: none; }

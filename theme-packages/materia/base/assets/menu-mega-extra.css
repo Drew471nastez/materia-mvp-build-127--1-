@@ -1,0 +1,26 @@
+/* Materia Themes. Mega menu extras (blog posts, custom HTML). Moved out of snippets/menu-mega-extra.liquid, where it was printed once per use. */
+.mm-x { display: flex; flex-direction: column; gap: 24px; padding: 20px 30px 30px; }
+.mm-x__body { min-width: 0; }
+.mm-x__heading { margin: 0 0 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.mm-x__posts { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mm-x__post-link { display: grid; gap: 6px; color: inherit; }
+.mm-x__post-media { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--mega-card-radius, var(--rounded-radius, 0px)); background: rgb(0 0 0 / .04); margin-bottom: 6px; }
+.mm-x__post-media :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+a.mm-x__post-link:hover .mm-x__post-media img { transform: scale(1.04); }
+.mm-x__post-date { font-size: 12px; opacity: .65; }
+.mm-x__post-title { font-size: 15px; line-height: 1.35; color: var(--color-heading); }
+.mm-x__post-text { font-size: 13px; line-height: 1.5; opacity: .75; }
+.mm-x__all { display: inline-block; margin-top: 18px; font-size: 14px; color: var(--color-heading); }
+.mm-x__html > :first-child { margin-top: 0; }
+.mm-x__html > :last-child { margin-bottom: 0; }
+.mm-x__html img { max-width: 100%; height: auto; }
+.mm-x__empty { display: grid; place-items: center; min-height: 120px; border: 1px dashed currentColor; opacity: .5; border-radius: 8px; font-family: monospace; }
+@media (min-width: 1025px) {
+  .mm-x { flex-direction: row; gap: var(--mega-column-gap, 30px); padding: 0; }
+  .mm-x--left { flex-direction: row-reverse; }
+  .mm-x--links > .mm-x__links { flex: 1 1 0; min-width: 0; }
+  .mm-x--links > .mm-x__body { flex: 0 0 var(--mm-x-w, 60%); }
+  .mm-x:not(.mm-x--links) > .mm-x__body { flex: 1 1 auto; }
+  .mm-x__posts { grid-template-columns: repeat(var(--mm-x-posts, 3), minmax(0, 1fr)); gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .mm-x__post-media :is(img, svg) { transition: none; } }

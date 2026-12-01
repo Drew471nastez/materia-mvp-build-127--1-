@@ -10,15 +10,18 @@
 {% if settings.scroll_animation != 'none' %}
   <script src="{{ 'animation.js' | asset_url }}" defer="defer"></script>
 {%- endif %}
+{%- unless request.visual_preview_mode -%}
 <script src="{{ 'tingle.min.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'cart-discount.js' | asset_url }}" defer="defer"></script>
+{%- endunless -%}
 <script src="{{ 'theme.js' | asset_url }}"  defer="defer" type="module"></script>
 <script src="{{ 'materia-experience.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'product-card-settings.js' | asset_url }}" defer="defer"></script>
 {%- comment -%} Size charts and cart line variant editing are drawn by the server and only
   need their script once the shopper reaches for them: queued for the first tap or idle
   (layout/theme mtLazy). The cart page edits its lines at once; the builder loads them as before. {%- endcomment -%}
-{%- if request.design_mode -%}
+{%- if request.visual_preview_mode -%}
+{%- elsif request.design_mode -%}
 <script src="{{ 'size-chart.js' | asset_url }}" defer="defer"></script>
 {%- else -%}
 <script>(window.mtLazy||function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)})({{ 'size-chart.js' | asset_url | json }})</script>
@@ -26,7 +29,8 @@
 {% if settings.perf_nav != false and request.design_mode != true %}
   <script src="{{ 'theme-navigation.js' | asset_url }}" defer="defer"></script>
 {% endif %}
-{%- if request.design_mode or t == 'cart' -%}
+{%- if request.visual_preview_mode -%}
+{%- elsif request.design_mode or t == 'cart' -%}
 <script src="{{ 'cart-variant-edit.js' | asset_url }}" defer="defer"></script>
 {%- else -%}
 <script>(window.mtLazy||function(u){var s=document.createElement('script');s.src=u;document.head.appendChild(s)})({{ 'cart-variant-edit.js' | asset_url | json }})</script>

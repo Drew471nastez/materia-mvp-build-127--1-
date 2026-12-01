@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "आइटम",
         "other": "आइटम"
-      }
+      },
+      "purchase_options": "खरीद विकल्प",
+      "one_time_purchase": "एक बार की खरीद"
     },
     "facets": {
       "product_count": {

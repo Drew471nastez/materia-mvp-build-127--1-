@@ -48,7 +48,7 @@
   /* Without the shared offers script: tell the header and drawer with the new cart. */
   async function refreshed(){
     let cart = null;
-    try { cart = await (await fetch('/cart.js', {headers: {Accept: 'application/json'}, cache: 'no-store'})).json(); } catch (_) {}
+    try { cart = await (await fetch(((window.Shopify&&Shopify.routes&&Shopify.routes.root)||'/')+'cart.js', {headers: {Accept: 'application/json'}, cache: 'no-store'})).json(); } catch (_) {}
     document.dispatchEvent(new CustomEvent('cart:refresh', {detail: {source: 'product-addon', cart}}));
     document.dispatchEvent(new CustomEvent('cart:updated', {detail: {source: 'product-addon', cart}}));
   }
@@ -63,7 +63,7 @@
     const line = { id: vid, quantity: 1, properties: { _sl_offer: 'addon', _sl_block: __bid, _sl_source: __pid } };
     try {
       /* The shared add redraws the cart drawer and the cart count. */
-      const data = api() ? await api().addLines([line], {open: false, source: 'product-addon'}) : await ajax('/cart/add.js', { items: [line] });
+      const data = api() ? await api().addLines([line], {open: false, source: 'product-addon'}) : await ajax(((window.Shopify&&Shopify.routes&&Shopify.routes.root)||'/')+'cart/add.js', { items: [line] });
       addedId = vid;
       addedKey = (data && data.items && data.items[0] && data.items[0].key) || null;
       if (!api()) refreshed();
@@ -82,7 +82,7 @@
     say('');
     try {
       const target = addedKey || vid;
-      if (api()) await api().removeVariant(target); else { await ajax('/cart/change.js', { id: target, quantity: 0 }); refreshed(); }
+      if (api()) await api().removeVariant(target); else { await ajax(((window.Shopify&&Shopify.routes&&Shopify.routes.root)||'/')+'cart/change.js', { id: target, quantity: 0 }); refreshed(); }
       addedId = null; addedKey = null;
     } catch (error) {
       checkbox.checked = true; card.classList.add('is-active');

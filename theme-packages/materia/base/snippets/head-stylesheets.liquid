@@ -1,0 +1,74 @@
+{% doc %}
+  Core stylesheets: base.css or its sources, product card and cart button styles, Swiper, the late-CSS loader, review stars and font variables.
+  @param {boolean} enable_rtl
+  @param {boolean} use_base_css
+
+  @example
+  {% render 'head-stylesheets', enable_rtl: enable_rtl, use_base_css: use_base_css %}
+{% enddoc %}
+    {%- comment -%}
+      Without scroll animation the same bundle less animation.css,
+      base-static.css (it never linked animation.css): one request instead of
+      the eleven files it linked one by one before.
+    {%- endcomment -%}
+    {%- liquid
+      assign base_css_file = 'base.css'
+      if settings.scroll_animation == 'none'
+        assign base_css_file = 'base-static.css'
+      endif
+    -%}
+    {%- if use_base_css -%}
+      {{ base_css_file | asset_url | stylesheet_tag }}
+    {%- else -%}
+    {{ 'critical.css' | asset_url | stylesheet_tag }}
+
+    {%- comment -%}
+      Section isolation (`contain: style; isolation: isolate;`) is great
+      on the live storefront but can break the platform's section-picker
+      preview iframes (preview generators don't always cooperate with
+      `contain`). Skip it in design_mode so previews render cleanly.
+    {%- endcomment -%}
+    {%- unless request.design_mode -%}
+      {{ 'section-isolation.css' | asset_url | stylesheet_tag }}
+    {%- endunless -%}
+    {% if settings.scroll_animation != 'none' %}
+      {{ 'animation.css' | asset_url | stylesheet_tag }}
+    {%- endif %}
+    {% if enable_rtl %}{{ 'rtl.css' | asset_url | stylesheet_tag: preload: true }}{% endif %}
+    {{ 'product-card.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
+    {%- render 'product-card-custom-actions' -%}
+    {%- render 'cart-recommend-custom-button' -%}
+    {%- unless use_base_css -%}{{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}{%- endunless -%}
+    {%- comment -%}
+      Styles nothing on the first screen needs (popups and the modal
+      library) are asked for once the page has finished loading, at the
+      first tap, click, scroll or key press, when a popup opens, or 4 seconds
+      after the page is readable if a slow file holds its load: the page then
+      counts as loaded sooner and the browser's loading line ends sooner.
+    {%- endcomment -%}
+    <script>(function(u){var done=false;function go(){if(done)return;done=true;for(var i=0;u.length>i;i++){if(document.querySelector('link[href="'+u[i]+'"]'))continue;var l=document.createElement('link');l.rel='stylesheet';l.href=u[i];document.head.appendChild(l)}}
+    window.MateriaLateCss={now:go};if(document.readyState==='complete')setTimeout(go,0);else{addEventListener('load',function(){setTimeout(go,0)},{once:true});
+    document.addEventListener('DOMContentLoaded',function(){setTimeout(go,4000)},{once:true})}
+    ['pointerdown','click','keydown','scroll','touchstart'].forEach(function(n){addEventListener(n,go,{once:true,passive:true,capture:true})})})([{{ 'popup.css' | asset_url | json }},{{ 'tingle.min.css' | asset_url | json }}]);</script>
+    {%- comment -%} Review star styles reach the product cards on the first screen, so they load at once, without holding the page. {%- endcomment -%}
+    {%- if settings.reviews_app == 'judgeme' or request.design_mode -%}
+    <link rel="stylesheet" href="{{ 'judgeme-reviews.css' | asset_url }}" media="print" onload="this.media='all'">
+    <noscript>{{ 'judgeme-reviews.css' | asset_url | stylesheet_tag }}</noscript>
+    {%- else -%}
+      {%- comment -%} Judge.me star and widget styles: loaded only when the page holds Judge.me markup (rendered by the theme from the product's Judge.me badge, or added by the app). {%- endcomment -%}
+      <script>
+        (function () {
+          var done = false;
+          function go() {
+            if (done || !document.querySelector('[class*="jdgm"],#judgeme_product_reviews')) return;
+            done = true;
+            var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = {{ 'judgeme-reviews.css' | asset_url | json }}; document.head.appendChild(l);
+          }
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go();
+          addEventListener('load', function () { go(); setTimeout(go, 3000); setTimeout(go, 8000); }, { once: true });
+        })();
+      </script>
+      <noscript>{{ 'judgeme-reviews.css' | asset_url | stylesheet_tag }}</noscript>
+    {%- endif -%}
+    {% render 'font-variables' %}

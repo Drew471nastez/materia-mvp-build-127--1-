@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "点",
         "other": "点"
-      }
+      },
+      "purchase_options": "購入オプション",
+      "one_time_purchase": "1回限りの購入"
     },
     "facets": {
       "product_count": {

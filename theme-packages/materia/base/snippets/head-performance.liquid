@@ -1,0 +1,35 @@
+{% doc %}
+  Performance settings (speed runtime, skipped in the editor and its previews) and the early page scripts that follow it.
+
+  @example
+  {% render 'head-performance' %}
+{% enddoc %}
+    {%- comment -%} Performance settings: preconnects, page-to-page fade, speculation rules (prerender and prefetch), motion and third-party handling. {%- endcomment -%}
+    {%- comment -%} The editor's still previews (Add section / Add block) skip the speed runtime, which pauses and defers off-screen work. {%- endcomment -%}
+    {%- unless request.visual_preview_mode or request.design_mode -%}{%- render 'speed-optimization' -%}{%- endunless -%}
+    {%- comment -%}
+      theme.js imports cart-components.js, which the browser would only find
+      after theme.js has downloaded and parsed. Start it now, resolved from
+      theme.js's own address exactly as the import is, at low priority so it
+      never competes with the stylesheets or the first image.
+    {%- endcomment -%}
+    <script>
+      (function () {
+        try {
+          var l = document.createElement('link');
+          l.rel = 'modulepreload';
+          l.href = new URL('./cart-components.js', new URL({{ 'theme.js' | asset_url | json }}, location.href)).href;
+          l.fetchPriority = 'low';
+          document.head.appendChild(l);
+        } catch (e) {}
+      })();
+    </script>
+    {%- comment -%}
+      One render-blocking stylesheet: base.css is critical, section-isolation,
+      animation, product-card, swiper-bundle.min, theme, theme-button-contract,
+      localization-controls, product-block-runtime and layout-guard, in that
+      cascade order (built by scripts/build-materia-base-css.mjs; edit the
+      sources, then rebuild), then late-css-guard and section-type. The theme
+      editor (no section isolation there) and right-to-left stores (rtl.css
+      sits in the middle of that order) link the source files one by one.
+    {%- endcomment -%}

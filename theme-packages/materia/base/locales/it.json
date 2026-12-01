@@ -370,7 +370,7 @@
       "cart_edit": "Modifica opzione",
       "remove_title": "Rimuovere",
       "close": "Chiudi",
-      "subtitle": "Il tuo carrello è attualmente vuoto!.",
+      "subtitle": "Il tuo carrello è attualmente vuoto!",
       "empty": "Il tuo carrello è vuoto",
       "description": "Puoi controllare tutti i prodotti disponibili e acquistarne alcuni nel negozio.",
       "timeout_message": "Sei fuori tempo! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "articolo",
         "other": "articoli"
-      }
+      },
+      "purchase_options": "Opzioni di acquisto",
+      "one_time_purchase": "Acquisto singolo"
     },
     "facets": {
       "product_count": {

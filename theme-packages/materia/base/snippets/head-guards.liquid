@@ -1,0 +1,140 @@
+{% doc %}
+  Early head scripts and styles that must run before the first paint: one live copy per stylesheet, off-screen sections skipped until near, pictures shown the moment they load, and the editor reveal rules.
+
+  @example
+  {% render 'head-guards' %}
+{% enddoc %}
+    {%- comment -%}
+      The page's own background on <html>, first thing in the page, before any
+      stylesheet: the colour the browser shows between two pages and before
+      the body is drawn. It was the browser's white, so a dark shop (Night
+      shop) flashed white on every page change where no view transition held
+      the old page. The first colour scheme is the body's (below).
+    {%- endcomment -%}
+    {%- for scheme in settings.color_schemes -%}
+      {%- if forloop.index == 1 and scheme.settings.background != blank -%}<style data-page-background>html{background-color:{{ scheme.settings.background }}}</style>{%- endif -%}
+      {%- break -%}
+    {%- endfor -%}
+    {%- comment -%}
+      One live copy per stylesheet. A section or block used twice on a page links its stylesheet
+      twice. Chrome shares one parsed sheet between identical copies, and when that sheet holds an
+      @layer (product-offers.css, slideshow.css, ...) every later change to the page's stylesheet
+      list (any <link> added, e.g. the checkout prefetches) reloads all web fonts and re-lays out the
+      whole page: about 3 s of main-thread work on a phone on the home page. Extra copies are
+      disabled (not removed, so the cascade source stays in the markup); when the live copy leaves
+      the page (a section re-rendered or deleted) the next copy is switched back on.
+      Round 74: Chrome never loads a copy switched off before it had loaded, even once it is
+      switched back on, so such a copy is put back as a fresh one instead; and the builder's own
+      copies (data-sl, kept in the head while it redraws a section) are left alone. Without that
+      a block added in the editor drew with no product-page-ui.css (scripts/check-blocks-r74.mjs).
+    {%- endcomment -%}
+    {%- unless request.design_mode or request.visual_preview_mode -%}
+    <script>(function(){if(!window.MutationObserver)return;var reg={};
+function key(l){return l.rel==='stylesheet'&&!l.hasAttribute('data-sl')&&l.getAttribute('href')?l.getAttribute('href').replace(/^https?:/,''):''}
+function sync(k){var a=reg[k],keep=null,i,l;if(!a)return;for(i=a.length-1;i>=0;i--)if(!a[i].isConnected)a.splice(i,1);if(!a.length){delete reg[k];return}
+for(i=0;i<a.length;i++){l=a[i];if(l.media!=='print'){keep=l;break}}keep=keep||a[0];for(i=0;i<a.length;i++){l=a[i];if(l===keep){if(l.__mtDup===2){var c=l.cloneNode();c.removeAttribute('disabled');l.replaceWith(c)}else if(l.__mtDup){l.__mtDup=0;l.disabled=false}}else if(!l.disabled){l.__mtDup=l.sheet?1:2;l.disabled=true}}}
+function add(l,dirty){var k=key(l);if(!k)return;var a=reg[k]||(reg[k]=[]);if(a.indexOf(l)<0)a.push(l);if(a.length>1)dirty[k]=1}
+function walk(n,dirty,added){if(n.nodeType!==1)return;if(n.tagName==='LINK'){if(added)add(n,dirty);else{var k=key(n);if(reg[k])dirty[k]=1}return}
+if(n.getElementsByTagName){var ls=n.getElementsByTagName('link');for(var i=0;i<ls.length;i++){if(added)add(ls[i],dirty);else{var k2=key(ls[i]);if(reg[k2])dirty[k2]=1}}}}
+new MutationObserver(function(recs){var dirty={},i,j,r;for(i=0;i<recs.length;i++){r=recs[i];for(j=0;j<r.addedNodes.length;j++)walk(r.addedNodes[j],dirty,true);for(j=0;j<r.removedNodes.length;j++)walk(r.removedNodes[j],dirty,false)}
+for(var k in dirty)sync(k)}).observe(document.documentElement,{childList:true,subtree:true})})();</script>
+    {%- endunless -%}
+    {%- unless request.design_mode or request.visual_preview_mode -%}
+      {%- comment -%}
+        Sections from the third on are styled, laid out and painted only when they come near the
+        screen (content-visibility). The first two are left alone: they are on screen when the page
+        opens, and a stand-in height there made the page jump as it loaded, which cuts about a fifth of the style work while a phone
+        loads the page; their size is remembered once seen, so nothing jumps. Sections whose
+        schema says they hold fixed-position parts (has-overlay, has-popup, data-no-contain)
+        and the main product (its sticky Add to cart bar) are left as they are. Not in the
+        theme editor, where sections are selected and scrolled to from outside.
+        Counted in sections, not in <main>'s children (round 74): a product page's <main>
+        starts with a hidden size chart <div>, so with nth-child its breadcrumb was laid out
+        600px tall, then 92px, and the product jumped up as it arrived.
+      {%- endcomment -%}
+      <style>main > .shopify-section ~ .shopify-section ~ .shopify-section:not(.has-overlay):not(.has-popup):not([data-no-contain]):not(.main-product-section) { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 32px; }</style>
+    {%- endunless -%}
+    {%- comment -%}
+      Product pictures inside a .bls-image-js area start at opacity 0.01 (critical.css) until they are
+      loaded. They were shown by global.js, which runs only after every deferred script, so a picture
+      that had already arrived could stay blank and then snap in. Each one is shown the moment it
+      loads: before the first paint it is simply there; later it fades in smoothly over 0.5s while its
+      skeleton fades out beneath it (critical.css .mt-skel-out), the same timing as every other
+      picture (snippets/smooth-media-load).
+    {%- endcomment -%}
+    <script>(function(){var painted=false,rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches;requestAnimationFrame(function(){requestAnimationFrame(function(){painted=true})})}catch(e){painted=true}
+var seen={};function op(e){return parseFloat(getComputedStyle(e).opacity)}
+function busy(i){for(var q=i.parentElement;q&&q!==document.body;q=q.parentElement){var l=q.getAnimations?q.getAnimations():[];for(var n=0;n<l.length;n++){var a=l[n];if(a.playState!=='running')continue;if(a.transitionProperty){if(a.transitionProperty==='opacity')return true;continue}var k=a.effect&&a.effect.getKeyframes?a.effect.getKeyframes():[];for(var j=0;j<k.length;j++)if(k[j].opacity!=null&&k[j].opacity!==''&&+k[j].opacity<0.99)return true}}return false}
+function show(i,fresh){if(!i||i.tagName!=='IMG'||i.__mtShown||!i.classList.contains('bls-loading-image'))return;i.__mtShown=1;var u=i.currentSrc||i.src;seen[u]=1;
+var fade=fresh&&painted&&!rm&&i.animate&&i.naturalWidth>1&&i.style.opacity===''&&!i.hasAttribute('data-no-fade')&&!(i.closest&&i.closest('.scroll-trigger--armed, [data-ct-armed]'))&&!busy(i);var r;if(fade){r=i.getBoundingClientRect();fade=r.width>=48&&r.height>=48&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}
+var m=i.closest&&i.closest('motion-element.bls-loading-image');if(fade){i.classList.add('mt-skel-out');if(m)m.classList.add('mt-skel-out');setTimeout(function(){i.classList.remove('mt-skel-out');if(m)m.classList.remove('mt-skel-out')},560)}
+i.classList.remove('bls-loading-image');if(m)m.classList.remove('bls-loading-image');
+if(fade&&op(i)>0.5)try{i.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease'})}catch(e){}}
+document.addEventListener('load',function(e){show(e.target,true)},true);
+document.addEventListener('error',function(e){show(e.target,false)},true);
+document.addEventListener('DOMContentLoaded',function(){var l=document.querySelectorAll('img.bls-loading-image');for(var k=0;k<l.length;k++)if(l[k].complete&&l[k].naturalWidth>0)show(l[k],false)},{once:true});})();</script>
+    <script>
+      {%- comment -%} Theme editor: a section the editor draws again after an edit is marked, so
+         it shows at once instead of replaying its entrance; everything else animates
+         exactly as on the storefront. {%- endcomment -%}
+      window.mtIsRedraw = function (el) { return !!(el && el.closest && el.closest('[data-mt-redrawn]')); };
+      {%- comment -%} What the visitor really sees. The browser's own visibility report, not the
+         page's height: in the theme editor the page sits in a frame that can be as tall as
+         the page, so "above the window's bottom edge" would be true of every section. {%- endcomment %}
+      (function () {
+        var seen = window.mtSeen = new WeakMap();
+        var secVis = window.mtSectionVisible = {};
+        if (!('IntersectionObserver' in window)) { window.mtInView = function () { return true; }; return; }
+        var io = new IntersectionObserver(function (es) {
+          for (var i = 0; i < es.length; i++) {
+            var t = es[i].target; seen.set(t, es[i].isIntersecting);
+            if (t.id && t.classList.contains('shopify-section')) secVis[t.id] = es[i].isIntersecting;
+          }
+        });
+        window.mtWatch = function (el) { if (el && !seen.has(el) && el.nodeType === 1) { seen.set(el, undefined); io.observe(el); } };
+        window.mtInView = function (el) { window.mtWatch(el); return seen.get(el) === true; };
+        function watchSections(root) { var l = (root || document).querySelectorAll('.shopify-section'); for (var i = 0; i < l.length; i++) window.mtWatch(l[i]); }
+        {%- comment -%} Only sections that arrive later (the editor drawing one again) are looked at,
+           not the whole page on every change. {%- endcomment %}
+        document.addEventListener('DOMContentLoaded', function () {
+          watchSections(document);
+          new MutationObserver(function (records) {
+            for (var r = 0; r < records.length; r++) {
+              var added = records[r].addedNodes;
+              for (var n = 0; n < added.length; n++) {
+                var node = added[n];
+                if (node.nodeType !== 1) continue;
+                if (node.classList && node.classList.contains('shopify-section')) window.mtWatch(node);
+                else if (node.firstElementChild && node.querySelector('.shopify-section')) watchSections(node);
+              }
+            }
+          }).observe(document.body, { childList: true, subtree: true });
+        }, { once: true });
+      })();
+      {%- if request.design_mode %}
+      document.addEventListener('shopify:section:load', function (e) {
+        var t = e.target; if (!t || !t.id) return;
+        {%- comment -%} Only a section that was on screen when the editor drew it again shows at once;
+           one further down (a theme setting redraws every section) keeps its reveal. {%- endcomment %}
+        if (window.mtSectionVisible && window.mtSectionVisible[t.id]) t.setAttribute('data-mt-redrawn', '');
+      }, true);
+      {%- endif %}
+    </script>
+    {%- comment -%}
+      Moving between pages: the browser cross-fades the old page into the new
+      one (cross-document view transitions), so there is never a blank or white
+      frame between pages. The header and announcement bars hold still. Off for
+      reduced motion; browsers without support simply change page as before.
+    {%- endcomment -%}
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+        ::view-transition-group(root) { animation-duration: .32s; }
+        ::view-transition-old(root) { animation: mtPageOut .2s cubic-bezier(.4, 0, 1, 1) both; }
+        ::view-transition-new(root) { animation: mtPageIn .32s cubic-bezier(.22, .61, .36, 1) both; }
+        header.header[data-sticky] { view-transition-name: mt-header; }
+        ::view-transition-group(mt-header), ::view-transition-old(mt-header), ::view-transition-new(mt-header) { animation: none; }
+      }
+      @keyframes mtPageOut { to { opacity: 0; } }
+      @keyframes mtPageIn { from { opacity: 0; } }
+    </style>

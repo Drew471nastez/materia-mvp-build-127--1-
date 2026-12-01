@@ -370,7 +370,7 @@
       "cart_edit": "Optie bewerken",
       "remove_title": "Verwijderen",
       "close": "Sluiten",
-      "subtitle": "Uw winkelwagen is momenteel leeg!.",
+      "subtitle": "Uw winkelwagen is momenteel leeg!",
       "empty": "Uw winkelwagen is leeg",
       "description": "U kunt alle beschikbare producten bekijken en er enkele kopen in de winkel.",
       "timeout_message": "Je hebt geen tijd meer! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "artikel",
         "other": "artikelen"
-      }
+      },
+      "purchase_options": "Aankoopopties",
+      "one_time_purchase": "Eenmalige aankoop"
     },
     "facets": {
       "product_count": {

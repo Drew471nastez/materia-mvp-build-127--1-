@@ -683,7 +683,12 @@
 
     // The theme editor's "Add section" preview (html.mt-preview, from request.visual_preview_mode):
     // nobody can select or trigger the popup there, so it is drawn open.
-    if (document.documentElement.classList.contains('mt-preview')) { design = true; entry.preview = true; }
+    // Only when this popup is what is being previewed: a block or section
+    // preview of another part of the page must never be covered by popups.
+    if (document.documentElement.classList.contains('mt-preview')) {
+      design = true;
+      entry.preview = previewedAlone(entry.root);
+    }
     if (design) {
       if (wasSelected || wasOpen) { entry.selected = !!wasSelected; show(entry, { force: true, instant: true, preview: true }); }
       else if (entry.preview) show(entry, { force: true, instant: true, preview: true });
@@ -702,6 +707,16 @@
       isOpen: function () { return current === entry; },
       entry: entry
     };
+  }
+  function previewedAlone(root) {
+    var main = document.querySelector('main, #MainContent');
+    if (!main) return true;
+    if (main.contains(root)) return true;
+    var others = main.querySelectorAll('.shopify-section');
+    for (var i = 0; i < others.length; i++) {
+      if (!others[i].contains(root) && others[i].children.length) return false;
+    }
+    return true;
   }
   function unregister(id, keepFocus) {
     var entry = entries[id];

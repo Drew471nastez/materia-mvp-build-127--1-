@@ -31,7 +31,10 @@
       <a
         id="cart-icon-bubble"
         href="{{ routes.cart_url }}"
-        aria-label="{{ 'general.cart.label' | t }}"
+        aria-label="{{ 'general.cart.label' | t }}, {{ 'sections.header.cart_count' | t: count: cart.item_count }}"
+        data-name-label="{{ 'general.cart.label' | t }}"
+        data-count-one="{{ 'sections.header.cart_count' | t: count: 1 }}"
+        data-count-other="{{ 'sections.header.cart_count' | t: count: 2 }}"
         class="no-underline {% if template != 'cart' and action_after_add_cart != 'go_to_cart_page' %}minicart__action{% endif %} header-icon header-color {{ btn_size }} inline-flex content-center  {% if action_after_add_cart == 'show_popup' %}show-overlay{% else %}overlayminicart{% endif %}"
       >
         {%- if as_text -%}
@@ -39,7 +42,6 @@
             {{ 'general.cart.label' | t }}&nbsp;(<span class="cart-count lh-1">
               {%- if cart.item_count < 100 -%}{{ cart.item_count }}{%- else -%}~{%- endif -%}
             </span>)
-            <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
           </span>
         {%- else -%}
           <h-count class="relative lh-1 fs-0">
@@ -54,7 +56,6 @@
               {%- else -%}
                 ~
               {% endif %}
-              <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
             </span>
           </h-count>
         {%- endif -%}

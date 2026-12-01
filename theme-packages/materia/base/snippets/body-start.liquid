@@ -1,0 +1,42 @@
+{% doc %}
+  Start of the body: skip link, early body styles and scripts, before the header group.
+
+  @example
+  {% render 'body-start' %}
+{% enddoc %}
+    {%- comment -%}
+      Skip link: the first thing a keyboard or screen-reader visitor reaches,
+      so it can jump past the header and menus. Hidden until it has focus.
+    {%- endcomment -%}
+    <a class="skip-to-content-link" href="#MainContent">{{ 'accessibility.skip_to_text' | t }}</a>
+    <style>
+      .skip-to-content-link { position: absolute; left: 12px; top: 12px; z-index: 2147483647; padding: 12px 18px; border-radius: 4px; background: var(--color-background, #fff); color: var(--color-text, #111); font-weight: 600; text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,.2); outline: 2px solid currentColor; outline-offset: 2px; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+      .skip-to-content-link:focus, .skip-to-content-link:focus-visible { clip-path: none; width: auto; height: auto; overflow: visible; }
+    </style>
+    {%- comment -%}
+      Theme settings > Buttons draws every hover setting Storelib adds (this
+      theme declares each id itself). Storelib also writes its own reading of
+      them at the end of <head>: for "Extra hover movement: None" that is a
+      sheet that switches off every button transition, lift and shadow with
+      !important, so Hover transition time, Hover feel and Hover effect did
+      nothing. The theme already draws each of these settings, so that sheet
+      is set aside, here before the first paint and again after a change in
+      the builder.
+    {%- endcomment -%}
+    <script>
+      (function () {
+        function release() {
+          var list = document.querySelectorAll('style[data-storelib-overrides]');
+          for (var i = 0; i < list.length; i++) if (list[i].media !== 'not all') list[i].media = 'not all';
+        }
+        release();
+        // In the builder: once a frame while a control moves, and once more
+        // after it stops, not twice for every value of a drag.
+        var frame = 0, later = 0;
+        document.addEventListener('storelib:settings-change', function () {
+          if (!frame) frame = requestAnimationFrame(function () { frame = 0; release(); });
+          clearTimeout(later);
+          later = setTimeout(release, 120);
+        });
+      })();
+    </script>

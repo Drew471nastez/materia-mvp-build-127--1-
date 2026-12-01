@@ -1,0 +1,90 @@
+{% doc %}
+  Head meta: compatibility, browser bar colour, wishlist canonical, the 404 wishlist redirect, section link capture, favicon, title and the SEO description passed to meta-tags.
+
+  @example
+  {% render 'head-meta' %}
+{% enddoc %}
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    {%- liquid
+      comment
+        Browser bar colour on phones: the background of the store's first colour scheme.
+      endcomment
+      assign mt_theme_color = ''
+      for mt_scheme in settings.color_schemes limit: 1
+        assign mt_theme_color = mt_scheme.settings.background
+      endfor
+    -%}
+    {%- if mt_theme_color != blank -%}<meta name="theme-color" content="{{ mt_theme_color }}">{%- endif %}
+    {%- liquid
+      comment
+        The wishlist (snippets/wishlist-url): the theme's own Wishlist template
+        on the search route (/search?view=wishlist) when the store has no
+        "wishlist" page. It is a page of its own: its own title and canonical,
+        and kept out of search engines, as every visitor's list is different.
+      endcomment
+      assign mt_wishlist_view = false
+      if request.page_type == 'search' and template.suffix == 'wishlist'
+        assign mt_wishlist_view = true
+      endif
+    -%}
+    {%- if mt_wishlist_view -%}
+      <link rel="canonical" href="{{ request.origin }}{% render 'wishlist-url' %}">
+      <meta name="robots" content="noindex">
+    {%- else -%}
+      <link rel="canonical" href="{{ canonical_url }}">
+    {%- endif -%}
+    {%- if request.page_type == '404' -%}
+      {%- comment -%}
+        Old links and bookmarks to /pages/wishlist on a store without that page
+        (Liquid only sees /404 here, so the browser's address is checked) go
+        straight to the wishlist, before anything is drawn.
+      {%- endcomment -%}
+      <script>
+        (function () {
+          var path = location.pathname.replace(/\/+$/, '');
+          var old = {{ routes.root_url | append: '/pages/wishlist' | replace: '//', '/' | json }};
+          if (path === old || path === '/pages/wishlist') location.replace({% capture mt_wl_url %}{% render 'wishlist-url' %}{% endcapture %}{{ mt_wl_url | strip | json }});
+        })();
+      </script>
+    {%- endif -%}
+    {%- render 'section-link-capture' -%}
+    {%- if settings.use_favicon != false and settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+      <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+    {%- endif -%}
+    <title>
+      {% if mt_wishlist_view %}{{ 'templates.wishlist.wishlist' | t }}{% else %}{{ page_title }}{% endif %}
+      {%- if current_tags %}{% assign mt_tags = current_tags | join: ', ' %} &ndash; {{ 'general.meta.tagged' | t: tags: mt_tags }}{% endif -%}
+      {%- if current_page != 1 %} &ndash; {{ 'general.pagination.page' | t: number: current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+    {%- liquid
+      comment
+        Every page gets a description: its SEO description, else the start of
+        its own text (collection, page, article), else the store's. Later pages
+        of a list say which page they are, so they are not duplicates.
+      endcomment
+      assign seo_description = page_description | strip_html | strip_newlines | strip
+      if seo_description == blank
+        case request.page_type
+          when 'collection'
+            assign seo_description = collection.description
+          when 'page'
+            assign seo_description = page.content
+          when 'article'
+            assign seo_description = article.excerpt_or_content
+        endcase
+        assign seo_description = seo_description | strip_html | strip_newlines | strip | truncate: 160
+      endif
+      if seo_description == blank
+        assign seo_description = shop.description | strip_html | strip_newlines | strip
+      endif
+      if seo_description != blank and current_page != 1
+        assign seo_page = 'general.pagination.page' | t: number: current_page
+        assign seo_description = seo_description | append: ' – ' | append: seo_page
+      endif
+    -%}
+    {% if seo_description != blank %}
+      <meta name="description" content="{{ seo_description | escape }}">
+    {% endif %}
+    {% render 'meta-tags', description: seo_description %}

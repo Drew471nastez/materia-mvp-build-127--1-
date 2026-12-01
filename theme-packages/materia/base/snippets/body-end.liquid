@@ -1,0 +1,156 @@
+{% doc %}
+  End of the body: editor live images, scripts, icon sprite, translated strings, smooth media, floating social, scroll animation, reveal failsafe, shipping data, activation check and the product counter data.
+
+  @example
+  {% render 'body-end' %}
+{% enddoc %}
+    {%- unless request.visual_preview_mode -%}{%- render 'editor-live-images' -%}{%- endunless -%}
+    {%- render 'scripts-tag' -%}
+    {%- render 'sprite-svg' -%}
+    {%- render 'content-bottom' -%}
+    {%- render 'smooth-media-load' -%}
+
+    {%- if settings.social_floating_enable -%}
+      {%- liquid
+        assign fb_side = settings.social_floating_side | default: 'left'
+        assign fb_vis  = settings.social_floating_visibility | default: 'desktop_only'
+      -%}
+      <aside class="social-floating-bar social-floating-bar--{{ fb_side }} social-floating-bar--{{ fb_vis }}" aria-label="{{ 'accessibility.social_media' | t }}">
+        {%- render 'social-icons' -%}
+      </aside>
+      {%- style -%}
+        .social-floating-bar {
+          position: fixed; top: 50%; transform: translateY(-50%); z-index: 90;
+          padding: 8px;
+          border-radius: 14px;
+          background: rgba(255,255,255,0.94);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          box-shadow: 0 8px 28px -10px rgba(0,0,0,.16);
+          border: 1px solid rgba(0,0,0,.06);
+        }
+        .social-floating-bar--left  { left: 12px; }
+        .social-floating-bar--right { right: 12px; }
+        .social-floating-bar .list-social {
+          flex-direction: column;
+          --col-gap: 8px;
+        }
+        .social-floating-bar--mobile_only { display: none; }
+        @media (min-width: 1025px) {
+          .social-floating-bar--mobile_only { display: none !important; }
+        }
+        @media (max-width: 1024.98px) {
+          .social-floating-bar--desktop_only { display: none !important; }
+          .social-floating-bar--mobile_only  { display: block; }
+        }
+      {%- endstyle -%}
+    {%- endif -%}
+
+    {%- comment -%}
+      Register content sections with the shared, single-run reveal controller.
+      Editor previews and content already in view stay visible. The controller
+      owns observation and completion so section insertion cannot restart an
+      animation that has already finished.
+    {%- endcomment -%}
+    {%- if settings.scroll_animation != 'none' and settings.scroll_animation != blank -%}
+      {%- assign _anim_dur = settings.animation_duration | default: 700 -%}
+      {%- assign _anim_dur_short = _anim_dur | times: 0.7 | round -%}
+      {%- assign _anim_delay = settings.animation_delay | default: 0 -%}
+      <style>
+        :root {
+          /* Wire the user's Animations & motion settings to the keyframe vars used by animation.css */
+          --duration-long: {{ _anim_dur_short }}ms;
+          --duration-extra-long: {{ _anim_dur }}ms;
+          --duration-extra-longer: {{ _anim_dur }}ms;
+          --animation-duration: {{ _anim_dur }}ms;
+          --animation-delay-base: {{ _anim_delay }}ms;
+          --reveal-stagger: {{ settings.reveal_stagger | default: 75 }}ms;
+        }
+        /* Every reveal type, its timing, the first screen, the builder and
+           reduced motion are drawn by animation.css for every .scroll-trigger
+           (theme-wide sections below and cards inside sections alike). */
+      </style>
+      <script src="{{ 'section-reveal.js' | asset_url }}" defer="defer" data-anim="{{ settings.scroll_animation | escape }}"></script>
+    {%- endif -%}
+    {%- comment -%}
+      Safety net, always on. (1) Content hidden for an entrance animation is
+      shown once it sits in view and its animation never started (observer
+      missed it, a script failed). (2) Product images still waiting on a
+      loader class are shown once they have loaded. (3) A scroll lock left on
+      the page with nothing open is released when the visitor tries to scroll.
+      It only reads the page on scroll (twice a second at most) and on a
+      scroll attempt while locked, never on a timer.
+    {%- endcomment -%}
+    <style>
+      /* The product information ships hidden for its fade; if the script that
+         fades it in never runs, show it anyway after 3s. */
+      motion-element.opacity-0 { animation: materiaFailsafeShow 0s linear 3s forwards; }
+      @keyframes materiaFailsafeShow { to { opacity: 1; } }
+      /* The product information is never animated by the script (it skips
+         it, so buying is never delayed), yet it stayed hidden until every
+         deferred script had run, then popped in. It now shows from the first
+         paint with a short settle drawn by CSS alone. It is in the first
+         screen, so it never starts invisible: only a small rise, painted
+         from the first frame (the title and price count for the first paint
+         as soon as they arrive). No fill, so once it ends the block holds no
+         layer that could trap a pop-up. */
+      @keyframes materiaInfoIn { from { transform: translate3d(0, 6px, 0); } }
+      motion-element:is(.product-detail__information, .product-single__information) { opacity: 1; animation: materiaInfoIn .38s cubic-bezier(.2, .7, .2, 1); }
+      @media (prefers-reduced-motion: reduce) { motion-element:is(.product-detail__information, .product-single__information) { animation: none; } }
+      html.shopify-design-mode motion-element:is(.product-detail__information, .product-single__information) { animation: none; }
+    </style>
+    <script src="{{ 'reveal-failsafe.js' | asset_url }}" defer="defer"></script>
+{%- comment -%} Shipping estimate country picker (materia-experience.js): the visitor's country and the store's Markets countries. Rates come from Shopify. {%- endcomment -%}
+<script id="materia-shipping-data" type="application/json">
+  {
+    "country": {{ localization.country.iso_code | default: '' | json }},
+    "available": {{ localization.available_countries | map: 'iso_code' | json }},
+    "text": { "choose": {{ 'general.cart.shipping.choose_country' | t | json }} }
+  }
+</script>
+{%- comment -%} Live preview of Theme settings: it only answers the builder's storelib:settings-change, which a visitor's page never gets. {%- endcomment -%}
+{%- if request.design_mode -%}{% render 'theme-live' %}{%- endif -%}
+{%- comment -%} The export's activation check (a licence server keyed on the store's domain on the other platform) has no meaning on Storelib: its snippet and script are not part of this theme. {%- endcomment -%}
+    <script>
+      /* Nothing below the footer takes room: fixed bars, popups, pixels and
+         style carriers placed after it used to leave a white band. */
+      (function () {
+        var SKIP = { SCRIPT: 1, STYLE: 1, LINK: 1, TEMPLATE: 1, META: 1, NOSCRIPT: 1 };
+        function collapse(el) {
+          var s = el.style;
+          s.setProperty('height', '0', 'important');
+          s.setProperty('min-height', '0', 'important');
+          s.setProperty('margin', '0', 'important');
+          s.setProperty('padding', '0', 'important');
+          s.setProperty('border', '0', 'important');
+          s.setProperty('overflow', 'visible', 'important');
+        }
+        function run() {
+          var footer = document.querySelector('footer.footer, .shopify-section-group-footer-group:last-of-type');
+          if (!footer) return;
+          var node = footer.closest('.shopify-section, [id^="shopify-section-"]') || footer;
+          while (node && node !== document.body) {
+            for (var el = node.nextElementSibling; el; el = el.nextElementSibling) {
+              if (SKIP[el.tagName] || el.matches('footer, .shopify-section-group-footer-group') || el.querySelector('footer.footer')) continue;
+              var cs = getComputedStyle(el);
+              if (cs.display === 'none' || cs.position === 'fixed' || cs.position === 'absolute') continue;
+              var box = el.getBoundingClientRect();
+              if (box.height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom) > 0.5) collapse(el);
+            }
+            node = node.parentElement;
+          }
+        }
+        var timer;
+        {%- comment -%} Run when the page is idle, after a frame has been drawn: the styles are then
+           already worked out, so reading them costs nothing (at load it restyled the whole page). {%- endcomment %}
+        var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1); };
+        function soon() { idle(run, { timeout: 2000 }); }
+        function later() { clearTimeout(timer); timer = setTimeout(soon, 200); }
+        if (document.readyState === 'complete') later(); else addEventListener('load', later);
+        setTimeout(soon, 2500);
+        addEventListener('resize', later, { passive: true });
+        document.addEventListener('shopify:section:load', later);
+        document.addEventListener('storelib:section-load', later);
+      })();
+    </script>
+    {%- render 'product-counter-data', product: product -%}

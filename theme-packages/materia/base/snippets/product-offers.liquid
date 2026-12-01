@@ -138,12 +138,29 @@
         {%- if p.has_only_default_variant or p.variants.size < 2 -%}
           <input type="hidden" data-line-variant value="{{ v0.id }}" data-price="{{ v0.price }}" data-compare="{{ v0.compare_at_price | default: 0 }}" data-available="{{ v0.available }}">
         {%- else -%}
-          <span class="po-select">
-            <select data-line-variant aria-label="{{ p.title | escape }}: {{ bs.option_label | escape_once }}">
+          {%- liquid
+            assign po_pills = false
+            if bs.variant_style != 'dropdown' and p.variants.size <= 4
+              assign po_pills = true
+            endif
+          -%}
+          <span class="po-select{% if po_pills %} po-select--pills{% endif %}">
+            <select data-line-variant aria-label="{{ p.title | escape }}: {{ bs.option_label | escape_once }}"{% if po_pills %} tabindex="-1" aria-hidden="true"{% endif %}>
               {%- for v in p.variants -%}
-                <option value="{{ v.id }}" data-price="{{ v.price }}" data-compare="{{ v.compare_at_price | default: 0 }}" data-available="{{ v.available }}"{% if v.id == v0.id %} selected{% endif %}{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }}{% unless v.available %} ({{ sold_out_text }}){% endunless %}</option>
+                <option value="{{ v.id }}" data-price="{{ v.price }}" data-compare="{{ v.compare_at_price | default: 0 }}" data-available="{{ v.available }}"{% if v.featured_image != blank %} data-image="{{ v.featured_image | image_url: width: 160 }}"{% endif %}{% if v.id == v0.id %} selected{% endif %}{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }}{% unless v.available %} ({{ sold_out_text }}){% endunless %}</option>
               {%- endfor -%}
             </select>
+            {%- if po_pills -%}
+              <span class="po-pills" role="radiogroup" aria-label="{{ p.title | escape }}: {{ bs.option_label | escape_once }}">
+                {%- for v in p.variants -%}
+                  <label class="po-pill">
+                    <input type="radio" name="{{ line_id }}-v" value="{{ v.id }}" data-pill{% if v.id == v0.id %} checked{% endif %}{% unless v.available %} disabled{% endunless %}>
+                    <span>{{ v.title | escape }}</span>
+                    {%- unless v.available %}<span class="visually-hidden"> ({{ sold_out_text }})</span>{% endunless -%}
+                  </label>
+                {%- endfor -%}
+              </span>
+            {%- endif -%}
           </span>
         {%- endif -%}
       </li>

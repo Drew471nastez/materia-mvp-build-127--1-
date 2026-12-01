@@ -120,7 +120,10 @@ html:not(.nav-open) :is(#materia-header, .shopify-section.section-header)[data-s
   will-change: transform;
 }
 :is(#materia-header, .shopify-section.section-header)[data-storelib-sticky="on-scroll-up"].shopify-section-header-hidden:not(:has(header.is-pill)) {
-  transform: translate3d(0, calc(-100% - var(--storelib-header-top, 0px) - 4px), 0) !important;
+  /* Its shadow goes out of view with it. !important: the header section carries has-popup (its
+     menus and search hold fixed parts), and section-isolation.css pins has-popup sections at
+     transform: none !important, which kept this bar on screen while scrolling down. */
+  transform: translate3d(0, calc(-100% - var(--storelib-header-top, 0px) - 8px), 0) !important;
   pointer-events: none;
 }
 :is(#materia-header, .shopify-section.section-header)[data-storelib-sticky="on-scroll-up"].shopify-section-header-hidden {

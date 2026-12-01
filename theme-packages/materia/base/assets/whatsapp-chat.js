@@ -127,6 +127,16 @@
         const overlapX = r.left < right && r.right > left;
         if (overlapX) need = Math.max(need, h - r.top + 10);
       });
+      // A recent-sales toast that is showing under this button (it spans the
+      // whole width on phones): sit above it instead of on its close button.
+      document.querySelectorAll('[data-fo-state="shown"]').forEach((el) => {
+        if (root.contains(el)) return;
+        const st = getComputedStyle(el);
+        if (st.visibility === 'hidden' || st.display === 'none') return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || r.top < h * 0.4 || r.top >= h) return;
+        if (r.left < right && r.right > left) need = Math.max(need, h - r.top + 10);
+      });
       void mine;
       const lift = Math.max(0, Math.round(need - baseBottom));
       const now = root.style.getPropertyValue('--wac-lift');
@@ -141,7 +151,7 @@
   document.addEventListener('materia:bottom-inset', queue);
   document.addEventListener('materia:consent', () => setTimeout(queue, 450));
   try {
-    new MutationObserver(queue).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-open', 'hidden', 'data-visible'] });
+    new MutationObserver(queue).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-open', 'hidden', 'data-visible', 'data-fo-state'] });
   } catch (e) {}
 
   // ---- clicks (delegated, so redrawn sections in the editor keep working) ----

@@ -370,7 +370,7 @@
       "cart_edit": "Seçeneği Düzenle",
       "remove_title": "Kaldırmak",
       "close": "Kapat",
-      "subtitle": "Sepetiniz şu anda boş!.",
+      "subtitle": "Sepetiniz şu anda boş!",
       "empty": "Sepetiniz boş",
       "description": "Mevcut tüm ürünleri inceleyebilir ve mağazadan satın alabilirsiniz.",
       "timeout_message": "Zamanınız doldu! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "ürün",
         "other": "ürün"
-      }
+      },
+      "purchase_options": "Satın alma seçenekleri",
+      "one_time_purchase": "Tek seferlik satın alma"
     },
     "facets": {
       "product_count": {

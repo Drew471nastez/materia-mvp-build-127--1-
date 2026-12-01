@@ -370,7 +370,7 @@
       "cart_edit": "Redigeringsmulighed",
       "remove_title": "Fjerne",
       "close": "Luk",
-      "subtitle": "Din indkøbskurv er tom i øjeblikket!.",
+      "subtitle": "Din indkøbskurv er tom i øjeblikket!",
       "empty": "Din indkøbskurv er tom",
       "description": "Du kan tjekke alle de tilgængelige produkter ud og købe nogle i butikken.",
       "timeout_message": "Du er løbet tør for tid! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "vare",
         "other": "varer"
-      }
+      },
+      "purchase_options": "Købsmuligheder",
+      "one_time_purchase": "Engangskøb"
     },
     "facets": {
       "product_count": {

@@ -10,7 +10,7 @@
 {%- assign b = block.settings -%}
 {%- assign render_kind = kind | default: block.type -%}
 {%- case render_kind -%}
-{%- when 'heading' -%}<h1 class="hi1__heading hi1__type" style="font-family:var(--hi1-font,var(--hi1-heading-font,var(--heading-font)))!important;font-size:var(--hi1-size,var(--h1-size,48px))!important;font-weight:var(--hi1-weight,var(--heading-weight,600))!important;letter-spacing:var(--hi1-letter,var(--heading-letter-spacing,normal))!important;text-transform:var(--hi1-case,var(--heading-text-transform,none))!important;line-height:var(--hi1-line,var(--heading-line-height,1.2))!important;color:var(--hi1-ink,var(--color-heading));">{{ b.text }}</h1>
+{%- when 'heading' -%}<{%- if request.page_type == 'index' -%}h2{%- else -%}h1{%- endif %} class="hi1__heading hi1__type" style="font-family:var(--hi1-font,var(--hi1-heading-font,var(--heading-font)))!important;font-size:var(--hi1-size,var(--h1-size,48px))!important;font-weight:var(--hi1-weight,var(--heading-weight,600))!important;letter-spacing:var(--hi1-letter,var(--heading-letter-spacing,normal))!important;text-transform:var(--hi1-case,var(--heading-text-transform,none))!important;line-height:var(--hi1-line,var(--heading-line-height,1.2))!important;color:var(--hi1-ink,var(--color-heading));">{{ b.text }}</{%- if request.page_type == 'index' -%}h2{%- else -%}h1{%- endif -%}>
 {%- when 'eyebrow' -%}<p class="hi1__eyebrow hi1__type">{{ b.text | escape }}</p>
 {%- when 'subheading' -%}<div class="hi1__subheading hi1__type">{{ b.text }}</div>
 {%- when 'badge' -%}<span class="hi1__badge hi1__type"><span class="hi1__badge-icon" aria-hidden="true">{{ b.icon | escape }}</span><span class="hi1__badge-text">{{ b.text | escape }}</span></span>

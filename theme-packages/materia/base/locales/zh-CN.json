@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "件",
         "other": "件"
-      }
+      },
+      "purchase_options": "购买选项",
+      "one_time_purchase": "一次性购买"
     },
     "facets": {
       "product_count": {

@@ -1,0 +1,297 @@
+{% doc %}
+  Scripts after content_for_header: the core runtimes, editor section runtimes, hover zoom, photo viewer, the layout guards and the store-wide settings (materia-settings, last).
+  @param {boolean} use_base_css
+
+  @example
+  {% render 'head-scripts', use_base_css: use_base_css %}
+{% enddoc %}
+    <script src="{{ 'swiper-bundle.min.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'motion.min.js' | asset_url }}" type="module" defer="defer" fetchpriority="low"></script>
+    <script src="{{ 'utils.js' | asset_url }}" defer="defer" data-cart-count="{{ cart.item_count | default: 0 }}"></script>
+    <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
+    {%- unless request.visual_preview_mode -%}
+    <script src="{{ 'cart-drawer-safety.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'section-links.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'discount-links.js' | asset_url }}" defer="defer"></script>
+    {%- endunless -%}
+    <script src="{{ 'product-counters.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'product-block-runtime.js' | asset_url }}" defer="defer"></script>
+    {%- unless request.visual_preview_mode -%}<script src="{{ 'product-dialogs.js' | asset_url }}" defer="defer"></script>{%- endunless -%}
+    {%- comment -%} Section runtimes: each section that needs one links it
+      itself, at the top of its file (<script src defer>, as the theme's own
+      sections do), so a page runs only the runtimes of the sections it has.
+      A type placed twice, or two types sharing a runtime, run it once: each
+      file returns at once when its window.Materia* object already exists.
+      hero-image-one.js stays here: it is the painter API (colour, font, url)
+      the other runtimes call. In the builder every runtime is loaded with the
+      page by the loader below (list S), because a section the builder adds or
+      redraws is inserted without running its script tags. Styles are scoped
+      to each type. {%- endcomment -%}
+    <script src="{{ 'hero-image-one.js' | asset_url }}" defer="defer"></script>
+    {%- comment -%}
+      Section runtimes for the theme editor (list S below): see the note in the script. A still
+      preview (Add section, Add block) is drawn once and never edited live, so it skips them.
+    {%- endcomment -%}
+    {%- unless request.visual_preview_mode -%}
+    <script>
+      (function () {
+        var S = [
+          {{ 'hero-pro-scrolling.js' | asset_url | json }},
+          {{ 'hero-product-two.js' | asset_url | json }},
+          {{ 'hero-product-one.js' | asset_url | json }},
+          {{ 'hero-product-three.js' | asset_url | json }},
+          {{ 'marketing-sections.js' | asset_url | json }},
+          {{ 'before-after-controls.js' | asset_url | json }},
+          {{ 'media-live-before-after.js' | asset_url | json }},
+          {{ 'media-live-galleries-a.js' | asset_url | json }},
+          {{ 'media-live-galleries-b.js' | asset_url | json }},
+          {{ 'media-live-image-video.js' | asset_url | json }},
+          {{ 'media-live-benefits.js' | asset_url | json }},
+          {{ 'media-live-stats-reels.js' | asset_url | json }},
+          {{ 'live-products-a.js' | asset_url | json }},
+          {{ 'live-products-b.js' | asset_url | json }},
+          {{ 'live-products-c.js' | asset_url | json }},
+          {{ 'live-products-d.js' | asset_url | json }},
+          {{ 'live-features-a.js' | asset_url | json }},
+          {{ 'live-features-b.js' | asset_url | json }},
+          {{ 'live-features-c.js' | asset_url | json }},
+          {{ 'live-features-d.js' | asset_url | json }},
+          {{ 'live-collections.js' | asset_url | json }},
+          {{ 'live-testimonials.js' | asset_url | json }},
+          {{ 'live-faq.js' | asset_url | json }},
+          {{ 'live-logos.js' | asset_url | json }},
+          {{ 'live-countdown.js' | asset_url | json }},
+          {{ 'live-announcements.js' | asset_url | json }},
+          {{ 'live-social-dividers.js' | asset_url | json }},
+          {{ 'live-popups-code.js' | asset_url | json }},
+          {{ 'live-page-popups.js' | asset_url | json }},
+          {{ 'live-product-extras.js' | asset_url | json }},
+          {{ 'live-header.js' | asset_url | json }},
+          {{ 'live-blog-slideshow.js' | asset_url | json }},
+          {{ 'live-cart-search.js' | asset_url | json }},
+          {{ 'hero-benefits.js' | asset_url | json }},
+          {{ 'scroll-text-reveal.js' | asset_url | json }},
+          {{ 'text-section-controls.js' | asset_url | json }},
+          {{ 'live-text.js' | asset_url | json }},
+          {{ 'testimonial-quote.js' | asset_url | json }},
+          {{ 'announcement-pro-4.js' | asset_url | json }},
+          {{ 'announcement-three-colors.js' | asset_url | json }},
+          {{ 'live-r7-collections.js' | asset_url | json }},
+          {{ 'live-r7-faq.js' | asset_url | json }},
+          {{ 'live-r7-text.js' | asset_url | json }},
+          {{ 'live-r7-media.js' | asset_url | json }},
+          {{ 'live-r7-features.js' | asset_url | json }},
+          {{ 'live-r7-products.js' | asset_url | json }},
+          {{ 'live-r7-testimonials.js' | asset_url | json }},
+          {{ 'live-r7-hero.js' | asset_url | json }},
+          {{ 'live-r7-trust.js' | asset_url | json }},
+          {{ 'live-r7-connect.js' | asset_url | json }},
+          {{ 'live-r7-promo.js' | asset_url | json }},
+          {{ 'live-r7-stories.js' | asset_url | json }},
+          {{ 'live-r7-extras.js' | asset_url | json }}
+        ];
+        {%- comment -%} the platform's theme editor: a section added or redrawn there may not run its own
+           script tags, so every section runtime is loaded with the page. Visitors load only the
+           runtimes their page's sections link. {%- endcomment %}
+        var editor = {% if request.design_mode %}true{% else %}false{% endif %} || !!(window.Shopify && window.Shopify.designMode);
+        if (!editor) return;
+        {%- comment -%} Editor speed: the sections already on the page link their own runtimes,
+           so these (1.6 MB) no longer hold the preview while it opens. They load once the
+           editor is idle, or at once when a section is added or redrawn before that; the
+           section is then announced again (storelib:section-load, which every runtime
+           listens to) so the runtimes that just arrived set it up. {%- endcomment %}
+        var ready = null, finished = false;
+        function loadAll() {
+          if (ready) return ready;
+          ready = Promise.all(S.map(function (src) {
+            return new Promise(function (done) {
+              var el = document.createElement('script');
+              el.src = src; el.async = false;
+              el.onload = el.onerror = done;
+              document.head.appendChild(el);
+            });
+          })).then(function () { finished = true; });
+          return ready;
+        }
+        var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 600); };
+        if (document.readyState === 'complete') idle(loadAll, { timeout: 1500 });
+        else window.addEventListener('load', function () { idle(loadAll, { timeout: 1500 }); }, { once: true });
+        document.addEventListener('shopify:section:load', function (e) {
+          if (finished) return;
+          var section = e.target;
+          loadAll().then(function () {
+            if (section && section.isConnected) section.dispatchEvent(new CustomEvent('storelib:section-load', { bubbles: true, detail: e.detail }));
+          });
+        });
+      })();
+    </script>
+    {%- endunless -%}
+    {%- unless use_base_css -%}{{ 'product-block-runtime.css' | asset_url | stylesheet_tag }}{%- endunless -%}
+    {%- comment -%} Available before editor toggles hover zoom; modules added
+      inside a redrawn section are not guaranteed to execute in the canvas. {%- endcomment -%}
+    {%- comment -%} Hover zoom styles are only needed once a pointer rests on a product image: loaded without holding the page. {%- endcomment -%}
+    {%- if request.design_mode -%}
+    <link rel="stylesheet" href="{{ 'drift-basic.min.css' | asset_url }}" media="print" onload="this.media='all'"><noscript>{{ 'drift-basic.min.css' | asset_url | stylesheet_tag }}</noscript>
+    <script src="{{ 'drift.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'photoswipe-init.js' | asset_url }}" type="module"></script>
+    {%- else -%}
+      {%- comment -%}
+        Hover zoom and the image lightbox (drift, photoswipe) only serve product galleries, the
+        <zoom-action> element. Pages without one (home, collections, cart, blog...) don't download
+        them; a page with a gallery loads them as soon as its markup is parsed, in the same order.
+      {%- endcomment -%}
+      <script>
+        (function () {
+          var done = false;
+          function add(tag, attrs) { var el = document.createElement(tag); for (var k in attrs) el[k] = attrs[k]; document.head.appendChild(el); return el; }
+          function go() {
+            if (done || !document.querySelector('zoom-action')) return;
+            done = true;
+            add('link', { rel: 'stylesheet', href: {{ 'drift-basic.min.css' | asset_url | json }} });
+            var d = add('script', { src: {{ 'drift.js' | asset_url | json }} });
+            d.onload = d.onerror = function () { add('script', { type: 'module', src: {{ 'photoswipe-init.js' | asset_url | json }} }); };
+          }
+          window.MateriaLoadZoom = function () { go(); };
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go();
+          addEventListener('load', go, { once: true });
+        })();
+      </script>
+    {%- endif -%}
+    <script>
+      // mt-img-reveal (snippets/smooth-media-load) is set here with js, before the body
+      // is drawn: added at the end of the body it restyled the whole page once more.
+      document.documentElement.className = document.documentElement.className.replace('no-js', 'js') + ' mt-img-reveal';
+      // Scripts only needed once the shopper does something (cart line
+      // editing, size charts, form sending, the cookie banner after a choice)
+      // load on the first tap, key or focus, or when the loaded page goes
+      // idle, whichever comes first: mtLazy(src) queues one, mtLazy.now(src)
+      // loads it at once. Both return a promise for the script.
+      window.mtLazy = window.mtLazy || (function () {
+        var jobs = {}, queue = [], started = false;
+        // Theme assets are asked for from this host (/cdn/shop/ is served by every storefront host),
+        // the same address the deferred script tags resolve to.
+        function local(src) { return String(src).replace(/^(?:https?:)?\/\/[^\/]+(?=\/cdn\/shop\/)/, ''); }
+        function now(src) {
+          src = local(src);
+          var job = jobs[src] || (jobs[src] = {});
+          if (job.p && job.loading) return job.p;
+          job.loading = true;
+          if (!job.p) { job.p = new Promise(function (ok, fail) { job.ok = ok; job.fail = fail; }); job.p.catch(function () {}); }
+          var s = document.createElement('script');
+          s.src = src;
+          s.onload = function () { job.ok(); };
+          s.onerror = function () { job.loading = false; job.fail(new Error('load ' + src)); };
+          document.head.appendChild(s);
+          return job.p;
+        }
+        function all() { started = true; var q = queue; queue = []; for (var i = 0; i < q.length; i++) now(q[i]); }
+        ['pointerdown', 'keydown', 'touchstart', 'focusin'].forEach(function (n) { addEventListener(n, all, { once: true, passive: true, capture: true }); });
+        function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(all, { timeout: 3000 }); }
+        if (document.readyState === 'complete') setTimeout(idle, 0); else addEventListener('load', function () { setTimeout(idle, 0); }, { once: true });
+        function lazy(src) {
+          src = local(src);
+          if (started) return now(src);
+          var job = jobs[src] || (jobs[src] = {});
+          if (!job.p) { job.p = new Promise(function (ok, fail) { job.ok = ok; job.fail = fail; }); job.p.catch(function () {}); queue.push(src); }
+          return job.p;
+        }
+        lazy.now = now;
+        return lazy;
+      })();
+      // A tap on the menu or search button before the theme's scripts have
+      // run (a slow connection) would do nothing. Hold the last such tap and
+      // give it again once the page's scripts are ready (DOMContentLoaded
+      // follows every deferred script). Links are left alone: they work.
+      (function () {
+        if (document.readyState !== 'loading') return;
+        var EARLY = '.nav-toggle, button[data-action="toggle-nav"], button.top-search-toggle';
+        var held = null;
+        function hold(e) {
+          var t = e.target && e.target.closest && e.target.closest(EARLY);
+          if (!t) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          held = t;
+          t.setAttribute('aria-busy', 'true');
+        }
+        document.addEventListener('click', hold, true);
+        document.addEventListener('DOMContentLoaded', function () {
+          document.removeEventListener('click', hold, true);
+          setTimeout(function () {
+            if (!held) return;
+            var t = held;
+            held = null;
+            t.removeAttribute('aria-busy');
+            if (t.isConnected) t.click();
+          }, 0);
+        }, { once: true });
+      })();
+      if ({{ request.design_mode | json }} || window.Shopify?.designMode) {
+        document.documentElement.classList.add('shopify-design-mode');
+      }
+      // Some imported-theme canvases omit request.design_mode. Use the
+      // actual builder referrer, never the mere fact that this is an iframe.
+      try {
+        const editor = new URL(document.referrer);
+        if (window.top !== window && (editor.hostname === 'storelib.com' || editor.hostname.endsWith('.storelib.com')) && editor.pathname.includes('/website-builder')) document.documentElement.classList.add('shopify-design-mode');
+      } catch (_) {}
+      // Once: adding a class the root already has still rewrites the attribute,
+      // and every observer of <html> would wake on each frame of a drag.
+      {
+        const markDesign = () => { const root = document.documentElement; if (!root.classList.contains('shopify-design-mode')) root.classList.add('shopify-design-mode'); };
+        document.addEventListener('storelib:settings-change', markDesign);
+        document.addEventListener('storelib:section-load', markDesign);
+      }
+    </script>
+    {%- comment -%}
+      Materia responsiveness guard. Stops any section, image, or embed from
+      pushing the page wider than the screen on mobile (the horizontal-scroll /
+      content-spilling-off-the-edge problem). overflow-x: clip is used on
+      purpose instead of overflow-x: hidden: clip does NOT create a scroll
+      container, so it never breaks the sticky / fixed header, the pill header,
+      or position: sticky used anywhere else in the theme. overflow-y stays
+      visible, so vertical page scrolling is completely unaffected.
+    {%- endcomment -%}
+    {%- comment -%} These rules now live in assets/layout-guard.css: inside base.css, or linked here when base.css is not used. {%- endcomment -%}
+    {%- unless use_base_css -%}{{ 'layout-guard.css' | asset_url | stylesheet_tag }}{{ 'late-css-guard.css' | asset_url | stylesheet_tag }}{{ 'section-type.css' | asset_url | stylesheet_tag }}{%- endunless -%}
+    <script>(function(){try{var d=document.createElement('div');d.style.cssText='position:absolute;top:-99px;width:60px;height:60px;overflow:scroll;visibility:hidden';document.documentElement.appendChild(d);if(d.offsetWidth-d.clientWidth>0)document.documentElement.classList.add('sl-sb-room');d.remove()}catch(e){}})();</script>
+    {%- comment -%}
+      Sticky-footer layout — page content always fills at least one
+      viewport height. This stops the body's white background from
+      showing as a gap below the footer when content is short, AND
+      keeps the footer flush against the top of the mobile-nav bar
+      on mobile (no awkward white strip in between).
+
+      In <head>, so the first paint already has the final layout; drawn
+      after the header it made the header shift once on landing.
+
+      Skipped in design_mode so the platform's section-picker preview
+      iframes (which render in tiny viewports and may misbehave with
+      flex column + 100dvh) get a clean baseline layout.
+    {%- endcomment -%}
+    {%- unless request.design_mode -%}
+      <style>
+        html, body { min-height: 100%; }
+        body {
+          display: flex;
+          flex-direction: column;
+          min-height: 100vh;
+          min-height: 100dvh;
+        }
+        body > #shopify-section-header-group,
+        body > #shopify-section-sections--header-group,
+        body > .shopify-section-header,
+        body > #shopify-section-announcement-group,
+        body > .shopify-section-group-header-group { flex: 0 0 auto; }
+        main#MainContent { flex: 1 0 auto; }
+        body > #shopify-section-footer-group,
+        body > #shopify-section-sections--footer-group,
+        body > .shopify-section-group-footer-group { flex: 0 0 auto; }
+      </style>
+    {%- endunless -%}
+    {%- comment -%} Store-wide settings with no section of their own (gap between sections, loading bar, terms, custom CSS). Last, so its rules win. {%- endcomment -%}
+    {%- render 'materia-settings' -%}
+    {%- comment -%} Advanced > Custom CSS: after every stylesheet of the theme, so it wins at equal specificity. A closing tag inside it cannot end the style element. {%- endcomment -%}
+    {%- if settings.custom_css != blank -%}
+      <style data-custom-css>{{ settings.custom_css | replace: '</', '<\/' }}</style>
+    {%- endif -%}

@@ -67,14 +67,6 @@
   <script>
     (function () {
       document.documentElement.classList.add('mt-preview');
-      var A = Element.prototype.animate;
-      if (!A || A.__mtPreview) return;
-      Element.prototype.animate = function (keyframes, options) {
-        var a = A.call(this, keyframes, options);
-        try { if (!(options && typeof options === 'object' && options.iterations === Infinity)) a.finish(); } catch (e) {}
-        return a;
-      };
-      Element.prototype.animate.__mtPreview = true;
     })();
   </script>
   <style>
@@ -86,11 +78,28 @@
     /* text-section-controls.css forces the dim inside @layer materia-controls, and a layered !important outranks
        an unlayered one, so the same rule also sits in that layer with a more specific selector. */
     @layer materia-controls { html.mt-preview scroll-text-banner.stw--armed .stw__text .stw__w { opacity: 1 !important; transition: none !important; } }
+    /* Add block previews crop the block's own box (the theme block wrapper). Nothing around it may be skipped
+       (content-visibility), still fading in, or waiting for a picture's load event when the still is taken. */
+    html.mt-preview :is(main, main > .shopify-section, .shopify-section, .shopify-block) { content-visibility: visible !important; contain-intrinsic-size: none !important; }
+    html.mt-preview .shopify-block { display: block !important; opacity: 1 !important; visibility: visible !important; transform: none !important; animation: none !important; }
+    html.mt-preview :is([data-mt-reveal], [data-cascade], [data-cascade] > *, .animate--fade-in, .animate--slide-in, [class*="animate--"], .reveal, .is-hidden-until-reveal) { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; visibility: visible !important; }
+    html.mt-preview .bls-image-js .bls-loading-image { opacity: 1 !important; transition: none !important; }
+    html.mt-preview .bls-image-js .bls-loading-image ~ .loading_image, html.mt-preview .skeleton-loading::after { display: none !important; }
+    html.mt-preview .skeleton :is(.skeleton-loading, .product__badges-inner, .shopify-payment-button)::after { content: none !important; }
+    /* The store's own overlay group (bottom bar, back to top, order notifications, chat button, popups) is fixed
+       over the page; in a still preview it would sit on top of the section or block being shown. A section that
+       is itself being previewed is not part of the saved group, so it still shows. */
+    html.mt-preview .shopify-section.shopify-section-group-overlay-group { display: none !important; }
   </style>
 {%- endif -%}
 <style id="materia-settings">
   /* MT-OVERLAY-SCROLL (the export) is not drawn: it kept the platform's theme editor from scrolling to an
      overlay section's box. Storelib's editor places and selects overlay sections itself (compat canvas-bridge). */
+  /* MT-BARE-BUTTONS: an Underline, Ghost or Soft button has no fill, so its label must read on the section, not
+     in the filled button's border colour (white on a white section with a white-bordered scheme, near-black on a
+     dark one). It takes the colour of the text around it unless the button sets its own text colour. */
+  [data-theme-button]:is([data-button-appearance='underline'], [data-button-appearance='ghost']) { --mb-ink: var(--mb-text, currentColor); }
+  [data-theme-button][data-button-appearance='soft'] { --mb-ink: var(--mb-text, currentColor); --mb-rest: color-mix(in srgb, var(--mb-bg, currentColor) 12%, transparent); }
   /* MT-FOCUS: no focus box after a mouse click or tap; keyboard focus rings are untouched. */
   html[data-mt-modality='pointer'] :focus-visible:not(input:not([type='range'], [type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset'], [type='image'], [type='color'], [type='file']), textarea, select),
   html[data-mt-modality='pointer'] :focus-visible:not(input, textarea, select) * { outline: none !important; }

@@ -370,7 +370,7 @@
       "cart_edit": "Modifier l'option",
       "remove_title": "Retirer",
       "close": "Fermer",
-      "subtitle": "Votre panier est actuellement vide !.",
+      "subtitle": "Votre panier est actuellement vide !",
       "empty": "Votre panier est vide",
       "description": "Vous pouvez consulter tous les produits disponibles et en acheter dans la boutique.",
       "timeout_message": "Vous n'avez plus de temps ! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "article",
         "other": "articles"
-      }
+      },
+      "purchase_options": "Options d'achat",
+      "one_time_purchase": "Achat unique"
     },
     "facets": {
       "product_count": {

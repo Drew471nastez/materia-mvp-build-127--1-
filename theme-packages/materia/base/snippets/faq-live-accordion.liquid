@@ -44,8 +44,10 @@
           {%- liquid
             assign bs = block.settings
             assign open_first = false
-            if first_open and forloop.first
-              assign open_first = true
+            if forloop.first
+              if first_open or request.visual_preview_mode
+                assign open_first = true
+              endif
             endif
           -%}
           <div class="{{ p }}__item" {% if open_first %}open{% endif %} data-{{ p }}-item data-faq-item id="block-{{ block.id }}" data-faq-block="{{ block.id }}" data-faq-type="faq_item" {% if request.design_mode %}data-faq-settings="{{ bs | json | escape }}"{% endif %} {{ block.shopify_attributes }}>

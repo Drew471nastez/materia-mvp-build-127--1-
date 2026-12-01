@@ -311,7 +311,7 @@ html[dir='rtl'] :is(
    Swiper reads the page direction and moves its slides the right-to-left
    way; its own rule turns the arrows only when they sit inside the slider.
    Every slider arrow points the way its slides move. */
-html[dir='rtl'] :is(.swiper-arrow, .swiper-button-prev, .swiper-button-next, .main-slide__navigation) svg {
+html[dir='rtl'] :is(.swiper-arrow, .swiper-button-prev, .swiper-button-next, .main-slide__navigation, .topbar-slider-arrow, .ab2__arrow, .ctabs__arrow, .ihb__arrow, .ps-arrow, .lt-arrow, .ttl__ctl--arrow) svg {
   transform: rotate(180deg);
 }
 

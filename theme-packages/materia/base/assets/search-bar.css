@@ -36,11 +36,13 @@ search-bar.msb { position: relative; display: none; align-items: center; color: 
   search-bar.msb .msb__form .msb__input::-webkit-search-cancel-button,
   search-bar.msb .msb__form .msb__input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
   search-bar.msb .msb__form .msb__input:hover { border-color: color-mix(in srgb, currentColor 28%, transparent) !important; }
-  search-bar.msb .msb__form .msb__input:focus { border-color: color-mix(in srgb, currentColor 45%, transparent) !important; background: color-mix(in srgb, currentColor 4%, transparent) !important; }
+  search-bar.msb .msb__form .msb__input:focus { border-color: color-mix(in srgb, currentColor 60%, transparent) !important; background: color-mix(in srgb, currentColor 4%, transparent) !important; }
+  /* Keyboard focus: a clear ring in the header's text colour. */
+  search-bar.msb .msb__form .msb__input:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 70%, transparent) !important; }
 }
-/* No field-focus box inside the bar: the border darkens on focus instead. */
+/* No outline box: the border darkens on focus, and keyboard focus gets the ring set in the layer above. */
 search-bar.msb .msb__form .msb__input:focus,
-search-bar.msb .msb__form .msb__input:focus-visible { outline: none !important; box-shadow: none !important; }
+search-bar.msb .msb__form .msb__input:focus-visible { outline: none !important; }
 
 .msb__clear {
   position: absolute; inset-inline-end: 8px; top: 50%; translate: 0 -50%;

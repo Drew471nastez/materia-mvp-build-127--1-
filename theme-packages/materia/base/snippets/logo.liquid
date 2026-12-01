@@ -177,13 +177,17 @@
   endif
 -%}
 
+{%- comment -%}
+  The link is named by what it shows (the logo's alt text or label, then the text beside it), so its
+  name always contains the visible words (WCAG 2.5.3). Text beside the logo that repeats the shop name
+  is hidden from screen readers so the name isn't read twice.
+{%- endcomment -%}
 {% if request.page_type == 'index' %}
   <h1 class="my-0 inline-flex align-center">
 {%- endif -%}
 <a
   class="logo-img no-underline inline-flex align-center{% if request.page_type != 'index' %} h1 my-0{% endif %}"
   href="{{ routes.root_url }}"
-  aria-label="{{ logo_alt_text | escape }}"
   {%- if beside_on %} style="gap: {{ beside_gap | default: 10 }}px; align-items: {{ beside_items }};"{% endif %}
   {{ block.shopify_attributes }}
 >
@@ -281,7 +285,9 @@
     <span
       class="header__logo-beside header-color heading-style"
       style="--logo-beside-size: {{ beside_size | default: 20 }}px; --logo-beside-size-mobile: {{ beside_size_mobile | default: 16 }}px; --logo-beside-weight: {{ beside_weight | default: 600 }};"
-      aria-hidden="true"
+      {%- assign beside_down = beside_text | downcase | strip -%}
+      {%- assign shop_down = shop_name | downcase | strip -%}
+      {%- if beside_down == shop_down %} aria-hidden="true"{% endif %}
     >{{ beside_text | escape }}</span>
   {%- endif -%}
 </a>

@@ -13,8 +13,11 @@
       next.followFinger = true;
       next.threshold = 0;
       next.touchRatio = 1;
-      next.longSwipesRatio = 0.15;
+      // A short drag (about 8% of a slide) already moves one slide; quick flicks always do.
+      next.longSwipesRatio = 0.08;
       next.longSwipesMs = 180;
+      next.shortSwipes = true;
+      if (next.speed == null) next.speed = 450;
       if (next.grabCursor !== false) next.grabCursor = true;
     }
     return new Native(el, next);
@@ -24,107 +27,176 @@
   Swiper.__materiaDrag = true;
   window.Swiper = Swiper;
 })();
-/* Mouse drag for sideways scrollers (testimonials, product rows, and the
-   other snap tracks). Touch already scrolls them. A mouse does not, and
-   scroll-snap was pulling the row to the next card instead of following
-   the cursor. */
+/* Mouse drag for sideways scrollers: every scroll-snap row, testimonial row and
+   [data-drag-scroll] row (product testimonials, product rows, section carousels).
+   Touch scrolls them natively and is left alone. With a mouse the row follows the
+   pointer 1:1 from the first few pixels, then carries on with the throw's speed,
+   slows down and settles on the nearest card (rows that snap) or glides to a stop
+   (free rows). Snapping is switched back on exactly where the glide ends, so
+   nothing jumps. Rows with their own drag code opt out with data-own-drag;
+   <mt-rail> tracks and Swiper are skipped. One handler per row: the pointerdown
+   is kept from section scripts that would start a second drag on the same row. */
 (() => {
   if (window.__materiaMouseDrag) return;
   window.__materiaMouseDrag = true;
   let drag = null, suppressClick = null;
-  /* A row still gliding after a release keeps its own styles here, so a new drag on it restores them, not the drag's. */
-  const gliding = new WeakMap();
-  const blocked = 'button, input, textarea, select, label, summary, [contenteditable="true"]';
+  const glides = new WeakMap();
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const blocked = 'button, input, textarea, select, label, summary, video[controls], [contenteditable="true"], [data-no-drag]';
   const rowOf = (node) => {
     let el = node instanceof Element ? node : null;
     if (!el || el.closest(blocked)) return null;
     while (el && el !== document.documentElement) {
-      // Swiper owns transform tracks. Never start a second drag on them.
       if (el.classList.contains('swiper')) return null;
-      // Rows with their own drag code (<mt-rail> tracks, data-own-drag) handle the mouse themselves.
       if (el.matches('[data-rail-track],[data-own-drag]')) return null;
       const style = getComputedStyle(el);
-      if ((style.scrollSnapType.startsWith('x') || el.hasAttribute('data-testimonial-row') || el.hasAttribute('data-drag-scroll')) && el.scrollWidth > el.clientWidth + 8) return el;
+      const snaps = style.scrollSnapType.startsWith('x') || style.scrollSnapType.startsWith('both');
+      if ((snaps || el.hasAttribute('data-testimonial-row') || el.hasAttribute('data-drag-scroll')) && el.scrollWidth > el.clientWidth + 8) return el;
       el = el.parentElement;
     }
     return null;
   };
-  /* Released: the row glides to the card it was thrown towards with snapping
-     still off, and snapping comes back once it is there. Snapping restored
-     first pulled the row to the nearest card in one frame (about 110px on a
-     testimonial row) before the glide began. */
+  const saveStyles = row => ['scroll-snap-type', 'scroll-behavior', 'user-select'].map(p => [p, row.style.getPropertyValue(p), row.style.getPropertyPriority(p)]);
+  const restore = (row, styles) => { for (const [p, v, pr] of styles) { if (v) row.style.setProperty(p, v, pr); else row.style.removeProperty(p); } };
+  const free = row => {
+    row.style.setProperty('scroll-snap-type', 'none', 'important');
+    row.style.setProperty('scroll-behavior', 'auto', 'important');
+  };
+  // Ends a running glide on this row: restores its own styles and snapping.
+  const stopGlide = row => {
+    const g = glides.get(row); if (!g) return null;
+    cancelAnimationFrame(g.raf); glides.delete(row);
+    return g;
+  };
+  const finishGlide = (row, g) => { glides.delete(row); row.classList.remove('is-dragging'); restore(row, g.styles); };
+  // Where each card's snap position is, in scrollLeft units (LTR positive, RTL negative), plus both ends.
+  const stopsOf = (row, rtl) => {
+    const max = Math.max(0, row.scrollWidth - row.clientWidth);
+    const cs = getComputedStyle(row);
+    const r = row.getBoundingClientRect(), from = row.scrollLeft;
+    const pad = rtl ? (parseFloat(cs.scrollPaddingRight) || 0) : (parseFloat(cs.scrollPaddingLeft) || 0);
+    const out = new Set([0, rtl ? -max : max]);
+    for (const c of row.children) {
+      const b = c.getBoundingClientRect(); if (!b.width) continue;
+      const x = rtl ? from + (b.right - r.right + pad) : from + (b.left - r.left - pad);
+      out.add(Math.round(rtl ? Math.max(-max, Math.min(0, x)) : Math.max(0, Math.min(max, x))));
+    }
+    return [...out].sort((a, b) => a - b);
+  };
+  const glide = (row, styles, snaps, start, v, rtl) => {
+    // v: row speed in scrollLeft px/ms (+ = towards higher scrollLeft)
+    const from = row.scrollLeft, max = Math.max(0, row.scrollWidth - row.clientWidth);
+    const lo = rtl ? -max : 0, hi = rtl ? 0 : max;
+    const g = { styles, snaps, raf: 0 }; glides.set(row, g);
+    if (snaps) {
+      const stops = stopsOf(row, rtl);
+      const decel = 0.003;
+      const carry = Math.sign(v) * Math.min(row.clientWidth * 2, (v * v) / (2 * decel));
+      const aim = Math.max(lo, Math.min(hi, from + carry));
+      let best = stops.reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a), stops[0]);
+      // Any real drag moves at least one card its way, so short drags never spring back.
+      const moved = from - start;
+      if (Math.abs(moved) >= 8) {
+        const here = stops.reduce((a, b) => (Math.abs(b - start) < Math.abs(a - start) ? b : a), stops[0]);
+        if (moved > 0 && best <= here) best = stops.find(x => x > here + 1) ?? hi;
+        if (moved < 0 && best >= here) best = [...stops].reverse().find(x => x < here - 1) ?? lo;
+      }
+      const dist = best - from;
+      if (reduce() || Math.abs(dist) < 1) { row.scrollLeft = best; finishGlide(row, g); return; }
+      // The glide starts at the throw's own speed and eases out onto the card (cubic Hermite curve),
+      // so there's no kick between letting go and the glide.
+      const ms = Math.min(750, Math.max(320, Math.sqrt(Math.abs(dist)) * 28));
+      const k = Math.max(0, Math.min(3, (v * ms) / dist || 0));
+      const t0 = performance.now(), ease = t => k * (t - 2 * t * t + t * t * t) + (3 * t * t - 2 * t * t * t);
+      const step = now => {
+        const t = Math.min(1, (now - t0) / ms);
+        row.scrollLeft = from + dist * ease(t);
+        if (t < 1) { g.raf = requestAnimationFrame(step); return; }
+        row.scrollLeft = best; finishGlide(row, g);
+      };
+      g.raf = requestAnimationFrame(step);
+      return;
+    }
+    // Free rows: momentum that slows down (friction per 16ms frame), stops at the ends.
+    if (reduce() || Math.abs(v) < 0.05) { finishGlide(row, g); return; }
+    let speed = v, last = performance.now();
+    const step = now => {
+      const dt = Math.min(40, now - last); last = now;
+      speed *= Math.pow(0.94, dt / 16);
+      const next = Math.max(lo, Math.min(hi, row.scrollLeft + speed * dt));
+      row.scrollLeft = next;
+      if (Math.abs(speed) > 0.02 && next !== lo && next !== hi) { g.raf = requestAnimationFrame(step); return; }
+      finishGlide(row, g);
+    };
+    g.raf = requestAnimationFrame(step);
+  };
   const finish = event => {
     if (!drag || (event?.pointerId != null && event.pointerId !== drag.id)) return;
-    const current=drag;drag=null;
-    if(current.moved)suppressClick={row:current.row,until:performance.now()+400};
-    current.row.classList.toggle('is-dragging',current.wasDragging);
-    try{if(current.row.hasPointerCapture(current.id))current.row.releasePointerCapture(current.id);}catch(_){}
-    const row=current.row;
-    const restore=()=>{for(const [property,value,priority] of current.styles){if(value)row.style.setProperty(property,value,priority);else row.style.removeProperty(property);}};
-    let target=null;
-    if(event?.type==='pointerup' && current.moved && !current.rtl && row.isConnected){
-      const range=Math.max(0,row.scrollWidth-row.clientWidth),box=row.getBoundingClientRect(),pad=parseFloat(getComputedStyle(row).scrollPaddingLeft)||0;
-      const stops=[...new Set([...row.children].filter(c=>c.getClientRects().length).map(c=>Math.round(Math.max(0,Math.min(range,c.getBoundingClientRect().left-box.left+row.scrollLeft-pad)))))].sort((x,y)=>x-y);
-      if(!stops.includes(range))stops.push(range);
-      const nearest=x=>stops.reduce((best,v)=>Math.abs(v-x)<Math.abs(best-x)?v:best,stops[0]);
-      if(stops.length>1){
-        const step=Math.max(1,(stops[stops.length-1]-stops[0])/(stops.length-1));
-        const velocity=performance.now()-current.lastTime<90?current.velocity:0;
-        const distance=current.position-current.start;
-        const projected=current.position+Math.max(-step*.75,Math.min(step*.75,velocity*140));
-        target=nearest(projected);
-        if(row.hasAttribute('data-testimonial-row') && target===nearest(current.start) && Math.abs(distance)>24 && (Math.abs(velocity)>.25 || Math.abs(distance)>=step*.15)){
-          const i=stops.indexOf(target)+Math.sign(distance);
-          if(i>=0 && i<stops.length)target=stops[i];
-        }
-      }
-    }
-    if(target==null || Math.abs(target-row.scrollLeft)<1){restore();return;}
-    let done=false,timer=0;
-    const settle=()=>{if(done)return;done=true;clearTimeout(timer);row.removeEventListener('scrollend',settle);if(gliding.get(row)===current.styles)gliding.delete(row);if(drag?.row!==row)restore();};
-    gliding.set(row,current.styles);
-    row.addEventListener('scrollend',settle);
-    timer=setTimeout(settle,900);
-    row.scrollTo({left:target,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+    const current = drag; drag = null;
+    try { if (current.row.hasPointerCapture(current.id)) current.row.releasePointerCapture(current.id); } catch (_) {}
+    current.row.style.removeProperty('user-select');
+    if (!current.moved) { current.row.classList.toggle('is-dragging', false); restore(current.row, current.styles); return; }
+    suppressClick = { row: current.row, until: performance.now() + 400 };
+    // Speed over the last ~100ms of the throw, in scrollLeft px/ms.
+    const now = performance.now();
+    const recent = current.samples.filter(sm => now - sm[0] < 100);
+    const a = recent[0], b = current.samples[current.samples.length - 1];
+    let v = a && b && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
+    v = Math.max(-4, Math.min(4, v));
+    glide(current.row, current.styles, current.snaps, current.start, event?.type === 'pointerup' ? v : 0, current.rtl);
   };
   document.addEventListener('pointerdown', event => {
     if (drag || event.pointerType !== 'mouse' || event.button !== 0) return;
-    const row=rowOf(event.target);if(!row)return;
-    suppressClick=null;
-    drag={row,id:event.pointerId,x:event.clientX,lastX:event.clientX,position:row.scrollLeft,start:row.scrollLeft,lastTime:performance.now(),velocity:0,rtl:getComputedStyle(row).direction==='rtl',moved:false,wasDragging:row.classList.contains('is-dragging'),styles:gliding.get(row)||['scroll-snap-type','scroll-behavior','user-select'].map(p=>[p,row.style.getPropertyValue(p),row.style.getPropertyPriority(p)])};
-    row.style.setProperty('scroll-snap-type','none','important');
-    row.style.setProperty('scroll-behavior','auto','important');
-    row.style.setProperty('user-select','none','important');
-    row.scrollTo({left:row.scrollLeft,behavior:'instant'});
-  },true);
+    const row = rowOf(event.target); if (!row) return;
+    // One drag per row: section scripts listening on the row don't start a second one.
+    event.stopPropagation();
+    suppressClick = null;
+    const running = stopGlide(row);
+    const styles = running ? running.styles : saveStyles(row);
+    const cs = getComputedStyle(row);
+    const snaps = running ? running.snaps : (cs.scrollSnapType.startsWith('x') || cs.scrollSnapType.startsWith('both'));
+    free(row);
+    row.style.setProperty('user-select', 'none', 'important');
+    drag = { row, id: event.pointerId, x: event.clientX, lastX: event.clientX, anchorX: event.clientX, anchorPos: row.scrollLeft, start: row.scrollLeft, styles, snaps, rtl: cs.direction === 'rtl', moved: false, samples: [[performance.now(), row.scrollLeft]] };
+  }, true);
   document.addEventListener('pointermove', event => {
-    if(!drag || event.pointerId!==drag.id)return;
-    if(!drag.row.isConnected || event.buttons===0){finish(event);return;}
-    if(!drag.moved){
-      if(Math.abs(event.clientX-drag.x)<2)return;
-      drag.moved=true;drag.row.classList.add('is-dragging');
-      try{drag.row.setPointerCapture(event.pointerId);}catch(_){}
+    if (!drag || event.pointerId !== drag.id) return;
+    if (!drag.row.isConnected || event.buttons === 0) { finish(event); return; }
+    if (!drag.moved) {
+      if (Math.abs(event.clientX - drag.x) < 3) return;
+      drag.moved = true; drag.row.classList.add('is-dragging');
+      try { drag.row.setPointerCapture(event.pointerId); } catch (_) {}
     }
-    // Incremental movement reverses immediately at either edge. An absolute
-    // origin accumulates overshoot and appears frozen when reversing direction.
-    const range=Math.max(0,drag.row.scrollWidth-drag.row.clientWidth);
-    const previous=drag.position,now=performance.now();
-    drag.position=Math.min(drag.rtl?0:range,Math.max(drag.rtl?-range:0,drag.position-(event.clientX-drag.lastX)));
-    drag.velocity=(drag.position-previous)/Math.max(1,now-drag.lastTime);drag.lastTime=now;
-    drag.row.scrollLeft=drag.position;
-    drag.lastX=event.clientX;
+    const max = Math.max(0, drag.row.scrollWidth - drag.row.clientWidth);
+    const lo = drag.rtl ? -max : 0, hi = drag.rtl ? 0 : max;
+    // Measured from an anchor (not added up step by step, which drifts as scrollLeft rounds). At an end
+    // the anchor moves with the pointer, so turning back moves the row at once.
+    let nextPos = drag.anchorPos - (event.clientX - drag.anchorX);
+    if (nextPos < lo || nextPos > hi) { nextPos = Math.min(hi, Math.max(lo, nextPos)); drag.anchorPos = nextPos; drag.anchorX = event.clientX; }
+    drag.row.scrollLeft = nextPos;
+    drag.lastX = event.clientX;
+    drag.samples.push([performance.now(), nextPos]); if (drag.samples.length > 8) drag.samples.shift();
     event.preventDefault();
-  },{passive:false,capture:true});
-  document.addEventListener('dragstart',event=>{if(drag && drag.row.contains(event.target))event.preventDefault();},true);
-  document.addEventListener('click',event=>{
-    if(!suppressClick || performance.now()>suppressClick.until)return;
-    if(suppressClick.row.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();suppressClick=null;}
-  },true);
-  document.addEventListener('pointerup',finish,true);
-  document.addEventListener('pointercancel',finish,true);
-  document.addEventListener('lostpointercapture',finish,true);
-  window.addEventListener('blur',()=>finish());
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});
+  }, { passive: false, capture: true });
+  document.addEventListener('dragstart', event => { if (drag && drag.row.contains(event.target)) event.preventDefault(); }, true);
+  document.addEventListener('click', event => {
+    if (!suppressClick || performance.now() > suppressClick.until) return;
+    if (suppressClick.row.contains(event.target)) { event.preventDefault(); event.stopImmediatePropagation(); suppressClick = null; }
+  }, true);
+  // A wheel or touch on a gliding row hands it back to the browser straight away.
+  const handBack = event => {
+    const row = event.target instanceof Element ? event.target.closest('*') : null;
+    for (let el = row; el && el !== document.documentElement; el = el.parentElement) {
+      const g = stopGlide(el); if (g) { finishGlide(el, g); break; }
+    }
+  };
+  document.addEventListener('wheel', handBack, { passive: true, capture: true });
+  document.addEventListener('touchstart', handBack, { passive: true, capture: true });
+  document.addEventListener('pointerup', finish, true);
+  document.addEventListener('pointercancel', finish, true);
+  document.addEventListener('lostpointercapture', event => { if (drag && event.pointerId === drag.id) finish(event); }, true);
+  window.addEventListener('blur', () => finish());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); });
 })();
 var BlsLazyloadImg = (function () {
   return {
@@ -1767,4 +1839,77 @@ customElements.define("copy-button", CopyButton);
       if (node.nodeType === 1 && (node.matches?.('.product__color-swatches--js') || node.querySelector?.('.product__color-swatches--js'))) schedule(node);
     }
   }).observe(document.documentElement, {childList:true,subtree:true});
+})();
+
+/* Product cards: a variant with a minimum order quantity (the platform's quantity rules, B2B) is added at that minimum.
+   The card's hidden quantity follows the chosen variant when a swatch changes the id. */
+document.addEventListener('change', (e) => {
+  const input = e.target;
+  if (!input || !input.matches || !input.matches('input[name="id"], select[name="id"]') || !input.form) return;
+  const qty = input.form.querySelector('input[name="quantity"][data-qty-mins]');
+  if (!qty) return;
+  let mins = {};
+  try { mins = JSON.parse(qty.dataset.qtyMins || '{}'); } catch (_) {}
+  qty.value = mins[input.value] || 1;
+}, true);
+
+/* Keyboard access to sideways scrolling rows (WCAG 2.1.1). A row that scrolls but holds nothing a
+   keyboard can reach (review cards, logo strips, guarantee pills) gets tabindex="0", so arrow keys
+   scroll it once it has focus. Rows with their own links or buttons are left as they are. Runs when
+   the browser is idle, and again after a section is redrawn or the window is resized. */
+(() => {
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"]), summary, [contenteditable="true"]';
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300));
+  function scan(scope) {
+    const root = scope && scope.querySelectorAll ? scope : document.getElementById('MainContent') || document.body;
+    if (!root) return;
+    const candidates = [];
+    // Cheapest tests first. Only an element with children whose style lets it scroll sideways
+    // can be a scrolling row: that is a style read, not a layout. Sizes are read only for those
+    // few, so rows in sections the browser has not laid out yet are not forced to lay out.
+    for (const el of root.querySelectorAll('*')) {
+      if (!el.firstElementChild || el.hasAttribute('data-mt-kbd-scroll') || el.hasAttribute('tabindex')) continue;
+      const ox = getComputedStyle(el).overflowX;
+      if (ox !== 'auto' && ox !== 'scroll') continue;
+      if (el.closest('[aria-hidden="true"], [inert], [hidden]')) continue;
+      candidates.push(el);
+    }
+    candidates.forEach((el) => {
+      if (!el.clientWidth || el.scrollWidth <= el.clientWidth + 1) return;
+      if (el.querySelector(FOCUSABLE)) return;
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('data-mt-kbd-scroll', '');
+      if (!el.hasAttribute('role') && !el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) {
+        const section = el.closest('.shopify-section');
+        const heading = section && section.querySelector('h1, h2, h3');
+        if (heading && heading.textContent.trim()) {
+          if (!heading.id) heading.id = 'mt-kbd-h-' + Math.random().toString(36).slice(2, 8);
+          el.setAttribute('role', 'region');
+          el.setAttribute('aria-labelledby', heading.id);
+        }
+      }
+    });
+  }
+  const run = (scope) => idle(() => scan(scope));
+  /* Each section is scanned once it comes near the screen, so the pass never forces the browser to
+     lay out sections it is still skipping (content-visibility) and the cost is spread out. */
+  const seen = new Set();
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      io.unobserve(entry.target);
+      seen.add(entry.target);
+      run(entry.target);
+    });
+  }, { rootMargin: '300px 0px' }) : null;
+  const start = () => {
+    const main = document.getElementById('MainContent') || document.body;
+    const sections = main ? main.querySelectorAll('.shopify-section') : [];
+    if (!io || !sections.length) return run();
+    sections.forEach((section) => io.observe(section));
+  };
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+  document.addEventListener('shopify:section:load', (e) => run(e.target));
+  let t = 0;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (io) seen.forEach((s) => run(s)); else run(); }, 400); }, { passive: true });
 })();

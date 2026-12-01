@@ -370,7 +370,7 @@
       "cart_edit": "Redigera alternativ",
       "remove_title": "Ta bort",
       "close": "Stäng",
-      "subtitle": "Din varukorg är för närvarande tom!.",
+      "subtitle": "Din varukorg är för närvarande tom!",
       "empty": "Din varukorg är tom",
       "description": "Du kan kolla in alla tillgängliga produkter och köpa några i butiken.",
       "timeout_message": "Du har inte tid! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "vara",
         "other": "varor"
-      }
+      },
+      "purchase_options": "Köpalternativ",
+      "one_time_purchase": "Engångsköp"
     },
     "facets": {
       "product_count": {

@@ -370,7 +370,7 @@
       "cart_edit": "Option bearbeiten",
       "remove_title": "Entfernen",
       "close": "Schließen",
-      "subtitle": "Ihr Warenkorb ist derzeit leer!.",
+      "subtitle": "Ihr Warenkorb ist derzeit leer!",
       "empty": "Ihr Warenkorb ist leer",
       "description": "Sie können sich alle verfügbaren Produkte ansehen und einige im Shop kaufen.",
       "timeout_message": "Du hast keine Zeit mehr! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "Artikel",
         "other": "Artikel"
-      }
+      },
+      "purchase_options": "Kaufoptionen",
+      "one_time_purchase": "Einmaliger Kauf"
     },
     "facets": {
       "product_count": {

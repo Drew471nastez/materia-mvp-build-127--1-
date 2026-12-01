@@ -1,0 +1,284 @@
+{%- doc -%}
+  Materia Themes. 3D ribbons, shared by the four ribbon sections (Sale, Crossing, Holiday and Wellness
+  ribbons). Design picks one of ten finished looks: its layout, background, badge and the band colours,
+  angles and speeds. Words always come from the section's Ribbon blocks; with no blocks, the design's
+  own words are used. Design "Custom" uses the section's and blocks' own settings.
+  Loops and off-screen pausing: assets/scroll-ribbons.js. Styles: assets/section-ribbons-3d.css.
+
+  @param {object} section - The section
+{%- enddoc -%}
+{{ 'section-ribbons-3d.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'scroll-ribbons.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign st = section.settings
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign ribbons = section.blocks | where: 'type', 'ribbon'
+  assign design = st.design | default: 'custom'
+  assign d_layout = st.layout
+  assign d_bg_color = ''
+  if st.bg_color != blank and st.bg_color.alpha != 0.0
+    assign d_bg_color = st.bg_color
+  endif
+  assign d_bg_color_2 = ''
+  if st.bg_color_2 != blank and st.bg_color_2.alpha != 0.0
+    assign d_bg_color_2 = st.bg_color_2
+  endif
+  assign d_depth = st.depth
+  assign d_badge = st.badge
+  assign d_badge_color = st.badge_color
+  assign d_badge_position = st.badge_position
+  assign d_rb = ''
+  case design
+    when 'black_friday'
+      assign d_layout = 'stack'
+      assign d_bg_color = '#141414'
+      assign d_bg_color_2 = '#2c2c2c'
+      assign d_depth = '55'
+      assign d_badge = 'tag'
+      assign d_badge_color = '#ff4d6d'
+      assign d_badge_position = 'center'
+      assign d_rb = '50% off sitewide | 50% off sitewide~outline~false~#ffc400~#5b5b5b~-5~60~right~15~60~none~✨^Black Friday | 50% off sitewide~alternate~false~#ffc400~#ffffff~-4~34~left~75~100~percent~✨^Black Friday | Black Friday~outline~false~#ffc400~#3f3f3f~-3~48~right~30~70~none~✨'
+    when 'crossing'
+      assign d_layout = 'cross'
+      assign d_bg_color = '#e9d6b8'
+      assign d_bg_color_2 = '#c9a77c'
+      assign d_depth = '30'
+      assign d_badge = 'none'
+      assign d_badge_color = '#ff4d6d'
+      assign d_badge_position = 'center'
+      assign d_rb = 'High protein | No artificial sweeteners~alternate~true~#ffc400~#ffffff~7~34~left~50~100~flower~✨^No artificial sweeteners | High protein~alternate~true~#ff4d00~#ffffff~-6~30~right~50~100~flower~✨'
+    when 'christmas'
+      assign d_layout = 'stack'
+      assign d_bg_color = '#0f3d2e'
+      assign d_bg_color_2 = '#155a43'
+      assign d_depth = '45'
+      assign d_badge = 'gift'
+      assign d_badge_color = '#d62839'
+      assign d_badge_position = 'center'
+      assign d_rb = 'Merry & bright | Gifts for everyone~alternate~true~#d62839~#fff7e8~-3~36~left~70~100~snowflake~✨^Order by Dec 18 | Free gift wrap~first~false~#ffc400~#e9c46a~-3~46~right~35~85~star~✨'
+    when 'new_year'
+      assign d_layout = 'stack'
+      assign d_bg_color = '#0b1026'
+      assign d_bg_color_2 = '#1f2a5c'
+      assign d_depth = '60'
+      assign d_badge = 'star'
+      assign d_badge_color = '#f5c542'
+      assign d_badge_position = 'center'
+      assign d_rb = 'New year | New you | 2027 edit~alternate~false~#ffc400~#f5c542~-5~36~left~80~100~sparkle~✨^Fresh start sale | Up to 40% off~outline~false~#ffc400~#8d97c9~-5~52~right~25~70~none~✨'
+    when 'valentine'
+      assign d_layout = 'cross'
+      assign d_bg_color = '#ffe3ea'
+      assign d_bg_color_2 = '#ffc9d6'
+      assign d_depth = '50'
+      assign d_badge = 'heart'
+      assign d_badge_color = '#e5383b'
+      assign d_badge_position = 'right'
+      assign d_rb = 'Made with love | Gifts they’ll keep~alternate~true~#e5383b~#ffffff~6~34~left~50~100~heart~✨^Valentine’s edit | Ships in time~alternate~true~#ff8fab~#ffffff~-5~30~right~50~100~heart~✨'
+    when 'summer'
+      assign d_layout = 'cross'
+      assign d_bg_color = '#5ec8f2'
+      assign d_bg_color_2 = '#2a9fd6'
+      assign d_depth = '50'
+      assign d_badge = 'tag'
+      assign d_badge_color = '#ff7b00'
+      assign d_badge_position = 'left'
+      assign d_rb = 'Summer sale | Up to 50% off~alternate~true~#ffd60a~#1d3557~6~32~left~50~100~sun~✨^Sun’s out | Deals out~alternate~true~#ff7b00~#ffffff~-5~28~right~50~100~sun~✨'
+    when 'organic'
+      assign d_layout = 'cross'
+      assign d_bg_color = '#f4f1e6'
+      assign d_bg_color_2 = '#e2dcc4'
+      assign d_depth = '50'
+      assign d_badge = 'leaf'
+      assign d_badge_color = '#5a8f29'
+      assign d_badge_position = 'right'
+      assign d_rb = 'Non-GMO | Certified organic~alternate~true~#5a8f29~#ffffff~5~34~left~50~100~sprout~✨^Grown slow | No pesticides~alternate~true~#c5e063~#1f3a12~-6~30~right~50~100~leaf~✨'
+    when 'vegan'
+      assign d_layout = 'cross'
+      assign d_bg_color = '#f3efff'
+      assign d_bg_color_2 = '#e3f7ef'
+      assign d_depth = '35'
+      assign d_badge = 'none'
+      assign d_badge_color = '#ff4d6d'
+      assign d_badge_position = 'center'
+      assign d_rb = '100% vegan | Cruelty-free~alternate~true~#7c6cf2~#ffffff~5~34~left~50~100~heart~✨^Never tested on animals | Kind formulas~alternate~true~#3ecf9a~#0f3b2c~-5~30~right~50~100~sprout~✨'
+    when 'back_in_stock'
+      assign d_layout = 'stack'
+      assign d_bg_color = '#f2f2f2'
+      assign d_bg_color_2 = '#dcdcdc'
+      assign d_depth = '40'
+      assign d_badge = 'none'
+      assign d_badge_color = '#ff4d6d'
+      assign d_badge_position = 'center'
+      assign d_rb = 'Back in stock | Back in stock~alternate~true~#111111~#ffffff~-3~30~left~70~100~box~✨^Restocked | Grab yours before it’s gone~outline~false~#ffc400~#9a9a9a~-3~46~right~25~80~none~✨'
+    when 'free_shipping'
+      assign d_layout = 'stack'
+      assign d_bg_color = '#0d47a1'
+      assign d_bg_color_2 = '#1976d2'
+      assign d_depth = '50'
+      assign d_badge = 'gift'
+      assign d_badge_color = '#ffb703'
+      assign d_badge_position = 'right'
+      assign d_rb = 'Free shipping | Every order this week~alternate~true~#ffb703~#0d2a5c~-4~34~left~70~100~truck~✨^No minimum | Fast delivery~outline~false~#ffc400~#9cc3ff~-4~50~right~30~80~none~✨'
+  endcase
+  assign d_ribbons = d_rb | split: '^'
+  assign rb_count = ribbons.size
+  if rb_count == 0 and design != 'custom'
+    assign rb_count = d_ribbons.size
+  endif
+  assign still = false
+  if request.visual_preview_mode
+    assign still = true
+  endif
+  assign font_mode = st.font | default: 'display'
+-%}
+{%- if font_mode == 'display' and st.display_font != blank -%}<style>{{ st.display_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
+{%- capture r3d_vars -%}
+  --r3d-h: {{ st.height }}px; --r3d-h-m: {{ st.height_mobile }}px;
+  --r3d-fs: {{ st.text_size }}px; --r3d-fs-m: {{ st.text_size_mobile }}px;
+  --r3d-persp: {{ d_depth | times: -20 | plus: 2400 }}px;
+  --r3d-tilt: {{ d_depth | divided_by: 6.0 }}deg;
+  {%- if d_bg_color != blank -%}--r3d-bg: {{ d_bg_color }};{%- endif -%}
+  {%- if d_bg_color_2 != blank -%}--r3d-bg2: {{ d_bg_color_2 }};{%- endif -%}
+  --r3d-shade: {{ st.image_overlay | divided_by: 100.0 }};
+  --r3d-badge: {{ d_badge_color }};
+  {%- case font_mode -%}
+    {%- when 'body' -%}--r3d-ff: var(--font-body-family, inherit); --r3d-fw: 800;
+    {%- when 'heading' -%}--r3d-ff: var(--font-heading-family, inherit); --r3d-fw: 800;
+    {%- else -%}{%- if st.display_font.family != blank -%}--r3d-ff: {{ st.display_font.family }}, {{ st.display_font.fallback_families }}; --r3d-fw: {{ st.display_font.weight }};{%- endif -%}
+  {%- endcase -%}
+{%- endcapture -%}
+<div class="r3d color-{{ color_scheme }}{% if st.uppercase %} r3d--upper{% endif %}{% if still %} r3d--still{% endif %}{% if st.bg_image != blank %} r3d--image{% endif %}"
+  data-layout="{{ d_layout }}" data-design="{{ design }}" data-mq-root style="{{ r3d_vars | strip_newlines }}">
+  {%- if st.bg_image != blank -%}
+    {%- assign r3d_alt = st.bg_image.alt | escape -%}
+    {{ st.bg_image | image_url: width: 2400 | image_tag: class: 'r3d__bg', loading: 'lazy', widths: '750, 1100, 1500, 2000, 2400', sizes: '100vw', alt: r3d_alt }}
+    <span class="r3d__shade" aria-hidden="true"></span>
+  {%- endif -%}
+  <div class="r3d__stage">
+    {%- for ri in (1..rb_count) -%}
+      {%- liquid
+        assign ix = ri | minus: 1
+        assign rb_block = ribbons[ix]
+        assign b_words = rb_block.settings.words
+        assign b_pattern = rb_block.settings.pattern
+        assign b_band = rb_block.settings.show_band
+        assign b_band_color = rb_block.settings.band_color
+        assign b_text_color = rb_block.settings.text_color
+        assign b_angle = rb_block.settings.angle
+        assign b_speed = rb_block.settings.speed
+        assign b_direction = rb_block.settings.direction
+        assign b_depth = rb_block.settings.depth
+        assign b_opacity = rb_block.settings.opacity
+        assign b_icon = rb_block.settings.icon
+        assign b_emoji = rb_block.settings.emoji
+        if design != 'custom' and d_ribbons.size > 0
+          assign dx = ix | modulo: d_ribbons.size
+          assign f = d_ribbons[dx] | split: '~'
+          if rb_block == blank
+            assign b_words = f[0]
+          endif
+          assign b_pattern = f[1]
+          assign b_band = true
+          if f[2] == 'false'
+            assign b_band = false
+          endif
+          assign b_band_color = f[3]
+          assign b_text_color = f[4]
+          assign b_angle = f[5]
+          assign b_speed = f[6] | plus: 0
+          assign b_direction = f[7]
+          assign b_depth = f[8] | plus: 0
+          assign b_opacity = f[9] | plus: 0
+          assign b_icon = f[10]
+          assign b_emoji = f[11]
+        endif
+        assign words = b_words | split: '|'
+        assign wc = words.size
+        assign reps = 1
+        if wc > 0
+          assign reps = 6 | plus: wc | minus: 1 | divided_by: wc
+        endif
+        assign z = b_depth | minus: 50 | times: 6
+        assign op = b_opacity | divided_by: 100.0
+      -%}
+      {%- capture rb_words -%}
+        {%- for w in words -%}
+          {%- liquid
+            assign wt = w | strip
+            assign outline = false
+            case b_pattern
+              when 'outline'
+                assign outline = true
+              when 'alternate'
+                assign m = forloop.index | modulo: 2
+                if m == 0
+                  assign outline = true
+                endif
+              when 'first'
+                unless forloop.first
+                  assign outline = true
+                endunless
+            endcase
+          -%}
+          {%- if wt != blank -%}
+            <span class="r3d__word{% if outline %} r3d__word--outline{% endif %}">{{ wt | escape }}</span>
+            {%- if b_icon == 'emoji' and b_emoji != blank -%}
+              <span class="r3d__sep r3d__sep--emoji" aria-hidden="true">{{ b_emoji | escape }}</span>
+            {%- elsif b_icon != 'none' -%}
+              <span class="r3d__sep" aria-hidden="true">{% render 'mq-icon', name: b_icon, class: 'r3d__icon' %}</span>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      <div class="r3d__ribbon{% if b_band == false %} r3d__ribbon--bare{% endif %}" data-dir="{{ b_direction }}" {% if rb_block %}{{ rb_block.shopify_attributes }}{% endif %}
+        style="--rb-bg: {{ b_band_color }}; --rb-text: {{ b_text_color }}; --rb-angle: {{ b_angle }}deg; --rb-dur: {{ b_speed | times: reps }}s; --rb-z: {{ z }}px; --rb-op: {{ op }}; --rb-index: {{ forloop.index }};">
+        <div class="r3d__track" data-mq-track data-mq-copy="{{ b_speed }}">
+          <div class="r3d__group" data-mq-group data-mq-reps="{{ reps }}">{%- for i in (1..reps) -%}{{ rb_words }}{%- endfor -%}</div>
+          <div class="r3d__group" data-mq-group aria-hidden="true">{%- for i in (1..reps) -%}{{ rb_words }}{%- endfor -%}</div>
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+  {%- if d_badge != 'none' and d_badge != blank -%}
+    <span class="r3d__badge r3d__badge--{{ d_badge }} r3d__badge--{{ d_badge_position }}" aria-hidden="true">
+      <svg viewBox="0 0 120 120" class="r3d__badge-svg">
+        <defs>
+          <linearGradient id="r3dg-{{ section.id }}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+            <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".28"/>
+          </linearGradient>
+        </defs>
+        {%- case d_badge -%}
+          {%- when 'tag' -%}
+            <path d="M60 12 92 40v58a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10V40z" fill="var(--r3d-badge)"/>
+            <path d="M60 12 92 40v58a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10V40z" fill="url(#r3dg-{{ section.id }})"/>
+            <circle cx="60" cy="38" r="7" fill="#fff" opacity=".9"/>
+            <path d="M44 88 76 56" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="47" cy="60" r="7" fill="none" stroke="#fff" stroke-width="6"/>
+            <circle cx="73" cy="85" r="7" fill="none" stroke="#fff" stroke-width="6"/>
+          {%- when 'gift' -%}
+            <rect x="18" y="46" width="84" height="62" rx="10" fill="var(--r3d-badge)"/>
+            <rect x="12" y="34" width="96" height="22" rx="8" fill="var(--r3d-badge)"/>
+            <rect x="12" y="34" width="96" height="74" rx="10" fill="url(#r3dg-{{ section.id }})"/>
+            <rect x="53" y="34" width="14" height="74" fill="#fff" opacity=".9"/>
+            <path d="M60 34c-10-20-30-20-30-8 0 8 14 8 30 8 16 0 30 0 30-8 0-12-20-12-30 8z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+          {%- when 'heart' -%}
+            <path d="M60 104S14 76 14 44a24 24 0 0 1 46-10 24 24 0 0 1 46 10c0 32-46 60-46 60z" fill="var(--r3d-badge)"/>
+            <path d="M60 104S14 76 14 44a24 24 0 0 1 46-10 24 24 0 0 1 46 10c0 32-46 60-46 60z" fill="url(#r3dg-{{ section.id }})"/>
+          {%- when 'star' -%}
+            <path d="m60 10 14.7 30 33 4.8-23.9 23.2 5.6 32.8L60 85.3 30.6 100.8l5.6-32.8L12.3 44.8l33-4.8z" fill="var(--r3d-badge)"/>
+            <path d="m60 10 14.7 30 33 4.8-23.9 23.2 5.6 32.8L60 85.3 30.6 100.8l5.6-32.8L12.3 44.8l33-4.8z" fill="url(#r3dg-{{ section.id }})"/>
+          {%- when 'snowflake' -%}
+            <circle cx="60" cy="60" r="50" fill="var(--r3d-badge)"/>
+            <circle cx="60" cy="60" r="50" fill="url(#r3dg-{{ section.id }})"/>
+            <path d="M60 22v76M27 41l66 38M27 79l66-38M50 28l10 8 10-8M50 92l10-8 10 8" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+          {%- when 'leaf' -%}
+            <path d="M18 102c0-48 30-80 88-84 2 54-28 84-74 84z" fill="var(--r3d-badge)"/>
+            <path d="M18 102c0-48 30-80 88-84 2 54-28 84-74 84z" fill="url(#r3dg-{{ section.id }})"/>
+            <path d="M18 102c18-26 38-42 60-54" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+        {%- endcase -%}
+      </svg>
+    </span>
+  {%- endif -%}
+</div>

@@ -33,7 +33,8 @@
     endif
   endfor
 -%}
-{%- if rec_variant != nil -%}
+{%- comment -%} Subscription-only products need the subscription app's plan picker on the product page: no quick add here. {%- endcomment -%}
+{%- if rec_variant != nil and rec_product.requires_selling_plan != true -%}
 {%- liquid
   assign rec_media = rec_product.featured_media
   if rec_variant.featured_media

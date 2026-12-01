@@ -955,7 +955,10 @@
           <a
             href="{%- render 'wishlist-url' -%}"
             class="mobile-nav-actions__wishlist inline-flex align-center justify-content-center no-underline"
-            aria-label="{{ 'templates.wishlist.wishlist' | t }}"
+            aria-label="{{ 'templates.wishlist.wishlist' | t }}, {{ 'sections.header.cart_count' | t: count: 0 }}"
+            data-name-label="{{ 'templates.wishlist.wishlist' | t }}"
+            data-count-one="{{ 'sections.header.cart_count' | t: count: 1 }}"
+            data-count-other="{{ 'sections.header.cart_count' | t: count: 2 }}"
           >
             <h-count class="relative lh-1 fs-0 inline-flex align-center justify-content-center">
               <svg width="19" height="16" viewBox="0 0 19 16" fill="none" aria-hidden="true">

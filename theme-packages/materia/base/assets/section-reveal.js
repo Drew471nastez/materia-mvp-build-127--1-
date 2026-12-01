@@ -13,6 +13,8 @@
           var me = document.currentScript;
           var anim = me && me.getAttribute('data-anim');
           if (!anim || anim === 'none') return;
+          // Add section / Add block still previews: everything is shown at once.
+          if (document.documentElement.classList.contains('mt-preview')) return;
 
           // Runs in the theme editor too, so sections reveal there as on the storefront.
 

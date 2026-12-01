@@ -1,0 +1,10 @@
+{% doc %}
+  After the overlay group: late count fill, search panel, country options and the cart drawer.
+
+  @example
+  {% render 'body-overlays' %}
+{% enddoc %}
+    <script>window.__mtFillCounts&&window.__mtFillCounts(true)</script>
+    {%- render 'top-search' -%}
+    {%- if localization.available_countries.size > 1 -%}<script type="application/json" id="materia-country-options" data-current="{{ localization.country.iso_code }}">{%- render 'country-options' -%}</script>{%- endif -%}
+    {%- render 'minicart' -%}

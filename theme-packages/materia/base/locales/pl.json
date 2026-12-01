@@ -370,7 +370,7 @@
       "cart_edit": "Edytuj opcję",
       "remove_title": "Usunąć",
       "close": "Zamknij",
-      "subtitle": "Twój koszyk jest obecnie pusty!.",
+      "subtitle": "Twój koszyk jest obecnie pusty!",
       "empty": "Twój koszyk jest pusty",
       "description": "Możesz sprawdzić wszystkie dostępne produkty i dokonać zakupu w sklepie.",
       "timeout_message": "Skończył Ci się czas! ",
@@ -1081,7 +1081,9 @@
         "few": "sztuki",
         "many": "sztuk",
         "other": "sztuki"
-      }
+      },
+      "purchase_options": "Opcje zakupu",
+      "one_time_purchase": "Zakup jednorazowy"
     },
     "facets": {
       "product_count": {

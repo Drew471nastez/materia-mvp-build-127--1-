@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "artículo",
         "other": "artículos"
-      }
+      },
+      "purchase_options": "Opciones de compra",
+      "one_time_purchase": "Compra única"
     },
     "facets": {
       "product_count": {

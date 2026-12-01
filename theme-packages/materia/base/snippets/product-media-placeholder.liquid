@@ -30,7 +30,7 @@
 -%}
 <div class="mt-media-placeholder rounded-5" style="aspect-ratio: {{ pmp_ratio }};" data-mt-media-placeholder>
   {%- render 'placeholder-image', type: 'product-1', class: 'mt-media-placeholder__svg' -%}
-  {%- if request.design_mode -%}
+  {%- if request.design_mode and request.visual_preview_mode != true -%}
     <p class="mt-media-placeholder__note">{% if product == blank %}Pick a product to show its pictures here.{% else %}This product has no pictures yet. Add them to the product to show them here.{% endif %}</p>
   {%- endif -%}
 </div>

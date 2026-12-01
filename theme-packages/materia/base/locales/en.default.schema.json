@@ -5964,6 +5964,212 @@
       "presets": {
         "p1": "Rich Text – Wave Banner"
       }
+    },
+    "annoucment-bar-scrolling": {
+      "name": "Scrolling bar",
+      "presets": {
+        "p1": "Scrolling bar"
+      }
+    },
+    "announcement-bar-basic": {
+      "name": "Simple bar",
+      "presets": {
+        "p1": "Simple bar"
+      }
+    },
+    "announcement-bar-pro-4": {
+      "name": "Countdown message",
+      "presets": {
+        "p1": "Countdown message"
+      }
+    },
+    "announcement-bar": {
+      "name": "Slider countdown",
+      "presets": {
+        "p1": "Slider countdown"
+      }
+    },
+    "announcement-code-bar": {
+      "name": "Code bar",
+      "presets": {
+        "p1": "Code bar"
+      }
+    },
+    "countdown-bar-bold": {
+      "name": "Countdown bar (bold)"
+    },
+    "countdown-bar-seasonal": {
+      "name": "Countdown bar",
+      "presets": {
+        "p1": "Countdown bar"
+      }
+    },
+    "countdown-flash": {
+      "name": "Flash sale",
+      "presets": {
+        "p1": "Flash sale"
+      }
+    },
+    "countdown-holiday": {
+      "name": "Holiday sale",
+      "presets": {
+        "p1": "Holiday sale"
+      }
+    },
+    "countdown-minimal": {
+      "name": "Minimal white",
+      "presets": {
+        "p1": "Minimal white"
+      }
+    },
+    "countdown-neon": {
+      "name": "Neon countdown",
+      "presets": {
+        "p1": "Neon countdown"
+      }
+    },
+    "countdown-purple": {
+      "name": "Purple swirl",
+      "presets": {
+        "p1": "Purple swirl bar",
+        "p2": "Purple swirl"
+      }
+    },
+    "countdown-spooky": {
+      "name": "Spooky deals",
+      "presets": {
+        "p1": "Spooky deals"
+      }
+    },
+    "faq-highlight": {
+      "name": "FAQ – Highlight",
+      "presets": {
+        "p1": "FAQ – Highlight"
+      }
+    },
+    "featured-product2": {
+      "name": "Product Spotlight Hero",
+      "presets": {
+        "p1": "Featured Product – Spotlight"
+      }
+    },
+    "marquee-bar": {
+      "name": "Marquee bar",
+      "presets": {
+        "p1": "Scrolling marquee",
+        "p2": "Marquee bar"
+      }
+    },
+    "scrolling-icon-bar": {
+      "name": "Icon marquee",
+      "presets": {
+        "p1": "Icon marquee",
+        "p2": "Dark band marquee",
+        "p3": "Bold display marquee",
+        "p4": "Pill chips marquee",
+        "p5": "Night marquee",
+        "p6": "Soft gradient marquee",
+        "p7": "Stamp marquee"
+      }
+    },
+    "tm-creators": {
+      "name": "Testimonial – Creators",
+      "presets": {
+        "p1": "Testimonial – Creators"
+      }
+    },
+    "tm-mosaic": {
+      "name": "Testimonial – Mosaic",
+      "presets": {
+        "p1": "Testimonial – Mosaic"
+      }
+    },
+    "tm-verified": {
+      "name": "Testimonial – Verified",
+      "presets": {
+        "p1": "Verified reviews",
+        "p2": "Testimonial – Verified"
+      }
+    },
+    "top-bar": {
+      "name": "Info bar",
+      "presets": {
+        "p1": "Store info bar",
+        "p2": "Info bar"
+      }
+    },
+    "try-the-look": {
+      "name": "Try the Look",
+      "presets": {
+        "p1": "Try the look"
+      }
+    },
+    "whatsapp-chat": {
+      "name": "WhatsApp chat",
+      "presets": {
+        "p1": "WhatsApp button",
+        "p2": "WhatsApp chat"
+      }
+    },
+    "guarantees": {
+      "name": "Guarantees",
+      "presets": {
+        "p1": "Trust pill bar",
+        "p2": "Pastel promise bar",
+        "p3": "Guarantee cards",
+        "p4": "Guarantee seals",
+        "p5": "Guarantee split",
+        "p6": "Guarantee row",
+        "p7": "Guarantees bar",
+        "p8": "Ribbon guarantees",
+        "p9": "Checklist guarantees",
+        "p10": "Certificate guarantee",
+        "p11": "Glass guarantees",
+        "p12": "Numbered guarantees",
+        "p13": "Guarantee tiles"
+      }
+    },
+    "ribbons-3d": {
+      "name": "Sale ribbons",
+      "presets": {
+        "p1": "Sale ribbons"
+      }
+    },
+    "ribbons-crossing": {
+      "name": "Crossing ribbons",
+      "presets": {
+        "p1": "Crossing ribbons"
+      }
+    },
+    "ribbons-holiday": {
+      "name": "Holiday ribbons",
+      "presets": {
+        "p1": "Holiday ribbons"
+      }
+    },
+    "ribbons-wellness": {
+      "name": "Wellness ribbons",
+      "presets": {
+        "p1": "Wellness ribbons"
+      }
+    },
+    "tm-coverflow": {
+      "name": "Testimonial – Coverflow",
+      "presets": {
+        "p1": "Testimonial – Coverflow"
+      }
+    },
+    "main-product": {
+      "name": "Product information"
+    },
+    "featured-product": {
+      "name": "Featured product"
+    },
+    "featured-product-tb": {
+      "presets": {
+        "p0": "Featured product showcase",
+        "p1": "Featured product"
+      }
     }
   }
 }

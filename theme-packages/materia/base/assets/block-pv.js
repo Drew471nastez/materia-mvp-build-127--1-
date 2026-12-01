@@ -45,6 +45,8 @@ if (!customElements.get('pib-videos')) {
     // Mouse drag (touch scrolls natively); a drag never opens a video.
     drag() {
       const t = this.track; let x0 = null, s0 = 0;
+      // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+      t.setAttribute('data-drag-scroll', '');
       t.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; x0 = e.clientX; s0 = t.scrollLeft; this._dragged = false; });
       addEventListener('pointermove', e => { if (x0 == null) return; const dx = e.clientX - x0; if (!this._dragged && Math.abs(dx) < 6) return; this._dragged = true; t.classList.add('is-drag'); t.scrollLeft = s0 - dx; });
       addEventListener('pointerup', () => { if (x0 == null) return; x0 = null; if (!this._dragged) return; t.classList.remove('is-drag'); const w = this.pageWidth() / Math.max(1, Math.round(this.pageWidth() / (this.cards[0].offsetWidth + (parseFloat(getComputedStyle(t).columnGap) || 0)))); t.scrollTo({ left: Math.round(t.scrollLeft / w) * w, behavior: this.calm ? 'auto' : 'smooth' }); setTimeout(() => { this._dragged = false; }, 60); });

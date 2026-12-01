@@ -43,9 +43,9 @@
     return '';
   };
 
-  const addUrl = () => String(window.routes?.cart_add_url || '/cart/add').replace(/\.js$/, '') + '.js';
-  const updateUrl = () => String(window.routes?.cart_update_url || '/cart/update').replace(/\.js$/, '') + '.js';
-  const changeUrl = () => String(window.routes?.cart_change_url || '/cart/change').replace(/\.js$/, '') + '.js';
+  const addUrl = () => String(window.routes?.cart_add_url || ((window.Shopify&&Shopify.routes&&Shopify.routes.root)||'/')+'cart/add').replace(/\.js$/, '') + '.js';
+  const updateUrl = () => String(window.routes?.cart_update_url || ((window.Shopify&&Shopify.routes&&Shopify.routes.root)||'/')+'cart/update').replace(/\.js$/, '') + '.js';
+  const changeUrl = () => String(window.routes?.cart_change_url || ((window.Shopify&&Shopify.routes&&Shopify.routes.root)||'/')+'cart/change').replace(/\.js$/, '') + '.js';
   const jsonHeaders = {'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'};
   const findCart = () => document.querySelector('cart-notification') || document.querySelector('cart-drawer');
   const sectionIds = cart => (cart && typeof cart.getSectionsToRender === 'function') ? cart.getSectionsToRender().map(s => s.id) : [];
@@ -283,7 +283,7 @@
         if (!value.size) continue;
         if (IS_SHOPIFY) { properties[match[1]] = value; continue; }
         const body = new FormData(); body.append('file', value);
-        const response = await fetch('/cart/upload', {method:'POST',credentials:'same-origin',body});
+        const response = await fetch(((window.Shopify&&Shopify.routes&&Shopify.routes.root)||'/')+'cart/upload', {method:'POST',credentials:'same-origin',body});
         const result = await response.json();
         if (!response.ok || !result.upload?.value) throw new Error(result.message || result.description || 'Unable to upload this image.');
         properties[match[1]] = result.upload.value;
@@ -394,6 +394,16 @@
     setup() {
       this.lines = [...this.querySelectorAll('[data-line]')];
       this.addEventListener('change', event => {
+        /* Option buttons drive the line's own select, which the bundle reads. */
+        if (event.target.matches('[data-pill]')) {
+          const select = event.target.closest('[data-line]')?.querySelector('select[data-line-variant]');
+          if (select && select.value !== event.target.value) {
+            select.value = event.target.value;
+            select.dispatchEvent(new Event('change', {bubbles: true}));
+          }
+          return;
+        }
+        if (event.target.matches('select[data-line-variant]')) this.lineImage(event.target);
         if (event.target.matches('[data-line-check], [data-line-variant]')) this.update();
       }, {signal: this.events.signal});
       const current = this.formVariant();
@@ -428,8 +438,16 @@
     }
     onVariant(id) {
       const select = this.querySelector('[data-main-line] select[data-line-variant]');
-      if (select && [...select.options].some(o => o.value === id) && select.value !== id) select.value = id;
+      if (select && [...select.options].some(o => o.value === id) && select.value !== id) { select.value = id; this.lineImage(select); }
       this.update();
+    }
+    /* The line shows the chosen option's picture and button state. */
+    lineImage(select) {
+      const line = select.closest('[data-line]'); if (!line) return;
+      const option = select.selectedOptions[0];
+      const img = line.querySelector('.po-line__media img');
+      if (img && option && option.dataset.image) { img.src = option.dataset.image; img.removeAttribute('srcset'); }
+      line.querySelectorAll('[data-pill]').forEach(radio => { radio.checked = radio.value === select.value; });
     }
     variantOf(line) { return variantFrom(line.querySelector('[data-line-variant]')); }
     saving(total, count) {

@@ -1,10 +1,12 @@
-{%- comment -%}
+{%- doc -%}
   Materia Themes. Shared markup for the countdown bars (sections/countdown-bar-seasonal and
   sections/countdown-bar-bold). Each design is a set of CSS variables in
   assets/section-countdown-bar.css (data-design); merchant colours, sizes and fonts sit on the
   element's style and win over the design. assets/countdown-bar.js ticks the timer, copies the
   code and remembers a closed bar. The first paint already shows the right numbers.
-{%- endcomment -%}
+
+  @param {object} section - The countdown bar section whose settings and design it draws
+{%- enddoc -%}
 {%- liquid
   assign st = section.settings
   assign sid = section.id

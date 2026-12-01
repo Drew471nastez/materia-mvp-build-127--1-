@@ -24,6 +24,10 @@ if (!Object.hasOwn) {
 (() => {
   const native = window.fetch;
   if (typeof native !== "function" || native.__materiaResilient || typeof AbortController !== "function") return;
+  // The theme editor (and its block / section previews) talks to this page
+  // through the browser's own fetch: leave it untouched there.
+  const html = document.documentElement;
+  if ((window.Shopify && (window.Shopify.designMode || window.Shopify.visualPreviewMode)) || html.classList.contains("shopify-design-mode") || html.classList.contains("mt-preview")) return;
   const THEME_PATH = /^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?(?:cart|products|collections|search|recommendations|variants|pages|blogs)(?:[/.?]|$)/i;
   const PLATFORM = /^\/(?:api|_|admin|checkout|apps|builder)(?:[/.?_-]|$)/i;
   const BUSY = [429, 502, 503, 504];
@@ -103,7 +107,7 @@ if (!Object.hasOwn) {
    one sections request only when the cart did change. Off in the builder. */
 (() => {
   const html = document.documentElement;
-  if (window.__materiaCartSync || (window.Shopify && window.Shopify.designMode) || html.classList.contains("shopify-design-mode")) return;
+  if (window.__materiaCartSync || (window.Shopify && (window.Shopify.designMode || window.Shopify.visualPreviewMode)) || html.classList.contains("shopify-design-mode") || html.classList.contains("mt-preview")) return;
   window.__materiaCartSync = true;
   const script = document.currentScript;
   const KEY = "materia:cart-count";
@@ -716,3 +720,29 @@ function scrollLazyloadItem(el) {
   });
   el.classList.remove("lazy-video");
 }
+/* The header cart and wishlist links are named "Cart, 3 items": the name includes the number shown
+   on the icon (WCAG 2.5.3), and screen readers hear the count. Several scripts rewrite the count
+   bubbles; this keeps each link's name in step with whatever its bubble shows. */
+(() => {
+  const sync = (link) => {
+    const bubble = link.querySelector(".cart-count, .wishlist-count");
+    if (!bubble || !link.dataset.nameLabel) return;
+    const shown = (bubble.firstChild && bubble.firstChild.nodeType === 3 ? bubble.firstChild.textContent : bubble.textContent).trim().replace(/[()]/g, "");
+    const n = parseInt(shown, 10);
+    if (isNaN(n)) return;
+    const pattern = n === 1 ? link.dataset.countOne : link.dataset.countOther;
+    const words = pattern ? pattern.replace(n === 1 ? "1" : "2", String(n)) : String(n);
+    const label = link.dataset.nameLabel + ", " + words;
+    if (link.getAttribute("aria-label") !== label) link.setAttribute("aria-label", label);
+  };
+  const watch = () => {
+    document.querySelectorAll("a[data-name-label]").forEach((link) => {
+      if (link.__mtCountName) return;
+      link.__mtCountName = true;
+      sync(link);
+      new MutationObserver(() => sync(link)).observe(link, { childList: true, characterData: true, subtree: true });
+    });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+  document.addEventListener("shopify:section:load", watch);
+})();

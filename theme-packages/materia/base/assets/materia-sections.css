@@ -143,7 +143,8 @@ a.ms-contact__item[href]:hover { opacity: .7; }
 }
 
 /* ---- Collection hover list ---- */
-.ms-hover { position: relative; display: grid; gap: 20px; }
+.ms-hover { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.ms-hover__col { min-width: 0; }
 .ms-hover__list { margin: 0; padding: 0; list-style: none; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .ms-hover__list::-webkit-scrollbar { display: none; }
 .ms-hover__item { flex: 0 0 72%; scroll-snap-align: start; display: flex; flex-direction: column-reverse; gap: 12px; min-width: 0; }

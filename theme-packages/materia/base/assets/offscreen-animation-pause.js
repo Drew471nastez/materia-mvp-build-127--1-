@@ -1,5 +1,5 @@
 /* Materia Themes. Moved out of layout/theme.liquid so browsers cache it. */
-(function(){if(!('IntersectionObserver' in window)||!Element.prototype.getAnimations)return;var seen=new WeakSet();
+(function(){if(!('IntersectionObserver' in window)||!Element.prototype.getAnimations)return;if(document.documentElement.classList.contains('mt-preview'))return;var seen=new WeakSet();
 function looping(s){var out=[],list;try{list=s.getAnimations({subtree:true})}catch(x){return out}for(var i=0;i < list.length;i++){var a=list[i],t=a.effect&&a.effect.getTiming?a.effect.getTiming():null;if(t&&t.iterations===Infinity)out.push(a)}return out}
 var due=new Set(),frame=0;
 function flush(){frame=0;var jobs=[];due.forEach(function(s){if(s.__slOn===true&&!s.__slHas)return;jobs.push([s,s.__slOn!==false])});due.clear();

@@ -370,7 +370,7 @@
       "cart_edit": "Rediger alternativ",
       "remove_title": "Fjerne",
       "close": "Lukk",
-      "subtitle": "Handlekurven din er tom for øyeblikket!.",
+      "subtitle": "Handlekurven din er tom for øyeblikket!",
       "empty": "Handlekurven din er tom",
       "description": "Du kan sjekke ut alle tilgjengelige produkter og kjøpe noen i butikken.",
       "timeout_message": "Du er ute av tid! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "vare",
         "other": "varer"
-      }
+      },
+      "purchase_options": "Kjøpsalternativer",
+      "one_time_purchase": "Engangskjøp"
     },
     "facets": {
       "product_count": {

@@ -44,7 +44,8 @@
     endfor
   -%}
   {%- if type != 'sticky' and native_quantity_offers != blank and has_quantity_block == false -%}
-    {%- render 'storelib-product-offers', product: product, block: block, section: section, kind: 'quantity_offer', product_form_id: product_form_id, compact: true -%}
+    {%- comment -%} Marked so a Product details block holding a Quantity offer block can drop this copy. {%- endcomment -%}
+    <!--mt-nqo-->{%- render 'storelib-product-offers', product: product, block: block, section: section, kind: 'quantity_offer', product_form_id: product_form_id, compact: true -%}<!--/mt-nqo-->
   {%- endif -%}
   {%- liquid
     assign bb = block.settings

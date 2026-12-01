@@ -370,7 +370,7 @@
       "cart_edit": "Muokkausvaihtoehto",
       "remove_title": "Poistaa",
       "close": "Sulje",
-      "subtitle": "Ostoskorisi on tällä hetkellä tyhjä!.",
+      "subtitle": "Ostoskorisi on tällä hetkellä tyhjä!",
       "empty": "Ostoskorisi on tyhjä",
       "description": "Voit tutustua kaikkiin saatavilla oleviin tuotteisiin ja ostaa niitä myymälästä.",
       "timeout_message": "Olet aika lopussa! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "tuote",
         "other": "tuotetta"
-      }
+      },
+      "purchase_options": "Ostovaihtoehdot",
+      "one_time_purchase": "Kertaosto"
     },
     "facets": {
       "product_count": {

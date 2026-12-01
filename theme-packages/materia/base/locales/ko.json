@@ -370,7 +370,7 @@
       "cart_edit": "편집 옵션",
       "remove_title": "제거하다",
       "close": "닫기",
-      "subtitle": "장바구니가 현재 비어 있습니다!.",
+      "subtitle": "장바구니가 현재 비어 있습니다!",
       "empty": "장바구니가 비어 있습니다.",
       "description": "사용 가능한 모든 제품을 확인하고 상점에서 일부 제품을 구입할 수 있습니다.",
       "timeout_message": "시간이 없습니다! ",
@@ -1079,7 +1079,9 @@
       "items_word": {
         "one": "개",
         "other": "개"
-      }
+      },
+      "purchase_options": "구매 옵션",
+      "one_time_purchase": "일회성 구매"
     },
     "facets": {
       "product_count": {

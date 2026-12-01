@@ -671,7 +671,7 @@ class CartNotification extends HTMLElement {
       })
       .then((state) => {
         const parsedState = JSON.parse(state);
-        fetch("/cart.json")
+        fetch(((window.Shopify && Shopify.routes && Shopify.routes.root) || "/") + "cart.json")
           .then((res) => res.json())
           .then((cart) => {
             if (cart.item_count != undefined) {

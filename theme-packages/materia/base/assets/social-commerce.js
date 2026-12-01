@@ -27,6 +27,8 @@
   function bindTrack(track) {
     if (track._scBound) return; track._scBound = true;
     let down = false, x0 = 0, s0 = 0, moved = false, last = 0, vx = 0, lt = 0;
+    // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+    track.setAttribute('data-drag-scroll', '');
     track.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
       down = true; moved = false; x0 = e.clientX; s0 = track.scrollLeft; last = e.clientX; lt = e.timeStamp; vx = 0;

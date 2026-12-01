@@ -123,7 +123,32 @@
     if (more) { more.hidden = true; more.classList.remove('is-open'); }
   }
 
+  // The search field must not run into the logo (centered logo designs, where the menu sits on
+  // its own row): with "Search bar on narrow screens: icon" the field becomes the icon instead.
+  function searchClashes(header) {
+    var s = header.querySelector('.header_search');
+    var logo = header.querySelector('.header__logo');
+    if (!s || !logo) return false;
+    var sr = s.getBoundingClientRect();
+    var lr = logo.getBoundingClientRect();
+    var mark = logo.querySelector('a') || logo;
+    var mr = mark.getBoundingClientRect();
+    if (!sr.width || !lr.width) return false;
+    var left = Math.min(lr.left, mr.left), right = Math.max(lr.right, mr.right);
+    var sameRow = sr.top < lr.bottom && sr.bottom > lr.top;
+    return sameRow && sr.left < right + 12 && sr.right > left - 12;
+  }
+
   function fit(header) {
+    fitMenu(header);
+    if (DESKTOP.matches && !header.classList.contains('hs-search-icon') &&
+        header.getAttribute('data-search-narrow') === 'icon' && header.querySelector('.msb-toggle-mobile') &&
+        document.getElementById('search-form') && searchClashes(header)) {
+      header.classList.add('hs-search-icon');
+    }
+  }
+
+  function fitMenu(header) {
     var ul = header.querySelector('.header__menu .navigation.horizontal .horizontal-list');
     if (!ul) return;
     var mode = header.getAttribute('data-menu-overflow') || 'more';

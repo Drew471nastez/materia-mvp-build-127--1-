@@ -46,7 +46,19 @@
           <span class="po-line__tick" style="width:20px;height:20px;border:1px solid var(--color-heading);border-radius:4px;flex:none;display:grid;place-items:center;background:var(--color-heading);color:var(--color-background)">✓</span>
           {%- if preview_item.featured_image != blank -%}<img class="po-line__image" src="{{ preview_item.featured_image | image_url: width: 160 }}" width="64" height="64" alt="">
           {%- else -%}<span class="materia-block-preview__image">{%- render 'placeholder-image', type: 'product-1' -%}</span>{%- endif -%}
-          <span class="po-line__info"><span class="po-line__title">{{ preview_item.title | default: block.settings.heading | default: title | escape }}</span>{% if preview_item.selected_or_first_available_variant.title != blank and preview_item.has_only_default_variant == false %}<span class="materia-preview-variant">{{ preview_item.selected_or_first_available_variant.title | escape }} <span>⌄</span></span>{% endif %}</span>
+          <span class="po-line__info"><span class="po-line__title">{{ preview_item.title | default: block.settings.heading | default: title | escape }}</span>{%- if preview_item.selected_or_first_available_variant.title != blank and preview_item.has_only_default_variant == false -%}
+            {%- comment -%} The same option picker the live block draws: buttons for up to four options, else a compact dropdown. {%- endcomment -%}
+            {%- assign pv_sel = preview_item.selected_or_first_available_variant -%}
+            {%- if block.settings.variant_style != 'dropdown' and preview_item.variants.size <= 4 -%}
+              <span class="po-pills po-pills--preview">
+                {%- for v in preview_item.variants -%}
+                  <span class="po-pill"><input type="radio" tabindex="-1"{% if v.id == pv_sel.id %} checked{% endif %}{% unless v.available %} disabled{% endunless %}><span>{{ v.title | escape }}</span></span>
+                {%- endfor -%}
+              </span>
+            {%- else -%}
+              <span class="po-select po-select--preview"><select tabindex="-1"><option>{{ pv_sel.title | escape }}</option></select></span>
+            {%- endif -%}
+          {%- endif -%}</span>
           </span>
           {% if preview_item.price != blank %}<span class="po-line__price">{{ preview_item.price | money }}</span>{% endif %}
         </div>

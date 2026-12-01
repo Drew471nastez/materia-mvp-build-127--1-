@@ -614,6 +614,14 @@
             endif
           endif
           comment
+            Subscription-only products (a selling plan is required) can't be added
+            without one: the plan picker is the subscription app's block on the
+            product page, so the card links there instead of failing on add.
+          endcomment
+          if card_product.requires_selling_plan
+            assign pc_mode = 'link'
+          endif
+          comment
             Product cards > Button label on products with options: the words
             only; what the button does follows the mode above.
           endcomment
@@ -646,7 +654,18 @@
                 {%- form 'product', card_product, id: product_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
                   <input type="hidden" name="id" value="{{ pc_variant.id }}" disabled>
                   {%- comment -%} A minimum order quantity (the platform's quantity rules, B2B) is added in one go; 1 would be refused. {%- endcomment -%}
-                  {%- if pc_variant.quantity_rule.min > 1 -%}<input type="hidden" name="quantity" value="{{ pc_variant.quantity_rule.min }}">{%- endif -%}
+{%- liquid
+  assign pc_qmins = ''
+  for pc_qv in card_product.variants
+    if pc_qv.quantity_rule.min > 1
+      assign pc_qmins = pc_qmins | append: '"' | append: pc_qv.id | append: '":' | append: pc_qv.quantity_rule.min | append: ','
+    endif
+  endfor
+  if pc_qmins != blank
+    assign pc_qmins = pc_qmins | remove_last: ',' | prepend: '{' | append: '}'
+  endif
+-%}
+                  {%- if pc_qmins != blank -%}<input type="hidden" name="quantity" value="{{ pc_variant.quantity_rule.min | at_least: 1 }}" data-qty-mins="{{ pc_qmins | escape }}">{%- endif -%}
                   <button
                     id="{{ product_form_id }}-submit"
                     type="submit"
@@ -877,7 +896,7 @@
         {%- endif -%}
         {% if type == 'list' or type == 'sticky' %}
           <div class="flex flex-wrap gap-10 product-list-action">
-            {% if template_enable_add_cart == true and show_add_cart and theme_st.enable_catalog_mode == false %}
+            {% if template_enable_add_cart == true and show_add_cart and theme_st.enable_catalog_mode == false and card_product.requires_selling_plan != true %}
               {%- liquid
                 assign product_form_id = 'quick-add-' | append: section_id | append: card_product.id
                 assign qty_rules = false
@@ -900,7 +919,17 @@
                       value="{{ card_product.selected_or_first_available_variant.id }}"
                       disabled
                     >
-{%- if card_product.selected_or_first_available_variant.quantity_rule.min > 1 -%}<input type="hidden" name="quantity" value="{{ card_product.selected_or_first_available_variant.quantity_rule.min }}">{%- endif -%}
+{%- liquid
+  assign pc_qmins = ''
+  for pc_qv in card_product.variants
+    if pc_qv.quantity_rule.min > 1
+      assign pc_qmins = pc_qmins | append: '"' | append: pc_qv.id | append: '":' | append: pc_qv.quantity_rule.min | append: ','
+    endif
+  endfor
+  if pc_qmins != blank
+    assign pc_qmins = pc_qmins | remove_last: ',' | prepend: '{' | append: '}'
+  endif
+-%}{%- if pc_qmins != blank -%}<input type="hidden" name="quantity" value="{{ card_product.selected_or_first_available_variant.quantity_rule.min | at_least: 1 }}" data-qty-mins="{{ pc_qmins | escape }}">{%- endif -%}
                     <button
                       id="{{ product_form_id }}-submit"
                       type="submit"

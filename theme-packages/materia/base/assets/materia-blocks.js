@@ -100,13 +100,19 @@
       let x0 = null, s0 = 0, moved = 0, pid = null, samples = [], glide = 0;
       const stopGlide = () => { if (glide) { cancelAnimationFrame(glide); glide = 0; } };
       // from: where the row is now; v: pointer speed (px/ms, + = pointer moving right); start: where the drag began.
-      const snapTo = (from, v, start) => {
+      const snapTo = (fromRaw, vRaw, startRaw) => {
         const max = track.scrollWidth - track.clientWidth;
-        if (rtl() || max <= 0) { track.classList.remove('is-dragging'); return; }
-        const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
-        const tr = track.getBoundingClientRect().left;
+        if (max <= 0) { track.classList.remove('is-dragging'); return; }
+        // Worked out in "logical" positions (0 at the row's start, growing towards its end) so right-to-left
+        // rows, whose scrollLeft runs from 0 down to -max, glide and snap the same way.
+        const r = rtl(); const sg = r ? -1 : 1;
+        const from = fromRaw * sg, start = startRaw * sg, v = vRaw * sg;
+        const cs = getComputedStyle(track);
+        const pad = parseFloat(r ? cs.scrollPaddingRight : cs.scrollPaddingLeft) || 0;
+        const tb = track.getBoundingClientRect();
+        const at = c => { const b = c.getBoundingClientRect(); return r ? tb.right - b.right - pad : b.left - tb.left - pad; };
         // Card stops, plus the very end of the row.
-        const stops = [...new Set([...track.children].map(c => Math.round(Math.min(max, Math.max(0, from + c.getBoundingClientRect().left - tr - pad)))).concat(max))].sort((a, b) => a - b);
+        const stops = [...new Set([...track.children].map(c => Math.round(Math.min(max, Math.max(0, from + at(c))))).concat(max))].sort((a, b) => a - b);
         // A throw carries on and slows down: distance = v² / (2 × deceleration), capped at about two row widths.
         const decel = 0.003;
         const carry = Math.sign(v) * Math.min(track.clientWidth * 2, (v * v) / (2 * decel));
@@ -114,21 +120,23 @@
         let best = stops.reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a), stops[0]);
         // Any real drag moves at least one card in its direction, so short drags never spring back.
         const moved = from - start;
-        if (Math.abs(moved) > 24) {
+        if (Math.abs(moved) >= 8) {
           const here = stops.reduce((a, b) => (Math.abs(b - start) < Math.abs(a - start) ? b : a), stops[0]);
           if (moved > 0 && best <= here) best = stops.find(x => x > here + 1) ?? max;
           if (moved < 0 && best >= here) best = [...stops].reverse().find(x => x < here - 1) ?? 0;
         }
         const dist = best - from;
-        if (reduce() || Math.abs(dist) < 1) { track.scrollLeft = best; track.classList.remove('is-dragging'); return; }
-        const ms = Math.min(700, Math.max(300, Math.sqrt(Math.abs(dist)) * 26));
+        if (reduce() || Math.abs(dist) < 1) { track.scrollLeft = best * sg; track.classList.remove('is-dragging'); return; }
+        // Starts at the throw's own speed (v is pointer speed, so the row moves at -v) and eases out onto the card.
+        const ms = Math.min(750, Math.max(320, Math.sqrt(Math.abs(dist)) * 28));
+        const k = Math.max(0, Math.min(3, (-v * ms) / dist || 0));
         const t0 = performance.now();
-        const ease = t => 1 - Math.pow(1 - t, 4);
+        const ease = t => k * (t - 2 * t * t + t * t * t) + (3 * t * t - 2 * t * t * t);
         const step = now => {
           const t = Math.min(1, (now - t0) / ms);
-          track.scrollLeft = from + dist * ease(t);
+          track.scrollLeft = (from + dist * ease(t)) * sg;
           if (t < 1) { glide = requestAnimationFrame(step); return; }
-          glide = 0; track.scrollLeft = best; track.classList.remove('is-dragging');
+          glide = 0; track.scrollLeft = best * sg; track.classList.remove('is-dragging');
         };
         glide = requestAnimationFrame(step);
       };
@@ -138,7 +146,7 @@
       }, sig);
       track.addEventListener('pointermove', e => {
         if (x0 == null || e.pointerId !== pid) return; const dx = e.clientX - x0;
-        if (!moved && Math.abs(dx) < 4) return;
+        if (!moved && Math.abs(dx) < 3) return;
         if (!moved) { track.classList.add('is-dragging'); try { track.setPointerCapture(pid); } catch (err) {} }
         moved = dx || 0.01; track.scrollLeft = s0 - dx;
         samples.push([e.timeStamp, e.clientX]); if (samples.length > 6) samples.shift();

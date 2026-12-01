@@ -743,3 +743,78 @@ pair-with [data-add-btn][hidden] { display:none !important; }
 @media (prefers-reduced-motion: reduce) {
   .po-bundle .po-line, .upsell-pro .upsell-card, .po-bundle .po-check svg { transition: none; }
 }
+
+/* Bundle lines, 2026-12: the option picker sits under the product name, as wide as its
+   longest option (up to 220px), 40px tall (44px on touch) with the text centred and one
+   chevron inside. It takes its colours, border and corners from Theme settings > Forms
+   (the field layer) and the block's colour scheme. Up to four options show as buttons. */
+.po-bundle .po-bundle__lines { container-type: inline-size; }
+.po-bundle .po-line { --po-indent: 32px; }
+.po-bundle .po-line:has(.po-line__media) { --po-indent: calc(32px + 48px + 10px); }
+.po-bundle .po-select {
+  display: flex; align-items: center; position: relative;
+  width: fit-content; max-width: min(220px, calc(100% - var(--po-indent))); min-width: 0;
+  justify-self: start; margin-inline-start: var(--po-indent);
+}
+.po-bundle .po-select select {
+  --input-padding: 0 34px 0 12px;
+  width: 100%; min-width: 0; max-width: 100%;
+  padding-block: 0; line-height: 1.2;
+  text-overflow: ellipsis; white-space: nowrap;
+  background-image: none;
+}
+.po-bundle .po-select::after { right: 13px; top: 50%; width: 7px; height: 7px; transform: translateY(-65%) rotate(45deg); color: var(--mt-select-text, var(--po-card-ink)); }
+.po-bundle .po-select--pills { max-width: calc(100% - var(--po-indent)); }
+.po-bundle .po-select--pills::after { content: none; }
+.po-bundle .po-select--pills select { position: absolute; inset: 0; width: 1px; min-width: 0; height: 1px; opacity: 0; pointer-events: none; }
+.po-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.po-pill { position: relative; display: inline-flex; margin: 0; cursor: pointer; }
+.po-pill input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: inherit; }
+.po-pill span:first-of-type {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 0 14px; border-radius: var(--btn-radius, 999px);
+  border: 1px solid var(--po-card-line); background: var(--po-card-bg); color: var(--po-card-ink);
+  font-size: .9em; line-height: 1.2; white-space: nowrap;
+  transition: background-color .18s var(--po-ease), border-color .18s var(--po-ease), color .18s var(--po-ease);
+}
+.po-pill:hover span:first-of-type { border-color: color-mix(in srgb, var(--po-card-ink) 55%, var(--po-card-line)); }
+.po-pill input:checked + span { background: var(--po-sel); border-color: var(--po-sel); color: var(--po-sel-ink, var(--po-card-bg)); }
+.po-pill input:focus-visible + span { outline: 2px solid var(--po-sel); outline-offset: 2px; }
+.po-pill input:disabled + span { opacity: .45; text-decoration: line-through; cursor: not-allowed; }
+.po-pill:has(input:disabled) { cursor: not-allowed; }
+@media (pointer: coarse) { .po-pill span:first-of-type { min-height: 40px; } }
+/* The tick box keeps a 44px tap area through its label; the box itself takes the accent. */
+.po-bundle .po-line__label { min-height: 44px; }
+.po-bundle .po-line__check:checked + .po-line__label .po-check { color: var(--po-sel-ink, #fff); }
+.po-bundle .po-line__price { align-self: start; padding-top: 4px; text-align: end; }
+@container (max-width: 420px) {
+  .po-bundle .po-line { --po-indent: 0px !important; }
+}
+.po-bundle[data-style="list"] .po-line:has(.po-line__media) { --po-indent: calc(32px + 44px + 10px); }
+.po-bundle[data-style="compact"] .po-line:has(.po-line__media) { --po-indent: calc(32px + 44px + 10px); }
+.po-bundle:is([data-style="bold"],[data-style="contrast"],[data-style="dark"]) .po-pill span:first-of-type { background: transparent; color: var(--po-card-ink); border-color: color-mix(in srgb, var(--po-card-ink) 35%, transparent); }
+.po-bundle:is([data-style="bold"],[data-style="contrast"],[data-style="dark"]) .po-pill input:checked + span { background: var(--po-card-ink); color: var(--po-card-bg); border-color: var(--po-card-ink); }
+
+/* Editor sample card (offer-empty-preview): its picker sits inside the name column, so no indent. */
+.po-bundle[data-offer-library-preview] .po-line__info { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.po-bundle[data-offer-library-preview] .po-select--preview { margin-inline-start: 0; max-width: min(220px, 100%); }
+.po-bundle[data-offer-library-preview] .po-select--preview select { color: var(--po-card-ink, currentColor) !important; -webkit-text-fill-color: currentColor; }
+.po-bundle[data-offer-library-preview] .po-pills--preview { margin: 0; }
+
+/* Option picker text is the same size as the product title above it (.95em
+   of the line), not the theme's larger form fields. On phones 16px keeps iOS from
+   zooming into the field. Field paint comes from an !important rule in
+   @layer materia-fields; materia-controls is declared before it, so its
+   !important wins. */
+@layer materia-controls {
+  .po .po-select select, .upsell-pro :is(.upsell-card__variant,.po-select) select, pair-with .pw-variant {
+    font-size: .95em !important; line-height: 1.2 !important; font-weight: 400 !important;
+    padding-block: 0 !important; padding-inline: 12px 32px !important;
+  }
+  @media (pointer:fine) and (min-width:768px) {
+    .po .po-select select, .upsell-pro :is(.upsell-card__variant,.po-select) select { height: 36px !important; min-height: 36px !important; }
+  }
+  @media (max-width:767.98px) {
+    .po .po-select select, .upsell-pro :is(.upsell-card__variant,.po-select) select, pair-with .pw-variant { font-size: 16px !important; }
+  }
+}
