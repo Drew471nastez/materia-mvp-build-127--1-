@@ -159,7 +159,7 @@
                   </div>
                 </div>
               {%- elsif request.design_mode -%}
-                <p class="pib-note" {{ block.shopify_attributes }}>More colors: this product has no list yet. Create the product metafield custom.more_colors (type: list of products) in the product's custom data in Storelib, then pick the other colours on this product. Only you see this note.</p>
+                <p class="pib-note" {{ block.shopify_attributes }}>More colors: Storelib products have no list of other colours, so this block shows nothing on your website. Give the product a Color option instead. Only you see this note.</p>
               {% endif %}
             {%- endcase -%}
 {%- endcapture -%}

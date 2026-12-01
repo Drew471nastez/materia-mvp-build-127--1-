@@ -154,7 +154,7 @@
                 </product-group>
                 {% if enable_skeleton_loading %}</div>{% endif %}
               {%- elsif request.design_mode -%}
-                <p class="pib-note" {{ block.shopify_attributes }}>Product grouped: this product has no list yet. Create the product metafield custom.product_grouped (type: list of products) in the product's custom data in Storelib, then pick products on this product. Only you see this note.</p>
+                <p class="pib-note" {{ block.shopify_attributes }}>Product grouped: Storelib products have no grouped list, so this block shows nothing on your website. Only you see this note.</p>
               {% endif %}
             {%- endcase -%}
 {%- endcapture -%}

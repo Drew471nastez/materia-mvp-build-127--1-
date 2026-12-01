@@ -142,7 +142,10 @@ function measure(sid) {
     out.push({ kind: "overflow", at: where(el), size: `${Math.round(r.left)}..${Math.round(r.right)} in ${Math.round(Math.max(0, sr.left))}..${Math.round(Math.min(vw, sr.right))}` })
   }
   /* blocks: tall, overlap, unstyled */
-  const blocks = [...sec.querySelectorAll("[data-block-id]")].filter((b) => !b.parentElement.closest("[data-block-id]"))
+  /* Round 75: a product section's static Details block (the owner's _product-details) only holds the blocks Add block adds, so those are measured, not it. */
+  const holder = (b) => b.classList.contains("mt-product-details") || /(^|[-_])(product[-_]?)?(details|info|information)$/i.test(b.getAttribute("data-block-id"))
+  const outer = (b) => { const up = b.parentElement.closest("[data-block-id]"); return !up || (holder(up) && !up.parentElement.closest("[data-block-id]")) }
+  const blocks = [...sec.querySelectorAll("[data-block-id]")].filter((b) => outer(b) && !(holder(b) && b.querySelector("[data-block-id]")))
   const boxOf = (b) => {
     const r = b.getBoundingClientRect()
     if (r.width > 0 || r.height > 0) return r

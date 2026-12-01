@@ -106,9 +106,22 @@
               {%- liquid
                 assign cr_body = block_st.content
                 assign cr_desc = false
+                assign cr_twice = false
                 if block_st.use_product_description == true and product.description != blank
-                  assign cr_body = product.description
-                  assign cr_desc = true
+                  comment
+                    Round 28: the description is drawn once per page. A short
+                    description that showed it whole (it fit) already counts as
+                    it, so this row would repeat it word for word (every
+                    template whose short description sits above a Description
+                    row showed the text twice). The row steps aside then.
+                  endcomment
+                  if pib_drawn contains 'description,'
+                    assign cr_twice = true
+                  else
+                    assign cr_body = product.description
+                    assign cr_desc = true
+                    assign pib_drawn = pib_drawn | append: 'description,'
+                  endif
                 endif
                 assign cr_heading = block_st.heading
                 if request.design_mode
@@ -117,10 +130,13 @@
                   endif
                   assign cr_t = cr_body | strip_html | strip
                   if cr_t == blank
-                    assign cr_body = '<p>Free shipping on orders over $50. Easy returns within 30 days.</p>'
+                    assign cr_body = '<p>Use this row to share shipping details, materials, care instructions or anything else your customers should know before they buy.</p>'
                   endif
                 endif
               -%}
+              {%- if cr_twice -%}
+                {%- if request.design_mode -%}<p class="pib-note" {{ block.shopify_attributes }}>Hidden: another block already shows the description.</p>{%- endif -%}
+              {%- else -%}
               <details class="mt-acc product-detail__collapsible" data-mt-acc-key="{{ block.id }}" {{ block.shopify_attributes }}{% if block_st.open == true %} open{% endif %}>
                 <summary>
                   <h3 class="mt-acc__title">{{- cr_heading -}}</h3>
@@ -130,6 +146,7 @@
                   <div class="mt-acc__inner rte{% if cr_desc %} product_description{% endif %}">{{ cr_body }}</div>
                 </div>
               </details>
+              {%- endif -%}
             {%- endcase -%}
 {%- endcapture -%}
 {{- pib_out -}}

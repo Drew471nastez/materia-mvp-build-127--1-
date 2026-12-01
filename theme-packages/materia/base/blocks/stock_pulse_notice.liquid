@@ -178,7 +178,7 @@
       "auto": {{ auto_enabled | json }},
       "source": {{ auto_source | json }},
       "qtyMap": {{ qty_map | strip }},
-      "currentVariantId": {{ current_variant.id | default: 0 }}
+      "currentVariantId": {{ current_variant.id | default: "" | json }}
     }
   </script>
 </div>

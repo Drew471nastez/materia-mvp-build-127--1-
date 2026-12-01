@@ -122,9 +122,8 @@
   </svg>
 
   {%- when 'returns' -%}
-  <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"
-       fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M16 12L8 20l8 8M8 20h16c8.837 0 16 7.163 16 16"/>
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
 
   {%- when 'heart' -%}
@@ -169,6 +168,18 @@
 
 {%- assign icon_svg = bs.icon_svg_custom | default: preset_svg -%}
 
+{%- liquid
+  assign mcr_twice = false
+  if bs.use_product_description == true and product.description != blank and pib_drawn contains 'description,'
+    comment
+      Round 28: the description is drawn once per page (see collapsible_row).
+    endcomment
+    assign mcr_twice = true
+  endif
+-%}
+{%- if mcr_twice -%}
+  {%- if request.design_mode -%}<p class="pib-note" {{ block.shopify_attributes }}>Hidden: another block already shows the description.</p>{%- endif -%}
+{%- else -%}
 <details
   id="ModernCR-{{ block.id }}"
   class="mt-acc bls-toggle-modern"
@@ -188,6 +199,7 @@
     if bs.use_product_description == true and product.description != blank
       assign mcr_body = product.description
       assign mcr_desc = true
+      assign pib_drawn = pib_drawn | append: 'description,'
     endif
     if request.design_mode
       assign mcr_t = mcr_body | strip_html | strip
@@ -213,6 +225,8 @@
     }
   </style>
 </details>
+{%- endif -%}
+
 
 {%- endcase -%}
 {%- endcapture -%}

@@ -178,7 +178,7 @@
                   </div>
                 </div>
               {%- elsif request.design_mode -%}
-                <p class="pib-note" {{ block.shopify_attributes }}>Model size: fill the product metafield custom.model_size, or set a Fallback text.</p>
+                <p class="pib-note" {{ block.shopify_attributes }}>Model size: add a custom field named Model size on the product, or set a Fallback text.</p>
               {% endif %}
             {%- endcase -%}
 {%- endcapture -%}

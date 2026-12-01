@@ -18,7 +18,7 @@
   the block's type is read from pib_type (on Shopify a theme block's
   block.type reads "@theme"), and the doc comment says what the file is.
 */
-import { readFileSync, writeFileSync } from "node:fs"
+import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 const SNIPPETS = join(process.cwd(), "theme-packages", "materia", "base", "snippets")
@@ -61,16 +61,91 @@ export function buildPibOne(source) {
   return head + body.replace(/\s*$/, "\n")
 }
 
+/*
+  ROUND 75: THE BLOCKS CARRY THEIR OWN BRANCH. The owner's export no longer
+  renders pib-one from blocks/<type>.liquid: each block file holds its own
+  copy of pib-one's branch for its type, inlined by their generator, inside
+  the same `{%- case pib_t -%}` (`{%- when '<type>' -%}`, the branch, then
+  `{%- endcase -%}`). Their copies are of their pib-one, without Storelib's
+  fixes (uuid variant ids in JSON, the price floor, the description drawn
+  once...). So each block's branch is put back from our pib-one here, the
+  when line and everything around the case left as the export has it.
+*/
+const CASE = "          {%- case pib_t -%}\n"
+const TAG = /\{%-?\s*(?:comment|raw)\s*-?%\}[\s\S]*?\{%-?\s*end(?:comment|raw)\s*-?%\}|\{%-?\s*liquid\b[\s\S]*?-?%\}|\{%-?\s*(\w+)([^%]*?)-?%\}/g
+const OPENS = new Set(["case", "if", "unless", "for", "capture", "form", "paginate", "tablerow", "style", "javascript", "stylesheet"])
+
+/** The branches of the case whose body starts at `start`: type -> { when, body, at, end } (offsets of the body), and where the case's endcase line starts. */
+export function branchesOf(text, start) {
+  const stack = ["case"]
+  const marks = []
+  const step = (word) => {
+    if (OPENS.has(word)) stack.push(word)
+    else if (word.startsWith("end") && OPENS.has(word.slice(3))) stack.pop()
+  }
+  const lineStart = (i) => text.lastIndexOf("\n", i - 1) + 1
+  TAG.lastIndex = start
+  let m
+  let endAt = -1
+  while ((m = TAG.exec(text))) {
+    const name = m[1]
+    if (!name) {
+      if (/^\{%-?\s*liquid\b/.test(m[0])) for (const line of m[0].split("\n").slice(1)) step(line.trim().split(/\s+/)[0])
+      continue
+    }
+    if (name === "endcase" && stack.length === 1) { endAt = lineStart(m.index); break }
+    if ((name === "when" || name === "else") && stack.length === 1) {
+      marks.push({ ls: lineStart(m.index), le: text.indexOf("\n", m.index + m[0].length) + 1, types: name === "when" ? [...m[2].matchAll(/'([^']+)'/g)].map((x) => x[1]) : [] })
+      continue
+    }
+    step(name)
+  }
+  if (endAt < 0) throw new Error("no endcase for case pib_t")
+  const out = new Map()
+  marks.forEach((k, i) => {
+    const end = i + 1 < marks.length ? marks[i + 1].ls : endAt
+    for (const t of k.types) out.set(t, { when: text.slice(k.ls, k.le), body: text.slice(k.le, end), at: k.le, end })
+  })
+  return { branches: out, endAt }
+}
+
+/** pib-one's branches, by block type. */
+export function pibBranches(pibOne) {
+  const i = pibOne.indexOf(CASE)
+  if (i < 0) throw new Error("pib-one: no case pib_t")
+  return branchesOf(pibOne, i + CASE.length).branches
+}
+
+/** A block file with its inlined branch replaced by pib-one's for its type; the file unchanged when it inlines none. */
+export function inlineBranch(blockText, type, branches) {
+  const i = blockText.indexOf(CASE)
+  if (i < 0) return blockText
+  const own = branchesOf(blockText, i + CASE.length).branches.get(type)
+  const ours = branches.get(type)
+  if (!own) throw new Error(`blocks/${type}.liquid: its case pib_t has no branch for ${type}`)
+  if (!ours) throw new Error(`pib-one has no branch for ${type}`)
+  return blockText.slice(0, own.at) + ours.body + blockText.slice(own.end)
+}
+
 if (process.argv[1] && process.argv[1].endsWith("build-materia-pib-one.mjs")) {
   const src = readFileSync(join(SNIPPETS, "product-info-blocks.liquid"), "utf8")
   const out = buildPibOne(src)
   const file = join(SNIPPETS, "pib-one.liquid")
+  const BLOCKS = join(SNIPPETS, "..", "blocks")
+  const branches = pibBranches(out)
+  const blocks = readdirSync(BLOCKS).filter((f) => f.endsWith(".liquid")).map((f) => {
+    const path = join(BLOCKS, f)
+    const now = readFileSync(path, "utf8")
+    return { path, now, next: inlineBranch(now, f.replace(/\.liquid$/, ""), branches) }
+  })
+  const stale = blocks.filter((b) => b.now !== b.next)
   if (process.argv.includes("--check")) {
     const now = readFileSync(file, "utf8")
-    if (now !== out) { console.error("pib-one.liquid is stale: run node scripts/build-materia-pib-one.mjs"); process.exit(1) }
-    console.log("pib-one.liquid is up to date")
+    if (now !== out || stale.length) { console.error(`pib-one.liquid${stale.length ? ` and ${stale.length} block files` : ""} stale: run node scripts/build-materia-pib-one.mjs`); process.exit(1) }
+    console.log("pib-one.liquid and the blocks' branches are up to date")
   } else {
     writeFileSync(file, out)
-    console.log(`wrote ${file} (${out.split("\n").length} lines)`)
+    for (const b of stale) writeFileSync(b.path, b.next)
+    console.log(`wrote ${file} (${out.split("\n").length} lines), ${stale.length} block files given pib-one's branch`)
   }
 }
