@@ -1467,6 +1467,15 @@
     ]
    ]
   },
+  "sections/countdown-purple.liquid": {
+   "why": "countdown end time read as UTC: the option reads Store (UTC), like the other countdown bars (r73)",
+   "hunks": [
+    [
+     "          \"value\": \"store\",\n          \"label\": \"Store (UTC)\"\n",
+     "          \"value\": \"store\",\n          \"label\": \"Store\"\n"
+    ]
+   ]
+  },
   "sections/countdown-spooky.liquid": {
    "why": "countdown end time read as UTC, and drawn in the builder (r72)",
    "hunks": [

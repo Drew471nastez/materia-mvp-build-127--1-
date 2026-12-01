@@ -379,7 +379,8 @@ async function main() {
   /* ───────────────────────────── dates ───────────────────────────── */
   section("Dates: a countdown bar ends when the editor says it does")
   {
-    for (const type of ["countdown-bar-bold", "countdown-flash", "countdown-holiday", "countdown-minimal", "countdown-neon", "countdown-spooky", "countdown-bar-seasonal"]) {
+    /* Round 75: the owner's new Purple swirl bar draws the same countdown-bar snippet. */
+    for (const type of ["countdown-bar-bold", "countdown-flash", "countdown-holiday", "countdown-minimal", "countdown-neon", "countdown-spooky", "countdown-bar-seasonal", "countdown-purple"]) {
       const schema = theme.schemaOf("sections", theme.typeOf(type)) as { settings?: CountdownFieldLike[] }
       const fields = (schema.settings ?? []).filter((f) => f.id) as CountdownFieldLike[]
       const group = countdownGroup(fields)
