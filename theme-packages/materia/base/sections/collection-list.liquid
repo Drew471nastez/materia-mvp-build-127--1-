@@ -121,6 +121,8 @@
   #shopify-section-{{ sid }} .sec__collection-list[data-align='right'] .cdl__head { flex-direction: row-reverse; text-align: right; }
   #shopify-section-{{ sid }} .sec__collection-list[data-align='center'] .cdl__head { justify-content: center; text-align: center; }
   #shopify-section-{{ sid }} .sec__collection-list[data-width='full_width'] .cdl__head { padding-inline: 20px; }
+  /* Round 75: at Full width there is no container padding for the finger-scrolled row to reach through; it went 15px past each side of a phone. */
+  @media screen and (max-width: 767.98px) { #shopify-section-{{ sid }} .sec__collection-list[data-width='full_width'] .free-scroll { margin-left: 0; margin-right: 0; } }
   #shopify-section-{{ sid }} .cdl__head-inner { min-width: 0; }
   #shopify-section-{{ sid }} .cdl__heading { margin: 0 0 10px; }
   #shopify-section-{{ sid }} .cdl__heading:last-child { margin-bottom: 0; }

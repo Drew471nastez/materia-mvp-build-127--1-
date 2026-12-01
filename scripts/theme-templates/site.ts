@@ -179,7 +179,7 @@ export function siteFor(imported: ImportedTemplate, shop: { name: string; produc
 }
 
 /** The site on a local port. `productsDir` holds the sample products' pictures. */
-export async function serve(built: BuiltSite, productsDir: string, opts: { eager?: boolean; cart?: CartEntry[]; post?: (html: string) => string; assetCache?: string } = {}): Promise<{ base: string; server: Server; missing: string[] }> {
+export async function serve(built: BuiltSite, productsDir: string, opts: { eager?: boolean; cart?: CartEntry[]; post?: (html: string) => string; assetCache?: string; assetDelayMs?: number } = {}): Promise<{ base: string; server: Server; missing: string[] }> {
   const { site, theme, imported } = built
   const missing: string[] = []
   const server = createServer(async (req, res) => {
@@ -209,8 +209,11 @@ export async function serve(built: BuiltSite, productsDir: string, opts: { eager
       if (picture) { res.writeHead(200, { "Content-Type": MIME[extname(name).toLowerCase()] ?? "application/octet-stream", "Cache-Control": "public, max-age=3600" }); res.end(Buffer.from(picture)); return }
       const a = themeAsset(theme, name, () => theme.pageContext({ template: "index", path: "/", designMode: false, products: [], collections: [], menus: {}, shop: { name: "" } }))
       if (!a) { missing.push(url.pathname); res.writeHead(404); res.end(); return }
-      /* assetCache: what the live asset route sends (immutable for a year, the address carries the version), so a probe of page changes is not reading every stylesheet again. */
-      res.writeHead(200, { "Content-Type": a.type, ...(opts.assetCache ? { "Cache-Control": opts.assetCache } : {}) }); res.end(a.body); return
+      if (opts.assetCache) {
+        if (opts.assetDelayMs) await new Promise((r) => setTimeout(r, opts.assetDelayMs))
+        res.writeHead(200, { "Content-Type": a.type, "Cache-Control": opts.assetCache }); res.end(a.body); return
+      }
+      res.writeHead(200, { "Content-Type": a.type }); res.end(a.body); return
     }
     /* A visitor with something in the cart: any address asked with ?__cart, and the scripts of the page it drew. */
     const cart = opts.cart && (url.searchParams.has("__cart") || /[?&]__cart\b/.test(String(req.headers.referer ?? ""))) ? opts.cart : []
@@ -222,6 +225,11 @@ export async function serve(built: BuiltSite, productsDir: string, opts: { eager
       const body = opts.eager && typeof out.body === "string" && /html/.test(out.type) ? out.body.replace(/\sloading=(["'])lazy\1/g, ' loading="eager"') : out.body
       /* What the live route does to a page opened as a document after the engine drew it (round 71, scripts/check-speed-r71.ts). */
       const done = opts.post && typeof body === "string" && /html/.test(out.type) && req.headers["sec-fetch-dest"] !== "empty" ? opts.post(body) : body
+      /* Round 75: a stylesheet or script answered as the editor's draft route answers it (must-revalidate, a round trip late), where a copy switched off while loading shows. */
+      if (opts.assetCache && /(css|javascript)/.test(out.type)) {
+        if (opts.assetDelayMs) await new Promise((r) => setTimeout(r, opts.assetDelayMs))
+        res.writeHead(out.status, { ...(out.headers ?? {}), "Content-Type": out.type, "Cache-Control": opts.assetCache }); res.end(done); return
+      }
       res.writeHead(out.status, { ...(out.headers ?? {}), "Content-Type": out.type }); res.end(done)
     } catch (e) {
       missing.push(`500 ${url.pathname} ${String(e).slice(0, 200)}`)

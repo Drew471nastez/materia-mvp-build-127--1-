@@ -140,7 +140,8 @@ async function main() {
     check("every kept <link> is guarded", /l\.rel = "stylesheet"; l\.href = href;[\s\S]{0,2500}?loadOn\(l\);\n {4}\}/.test(CANVAS_BRIDGE))
     /* Round 75: the export moved the script to snippets/head-guards.liquid; the layout is read as drawn. */
     const layout = materiaLayout()
-    check("the theme's one-live-copy script that made this necessary is still there (so the guard is still needed)", /l\.disabled=true/.test(layout) && /l\.disabled=false/.test(layout))
+    /* Round 75: the one-live-copy script no longer switches links off at all (it switches a loaded copy's sheet off, lib/storelib-theme/compat/sheet-copies.ts); the guard stays for any other script that switches a link off. */
+    check("the theme's one-live-copy script is there, switching sheets off rather than links (round 75)", /__mtDup/.test(layout) && /l\.sheet\.disabled=true/.test(layout) && !/l\.disabled=true/.test(layout))
   }
 
   out("\n2. The rest of the theme arriving is not another page (compat-canvas.tsx pageFilesShape)")
