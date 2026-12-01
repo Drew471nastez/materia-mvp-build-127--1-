@@ -111,7 +111,7 @@ export const world = {
   writes: [] as { table: string; method: string }[],
   rpc: new Map<string, (body: Record<string, unknown>) => { status: number; body: unknown }>(),
   /** Every PostgREST ask in order, when set to a list (round 66): table, method, select, bytes, start and end times. */
-  log: null as null | { table: string; method: string; select: string; bytes: number; at: number; end: number }[],
+  log: null as null | { table: string; method: string; select: string; bytes: number; at: number; end: number; offset?: number }[],
 }
 export const table = (name: string): Row[] => {
   let t = world.tables.get(name)
@@ -336,7 +336,7 @@ export function installFetch(app: (path: string, init?: RequestInit) => Promise<
       world.byTable.set(name, seen)
       const at = performance.now()
       await transfer(size)
-      world.log?.push({ table: name, method, select: url.searchParams.get("select") ?? "", bytes: size, at, end: performance.now() })
+      world.log?.push({ table: name, method, select: url.searchParams.get("select") ?? "", bytes: size, at, end: performance.now(), offset: Number(url.searchParams.get("offset") ?? 0) })
       if (signal?.aborted) throw signal.reason
       return new Response(a.status === 204 || a.text === "" ? null : a.text, { status: a.status, headers: a.headers })
     }

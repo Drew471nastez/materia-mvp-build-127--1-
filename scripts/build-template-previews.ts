@@ -485,6 +485,8 @@ async function buildTemplate(t: (typeof CODE_TEMPLATES)[number]) {
     page = page.replace(/<meta\b[^>]*\b(?:property|name)=["'](?:og:url|og:image|og:image:secure_url|twitter:image)["'][^>]*>/gi, "")
     /* Prefetching, and the structured data search engines read (a preview is never indexed, and it names the build's host). */
     page = page.replace(/<script\b[^>]*type=["'](?:speculationrules|application\/ld\+json)["'][^>]*>[\s\S]*?<\/script>/gi, "")
+    /* Round 75: the page's own address in Storelib's head script ("pageurl", lib/storelib-theme/compat/shims.ts) made that script differ on every page, so it was no longer one shared file. A preview reads no query from it. */
+    page = page.replace(/(<script data-storelib-head>[^<]*?),"pageurl":"[^"]*"/, "$1")
     page = await finish(page)
     page = page.replace(/<head\b[^>]*>/i, (h) => `${h}<script data-template-preview>${shim(cartData, wishData, qvData, rvData, [...pages.keys()])}</script>`)
     html.set(path, page)

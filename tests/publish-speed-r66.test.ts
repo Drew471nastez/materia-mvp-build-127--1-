@@ -122,7 +122,8 @@ async function main() {
 
   out("\n2. The first publish after adding it (25 ms a round trip, one 25 MB/s database link)")
   const first = await publish()
-  const fullReads = first.log.filter((l) => l.table === "store_theme_custom_files" && l.method === "GET" && l.bytes > 5_000_000)
+  /* Changed on purpose (r75): the owner's export took the stored theme past a thousand files, and a read of every file comes a thousand rows a request (after-publish.ts readFiles), so only a read's first page counts as a read. */
+  const fullReads = first.log.filter((l) => l.table === "store_theme_custom_files" && l.method === "GET" && l.bytes > 5_000_000 && !l.offset)
   const byTable = new Map<string, number>()
   for (const l of first.log) byTable.set(l.table, (byTable.get(l.table) ?? 0) + l.bytes)
   report("first publish", `answer ${first.answerMs} ms, database ${MB(first.answerDb)} | after the answer: database ${MB(first.afterDb)} in ${first.afterMs} ms, ${fullReads.length} read(s) of every file, backup row ${MB(first.backupBytes)}`)
@@ -138,7 +139,7 @@ async function main() {
   const home = table("store_theme_pages").find((p) => p.install_id === INSTALL && p.page_key === "home")!
   home.draft_sections = [...(home.sections as unknown[])].reverse()
   const second = await publish()
-  const reads2 = second.log.filter((l) => l.table === "store_theme_custom_files" && l.method === "GET" && l.bytes > 5_000_000)
+  const reads2 = second.log.filter((l) => l.table === "store_theme_custom_files" && l.method === "GET" && l.bytes > 5_000_000 && !l.offset)
   report("second publish", `answer ${second.answerMs} ms, database ${MB(second.answerDb)} | after the answer: database ${MB(second.afterDb)} in ${second.afterMs} ms, ${reads2.length} read(s) of every file, backup row ${MB(second.backupBytes)}`)
   check("again one read of every file", reads2.length === 1, reads2.length)
   check("and no blob written again", !second.log.some((l) => l.table === "theme_file_blobs" && l.method === "POST"))
