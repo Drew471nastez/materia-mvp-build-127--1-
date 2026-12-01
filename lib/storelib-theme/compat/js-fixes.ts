@@ -99,6 +99,34 @@ export const THEME_JS_FIXES: readonly JsFix[] = [
     find: "    if (distance < config.sensitivity) {\n      clearTimeout(exitTimer);\n",
     replace: "    if (distance < config.sensitivity) {\n      clearTimeout(exitTimer);\n      if (targetElem.isActive) return;\n",
   },
+  /*
+    collection.js (round 75): THE COLUMN BUTTONS LEFT THE GRID WHITE. The
+    cards moved to their new columns inside a View Transition, and each
+    card's new picture was drawn at its new size from scratch: on a phone
+    (CPU 4x slower) the whole card was an empty white box for up to 350ms
+    after a press, and a page change's own transition rules (live-navigation)
+    are said with !important, which a page's transition also met. The
+    columns now move the cards by hand (FLIP), as the theme already did
+    without View Transitions: each picture is drawn from the one on screen
+    while it grows. Measured with scripts/check-collection-r75.mjs: blank
+    frames after a press 9 to 0. Grid <-> list still cross-fades as one.
+  */
+  {
+    file: "collection.js",
+    find: "      if (reduced) { change(); return Promise.resolve(); }\n      if (typeof document.startViewTransition === 'function') {\n        // Grid <-> list redraws the cards: the results cross-fade as one.",
+    replace: "      if (reduced) { change(); return Promise.resolve(); }\n      if (whole && typeof document.startViewTransition === 'function') {\n        // Grid <-> list redraws the cards: the results cross-fade as one.",
+  },
+  /*
+    collection.js (round 75): THE LIST CAME IN WITH NO PICTURES. Before the
+    grid turns into the list, the list's pictures are decoded on a stage
+    10,000px off screen; they are lazy, so the browser never asked for them
+    and the 400ms wait waited for nothing. They are asked for at once.
+  */
+  {
+    file: "collection.js",
+    find: "          stage.querySelectorAll('img[data-src]').forEach((img) => { if (!img.getAttribute('src')) img.src = img.dataset.src; });",
+    replace: "          stage.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; if (img.dataset.src && !img.getAttribute('src')) img.src = img.dataset.src; });",
+  },
 ]
 
 /** The script as it is served: an installed Materia script with the fixes above, any other exactly as it came. */

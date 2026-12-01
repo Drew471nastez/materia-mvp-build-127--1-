@@ -1135,7 +1135,11 @@ input[type="search"] {
    Colours follow the section's scheme; fields and buttons follow the theme's
    field and button settings (.input-style, data-theme-button).
    ========================================================================== */
-facets-root { display: block; }
+/* One stacking context: the filter row's 30 and its open list's 31 lift them
+   over the cards beside them, never over the header and what it opens (the
+   country list, a mega menu). The drawer and Sort by are popovers, in the
+   top layer. */
+facets-root { display: block; isolation: isolate; }
 .facets {
   --facets-line: var(--color-border, rgba(0, 0, 0, 0.12));
   --facets-muted: color-mix(in srgb, var(--color-text, #444) 78%, transparent);
@@ -1284,8 +1288,8 @@ html[data-facets-cols-mobile='2'] .facets-grid { --cols-mobile: 2 !important; }
 html[data-facets-cols-desktop='2'] .facets-grid { --cols-desktop: 2 !important; --cols-tablet: 2 !important; }
 html[data-facets-cols-desktop='3'] .facets-grid { --cols-desktop: 3 !important; --cols-tablet: 3 !important; }
 html[data-facets-cols-desktop='4'] .facets-grid { --cols-desktop: 4 !important; --cols-tablet: 3 !important; }
-/* Changing columns: the cards glide to their new places (View Transitions,
-   collection.js), on the theme's sheet curve. */
+/* Grid <-> list: the results cross-fade (View Transitions, collection.js),
+   on the theme's sheet curve. Columns glide by hand (FLIP). */
 html.facets-vt::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 html.facets-vt::view-transition-old(*),
 html.facets-vt::view-transition-new(*) { animation-duration: 320ms; }
