@@ -56,7 +56,7 @@ ba-compare.bac__frame {
   transition: --pos .45s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, transform .3s ease;
 }
 ba-compare.bac__frame[data-orient='vertical'] { touch-action: pan-x; cursor: ns-resize; }
-ba-compare.bac__frame.is-dragging, ba-compare.bac__frame.is-following { transition: box-shadow .3s ease, transform .3s ease; }
+ba-compare.bac__frame.is-dragging, ba-compare.bac__frame.is-following, ba-compare.bac__frame.is-intro { transition: box-shadow .3s ease, transform .3s ease; }
 .bac[data-mobile='carousel'] ba-compare.bac__frame { touch-action: pan-x pan-y; }
 @media (min-width: 750px) { .bac[data-mobile='carousel'] ba-compare.bac__frame { touch-action: pan-y; } .bac[data-mobile='carousel'] ba-compare.bac__frame[data-orient='vertical'] { touch-action: pan-x; } }
 

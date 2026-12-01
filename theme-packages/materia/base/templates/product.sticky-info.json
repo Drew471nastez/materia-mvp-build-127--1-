@@ -1,12 +1,3 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the store's theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "breadcrumb": {
@@ -15,70 +6,76 @@
     },
     "main": {
       "type": "main-product-tb",
+      "blocks": {
+        "product-details": {
+          "type": "_product-details",
+          "static": true,
+          "settings": {},
+          "blocks": {
+            "title_1": {
+              "type": "title",
+              "settings": {}
+            },
+            "lod_rating_badge_1": {
+              "type": "lod_rating_badge",
+              "settings": {}
+            },
+            "price_1": {
+              "type": "price",
+              "settings": {}
+            },
+            "variant_picker_1": {
+              "type": "variant_picker",
+              "settings": {}
+            },
+            "buy_buttons_1": {
+              "type": "buy_buttons",
+              "settings": {}
+            },
+            "in_stock_1": {
+              "type": "in_stock",
+              "settings": {}
+            },
+            "payment_badges_1": {
+              "type": "payment_badges",
+              "settings": {}
+            },
+            "horizontal_benefits_1": {
+              "type": "horizontal_benefits",
+              "settings": {}
+            },
+            "faq_1": {
+              "type": "faq",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "title_1",
+            "lod_rating_badge_1",
+            "price_1",
+            "variant_picker_1",
+            "buy_buttons_1",
+            "in_stock_1",
+            "payment_badges_1",
+            "horizontal_benefits_1",
+            "faq_1"
+          ]
+        }
+      },
       "settings": {
         "color_scheme": "default",
         "section_width": "container",
         "reset_spacing": true,
+        "desktop_layout": "thumbnail_left",
+        "desktop_media_width": 50,
         "enable_sticky_content_on_desktop": true,
         "image_zoom": "open_lightbox",
         "padding_top": 0,
-        "padding_bottom": 60,
-        "desktop_layout": "thumbnail_left",
-        "desktop_media_width": 50
-      },
-      "blocks": {
-        "title_1": {
-          "type": "title",
-          "settings": {}
-        },
-        "lod_rating_badge_1": {
-          "type": "lod_rating_badge",
-          "settings": {}
-        },
-        "price_1": {
-          "type": "price",
-          "settings": {}
-        },
-        "variant_picker_1": {
-          "type": "variant_picker",
-          "settings": {}
-        },
-        "buy_buttons_1": {
-          "type": "buy_buttons",
-          "settings": {}
-        },
-        "in_stock_1": {
-          "type": "in_stock",
-          "settings": {}
-        },
-        "payment_badges_1": {
-          "type": "payment_badges",
-          "settings": {}
-        },
-        "horizontal_benefits_1": {
-          "type": "horizontal_benefits",
-          "settings": {}
-        },
-        "faq_1": {
-          "type": "faq",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "title_1",
-        "lod_rating_badge_1",
-        "price_1",
-        "variant_picker_1",
-        "buy_buttons_1",
-        "in_stock_1",
-        "payment_badges_1",
-        "horizontal_benefits_1",
-        "faq_1"
-      ]
+        "padding_bottom": 60
+      }
     },
     "tabs": {
       "type": "content-tabs",
-      "settings": {},
       "blocks": {
         "heading_1": {
           "type": "heading",
@@ -89,22 +86,22 @@
         "highlight_2": {
           "type": "highlight",
           "settings": {
-            "icon": "seal",
-            "text": "Crafted with care"
+            "text": "Crafted with care",
+            "icon": "seal"
           }
         },
         "highlight_3": {
           "type": "highlight",
           "settings": {
-            "icon": "shield",
-            "text": "Built to last"
+            "text": "Built to last",
+            "icon": "shield"
           }
         },
         "highlight_4": {
           "type": "highlight",
           "settings": {
-            "icon": "heart",
-            "text": "Loved by many"
+            "text": "Loved by many",
+            "icon": "heart"
           }
         },
         "tab_5": {
@@ -162,7 +159,8 @@
         "tab_8",
         "button_9",
         "footer_10"
-      ]
+      ],
+      "settings": {}
     },
     "related": {
       "type": "related-products",
@@ -170,7 +168,6 @@
     },
     "recently_viewed": {
       "type": "recently-viewed",
-      "settings": {},
       "blocks": {
         "heading_1": {
           "type": "heading",
@@ -179,7 +176,8 @@
       },
       "block_order": [
         "heading_1"
-      ]
+      ],
+      "settings": {}
     },
     "info_tabs": {
       "type": "product-information-tab",

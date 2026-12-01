@@ -71,7 +71,7 @@
 :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-grid {
     margin: var(--ns-vgap-d) auto 0;
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(var(--ns-cols, 3), minmax(0, 1fr));
     max-width: 1000px;
     gap: 20px;
   }
@@ -110,6 +110,35 @@
     :is([data-sx="number-stats-1"], #sx-number-stats) .ns__headline { font-size: var(--ns-h-size-m); margin-bottom: var(--ns-hgap-m); }
     :is([data-sx="number-stats-1"], #sx-number-stats) .ns__sub { font-size: var(--ns-s-size-m); }
     :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-grid { grid-template-columns: 1fr; margin: var(--ns-vgap-m) 10px 0; }
+    .ns:is([data-ns-style='minimal'], [data-ns-style='cards'], [data-ns-style='dividers']) :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 0; }
     :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col h3 { font-size: var(--ns-count-m); }
     :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col p { font-size: var(--ns-desc-m); }
   }
+
+/* Count values: prefix and suffix sit on the number's baseline. */
+:is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-prefix { margin-right: 2px; }
+:is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-prefix[hidden] { display: none; }
+:is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col p { line-height: 1.35; }
+
+/* Styles (Style setting). Colours stay on the colour scheme. */
+.ns[data-ns-style='cards'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col {
+  padding: 28px 20px; border: 1px solid rgb(var(--color-foreground-rgb, 0 0 0) / .1); border: 1px solid color-mix(in srgb, var(--ns-count-color) 12%, transparent);
+  border-radius: 16px; background: color-mix(in srgb, var(--ns-count-color) 4%, var(--ns-bg));
+}
+.ns[data-ns-style='dividers'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-grid { gap: 0; }
+.ns[data-ns-style='dividers'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col { padding: 8px 20px; }
+.ns[data-ns-style='dividers'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col + .loudecoms-col { border-left: 1px solid color-mix(in srgb, var(--ns-count-color) 16%, transparent); }
+.ns[data-ns-style='minimal'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-grid { gap: 12px 28px; }
+.ns[data-ns-style='minimal'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col h3 { font-size: calc(var(--ns-count-d) * .72); }
+.ns[data-ns-style='minimal'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-plus { font-size: calc(var(--ns-plus-size) * .72); }
+.ns[data-ns-style='minimal'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col p { text-transform: uppercase; letter-spacing: .08em; font-size: calc(var(--ns-desc-d) * .82); opacity: .75; }
+.ns[data-ns-style='dark'] :is([data-sx="number-stats-1"], #sx-number-stats) { --ns-bg: #111; --color-heading: #fff; --color-text: rgba(255,255,255,.72); --ns-count-color: #fff; --ns-desc-color: rgba(255,255,255,.72); --ns-h-color: #fff; --ns-s-color: rgba(255,255,255,.72); }
+.ns[data-ns-style='dark'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col h3 { font-weight: 800; letter-spacing: -.02em; }
+.ns[data-ns-style='dark'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-plus { color: var(--color-button, #f5c84b); }
+.ns[data-ns-style='accent'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col h3 { color: var(--color-button, var(--ns-count-color)); }
+.ns[data-ns-style='accent'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-plus { color: var(--color-button, var(--ns-count-color)); }
+@media (max-width: 800px) {
+  .ns[data-ns-style='dividers'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col { padding: 14px 10px; }
+  .ns[data-ns-style='dividers'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col:nth-child(odd) { border-left: 0; }
+  .ns[data-ns-style='cards'] :is([data-sx="number-stats-1"], #sx-number-stats) .loudecoms-col { padding: 20px 12px; }
+}

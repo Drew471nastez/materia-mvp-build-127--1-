@@ -18,6 +18,8 @@
   }
   function draggable(track) {
     let down = false, dragged = false, startX = 0, startScroll = 0;
+    // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+    track.setAttribute('data-drag-scroll', '');
     track.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button) return; down = true; dragged = false; startX = e.clientX; startScroll = track.scrollLeft; });
     track.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - startX; if (!dragged && Math.abs(dx) > 4) { dragged = true; track.classList.add('is-dragging'); try { track.setPointerCapture(e.pointerId); } catch (_) {} } if (dragged) { track.scrollLeft = startScroll - dx; e.preventDefault(); } });
     const end = e => { if (!down) return; down = false; track.classList.remove('is-dragging'); try { track.releasePointerCapture(e.pointerId); } catch (_) {} };
@@ -35,16 +37,17 @@
       track.scrollTo({left: to, behavior: behaviour()});
     });
   }
-  const groups = (n, sep) => { const v = Math.round(num(n)), s = String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, sep); return (v < 0 ? '-' : '') + s; };
+  const groups = (n, sep, dec = 0) => { dec = Math.max(0, Math.min(2, +dec || 0)); const v = num(n), a = Math.abs(v).toFixed(dec).split('.'), s = a[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep) + (dec ? (sep === '.' ? ',' : '.') + a[1] : ''); return (v < 0 && +a.join('') ? '-' : '') + s; };
 
   const TYPES = {
     'content-tabs'(root) {
       const track = root.querySelector('[data-ctabs-track]');
       if (!track) return;
       const prev = root.querySelector('[data-ctabs-prev]'), next = root.querySelector('[data-ctabs-next]');
-      const update = () => { if (!prev || !next || !track.isConnected) return; const max = track.scrollWidth - track.clientWidth - 2; prev.disabled = track.scrollLeft <= 2; next.disabled = track.scrollLeft >= max; };
-      prev?.addEventListener('click', () => track.scrollBy({left: -stepOf(track, '.ctabs__card'), behavior: behaviour()}));
-      next?.addEventListener('click', () => track.scrollBy({left: stepOf(track, '.ctabs__card'), behavior: behaviour()}));
+      const dir = () => getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+      const update = () => { if (!prev || !next || !track.isConnected) return; const max = track.scrollWidth - track.clientWidth - 2, x = Math.abs(track.scrollLeft); prev.disabled = x <= 2; next.disabled = x >= max; };
+      prev?.addEventListener('click', () => track.scrollBy({left: -dir() * stepOf(track, '.ctabs__card'), behavior: behaviour()}));
+      next?.addEventListener('click', () => track.scrollBy({left: dir() * stepOf(track, '.ctabs__card'), behavior: behaviour()}));
       track.addEventListener('scroll', () => requestAnimationFrame(update), {passive: true});
       new ResizeObserver(update).observe(track);
       draggable(track); keys(track, '.ctabs__card');
@@ -63,7 +66,8 @@
         timer = setInterval(() => {
           if (!grid.isConnected) return stop();
           const max = grid.scrollWidth - grid.clientWidth;
-          if (grid.scrollLeft >= max - 2) grid.scrollTo({left: 0, behavior: behaviour()}); else grid.scrollBy({left: stepOf(grid, '.htu__step'), behavior: behaviour()});
+          const d = getComputedStyle(grid).direction === 'rtl' ? -1 : 1;
+          if (Math.abs(grid.scrollLeft) >= max - 2) grid.scrollTo({left: 0, behavior: behaviour()}); else grid.scrollBy({left: d * stepOf(grid, '.htu__step'), behavior: behaviour()});
         }, delay);
       };
       for (const n of ['pointerdown', 'mouseenter', 'focusin', 'touchstart']) grid.addEventListener(n, () => { paused = true; stop(); }, {passive: true});
@@ -78,12 +82,14 @@
       const update = () => {
         if (!track.isConnected) return;
         const max = track.scrollWidth - track.clientWidth;
-        if (!desk.matches || max <= 1) { hide(prev, true); hide(next, true); } else { hide(prev, track.scrollLeft <= 2); hide(next, track.scrollLeft >= max - 2); }
+        const x = Math.abs(track.scrollLeft);
+        if (!desk.matches || max <= 1) { hide(prev, true); hide(next, true); } else { hide(prev, x <= 2); hide(next, x >= max - 2); }
         if (max > 1) track.tabIndex = 0; else track.removeAttribute('tabindex');
       };
       const later = () => requestAnimationFrame(update);
-      prev.addEventListener('click', () => track.scrollBy({left: -track.clientWidth * 0.7, behavior: behaviour()}));
-      next.addEventListener('click', () => track.scrollBy({left: track.clientWidth * 0.7, behavior: behaviour()}));
+      const dir = () => getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+      prev.addEventListener('click', () => track.scrollBy({left: -dir() * track.clientWidth * 0.7, behavior: behaviour()}));
+      next.addEventListener('click', () => track.scrollBy({left: dir() * track.clientWidth * 0.7, behavior: behaviour()}));
       track.addEventListener('scroll', later, {passive: true});
       desk.addEventListener('change', later);
       track.addEventListener('load', later, {capture: true});
@@ -95,8 +101,8 @@
       const items = [...root.querySelectorAll('.loudecoms-count-up')], sep = root.dataset.nsSep || ',';
       if (!items.length) return;
       let done = false, frame = 0;
-      for (const el of items) el.textContent = groups(0, sep);
-      const finish = () => { cancelAnimationFrame(frame); for (const el of items) el.textContent = groups(el.dataset.value, sep); };
+      for (const el of items) el.textContent = groups(0, sep, el.dataset.decimals);
+      const finish = () => { cancelAnimationFrame(frame); for (const el of items) el.textContent = groups(el.dataset.value, sep, el.dataset.decimals); };
       const io = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
@@ -105,7 +111,7 @@
         const step = now => {
           if (done || !root.isConnected) return finish();
           const t = Math.min((now - t0) / 2000, 1), e = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-          for (const el of items) { const v = groups(num(el.dataset.value) * e, sep); if (el.textContent !== v) el.textContent = v; }
+          for (const el of items) { const v = groups(num(el.dataset.value) * e, sep, el.dataset.decimals); if (el.textContent !== v) el.textContent = v; }
           if (t < 1) frame = requestAnimationFrame(step); else { done = true; finish(); }
         };
         frame = requestAnimationFrame(step);

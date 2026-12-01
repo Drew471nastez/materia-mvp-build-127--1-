@@ -1,0 +1,22 @@
+{%- comment -%}
+  Materia Themes. TEMPORARY Add block preview test: a Horizon-style product section that only
+  accepts three tiny private test blocks. Used by templates/product.hz-test.json. Remove after the test.
+{%- endcomment -%}
+<div class="page-width" style="padding:40px 20px;max-width:1200px;margin:0 auto">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    {% content_for 'blocks' %}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Preview test",
+  "blocks": [
+    { "type": "_hz-title" },
+    { "type": "_hz-price" },
+    { "type": "_hz-text" }
+  ],
+  "enabled_on": { "templates": ["product"] },
+  "settings": [],
+  "presets": []
+}
+{% endschema %}

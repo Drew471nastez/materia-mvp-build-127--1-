@@ -116,7 +116,8 @@ async function main() {
   }
   {
     const t = read("sections/faq.liquid")
-    check("FAQ 3: a centred heading's list is centred again after the margin reset (the export put it before the reset)", /margin: 0;\s*\{%- comment %\}After the margin reset[^\n]*\n\s*margin-inline: var\(--faq6-mi, 0\);/.test(t))
+    /* Changed on purpose (r75): the owner's export makes the header and the questions one centred column (margin: 0 auto, no --faq6-mi), which is what our line after the reset was for, so ours is gone. */
+    check("FAQ 3: the questions are centred under the header, the margin reset no longer cancelling it", /\.faq6__list \{[^}]*margin: 0 auto;[^}]*\}/.test(t) && !t.includes("--faq6-mi"))
     check("FAQ 3: the owner's Popular picks preset", (schemaOf("sections/faq.liquid").presets ?? []).some((x) => x.category === "01 · Popular picks"))
   }
   {

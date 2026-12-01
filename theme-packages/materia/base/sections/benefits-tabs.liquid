@@ -88,7 +88,7 @@
         {%- assign bs = block.settings -%}
         {%- assign shape = false -%}{%- if bs.use_theme_button == false -%}{%- assign shape = true -%}{%- endif -%}
         <div class="btab__cta-wrap" data-fa-block="{{ block.id }}" data-fa-type="cta"{% if request.design_mode %} data-fa-settings="{{ bs | json | escape }}"{% endif %}{% if bs.label == blank %} hidden{% endif %} {{ block.shopify_attributes }}>
-          {%- capture attrs -%} class="btab__cta" data-fa-nolink="button" data-theme-button="{% if bs.button_style == 'secondary' %}secondary{% else %}primary{% endif %}" data-sl-button{% if shape %} data-own-shape{% endif %} style="{% if bs.enable_custom_style %}{% render 'button-overrides', bg: bs.bg, text: bs.text_color, hover_bg: bs.bg_hover, hover_text: bs.text_color_hover %}{% endif %}{% if shape %}--mb-radius: {{ bs.radius }}px;--mb-padding-y: {{ bs.pad_y }}px;--mb-padding-x: {{ bs.pad_x }}px;--mb-font-size: {{ bs.size }}px;{% endif %}"{%- endcapture -%}
+          {%- capture attrs %} class="btab__cta" data-fa-nolink="button" data-theme-button="{% if bs.button_style == 'secondary' %}secondary{% else %}primary{% endif %}" data-sl-button{% if shape %} data-own-shape{% endif %} style="{% if bs.enable_custom_style %}{% render 'button-overrides', bg: bs.bg, text: bs.text_color, hover_bg: bs.bg_hover, hover_text: bs.text_color_hover %}{% endif %}{% if shape %}--mb-radius: {{ bs.radius }}px;--mb-padding-y: {{ bs.pad_y }}px;--mb-padding-x: {{ bs.pad_x }}px;--mb-font-size: {{ bs.size }}px;{% endif %}"{%- endcapture -%}
           {%- if bs.link != blank -%}<a href="{{ bs.link }}"{{ attrs }}>{{ bs.label | escape }}</a>{%- else -%}<button type="button"{{ attrs }}>{{ bs.label | escape }}</button>{%- endif -%}
         </div>
       {%- endif -%}

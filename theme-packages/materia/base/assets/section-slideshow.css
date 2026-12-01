@@ -90,7 +90,7 @@
     gap: 8px;
     font-size: var(--badge-fs, 14px);
     line-height: 1.25;
-    color: var(--badge-text, inherit);
+    color: var(--ss-badge-text, inherit);
   }
 :is(.ss-root, #ss-root) .banner__badge-text {
     font-weight: var(--badge-weight, 500);

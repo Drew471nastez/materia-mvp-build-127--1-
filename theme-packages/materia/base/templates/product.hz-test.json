@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "main": {
+      "type": "hz-product-test",
+      "blocks": {
+        "hz_title": { "type": "_hz-title", "settings": {} },
+        "hz_price": { "type": "_hz-price", "settings": {} },
+        "hz_text": { "type": "_hz-text", "settings": { "text": "<p>Preview test text block.</p>" } }
+      },
+      "block_order": ["hz_title", "hz_price", "hz_text"],
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

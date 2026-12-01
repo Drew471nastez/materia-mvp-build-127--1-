@@ -46,8 +46,8 @@
             {%- if odd == 1 -%}
               {%- assign model_n = forloop.index | plus: 1 | divided_by: 2 | modulo: 4 | plus: 1 -%}
               <li class="vrc__card vrc__card--video vrc__card--sample">
-                <div class="vrc__media vrc__media--sample">
-                  <img src="{{ 'ttl-sample-model-' | append: model_n | append: '.webp' | asset_url }}" alt="" loading="lazy" width="430" height="1000">
+                <div class="vrc__media vrc__media--sample vrc__media--tone-{{ model_n }}">
+                  <svg class="vrc__sample-art" viewBox="0 0 120 200" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax meet"><ellipse cx="60" cy="186" rx="34" ry="5" fill="currentColor" opacity=".12"/><rect x="46" y="52" width="28" height="14" rx="3" fill="currentColor" opacity=".55"/><path d="M40 70h40c5 0 9 4 9 9v96c0 5-4 9-9 9H40c-5 0-9-4-9-9V79c0-5 4-9 9-9z" fill="currentColor" opacity=".22"/><rect x="38" y="104" width="44" height="40" rx="4" fill="#fff" opacity=".7"/><rect x="45" y="114" width="30" height="4" rx="2" fill="currentColor" opacity=".45"/><rect x="49" y="123" width="22" height="3" rx="1.5" fill="currentColor" opacity=".3"/><rect x="51" y="131" width="18" height="3" rx="1.5" fill="currentColor" opacity=".3"/></svg>
                 </div>
                 <span class="vrc__handle">@creator.{{ forloop.index }}{% render 'vrc-verified' %}</span>
                 <span class="vrc__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg></span>

@@ -5,3 +5,16 @@
 :is(.sx-main-account, #sx-main-account) .ap-account__details :is(dt, dd) { margin: 0; overflow-wrap: anywhere; }
 :is(.sx-main-account, #sx-main-account) .ap-account__details dt { color: var(--ap-h-c, var(--color-heading)); }
 :is(.sx-main-account, #sx-main-account) .ap-account__none .ap__t { margin: 0; }
+/* Phones: each order is a card (order number, then date, status and total as label / value rows),
+   so the history needs no sideways scroll. */
+@media (max-width: 749.98px) {
+  :is(.sx-main-account, #sx-main-account) .ap-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :is(.sx-main-account, #sx-main-account) .ap-table,
+  :is(.sx-main-account, #sx-main-account) .ap-table :is(tbody, tr, td) { display: block; width: 100%; }
+  :is(.sx-main-account, #sx-main-account) .ap-table tbody tr { border: 1px solid var(--color-border); padding: 6px 0; }
+  :is(.sx-main-account, #sx-main-account) .ap-table tbody tr + tr { border-top: 0; }
+  :is(.sx-main-account, #sx-main-account) .ap-table td { border: 0; padding: 6px 16px; }
+  :is(.sx-main-account, #sx-main-account) .ap-table td.ap-history__order { font-weight: 500; }
+  :is(.sx-main-account, #sx-main-account) .ap-table td[data-label] { display: flex; justify-content: space-between; gap: 16px; text-align: end; }
+  :is(.sx-main-account, #sx-main-account) .ap-table td[data-label]::before { content: attr(data-label); text-align: start; color: var(--ap-h-c, var(--color-heading)); font-weight: 500; }
+}

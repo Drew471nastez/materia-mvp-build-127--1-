@@ -1,9 +1,32 @@
+{%- comment -%}theme-check-disable UnusedAssign{%- endcomment -%}
 {%- comment -%}
   Materia Themes. GENERATED theme block for Product information
-  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
-  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+  (sections/main-product-tb and sections/featured-product-tb). The markup is this block's own branch of snippets/pib-one (generated from the
+  live snippets/product-info-blocks), inlined so it draws exactly what the product page draws.
 {%- endcomment -%}
 {%- liquid
+  comment
+    The product comes from the nearest product setting (Featured product on theme
+    blocks) or the product page. Featured product also draws its blocks as 'single'
+    (its schema alone has desktop_main_image_position, which always holds a value).
+  endcomment
+  assign pib_type_ctx = nil
+  assign product = closest.product | default: product
+  if section.settings.desktop_main_image_position != blank
+    assign pib_type_ctx = 'single'
+    if product == blank
+      assign product = collections.all.products.first
+    endif
+  endif
+  comment
+    The editor's Add block preview can draw a block with no product in reach: it then
+    borrows the store's first product, so the preview shows real content.
+  endcomment
+  if product == blank
+    if request.visual_preview_mode or request.design_mode
+      assign product = collections.all.products.first
+    endif
+  endif
   assign pib_group = nil
   if product.metafields.custom.product_grouped != blank
     for pg_b in section.blocks
@@ -23,11 +46,283 @@
   assign pib_fb_code = 'accessibility.use_code' | t
   assign pib_fb_pay = 'accessibility.payment_badges' | t
 -%}
-{%- render 'pib-one', block: block, pib_type: 'product_addon', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+{%- liquid
+  assign pib_type = 'product_addon'
+  assign type = pib_type_ctx
+  assign product_form_id = pib_form
+  assign enable_skeleton_loading = false
+  assign products_group = pib_group
+  assign user_variants_image_group = pib_vig
+  assign fb_accessibility_default = pib_fb_default
+  assign fb_accessibility_product_label = pib_fb_label
+  assign fb_accessibility_use_code = pib_fb_code
+  assign fb_accessibility_payment_badges = pib_fb_pay
+-%}
+{%- capture pib_blk_out -%}
+{%- assign pib_t = pib_type | default: block.type -%}
+{%- assign pib_drawn = '' -%}
+{%- assign block_st = block.settings -%}
+{%- liquid
+  assign pib_gate = false
+  if block_st.enable_custom_style or block_st.custom_style
+    assign pib_gate = true
+  endif
+  assign pib_text = 'none'
+  assign pib_heading = 'none'
+  if pib_gate
+    capture pib_text
+      render 'scheme-color', color: block_st.own_text_color, fallback: 'none'
+    endcapture
+    capture pib_heading
+      render 'scheme-color', color: block_st.own_heading_color, fallback: 'none'
+    endcapture
+  endif
+  assign pib_hf = ''
+  assign pib_bf = ''
+  if block_st.enable_custom_fonts
+    if block_st.heading_font.family != blank
+      assign pib_hf = block_st.heading_font.family | append: ', ' | append: block_st.heading_font.fallback_families
+    endif
+    if block_st.body_font.family != blank
+      assign pib_bf = block_st.body_font.family | append: ', ' | append: block_st.body_font.fallback_families
+    endif
+  endif
+  assign pib_scope = '#shopify-section-' | append: section.id | append: ' [data-pib-block="' | append: block.id | append: '"]'
+-%}
+{%- if pib_hf != blank or pib_bf != blank or pib_text != 'none' or pib_heading != 'none' -%}
+  <style data-pib-style="{{ block.id }}">
+    {%- if block_st.enable_custom_fonts -%}{{ block_st.heading_font | font_face: font_display: 'swap' }}{{ block_st.body_font | font_face: font_display: 'swap' }}{%- endif -%}
+    {%- if pib_text != 'none' %} {{ pib_scope }} { --color-text: {{ pib_text }}; color: {{ pib_text }}; } {{ pib_scope }} :where(p, li, span, div, a, label, strong, em, small, td, th, dt, dd, .rte *):not(.btn, [data-sl-button], button, [data-theme-button], :is(.btn, [data-sl-button], button, [data-theme-button], h1, h2, h3, h4, h5, h6, .heading, .heading-color) *) { color: {{ pib_text }} !important; }{% endif -%}
+    {%- if pib_heading != 'none' %} {{ pib_scope }} { --color-heading: {{ pib_heading }}; } {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title), {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title) * { color: {{ pib_heading }} !important; }{% endif -%}
+    {%- if pib_hf != blank %} {{ pib_scope }} { --heading-font: {{ pib_hf }}; }{% endif -%}
+    {%- if pib_bf != blank %} {{ pib_scope }} { --body-font: {{ pib_bf }}; --btn-font: {{ pib_bf }}; --mb-font: {{ pib_bf }}; font-family: var(--body-font); }{% endif %}
+  </style>
+{%- endif -%}
+<div class="pib-own" data-pib-block="{{ block.id }}" data-pib-type="{{ pib_t }}"{% if block_st.enable_custom_fonts %} data-own-font data-own-weight data-own-size{% endif %}{% if request.design_mode %} data-pib-own="{&quot;enable_custom_style&quot;:{% if block_st.enable_custom_style %}true{% else %}false{% endif %},&quot;custom_style&quot;:{% if block_st.custom_style %}true{% else %}false{% endif %},&quot;own_text_color&quot;:{{ block_st.own_text_color | append: '' | json | escape }},&quot;own_heading_color&quot;:{{ block_st.own_heading_color | append: '' | json | escape }},&quot;enable_custom_fonts&quot;:{% if block_st.enable_custom_fonts %}true{% else %}false{% endif %},&quot;heading_font&quot;:{{ pib_hf | json | escape }},&quot;body_font&quot;:{{ pib_bf | json | escape }}}"{% endif %} style="display: contents">
+          {%- capture pib_out -%}
+          {%- case pib_t -%}
+            {%- when 'product_addon' -%}
+{%- assign as = block.settings -%}
+{%- assign addon = as.addon_product -%}
+{%- if addon != blank and addon.id == blank -%}
+  {%- assign addon = all_products[as.addon_product] -%}
+{%- endif -%}
+
+{%- if addon -%}
+  {%- assign first_variant = addon.selected_or_first_available_variant -%}
+  {%- assign display_variant = first_variant -%}
+{%- endif -%}
+
+{%- if addon.id != blank -%}
+<div id="PA-{{ block.id }}" class="pa" {{ block.shopify_attributes }}
+     style="
+      /* section box */
+      --pa-bg: {{ as.bg_color | default: '#F6F7F9' }};
+      --pa-border: {{ as.border_color | default: 'var(--color-border)' }};
+      --pa-radius: {{ as.border_radius | default: 12 }}px;
+
+      /* section spacing desktop */
+      --pa-pt: {{ as.pad_top_d | default: 8 }}px;
+      --pa-pb: {{ as.pad_bottom_d | default: 8 }}px;
+      --pa-pl: {{ as.pad_left_d | default: 8 }}px;
+      --pa-pr: {{ as.pad_right_d | default: 8 }}px;
+      --pa-w:  {{ as.section_width_d | default: 640 }}px;
+      --pa-mt: {{ as.margin_top_d | default: 8 }}px;
+      --pa-mb: {{ as.margin_bottom_d | default: 8 }}px;
+
+      /* section spacing mobile */
+      --pa-pt-m: {{ as.pad_top_m | default: 8 }}px;
+      --pa-pb-m: {{ as.pad_bottom_m | default: 8 }}px;
+      --pa-pl-m: {{ as.pad_left_m | default: 8 }}px;
+      --pa-pr-m: {{ as.pad_right_m | default: 8 }}px;
+      --pa-w-m:  {{ as.section_width_m | default: 340 }}px;
+      --pa-mt-m: {{ as.margin_top_m | default: 8 }}px;
+      --pa-mb-m: {{ as.margin_bottom_m | default: 8 }}px;
+
+      /* text */
+      --pa-text-color: {{ as.text_color | default: 'var(--color-text)' }} !important;
+      --pa-text-fw: {{ as.text_weight | default: '600' }};
+      --pa-text-fs: {{ as.text_size | default: 16 }}px;
+      --pa-add-fw: {{ as.add_text_weight | default: '700' }};
+
+      /* price */
+      --pa-price-color: {{ as.price_color | default: 'var(--color-heading)' }} !important;
+      --pa-price-fs: {{ as.price_size | default: 16 }}px;
+      --pa-price-fw: {{ as.price_weight | default: '600' }};
+      --pa-compare-color: {{ as.compare_color | default: '#9aa0a6' }} !important;
+      --pa-compare-fs: {{ as.compare_size | default: 14 }}px;
+      --pa-compare-fw: {{ as.compare_weight | default: '400' }};
+
+      /* image */
+      --pa-img-size: {{ as.image_size | default: 54 }}px;
+      --pa-img-radius: {{ as.image_radius | default: 10 }}px;
+
+      /* checkbox */
+      --pa-chk-bg: {{ as.chk_bg | default: '#111111' }};
+      --pa-chk-bg-checked: {{ as.chk_bg_checked | default: '#111111' }};
+      --pa-chk-check: {{ as.chk_check_color | default: '#ffffff' }};
+
+      /* active/verified */
+      --pa-active-border: {{ as.active_border_color | default: '#FFD54A' }};
+      --pa-active-border-w: {{ as.active_border_width | default: 2 }}px;
+      --pa-verified-checked: {{ as.verified_checked_color | default: '#23C55E' }};
+
+      /* variant selector spacing */
+      --pa-var-mt: {{ as.variant_space_top | default: 8 }}px;
+      --pa-var-mb: {{ as.variant_space_bottom | default: 8 }}px;
+     ">
+
+  <div class="pa__card" data-card>
+    <label class="pa__left">
+      <input type="checkbox" class="pa__chk" data-addon-check aria-label="Add {{ addon.title | default: fb_accessibility_product_label | escape }}"{% unless addon.available %} disabled{% endunless %}>
+      <span class="pa__box" aria-hidden="true"></span>
+      <span class="pa__texts">
+        <span class="pa__title">
+          <strong class="pa__add">{% if addon.available %}{% assign _mt_t3 = 'accessibility.add' | t %}{{ 'accessibility.add' | t | default: _mt_t3 }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</strong>
+          <span class="pa__name">{{ addon.title }}</span>
+
+          {%- if as.show_verified -%}
+          <span class="pa__verified" aria-hidden="true" title="{{ 'accessibility.added' | t }}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2l2.39 1.2 2.67-.05 1.6 2.2 2.44 1.14-.5 2.63.98 2.45-2.06 1.82-.9 2.48-2.62-.3-2.3 1.32-2.3-1.32-2.62.3-.9-2.48-2.06-1.82.98-2.45-.5-2.63L6.34 5.35l1.6-2.2 2.67.05L12 2zm-1.2 12.4l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/>
+            </svg>
+          </span>
+          {%- endif -%}
+        </span>
+
+        {%- assign v = display_variant -%}
+        <span class="pa__prices">
+          <span class="pa__price">{{ v.price | money }}</span>
+          {%- if v.compare_at_price > v.price -%}
+          <span class="pa__compare">{{ v.compare_at_price | money }}</span>
+          {%- endif -%}
+        </span>
+      </span>
+    </label>
+
+    <div class="pa__right">
+      <div class="pa__img">
+        {%- assign img = v.featured_media | default: addon.featured_media -%}
+        {%- if img -%}
+          <img
+            src="{{ img | image_url: width: 200, height: 200, crop: 'center' }}"
+            alt="{{ addon.title | escape }}"
+            width="200" height="200"
+            loading="lazy" decoding="async">
+        {%- else -%}
+          <div class="pa__ph" aria-hidden="true"></div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- if as.enable_variant_selector and addon.variants.size > 1 -%}
+    <div class="pa__variant-row">
+      <select class="pa__select" data-variant>
+        {%- for var in addon.variants -%}
+          <option value="{{ var.id }}" {% if var.id == v.id %}selected{% endif %} {% unless var.available %}disabled{% endunless %}>
+            {{ var.title }}{% unless var.available %} – {{ 'products.product.sold_out' | t }}{% endunless %}
+          </option>
+        {%- endfor -%}
+      </select>
+    </div>
+  {%- endif -%}
+  <p class="pa__message po-message" data-tone="error" role="alert" data-addon-message hidden></p>
+  {%- if request.design_mode -%}
+    {%- if addon.id == product.id -%}<p class="po-setup-note" role="note">The add-on is this product. Pick a different product. (Only you see this note, in the theme editor.)</p>
+    {%- elsif addon.available == false -%}<p class="po-setup-note" role="note">{{ addon.title | escape }} is sold out, so shoppers cannot tick it. (Only you see this note, in the theme editor.)</p>{%- endif -%}
+  {%- endif -%}
+</div>
+
+{{ 'block-pa.css' | asset_url | stylesheet_tag }}
+{{ 'product-offers.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-offers.js' | asset_url }}" defer="defer"></script>
+
+<script src="{{ 'pib-addon.js' | asset_url }}" defer="defer" data-bid="{{ block.id }}" data-variant="{{ display_variant.id }}" data-pid="{{ product.id }}"></script>
+
+{%- else -%}
+  {%- render 'editor-block-preview', block: block, type: pib_t, title: 'Product Add-On', message: 'Pick a product in this block to offer it as an add-on.', commerce: true -%}
+{%- endif -%}
+
+{%- endcase -%}
+{%- endcapture -%}
+{{- pib_out -}}
+{%- comment -%}
+  Editor safety net: a block whose output has nothing to see (no text, picture,
+  icon or control) gets a short note in the theme editor, so an added block is
+  never an empty box. Visitors never see it.
+{%- endcomment -%}
+{%- if request.design_mode -%}
+  {%- liquid
+    assign pib_skip = ',divider_pro,@app,custom_liquid,buy_buttons,variant_picker,pickup_avaiability,'
+    assign pib_key = ',' | append: pib_t | append: ','
+    assign pib_empty = false
+    unless pib_skip contains pib_key
+      assign pib_vis = pib_out | strip_html | strip
+      if pib_vis == blank
+        assign pib_empty = true
+        if pib_out contains '<img' or pib_out contains '<svg' or pib_out contains '<input' or pib_out contains '<select' or pib_out contains '<button' or pib_out contains '<iframe' or pib_out contains '<video' or pib_out contains '<table'
+          assign pib_empty = false
+        endif
+      endif
+    endunless
+  -%}
+  {%- if pib_empty -%}
+    {%- assign pib_title = pib_t | replace: 'lod_', '' | replace: '_block', '' | replace: '_', ' ' | capitalize -%}
+    {%- render 'editor-block-preview', block: block, type: pib_t, title: pib_title, message: 'This block has no content yet. Add text or pick content in its settings to show it here.' -%}
+  {%- endif -%}
+{%- endif -%}
+</div>
+{% endcapture -%}
+{%- liquid
+  comment
+    One root element carries the editor attributes, like the platform's own theme blocks
+    ("tag": null). The inner markup's copies are removed so the editor finds one block.
+  endcomment
+  assign pib_attrs = block.shopify_attributes
+  if pib_attrs != blank
+    assign pib_blk_out = pib_blk_out | replace: pib_attrs, ''
+  endif
+-%}
+<div id="shopify-block-{{ block.id }}" class="shopify-block" data-mt-type="product_addon" {{ block.shopify_attributes }}>
+{%- if request.visual_preview_mode -%}
+  {%- comment -%}
+    Add block preview: the editor draws this block on its own, without the section's
+    stylesheets or a page to scroll. Load the product page styles, show the block at once,
+    and if it has nothing to draw without a real product, show a sample of what it adds.
+  {%- endcomment -%}
+  {{ 'main-product.css' | asset_url | stylesheet_tag }}
+  {{ 'product-page-ui.css' | asset_url | stylesheet_tag }}
+  <div class="mt-block-preview" style="padding:6px 0;min-height:24px">
+    {%- liquid
+      assign pib_out_text = pib_blk_out | strip_html | strip
+      assign pib_out_media = false
+      if pib_blk_out contains '<img' or pib_blk_out contains '<svg' or pib_blk_out contains '<video'
+        assign pib_out_media = true
+      endif
+    -%}
+    {%- liquid
+      assign pib_use_sample = false
+      if pib_out_text == blank and pib_out_media == false
+        assign pib_use_sample = true
+      endif
+    -%}
+    {%- if product == blank -%}{%- assign pib_use_sample = true -%}{%- endif -%}
+    {%- if pib_use_sample -%}
+      <div style="display:flex;gap:12px;align-items:center;padding:10px;border:1px solid rgba(var(--color-foreground,18,18,18),.12);border-radius:10px"><span style="width:56px;height:56px;flex:0 0 56px;border-radius:8px;background:rgba(var(--color-foreground,18,18,18),.08)"></span><span style="flex:1;font-size:14px;line-height:1.4"><strong>Gift wrap</strong><br>+$5.00</span><span style="padding:8px 14px;border-radius:999px;background:rgb(var(--color-foreground,18,18,18));color:rgb(var(--color-background,255,255,255));font-size:13px">+ Add</span></div>
+    {%- else -%}
+      {{ pib_blk_out }}
+    {%- endif -%}
+  </div>
+{%- else -%}
+  {{- pib_blk_out -}}
+{%- endif -%}
+</div>
 
 {% schema %}
 {
   "name": "Add-on product",
+  "tag": null,
   "settings": [
     {
       "type": "header",
@@ -470,7 +765,8 @@
   ],
   "presets": [
     {
-      "name": "Add-on product"
+      "name": "Add-on product",
+      "category": "Product"
     }
   ]
 }

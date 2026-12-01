@@ -38,11 +38,6 @@
   {%- endif -%}
 </style>
 {{ 'section-product-information-tab.css' | asset_url | stylesheet_tag }}
-<style>
-  /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  
-  
-</style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
 
 {%- comment -%}
@@ -506,7 +501,7 @@
           "type": "richtext",
           "id": "content_rich",
           "label": "Text",
-          "default": "<p>Add care notes, sizing or shipping details for this product.</p>",
+          "default": "<p>Free shipping on orders over $50 and easy returns within 30 days.</p>",
           "visible_if": "{{ block.settings.tab_content == 'content' }}"
         },
         {

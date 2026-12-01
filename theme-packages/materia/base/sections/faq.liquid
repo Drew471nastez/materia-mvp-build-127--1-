@@ -58,11 +58,12 @@
   #shopify-section-{{ sid }} .faq6[data-faq6-width="container"] .faq6__inner { max-width: calc(var(--page-width, 1300px) + 3rem); }
   #shopify-section-{{ sid }} .faq6[data-faq6-width="fluid_container"] .faq6__inner { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
   @media (min-width: 1200px) { #shopify-section-{{ sid }} .faq6[data-faq6-width="stretch_width"] .faq6__inner { padding-inline: 3rem; } }
+  /* The header and the questions form one centred column (Content width); Header alignment only sets the text alignment. */
   #shopify-section-{{ sid }} .faq6__header {
     text-align: var(--faq6-align);
     margin-bottom: var(--faq6-gap-header);
     max-width: var(--faq6-maxw);
-    margin-inline: var(--faq6-mi);
+    margin-inline: auto;
   }
   #shopify-section-{{ sid }} .faq6__header > [hidden] { display: none; }
   #shopify-section-{{ sid }} .faq6__heading {
@@ -94,18 +95,21 @@
     display: flex;
     flex-direction: column;
     gap: var(--faq6-gap-items);
-    margin: 0;
-    {%- comment %}After the margin reset, which used to cancel it: a centred heading has its list centred under it.{% endcomment %}
-    margin-inline: var(--faq6-mi, 0);
+    margin: 0 auto;
     padding: 0;
+    list-style: none;
   }
   #shopify-section-{{ sid }} .faq6__item {
     background: var(--faq6-card-bg) !important;
     border: 1px solid var(--faq6-card-border);
     border-radius: var(--faq6-radius);
   }
-  #shopify-section-{{ sid }} .faq6[data-faq6-dividers] .faq6__item { border-bottom: 1px solid var(--faq6-divider); }
+  /* With dividers the questions sit flush, one thin line between each, like a classic accordion list. */
+  #shopify-section-{{ sid }} .faq6[data-faq6-dividers] .faq6__list { gap: 0; }
+  #shopify-section-{{ sid }} .faq6[data-faq6-dividers] .faq6__item { border: 0; border-bottom: 1px solid var(--faq6-divider); border-radius: 0; }
   #shopify-section-{{ sid }} .faq6[data-faq6-dividers] .faq6__item:first-child { border-top: 1px solid var(--faq6-divider); }
+  #shopify-section-{{ sid }} .faq6[data-faq6-dividers] .faq6__q { padding-inline: 0; }
+  #shopify-section-{{ sid }} .faq6[data-faq6-dividers] .faq6__a { padding-inline: 0 2.5rem; }
   #shopify-section-{{ sid }} .faq6__q {
     display: flex;
     align-items: center;
@@ -165,7 +169,7 @@
   }
   #shopify-section-{{ sid }} .faq6__a a { color: inherit; text-decoration: underline; }
 
-  {%- if reveal and scroll_animation != 'none' and request.design_mode != true -%}
+  {%- if reveal and scroll_animation != 'none' and request.design_mode != true and request.visual_preview_mode != true -%}
     {%- comment -%}
       Round 69: the section's colour is always there. Its own reveal plays on
       what is inside it, never on the root that carries the colour (the page's
@@ -312,7 +316,7 @@
       "max": 40,
       "step": 1,
       "unit": "px",
-      "default": 19
+      "default": 0
     },
     {
       "type": "range",
@@ -1087,7 +1091,7 @@
     }
   ],
   "presets": [
-    {"name": "★ FAQ – Simple", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}, {"type": "faq_item", "settings": {"question": "How do I place an order?", "answer": "<p>Add what you want to your cart and go to checkout. You get an email as soon as the order is placed.</p>"}}, {"type": "faq_item", "settings": {"question": "When will my order ship?", "answer": "<p>Delivery options and times are shown at checkout. A tracking link follows by email once the order leaves.</p>"}}, {"type": "faq_item", "settings": {"question": "Can I return an item?", "answer": "<p>Yes. The returns page explains the steps and how long you have to send something back.</p>"}}, {"type": "faq_item", "settings": {"question": "How do I contact you?", "answer": "<p>Use the contact page or reply to your order email and we will get back to you.</p>"}}]},
+    {"name": "FAQ – Simple", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}, {"type": "faq_item", "settings": {"question": "How do I place an order?", "answer": "<p>Add what you want to your cart and go to checkout. You get an email as soon as the order is placed.</p>"}}, {"type": "faq_item", "settings": {"question": "When will my order ship?", "answer": "<p>Delivery options and times are shown at checkout. A tracking link follows by email once the order leaves.</p>"}}, {"type": "faq_item", "settings": {"question": "Can I return an item?", "answer": "<p>Yes. The returns page explains the steps and how long you have to send something back.</p>"}}, {"type": "faq_item", "settings": {"question": "How do I contact you?", "answer": "<p>Use the contact page or reply to your order email and we will get back to you.</p>"}}]},
     {
       "name": "t:mt_sections.faq.presets.p1",
       "category": "15 · FAQ",

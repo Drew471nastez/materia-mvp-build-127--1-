@@ -98,8 +98,9 @@
     margin-bottom: 14px; color: var(--counter-accent, var(--color-heading));
   }
   #shopify-section-{{ sid }} .stat-counter__icon svg { width: 100%; height: 100%; }
+  #shopify-section-{{ sid }} .stat-counter__item { container-type: inline-size; }
   #shopify-section-{{ sid }} .stat-counter__value {
-    font-family: var(--counter-hfont, inherit); font-size: var(--counter-value-size-mb); line-height: 1; font-weight: var(--counter-value-weight);
+    font-family: var(--counter-hfont, inherit); font-size: min(var(--counter-value-size-mb), 22cqi); line-height: 1; font-weight: var(--counter-value-weight);
     color: var(--counter-accent, var(--color-heading)); letter-spacing: -0.02em; margin-bottom: 8px;
     display: inline-flex; align-items: baseline; gap: 2px; max-width: 100%; flex-wrap: wrap; justify-content: inherit;
   }
@@ -126,7 +127,7 @@
     #shopify-section-{{ sid }} .fd-header { margin-bottom: 40px; }
     #shopify-section-{{ sid }} .fd-heading { font-size: var(--b-size-d, calc(var(--heading-font-scale, 1) * var(--h2-size, 3.6rem))); }
     #shopify-section-{{ sid }} .stat-counter { grid-template-columns: repeat(var(--counter-cols), minmax(0, 1fr)); }
-    #shopify-section-{{ sid }} .stat-counter__value { font-size: var(--counter-value-size); }
+    #shopify-section-{{ sid }} .stat-counter__value { font-size: min(var(--counter-value-size), 22cqi); }
   }
 </style>
 <noscript><style>#shopify-section-{{ sid }} .stat-counter-section[data-fd-reveal='pending'] .stat-counter__number { opacity: 1; }</style></noscript>
@@ -789,7 +790,7 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "default": "<p>Add a short line about what these numbers count.</p>"
+          "default": "<p>Numbers we are proud of.</p>"
         },
         {
           "type": "checkbox",
@@ -839,7 +840,8 @@
         {
           "type": "text",
           "id": "value",
-          "label": "Number"
+          "label": "Number",
+          "default": "10,000"
         },
         {
           "type": "text",
@@ -849,13 +851,14 @@
         {
           "type": "text",
           "id": "suffix",
-          "label": "Suffix"
+          "label": "Suffix",
+          "default": "+"
         },
         {
           "type": "text",
           "id": "label",
           "label": "Label",
-          "default": "Stat label"
+          "default": "Happy customers"
         },
         {
           "type": "range",
@@ -875,7 +878,63 @@
     }
   ],
   "presets": [
-    {"name": "★ Stat Counter", "category": "01 · Popular picks", "blocks": [{"type": "eyebrow", "settings": {"text": "By the numbers"}}, {"type": "heading", "settings": {"text": "What our numbers say"}}, {"type": "subheading", "settings": {"text": "<p>Replace these with your own numbers.</p>"}}, {"type": "stat", "settings": {}}, {"type": "stat", "settings": {}}, {"type": "stat", "settings": {}}, {"type": "stat", "settings": {}}]},
+    {
+      "name": "Stat Counter",
+      "category": "01 · Popular picks",
+      "blocks": [
+        {
+          "type": "eyebrow",
+          "settings": {
+            "text": "By the numbers"
+          }
+        },
+        {
+          "type": "heading",
+          "settings": {
+            "text": "What our numbers say"
+          }
+        },
+        {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Numbers our customers helped us reach.</p>"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "value": "15,000",
+            "suffix": "+",
+            "label": "Orders shipped"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "value": "4.9",
+            "decimals": 1,
+            "suffix": "/5",
+            "label": "Average rating"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "value": "98",
+            "suffix": "%",
+            "label": "Would buy again"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "value": "30",
+            "suffix": "-day",
+            "label": "Money-back guarantee"
+          }
+        }
+      ]
+    },
     {
       "name": "t:mt_sections.stat-counter.presets.p1",
       "category": "13 · Stats & counters",
@@ -895,24 +954,41 @@
         {
           "type": "subheading",
           "settings": {
-            "text": "<p>Replace these with your own numbers.</p>"
+            "text": "<p>Numbers our customers helped us reach.</p>"
           }
         },
         {
           "type": "stat",
-          "settings": {}
+          "settings": {
+            "value": "15,000",
+            "suffix": "+",
+            "label": "Orders shipped"
+          }
         },
         {
           "type": "stat",
-          "settings": {}
+          "settings": {
+            "value": "4.9",
+            "decimals": 1,
+            "suffix": "/5",
+            "label": "Average rating"
+          }
         },
         {
           "type": "stat",
-          "settings": {}
+          "settings": {
+            "value": "98",
+            "suffix": "%",
+            "label": "Would buy again"
+          }
         },
         {
           "type": "stat",
-          "settings": {}
+          "settings": {
+            "value": "30",
+            "suffix": "-day",
+            "label": "Money-back guarantee"
+          }
         }
       ]
     }

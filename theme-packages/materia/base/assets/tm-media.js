@@ -81,8 +81,10 @@
   function fit(scope) {
     (scope || document).querySelectorAll('[data-tm-more]').forEach((root) => {
       const body = root.querySelector('[data-tm-more-body]');
-      if (ro && body && !body.__tmmWatched) { body.__tmmWatched = true; ro.observe(body.firstElementChild || body); }
-      fitOne(root);
+      // A ResizeObserver reports each element once right after it is laid out, so a watched wall is
+      // measured then, without forcing the page to lay out early; without one, measure now.
+      if (!ro) { fitOne(root); return; }
+      if (body && !body.__tmmWatched) { body.__tmmWatched = true; ro.observe(body.firstElementChild || body); }
     });
   }
   document.addEventListener('shopify:section:unload', (e) => {

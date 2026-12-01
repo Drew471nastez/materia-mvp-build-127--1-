@@ -1,0 +1,18 @@
+{%- comment -%} Materia Themes. TEMPORARY Add block preview test (Horizon pattern). Remove after the test. {%- endcomment -%}
+{%- liquid
+  assign hz_product = closest.product
+  if hz_product == blank
+    assign hz_product = collections.all.products.first
+  endif
+-%}
+<div class="hz-test hz-test-price" style="padding:8px 0" {{ block.shopify_attributes }}>
+  <p style="margin:0;font-size:20px">{% if hz_product %}{{ hz_product.price | money }}{% else %}$49.00{% endif %}</p>
+</div>
+{% schema %}
+{
+  "name": "HZ test price",
+  "tag": null,
+  "settings": [],
+  "presets": [{ "name": "HZ test price", "category": "Test" }]
+}
+{% endschema %}

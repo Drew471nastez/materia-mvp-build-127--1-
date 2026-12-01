@@ -54,7 +54,8 @@ const BASE = "theme-packages/materia/base"
 const read = (p: string) => readFileSync(join(BASE, p), "utf8")
 const CREATOR = "aaaaaaaa-0000-4000-8000-0000000000c1"
 
-type Stored = { id: string; type: string; settings: Record<string, unknown>; blocks?: { id: string; type: string; settings: Record<string, unknown> }[]; group?: string }
+type StoredBlock = { id: string; type: string; settings: Record<string, unknown>; static?: boolean; blocks?: StoredBlock[] }
+type Stored = { id: string; type: string; settings: Record<string, unknown>; blocks?: StoredBlock[]; group?: string }
 type Card = SiteData["products"][number]
 const variantsOf = (p: Card) => (p.settings.variants as { id: string; name: string; price: string; available: boolean }[] | undefined) ?? []
 
@@ -291,12 +292,15 @@ async function main() {
   /* ───────────────────────────── offers ───────────────────────────── */
   section("Offers: Storelib's bundles, breaks and upsells on the theme blocks' product page")
   {
-    const tpl = JSON.parse(read("templates/product.blocks-test.json").replace(/\/\*[\s\S]*?\*\//g, "")) as { sections: Record<string, { type: string; settings: Record<string, unknown>; blocks?: Record<string, { type: string; settings?: Record<string, unknown> }>; block_order?: string[] }> }
+    type JsonBlock = { type: string; static?: boolean; settings?: Record<string, unknown>; blocks?: Record<string, JsonBlock>; block_order?: string[] }
+    const tpl = JSON.parse(read("templates/product.blocks-test.json").replace(/\/\*[\s\S]*?\*\//g, "")) as { sections: Record<string, { type: string; settings: Record<string, unknown>; blocks?: Record<string, JsonBlock>; block_order?: string[] }> }
     const main = tpl.sections.main
-    const order = main.block_order ?? Object.keys(main.blocks ?? {})
-    const mainSection: Stored = { id: "main", type: "main-product-tb", settings: main.settings, blocks: order.map((k) => ({ id: k, type: main.blocks![k].type, settings: main.blocks![k].settings ?? {} })) }
+    /* Changed on purpose (r75): the owner's export puts main-product-tb's product blocks in its static Product details block, so they are read with their children. */
+    const blocksOf = (holder: { blocks?: Record<string, JsonBlock>; block_order?: string[] }): StoredBlock[] => (holder.block_order ?? Object.keys(holder.blocks ?? {})).map((k) => ({ id: k, type: holder.blocks![k].type, settings: holder.blocks![k].settings ?? {}, ...(holder.blocks![k].static ? { static: true } : {}), ...(holder.blocks![k].blocks ? { blocks: blocksOf(holder.blocks![k]) } : {}) }))
+    const mainSection: Stored = { id: "main", type: "main-product-tb", settings: main.settings, blocks: blocksOf(main) }
+    const everyBlock = (list: StoredBlock[]): StoredBlock[] => list.flatMap((b) => [b, ...everyBlock(b.blocks ?? [])])
     /* Quantity offer set to the store's own break (Tier quantities and discounts: Storelib), as a creator who made one picks. */
-    for (const b of mainSection.blocks ?? []) if (b.type === "quantity_offer") b.settings = { ...b.settings, tier_source: "store" }
+    for (const b of everyBlock(mainSection.blocks ?? [])) if (b.type === "quantity_offer") b.settings = { ...b.settings, tier_source: "store" }
     place("product", [mainSection])
     const P0 = P[0]
     const item = (p: Card) => ({ id: p.id, title: String(p.settings.title), imageUrl: null, priceCents: cents(String(p.settings.price)), variants: variantsOf(p).map((v) => ({ id: v.id, name: v.name, priceCents: cents(v.price) })) })
@@ -376,7 +380,8 @@ async function main() {
   /* ───────────────────────────── dates ───────────────────────────── */
   section("Dates: a countdown bar ends when the editor says it does")
   {
-    for (const type of ["countdown-bar-bold", "countdown-flash", "countdown-holiday", "countdown-minimal", "countdown-neon", "countdown-spooky", "countdown-bar-seasonal"]) {
+    /* Round 75: the owner's new Purple swirl bar draws the same countdown-bar snippet. */
+    for (const type of ["countdown-bar-bold", "countdown-flash", "countdown-holiday", "countdown-minimal", "countdown-neon", "countdown-spooky", "countdown-bar-seasonal", "countdown-purple"]) {
       const schema = theme.schemaOf("sections", theme.typeOf(type)) as { settings?: CountdownFieldLike[] }
       const fields = (schema.settings ?? []).filter((f) => f.id) as CountdownFieldLike[]
       const group = countdownGroup(fields)

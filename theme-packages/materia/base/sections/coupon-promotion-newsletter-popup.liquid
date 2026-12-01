@@ -34,87 +34,6 @@
   endif
 -%}
 {{ 'section-coupon-promotion-newsletter-popup.css' | asset_url | stylesheet_tag }}
-<style>
-  
-  
-  
-  
-
-  
-  
-
-  
-  
-  
-
-  /* Two columns on desktop, the picture on the chosen side */
-  
-  
-  
-  
-  
-
-  
-  
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  
-  
-  
-  
-
-  /* The code: at once, or only after signing up (gated) */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-  
-  /* The submit is a theme button (theme-button-contract.css); with the
-     theme's button style off, its own shape arrives as --mb-* tokens. */
-  
-  
-  
-  
-  
-
-  
-
-  
-  
-  
-</style>
 
 {%- capture cpnb_config -%}
   {"design": {{ request.design_mode | json }}, "preview": {{ st.editor_mode | json }}, "gate": {{ cpnb_gate | json }}, "replay": {{ st.post_subscribe_duration_s | default: 15 | json }},
@@ -1098,7 +1017,8 @@
   ],
   "presets": [
     {
-      "name": "Coupon Promo Popup",
+      "name": "Coupon popup",
+      "category": "19 · Popups & notifications",
       "settings": {
         "card_bg": "#ffffff",
         "delay_s": 5,

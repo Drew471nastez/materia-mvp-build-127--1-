@@ -94,7 +94,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--faq1-gap-items);
-    margin: 0;
+    margin-block: 0;
     {%- comment %}After the margin reset, which used to cancel it: a centred heading has its list centred under it.{% endcomment %}
     margin-inline: var(--faq1-mi, 0);
     padding: 0;
@@ -103,6 +103,11 @@
     background: var(--faq1-card-bg) !important;
     border: 1px solid var(--faq1-card-border);
     border-radius: var(--faq1-radius);
+    transition: border-color .25s ease, box-shadow .3s ease;
+  }
+  #shopify-section-{{ sid }} .faq1:not([data-faq1-dividers]) .faq1__item[open] { box-shadow: 0 6px 24px rgba(var(--color-text-rgb, 0, 0, 0), .06); }
+  @media (hover: hover) {
+    #shopify-section-{{ sid }} .faq1:not([data-faq1-dividers]) .faq1__item:hover { border-color: rgba(var(--color-text-rgb, 0, 0, 0), .28); }
   }
   #shopify-section-{{ sid }} .faq1[data-faq1-dividers] .faq1__item { border-bottom: 1px solid var(--faq1-divider); }
   #shopify-section-{{ sid }} .faq1[data-faq1-dividers] .faq1__item:first-child { border-top: 1px solid var(--faq1-divider); }
@@ -117,7 +122,7 @@
     border: 0;
     border-radius: inherit;
     cursor: pointer;
-    padding: var(--faq1-py) var(--faq1-px);
+    padding: var(--faq1-py) calc(var(--faq1-px) + 6px);
     text-align: start;
     color: var(--faq1-q-color) !important;
     font-family: var(--faq1-hf, var(--heading-font, inherit));
@@ -133,7 +138,7 @@
     #shopify-section-{{ sid }} .faq1__q { font-size: var(--faq1-q-d); }
   }
   #shopify-section-{{ sid }} .faq1__icon {
-    flex-shrink: 0; width: 22px; height: 22px;
+    flex-shrink: 0; width: 22px; height: 22px; align-self: center;
     color: var(--faq1-icon-color) !important;
     display: inline-flex; align-items: center; justify-content: center;
     position: relative;
@@ -152,7 +157,7 @@
   #shopify-section-{{ sid }} .faq1__a-inner { overflow: hidden; min-height: 0; }
   #shopify-section-{{ sid }} .faq1__a {
     margin: 0;
-    padding: 0 var(--faq1-px) var(--faq1-py);
+    padding: 0 calc(var(--faq1-px) + 6px + 38px) var(--faq1-py) calc(var(--faq1-px) + 6px);
     color: var(--faq1-a-color) !important;
     font-family: var(--faq1-bf, inherit);
     font-size: var(--faq1-a-m);
@@ -165,7 +170,7 @@
   }
   #shopify-section-{{ sid }} .faq1__a a { color: inherit; text-decoration: underline; }
 
-  {%- if reveal and scroll_animation != 'none' and request.design_mode != true -%}
+  {%- if reveal and scroll_animation != 'none' and request.design_mode != true and request.visual_preview_mode != true -%}
     {%- comment -%}
       Round 69: the section's colour is always there. Its own reveal plays on
       what is inside it, never on the root that carries the colour (the page's

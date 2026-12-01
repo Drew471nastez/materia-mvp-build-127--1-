@@ -57,12 +57,15 @@ const SETTINGS_DATA = "config/settings_data.json"
  * shipping and returns page. A cookbook or a sound pack store has no sizes or
  * shops, and each clothing template already has its own shipping page, so
  * each of these reaches only the templates named here (a template's own file
- * of the same name always wins). The plain base theme keeps all three.
+ * of the same name always wins). The plain base theme keeps all three, and
+ * the owner's product.hz-test page (round 75), which no template takes.
  */
 export const BASE_PAGES_FOR: Readonly<Record<string, readonly string[]>> = {
   "templates/page.size-guide.json": CLOTHING_TEMPLATES,
   "templates/page.stores.json": CLOTHING_TEMPLATES,
   "templates/page.shipping-returns.json": [],
+  /* Round 75: the owner's Add block preview test (sections/hz-product-test, "remove after the test"). No template ships it. */
+  "templates/product.hz-test.json": [],
 }
 
 /** Whether a template (its folder name, or "<package>/<template>") takes this base file. */

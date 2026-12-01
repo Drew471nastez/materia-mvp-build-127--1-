@@ -1,3 +1,4 @@
+<script src="{{ 'before-after-intro.js' | asset_url }}" defer="defer"></script>
 {% render 'theme-type' %}
 {%- comment -%}
   Materia Themes. Before/after comparison: each Comparison block is a pair of pictures with a
@@ -89,6 +90,7 @@
 {%- endcapture -%}
 {%- assign sv = spacing_vars | split: ' ' -%}
 <div
+{% if section.settings.intro_animation != false and request.visual_preview_mode != true %}data-ba-intro{% endif %}
   class="bac color-{{ color_scheme }} gradient{% if st.section_width != blank %} bac--{{ st.section_width }}{% endif %}"
   data-cols="{{ cols }}"
   data-mobile="{% if carousel %}carousel{% else %}stack{% endif %}"
@@ -240,6 +242,13 @@
   "name": "t:mt_sections.before-and-after-image.name",
   "class": "s-tt",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "intro_animation",
+      "label": "Intro animation",
+      "info": "The divider glides once when the section comes into view.",
+      "default": true
+    },
     {
       "type": "paragraph",
       "content": "Add one Comparison block per pair; use matching pictures."

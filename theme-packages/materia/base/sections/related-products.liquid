@@ -4,25 +4,6 @@
   assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default'
 -%}
 {{ 'section-related-products.css' | asset_url | stylesheet_tag }}
-<style>
-  
-/* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  
-  
-  /* ── Loading skeleton (scoped) ──
-     Ghost cards rendered server-side inside <product-recommendations> on
-     first paint, replaced by real product cards once the async fetch
-     completes. Mirrors the theme's skeleton look (soft text-color fill,
-     rounded corners, gentle pulse — see assets/skeleton.css). */
-  
-  
-  
-  
-  
-  
-  
-  
-</style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
 
 {%- comment -%}

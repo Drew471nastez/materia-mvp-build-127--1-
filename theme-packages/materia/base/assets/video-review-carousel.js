@@ -40,6 +40,8 @@
       const target = Math.round(track.scrollLeft / s) * s;
       track.scrollTo({ left: target, behavior: reduce() ? 'auto' : 'smooth' });
     };
+    // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+    track.setAttribute('data-drag-scroll', '');
     track.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
       cancelAnimationFrame(glide);

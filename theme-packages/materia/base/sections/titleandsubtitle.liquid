@@ -148,28 +148,9 @@
 {% endif %}
 
 {{ 'section-titleandsubtitle.css' | asset_url | stylesheet_tag }}
-<style>
-  
-
-  /* Ensure any strong tags inherit font-weight so custom weights apply */
-  
-
-  
-
-  
-
-  /* Subheading (the <p> tag) Desktop styles */
-  
-
-  /* Gradient text styling */
-  
-
-  /* Mobile styles */
-  
-</style>
 
 <div
-  data-text-controls="titleandsubtitle" data-tx-section="{{ section.id }}" data-tx-settings="{{ section.settings | json | escape }}" data-tx-defaults='{"color_scheme":"default","section_width":"fluid_container","reset_spacing":true,"reveal":true,"subheading_text":"Write a short line under the title.","inverse_title_and_subtitle":false,"title_font_size_desktop":37,"subtitle_font_size_desktop":36,"subheading_font_size_desktop":16,"subheading_line_height_desktop":1.6,"title_font_weight":"theme","subtitle_font_weight":"theme","enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","enable_custom_style":false,"title_subheading_gap_desktop":30,"title_subtitle_gap_desktop":10,"subheading_padding_left_desktop":20,"subheading_padding_right_desktop":20,"padding_top_desktop":40,"padding_bottom_desktop":40,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"title_subheading_gap_mobile":20,"title_subtitle_gap_mobile":10,"subheading_padding_left_mobile":20,"subheading_padding_right_mobile":10,"title_mobile_font_size":35,"subtitle_mobile_font_size":31,"subheading_font_size_mobile":15,"subheading_line_height_mobile":1.4,"padding_top_mobile":32,"padding_bottom_mobile":32,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0,"content_alignment":"center","content_alignment_mobile":"center","text_max_width":1000}' data-tx-block-defaults='{"title":{"text":"Beatiful Design.","enable_custom_fonts":false,"font":"assistant_n4","enable_gradient":false,"enable_custom_style":false,"gradient_start":"#2C49F2","gradient_middle":"#4240FF","gradient_end":"#9B94FC","gradient_direction":"to right","font_weight":"theme","letter_spacing":0,"line_height":1.2,"text_case":"theme","space_above":0,"space_below":0},"subtitle":{"text":"Here Is Your Subtitle","enable_custom_fonts":false,"font":"assistant_n4","enable_gradient":false,"enable_custom_style":false,"gradient_start":"#FF6B6B","gradient_middle":"#FF8E53","gradient_end":"#FFC371","gradient_direction":"to right","font_weight":"theme","letter_spacing":0,"line_height":1.2,"text_case":"theme","space_above":0,"space_below":0}}' data-tx-editor="{% if request.design_mode or page.in_editor %}true{% else %}false{% endif %}" class="no-monthly-fees-promo color-{{ color_scheme }} gradient"
+  data-text-controls="titleandsubtitle" data-tx-section="{{ section.id }}" data-tx-settings="{{ section.settings | json | escape }}" data-tx-defaults='{"color_scheme":"default","section_width":"fluid_container","reset_spacing":true,"reveal":true,"subheading_text":"Made with care, for every day.","inverse_title_and_subtitle":false,"title_font_size_desktop":37,"subtitle_font_size_desktop":36,"subheading_font_size_desktop":16,"subheading_line_height_desktop":1.6,"title_font_weight":"theme","subtitle_font_weight":"theme","enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","enable_custom_style":false,"title_subheading_gap_desktop":30,"title_subtitle_gap_desktop":10,"subheading_padding_left_desktop":20,"subheading_padding_right_desktop":20,"padding_top_desktop":40,"padding_bottom_desktop":40,"section_margin_top_desktop":0,"section_margin_bottom_desktop":0,"title_subheading_gap_mobile":20,"title_subtitle_gap_mobile":10,"subheading_padding_left_mobile":20,"subheading_padding_right_mobile":10,"title_mobile_font_size":35,"subtitle_mobile_font_size":31,"subheading_font_size_mobile":15,"subheading_line_height_mobile":1.4,"padding_top_mobile":32,"padding_bottom_mobile":32,"section_margin_top_mobile":0,"section_margin_bottom_mobile":0,"content_alignment":"center","content_alignment_mobile":"center","text_max_width":1000}' data-tx-block-defaults='{"title":{"text":"Beatiful Design.","enable_custom_fonts":false,"font":"assistant_n4","enable_gradient":false,"enable_custom_style":false,"gradient_start":"#2C49F2","gradient_middle":"#4240FF","gradient_end":"#9B94FC","gradient_direction":"to right","font_weight":"theme","letter_spacing":0,"line_height":1.2,"text_case":"theme","space_above":0,"space_below":0},"subtitle":{"text":"Everyday essentials","enable_custom_fonts":false,"font":"assistant_n4","enable_gradient":false,"enable_custom_style":false,"gradient_start":"#FF6B6B","gradient_middle":"#FF8E53","gradient_end":"#FFC371","gradient_direction":"to right","font_weight":"theme","letter_spacing":0,"line_height":1.2,"text_case":"theme","space_above":0,"space_below":0}}' data-tx-editor="{% if request.design_mode or page.in_editor %}true{% else %}false{% endif %}" class="no-monthly-fees-promo color-{{ color_scheme }} gradient"
   style="
     --top-padding-desktop: {{ section.settings.padding_top_desktop }}px;
     --bottom-padding-desktop: {{ section.settings.padding_bottom_desktop }}px;
@@ -232,7 +213,7 @@
       "type": "richtext",
       "id": "subheading_text",
       "label": "Text",
-      "default": "<p>Write a short line under the title.</p>"
+      "default": "<p>Made with care, for every day.</p>"
     },
     {
       "type": "checkbox",
@@ -1001,7 +982,7 @@
           "type": "inline_richtext",
           "id": "text",
           "label": "Text",
-          "default": "Here Is Your Subtitle"
+          "default": "Everyday essentials"
         },
         {
           "type": "header",

@@ -289,7 +289,7 @@
 {% schema %}
 {
   "class": "s-tt has-overlay",
-  "name": "Featured product",
+  "name": "t:mt_sections.featured-product.name",
   "tag": "section",
   "disabled_on": {
     "groups": [
@@ -4139,7 +4139,7 @@
               "label": "Grid"
             }
           ],
-          "default": "row"
+          "default": "marquee"
         },
         {
           "type": "range",
@@ -14844,7 +14844,7 @@
           "type": "richtext",
           "id": "answer_3",
           "label": "Answer 3",
-          "default": "<p>Add your care or usage instructions here so customers know how to keep the product at its best.</p>"
+          "default": "<p>Store in a cool, dry place and keep the lid closed after each use.</p>"
         },
         {
           "type": "select",
@@ -16103,7 +16103,7 @@
         {
           "type": "richtext",
           "id": "content",
-          "default": "<p>Use this row to share shipping details, materials, care instructions or anything else your customers should know before they buy.</p>",
+          "default": "<p>Free shipping on orders over $50. Easy returns within 30 days.</p>",
           "label": "Content"
         },
         {
@@ -17610,7 +17610,7 @@
           "type": "richtext",
           "id": "content",
           "label": "Content",
-          "default": "<p>Add product details here.</p>"
+          "default": "<p>Made from premium materials and finished with care.</p>"
         },
         {
           "type": "header",
@@ -22964,7 +22964,7 @@
           "type": "richtext",
           "id": "custom_description",
           "label": "Custom description",
-          "default": "<p>Write your custom description here…</p>",
+          "default": "<p>Made from premium materials and designed to fit right into your everyday routine.</p>",
           "info": "Also used when none",
           "visible_if": "{{ block.settings.enable_custom_description }}"
         },
@@ -23722,6 +23722,17 @@
           "id": "option_label",
           "label": "Option list name",
           "default": "Option"
+        },
+        {
+          "type": "select",
+          "id": "variant_style",
+          "label": "Option picker",
+          "options": [
+            { "value": "pills", "label": "Buttons" },
+            { "value": "dropdown", "label": "Dropdown" }
+          ],
+          "default": "pills",
+          "info": "Buttons show for up to 4 options; more use a dropdown."
         },
         {
           "type": "header",
@@ -26856,7 +26867,7 @@
         {
           "type": "richtext",
           "id": "content",
-          "default": "<p>Describe the materials, ingredients or fabric of this product, where it's made and how to look after it.</p>",
+          "default": "<p>Made from carefully sourced materials. Store in a cool, dry place.</p>",
           "label": "Modern Collapsible Content"
         },
         {
@@ -27628,39 +27639,6 @@
     {"type": "faq_accordion", "name": "Questions", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Questions"}, {"type": "checkbox", "id": "use_product_faqs", "label": "Use the product's own questions", "default": true, "info": "From the product editor's FAQ, when the product has some. Otherwise the questions below."}, {"type": "checkbox", "id": "first_open", "label": "First one open", "default": false}, {"type": "text", "id": "q_1", "label": "Question 1", "default": "When will my order arrive?"}, {"type": "richtext", "id": "a_1", "label": "Answer 1", "default": "<p>Write how long delivery takes and where you send to.</p>"}, {"type": "text", "id": "q_2", "label": "Question 2", "default": "Can I return it?"}, {"type": "richtext", "id": "a_2", "label": "Answer 2", "default": "<p>Write your returns window and how to start a return.</p>"}, {"type": "text", "id": "q_3", "label": "Question 3", "default": ""}, {"type": "richtext", "id": "a_3", "label": "Answer 3"}, {"type": "text", "id": "q_4", "label": "Question 4", "default": ""}, {"type": "richtext", "id": "a_4", "label": "Answer 4"}, {"type": "text", "id": "q_5", "label": "Question 5", "default": ""}, {"type": "richtext", "id": "a_5", "label": "Answer 5"}, {"type": "header", "content": "Spacing"}, {"type": "range", "id": "spacing_top", "label": "Space above", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 12}, {"type": "range", "id": "spacing_bottom", "label": "Space below", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 12}]},
     {"type": "quote_card", "name": "Customer quote", "settings": [{"type": "richtext", "id": "quote", "label": "Quote", "default": "<p>Put a short quote from a real customer here.</p>"}, {"type": "text", "id": "author", "label": "Name", "default": "Customer name"}, {"type": "text", "id": "detail", "label": "Line under the name", "default": "Verified buyer"}, {"type": "image_picker", "id": "avatar", "label": "Photo"}, {"type": "range", "id": "stars", "label": "Stars", "min": 0, "max": 5, "step": 1, "default": 5, "info": "0 hides them."}, {"type": "color", "id": "star_color", "label": "Star colour"}, {"type": "header", "content": "Spacing"}, {"type": "range", "id": "spacing_top", "label": "Space above", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 12}, {"type": "range", "id": "spacing_bottom", "label": "Space below", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 12}]},
     {"type": "link_button", "name": "Button", "settings": [{"type": "paragraph", "content": "Link to #open-form-contact (or another Form popup's name) to open that form, for example Ask a question."}, {"type": "text", "id": "label", "label": "Label", "default": "Ask a question"}, {"type": "url", "id": "link", "label": "Link", "default": "#open-form-contact"}, {"type": "select", "id": "style", "label": "Style", "default": "text", "options": [{"value": "primary", "label": "Solid"}, {"value": "secondary", "label": "Outline"}, {"value": "text", "label": "Underlined text"}]}, {"type": "select", "id": "icon", "label": "Icon", "default": "chat", "options": [{"value": "none", "label": "None"}, {"value": "truck", "label": "Delivery"}, {"value": "return", "label": "Returns"}, {"value": "shield", "label": "Guarantee"}, {"value": "lock", "label": "Secure payment"}, {"value": "leaf", "label": "Natural"}, {"value": "clock", "label": "Time"}, {"value": "gift", "label": "Gift"}, {"value": "star", "label": "Star"}, {"value": "support", "label": "Support"}, {"value": "chat", "label": "Message"}, {"value": "question", "label": "Question"}, {"value": "ruler", "label": "Size"}, {"value": "globe", "label": "Worldwide"}, {"value": "box", "label": "Box"}, {"value": "card", "label": "Card"}, {"value": "heart", "label": "Heart"}, {"value": "download", "label": "Download"}, {"value": "mail", "label": "Email"}, {"value": "check", "label": "Tick"}]}, {"type": "checkbox", "id": "full_width", "label": "Full width", "default": false}, {"type": "header", "content": "Spacing"}, {"type": "range", "id": "spacing_top", "label": "Space above", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 12}, {"type": "range", "id": "spacing_bottom", "label": "Space below", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 12}]}
-  ],
-  "presets": [
-    {"name": "★ Featured product", "blocks": [{"type": "badges"}, {"type": "title"}, {"type": "price"}, {"type": "short_description"}, {"type": "variant_picker"}, {"type": "buy_buttons", "settings": {"show_dynamic_checkout": true}}, {"type": "money_back_guarantee"}], "category": "01 · Popular picks"},
-    {
-      "name": "Featured product",
-      "blocks": [
-        {
-          "type": "badges"
-        },
-        {
-          "type": "title"
-        },
-        {
-          "type": "price"
-        },
-        {
-          "type": "short_description"
-        },
-        {
-          "type": "variant_picker"
-        },
-        {
-          "type": "buy_buttons",
-          "settings": {
-            "show_dynamic_checkout": true
-          }
-        },
-        {
-          "type": "money_back_guarantee"
-        }
-      ],
-      "category": "04 · Products"
-    }
   ]
 }
 {% endschema %}

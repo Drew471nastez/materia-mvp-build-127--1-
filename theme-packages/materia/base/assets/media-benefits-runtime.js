@@ -32,6 +32,8 @@
     };
     let tick = 0, down = null, moved = false;
     grid.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; update(); }); }, {passive: true, ...sig});
+    // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+    grid.setAttribute('data-drag-scroll', '');
     grid.addEventListener('pointerdown', e => { if (!on() || e.pointerType !== 'mouse' || e.button !== 0) return; down = {x: e.clientX, left: grid.scrollLeft}; moved = false; }, sig);
     window.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x; if (!moved && Math.abs(dx) < 5) return; if (!moved) { moved = true; grid.classList.add('iwb--dragging'); } e.preventDefault(); grid.scrollLeft = down.left - dx; }, {passive: false, ...sig});
     const up = () => { if (!down) return; down = null; if (moved) { grid.classList.remove('iwb--dragging'); grid.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }, {capture: true, once: true}); } };

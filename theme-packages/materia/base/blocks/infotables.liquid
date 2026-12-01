@@ -1,9 +1,32 @@
+{%- comment -%}theme-check-disable UnusedAssign{%- endcomment -%}
 {%- comment -%}
   Materia Themes. GENERATED theme block for Product information
-  (sections/main-product-tb). The markup is snippets/pib-one, generated from the
-  live snippets/product-info-blocks, so it draws exactly what the product page draws.
+  (sections/main-product-tb and sections/featured-product-tb). The markup is this block's own branch of snippets/pib-one (generated from the
+  live snippets/product-info-blocks), inlined so it draws exactly what the product page draws.
 {%- endcomment -%}
 {%- liquid
+  comment
+    The product comes from the nearest product setting (Featured product on theme
+    blocks) or the product page. Featured product also draws its blocks as 'single'
+    (its schema alone has desktop_main_image_position, which always holds a value).
+  endcomment
+  assign pib_type_ctx = nil
+  assign product = closest.product | default: product
+  if section.settings.desktop_main_image_position != blank
+    assign pib_type_ctx = 'single'
+    if product == blank
+      assign product = collections.all.products.first
+    endif
+  endif
+  comment
+    The editor's Add block preview can draw a block with no product in reach: it then
+    borrows the store's first product, so the preview shows real content.
+  endcomment
+  if product == blank
+    if request.visual_preview_mode or request.design_mode
+      assign product = collections.all.products.first
+    endif
+  endif
   assign pib_group = nil
   if product.metafields.custom.product_grouped != blank
     for pg_b in section.blocks
@@ -23,11 +46,267 @@
   assign pib_fb_code = 'accessibility.use_code' | t
   assign pib_fb_pay = 'accessibility.payment_badges' | t
 -%}
-{%- render 'pib-one', block: block, pib_type: 'infotables', section: section, product: product, product_form_id: pib_form, enable_skeleton_loading: false, products_group: pib_group, user_variants_image_group: pib_vig, fb_accessibility_default: pib_fb_default, fb_accessibility_product_label: pib_fb_label, fb_accessibility_use_code: pib_fb_code, fb_accessibility_payment_badges: pib_fb_pay -%}
+{%- liquid
+  assign pib_type = 'infotables'
+  assign type = pib_type_ctx
+  assign product_form_id = pib_form
+  assign enable_skeleton_loading = false
+  assign products_group = pib_group
+  assign user_variants_image_group = pib_vig
+  assign fb_accessibility_default = pib_fb_default
+  assign fb_accessibility_product_label = pib_fb_label
+  assign fb_accessibility_use_code = pib_fb_code
+  assign fb_accessibility_payment_badges = pib_fb_pay
+-%}
+{%- capture pib_blk_out -%}
+{%- assign pib_t = pib_type | default: block.type -%}
+{%- assign pib_drawn = '' -%}
+{%- assign block_st = block.settings -%}
+{%- liquid
+  assign pib_gate = false
+  if block_st.enable_custom_style or block_st.custom_style
+    assign pib_gate = true
+  endif
+  assign pib_text = 'none'
+  assign pib_heading = 'none'
+  if pib_gate
+    capture pib_text
+      render 'scheme-color', color: block_st.own_text_color, fallback: 'none'
+    endcapture
+    capture pib_heading
+      render 'scheme-color', color: block_st.own_heading_color, fallback: 'none'
+    endcapture
+  endif
+  assign pib_hf = ''
+  assign pib_bf = ''
+  if block_st.enable_custom_fonts
+    if block_st.heading_font.family != blank
+      assign pib_hf = block_st.heading_font.family | append: ', ' | append: block_st.heading_font.fallback_families
+    endif
+    if block_st.body_font.family != blank
+      assign pib_bf = block_st.body_font.family | append: ', ' | append: block_st.body_font.fallback_families
+    endif
+  endif
+  assign pib_scope = '#shopify-section-' | append: section.id | append: ' [data-pib-block="' | append: block.id | append: '"]'
+-%}
+{%- if pib_hf != blank or pib_bf != blank or pib_text != 'none' or pib_heading != 'none' -%}
+  <style data-pib-style="{{ block.id }}">
+    {%- if block_st.enable_custom_fonts -%}{{ block_st.heading_font | font_face: font_display: 'swap' }}{{ block_st.body_font | font_face: font_display: 'swap' }}{%- endif -%}
+    {%- if pib_text != 'none' %} {{ pib_scope }} { --color-text: {{ pib_text }}; color: {{ pib_text }}; } {{ pib_scope }} :where(p, li, span, div, a, label, strong, em, small, td, th, dt, dd, .rte *):not(.btn, [data-sl-button], button, [data-theme-button], :is(.btn, [data-sl-button], button, [data-theme-button], h1, h2, h3, h4, h5, h6, .heading, .heading-color) *) { color: {{ pib_text }} !important; }{% endif -%}
+    {%- if pib_heading != 'none' %} {{ pib_scope }} { --color-heading: {{ pib_heading }}; } {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title), {{ pib_scope }} :is(h1, h2, h3, h4, h5, h6, .heading, .heading-color, .product-detail__title) * { color: {{ pib_heading }} !important; }{% endif -%}
+    {%- if pib_hf != blank %} {{ pib_scope }} { --heading-font: {{ pib_hf }}; }{% endif -%}
+    {%- if pib_bf != blank %} {{ pib_scope }} { --body-font: {{ pib_bf }}; --btn-font: {{ pib_bf }}; --mb-font: {{ pib_bf }}; font-family: var(--body-font); }{% endif %}
+  </style>
+{%- endif -%}
+<div class="pib-own" data-pib-block="{{ block.id }}" data-pib-type="{{ pib_t }}"{% if block_st.enable_custom_fonts %} data-own-font data-own-weight data-own-size{% endif %}{% if request.design_mode %} data-pib-own="{&quot;enable_custom_style&quot;:{% if block_st.enable_custom_style %}true{% else %}false{% endif %},&quot;custom_style&quot;:{% if block_st.custom_style %}true{% else %}false{% endif %},&quot;own_text_color&quot;:{{ block_st.own_text_color | append: '' | json | escape }},&quot;own_heading_color&quot;:{{ block_st.own_heading_color | append: '' | json | escape }},&quot;enable_custom_fonts&quot;:{% if block_st.enable_custom_fonts %}true{% else %}false{% endif %},&quot;heading_font&quot;:{{ pib_hf | json | escape }},&quot;body_font&quot;:{{ pib_bf | json | escape }}}"{% endif %} style="display: contents">
+          {%- capture pib_out -%}
+          {%- case pib_t -%}
+            {%- when 'infotables' -%}
+{%- assign bs = block.settings -%}
+
+{%- assign any_row_enabled = false -%}
+{%- if bs.row1_enable != false or bs.row2_enable or bs.row3_enable -%}{%- assign any_row_enabled = true -%}{%- endif -%}
+
+{%- if any_row_enabled -%}
+<div id="InfoTables-{{ block.id }}" class="it-card" {{ block.shopify_attributes }}
+     style="
+      --it-bg: {{ bs.bg_color | default: 'var(--color-background)' }};
+      --it-text: {{ bs.text_color | default: 'var(--color-text)' }};
+      --it-icon: {{ bs.icon_color | default: '#222222' }};
+      --it-border: {{ bs.border_color | default: 'var(--color-border)' }};
+      --it-divider: {{ bs.divider_color | default: bs.border_color | default: 'var(--color-border)' }};
+      --it-fs-d: {{ bs.font_size_d | default: 16 }}px;
+      --it-fs-m: {{ bs.font_size_m | default: 15 }}px;
+      --it-lh: {{ bs.line_height | default: 150 }};
+      --it-fw: {{ bs.font_weight | default: 400 }};
+      --it-fw-1: {{ bs.row1_highlight_weight | default: 700 }};
+      --it-fw-2: {{ bs.row2_highlight_weight | default: 700 }};
+      --it-fw-3: {{ bs.row3_highlight_weight | default: 700 }};
+      --it-icon-size: {{ bs.icon_size | default: 22 }}px;
+
+      --it-pl-d: {{ bs.pl_d | default: 18 }}px;
+      --it-pr-d: {{ bs.pr_d | default: 18 }}px;
+      --it-pt-d: {{ bs.pt_d | default: 16 }}px;
+      --it-pb-d: {{ bs.pb_d | default: 16 }}px;
+
+      --it-pl-m: {{ bs.pl_m | default: 14 }}px;
+      --it-pr-m: {{ bs.pr_m | default: 14 }}px;
+      --it-pt-m: {{ bs.pt_m | default: 12 }}px;
+      --it-pb-m: {{ bs.pb_m | default: 12 }}px;
+
+      --it-gap: {{ bs.icon_gap | default: 18 }}px;
+
+      --it-radius: 12px;
+      --it-border-style: {{ bs.border_style | default: 'solid' }};
+      --it-divider-style: {{ bs.divider_style | default: 'solid' }};
+
+      /* NEW: section (outside) spacing sliders */
+      --it-sec-pt-d: {{ bs.section_pt_d | default: 0 }}px;
+      --it-sec-pb-d: {{ bs.section_pb_d | default: 0 }}px;
+      --it-sec-pt-m: {{ bs.section_pt_m | default: 0 }}px;
+      --it-sec-pb-m: {{ bs.section_pb_m | default: 0 }}px;
+     ">
+  <div class="it-width" style="max-width: {{ bs.max_width | default: 760 }}px; {% if bs.center_card %}margin-left:auto;margin-right:auto;{% endif %}">
+    <div class="it-inner" role="list">
+
+      {%- if bs.row1_enable != false -%}
+      <div class="it-row it-row-1" role="listitem">
+        <div class="it-icon" aria-hidden="true">
+          {%- if bs.row1_custom_icon and bs.row1_svg != blank -%}
+            <div class="it-svgwrap">{{ bs.row1_svg | strip }}</div>
+          {%- else -%}
+            <!-- Default: DELIVERY TRUCK (stroke 1.5) -->
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="3" y="6.5" width="11" height="8.5" rx="1" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M14 7h3.6a1 1 0 0 1 .8.4l2.6 3.4a1 1 0 0 1 .2.6V15H14V7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <circle cx="7.5" cy="16.75" r="1.75" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="18" cy="16.75" r="1.75" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M3 15v1.75M23 15h-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M17.25 10.5H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          {%- endif -%}
+        </div>
+        <div class="it-text">
+          <span class="it-lead">{% assign _mt_t4 = 'general.ui.product_details' | t %}{{ bs.row1_lead | default: _mt_t4 }}</span>
+          <span class="it-strong it-strong-1">{{ bs.row1_strong }}</span>
+        </div>
+      </div>
+      {%- endif -%}
+
+      {%- comment -%} Row 2 needs its code; the editor shows a sample code until one is entered. {%- endcomment -%}
+      {%- assign it_code = bs.row2_code | strip -%}
+      {%- if request.design_mode and it_code == blank -%}{%- assign it_code = 'YOURCODE' -%}{%- endif -%}
+      {%- if bs.row2_enable and it_code != blank -%}
+      <div class="it-row it-row-2" role="listitem">
+        <div class="it-icon" aria-hidden="true">
+          {%- if bs.row2_custom_icon and bs.row2_svg != blank -%}
+            <div class="it-svgwrap">{{ bs.row2_svg | strip }}</div>
+          {%- else -%}
+            <!-- Default: DISCOUNT -->
+            <svg viewBox="-0.5 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M18 3.91992H6C3.79086 3.91992 2 5.71078 2 7.91992V17.9199C2 20.1291 3.79086 21.9199 6 21.9199H18C20.2091 21.9199 22 20.1291 22 17.9199V7.91992C22 5.71078 20.2091 3.91992 18 3.91992Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M7 17.9199L17 7.91992" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M8 11.9199A2 2 0 1 0 8 7.91992a2 2 0 0 0 0 4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M16 17.9199A2 2 0 1 0 16 13.9199a2 2 0 0 0 0 4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          {%- endif -%}
+        </div>
+        <div class="it-text">
+          <span class="it-lead">{{ bs.row2_lead | default: fb_accessibility_use_code }}</span>
+          <span class="it-strong it-strong-2">“{{ it_code }}”</span>
+          <span class="it-tail">{{ bs.row2_tail }}</span>
+        </div>
+      </div>
+      {%- endif -%}
+
+      {%- if bs.row3_enable and bs.row3_lead != blank or bs.row3_enable and bs.row3_strong != blank -%}
+      <div class="it-row it-row-3" role="listitem">
+        <div class="it-icon" aria-hidden="true">
+          {%- if bs.row3_custom_icon and bs.row3_svg != blank -%}
+            <div class="it-svgwrap">{{ bs.row3_svg | strip }}</div>
+          {%- else -%}
+            <!-- Default: FREE SHIPPING & RETURNS -->
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M15.5777 3.38197L17.5777 4.43152C19.7294 5.56066 20.8052 6.12523 21.4026 7.13974C22 8.15425 22 9.41667 22 11.9415V12.0585C22 14.5833 22 15.8458 21.4026 16.8603C20.8052 17.8748 19.7294 18.4393 17.5777 19.5685L15.5777 20.618C13.8221 21.5393 12.9443 22 12 22C11.0557 22 10.1779 21.5393 8.42229 20.618L6.42229 19.5685C4.27063 18.4393 3.19479 17.8748 2.5974 16.8603C2 15.8458 2 14.5833 2 12.0585V11.9415C2 9.41667 2 8.15425 2.5974 7.13974C3.19479 6.12523 4.27063 5.56066 6.42229 4.43152L8.42229 3.38197C10.1779 2.46066 11.0557 2 12 2C12.9443 2 13.8221 2.46066 15.5777 3.38197Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+              <path d="M21 7.5L17 9.5M12 12L3 7.5M12 12V21.5M12 12C12 12 14.7426 10.6287 16.5 9.75C16.6953 9.65237 17 9.5 17 9.5M17 9.5V13M17 9.5L7.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+          {%- endif -%}
+        </div>
+        <div class="it-text">
+          <span class="it-lead">{{ bs.row3_lead }}</span>
+          <span class="it-strong it-strong-3">{{ bs.row3_strong }}</span>
+        </div>
+      </div>
+      {%- endif -%}
+
+    </div>
+  </div>
+
+  {{ 'block-infotables.css' | asset_url | stylesheet_tag }}
+<style>
+{% unless bs.enable_custom_style %}#InfoTables-{{ block.id }}{--it-bg:var(--color-background)!important;--it-text:var(--color-text)!important;--it-icon:var(--color-heading)!important;--it-border:var(--color-border)!important;--it-divider:var(--color-border)!important;font-family:var(--body-font,inherit);}{% endunless %}
+</style>
+</div>
+{%- endif -%}
+
+{%- endcase -%}
+{%- endcapture -%}
+{{- pib_out -}}
+{%- comment -%}
+  Editor safety net: a block whose output has nothing to see (no text, picture,
+  icon or control) gets a short note in the theme editor, so an added block is
+  never an empty box. Visitors never see it.
+{%- endcomment -%}
+{%- if request.design_mode -%}
+  {%- liquid
+    assign pib_skip = ',divider_pro,@app,custom_liquid,buy_buttons,variant_picker,pickup_avaiability,'
+    assign pib_key = ',' | append: pib_t | append: ','
+    assign pib_empty = false
+    unless pib_skip contains pib_key
+      assign pib_vis = pib_out | strip_html | strip
+      if pib_vis == blank
+        assign pib_empty = true
+        if pib_out contains '<img' or pib_out contains '<svg' or pib_out contains '<input' or pib_out contains '<select' or pib_out contains '<button' or pib_out contains '<iframe' or pib_out contains '<video' or pib_out contains '<table'
+          assign pib_empty = false
+        endif
+      endif
+    endunless
+  -%}
+  {%- if pib_empty -%}
+    {%- assign pib_title = pib_t | replace: 'lod_', '' | replace: '_block', '' | replace: '_', ' ' | capitalize -%}
+    {%- render 'editor-block-preview', block: block, type: pib_t, title: pib_title, message: 'This block has no content yet. Add text or pick content in its settings to show it here.' -%}
+  {%- endif -%}
+{%- endif -%}
+</div>
+{% endcapture -%}
+{%- liquid
+  comment
+    One root element carries the editor attributes, like the platform's own theme blocks
+    ("tag": null). The inner markup's copies are removed so the editor finds one block.
+  endcomment
+  assign pib_attrs = block.shopify_attributes
+  if pib_attrs != blank
+    assign pib_blk_out = pib_blk_out | replace: pib_attrs, ''
+  endif
+-%}
+<div id="shopify-block-{{ block.id }}" class="shopify-block" data-mt-type="infotables" {{ block.shopify_attributes }}>
+{%- if request.visual_preview_mode -%}
+  {%- comment -%}
+    Add block preview: the editor draws this block on its own, without the section's
+    stylesheets or a page to scroll. Load the product page styles, show the block at once,
+    and if it has nothing to draw without a real product, show a sample of what it adds.
+  {%- endcomment -%}
+  {{ 'main-product.css' | asset_url | stylesheet_tag }}
+  {{ 'product-page-ui.css' | asset_url | stylesheet_tag }}
+  <div class="mt-block-preview" style="padding:6px 0;min-height:24px">
+    {%- liquid
+      assign pib_out_text = pib_blk_out | strip_html | strip
+      assign pib_out_media = false
+      if pib_blk_out contains '<img' or pib_blk_out contains '<svg' or pib_blk_out contains '<video'
+        assign pib_out_media = true
+      endif
+    -%}
+    {%- liquid
+      assign pib_use_sample = false
+      if pib_out_text == blank and pib_out_media == false
+        assign pib_use_sample = true
+      endif
+    -%}
+    {%- if pib_use_sample -%}
+      <p class="mt-block-preview__sample">Info rows</p>
+    {%- else -%}
+      {{ pib_blk_out }}
+    {%- endif -%}
+  </div>
+{%- else -%}
+  {{- pib_blk_out -}}
+{%- endif -%}
+</div>
 
 {% schema %}
 {
   "name": "Info rows",
+  "tag": null,
   "settings": [
     {
       "type": "header",
@@ -508,7 +787,8 @@
   ],
   "presets": [
     {
-      "name": "Info rows"
+      "name": "Info rows",
+      "category": "Product"
     }
   ]
 }

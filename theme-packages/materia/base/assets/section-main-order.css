@@ -8,6 +8,24 @@
   :is(.sx-main-order, #sx-main-order) .ap-order__props,
   :is(.sx-main-order, #sx-main-order) .ap-order__discount { font-size: .9em; margin-top: 4px; }
 :is(.sx-main-order, #sx-main-order) .ap-order__props span { display: block; }
-:is(.sx-main-order, #sx-main-order) .ap-table { min-width: 460px; }
+@media (min-width: 750px) { :is(.sx-main-order, #sx-main-order) .ap-table { min-width: 460px; } }
+/* Phones: each line becomes a card (product, then price, quantity and total as label / value rows),
+   and the totals sit as label / value rows, so nothing needs a sideways scroll. */
+@media (max-width: 749.98px) {
+  :is(.sx-main-order, #sx-main-order) .ap-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :is(.sx-main-order, #sx-main-order) .ap-table,
+  :is(.sx-main-order, #sx-main-order) .ap-table :is(tbody, tfoot, tr, th, td) { display: block; width: 100%; }
+  :is(.sx-main-order, #sx-main-order) .ap-table tbody tr { border: 1px solid var(--color-border); }
+  :is(.sx-main-order, #sx-main-order) .ap-table tbody tr + tr { border-top: 0; }
+  :is(.sx-main-order, #sx-main-order) .ap-table :is(th, td) { border: 0; padding: 8px 16px; }
+  :is(.sx-main-order, #sx-main-order) .ap-table td.ap-order__item { padding-top: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--color-border); }
+  :is(.sx-main-order, #sx-main-order) .ap-table td[data-label] { display: flex; justify-content: space-between; gap: 16px; text-align: end; }
+  :is(.sx-main-order, #sx-main-order) .ap-table td[data-label]::before { content: attr(data-label); text-align: start; color: var(--ap-h-c, var(--color-heading)); font-weight: 500; }
+  :is(.sx-main-order, #sx-main-order) .ap-table tbody td:last-child { padding-bottom: 14px; }
+  :is(.sx-main-order, #sx-main-order) .ap-table tfoot { border: 1px solid var(--color-border); border-top: 0; padding: 6px 0; }
+  :is(.sx-main-order, #sx-main-order) .ap-table tfoot tr { display: flex; justify-content: space-between; gap: 16px; }
+  :is(.sx-main-order, #sx-main-order) .ap-table tfoot :is(th, td) { width: auto; }
+  :is(.sx-main-order, #sx-main-order) .ap-table tfoot td { text-align: end; white-space: nowrap; }
+}
 :is(.sx-main-order, #sx-main-order) .ap-table tfoot th { font-weight: 400; color: var(--ap-t-c, var(--color-text)); }
 :is(.sx-main-order, #sx-main-order) .ap-card .ap__t { margin: 0 0 8px; }

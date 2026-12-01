@@ -23,11 +23,13 @@
     function update() {
       if (!prev || !next) return;
       var max = track.scrollWidth - track.clientWidth - 2;
-      prev.disabled = track.scrollLeft <= 2;
-      next.disabled = track.scrollLeft >= max;
+      var x = Math.abs(track.scrollLeft);
+      prev.disabled = x <= 2;
+      next.disabled = x >= max;
     }
-    if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
-    if (next) next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+    function dir() { return getComputedStyle(track).direction === 'rtl' ? -1 : 1; }
+    if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -dir() * step(), behavior: 'smooth' }); });
+    if (next) next.addEventListener('click', function () { track.scrollBy({ left: dir() * step(), behavior: 'smooth' }); });
     track.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
     // The arrows are set once the browser has laid the track out.
     if ('ResizeObserver' in window) new ResizeObserver(function () { if (track.isConnected) update(); }).observe(track);

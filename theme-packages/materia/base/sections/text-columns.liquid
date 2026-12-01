@@ -59,32 +59,6 @@
 {%- endif -%}
 {%- render 'r7-text-base', section: section, p: 'txc' -%}
 {{ 'section-text-columns.css' | asset_url | stylesheet_tag }}
-<style>
-  
-  
-  
-  
-  
-  /* The lines. ::before stands between two columns of a row. ::after lies above a row, drawn across
-     the whole row by its first column. --txc-per-row and --txc-gap-now are the row's columns and gap. */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
-  
-</style>
 {%- capture r7_bg -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}{%- endcapture -%}
 {%- capture txc_label -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.label_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %}{%- endcapture -%}
 {%- capture txc_title -%}{% if st.enable_custom_style %}{% render 'scheme-color', color: st.item_heading_color, fallback: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}{%- endcapture -%}
@@ -650,7 +624,7 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "default": "<p>Add a sentence or two that introduces the columns below.</p>"
+          "default": "<p>Everything you need to know before you order.</p>"
         },
         {
           "type": "header",
@@ -769,7 +743,7 @@
           "type": "richtext",
           "id": "text",
           "label": "Text",
-          "default": "<p>Add two or three sentences about one thing customers ask before they buy.</p>"
+          "default": "<p>Orders ship within one business day and arrive in 2–4 days. Returns are free within 30 days.</p>"
         },
         {
           "type": "text",
@@ -797,7 +771,7 @@
           "settings": {
             "label": "Delivery",
             "heading": "How your order is sent",
-            "text": "<p>Say where you ship from, which carrier you use and how long an order takes to arrive.</p>"
+            "text": "<p>Orders ship within one business day and usually arrive in 2–4 days.</p>"
           }
         },
         {
@@ -805,7 +779,7 @@
           "settings": {
             "label": "Returns",
             "heading": "If it is not right",
-            "text": "<p>Explain how a customer sends something back and when the money is returned.</p>"
+            "text": "<p>Returns are free within 30 days, and refunds land within five business days.</p>"
           }
         },
         {
@@ -813,7 +787,7 @@
           "settings": {
             "label": "Support",
             "heading": "Talk to us",
-            "text": "<p>Tell customers how to reach you and when they can expect an answer.</p>"
+            "text": "<p>Email us any time, and we reply within one business day.</p>"
           }
         }
       ]

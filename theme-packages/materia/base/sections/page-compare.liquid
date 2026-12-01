@@ -1,11 +1,6 @@
 {% render 'theme-type' %}
 {% render 'account-pages-base', sid: section.id %}
 {{ 'section-page-compare.css' | asset_url | stylesheet_tag }}
-<style>
-  /* Theme font-weight inheritance — inherit theme weights by default; explicit rules still override */
-  
-  
-</style>
 {%- comment -%}Section isolation — prevent CSS/JS bleed between sections{%- endcomment -%}
 
 {%- comment -%}
@@ -229,7 +224,7 @@
                 <a
                   class="product-item__name {{ settings.product_name_text_transform }} heading-style no-underline fs-custom block lh-normal"
                   style="--font-size: {{ settings.product_size }}"
-                  href="{{ product.url | within: collection }}"
+                  href="{{ product.url }}"
                   aria-label=" {{ product.title | escape }}"
                 >
                   {{ product.title }}

@@ -1,0 +1,431 @@
+{%- comment -%}
+  Materia Themes. FAQ with a large editorial heading on one side and the questions on the other.
+  Words in the heading written in [square brackets] get a coloured highlight box behind them; the
+  highlights take turns between Highlight 1 and Highlight 2. Styles: assets/section-faq-highlight.css.
+  Opening and closing: assets/faq-highlight.js (the questions and first answer show without it).
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign hl_text = st.highlight_text_color
+  if hl_text == blank or hl_text.alpha == 0.0
+    assign hl_text = 'inherit'
+  endif
+  assign font_src = st.heading_font_source | default: 'custom'
+  if font_src == 'custom'
+    assign heading_ff = st.heading_font.family | append: ', ' | append: st.heading_font.fallback_families
+    assign heading_fw = st.heading_font.weight
+    assign heading_fs = st.heading_font.style
+  elsif font_src == 'body'
+    assign heading_ff = 'var(--body-font, inherit)'
+    assign heading_fw = 'inherit'
+    assign heading_fs = 'normal'
+  else
+    assign heading_ff = 'var(--heading-font, inherit)'
+    assign heading_fw = 'var(--heading-weight, inherit)'
+    assign heading_fs = 'normal'
+  endif
+  assign open_first = st.open_first
+  if request.visual_preview_mode
+    assign open_first = true
+  endif
+-%}
+{{ 'section-faq-highlight.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'faq-highlight.js' | asset_url }}" defer="defer"></script>
+{%- if font_src == 'custom' -%}
+  <style>{{ st.heading_font | font_face: font_display: 'swap' }}</style>
+{%- endif -%}
+{%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
+<style data-mt-reveal>
+  #shopify-section-{{ section.id }}.scroll-trigger {
+    --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
+    --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
+  }
+</style>
+{%- endif -%}
+
+<div
+  class="fqh color-{{ color_scheme }} gradient"
+  data-fqh
+  data-fqh-multiple="{{ st.allow_multiple }}"
+  data-fqh-ratio="{{ st.column_ratio }}"
+  data-fqh-order="{{ st.heading_side }}"
+  data-fqh-align="{{ st.heading_alignment }}"
+  data-fqh-hl="{{ st.highlight_style }}"
+  data-fqh-icon="{{ st.icon }}"
+  {% if st.sticky_heading %}data-fqh-sticky{% endif %}
+  style="--fqh-pt: {{ st.padding_top }}px; --fqh-pb: {{ st.padding_bottom }}px; --fqh-pt-m: {{ st.padding_top | times: 0.7 | round }}px; --fqh-pb-m: {{ st.padding_bottom | times: 0.7 | round }}px; --fqh-h-d: {{ st.heading_size_desktop }}px; --fqh-h-m: {{ st.heading_size_mobile }}px; --fqh-hff: {{ heading_ff }}; --fqh-hfw: {{ heading_fw }}; --fqh-hfs: {{ heading_fs }}; --fqh-hl1: {{ st.highlight_1 }}; --fqh-hl2: {{ st.highlight_2 }}; --fqh-hl-text: {{ hl_text }}; --fqh-tilt: {{ st.highlight_tilt }}deg; --fqh-q-d: {{ st.question_size_desktop }}px; --fqh-q-m: {{ st.question_size_mobile }}px; --fqh-gap: {{ st.column_gap }}px;"
+>
+  <div class="fqh__inner" data-width="{{ st.section_width }}">
+    <div class="fqh__intro">
+      <div class="fqh__intro-inner">
+        {%- if st.heading != blank -%}
+          {%- assign fqh_parts = st.heading | escape | split: '[' -%}
+          <h2 class="fqh__heading">
+            {%- for part in fqh_parts -%}
+              {%- if forloop.first -%}
+                {{- part -}}
+              {%- else -%}
+                {%- assign fqh_bits = part | split: ']' -%}
+                {%- assign fqh_n = forloop.index0 | modulo: 2 -%}
+                {%- if part contains ']' -%}
+                  <mark class="fqh__hl fqh__hl--{% if fqh_n == 1 %}1{% else %}2{% endif %}">{{ fqh_bits.first }}</mark>
+                  {%- assign fqh_rest = part | remove_first: fqh_bits.first | remove_first: ']' -%}
+                  {{- fqh_rest -}}
+                {%- else -%}
+                  [{{ part }}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </h2>
+        {%- endif -%}
+        {%- if st.text != blank -%}
+          <div class="fqh__text rte">{{ st.text }}</div>
+        {%- endif -%}
+        {%- if st.button_label != blank -%}
+          {%- if st.button_style == 'link' -%}
+            <a class="fqh__link" href="{{ st.button_link | default: routes.root_url }}">{{ st.button_label | escape }}</a>
+          {%- else -%}
+            <a class="btn {% if st.button_style == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %} fqh__btn" data-theme-button="{{ st.button_style }}" href="{{ st.button_link | default: routes.root_url }}">{{ st.button_label | escape }}</a>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="fqh__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign q_open = false
+          if open_first and forloop.first
+            assign q_open = true
+          endif
+          assign q_id = 'FqhA-' | append: section.id | append: '-' | append: block.id
+          assign b_id = 'FqhQ-' | append: section.id | append: '-' | append: block.id
+        -%}
+        <div class="fqh__item{% if q_open %} is-open{% endif %}" role="listitem" data-fqh-item data-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+          <h3 class="fqh__q-wrap">
+            <button type="button" class="fqh__q" id="{{ b_id }}" aria-expanded="{{ q_open }}" aria-controls="{{ q_id }}">
+              <span class="fqh__q-text">{{ block.settings.question | escape }}</span>
+              <span class="fqh__icon" aria-hidden="true"><span class="fqh__bar fqh__bar--h"></span><span class="fqh__bar fqh__bar--v"></span></span>
+            </button>
+          </h3>
+          <div class="fqh__a-wrap" id="{{ q_id }}" role="region" aria-labelledby="{{ b_id }}"{% unless q_open %} inert{% endunless %}>
+            <div class="fqh__a-inner">
+              <div class="fqh__a rte">{{ block.settings.answer }}</div>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{%- if st.faq_schema -%}{% render 'faq-live-jsonld', items: section.blocks %}{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:mt_sections.faq-highlight.name",
+  "tag": "section",
+  "class": "section-faq-highlight",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Quick answers that keep shopping [easy] and orders [simple] to track.",
+      "info": "Put [brackets] around words to highlight them."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "link",
+      "options": [
+        { "value": "link", "label": "Underlined link" },
+        { "value": "primary", "label": "Primary" },
+        { "value": "secondary", "label": "Secondary" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_font_source",
+      "label": "Heading font",
+      "default": "custom",
+      "options": [
+        { "value": "heading", "label": "Theme heading font" },
+        { "value": "body", "label": "Theme body font" },
+        { "value": "custom", "label": "Pick a font" }
+      ]
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Font",
+      "default": "instrument_serif_n4",
+      "visible_if": "{{ section.settings.heading_font_source == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Heading size, desktop",
+      "min": 28,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size, phone",
+      "min": 22,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Highlights"
+    },
+    {
+      "type": "select",
+      "id": "highlight_style",
+      "label": "Highlight style",
+      "default": "box",
+      "options": [
+        { "value": "box", "label": "Box" },
+        { "value": "marker", "label": "Marker" },
+        { "value": "pill", "label": "Pill" },
+        { "value": "underline", "label": "Underline" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "highlight_1",
+      "label": "Highlight 1",
+      "default": "#f2cad8"
+    },
+    {
+      "type": "color",
+      "id": "highlight_2",
+      "label": "Highlight 2",
+      "default": "#c6d9ee"
+    },
+    {
+      "type": "color",
+      "id": "highlight_text_color",
+      "label": "Highlighted text",
+      "default": "#ffffff",
+      "info": "Leave empty to keep the heading color."
+    },
+    {
+      "type": "range",
+      "id": "highlight_tilt",
+      "label": "Highlight tilt",
+      "min": -4,
+      "max": 4,
+      "step": 1,
+      "unit": "°",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Questions"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "Open the first question",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "allow_multiple",
+      "label": "Allow several open",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "default": "plus",
+      "options": [
+        { "value": "plus", "label": "Plus to cross" },
+        { "value": "minus", "label": "Plus to minus" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "question_size_desktop",
+      "label": "Question size, desktop",
+      "min": 14,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "question_size_mobile",
+      "label": "Question size, phone",
+      "min": 13,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "faq_schema",
+      "label": "Add FAQ structured data",
+      "default": false,
+      "info": "Turn on for one FAQ per page."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "column_ratio",
+      "label": "Columns",
+      "default": "editorial",
+      "options": [
+        { "value": "editorial", "label": "Editorial" },
+        { "value": "50", "label": "Half and half" },
+        { "value": "45", "label": "Heading narrower" },
+        { "value": "40", "label": "Heading much narrower" },
+        { "value": "55", "label": "Heading wider" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_side",
+      "label": "Heading side",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_heading",
+      "label": "Keep heading in view while scrolling",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Space between columns",
+      "min": 24,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Page width" },
+        { "value": "fluid_container", "label": "Wide" },
+        { "value": "full", "label": "Full width" }
+      ]
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "How long does shipping take?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Most orders leave our warehouse within one business day and arrive in 3–5 days.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.faq-highlight.presets.p1",
+      "category": "15 · FAQ",
+      "blocks": [
+        { "type": "question", "settings": { "question": "How long does shipping take?", "answer": "<p>Most orders leave our warehouse within one business day and arrive in 3–5 business days. You'll get a tracking link by email as soon as it ships.</p>" } },
+        { "type": "question", "settings": { "question": "Can I return something I don't love?", "answer": "<p>Yes. Send it back unused within 30 days and we'll refund you in full. Start a return from your order confirmation email.</p>" } },
+        { "type": "question", "settings": { "question": "Do you ship internationally?", "answer": "<p>We ship to most countries. Duties and taxes are shown at checkout, so there are no surprises on delivery.</p>" } },
+        { "type": "question", "settings": { "question": "Can I change or cancel my order?", "answer": "<p>Reply to your confirmation email within two hours and we'll update or cancel it before it's packed.</p>" } },
+        { "type": "question", "settings": { "question": "How do I reach your team?", "answer": "<p>Message us from the contact page or reply to any order email. We answer within one business day.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

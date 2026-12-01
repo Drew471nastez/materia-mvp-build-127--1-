@@ -65,6 +65,8 @@
     track.addEventListener('scroll', onScroll, {passive: true});
     track.addEventListener('keydown', e => { if (e.target !== track) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); } });
     /* Mouse drag; touch and trackpads scroll natively. */
+    // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+    track.setAttribute('data-drag-scroll', '');
     track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag = {x: e.clientX, left: track.scrollLeft}; moved = false; });
     track.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (!moved && Math.abs(dx) > 5) { moved = true; track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto'; } if (moved) track.scrollLeft = drag.left - dx; });
     const end = () => { if (!drag) return; drag = null; if (moved) { track.style.removeProperty('scroll-snap-type'); track.style.removeProperty('scroll-behavior'); go(pos()); setTimeout(() => { moved = false; }, 0); } };

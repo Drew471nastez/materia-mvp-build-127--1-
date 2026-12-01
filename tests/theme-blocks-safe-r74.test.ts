@@ -148,6 +148,7 @@ console.log("\nicons\n")
   const svgs: Svg[] = []
   const calls = new Map<string, { file: string; stack: Frame[]; params: string }[]>()
   const printed = new Map<string, boolean[]>()
+  const aliases = new Map<string, string[]>()
   const classOf = (attrs: string) => (attrs.match(/\bclass\s*=\s*"([^"]*)"/)?.[1] ?? attrs.match(/\bclass\s*=\s*'([^']*)'/)?.[1] ?? "").replace(/\{\{[\s\S]*?\}\}/g, "").replace(/\{%[\s\S]*?%\}/g, " ").split(/\s+/).filter(Boolean)
   for (const [file, raw] of source) {
     /* Comments, schema, scripts and styles out, line numbers kept. */
@@ -155,7 +156,16 @@ console.log("\nicons\n")
     /* Liquid variables the file fills with a width or a height to write into a tag (benefits-icon's attrs). */
     const sizedVars = new Set([...raw.matchAll(/assign\s+(\w+)\s*=[^\n]*\b(?:width|height)=/g), ...raw.matchAll(/capture\s+(\w+)\s*-?%\}[^]*?\b(?:width|height)=[^]*?endcapture/g)].map((m) => m[1]))
     /* An svg written into a variable (capture, or assign of a string) is drawn where the variable is printed. */
-    const heldIn = [...[...text.matchAll(/\{%-?\s*capture\s+(\w+)\s*-?%\}[\s\S]*?\{%-?\s*endcapture\s*-?%\}/g)], ...[...text.matchAll(/assign\s+(\w+)\s*=\s*'<svg[^']*'/g)]].map((h) => ({ name: h[1], from: h.index ?? 0, to: (h.index ?? 0) + h[0].length }))
+    /* Captures paired as they nest (round 75: the owner's inlined blocks capture the whole block, with the icon captures inside). */
+    const captures: { name: string; from: number; to: number }[] = []
+    const open: { name: string; from: number }[] = []
+    for (const c of text.matchAll(/\{%-?\s*(capture\s+(\w+)|endcapture)\s*-?%\}/g)) {
+      if (c[2]) open.push({ name: c[2], from: c.index ?? 0 })
+      else { const o = open.pop(); if (o) captures.push({ ...o, to: (c.index ?? 0) + c[0].length }) }
+    }
+    const heldIn = [...captures, ...[...text.matchAll(/assign\s+(\w+)\s*=\s*'<svg[^']*'/g)].map((h) => ({ name: h[1], from: h.index ?? 0, to: (h.index ?? 0) + h[0].length }))]
+    /* Round 75: a held icon copied to another variable (`assign icon_svg = bs.icon_svg_custom | default: preset_svg`, the owner's inlined Modern collapsible row) is drawn where that one is printed. */
+    for (const h of heldIn) for (const a of text.matchAll(/assign\s+(\w+)\s*=([^\n%]*)/g)) if (a[1] !== h.name && new RegExp(`\\b${h.name}\\b`).test(a[2])) aliases.set(`${file}#${h.name}`, [...(aliases.get(`${file}#${h.name}`) ?? []), `${file}#${a[1]}`])
     const stack: Frame[] = []
     for (const m of text.matchAll(/<(\/?)([a-zA-Z][\w-]*)((?:[^>"'{]|"[^"]*"|'[^']*'|\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{)*)>|\{%-?\s*render\s+'([\w-]+)'([\s\S]*?)-?%\}|\{\{-?\s*(\w+)\s*(?:\|[^}]*)?-?\}\}/g)) {
       if (m[6]) {
@@ -181,7 +191,8 @@ console.log("\nicons\n")
         const own = /\b(width|height)\s*=/.test(attrs) || /style\s*=\s*["'][^"']*\b(width|height)\s*:/.test(attrs) || [...attrs.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].some((v) => sizedVars.has(v[1]))
         /* Not drawn: a sprite of <symbol>s, or hidden. Or a placeholder picture, which fills the frame of the picture it stands for by design. */
         if (/(^|\s)hidden(\s|=|$)|display\s*:\s*none|\bdata-ph\b|placeholder/.test(attrs) || cls.includes("hidden")) { stack.push({ tag, cls, box: false }); continue }
-        const held = heldIn.find((h) => (m.index ?? 0) >= h.from && (m.index ?? 0) < h.to)
+        /* The innermost: a capture inside another (the owner's inlined blocks wrap all in pib_out) holds it (round 75). */
+        const held = heldIn.filter((h) => (m.index ?? 0) >= h.from && (m.index ?? 0) < h.to).sort((a, b) => b.from - a.from)[0]
         /* Code that reads or builds a tag in a Liquid string ('<svg' | split, a placeholder put together piece by piece), not a drawn one. */
         if (!held && /['"]/.test(text[(m.index ?? 0) - 1] ?? "")) { stack.push({ tag, cls, box: false }); continue }
         svgs.push({ file, line: raw.slice(0, m.index).split("\n").length, cls, stack: [...stack], small, held: held ? `${file}#${held.name}` : undefined, sized: own || cls.some((c) => has(sizedSelf, c)) || stack.some((s) => s.cls.some((c) => has(sizedUnder, c))) || boxed(stack) })
@@ -206,7 +217,13 @@ console.log("\nicons\n")
     const inTemplate = (c: { stack: Frame[] }) => c.stack.some((f) => f.tag === "template")
     return at.length > 0 && at.every((c) => (inTemplate(c) ? at.some((d) => !inTemplate(d) && ok(d)) : ok(c)))
   }
-  const printedSized = (key: string) => (printed.get(key) ?? []).length > 0 && (printed.get(key) ?? []).every(Boolean)
+  const printedSized = (key: string, seen = new Set<string>()): boolean => {
+    if (seen.has(key)) return false
+    seen.add(key)
+    const at = printed.get(key) ?? []
+    const via = (aliases.get(key) ?? []).filter((k) => (printed.get(k) ?? []).length || aliases.has(k))
+    return (at.length > 0 || via.length > 0) && at.every(Boolean) && via.every((k) => printedSized(k, seen))
+  }
   /* An icon in a <template> is a spare the section's script copies into the place it draws one: sized when the file draws one sized outside a template. */
   const spare = (s: Svg) => s.stack.some((f) => f.tag === "template") && svgs.some((o) => o.file === s.file && o.sized && !o.stack.some((f) => f.tag === "template"))
   const unsized = svgs.filter((s) => s.small && !s.sized && !spare(s) && !(s.held && printedSized(s.held)) && !(s.file.startsWith("snippets/") && !s.stack.length && sizedWhereRendered(s.file.replace(/^snippets\/|\.liquid$/g, ""))))

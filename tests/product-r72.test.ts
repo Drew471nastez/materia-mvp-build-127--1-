@@ -37,12 +37,12 @@
  * Browser half: scripts/check-product-r72.mjs (product page, quick view,
  * cart drawer, rail, Try the look, live and in the canvas).
  */
-import { readFileSync, existsSync } from "node:fs"
+import { readFileSync, existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { importTemplate, siteFor } from "../scripts/theme-templates/site"
 import { SAMPLE_SHOPS } from "../scripts/theme-templates/shops"
 import { answer } from "../lib/storelib-theme/compat/site"
-import { buildPibOne } from "../scripts/build-materia-pib-one.mjs"
+import { buildPibOne, pibBranches, inlineBranch } from "../scripts/build-materia-pib-one.mjs"
 
 let passed = 0
 let failed = 0
@@ -118,6 +118,10 @@ function pibOne() {
   check("  so it has the price floor (round 28)", one.includes("assign pf_floor_m = pf_title_m | times: 0.55 | round | at_least: 18"))
   check("  the owner's bigger prices and titles in Featured product", one.includes("assign price_fs_d = 30") && /price_font_size_mobile \| default: price_fs_m \}\}px, var\(--mp-price-floor-m, 0px\)\) !important/.test(one))
   check("  and the vertical benefits icon set with its styles first (round 58)", one.includes("The styles come FIRST (round 58)") && one.includes("Theme editor only: with all three items empty, sample benefits stand in."))
+  /* Round 75: the owner's export inlines each block's pib-one branch in blocks/<type>.liquid; ours is put back there by the same script. */
+  const branches = pibBranches(one)
+  const off = readdirSync(join(BASE, "blocks")).filter((f) => f.endsWith(".liquid")).filter((f) => { const t = read(`blocks/${f}`); return inlineBranch(t, f.replace(/\.liquid$/, ""), branches) !== t })
+  check(`  and every theme block that inlines its branch carries ours (${off.length} not)`, off.length === 0, off)
   check("product-info-blocks switches on block.type; pib-one on pib_type", /\{%- case block\.type -%\}/.test(pib) && /\{%- case pib_t -%\}/.test(one) && !/\bblock\.type\b/.test(one.split("{%- enddoc -%}")[1].replace("pib_type | default: block.type", "")))
 }
 

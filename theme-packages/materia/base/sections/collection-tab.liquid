@@ -319,7 +319,7 @@
   data-ct-section="{{ sid }}"
   {% if request.design_mode %}data-ct-settings="{{ st | json | escape }}"{% endif %}
   data-ct-defaults="&#123;&quot;color_scheme&quot;:&quot;default&quot;,&quot;section_width&quot;:&quot;fluid_container&quot;,&quot;reset_spacing&quot;:true,&quot;items_to_show&quot;:8,&quot;items_per_row&quot;:4,&quot;rows&quot;:1,&quot;column_gap&quot;:20,&quot;content_alignment&quot;:&quot;center&quot;,&quot;vertical_gap_heading_subheading&quot;:10,&quot;tab_style&quot;:&quot;pill&quot;,&quot;tabs_alignment&quot;:&quot;center&quot;,&quot;tab_border_radius&quot;:8,&quot;tab_padding_x&quot;:22,&quot;tab_padding_y&quot;:10,&quot;tab_gap&quot;:10,&quot;tab_unchecked_border_thickness&quot;:0,&quot;tab_checked_border_thickness&quot;:0,&quot;show_tab_icon&quot;:false,&quot;tab_icon_size&quot;:22,&quot;show_product_count&quot;:false,&quot;show_nav_bottom_border&quot;:false,&quot;nav_bottom_border_thickness&quot;:1,&quot;gap_tabs_to_products&quot;:30,&quot;show_load_more_button&quot;:true,&quot;button_label&quot;:&quot;View More&quot;,&quot;use_outline_button_style&quot;:false,&quot;gap_loadmore&quot;:30,&quot;empty_state_message&quot;:&quot;No products found in this collection.&quot;,&quot;empty_state_font_size&quot;:16,&quot;enable_custom_styling&quot;:false,&quot;tab_font_size&quot;:14,&quot;tab_font_weight&quot;:&quot;500&quot;,&quot;tab_switch_animation&quot;:&quot;fade&quot;,&quot;reveal&quot;:true,&quot;scroll_animation&quot;:&quot;smooth-fade-up&quot;,&quot;padding_top&quot;:30,&quot;padding_bottom&quot;:30,&quot;vertical_gap_subheading_section_desktop&quot;:25,&quot;section_margin_top_desktop&quot;:0,&quot;section_margin_bottom_desktop&quot;:0,&quot;items_per_row_mobile&quot;:2,&quot;rows_mobile&quot;:1,&quot;tabs_full_width&quot;:false,&quot;vertical_gap_subheading_section_mobile&quot;:18,&quot;section_margin_top_mobile&quot;:0,&quot;section_margin_bottom_mobile&quot;:0&#125;"
-  data-ct-block-defaults="&#123;&quot;heading&quot;:&#123;&quot;heading&quot;:&quot;Featured Products&quot;,&quot;text_style&quot;:&quot;medium&quot;,&quot;heading_size&quot;:&quot;h2&quot;,&quot;custom_style&quot;:false,&quot;heading_font_weight&quot;:&quot;700&quot;,&quot;heading_font_size_desktop&quot;:28,&quot;heading_font_size_mobile&quot;:24&#125;,&quot;subheading&quot;:&#123;&quot;subheading&quot;:&quot;<p>Pick a collection to see what is in it.</p>&quot;,&quot;text_size&quot;:&quot;body&quot;,&quot;max_width&quot;:640,&quot;custom_style&quot;:false,&quot;subheading_font_weight&quot;:&quot;400&quot;,&quot;subheading_font_size_desktop&quot;:16,&quot;subheading_font_size_mobile&quot;:14&#125;,&quot;collection&quot;:&#123;&#125;,&quot;view_more&quot;:&#123;&quot;enabled&quot;:true,&quot;label&quot;:&quot;View more&quot;,&quot;button_role&quot;:&quot;primary&quot;,&quot;appearance&quot;:&quot;theme&quot;,&quot;custom_style&quot;:false&#125;&#125;"
+  data-ct-block-defaults="&#123;&quot;heading&quot;:&#123;&quot;heading&quot;:&quot;Featured Products&quot;,&quot;text_style&quot;:&quot;medium&quot;,&quot;heading_size&quot;:&quot;h2&quot;,&quot;custom_style&quot;:false,&quot;heading_font_weight&quot;:&quot;700&quot;,&quot;heading_font_size_desktop&quot;:28,&quot;heading_font_size_mobile&quot;:24&#125;,&quot;subheading&quot;:&#123;&quot;subheading&quot;:&quot;<p>Our most-loved picks, sorted by collection.</p>&quot;,&quot;text_size&quot;:&quot;body&quot;,&quot;max_width&quot;:640,&quot;custom_style&quot;:false,&quot;subheading_font_weight&quot;:&quot;400&quot;,&quot;subheading_font_size_desktop&quot;:16,&quot;subheading_font_size_mobile&quot;:14&#125;,&quot;collection&quot;:&#123;&#125;,&quot;view_more&quot;:&#123;&quot;enabled&quot;:true,&quot;label&quot;:&quot;View more&quot;,&quot;button_role&quot;:&quot;primary&quot;,&quot;appearance&quot;:&quot;theme&quot;,&quot;custom_style&quot;:false&#125;&#125;"
   data-ct-animation="{{ scroll_animation }}"
   data-ct-width="{{ section_width }}"
   data-ct-h="{{ h_style }}"
@@ -397,10 +397,10 @@
                   if col_obj != blank and col_obj.title != blank
                     assign col_title = col_obj.title
                   else
-                    assign col_title = 'Collection'
+                    assign col_title = 'accessibility.collection' | t
                   endif
                 endif
-                assign ct_title = 'Collection'
+                assign ct_title = 'accessibility.collection' | t
                 if col_obj != blank and col_obj.title != blank
                   assign ct_title = col_obj.title
                 endif
@@ -1167,7 +1167,7 @@
       "max": 200,
       "step": 2,
       "unit": "px",
-      "default": 30
+      "default": 60
     },
     {
       "type": "range",
@@ -1177,7 +1177,7 @@
       "max": 200,
       "step": 2,
       "unit": "px",
-      "default": 30
+      "default": 60
     },
     {
       "type": "range",
@@ -1511,7 +1511,7 @@
           "type": "richtext",
           "id": "subheading",
           "label": "Subheading",
-          "default": "<p>Pick a collection to see what is in it.</p>"
+          "default": "<p>Our most-loved picks, sorted by collection.</p>"
         },
         {
           "type": "select",
@@ -1734,13 +1734,22 @@
           "type": "subheading"
         },
         {
-          "type": "collection"
+          "type": "collection",
+          "settings": {
+            "collection_title": "New in"
+          }
         },
         {
-          "type": "collection"
+          "type": "collection",
+          "settings": {
+            "collection_title": "Best sellers"
+          }
         },
         {
-          "type": "collection"
+          "type": "collection",
+          "settings": {
+            "collection_title": "On sale"
+          }
         },
         {
           "type": "view_more"

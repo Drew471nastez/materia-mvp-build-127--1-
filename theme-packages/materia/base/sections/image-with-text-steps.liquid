@@ -105,7 +105,7 @@
   {%- endif -%}
 </style>
 
-<div class="section iws-steps{{ reset_spacing }} color-{{ color_scheme }} gradient" data-msr="steps"{% if s.enable_custom_fonts %} data-own-font{% endif %} data-msr-section="{{ sid }}" {% if request.design_mode %}data-msr-settings="{{ s | json | escape }}"{% endif %} {% if request.design_mode %}data-msr-defaults='{"color_scheme":"default","section_width":"container","reset_spacing":true,"image_position":"left","column_valign":"center","image_width_pct":50,"gap_desktop":64,"text_gap":18,"image_alt":"","image_aspect_desktop":"4 / 5","image_radius":16,"step_style":"dot","marker_size":32,"marker_font_size":14,"line_style":"solid","line_thickness":2,"step_gap_inline":16,"step_gap_below":22,"steps_margin_top":12,"custom_colors":false,"step_title_size":18,"step_desc_size":14,"use_theme_button":true,"button_size":15,"button_pad_x":26,"button_pad_y":14,"button_radius":100,"button_margin_top":8,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","padding_top":60,"padding_bottom":60,"side_padding_desktop":24,"image_aspect":"4 / 5","gap_mobile":32,"side_padding_mobile":16}'{% endif %} {% if request.design_mode %}data-msr-block-defaults='{"eyebrow":{"text":"Why us","custom_style":false,"size":12},"heading":{"text":"Built for results.","tag":"h2","custom_style":false,"weight":"700","size_desktop":40,"size_mobile":28},"subheading":{"text":"&lt;p>Quality you can feel, simplicity you can trust.&lt;/p>","max_width":560,"custom_style":false,"size":15},"step":{"title":"Step title","description":"&lt;p>Add a short description that explains this step.&lt;/p>","enable_custom_style":false},"button":{"label":"Shop now"}}'{% endif %} {% if request.design_mode %}data-msr-placeholder="{{ placeholder_src }}"{% endif %} style="{{ st_style | strip_newlines }}">
+<div class="section iws-steps{{ reset_spacing }} color-{{ color_scheme }} gradient" data-msr="steps"{% if s.enable_custom_fonts %} data-own-font{% endif %} data-msr-section="{{ sid }}" {% if request.design_mode %}data-msr-settings="{{ s | json | escape }}"{% endif %} {% if request.design_mode %}data-msr-defaults='{"color_scheme":"default","section_width":"container","reset_spacing":true,"image_position":"left","column_valign":"center","image_width_pct":50,"gap_desktop":64,"text_gap":18,"image_alt":"","image_aspect_desktop":"4 / 5","image_radius":16,"step_style":"dot","marker_size":32,"marker_font_size":14,"line_style":"solid","line_thickness":2,"step_gap_inline":16,"step_gap_below":22,"steps_margin_top":12,"custom_colors":false,"step_title_size":18,"step_desc_size":14,"use_theme_button":true,"button_size":15,"button_pad_x":26,"button_pad_y":14,"button_radius":100,"button_margin_top":8,"enable_custom_fonts":false,"heading_font":"assistant_n4","body_font":"assistant_n4","padding_top":60,"padding_bottom":60,"side_padding_desktop":24,"image_aspect":"4 / 5","gap_mobile":32,"side_padding_mobile":16}'{% endif %} {% if request.design_mode %}data-msr-block-defaults='{"eyebrow":{"text":"Why us","custom_style":false,"size":12},"heading":{"text":"Built for results.","tag":"h2","custom_style":false,"weight":"700","size_desktop":40,"size_mobile":28},"subheading":{"text":"&lt;p>Quality you can feel, simplicity you can trust.&lt;/p>","max_width":560,"custom_style":false,"size":15},"step":{"title":"Step title","description":"&lt;p>A quick, simple step that takes less than a minute.&lt;/p>","enable_custom_style":false},"button":{"label":"Shop now"}}'{% endif %} {% if request.design_mode %}data-msr-placeholder="{{ placeholder_src }}"{% endif %} style="{{ st_style | strip_newlines }}">
   <div class="iws" data-section-id="{{ sid }}" data-width="{{ s.section_width | default: 'container' }}">
     <div class="iws__inner">
 
@@ -987,7 +987,7 @@
           "type": "richtext",
           "id": "description",
           "label": "Step description",
-          "default": "<p>Add a short description that explains this step.</p>"
+          "default": "<p>A quick, simple step that takes less than a minute.</p>"
         },
         {
           "type": "image_picker",
@@ -1072,7 +1072,7 @@
           "type": "step",
           "settings": {
             "title": "Checked before it ships",
-            "description": "<p>Say how you check each order.</p>"
+            "description": "<p>Every order is checked by hand before it ships.</p>"
           }
         },
         {

@@ -1,0 +1,295 @@
+{%- comment -%}
+  Materia Themes. Icon marquee: an endless row of short promises, each with a line icon, emoji or
+  picture, in one of several looks (clean line, dark band, bold display, pills, night, soft gradient,
+  stamp). Two identical groups move by half the track for a seamless loop; assets/scroll-ribbons.js
+  fills the groups to the screen width and pauses the row off screen. Styles:
+  assets/section-scrolling-icon-bar.css. In the Add section preview it renders as a still row.
+{%- endcomment -%}
+{{ 'section-scrolling-icon-bar.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'scroll-ribbons.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign st = section.settings
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign look = st.style | default: 'line'
+  assign source = st.color_source | default: 'design'
+  assign items = section.blocks | where: 'type', 'item'
+  assign n = items.size
+  assign reps = 1
+  if n > 0
+    assign reps = 8 | plus: n | minus: 1 | divided_by: n
+  endif
+  if reps < 1
+    assign reps = 1
+  endif
+  assign still = false
+  if request.visual_preview_mode
+    assign still = true
+  endif
+  assign font_mode = st.font | default: 'heading'
+-%}
+{%- if font_mode == 'custom' and st.custom_font != blank -%}<style>{{ st.custom_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
+{%- capture imq_vars -%}
+  --imq-fs: {{ st.text_size }}px; --imq-fs-m: {{ st.text_size_mobile }}px;
+  --imq-gap: {{ st.item_gap }}px; --imq-gap-m: {{ st.item_gap_mobile }}px;
+  --imq-icon: {{ st.icon_size }}em;
+  --imq-dur: {{ st.speed | times: reps }}s;
+  --imq-pt: {{ st.padding_top }}px; --imq-pb: {{ st.padding_bottom }}px;
+  --imq-pt-m: {{ st.padding_top_mobile }}px; --imq-pb-m: {{ st.padding_bottom_mobile }}px;
+  {%- case font_mode -%}
+    {%- when 'body' -%}--imq-ff: var(--font-body-family, inherit);
+    {%- when 'custom' -%}{%- if st.custom_font != blank -%}--imq-ff: {{ st.custom_font.family }}, {{ st.custom_font.fallback_families }}; --imq-fw: {{ st.custom_font.weight }};{%- endif -%}
+    {%- else -%}--imq-ff: var(--font-heading-family, inherit);
+  {%- endcase -%}
+  {%- if source == 'custom' -%}
+    {%- if st.bg_color != blank and st.bg_color.alpha != 0.0 -%}--imq-bg: {{ st.bg_color }};{%- endif -%}
+    {%- if st.text_color != blank and st.text_color.alpha != 0.0 -%}--imq-text: {{ st.text_color }};{%- endif -%}
+    {%- if st.icon_color != blank and st.icon_color.alpha != 0.0 -%}--imq-accent: {{ st.icon_color }};{%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture imq_items -%}
+  {%- for block in items -%}
+    {%- assign b = block.settings -%}
+    <span class="imq__item" {{ block.shopify_attributes }}>
+      {%- if b.link != blank -%}<a class="imq__link" href="{{ b.link }}">{%- endif -%}
+      {%- if b.image != blank -%}
+        <span class="imq__media">{{ b.image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '80px', alt: '', class: 'imq__img' }}</span>
+      {%- elsif b.icon == 'emoji' and b.emoji != blank -%}
+        <span class="imq__emoji" aria-hidden="true">{{ b.emoji | escape }}</span>
+      {%- elsif b.icon != 'none' -%}
+        <span class="imq__media">{% render 'mq-icon', name: b.icon, class: 'imq__icon' %}</span>
+      {%- endif -%}
+      <span class="imq__text">{{ b.text }}</span>
+      {%- if b.link != blank -%}</a>{%- endif -%}
+    </span>
+    {%- if st.separator != 'none' -%}<span class="imq__sep imq__sep--{{ st.separator }}" aria-hidden="true">{% if st.separator == 'star' %}✦{% elsif st.separator == 'slash' %}/{% endif %}</span>{%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+<div class="imq color-{{ color_scheme }}{% if source == 'design' %} imq--design{% endif %}{% if st.uppercase %} imq--upper{% endif %}{% if still %} imq--still{% endif %}"
+  data-style="{{ look }}" data-mq-root data-dir="{{ st.direction }}"{% if st.pause_on_hover %} data-hover-pause{% endif %}
+  style="{{ imq_vars | strip_newlines }}">
+  {%- if n > 0 -%}
+    <div class="imq__viewport">
+      <div class="imq__track" data-mq-track data-mq-copy="{{ st.speed }}">
+        <div class="imq__group" data-mq-group data-mq-reps="{{ reps }}">{%- for i in (1..reps) -%}{{ imq_items }}{%- endfor -%}</div>
+        <div class="imq__group" data-mq-group aria-hidden="true" inert>{%- for i in (1..reps) -%}{{ imq_items }}{%- endfor -%}</div>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:mt_sections.scrolling-icon-bar.name",
+  "tag": "section",
+  "class": "section-imq",
+  "enabled_on": {
+    "groups": ["header", "footer"],
+    "templates": ["*"]
+  },
+  "settings": [
+    { "type": "header", "content": "Look" },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "line", "label": "Clean line" },
+        { "value": "olive", "label": "Dark band" },
+        { "value": "bold", "label": "Bold display" },
+        { "value": "pill", "label": "Pill chips" },
+        { "value": "night", "label": "Night" },
+        { "value": "soft", "label": "Soft gradient" },
+        { "value": "stamp", "label": "Outline stamp" }
+      ],
+      "default": "line"
+    },
+    {
+      "type": "select",
+      "id": "color_source",
+      "label": "Colors",
+      "options": [
+        { "value": "design", "label": "Style colors" },
+        { "value": "scheme", "label": "Color scheme" },
+        { "value": "custom", "label": "Custom" }
+      ],
+      "default": "design"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "default" },
+    { "type": "color", "id": "bg_color", "label": "Background", "visible_if": "{{ section.settings.color_source == 'custom' }}" },
+    { "type": "color", "id": "text_color", "label": "Text", "visible_if": "{{ section.settings.color_source == 'custom' }}" },
+    { "type": "color", "id": "icon_color", "label": "Icons", "visible_if": "{{ section.settings.color_source == 'custom' }}" },
+    { "type": "header", "content": "Text" },
+    {
+      "type": "select",
+      "id": "font",
+      "label": "Font",
+      "options": [
+        { "value": "heading", "label": "Theme heading" },
+        { "value": "body", "label": "Theme body" },
+        { "value": "custom", "label": "Custom" }
+      ],
+      "default": "heading"
+    },
+    { "type": "font_picker", "id": "custom_font", "label": "Custom font", "default": "assistant_n4", "visible_if": "{{ section.settings.font == 'custom' }}" },
+    { "type": "checkbox", "id": "uppercase", "label": "Uppercase", "default": false },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 12, "max": 96, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "text_size_mobile", "label": "Text size on phones", "min": 10, "max": 60, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "icon_size", "label": "Icon size", "min": 0.8, "max": 2, "step": 0.1, "default": 1.4 },
+    {
+      "type": "select",
+      "id": "separator",
+      "label": "Separator",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "dot", "label": "Dot" },
+        { "value": "star", "label": "Star" },
+        { "value": "slash", "label": "Slash" },
+        { "value": "line", "label": "Line" }
+      ],
+      "default": "none"
+    },
+    { "type": "header", "content": "Motion" },
+    { "type": "range", "id": "speed", "label": "Seconds per pass", "min": 6, "max": 80, "step": 2, "unit": "s", "default": 20 },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "checkbox", "id": "pause_on_hover", "label": "Pause on hover", "default": true },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "item_gap", "label": "Space between items", "min": 16, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "item_gap_mobile", "label": "Space on phones", "min": 12, "max": 120, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 18 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 18 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding on phones", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 12 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding on phones", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 12 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        { "type": "inline_richtext", "id": "text", "label": "Text", "default": "Free shipping on orders over $100" },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "emoji", "label": "Emoji" },
+            { "value": "return", "label": "Return" },
+            { "value": "support", "label": "Support" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "box", "label": "Box" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "sprout", "label": "Sprout" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "star", "label": "Star" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "bolt", "label": "Bolt" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "tag", "label": "Tag" },
+            { "value": "percent", "label": "Percent" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "flame", "label": "Flame" },
+            { "value": "check", "label": "Check" },
+            { "value": "drop", "label": "Drop" },
+            { "value": "sun", "label": "Sun" },
+            { "value": "snowflake", "label": "Snowflake" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "emoji", "label": "Emoji", "default": "⚡", "visible_if": "{{ block.settings.icon == 'emoji' }}" },
+        { "type": "image_picker", "id": "image", "label": "Picture instead of icon" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:mt_sections.scrolling-icon-bar.presets.p1",
+      "category": "11 · Text",
+      "settings": { "style": "line" },
+      "blocks": [
+        { "type": "item", "settings": { "text": "30-day returns, no questions", "icon": "return" } },
+        { "type": "item", "settings": { "text": "Real people, 24/7 support", "icon": "support" } },
+        { "type": "item", "settings": { "text": "Free shipping on orders over $100", "icon": "truck" } },
+        { "type": "item", "settings": { "text": "Secure checkout", "icon": "shield" } }
+      ]
+    },
+    {
+      "name": "t:mt_sections.scrolling-icon-bar.presets.p2",
+      "category": "11 · Text",
+      "settings": { "style": "olive", "speed": 22, "text_size": 19, "padding_top": 26, "padding_bottom": 26 },
+      "blocks": [
+        { "type": "item", "settings": { "text": "Dispatched within 24 hours", "icon": "truck" } },
+        { "type": "item", "settings": { "text": "Talk to us any time", "icon": "support" } },
+        { "type": "item", "settings": { "text": "Free returns for 30 days", "icon": "return" } },
+        { "type": "item", "settings": { "text": "Planet-friendly packaging", "icon": "leaf" } }
+      ]
+    },
+    {
+      "name": "t:mt_sections.scrolling-icon-bar.presets.p3",
+      "category": "11 · Text",
+      "settings": { "style": "bold", "uppercase": true, "text_size": 56, "text_size_mobile": 28, "icon_size": 1.1, "item_gap": 96, "padding_top": 28, "padding_bottom": 28, "speed": 44 },
+      "blocks": [
+        { "type": "item", "settings": { "text": "Same-day dispatch", "icon": "emoji", "emoji": "⚡" } },
+        { "type": "item", "settings": { "text": "Today's best price", "icon": "emoji", "emoji": "🔥" } },
+        { "type": "item", "settings": { "text": "Gift inside every order", "icon": "emoji", "emoji": "🎁" } },
+        { "type": "item", "settings": { "text": "Loved by thousands", "icon": "emoji", "emoji": "💛" } }
+      ]
+    },
+    {
+      "name": "t:mt_sections.scrolling-icon-bar.presets.p4",
+      "category": "11 · Text",
+      "settings": { "style": "pill", "text_size": 15, "item_gap": 16, "separator": "none", "icon_size": 1.3, "speed": 22 },
+      "blocks": [
+        { "type": "item", "settings": { "text": "Vegan formula", "icon": "sprout" } },
+        { "type": "item", "settings": { "text": "No added sugar", "icon": "drop" } },
+        { "type": "item", "settings": { "text": "Lab tested", "icon": "check" } },
+        { "type": "item", "settings": { "text": "Made in small batches", "icon": "sparkle" } },
+        { "type": "item", "settings": { "text": "Ships worldwide", "icon": "globe" } }
+      ]
+    },
+    {
+      "name": "t:mt_sections.scrolling-icon-bar.presets.p5",
+      "category": "11 · Text",
+      "settings": { "style": "night", "uppercase": true, "text_size": 14, "separator": "star", "item_gap": 44, "speed": 24 },
+      "blocks": [
+        { "type": "item", "settings": { "text": "New season just dropped", "icon": "none" } },
+        { "type": "item", "settings": { "text": "Members get early access", "icon": "none" } },
+        { "type": "item", "settings": { "text": "Free gift over $80", "icon": "none" } },
+        { "type": "item", "settings": { "text": "Limited stock", "icon": "none" } }
+      ]
+    },
+    {
+      "name": "t:mt_sections.scrolling-icon-bar.presets.p6",
+      "category": "11 · Text",
+      "settings": { "style": "soft", "text_size": 18, "separator": "dot", "speed": 22 },
+      "blocks": [
+        { "type": "item", "settings": { "text": "Rated 5 stars by our customers", "icon": "star" } },
+        { "type": "item", "settings": { "text": "Gentle on sensitive skin", "icon": "heart" } },
+        { "type": "item", "settings": { "text": "Dermatologist approved", "icon": "shield" } },
+        { "type": "item", "settings": { "text": "Refills you can recycle", "icon": "leaf" } }
+      ]
+    },
+    {
+      "name": "t:mt_sections.scrolling-icon-bar.presets.p7",
+      "category": "11 · Text",
+      "settings": { "style": "stamp", "uppercase": true, "text_size": 22, "text_size_mobile": 16, "item_gap": 40, "speed": 16, "direction": "right" },
+      "blocks": [
+        { "type": "item", "settings": { "text": "Back in stock", "icon": "box" } },
+        { "type": "item", "settings": { "text": "Up to 40% off", "icon": "percent" } },
+        { "type": "item", "settings": { "text": "Ends Sunday", "icon": "clock" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

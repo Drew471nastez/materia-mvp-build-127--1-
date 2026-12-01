@@ -153,25 +153,6 @@
 {%- endcapture -%}
 {%- if sec_font -%}<style>{{ section_st.heading_font | font_face: font_display: 'swap' }}{{ section_st.body_font | font_face: font_display: 'swap' }}</style>{%- endif -%}
 {{ 'section-google-map.css' | asset_url | stylesheet_tag }}
-<style>
-  
-  
-  /* Address map, picture and info card */
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-</style>
 <div
   class="section{% if section_st.padding_top < 30 %} pt-min{% endif %}{% if section_st.padding_bottom < 30 %} pb-min{% endif %} sec__google-map color-{{ color_scheme }} gradient{{ reset_spacing }}"
   data-ct-root="google-map" data-ct-section="{{ section.id }}"{% if request.design_mode %} data-ct-settings="{{ section.settings | json | escape }}"{% endif %} data-ct-w="{{ section_width }}"
@@ -710,7 +691,9 @@
       ],
       "settings": {
         "address": "Times Square, New York",
-        "show_card": true
+        "show_card": true,
+        "padding_top": 60,
+        "padding_bottom": 60
       }
     }
   ],

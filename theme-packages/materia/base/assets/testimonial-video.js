@@ -39,7 +39,16 @@
           });
         }, { threshold: 0.05 });
         Array.prototype.forEach.call(videos, function (v) { vio.observe(v); });
+        /* Editor redraws: drop the old instance's observer instead of keeping one per redraw. */
+        var vioKey = '__ctvVio_' + sid;
+        if (window[vioKey]) window[vioKey].disconnect();
+        window[vioKey] = vio;
       }
+      document.addEventListener('shopify:section:unload', function onUnload(e) {
+        if (!e.detail || e.detail.sectionId !== sid) return;
+        document.removeEventListener('shopify:section:unload', onUnload);
+        ['__ctvVio_', '__ctvRo_'].forEach(function (k) { if (window[k + sid]) { window[k + sid].disconnect(); window[k + sid] = null; } });
+      });
       Array.prototype.forEach.call(videos, function (v) {
         ['stalled', 'suspend', 'error', 'pause'].forEach(function (ev) {
           v.addEventListener(ev, function () {

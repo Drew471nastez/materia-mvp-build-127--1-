@@ -517,7 +517,7 @@
         {% if section.settings.image_zoom == 'external_zoom' %}
           <div class="zoom-external-area"></div>
         {% endif %}
-        {% content_for 'blocks' %}
+        {% content_for 'block', type: '_product-details', id: 'product-details', closest.product: product %}
         {% if enable_sticky_content_on_desktop %}</div>{% endif %}
       </motion-element>
   </div>
@@ -679,7 +679,7 @@
 
 {% schema %}
 {
-  "name": "Product information",
+  "name": "t:mt_sections.main-product.name",
   "tag": "section",
   "class": "section main-product-section s-tt",
   "settings": [
@@ -1183,6 +1183,7 @@
     "templates": [
       "product"
     ]
-  }
+  },
+  "presets": []
 }
 {% endschema %}

@@ -73,7 +73,7 @@
     {%- if any_count > 0 -%}
       {%- if two_cols -%}<div class="search_product w-full col-md-remaining">{%- endif -%}
       <div class="fs-18 subheading_weight mb-22 heading-letter-spacing lh-normal">
-        {{ 'templates.search.search_for_html' | t: terms: search_terms }}
+        {%- assign search_terms_safe = search_terms | escape -%}{{ 'templates.search.search_for_html' | t: terms: search_terms_safe }}
       </div>
       {%- if res.queries.size > 0 -%}
         <div class="mb-24 ps-group ps-group--queries">

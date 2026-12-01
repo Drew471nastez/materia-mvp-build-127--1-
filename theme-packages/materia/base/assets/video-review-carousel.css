@@ -28,7 +28,11 @@
 .vrc__open { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; }
 .vrc__media { position: absolute; inset: 0; display: block; background: color-mix(in srgb, var(--color-heading, #111) 6%, var(--color-background, #fff)); }
 .vrc__media img, .vrc__media svg, .vrc__media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; }
-.vrc__media--sample img { object-fit: contain; object-position: 50% 100%; }
+.vrc__media--sample { color: #3b4a5c; background: linear-gradient(160deg, #e9eef5 0%, #d7e1ec 100%); }
+.vrc__media--tone-2 { color: #4d3f37; background: linear-gradient(160deg, #f5ece4 0%, #e6d6c8 100%); }
+.vrc__media--tone-3 { color: #34483d; background: linear-gradient(160deg, #e8f1ea 0%, #d3e3d7 100%); }
+.vrc__media--tone-4 { color: #4a3a52; background: linear-gradient(160deg, #f1eaf4 0%, #e1d3e8 100%); }
+.vrc__media--sample .vrc__sample-art { inset: auto 0 6% 0; top: auto; width: 100%; height: 62%; object-fit: contain; }
 .vrc__inline { opacity: 0; transition: opacity .35s ease; }
 .vrc__card.is-playing .vrc__inline { opacity: 1; }
 .vrc__card.is-playing .vrc__play { opacity: 0; transform: translate(-50%, -50%) scale(.85); }

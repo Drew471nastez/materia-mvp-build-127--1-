@@ -82,6 +82,8 @@
   function drag(track, st, cls) {
     let down = false, moved = false, x0 = 0, s0 = 0;
     const sig = {signal: st.ac.signal};
+    // One mouse-drag engine for every row (global.js): it drags, glides and settles; touch stays native.
+    track.setAttribute('data-drag-scroll', '');
     track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; x0 = e.clientX; s0 = track.scrollLeft; }, sig);
     window.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) < 6) return; if (!moved) { moved = true; track.classList.add(cls); } track.scrollLeft = s0 - dx; }, sig);
     const up = () => { if (!down) return; down = false; if (moved) { track.classList.remove(cls); track.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }, {capture: true, once: true}); const step = st.step ? st.step() : 0; if (step) track.scrollTo({left: Math.round(track.scrollLeft / step) * step, behavior: reduce.matches ? 'auto' : 'smooth'}); } };
