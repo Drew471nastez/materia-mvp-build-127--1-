@@ -35,6 +35,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { SHEET_COPIES_SCRIPT, withSheetCopiesFix } from "../lib/storelib-theme/compat/sheet-copies"
+import { materiaLayout } from "./_materia-layout"
 import { THEME_BLOCKS_FIX_CSS } from "../lib/storelib-theme/compat/theme-blocks-fix"
 
 let passed = 0
@@ -206,7 +207,8 @@ console.log("\nserved\n")
   const theme = readFileSync(join("lib", "storelib-theme", "compat", "theme.ts"), "utf8")
   const doc = theme.slice(theme.indexOf("renderDocument(ctx: Ctx"), theme.indexOf("layoutShell(ctx: Ctx)"))
   check("every page an installed theme draws, live and in the canvas, goes through it (renderDocument)", /html = withSheetCopiesFix\(html\)/.test(doc))
-  const layout = readFileSync(join("theme-packages", "materia", "base", "layout", "theme.liquid"), "utf8")
+  /* Round 75: the owner's export moved the script to snippets/head-guards.liquid; the layout is read as drawn. */
+  const layout = materiaLayout()
   check("Materia's own layout carries the same script, word for word", layout.includes(SHEET_COPIES_SCRIPT))
   check("and no other copy of it", (layout.match(/__mtDup/g) ?? []).length === (SHEET_COPIES_SCRIPT.match(/__mtDup/g) ?? []).length)
 }
