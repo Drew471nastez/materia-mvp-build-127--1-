@@ -49,8 +49,19 @@
  *
  * AN IMPORTED THEME's sections are drawn by the compat engine, not by
  * Storelib's renderer: its preview is one frame holding the theme's head,
- * with the block alone put into its <main>, drawn from its own markup
- * (compat/compat-section-preview.tsx blockMarkup).
+ * with the block drawn from its own markup (compat/compat-section-preview.tsx
+ * blockMarkup) and put into its section as the section is now, among the
+ * blocks of its level (placeBlock).
+ *
+ * ROUND 75, the owner: "why do some block previews have so much width,
+ * unusual width, bad, not representing the real preview". An imported
+ * theme's block was put alone into the frame's <main>, so it was laid out at
+ * the page's whole width: Delivery & warranty pills in Materia were a row
+ * 1134 wide scaled to a third, 4.7px text in a 450 by 255 card. Now it takes
+ * the width of the column it lands in (396 at 1440), and on a computer the
+ * card is the block's own size (fitPreview, previewStrip), so a short block
+ * is not a strip floating in a big card. scripts/check-block-previews-r75.mjs
+ * measures every block.
  */
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { createPortal, flushSync } from "react-dom"
@@ -71,7 +82,7 @@ import type { CompatPage } from "@/lib/storelib-theme/compat/theme"
 import { splitStyles } from "@/lib/website-builder/preview-markup"
 import { REVEAL_EVENT } from "@/lib/website-builder/canvas-scroll"
 import { THEME_ROOT_ATTRIBUTE } from "@/lib/website-builder/theme-css"
-import { PICKER_SIZE, PREVIEW_BLOCK_ID, fitPreview, matchChoices, pickerIsPhone, placePicker, previewBlock, previewStrip, sectionWith, splitChoices, typesAt, type PickerPlace } from "@/lib/website-builder/block-picker"
+import { PICKER_SIZE, PREVIEW_BLOCK_ID, fallbackBlockWidth, fitPreview, matchChoices, pickerIsPhone, placePicker, previewBlock, previewStrip, sectionWith, splitChoices, typesAt, type PickerPlace } from "@/lib/website-builder/block-picker"
 import type { BlockSchema, SectionInstance, ThemeSettingsValues } from "@/lib/website-builder/types"
 import { tt } from "@/lib/i18n/text"
 import type { BlockChoice } from "./add-block-button"
@@ -259,6 +270,10 @@ const choiceKey = (c: BlockChoice) => `${c.type}\u0000${c.preset?.name ?? ""}`
  */
 class PreviewSession {
   readonly markup = new Map<string, string>()
+  /** An imported theme's: the choices drawn as their whole section (the block cannot be drawn alone), not put into the section as it is. */
+  readonly whole = new Set<string>()
+  /** An imported theme's: the section as it is now, drawn once an opening, that each block is put into. */
+  host: string | undefined
   constructor(
     readonly request: BlockPickerRequest,
     readonly env: PickerEnv,
@@ -324,29 +339,55 @@ const CLEAR = /rgba\(0, 0, 0, 0\)|transparent/
  * speck at the edge of the preview. Fitted by what is painted, it is shown
  * at its own size, in the middle. Null when it paints nothing (a spacer).
  */
-function paintedBox(target: Element): DOMRect | null {
+function paintedBox(target: Element, stop: Element): DOMRect | null {
   const doc = target.ownerDocument
   const view = doc.defaultView ?? window
   let top = Infinity, left = Infinity, right = -Infinity, bottom = -Infinity
-  const take = (r: DOMRect | DOMRectReadOnly) => {
+  /*
+    Round 75: what a box clips is not seen, so it is not shown either: the block's own boxes and the section's
+    around it, up to `stop`. A slider's track runs past its frame (Materia's Testimonials: 847 wide in a 396
+    column) and was shrunk to fit beside nothing.
+  */
+  const clips = new Map<Element, DOMRect | null>()
+  const clipOf = (el: Element | null): DOMRect | null => {
+    if (!el || el === stop || !stop.contains(el)) return null
+    if (clips.has(el)) return clips.get(el)!
+    const up = clipOf(el.parentElement)
+    const cs = view.getComputedStyle(el)
+    let c = up
+    if (cs.overflowX !== "visible" || cs.overflowY !== "visible") {
+      const r = el.getBoundingClientRect()
+      const x0 = Math.max(r.left, up?.left ?? -Infinity), y0 = Math.max(r.top, up?.top ?? -Infinity)
+      const x1 = Math.min(r.right, up?.right ?? Infinity), y1 = Math.min(r.bottom, up?.bottom ?? Infinity)
+      c = new DOMRect(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0))
+    }
+    clips.set(el, c)
+    return c
+  }
+  const take = (r: DOMRect | DOMRectReadOnly, clip: DOMRect | null) => {
     if (r.width <= 0 && r.height <= 0) return
-    top = Math.min(top, r.top); left = Math.min(left, r.left); right = Math.max(right, r.right); bottom = Math.max(bottom, r.bottom)
+    const x0 = Math.max(r.left, clip?.left ?? -Infinity), y0 = Math.max(r.top, clip?.top ?? -Infinity)
+    const x1 = Math.min(r.right, clip?.right ?? Infinity), y1 = Math.min(r.bottom, clip?.bottom ?? Infinity)
+    if (x1 < x0 || y1 < y0) return
+    top = Math.min(top, y0); left = Math.min(left, x0); right = Math.max(right, x1); bottom = Math.max(bottom, y1)
   }
   const walker = doc.createTreeWalker(target, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT)
   const range = doc.createRange()
   for (let n: Node | null = walker.currentNode; n; n = walker.nextNode()) {
     if (n.nodeType === Node.TEXT_NODE) {
       if (!(n.textContent ?? "").trim()) continue
+      const parent = n.parentElement
+      if (parent && view.getComputedStyle(parent).visibility === "hidden") continue
       range.selectNodeContents(n)
-      take(range.getBoundingClientRect())
+      take(range.getBoundingClientRect(), clipOf(parent))
       continue
     }
     const el = n as Element
-    if (el.matches(PAINTED)) { take(el.getBoundingClientRect()); continue }
     const cs = view.getComputedStyle(el)
-    if (cs.display === "none") continue
+    if (cs.display === "none" || cs.visibility === "hidden") continue
+    if (el.matches(PAINTED)) { take(el.getBoundingClientRect(), clipOf(el.parentElement)); continue }
     const painted = (cs.backgroundColor && !CLEAR.test(cs.backgroundColor)) || (cs.backgroundImage && cs.backgroundImage !== "none") || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0 || (cs.boxShadow && cs.boxShadow !== "none")
-    if (painted) take(el.getBoundingClientRect())
+    if (painted) take(el.getBoundingClientRect(), clipOf(el.parentElement))
   }
   range.detach?.()
   return Number.isFinite(top) ? new DOMRect(left, top, right - left, bottom - top) : null
@@ -371,8 +412,11 @@ function drawsNothing(el: Element): boolean {
   return !el.querySelector("img, svg, video, picture, canvas, iframe, input, button, hr")
 }
 
-/** How the strip is sized: its width is the canvas's; its height follows the block, between these. */
+/** How the strip is sized: its width and height follow the block, between these (a phone's is the canvas's width). */
 interface PaneBox {
+  /** The canvas's room across, and the narrowest the card is. */
+  w: number
+  minW: number
   minH: number
   maxH: number
   inset: number
@@ -383,10 +427,11 @@ const CAPTION_GAP = 12
 /** The strip's room, read from the canvas it sits on at the moment it is fitted: the canvas less its padding and the caption under the strip. */
 function stripBox(pane: HTMLElement, pad: number, inset: number): PaneBox {
   const area = pane.parentElement
-  if (!area) return { minH: 96, maxH: 320, inset }
+  if (!area) return { w: pane.clientWidth || 320, minW: pane.clientWidth || 320, minH: 96, maxH: 320, inset }
   const caption = area.querySelector<HTMLElement>("[data-preview-caption]")
-  /* A phone's canvas is short: the strip takes more of it, so a line of text is not a band of grey around a sliver. */
-  return previewStrip({ w: area.clientWidth, h: area.clientHeight }, pad, inset, caption ? caption.offsetHeight + CAPTION_GAP : 0, pad >= PICKER_SIZE.canvasPad ? 0.5 : 0.62)
+  /* A phone's canvas is short: the strip takes more of it, so a line of text is not a band of grey around a sliver. A computer's card is the block's own size (round 75). */
+  const computer = pad >= PICKER_SIZE.canvasPad
+  return previewStrip({ w: area.clientWidth, h: area.clientHeight }, pad, inset, caption ? caption.offsetHeight + CAPTION_GAP : 0, computer ? 0.5 : 0.62, computer)
 }
 
 /**
@@ -416,17 +461,20 @@ function fitStage(pane: HTMLElement, clip: HTMLElement, stage: HTMLElement, outl
   const s = stage.getBoundingClientRect()
   const stageH = stage.offsetHeight || s.height
   const r = target ? boxOf(target) : null
-  const seen = target && r ? paintedBox(target) : null
+  /* The boxes that clip the block are the section's up to the stage (a frame's body), never the picker's own card around the stage. */
+  const seen = target && r ? paintedBox(target, stage.tagName === "IFRAME" ? doc.body : stage) : null
   const empty = !!target && !seen && (!r || r.height < 2)
-  const pw = Math.max(1, pane.clientWidth)
+  /* The canvas's room, not the card's own width: the card is sized here, to the block. */
+  const pw = Math.max(1, box.w)
   const offset = stage.tagName === "IFRAME" ? { x: 0, y: 0 } : { x: s.left, y: s.top }
   const block = r
     ? { x: r.left - offset.x, y: r.top - offset.y, w: r.width, h: r.height }
     : { x: 0, y: 0, w: width, h: Math.min(stageH, (width * box.maxH) / pw) }
   const shown = seen ? { x: seen.left - offset.x, y: seen.top - offset.y, w: seen.width, h: seen.height } : block
   const fit = empty
-    ? { scale: 1, window: { x: 0, y: 0, w: 0, h: 0 }, paneH: box.minH, left: 0, top: 0, width: 0, height: 0 }
-    : fitPreview(shown, { w: width, h: stageH }, { w: pw, ...box }, r ? 16 : 0)
+    ? { scale: 1, window: { x: 0, y: 0, w: 0, h: 0 }, ...noteCard(box), left: 0, top: 0, width: 0, height: 0 }
+    : fitPreview(shown, { w: width, h: stageH }, box, r ? 16 : 0)
+  pane.style.width = `${fit.paneW}px`
   pane.style.height = `${fit.paneH}px`
   clip.style.left = `${fit.left}px`
   clip.style.top = `${fit.top}px`
@@ -449,6 +497,11 @@ function fitStage(pane: HTMLElement, clip: HTMLElement, stage: HTMLElement, outl
     outline.hidden = true
   }
   return { found: !!target, empty }
+}
+
+/** The card for a few words in place of a drawing ("Nothing to show yet", a block's icon): a modest card, not the canvas's whole room. */
+function noteCard(box: PaneBox): { paneW: number; paneH: number } {
+  return { paneW: Math.round(Math.max(box.minW, Math.min(box.w, 320))), paneH: Math.round(Math.min(box.maxH, Math.max(box.minH, 80))) }
 }
 
 /** The section's own background, for a section shown whole: the first box from its top down that paints one. */
@@ -660,6 +713,7 @@ function CompatPane({ session, choice, pad, reason, className, style }: PaneProp
         } catch {
           html = ""
         }
+        if (html) session.whole.add(key)
       }
       session.markup.set(key, html)
     }
@@ -667,7 +721,31 @@ function CompatPane({ session, choice, pad, reason, className, style }: PaneProp
     const showing = `${sessionKey(session)}:${key}`
     if (frame.getAttribute("data-bp-drawn") !== showing) {
       const main = fd.querySelector("main") ?? fd.body
-      main.innerHTML = html
+      if (!html || session.whole.has(key)) {
+        main.innerHTML = html
+        frame.removeAttribute("data-bp-host")
+      } else {
+        /*
+          Round 75: the block is put into its section as the section is now, at the place it lands, so it is laid
+          out at the width it will have there: a product's info column, a footer's column. Drawn alone into the
+          frame's <main>, it took the page's whole width, and Delivery & warranty pills were a row 1134 wide shown
+          at a third of their size.
+        */
+        const hostKey = String(sessionKey(session))
+        if (frame.getAttribute("data-bp-host") !== hostKey) {
+          if (session.host === undefined) {
+            try {
+              session.host = sectionMarkup(ctx.theme, page, session.request.section as unknown as StoredSection, ctx.rows, width, 800)
+            } catch {
+              session.host = ""
+            }
+          }
+          main.innerHTML = session.host
+          frame.setAttribute("data-bp-host", hostKey)
+        }
+        main.querySelector("[data-bp-inserted]")?.remove()
+        placeBlock(main, html, session.request, fallbackBlockWidth(session.request.section.type, width))
+      }
       frame.setAttribute("data-bp-drawn", showing)
     }
     /* The frame as tall as the section it holds, measured from a frame too short to stretch it. */
@@ -676,7 +754,15 @@ function CompatPane({ session, choice, pad, reason, className, style }: PaneProp
     const body = fd.body
     if (fd.querySelector(`[data-block-id="${PREVIEW_BLOCK_ID}"]`)) body.setAttribute("data-bp-isolate", "")
     else body.removeAttribute("data-bp-isolate")
-    const { found, empty: none } = fitStage(pane, clip, frame, outline, fd, width, "#ffffff", stripBox(pane, pad, inset))
+    const box = stripBox(pane, pad, inset)
+    const { found, empty: none } = fitStage(pane, clip, frame, outline, fd, width, "#ffffff", box)
+    /* Nothing of its own to draw: its icon, on a modest card. */
+    if (!html) {
+      const note = noteCard(box)
+      pane.style.width = `${note.paneW}px`
+      pane.style.height = `${note.paneH}px`
+      clip.style.width = "0px"
+    }
     setEmpty(none)
     frame.setAttribute("data-bp-showing", key.replace("\u0000", ":"))
     setNote(null)
@@ -698,13 +784,59 @@ function CompatPane({ session, choice, pad, reason, className, style }: PaneProp
           aria-hidden
           data-bp-frame=""
           data-keep-transform=""
-          onLoad={() => setLoadedDoc(doc)}
+          onLoad={() => {
+            /* A new document holds nothing drawn yet: neither the section nor the block. */
+            frameRef.current?.removeAttribute("data-bp-drawn")
+            frameRef.current?.removeAttribute("data-bp-host")
+            setLoadedDoc(doc)
+          }}
           className="pointer-events-none absolute left-0 top-0 origin-top-left border-0 bg-transparent"
           style={{ width, height: 0 }}
         />
       ) : null}
     </PaneShell>
   )
+}
+
+/**
+ * THE PLACE A BLOCK LANDS IN AN IMPORTED THEME'S SECTION. `main` holds the
+ * section as it is; its blocks are the [data-block-id] elements
+ * ({{ block.shopify_attributes }}). The level's blocks are the ones whose
+ * nearest block above them is the level's parent; the new block goes among
+ * them at its index (after the one before it, in that one's box), in a
+ * wrapper with no box of its own, so the column, the grid or the row they
+ * sit in lays it out as it will lay it out. A level with no block yet takes
+ * it in its parent block; a section that marks no blocks gets it in a box of
+ * `fallback` width.
+ */
+function placeBlock(main: HTMLElement, html: string, request: Pick<BlockPickerRequest, "parent" | "index">, fallback: number): void {
+  const doc = main.ownerDocument
+  const wrap = doc.createElement("div")
+  wrap.setAttribute("data-bp-inserted", "")
+  wrap.innerHTML = html
+  const want = request.parent.length ? request.parent[request.parent.length - 1] : null
+  const marked = Array.from(main.querySelectorAll<HTMLElement>("[data-block-id]")).filter((el) => !el.closest("[data-bp-inserted]"))
+  const level = marked.filter((el) => {
+    const up = el.parentElement?.closest<HTMLElement>("[data-block-id]")
+    return (up && main.contains(up) ? up.getAttribute("data-block-id") : null) === want
+  })
+  /* Only the ones laid out: a block in a closed drawer or a popup has no box to share. */
+  const seen = level.filter((el) => { const r = boxOf(el); return !!r && r.width > 0 })
+  const parentEl = want ? marked.find((el) => el.getAttribute("data-block-id") === want) ?? null : null
+  if (seen.length || parentEl) {
+    wrap.style.display = "contents"
+    for (const el of Array.from(wrap.querySelectorAll<HTMLElement>("[data-storelib-block-alone], .storelib-block-alone"))) el.style.display = "contents"
+    if (!seen.length) {
+      parentEl!.appendChild(wrap)
+      return
+    }
+    const at = Math.max(0, Math.min(request.index ?? seen.length, seen.length))
+    if (at === 0) seen[0].before(wrap)
+    else seen[at - 1].after(wrap)
+    return
+  }
+  wrap.style.cssText = `width:${fallback}px;max-width:100%;margin:0`
+  main.appendChild(wrap)
 }
 
 /* A shop with nothing in it, for a store with no products yet: a title, a price and buy buttons still have something to draw. */

@@ -189,7 +189,8 @@ const GEOMETRY = `
       empty: !!pane.querySelector("[data-preview-empty]"),
       pane: { w: r1(pr.width), h: r1(pr.height) },
       painted: painted ? { w: r1(painted.right - painted.left), h: r1(painted.bottom - painted.top) } : null,
-      inside: !!painted && painted.left >= pr.left - 1 && painted.right <= pr.right + 1 && painted.top >= pr.top - 1 && painted.bottom <= pr.bottom + 1,
+      /* Changed on purpose (round 75): a block taller than the card keeps its size and shows its top, so only its sides and its top must be inside. */
+      inside: !!painted && painted.left >= pr.left - 1 && painted.right <= pr.right + 1 && painted.top >= pr.top - 1 && (painted.bottom <= pr.bottom + 1 || painted.bottom - painted.top > pr.height),
       fill: painted ? r1(Math.max((painted.right - painted.left) / pr.width, (painted.bottom - painted.top) / pr.height) * 100) : 0,
       scale: Math.round(declared * 1000) / 1000,
       scaleOnScreen: Math.round(onScreen * 1000) / 1000,
@@ -364,7 +365,8 @@ async function checkSizes(p, phone, kind, label) {
     expect(st.side && Math.abs(st.side.w - 260) <= 1 && Math.abs(st.side.left - pn.left - 1) <= 1, `${label}: the list side is 260 wide, on the left`, st.side)
     const c = st.canvas
     expect(c && Math.abs(c.left - st.side.right) <= 1 && Math.abs(c.right - (pn.right - 1)) <= 1 && Math.abs(c.top - (pn.top + 1)) <= 1 && Math.abs(c.bottom - (pn.bottom - 1)) <= 1, `${label}: the preview canvas fills the rest of the panel, edge to edge`, { canvas: c, panel: pn, side: st.side })
-    expect(st.pane && c && Math.abs(st.pane.w - (c.w - 48)) <= 1 && st.pane.top >= c.top + 23 && st.pane.bottom <= c.bottom - 23, `${label}: the strip is as wide as the canvas less its padding, inside it`, { strip: st.pane, canvas: c })
+    /* Changed on purpose (round 75): the card is the block's own size, no wider than the canvas less its padding and no narrower than 120, in the middle of it. */
+    expect(st.pane && c && st.pane.w <= c.w - 48 + 1 && st.pane.w >= Math.min(120, c.w - 48) - 1 && Math.abs((st.pane.left - c.left) - (c.right - st.pane.right)) <= 1 && st.pane.top >= c.top + 23 && st.pane.bottom <= c.bottom - 23, `${label}: the card is no wider than the canvas less its padding, in the middle of it`, { strip: st.pane, canvas: c })
     expect(st.look && parseFloat(st.look.radius) >= 16 && st.look.bg === "rgb(255, 255, 255)" && st.look.shadow && /1px/.test(st.look.border), `${label}: a white card, rounded-2xl, a hairline and a soft shadow`, st.look)
     expect(st.look && !/transform/.test(st.look.transition), `${label}: its transition names no transform`, st.look?.transition)
     expect(st.placement === "beside" ? pn.left >= st.sidebarRight && pn.left - st.sidebarRight <= 16 : st.placement === "center", `${label}: beside the sidebar`, { left: pn?.left, sidebar: st.sidebarRight, placement: st.placement })
