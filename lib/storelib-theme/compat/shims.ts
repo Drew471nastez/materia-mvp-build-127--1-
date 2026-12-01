@@ -225,7 +225,30 @@ export interface BootstrapInput {
   signedIn?: boolean
   /** How many items the cart held when the page was drawn: a page brought back by Back checks it is still true (BACK_FORWARD). */
   cartCount?: number
+  /** The page's own address, host first (pageUrlOf): Shopify writes it as "pageurl" and a theme reads its query from there. */
+  pageUrl?: string
 }
+
+/*
+  THE PAGE'S ADDRESS, WHERE SHOPIFY WRITES IT (round 75). A Shopify theme
+  that reads its own query in Liquid has no request.query: it captures
+  content_for_header and takes what follows "pageurl":" (Materia's
+  main-collection-product reads view=list there, its search popup
+  type=popup). Storelib wrote no address, so the list view was never drawn:
+  the button asked for ?view=list, the address said so, and the grid came
+  back. Written as Shopify writes it, host first, a slash as \/ and an
+  ampersand as \u0026 (the theme turns them back), and never with a quote
+  in it (the theme cuts at the first one). The section rendering keys are
+  left out: it is the page's address, not the request's.
+*/
+export function pageUrlOf(host: string | undefined, path: string, query: Record<string, string> | undefined): string | undefined {
+  if (!host) return undefined
+  const q = new URLSearchParams(Object.entries(query ?? {}).filter(([k]) => k !== "section_id" && k !== "sections" && k !== "sections_url")).toString()
+  return `${host}${path}${q ? `?${q}` : ""}`.replace(/["\\<>\s]/g, (c) => encodeURIComponent(c))
+}
+
+/** The address as Shopify's own head script writes it: "pageurl":"host\/path?a=1\u0026b=2". */
+const pageUrlJson = (u: string) => `,"pageurl":${JSON.stringify(u).replace(/\//g, "\\/").replace(/&/g, "\\u0026")}`
 
 const js = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c")
 
@@ -428,7 +451,7 @@ export function shopifyBootstrap(i: BootstrapInput): string {
     storelib: true,
     storelibSignedIn: i.signedIn === true,
   }
-  return `<script data-storelib-head>(function(){var d=${js(data)};var S=window.Shopify=window.Shopify||{};for(var k in d)S[k]=d[k];S.cdnHost="";S.loadFeatures=function(f,cb){if(typeof cb==="function")setTimeout(function(){cb(new Error("This feature is not available on Storelib"))},0)};S.PaymentButton=S.PaymentButton||{init:function(){}};S.analytics=S.analytics||{publish:function(){},visitor:function(){}};var EDITING=${js(i.inBuilder ?? i.designMode)};var SID=${js(i.storeId ?? "")};var CART_AT_DRAW=${js(Math.max(0, Math.floor(i.cartCount ?? 0)))};${CUSTOMER_PRIVACY}${HELPERS}${BUY_NOW}${PLAN_GO}${TERMS}${WISHLIST}${ACCOUNT_BUTTON}${FORMS}${PREFETCH}${BACK_FORWARD}${VIEW_TRANSITION}})();</script>`
+  return `<script data-storelib-head>(function(){var d=${i.pageUrl ? js(data).replace(/\}$/, `${pageUrlJson(i.pageUrl)}}`) : js(data)};var S=window.Shopify=window.Shopify||{};for(var k in d)S[k]=d[k];S.cdnHost="";S.loadFeatures=function(f,cb){if(typeof cb==="function")setTimeout(function(){cb(new Error("This feature is not available on Storelib"))},0)};S.PaymentButton=S.PaymentButton||{init:function(){}};S.analytics=S.analytics||{publish:function(){},visitor:function(){}};var EDITING=${js(i.inBuilder ?? i.designMode)};var SID=${js(i.storeId ?? "")};var CART_AT_DRAW=${js(Math.max(0, Math.floor(i.cartCount ?? 0)))};${CUSTOMER_PRIVACY}${HELPERS}${BUY_NOW}${PLAN_GO}${TERMS}${WISHLIST}${ACCOUNT_BUTTON}${FORMS}${PREFETCH}${BACK_FORWARD}${VIEW_TRANSITION}})();</script>`
 }
 
 /** Shopify's CDN and its other hosts, which a page drawn by Storelib never loads. */

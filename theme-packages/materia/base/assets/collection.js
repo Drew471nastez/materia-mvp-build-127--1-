@@ -1495,15 +1495,19 @@ eventCollectionShopify.init();
       if (listButton) listButton.setAttribute('aria-pressed', String(!grid && !!this.querySelector('#product-grid')));
     }
 
-    /* The cards on screen glide from their old places to the new ones: a
-       View Transition where the browser has one, else the same move by hand
-       (FLIP). The cards are the same elements, so no picture loads again. */
+    /* The cards on screen glide from their old places to the new ones, moved
+       by hand (FLIP): the cards are the same elements, so no picture loads
+       again, and each picture is drawn from the one already on screen while
+       it grows, never as an empty box. A View Transition drew the new
+       columns' pictures blank for up to 350ms on a phone, and the page's own
+       transition rules could cut it short; it is kept for grid <-> list,
+       where the results are drawn again and cross-fade as one. */
     animateLayout(change, { whole = false } = {}) {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const cards = () => [...this.querySelectorAll('#product-grid > .grid__item')];
       const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -100 && r.top < window.innerHeight + 100; };
       if (reduced) { change(); return Promise.resolve(); }
-      if (typeof document.startViewTransition === 'function') {
+      if (whole && typeof document.startViewTransition === 'function') {
         // Grid <-> list redraws the cards: the results cross-fade as one.
         const named = whole ? [this.querySelector('[data-facets-part="results"]')].filter(Boolean) : cards().filter(inView).slice(0, 48);
         named.forEach((el, i) => { el.style.viewTransitionName = whole ? 'facets-results' : `facets-card-${i}`; });
@@ -1594,7 +1598,8 @@ eventCollectionShopify.init();
           stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:1200px;visibility:hidden;pointer-events:none';
           stage.appendChild(next.querySelector('[data-facets-part="results"]')?.cloneNode(true) || document.createElement('div'));
           document.body.appendChild(stage);
-          stage.querySelectorAll('img[data-src]').forEach((img) => { if (!img.getAttribute('src')) img.src = img.dataset.src; });
+          // Asked for now: a lazy picture this far off screen is never loaded, and the wait below waited for nothing.
+          stage.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; if (img.dataset.src && !img.getAttribute('src')) img.src = img.dataset.src; });
           await this.imagesReady(stage);
           stage.remove();
           if (mine !== this._request || !this.isConnected) return;
