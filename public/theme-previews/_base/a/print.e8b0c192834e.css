@@ -1,0 +1,44 @@
+/* Materia Themes. Printing a page (an order or receipt, a policy, a blog post, a product):
+   the page content and the store logo, without announcement bars, the menu, drawers,
+   popups, floating buttons or the footer, and with every reveal animation shown. */
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; color: #000 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; }
+  body { display: block !important; padding: 0 !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; box-shadow: none !important; }
+
+  /* Everything that scrolls in or fades in is printed as it ends up. */
+  .scroll-trigger, [class*="animate--"], [data-mt-reveal] ~ *, [data-reveal], .reveal, .fade-in {
+    opacity: 1 !important; transform: none !important; clip-path: none !important; visibility: visible !important;
+  }
+
+  /* Bars, popups, drawers and floating buttons. */
+  .skip-to-content-link,
+  .shopify-section-group-header-group:not(.section-header),
+  .shopify-section-group-footer-group,
+  .shopify-section-group-overlay-group,
+  .minicart__wrapper, cart-drawer, .cart-drawer, dialog:not([open]), [role="dialog"]:not([open]),
+  .whatsapp-chat, .wa-chat, back-to-top, .back-to-top,
+  .no-print { display: none !important; }
+
+  /* The header prints as the logo only, in the flow of the page. */
+  .section-header, .section-header header, .section-header .header__inner {
+    position: static !important; inset: auto !important; transform: none !important;
+    background: #fff !important; border: 0 !important;
+  }
+  .section-header .hs-menubar-bg,
+  .section-header .header__inner > :not(:has(.header__logo)),
+  .section-header .logo-position > :not(.header__logo) { display: none !important; }
+  .section-header .header__inner, .section-header .header__inner > :has(.header__logo) { display: block !important; padding-left: 0 !important; padding-right: 0 !important; max-width: none !important; }
+  .section-header .logo-position { display: block !important; padding: 0 0 6mm !important; min-height: 0 !important; }
+  .section-header .header__logo { display: block !important; text-align: start !important; }
+
+  /* Page content: no sticky columns, no clipped scroll rows, links readable. */
+  main#MainContent { padding: 0 !important; }
+  main [style*="position: sticky"], main .sticky, main [class*="sticky"] { position: static !important; }
+  main .shopify-section { padding-top: 0 !important; margin-top: 0 !important; }
+  table, img, figure, blockquote, .ap-card { break-inside: avoid; }
+  tr { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  a { color: inherit !important; }
+}

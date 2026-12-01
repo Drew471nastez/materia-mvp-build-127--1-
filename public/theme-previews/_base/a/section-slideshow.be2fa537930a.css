@@ -1,0 +1,215 @@
+/* Slideshow: the rules that are the same for every slideshow (drawn once, cached), moved out of
+   sections/slideshow.liquid so an editor redraw does not re-insert them. :is(.ss-root, #ss-root) keeps
+   the specificity of the section id the rules used before. Per-section values stay inline. */
+:is(.ss-root, #ss-root) .banner__media--split {
+    background: transparent;
+  }
+:is(.ss-root, #ss-root) .banner__media-split {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--split-gap, 0px);
+    width: 100%;
+    height: 100%;
+  }
+:is(.ss-root, #ss-root) .banner__media-split-left,
+  :is(.ss-root, #ss-root) .banner__media-split-right {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+  }
+:is(.ss-root, #ss-root) .banner__split-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+@media (max-width: 767.98px) {
+    :is(.ss-root, #ss-root) .banner__media-split {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    :is(.ss-root, #ss-root) .banner__media-split--hide-mobile {
+      display: none !important;
+    }
+  }
+:is(.ss-root, #ss-root) .banner__split-mobile-primary { display: none; }
+@media (max-width: 767.98px) {
+    :is(.ss-root, #ss-root) .banner__split-mobile-primary {
+      display: block;
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+    }
+    :is(.ss-root, #ss-root) .banner__split-mobile-primary img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+  }
+:is(.ss-root, #ss-root) .banner__media video.slideshow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+:is(.ss-root, #ss-root) .banner__media iframe.slideshow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* 177.78vh = 16:9 aspect ratio in width terms — use vmax / aspect
+       trick so the iframe fully covers the slide on every screen
+       ratio without black bars. */
+    width: 177.78vh;
+    height: 56.25vw;
+    min-width: 100%;
+    min-height: 100%;
+    transform: translate(-50%, -50%);
+    border: 0;
+    display: block;
+    pointer-events: none;
+  }
+:is(.ss-root, #ss-root) :is(.sec__content-subheading, .sec__content-heading, .sec__content-des) :is(p, strong, em, a, span:not(.hero-accent)) { color: inherit !important; }
+:is(.ss-root, #ss-root) .sec__content { align-self: stretch !important; }
+:is(.ss-root, #ss-root) .sec__content-inner { background: transparent !important; max-width: 100% !important; }
+:is(.ss-root, #ss-root) .sec__content-btn { align-items: stretch !important; }
+:is(.ss-root, #ss-root) [data-pagination-style] .swiper-pagination.justify-content-left { justify-content: flex-start; }
+:is(.ss-root, #ss-root) [data-pagination-style] .swiper-pagination.justify-content-right { justify-content: flex-end; }
+@media (min-width: 768px) { :is(.ss-root, #ss-root) .swiper-pagination.hidden-md { display: none !important; } }
+:is(.ss-root, #ss-root) .banner__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--badge-gap, 12px);
+    margin-top: var(--badge-space-above, 18px);
+    margin-bottom: var(--badge-space-below, 0px);
+  }
+:is(.ss-root, #ss-root) .banner__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--badge-fs, 14px);
+    line-height: 1.25;
+    color: var(--ss-badge-text, inherit);
+  }
+:is(.ss-root, #ss-root) .banner__badge-text {
+    font-weight: var(--badge-weight, 500);
+    letter-spacing: .2px;
+  }
+@media (max-width: 767.98px) {
+    :is(.ss-root, #ss-root) .banner__badges { width: 100%; }
+    :is(.ss-root, #ss-root) .banner__badge { flex-wrap: wrap; justify-content: inherit; row-gap: 6px; max-width: 100%; }
+    :is(.ss-root, #ss-root) .banner__badge-text { text-align: inherit; }
+  }
+:is(.ss-root, #ss-root) .banner__badge svg {
+    width: calc(var(--badge-fs, 14px) + 7px);
+    height: calc(var(--badge-fs, 14px) + 7px);
+    flex: 0 0 auto;
+    color: var(--badge-accent, #f5a623);
+    stroke: currentColor;
+  }
+:is(.ss-root, #ss-root) .badge-stars {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    line-height: 1;
+    font-size: calc(var(--badge-fs, 14px) + 3px);
+    letter-spacing: 1px;
+  }
+:is(.ss-root, #ss-root) .badge-stars__bg {
+    color: var(--badge-star-empty, color-mix(in srgb, var(--badge-accent, #f5a623) 28%, transparent));
+  }
+:is(.ss-root, #ss-root) .badge-stars__fg {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--badge-accent, #f5a623);
+  }
+:is(.ss-root, #ss-root) {
+    --fx-kb: calc(1.04 + var(--fxi, 5) * 0.016);
+    --fx-zoom: calc(1.03 + var(--fxi, 5) * 0.015);
+    --fx-pan-s: calc(1.06 + var(--fxi, 5) * 0.014);
+    --fx-pan-x: calc((var(--fx-pan-s) - 1) * 45%);
+    --fx-zp: calc(1.06 + var(--fxi, 5) * 0.016);
+    --fx-zp-o: calc((var(--fx-zp) - 1) * 35%);
+    --fx-mt-s: calc(1.06 + var(--fxi, 5) * 0.012);
+    --fx-mt-o: calc((var(--fx-mt-s) - 1) * 30%);
+    --fx-blur: calc(var(--fxi, 5) * 1.6px);
+    --fx-vig: calc(0.2 + var(--fxi, 5) * 0.06);
+    --fx-dur-in: calc(0.7s + var(--fxi, 5) * 0.09s);
+    --fx-dur-loop: calc(24s - var(--fxi, 5) * 1.2s);
+    --fx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+:is(.ss-root, #ss-root)[data-ss-fx]:not([data-ss-fx="none"]) .banner__media { overflow: hidden; }
+:is(.ss-root, #ss-root)[data-ss-fx]:not([data-ss-fx="none"]) .banner__media > :not(iframe):not(.ss-fx-vig) { transform-origin: 50% 50%; backface-visibility: hidden; }
+:is(.ss-root, #ss-root) .ss-fx-vig { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(0,0,0,var(--fx-vig)) 100%); }
+:is(.ss-root, #ss-root)[data-ss-fx="parallax"] .banner__media > :not(iframe):not(.ss-fx-vig) { transform: translate3d(0, var(--fx-py, 0px), 0) scale(calc(1 + var(--fxi, 5) * 0.03)); will-change: transform; }
+:is(.ss-root, #ss-root)[data-ss-fx="ken_burns"] .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-kb calc(26s - var(--fxi, 5) * 1.4s) ease-in-out infinite alternate both; will-change: transform; }
+@keyframes ssfx-kb { from { transform: translate3d(0, 0, 0) scale(1.02); } to { transform: translate3d(-1.5%, -1%, 0) scale(var(--fx-kb)); } }
+:is(.ss-root, #ss-root)[data-ss-fx="mouse_track"] .banner__media { perspective: 1400px; }
+:is(.ss-root, #ss-root)[data-ss-fx="mouse_track"] .banner__media > :not(iframe):not(.ss-fx-vig) { transform: translate3d(calc(var(--fx-mx, 0) * var(--fx-mt-o) * -1), calc(var(--fx-my, 0) * var(--fx-mt-o) * -1), 0) rotateY(calc(var(--fx-mx, 0) * var(--fxi, 5) * 0.22deg)) rotateX(calc(var(--fx-my, 0) * var(--fxi, 5) * -0.22deg)) scale(var(--fx-mt-s)); will-change: transform; }
+@media (hover: none) {
+    :is(.ss-root, #ss-root)[data-ss-fx="mouse_track"] .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-drift calc(20s - var(--fxi, 5) * 0.8s) ease-in-out infinite alternate both; }
+  }
+@keyframes ssfx-drift { from { transform: translate3d(calc(var(--fx-mt-o) * -1), 0, 0) scale(var(--fx-mt-s)); } to { transform: translate3d(var(--fx-mt-o), calc(var(--fx-mt-o) * -0.5), 0) scale(var(--fx-mt-s)); } }
+:is(.ss-root, #ss-root)[data-ss-fx="zoom_in"] .banner__media > :not(iframe):not(.ss-fx-vig) { transform: scale(1); transition: transform 1.4s var(--fx-ease); will-change: transform; }
+:is(.ss-root, #ss-root)[data-ss-fx="zoom_out"] .banner__media > :not(iframe):not(.ss-fx-vig) { transform: scale(var(--fx-zoom)); transition: transform 1.4s var(--fx-ease); will-change: transform; }
+@media (hover: hover) {
+    :is(.ss-root, #ss-root)[data-ss-fx="zoom_in"]:hover .banner__media > :not(iframe):not(.ss-fx-vig) { transform: scale(var(--fx-zoom)); }
+    :is(.ss-root, #ss-root)[data-ss-fx="zoom_out"]:hover .banner__media > :not(iframe):not(.ss-fx-vig) { transform: scale(1); }
+  }
+@media (hover: none) {
+    :is(.ss-root, #ss-root)[data-ss-fx="zoom_in"] .ss-fx-on .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-zin 7s var(--fx-ease) both; }
+    :is(.ss-root, #ss-root)[data-ss-fx="zoom_out"] .ss-fx-on .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-zout 7s var(--fx-ease) both; }
+  }
+@keyframes ssfx-zin { from { transform: scale(1); } to { transform: scale(var(--fx-zoom)); } }
+@keyframes ssfx-zout { from { transform: scale(var(--fx-zoom)); } to { transform: scale(1); } }
+:is(.ss-root, #ss-root)[data-ss-fx="pan_right"] .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-pan var(--fx-dur-loop) ease-in-out infinite alternate both; will-change: transform; }
+:is(.ss-root, #ss-root)[data-ss-fx="pan_left"] .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-pan var(--fx-dur-loop) ease-in-out infinite alternate-reverse both; will-change: transform; }
+@keyframes ssfx-pan { from { transform: translate3d(calc(var(--fx-pan-x) * -1), 0, 0) scale(var(--fx-pan-s)); } to { transform: translate3d(var(--fx-pan-x), 0, 0) scale(var(--fx-pan-s)); } }
+:is(.ss-root, #ss-root)[data-ss-fx="zoom_pan"] .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-zp calc(var(--fx-dur-loop) + 4s) ease-in-out infinite alternate both; will-change: transform; }
+@keyframes ssfx-zp { from { transform: translate3d(0, 0, 0) scale(1.02); } to { transform: translate3d(calc(var(--fx-zp-o) * -1), calc(var(--fx-zp-o) * -0.6), 0) scale(var(--fx-zp)); } }
+:is(.ss-root, #ss-root)[data-ss-fx="blur_in"] .ss-fx-on .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-blur var(--fx-dur-in) var(--fx-ease) both; }
+@keyframes ssfx-blur { from { filter: blur(var(--fx-blur)); transform: scale(1.06); } to { filter: blur(0); transform: scale(1); } }
+:is(.ss-root, #ss-root)[data-ss-fx="fade_in"] .ss-fx-on .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-fade var(--fx-dur-in) ease-out both; }
+@keyframes ssfx-fade { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
+:is(.ss-root, #ss-root)[data-ss-fx="reveal_up"] .ss-fx-on .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-reveal calc(var(--fx-dur-in) + 0.2s) cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes ssfx-reveal { from { clip-path: inset(100% 0 0 0); transform: translate3d(0, calc(var(--fxi, 5) * 0.8%), 0) scale(1.06); } to { clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0) scale(1); } }
+:is(.ss-root, #ss-root)[data-ss-fx="vignette"] .ss-fx-vig { display: block; animation: ssfx-vig calc(9s - var(--fxi, 5) * 0.4s) ease-in-out infinite alternate both; }
+:is(.ss-root, #ss-root)[data-ss-fx="vignette"] .banner__media > :not(iframe):not(.ss-fx-vig) { animation: ssfx-breathe calc(12s - var(--fxi, 5) * 0.4s) ease-in-out infinite alternate both; }
+@keyframes ssfx-vig { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes ssfx-breathe { from { transform: scale(1); } to { transform: scale(1.03); } }
+:is(.ss-root, #ss-root)[data-ss-fx-off] .banner__media > :not(iframe):not(.ss-fx-vig), :is(.ss-root, #ss-root)[data-ss-fx-off] .ss-fx-vig { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+    :is(.ss-root, #ss-root) .banner__media > :not(iframe):not(.ss-fx-vig), :is(.ss-root, #ss-root) .ss-fx-vig { animation: none !important; transition: none !important; transform: none !important; filter: none !important; clip-path: none !important; opacity: 1 !important; }
+  }
+:is(.ss-root, #ss-root)[data-ss-change] .swiper-initialized .swiper-slide { overflow: hidden; backface-visibility: hidden; }
+:is(.ss-root, #ss-root)[data-ss-change] :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) > .sec__inner { transform-origin: 50% 50%; backface-visibility: hidden; }
+:is(.ss-root, #ss-root)[data-ss-change="slide_push"] :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) > .sec__inner { transform: translate3d(32%, 0, 0); transition: transform var(--ss-ch-dur) var(--ss-ch-ease); }
+:is(.ss-root, #ss-root)[data-ss-change="slide_push"] :where(.swiper-initialized .swiper-slide-active, .swiper:not(.swiper-initialized) [data-first-slide]) ~ .swiper-slide > .sec__inner { transform: translate3d(-32%, 0, 0); }
+:is(.ss-root, #ss-root)[data-ss-change="slide_push"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; }
+:is(.ss-root, #ss-root)[data-ss-change="coverflow"] .swiper-initialized .swiper-slide { perspective: 1600px; }
+:is(.ss-root, #ss-root)[data-ss-change="coverflow"] :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) > .sec__inner { transform: rotateY(28deg) scale(0.82); opacity: 0.55; transition: transform var(--ss-ch-dur) var(--ss-ch-ease), opacity var(--ss-ch-dur) var(--ss-ch-ease); }
+:is(.ss-root, #ss-root)[data-ss-change="coverflow"] :where(.swiper-initialized .swiper-slide-active, .swiper:not(.swiper-initialized) [data-first-slide]) ~ .swiper-slide > .sec__inner { transform: rotateY(-28deg) scale(0.82); }
+:is(.ss-root, #ss-root)[data-ss-change="coverflow"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; opacity: 1; }
+:is(.ss-root, #ss-root):is([data-ss-change="fade"], [data-ss-change="fade_scale"], [data-ss-change="stack_up"], [data-ss-change="slide_over"], [data-ss-change="zoom_reveal"], [data-ss-change="creative"]) :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) { z-index: 1; pointer-events: none; opacity: 0 !important; transition: opacity 0s linear var(--ss-ch-dur) !important; }
+:is(.ss-root, #ss-root):is([data-ss-change="fade"], [data-ss-change="fade_scale"], [data-ss-change="stack_up"], [data-ss-change="slide_over"], [data-ss-change="zoom_reveal"], [data-ss-change="creative"]) .swiper-initialized .swiper-slide.swiper-slide-active { z-index: 2; pointer-events: auto; opacity: 1 !important; transition: opacity var(--ss-ch-dur) var(--ss-ch-ease) !important; }
+:is(.ss-root, #ss-root):is([data-ss-change="stack_up"], [data-ss-change="slide_over"]) .swiper-initialized .swiper-slide.swiper-slide-active { transition: none !important; }
+:is(.ss-root, #ss-root)[data-ss-change="zoom_reveal"] .swiper-initialized .swiper-slide.swiper-slide-active { transition: opacity calc(var(--ss-ch-dur) * 0.5) ease-out !important; }
+:is(.ss-root, #ss-root)[data-ss-change="fade_scale"] :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) > .sec__inner { transform: scale(1.08); transition: transform 0s linear var(--ss-ch-dur); }
+:is(.ss-root, #ss-root)[data-ss-change="fade_scale"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; transition: transform calc(var(--ss-ch-dur) * 1.5) var(--ss-ch-ease); }
+:is(.ss-root, #ss-root)[data-ss-change="stack_up"] :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) > .sec__inner { transform: translate3d(0, 100%, 0); transition: transform 0s linear var(--ss-ch-dur); }
+:is(.ss-root, #ss-root)[data-ss-change="stack_up"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; transition: transform var(--ss-ch-dur) var(--ss-ch-ease); }
+:is(.ss-root, #ss-root)[data-ss-change="slide_over"] :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) > .sec__inner { transform: translate3d(-100%, 0, 0); transition: transform 0s linear var(--ss-ch-dur); }
+:is(.ss-root, #ss-root)[data-ss-change="slide_over"] :where(.swiper-initialized .swiper-slide-active, .swiper:not(.swiper-initialized) [data-first-slide]) ~ .swiper-slide > .sec__inner { transform: translate3d(100%, 0, 0); }
+:is(.ss-root, #ss-root)[data-ss-change="slide_over"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; transition: transform var(--ss-ch-dur) var(--ss-ch-ease); }
+:is(.ss-root, #ss-root)[data-ss-change="zoom_reveal"] :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) > .sec__inner { clip-path: inset(14% 14% 14% 14%); transform: scale(1.14); transition: clip-path 0s linear var(--ss-ch-dur), transform 0s linear var(--ss-ch-dur); }
+:is(.ss-root, #ss-root)[data-ss-change="zoom_reveal"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { clip-path: inset(0 0 0 0); transform: none; transition: clip-path var(--ss-ch-dur) var(--ss-ch-ease), transform calc(var(--ss-ch-dur) * 1.4) var(--ss-ch-ease); }
+:is(.ss-root, #ss-root)[data-ss-change="creative"] :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) > .sec__inner { transform: translate3d(-18%, 0, 0) scale(0.92); transition: transform var(--ss-ch-dur) var(--ss-ch-ease); }
+:is(.ss-root, #ss-root)[data-ss-change="creative"] :where(.swiper-initialized .swiper-slide-active, .swiper:not(.swiper-initialized) [data-first-slide]) ~ .swiper-slide > .sec__inner { transform: translate3d(28%, 0, 0) scale(0.92); }
+:is(.ss-root, #ss-root)[data-ss-change="creative"] .swiper-initialized .swiper-slide.swiper-slide-active > .sec__inner { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+    :is(.ss-root, #ss-root)[data-ss-change] :where(.swiper-initialized .swiper-slide, .swiper:not(.swiper-initialized) .swiper-slide:not([data-first-slide])) > .sec__inner { transition: none !important; transform: none !important; clip-path: none !important; opacity: 1 !important; }
+  }
