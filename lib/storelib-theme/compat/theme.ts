@@ -145,6 +145,7 @@ import { SHOP_ROWS_HEAD } from "./shop-rows"
 import { THEME_MOTION_FIX_HEAD } from "./theme-motion-fix"
 import { THEME_STABILITY_FIX_HEAD } from "./theme-stability-fix"
 import { NAVIGATION_FIX_HEAD } from "./navigation-fix"
+import { withSheetCopiesFix } from "./sheet-copies"
 import { RAIL_TURN_FIX_HEAD } from "./rail-turn-fix"
 import { withHeaderLogoFix } from "./header-logo-fix"
 import { fixButtonLabels } from "./button-label"
@@ -1896,6 +1897,8 @@ export class CompatTheme {
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${RAIL_TURN_FIX_HEAD}</head>`) : `${RAIL_TURN_FIX_HEAD}${html}`
     /* The header at its normal height with the logo fitted in it, never moved sideways, on the header files a store already has (./header-logo-fix.ts, rounds 71 and 72). */
     html = withHeaderLogoFix(html)
+    /* Round 75's: Materia's one-live-copy stylesheet script, as whichever round the store installed it, put back as one that never leaves a section drawn again without its stylesheet (./sheet-copies.ts). */
+    html = withSheetCopiesFix(html)
     /* A filled button's label reads on its fill: a template's old orange with a dark label becomes its new pair, a label under 4.5:1 is fixed (./button-label.ts, round 68). */
     html = fixButtonLabels(html)
     if (ctx.registers.slWishlistOff) html = html.replace(/<html\b/i, '<html data-sl-wishlist="off"')

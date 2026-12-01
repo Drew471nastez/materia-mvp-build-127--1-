@@ -67,8 +67,8 @@ console.log("\nlayout\n")
   const script = layout.slice(layout.indexOf("var reg={};"), layout.indexOf("observe(document.documentElement"))
   check("the one-copy script is there", script.length > 200)
   check("it leaves the builder's own copies (data-sl) alone", /function key\(l\)\{return l\.rel==='stylesheet'&&!l\.hasAttribute\('data-sl'\)/.test(script), script.slice(0, 200))
-  check("a copy switched off before it loaded is marked so (2), one switched off after (1)", script.includes("l.__mtDup=l.sheet?1:2;l.disabled=true"))
-  check("and is put back as a fresh copy when it becomes the live one, not switched back on", script.includes("if(l.__mtDup===2){var c=l.cloneNode();c.removeAttribute('disabled');l.replaceWith(c)}"))
+  /* Round 75 replaced round 74's "put back as a fresh copy", which could loop forever (tests/theme-blocks-safe-r75.test.ts). */
+  check("no copy is switched off before it has loaded (round 75: only a loaded copy's sheet is switched off)", !script.includes("l.disabled=true") && script.includes("l.sheet.disabled=true"))
 }
 
 /* What each file renders, by snippet name, followed through snippets. */
