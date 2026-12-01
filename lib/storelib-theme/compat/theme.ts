@@ -146,6 +146,7 @@ import { THEME_MOTION_FIX_HEAD } from "./theme-motion-fix"
 import { THEME_STABILITY_FIX_HEAD } from "./theme-stability-fix"
 import { NAVIGATION_FIX_HEAD } from "./navigation-fix"
 import { withSheetCopiesFix } from "./sheet-copies"
+import { THEME_BLOCKS_FIX_HEAD } from "./theme-blocks-fix"
 import { RAIL_TURN_FIX_HEAD } from "./rail-turn-fix"
 import { withHeaderLogoFix } from "./header-logo-fix"
 import { fixButtonLabels } from "./button-label"
@@ -1893,6 +1894,8 @@ export class CompatTheme {
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${THEME_STABILITY_FIX_HEAD}</head>`) : `${THEME_STABILITY_FIX_HEAD}${html}`
     /* Round 74's: the first section laid out at its height as the page arrives, and a header link with a list opens it when pressed (./navigation-fix.ts). */
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${NAVIGATION_FIX_HEAD}</head>`) : `${NAVIGATION_FIX_HEAD}${html}`
+    /* Round 75's: a section's setting that drew it past the window's sides, on the theme files a store already has (./theme-blocks-fix.ts). */
+    html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${THEME_BLOCKS_FIX_HEAD}</head>`) : `${THEME_BLOCKS_FIX_HEAD}${html}`
     /* A Redline garment turns back as smoothly as it turns, on the rail files a store already has (./rail-turn-fix.ts, round 70). */
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${RAIL_TURN_FIX_HEAD}</head>`) : `${RAIL_TURN_FIX_HEAD}${html}`
     /* The header at its normal height with the logo fitted in it, never moved sideways, on the header files a store already has (./header-logo-fix.ts, rounds 71 and 72). */

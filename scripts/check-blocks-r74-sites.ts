@@ -14,6 +14,7 @@ import { auditSite } from "./theme-templates/fixtures"
 import { editorSchemaOf, homeWith, sectionAsAdded, sectionTypesOf } from "./theme-templates/sections"
 import { blockDefaults } from "../lib/website-builder/block-picker"
 import { CANVAS_BRIDGE, CANVAS_HEAD } from "../lib/storelib-theme/compat/canvas-bridge"
+import { SHEET_COPIES_SCRIPT } from "../lib/storelib-theme/compat/sheet-copies"
 import type { StoredBlock, StoredSection } from "../lib/storelib-theme/compat/page"
 import { SITE_TEMPLATES } from "../lib/storelib-ai/templates/registry"
 import { filled, pageHtml, schemaOf as nativeSchemaOf } from "../tests/ai-templates-p2b-kit"
@@ -34,9 +35,9 @@ export function beforeR74(bridge: string): string {
   return out
 }
 
-export async function startSweep(template: string, opts: { canvas?: boolean } = {}) {
+export async function startSweep(template: string, opts: { canvas?: boolean; draft?: boolean; sheetScript?: "installed" | "r74" } = {}) {
   /* BEFORE=1: the theme's layout as round 73 shipped it too (its one-copy script switched any copy off). */
-  const imported = await importTemplate(`materia/${template}`, process.env.BEFORE === "1" ? (files) => {
+  const imported = await importTemplate(`materia/${template}`, process.env.BEFORE === "1" || process.env.OLD_LAYOUT === "1" ? (files) => {
     const at = [...files.keys()].find((k) => /(^|\/)layout\/theme\.liquid$/.test(k))
     if (at) files.set(at, execFileSync("git", ["show", "ea1a73306:theme-packages/materia/base/layout/theme.liquid"]))
   } : undefined)
@@ -44,10 +45,19 @@ export async function startSweep(template: string, opts: { canvas?: boolean } = 
   if (opts.canvas) built.site.designMode = true
   /* BEFORE=1: the bridge as it was before round 74, its kept stylesheets switched off by the theme like any other copy. */
   const bridge = process.env.BEFORE === "1" ? beforeR74(CANVAS_BRIDGE) : CANVAS_BRIDGE
+  /*
+    sheetScript (round 75's before numbers): Materia's one-live-copy stylesheet script as a store installed it
+    before round 74 ("installed") or as round 74 shipped it ("r74"), in place of the one the page is now served
+    with (lib/storelib-theme/compat/sheet-copies.ts): what a store's pages ran before this round.
+  */
+  const sheetScript = opts.sheetScript ? execFileSync("git", ["show", `${opts.sheetScript === "installed" ? "ea1a73306" : "188d68547"}:theme-packages/materia/base/layout/theme.liquid`]).toString().match(/<script>\(function\(\)\{if\(!window\.MutationObserver\)return;var reg=\{\};[\s\S]*?\}\)\(\);<\/script>/)?.[0] : null
+  if (opts.sheetScript && !sheetScript) throw new Error("sheetScript: no script in that layout")
+  const unfix = (html: string) => (sheetScript ? html.replace(SHEET_COPIES_SCRIPT, () => sheetScript) : html)
   const post = opts.canvas
-    ? (html: string) => html.replace(/<head([^>]*)>/i, `<head$1>${CANVAS_HEAD}`).replace(/<\/body>/i, () => `<script>window.__slInspect=false;${bridge}</script></body>`)
-    : undefined
-  const served = await serve(built, join("scripts", "theme-templates", "products", template), { eager: true, post })
+    ? (html: string) => unfix(html).replace(/<head([^>]*)>/i, `<head$1>${CANVAS_HEAD}`).replace(/<\/body>/i, () => `<script>window.__slInspect=false;${bridge}</script></body>`)
+    : sheetScript ? unfix : undefined
+  /* draft: stylesheets and scripts answered as the editor's draft route answers them (round 75): revalidated on every ask, 60ms late. */
+  const served = await serve(built, join("scripts", "theme-templates", "products", template), { eager: true, post, ...(opts.draft ? { assetCache: "private, max-age=0, must-revalidate", assetDelayMs: 60 } : {}) })
   const original = JSON.parse(JSON.stringify(built.site.pages)) as typeof built.site.pages
   const product = built.site.products.find((p) => ((p.settings.options as unknown[]) ?? []).length) ?? built.site.products[0]
 
@@ -105,7 +115,33 @@ export async function startSweep(template: string, opts: { canvas?: boolean } = 
     pages.home = homeWith(built, [section]).filter((s) => s === section || !(s.type === section.type && s.group === "overlay"))
     return "/"
   }
+  /** Every value a section's own select, radio and checkbox settings take (round 75: each setting changed to each of its options). */
+  const settingChoices = (type: string): { id: string; values: unknown[] }[] => {
+    const out: { id: string; values: unknown[] }[] = []
+    for (const f of ((schemaOf(type) as { fields?: unknown[] } | null)?.fields ?? []) as { id?: string; type?: string; options?: { value: unknown }[]; default?: unknown }[]) {
+      if (!f.id) continue
+      if (f.type === "checkbox" || f.type === "toggle") out.push({ id: f.id, values: [!f.default, !!f.default] })
+      else if ((f.type === "select" || f.type === "radio" || f.type === "alignment") && f.options?.length) out.push({ id: f.id, values: [...f.options.map((o) => o.value).filter((v) => v !== f.default), f.default ?? f.options[0].value] })
+    }
+    return out
+  }
+  /** Round 75: `place`, with a second copy of the section (its preset's blocks) right after it, so the two share their stylesheets as two sections of one type do. */
+  const placeTwice = (section: StoredSection): string => {
+    const at = place(section)
+    for (const list of Object.values(built.site.pages as Record<string, StoredSection[]>)) {
+      const i = list.indexOf(section)
+      if (i < 0) continue
+      const twin = sectionAsAdded(imported, section.type, `${section.id}_twin`).section
+      if (section.group) twin.group = section.group
+      if (section.slot) twin.slot = section.slot
+      list.splice(i + 1, 0, twin)
+      break
+    }
+    return at
+  }
   return {
+    settingChoices,
+    placeTwice,
     base: served.base,
     close: () => served.server.close(),
     missing: served.missing,
@@ -116,6 +152,8 @@ export async function startSweep(template: string, opts: { canvas?: boolean } = 
     place,
     reset: () => { built.site.pages = JSON.parse(JSON.stringify(original)) },
     productPageSections: () => ((original as Record<string, StoredSection[]>).product ?? []).map((s) => s.type),
+    /** Every section type the template's own pages hold (round 75: what a second template is swept for). */
+    pageSections: () => [...new Set(Object.values(original as Record<string, StoredSection[]>).flat().map((s) => s.type))],
   }
 }
 
@@ -145,6 +183,38 @@ export function nativePages(only?: string[]): { template: string; type: string; 
       const section = { ...base, id: sid, blocks: kinds.map((k, i) => ({ id: `r74_${k}_${i}`, type: k, settings: defaults(k) })) } as SectionInstance
       const key = pages.find((p) => p.sections.some((s) => s.type === type))?.key ?? "home"
       out.push({ template: t.id, type, mode: "together", sid, html: pageHtml(t, [section], key).html })
+    }
+  }
+  return out
+}
+
+/*
+  Round 75: each of a Storelib template's sections with each of its select,
+  radio and checkbox settings set to each value in turn (the others at the
+  preset's), drawn as the page draws it.
+*/
+export function nativeSettingPages(only?: string[]): { template: string; type: string; mode: string; sid: string; html: string }[] {
+  const out: { template: string; type: string; mode: string; sid: string; html: string }[] = []
+  for (const t of SITE_TEMPLATES) {
+    if (only && !only.includes(t.id)) continue
+    const pages = filled(t)
+    const placed = new Map<string, SectionInstance>()
+    for (const p of pages) for (const s of p.sections) if (!placed.has(s.type)) placed.set(s.type, s)
+    for (const [type, base] of placed) {
+      const source = t.files[`sections/${type}.storelib`]
+      if (!source) continue
+      let schema: ReturnType<typeof nativeSchemaOf>
+      try { schema = nativeSchemaOf(source) } catch { continue }
+      const key = pages.find((p) => p.sections.some((s) => s.type === type))?.key ?? "home"
+      for (const f of (schema.settings ?? []) as { id?: string; type?: string; options?: { value: unknown }[]; default?: unknown }[]) {
+        if (!f.id) continue
+        const values = f.type === "checkbox" ? [!(base.settings?.[f.id] ?? f.default)] : (f.type === "select" || f.type === "radio") ? (f.options ?? []).map((o) => o.value).filter((v) => v !== (base.settings?.[f.id] ?? f.default)) : []
+        for (const v of values) {
+          const sid = `r75_${type}`
+          const section = { ...base, id: sid, settings: { ...(base.settings ?? {}), [f.id]: v } } as SectionInstance
+          out.push({ template: t.id, type, mode: `${f.id}=${JSON.stringify(v)}`, sid, html: pageHtml(t, [section], key).html })
+        }
+      }
     }
   }
   return out

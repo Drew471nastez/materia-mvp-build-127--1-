@@ -46,7 +46,7 @@
     :is(.s-collectionnlist,#_) .cnl[data-width='stretch_width'] .cnl__inner { padding-inline: 3rem; }
     :is(.s-collectionnlist,#_) .cnl__inner { flex-direction: var(--cl-desktop_image_position); gap: var(--cl-desktop_container_gap); padding-top: var(--cl-desktop_top_padding); padding-bottom: var(--cl-desktop_bottom_padding); }
     :is(.s-collectionnlist,#_) .cnl__list { width: 50%; transform: translateX(var(--cl-desktop_menu_offset)); gap: 28px; }
-    :is(.s-collectionnlist,#_) .cnl[data-image-left] .cnl__list { align-items: flex-end; text-align: right; }
+    :is(.s-collectionnlist,#_) .cnl[data-image-left] .cnl__list { align-items: flex-end; text-align: right; transform: translateX(calc(-1 * var(--cl-desktop_menu_offset))); }
     :is(.s-collectionnlist,#_) .cnl__link { font-size: var(--cl-desktop_text_size); }
     :is(.s-collectionnlist,#_) .cnl__media { width: 50%; aspect-ratio: var(--cl-desktop_ratio); min-height: 0; }
     :is(.s-collectionnlist,#_) .cnl[data-ratio-d='coverfit'] .cnl__media { min-height: 400px; align-self: stretch; }

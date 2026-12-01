@@ -35,6 +35,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { SHEET_COPIES_SCRIPT, withSheetCopiesFix } from "../lib/storelib-theme/compat/sheet-copies"
+import { THEME_BLOCKS_FIX_CSS } from "../lib/storelib-theme/compat/theme-blocks-fix"
 
 let passed = 0
 let failed = 0
@@ -208,6 +209,15 @@ console.log("\nserved\n")
   const layout = readFileSync(join("theme-packages", "materia", "base", "layout", "theme.liquid"), "utf8")
   check("Materia's own layout carries the same script, word for word", layout.includes(SHEET_COPIES_SCRIPT))
   check("and no other copy of it", (layout.match(/__mtDup/g) ?? []).length === (SHEET_COPIES_SCRIPT.match(/__mtDup/g) ?? []).length)
+}
+
+console.log("\nsettings that put a section past the window (scripts/check-blocks-r75.mjs)\n")
+{
+  const theme = readFileSync(join("lib", "storelib-theme", "compat", "theme.ts"), "utf8")
+  const doc = theme.slice(theme.indexOf("renderDocument(ctx: Ctx"), theme.indexOf("layoutShell(ctx: Ctx)"))
+  check("every page an installed theme draws carries the round 75 section fixes in its head", /\$\{THEME_BLOCKS_FIX_HEAD\}<\/head>/.test(doc))
+  check("Collection list at Full width: the finger-scrolled row stays inside a phone's window (installed and new files)", /\[data-width='full_width'\] \.free-scroll\{margin-left:0;margin-right:0\}/.test(THEME_BLOCKS_FIX_CSS) && /\[data-width='full_width'\] \.free-scroll \{ margin-left: 0; margin-right: 0; \}/.test(readFileSync(join("theme-packages", "materia", "base", "sections", "collection-list.liquid"), "utf8")))
+  check("Collection and image list, picture on the left: the list moves toward the picture, not out of the window", /\.cnl\[data-image-left\] \.cnl__list\{transform:translateX\(calc\(-1 \* var\(--cl-desktop_menu_offset/.test(THEME_BLOCKS_FIX_CSS) && /\.cnl\[data-image-left\] \.cnl__list \{[^}]*translateX\(calc\(-1 \* var\(--cl-desktop_menu_offset\)\)\)/.test(readFileSync(join("theme-packages", "materia", "base", "assets", "section-collectionnlist.css"), "utf8")))
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)
