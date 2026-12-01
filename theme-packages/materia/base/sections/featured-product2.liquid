@@ -94,6 +94,8 @@
   {%- if s.enable_custom_fonts and s.body_font.family != blank -%}--body-font: {{ s.body_font.family }}, {{ s.body_font.fallback_families | default: 'sans-serif' }};{%- endif -%}
 {%- endcapture -%}
 {{ 'section-featured-product2.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Round 74: the Trust panel and FAQ blocks draw product-page-ui's accordion (details.mt-acc); without its stylesheet their 24px chevrons grew to the column's width (scripts/check-blocks-r74.mjs). {%- endcomment -%}
+{%- for b in section.blocks -%}{%- if b.type == 'trust_panel' or b.type == 'faq' -%}{{ 'product-page-ui.css' | asset_url | stylesheet_tag }}{%- break -%}{%- endif -%}{%- endfor -%}
 <style>
   
   {%- if s.enable_custom_fonts -%}

@@ -1660,8 +1660,15 @@ export const CANVAS_BRIDGE = `
     markup and the new one loaded a moment later, so for a frame the section
     had no styles, a banner had no height, and the page under it jumped to
     the top. Each such stylesheet is kept once in the head instead, loaded
-    before the first swap that needs it, and the section's own copy is left
-    out of what is swapped in.
+    before the first swap that needs it.
+
+    Round 74: the section's own copy stays in it too. Taken out, every rule
+    of the section's stylesheets came before the section's own <style>
+    instead of after it, and a tie went the other way: Vertical benefits
+    added from the editor drew its icons 30px tall where the page draws them
+    40 (scripts/check-blocks-r74.mjs --canvas, "differs"). The copy in the
+    head covers the moment the section's own is loading; once it has, the
+    order is the page's.
   */
   var queue = Promise.resolve();
   /*
@@ -1706,7 +1713,27 @@ export const CANVAS_BRIDGE = `
     var inline = typeof text === "string";
     var l = document.createElement(inline ? "style" : "link");
     if (inline) l.textContent = text;
-    else { l.rel = "stylesheet"; l.href = href; }
+    else {
+      l.rel = "stylesheet"; l.href = href;
+      /*
+        ROUND 74: THE KEPT COPY IS NOT THE THEME'S TO COUNT. Materia's layout
+        keeps one live copy of each stylesheet and switches the others off
+        (link.disabled) as they arrive. This copy arrived while the section's
+        own was still on the page, so it was switched off before it had
+        loaded, and Chrome never loads a stylesheet switched off that early,
+        even once it is switched back on: a block added from the editor (an
+        accordion, a size guide, the buy row) drew with none of
+        product-page-ui.css, its 24px chevrons as wide as the column
+        (scripts/check-blocks-r74.mjs --canvas: 711px). Its rel reads as
+        something else to a script and its disabled ignores a write, so the
+        theme neither counts it nor switches it off, and the section's own
+        copy (left in the section, below) is the one the theme keeps.
+      */
+      try {
+        Object.defineProperty(l, "rel", { configurable: true, get: function () { return "storelib-kept"; }, set: function () {} });
+        Object.defineProperty(l, "disabled", { configurable: true, get: function () { return false; }, set: function () {} });
+      } catch (e) {}
+    }
     l.__slHref = href;
     l.setAttribute("data-sl", "");
     var old = keptLink[fileOf(href)];
@@ -1793,7 +1820,6 @@ export const CANVAS_BRIDGE = `
     if (!next) return;
     var links = Array.prototype.slice.call(next.querySelectorAll('link[rel="stylesheet"][href]'));
     return Promise.all(links.map(function (l) { return keep(l.href); })).then(nextTurn).then(function () {
-      links.forEach(function (l) { l.remove(); });
       var el = document.getElementById("shopify-section-" + id);
       if (!el) { post({ type: "missing", id: id }); return; }
       /* What the theme's scripts did to it, read before it goes (KEEPS WHAT THE THEME'S SCRIPTS DID TO IT). */
@@ -2562,7 +2588,7 @@ export const CANVAS_BRIDGE = `
     tpl.innerHTML = html;
     var el = tpl.content.firstElementChild;
     if (!el) return null;
-    Array.prototype.slice.call(el.querySelectorAll('link[rel="stylesheet"][href]')).forEach(function (l) { keep(l.href, sheets ? sheets[l.getAttribute("href")] : undefined); l.remove(); });
+    Array.prototype.slice.call(el.querySelectorAll('link[rel="stylesheet"][href]')).forEach(function (l) { keep(l.href, sheets ? sheets[l.getAttribute("href")] : undefined); });
     return el;
   };
   /*
