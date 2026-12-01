@@ -37,11 +37,15 @@
       whole page: about 3 s of main-thread work on a phone on the home page. Extra copies are
       disabled (not removed, so the cascade source stays in the markup); when the live copy leaves
       the page (a section re-rendered or deleted) the next copy is switched back on.
+      Round 74: Chrome never loads a copy switched off before it had loaded, even once it is
+      switched back on, so such a copy is put back as a fresh one instead; and the builder's own
+      copies (data-sl, kept in the head while it redraws a section) are left alone. Without that
+      a block added in the editor drew with no product-page-ui.css (scripts/check-blocks-r74.mjs).
     {%- endcomment -%}
     <script>(function(){if(!window.MutationObserver)return;var reg={};
-function key(l){return l.rel==='stylesheet'&&l.getAttribute('href')?l.getAttribute('href').replace(/^https?:/,''):''}
+function key(l){return l.rel==='stylesheet'&&!l.hasAttribute('data-sl')&&l.getAttribute('href')?l.getAttribute('href').replace(/^https?:/,''):''}
 function sync(k){var a=reg[k],keep=null,i,l;if(!a)return;for(i=a.length-1;i>=0;i--)if(!a[i].isConnected)a.splice(i,1);if(!a.length){delete reg[k];return}
-for(i=0;i<a.length;i++){l=a[i];if(l.media!=='print'){keep=l;break}}keep=keep||a[0];for(i=0;i<a.length;i++){l=a[i];if(l===keep){if(l.__mtDup){l.__mtDup=0;l.disabled=false}}else if(!l.disabled){l.__mtDup=1;l.disabled=true}}}
+for(i=0;i<a.length;i++){l=a[i];if(l.media!=='print'){keep=l;break}}keep=keep||a[0];for(i=0;i<a.length;i++){l=a[i];if(l===keep){if(l.__mtDup===2){var c=l.cloneNode();c.removeAttribute('disabled');l.replaceWith(c)}else if(l.__mtDup){l.__mtDup=0;l.disabled=false}}else if(!l.disabled){l.__mtDup=l.sheet?1:2;l.disabled=true}}}
 function add(l,dirty){var k=key(l);if(!k)return;var a=reg[k]||(reg[k]=[]);if(a.indexOf(l)<0)a.push(l);if(a.length>1)dirty[k]=1}
 function walk(n,dirty,added){if(n.nodeType!==1)return;if(n.tagName==='LINK'){if(added)add(n,dirty);else{var k=key(n);if(reg[k])dirty[k]=1}return}
 if(n.getElementsByTagName){var ls=n.getElementsByTagName('link');for(var i=0;i<ls.length;i++){if(added)add(ls[i],dirty);else{var k2=key(ls[i]);if(reg[k2])dirty[k2]=1}}}}
