@@ -106,6 +106,11 @@ const probeGlobals = globalThis as unknown as {
   PROBE_STORE_NAME?: string
 }
 const compat = probeGlobals.PROBE_COMPAT
+/* PROBE_KEEP_SAVES: a page's saved sections kept in this tab across a reload (scripts/check-editor-page-switch-r74.mjs reopens the editor to compare a fresh draw). */
+const keepSaves = !!(window as unknown as { PROBE_KEEP_SAVES?: boolean }).PROBE_KEEP_SAVES
+if (compat && keepSaves) {
+  try { Object.assign(compat.pages, JSON.parse(sessionStorage.getItem("probe-saves") ?? "{}")) } catch { /* none kept */ }
+}
 const probeCollections = () => (window as unknown as { PROBE_COLLECTIONS?: unknown }).PROBE_COLLECTIONS
 const install = {
   id: "probe-install", creator_id: "probe-creator", theme_id: "default", name: probeGlobals.PROBE_STORE_NAME ?? "Probe store", status: probeGlobals.PROBE_LIVE ? "published" : "draft",
@@ -232,8 +237,23 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     return new Response(JSON.stringify({ error: "Could not load this page. Try again." }), { status: 503, headers: { "content-type": "application/json" } })
   }
   if (/\/themes\/probe-install\/sections/.test(url) && compat) {
-    if (init?.method && init.method !== "GET") return json({ ok: true })
+    if (init?.method && init.method !== "GET") {
+      if (keepSaves && init.method === "PUT") {
+        try {
+          const b = JSON.parse(String(init.body)) as { page_key?: string; sections?: unknown[] }
+          if (b.page_key && Array.isArray(b.sections)) {
+            compat.pages[b.page_key] = b.sections
+            const kept = JSON.parse(sessionStorage.getItem("probe-saves") ?? "{}") as Record<string, unknown>
+            kept[b.page_key] = b.sections
+            sessionStorage.setItem("probe-saves", JSON.stringify(kept))
+          }
+        } catch { /* not a page's save */ }
+      }
+      return json({ ok: true })
+    }
     const key = new URL(url, location.href).searchParams.get("page") ?? "home"
+    /* PROBE_PAGE_DELAY_MS: a page's read takes this long here too, so a switch has a network to wait on (scripts/check-editor-page-switch-r74.mjs). */
+    if (probeGlobals.PROBE_PAGE_DELAY_MS) await new Promise((r) => setTimeout(r, probeGlobals.PROBE_PAGE_DELAY_MS))
     return json({ sections: compat.pages[key] ?? [], has_draft: false })
   }
   /*

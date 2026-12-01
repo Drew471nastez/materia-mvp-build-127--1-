@@ -2804,7 +2804,7 @@ function fallbackUuid(): string {
 /** The longest the canvas is held for a product opened from the address. */
 const CANVAS_HOLD_CAP_MS = 6000
 /** The longest the sections panel keeps the page being left's list while an imported theme's canvas draws the next page. */
-const LIST_HOLD_MS = 3000
+const LIST_HOLD_MS = 15_000
 /** How long a page's sections, once read, open the page without asking again (handlePageChange). Only this editor, an agent or a push changes them, and the last two forget them. */
 const PAGE_AHEAD_MS = 10 * 60_000
 /** The same for a page the server builds from home and the settings (the shop, search, account pages): those follow a change to either. */
@@ -3192,6 +3192,32 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       setStorelibSourcesRead(true)
     })
   }, [installId, firstSources])
+  /*
+    ═══════════════════════════════════════════════════════════════════════
+     A PAGE OPENED BEFORE THE REST OF THE SECTIONS HAVE COME IN (round 74)
+    ═══════════════════════════════════════════════════════════════════════
+    The open reads the first page's sections, then the other ~350 (14.7 MB on
+    Materia, several seconds at a phone's speed). A page picked in between
+    whose sections were not in the first part waited for all of them: Product
+    picked as the canvas came up was shown 11.1 s later at CPU 4x and 3 MB/s
+    (scripts/check-editor-page-switch-r74.mjs EARLY=1), with the sections list
+    already on Product beside Home on the canvas. Its own sections are read
+    now, by themselves (the files route's `sections=`), beside the rest.
+  */
+  const partsAsked = useRef(new Set<string>())
+  useEffect(() => {
+    if (!storelibPageRead || storelibSourcesRead) return
+    const missing = sectionTypesOf(sections).filter((t) => storelibSources[`sections/${t}.storelib`] === undefined && storelibSources[`sections/${t}.liquid`] === undefined && !partsAsked.current.has(t))
+    if (missing.length === 0 || missing.length > MAX_PART_TYPES) return
+    for (const t of missing) partsAsked.current.add(t)
+    const forget = () => { for (const t of missing) partsAsked.current.delete(t) }
+    void readSourcesPart(installId, `&sections=${missing.join(",")}`).then((part) => {
+      if (!part?.files) return forget()
+      const files = part.files
+      /* Under what is held: the rest's own answer, or a file saved since, is kept as it is. */
+      setStorelibSources((prev) => withRest(prev, files))
+    }, forget)
+  }, [storelibPageRead, storelibSourcesRead, sections, storelibSources, installId])
   /*
     AN IMPORTED THEME, KNOWN FROM THE FIRST FRAME. Which installs are imported
     is remembered in this browser, from the marketplace's add as well as from
@@ -4342,6 +4368,15 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     the same frame. A Storelib theme's canvas draws the new sections in the
     same render, so for it this is only the fetch. Never longer than
     LIST_HOLD_MS, whatever the canvas says.
+
+    Round 74: LIST_HOLD_MS was 3 s, and a Materia page takes longer than
+    that to come in on a phone, or while the rest of the theme's sections are
+    still on their way: the list showed Product's sections beside Home on the
+    canvas for 4 s at CPU 4x (scripts/check-editor-page-switch-r74.mjs), and
+    a row pressed then selected a section that was not on the canvas. The
+    hold now lasts as long as the canvas can take to bring a page forward
+    (its sections read, BEHIND_CAP_MS) and ends at once when the canvas says
+    it could not draw the page (onPageFailed, below).
   */
   const [compatShownPage, setCompatShownPage] = useState<string | null>(null)
   const panelPage = `${currentPage}|${currentPage === "product" ? selectedProductId ?? "" : ""}`
@@ -4354,6 +4389,22 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     const t = window.setTimeout(() => setCompatShownPage(panelPage), LIST_HOLD_MS)
     return () => window.clearTimeout(t)
   }, [panelHeldForCanvas, panelPage])
+  /*
+    THE CANVAS COULD NOT DRAW THE PAGE PICKED (round 74). The page on screen
+    stays (compat-canvas.tsx keeps it, and reports the failure), so the editor
+    goes back to it rather than naming a page the canvas is not showing, and
+    says so once. Never a reload: what is unsaved stays where it is.
+  */
+  const compatPageFailed = useCallback((failed: string) => {
+    const shown = compatShownPageRef.current
+    toast.error("Couldn't show that page. Try again.", { id: "wb-page-open" })
+    if (!shown || shown === failed) return
+    const [key, product] = shown.split("|")
+    if (!product) void handlePageChangeRef.current(key as PageKey)
+    else setCompatShownPage(failed)
+  }, [])
+  const compatShownPageRef = useRef(compatShownPage)
+  compatShownPageRef.current = compatShownPage
   /**
    * The address of a link that points at no page of this site, so the canvas
    * can say so instead of appearing to ignore the click. Cleared by any
@@ -13640,6 +13691,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
                   onAddBlockAt={addBlockFromFrame}
                   onNavigate={navigateCompatCanvas}
                   onPageShown={setCompatShownPage}
+                  onPageFailed={compatPageFailed}
                   onIntent={intentInCompatCanvas}
                   onLiveOnly={liveOnlyInCompatCanvas}
                   onPainted={onCompatPainted}

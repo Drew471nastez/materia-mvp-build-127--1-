@@ -243,9 +243,14 @@ async function handleGET(req: Request, { params }: Params) {
     */
     const pageTypes = partTypes(searchParams.get("types"))
     const restTypes = pageTypes ? null : partTypes(searchParams.get("rest"))
-    if (pageTypes || restTypes) {
-      const named = (pageTypes ?? restTypes)!
-      const revision = await filesRevision(supabase!, installId, ["%.storelib", THEME_SCHEMA_FILE], `sources:${pageTypes ? "types" : "rest"}=${named.join(",")}`)
+    /*
+      Round 74: `sections=`: these sections' files and nothing else, for a page opened in the editor before the rest
+      had come in (page.tsx, A PAGE OPENED BEFORE THE REST). Its layout and snippets came with the first part.
+    */
+    const onlyTypes = pageTypes || restTypes ? null : partTypes(searchParams.get("sections"))
+    if (pageTypes || restTypes || onlyTypes) {
+      const named = (pageTypes ?? restTypes ?? onlyTypes)!
+      const revision = await filesRevision(supabase!, installId, ["%.storelib", THEME_SCHEMA_FILE], `sources:${pageTypes ? "types" : restTypes ? "rest" : "sections"}=${named.join(",")}`)
       const unchanged = unchangedSince(req, revision)
       if (unchanged) return unchanged
       const cols = withRefColumn("path, content, draft_content", await refsHere())
@@ -261,6 +266,19 @@ async function handleGET(req: Request, { params }: Params) {
         const rows = await read(base().like("path", "sections/%.storelib").not("path", "in", `(${quoted})`))
         if (!rows) return NextResponse.json({ error: "Could not read theme sources. Try again." }, { status: 503 })
         return revisionJson(req, revision, { files: sourceMap(rows), settings_schema: null, part: "rest" })
+      }
+      if (onlyTypes) {
+        const rows = await read(base().in("path", onlyTypes.map((t) => `sections/${t}.storelib`)))
+        if (!rows) return NextResponse.json({ error: "Could not read theme sources. Try again." }, { status: 503 })
+        const files = sourceMap(rows)
+        /* A section one of them draws by name comes with it. */
+        const tagged = sectionTagNames(files).map((t) => `sections/${t}.storelib`).filter((p) => !(p in files))
+        if (tagged.length) {
+          const more = await read(base().in("path", tagged))
+          if (!more) return NextResponse.json({ error: "Could not read theme sources. Try again." }, { status: 503 })
+          Object.assign(files, sourceMap(more))
+        }
+        return revisionJson(req, revision, { files, settings_schema: null, part: "sections" })
       }
       const sectionPaths = partSectionPaths(pageTypes!)
       const [others, sections, schemaRows] = await Promise.all([
