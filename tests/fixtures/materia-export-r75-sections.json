@@ -1555,12 +1555,8 @@
    ]
   },
   "sections/faq.liquid": {
-   "why": "round 69 reveal on the inner box, with the owner's visual preview guard; centred list margin",
+   "why": "round 69 reveal on the inner box, with the owner's visual preview guard",
    "hunks": [
-    [
-     "    margin: 0 auto;\n    {%- comment %}After the margin reset, which used to cancel it: a centred heading has its list centred under it.{% endcomment %}\n    margin-inline: var(--faq6-mi, 0);\n",
-     "    margin: 0 auto;\n"
-    ],
     [
      "\n  {%- if reveal and scroll_animation != 'none' and request.design_mode != true and request.visual_preview_mode != true -%}\n    {%- comment -%}\n      Round 69: the section's colour is always there. Its own reveal plays on\n      what is inside it, never on the root that carries the colour (the page's\n      background showed through as a white band up to 635px tall until 12% of\n      the section was on screen). Nothing is hidden by this rule alone:\n      live-faq-runtime.js arms (data-faq-armed) only a section that starts\n      below the first screen, so one in view simply shows. 12px and half a\n      second, the fine line of the theme's own reveal.\n    {%- endcomment -%}\n    #shopify-section-{{ sid }} .faq6[data-faq-armed] > .faq6__inner {\n",
      "\n  {%- if reveal and scroll_animation != 'none' and request.visual_preview_mode != true -%}\n    #shopify-section-{{ sid }} .faq6[data-faq-armed] {\n"
