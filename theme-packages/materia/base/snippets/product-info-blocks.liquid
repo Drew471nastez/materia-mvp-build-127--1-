@@ -634,7 +634,7 @@
                     if v.inventory_management == 'shopify'
                       assign v_tracked = true
                     endif
-                    assign sc_data = sc_data | append: '{"id":' | append: v.id | append: ',"q":' | append: v.inventory_quantity | append: ',"t":' | append: v_tracked | append: ',"a":' | append: v.available | append: '}'
+                    assign sc_data = sc_data | append: '{"id":"' | append: v.id | append: '","q":' | append: v.inventory_quantity | append: ',"t":' | append: v_tracked | append: ',"a":' | append: v.available | append: '}'
                     unless forloop.last
                       assign sc_data = sc_data | append: ','
                     endunless

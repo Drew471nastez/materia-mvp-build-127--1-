@@ -473,28 +473,20 @@
    "why": "its pib-one branch is ours (scripts/build-materia-pib-one.mjs): Storelib's collapsible row from product-info-blocks; no Shopify in prose",
    "hunks": [
     [
-     "                assign cr_desc = false\n                assign cr_twice = false\n",
-     "                assign cr_desc = false\n"
+     "                assign cr_desc = false\n                assign cr_twice = false\n                if block_st.use_product_description == true and product.description != blank\n                  comment\n                    Round 28: the description is drawn once per page. A short\n                    description that showed it whole (it fit) already counts as\n                    it, so this row would repeat it word for word (every\n                    template whose short description sits above a Description\n                    row showed the text twice). The row steps aside then.\n                  endcomment\n                  if pib_drawn contains 'description,'\n                    assign cr_twice = true\n                  else\n                    assign cr_body = product.description\n                    assign cr_desc = true\n                    assign pib_drawn = pib_drawn | append: 'description,'\n                  endif\n                endif\n",
+     "                assign cr_desc = false\n                if block_st.use_product_description == true and product.description != blank\n                  assign cr_body = product.description\n                  assign cr_desc = true\n                endif\n"
     ],
     [
-     "                if block_st.use_product_description == true and product.description != blank\n                  comment\n                    Round 28: the description is drawn once per page. A short\n                    description that showed it whole (it fit) already counts as\n                    it, so this row would repeat it word for word (every\n                    template whose short description sits above a Description\n                    row showed the text twice). The row steps aside then.\n                  endcomment\n                  if pib_drawn contains 'description,'\n                    assign cr_twice = true\n                  else\n                    assign cr_body = product.description\n                    assign cr_desc = true\n                    assign pib_drawn = pib_drawn | append: 'description,'\n                  endif\n",
-     "                if block_st.use_product_description == true and product.description != blank\n                  assign cr_body = product.description\n                  assign cr_desc = true\n"
+     "              -%}\n              {%- if cr_twice -%}\n                {%- if request.design_mode -%}<p class=\"pib-note\" {{ block.shopify_attributes }}>Hidden: another block already shows the description.</p>{%- endif -%}\n              {%- else -%}\n              <details class=\"mt-acc product-detail__collapsible\" data-mt-acc-key=\"{{ block.id }}\" {{ block.shopify_attributes }}{% if block_st.open == true %} open{% endif %}>\n",
+     "              -%}\n              <details class=\"mt-acc product-detail__collapsible\" data-mt-acc-key=\"{{ block.id }}\" {{ block.shopify_attributes }}{% if block_st.open == true %} open{% endif %}>\n"
     ],
     [
-     "                  if cr_t == blank\n                    assign cr_body = '<p>Use this row to share shipping details, materials, care instructions or anything else your customers should know before they buy.</p>'\n",
-     "                  if cr_t == blank\n                    assign cr_body = '<p>Free shipping on orders over $50. Easy returns within 30 days.</p>'\n"
+     "              </details>\n              {%- endif -%}\n            {%- endcase -%}\n",
+     "              </details>\n            {%- endcase -%}\n"
     ],
     [
-     "              -%}\n              {%- if cr_twice -%}\n                {%- if request.design_mode -%}<p class=\"pib-note\" {{ block.shopify_attributes }}>Hidden: another block already shows the description.</p>{%- endif -%}\n              {%- else -%}\n",
-     "              -%}\n"
-    ],
-    [
-     "              </details>\n              {%- endif -%}\n",
-     "              </details>\n"
-    ],
-    [
-     "  comment\n    One root element carries the editor attributes, like the platform's own theme blocks\n",
-     "  comment\n    One root element carries the editor attributes, like Shopify's own theme blocks\n"
+     "  comment\n    One root element carries the editor attributes, like the platform's own theme blocks\n    (\"tag\": null). The inner markup's copies are removed so the editor finds one block.\n",
+     "  comment\n    One root element carries the editor attributes, like Shopify's own theme blocks\n    (\"tag\": null). The inner markup's copies are removed so the editor finds one block.\n"
     ]
    ]
   },
@@ -1047,11 +1039,15 @@
    ]
   },
   "blocks/stock_countdown.liquid": {
-   "why": "no Shopify in prose (the owner's new 'like Shopify's own theme blocks' comment)",
+   "why": "no Shopify in prose (the owner's new 'like Shopify's own theme blocks' comment); variant ids quoted in the countdown data (Storelib ids are uuids)",
    "hunks": [
     [
-     "  comment\n    One root element carries the editor attributes, like the platform's own theme blocks\n",
-     "  comment\n    One root element carries the editor attributes, like Shopify's own theme blocks\n"
+     "                    endif\n                    assign sc_data = sc_data | append: '{\"id\":\"' | append: v.id | append: '\",\"q\":' | append: v.inventory_quantity | append: ',\"t\":' | append: v_tracked | append: ',\"a\":' | append: v.available | append: '}'\n                    unless forloop.last\n",
+     "                    endif\n                    assign sc_data = sc_data | append: '{\"id\":' | append: v.id | append: ',\"q\":' | append: v.inventory_quantity | append: ',\"t\":' | append: v_tracked | append: ',\"a\":' | append: v.available | append: '}'\n                    unless forloop.last\n"
+    ],
+    [
+     "  comment\n    One root element carries the editor attributes, like the platform's own theme blocks\n    (\"tag\": null). The inner markup's copies are removed so the editor finds one block.\n",
+     "  comment\n    One root element carries the editor attributes, like Shopify's own theme blocks\n    (\"tag\": null). The inner markup's copies are removed so the editor finds one block.\n"
     ]
    ]
   },
