@@ -208,7 +208,7 @@ void (async () => {
     const cartPage = await draw({ cart_page_enable_cart_terms: true, cart_terms_label: "Yes to LINK" }, "/cart")
     check("the cart page uses the shared text while its own is the default", /Yes to <a href/.test(cartPage) || /Yes to terms &amp; conditions|Yes to terms & conditions/.test(cartPage))
     const off = await draw({ wishlist_provider: "none" })
-    check("Wishlist off: the switch on <html> and the rule that hides every heart", /data-wishlist="off"/.test(off) && /html\[data-wishlist="off"\] :is\(button-wishlist/.test(off))
+    check("Wishlist off: the switch on <html> and the rule that hides every heart", /data-wishlist="off"/.test(off) && /html\[data-wishlist="off"\] :(?:is|where)\(button-wishlist/.test(off) /* Changed on purpose (round 76): selector-buckets.ts may write the :is() list out one selector each. */)
     const loader = await draw({ page_loader_enable: true })
     check("the loading indicator is on the page, hidden", /<div class="mt-page-loader" data-page-loader hidden aria-hidden="true"/.test(loader) && !/data-page-loader/.test(await draw({ page_loader_enable: true }, "/", true)))
   }

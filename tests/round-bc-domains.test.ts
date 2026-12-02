@@ -196,7 +196,7 @@ async function main() {
     check("  without the table, the new website gets its own copy", /carried && !carried\.stored \? \{ \.\.\.preset\.settings, menus: carried\.menus \}/.test(add))
     check("importing a theme does the same before its menus are read", /\(deps\.menus \?\? ensureStoreMenus\)\(admin, creatorId, \{ excludeInstallId: data\.id as string \}\)/.test(code("lib/themes/imported-theme-store.ts")) && /storeImportedTheme/.test(code("app/api/website-builder/themes/import/route.ts")) /* Changed on purpose (round 26): the import route's writes moved to lib/themes/imported-theme-store.ts, shared with Start with AI. */)
     const publish = code("app/api/website-builder/themes/[installId]/publish/route.ts")
-    check("publishing writes them down while the old website is still live", publish.indexOf("await ensureStoreMenus(admin, creator.id, { names: false, preferInstallId: installId })") > 0 && publish.indexOf("ensureStoreMenus(admin") < publish.indexOf('admin.rpc("publish_theme_install"'))
+    check("publishing writes them down while the old website is still live", /await Promise\.all\(\[readPointerRow\(admin, installId\), ensureStoreMenus\(admin, creator\.id, \{ names: false, preferInstallId: installId \}\)\]\)/.test(publish) /* Changed on purpose (round 76): awaited beside the read of the live release, still before the swap. */ && publish.indexOf("ensureStoreMenus(admin") < publish.indexOf('admin.rpc("publish_theme_install"'))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

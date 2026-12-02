@@ -105,7 +105,7 @@ check("  nor the <style> of any section, snippet or block", liquidOffenders.leng
 check("  and the old xpshop rule would have been caught", UNDER_NOT.test('main#MainContent > .shopify-section:not([class*="xpshop-"]):not(.form-modal-section) > *'))
 const busy = readFileSync(join(ROOT, "lib", "storelib-theme", "compat", "busy-buttons.ts"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
 check("  nor the engine's busy Add to cart rule, which every live page carries (same icons matched)", !/:is\(\$\{SPINNER\}\) \*/.test(busy) && /:is\(\$\{SPINNER\}\) :is\(\$\{ICON\}\)/.test(busy))
-check("  each busy button is written out button by mark (Chrome then watches the mark, not every class change)", ADD_TO_CART_BUTTONS.every((b) => BUSY_MARKS.every((m) => BUSY_BUTTON_CSS.includes(`${b}${m} :is(svg,img,i,.icon)`))) && !/:is\([^)]*add-to-cart[^)]*\):is\(/.test(BUSY_BUTTON_CSS))
+check("  each busy button is written out button by mark (Chrome then watches the mark, not every class change)", ADD_TO_CART_BUTTONS.every((b) => BUSY_MARKS.every((m) => ["svg", "img", "i", ".icon"].every((icon) => BUSY_BUTTON_CSS.includes(`${b}${m} ${icon}:not(`))) /* Changed on purpose (round 76): one icon name at the end of each selector, so Chrome tries it on icons only (compat/busy-buttons.ts). */) && !/:is\([^)]*add-to-cart[^)]*\):is\(/.test(BUSY_BUTTON_CSS))
 const bundle = (() => { try { execFileSync("node", ["scripts/build-materia-base-css.mjs", "--check"], { cwd: ROOT, stdio: "pipe" }); return true } catch { return false } })()
 check("base.css is built from these sources", bundle)
 
