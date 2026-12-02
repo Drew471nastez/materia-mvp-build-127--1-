@@ -2311,6 +2311,19 @@
      "}\n"
     ]
    ]
+  },
+  "snippets/proof-badge.liquid": {
+   "why": "its fallback line says Loved by our customers, no invented count",
+   "hunks": [
+    [
+     "{%- doc -%}\n  Social proof badge: one soft pill with a check and a short line (\"Loved by our customers\").\n\n",
+     "{%- doc -%}\n  Social proof badge: one soft pill with a check and a short line (\"Loved by 25,000+ happy customers\").\n\n"
+    ],
+    [
+     "  assign s = block.settings\n  assign pb_text = s.text | default: 'Loved by our customers'\n  assign pb_mode = s.color_mode | default: 'rose'\n",
+     "  assign s = block.settings\n  assign pb_text = s.text | default: 'Loved by 25,000+ happy customers'\n  assign pb_mode = s.color_mode | default: 'rose'\n"
+    ]
+   ]
   }
  }
 }

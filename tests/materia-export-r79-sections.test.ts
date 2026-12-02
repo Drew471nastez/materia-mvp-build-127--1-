@@ -109,6 +109,9 @@ check("main-product-tb and featured-product-tb draw their blocks through blocks/
 check("  blocks/_product-details does the export's quantity offer clean up", existsSync(join(BASE, "blocks", "_product-details.liquid")) && read("blocks/_product-details.liquid").includes("<!--mt-nqo-->"))
 check("  the owner's star rating for search engines is taken", read("sections/main-product-tb.liquid").includes('"@type": "AggregateRating"'))
 
+check("main-product and featured-product offer Benefit bullets, Social proof badge and Delivery timeline (every template's product page)", ["main-product", "featured-product"].every((t) => ["benefit_bullets", "proof_badge", "delivery_timeline"].every((b) => (schemaOf(`sections/${t}.liquid`).blocks ?? []).some((x) => x.type === b))))
+check("  the proof badge says Loved by our customers, with no number, by default and as its fallback", (schemaOf("sections/main-product.liquid").blocks ?? []).find((x) => x.type === "proof_badge")?.settings?.find((f) => f.id === "text")?.default === "Loved by our customers" && read("snippets/proof-badge.liquid").includes("default: 'Loved by our customers'") && !/\d,\d{3}\+/.test(read("snippets/proof-badge.liquid")))
+
 console.log("\nKept although the export dropped them\n")
 for (const rel of ["sections/hero-product2.liquid", "sections/hero-product3.liquid", "sections/hero-split-media.liquid", "sections/social-follow-cta.liquid", "sections/testimon4.liquid", "assets/hero-product-two.css", "assets/section-hero-split-media.css", "assets/section-testimon4.css"]) check(rel, existsSync(join(BASE, rel)))
 

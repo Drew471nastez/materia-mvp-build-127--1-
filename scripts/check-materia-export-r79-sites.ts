@@ -18,7 +18,7 @@ export const BEFORE_COMMIT = "f1692b4d6"
 function putBack(files: Map<string, Buffer>, paths: string[]) {
   for (const rel of paths) {
     try {
-      files.set(rel, execFileSync("git", ["show", `${BEFORE_COMMIT}:theme-packages/materia/base/${rel}`], { maxBuffer: 64 << 20 }))
+      files.set(rel, execFileSync("git", ["show", `${BEFORE_COMMIT}:theme-packages/materia/base/${rel}`], { maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }))
     } catch {
       files.delete(rel)
     }

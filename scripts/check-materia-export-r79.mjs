@@ -106,11 +106,13 @@ async function sweep(template, mode) {
 
 let total = 0
 const findings = []
+const seen = { before: 0, after: 0, drawn: 0 }
 for (const template of TEMPLATES) {
   process.stderr.write(`${template}: ${sections.length} sections, before\n`)
   const b = await sweep(template, "before")
   process.stderr.write(`${template}: after\n`)
   const a = await sweep(template, "after")
+  for (const type of sections) for (const w of WIDTHS) { if (a[type]?.[w]) { seen.drawn++; seen.after += a[type][w].out.length } if (b[type]?.[w]) seen.before += b[type][w].out.length }
   for (const type of sections) {
     if (!a[type]) { if (b[type]) { findings.push({ template, type, width: "-", kind: "missing", at: "-", size: "in the theme before, not after" }) } continue }
     for (const w of WIDTHS) {
@@ -127,6 +129,7 @@ for (const f of findings) {
   console.log(`  ${f.note ? "note" : "FAIL"}  ${f.template.padEnd(9)} ${f.type.padEnd(34)} ${String(f.width).padEnd(5)} ${f.kind.padEnd(9)} ${String(f.at).slice(0, 44).padEnd(44)} ${f.size}`)
 }
 if (OUT) fs.writeFileSync(OUT, JSON.stringify(findings, null, 1))
-console.log(`\n${sections.length} sections x ${TEMPLATES.length} templates x ${WIDTHS.length} widths: ${total} new findings, ${findings.length - total} notes`)
+console.log(`\n${seen.drawn} pages read after; findings in all of them: ${seen.before} before, ${seen.after} after`)
+console.log(`${sections.length} sections x ${TEMPLATES.length} templates x ${WIDTHS.length} widths: ${total} new findings, ${findings.length - total} notes`)
 await browser.close()
 process.exit(total ? 1 : 0)
