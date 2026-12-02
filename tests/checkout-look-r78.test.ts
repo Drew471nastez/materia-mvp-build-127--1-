@@ -71,7 +71,7 @@ check("the shop bar and Storelib's own bar both use it", /<BagLink/.test(bar) &&
 
 console.log("\nFields, headings, Pay")
 check("fields are 56px, #d9d9d9, an 8px corner, a ring in the accent", /ck-input block h-14/.test(ui) && /border-\[#d9d9d9\]/.test(ui) && /rounded-\[8px\]/.test(ui) && /focus:shadow-\[0_0_0_1px_var\(--ck-accent,#2563eb\)\]/.test(ui))
-check("the label sits inside the box and floats up on focus or a value", /\.ck-field:has\(> \.ck-input\) > \.ck-label/.test(css) && /placeholder-shown:not\(:focus\)/.test(css))
+check("the label sits inside the box and floats up on focus or a value", /\.ck-field > \.ck-input ~ \.ck-label/.test(css) && /\.ck-input:placeholder-shown:not\(:focus\) ~ \.ck-label/.test(css) && !/:has\([^)]*:focus/.test(css)) /* Changed on purpose (round 78): read by a sibling rule, the label after the box, not :has() on the focus (editor-engine-w4b). */
 check("the scaled label is narrowed first, so it never widens the page", /max-width: calc\(\(100% - 26px\) \/ 1\.1667\)/.test(css))
 check("headings are 20px", /text-\[20px\] font-semibold/.test(ui))
 check("Pay is 64px with an 8px corner in the accent", /h-16 w-full[^"]*rounded-\[8px\] bg-\[var\(--ck-accent,#2563eb\)\]/.test(ui))

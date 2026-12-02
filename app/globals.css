@@ -8414,13 +8414,16 @@ html[data-tab-hidden] .ask-step-mark[data-state="running"] .ask-step-dot { anima
 /* ─── Checkout fields, round 78 ─────────────────────────────────────────
    A field's label sits inside its box (components/checkout/parts/ui.tsx
    Field): in the middle like a placeholder while the box is empty, and small
-   above the value once something is typed or the box has the focus. Only a
-   box that is the field's own direct child (.ck-input) floats it; a field
-   around anything else (a phone number with its country, a group) keeps the
-   label above, which is also what a browser without :has() draws. A select
-   always has a value, so its label is always the small one. */
-.ck-field { position: relative; }
-.ck-field:has(> .ck-input) > .ck-label {
+   above the value once something is typed or the box has the focus. The
+   label comes after the box in the markup and is read by its sibling rule
+   (.ck-input ~ .ck-label), never by :has() on the focus: a :has() watching
+   :focus makes every focus change anywhere re-check it (editor-engine-w4b).
+   A field around anything else (a phone number with its country, a group)
+   keeps the label above, moved up by order. A select always has a value, so
+   its label is always the small one. */
+.ck-field { position: relative; display: flex; flex-direction: column; }
+.ck-field > .ck-label { order: -1; }
+.ck-field > .ck-input ~ .ck-label {
   position: absolute;
   left: 13px;
   top: 9px;
@@ -8438,13 +8441,13 @@ html[data-tab-hidden] .ask-step-mark[data-state="running"] .ask-step-dot { anima
   transform-origin: 0 0;
   transition: transform 150ms ease-out, color 150ms ease-out;
 }
-.ck-field:has(> .ck-input) > .ck-input { padding-top: 21px; padding-bottom: 5px; }
-.ck-field:has(> .ck-input:placeholder-shown:not(:focus)) > .ck-label {
+.ck-field > .ck-input { padding-top: 21px; padding-bottom: 5px; }
+.ck-field > .ck-input:placeholder-shown:not(:focus) ~ .ck-label {
   transform: translateY(10px) scale(1.1667);
   /* Scaled from its left edge, so it is made narrower first and its right end stays inside the box. */
   max-width: calc((100% - 26px) / 1.1667);
 }
-.ck-field:has(> .ck-input:placeholder-shown:not(:focus)) > .ck-input::placeholder { color: transparent; }
+.ck-field > .ck-input:placeholder-shown:not(:focus)::placeholder { color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .ck-field > .ck-label { transition: none; }
 }

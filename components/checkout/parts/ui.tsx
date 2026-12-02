@@ -86,10 +86,10 @@ export function Field({
 }) {
   return (
     <div className={cn("ck-field min-w-0", className)}>
+      {children}
       <label htmlFor={id} className="ck-label mb-1.5 block text-[13px] font-medium text-[#4b5563]">
         {label}
       </label>
-      {children}
       {error ? (
         <p id={`${id}-error`} role="alert" className="mt-1.5 text-[13px] text-[#dc2626]">
           {error}

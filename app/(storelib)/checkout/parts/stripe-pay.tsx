@@ -601,9 +601,6 @@ function StripePayInner({
           <span id="checkout-contact">{ct("Contact information")}</span>
         </SectionTitle>
         <div className="ck-field min-h-[56px]">
-          <label htmlFor="checkout-pay-email" className="ck-label">
-            {ct("Email")}
-          </label>
           <TextInput
             id="checkout-pay-email"
             type="email"
@@ -622,6 +619,9 @@ function StripePayInner({
             invalid={!!emailError}
             aria-describedby={emailError ? "checkout-email-error" : undefined}
           />
+          <label htmlFor="checkout-pay-email" className="ck-label">
+            {ct("Email")}
+          </label>
           {emailError ? (
             <p id="checkout-email-error" role="alert" className="mt-1.5 text-[13px] text-[#dc2626]">
               {emailError}

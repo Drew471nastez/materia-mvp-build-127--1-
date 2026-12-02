@@ -121,6 +121,14 @@ export function installMenuPress(w: Window & typeof globalThis): void {
      the place really is. Pages without one keep the saving.
 */
 export const SL_LAID_OUT = "sl-laid-out"
+/* Notes on installAnchorLanding, kept out of its body because the body is sent in every page:
+   Opened with a #: the place is not drawn yet, so every section is laid out from the start.
+   As the press starts, not on its click: Materia's section links
+       (snippets/section-link-capture.liquid, assets/section-links.js) take the
+       click on the window, before anything else hears it, and measure where to
+       scroll right then. A key's Enter on a focused link comes as keydown.
+   * The first section of <main> laid out at its own height (1 above).
+*/
 export function installAnchorLanding(w: Window & typeof globalThis): void {
   const d = w.document
   const flag = w as unknown as { __slAnchorLanding?: boolean }
@@ -135,14 +143,7 @@ export function installAnchorLanding(w: Window & typeof globalThis): void {
     } catch {}
     return !!(d.getElementById(id) || d.getElementsByName(id).length)
   }
-  /* Opened with a #: the place is not drawn yet, so every section is laid out from the start. */
   if (w.location.hash.length > 1) lay()
-  /*
-    As the press starts, not on its click: Materia's section links
-    (snippets/section-link-capture.liquid, assets/section-links.js) take the
-    click on the window, before anything else hears it, and measure where to
-    scroll right then. A key's Enter on a focused link comes as keydown.
-  */
   const pressed = (e: Event) => {
     if (e.type === "keydown" && (e as KeyboardEvent).key !== "Enter") return
     const t = e.target as Element | null
@@ -164,7 +165,6 @@ export function installAnchorLanding(w: Window & typeof globalThis): void {
   })
 }
 
-/** The first section of <main> laid out at its own height (1 above). */
 export const FIRST_SECTION_CSS =
   "main>.shopify-section:not(.shopify-section~.shopify-section){content-visibility:visible!important;contain-intrinsic-size:none!important}"
 
