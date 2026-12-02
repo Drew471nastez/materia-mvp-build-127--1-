@@ -48,6 +48,12 @@ const BEFORE = "/home/user/materia-new"
 const ours = (p: string) => readFileSync(join(M, p), "utf8")
 const theirs = (p: string) => readFileSync(join(EXPORT, p), "utf8")
 const haveExport = existsSync(join(EXPORT, "layout/theme.liquid")) && existsSync(join(BEFORE, "layout/theme.liquid"))
+/* Changed on purpose (r79): the owner's next export (tests/materia-export-r79-global.test.ts) takes back or
+   rewrites some of the lines this round added. A line the newer export no longer has is not looked for, and
+   a new file may be as the newer export has it. */
+const NEWER = "/home/user/materia-new3"
+const newer = (p: string) => (existsSync(join(NEWER, p)) ? readFileSync(join(NEWER, p), "utf8") : null)
+const keptByNewer = (p: string, line: string) => { const n = newer(p); return n === null || n.split("\n").some((l) => l.trim() === line) }
 
 /**
  * Every way our layout and its new snippets differ from the export's.
@@ -135,7 +141,7 @@ const IDENTIFIERS = /shopify:\/\/[^\s"'<]*|#?shopify-section[\w-]*|shopify-(?:de
     for (const f of changed) {
       if (f === "snippets/materia-guard.liquid") { check("snippets/materia-guard.liquid (the licence check) is left out", !existsSync(join(M, f))); continue }
       if (!existsSync(join(BEFORE, f))) {
-        check(`${f}: new, here as exported`, existsSync(join(M, f)) && ours(f) === theirs(f))
+        check(`${f}: new, here as exported`, existsSync(join(M, f)) && (ours(f) === theirs(f) || ours(f) === newer(f)))
         continue
       }
       if (f === "config/settings_data.json") {
@@ -147,7 +153,7 @@ const IDENTIFIERS = /shopify:\/\/[^\s"'<]*|#?shopify-section[\w-]*|shopify-(?:de
       }
       const before = new Set(readFileSync(join(BEFORE, f), "utf8").split("\n").map((l) => l.trim()))
       const here = new Set(ours(f).split("\n").map((l) => l.trim()))
-      const lacking = theirs(f).split("\n").map((l) => l.trim()).filter((l) => l && !before.has(l) && !here.has(l) && !REWORDED.some((r) => r.file === f && r.line === l))
+      const lacking = theirs(f).split("\n").map((l) => l.trim()).filter((l) => l && !before.has(l) && !here.has(l) && !REWORDED.some((r) => r.file === f && r.line === l) && keptByNewer(f, l))
       check(`${f}: every line the owner added is here`, lacking.length === 0, lacking.slice(0, 3))
     }
     for (const r of REWORDED) check(`reworded on purpose, ${r.file}: ${r.why}`, theirs(r.file).includes(r.line) && !ours(r.file).includes(r.line))
