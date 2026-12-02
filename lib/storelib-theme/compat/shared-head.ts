@@ -44,6 +44,7 @@ import { createHash } from "node:crypto"
 import { STORELIB_FIX_HEAD } from "./fix-head"
 import { HEAD_SHARED_JS, STANDARD_EVENTS_MODULE, standardEventsUrl } from "./shims"
 import { bucketedSelectors } from "./selector-buckets"
+import { themeBlockFile } from "./theme-blocks"
 
 /** Where the files are served, on the website's own host (no new connection). */
 export const SHARED_HEAD_PATH = "/api/site-theme/shared"
@@ -96,6 +97,9 @@ export function sharedHeadUrl(file: "fixes.css" | "fixes.js" | "head.js" | "even
  * a minute). Null for any other name.
  */
 export function sharedHeadFile(asked: string): { body: string; type: string; current: boolean } | null {
+  /* A block of the theme's own (./theme-blocks.ts, round 78): named by its exact content, always current. */
+  const block = themeBlockFile(asked)
+  if (block) return { ...block, current: true }
   const m = /^([a-z]+)\.([0-9a-f]{12})\.(css|js)$/.exec(asked)
   if (!m) return null
   const f = FILES[`${m[1]}.${m[3]}`]
