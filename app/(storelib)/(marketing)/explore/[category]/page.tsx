@@ -16,6 +16,7 @@ import { offChannelAmong } from "@/lib/store/channel-filter"
 import { cachedExploreCatalogue } from "@/lib/explore/catalogue-cache"
 import { createPublicReadClient } from "@/lib/supabase/public-read"
 import { cardCreator } from "@/lib/explore/card-creator"
+import { cardDescription } from "@/lib/explore/card-description"
 import { readTwice, type ReadResult } from "@/lib/onepage/bounded-read"
 
 /*
@@ -174,45 +175,42 @@ async function readCategoryCatalogue(supabase: Supabase): Promise<any[]> {
     console.error("[CategoryPage] Products error:", productsError.message ?? productsError.code)
     throw new Error(`products: ${productsError.message ?? productsError.code ?? "the read failed"}`) // i18n-ignore: for the log
   }
-  /* Settings › Sales channels: a product its creator took off Explore is not here. */
-  const offExplore = catalogue?.length ? await offChannelAmong(createAdminClient(), catalogue.map((p) => p.id), "marketplace") : new Set<string>()
-  const products = catalogue ? catalogue.filter((p) => !offExplore.has(p.id)) : catalogue
-
   // Build products with creator info
   let productsWithCreators: any[] = []
 
-  if (products && products.length > 0) {
-    // Get creators for products
-    /* A yearly only membership says "/year" on its card (lib/memberships/intervals); asked beside the creators. */
-    const intervalsPromise = planIntervals(supabase, products.filter((p) => p.type === "membership").map((p) => p.id))
-    const productCreatorIds = [...new Set(products.map((p) => p.creator_id).filter(Boolean))]
-    let productCreators: any[] = []
-
-    if (productCreatorIds.length > 0) {
-      const { data: pCreators } = await supabase
-        .from("creators")
-        .select("id, user_id, slug, niche_tags")
-        .in("id", productCreatorIds)
-      productCreators = pCreators || []
-    }
-
-    // Get profiles for product creators
-    const productCreatorUserIds = productCreators.map((c) => c.user_id).filter(Boolean)
-    let productCreatorProfiles: any[] = []
-
-    if (productCreatorUserIds.length > 0) {
-      const { data: pcProfiles } = await supabase
-        .from("profiles")
-        .select("id, display_name, avatar_url, username")
-        .in("id", productCreatorUserIds)
-      productCreatorProfiles = pcProfiles || []
-    }
-
-    const intervals = await intervalsPromise
-    /* Limit sales: a download whose limited run has gone says Sold out on its card (lib/products/sales-limit), counted on the server. */
-    const standings = await salesStandings(createAdminClient(), products.map((p) => p.id))
-    /* Each card's price as the marketplace shows it: its store's currency, or US dollars once that store is switched over (lib/money/marketplace-server). */
-    const priceOf = await marketplacePricer(createAdminClient(), products.map((p) => p.creator_id), products.map((p) => p.id))
+  if (catalogue && catalogue.length > 0) {
+    /*
+      EVERY READ AFTER THE PRODUCTS STARTS AT ONCE (round 77). The sales
+      channels, the creators, their faces, the intervals, the standings and
+      the prices were asked one after another: six round trips in a row on
+      every miss of the held catalogue. Only the faces need another answer
+      (the creators'), so they follow it and everything else runs beside it,
+      for the same rows Explore's own page reads them for.
+    */
+    const ids = catalogue.map((p) => p.id)
+    const productCreatorIds = [...new Set(catalogue.map((p) => p.creator_id).filter(Boolean))]
+    const creatorsPromise: Promise<any[]> = productCreatorIds.length
+      ? Promise.resolve(supabase.from("creators").select("id, user_id, slug, niche_tags").in("id", productCreatorIds)).then(({ data }) => data || [])
+      : Promise.resolve([])
+    const profilesPromise: Promise<any[]> = creatorsPromise.then(async (creators) => {
+      const userIds = [...new Set(creators.map((c) => c.user_id).filter(Boolean))]
+      if (!userIds.length) return []
+      const { data } = await supabase.from("profiles").select("id, display_name, avatar_url, username").in("id", userIds)
+      return data || []
+    })
+    const [offExplore, productCreators, productCreatorProfiles, intervals, standings, priceOf] = await Promise.all([
+      /* Settings › Sales channels: a product its creator took off Explore is not here. */
+      offChannelAmong(createAdminClient(), catalogue.map((p) => p.id), "marketplace"),
+      creatorsPromise,
+      profilesPromise,
+      /* A yearly only membership says "/year" on its card (lib/memberships/intervals). */
+      planIntervals(supabase, catalogue.filter((p) => p.type === "membership").map((p) => p.id)),
+      /* Limit sales: a download whose limited run has gone says Sold out on its card (lib/products/sales-limit), counted on the server. */
+      salesStandings(createAdminClient(), ids),
+      /* Each card's price as the marketplace shows it: its store's currency, or US dollars once that store is switched over (lib/money/marketplace-server). */
+      marketplacePricer(createAdminClient(), catalogue.map((p) => p.creator_id), ids),
+    ])
+    const products = catalogue.filter((p) => !offExplore.has(p.id))
     // Build products with creator info
     productsWithCreators = products.map((product) => {
       const creator = productCreators.find((c) => c.id === product.creator_id)
@@ -222,6 +220,8 @@ async function readCategoryCatalogue(supabase: Supabase): Promise<any[]> {
         ...(intervals.has(product.id) ? { price_interval: intervals.get(product.id) } : {}),
         ...(salesSoldOut(standings.get(product.id)) ? { sold_out: true } : {}),
         ...priceOf(product),
+        /* Plain words for the in page search, never the product page's HTML (lib/explore/card-description). */
+        description: cardDescription(product.description),
         /* Its public id, handle and face only: the sign in id it was found by stays on the server (lib/explore/card-creator.ts). */
         creator: cardCreator(creator, profile),
         categories: [],

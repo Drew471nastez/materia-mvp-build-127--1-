@@ -239,7 +239,8 @@ async function main() {
     }
     for (const f of ["app/(storelib)/(marketing)/explore/page.tsx", "app/(storelib)/(marketing)/explore/[category]/page.tsx"]) {
       /* Changed on purpose (currency round AM): through the marketplace pricer, which is the store's currency until MARKETPLACE_USD switches a store to dollars (lib/money/marketplace-server, built on storeCurrencies). */
-      check(`${f.split("/").slice(1, 3).join("/")} gives each card its store's currency`, /marketplacePricer\(createAdminClient\(\), products\.map/.test(code(f)) && /\.\.\.priceOf\(product\)/.test(code(f)) && /storeCurrencies\(db, creatorIds\)/.test(code("lib/money/marketplace-server.ts")))
+      /* Changed on purpose (round 77): a category page asks the pricer beside its other reads, for every row it read (catalogue), as Explore does. */
+      check(`${f.split("/").slice(1, 3).join("/")} gives each card its store's currency`, /marketplacePricer\(createAdminClient\(\), (products|catalogue)\.map/.test(code(f)) && /\.\.\.priceOf\(product\)/.test(code(f)) && /storeCurrencies\(db, creatorIds\)/.test(code("lib/money/marketplace-server.ts")))
     }
     for (const f of ["components/product/product-price-card.tsx", "components/product/variant-selector.tsx", "components/checkout/purchase-status-wrapper.tsx", "components/checkout/buy-button.tsx", "components/checkout/smart-buy-button.tsx", "components/store-builder/sticky-product-bar.tsx", "components/onepage/public-onepage.tsx"]) {
       check(`${f.split("/").pop()} prices in the page's currency`, /usePageMoney\(\)/.test(code(f)) && !/(?<![\w.])shopMoney\(/.test(code(f)))

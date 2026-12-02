@@ -25,6 +25,7 @@
 import { useParams, useSearchParams } from "next/navigation"
 import { SlidersHorizontal } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useRenderedInBrowser } from "@/lib/ui/drawn-by-server"
 import { ProductCardSkeleton } from "./product-card-skeleton"
 import {
   CategoryControls,
@@ -51,6 +52,7 @@ export function CategorySkeleton({
   cards?: number
   gridClassName?: string
 }) {
+  const inBrowser = useRenderedInBrowser()
   const info = categoryInfo(category)
   const on = validSub(info, sub)
   const title = (on && info.subcategories.find((s) => s.id === on)?.label) || info.label
@@ -74,8 +76,9 @@ export function CategorySkeleton({
             }
           />
         </div>
+        {/* Grey cards only on a move inside the site; in the HTML the CDN keeps they were a flash on every visit (lib/ui/drawn-by-server useRenderedInBrowser). */}
         <div data-skeleton-grid="" className={`grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gridClassName}`}>
-          {Array.from({ length: cards }).map((_, i) => (
+          {inBrowser && Array.from({ length: cards }).map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}
         </div>
