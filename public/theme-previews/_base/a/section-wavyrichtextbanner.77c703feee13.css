@@ -1,0 +1,9 @@
+/* wavyrichtextbanner: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-wavyrichtextbanner (the section wrapper class) inside :is(..., #sx-wavyrichtextbanner) to keep id-level specificity. */
+:where(.sx-wavyrichtextbanner):is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner),:where(#sx-wavyrichtextbanner):is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner){
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner)) :where(h1):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner)) :where(h2):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner)) :where(h3):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner)) :where(h4):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner)) :where(h5):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner)) :where(h6):is(h1, h2, h3, h4, h5, h6){
+    font-weight: var(--heading-weight, inherit);
+  }
+:where(.sx-wavyrichtextbanner):is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner),:where(#sx-wavyrichtextbanner):is(.sx-wavyrichtextbanner, #sx-wavyrichtextbanner){ isolation: isolate; position: relative; }

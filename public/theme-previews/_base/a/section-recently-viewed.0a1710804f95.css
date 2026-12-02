@@ -1,4 +1,0 @@
-/* recently-viewed: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
-   #shopify-section-<id> became .sx-recently-viewed (the section wrapper class) inside :is(..., #sx-recently-viewed) to keep id-level specificity. */
-:is(.sx-recently-viewed, #sx-recently-viewed) { isolation: isolate; position: relative; }
-:is(.sx-recently-viewed, #sx-recently-viewed):has(> .r7rv[hidden]) { display: none !important; }

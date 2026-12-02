@@ -1,0 +1,18 @@
+
+  #shopify-section-starter {
+    font-family: var(--body-font, inherit);
+    font-size: var(--body-font-size, inherit);
+    font-weight: var(--body-weight, inherit);
+    line-height: var(--body-line-height, inherit);
+    color: var(--color-text);
+  }
+  #shopify-section-starter :where(h1):is(h1, h2, h3, h4, h5, h6),#shopify-section-starter :where(h2):is(h1, h2, h3, h4, h5, h6),#shopify-section-starter :where(h3):is(h1, h2, h3, h4, h5, h6),#shopify-section-starter :where(h4):is(h1, h2, h3, h4, h5, h6),#shopify-section-starter :where(h5):is(h1, h2, h3, h4, h5, h6),#shopify-section-starter :where(h6):is(h1, h2, h3, h4, h5, h6){
+    font-family: var(--heading-font, inherit);
+    font-weight: var(--heading-weight, inherit);
+    letter-spacing: var(--heading-letter-spacing, normal);
+    line-height: var(--heading-line-height, 1.2);
+    text-transform: var(--heading-text-transform, none);
+  }
+  :where(html:not([data-font-priority='off'])) #shopify-section-starter :where(.subheading):where(.subheading, .sub-heading, [class*='__subheading']),:where(html:not([data-font-priority='off'])) #shopify-section-starter :where(.sub-heading):where(.subheading, .sub-heading, [class*='__subheading']),:where(html:not([data-font-priority='off'])) #shopify-section-starter :where([class*='__subheading']):where(.subheading, .sub-heading, [class*='__subheading']){
+    font-weight: var(--subheading-weight, 500);
+  }

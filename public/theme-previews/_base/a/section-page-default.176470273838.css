@@ -1,0 +1,6 @@
+/* page-default: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-page-default (the section wrapper class) inside :is(..., #sx-page-default) to keep id-level specificity. */
+:where(.sx-page-default):is(.sx-page-default, #sx-page-default):has([data-ap-reset]),:where(#sx-page-default):is(.sx-page-default, #sx-page-default):has([data-ap-reset]){ padding-top: 0 !important; padding-bottom: 0 !important; }
+:is(.sx-page-default, #sx-page-default) .page-default .page-title { text-align: var(--ap-title-align, center); }
+:is(.sx-page-default, #sx-page-default) .page-default .page-title h1 { color: var(--ap-h-c, var(--color-heading)); }
+:is(.sx-page-default, #sx-page-default) .page-default .rte { max-width: var(--ap-text-w, none); margin-inline: auto; color: var(--ap-t-c, inherit); }

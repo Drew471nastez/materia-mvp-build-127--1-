@@ -1,0 +1,26 @@
+/* newsletter: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-newsletter (the section wrapper class) inside :is(..., #sx-newsletter) to keep id-level specificity. */
+@media screen and (min-width: 768px) {
+    :is(.sx-newsletter, #sx-newsletter) [data-nl-layout="horizontal"] .sec__newsletter .section__header { flex: 0 0 30%; }
+    :is(.sx-newsletter, #sx-newsletter) [data-nl-layout="horizontal"] .sec_newsletter_note { width: auto; margin-inline: 0; }
+  }
+:is(.sx-newsletter, #sx-newsletter) .newsletter-icon { color: var(--nl-icon-c, var(--color-heading)); }
+:is(.sx-newsletter, #sx-newsletter) .newsletter-icon[hidden] { display: none !important; }
+:is(.sx-newsletter, #sx-newsletter) .newsletter-icon :where(svg):is(svg, img),:is(.sx-newsletter, #sx-newsletter) .newsletter-icon :where(img):is(svg, img){ width: var(--nl-icon, 40px); height: var(--nl-icon, 40px); }
+:is(.sx-newsletter, #sx-newsletter) .newsletter-icon img { height: auto; }
+:is(.sx-newsletter, #sx-newsletter) .nl-overlay { background: var(--nl-ov-c, #000000); opacity: var(--nl-ov, 0); }
+:is(.sx-newsletter, #sx-newsletter) .ct-header[hidden] { display: none !important; }
+:is(.sx-newsletter, #sx-newsletter) .newsletter-note[hidden] { display: none !important; }
+:is(.sx-newsletter, #sx-newsletter) .subcribe-input[data-own-font] { --body-font: var(--ct-bf); }
+:is(.sx-newsletter, #sx-newsletter) .newsletter-note[data-own-font] { font-family: var(--ct-bf, var(--body-font)); }
+:is(.sx-newsletter, #sx-newsletter) [data-nl-form] .nl-msg { margin: 0; font-size: 14px; line-height: 1.5; }
+:is(.sx-newsletter, #sx-newsletter) [data-nl-form] [data-nl-result] .nl-msg { display: none; }
+:is(.sx-newsletter, #sx-newsletter) [data-nl-form][data-state="error"] [data-nl-msg="error"] { display: block; color: var(--nl-error, color-mix(in srgb, #d92d20 72%, var(--color-text))); }
+@keyframes nl-done-out-sx { to { opacity: 0; visibility: hidden; } }
+:is(.sx-newsletter, #sx-newsletter) .nl-success { margin: 12px 0 0; font-size: 15px; line-height: 1.5; font-weight: 600; }
+:is(.sx-newsletter, #sx-newsletter) [data-nl-submit], :is(.sx-newsletter, #sx-newsletter) [data-nl-form], :is(.sx-newsletter, #sx-newsletter) [data-nl-form] .nl-button, :is(.sx-newsletter, #sx-newsletter) [data-nl-form] .nl-input { position: relative; z-index: 2; pointer-events: auto; }
+:is(.sx-newsletter, #sx-newsletter) [data-nl-form] .nl-button { cursor: pointer; }
+:is(.sx-newsletter, #sx-newsletter) [data-nl-form][data-state="sending"] .nl-button { opacity: .85; cursor: progress; pointer-events: none; }
+:is(.sx-newsletter, #sx-newsletter) .nl-form .nl-input:user-invalid { border-color: var(--nl-error, color-mix(in srgb, #d92d20 72%, var(--color-text))); }
+:is(.sx-newsletter, #sx-newsletter) [data-nl-form][data-state="sending"] [data-nl-label] { visibility: hidden; }
+:is(.sx-newsletter, #sx-newsletter) .nl-button:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 2px; }

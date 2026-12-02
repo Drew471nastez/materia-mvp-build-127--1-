@@ -1,0 +1,90 @@
+/* richtext1: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-richtext1 (the section wrapper class) inside :is(..., #sx-richtext1) to keep id-level specificity. */
+:where([data-sx="richtext1-1"]):is([data-sx="richtext1-1"], #sx-richtext1),:where(#sx-richtext1):is([data-sx="richtext1-1"], #sx-richtext1){
+    width: 100%;
+    position: relative;
+    overflow: hidden; /* Contain floating circles */
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-content-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center; /* Default alignment */
+    position: relative;
+    z-index: 1; /* Ensure content is above floating circles */
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-content-container.left {
+    text-align: start;
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-content-container.center {
+    text-align: center;
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-content-container.right {
+    text-align: right;
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-main-image-wrapper {
+    width: 100%;
+    text-align: center;
+    position: relative;
+    margin-bottom: 20px;
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-main-image {
+    max-width: 100%;
+    height: auto;
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-badge { margin-bottom: 10px !important; }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-badge.is-text { width: fit-content !important; max-width: 100%; padding: 0; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; line-height: 1.4; }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-badge {
+    transition: transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-title {
+    position: relative;
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-title-gradient {
+    display: inline-block;
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-button {
+    display: inline-block;
+    text-decoration: none;
+    --mb-bg: var(--rt-btn-bg);
+    --mb-text: var(--rt-btn-color);
+    --mb-hover-bg: var(--rt-btn-bg-hover);
+    --mb-hover-text: var(--rt-btn-color-hover);
+    background-color: var(--rt-btn-bg) !important;
+    color: var(--rt-btn-color) !important;
+    transition: background-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), border-color var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), box-shadow var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease);
+    text-align: center;
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-button:hover {
+    background-color: var(--rt-btn-bg-hover) !important;
+    color: var(--rt-btn-color-hover) !important;
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-button.rt-theme-btn {
+    --mb-bg: var(--rt-btn-bg);
+    --mb-text: var(--rt-btn-color);
+    --mb-hover-bg: var(--rt-btn-bg-hover);
+    --mb-hover-text: var(--rt-btn-color-hover);
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-button,
+    :is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-badge { transition: none; }
+    :is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-button:hover { transform: none !important; }
+    :is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-floating-circle { animation: none !important; }
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-button.scale-in:hover {
+    transform: scale(1.05);
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-button.scale-in-up:hover {
+    transform: scale(1.05) translateY(-3px);
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-button.shadow:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-button.glow:hover {
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+  }
+:is([data-sx="richtext1-1"], #sx-richtext1) .rt-elements-pro-1-floating-circle {
+    position: absolute;
+    border-radius: 50%;
+    overflow: hidden;
+    z-index: 0;
+  }

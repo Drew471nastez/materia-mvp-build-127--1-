@@ -1,0 +1,23 @@
+
+  #shopify-section-join {
+    --rm3-mt-m: 0px;
+    --rm3-mb-m: 0px;
+    --rm3-mt-d: 0px;
+    --rm3-mb-d: 0px;
+    isolation: isolate;
+    position: relative;
+    font-weight: var(--body-weight, inherit);
+    font-family: var(--body-font, var(--theme-font-body, inherit));
+    margin-top: var(--rm3-mt-m) !important;
+    margin-bottom: var(--rm3-mb-m) !important;
+  }
+  @media (min-width: 750px) {
+    #shopify-section-join {
+      margin-top: var(--rm3-mt-d) !important;
+      margin-bottom: var(--rm3-mb-d) !important;
+    }
+  }
+  #shopify-section-join:is(*, #_[_]) > :where(.section):is(.section, section, div),#shopify-section-join:is(*, #_[_]) > :where(section):is(.section, section, div),#shopify-section-join:is(*, #_[_]) > :where(div):is(.section, section, div){ margin-top: 0 !important; margin-bottom: 0 !important; }
+  @media (max-width: 749px) { #shopify-section-join:has(#rm3-join[data-hide-mobile]) { display: none !important; } }
+  @media (min-width: 750px) { #shopify-section-join:has(#rm3-join[data-hide-desktop]) { display: none !important; } }
+  :where(#shopify-section-join) :where(button):where(button, input, textarea, select, optgroup),:where(#shopify-section-join) :where(input):where(button, input, textarea, select, optgroup),:where(#shopify-section-join) :where(textarea):where(button, input, textarea, select, optgroup),:where(#shopify-section-join) :where(select):where(button, input, textarea, select, optgroup),:where(#shopify-section-join) :where(optgroup):where(button, input, textarea, select, optgroup){ font-family: inherit; }

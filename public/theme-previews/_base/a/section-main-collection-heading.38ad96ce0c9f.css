@@ -1,0 +1,11 @@
+/* main-collection-heading: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-main-collection-heading (the section wrapper class) inside :is(..., #sx-main-collection-heading) to keep id-level specificity. */
+:where(.sx-main-collection-heading):is(.sx-main-collection-heading, #sx-main-collection-heading),:where(#sx-main-collection-heading):is(.sx-main-collection-heading, #sx-main-collection-heading){
+    font-weight: var(--body-weight, inherit);
+  }
+:where(:is(.sx-main-collection-heading, #sx-main-collection-heading)) :where(h1):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-heading, #sx-main-collection-heading)) :where(h2):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-heading, #sx-main-collection-heading)) :where(h3):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-heading, #sx-main-collection-heading)) :where(h4):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-heading, #sx-main-collection-heading)) :where(h5):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-heading, #sx-main-collection-heading)) :where(h6):is(h1, h2, h3, h4, h5, h6){
+    font-weight: var(--heading-weight, inherit);
+  }
+:where(.sx-main-collection-heading):is(.sx-main-collection-heading, #sx-main-collection-heading),:where(#sx-main-collection-heading):is(.sx-main-collection-heading, #sx-main-collection-heading){ isolation: isolate; position: relative; }
+:is(.sx-main-collection-heading, #sx-main-collection-heading) .sec__page-heading[style*="--aspect-ratio"] { aspect-ratio: var(--aspect-ratio); }
+:is(.sx-main-collection-heading, #sx-main-collection-heading) .sec__page-heading .overlay-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }

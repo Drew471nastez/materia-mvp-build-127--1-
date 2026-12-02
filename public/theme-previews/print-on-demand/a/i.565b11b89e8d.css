@@ -1,0 +1,18 @@
+
+    #MainProduct-main sticky-add-cart .product-item__media--ratio { border-radius: 8px !important; }
+    @media (min-width: 1024px) {
+      #MainProduct-main > :where(.container):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page),#MainProduct-main > :where(.fluid_container):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page),#MainProduct-main > :where(.full_width):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page),#MainProduct-main > :where(.stretch_width):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page),#MainProduct-main > :where(skeleton-page):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page){
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+      }
+    }
+    @media (max-width: 1023px) {
+      #MainProduct-main > :where(.container):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page),#MainProduct-main > :where(.fluid_container):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page),#MainProduct-main > :where(.full_width):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page),#MainProduct-main > :where(.stretch_width):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page),#MainProduct-main > :where(skeleton-page):is(.container, .fluid_container, .full_width, .stretch_width, skeleton-page){
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+      }
+    }
+    sticky-add-cart[data-section-id="main"] {
+      --sticky-pad-y: 12px;
+    }
+    sticky-add-cart[data-section-id="main"] .product-form__quantity { display: none !important; }

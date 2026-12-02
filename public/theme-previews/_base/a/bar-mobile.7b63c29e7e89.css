@@ -1,0 +1,78 @@
+/* Materia Themes. Phone layouts for the announcement bars (setting "Phone layout" → data-m on the bar).
+   compact: one slim row, smaller controls, timer without unit labels (default)
+   stacked: the bar's own wrapping layout, nothing changed
+   text:    the message only, no buttons or timers
+   roomy:   (info bar) the original spacing
+   hide:    hidden on phones; still shown, faded, in the theme editor so it stays selectable. */
+@media screen and (max-width: 767.98px) {
+  [data-m="hide"] { display: none !important; }
+  html.shopify-design-mode [data-m="hide"] { display: revert !important; opacity: .45; }
+
+  /* Arrows keep their 44px tap area without making the bar taller. */
+  [data-m="compact"] :where(.ab2__arrow):is(.ab2__arrow, .topbar-slider-arrow),[data-m="compact"] :where(.topbar-slider-arrow):is(.ab2__arrow, .topbar-slider-arrow){ margin-block: -10px !important; }
+
+  /* ---- Simple bar ---- */
+  .unique-announcement-bar[data-m="compact"] { flex-wrap: nowrap !important; column-gap: 10px !important; padding-block: 6px !important; }
+  .unique-announcement-bar[data-m="compact"] .ab-msg { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .unique-announcement-bar[data-m="compact"] .ab-button { flex: none; min-height: 0 !important; height: auto !important; padding: 6px 12px !important; font-size: 12px !important; line-height: 1.2 !important; }
+  .unique-announcement-bar[data-m="text"] .ab-button { display: none !important; }
+
+  /* ---- Code bar ---- */
+  .acb[data-m="compact"] .acb__row { flex-wrap: nowrap !important; justify-content: center; gap: 8px !important; padding-block: 6px !important; }
+  .acb[data-m="compact"] .acb__msg { min-width: 0; flex: 0 1 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .92em; }
+  .acb[data-m="compact"] .acb__codewrap { flex: none; }
+  .acb[data-m="compact"] .acb__code { min-height: 0 !important; }
+  .acb[data-m="compact"] .acb__chip { padding-block: 4px !important; font-size: 12px !important; }
+  .acb[data-m="compact"] .acb__btn { display: none !important; }
+  .acb[data-m="text"] :where(.acb__codewrap):is(.acb__codewrap, .acb__btn),.acb[data-m="text"] :where(.acb__btn):is(.acb__codewrap, .acb__btn){ display: none !important; }
+
+  /* ---- Countdown message ---- */
+  .abp4[data-m="compact"] .abp4__inner { flex-wrap: nowrap !important; flex-direction: row !important; justify-content: center; gap: 10px !important; padding-block: 8px !important; min-height: 0 !important; }
+  .abp4[data-m="compact"] .abp4__message { min-width: 0; flex: 0 1 auto; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.3; }
+  .abp4[data-m="compact"] .abp4__group { flex: none; gap: 8px !important; width: auto !important; }
+  .abp4[data-m="compact"] .abp4__label { display: none !important; }
+  .abp4[data-m="compact"] .abp4__digit { font-size: 13px !important; min-width: 26px !important; height: 24px !important; padding: 0 3px !important; }
+  .abp4[data-m="compact"] .abp4__countdown { gap: 2px !important; align-items: center; }
+  .abp4[data-m="compact"] .abp4__sep { font-size: 12px !important; margin: 0 !important; }
+  .abp4[data-m="compact"] .abp4__btn { display: none !important; }
+  .abp4[data-m="text"] :where(.abp4__group):is(.abp4__group, .abp4__countdown, .abp4__btn),.abp4[data-m="text"] :where(.abp4__countdown):is(.abp4__group, .abp4__countdown, .abp4__btn),.abp4[data-m="text"] :where(.abp4__btn):is(.abp4__group, .abp4__countdown, .abp4__btn){ display: none !important; }
+
+  /* ---- Slider countdown ---- */
+  .ab2:is([data-m="compact"], [data-m="text"]) { padding-block: 0 !important; }
+  .ab2[data-m="text"] .ab2__inner { padding-block: 8px !important; }
+  .ab2[data-m="text"] .ab2__arrow { margin-block: -10px !important; }
+  .ab2[data-m="compact"] .ab2__inner { flex-direction: row !important; flex-wrap: nowrap !important; align-items: center; gap: 10px !important; padding: 8px 14px !important; }
+  .ab2[data-m="compact"] .ab2__slides { flex: 1 1 auto; min-width: 0; }
+  .ab2[data-m="compact"] .ab2__arrow { display: none !important; } /* swipe still changes the message */
+  .ab2[data-m="compact"] .ab2__viewport { flex: 1 1 auto; }
+  .ab2[data-m="compact"] .ab2__slide { justify-content: flex-start !important; text-align: left !important; }
+  .ab2[data-m="compact"] .ab2__msg { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .ab2[data-m="compact"] .ab2__cd { flex: none; gap: 4px !important; padding: 0 !important; margin: 0 !important; }
+  .ab2[data-m="compact"] .ab2__timer { gap: 2px !important; }
+  .ab2[data-m="compact"] .ab2__cd-heading { display: none !important; }
+  .ab2[data-m="compact"] .ab2__lbl { display: none !important; }
+  .ab2[data-m="compact"] .ab2__unit { min-width: 0 !important; padding: 2px 4px !important; }
+  .ab2[data-m="compact"] .ab2__num { font-size: 13px !important; line-height: 1.2 !important; }
+  .ab2[data-m="compact"] .ab2__cd-sep { font-size: 12px !important; }
+  .ab2[data-m="compact"] .ab2__msg { font-size: 13px; }
+  .ab2[data-m="text"] .ab2__cd, .ab2[data-m="text"] .ab2__btn, .ab2[data-m="text"] [class*="ab2__timer"] { display: none !important; }
+
+  /* ---- Info bar ---- */
+  .topbar[data-m="compact"] { padding-block: 4px !important; }
+}
+
+/* Bar style (every announcement bar): Plain, Soft tint, Top and bottom lines, Rounded card.
+   Drawn over the bar's own background with inset shadows, so they follow its colours. */
+[data-bar-look="tint"] { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 7%, transparent); }
+[data-bar-look="lines"] { box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 22%, transparent), inset 0 -1px 0 color-mix(in srgb, currentColor 22%, transparent); }
+[data-bar-look="card"] {
+  --bar-card-gap: clamp(8px, 1.6vw, 24px);
+  width: calc(100% - 2 * var(--bar-card-gap)) !important;
+  margin: 8px auto !important;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px -14px rgb(0 0 0 / .45);
+}
+@media (max-width: 749px) {
+  [data-bar-look="card"] { --bar-card-gap: 8px; margin: 6px auto !important; border-radius: 10px; }
+}

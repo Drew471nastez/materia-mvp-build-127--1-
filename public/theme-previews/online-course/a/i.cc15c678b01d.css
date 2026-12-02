@@ -1,0 +1,44 @@
+
+  /* Section isolation — prevent CSS/JS bleed between sections */
+  #shopify-section-students {
+    isolation: isolate;
+    position: relative;
+  }
+  /* Theme typography (fonts and weights) comes from snippets/theme-type, printed first. */
+  /* Section margin sliders (mobile-first) */
+  #shopify-section-students {
+    margin-top: 0px;
+    margin-bottom: 0px;
+  }
+  @media (min-width: 768px) {
+    #shopify-section-students {
+      margin-top: 0px;
+      margin-bottom: 0px;
+    }
+  }
+  /* Section wrapper spans its parent's full width without breaking out of
+     the editor preview. */
+  #shopify-section-students {
+    max-width: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+  }
+  #shopify-section-students > :where(div):where(div, section, header, footer, aside, main, article):first-child,#shopify-section-students > :where(section):where(div, section, header, footer, aside, main, article):first-child,#shopify-section-students > :where(header):where(div, section, header, footer, aside, main, article):first-child,#shopify-section-students > :where(footer):where(div, section, header, footer, aside, main, article):first-child,#shopify-section-students > :where(aside):where(div, section, header, footer, aside, main, article):first-child,#shopify-section-students > :where(main):where(div, section, header, footer, aside, main, article):first-child,#shopify-section-students > :where(article):where(div, section, header, footer, aside, main, article):first-child{
+    max-width: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Section width */#shopify-section-students .container,#shopify-section-students:not(.no-section-width-wrap) > :where(div):is(div, section, header, footer, aside, main, article):first-child,#shopify-section-students:not(.no-section-width-wrap) > :where(section):is(div, section, header, footer, aside, main, article):first-child,#shopify-section-students:not(.no-section-width-wrap) > :where(header):is(div, section, header, footer, aside, main, article):first-child,#shopify-section-students:not(.no-section-width-wrap) > :where(footer):is(div, section, header, footer, aside, main, article):first-child,#shopify-section-students:not(.no-section-width-wrap) > :where(aside):is(div, section, header, footer, aside, main, article):first-child,#shopify-section-students:not(.no-section-width-wrap) > :where(main):is(div, section, header, footer, aside, main, article):first-child,#shopify-section-students:not(.no-section-width-wrap) > :where(article):is(div, section, header, footer, aside, main, article):first-child{
+        max-width: calc(var(--page-width, 1300px) + 3rem) !important;
+        margin-inline: auto !important;
+        box-sizing: border-box !important;
+      }/* Reset spacing */#shopify-section-students { margin-bottom: 0 !important; margin-top: 0 !important; }
+    #shopify-section-students + .shopify-section { margin-top: 0 !important; }

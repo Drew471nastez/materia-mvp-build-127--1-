@@ -1,0 +1,139 @@
+/* Materia Themes. Product card designs (Theme settings > Product cards > Card design),
+   the second picture's transition and the low stock line. Linked by the first card of a
+   section (snippets/product-item.liquid). Classic cards get no rule from the designs here,
+   so they stay exactly as product-card.css draws them. Colours, corners and buttons come
+   from the colour scheme and Theme settings. */
+
+.product-item { --pcd-ease: cubic-bezier(.22, 1, .36, 1); --pcd-line: var(--color-border, rgb(0 0 0 / .12)); }
+
+/* ── Low stock line (any design) ─────────────────────────────────────────── */
+.product-item .pc-stock {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+  font-size: 12px; line-height: 1.3; font-weight: 500; color: #b4530a;
+}
+.product-item .pc-stock__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+.product-item .product-item__information.text-center .pc-stock { justify-content: center; }
+
+/* ── Second picture: slide and soft zoom (fade is the theme's own) ───────── */
+.product-item.pc-second--slide .product__media.show_secondary > .secondary-image {
+  opacity: 1 !important; transform: translate3d(101%, 0, 0);
+  transition: transform .55s var(--pcd-ease);
+}
+.product-item.pc-second--slide .product__media.show_secondary > .first-image { transition: transform .55s var(--pcd-ease); }
+.product-item.pc-second--zoom .product__media.show_secondary > .secondary-image {
+  transform: scale(1.08); transition: opacity .45s ease, transform .9s var(--pcd-ease);
+}
+@media (hover: hover) {
+  .product-item.pc-second--slide .product-item__inner:hover .product__media.show_secondary > .secondary-image { transform: none; }
+  .product-item.pc-second--slide .product-item__inner:hover .product__media.show_secondary > .first-image { opacity: 1; transform: translate3d(-30%, 0, 0); transition: transform .55s var(--pcd-ease); }
+  .product-item.pc-second--zoom .product-item__inner:hover .product__media.show_secondary > .secondary-image { transform: none; }
+}
+@media (hover: none) {
+  .product-item.pc-second--slide .product__media.show_secondary.peek-secondary > .secondary-image,
+  .product-item.pc-second--zoom .product__media.show_secondary.peek-secondary > .secondary-image { transform: none; }
+}
+[dir='rtl'] .product-item.pc-second--slide .product__media.show_secondary > .secondary-image { transform: translate3d(-101%, 0, 0); }
+
+/* A card video that waits for its turn shows its cover picture, never an empty box. */
+.product-item video.first-image[data-pc-video='idle'] { object-fit: cover; }
+
+/* ── Minimal: flat picture, quiet details, the add button is a text link ─── */
+.product-item.pc-design--minimal .product-item__information { gap: 4px; }
+.product-item.pc-design--minimal .product-item__information > .pc-form--below { padding-top: 8px; margin-top: 0; width: auto; align-self: auto; }
+.product-item.pc-design--minimal .product-item__information.text-center > .pc-form--below { align-self: center; }
+.product-item.pc-design--minimal .product-item__information.text-end > .pc-form--below { align-self: flex-end; }
+.product-item.pc-design--minimal .product-item__information.text-start > .pc-form--below { align-self: flex-start; }
+.product-item.pc-design--minimal .pc-atc--text:is(a, button, button-quickview) {
+  width: auto !important; min-height: 0 !important; height: auto !important; padding: 2px 0 !important;
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  color: var(--color-heading, currentColor) !important; font-size: 13px !important; font-weight: 600;
+  letter-spacing: .02em; text-transform: none; display: inline-flex; align-items: center; gap: 6px;
+  background-image: linear-gradient(currentColor, currentColor) !important; background-repeat: no-repeat !important;
+  background-position: 0 100% !important; background-size: 100% 1px !important;
+  cursor: pointer; font-family: inherit; line-height: 1.4;
+  transition: background-size .35s var(--pcd-ease), opacity .2s ease;
+}
+.product-item.pc-design--minimal .pc-atc--below::before,
+.product-item.pc-design--minimal .pc-atc--below::after { display: none !important; }
+.product-item.pc-design--minimal .pc-atc--below .pc-atc__icon { display: none; }
+@media (hover: hover) {
+  .product-item.pc-design--minimal .pc-atc--below:hover { background-size: 0 1px !important; background-position: 100% 100% !important; }
+}
+.product-item.pc-design--minimal .pc-atc--below[disabled] { opacity: .5; background-size: 0 1px !important; }
+
+/* ── Boxed: a bordered card with room around the picture ─────────────────── */
+.product-item.pc-design--boxed { display: flex; flex-direction: column; }
+.product-item.pc-design--boxed > .product-item__wrapper {
+  display: flex; flex-direction: column; flex: 1 1 auto;
+  padding: 12px; border: 1px solid var(--pcd-line); border-radius: var(--card-radius, var(--rounded-radius, 10px));
+  background: var(--color-background, #fff);
+  transition: border-color .3s ease, box-shadow .4s var(--pcd-ease), transform .4s var(--pcd-ease);
+}
+.product-item.pc-design--boxed .product-item__information { padding: 2px 4px 4px; flex: 1 0 auto; }
+@media (hover: hover) {
+  .product-item.pc-design--boxed > .product-item__wrapper:hover {
+    border-color: color-mix(in srgb, var(--color-heading, #111) 28%, transparent);
+    box-shadow: 0 18px 36px -24px rgb(0 0 0 / .28);
+  }
+}
+@media (max-width: 749px) {
+  .product-item.pc-design--boxed > .product-item__wrapper { padding: 8px; }
+  .product-item.pc-design--boxed .product-item__information { padding: 0 2px 4px; }
+}
+
+/* ── Overlay: the details sit on the picture's lower edge ────────────────── */
+.product-item.pc-design--overlay > .product-item__wrapper { display: grid; grid-template: 1fr / minmax(0, 1fr); border-radius: var(--card-radius, var(--rounded-radius, 10px)); overflow: hidden; }
+.product-item.pc-design--overlay > .product-item__wrapper > * { grid-area: 1 / 1; min-width: 0; }
+.product-item.pc-design--overlay .product-item__information {
+  align-self: end; z-index: 3; margin: 0; padding: 44px 16px 16px; gap: 4px;
+  color: #fff; pointer-events: none; flex: none;
+  background: linear-gradient(to top, rgb(0 0 0 / .66), rgb(0 0 0 / .4) 45%, rgb(0 0 0 / .12) 78%, transparent);
+}
+.product-item.pc-design--overlay .product-item__information :where(a):is(a, button, button-quickview, input, label, .pc-form--below, color-swatches, .color-swatches),.product-item.pc-design--overlay .product-item__information :where(button):is(a, button, button-quickview, input, label, .pc-form--below, color-swatches, .color-swatches),.product-item.pc-design--overlay .product-item__information :where(button-quickview):is(a, button, button-quickview, input, label, .pc-form--below, color-swatches, .color-swatches),.product-item.pc-design--overlay .product-item__information :where(input):is(a, button, button-quickview, input, label, .pc-form--below, color-swatches, .color-swatches),.product-item.pc-design--overlay .product-item__information :where(label):is(a, button, button-quickview, input, label, .pc-form--below, color-swatches, .color-swatches),.product-item.pc-design--overlay .product-item__information :where(.pc-form--below):is(a, button, button-quickview, input, label, .pc-form--below, color-swatches, .color-swatches),.product-item.pc-design--overlay .product-item__information :where(color-swatches):is(a, button, button-quickview, input, label, .pc-form--below, color-swatches, .color-swatches),.product-item.pc-design--overlay .product-item__information :where(.color-swatches):is(a, button, button-quickview, input, label, .pc-form--below, color-swatches, .color-swatches){ pointer-events: auto; }
+.product-item.pc-design--overlay .product-item__information :where(.product-item__name):is(.product-item__name, .product-item__vendor, .price, .price-item, .compare-price, .product-item__short-description, .primary-color, .dark-grey, .pc-stock),.product-item.pc-design--overlay .product-item__information :where(.product-item__vendor):is(.product-item__name, .product-item__vendor, .price, .price-item, .compare-price, .product-item__short-description, .primary-color, .dark-grey, .pc-stock),.product-item.pc-design--overlay .product-item__information :where(.price):is(.product-item__name, .product-item__vendor, .price, .price-item, .compare-price, .product-item__short-description, .primary-color, .dark-grey, .pc-stock),.product-item.pc-design--overlay .product-item__information :where(.price-item):is(.product-item__name, .product-item__vendor, .price, .price-item, .compare-price, .product-item__short-description, .primary-color, .dark-grey, .pc-stock),.product-item.pc-design--overlay .product-item__information :where(.compare-price):is(.product-item__name, .product-item__vendor, .price, .price-item, .compare-price, .product-item__short-description, .primary-color, .dark-grey, .pc-stock),.product-item.pc-design--overlay .product-item__information :where(.product-item__short-description):is(.product-item__name, .product-item__vendor, .price, .price-item, .compare-price, .product-item__short-description, .primary-color, .dark-grey, .pc-stock),.product-item.pc-design--overlay .product-item__information :where(.primary-color):is(.product-item__name, .product-item__vendor, .price, .price-item, .compare-price, .product-item__short-description, .primary-color, .dark-grey, .pc-stock),.product-item.pc-design--overlay .product-item__information :where(.dark-grey):is(.product-item__name, .product-item__vendor, .price, .price-item, .compare-price, .product-item__short-description, .primary-color, .dark-grey, .pc-stock),.product-item.pc-design--overlay .product-item__information :where(.pc-stock):is(.product-item__name, .product-item__vendor, .price, .price-item, .compare-price, .product-item__short-description, .primary-color, .dark-grey, .pc-stock){ color: #fff !important; }
+.product-item.pc-design--overlay .product-item__information .compare-price { opacity: .75; }
+.product-item.pc-design--overlay .product-item__information > .pc-form--below { padding-top: 10px; margin-top: 0; }
+.product-item.pc-design--overlay .pc-atc--below:is(a, button, button-quickview) { min-height: 40px !important; padding-block: 8px !important; }
+@media (hover: hover) and (min-width: 1025px) {
+  /* With a pointer the button waits under the details and rises on hover; touch screens always show it. */
+  .product-item.pc-design--overlay .product-item__information > .pc-form--below {
+    display: grid; grid-template-rows: 0fr; padding-top: 0; opacity: 0;
+    transition: grid-template-rows .4s var(--pcd-ease), opacity .3s ease, padding-top .4s var(--pcd-ease);
+  }
+  .product-item.pc-design--overlay .product-item__information > .pc-form--below > * { min-height: 0; overflow: hidden; }
+  .product-item.pc-design--overlay > .product-item__wrapper:is(:hover, :focus-within) .product-item__information > .pc-form--below { grid-template-rows: 1fr; padding-top: 10px; opacity: 1; }
+}
+@media (max-width: 749px) {
+  /* Narrow cards: only the name (one line) and the price sit on the picture, so it stays visible.
+     The card opens the product; quick view keeps its own button. */
+  .product-item.pc-design--overlay .product-item__information { padding: 28px 10px 10px; gap: 2px; }
+  .product-item.pc-design--overlay .product-item__information > :not(.product-item__name, .product-item__price) { display: none !important; }
+  .product-item.pc-design--overlay .product-item__information > .product-item__name {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden;
+  }
+}
+
+/* ── Editorial: square-cornered picture, name and price share one line ───── */
+.product-item.pc-design--editorial .product-item__inner,.product-item.pc-design--editorial .product-item__inner :where(.product__media):is(.product__media, .product-item__media--ratio, .rounded),.product-item.pc-design--editorial .product-item__inner :where(.product-item__media--ratio):is(.product__media, .product-item__media--ratio, .rounded),.product-item.pc-design--editorial .product-item__inner :where(.rounded):is(.product__media, .product-item__media--ratio, .rounded){ border-radius: 0; }
+.product-item.pc-design--editorial .product-item__information {
+  display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: baseline !important; column-gap: 14px; row-gap: 4px;
+  text-align: start; padding-top: 2px; border-top: 0;
+}
+.product-item.pc-design--editorial .product-item__information > * { flex: 1 1 100%; min-width: 0; margin-block: 0; }
+.product-item.pc-design--editorial .product-item__information > .product-item__name { flex: 1 1 0; order: 1; text-align: start; letter-spacing: .01em; }
+.product-item.pc-design--editorial .product-item__information > .product-item__price { flex: 0 0 auto; order: 2; justify-content: flex-end; white-space: nowrap; }
+.product-item.pc-design--editorial .product-item__information > .product-item__vendor { order: 0; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
+.product-item.pc-design--editorial .product-item__information > :not(.product-item__name, .product-item__price, .product-item__vendor) { order: 3; }
+.product-item.pc-design--editorial .product-item__information .card-product-price { flex-wrap: nowrap; justify-content: flex-end; }
+.product-item.pc-design--editorial .product-item__information .pc-stock { justify-content: flex-start; margin-top: 0; }
+[dir='rtl'] .product-item.pc-design--editorial .product-item__information > .product-item__name { text-align: right; }
+@media (max-width: 479px) {
+  /* Two narrow columns: the price drops under the name instead of squeezing it. */
+  .product-item.pc-design--editorial .product-item__information > .product-item__name { flex-basis: 100%; }
+  .product-item.pc-design--editorial .product-item__information > .product-item__price { justify-content: flex-start; }
+  .product-item.pc-design--editorial .product-item__information .card-product-price { justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-item[class*='pc-design--'] :where(.product-item__wrapper):is(.product-item__wrapper, .pc-form--below, .pc-atc--below),.product-item[class*='pc-design--'] :where(.pc-form--below):is(.product-item__wrapper, .pc-form--below, .pc-atc--below),.product-item[class*='pc-design--'] :where(.pc-atc--below):is(.product-item__wrapper, .pc-form--below, .pc-atc--below),.product-item[class*='pc-second--'] .product__media > :where(.first-image):is(.first-image, .secondary-image),.product-item[class*='pc-second--'] .product__media > :where(.secondary-image):is(.first-image, .secondary-image){ transition: none !important; }
+}

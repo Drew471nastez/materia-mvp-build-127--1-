@@ -1,0 +1,7 @@
+
+  #shopify-section-footer,#shopify-section-footer>.section,#shopify-section-footer>section,#shopify-section-footer>div,#shopify-section-footer>div>.section{margin-top:0!important;margin-bottom:0!important}
+  #shopify-section-footer+.shopify-section,#shopify-section-footer+section,.shopify-section+#shopify-section-footer{margin-top:0!important}
+  #shopify-section-footer{font-weight:var(--body-weight,inherit);isolation:isolate;position:relative}
+  :where(#shopify-section-footer) :where(h1):is(h1,h2,h3,h4,h5,h6),:where(#shopify-section-footer) :where(h2):is(h1,h2,h3,h4,h5,h6),:where(#shopify-section-footer) :where(h3):is(h1,h2,h3,h4,h5,h6),:where(#shopify-section-footer) :where(h4):is(h1,h2,h3,h4,h5,h6),:where(#shopify-section-footer) :where(h5):is(h1,h2,h3,h4,h5,h6),:where(#shopify-section-footer) :where(h6):is(h1,h2,h3,h4,h5,h6){font-weight:var(--heading-weight,inherit)}#shopify-section-footer .footer__block-heading{font-size:calc(var(--font-size,17) * 1px)}
+  #shopify-section-footer .footer__blocks a:hover,#shopify-section-footer .footer__copyright a:hover{color:var(--footer-link-hover)}
+  #shopify-section-footer .arrow-toggle svg{width:var(--footer-arrow-size,14px);height:var(--footer-arrow-size,14px)}

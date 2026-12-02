@@ -1,0 +1,43 @@
+/* Instagram-promo: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-instagram-promo (the section wrapper class) inside :is(..., #sx-instagram-promo) to keep id-level specificity. */
+:is(.sx-instagram-promo, #sx-instagram-promo) .instagram-promo-section { font-family: var(--body-font, inherit); font-weight: var(--body-weight, inherit); color: var(--color-text); margin-left: var(--ig-ml); margin-right: var(--ig-mr); padding: 0; background-color: transparent; text-align: center; }
+:is(.sx-instagram-promo, #sx-instagram-promo) .instagram-promo-section.hide-all,
+  :is(.sx-instagram-promo, #sx-instagram-promo) .instagram-promo-section.show-mobile,
+  :is(.sx-instagram-promo, #sx-instagram-promo) .instagram-promo-section.show-desktop { display: none; }
+:is(.sx-instagram-promo, #sx-instagram-promo) .instagram-promo-section.show-all { display: block; }
+:is(.sx-instagram-promo, #sx-instagram-promo) .promo-container { background-color: var(--ig-bg) !important; padding: var(--ig-pt-m) var(--ig-px-m) var(--ig-pb-m); }
+:is(.sx-instagram-promo, #sx-instagram-promo) .ig-heading { margin: 0 0 10px; font-size: var(--ig-h-m); font-weight: var(--ig-h-w, var(--heading-weight, 500)); color: var(--ig-h-c) !important; font-family: var(--ig-hf, var(--heading-font, inherit)); }
+:is(.sx-instagram-promo, #sx-instagram-promo) .ig-sub { margin: 0 0 30px; font-size: var(--ig-p-m); color: var(--ig-p-c) !important; font-family: var(--ig-bf, inherit); }
+:is(.sx-instagram-promo, #sx-instagram-promo) .image-row { display: flex; justify-content: center; gap: var(--ig-gap-m); flex-wrap: wrap; }
+:is(.sx-instagram-promo, #sx-instagram-promo) .image-container { position: relative; width: var(--ig-iw-m); height: var(--ig-ih-m); max-width: 100%; border-radius: var(--ig-radius); overflow: hidden; box-shadow: var(--ig-shadow); transition: box-shadow var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); }
+:is(.sx-instagram-promo, #sx-instagram-promo) .ig-tile { display: block; width: 100%; height: 100%; position: relative; color: var(--color-text); }
+:is(.sx-instagram-promo, #sx-instagram-promo) .ig-tile:focus-visible { outline: 2px solid var(--color-heading); outline-offset: -4px; }
+:is(.sx-instagram-promo, #sx-instagram-promo) .ig-tile > svg[data-sd-ph] { width: 100%; height: 100%; display: block; }
+:is(.sx-instagram-promo, #sx-instagram-promo) .ig-tile > img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; transition: opacity var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), transform var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease), filter var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); }
+:is(.sx-instagram-promo, #sx-instagram-promo) .overlay { position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0.3); opacity: 0; display: flex; justify-content: center; align-items: center; transition: opacity var(--btn-anim-duration, .3s) var(--btn-anim-ease, ease); pointer-events: none; }
+:is(.sx-instagram-promo, #sx-instagram-promo) .overlay svg { fill: #fff; width: 2em; height: 2em; }
+:is(.sx-instagram-promo, #sx-instagram-promo) .image-container:is(:hover, :focus-within) .overlay { opacity: 1; }
+:is(.sx-instagram-promo, #sx-instagram-promo) [data-ig-hover="fade-in"] .image-container:hover .ig-tile > img { opacity: 0.7; }
+:is(.sx-instagram-promo, #sx-instagram-promo) [data-ig-hover="scale-in"] .image-container:hover .ig-tile > img { transform: scale(1.05); }
+:is(.sx-instagram-promo, #sx-instagram-promo) [data-ig-hover="rotate"] .image-container:hover .ig-tile > img { transform: rotate(5deg); }
+:is(.sx-instagram-promo, #sx-instagram-promo) [data-ig-hover="slide-up"] .image-container:hover .ig-tile > img { transform: translateY(-10px); }
+:is(.sx-instagram-promo, #sx-instagram-promo) [data-ig-hover="blur"] .image-container:hover .ig-tile > img { filter: blur(2px); }
+:is(.sx-instagram-promo, #sx-instagram-promo) .instagram-button { margin-top: 30px; width: 80%; max-width: 300px; }
+:is(.sx-instagram-promo, #sx-instagram-promo) .instagram-button[data-own-shape] { --mb-padding-y: 10px; --mb-padding-x: 20px; --mb-radius: 5px; --mb-border-width: 0px; --mb-font-size: var(--ig-btn-fs-m); }
+@media (min-width: 768px) {
+    :is(.sx-instagram-promo, #sx-instagram-promo) .instagram-promo-section.show-desktop { display: block; }
+    :is(.sx-instagram-promo, #sx-instagram-promo) .promo-container { padding: var(--ig-pt-d) var(--ig-px-d) var(--ig-pb-d); }
+    :is(.sx-instagram-promo, #sx-instagram-promo) .ig-heading { font-size: var(--ig-h-d); }
+    :is(.sx-instagram-promo, #sx-instagram-promo) .ig-sub { font-size: var(--ig-p-d); }
+    :is(.sx-instagram-promo, #sx-instagram-promo) .image-row { flex-wrap: nowrap; gap: var(--ig-gap-d); }
+    :is(.sx-instagram-promo, #sx-instagram-promo) .image-container { width: var(--ig-iw-d); height: var(--ig-ih-d); flex-shrink: 1; }
+    :is(.sx-instagram-promo, #sx-instagram-promo) .instagram-button { width: auto; max-width: 100%; }
+    :is(.sx-instagram-promo, #sx-instagram-promo) .instagram-button[data-own-shape] { --mb-font-size: var(--ig-btn-fs-d); }
+  }
+@media (max-width: 767px) {
+    :is(.sx-instagram-promo, #sx-instagram-promo) .instagram-promo-section.show-mobile { display: block; }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-instagram-promo, #sx-instagram-promo) :where(.image-container):is(.image-container, .ig-tile > img, .overlay),:is(.sx-instagram-promo, #sx-instagram-promo) :where(.ig-tile > img):is(.image-container, .ig-tile > img, .overlay),:is(.sx-instagram-promo, #sx-instagram-promo) :where(.overlay):is(.image-container, .ig-tile > img, .overlay){ transition: none !important; }
+    :is(.sx-instagram-promo, #sx-instagram-promo) .image-container:hover .ig-tile > img { transform: none !important; }
+  }

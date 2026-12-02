@@ -1,0 +1,37 @@
+/* main-collection-product: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-main-collection-product (the section wrapper class) inside :is(..., #sx-main-collection-product) to keep id-level specificity. */
+:where(.sx-main-collection-product):is(.sx-main-collection-product, #sx-main-collection-product),:where(#sx-main-collection-product):is(.sx-main-collection-product, #sx-main-collection-product){ font-weight: var(--body-weight, inherit); isolation: isolate; position: relative; }
+:where(:is(.sx-main-collection-product, #sx-main-collection-product)) :where(h1):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-product, #sx-main-collection-product)) :where(h2):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-product, #sx-main-collection-product)) :where(h3):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-product, #sx-main-collection-product)) :where(h4):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-product, #sx-main-collection-product)) :where(h5):is(h1, h2, h3, h4, h5, h6),:where(:is(.sx-main-collection-product, #sx-main-collection-product)) :where(h6):is(h1, h2, h3, h4, h5, h6){ font-weight: var(--heading-weight, inherit); }
+:is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > motion-element:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item motion-element:not(.product-item__action *):not(.product-item__hover *):not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > .product-item:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > .product-card:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > .card-wrapper:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > .scroll-trigger:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item.scroll-trigger:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > motion-element > .product-item:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > motion-element > .product-card:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > .product-item > motion-element:first-child:not(.scroll-trigger--armed),
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > .product-card > motion-element:first-child:not(.scroll-trigger--armed) {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+:is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item.scroll-trigger,
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item.fade-in-up,
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item.fade-in,
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item.slide-in,
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item[data-reveal],
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item[data-cascade] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+:is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > .invisible,
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > .opacity-0,
+  :is(.sx-main-collection-product, #sx-main-collection-product) #product-grid .grid__item > [class*="opacity-0"]:not(.product-item__action):not(.product-item__hover) {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }

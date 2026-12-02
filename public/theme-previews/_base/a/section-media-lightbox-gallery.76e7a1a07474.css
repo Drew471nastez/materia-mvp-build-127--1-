@@ -1,0 +1,31 @@
+/* media-lightbox-gallery: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-media-lightbox-gallery (the section wrapper class) inside :is(..., #sx-media-lightbox-gallery) to keep id-level specificity. */
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--mlg-cols-m), minmax(0, 1fr)); gap: var(--mlg-gap-m); }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__item { min-width: 0; margin: 0; padding: 0; }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__figure { margin: 0; }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile { position: relative; display: block; overflow: hidden; aspect-ratio: var(--mlg-ar); border-radius: var(--mlg-r); background: color-mix(in srgb, var(--color-text) 8%, var(--color-background)); color: var(--color-text); cursor: zoom-in; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile > :where(img):is(img, svg),:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile > :where(svg):is(img, svg){ display: block; width: 100%; height: 100%; }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile > img { object-fit: cover; transition: transform .35s ease; }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile > svg[hidden] { display: none; }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile:active { transform: scale(.98); }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 3px; }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__caption { margin: 8px 0 0; color: var(--r7-text); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg[data-ratio='original'] .mlg__grid { display: block; columns: var(--mlg-cols-m); column-gap: var(--mlg-gap-m); }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg[data-ratio='original'] .mlg__item { break-inside: avoid; margin-bottom: var(--mlg-gap-m); }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg[data-ratio='original'] .mlg__tile:not([data-empty='true']) { aspect-ratio: auto; }
+:is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg[data-ratio='original'] .mlg__tile > img { height: auto; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile:hover > img { transform: scale(1.04); }
+  }
+@media (prefers-reduced-motion: reduce) {
+    :is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile, :is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile > img { transition: none; }
+    :is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__tile:active { transform: none; opacity: .85; }
+  }
+@media (min-width: 750px) {
+    :is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__grid { grid-template-columns: repeat(var(--mlg-cols-d), minmax(0, 1fr)); gap: var(--mlg-gap-d); }
+    :is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg[data-ratio='original'] .mlg__grid { columns: var(--mlg-cols-d); column-gap: var(--mlg-gap-d); }
+    :is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg[data-ratio='original'] .mlg__item { margin-bottom: var(--mlg-gap-d); }
+    :is(.sx-media-lightbox-gallery, #sx-media-lightbox-gallery) .mlg__caption { margin-top: 10px; font-size: 14px; }
+  }
+dialog.mt-lb .r7-lb-cap { position: absolute; z-index: 2; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 48px); transform: translateX(-50%); width: max-content; max-width: min(88vw, 640px); margin: 0; padding: 6px 14px; border-radius: 8px; background: var(--mt-lb-bg, #fff); color: var(--mt-lb-fg, #111); font-family: var(--body-font, inherit); font-size: 14px; line-height: 1.45; text-align: center; }
+dialog.mt-lb .r7-lb-cap:empty { display: none; }

@@ -1,0 +1,10 @@
+/* products-carousel: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-products-carousel (the section wrapper class) inside :is(..., #sx-products-carousel) to keep id-level specificity. */
+:where(.sx-products-carousel):is(.sx-products-carousel, #sx-products-carousel),:where(#sx-products-carousel):is(.sx-products-carousel, #sx-products-carousel){ isolation: isolate; position: relative; }
+:is(.sx-products-carousel, #sx-products-carousel) .pc {
+    background: var(--pb-bg, var(--gradient-background, var(--color-background)));
+    color: var(--color-text);
+    font-family: var(--body-font);
+  }
+:is(.sx-products-carousel, #sx-products-carousel) .pc[data-width='full_width'] .pc-header { padding-inline: 20px; }
+:is(.sx-products-carousel, #sx-products-carousel) .product_with-banner { --col-width: var(--pc-banner-w, 30%); }

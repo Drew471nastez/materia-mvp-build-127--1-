@@ -1,0 +1,123 @@
+/* contactformsimple2: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-contactformsimple2 (the section wrapper class) inside :is(..., #sx-contactformsimple2) to keep id-level specificity. */
+:where([data-sx="contactformsimple2-1"]):is([data-sx="contactformsimple2-1"], #sx-contactformsimple2),:where(#sx-contactformsimple2):is([data-sx="contactformsimple2-1"], #sx-contactformsimple2){
+      --cp-icon-size: clamp(var(--cp-icon-min), 4vw, var(--cp-icon-max));
+      --cp-field-h: 46px;
+      background: var(--cp-surface, var(--cp-bg, var(--color-background)));
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-wrap{
+      max-width: var(--cp-maxw);
+      margin: 0 auto;
+      padding: var(--cp-pad-top) var(--cp-pad-x) var(--cp-pad-bottom) var(--cp-pad-x);
+      color: var(--cp-text, var(--color-text));
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-grid{
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: var(--cp-gap);
+      align-items: start;
+    }
+@media (max-width: 1024px){
+      :is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-grid{ grid-template-columns: 1fr; }
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-left h2{
+      margin: 0 0 .5rem;
+      line-height: 1.15;
+      color: var(--cp-h-c, var(--cp-heading, var(--color-heading)));
+      font-size: clamp(var(--cp-h-m), 3.2vw, var(--cp-h-d));
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-left h2[data-own-weight]{ font-weight: var(--cp-h-fw); }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-left h2[data-own-font]{ font-family: var(--cp-ff, var(--ct-hf, var(--heading-font))); }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-desc{
+      color: var(--cp-d-c, var(--cp-muted, color-mix(in srgb, var(--color-text) 72%, transparent)));
+      max-width: 42ch;
+      margin-bottom: var(--cp-desc-info-gap);
+      line-height: 1.6;
+      font-size: clamp(var(--cp-d-m), 4vw, var(--cp-d-d));
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) [data-own-font]:not(h2){ font-family: var(--cp-ff, var(--ct-bf, var(--body-font))); }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) [data-cp-fields][data-own-font]{ --body-font: var(--ct-bf); }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) [data-ct-block][hidden]{ display: none !important; }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-list{
+      display: grid;
+      gap: var(--cp-info-gap);
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-item{
+      display: grid;
+      grid-template-columns: var(--cp-icon-size) 1fr;
+      gap: .75rem;
+      align-items: start;
+      color: var(--cp-text, var(--color-text));
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-icon{
+      width: var(--cp-icon-size); height: var(--cp-icon-size);
+      display: inline-grid; place-items: center;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--color-background) 60%, transparent);
+      box-shadow: var(--cp-shadow);
+      color: var(--cp-i-c, var(--cp-icon-color, var(--color-primary)));
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-icon svg{
+      width: 62%; height: 62%;
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-item p{
+      margin: 0; line-height: 1.5;
+      color: var(--cp-text, var(--color-text));
+      opacity: .9;
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-item .cp-line1{ color: var(--cp-l1-c, var(--cp-text, var(--color-text))); font-size: clamp(var(--cp-l1-m), 3.5vw, var(--cp-l1-d)); }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-item .cp-line2{ color: var(--cp-l2-c, var(--cp-muted, color-mix(in srgb, var(--color-text) 72%, transparent))); font-size: clamp(var(--cp-l2-m), 3.5vw, var(--cp-l2-d)); }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-item [hidden]{ display: none; }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-card{
+      background: var(--cp-card, var(--color-background));
+      border-radius: var(--cp-radius);
+      box-shadow: var(--cp-shadow);
+      padding: 18px;
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2)[data-cp-flat] .cp-card{ background: transparent; box-shadow: none; padding: 0; }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-fields{
+      display: grid;
+      gap: var(--cp-field-gap);
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-label{ font-size: 14px; color: var(--cp-text, var(--color-text)); margin: 0 0 calc(6px - var(--cp-field-gap)); }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-input,
+    :is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-textarea{
+      width: 100%;
+      outline: none;
+      transition: box-shadow .15s ease, border-color .15s ease;
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-textarea{
+      min-height: 120px;
+      height: 120px;
+      resize: vertical;
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-input:focus,
+    :is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-textarea:focus{
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-accent, var(--color-primary)) 25%, transparent);
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-submit{
+      margin-top: var(--cp-btn-gap);
+      width: 100%;
+      min-height: 46px;
+      cursor: pointer;
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2)[data-cp-own-button] .cp-submit:hover{ filter: brightness(0.95); opacity: 0.95; }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-submit:focus-visible{ outline: 2px solid var(--cp-accent, var(--color-primary)); outline-offset: 3px; }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-submit:active{ transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce){
+      :is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-input, :is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-textarea{ transition: none; }
+      :is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-submit:active{ transform: none; }
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-alert{
+      margin-bottom: .8rem; padding: .6rem .8rem; border-radius: 10px; font-size: clamp(14px, 4vw, 15px);
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-alert--ok{
+      background: #e8f8ef;
+      color: #0f6b3e;
+      border: 1px solid #bde8cf;
+      font-size: clamp(14px, 4vw, 17px);
+    }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .cp-alert--err{ background: #fdecec; color: #7a1f1f; border: 1px solid #f4caca; }
+:is([data-sx="contactformsimple2-1"], #sx-contactformsimple2) .visually-hidden{
+      position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+    }

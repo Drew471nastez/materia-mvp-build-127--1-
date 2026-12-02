@@ -1,9 +1,0 @@
-/* breadcrumb: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
-   #shopify-section-<id> became .sx-breadcrumb (the section wrapper class) inside :is(..., #sx-breadcrumb) to keep id-level specificity. */
-:is(.sx-breadcrumb, #sx-breadcrumb) {
-    font-weight: var(--body-weight, inherit);
-  }
-:where(:is(.sx-breadcrumb, #sx-breadcrumb)) :is(h1, h2, h3, h4, h5, h6) {
-    font-weight: var(--heading-weight, inherit);
-  }
-:is(.sx-breadcrumb, #sx-breadcrumb) { isolation: isolate; position: relative; z-index: 6; overflow: visible; }

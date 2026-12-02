@@ -1,0 +1,128 @@
+/* Materia Themes. Publication wordmarks for empty logo slots (snippets/press-wordmark.liquid).
+   Typographic stand-ins in system serif / sans stacks; sized by --pwm-h (the slot's logo height),
+   coloured by currentColor, or each outlet's own colour under .pwm-tone-brand. */
+.pwm {
+  --pwm-didot: "Didot", "Bodoni 72", "Bodoni MT", "Bodoni Moda", "Playfair Display", Georgia, "Times New Roman", serif;
+  --pwm-black: "UnifrakturMaguntia", "Old English Text MT", "Engravers Old English", "Cloister Black", "Goudy Text MT", Georgia, serif;
+  --pwm-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pwm-narrow: "Arial Narrow", "Helvetica Neue Condensed", "Roboto Condensed", "Oswald", "Helvetica Neue", Arial, sans-serif;
+  --h: var(--pwm-h, 26px);
+  display: inline-flex; align-items: center; justify-content: center; max-width: 100%;
+  line-height: 1; white-space: nowrap; color: currentColor; font-size: var(--h);
+  font-style: normal; text-transform: none; text-decoration: none;
+  -webkit-font-smoothing: antialiased; user-select: none;
+  transition: color .25s ease, opacity .25s ease;
+}
+.pwm > span { display: inline-block; }
+.pwm small { display: block; font-size: .42em; letter-spacing: .02em; line-height: 1; margin-bottom: .08em; }
+.pwm--nyt { font-family: var(--pwm-black); font-weight: 400; font-size: calc(var(--h) * .9); letter-spacing: -.01em; }
+.pwm--forbes { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: calc(var(--h) * 1.18); letter-spacing: -.035em; }
+.pwm--vogue, .pwm--elle, .pwm--glamour { font-family: var(--pwm-didot); font-weight: 400; letter-spacing: .08em; font-size: calc(var(--h) * 1.1); }
+.pwm--elle { letter-spacing: .14em; font-weight: 700; }
+.pwm--glamour { font-size: calc(var(--h) * .92); letter-spacing: .06em; }
+.pwm--gq { font-family: var(--pwm-didot); font-weight: 700; font-size: calc(var(--h) * 1.25); letter-spacing: -.02em; }
+.pwm--allure { font-family: var(--pwm-didot); font-weight: 400; font-size: calc(var(--h) * 1.22); letter-spacing: -.01em; }
+.pwm--bazaar { font-family: var(--pwm-didot); font-weight: 400; font-size: calc(var(--h) * .98); letter-spacing: .06em; }
+.pwm--bazaar small { font-style: italic; letter-spacing: 0; font-size: .4em; text-align: left; }
+.pwm--cosmo { font-family: var(--pwm-narrow); font-stretch: condensed; font-weight: 800; letter-spacing: -.01em; font-size: calc(var(--h) * .9); }
+.pwm--womens_health, .pwm--mens_health { font-family: var(--pwm-sans); font-weight: 900; letter-spacing: -.045em; font-size: calc(var(--h) * 1.02); }
+.pwm--womens_health small, .pwm--mens_health small { font-weight: 800; letter-spacing: 0; text-transform: uppercase; font-size: .36em; }
+.pwm--shape { font-family: var(--pwm-sans); font-weight: 900; font-style: italic; letter-spacing: -.03em; font-size: calc(var(--h) * 1.05); }
+.pwm--byrdie { font-family: var(--pwm-didot); font-weight: 700; letter-spacing: .2em; font-size: calc(var(--h) * .78); }
+.pwm--refinery29 { font-family: var(--pwm-sans); font-weight: 800; letter-spacing: .02em; font-size: calc(var(--h) * .76); }
+.pwm--buzzfeed { font-family: var(--pwm-sans); font-weight: 900; letter-spacing: -.04em; font-size: calc(var(--h) * 1.02); }
+.pwm--instyle { font-family: var(--pwm-sans); font-weight: 800; letter-spacing: -.03em; font-size: calc(var(--h) * 1.06); }
+.pwm--insider { font-family: var(--pwm-narrow); font-stretch: condensed; font-weight: 800; letter-spacing: .03em; font-size: calc(var(--h) * .5); line-height: .98; text-align: left; }
+.pwm--techcrunch { font-family: var(--pwm-sans); font-weight: 700; letter-spacing: -.02em; font-size: calc(var(--h) * .86); }
+.pwm--techcrunch b { display: inline-block; width: .95em; height: .95em; margin-right: .06em; -webkit-text-fill-color: transparent; background: currentColor; overflow: hidden; font-size: .9em; }
+.pwm--techcrunch b + b { margin-right: .3em; }
+.pwm--wired { font-family: var(--pwm-sans); font-weight: 800; font-size: calc(var(--h) * .82); letter-spacing: 0; }
+.pwm--wired > span { display: inline-flex; align-items: stretch; border: .09em solid currentColor; }
+.pwm--wired b, .pwm--wired i { font-weight: 800; font-style: normal; padding: .12em .16em; }
+.pwm--wired b { background: currentColor; }
+.pwm--wired b { -webkit-text-fill-color: var(--pwm-on, var(--color-background, #fff)); }
+.pwm--guardian { font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -.035em; font-size: calc(var(--h) * .62); line-height: .92; text-align: left; }
+.pwm--good_housekeeping { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; letter-spacing: -.02em; font-size: calc(var(--h) * .86); }
+.pwm--oprah { font-family: var(--pwm-didot); font-weight: 400; font-size: calc(var(--h) * 1.05); letter-spacing: -.01em; align-items: flex-end; }
+.pwm--oprah small { display: inline-block; font-family: var(--pwm-sans); font-weight: 700; letter-spacing: .24em; font-size: .3em; margin: 0 0 .2em .5em; }
+.pwm--healthline { font-family: var(--pwm-sans); font-weight: 700; letter-spacing: -.035em; font-size: calc(var(--h) * .98); }
+.pwm--wellgood { font-family: var(--pwm-sans); font-weight: 800; letter-spacing: .06em; font-size: calc(var(--h) * .74); }
+.pwm--wellgood em { font-style: normal; font-weight: 400; margin: 0 .08em; }
+.pwm--mindbodygreen { font-family: var(--pwm-sans); font-weight: 600; letter-spacing: -.02em; font-size: calc(var(--h) * .84); }
+.pwm--today { font-family: var(--pwm-sans); font-weight: 900; letter-spacing: .02em; font-size: calc(var(--h) * .98); }
+.pwm--mens_journal { font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: .04em; font-size: calc(var(--h) * .72); }
+.pwm--bustle { font-family: var(--pwm-sans); font-weight: 900; letter-spacing: .03em; font-size: calc(var(--h) * .9); }
+
+
+/* Width of each mark in units of its height, for slots that must fit the mark into a box. */
+.pwm--nyt { --pwm-w: 7.54; }
+.pwm--forbes { --pwm-w: 3.23; }
+.pwm--vogue { --pwm-w: 4.29; }
+.pwm--gq { --pwm-w: 1.89; }
+.pwm--elle { --pwm-w: 3.55; }
+.pwm--cosmo { --pwm-w: 7.35; }
+.pwm--womens_health { --pwm-w: 3.12; }
+.pwm--mens_health { --pwm-w: 3.12; }
+.pwm--allure { --pwm-w: 2.7; }
+.pwm--byrdie { --pwm-w: 3.97; }
+.pwm--refinery29 { --pwm-w: 4.86; }
+.pwm--buzzfeed { --pwm-w: 4.69; }
+.pwm--bazaar { --pwm-w: 4.38; }
+.pwm--glamour { --pwm-w: 5.04; }
+.pwm--instyle { --pwm-w: 3.48; }
+.pwm--insider { --pwm-w: 2.64; }
+.pwm--techcrunch { --pwm-w: 7.02; }
+.pwm--wired { --pwm-w: 4.19; }
+.pwm--guardian { --pwm-w: 2.41; }
+.pwm--good_housekeeping { --pwm-w: 6.9; }
+.pwm--oprah { --pwm-w: 4.03; }
+.pwm--shape { --pwm-w: 3.51; }
+.pwm--healthline { --pwm-w: 4.41; }
+.pwm--wellgood { --pwm-w: 5.31; }
+.pwm--mindbodygreen { --pwm-w: 6.19; }
+.pwm--today { --pwm-w: 3.62; }
+.pwm--mens_journal { --pwm-w: 6.35; }
+.pwm--bustle { --pwm-w: 3.69; }
+
+/* Slots. Each section sizes the mark from its own logo height and dims it like its logo images. */
+.lw__tile, .ll__logo, .bl__frame { container-type: inline-size; }
+:is(.lw__tile, .ll__logo, .bl__frame) .pwm { --h: min(var(--pwm-h, 26px), calc(92cqi / var(--pwm-w, 5))); }
+/* Long names may take two lines inside a box rather than shrink too far. */
+:is(.lw__tile, .ll__logo, .bl__frame) :where(.pwm--nyt):is(.pwm--nyt, .pwm--good_housekeeping, .pwm--mens_journal),:is(.lw__tile, .ll__logo, .bl__frame) :where(.pwm--good_housekeeping):is(.pwm--nyt, .pwm--good_housekeeping, .pwm--mens_journal),:is(.lw__tile, .ll__logo, .bl__frame) :where(.pwm--mens_journal):is(.pwm--nyt, .pwm--good_housekeeping, .pwm--mens_journal){ white-space: normal; text-align: center; line-height: 1.05; }
+:is(.lw__tile, .ll__logo, .bl__frame) .pwm--nyt { --pwm-w: 5.1; }
+:is(.lw__tile, .ll__logo, .bl__frame) .pwm--good_housekeeping { --pwm-w: 4.7; }
+:is(.lw__tile, .ll__logo, .bl__frame) .pwm--mens_journal { --pwm-w: 3.8; }
+.pm__logo .pwm { --pwm-h: var(--pm-h-m, 24px); color: var(--pm-title, var(--color-heading)); max-width: 100%; }
+.pm[data-style='mono'] .pm__logo .pwm { opacity: .62; }
+.pm[data-style='mono'] a.pm__link:hover .pwm, .pm[data-style='mono'] a.pm__link:focus-visible .pwm { opacity: 1; }
+.lw__tile .pwm { --pwm-h: calc(var(--lw-h-m, 32px) * .78); color: var(--color-heading); }
+.lw[data-style='mono'] .lw__tile .pwm { opacity: .62; }
+.lw[data-style='mono'] .lw__tile:hover .pwm, .lw[data-style='mono'] .lw__tile:focus-visible .pwm { opacity: 1; }
+.sls__item .pwm { --pwm-h: calc(var(--sls-h-m, 40px) * .72); color: var(--lg-heading, currentColor); }
+.sls[data-style='mono'] .sls__item .pwm { opacity: var(--sls-mono-opacity, .6); }
+.sls[data-style='mono'] .sls__item:hover .pwm { opacity: 1; }
+.ll__logo .pwm { --pwm-h: 26px; color: var(--lg-heading, currentColor); }
+.bl__frame .pwm { --pwm-h: 26px; color: var(--lg-heading, currentColor); }
+.tlg__logo .pwm { --pwm-h: calc(var(--tlg-lh, 28px) * .9); color: var(--lg-heading, currentColor); }
+@media (min-width: 768px) {
+  .pm__logo .pwm { --pwm-h: var(--pm-h, 28px); }
+  .lw__tile .pwm { --pwm-h: calc(var(--lw-h, 44px) * .78); }
+  .sls__item .pwm { --pwm-h: calc(var(--sls-h, 48px) * .72); }
+  .ll__logo .pwm, .bl__frame .pwm { --pwm-h: 30px; }
+}
+
+/* Brand colours (optional, per section). */
+.pwm-tone-brand .pwm--buzzfeed { color: #ee3322; }
+.pwm-tone-brand .pwm--techcrunch { color: #0a9e01; }
+.pwm-tone-brand .pwm--refinery29 { color: #e0362c; }
+.pwm-tone-brand .pwm--insider { color: #1e5bd7; }
+.pwm-tone-brand .pwm--guardian { color: #052962; }
+.pwm-tone-brand .pwm--cosmo { color: #e3007d; }
+.pwm-tone-brand :where(.pwm--womens_health):is(.pwm--womens_health, .pwm--mens_health, .pwm--shape),.pwm-tone-brand :where(.pwm--mens_health):is(.pwm--womens_health, .pwm--mens_health, .pwm--shape),.pwm-tone-brand :where(.pwm--shape):is(.pwm--womens_health, .pwm--mens_health, .pwm--shape){ color: #d9001b; }
+.pwm-tone-brand .pwm--good_housekeeping { color: #b3122e; }
+.pwm-tone-brand .pwm--healthline { color: #00a19a; }
+.pwm-tone-brand .pwm--mindbodygreen { color: #3c6b4f; }
+.pwm-tone-brand .pwm--today { color: #f47b20; }
+.pwm-tone-brand .pwm--wellgood { color: #1f1f1f; }
+.pwm-tone-brand .pwm--bustle { color: #d6006f; }
+@media (prefers-reduced-motion: reduce) { .pwm { transition: none; } }

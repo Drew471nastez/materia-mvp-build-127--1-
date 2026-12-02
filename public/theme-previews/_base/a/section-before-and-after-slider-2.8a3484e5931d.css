@@ -1,0 +1,64 @@
+/* before-and-after-slider-2: the section's fixed styles, moved out of its inline <style> so the theme editor redraws less.
+   #shopify-section-<id> became .sx-before-and-after-slider-2 (the section wrapper class) inside :is(..., #sx-before-and-after-slider-2) to keep id-level specificity. */
+:where(.sx-before-and-after-slider-2):is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2):is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2),:where(#sx-before-and-after-slider-2):is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2):is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2){ margin-top: var(--bam-mt-m) !important; margin-bottom: var(--bam-mb-m) !important; }
+@media (min-width: 992px) {
+    :where(.sx-before-and-after-slider-2):is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2):is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2),:where(#sx-before-and-after-slider-2):is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2):is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2){ margin-top: var(--bam-mt-d) !important; margin-bottom: var(--bam-mb-d) !important; }
+  }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2 {
+    box-sizing: border-box;
+    width: 100%;
+    margin-inline: auto;
+    background: var(--ba2-bg) !important;
+    padding-top: var(--ba2-pt-m);
+    padding-bottom: var(--ba2-pb-m);
+  }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2 *, :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2 *::before, :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2 *::after { box-sizing: border-box; }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2 [hidden] { display: none !important; }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2[data-width="container"] { max-width: calc(var(--page-width, 1300px) + 3rem); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2[data-width="fluid_container"] { max-width: calc(var(--fluid-container-width, 1500px) + 3rem); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__inner { max-width: var(--ba2-max); margin-inline: auto; padding-inline: 1.5rem; }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ba2-gap-m); align-items: center; }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__media, :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__content { min-width: 0; }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__content { display: flex; flex-direction: column; gap: var(--ba2-content-gap); align-items: center; text-align: center; font-family: var(--ba2-body-font); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__content > * { margin: 0; }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__heading { color: var(--ba2-c, var(--color-heading)) !important; font-family: var(--ba2-font, var(--ba2-heading-font)); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__sub { color: var(--ba2-c, var(--color-text)) !important; font-family: var(--ba2-font, var(--ba2-body-font)); max-width: var(--ba2-max-w, 460px); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__sub > * { margin: 0; }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__sub > * + * { margin-top: .75em; }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) :is(.ba2__heading, .ba2__sub)[data-weight="true"] { font-weight: var(--ba2-w); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__heading[data-size="true"] { font-size: var(--ba2-size-m); line-height: var(--ba2-lh); letter-spacing: var(--ba2-track); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__sub[data-size="true"] { font-size: var(--ba2-size); line-height: var(--ba2-lh); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2 .bam-compare__label {
+    top: var(--ba2-label-offset);
+    padding: var(--ba2-label-py) var(--ba2-label-px);
+    border-radius: var(--ba2-label-radius);
+    background: var(--ba2-label-bg);
+    color: var(--ba2-label-color);
+    font-family: var(--ba2-body-font);
+    font-size: var(--ba2-label-size);
+    font-weight: var(--ba2-label-weight);
+    letter-spacing: var(--ba2-label-track);
+    text-transform: var(--ba2-label-case);
+    line-height: 1.3;
+    white-space: nowrap;
+    max-width: calc(50% - var(--ba2-label-offset) - 8px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2 .bam-compare__label--before { left: var(--ba2-label-offset); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2 .bam-compare__label--after { right: var(--ba2-label-offset); }
+:is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2[data-labels="false"] .bam-compare__label { display: none; }
+@media (max-width: 991.98px) {
+    :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2[data-show="desktop"] { display: none; }
+  }
+@media (min-width: 992px) {
+    :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2 { padding-top: var(--ba2-pt-d); padding-bottom: var(--ba2-pb-d); }
+    :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2[data-show="mobile"] { display: none; }
+    :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__layout { grid-template-columns: var(--ba2-cols); gap: var(--ba2-gap-d); }
+    :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2[data-position="right"] .ba2__media { order: 2; }
+    :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__content { align-items: var(--ba2-items); text-align: var(--ba2-align); }
+    :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2__heading[data-size="true"] { font-size: var(--ba2-size-d); }
+  }
+@media (min-width: 1200px) {
+    :is(.sx-before-and-after-slider-2, #sx-before-and-after-slider-2) .ba2[data-width="stretch_width"] { padding-inline: 3rem; }
+  }
