@@ -22,3 +22,21 @@ export function useDrawnByServer(): boolean {
   const [drawnByServer] = useState(hydrating)
   return drawnByServer
 }
+
+/**
+ * IS THIS RENDER IN THE BROWSER? False on the server (and so in the HTML),
+ * true for anything the browser renders itself (round 77).
+ *
+ * What it is for: a route's loading screen. In the HTML it is the fallback
+ * streamed before the page, and the CDN keeps that stream as it was drawn,
+ * so every visitor's document carries the loading screen first and the page
+ * after it. A grey card grid there was painted and then replaced on every
+ * visit, even when the whole page came from the CDN at once (1.2s of grey
+ * cards on a slow phone, scripts/check-explore-community-r77.mjs). Rendered
+ * by the browser, on a move inside the site, the same screen is real
+ * feedback for a page that is still on its way. A fallback in the HTML is
+ * never hydrated, so its server answer is never compared with this one.
+ */
+export function useRenderedInBrowser(): boolean {
+  return useSyncExternalStore(never, () => true, () => false)
+}

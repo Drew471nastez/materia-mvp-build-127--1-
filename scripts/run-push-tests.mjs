@@ -164,6 +164,8 @@ const SUITES = [
   "tests/topbar25.test.ts",
   "tests/post25.test.ts",
   "tests/explore25.test.ts",
+  /* Round 77: Explore's descriptions as plain words, Most popular lazy and ordered on the server, no grey cards from the loading screen in the HTML the CDN keeps, a category's reads together, and what stays out of shared caches (scripts/check-explore-community-r77.mjs measures them on storelib.com). */
+  "tests/explore-community-r77.test.ts",
   "tests/proxy-auth-speed.test.ts",
   "tests/net-request.test.ts",
   /* Round net-1028: every Supabase request has a deadline, a read that hit a blip is asked again (never a write), a failed read is not "no row", auth that did not answer falls back to the token's signature, request ids and clean log lines; scripts/check-settings-switch.mjs SWITCH_ONLY=hang measures a Settings section whose code never comes. */

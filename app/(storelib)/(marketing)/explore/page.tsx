@@ -13,6 +13,8 @@ import { ExplorePullRefresh } from "@/components/explore/explore-pull-refresh"
 import { VALID_SUBCATEGORY_IDS } from "@/lib/marketplace/categories"
 import { MostPopularSection } from "@/components/explore/most-popular-section"
 import { cardCreator } from "@/lib/explore/card-creator"
+import { cardDescription } from "@/lib/explore/card-description"
+import { mostPopularIds } from "@/lib/explore/most-popular"
 import { jsonLdScript } from "@/lib/seo/json-ld"
 import { STORELIB_OG_IMAGE, storelibAssetUrl } from "@/lib/brand/logo"
 import { planIntervals } from "@/lib/memberships/intervals"
@@ -233,6 +235,8 @@ async function readCatalog(supabase: Supabase, searchQuery: string): Promise<any
     ...(intervals.has(product.id) ? { price_interval: intervals.get(product.id) } : {}),
     ...(salesSoldOut(standings.get(product.id)) ? { sold_out: true } : {}),
     ...priceOf(product),
+    /* Plain words for the in page search, never the product page's HTML (lib/explore/card-description). */
+    description: cardDescription(product.description),
     creator: creatorOf(product),
     categories: [],
     categoryName: product.category || null,
@@ -392,7 +396,8 @@ export default async function ExplorePage({
           off, on a computer and a phone.
         */}
         <Suspense fallback={null}>
-          <MostPopularSection products={productsWithCreators} />
+          {/* Ordered here with the server's clock, so the HTML the CDN holds and the hydrated page agree (lib/explore/most-popular). */}
+          <MostPopularSection products={productsWithCreators} order={mostPopularIds(productsWithCreators, Date.now())} />
         </Suspense>
       </div>
       </ExplorePullRefresh>

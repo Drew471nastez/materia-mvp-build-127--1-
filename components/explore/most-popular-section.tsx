@@ -1,46 +1,20 @@
 "use client"
 
-import { useMemo } from "react"
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { ProductCard } from "./product-card"
+import { GRID_SIZES } from "./community-card"
 
 interface MostPopularSectionProps {
+  /** The catalogue, the same array the grid above is given, so the page's payload carries it once. */
   products: any[]
+  /** Which of them, in order: chosen on the server (lib/explore/most-popular), so the HTML and the hydrated page agree. */
+  order: string[]
 }
 
-export function MostPopularSection({ products }: MostPopularSectionProps) {
-  // Get most popular products — prioritize recent activity (last 48 hours) with engagement scoring
-  const popularProducts = useMemo(() => {
-    const now = Date.now()
-    const fortyEightHoursAgo = now - 48 * 60 * 60 * 1000
-    const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000
-
-    const scored = [...products]
-      .filter(p => p.thumbnail_url)
-      .map(p => {
-        const createdAt = new Date(p.created_at).getTime()
-        const isRecent48h = createdAt > fortyEightHoursAgo
-        const isRecentWeek = createdAt > sevenDaysAgo
-
-        // Engagement score: purchases/downloads weighted heaviest, then reviews, then views
-        const salesScore = (p.sales_count || 0) * 5
-        const reviewScore = (p.reviews_count || 0) * 3
-        const ratingBonus = (p.reviews_average || 0) >= 4 ? (p.reviews_average || 0) * 2 : 0
-        const viewScore = (p.view_count || 0) * 0.1
-        const baseScore = salesScore + reviewScore + ratingBonus + viewScore
-
-        // Recency boost: 3x for last 48h, 1.5x for last week
-        const recencyMultiplier = isRecent48h ? 3 : isRecentWeek ? 1.5 : 1
-
-        return { ...p, _score: baseScore * recencyMultiplier }
-      })
-      .sort((a, b) => b._score - a._score)
-      .slice(0, 12)
-
-    return scored
-  }, [products])
-
+export function MostPopularSection({ products, order }: MostPopularSectionProps) {
+  const byId = new Map(products.map((p) => [p.id, p]))
+  const popularProducts = order.map((id) => byId.get(id)).filter(Boolean)
   // Mobile: show max 6 products for cleaner navigation
   /*
     THE CAROUSEL'S MACHINERY WENT WITH THE CAROUSEL: an autoplay interval, a
@@ -97,7 +71,15 @@ export function MostPopularSection({ products }: MostPopularSectionProps) {
             <ProductCard
               product={product}
               srcParam="?src=platform"
-              priority={index < 3}
+              /*
+                BELOW THE FOLD, SO NEVER FIRST IN LINE (round 77). These three
+                were preloaded at high priority under twenty cards of the
+                grid, and on a computer took the line from the grid's own
+                second and third pictures, which a visitor can see. Lazy, like
+                every card that starts off screen, at the size this grid
+                draws them (it was 25vw for a three across grid).
+              */
+              sizes={GRID_SIZES}
               clientNav
             />
           </div>
