@@ -29,7 +29,7 @@ import { DEFAULT_CHECKOUT, type CheckoutConfig } from "@/lib/store/checkout-conf
 import { digitalTax, type CheckoutTax } from "@/lib/tax/rules"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowLeft, ChevronDown } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { isNativeApp } from "@/lib/platform-utils"
 import { getProductUrl } from "@/lib/url-helpers"
@@ -43,7 +43,8 @@ import { checkoutOrigin } from "@/lib/orders/checkout-origin-browser"
 import { adoptCarriedTouches } from "@/lib/attribution/browser"
 import { paidReturnUrl, returnHostLabel } from "@/lib/checkout/return-url"
 import { EMPTY_BUSINESS, checkBusiness, type BusinessDetails } from "@/lib/checkout/business"
-import { CheckRow, ErrorBanner, Field, PayButton, PoweredByStripe, Reveal, SectionTitle, Spinner, TextInput, PayDock, useCheckoutCurrency, useMoney } from "@/components/checkout/parts/ui"
+import { CheckRow, CheckoutAccent, ErrorBanner, Field, PayButton, PoweredByStripe, SectionTitle, Spinner, TextInput, PayDock, useCheckoutCurrency, useMoney } from "@/components/checkout/parts/ui"
+import { BAR_CLASS, BAR_INNER, BagLink, CheckoutSplit } from "@/components/checkout/parts/frame"
 import { minimumChargeMinor } from "@/lib/store/selling-currency"
 import { DiscountForm, LineItem, TipPicker, Totals, type SummaryVariant } from "./parts/order-summary"
 import { BusinessFields } from "./parts/business-fields"
@@ -264,17 +265,7 @@ export default function CheckoutPageClient({
   const [paid, setPaid] = React.useState<{ total: number; free: boolean } | null>(null)
   /** Paid (or processing) and no longer payable, whatever happens next. */
   const [settled, setSettled] = React.useState(false)
-  /* The order is open on a phone as the page arrives, as asked; it folds with Hide details. */
-  const [summaryOpen, setSummaryOpen] = React.useState(true)
-  /** A computer's width: the order is always shown there, beside the form. */
-  const [wide, setWide] = React.useState(false)
-  React.useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)")
-    const read = () => setWide(mq.matches)
-    read()
-    mq.addEventListener("change", read)
-    return () => mq.removeEventListener("change", read)
-  }, [])
+  /* Round 78: the order folds on a phone into Show order summary and is always beside the form on a computer (components/checkout/parts/frame). */
   /** null until the first effect knows: in the app, Stripe.js must never load, even for one render. */
   const [nativeApp, setNativeApp] = React.useState<boolean | null>(null)
   const [card, setCard] = React.useState<NativeCard>(EMPTY_CARD)
@@ -1355,6 +1346,7 @@ export default function CheckoutPageClient({
 
   return (
     <>
+    <CheckoutAccent>
     <div
       ref={pageRef}
       data-page="checkout"
@@ -1362,33 +1354,22 @@ export default function CheckoutPageClient({
       /* Under the paid check, nothing behind it can be reached. */
       inert={!!paid}
       className={cn(
-        "group/page relative min-h-screen bg-white transition-opacity duration-100 lg:bg-[#f8f9fa]",
+        "group/page relative flex min-h-dvh flex-col bg-white transition-opacity duration-100",
         /* The press answered on the next frame: the page eases back a shade as it goes. */
         "data-[leaving]:pointer-events-none data-[leaving]:opacity-80",
       )}
     >
       <HtmlClass name="with-page-checkout" />
-      {/*
-        THE SPLIT, WITH DEPTH. The grey half is the order, the white half is
-        the form, and the white half sits over the grey on a long soft shadow,
-        the way Stripe Checkout's two halves read as a sheet on a desk. "Too
-        much depth shadow" on the split: shorter and fainter than it was
-        (-12px 32px at 0.16), so the halves meet on a hint of depth rather
-        than a ridge. The grey is the app's own #f8f9fa, a shade lighter than
-        before, still clearly apart from the white.
-      */}
-      <div aria-hidden className="pointer-events-none fixed inset-y-0 right-0 hidden w-1/2 bg-white shadow-[-8px_0_24px_-14px_rgba(17,24,39,0.11)] lg:block" />
 
       {/*
         ═══════════════════════════════════════════════════════════════════
          THE BAR ACROSS THE TOP
         ═══════════════════════════════════════════════════════════════════
-        White, on a hairline and one soft shadow, just enough to sit over
-        both halves of the page (a touch less deep than it was: the shadow
-        under the hairline was 6px 16px at 0.12). Back on the left as a quiet rounded square
-        with a faint lip (no circle, no raised disc), with a 44px target
-        around its 36px face; the creator beside it, which opens their page; Continue
-        shopping on the right, which goes to the product. Its edges line up
+        White on one hairline (round 78, Shopify's bar; it had a soft
+        shadow). Back on the left as a plain arrow with a 44px target
+        around its 36px face; the creator beside it as the store's name,
+        which opens their page; the bag on the right, Continue shopping,
+        which goes to the product. Its edges line up
         with the two columns under it. Not animated in with the halves: it is
         the frame they arrive into. Its presses use named groups (group/back,
         group/shop): on a touch screen globals.css stops every transition
@@ -1397,9 +1378,9 @@ export default function CheckoutPageClient({
       */}
       <header
         data-checkout-bar=""
-        className="relative z-10 bg-white pt-[env(safe-area-inset-top)] shadow-[0_1px_0_rgba(17,17,19,0.055),0_4px_12px_-10px_rgba(17,17,19,0.09)]"
+        className={BAR_CLASS}
       >
-        <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-1.5 px-4 sm:px-7 lg:h-16 lg:px-[60px]">
+        <div className={BAR_INNER}>
           <ReturnLink
             href={productUrl}
             onClick={goBack}
@@ -1411,7 +1392,7 @@ export default function CheckoutPageClient({
             <span
               data-back-face=""
               className={cn(
-                "relative grid h-9 w-9 place-items-center rounded-[10px] border border-black/[0.06] bg-white text-[#1a1a2e] shadow-[0_1px_1px_rgba(17,17,19,0.04),0_1px_3px_-1px_rgba(17,17,19,0.06)] transition-[scale,background-color] duration-150 ease-out group-hover/back:bg-[#f7f7f8] group-active/back:scale-[0.94] group-active/back:bg-[#f1f2f4] group-focus-visible/back:outline-2 group-focus-visible/back:outline-offset-2 group-focus-visible/back:outline-[#1a1a2e] motion-reduce:transition-none",
+                "relative grid h-9 w-9 place-items-center rounded-[8px] text-[#1a1a2e] transition-[scale,background-color] duration-150 ease-out group-hover/back:bg-black/[0.04] group-active/back:scale-[0.94] group-active/back:bg-black/[0.07] group-focus-visible/back:outline-2 group-focus-visible/back:outline-offset-2 group-focus-visible/back:outline-[var(--ck-accent,#2563eb)] motion-reduce:transition-none",
                 /* Pressed, and it stays pressed until the page behind is here. */
                 "group-data-[leaving=back]/page:scale-[0.94] group-data-[leaving=back]/page:bg-[#f1f2f4]",
               )}
@@ -1437,92 +1418,30 @@ export default function CheckoutPageClient({
                 if (plainClick(e)) startGoing("creator")
               }}
               data-creator-link=""
-              className="flex min-h-[44px] min-w-0 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-[14px] font-medium text-[#1a1a2e] outline-none transition-[opacity] duration-150 hover:bg-black/[0.035] focus-visible:outline-2 focus-visible:outline-[#1a1a2e]/40 active:opacity-70 [-webkit-tap-highlight-color:transparent]"
+              className="flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-[8px] py-1 pl-1 pr-2.5 text-[17px] font-semibold tracking-[-0.01em] text-[#1a1a2e] outline-none transition-[opacity] duration-150 hover:bg-black/[0.035] focus-visible:outline-2 focus-visible:outline-[#1a1a2e]/40 active:opacity-70 [-webkit-tap-highlight-color:transparent]"
             >
               {creatorFace}
               <span className="truncate">{creator.name}</span>
             </ReturnLink>
           ) : (
-            <span className="flex min-w-0 items-center gap-2 py-1 pl-1 pr-2.5 text-[14px] font-medium text-[#1a1a2e]">
+            <span className="flex min-w-0 items-center gap-2.5 py-1 pl-1 pr-2.5 text-[17px] font-semibold tracking-[-0.01em] text-[#1a1a2e]">
               {creatorFace}
               <span className="truncate">{creator.name}</span>
             </span>
           )}
 
-          <Link
-            href={shopUrl}
-            prefetch={false}
-            onClick={goShopping}
-            data-continue=""
-            className="group/shop ml-auto mr-1 grid min-h-[44px] shrink-0 place-items-center outline-none [-webkit-tap-highlight-color:transparent]"
-          >
-            <span
-              className={cn(
-                "inline-flex h-9 items-center rounded-[9px] border border-[#e1e3e7] bg-white px-3.5 text-[13.5px] font-medium text-[#1a1a2e] shadow-[0_1px_1px_rgba(17,17,19,0.04)] transition-[scale] duration-150 ease-out group-hover/shop:border-[#d2d5da] group-hover/shop:bg-[#fafafb] group-active/shop:scale-[0.97] group-active/shop:bg-[#f3f4f6] group-focus-visible/shop:outline-2 group-focus-visible/shop:outline-offset-2 group-focus-visible/shop:outline-[#1a1a2e] motion-reduce:transition-none",
-                "group-data-[leaving=shop]/page:scale-[0.97] group-data-[leaving=shop]/page:bg-[#f3f4f6]",
-              )}
-            >
-              Continue shopping
-            </span>
-          </Link>
+          {/* Round 78: Continue shopping is the bag at the bar's right, as Shopify draws it. */}
+          <BagLink href={shopUrl} onClick={goShopping} />
         </div>
       </header>
 
-      <div className="relative mx-auto grid max-w-[1120px] lg:grid-cols-2">
-        {/* ── The order ─────────────────────────────────────────────── */}
-        <section
-          aria-label="Order summary"
-          data-summary=""
-          className="checkout-enter border-b border-black/[0.06] bg-[#f8f9fa] px-5 pb-6 pt-6 sm:px-8 lg:border-b-0 lg:bg-transparent lg:px-16 lg:pb-16 lg:pt-12"
-        >
-          <div className="mx-auto w-full max-w-[440px] lg:ml-auto lg:mr-0 lg:sticky lg:top-12">
-            <div>
-              <p className="text-[15px] font-medium text-[#6b7280]">Pay {creator.name}</p>
-              <p data-total="" className="mt-1 text-[32px] font-semibold leading-tight tracking-[-0.02em] tabular-nums text-[#1a1a2e] sm:text-[36px]">
-                {money(total)}
-              </p>
-            </div>
-
-            {/* A phone shows the order open, with a way to fold it; a computer always shows it.
-                The two words are laid over each other and cross-fade, so the
-                button keeps its width instead of jumping between them. */}
-            <button
-              type="button"
-              onClick={() => setSummaryOpen((o) => !o)}
-              aria-expanded={summaryOpen}
-              aria-controls="checkout-details"
-              className="mt-3 inline-flex h-8 cursor-pointer items-center gap-1 rounded-[6px] bg-[#e9ebee] px-2.5 text-[13px] font-medium text-[#1a1a2e] transition-colors hover:bg-[#e1e3e7] active:bg-[#d9dce1] lg:hidden [-webkit-tap-highlight-color:transparent]"
-            >
-              <span className="grid justify-items-center">
-                <span aria-hidden={!summaryOpen} className={cn("[grid-area:1/1] transition-opacity duration-200", summaryOpen ? "opacity-100" : "opacity-0")}>
-                  Hide details
-                </span>
-                <span aria-hidden={summaryOpen} className={cn("[grid-area:1/1] transition-opacity duration-200", summaryOpen ? "opacity-0" : "opacity-100")}>
-                  Details
-                </span>
-              </span>
-              <ChevronDown
-                aria-hidden
-                className={cn("h-3.5 w-3.5 text-[#6b7280] transition-[rotate] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", summaryOpen && "rotate-180")}
-              />
-            </button>
-            <Reveal id="checkout-details" open={summaryOpen || wide} tall>
-              <div className="pt-6 lg:pt-10">{details("")}</div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* ── The form ──────────────────────────────────────────────── */}
-        <main className="checkout-enter px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-7 sm:px-8 lg:px-16 lg:pb-16 lg:pt-12 [animation-delay:60ms]">
-          <div className="mx-auto w-full max-w-[440px] lg:ml-0 lg:mr-auto">
-            {payment}
-            {/* Under the button, paid or free. */}
-            <PoweredByStripe />
-          </div>
-        </main>
-      </div>
-
+      <CheckoutSplit summary={details("")} total={money(total)}>
+        {payment}
+        {/* Under the button, paid or free. */}
+        <PoweredByStripe />
+      </CheckoutSplit>
     </div>
+    </CheckoutAccent>
     {/* Beside the page, not in it: the page is inert once paid, and an inert status would never be read out. */}
     <PaidOverlay
       state={paid ? "paid" : arriving ? "finishing" : null}

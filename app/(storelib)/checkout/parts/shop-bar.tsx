@@ -29,6 +29,7 @@ import { Spinner } from "@/components/checkout/parts/ui"
 import { backThen } from "@/lib/navigation/go-back"
 import { useCt } from "@/components/checkout/parts/words"
 import { StoreLogo } from "@/components/brand/store-logo"
+import { BAR_CLASS, BAR_INNER, BagLink } from "@/components/checkout/parts/frame"
 
 export interface ShopBrand {
   name: string
@@ -117,11 +118,11 @@ export function ShopBar({
         {nameText}
       </>
     )
-  const faceClass = cn("flex min-h-[44px] min-w-0 items-center rounded-full py-1 pr-2.5 text-[14px] font-medium text-[#1a1a2e]", shows === "name" ? "pl-2.5 text-[15px] font-semibold" : logo ? "gap-2.5 pl-1" : "gap-2 pl-1")
+  const faceClass = cn("flex min-h-[44px] min-w-0 items-center rounded-[8px] py-1 pr-2.5 text-[17px] font-semibold tracking-[-0.01em] text-[#1a1a2e]", shows === "name" ? "pl-2.5" : logo ? "gap-2.5 pl-1" : "gap-2.5 pl-1")
 
   return (
-    <header data-checkout-bar="" className="relative z-10 bg-white pt-[env(safe-area-inset-top)] shadow-[0_1px_0_rgba(17,17,19,0.055),0_4px_12px_-10px_rgba(17,17,19,0.09)]">
-      <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-1.5 px-4 sm:px-7 lg:h-16 lg:px-[60px]">
+    <header data-checkout-bar="" className={BAR_CLASS}>
+      <div className={BAR_INNER}>
         {backTo ? (
           <a
             href={backTo}
@@ -133,8 +134,8 @@ export function ShopBar({
           >
             <span
               className={cn(
-                "relative grid h-9 w-9 place-items-center rounded-[10px] border border-black/[0.06] bg-white text-[#1a1a2e] shadow-[0_1px_1px_rgba(17,17,19,0.04),0_1px_3px_-1px_rgba(17,17,19,0.06)] transition-[scale,background-color] duration-150 ease-out group-hover/back:bg-[#f7f7f8] group-active/back:scale-[0.94] group-active/back:bg-[#f1f2f4] group-focus-visible/back:outline-2 group-focus-visible/back:outline-offset-2 group-focus-visible/back:outline-[#1a1a2e] motion-reduce:transition-none",
-                leaving && "scale-[0.94] bg-[#f1f2f4]",
+                "relative grid h-9 w-9 place-items-center rounded-[8px] text-[#1a1a2e] transition-[scale,background-color] duration-150 ease-out group-hover/back:bg-black/[0.04] group-active/back:scale-[0.94] group-active/back:bg-black/[0.07] group-focus-visible/back:outline-2 group-focus-visible/back:outline-offset-2 group-focus-visible/back:outline-[var(--ck-accent,#2563eb)] motion-reduce:transition-none",
+                leaving && "scale-[0.94] bg-black/[0.07]",
               )}
             >
               <ArrowLeft aria-hidden strokeWidth={2} className={cn("h-[18px] w-[18px] transition-[opacity,translate] duration-200 ease-out", leaving ? "opacity-0 delay-[250ms]" : "group-hover/back:-translate-x-px")} />
@@ -151,12 +152,9 @@ export function ShopBar({
           <span className={faceClass} data-shows={shows}>{face}</span>
         )}
 
+        {/* Round 78: Continue shopping is the bag at the bar's right, on a phone too, as Shopify draws it. */}
         {shopUrl ? (
-          <a href={shopUrl} data-continue="" className="group/shop ml-auto mr-1 hidden min-h-[44px] shrink-0 place-items-center outline-none [-webkit-tap-highlight-color:transparent] sm:grid">
-            <span className="inline-flex h-9 items-center rounded-[9px] border border-[#e1e3e7] bg-white px-3.5 text-[13.5px] font-medium text-[#1a1a2e] shadow-[0_1px_1px_rgba(17,17,19,0.04)] transition-[scale] duration-150 ease-out group-hover/shop:border-[#d2d5da] group-hover/shop:bg-[#fafafb] group-active/shop:scale-[0.97] group-active/shop:bg-[#f3f4f6] group-focus-visible/shop:outline-2 group-focus-visible/shop:outline-offset-2 group-focus-visible/shop:outline-[#1a1a2e] motion-reduce:transition-none">
-              {ct("Continue shopping")}
-            </span>
-          </a>
+          <BagLink href={shopUrl} />
         ) : (
           <span className="ml-auto mr-1 flex items-center gap-1.5 text-[13px] text-[#6b7280]">
             <Lock className="h-3.5 w-3.5" aria-hidden />

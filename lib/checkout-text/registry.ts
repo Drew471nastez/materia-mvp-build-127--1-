@@ -56,10 +56,12 @@ export const EDITABLE_TEXTS: readonly EditableText[] = [
     storelib.com checkout's, which is not drawn in a store's words). The
     thank you page's own heading is here now, which it never was.
   */
-  { id: "header.pay_shop", source: "Pay {shop}", group: "header", note: "Above the total at the top. A verb: pay this store.", max: label },
   { id: "header.back_to", source: "Back to {site}", group: "header", note: "The back button at the top left: read aloud, and shown when it's hovered.", max: label },
-  { id: "header.details", source: "Details", group: "header", note: "Phone only: opens the order details under the total.", max: 24 },
-  { id: "header.hide_details", source: "Hide details", group: "header", note: "Phone only: closes the order details.", max: 24 },
+  /* Round 78: no heading over the total any more; the words name the order's panel for a screen reader. */
+  { id: "header.pay_shop", source: "Pay {shop}", group: "header", note: "Names the order panel for a screen reader. A verb: pay this store.", max: label },
+  /* Round 78: the phone's order bar says what Shopify's does. Same ids, so a store's own words for them carry over. */
+  { id: "header.details", source: "Show order summary", group: "header", note: "Phone only: opens the order under the top bar.", max: 24 },
+  { id: "header.hide_details", source: "Hide order summary", group: "header", note: "Phone only: folds the order away again.", max: 24 },
 
   { id: "contact.heading", source: "Contact information", group: "contact", note: "Heading above the email field.", max: label },
   { id: "contact.email", source: "Email", group: "contact", note: "The email field, read aloud.", max: 24 },
@@ -84,7 +86,6 @@ export const EDITABLE_TEXTS: readonly EditableText[] = [
   { id: "buttons.place_order", source: "Place order", group: "buttons", note: "The main button for cash on delivery or a free order that ships.", max: button },
   { id: "buttons.get_free", source: "Get it free", group: "buttons", note: "The main button when the order is free.", max: button },
   { id: "buttons.apply", source: "Apply", group: "buttons", note: "Applies a discount code. A verb.", max: 16 },
-  { id: "buttons.add_code", source: "Add promotion code", group: "buttons", note: "Opens the discount code field.", max: label },
   { id: "buttons.continue", source: "Continue shopping", group: "buttons", note: "Back to your website: top right on a computer, and on the thank you page.", max: label },
   { id: "buttons.edit", source: "Edit", group: "buttons", note: "Changes a line's size or option, when it has options. A verb.", max: 16 },
   { id: "buttons.remove", source: "Remove", group: "buttons", note: "Takes a line out of the order. A verb.", max: 16 },
@@ -94,7 +95,7 @@ export const EDITABLE_TEXTS: readonly EditableText[] = [
   { id: "summary.discount", source: "Discount", group: "summary", note: "The discount row in the summary.", max: 24 },
   { id: "summary.discount_code", source: "Discount code", group: "summary", note: "The discount code field, read aloud.", max: label },
   { id: "summary.enter_code", source: "Enter discount code", group: "summary", note: "Placeholder inside the discount code field.", max: label },
-  { id: "summary.total", source: "Total due", group: "summary", note: "The last row: what the buyer pays.", max: 24 },
+  { id: "summary.total", source: "Total", group: "summary", note: "The last row: what the buyer pays.", max: 24 },
   { id: "summary.free", source: "Free", group: "summary", note: "Shown instead of a price of zero (free shipping).", max: 16 },
 
   { id: "messages.thanks_order_name", source: "Thank you, {name}", group: "messages", note: "Heading on the thank you page after paying, with the buyer's name.", max: 60 },

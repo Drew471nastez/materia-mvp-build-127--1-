@@ -8411,6 +8411,44 @@ html[data-tab-hidden] .ask-step-mark[data-state="running"] .ask-step-dot { anima
   animation: checkout-shimmer 1.4s linear infinite;
 }
 
+/* ─── Checkout fields, round 78 ─────────────────────────────────────────
+   A field's label sits inside its box (components/checkout/parts/ui.tsx
+   Field): in the middle like a placeholder while the box is empty, and small
+   above the value once something is typed or the box has the focus. Only a
+   box that is the field's own direct child (.ck-input) floats it; a field
+   around anything else (a phone number with its country, a group) keeps the
+   label above, which is also what a browser without :has() draws. A select
+   always has a value, so its label is always the small one. */
+.ck-field { position: relative; }
+.ck-field:has(> .ck-input) > .ck-label {
+  position: absolute;
+  left: 13px;
+  top: 9px;
+  max-width: calc(100% - 26px);
+  z-index: 1;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: #707070;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: transform 150ms ease-out, color 150ms ease-out;
+}
+.ck-field:has(> .ck-input) > .ck-input { padding-top: 21px; padding-bottom: 5px; }
+.ck-field:has(> .ck-input:placeholder-shown:not(:focus)) > .ck-label {
+  transform: translateY(10px) scale(1.1667);
+  /* Scaled from its left edge, so it is made narrower first and its right end stays inside the box. */
+  max-width: calc((100% - 26px) / 1.1667);
+}
+.ck-field:has(> .ck-input:placeholder-shown:not(:focus)) > .ck-input::placeholder { color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .ck-field > .ck-label { transition: none; }
+}
+
 @keyframes checkout-paid-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes checkout-paid-draw { to { stroke-dashoffset: 0; } }
 .checkout-paid { animation: checkout-paid-in 160ms ease-out both; }

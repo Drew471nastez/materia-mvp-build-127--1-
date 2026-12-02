@@ -235,8 +235,8 @@ function CompactPayInner({ dueTodayCents, currency, label, payLabel, disabled, d
                   onError(null)
                 }}
                 className={cn(
-                  "inline-flex h-12 items-center justify-center gap-2 rounded-xl border bg-white text-[15px] font-medium text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[#1a1a2e]/25",
-                  on ? "border-[#1a1a2e] shadow-[0_0_0_1px_#1a1a2e] [[data-community-theme=dark]_&]:border-[#e4e4e7]! [html[data-sl-dark]_&]:border-[#e4e4e7]! [[data-community-theme=dark]_&]:shadow-[0_0_0_1px_#e4e4e7]! [html[data-sl-dark]_&]:shadow-[0_0_0_1px_#e4e4e7]!" : "border-[#e1e3e7] hover:border-[#c9ccd2]",
+                  "inline-flex h-14 items-center justify-center gap-2 rounded-[8px] border bg-white text-[15px] font-medium text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[var(--ck-accent,#2563eb)]/25",
+                  on ? "border-[var(--ck-accent,#2563eb)] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] [[data-community-theme=dark]_&]:border-[#e4e4e7]! [html[data-sl-dark]_&]:border-[#e4e4e7]! [[data-community-theme=dark]_&]:shadow-[0_0_0_1px_#e4e4e7]! [html[data-sl-dark]_&]:shadow-[0_0_0_1px_#e4e4e7]!" : "border-[#d9d9d9] hover:border-[#bdbdbd]",
                 )}
                 data-pay-method={m}
               >
@@ -251,8 +251,8 @@ function CompactPayInner({ dueTodayCents, currency, label, payLabel, disabled, d
       <div className={cn("mt-3", method === "wallet" && wallet && "hidden")}>
         <div
           className={cn(
-            "relative flex h-12 items-center rounded-xl border bg-white px-3.5 transition-[border-color,box-shadow] duration-150 focus-within:border-[#1a1a2e] focus-within:shadow-[0_0_0_1px_#1a1a2e] [[data-community-theme=dark]_&]:focus-within:border-[#e4e4e7]! [html[data-sl-dark]_&]:focus-within:border-[#e4e4e7]! [[data-community-theme=dark]_&]:focus-within:shadow-[0_0_0_1px_#e4e4e7]! [html[data-sl-dark]_&]:focus-within:shadow-[0_0_0_1px_#e4e4e7]!",
-            card.error ? "border-[#f0a8a2]" : "border-[#e1e3e7]",
+            "relative flex h-14 items-center rounded-[8px] border bg-white px-[13px] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--ck-accent,#2563eb)] focus-within:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] [[data-community-theme=dark]_&]:focus-within:border-[#e4e4e7]! [html[data-sl-dark]_&]:focus-within:border-[#e4e4e7]! [[data-community-theme=dark]_&]:focus-within:shadow-[0_0_0_1px_#e4e4e7]! [html[data-sl-dark]_&]:focus-within:shadow-[0_0_0_1px_#e4e4e7]!",
+            card.error ? "border-[#f0a8a2]" : "border-[#d9d9d9]",
           )}
           data-card-field=""
         >
@@ -276,7 +276,7 @@ function CompactPayInner({ dueTodayCents, currency, label, payLabel, disabled, d
         type="button"
         onClick={method === "wallet" && wallet ? payByWallet : payByCard}
         disabled={busy || disabled || (method === "card" && loading)}
-        className="mt-4 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#1a1a2e] px-5 text-[16px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_2px_rgba(16,24,40,0.2)] outline-none transition-[background-color,opacity,scale] duration-150 [-webkit-tap-highlight-color:transparent] hover:bg-[#2a2a40] active:scale-[0.985] active:duration-75 motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-[#1a1a2e]/30 focus-visible:ring-offset-2 disabled:cursor-default disabled:opacity-60"
+        className="mt-4 inline-flex h-16 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--ck-accent,#2563eb)] px-5 text-[17px] font-semibold text-white outline-none transition-[filter,opacity,scale] duration-150 [-webkit-tap-highlight-color:transparent] hover:brightness-[0.93] active:scale-[0.985] active:duration-75 motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-[var(--ck-accent,#2563eb)]/30 focus-visible:ring-offset-2 disabled:cursor-default disabled:opacity-60"
         data-pay-submit=""
       >
         {busy ? <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" /> : null}

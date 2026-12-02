@@ -50,7 +50,8 @@ import { backThen } from "@/lib/navigation/go-back"
 import { ShopBar, type ShopBrand } from "../parts/shop-bar"
 import { VariantEdit } from "../parts/variant-edit"
 import type { ChoicesByProduct } from "@/lib/checkout/variant-choices"
-import { useCheckoutCurrency, useMoney } from "@/components/checkout/parts/ui"
+import { CheckoutAccent, useCheckoutCurrency, useMoney } from "@/components/checkout/parts/ui"
+import { CheckoutSplit } from "@/components/checkout/parts/frame"
 import { useBackFromCache } from "@/hooks/use-back-from-cache"
 import { optimisticQuote } from "@/lib/checkout/optimistic-quote"
 import { summaryRows } from "@/lib/checkout/summary-rows"
@@ -89,7 +90,7 @@ interface Quote {
 }
 
 const INPUT =
-  "h-12 w-full rounded-[10px] border border-[#d9dce1] bg-white px-3.5 text-[15px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] placeholder:text-[#9ca3af] focus:border-[#1a1a2e] focus:ring-[3px] focus:ring-[rgba(26,26,46,0.08)] aria-[invalid=true]:border-[#dc2626]"
+  "h-14 w-full rounded-[8px] border border-[#d9d9d9] bg-white px-[13px] text-[16px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] placeholder:text-[#8a8a8a] focus:border-[var(--ck-accent,#2563eb)] focus:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] aria-[invalid=true]:border-[#dc2626] sm:text-[15px]"
 
 /*
   THE NAME STAYS IN THE FIELD. A placeholder disappears with the first letter,
@@ -98,12 +99,12 @@ const INPUT =
   once something is in it or it has focus, as a store's checkout does on
   Shopify. Pure CSS (the input's own placeholder, kept invisible, tells it).
 */
-const FLOAT_INPUT = `${INPUT} peer h-[52px] pt-[17px] placeholder:text-transparent`
+const FLOAT_INPUT = `${INPUT} peer h-14 pt-[17px] placeholder:text-transparent`
 const FLOAT_LABEL =
-  "pointer-events-none absolute left-3.5 right-3.5 top-1/2 -translate-y-1/2 truncate text-[15px] text-[#9ca3af] transition-[top,font-size,translate,color] duration-150 ease-out peer-focus:top-[8px] peer-focus:translate-y-0 peer-focus:text-[11.5px] peer-focus:text-[#6b7280] peer-[:not(:placeholder-shown)]:top-[8px] peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[11.5px] peer-[:not(:placeholder-shown)]:text-[#6b7280]"
-const FLOAT_SELECT = `${INPUT} h-[52px] appearance-none pr-10 pt-[17px] data-[empty=true]:pt-0 data-[empty=true]:text-transparent`
+  "pointer-events-none absolute left-[14px] right-[14px] top-1/2 -translate-y-1/2 truncate text-[14px] text-[#707070] transition-[top,font-size,translate,color] duration-150 ease-out peer-focus:top-[9px] peer-focus:translate-y-0 peer-focus:text-[12px] peer-[:not(:placeholder-shown)]:top-[9px] peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[12px]"
+const FLOAT_SELECT = `${INPUT} h-14 appearance-none pr-10 pt-[17px] data-[empty=true]:pt-0 data-[empty=true]:text-transparent`
 const FLOAT_SELECT_LABEL =
-  "pointer-events-none absolute left-3.5 right-10 top-[8px] truncate text-[11.5px] text-[#6b7280] transition-[top,font-size,translate] duration-150 ease-out data-[empty=true]:top-1/2 data-[empty=true]:-translate-y-1/2 data-[empty=true]:text-[15px] data-[empty=true]:text-[#9ca3af]"
+  "pointer-events-none absolute left-[14px] right-10 top-[9px] truncate text-[12px] text-[#707070] transition-[top,font-size,translate] duration-150 ease-out data-[empty=true]:top-1/2 data-[empty=true]:-translate-y-1/2 data-[empty=true]:text-[14px]"
 
 function guessCountry(): string {
   try {
@@ -177,7 +178,6 @@ export function PhysicalCheckout({
   const [code, setCode] = React.useState("")
   const [appliedCode, setAppliedCode] = React.useState<string | null>(null)
   const [note, setNote] = React.useState("")
-  const [summaryOpen, setSummaryOpen] = React.useState(false)
   const [paying, setPaying] = React.useState(false)
   /* Cash on delivery chosen instead of the card (lib/physical/cash-on-delivery.ts), when the shop offers it. */
   const [byCash, setByCash] = React.useState(false)
@@ -508,8 +508,8 @@ export function PhysicalCheckout({
           return (
             <li key={`${l.productId}:${l.variantId}:${i}`} className="flex items-start gap-3">
               <div className="relative shrink-0">
-                <ProductImg src={l.imageUrl} className="h-16 w-16 rounded-xl border border-[#e5e7eb] object-cover" />
-                <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-[#6b7280] px-1 text-[11px] font-semibold text-white">{l.quantity}</span>
+                <ProductImg src={l.imageUrl} className="h-16 w-16 rounded-[8px] border border-black/[0.1] bg-white object-cover" />
+                <span data-qty-badge="" className="absolute -right-2 -top-2 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[#1a1a1a] px-1.5 text-[12px] font-semibold tabular-nums text-white">{l.quantity}</span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-medium text-[#1a1a2e]">{l.title}</p>
@@ -740,25 +740,13 @@ export function PhysicalCheckout({
   }
 
   return (
-    <main className="min-h-dvh bg-white lg:bg-[linear-gradient(90deg,#ffffff_55%,#f8f9fa_55%)]">
+    <CheckoutAccent>
+    <div data-page="checkout" data-physical-checkout="" className="flex min-h-dvh flex-col bg-white">
       <ShopBar brand={bar} backTo={backUrl} shopUrl={shopUrl} />
 
-      {/* A phone: the order folds at the top. */}
-      <div className="border-b border-[#eef0f2] bg-[#f8f9fa] lg:hidden">
-        <button type="button" onClick={() => setSummaryOpen((v) => !v)} aria-expanded={summaryOpen} className="mx-auto flex h-14 w-full max-w-[640px] items-center justify-between px-4 sm:px-6">
-          <span className="flex items-center gap-2 text-[14px] font-medium text-[#1a1a2e]">
-            <ShoppingBag className="h-4 w-4" />
-            {summaryOpen ? "Hide order summary" : "Show order summary"}
-            <ChevronDown className={cn("h-4 w-4 transition-transform", summaryOpen && "rotate-180")} />
-          </span>
-          <span className="text-[17px] font-semibold tabular-nums text-[#1a1a2e]">{t ? money(t.totalCents) : ""}</span>
-        </button>
-        {summaryOpen ? <div className="mx-auto max-w-[640px] px-4 pb-5 sm:px-6">{summary}</div> : null}
-      </div>
-
-      <div className="mx-auto grid max-w-[1080px] lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)]">
-        <section className="px-4 py-6 sm:px-6 lg:py-10 lg:pr-12">
-          <div className="mx-auto max-w-[560px] space-y-7 lg:mx-0 lg:ml-auto">
+      {/* Round 78: the shared page (components/checkout/parts/frame): the form at the left, the order on grey at the right; on a phone the order folds under Show order summary. */}
+      <CheckoutSplit summary={quote ? summary : <div className="h-[260px] animate-pulse rounded-[8px] bg-black/[0.04]" />} total={t ? money(t.totalCents) : ""}>
+          <div className="space-y-8">
             {needsSignIn ? (
               <div className="rounded-xl border border-[#d9dce1] bg-[#f8f9fa] px-4 py-4" data-checkout-account="sign-in">
                 <p className="text-[15px] font-semibold text-[#1a1a2e]">Sign in to check out</p>
@@ -788,7 +776,7 @@ export function PhysicalCheckout({
             ) : null}
 
             <div className="space-y-3">
-              <h2 className="text-[19px] font-semibold text-[#1a1a2e]">Contact</h2>
+              <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-[#1a1a2e]">Contact</h2>
               <label className="relative block">
                 <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" placeholder="Email" aria-label="Email" aria-invalid={payError?.field === "email" || undefined} className={FLOAT_INPUT} />
                 <span aria-hidden className={FLOAT_LABEL}>Email</span>
@@ -796,7 +784,7 @@ export function PhysicalCheckout({
               <p className="text-[12.5px] text-[#6b7280]">Your receipt and shipping updates go here.</p>
               {config.marketingOptIn ? (
                 <label className="flex cursor-pointer items-center gap-2.5 pt-0.5 text-[14px] text-[#374151]" data-checkout-news="">
-                  <input type="checkbox" checked={emailOptIn} onChange={(e) => setEmailOptIn(e.target.checked)} className="h-4 w-4 rounded accent-[#1a1a2e]" />
+                  <input type="checkbox" checked={emailOptIn} onChange={(e) => setEmailOptIn(e.target.checked)} className="h-4 w-4 rounded accent-[var(--ck-accent,#2563eb)]" />
                   Email me with news and offers
                 </label>
               ) : null}
@@ -804,7 +792,7 @@ export function PhysicalCheckout({
 
             {quote?.requiresShipping && (quote.pickups?.length ?? 0) > 0 ? (
               <div className="space-y-3">
-                <h2 className="text-[19px] font-semibold text-[#1a1a2e]">How do you want it?</h2>
+                <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-[#1a1a2e]">How do you want it?</h2>
                 <div role="radiogroup" aria-label="Delivery or pickup" className="grid grid-cols-2 gap-2">
                   {(
                     [
@@ -821,7 +809,7 @@ export function PhysicalCheckout({
                         setMode(o.id)
                         setOptionId(o.id === "pickup" ? (quote.pickups?.[0]?.id ?? null) : null)
                       }}
-                      className={cn("flex h-12 items-center justify-center gap-2 rounded-[10px] border text-[15px] font-medium transition-colors", mode === o.id ? "border-[#1a1a2e] bg-[#f8f9fa] text-[#1a1a2e] shadow-[0_0_0_1px_#1a1a2e]" : "border-[#d9dce1] text-[#4b5563] hover:bg-[#f8f9fa]")}
+                      className={cn("flex h-14 items-center justify-center gap-2 rounded-[8px] border text-[15px] font-medium transition-colors", mode === o.id ? "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] text-[#1a1a2e] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)]" : "border-[#d9d9d9] text-[#4b5563] hover:border-[#bdbdbd]")}
                     >
                       <o.icon className="h-4 w-4" />
                       {o.label}
@@ -833,11 +821,11 @@ export function PhysicalCheckout({
 
             {quote?.requiresShipping && mode === "pickup" ? (
               <div className="space-y-3" data-pickup="">
-                <h2 className="text-[19px] font-semibold text-[#1a1a2e]">Pickup point</h2>
-                <div className="overflow-hidden rounded-xl border border-[#d9dce1]">
+                <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-[#1a1a2e]">Pickup point</h2>
+                <div className="overflow-hidden rounded-[8px] border border-[#d9d9d9]">
                   {(quote.pickups ?? []).map((p) => (
-                    <label key={p.id} className={cn("flex cursor-pointer items-start gap-3 border-b border-[#e5e7eb] px-3.5 py-3.5 last:border-b-0", optionId === p.id && "bg-[#f8f9fa]")}>
-                      <input type="radio" name="pickup" checked={optionId === p.id} onChange={() => setOptionId(p.id)} className="mt-1 h-4 w-4 accent-[#1a1a2e]" />
+                    <label key={p.id} className={cn("flex min-h-14 cursor-pointer items-start gap-3 border-b border-[#d9d9d9] px-3.5 py-3.5 last:border-b-0", optionId === p.id && "bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[inset_0_0_0_1px_var(--ck-accent,#2563eb)]")}>
+                      <input type="radio" name="pickup" checked={optionId === p.id} onChange={() => setOptionId(p.id)} className="mt-1 h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14px] font-medium text-[#1a1a2e]">{p.name}</span>
                         <span className="block text-[13px] leading-[19px] text-[#6b7280]">{p.address.join(", ")}</span>
@@ -856,7 +844,7 @@ export function PhysicalCheckout({
 
             {quote?.requiresShipping !== false && mode === "ship" ? (
               <div className="space-y-3">
-                <h2 className="text-[19px] font-semibold text-[#1a1a2e]">Delivery</h2>
+                <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-[#1a1a2e]">Delivery</h2>
                 <label className="block">
                   <div className="relative">
                     <select value={address.country} data-empty={!address.country} aria-label="Country/region" onChange={(e) => setAddress((a) => ({ ...a, country: e.target.value, region: "" }))} autoComplete="country" aria-invalid={payError?.field === "country" || undefined} className={FLOAT_SELECT}>
@@ -904,7 +892,7 @@ export function PhysicalCheckout({
 
             {quote?.requiresShipping && mode === "ship" ? (
               <div className="space-y-3">
-                <h2 className="text-[19px] font-semibold text-[#1a1a2e]">Shipping method</h2>
+                <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-[#1a1a2e]">Shipping method</h2>
                 {quote.delivery.needsCountry ? (
                   <p className="rounded-xl bg-[#f3f4f6] px-3.5 py-3 text-[14px] text-[#6b7280]">Choose your country to see delivery options.</p>
                 ) : quote.delivery.needsRegion ? (
@@ -917,10 +905,10 @@ export function PhysicalCheckout({
                     <p className="mt-0.5 text-[13.5px]">{!quote.delivery.ok && quote.delivery.error ? quote.delivery.error : `This shop doesn't ship there yet. ${(quote.pickups?.length ?? 0) > 0 ? "You can choose Pick up above instead." : "Try another address, or contact the shop."}`}</p>
                   </div>
                 ) : (
-                  <div className="overflow-hidden rounded-xl border border-[#d9dce1]">
+                  <div className="overflow-hidden rounded-[8px] border border-[#d9d9d9]">
                     {quote.delivery.options.map((o) => (
-                      <label key={o.id} className={cn("flex cursor-pointer items-center gap-3 border-b border-[#e5e7eb] px-3.5 py-3.5 last:border-b-0", optionId === o.id && "bg-[#f8f9fa]")}>
-                        <input type="radio" name="delivery" checked={optionId === o.id} onChange={() => setOptionId(o.id)} className="h-4 w-4 accent-[#1a1a2e]" />
+                      <label key={o.id} className={cn("flex min-h-14 cursor-pointer items-center gap-3 border-b border-[#d9d9d9] px-3.5 py-3.5 last:border-b-0", optionId === o.id && "bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[inset_0_0_0_1px_var(--ck-accent,#2563eb)]")}>
+                        <input type="radio" name="delivery" checked={optionId === o.id} onChange={() => setOptionId(o.id)} className="h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[14px] font-medium text-[#1a1a2e]">{o.name}</span>
                           {o.estimate ? <span className="block text-[13px] text-[#6b7280]">{o.estimate}</span> : null}
@@ -991,7 +979,7 @@ export function PhysicalCheckout({
 
             {payError ? <p role="alert" className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2.5 text-[14px] text-[#991b1b]">{payError.message}</p> : null}
 
-            <button type="button" onClick={pay} disabled={!canPay} className="flex h-14 w-full items-center justify-center gap-2 rounded-[12px] bg-[#1a1a2e] text-[16px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.16)] transition-colors hover:bg-[#2a2a44] disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={pay} disabled={!canPay} data-pay="" className="flex h-16 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--ck-accent,#2563eb)] text-[17px] font-semibold text-white transition-[filter,opacity] hover:brightness-[0.93] active:brightness-[0.86] disabled:cursor-not-allowed disabled:opacity-50">
               <Lock className="h-4 w-4" />
               {paying ? (cashOn ? "Placing order" : "Opening payment") : cashOn || (t && t.totalCents === 0) ? "Place order" : "Continue to payment"}
             </button>
@@ -1000,13 +988,9 @@ export function PhysicalCheckout({
               {cashOn ? "Nothing is charged now. The shop collects the cash." : "Payment is taken securely by Stripe. Stock is held for you while you pay."}
             </p>
           </div>
-        </section>
-
-        <aside className="hidden px-6 py-10 lg:block lg:pl-12">
-          <div className="sticky top-8 max-w-[420px]">{quote ? summary : <div className="h-[260px] animate-pulse rounded-2xl bg-white/70" />}</div>
-        </aside>
-      </div>
-    </main>
+      </CheckoutSplit>
+    </div>
+    </CheckoutAccent>
   )
 }
 

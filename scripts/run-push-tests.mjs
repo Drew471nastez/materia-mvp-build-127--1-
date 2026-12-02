@@ -2100,6 +2100,8 @@ const STRICT_SUITES = [
   "tests/publish-live-r29.test.ts",
   /* Round 77 (z4): the shared shell moves without reloading (no plain <a> to a page of ours in the layouts, the landing's hero and sections, components/app, nav, navigation, platform; the hero's forms are next/form), Storelib's own hero film, mock fonts and Sites editor files skip the proxy, public pictures, films and fonts are kept a day in the browser and a week at the CDN, two spinners wait before showing, and /app, /dashboard and /sell still decide sign in in the proxy. scripts/check-nav-shell-r77.mjs measures a production build. */
   "tests/nav-shell-r77.test.ts",
+  /* Round 78 (c1): every checkout a little more like Shopify's, as one set of parts (components/checkout/parts/frame.tsx and ui.tsx): the form on white at the left, the order on a #f5f5f5 panel at the right behind a hairline and folded under Show order summary on a phone; 56px fields with the label inside, 20px headings, 64px Pay in the accent; Stripe's fields through the Appearance API to match; the money and its server calls unchanged. scripts/check-checkout-r78.mjs measures it in Chromium at 390 and 1440. */
+  "tests/checkout-look-r78.test.ts",
 ]
 
 const out = mkdtempSync(join(tmpdir(), "storelib-push-"))

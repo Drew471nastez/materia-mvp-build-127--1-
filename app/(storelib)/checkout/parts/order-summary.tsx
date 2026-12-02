@@ -55,14 +55,19 @@ export function LineItem({
   const money = useMoney()
   const ct = useCt()
   return (
-    <div data-line-item="" className="flex items-start gap-3.5">
-      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[8px] border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
-        {product.thumbnail_url ? (
-          /* Round AK: square, filled, with the product editor's grey padding cut off (components/ui/framed-picture). */
-          <FramedPicture src={product.thumbnail_url} displaySrc={optimizedImageUrl(product.thumbnail_url, 48)} frame={1} className="absolute inset-0 h-full w-full" imgClassName="object-cover" imgProps={{ decoding: "async" }} />
-        ) : (
-          <MissingImage />
-        )}
+    <div data-line-item="" className="flex items-center gap-3.5">
+      {/* Round 78, Shopify's line: a 64px picture on a white tile with a hairline, and the quantity as a dark badge on its corner. */}
+      <div className="relative shrink-0">
+        <div data-line-picture="" className="relative h-16 w-16 overflow-hidden rounded-[8px] border border-black/[0.1] bg-white">
+          {product.thumbnail_url ? (
+            <FramedPicture src={product.thumbnail_url} displaySrc={optimizedImageUrl(product.thumbnail_url, 64)} frame={1} className="absolute inset-0 h-full w-full" imgClassName="object-cover" imgProps={{ decoding: "async" }} />
+          ) : (
+            <MissingImage />
+          )}
+        </div>
+        <span aria-hidden data-qty-badge="" className="absolute -right-2 -top-2 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[#1a1a1a] px-1.5 text-[12px] font-semibold tabular-nums text-white">
+          1
+        </span>
       </div>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-[14px] font-medium leading-snug text-[#1a1a2e]">{product.title}</p>
@@ -77,7 +82,7 @@ export function LineItem({
                 const next = variants.find((v) => v.id === e.target.value)
                 if (next) onVariant(next)
               }}
-              className="h-8 max-w-full cursor-pointer appearance-none truncate rounded-[6px] border border-[#e1e3e7] bg-white py-0 pl-2.5 pr-7 text-[16px] text-[#4b5563] shadow-[0_1px_1px_rgba(0,0,0,0.03)] outline-none transition-colors hover:border-[#d2d5da] focus:border-[#1a1a2e]/55 sm:text-[13px]"
+              className="h-8 max-w-full cursor-pointer appearance-none truncate rounded-[6px] border border-[#d9d9d9] bg-white py-0 pl-2.5 pr-7 text-[16px] text-[#707070] outline-none transition-colors hover:border-[#bdbdbd] focus:border-[var(--ck-accent,#2563eb)] sm:text-[13px]"
             >
               {variants.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -89,9 +94,10 @@ export function LineItem({
           </div>
         ) : variant && !variantNameSaysNothing(variant.name) ? (
           /* A lone variant saved as "Untitled" says nothing under the product's name (round 71, lib/products/variant-name.ts). */
-          <p className="mt-0.5 truncate text-[13px] text-[#6b7280]">{variant.name}</p>
+          <p className="mt-0.5 truncate text-[13px] text-[#707070]">{variant.name}</p>
         ) : null}
-        <p className="mt-0.5 text-[12.5px] text-[#6b7280]">{isPwyw ? ct("Your price · Qty 1") : ct("Qty {quantity}", { quantity: 1 })}</p>
+        {/* The badge says it to the eye; this says it to a screen reader, and names a price the buyer chose. */}
+        <p className={isPwyw ? "mt-0.5 text-[12.5px] text-[#707070]" : "sr-only"}>{isPwyw ? ct("Your price · Qty 1") : ct("Qty {quantity}", { quantity: 1 })}</p>
       </div>
       <p className="shrink-0 text-[14px] font-medium tabular-nums text-[#1a1a2e]">{priceCents === 0 ? ct("Free") : money(priceCents)}</p>
     </div>
@@ -134,45 +140,24 @@ export function DiscountForm({
   idSuffix: string
 }) {
   const ct = useCt()
-  const [opened, setOpened] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
-  const addRef = React.useRef<HTMLButtonElement>(null)
-  const open = opened || code !== "" || !!error
-  const state: "add" | "open" | "applied" = applied ? "applied" : open ? "open" : "add"
+  /* Round 78: Shopify keeps the code field open, with Apply inside it; it is never folded behind a button now. */
+  const state: "open" | "applied" = applied ? "applied" : "open"
   const id = `discount-code${idSuffix}`
   /* The tag keeps showing the code it was for while it folds away after Remove. */
   const [shown, setShown] = React.useState({ code, label })
   if (applied && (shown.code !== code || shown.label !== label)) setShown({ code, label })
   /* A code is typed wherever the field already is: focus moves without the page or the clip scrolling to it. */
   const focusField = () => requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }))
-  const close = (refocus: boolean) => {
-    setOpened(false)
-    if (refocus) requestAnimationFrame(() => addRef.current?.focus({ preventScroll: true }))
-  }
 
   return (
     <div data-promo-state={state} className="-m-[3px]">
-      <Reveal open={state === "add"} pad>
-        <button
-          ref={addRef}
-          type="button"
-          data-promo="add"
-          onClick={() => {
-            setOpened(true)
-            focusField()
-          }}
-          className="inline-flex h-8 cursor-pointer items-center rounded-[6px] bg-[#e9ebee] px-3 text-[13px] font-medium text-[#1a1a2e] transition-colors duration-150 hover:bg-[#e1e3e7] active:bg-[#d9dce1] [-webkit-tap-highlight-color:transparent]"
-        >
-          {ct("Add promotion code")}
-        </button>
-      </Reveal>
-
       <Reveal open={state === "open"} pad>
         <div data-promo={state === "open" ? "open" : undefined}>
-          <label htmlFor={id} className="sr-only">
-            {ct("Discount code")}
-          </label>
           <div className="relative">
+            <label htmlFor={id} className="sr-only">
+              {ct("Discount code")}
+            </label>
             <TextInput
               ref={inputRef}
               id={id}
@@ -190,19 +175,16 @@ export function DiscountForm({
                   e.preventDefault()
                   onApply()
                 }
-                if (e.key === "Escape" && !code) close(true)
               }}
-              onBlur={() => {
-                if (!code && !error) close(false)
-              }}
-              className="pr-20 uppercase placeholder:normal-case"
+              className="pr-[92px] uppercase placeholder:normal-case"
             />
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={onApply}
               disabled={!code.trim() || busy}
-              className="absolute right-1.5 top-1/2 flex h-8 -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-[6px] px-3 text-[13px] font-semibold text-[#1a1a2e] transition-colors duration-150 hover:bg-[#f1f2f4] disabled:cursor-not-allowed disabled:text-[#a2a7b0] disabled:hover:bg-transparent"
+              data-promo-apply=""
+              className="absolute right-2 top-1/2 flex h-10 -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-[6px] bg-[#e8e8e8] px-4 text-[14px] font-semibold text-[#1a1a2e] transition-colors duration-150 hover:bg-[#dedede] disabled:cursor-not-allowed disabled:bg-[#f0f0f0] disabled:text-[#a3a3a3] disabled:hover:bg-[#f0f0f0]"
             >
               {busy ? <Spinner className="h-3.5 w-3.5" /> : null}
               {ct("Apply")}
@@ -224,8 +206,8 @@ export function DiscountForm({
             <button
               type="button"
               onClick={() => {
-                close(true)
                 onRemove()
+                focusField()
               }}
               aria-label={ct("Remove discount code")}
               className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-[4px] text-[#6b7280] transition-colors hover:bg-black/[0.06] hover:text-[#1a1a2e]"
@@ -451,14 +433,16 @@ export function Totals({
 }) {
   const money = useMoney()
   const ct = useCt()
+  const chargeCurrency = useCheckoutCurrency()
   if (part === "top") {
     return (
       <dl data-totals="top" className="text-[14px]">
+        {/* Round 78: the code field first, then the money, as Shopify lists it. */}
+        {promo ? <div className="mb-5">{promo}</div> : null}
         <div className="flex justify-between gap-4">
-          <dt className="font-medium text-[#1a1a2e]">{isPwyw ? ct("Your price") : ct("Subtotal")}</dt>
-          <dd className="font-medium tabular-nums text-[#1a1a2e]">{money(subtotal)}</dd>
+          <dt className="text-[#1a1a2e]">{isPwyw ? ct("Your price") : ct("Subtotal")}</dt>
+          <dd className="tabular-nums text-[#1a1a2e]">{money(subtotal)}</dd>
         </div>
-        {promo ? <div className="mt-3">{promo}</div> : null}
         {discountCents > 0 ? (
           <div className="checkout-rise mt-3 flex justify-between gap-4">
             <dt className="text-[#6b7280]">{discountLabel ? ct("Discount ({code})", { code: discountLabel }) : ct("Discount")}</dt>
@@ -471,9 +455,15 @@ export function Totals({
   return (
     <dl data-totals="bottom" className="text-[14px]">
       {tax && !tax.included ? <TaxRow tax={tax} /> : null}
-      <div className={cn("flex items-baseline justify-between gap-4 border-t border-black/[0.07] pt-4", tax && !tax.included && "mt-4")}>
-        <dt className="text-[15px] font-semibold text-[#1a1a2e]">{ct("Total due")}</dt>
-        <dd className="text-[15px] font-semibold tabular-nums text-[#1a1a2e]">{money(total)}</dd>
+      {/* Round 78: Shopify's total, the word bold at the left, the currency's code small and grey before a large amount. */}
+      <div data-total-row="" className={cn("flex items-baseline justify-between gap-4", tax && !tax.included && "mt-3")}>
+        <dt className="text-[19px] font-semibold text-[#1a1a2e]">{ct("Total")}</dt>
+        <dd className="flex items-baseline gap-2">
+          <span data-total-currency="" className="text-[12px] text-[#707070]">
+            {(currency || chargeCurrency).toUpperCase()}
+          </span>
+          <span className="text-[19px] font-semibold tabular-nums text-[#1a1a2e]">{money(total)}</span>
+        </dd>
       </div>
       {tax && tax.included ? <TaxRow tax={tax} /> : null}
     </dl>

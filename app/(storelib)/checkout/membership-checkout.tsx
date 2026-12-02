@@ -42,7 +42,8 @@ import { isNativeApp } from "@/lib/platform-utils"
 import { AppAvatar } from "@/components/app/app-avatar"
 import { HtmlClass } from "@/components/platform/html-class"
 import { money as moneyOf, yearlySaving, type BillingInterval } from "@/lib/memberships/state"
-import { CheckRow, ErrorBanner, Field, PayButton, PoweredByStripe, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
+import { CheckRow, CheckoutAccent, ErrorBanner, Field, PayButton, PoweredByStripe, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
+import { BAR_CLASS, BAR_INNER, CheckoutSplit } from "@/components/checkout/parts/frame"
 import { EMPTY_CARD, NativeCardFields, nativeCardComplete, type NativeCard } from "./parts/native-card"
 import { StripePay, type IntentResult } from "./parts/stripe-pay"
 import { CommunityRefundPolicy, waiverSentence, type CommunityCheckoutTerms } from "@/components/community/membership/checkout-policy"
@@ -432,7 +433,7 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
       <div className="flex items-center gap-3.5">
         {product.thumbnail_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.thumbnail_url} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover shadow-[0_0_0_1px_rgba(17,17,19,0.06)]" />
+          <img src={product.thumbnail_url} alt="" className="h-16 w-16 shrink-0 rounded-[8px] border border-black/[0.1] bg-white object-cover" />
         ) : (
           <AppAvatar src={creator.avatar_url} name={creator.name} alt="" size={56} markWhileLoading />
         )}
@@ -459,8 +460,8 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
                   setError(null)
                 }}
                 className={cn(
-                  "rounded-[10px] border bg-white px-3.5 py-3 text-left outline-none transition-[border-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[#1a1a2e]/30",
-                  on ? "border-[#1a1a2e] shadow-[0_0_0_1px_#1a1a2e]" : "border-[#e1e3e7] hover:border-[#c9ccd2]",
+                  "rounded-[8px] border px-3.5 py-3 text-left outline-none transition-[border-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[var(--ck-accent,#2563eb)]/30",
+                  on ? "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)]" : "border-[#d9d9d9] bg-white hover:border-[#bdbdbd]",
                 )}
               >
                 <span className="block text-[13px] font-medium text-[#6b7280]">{o === "year" ? "Yearly" : "Monthly"}</span>
@@ -504,7 +505,7 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
             <dd className="text-[#1a1a2e]">{plan.trialDays} days</dd>
           </div>
         ) : null}
-        <div className="flex justify-between border-t border-black/[0.07] pt-3 text-[15px] font-semibold">
+        <div className="flex items-baseline justify-between pt-2 text-[19px] font-semibold">
           <dt className="text-[#1a1a2e]">Due today</dt>
           <dd data-due-today="" className="tabular-nums text-[#1a1a2e]">{moneyExact(trial ? 0 : chargedCents)}</dd>
         </div>
@@ -514,37 +515,26 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
   )
 
   return (
-    <div data-page="checkout" data-membership-checkout="" className="relative min-h-screen bg-white lg:bg-[#f8f9fa]">
+    <CheckoutAccent>
+    <div data-page="checkout" data-membership-checkout="" className="relative flex min-h-dvh flex-col bg-white">
       <HtmlClass name="with-page-checkout" />
-      <div aria-hidden className="pointer-events-none fixed inset-y-0 right-0 hidden w-1/2 bg-white shadow-[-8px_0_24px_-14px_rgba(17,24,39,0.11)] lg:block" />
-      <header className="relative z-10 bg-white pt-[env(safe-area-inset-top)] shadow-[0_1px_0_rgba(17,17,19,0.055),0_4px_12px_-10px_rgba(17,17,19,0.09)]">
-        <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-1.5 px-4 sm:px-7 lg:h-16 lg:px-[60px]">
-          <Link href={productHref} aria-label="Back" className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px]">
-            <span className="grid h-9 w-9 place-items-center rounded-[10px] border border-black/[0.06] bg-white text-[#1a1a2e] shadow-[0_1px_1px_rgba(17,17,19,0.04),0_1px_3px_-1px_rgba(17,17,19,0.06)] transition-colors hover:bg-[#f7f7f8]">
+      {/* Round 78: the shared bar and page (components/checkout/parts/frame). */}
+      <header className={BAR_CLASS}>
+        <div className={BAR_INNER}>
+          <Link href={productHref} aria-label="Back" data-back="" className="group/back grid h-11 w-11 shrink-0 place-items-center rounded-[12px]">
+            <span className="grid h-9 w-9 place-items-center rounded-[8px] text-[#1a1a2e] transition-colors group-hover/back:bg-black/[0.04]">
               <ArrowLeft aria-hidden className="h-[18px] w-[18px]" />
             </span>
           </Link>
-          <Link href={creator.username ? `/${creator.username}` : productHref} className="flex min-h-[44px] min-w-0 items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-[14px] font-medium text-[#1a1a2e] hover:bg-black/[0.035]">
+          <Link href={creator.username ? `/${creator.username}` : productHref} className="flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-[8px] py-1 pl-1 pr-2.5 text-[17px] font-semibold tracking-[-0.01em] text-[#1a1a2e] hover:bg-black/[0.035]">
             <AppAvatar src={creator.avatar_url} name={creator.name} alt="" size={28} />
             <span className="truncate">{creator.name}</span>
           </Link>
         </div>
       </header>
 
-      <div className="relative mx-auto grid max-w-[1120px] lg:grid-cols-2">
-        <section aria-label="Membership" className="border-b border-black/[0.06] bg-[#f8f9fa] px-5 pb-6 pt-6 sm:px-8 lg:border-b-0 lg:bg-transparent lg:px-16 lg:pb-16 lg:pt-12">
-          <div className="mx-auto w-full max-w-[440px] lg:sticky lg:top-12 lg:ml-auto lg:mr-0">
-            <p className="text-[15px] font-medium text-[#6b7280]">{trial ? `${plan.trialDays} days free, then` : `Join ${creator.name}`}</p>
-            <p data-total="" className="mt-1 text-[32px] font-semibold leading-tight tracking-[-0.02em] tabular-nums text-[#1a1a2e] sm:text-[36px]">
-              {moneyExact(priceCents)}
-              <span className="ml-1 text-[17px] font-medium text-[#6b7280]">/{interval === "year" ? "year" : "month"}</span>
-            </p>
-            <div className="pt-6 lg:pt-10">{summary}</div>
-          </div>
-        </section>
-
-        <main className="px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-7 sm:px-8 lg:px-16 lg:pb-16 lg:pt-12">
-          <div className="mx-auto w-full max-w-[440px] lg:ml-0 lg:mr-auto">
+      {/* The billing choice lives in the order, so a phone shows it open when there is a choice to make. */}
+      <CheckoutSplit summary={summary} total={moneyExact(trial ? 0 : chargedCents)} summaryLabel="Membership" defaultOpen={offers.length > 1}>
             {done ? (
               <div data-membership-done="" role="status" className="rounded-2xl border border-[#e5e7eb] bg-white px-5 py-6">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-[#ecfdf3] text-[#15803d]">
@@ -580,10 +570,9 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
               payment
             )}
             <PoweredByStripe />
-          </div>
-        </main>
-      </div>
+      </CheckoutSplit>
     </div>
+    </CheckoutAccent>
   )
 }
 
