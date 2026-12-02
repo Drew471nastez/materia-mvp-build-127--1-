@@ -11,7 +11,7 @@
     padding-inline: var(--mga-pl-m, 0px) var(--mga-pr-m, 0px);
     overflow-wrap: anywhere;
   }
-:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__heading { line-height: var(--heading-line-height, 1.2); }
+:is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__heading { line-height: var(--heading-line-height, 1.2); --mga-pl-d: 0px; --mga-pr-d: 0px; --mga-pl-m: 0px; --mga-pr-m: 0px; } /* side padding is the subheading's own setting; the heading must not inherit the section's padding a second time */
 :is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__sub { line-height: var(--body-line-height, 1.5); }
 :is(.sx-gallery-interactive, #sx-gallery-interactive) .mga-gi__wrap {
     display: flex;

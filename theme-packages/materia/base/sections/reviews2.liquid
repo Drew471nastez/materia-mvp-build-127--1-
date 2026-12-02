@@ -121,7 +121,8 @@
                       {%- if bs.avatar != blank -%}
                         {%- assign mt_img_alt = bs.name | default: fb_customer -%}{{ bs.avatar | image_url: width: 150 | image_tag: loading: 'lazy', decoding: 'async', widths: '60,90,120,150', sizes: '54px', width: 54, height: 54, alt: mt_img_alt }}
                       {%- else -%}
-                        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-lt-ph><circle cx="32" cy="26" r="10" fill="currentColor"/><path d="M14 56c0-10 9-16 18-16s18 6 18 16" fill="currentColor"/></svg>
+                        {%- assign tcp_name = bs.name | default: fb_customer | strip -%}{%- assign tcp_mod = forloop.index | modulo: 4 -%}
+                        <span class="tcp__initials tcp__initials--{{ tcp_mod }}" aria-hidden="true" data-lt-ph>{{ tcp_name | slice: 0 | upcase }}</span>
                       {%- endif -%}
                     </div>
                     <div>
@@ -172,176 +173,13 @@
   "settings": [
     {
       "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "select",
-      "id": "avatar_shape",
-      "label": "Profile image shape",
-      "options": [
-        {
-          "value": "circle",
-          "label": "Circle"
-        },
-        {
-          "value": "rounded",
-          "label": "Rounded"
-        },
-        {
-          "value": "square",
-          "label": "Square"
-        }
-      ],
-      "default": "circle"
-    },
-    {
-      "type": "range",
-      "id": "avatar_size",
-      "label": "Profile image size",
-      "min": 28,
-      "max": 96,
-      "step": 2,
-      "unit": "px",
-      "default": 54
-    },
-    {
-      "type": "select",
-      "id": "heading_align",
-      "label": "Heading alignment",
-      "default": "center",
-      "options": [
-        {
-          "value": "left",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "right",
-          "label": "Right"
-        }
-      ]
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "range",
-      "id": "heading_to_grid_gap",
-      "min": 0,
-      "max": 80,
-      "step": 4,
-      "unit": "px",
-      "label": "Gap below heading",
-      "default": 36
-    },
-    {
-      "type": "range",
-      "id": "card_width",
-      "min": 220,
-      "max": 440,
-      "step": 10,
-      "unit": "px",
-      "label": "Card width (desktop)",
-      "default": 320
-    },
-    {
-      "type": "range",
-      "id": "card_gap",
-      "min": 8,
-      "max": 40,
-      "step": 2,
-      "unit": "px",
-      "label": "Gap between cards",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "row_gap",
-      "min": 0,
-      "max": 40,
-      "step": 2,
-      "unit": "px",
-      "label": "Gap between rows",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "card_radius",
-      "min": 0,
-      "max": 24,
-      "step": 1,
-      "unit": "px",
-      "label": "Card corner radius",
-      "default": 10
-    },
-    {
-      "type": "range",
-      "id": "star_size",
-      "min": 14,
-      "max": 36,
-      "step": 1,
-      "unit": "px",
-      "label": "Star size",
-      "default": 26
-    },
-    {
-      "type": "checkbox",
-      "id": "edge_fade",
-      "label": "Fade the row edges",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "edge_fade_size",
-      "label": "Fade width",
-      "min": 0,
-      "max": 25,
-      "step": 1,
-      "unit": "%",
-      "default": 8,
-      "visible_if": "{{ section.settings.edge_fade }}"
-    },
-    {
-      "type": "header",
-      "content": "General"
+      "content": "Colors"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "Color scheme",
       "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ],
-      "default": "full_width"
-    },
-    {
-      "type": "header",
-      "content": "Appearance"
     },
     {
       "type": "checkbox",
@@ -400,6 +238,173 @@
     },
     {
       "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "select",
+      "id": "heading_align",
+      "label": "Heading alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_to_grid_gap",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap below heading",
+      "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "min": 220,
+      "max": 440,
+      "step": 10,
+      "unit": "px",
+      "label": "Card width (desktop)",
+      "default": 320
+    },
+    {
+      "id": "card_width_mobile",
+      "type": "range",
+      "label": "Card width (mobile)",
+      "min": 200,
+      "max": 340,
+      "step": 10,
+      "unit": "px",
+      "default": 280
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between cards",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between rows",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Card corner radius",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Rating"
+    },
+    {
+      "type": "range",
+      "id": "star_size",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "label": "Star size",
+      "default": 26
+    },
+    {
+      "type": "header",
+      "content": "Avatar"
+    },
+    {
+      "type": "select",
+      "id": "avatar_shape",
+      "label": "Profile image shape",
+      "options": [
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "rounded",
+          "label": "Rounded"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ],
+      "default": "circle"
+    },
+    {
+      "type": "range",
+      "id": "avatar_size",
+      "label": "Profile image size",
+      "min": 28,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 54
+    },
+    {
+      "type": "header",
+      "content": "Slider"
+    },
+    {
+      "type": "range",
+      "id": "speed_s",
+      "min": 20,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "label": "Loop duration",
+      "default": 60
+    },
+    {
+      "type": "checkbox",
+      "id": "edge_fade",
+      "label": "Fade the row edges",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "edge_fade_size",
+      "label": "Fade width",
+      "min": 0,
+      "max": 25,
+      "step": 1,
+      "unit": "%",
+      "default": 8,
+      "visible_if": "{{ section.settings.edge_fade }}"
+    },
+    {
+      "type": "header",
       "content": "Typography"
     },
     {
@@ -424,7 +429,31 @@
     },
     {
       "type": "header",
-      "content": "Desktop spacing"
+      "content": "Spacing"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ],
+      "default": "full_width"
     },
     {
       "type": "range",
@@ -448,31 +477,7 @@
     },
     {
       "type": "header",
-      "content": "Mobile"
-    },
-    {
-      "id": "card_width_mobile",
-      "type": "range",
-      "label": "Card width (mobile)",
-      "min": 200,
-      "max": 340,
-      "step": 10,
-      "unit": "px",
-      "default": 280
-    },
-    {
-      "type": "header",
       "content": "Animation"
-    },
-    {
-      "type": "range",
-      "id": "speed_s",
-      "min": 20,
-      "max": 120,
-      "step": 5,
-      "unit": "s",
-      "label": "Loop duration",
-      "default": 60
     },
     {
       "type": "checkbox",
@@ -843,7 +848,7 @@
           "type": "textarea",
           "id": "body",
           "label": "Review body",
-          "default": "Great quality and fast shipping. It has quickly become part of my daily routine."
+          "default": "I take it every morning before work. Steady energy, no jitters and it actually tastes good."
         },
         {
           "type": "range",
@@ -852,7 +857,7 @@
           "max": 5,
           "step": 0.5,
           "label": "Star rating",
-          "default": 0
+          "default": 5
         },
         {
           "type": "header",
@@ -862,12 +867,13 @@
           "type": "text",
           "id": "name",
           "label": "Name",
-          "default": "Customer name"
+          "default": "Sarah K."
         },
         {
           "type": "text",
           "id": "role",
-          "label": "Role / title"
+          "label": "Role / title",
+          "default": "Verified buyer"
         },
         {
           "type": "image_picker",
@@ -1003,27 +1009,66 @@
           "type": "subheading"
         },
         {
-          "type": "review"
+          "type": "review",
+          "settings": {
+            "name": "Sarah K.",
+            "body": "I take it every morning before work. Steady energy, no jitters and it actually tastes good.",
+            "rating": 5,
+            "role": "Verified buyer"
+          }
         },
         {
-          "type": "review"
+          "type": "review",
+          "settings": {
+            "name": "Daniel M.",
+            "body": "Ordered on Monday, arrived Wednesday. Two weeks in and my afternoons feel a lot more focused.",
+            "rating": 5,
+            "role": "Verified buyer"
+          }
         },
         {
-          "type": "review"
+          "type": "review",
+          "settings": {
+            "name": "Priya S.",
+            "body": "Mixes in seconds with cold water. I've tried a lot of these and this is the one I keep reordering.",
+            "rating": 5,
+            "role": "Verified buyer"
+          }
         },
         {
-          "type": "review"
+          "type": "review",
+          "settings": {
+            "name": "Tom R.",
+            "body": "Good quality and clear ingredient list. Took a few days to notice a difference, now I wouldn't skip it.",
+            "rating": 4,
+            "role": "Verified buyer"
+          }
         },
         {
-          "type": "review"
+          "type": "review",
+          "settings": {
+            "name": "Elena V.",
+            "body": "Great before training. The citrus flavour is light, not too sweet, and the pouch lasts the whole month.",
+            "rating": 5,
+            "role": "Verified buyer"
+          }
         },
         {
-          "type": "review"
+          "type": "review",
+          "settings": {
+            "name": "James L.",
+            "body": "Customer service answered my question within an hour. Product does exactly what it says.",
+            "rating": 5,
+            "role": "Verified buyer"
+          }
         },
         {
           "type": "cta"
         }
-      ]
+      ],
+      "settings": {
+        "card_radius": 16
+      }
     }
   ]
 }

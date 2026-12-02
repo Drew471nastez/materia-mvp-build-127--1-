@@ -91,7 +91,7 @@ var BlsComparePageShopify = (function () {
 })();
 BlsComparePageShopify.initCompareItems();
 
-class CompareRemove extends HTMLElement {
+var CompareRemove = window.CompareRemove || class CompareRemove extends HTMLElement {
   constructor() {
     super();
     this.productId = this.dataset.productId;
@@ -134,4 +134,4 @@ class CompareRemove extends HTMLElement {
     localStorage.setItem("materia__compare-items", stringifyListProductIds);
   }
 }
-customElements.define("compare-remove", CompareRemove);
+if (!customElements.get("compare-remove")) customElements.define("compare-remove", CompareRemove);

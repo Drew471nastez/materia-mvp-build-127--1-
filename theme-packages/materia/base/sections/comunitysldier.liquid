@@ -544,21 +544,33 @@
       "category": "08 · Testimonials",
       "blocks": [
         {
-          "type": "heading"
-        },
-        {
-          "type": "summary"
-        },
-        {
-          "type": "question",
+          "type": "heading",
           "settings": {
-            "question": "Is it good value for money?"
+            "text": "What customers told us"
+          }
+        },
+        {
+          "type": "summary",
+          "settings": {
+            "score": "4.9",
+            "count": "Customer reviews",
+            "note": "Based on verified post-purchase surveys"
           }
         },
         {
           "type": "question",
           "settings": {
-            "question": "How is the quality?"
+            "question": "Is it good value for money?",
+            "show_value": true,
+            "value": 88
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How is the quality?",
+            "show_value": true,
+            "value": 92
           }
         },
         {
@@ -566,7 +578,9 @@
           "settings": {
             "question": "Does it fit as expected?",
             "left_label": "Too small",
-            "right_label": "Too big"
+            "right_label": "Too big",
+            "show_value": true,
+            "value": 50
           }
         },
         {
@@ -574,10 +588,15 @@
           "settings": {
             "question": "Would you buy it again?",
             "left_label": "No",
-            "right_label": "Yes"
+            "right_label": "Yes",
+            "show_value": true,
+            "value": 95
           }
         }
-      ]
+      ],
+      "settings": {
+        "card_radius": 16
+      }
     }
   ]
 }

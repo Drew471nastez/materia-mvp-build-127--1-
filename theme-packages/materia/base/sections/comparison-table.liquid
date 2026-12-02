@@ -198,8 +198,15 @@
               {%- for col in col_blocks limit: 3 -%}
                 {%- assign cs = col.settings -%}
                 <th scope="col" class="fbct__col" data-col="{{ forloop.index }}" data-fb-block="{{ col.id }}" data-fb-type="column"{% if request.design_mode %} data-fb-bs="{{ cs | json | escape }}"{% endif %} style="{% render 'features-b-vars', s: cs, c: 'color', w: 'weight', gate: cs.enable_custom_style %}" {{ col.shopify_attributes }}>
-                  <img class="fbct__logo" data-fb-bi="{{ col.id }}:image" src="{% if cs.image != blank %}{{ cs.image | image_url: width: 300 }}{% endif %}" alt="" width="150" height="75" loading="lazy"{% if cs.image == blank %} hidden data-fb-empty{% endif %}>
-                  <span class="fbct__ct" data-fb-bt="{{ col.id }}:title" data-fb-bw="{{ col.id }}:weight" data-fb-f="table_heading_font"{% if cs.weight != blank and cs.weight != 'theme' %} data-own-weight{% endif %}{% if st.table_heading_custom and st.table_heading_font.family != blank %} data-own-font{% endif %}>{{ cs.title | escape }}</span>
+                  {%- liquid
+                    assign head = cs.head_content | default: 'text'
+                    if head == 'text' and cs.image != blank
+                      assign head = 'image'
+                    endif
+                  -%}
+                  {%- if head == 'logo' -%}{%- render 'store-logo', class: 'fbct__logo', height: 40 -%}{%- endif -%}
+                  <img class="fbct__logo" data-fb-bi="{{ col.id }}:image" src="{% if cs.image != blank %}{{ cs.image | image_url: width: 300 }}{% endif %}" alt="" width="150" height="75" loading="lazy"{% if cs.image == blank or head == 'logo' %} hidden data-fb-empty{% endif %}>
+                  <span class="fbct__ct{% if head == 'logo' and shop.brand.logo != blank %} fb-vh{% endif %}{% if head == 'image' and cs.image != blank %} fb-vh{% endif %}"{% if head == 'logo' %} data-store-logo-text{% endif %} data-fb-bt="{{ col.id }}:title" data-fb-bw="{{ col.id }}:weight" data-fb-f="table_heading_font"{% if cs.weight != blank and cs.weight != 'theme' %} data-own-weight{% endif %}{% if st.table_heading_custom and st.table_heading_font.family != blank %} data-own-font{% endif %}>{{ cs.title | escape }}</span>
                 </th>
               {%- endfor -%}
             {%- else -%}
@@ -254,172 +261,36 @@
   "settings": [
     {
       "type": "header",
-      "content": "Content"
+      "content": "Colour scheme and width"
     },
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Section Title",
-      "default": "Comparison Table",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "textarea",
-      "id": "subheading_text",
-      "label": "Subheading Text",
-      "default": "Easily Compare Features, Pricing, and Benefits Side by Side to Find the Perfect Option for Your Needs",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "id": "check_label",
-      "type": "text",
-      "default": "Included",
-      "label": "Check label (screen readers)"
-    },
-    {
-      "id": "cross_label",
-      "type": "text",
-      "default": "Not included",
-      "label": "Cross label (screen readers)"
-    },
-    {
-      "type": "text",
-      "id": "first_heading",
-      "label": "Heading for Column One",
-      "default": "Our Brand",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "second_heading",
-      "label": "Heading for Column Two",
-      "default": "Others",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "third_heading",
-      "label": "Heading for Column Three",
-      "visible_if": "{{ false }}"
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
     },
     {
       "type": "checkbox",
-      "id": "enable_logo_column_one",
-      "label": "Logo in column one",
-      "default": false,
-      "visible_if": "{{ false }}"
+      "id": "full_width",
+      "label": "Full width",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "min": 0,
+      "max": 400,
+      "step": 10,
+      "unit": "rem",
+      "label": "Content width",
+      "default": 150,
+      "visible_if": "{{ section.settings.full_width == false }}"
     },
     {
       "type": "checkbox",
-      "id": "enable_logo_url",
-      "label": "Logo from URL",
-      "default": false,
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "text",
-      "id": "logo_image_url",
-      "label": "Logo Image URL",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "image_picker",
-      "id": "logo_image_column_one",
-      "label": "Column one logo",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "select",
-      "id": "first_heading_weight",
-      "label": "Column One Heading Font Weight",
-      "default": "theme",
-      "options": [
-        {
-          "value": "theme",
-          "label": "Theme"
-        },
-        {
-          "label": "Light",
-          "value": "lighter"
-        },
-        {
-          "label": "Normal",
-          "value": "normal"
-        },
-        {
-          "label": "Bold",
-          "value": "bold"
-        }
-      ],
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "select",
-      "id": "second_heading_weight",
-      "label": "Column Two Heading Font Weight",
-      "default": "theme",
-      "options": [
-        {
-          "value": "theme",
-          "label": "Theme"
-        },
-        {
-          "label": "Light",
-          "value": "lighter"
-        },
-        {
-          "label": "Normal",
-          "value": "normal"
-        },
-        {
-          "label": "Bold",
-          "value": "bold"
-        }
-      ],
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "select",
-      "id": "third_heading_weight",
-      "label": "Column Three Heading Font Weight",
-      "default": "theme",
-      "options": [
-        {
-          "value": "theme",
-          "label": "Theme"
-        },
-        {
-          "label": "Light",
-          "value": "lighter"
-        },
-        {
-          "label": "Normal",
-          "value": "normal"
-        },
-        {
-          "label": "Bold",
-          "value": "bold"
-        }
-      ],
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "first_heading_color_custom",
-      "label": "Column One Heading Color",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "second_heading_color_custom",
-      "label": "Column Two Heading Color",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "third_heading_color_custom",
-      "label": "Column Three Heading Color",
-      "visible_if": "{{ false }}"
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -632,200 +503,6 @@
     },
     {
       "type": "header",
-      "content": "General"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "default"
-    },
-    {
-      "type": "checkbox",
-      "id": "full_width",
-      "label": "Full width",
-      "default": false
-    },
-    {
-      "type": "range",
-      "id": "content_width",
-      "min": 0,
-      "max": 400,
-      "step": 10,
-      "unit": "rem",
-      "label": "Content width",
-      "default": 150,
-      "visible_if": "{{ section.settings.full_width == false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Appearance"
-    },
-    {
-      "id": "enable_custom_style",
-      "type": "checkbox",
-      "default": false,
-      "label": "Enable custom styling"
-    },
-    {
-      "type": "color",
-      "id": "section_bg",
-      "label": "Section background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "label": "Inner background",
-      "id": "background_color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color_background",
-      "id": "background_gradient",
-      "label": "Background gradient",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "label": "Heading",
-      "id": "heading_color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "label": "Borders",
-      "id": "table_border_color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "label": "Column titles",
-      "id": "table_heading_color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "label": "Highlighted column title",
-      "id": "table_heading_active_color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "label": "Highlight background",
-      "id": "table_column_active_bg_color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "active_col_gradient_color_1",
-      "label": "Highlight gradient 1",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_active_column_gradient }}"
-    },
-    {
-      "type": "color",
-      "id": "active_col_gradient_color_2",
-      "label": "Highlight gradient 2",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_active_column_gradient }}"
-    },
-    {
-      "type": "color",
-      "id": "active_col_gradient_color_3",
-      "label": "Highlight gradient 3",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_active_column_gradient }}"
-    },
-    {
-      "type": "color",
-      "label": "Row labels",
-      "id": "table_row_heading_color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "label": "Icons",
-      "id": "table_icon_color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "label": "Highlighted icons",
-      "id": "table_icon_active_color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_icon_color_customizers",
-      "label": "Custom icon colors",
-      "default": true,
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_table_bg_gradient",
-      "label": "Table gradient",
-      "default": false,
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "table_bg_color",
-      "label": "Table background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "table_bg_color_2",
-      "label": "Table background 2",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_table_bg_gradient }}"
-    },
-    {
-      "type": "select",
-      "id": "table_bg_gradient_degrees",
-      "label": "Table gradient angle",
-      "default": "90deg",
-      "options": [
-        {
-          "label": "0°",
-          "value": "0deg"
-        },
-        {
-          "label": "45°",
-          "value": "45deg"
-        },
-        {
-          "label": "90°",
-          "value": "90deg"
-        },
-        {
-          "label": "135°",
-          "value": "135deg"
-        },
-        {
-          "label": "180°",
-          "value": "180deg"
-        },
-        {
-          "label": "225°",
-          "value": "225deg"
-        },
-        {
-          "label": "270°",
-          "value": "270deg"
-        },
-        {
-          "label": "315°",
-          "value": "315deg"
-        }
-      ],
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_table_bg_gradient }}"
-    },
-    {
-      "type": "header",
       "content": "Typography"
     },
     {
@@ -997,6 +674,167 @@
       "unit": "%",
       "label": "Row label line height",
       "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "id": "enable_custom_style",
+      "type": "checkbox",
+      "default": false,
+      "label": "Enable custom styling"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "label": "Inner background",
+      "id": "background_color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "label": "Heading",
+      "id": "heading_color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "label": "Borders",
+      "id": "table_border_color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "label": "Column titles",
+      "id": "table_heading_color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "label": "Highlighted column title",
+      "id": "table_heading_active_color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "label": "Highlight background",
+      "id": "table_column_active_bg_color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "active_col_gradient_color_1",
+      "label": "Highlight gradient 1",
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_active_column_gradient }}"
+    },
+    {
+      "type": "color",
+      "id": "active_col_gradient_color_2",
+      "label": "Highlight gradient 2",
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_active_column_gradient }}"
+    },
+    {
+      "type": "color",
+      "id": "active_col_gradient_color_3",
+      "label": "Highlight gradient 3",
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_active_column_gradient }}"
+    },
+    {
+      "type": "color",
+      "label": "Row labels",
+      "id": "table_row_heading_color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "label": "Icons",
+      "id": "table_icon_color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "label": "Highlighted icons",
+      "id": "table_icon_active_color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_icon_color_customizers",
+      "label": "Custom icon colors",
+      "default": true,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_table_bg_gradient",
+      "label": "Table gradient",
+      "default": false,
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "table_bg_color",
+      "label": "Table background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "table_bg_color_2",
+      "label": "Table background 2",
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_table_bg_gradient }}"
+    },
+    {
+      "type": "select",
+      "id": "table_bg_gradient_degrees",
+      "label": "Table gradient angle",
+      "default": "90deg",
+      "options": [
+        {
+          "label": "0°",
+          "value": "0deg"
+        },
+        {
+          "label": "45°",
+          "value": "45deg"
+        },
+        {
+          "label": "90°",
+          "value": "90deg"
+        },
+        {
+          "label": "135°",
+          "value": "135deg"
+        },
+        {
+          "label": "180°",
+          "value": "180deg"
+        },
+        {
+          "label": "225°",
+          "value": "225deg"
+        },
+        {
+          "label": "270°",
+          "value": "270deg"
+        },
+        {
+          "label": "315°",
+          "value": "315deg"
+        }
+      ],
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_table_bg_gradient }}"
     },
     {
       "type": "header",
@@ -1195,6 +1033,175 @@
           "label": "Zoom in"
         }
       ]
+    },
+    {
+      "type": "header",
+      "content": "Screen reader labels"
+    },
+    {
+      "id": "check_label",
+      "type": "text",
+      "default": "Included",
+      "label": "Check label (screen readers)"
+    },
+    {
+      "id": "cross_label",
+      "type": "text",
+      "default": "Not included",
+      "label": "Cross label (screen readers)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Title",
+      "default": "Why customers switch",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading_text",
+      "label": "Subheading Text",
+      "default": "Everything you get with us, next to the usual alternative.",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "first_heading",
+      "label": "Heading for Column One",
+      "default": "Us",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "second_heading",
+      "label": "Heading for Column Two",
+      "default": "Others",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "third_heading",
+      "label": "Heading for Column Three",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_logo_column_one",
+      "label": "Logo in column one",
+      "default": false,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_logo_url",
+      "label": "Logo from URL",
+      "default": false,
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "text",
+      "id": "logo_image_url",
+      "label": "Logo Image URL",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image_column_one",
+      "label": "Column one logo",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "select",
+      "id": "first_heading_weight",
+      "label": "Column One Heading Font Weight",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme"
+        },
+        {
+          "label": "Light",
+          "value": "lighter"
+        },
+        {
+          "label": "Normal",
+          "value": "normal"
+        },
+        {
+          "label": "Bold",
+          "value": "bold"
+        }
+      ],
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "select",
+      "id": "second_heading_weight",
+      "label": "Column Two Heading Font Weight",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme"
+        },
+        {
+          "label": "Light",
+          "value": "lighter"
+        },
+        {
+          "label": "Normal",
+          "value": "normal"
+        },
+        {
+          "label": "Bold",
+          "value": "bold"
+        }
+      ],
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "select",
+      "id": "third_heading_weight",
+      "label": "Column Three Heading Font Weight",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme"
+        },
+        {
+          "label": "Light",
+          "value": "lighter"
+        },
+        {
+          "label": "Normal",
+          "value": "normal"
+        },
+        {
+          "label": "Bold",
+          "value": "bold"
+        }
+      ],
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "first_heading_color_custom",
+      "label": "Column One Heading Color",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "second_heading_color_custom",
+      "label": "Column Two Heading Color",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "third_heading_color_custom",
+      "label": "Column Three Heading Color",
+      "visible_if": "{{ false }}"
     }
   ],
   "blocks": [
@@ -1207,7 +1214,7 @@
           "type": "inline_richtext",
           "id": "text",
           "label": "Heading",
-          "default": "Comparison Table"
+          "default": "Why customers switch"
         },
         {
           "type": "select",
@@ -1368,15 +1375,36 @@
       "limit": 3,
       "settings": [
         {
+          "type": "select",
+          "id": "head_content",
+          "label": "Column header",
+          "default": "text",
+          "options": [
+            {
+              "value": "logo",
+              "label": "Store logo"
+            },
+            {
+              "value": "image",
+              "label": "Custom image"
+            },
+            {
+              "value": "text",
+              "label": "Text"
+            }
+          ]
+        },
+        {
           "type": "text",
           "id": "title",
-          "default": "Column",
+          "default": "Others",
           "label": "Title"
         },
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Logo (optional)"
+          "label": "Logo (optional)",
+          "visible_if": "{{ block.settings.head_content == 'image' }}"
         },
         {
           "type": "select",
@@ -1420,7 +1448,7 @@
           "type": "text",
           "id": "row_heading",
           "label": "Row label",
-          "default": "Feature"
+          "default": "Third-party tested"
         },
         {
           "type": "select",
@@ -1474,7 +1502,86 @@
     }
   ],
   "presets": [
-    {"name": "Comparison Table – Classic", "category": "01 · Popular picks", "blocks": [{"type": "heading", "settings": {"text": "Comparison table"}}, {"type": "subheading", "settings": {"text": "See what you get with us next to the usual alternative."}}, {"type": "column", "settings": {"title": "Our brand"}}, {"type": "column", "settings": {"title": "Others"}}, {"type": "item", "settings": {"row_heading": "Feature 1", "first_icon": "check", "second_icon": "check"}}, {"type": "item", "settings": {"row_heading": "Feature 2", "first_icon": "check", "second_icon": "check"}}, {"type": "item", "settings": {"row_heading": "Feature 3", "first_icon": "check", "second_icon": "x"}}, {"type": "item", "settings": {"row_heading": "Feature 4", "first_icon": "check", "second_icon": "x"}}, {"type": "item", "settings": {"row_heading": "Feature 5", "first_icon": "check", "second_icon": "x"}}]},
+    {
+      "name": "Comparison Table – Classic",
+      "category": "01 · Popular picks",
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "text": "Why customers switch"
+          }
+        },
+        {
+          "type": "subheading",
+          "settings": {
+            "text": "Everything you get with us, next to the usual alternative."
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "title": "Us",
+            "head_content": "logo"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "title": "Others",
+            "head_content": "text"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "Clinically studied ingredients",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "No artificial sweeteners",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "Third-party tested",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "Free shipping & 30-day returns",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "Under $1.70 per serving",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "Mixes in seconds",
+            "first_icon": "check",
+            "second_icon": "check"
+          }
+        }
+      ]
+    },
     {
       "name": "t:mt_sections.comparison-table.presets.p1",
       "category": "14 · Comparisons",
@@ -1482,65 +1589,75 @@
         {
           "type": "heading",
           "settings": {
-            "text": "Comparison table"
+            "text": "Why customers switch"
           }
         },
         {
           "type": "subheading",
           "settings": {
-            "text": "See what you get with us next to the usual alternative."
+            "text": "Everything you get with us, next to the usual alternative."
           }
         },
         {
           "type": "column",
           "settings": {
-            "title": "Our brand"
+            "title": "Us",
+            "head_content": "logo"
           }
         },
         {
           "type": "column",
           "settings": {
-            "title": "Others"
+            "title": "Others",
+            "head_content": "text"
           }
         },
         {
           "type": "item",
           "settings": {
-            "row_heading": "Feature 1",
+            "row_heading": "Clinically studied ingredients",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "No artificial sweeteners",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "Third-party tested",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "Free shipping & 30-day returns",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "Under $1.70 per serving",
+            "first_icon": "check",
+            "second_icon": "x"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "row_heading": "Mixes in seconds",
             "first_icon": "check",
             "second_icon": "check"
-          }
-        },
-        {
-          "type": "item",
-          "settings": {
-            "row_heading": "Feature 2",
-            "first_icon": "check",
-            "second_icon": "check"
-          }
-        },
-        {
-          "type": "item",
-          "settings": {
-            "row_heading": "Feature 3",
-            "first_icon": "check",
-            "second_icon": "x"
-          }
-        },
-        {
-          "type": "item",
-          "settings": {
-            "row_heading": "Feature 4",
-            "first_icon": "check",
-            "second_icon": "x"
-          }
-        },
-        {
-          "type": "item",
-          "settings": {
-            "row_heading": "Feature 5",
-            "first_icon": "check",
-            "second_icon": "x"
           }
         }
       ]

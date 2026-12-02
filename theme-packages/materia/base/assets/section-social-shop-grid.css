@@ -11,7 +11,9 @@
 :is(.sx-social-shop-grid, #sx-social-shop-grid) [data-ssg-hover="zoom"] .ssg-tile:hover > :is(img, video) { transform: scale(1.06); }
 :is(.sx-social-shop-grid, #sx-social-shop-grid) [data-ssg-hover="darken"] .ssg-tile:hover > :is(img, video) { filter: brightness(0.7); }
 :is(.sx-social-shop-grid, #sx-social-shop-grid) .ssg-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,calc(var(--ssg-overlay) / 100 * 1.6)) 0%, rgba(0,0,0,calc(var(--ssg-overlay) / 100 * 0.4)) 50%, transparent 100%); pointer-events: none; z-index: 2; }
-:is(.sx-social-shop-grid, #sx-social-shop-grid) [data-ssg-hover="fade"] .ssg-overlay { opacity: 0; transition: opacity .3s ease; }
+:is(.sx-social-shop-grid, #sx-social-shop-grid) [data-ssg-hover="fade"] .ssg-overlay { opacity: .6; transition: opacity .3s ease; }
+/* No headline on the tile: nothing to keep readable, so the overlay only shows on hover. */
+:is(.sx-social-shop-grid, #sx-social-shop-grid) [data-ssg-hover="fade"] .ssg-tile:not(:has(.ssg-headline:not([hidden]))) .ssg-overlay { opacity: 0; }
 :is(.sx-social-shop-grid, #sx-social-shop-grid) [data-ssg-hover="fade"] .ssg-tile:is(:hover, :focus-visible) .ssg-overlay { opacity: 1; }
 :is(.sx-social-shop-grid, #sx-social-shop-grid) .ssg-handle { position: absolute; top: 10px; left: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; background: rgba(0,0,0,0.5); border-radius: 999px; font-size: 11px; font-weight: 600; color: #fff; }
 :is(.sx-social-shop-grid, #sx-social-shop-grid) .ssg-handle img, :is(.sx-social-shop-grid, #sx-social-shop-grid) .ssg-avatar { position: static; width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }

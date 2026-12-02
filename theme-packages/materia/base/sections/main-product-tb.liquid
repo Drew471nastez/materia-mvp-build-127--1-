@@ -517,7 +517,26 @@
         {% if section.settings.image_zoom == 'external_zoom' %}
           <div class="zoom-external-area"></div>
         {% endif %}
-        {% content_for 'block', type: '_product-details', id: 'product-details', closest.product: product %}
+        {%- capture mt_pd_out -%}{% content_for 'blocks' %}{%- endcapture -%}
+{%- liquid
+  if mt_pd_out contains '<!--mt-nqo-->' and mt_pd_out contains 'data-mt-type="quantity_offer"'
+    assign mt_pd_parts = mt_pd_out | split: '<!--mt-nqo-->'
+    assign mt_pd_clean = ''
+    for mt_pd_part in mt_pd_parts
+      if forloop.first
+        assign mt_pd_clean = mt_pd_clean | append: mt_pd_part
+      else
+        assign mt_pd_tail = mt_pd_part | append: '~' | split: '<!--/mt-nqo-->' | last | remove_last: '~'
+        unless mt_pd_part contains '<!--/mt-nqo-->'
+          assign mt_pd_tail = ''
+        endunless
+        assign mt_pd_clean = mt_pd_clean | append: mt_pd_tail
+      endif
+    endfor
+    assign mt_pd_out = mt_pd_clean
+  endif
+-%}
+<div class="mt-product-details">{{ mt_pd_out }}</div>
         {% if enable_sticky_content_on_desktop %}</div>{% endif %}
       </motion-element>
   </div>
@@ -631,6 +650,23 @@
         "@type": "Brand",
         "name": {{ product.vendor | json }}
       },
+      {%- comment -%}
+        The star rating search engines show next to the product, from the reviews app's standard
+        Shopify fields (product rating and rating count), only when the product has at least one review.
+      {%- endcomment -%}
+      {%- liquid
+        assign ld_rating = product.metafields.reviews.rating.value
+        assign ld_count = product.metafields.reviews.rating_count.value | plus: 0
+      -%}
+      {%- if ld_rating != blank and ld_count > 0 %}
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": {{ ld_rating.rating | append: '' | json }},
+        "bestRating": {{ ld_rating.scale_max | default: 5 | append: '' | json }},
+        "worstRating": {{ ld_rating.scale_min | default: 1 | append: '' | json }},
+        "ratingCount": {{ ld_count | json }}
+      },
+      {%- endif %}
       "offers": [
         {%- for variant in product.variants -%}
           {
@@ -1183,7 +1219,6 @@
     "templates": [
       "product"
     ]
-  },
-  "presets": []
+  }
 }
 {% endschema %}

@@ -118,6 +118,9 @@
     left: 50%;
     transform: translateX(-50%);
     width: var(--fbh-img-w-d);
+    /* A width over 100% bleeds past the text column on wide screens; on tablets it
+       stops at the screen edge so the rounded corners stay visible. */
+    max-width: calc(100vw - 32px);
     height: var(--fbh-img-h-d);
     background-repeat: no-repeat;
     background-size: cover;

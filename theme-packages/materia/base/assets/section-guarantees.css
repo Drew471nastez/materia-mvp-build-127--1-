@@ -5,7 +5,7 @@
   --gu-head: var(--gu-text, var(--color-heading, var(--gu-fg)));
   --gu-line: var(--gu-border, color-mix(in srgb, var(--gu-fg) 12%, transparent));
   --gu-surface: var(--gu-panel, var(--color-background, #fff));
-  --gu-acc: var(--gu-accent, var(--color-button, var(--gu-head)));
+  --gu-acc: var(--gu-accent, var(--btn-primary-bg-color, var(--gu-head)));
   background: var(--gu-bg, var(--color-background, transparent));
   color: var(--gu-fg);
   padding: var(--gu-pt) 0 var(--gu-pb);
@@ -109,6 +109,16 @@
 .gu[data-gu-style='dark'] .gu__title { font-size: 17px; }
 .gu[data-gu-style='dark'] .gu__tile + .gu__tile { box-shadow: -2px 0 0 0 #121212; }
 
+/* Tablets: a pill bar that no longer fits on one line swipes sideways like on phones,
+   instead of squeezing its items until words break letter by letter. */
+@media (min-width: 750px) and (max-width: 1023.98px) {
+  .gu:is([data-gu-style='trust_pill'], [data-gu-style='pastel_pill'], [data-gu-style='inline']) .gu__list {
+    justify-content: flex-start; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+  }
+  .gu:is([data-gu-style='trust_pill'], [data-gu-style='pastel_pill'], [data-gu-style='inline']) .gu__list::-webkit-scrollbar { display: none; }
+  .gu:is([data-gu-style='trust_pill'], [data-gu-style='pastel_pill'], [data-gu-style='inline']) .gu__item { flex: none; white-space: nowrap; scroll-snap-align: start; }
+}
+
 /* Phones. */
 @media (max-width: 749px) {
   .gu { padding: var(--gu-pt-m) 0 var(--gu-pb-m); }
@@ -156,7 +166,7 @@
 /* 8. Ribbon strip: a solid band with notched ends, items split by small diamonds. */
 .gu[data-gu-style='ribbon'] .gu__list {
   --gu-notch: 18px; width: max-content; max-width: 100%; margin-inline: auto; gap: 0;
-  padding: 14px calc(var(--gu-notch) + 18px); background: var(--gu-panel, var(--gu-acc)); color: var(--gu-text, var(--color-button-text, #fff));
+  padding: 14px calc(var(--gu-notch) + 18px); background: var(--gu-panel, var(--gu-acc)); color: var(--gu-text, var(--btn-primary-color, #fff));
   clip-path: polygon(0 0, 100% 0, calc(100% - var(--gu-notch)) 50%, 100% 100%, 0 100%, var(--gu-notch) 50%);
 }
 .gu[data-gu-style='ribbon'] .gu__item { padding: 0 18px; position: relative; }
@@ -171,7 +181,7 @@
 .gu[data-gu-style='checklist'] .gu__list { flex-direction: column; align-items: stretch; gap: 0; padding: 8px 26px; border: 1px solid var(--gu-line); border-radius: 18px; background: var(--gu-panel, color-mix(in srgb, var(--gu-fg) 2.5%, var(--color-background, #fff))); box-shadow: 0 18px 40px -28px rgba(0,0,0,.35); }
 .gu[data-gu-style='checklist'] .gu__item { align-items: flex-start; gap: 14px; padding: 16px 0; }
 .gu[data-gu-style='checklist'] .gu__item + .gu__item { border-top: 1px dashed var(--gu-line); }
-.gu[data-gu-style='checklist'] .gu__icon { width: 26px; height: 26px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: var(--gu-acc); color: var(--color-button-text, #fff); }
+.gu[data-gu-style='checklist'] .gu__icon { width: 26px; height: 26px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: var(--gu-acc); color: var(--btn-primary-color, #fff); }
 .gu[data-gu-style='checklist'] .gu__title { font-size: 16px; }
 
 /* 10. Certificate: a framed panel with a double rule, a seal on top and the promises below. */
@@ -179,7 +189,7 @@
 .gu[data-gu-style='certificate'] .gu__wrap > * { position: relative; }
 .gu[data-gu-style='certificate'] .gu__wrap { position: relative; padding: 52px 40px 40px; border: 1px solid var(--gu-line); outline: 1px solid var(--gu-line); outline-offset: -10px; border-radius: 6px; background: var(--gu-panel, color-mix(in srgb, var(--gu-acc) 3%, var(--color-background, #fff))); }
 .gu[data-gu-style='certificate'][data-gu-width='container'] .gu__wrap { max-width: 760px; }
-.gu[data-gu-style='certificate'] .gu__wrap::before { content: "✓"; position: absolute; top: -26px; left: 50%; width: 52px; height: 52px; margin-left: -26px; display: grid; place-items: center; border-radius: 50%; background: var(--gu-acc); color: var(--color-button-text, #fff); font-size: 24px; font-weight: 700; box-shadow: 0 0 0 6px var(--color-background, #fff); }
+.gu[data-gu-style='certificate'] .gu__wrap::before { content: "✓"; position: absolute; top: -26px; left: 50%; width: 52px; height: 52px; margin-left: -26px; display: grid; place-items: center; border-radius: 50%; background: var(--gu-acc); color: var(--btn-primary-color, #fff); font-size: 24px; font-weight: 700; box-shadow: 0 0 0 6px var(--color-background, #fff); }
 .gu[data-gu-style='certificate'] .gu__heading { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -.01em; }
 .gu[data-gu-style='certificate'] .gu__list { gap: 10px 34px; flex-wrap: wrap; padding-top: 18px; border-top: 1px solid var(--gu-line); }
 .gu[data-gu-style='certificate'] .gu__title { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }

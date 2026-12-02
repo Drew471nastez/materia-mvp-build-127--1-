@@ -319,6 +319,7 @@
   #shopify-section-{{ sid }} .cfs__side-placeholder svg { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: var(--cfs-img-r); }
 
   /* Info row */
+  #shopify-section-{{ sid }} .cfs__info[hidden] { display: none; }
   #shopify-section-{{ sid }} .cfs__info {
     display: grid;
     grid-template-columns: 40px 1fr;
@@ -327,7 +328,7 @@
     padding: 14px 0;
     border-top: 1px solid var(--cfs-id, var(--color-border));
   }
-  #shopify-section-{{ sid }} .cfs__info:first-of-type { border-top: 0; padding-top: 0; }
+  #shopify-section-{{ sid }} .cfs__info:not([hidden]):not(.cfs__info:not([hidden]) ~ .cfs__info) { border-top: 0; padding-top: 0; }
   #shopify-section-{{ sid }} .cfs__info-icon {
     width: 40px; height: 40px;
     border-radius: 999px;
@@ -537,7 +538,7 @@
                       {%- when 'phone' -%}{%- assign cleaned = info_value | remove: ' ' | remove: '(' | remove: ')' | remove: '-' -%}{%- assign info_link = 'tel:' | append: cleaned -%}
                     {%- endcase -%}
                   {%- endif -%}
-                  <div class="cfs__info" id="block-{{ inf.id }}" data-ct-block="{{ inf.id }}" data-ct-type="info"{% if request.design_mode %} data-ct-settings="{{ is | json | escape }}"{% endif %}{% if sec_font %} data-own-font{% endif %}{% if is.label == blank and info_value == blank %} hidden{% endif %} {{ inf.shopify_attributes }}>
+                  <div class="cfs__info" id="block-{{ inf.id }}"{% if info_value == blank and request.design_mode != true %} hidden{% endif %} data-ct-block="{{ inf.id }}" data-ct-type="info"{% if request.design_mode %} data-ct-settings="{{ is | json | escape }}"{% endif %}{% if sec_font %} data-own-font{% endif %}{% if is.label == blank and info_value == blank %} hidden{% endif %} {{ inf.shopify_attributes }}>
                     <span class="cfs__info-icon" data-cfs-icon>{% render 'contact-live-icons', set: 'cfs', name: is.icon %}</span>
                     <div>
                       <div class="cfs__info-label"{% if is.label == blank %} hidden{% endif %}>{{ is.label }}</div>
@@ -1716,10 +1717,16 @@
       "category": "18 · Newsletter & contact",
       "blocks": [
         {
-          "type": "heading"
+          "type": "heading",
+          "settings": {
+            "text": "Let's talk"
+          }
         },
         {
-          "type": "subheading"
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Questions about an order, a product or a partnership? Send us a note and a real person will reply within one business day.</p>"
+          }
         },
         {
           "type": "field",

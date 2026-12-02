@@ -462,8 +462,12 @@
   user-select: none;
 }
 @media (min-width: 768px) {
+  /* Desktop size is set for a 1440px screen; tablets and small laptops scale it down
+     with the screen (never below the mobile size), so the name fits instead of
+     ending in "…". */
   :is(#_, [data-theme-footer]) .footer__custom-text {
     font-size: var(--fch-text-d);
+    font-size: clamp(var(--fch-text-m), calc(var(--fch-text-dn, 200) * 100vw / 1440), var(--fch-text-d));
   }
 }
 :is(#_, [data-theme-footer]) .footer__custom-image {

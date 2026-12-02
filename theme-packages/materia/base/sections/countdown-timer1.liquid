@@ -49,19 +49,19 @@
   assign ss = st.start_seconds | default: 0 | plus: 0
 -%}
 {%- capture cd1_vars -%}
---cd1-bg:{% render 'countdown-live-color', on: own, color: st.section_background_color, fallback: 'var(--color-background)' %};
---cd1-wrap-bg:{% render 'countdown-live-color', on: own, color: st.section_bg, fallback: 'transparent' %};
---cd1-box-bg:{% render 'countdown-live-color', on: own, color: st.container_background_color, fallback: 'transparent' %};
+--cd1-bg:var(--color-background);
+--cd1-wrap-bg:transparent;
+--cd1-box-bg:transparent;
 --cd1-num-bg:{% render 'countdown-live-color', on: own, color: st.countdown_background_color, fallback: 'color-mix(in srgb, var(--color-heading) 8%, var(--color-background))' %};
 --cd1-num:{% render 'countdown-live-color', on: own, color: st.timer_color, fallback: 'var(--color-heading)' %};
 --cd1-g1:{% render 'countdown-live-color', on: own, color: st.gradient_start_color, fallback: 'color-mix(in srgb, var(--color-heading) 65%, var(--color-background))' %};
 --cd1-g2:{% render 'countdown-live-color', on: own, color: st.gradient_middle_color, fallback: 'var(--color-heading)' %};
 --cd1-g3:{% render 'countdown-live-color', on: own, color: st.gradient_end_color, fallback: 'var(--color-heading)' %};
 --cd1-gdeg:{{ st.gradient_degrees | default: '180deg' }};
---cd1-l1:{% render 'countdown-live-color', on: own, color: st.hours_text_color, fallback: 'var(--color-text)' %};
---cd1-l2:{% render 'countdown-live-color', on: own, color: st.minutes_text_color, fallback: 'var(--color-text)' %};
---cd1-l3:{% render 'countdown-live-color', on: own, color: st.seconds_text_color, fallback: 'var(--color-text)' %};
---cd1-img-bg:{% render 'countdown-live-color', on: own, color: st.section_background_image_color, fallback: 'transparent' %};
+--cd1-l1:{% render 'countdown-live-color', on: own, color: st.timer_color, fallback: 'var(--color-text)' %};
+--cd1-l2:{% render 'countdown-live-color', on: own, color: st.timer_color, fallback: 'var(--color-text)' %};
+--cd1-l3:{% render 'countdown-live-color', on: own, color: st.timer_color, fallback: 'var(--color-text)' %};
+--cd1-img-bg:transparent;
 --cd1-img-fit:{{ st.section_background_size | default: 'cover' }};--cd1-bright:{{ st.background_image_brightness | default: 100 }}%;
 --cd1-pt-d:{{ st.section_padding_top | default: 0 }}px;--cd1-pb-d:{{ st.section_padding_bottom | default: 0 }}px;--cd1-px-d:{{ st.section_padding_left_right | default: 0 }}px;
 --cd1-pt-m:{{ st.mobile_section_padding_top | default: 0 }}px;--cd1-pb-m:{{ st.mobile_section_padding_bottom | default: 0 }}px;--cd1-px-m:{{ st.mobile_section_padding_left_right | default: 0 }}px;
@@ -69,7 +69,7 @@
 --cd1-cpt-m:{{ st.mobile_container_padding_top | default: 0 }}px;--cd1-cpb-m:{{ st.mobile_container_padding_bottom | default: 0 }}px;--cd1-cpx-m:{{ st.mobile_container_padding_left_right | default: 0 }}px;
 --cd1-max:{{ st.container_max_width | default: 800 }}px;--cd1-text-gap:{{ st.headline_spacing | default: 0 }}px;--cd1-el-gap:{{ st.element_spacing | default: 0 }}px;
 --cd1-align-d:{{ st.text_alignment | default: 'center' }};--cd1-align-m:{{ st.mobile_text_alignment | default: 'center' }};--cd1-t-align:{{ t_align }};
---cd1-col:{{ st.item_width | default: 90 }}px;--cd1-gap-d:{{ st.grid_gap | default: 0 }}px;--cd1-gap-m:{{ st.grid_gap_mobile | default: 0 }}px;--cd1-num-pad:{{ st.countdown_padding | default: 0 }}px;
+--cd1-col:{{ st.item_width | default: 90 }}px;--cd1-gap-d:{{ st.grid_gap | default: 0 }}px;--cd1-gap-m:{{ st.grid_gap_mobile | default: 0 }}px;--cd1-num-pad:{{ st.countdown_padding | default: 0 }}px;--cd1-num-pad-m:{{ st.countdown_padding_mobile | default: 10 }}px;
 --cd1-num-r:{{ st.countdown_background_border_radius | default: 0 }}px;
 --cd1-ns-d:{{ st.timer_size | default: 41 }}px;--cd1-ns-m:{{ st.timer_size_mobile | default: 41 }}px;--cd1-nw:{{ n_weight }};
 --cd1-ls-d:{{ st.label_size | default: 16 }}px;--cd1-ls-m:{{ st.mobile_label_size | default: 16 }}px;
@@ -106,13 +106,13 @@
   #shopify-section-{{ sid }} .cd1__heading { margin: 0 0 var(--cd1-el-gap); padding: 0; color: var(--cdb-c, var(--color-heading)); font-family: var(--cdb-ff, var(--cd1-hf, var(--heading-font, inherit))); font-weight: var(--cdb-fw, var(--heading-weight, 400)); font-size: var(--cdb-fs-m, 35px); line-height: var(--cdb-lh, var(--heading-line-height, 1.2)); }
   #shopify-section-{{ sid }} .cd1__sub { margin: 0 0 var(--cd1-el-gap); padding: 0; color: var(--cdb-c, var(--color-text)); font-family: var(--cdb-ff, var(--cd1-bf, var(--body-font, inherit))); font-size: var(--cdb-fs-m, 16px); line-height: var(--cdb-lh, var(--body-line-height, 1.5)); }
   #shopify-section-{{ sid }} .cd1__sub a { color: var(--cdb-link, var(--color-primary)); }
-  #shopify-section-{{ sid }} .cd1__grid { display: grid; margin: 0 auto; grid-auto-columns: 1fr; grid-auto-flow: column; gap: var(--cd1-gap-m); }
-  #shopify-section-{{ sid }} .cd1__item { padding: var(--cd1-num-pad); text-align: center; background: none; }
-  #shopify-section-{{ sid }} .cd1[data-cd1-boxed] .cd1__item { background-color: var(--cd1-num-bg); min-width: 110px; border-radius: var(--cd1-num-r); }
+  #shopify-section-{{ sid }} .cd1__grid { display: grid; margin: 0 auto; max-width: 100%; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--cd1-gap-m); }
+  #shopify-section-{{ sid }} .cd1__item { min-width: 0; padding: var(--cd1-num-pad-m); text-align: center; background: none; }
+  #shopify-section-{{ sid }} .cd1[data-cd1-boxed] .cd1__item { background-color: var(--cd1-num-bg); border-radius: var(--cd1-num-r); }
   #shopify-section-{{ sid }} .cd1__num, #shopify-section-{{ sid }} .cd1__label { display: block; line-height: 1; text-align: center; }
-  #shopify-section-{{ sid }} .cd1__num { font-family: var(--cd1-hf, inherit); font-size: var(--cd1-ns-m); font-weight: var(--cd1-nw); color: var(--cd1-num); font-variant-numeric: tabular-nums; }
+  #shopify-section-{{ sid }} .cd1__num { font-family: var(--cd1-hf, inherit); font-size: min(var(--cd1-ns-m), 11vw); font-weight: var(--cd1-nw); color: var(--cd1-num); font-variant-numeric: tabular-nums; }
   #shopify-section-{{ sid }} .cd1[data-cd1-gradient] .cd1__num { background: linear-gradient(var(--cd1-gdeg), var(--cd1-g1), var(--cd1-g2), var(--cd1-g3)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
-  #shopify-section-{{ sid }} .cd1__label { font-family: var(--cd1-bf, inherit); font-size: var(--cd1-ls-m); font-weight: 700; }
+  #shopify-section-{{ sid }} .cd1__label { font-family: var(--cd1-bf, inherit); font-size: min(var(--cd1-ls-m), 4.2vw); font-weight: 700; margin-top: 4px; }
   #shopify-section-{{ sid }} .cd1__item[data-cd-show='h'] .cd1__label { color: var(--cd1-l1); }
   #shopify-section-{{ sid }} .cd1__item[data-cd-show='m'] .cd1__label { color: var(--cd1-l2); }
   #shopify-section-{{ sid }} .cd1__item[data-cd-show='s'] .cd1__label { color: var(--cd1-l3); }
@@ -125,6 +125,8 @@
     #shopify-section-{{ sid }} .cd1__heading { font-size: var(--cdb-fs-d, 35px); }
     #shopify-section-{{ sid }} .cd1__sub { font-size: var(--cdb-fs-d, 16px); }
     #shopify-section-{{ sid }} .cd1__grid { grid-auto-columns: var(--cd1-col); gap: var(--cd1-gap-d); justify-content: var(--cd1-t-align); }
+    #shopify-section-{{ sid }} .cd1__item { padding: var(--cd1-num-pad); }
+    #shopify-section-{{ sid }} .cd1[data-cd1-boxed] .cd1__grid { grid-auto-columns: max(var(--cd1-col), 110px); }
     #shopify-section-{{ sid }} .cd1__num { font-size: var(--cd1-ns-d); }
     #shopify-section-{{ sid }} .cd1__label { font-size: var(--cd1-ls-d); }
   }
@@ -369,7 +371,7 @@
       "step": 1,
       "unit": "px",
       "label": "Gap between numbers (desktop)",
-      "default": 20
+      "default": 48
     },
     {
       "type": "range",
@@ -379,13 +381,13 @@
       "step": 1,
       "unit": "px",
       "label": "Number padding",
-      "default": 0
+      "default": 16
     },
     {
       "type": "checkbox",
       "id": "enable_countdown_background",
       "label": "Box behind each number",
-      "default": false
+      "default": true
     },
     {
       "type": "range",
@@ -395,7 +397,7 @@
       "step": 1,
       "unit": "px",
       "label": "Box corner radius",
-      "default": 20,
+      "default": 9,
       "visible_if": "{{ section.settings.enable_countdown_background }}"
     },
     {
@@ -481,51 +483,16 @@
     },
     {
       "type": "color",
-      "id": "section_background_color",
-      "label": "Background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "container_background_color",
-      "label": "Content background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "section_background_image_color",
-      "label": "Behind the image",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
       "id": "timer_color",
-      "label": "Number color",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_timer_gradient == false }}"
+      "label": "Text colour",
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_timer_gradient == false }}",
+      "info": "Numbers and labels."
     },
     {
       "type": "color",
       "id": "countdown_background_color",
-      "label": "Number box",
+      "label": "Box colour",
       "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_countdown_background }}"
-    },
-    {
-      "type": "color",
-      "id": "hours_text_color",
-      "label": "Hours label color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "minutes_text_color",
-      "label": "Minutes label color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "seconds_text_color",
-      "label": "Seconds label color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
     },
     {
       "type": "checkbox",
@@ -591,12 +558,6 @@
       ],
       "default": "180deg",
       "visible_if": "{{ section.settings.enable_timer_gradient }}"
-    },
-    {
-      "type": "color",
-      "id": "section_bg",
-      "label": "Section background",
-      "visible_if": "{{ false }}"
     },
     {
       "type": "header",
@@ -791,7 +752,17 @@
       "step": 1,
       "unit": "px",
       "label": "Gap between numbers",
-      "default": 20
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "countdown_padding_mobile",
+      "label": "Number padding",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 10,
+      "unit": "px"
     },
     {
       "type": "range",
@@ -1178,7 +1149,18 @@
     }
   ],
   "presets": [
-    {"name": "Countdown – Evergreen", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}]},
+    {
+      "name": "Countdown – Evergreen",
+      "category": "01 · Popular picks",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "subheading"
+        }
+      ]
+    },
     {
       "name": "t:mt_sections.countdown-timer1.presets.p1",
       "category": "09 · Promotions & countdowns",

@@ -59,7 +59,7 @@
   endcase
 -%}
 {%- capture stp_style -%}
---stp-max: {{ max_w }}; --stp-align: {{ s.text_align | default: 'left' }}; --stp-ai: {{ _ai }}; --stp-steps-ml: {% if s.text_align == 'center' %}auto{% elsif s.text_align == 'right' %}auto{% else %}0{% endif %}; --stp-steps-mr: {% if s.text_align == 'center' %}auto{% else %}0{% endif %};
+--stp-max: {{ max_w }}; --stp-align: {{ s.text_align | default: 'left' }}; --stp-ai: {{ _ai }}; --stp-steps-ml: {% if s.text_align == 'center' %}auto{% elsif s.text_align == 'right' %}auto{% else %}0{% endif %}; --stp-steps-mr: {% if s.text_align == 'center' %}auto{% else %}0{% endif %}; --stp-steps-w: {% if s.text_align == 'center' %}fit-content{% else %}auto{% endif %};
 --stp-pt: {{ s.padding_top | default: 0 }}px; --stp-pb: {{ s.padding_bottom | default: 0 }}px; --stp-px-d: {{ s.side_padding_desktop | default: 0 }}px; --stp-px-m: {{ s.side_padding_mobile | default: 0 }}px;
 --stp-head-gap: {{ s.head_gap | default: 0 }}px; --stp-steps-max: {{ s.steps_max_width | default: 720 }}px;
 --stp-mk: {{ s.marker_size | default: 36 }}px; --stp-mk-font: {{ s.marker_font_size | default: 15 }}px; --stp-line-w: {{ s.line_thickness | default: 2 }}px; --stp-line-style: {{ s.line_style | default: 'solid' }};
@@ -860,7 +860,49 @@
     }
   ],
   "presets": [
-    {"name": "Steps", "category": "01 · Popular picks", "blocks": [{"type": "heading", "settings": {"text": "How it works"}}, {"type": "subheading", "settings": {"text": "<p>Three steps from choosing to receiving your order.</p>"}}, {"type": "step", "settings": {"title": "Choose your product", "description": "<p>Pick what fits you and add it to your cart.</p>"}}, {"type": "step", "settings": {"title": "Check out", "description": "<p>Pay securely and get an order confirmation by email.</p>"}}, {"type": "step", "settings": {"title": "Receive your order", "description": "<p>Tracked delivery, usually within 3–5 working days.</p>"}}]},
+    {
+      "name": "Steps",
+      "category": "01 · Popular picks",
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "text": "How it works"
+          }
+        },
+        {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Three steps from choosing to receiving your order.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Choose your product",
+            "description": "<p>Pick what fits you and add it to your cart.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Check out",
+            "description": "<p>Pay securely and get an order confirmation by email.</p>"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Receive your order",
+            "description": "<p>Tracked delivery, usually within 3–5 working days.</p>"
+          }
+        }
+      ],
+      "settings": {
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
     {
       "name": "t:mt_sections.steps.presets.p1",
       "category": "07 · Image & text",
@@ -898,7 +940,11 @@
             "description": "<p>Tracked delivery, usually within 3–5 working days.</p>"
           }
         }
-      ]
+      ],
+      "settings": {
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
     }
   ]
 }

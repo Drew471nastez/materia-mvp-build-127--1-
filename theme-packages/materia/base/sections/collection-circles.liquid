@@ -282,7 +282,7 @@
       "max": 200,
       "step": 4,
       "unit": "px",
-      "default": 112
+      "default": 152
     },
     {
       "type": "range",
@@ -403,7 +403,7 @@
       "type": "select",
       "id": "header_size",
       "label": "Heading size",
-      "default": "medium",
+      "default": "large",
       "options": [
         {
           "value": "small",
@@ -495,7 +495,7 @@
       "type": "select",
       "id": "mobile_layout",
       "label": "Mobile layout",
-      "default": "scroll",
+      "default": "grid",
       "options": [
         {
           "value": "scroll",
@@ -953,7 +953,37 @@
     }
   ],
   "presets": [
-    {"name": "Collection Circles", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "collection"}, {"type": "collection"}, {"type": "collection"}, {"type": "collection"}, {"type": "collection"}, {"type": "collection"}]},
+    {
+      "name": "Collection Circles",
+      "category": "01 · Popular picks",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        }
+      ],
+      "settings": {
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
+    },
     {
       "name": "t:mt_sections.collection-circles.presets.p1",
       "category": "05 · Collections",
@@ -979,7 +1009,11 @@
         {
           "type": "collection"
         }
-      ]
+      ],
+      "settings": {
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      }
     }
   ]
 }

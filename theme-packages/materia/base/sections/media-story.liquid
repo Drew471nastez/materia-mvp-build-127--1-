@@ -1,0 +1,1453 @@
+{%- comment -%}
+  Materia Themes. Media story.
+
+  A soft gradient panel with a large picture or video (with pause and sound buttons) and an optional
+  row of three thumbnails on one side, and a stack of blocks on the other: heading with an accent
+  line, text, expert quote, rating badge, button, guarantee line, divider, check list and the shared
+  hero extras (benefits checklist, social proof, countdown badge). On phones the media comes first.
+  Styles: assets/section-media-story.css. Video and thumbnails: assets/media-story.js.
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign ms_video_url = st.video_url
+  assign has_hx = false
+  for b in section.blocks
+    if b.type contains 'hx_'
+      assign has_hx = true
+      break
+    endif
+  endfor
+  assign thumbs = 0
+  if st.thumb_1 != blank or st.thumb_2 != blank or st.thumb_3 != blank or st.show_thumbs
+    assign thumbs = 1
+  endif
+-%}
+{%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
+<style data-mt-reveal>
+  #shopify-section-{{ section.id }}.scroll-trigger {
+    --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
+    --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
+  }
+</style>
+{%- endif -%}
+{{ 'section-media-story.css' | asset_url | stylesheet_tag }}
+{%- if has_hx -%}{{ 'hero-extras.css' | asset_url | stylesheet_tag }}<script src="{{ 'hero-extras.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+<script src="{{ 'media-story.js' | asset_url }}" defer="defer"></script>
+<media-story
+  class="mst color-{{ color_scheme }} mst--media-{{ st.media_position }} mst--align-{{ st.content_align }}{% if st.panel_style == 'none' %} mst--flat{% endif %}"
+  style="
+    --mst-pad-top: {{ st.padding_top }}px; --mst-pad-bottom: {{ st.padding_bottom }}px;
+    --mst-pad-top-m: {{ st.padding_top_mobile }}px; --mst-pad-bottom-m: {{ st.padding_bottom_mobile }}px;
+    --mst-g1: {{ st.gradient_start | default: '#F9D9E2' }}; --mst-g2: {{ st.gradient_end | default: '#FFFFFF' }};
+    --mst-accent: {{ st.accent_color | default: '#E0567A' }};
+    --mst-check: {{ st.check_color | default: '#E0567A' }};
+    --mst-radius: {{ st.radius }}px; --mst-panel-radius: {{ st.panel_radius }}px;
+    --mst-h: {{ st.heading_size }}px; --mst-h-m: {{ st.heading_size_mobile }}px;
+    --mst-ratio: {{ st.media_ratio }};
+    {%- if st.panel_style == 'custom' %} --mst-panel: {{ st.panel_color }};{% endif %}
+  "
+>
+  <div class="mst__wrap {{ st.section_width | default: 'page-width' }}">
+    {%- liquid
+      assign mst_ink = ''
+      if st.panel_style == 'gradient'
+        assign mst_ink = st.gradient_start | default: '#F9D9E2'
+      elsif st.panel_style == 'custom'
+        assign mst_ink = st.panel_color
+      endif
+    -%}
+    <div class="mst__panel mst__panel--{{ st.panel_style }}" style="{% render 'panel-ink', panel: mst_ink, scheme: color_scheme %}">
+      <div class="mst__grid">
+        <div class="mst__media">
+          <div class="mst__main" data-mst-main>
+            {%- if st.video != blank -%}
+              {%- assign poster = st.poster | default: st.video.preview_image -%}
+              {{ st.video | video_tag: image_size: '1400x', autoplay: st.autoplay, loop: true, muted: true, controls: false, playsinline: true, class: 'mst__video', poster: poster }}
+            {%- elsif ms_video_url != blank -%}
+              <video class="mst__video" src="{{ ms_video_url | escape }}" {% if st.poster != blank %}poster="{{ st.poster | image_url: width: 1400 }}"{% endif %} muted playsinline loop {% if st.autoplay %}autoplay{% endif %} preload="metadata"></video>
+            {%- elsif st.image != blank -%}
+              {{ st.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '480, 720, 960, 1200, 1400', sizes: '(min-width: 990px) 50vw, 100vw', class: 'mst__img', alt: st.image.alt | default: '' }}
+            {%- else -%}
+              {% render 'placeholder-image', type: 'lifestyle-1', ratio: '4/3', class: 'mst__ph' %}
+            {%- endif -%}
+            {%- if st.video != blank or ms_video_url != blank -%}
+              <div class="mst__controls">
+                <button type="button" class="mst__ctl" data-mst-play aria-pressed="{% if st.autoplay %}true{% else %}false{% endif %}" aria-label="{{ 'accessibility.play_video' | t | escape }}">
+                  <svg class="mst__i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg>
+                  <svg class="mst__i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="mst__ctl" data-mst-sound aria-pressed="false" aria-label="{{ 'accessibility.toggle_sound' | t | default: 'Sound' | escape }}">
+                  <svg class="mst__i-muted" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <svg class="mst__i-sound" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            {%- endif -%}
+          </div>
+          {%- if thumbs == 1 -%}
+            <div class="mst__thumbs" role="list">
+              {%- for i in (1..3) -%}
+                {%- assign tk = 'thumb_' | append: i -%}
+                {%- assign t = st[tk] -%}
+                <div class="mst__thumb" role="listitem">
+                  {%- if t != blank -%}
+                    {%- if st.thumbs_swap -%}
+                      <button type="button" class="mst__thumb-btn" data-mst-thumb data-src="{{ t | image_url: width: 1400 }}" data-alt="{{ t.alt | escape }}" aria-label="{%- if t.alt != blank -%}{{ t.alt | escape }}{%- else -%}{{ 'accessibility.thumbnail' | t | escape }}{%- endif %} {{ i }}">
+                        {{ t | image_url: width: 480 | image_tag: loading: 'lazy', widths: '240, 360, 480', sizes: '(min-width: 990px) 16vw, 30vw', alt: '' }}
+                      </button>
+                    {%- else -%}
+                      {{ t | image_url: width: 480 | image_tag: loading: 'lazy', widths: '240, 360, 480', sizes: '(min-width: 990px) 16vw, 30vw', alt: t.alt | default: '' }}
+                    {%- endif -%}
+                  {%- else -%}
+                    {%- assign ph = 'lifestyle-2' -%}{%- if i == 2 -%}{%- assign ph = 'product-3' -%}{%- elsif i == 3 -%}{%- assign ph = 'lifestyle-1' -%}{%- endif -%}
+                    {% render 'placeholder-image', type: ph, ratio: '1/1', class: 'mst__ph' %}
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="mst__content">
+          {%- for block in section.blocks -%}
+            {%- assign bs = block.settings -%}
+            {%- case block.type -%}
+              {%- when 'heading' -%}
+                {%- liquid
+                  assign tag = bs.tag | default: 'h2'
+                  capture font_vars
+                    if bs.accent_font != blank
+                      echo '--mst-accent-ff:' | append: bs.accent_font.family | append: ',' | append: bs.accent_font.fallback_families | append: ';--mst-accent-fw:' | append: bs.accent_font.weight | append: ';'
+                    endif
+                  endcapture
+                -%}
+                {%- if bs.accent_font != blank -%}{% style %}{{ bs.accent_font | font_face: font_display: 'swap' }}{% endstyle %}{%- endif -%}
+                <{{ tag }} class="mst__heading" style="{{ font_vars | strip }}" {{ block.shopify_attributes }}>
+                  {{- bs.heading | escape -}}
+                  {%- if bs.accent != blank -%}<span class="mst__accent{% if bs.accent_italic %} mst__accent--italic{% endif %}">{{ bs.accent | escape }}</span>{%- endif -%}
+                </{{ tag }}>
+
+              {%- when 'text' -%}
+                <div class="mst__text rte" {{ block.shopify_attributes }}>{{ bs.text }}</div>
+
+              {%- when 'quote' -%}
+                <figure class="mst__quote" {{ block.shopify_attributes }}>
+                  <span class="mst__avatar" aria-hidden="true">
+                    {%- if bs.avatar != blank -%}
+                      {{ bs.avatar | image_url: width: 140 | image_tag: loading: 'lazy', alt: '' }}
+                    {%- else -%}
+                      {{ bs.name | default: 'A' | remove: 'Dr. ' | slice: 0 }}
+                    {%- endif -%}
+                  </span>
+                  <div>
+                    <blockquote class="mst__quote-text">{{ bs.quote | escape }}</blockquote>
+                    {%- if bs.name != blank -%}<figcaption class="mst__quote-name">{{ bs.name | escape }}</figcaption>{%- endif -%}
+                  </div>
+                </figure>
+
+              {%- when 'rating' -%}
+                {%- assign r = bs.rating | default: 4.8 -%}
+                <p class="mst__rating mst__rating--{{ bs.style }}" {{ block.shopify_attributes }}>
+                  <span class="mst__stars" aria-hidden="true">
+                    {%- for i in (1..5) -%}
+                      {%- assign fill = r | minus: forloop.index0 | times: 100 | at_most: 100 | at_least: 0 -%}
+                      <span class="mst__star" style="--fill:{{ fill }}%"><svg viewBox="0 0 20 20" focusable="false"><path d="m10 1.6 2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.6l-5.1 2.7 1-5.7-4.1-4 5.7-.8L10 1.6Z"/></svg></span>
+                    {%- endfor -%}
+                  </span>
+                  <span>{{ bs.text | replace: '[rating]', r | escape }}</span>
+                </p>
+
+              {%- when 'button' -%}
+                {%- if bs.label != blank -%}
+                  <div class="mst__buttons" {{ block.shopify_attributes }}>
+                    <a class="btn {% if bs.style == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %} mst__btn" data-theme-button="{{ bs.style | default: 'primary' }}" href="{{ bs.link | default: routes.all_products_collection_url }}">
+                      <span>{{ bs.label | escape }}</span>
+                      {%- if bs.arrow -%}<svg class="mst__arrow" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10h12m-4.5-4.5L15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endif -%}
+                    </a>
+                    {%- if bs.label_2 != blank -%}
+                      <a class="btn btn-secondary mst__btn" data-theme-button="secondary" href="{{ bs.link_2 | default: routes.all_products_collection_url }}"><span>{{ bs.label_2 | escape }}</span></a>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'checks' -%}
+                {%- assign lines = bs.items | newline_to_br | split: '<br />' -%}
+                <ul class="mst__checks mst__checks--{{ bs.columns }}" role="list" {{ block.shopify_attributes }}>
+                  {%- for line in lines -%}
+                    {%- assign t = line | strip -%}
+                    {%- if t != blank -%}
+                      <li class="mst__check">
+                        {%- if bs.icon == 'seal' -%}
+                          {%- render 'seal-check', class: 'mst__check-icon' -%}
+                        {%- elsif bs.icon == 'tick' -%}
+                          <svg class="mst__check-icon mst__check-icon--tick" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m4.5 10.5 3.6 3.6 7.4-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        {%- else -%}
+                          <svg class="mst__check-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="m5.8 10.3 2.8 2.8 5.6-5.8" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        {%- endif -%}
+                        <span>{{ t }}</span>
+                      </li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+
+              {%- else -%}
+                {%- if block.type contains 'hx_' -%}
+                  <div class="mst__hx" {{ block.shopify_attributes }}>{%- render 'hero-extra-block', block: block -%}</div>
+                {%- endif -%}
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</media-story>
+
+{% schema %}
+{
+  "name": "Media story",
+  "class": "s-tt sx-media-story",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "panel_style",
+      "label": "Panel",
+      "default": "gradient",
+      "options": [
+        {
+          "value": "gradient",
+          "label": "Gradient"
+        },
+        {
+          "value": "custom",
+          "label": "Solid colour"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "gradient_start",
+      "label": "Gradient top",
+      "default": "#F6F6F6",
+      "visible_if": "{{ section.settings.panel_style == 'gradient' }}"
+    },
+    {
+      "type": "color",
+      "id": "gradient_end",
+      "label": "Gradient bottom",
+      "default": "#FFF6F8",
+      "visible_if": "{{ section.settings.panel_style == 'gradient' }}"
+    },
+    {
+      "type": "color",
+      "id": "panel_color",
+      "label": "Panel colour",
+      "default": "#FCEFF3",
+      "visible_if": "{{ section.settings.panel_style == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "panel_radius",
+      "label": "Panel corner radius",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#E0567A"
+    },
+    {
+      "type": "color",
+      "id": "check_color",
+      "label": "Check icon colour",
+      "default": "#E0567A"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "default": "page-width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page"
+        },
+        {
+          "value": "full-width",
+          "label": "Full"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "type": "url",
+      "id": "video_url",
+      "label": "Or video link (.mp4)"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "Video cover"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Shown when there's no video."
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay video (muted)",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "Media position",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Media shape",
+      "default": "4/3",
+      "options": [
+        {
+          "value": "4/3",
+          "label": "Landscape"
+        },
+        {
+          "value": "1/1",
+          "label": "Square"
+        },
+        {
+          "value": "4/5",
+          "label": "Portrait"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Media corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 18,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Thumbnails"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_thumbs",
+      "label": "Show thumbnail row",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "thumb_1",
+      "label": "Thumbnail 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "thumb_2",
+      "label": "Thumbnail 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "thumb_3",
+      "label": "Thumbnail 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "thumbs_swap",
+      "label": "Click a thumbnail to show it large",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "select",
+      "id": "content_align",
+      "label": "Alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 72,
+      "step": 1,
+      "default": 52,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 20,
+      "max": 48,
+      "step": 1,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "default": 64,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "default": 64,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "4 reasons our daily blend fits right into"
+        },
+        {
+          "type": "text",
+          "id": "accent",
+          "label": "Accent line",
+          "default": "your morning, focus & recovery"
+        },
+        {
+          "type": "checkbox",
+          "id": "accent_italic",
+          "label": "Italic accent",
+          "default": true
+        },
+        {
+          "type": "font_picker",
+          "id": "accent_font",
+          "label": "Accent font",
+          "default": "playfair_display_i4"
+        },
+        {
+          "type": "select",
+          "id": "tag",
+          "label": "Heading tag",
+          "default": "h2",
+          "options": [
+            {
+              "value": "h1",
+              "label": "H1"
+            },
+            {
+              "value": "h2",
+              "label": "H2"
+            },
+            {
+              "value": "h3",
+              "label": "H3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>One scoop, one glass of water, ten seconds. Built for busy mornings and long days.</p>"
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "name": "Expert quote",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Photo"
+        },
+        {
+          "type": "text",
+          "id": "quote",
+          "label": "Quote",
+          "default": "\"The simplest routine I recommend to clients.\""
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name and title",
+          "default": "Dr. Hannah Reeves, nutritionist"
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Rating badge",
+      "settings": [
+        {
+          "type": "number",
+          "id": "rating",
+          "label": "Rating out of 5",
+          "default": 4.8
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "info": "[rating] is replaced by the number.",
+          "default": "[rating]/5 from verified reviews"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "default": "pill",
+          "options": [
+            {
+              "value": "pill",
+              "label": "Soft pill"
+            },
+            {
+              "value": "plain",
+              "label": "Plain"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Order now"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "default": "primary",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "arrow",
+          "label": "Arrow",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "label_2",
+          "label": "Second button label"
+        },
+        {
+          "type": "url",
+          "id": "link_2",
+          "label": "Second button link"
+        }
+      ]
+    },
+    {
+      "type": "checks",
+      "name": "Check list",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "items",
+          "label": "Items",
+          "info": "One per line.",
+          "default": "2-in-1 formula\nSteady energy, no crash\nSupports recovery\nMixes in seconds\nNo artificial sweeteners\nThird-party tested"
+        },
+        {
+          "type": "select",
+          "id": "columns",
+          "label": "Columns",
+          "default": "2",
+          "options": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "circle",
+          "options": [
+            {
+              "value": "circle",
+              "label": "Filled circle"
+            },
+            {
+              "value": "seal",
+              "label": "Seal check"
+            },
+            {
+              "value": "tick",
+              "label": "Simple tick"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hx_checklist",
+      "name": "Benefits checklist",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "items",
+          "label": "Benefits",
+          "info": "One per line.",
+          "default": "Clean energy without the crash\nSupports focus and mental clarity\nMixes in seconds with water"
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon colour",
+          "default": "#4E89FF"
+        },
+        {
+          "type": "range",
+          "id": "icon_size",
+          "label": "Icon size",
+          "min": 14,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "default": 26
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Text size (desktop)",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "font_size_mobile",
+          "label": "Text size (mobile)",
+          "min": 12,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 15
+        },
+        {
+          "type": "select",
+          "id": "align",
+          "label": "Alignment",
+          "default": "inherit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Match the section"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Space above",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Space below",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "hx_guarantee",
+      "name": "Money-back guarantee",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "30-day money-back guarantee"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "default": "pill",
+          "options": [
+            {
+              "value": "pill",
+              "label": "Soft pill"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "accent",
+              "label": "Accent"
+            },
+            {
+              "value": "plain",
+              "label": "Plain"
+            }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "accent",
+          "label": "Accent colour",
+          "info": "Used by the Accent style."
+        },
+        {
+          "type": "select",
+          "id": "align",
+          "label": "Alignment",
+          "default": "inherit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Match the section"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Space above",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Space below",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "hx_countdown_badge",
+      "name": "Countdown badge",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Sale ends in"
+        },
+        {
+          "type": "text",
+          "id": "end_date",
+          "label": "End date",
+          "info": "YYYY-MM-DD",
+          "default": "2030-11-21"
+        },
+        {
+          "type": "text",
+          "id": "end_time",
+          "label": "End time",
+          "info": "HH:MM, 24-hour",
+          "default": "23:59"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "default": "pill",
+          "options": [
+            {
+              "value": "pill",
+              "label": "Soft pill"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "accent",
+              "label": "Accent"
+            },
+            {
+              "value": "plain",
+              "label": "Plain"
+            }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "accent",
+          "label": "Accent colour",
+          "info": "Used by the Accent style."
+        },
+        {
+          "type": "select",
+          "id": "align",
+          "label": "Alignment",
+          "default": "inherit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Match the section"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Space above",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Space below",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "hx_divider",
+      "name": "Divider",
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Line",
+          "default": "solid",
+          "options": [
+            {
+              "value": "solid",
+              "label": "Solid"
+            },
+            {
+              "value": "dashed",
+              "label": "Dashed"
+            },
+            {
+              "value": "dotted",
+              "label": "Dotted"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "width",
+          "label": "Width",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 100
+        },
+        {
+          "type": "select",
+          "id": "align",
+          "label": "Alignment",
+          "default": "inherit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Match the section"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Space above",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Space below",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "hx_trust",
+      "name": "Trust rating",
+      "settings": [
+        {
+          "type": "number",
+          "id": "rating",
+          "label": "Rating out of 5",
+          "default": 4.8
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Leave empty to use Excellent, Great or Good from the rating."
+        },
+        {
+          "type": "text",
+          "id": "count_text",
+          "label": "Review count",
+          "default": "Verified reviews"
+        },
+        {
+          "type": "color",
+          "id": "tile_color",
+          "label": "Star tile colour",
+          "default": "#00b67a"
+        },
+        {
+          "type": "select",
+          "id": "align",
+          "label": "Alignment",
+          "default": "inherit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Match the section"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Space above",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Space below",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "hx_social_proof",
+      "name": "Social proof",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "default": "Maya"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "and others made it part of their daily routine"
+        },
+        {
+          "type": "color",
+          "id": "badge_color",
+          "label": "Badge colour",
+          "default": "#1d9bf0"
+        },
+        {
+          "type": "select",
+          "id": "align",
+          "label": "Alignment",
+          "default": "inherit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Match the section"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Space above",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Space below",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "hx_proof_avatars",
+      "name": "Social proof avatars",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Join the customers who switched"
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar_1",
+          "label": "Picture 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar_2",
+          "label": "Picture 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar_3",
+          "label": "Picture 3"
+        },
+        {
+          "type": "select",
+          "id": "align",
+          "label": "Alignment",
+          "default": "inherit",
+          "options": [
+            {
+              "value": "inherit",
+              "label": "Match the section"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "margin_top",
+          "label": "Space above",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "margin_bottom",
+          "label": "Space below",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "hx_proof_badge",
+      "name": "Social proof badge",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Loved by our customers"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "check",
+          "options": [
+            {
+              "value": "check",
+              "label": "Check in circle"
+            },
+            {
+              "value": "seal",
+              "label": "Seal check"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "align",
+          "label": "Alignment",
+          "default": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Text size",
+          "min": 11,
+          "max": 20,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "header",
+          "content": "Colours"
+        },
+        {
+          "type": "select",
+          "id": "color_mode",
+          "label": "Colours",
+          "default": "rose",
+          "options": [
+            {
+              "value": "rose",
+              "label": "Dusty rose"
+            },
+            {
+              "value": "theme",
+              "label": "Colour scheme"
+            },
+            {
+              "value": "custom",
+              "label": "Custom"
+            }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "pill_bg",
+          "label": "Pill background",
+          "default": "#A9686F"
+        },
+        {
+          "type": "color",
+          "id": "pill_text",
+          "label": "Pill text",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "label": "Top padding",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 4
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "label": "Bottom padding",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "unit": "px",
+          "default": 12
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Media story",
+      "category": "07 · Image & text",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "quote"
+        },
+        {
+          "type": "button"
+        },
+        {
+          "type": "hx_guarantee",
+          "settings": {
+            "style": "plain",
+            "text": "30-day money-back guarantee"
+          }
+        },
+        {
+          "type": "hx_divider"
+        },
+        {
+          "type": "checks"
+        }
+      ]
+    },
+    {
+      "name": "Media story – Proof",
+      "category": "07 · Image & text",
+      "settings": {
+        "media_position": "right",
+        "gradient_start": "#F6F6F6",
+        "gradient_end": "#F7F9FF",
+        "accent_color": "#3D6BE0",
+        "check_color": "#3D6BE0"
+      },
+      "blocks": [
+        {
+          "type": "rating"
+        },
+        {
+          "type": "heading",
+          "settings": {
+            "heading": "Calmer days start with",
+            "accent": "one small ritual"
+          }
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "checks",
+          "settings": {
+            "icon": "seal",
+            "columns": "1",
+            "items": "Clean ingredients, nothing hidden\nNotice the difference in two weeks\nFree shipping on every subscription"
+          }
+        },
+        {
+          "type": "button",
+          "settings": {
+            "label": "Shop now",
+            "label_2": "Learn more"
+          }
+        },
+        {
+          "type": "hx_proof_avatars"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

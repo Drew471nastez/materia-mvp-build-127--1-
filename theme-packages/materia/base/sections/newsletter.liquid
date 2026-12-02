@@ -755,7 +755,7 @@
           "label": "Full width"
         }
       ],
-      "default": "fluid_container",
+      "default": "full_width",
       "label": "Section width"
     },
     {
@@ -976,18 +976,55 @@
     }
   ],
   "presets": [
-    {"name": "Newsletter", "category": "01 · Popular picks", "blocks": [{"type": "heading"}, {"type": "subheading"}]},
+    {
+      "name": "Newsletter",
+      "category": "01 · Popular picks",
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "text": "Be first in line"
+          }
+        },
+        {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>New drops, early access and members-only offers. One or two emails a month, never spam.</p>"
+          }
+        }
+      ],
+      "settings": {
+        "btn_text": "Sign me up",
+        "note": "Unsubscribe anytime. We respect your inbox.",
+        "color_scheme": "default", "section_width": "full_width",
+        "button_radius": 60,
+        "field_radius": 40
+      }
+    },
     {
       "name": "t:mt_sections.newsletter.presets.p1",
       "category": "18 · Newsletter & contact",
       "blocks": [
         {
-          "type": "heading"
+          "type": "heading",
+          "settings": {
+            "text": "Be first in line"
+          }
         },
         {
-          "type": "subheading"
+          "type": "subheading",
+          "settings": {
+            "text": "<p>New drops, early access and members-only offers. One or two emails a month, never spam.</p>"
+          }
         }
-      ]
+      ],
+      "settings": {
+        "btn_text": "Sign me up",
+        "note": "Unsubscribe anytime. We respect your inbox.",
+        "color_scheme": "default", "section_width": "full_width",
+        "button_radius": 60,
+        "field_radius": 40
+      }
     }
   ],
   "blocks": [

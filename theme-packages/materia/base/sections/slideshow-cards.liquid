@@ -229,7 +229,7 @@
         <li class="sc__card" data-r7s-block="{{ block.id }}" data-r7s-type="card" aria-label="{{ n }} / {{ cards }}"{% if design %} data-r7s-settings="{% capture b_json %}{"image":{% if bs.image != blank %}{{ bs.image | image_url: width: 1200 | json }}{% else %}""{% endif %},"heading":{{ bs.heading | append: '' | json }},"text":{{ bs.text | append: '' | json }},"button_label":{{ bs.button_label | append: '' | json }},"button_link":{{ bs.button_link | append: '' | json }}}{% endcapture %}{{ b_json | escape }}"{% endif %} {{ block.shopify_attributes }}>
           <div class="sc__media">
             {%- if bs.image != blank -%}
-              <img class="sc__img" src="{{ bs.image | image_url: width: 1200 }}" srcset="{{ bs.image | image_url: width: 480 }} 480w, {{ bs.image | image_url: width: 800 }} 800w, {{ bs.image | image_url: width: 1200 }} 1200w" sizes="(min-width: 768px) {{ st.card_width | default: 40 }}vw, {{ st.card_width_mobile | default: 85 }}vw" width="{{ bs.image.width | default: 1200 }}" height="{{ bs.image.height | default: 1500 }}" alt="{{ bs.image.alt | escape }}" loading="lazy" decoding="async">
+              <img class="sc__img" src="{{ bs.image | image_url: width: 1200 }}" srcset="{{ bs.image | image_url: width: 480 }} 480w, {{ bs.image | image_url: width: 800 }} 800w, {{ bs.image | image_url: width: 1200 }} 1200w" sizes="(min-width: 768px) {{ st.card_width | default: 40 }}vw, {{ st.card_width_mobile | default: 85 }}vw" width="{{ bs.image.width | default: 1200 }}" height="{{ bs.image.height | default: 1500 }}" alt="{{ bs.image.alt | escape }}" {% if section.index <= 2 and n == 1 %}loading="eager" fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>
             {%- else -%}
               {%- render 'placeholder-image', type: 'collection', index: forloop.index, class: 'sc__ph', attrs: 'data-r7s-ph' -%}
             {%- endif -%}
@@ -642,7 +642,7 @@
           "type": "inline_richtext",
           "id": "heading",
           "label": "Heading",
-          "default": "Take a closer look"
+          "default": "Find your favourite"
         },
         {
           "type": "header",
@@ -704,10 +704,11 @@
       "name": "t:mt_sections.slideshow-cards.presets.p1",
       "category": "03 · Hero & slideshows",
       "settings": {
-        "padding_top": 64,
-        "padding_bottom": 64,
-        "padding_top_mobile": 40,
-        "padding_bottom_mobile": 40
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48,
+        "heading_size": "large"
       },
       "blocks": [
         {
@@ -717,28 +718,28 @@
           "type": "card",
           "settings": {
             "heading": "New arrivals",
-            "text": "The latest pieces, as they land."
+            "text": "Fresh drops, first come first served."
           }
         },
         {
           "type": "card",
           "settings": {
             "heading": "Everyday basics",
-            "text": "The pieces you reach for most."
+            "text": "The essentials customers reorder most."
           }
         },
         {
           "type": "card",
           "settings": {
             "heading": "Gift ideas",
-            "text": "Something for someone else, or for you."
+            "text": "Thoughtful sets, ready to wrap."
           }
         },
         {
           "type": "card",
           "settings": {
-            "heading": "Last sizes",
-            "text": "Final pieces from past seasons."
+            "heading": "Final few",
+            "text": "Last chance on past favourites."
           }
         }
       ]

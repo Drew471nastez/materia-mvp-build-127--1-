@@ -28,7 +28,7 @@
 :is(.sx-steps, #sx-steps) .stp__sub p, :is(.sx-steps, #sx-steps) .stp__step-desc p { margin: 0 0 0.5em; }
 :is(.sx-steps, #sx-steps) .stp__sub p:last-child, :is(.sx-steps, #sx-steps) .stp__step-desc p:last-child { margin: 0; }
 :is(.sx-steps, #sx-steps) .stp__steps {
-    margin: 0 var(--stp-steps-mr) 0 var(--stp-steps-ml); padding: 0; list-style: none; display: flex; flex-direction: column; max-width: var(--stp-steps-max); text-align: left;
+    margin: 0 var(--stp-steps-mr) 0 var(--stp-steps-ml); padding: 0; list-style: none; display: flex; flex-direction: column; width: var(--stp-steps-w, auto); max-width: min(100%, var(--stp-steps-max)); text-align: left;
   }
 :is(.sx-steps, #sx-steps) .stp__step {
     position: relative; display: grid; grid-template-columns: var(--stp-mk) minmax(0, 1fr); gap: var(--stp-gap-inline); padding: 0 0 var(--stp-gap-below);
