@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, type CSSProperties } from "react"
+import Link from "next/link"
 import { StoryHeading } from "../story-heading"
 import { RAIL_AXIS, bindRailGesture } from "../rail-gesture"
 import { frameLeg, type FrameLeg } from "../rail-frames"
@@ -521,14 +522,14 @@ export function CreatorsCarousel({ tone = "light" }: { tone?: "light" | "dark" }
           accent={["creators"]}
           dark={tone === "dark"}
         />
-        <a className="cc-cta" href="/signup">
+        <Link className="cc-cta" href="/signup" prefetch={false}>
           Start selling for free
           <span className="cc-cta-ic" aria-hidden="true">
             <svg viewBox="0 0 16 16" width="16" height="16">
               <path d="M3.5 8h8.5M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-        </a>
+        </Link>
       </header>
 
       <div

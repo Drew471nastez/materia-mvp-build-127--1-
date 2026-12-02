@@ -39,6 +39,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Check, Copy, ExternalLink, Globe, ShieldCheck } from "lucide-react"
 
 import { InlinePanel } from "@/components/app/inline-panel"
+import { AppLink } from "@/components/app/app-link"
 import { creatorPageHostFrom } from "@/lib/custom-domains/client"
 import { BottomSheet } from "@/components/ui/bottom-sheet"
 import { tt } from "@/lib/i18n/text"
@@ -177,7 +178,7 @@ export function CreatorPageShare({
               offering the same words to all of them: a domain that works, a
               domain still waiting on DNS, and no domain at all.
             */}
-            <a
+            <AppLink
               href="/app/settings?tab=domains"
               className="flex items-center gap-3 border-t border-white/10 px-4 py-3 text-[14px] no-underline transition-colors hover:bg-white/[0.06]"
             >
@@ -190,7 +191,7 @@ export function CreatorPageShare({
                   : tt("Add a custom domain")}
               </span>
               <span className="shrink-0 text-white/50">{domain?.domain ? tt("Manage") : tt("Set up")}</span>
-            </a>
+            </AppLink>
           </div>
         </div>
 

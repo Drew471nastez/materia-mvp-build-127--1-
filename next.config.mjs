@@ -504,6 +504,27 @@ const nextConfig = {
         ],
       },
       /*
+        ROUND 77: STORELIB'S OWN PICTURES, FILMS AND FONTS IN public/ THAT HAD NO RULE. The landing's hero film and
+        pictures (marketing/hero), its sections' pictures and the builder mock's fonts (home), the Help Center's
+        pictures, the carriers' marks, the theme cards (themes) and the logo were sent Vercel's own
+        `public, max-age=0, must-revalidate`: every page asked about each of them again before drawing it. Their names
+        are not hashed, so not a year: a day in the browser and a week at the CDN, as the integration logos. Only a
+        file name with one of these endings, so a /help page is never matched. Before the ?v= rule for themes below,
+        so its year stands (the last header of a key wins).
+      */
+      {
+        source: '/:dir(home|marketing|help|carriers|themes|brand)/:file(.+\\.(?:webp|png|jpg|jpeg|svg|avif|gif|mp4|webm|woff2))',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800' },
+        ],
+      },
+      {
+        source: '/storelib-logo.webp',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800' },
+        ],
+      },
+      /*
         THE TEMPLATES' PRERENDERED WEBSITES (public/theme-previews, scripts/build-template-previews.ts), framed by the
         theme marketplace's Preview with `sandbox="allow-scripts"` and no allow-same-origin, for the reason the Sites
         preview above has none. So the frame's origin is "null" and its fonts and module scripts are cross-origin

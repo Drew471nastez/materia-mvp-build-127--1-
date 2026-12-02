@@ -126,7 +126,7 @@ console.log("\n── One store for everything you sell: back (landing round 8) 
 console.log("\n── Storelib is for creators ──")
 const cta = rule(CREATORS_CSS, ".cc-cta")
 check("the button is not solid purple: a white pill with a violet arrow", /background:#fff/.test(cta) && !/background:#7c3aed/.test(cta) && /\.cc-cta-ic\{[^}]*background:#7c3aed/.test(CREATORS_CSS))
-check("it is still the one call to action, with a focus ring", renderToStaticMarkup(createElement(CreatorsCarousel)).includes('<a class="cc-cta" href="/signup">Start selling for free') && /\.cc-cta:focus-visible/.test(CREATORS_CSS))
+check("it is still the one call to action, with a focus ring", /<a (?=[^>]*class="cc-cta")(?=[^>]*href="\/signup")[^>]*>Start selling for free/.test(renderToStaticMarkup(createElement(CreatorsCarousel))) /* round 77: a router link, so its attributes may come in either order */ && /\.cc-cta:focus-visible/.test(CREATORS_CSS))
 check("new photographs for agencies, YouTubers, musicians and educators", ["agencies", "youtubers", "musicians", "educators"].every((slug) => {
   const c = CREATORS.find((x) => x.slug === slug)
   const a = join(root, `public/home/creators/${slug}-400.webp`)

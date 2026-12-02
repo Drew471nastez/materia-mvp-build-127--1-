@@ -3,6 +3,7 @@
 import { StoryHeading } from "./story-heading"
 
 import { useState, useRef, useEffect } from "react"
+import Link from "next/link"
 import { AnimateOnScroll } from "./animate-on-scroll"
 import { optimizedImageUrl } from "@/lib/images/optimized-url"
 import { StorelibLogo } from "@/components/brand/storelib-logo"
@@ -273,12 +274,13 @@ export function ToolStackSection({ editorial = false }: { editorial?: boolean } 
 
             {/* CTA */}
             <div className="text-center mt-10 sm:mt-12">
-              <a
+              <Link
                 href="/signup"
+                prefetch={false}
                 className="inline-flex items-center justify-center gap-2 bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-base font-semibold rounded-lg h-[52px] sm:h-[56px] px-10 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-500/20"
               >
                 Start for free <span aria-hidden="true">→</span>
-              </a>
+              </Link>
             </div>
           </div>
         </AnimateOnScroll>

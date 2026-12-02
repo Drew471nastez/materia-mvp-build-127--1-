@@ -2086,6 +2086,8 @@ const STRICT_SUITES = [
   "tests/live-speed-r65.test.ts",
   /* Round 29: a published website is the one visitors get while the database is slow: a server's last good copy from before a Publish is never served as the site or held for strangers, the site is read again with time to answer, and the Publish keeps a new template's files for every server (the Notion sales page on andrewrullz.storelib.com, 2026-11-26). */
   "tests/publish-live-r29.test.ts",
+  /* Round 77 (z4): the shared shell moves without reloading (no plain <a> to a page of ours in the layouts, the landing's hero and sections, components/app, nav, navigation, platform; the hero's forms are next/form), Storelib's own hero film, mock fonts and Sites editor files skip the proxy, public pictures, films and fonts are kept a day in the browser and a week at the CDN, two spinners wait before showing, and /app, /dashboard and /sell still decide sign in in the proxy. scripts/check-nav-shell-r77.mjs measures a production build. */
+  "tests/nav-shell-r77.test.ts",
 ]
 
 const out = mkdtempSync(join(tmpdir(), "storelib-push-"))

@@ -60,6 +60,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RegistrarMark } from "@/components/app/settings/registrar-mark"
 import { secondaryDepth } from "@/components/ui/depth-button"
 import { tt } from "@/lib/i18n/text"
+import { AppLink } from "@/components/app/app-link"
 import { appLocale, zoned } from "@/lib/i18n/format"
 import { slowingPoll } from "@/lib/ui/slowing-poll"
 
@@ -910,12 +911,12 @@ export function DomainsPanel({
             <span className="sm:hidden">{tt("Upgrade for custom domains")}</span>
             <span className="hidden sm:inline">{tt("Custom domains are available on the Grow plan.")}</span>
           </p>
-          <a
+          <AppLink
             href="/app/settings/billing/upgrade"
             className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl bg-white px-5 text-[13px] font-semibold text-[#7c3aed] no-underline shadow-sm transition-colors hover:bg-[#f5f3ff] active:bg-[#ede9fe] sm:h-9"
           >
             {tt("Upgrade")}
-          </a>
+          </AppLink>
         </div>
       ) : null}
 

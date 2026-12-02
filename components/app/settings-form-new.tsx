@@ -82,6 +82,7 @@ import { markDirty, requestLeave } from "@/lib/settings/unsaved-guard"
 import { WAIT_MS, fetchWithDeadline } from "@/lib/net/request"
 import { fetchBillingSubscription } from "@/lib/billing/plan-client"
 import { tt } from "@/lib/i18n/text"
+import { AppLink } from "@/components/app/app-link"
 import { Rich } from "@/lib/i18n/rich"
 
 /* The country field is components/app/settings/country-picker: every country, with its flag. */
@@ -2157,7 +2158,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
               <div className="bg-white rounded-2xl app-card-x py-4 sm:py-6 shadow-sm border border-[#e5e7eb]">
                 <h3 className="text-[15px] font-semibold text-[#1a1a2e] mb-4">{tt("Resources")}</h3>
                 <div className="border border-[#e5e7eb] rounded-xl overflow-hidden">
-                  <a
+                  <AppLink
                     href="/app/changelog"
                     className="flex items-center justify-between p-4 hover:bg-[#f9fafb] transition-colors cursor-pointer border-b border-[#e5e7eb]"
                   >
@@ -2173,7 +2174,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
                     <button type="button" className="px-3 py-1.5 text-[13px] font-medium border border-[#e5e7eb] rounded-lg hover:bg-[#f3f4f6] transition-colors cursor-pointer">
                       {tt("View change log")}
                     </button>
-                  </a>
+                  </AppLink>
                   <button
                     type="button"
                     onClick={() => { handleTabChange("domains"); window.scrollTo({ top: 0, behavior: "smooth" }) }}

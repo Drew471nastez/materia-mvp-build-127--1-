@@ -37,6 +37,8 @@ import type { CheckoutConfig } from "@/lib/store/checkout-config"
 import { addressWordsFor, needsPostalCode, taxIdFor, type BusinessDetails } from "@/lib/checkout/business"
 import { tt } from "@/lib/i18n/text"
 import { followSaved } from "@/lib/settings/follow-saved"
+/* A link to another section of Settings switches it in place, unsaved changes asked about first (round 77: these were document loads). */
+import { ReadinessLink } from "@/components/physical/readiness-client"
 import { CurrencyLink } from "./country-currency"
 
 interface Settings {
@@ -378,9 +380,9 @@ function OrdersFrom({ locations, value, onSaved }: { locations: Location[] | nul
   return (
     <Card title={tt("Where orders ship from")} description={tt("New orders are assigned to this location and their stock is taken from it, unless a product says otherwise.")}>
       {locations.length === 0 ? (
-        <a href="/app/settings?tab=locations" className={BTN_SECONDARY}>
+        <ReadinessLink href="/app/settings?tab=locations" className={BTN_SECONDARY}>
           {tt("Add a location")}
-        </a>
+        </ReadinessLink>
       ) : locations.length === 1 ? (
         /* One location is the only place orders can ship from: a picker with one choice asks nothing. */
         <div className="flex items-center justify-between gap-3 rounded-xl border border-[#e5e7eb] px-4 py-3">
@@ -388,9 +390,9 @@ function OrdersFrom({ locations, value, onSaved }: { locations: Location[] | nul
             <p className="truncate text-[14px] font-medium text-[#1a1a2e]">{locations[0].name}</p>
             <p className="text-[13px] text-[#6b7280]">{tt("Your only location, so every order ships from here.")}</p>
           </div>
-          <a href="/app/settings?tab=locations" className="shrink-0 text-[13px] font-medium text-[#1a1a2e] underline-offset-2 hover:underline">
+          <ReadinessLink href="/app/settings?tab=locations" className="shrink-0 text-[13px] font-medium text-[#1a1a2e] underline-offset-2 hover:underline">
             {tt("Add another")}
-          </a>
+          </ReadinessLink>
         </div>
       ) : (
         <div className="space-y-3">

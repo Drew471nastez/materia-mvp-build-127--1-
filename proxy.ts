@@ -3166,5 +3166,12 @@ export const config = {
     (next.config.mjs), opened page by page in the marketplace's frame. A
     middleware run per file would be a function call per stylesheet.
   */
-  matcher: ["/((?!_next/static|_next/image|media/|theme-previews/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  /*
+    ROUND 77: STORELIB'S OWN FILES UNDER home/fonts/, marketing/hero/, sites/vendor/ AND sites/monaco/ ARE LEFT OUT
+    TOO. The landing's film (every range of it), the builder mock's fonts and the Sites editor's React and Monaco were
+    a middleware run each, and one could leave with a Set-Cookie (a stale country, a renewed session), which a CDN
+    never keeps. Only these folders, with a file name after them: /home, /marketing and /sites themselves are pages
+    and still come here, and no other file type is left out on a website's host.
+  */
+  matcher: ["/((?!_next/static|_next/image|media/|theme-previews/|home/fonts/.+\\.|marketing/hero/.+\\.|sites/(?:vendor|monaco)/.+\\.|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 }

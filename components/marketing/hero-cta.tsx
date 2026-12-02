@@ -1,6 +1,8 @@
 "use client"
 
 import { useId, useLayoutEffect, useState } from "react"
+import Form from "next/form"
+import Link from "next/link"
 import {
   readAuthSnapshot,
   subscribeAuthSnapshot,
@@ -35,9 +37,15 @@ export function HeroCta() {
   }, [])
   return (
     <div className="cinematic-actions" data-audience={audience}>
-      <form
+      {/*
+        ROUND 77: THE HERO MOVES ON THE CLIENT. Its forms are next/form and its links next/link: a press used to load a
+        whole new document (a white frame, the header and every script asked about again). Without scripts they are
+        the same GET form and the same links. Not read ahead from here: the landing's own list does that, under the
+        prefetch policy (components/shared/prefetch-links.tsx), as the header's Sign up does.
+      */}
+      <Form
         action="/signup"
-        method="get"
+        prefetch={false}
         className="cinematic-signup"
         data-hero-signup=""
       >
@@ -65,22 +73,23 @@ export function HeroCta() {
             Enter a valid email address, or leave it empty to continue.
           </p>
         )}
-      </form>
-      <a
+      </Form>
+      <Link
         className="cinematic-primary cinematic-desktop-signup"
         href="/signup?intent=sell"
+        prefetch={false}
       >
         Start for free
-      </a>
-      <a className="cinematic-primary cinematic-account" data-for="creator" href="/app">
+      </Link>
+      <Link className="cinematic-primary cinematic-account" data-for="creator" href="/app" prefetch={false}>
         Dashboard
-      </a>
-      <a className="cinematic-primary cinematic-account" data-for="buyer" href="/account">
+      </Link>
+      <Link className="cinematic-primary cinematic-account" data-for="buyer" href="/account" prefetch={false}>
         Account
-      </a>
-      <form
+      </Link>
+      <Form
         action="/explore"
-        method="get"
+        prefetch={false}
         role="search"
         aria-label="Marketplace"
         className="cinematic-search"
@@ -110,10 +119,10 @@ export function HeroCta() {
             <path d="m16 16 4.5 4.5" />
           </svg>
         </button>
-      </form>
-      <a href="/explore" className="cinematic-marketplace">
+      </Form>
+      <Link href="/explore" prefetch={false} className="cinematic-marketplace">
         Explore marketplace
-      </a>
+      </Link>
     </div>
   )
 }

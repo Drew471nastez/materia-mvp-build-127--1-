@@ -68,7 +68,7 @@ section("1. A country's flag is its own file")
   check(`every code with a flag has its file (${FLAG_CODES.size})`, missing.length === 0, missing)
   check("FLAG_PATH is /flags/", FLAG_PATH === "/flags/")
   const proxy = read("proxy.ts")
-  check("the proxy never sees an .svg, so asking for a flag never draws a page", /matcher: \["\/\(\(\?!_next\/static\|_next\/image\|media\/\|theme-previews\/\|\.\*\\\\\.\(\?:svg\|png\|jpg\|jpeg\|gif\|webp\)\$\)\.\*\)"\]/.test(proxy))
+  check("the proxy never sees an .svg, so asking for a flag never draws a page", /* Round 77 left out a few of Storelib's own folders too (tests/nav-shell-r77); the .svg rule is the same. */ /matcher: \["\/\(\(\?!_next\/static\|_next\/image\|media\/\|theme-previews\/\|[^"]*\.\*\\\\\.\(\?:svg\|png\|jpg\|jpeg\|gif\|webp\)\$\)\.\*\)"\]/.test(proxy))
   check("and the CDN and the browser keep /flags (a week, a month stale)", /source: '\/flags\/:path\*',\s*headers: \[\s*\{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' \}/.test(read("next.config.mjs")))
   check("the emoji is gone from the compat objects", !/0x1f1e6/i.test(code("lib/storelib-theme/compat/objects.ts")))
 }
