@@ -75,7 +75,21 @@ const ICON = "svg,img,i,.icon"
 */
 const busyButtons = ADD_TO_CART_BUTTONS.flatMap((button) => BUSY_MARKS.map((mark) => `${button}${mark}`))
 const busyForms = BUSY_MARKS.map((mark) => `form[action*="/cart/add"]${mark} :is(button,[type="submit"])`)
-const rule = (buttons: string[]) => `${buttons.map((b) => `${b} :is(${ICON}):not(:is(${SPINNER}),${b} :is(${SPINNER}) :is(${ICON}))`).join(",")}{visibility:hidden!important}`
+/*
+  Round 76: the icon at the end of each selector is one name, svg, img, i or
+  .icon, never :is(svg,img,i,.icon). Chrome files a selector under the
+  name at its end and tries it only on elements with that name; one ending
+  in :is() of several is filed under none and tried on every element of the
+  page, at every style pass. These 210 were: 17% of all the selector tries
+  of a page change on the merch template (scripts/check-live-speed-r75.mjs
+  SELECTORS=1), each one ruled out by its end on a <div>, every time. Now
+  each is tried on the icons only, and ruled out there at once by the busy
+  mark no ancestor has. The same elements match. More bytes (four times the
+  selectors), which a live page takes once, from a cached file
+  (./shared-head.ts).
+*/
+const ICONS = ["svg", "img", "i", ".icon"]
+const rule = (buttons: string[]) => `${buttons.flatMap((b) => ICONS.map((icon) => `${b} ${icon}:not(:is(${SPINNER}),${b} :is(${SPINNER}) :is(${ICON}))`)).join(",")}{visibility:hidden!important}`
 
 export const BUSY_BUTTON_CSS = `${rule(busyButtons)}${rule(busyForms)}`
 

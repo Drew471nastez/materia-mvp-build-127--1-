@@ -49,6 +49,7 @@ import { withSizedMedia } from "@/lib/storelib-theme/compat/sized-media"
 import { calmerScripts, runsThirdPartyScripts } from "@/lib/storelib-theme/compat/script-order"
 import { withDesktopPrerender } from "@/lib/storelib-theme/compat/prerender"
 import { withTouchPrefetch } from "@/lib/storelib-theme/compat/touch-prefetch"
+import { withSharedHead } from "@/lib/storelib-theme/compat/shared-head"
 import { creatorByName, creatorShopTag, creatorSiteTag } from "@/lib/website-builder/published-site"
 import { siteBlogTag } from "@/lib/site-blog/cache"
 import { siteLanguages } from "@/lib/markets/live"
@@ -598,6 +599,8 @@ async function handle(req: Request, { params }: Params): Promise<Response> {
       if (ownScriptsOnly) html = withDesktopPrerender(html)
       /* On a phone, the pages behind the links in view are fetched before the tap, and on such a page the first one looked at and the one touched are drawn ahead (lib/storelib-theme/compat/touch-prefetch.ts). */
       html = withTouchPrefetch(html, { prerender: ownScriptsOnly })
+      /* Storelib's own head CSS and JS, the same on every page of every store, as two cached files and one, not 100 KB in each page (lib/storelib-theme/compat/shared-head.ts, round 76). */
+      html = withSharedHead(html).html
     }
   }
   /*

@@ -10,6 +10,11 @@
  *     CPU=4              CPU slowdown on the phone journeys
  *     WITHOUT=r75        the page as it was before round 75 (see asLive)
  *     WHY=1, WATERFALL=1 the first frames' layout, the arriving page's requests
+ *     WITHOUT=r76        Storelib's head inline in every page again, as before
+ *                        round 76 (lib/storelib-theme/compat/shared-head.ts)
+ *     TRACE=1            a Chrome trace of each page change: style recalc,
+ *                        HTML parse, stylesheet parse, script compile and run
+ *                        (round 76); SELECTORS=1 adds the costliest selectors
  *
  * The owner: "sometimes in between page transitions or page loads, it flashes
  * and glitches and stutters the scrolling bar... images take too much to
@@ -52,6 +57,9 @@ import { withDesktopPrerender } from "../lib/storelib-theme/compat/prerender.ts"
 import { withTouchPrefetch } from "../lib/storelib-theme/compat/touch-prefetch.ts"
 import { liveNavigationEnd, liveNavigationMarkup } from "../lib/website-builder/live-navigation.ts"
 import { compatMenus } from "../lib/storelib-theme/compat/menus.ts"
+import { withSharedHead } from "../lib/storelib-theme/compat/shared-head.ts"
+import { SELECTOR_BUCKETS } from "../lib/storelib-theme/compat/selector-buckets.ts"
+import { ADD_TO_CART_BUTTONS, BUSY_BUTTON_CSS, BUSY_MARKS } from "../lib/storelib-theme/compat/busy-buttons.ts"
 
 const CHROMIUM = process.env.CHROMIUM ?? "/opt/pw-browsers/chromium"
 const TEMPLATE = process.env.TEMPLATE ?? "merch"
@@ -70,6 +78,21 @@ const want = (k) => !ONLY.length || ONLY.includes(k)
   room kept.
 */
 const WITHOUT = process.env.WITHOUT === "r75"
+/* WITHOUT=r76: Storelib's own head CSS and JS inline in every page, as before round 76 (r75 implies it). */
+const WITHOUT_R76 = WITHOUT || process.env.WITHOUT === "r76"
+const TRACE = !!process.env.TRACE
+/*
+  Before round 76's selectors too: the theme's selectors as written
+  (selector-buckets.ts off), the busy buttons' rule as it was (ending in
+  :is(svg,img,i,.icon)) and the bare ::view-transition rule.
+*/
+if (WITHOUT_R76) SELECTOR_BUCKETS.on = false
+const OLD_BUSY_CSS = (() => {
+  const SPIN = '[class*="spin" i],[class*="loader" i],[class*="loading" i],[class*="progress" i]', ICON = "svg,img,i,.icon"
+  const rule = (bs) => `${bs.map((b) => `${b} :is(${ICON}):not(:is(${SPIN}),${b} :is(${SPIN}) :is(${ICON}))`).join(",")}{visibility:hidden!important}`
+  return rule(ADD_TO_CART_BUTTONS.flatMap((b) => BUSY_MARKS.map((m) => `${b}${m}`))) + rule(BUSY_MARKS.map((m) => `form[action*="/cart/add"]${m} :is(button,[type="submit"])`))
+})()
+const SELECTORS = !!process.env.SELECTORS
 function asLive(html) {
   if (WITHOUT) html = html.replace('var look=function(){try{if(!root.hasAttribute(W))return;', 'var look=function(){try{return;').replace('html:not(.open-popup):not(.open-drawer):not(.nav-open){overflow-y:scroll}', '')
   if (process.env.DEBUGHOLD) html = html.replace('var look=function(){', 'var look=function(){var R=window.__r75;if(R)(R.look=R.look||[]).push([Math.round(performance.now()),root.hasAttribute(W)?1:0,d.getElementById("sl-page-end")?1:0,wait?wait.length:-1]);')
@@ -79,7 +102,9 @@ function asLive(html) {
   h = calmerScripts(h).html
   const own = !runsThirdPartyScripts(h)
   if (own) h = withDesktopPrerender(h)
-  return withTouchPrefetch(h, { prerender: own })
+  h = withTouchPrefetch(h, { prerender: own })
+  if (WITHOUT_R76) return h.replace(BUSY_BUTTON_CSS, OLD_BUSY_CSS).replace("html::view-transition{pointer-events:none}", "::view-transition{pointer-events:none}")
+  return withSharedHead(h).html
 }
 
 /* Read inside every document from its first script. */
@@ -234,8 +259,63 @@ function save(label, shots) {
   shots.forEach((s, i) => writeFileSync(join(dir, `${String(i).padStart(3, "0")}-${Math.round(s.t - shots[0].t)}ms.jpg`), Buffer.from(s.data, "base64")))
 }
 
+/*
+  ROUND 76: WHAT A PAGE CHANGE COSTS THE BROWSER, from a Chrome trace taken
+  from the click to the page settled: style recalculation (UpdateLayoutTree,
+  its longest pass), the HTML read (ParseHTML), stylesheets parsed
+  (ParseAuthorStyleSheet), scripts compiled and run, layout. With
+  SELECTORS=1, Chromium's own selector statistics, summed over the passes:
+  the selectors that took longest, and how many elements each was tried on.
+*/
+function traceCost(trace) {
+  const ev = trace.traceEvents || trace
+  const sum = (names) => { let t = 0, n = 0, max = 0; for (const e of ev) if (e.ph === "X" && names.includes(e.name)) { t += e.dur || 0; n++; max = Math.max(max, e.dur || 0) } return { ms: Math.round(t / 1000), n, maxMs: Math.round(max / 1000) } }
+  const out = {
+    style: sum(["UpdateLayoutTree"]),
+    layout: sum(["Layout"]),
+    parseHtml: sum(["ParseHTML"]),
+    parseCss: sum(["ParseAuthorStyleSheet"]),
+    compile: sum(["v8.compile", "V8.CompileCode", "v8.compileModule", "V8.CompileLazy"]),
+    script: sum(["EvaluateScript", "v8.evaluateModule", "FunctionCall"]),
+  }
+  /* The longest style passes: when (ms after the first traced event), how long, over how many elements. */
+  const t0 = Math.min(...ev.filter((e) => e.ts > 0).map((e) => e.ts))
+  out.longestStyle = ev.filter((e) => e.ph === "X" && e.name === "UpdateLayoutTree").sort((a, b) => b.dur - a.dur).slice(0, 6).map((e) => [Math.round((e.ts - t0) / 1000), Math.round(e.dur / 1000), e.args?.elementCount ?? e.args?.data?.elementCount ?? null])
+  out.stylePasses = { over16ms: ev.filter((e) => e.ph === "X" && e.name === "UpdateLayoutTree" && e.dur > 16000).length }
+  if (SELECTORS) {
+    const by = new Map()
+    for (const e of ev) {
+      const list = e.name === "SelectorStats" ? e.args?.selector_stats?.selector_timings : null
+      if (!list) continue
+      for (const s of list) {
+        const k = s.selector
+        const o = by.get(k) || { us: 0, tries: 0, matches: 0, sheet: s.style_sheet_id }
+        o.us += s["elapsed (us)"] ?? s.elapsed ?? 0; o.tries += s.match_attempts ?? 0; o.matches += s.match_count ?? 0
+        by.set(k, o)
+      }
+    }
+    const all = [...by.entries()]
+    out.selectors = { count: all.length, totalMs: Math.round(all.reduce((t, [, o]) => t + o.us, 0) / 1000), top: all.sort((a, b) => b[1].us - a[1].us).slice(0, 15).map(([k, o]) => [Math.round(o.us / 1000), o.tries, o.matches, k.slice(0, 140)]) }
+    if (process.env.SELECTORS_OUT) writeFileSync(process.env.SELECTORS_OUT, JSON.stringify(all.map(([k, o]) => [k, o])))
+  }
+  return out
+}
+
+/* Round 76: the page's own weight as the browser got it: the HTML, and the CSS and JS written into it. */
+const WEIGHT = () => {
+  const nav = performance.getEntriesByType("navigation")[0]
+  let css = 0, js = 0, styles = 0, scripts = 0
+  for (const s of document.querySelectorAll("style")) { css += s.textContent.length; styles++ }
+  for (const s of document.querySelectorAll("script:not([src])")) { if (s.type === "speculationrules") continue; js += s.textContent.length; scripts++ }
+  const shared = performance.getEntriesByType("resource").filter((e) => e.name.includes("/api/site-theme/shared/")).map((e) => [e.name.split("/").pop(), e.transferSize])
+  return { htmlKB: nav ? Math.round(nav.decodedBodySize / 1024) : null, inlineCssKB: Math.round(css / 1024), inlineJsKB: Math.round(js / 1024), styles, scripts, shared, delivery: nav ? nav.deliveryType || "network" : null, rules: [...document.querySelectorAll("script[type=speculationrules]")].map((s) => s.textContent.slice(0, 60)) }
+}
+
 function line(label, s) {
   console.log(`\n${label}`)
+  if (s.weight) console.log(`  weight: HTML ${s.weight.htmlKB} KB, inline CSS ${s.weight.inlineCssKB} KB in ${s.weight.styles}, inline JS ${s.weight.inlineJsKB} KB in ${s.weight.scripts}; shared files ${JSON.stringify(s.weight.shared)}; delivered by ${s.weight.delivery}, speculation rules ${s.weight.rules.length}`)
+  if (s.trace) console.log(`  trace: style ${s.trace.style.ms}ms in ${s.trace.style.n} (longest ${s.trace.style.maxMs}), layout ${s.trace.layout.ms}ms, parse HTML ${s.trace.parseHtml.ms}ms, parse CSS ${s.trace.parseCss.ms}ms (${s.trace.parseCss.n}), compile ${s.trace.compile.ms}ms, script ${s.trace.script.ms}ms; passes over 16ms ${s.trace.stylePasses.over16ms}, longest [at, ms, elements] ${JSON.stringify(s.trace.longestStyle)}`)
+  if (s.trace?.selectors) { console.log(`  selectors: ${s.trace.selectors.count} tried, ${s.trace.selectors.totalMs}ms in all; costliest [ms, tries, matches, selector]:`); for (const t of s.trace.selectors.top) console.log(`    ${JSON.stringify(t)}`) }
   console.log(`  shown ${s.shownMs ?? "-"}ms (navigation starts ${s.navStartMs ?? "-"}ms, held ${s.heldMs ?? "-"}ms${s.prerendered ? ", prerendered" : ""})  ttfb ${s.ttfb}ms fcp ${s.fcp}ms lcp ${s.lcp ? `${s.lcp.t}ms ${s.lcp.tag} ${String(s.lcp.url).slice(-50)}` : "-"}  CLS ${s.cls}`)
   if (s.navStartMs != null) console.log(`  timeline ${JSON.stringify(s.timeline)}`)
   if (s.heightJumps) console.log(`  heights [t, scrollHeight] ${JSON.stringify(s.heights)}`)
@@ -266,13 +346,17 @@ async function follow(j, label, act) {
   const { page } = j
   const from = page.url()
   j.start()
+  if (TRACE) await page.tracing.start({ categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "v8", ...(SELECTORS ? ["disabled-by-default-blink.debug"] : [])] })
   const click = await act()
   for (let i = 0; i < 400 && page.url() === from; i++) await sleep(25)
   await settle(page)
+  const trace = TRACE ? traceCost(JSON.parse(Buffer.from(await page.tracing.stop()).toString("utf8"))) : null
   const shots = j.stop()
   const R = await page.evaluate(() => window.__r75)
   const audit = await page.evaluate(AUDIT)
   const s = summarize(R, audit, click)
+  s.weight = await page.evaluate(WEIGHT)
+  if (trace) s.trace = trace
   /* WATERFALL=1: what the arriving page asked for before it started, and from where (cache or the wire). */
   if (process.env.WATERFALL) console.log(JSON.stringify(await page.evaluate(() => performance.getEntriesByType("resource").filter((e) => e.startTime < (window.__r75.dcl || 1e9)).map((e) => [Math.round(e.startTime), Math.round(e.responseEnd), e.transferSize, e.initiatorType, e.renderBlockingStatus, e.name.replace(location.origin, "").slice(0, 70)]))).replace(/\],\[/g, "]\n["))
   s.from = new URL(from).pathname
@@ -291,6 +375,7 @@ async function cold(browser, label, url, vp, mobile) {
   const R = await j.page.evaluate(() => window.__r75)
   const audit = await j.page.evaluate(AUDIT)
   const s = summarize(R, audit, null)
+  s.weight = await j.page.evaluate(WEIGHT)
   s.to = new URL(url).pathname
   save(label, shots)
   line(`cold ${label}: ${s.to}`, s)
@@ -348,6 +433,40 @@ async function main() {
   const DESK = { width: 1280, height: 720 }
   const PHONE = { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
   try {
+    /*
+      RECALC=1 (round 76): the style pass a page needs before it can be drawn,
+      alone. Each page loaded and settled, then its whole document's style
+      worked out again from nothing (the body taken out of the layout and put
+      back, read with getComputedStyle, no layout), 15 times; the median and least,
+      on a desktop and on a phone at CPU times slower.
+    */
+    if (process.env.RECALC) {
+      results.recalc = {}
+      for (const [vp, mobile, tag] of [[DESK, false, "desktop"], [PHONE, true, "phone"]]) {
+        const j = await open(browser, vp, mobile)
+        for (const [k, path] of [["home", "/"], ["collection", "/collections/all"], ["product", product], ["page", "/pages/about"]]) {
+          await j.page.goto(base + path, { waitUntil: "load" })
+          await settle(j.page)
+          const r = await j.page.evaluate(() => {
+            const times = []
+            const last = document.body.lastElementChild || document.body
+            for (let i = 0; i < 15; i++) {
+              document.body.style.display = "none"
+              void getComputedStyle(last).color
+              document.body.style.display = ""
+              const t0 = performance.now()
+              void getComputedStyle(last).color
+              times.push(performance.now() - t0)
+            }
+            times.sort((a, b) => a - b)
+            return { ms: Math.round(times[7] * 10) / 10, min: Math.round(times[0] * 10) / 10, elements: document.getElementsByTagName("*").length, sheets: document.styleSheets.length }
+          })
+          results.recalc[`${k} ${tag}`] = r
+          console.log(`recalc ${k} ${tag}: median ${r.ms}ms, least ${r.min}ms, for ${r.elements} elements, ${r.sheets} sheets`)
+        }
+        await j.ctx.close()
+      }
+    }
     for (const [k, path] of [["home", "/"], ["collection", "/collections/all"], ["product", product], ["page", "/pages/about"]]) {
       if (want(`cold-${k}`)) results.cold[`${k} desktop`] = await cold(browser, `cold-${k}-desktop`, base + path, DESK, false)
       if (want(`cold-${k}`)) results.cold[`${k} phone`] = await cold(browser, `cold-${k}-phone`, base + path, PHONE, true)
