@@ -1,0 +1,122 @@
+{
+ "export": "Materia export of round 79 (blocks, the block assets and snippets the new blocks draw with, templates)",
+ "supersedes": [
+  "blocks/badges.liquid",
+  "blocks/benefits_stack.liquid",
+  "blocks/buy_buttons.liquid",
+  "blocks/price.liquid",
+  "blocks/title.liquid",
+  "templates/product.blocks-test.json",
+  "templates/product.stacked-media.json"
+ ],
+ "schemas": {
+  "blocks/badges.liquid": "53b1d28e2fcd51eaf31acdfc82210ab45a021a10990a0864db3420f9af4c22b1",
+  "blocks/benefits_stack.liquid": "d9a08192df4055faa2260302026b270c5b133ebde334b7b8e2345e3dee509432",
+  "blocks/buy_buttons.liquid": "54d430d128a80617bf7c4e0deeeec19a2fa2a8440a6981922116204144cfa758",
+  "blocks/price.liquid": "f6ac57c3417afa781abe28e109faaecbd2770c747f8d406078325c821799c728",
+  "blocks/title.liquid": "9655861ea8b8916186619823c0e47e37a715a4cf494233634bae8c9070f7fd9a",
+  "blocks/benefit_bullets.liquid": "2b80101546d6b72a592501717d6c7bb2f4e22a3d275d526ca903991aa433cca9",
+  "blocks/delivery_timeline.liquid": "5b5f21e581e1359fa7fb474bcfb69060be0b31f101c2e9885d916b6fda0f38be",
+  "blocks/proof_badge.liquid": "f7ff6c37af74824398d1150a925b7a6cd56c37fd1dbf02f9a096c650fec9a5d8"
+ },
+ "unchanged": [
+  "blocks/_hz-price.liquid",
+  "blocks/_hz-text.liquid",
+  "blocks/_hz-title.liquid",
+  "blocks/as_seen_in.liquid",
+  "blocks/ask_question.liquid",
+  "blocks/benefits_pills.liquid",
+  "blocks/benefits_tab.liquid",
+  "blocks/bundle.liquid",
+  "blocks/collapsible_row.liquid",
+  "blocks/compare_us.liquid",
+  "blocks/countdown_badge.liquid",
+  "blocks/countdown_timer.liquid",
+  "blocks/custom_liquid.liquid",
+  "blocks/delivery_pills.liquid",
+  "blocks/divider_pro.liquid",
+  "blocks/faq.liquid",
+  "blocks/feature_grid.liquid",
+  "blocks/gift_callout.liquid",
+  "blocks/happy_customers.liquid",
+  "blocks/horizontal_benefits.liquid",
+  "blocks/in_stock.liquid",
+  "blocks/info_box.liquid",
+  "blocks/infotables.liquid",
+  "blocks/ingredient_spotlight.liquid",
+  "blocks/lod_donation_badge.liquid",
+  "blocks/lod_rating_badge.liquid",
+  "blocks/lod_testimonials_block.liquid",
+  "blocks/low_stock_badge.liquid",
+  "blocks/media_side_tiles.liquid",
+  "blocks/model_size.liquid",
+  "blocks/modern_collapsible_row.liquid",
+  "blocks/money_back_guarantee.liquid",
+  "blocks/more_colors.liquid",
+  "blocks/pair_with_upsell.liquid",
+  "blocks/payment_badges.liquid",
+  "blocks/pickup_avaiability.liquid",
+  "blocks/product_addon.liquid",
+  "blocks/product_addons.liquid",
+  "blocks/product_countdown.liquid",
+  "blocks/product_custom_field.liquid",
+  "blocks/product_description.liquid",
+  "blocks/product_grouped.liquid",
+  "blocks/product_meta.liquid",
+  "blocks/product_reviews.liquid",
+  "blocks/product_tabs.liquid",
+  "blocks/product_videos.liquid",
+  "blocks/quantity_offer.liquid",
+  "blocks/review_card.liquid",
+  "blocks/short_description.liquid",
+  "blocks/simple_rating.liquid",
+  "blocks/size_guide.liquid",
+  "blocks/size_table.liquid",
+  "blocks/social_proof.liquid",
+  "blocks/social_proof_inline.liquid",
+  "blocks/sold_counter.liquid",
+  "blocks/specs_badge.liquid",
+  "blocks/stock_countdown.liquid",
+  "blocks/stock_pulse_notice.liquid",
+  "blocks/story_videos.liquid",
+  "blocks/text.liquid",
+  "blocks/trust_panel.liquid",
+  "blocks/trust_rating.liquid",
+  "blocks/upsell_pro.liquid",
+  "blocks/usage_steps.liquid",
+  "blocks/variant_picker.liquid",
+  "blocks/variant_selector_pro.liquid",
+  "blocks/visitors_counter.liquid"
+ ],
+ "files": {
+  "assets/delivery-timeline.js": "344d2e1035a4d21b5a79c888ac567f75a2855555d10b1c5263b13eeabbf32e9d",
+  "assets/product-extra-blocks.css": "6d135c6c88bb74f33bc7f58f38a97928482d667e2db34eba294901da26056f4f",
+  "snippets/benefit-bullets.liquid": "80c1df9ddc99391b24fb7a3ddd22e6ef78d858aa493c8df3e10a57c697df6cd2",
+  "snippets/delivery-timeline.liquid": "f41f0cb60922aedc4c1cff125060184762c5794b8c2041ca8ae027602199afb5",
+  "snippets/proof-badge.liquid": "d8516993fb45945190c8db93ef1f547402792c3da92d3a66d80dc6ad64002e0a",
+  "snippets/seal-check.liquid": "9f68f7c4458547d63aa7cfe33b3a187ddecec94a7be93d5dc32b86794a7d2ea0"
+ },
+ "copy": {
+  "blocks/proof_badge.liquid": [
+   [
+    "Loved by our customers",
+    "Loved by 25,000+ happy customers"
+   ]
+  ],
+  "snippets/proof-badge.liquid": [
+   [
+    "(\"Loved by our customers\")",
+    "(\"Loved by 25,000+ happy customers\")"
+   ],
+   [
+    "'Loved by our customers'",
+    "'Loved by 25,000+ happy customers'"
+   ]
+  ]
+ },
+ "branches": {
+  "benefit_bullets": "              {%- render 'benefit-bullets', block: block -%}\n",
+  "delivery_timeline": "              {%- render 'delivery-timeline', block: block -%}\n",
+  "proof_badge": "              {%- render 'proof-badge', block: block, product: product -%}\n"
+ }
+}

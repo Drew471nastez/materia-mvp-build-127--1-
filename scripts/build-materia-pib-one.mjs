@@ -123,7 +123,9 @@ export function inlineBranch(blockText, type, branches) {
   const own = branchesOf(blockText, i + CASE.length).branches.get(type)
   const ours = branches.get(type)
   if (!own) throw new Error(`blocks/${type}.liquid: its case pib_t has no branch for ${type}`)
-  if (!ours) throw new Error(`pib-one has no branch for ${type}`)
+  /* Round 79: a block new in the export (Benefit bullets, Delivery timeline, Social proof badge) may
+     arrive before product-info-blocks has its branch; it keeps its own until pib-one has one. */
+  if (!ours) return blockText
   return blockText.slice(0, own.at) + ours.body + blockText.slice(own.end)
 }
 

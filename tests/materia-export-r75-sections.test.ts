@@ -69,8 +69,10 @@ check("all of them are in Storelib's copy", absent.length === 0, absent)
 console.log("\nThe same as the export, or the export plus the adaptations listed\n")
 const same: string[] = []
 const differ: string[] = []
+/* Round 79: files the owner's next export changed again are pinned by that round's test (tests/materia-export-r79-blocks.test.ts). */
+const later = new Set((JSON.parse(readFileSync(join(process.cwd(), "tests", "fixtures", "materia-export-r79-blocks.json"), "utf8")) as { supersedes: string[] }).supersedes)
 for (const rel of scope) {
-  if (absent.includes(rel)) continue
+  if (absent.includes(rel) || later.has(rel)) continue
   const text = textOf(rel)
   if (!fixture.adapted[rel]) { (sha(text) === fixture.files[rel] ? same : differ).push(rel); continue }
   const back = asExported(rel, text)
