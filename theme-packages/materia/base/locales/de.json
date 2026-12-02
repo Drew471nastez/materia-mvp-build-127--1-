@@ -333,7 +333,10 @@
       "next": "Nächste",
       "previous": "Vorherige",
       "load_more": "Mehr laden",
-      "result": "Du hast es angesehen {{ amount }} von {{ count }} Ergebnis"
+      "result": {
+        "one": "{{ amount }} von {{ count }} Ergebnis angesehen",
+        "other": "{{ amount }} von {{ count }} Ergebnissen angesehen"
+      }
     },
     "breadcrumb": {
       "home": "Heim"

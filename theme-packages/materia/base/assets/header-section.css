@@ -371,3 +371,11 @@ html body .h-count.is-count-bump:not(.header-action-text .h-count) {
     grid-template-columns: repeat(var(--col-number, 1), minmax(0, 280px));
   }
 }
+
+/* Phone menu, third level (e.g. Shop > Women): its list carried its own
+   background, so with Tinted dropdown background on, the links sat on a
+   white box over the tinted panel. The list now takes the panel's colour. */
+.header[data-dd-tinted] .sub-children-menu > ul.gradient {
+  background: transparent !important;
+  background-image: none !important;
+}

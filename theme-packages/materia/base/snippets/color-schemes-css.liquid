@@ -58,6 +58,11 @@
     --input-color: var(--color-text);
     --input-placeholder-color: rgba(var(--color-heading-rgb), 0.55);
     --input-bg: rgba({{ sc_bg.red }}, {{ sc_bg.green }}, {{ sc_bg.blue }}, 0.6);
+    {%- comment -%} Grey panels (.grey-bg: bought-together total, quantity pills, submenus) are #f5f5f5 for light schemes; a dark scheme gets a tint of its own background so its light text stays readable. {%- endcomment -%}
+    {%- assign sc_light = sc_bg | color_brightness -%}
+    {%- if sc_light < 110 %}
+    --grey-color: color-mix(in srgb, {{ sc_bg }} 90%, {{ scheme.settings.text_color | default: '#ffffff' }} 10%);
+    {%- endif %}
   }
   {%- if sc_grad != blank -%}
     {%- capture gradient_rule -%}.shopify-section > .color-{{ scheme.id }} { background-image: {{ sc_grad }}; }{%- endcapture -%}

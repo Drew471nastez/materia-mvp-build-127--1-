@@ -5300,9 +5300,9 @@
       }
     },
     "heroproduct1": {
-      "name": "Hero Product 1",
+      "name": "Hero Product",
       "presets": {
-        "p1": "Hero – Product with Benefits"
+        "p1": "Hero Product"
       }
     },
     "hotspot-image-product-2": {
@@ -5462,10 +5462,10 @@
       "name": "Shopping cart"
     },
     "main-collection-heading": {
-      "name": "Collection banner"
+      "name": "Main Collection Heading"
     },
     "main-collection-product": {
-      "name": "Collection products"
+      "name": "Main Collection"
     },
     "main-list-collections": {
       "name": "Collections list page"
@@ -6169,6 +6169,12 @@
       "presets": {
         "p0": "Featured product showcase",
         "p1": "Featured product"
+      }
+    },
+    "hero-spotlight": {
+      "name": "Hero spotlight",
+      "presets": {
+        "p0": "Hero spotlight"
       }
     }
   }

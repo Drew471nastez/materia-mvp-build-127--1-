@@ -31,6 +31,10 @@
     assign ms_needs_js = true
   endif
 -%}
+{%- comment -%} Empty-image placeholders: a soft tinted ground from the colour scheme (every page). {%- endcomment -%}
+{{ 'placeholders.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Compact option pickers next to product names (bundle builder, Try the look, add-ons...). {%- endcomment -%}
+{{ 'compact-select.css' | asset_url | stylesheet_tag }}
 {%- if ms_needs_js -%}
   {{ 'materia-settings.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'materia-settings.js' | asset_url }}" defer="defer"></script>

@@ -13,13 +13,25 @@
 {%- endcomment -%}
 {%- liquid
   assign theme_st = settings
-  if scope != 'detail'
-    assign target = product.variants[0]
+  comment
+    Cards ('item') price the product as a whole: its lowest price, with "From"
+    when variants cost different amounts. The product page ('detail') prices
+    the selected variant. Unit price always comes from a variant.
+  endcomment
+  if scope != 'detail' and product != blank
+    assign target = product
+    assign unit_target = product.selected_or_first_available_variant
   else
     assign target = product.selected_or_first_available_variant
+    assign unit_target = target
   endif
   assign compare_at_price = target.compare_at_price
   assign price = target.price | default: 1999
+  # r79: a card's price is the product's lowest, as the platform's product.price is. Storelib's
+  # product.price is the price the product was saved with, which a variant can undercut.
+  if target == product and product.price_min != blank
+    assign price = product.price_min
+  endif
 
   assign money_price = price | money
   if theme_st.show_currency_code
@@ -69,24 +81,24 @@
       </span>
     </div>
   {%- endif -%}
-  {% if target.unit_price_measurement != null %}
+  {% if unit_target.unit_price_measurement != null %}
     <small class="unit-price">
       <span class="visually-hidden-price">{{ 'products.product.price.unit_price' | t }}</span>
       <span class="price-item price-item--last">
         <span class="number">
           {%- if theme_st.show_currency_code -%}
-            {{- target.unit_price | money_with_currency -}}
+            {{- unit_target.unit_price | money_with_currency -}}
           {%- else -%}
-            {{- target.unit_price | money -}}
+            {{- unit_target.unit_price | money -}}
           {%- endif -%}
         </span>
         <span aria-hidden="true">/</span>
         <span class="visually-hidden">&nbsp;{{ 'products.product.price.unit_price_separator' | t }}&nbsp;</span>
         <span class="unit">
-          {%- if target.unit_price_measurement.reference_value != 1 -%}
-            {{- target.unit_price_measurement.reference_value -}}
+          {%- if unit_target.unit_price_measurement.reference_value != 1 -%}
+            {{- unit_target.unit_price_measurement.reference_value -}}
           {%- endif -%}
-          {{ target.unit_price_measurement.reference_unit }}
+          {{ unit_target.unit_price_measurement.reference_unit }}
         </span>
       </span>
     </small>

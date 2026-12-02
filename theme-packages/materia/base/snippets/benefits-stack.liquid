@@ -12,7 +12,7 @@
   assign s = block.settings
   assign block_id = 'benefits-stack-' | append: block.id
   assign cols = s.columns | default: 2
-  assign icon_color = s.icon_color | default: '#22c55e'
+  assign icon_color = s.icon_color | default: '#4E89FF'
   assign text_color = s.text_color
   assign font_weight = s.font_weight | default: '400'
   assign font_size_d = s.font_size_desktop | default: 14
@@ -38,7 +38,7 @@
   }
   #{{ block_id }} .benefits-stack__item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
     font-size: {{ font_size_m }}px;
     font-weight: {{ font_weight }};
@@ -53,6 +53,7 @@
     width: {{ icon_size }}px;
     height: {{ icon_size }}px;
     flex: 0 0 auto;
+    margin-top: max(0px, calc((1.4em - {{ icon_size }}px) / 2));
     {% if icon_color != blank %}color: {{ icon_color }};{% endif %}
   }
   #{{ block_id }} .benefits-stack__icon svg {
@@ -95,7 +96,11 @@
         <div class="benefits-stack__item">
           {%- if i_val != 'none' and i_val != blank -%}
             <span class="benefits-stack__icon" aria-hidden="true">
-              {%- render 'guarantee-icon', icon: i_val, stroke: 1.8 -%}
+              {%- if i_val == 'badge_check' -%}
+                {%- render 'seal-check' -%}
+              {%- else -%}
+                {%- render 'guarantee-icon', icon: i_val, stroke: 1.8 -%}
+              {%- endif -%}
             </span>
           {%- endif -%}
           <span class="benefits-stack__text">{{ t_val }}</span>

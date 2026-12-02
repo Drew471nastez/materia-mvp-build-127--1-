@@ -25,3 +25,11 @@
 .mt-rcard__next:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .mt-rcard__next svg{width:16px;height:16px}
 @media (prefers-reduced-motion:reduce){.mt-rcard__slide,.mt-rcard__slide.is-active{transition:none;transform:none}}
+/* The review text is clamped (overflow hidden). The theme's blockquote heading letter-spacing and
+   glyphs that reach left of their box got their first letters cut: normal spacing, and a 2px
+   inline gutter that the negative margin gives back, so nothing shifts. */
+.mt-rcard .mt-rcard__text{letter-spacing:normal;font-weight:400;text-indent:0;padding-inline:2px;margin-inline:-2px}
+/* With Theme settings "rounded" style the theme gives every blockquote a 20px radius
+   (.rounded-style blockquote). On this clamped, overflow-hidden text box that radius cut the
+   corner letters off (first and last glyphs of the first line, first glyph of the last). */
+.mt-rcard .mt-rcard__body blockquote.mt-rcard__text{border-radius:0;background:none;padding-block:0}

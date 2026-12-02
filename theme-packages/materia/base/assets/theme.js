@@ -3843,28 +3843,31 @@ class PaginateLoadmore extends HTMLElement {
     this.querySelectorAll(".actions-loadmore").forEach((loadMore) => {
       var _this = this;
       if (loadMore.classList.contains("infinit-scrolling")) {
+        loadMore.dataset.infinite = "true";
         var observer = new IntersectionObserver(
           function (entries) {
             entries.forEach((entry) => {
-              if (entry.intersectionRatio === 1) {
+              if (entry.isIntersecting && loadMore.classList.contains("infinit-scrolling")) {
                 _this.loadMoreItem(loadMore);
               }
             });
           },
-          { threshold: 1.0 }
+          // Starts a little before the trigger is fully in view, so a zoomed
+          // page or a fraction of a pixel never keeps it from firing.
+          { rootMargin: "0px 0px 200px 0px" }
         );
         observer.observe(loadMore);
-      } else {
-        loadMore.addEventListener(
-          "click",
-          (event) => {
-            event.preventDefault();
-            const target = event.currentTarget;
-            _this.loadMoreItem(target);
-          },
-          false
-        );
       }
+      // A tap always loads the next page (and retries one that failed).
+      loadMore.addEventListener(
+        "click",
+        (event) => {
+          event.preventDefault();
+          const target = event.currentTarget;
+          _this.loadMoreItem(target);
+        },
+        false
+      );
     });
   }
   loadMoreItem(target) {
@@ -3900,6 +3903,8 @@ class PaginateLoadmore extends HTMLElement {
           target.remove();
         }
         _this.toggleLoading(target, false);
+        // A tap that retried a failed page turns infinite scroll back on.
+        if (target.dataset.infinite === "true") target.classList.add("infinit-scrolling");
         // Infinite scroll: a short page leaves the trigger in view, where
         // the observer will not fire again; load the next page now.
         if (load_more && target.isConnected && target.classList.contains("infinit-scrolling")) {
@@ -3910,11 +3915,16 @@ class PaginateLoadmore extends HTMLElement {
         }
       })
       .catch((error) => {
-        throw error;
+        // A page that did not load (network, 429, 5xx) must not leave the
+        // button spinning and locked: stop the spinner so a tap tries again.
+        // Infinite scroll waits for that tap instead of retrying in a loop.
+        _this.toggleLoading(target, false);
+        target.classList.remove("infinit-scrolling");
+        console.error(error);
       })
       .finally(async () => {
-        initLazyloadItem();
-        BlsLazyloadImg.init();
+        if (typeof initLazyloadItem === "function") initLazyloadItem();
+        if (typeof BlsLazyloadImg !== "undefined") BlsLazyloadImg.init();
         setTimeout(() => {
           const grid_list = document.querySelector("grid-list");
           grid_list?.showGridItems();
@@ -8772,28 +8782,13 @@ class CountdownTimer extends HTMLElement {
     }
 
     if (cddl) {
-      let isoDate = "";
-      if (this.isISODate(cddl)) {
-        isoDate = cddl;
-        this.mainFunction(isoDate, minutesLeft);
-      } else {
-        if (this.isValidDateTime(cddl)) {
-          isoDate = new Date(cddl).toISOString();
-          this.mainFunction(isoDate, minutesLeft);
-        } else if (this.isValidDate(cddl)) {
-          const dateParts = cddl.split("-");
-          isoDate =
-            dateParts[2] +
-            "-" +
-            dateParts[0].padStart(2, "0") +
-            "-" +
-            dateParts[1].padStart(2, "0") +
-            "T00:00:00Z";
-          this.mainFunction(isoDate, minutesLeft);
-        } else {
-          this.mainFunction(isoDate, minutesLeft);
-        }
-      }
+      // The end comes from a metafield or a setting in any of the forms a
+      // merchant meets: the platform's date_time ("2030-11-21T23:59:00+00:00"),
+      // date ("2030-11-21"), "...Z", "2030-11-21 23:59", and the older
+      // "11-21-2030" / "11-21-2030 23:59:00". Read by hand where browsers
+      // disagree (Safari and Firefox refuse the month-first forms).
+      const end = this.parseEnd(cddl);
+      this.mainFunction(isNaN(end) ? "" : new Date(end).toISOString(), minutesLeft);
     } else {
       let isoDate = "";
       this.mainFunction(isoDate, minutesLeft);
@@ -8925,6 +8920,24 @@ class CountdownTimer extends HTMLElement {
       minutesLeft ? "s" : secs ? " " + secs : ""
     }</span></div>`;
     return container;
+  }
+  parseEnd(value) {
+    const v = String(value || "").trim();
+    let m = /^(\d{1,2})-(\d{1,2})-(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(v);
+    if (m) {
+      // Month first. A date alone keeps its old meaning (midnight UTC); with a time it is the visitor's local time.
+      if (m[4] == null) return Date.UTC(+m[3], +m[1] - 1, +m[2]);
+      return new Date(+m[3], +m[1] - 1, +m[2], +m[4], +m[5], +(m[6] || 0)).getTime();
+    }
+    m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/.exec(v);
+    if (m) {
+      if (m[4] == null && !m[7]) return new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59).getTime(); // a date: to the end of that day
+      if (!m[7]) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime();
+      const off = m[7] === "Z" ? 0 : (m[7][0] === "-" ? -1 : 1) * (+m[7].slice(1, 3) * 60 + +m[7].slice(-2));
+      return Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) - off * 60000;
+    }
+    const t = Date.parse(v);
+    return isNaN(t) ? NaN : t;
   }
   isISODate(dateString) {
     const isoRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;

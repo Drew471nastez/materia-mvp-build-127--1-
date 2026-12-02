@@ -79,3 +79,11 @@
   }
 /* Selected animation */
 :is(variant-radios-detail.vsp,#_).vsp--anim-scale .vsp__radio:checked + .vsp__cell .vsp__chip { transform: scale(1.04); }
+/* Colour row mixing pictures and colour dots: a variant with its own picture
+   used to show as a large square tile next to round dots. In a row that has
+   any dot, pictures take the dot's size and round shape so the row reads as one set. */
+:is(variant-radios-detail.vsp,#_) fieldset:has(.vsp__chip--dot) .vsp__chip--image,
+:is(variant-radios-detail.vsp,#_) fieldset:has(.vsp__chip--dot) .vsp__chip--image img {
+  width: var(--vsp-size) !important; height: var(--vsp-size) !important; min-width: var(--vsp-size);
+  aspect-ratio: 1; padding: 0; border-radius: 50%; object-fit: cover;
+}

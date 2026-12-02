@@ -1144,6 +1144,35 @@ window.MateriaNearView = { when: (el, start) => SlideSection.whenNear(el, start)
     if (slider && typeof slider.selectSlide === "function") slider.selectSlide(target.closest(".swiper-slide"), type === "shopify:block:select");
   });
 });
+// Builder: a block picked in the sidebar that sits off screen in a side-scrolling row or a
+// carousel (cards, reviews, logos, pricing on phones) is scrolled into view, so the
+// merchant sees what they are editing. Slideshows above handle their own slides.
+document.addEventListener("shopify:block:select", (event) => {
+  const el = event.target;
+  if (!el || !el.getBoundingClientRect || el.closest("slide-section.slideshow")) return;
+  setTimeout(() => {
+    const vw = document.documentElement.clientWidth;
+    const r = el.getBoundingClientRect();
+    if (!r.width || (r.left >= -1 && r.right <= vw + 1)) return;
+    const slide = el.closest(".swiper-slide");
+    const sw = slide && slide.closest(".swiper");
+    if (sw && sw.swiper && !sw.swiper.destroyed) {
+      const s = sw.swiper;
+      const i = slide.dataset.swiperSlideIndex;
+      if (s.params.loop && i != null && s.slideToLoop) s.slideToLoop(+i);
+      else s.slideTo(Array.prototype.indexOf.call(slide.parentElement.children, slide));
+      return;
+    }
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const ox = getComputedStyle(a).overflowX;
+      if ((ox === "auto" || ox === "scroll") && a.scrollWidth > a.clientWidth + 1) {
+        const ar = a.getBoundingClientRect();
+        a.scrollTo({ left: a.scrollLeft + (r.left - ar.left) - (ar.width - r.width) / 2, behavior: "smooth" });
+        return;
+      }
+    }
+  }, 60);
+});
 document.addEventListener("storelib:section-load", (event) => {
   const root = event.target;
   if (!root || root.nodeType !== 1) return;

@@ -333,7 +333,10 @@
       "next": "次",
       "previous": "前へ",
       "load_more": "さらにロードする",
-      "result": "閲覧しました {{ amount }} の {{ count }} 結果"
+      "result": {
+        "one": "{{ count }}件中{{ amount }}件を表示しました",
+        "other": "{{ count }}件中{{ amount }}件を表示しました"
+      }
     },
     "breadcrumb": {
       "home": "家"

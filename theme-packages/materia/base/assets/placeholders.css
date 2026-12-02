@@ -1,0 +1,63 @@
+/* Materia Themes. Empty-image placeholders, theme-wide.
+   Every picture a section draws before the merchant picks one (snippets/placeholder-image,
+   and the sections that print the platform's placeholder drawings themselves) gets a soft pastel
+   ground instead of flat grey: two gentle washes (a warm one top-left, a cool one bottom-right)
+   blended into the colour scheme's own background, and the line drawing in a quiet mid-tone of
+   the scheme's heading colour. Pictures in a grid rotate through four palettes (sand, sky,
+   sage, blush) by their position, so a row of placeholders looks styled, not repeated. Every
+   colour is mixed with the scheme background, so dark schemes get a dark, subtle version.
+   Real merchant images are <img>/<picture>, never these SVGs, so they are untouched.
+   Loaded last in the head (snippets/materia-settings), after the theme's stylesheets. */
+
+svg.placeholder-image,
+svg.placeholder-svg,
+svg[data-ph],
+svg:is(.promobanner-placeholder, .pp-ing__ph, .pbp-img-placeholder, .loudz__placeholder, .cpnb-placeholder, .cdp-placeholder, .pp__placeholder, .pp-stories__ph, .gu__img--ph, .fo-placeholder) {
+  --ph-bg: var(--color-background, #ffffff);
+  --ph-ink: var(--color-heading, var(--color-text, #333232));
+  --ph-a: #f1d6c2; /* warm wash */
+  --ph-b: #cddcf0; /* cool wash */
+  background-color: color-mix(in oklab, var(--ph-a) 20%, var(--ph-bg));
+  background-image:
+    radial-gradient(115% 95% at 0% 0%, color-mix(in oklab, var(--ph-a) 60%, var(--ph-bg)) 0%, transparent 66%),
+    radial-gradient(110% 95% at 100% 100%, color-mix(in oklab, var(--ph-b) 60%, var(--ph-bg)) 0%, transparent 64%),
+    linear-gradient(150deg, color-mix(in oklab, var(--ph-bg) 35%, transparent) 35%, transparent 70%);
+  fill: color-mix(in oklab, var(--ph-ink) 22%, transparent);
+  color: color-mix(in oklab, var(--ph-ink) 22%, transparent);
+}
+svg.ph-hue-2 { --ph-a: #cfe0f3; --ph-b: #d8cfee; } /* sky */
+svg.ph-hue-3 { --ph-a: #d3e6d4; --ph-b: #efe4c6; } /* sage */
+svg.ph-hue-4 { --ph-a: #f3d2dc; --ph-b: #f1dfc8; } /* blush */
+
+/* Avatars: a single soft wash behind a slightly stronger figure. */
+svg.placeholder-image--avatar {
+  background-image: radial-gradient(100% 100% at 30% 20%, color-mix(in oklab, var(--ph-a) 60%, var(--ph-bg)) 0%, transparent 75%);
+  fill: color-mix(in oklab, var(--ph-ink) 30%, transparent);
+}
+
+/* Old browsers without color-mix keep the theme's plain grey ground (base.css). */
+@supports not (color: color-mix(in oklab, red 50%, blue)) {
+  svg.placeholder-image, svg.placeholder-svg, svg[data-ph] { background-image: none; }
+}
+
+/* Browsers with relative colours: the washes keep the scheme background's lightness and only
+   take the palette's hue, so a light scheme gets pale pastels and a dark scheme a dark, quiet
+   tint (never bright patches on a dark section). */
+@supports (color: oklch(from red l c h)) {
+  svg.placeholder-image,
+  svg.placeholder-svg,
+  svg[data-ph],
+  svg:is(.promobanner-placeholder, .pp-ing__ph, .pbp-img-placeholder, .loudz__placeholder, .cpnb-placeholder, .cdp-placeholder, .pp__placeholder, .pp-stories__ph, .gu__img--ph, .fo-placeholder) {
+    --ph-ha: 60; --ph-hb: 250;
+    background-color: oklch(from var(--ph-bg) calc(l + (0.5 - l) * 0.04) c h);
+    background-image:
+      radial-gradient(115% 95% at 0% 0%, oklch(from var(--ph-bg) calc(l + (0.5 - l) * 0.12) 0.05 var(--ph-ha)) 0%, transparent 66%),
+      radial-gradient(110% 95% at 100% 100%, oklch(from var(--ph-bg) calc(l + (0.5 - l) * 0.12) 0.045 var(--ph-hb)) 0%, transparent 64%);
+  }
+  svg.ph-hue-2 { --ph-ha: 245; --ph-hb: 290; }
+  svg.ph-hue-3 { --ph-ha: 150; --ph-hb: 85; }
+  svg.ph-hue-4 { --ph-ha: 10; --ph-hb: 60; }
+  svg.placeholder-image--avatar {
+    background-image: radial-gradient(100% 100% at 30% 20%, oklch(from var(--ph-bg) calc(l + (0.5 - l) * 0.14) 0.05 var(--ph-ha)) 0%, transparent 75%);
+  }
+}

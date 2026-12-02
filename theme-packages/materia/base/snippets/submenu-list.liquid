@@ -71,9 +71,9 @@
                 {% endif %}
                 {%- render 'menu-link-title', title: child_link.title, mode: 'text' -%}
               </back-menu>
-              <close-menu class="close-menu lh-1 ms-10">
+              <close-menu aria-label="{{ 'accessibility.close' | t | escape }}" class="close-menu lh-1 ms-10">
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                  <use href="#icon-close" />
+                  <use href="#icon-close-header" />
                 </svg>
               </close-menu>
             </li>

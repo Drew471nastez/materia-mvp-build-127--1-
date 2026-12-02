@@ -26,7 +26,7 @@ window.materiaCartFailure = window.materiaCartFailure || function (status, data)
 };
 window.materiaEscapeText = window.materiaEscapeText || ((text) => String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]));
 
-class CartUtils {
+var CartUtils = window.CartUtils || class CartUtils {
   /**
    * Update cart count display across all cart count elements
    * @param {number} itemCount - Number of items in cart
@@ -232,7 +232,7 @@ class CartUtils {
   }
 }
 
-class CartRemoveButton extends HTMLElement {
+var CartRemoveButton = window.CartRemoveButton || class CartRemoveButton extends HTMLElement {
   constructor() {
     super();
     this.addEventListener("click", (event) => {
@@ -243,9 +243,9 @@ class CartRemoveButton extends HTMLElement {
     });
   }
 } 
-customElements.define("cart-remove-button", CartRemoveButton);
+if (!customElements.get("cart-remove-button")) customElements.define("cart-remove-button", CartRemoveButton);
 
-class CartItems extends HTMLElement {
+var CartItems = window.CartItems || class CartItems extends HTMLElement {
   constructor() {
     super();
     this.currentItemCount = Array.from(
@@ -512,7 +512,7 @@ class CartItems extends HTMLElement {
     // }, 500);
   }
 }
-customElements.define("cart-items", CartItems);
+if (!customElements.get("cart-items")) customElements.define("cart-items", CartItems);
 
 if (!customElements.get("cart-note")) {
   customElements.define(
@@ -547,7 +547,7 @@ if (!customElements.get("cart-note")) {
   );
 }
 
-class CartEstimate extends HTMLElement {
+var CartEstimate = window.CartEstimate || class CartEstimate extends HTMLElement {
   constructor() {
     super();
     this.button = this.querySelector('button[ data-action="shipping"]');
@@ -632,8 +632,8 @@ class CartEstimate extends HTMLElement {
     }
   }
 }
-customElements.define("cart-estimate", CartEstimate);
-class CartDiscount extends HTMLElement {
+if (!customElements.get("cart-estimate")) customElements.define("cart-estimate", CartEstimate);
+var CartDiscount = window.CartDiscount || class CartDiscount extends HTMLElement {
   /** @type {AbortController | null} */
   #activeFetch = null;
 

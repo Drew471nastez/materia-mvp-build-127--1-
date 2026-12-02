@@ -1207,3 +1207,26 @@ button.nav-toggle {
   .navigation .submenu .col-mega .grid-cols:has(> :nth-child(2)):not(:has(> .menu-card)) { --col: 2 !important; }
   .navigation .submenu .flex-column > .col-mega:first-child { padding-top: 20px; }
 }
+
+@media screen and (max-width: 1024.98px) {
+  /* A menu item with a submenu carries the desktop arrow inside its link.
+     On phones that arrow is hidden, but its 44px tap box still stretched the
+     link, so "Shop" and "New In" rows stood 9px taller than plain rows.
+     The arrow beside the link is the one that opens the submenu on phones. */
+  .navigation.mobile menu-item > a > open-children-toggle.touch-target-mb { display: none; }
+  /* The close X in the third level's title bar gets the same 44px tap box as
+     the one a level up, so it sits in the same spot and is as easy to hit. */
+  .navigation.mobile .sub-children-menu > li > close-menu {
+    min-width: 44px; min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+}
+
+@media screen and (min-width: 1025px) {
+  /* Desktop menu: the small down arrow after "Shop", "New In", "More".
+     Its box sized itself from the arrow and the arrow from its box
+     (max-width: 100%), so on wide screens both shrank to nothing: the arrow
+     vanished and left an empty gap after the word. Fixed size, never shrinks. */
+  .navigation:not(.mobile) .horizontal-list > li > menu-item open-children-toggle { flex: none; }
+  .navigation:not(.mobile) .horizontal-list > li > menu-item open-children-toggle > svg.icon-down { max-width: none; flex: none; }
+}

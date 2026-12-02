@@ -333,7 +333,10 @@
       "next": "Volgende",
       "previous": "Vorig",
       "load_more": "Laad meer",
-      "result": "Je hebt bekeken {{ amount }} van {{ count }} resultaat"
+      "result": {
+        "one": "Je hebt {{ amount }} van {{ count }} resultaat bekeken",
+        "other": "Je hebt {{ amount }} van {{ count }} resultaten bekeken"
+      }
     },
     "breadcrumb": {
       "home": "Thuis"

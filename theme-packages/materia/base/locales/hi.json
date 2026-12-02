@@ -333,7 +333,10 @@
       "next": "अगला",
       "previous": "पिछला",
       "load_more": "और लोड करें",
-      "result": "आपने देखा है {{ amount }} का {{ count }} परिणाम"
+      "result": {
+        "one": "{{ count }} में से {{ amount }} परिणाम देखे गए",
+        "other": "{{ count }} में से {{ amount }} परिणाम देखे गए"
+      }
     },
     "breadcrumb": {
       "home": "घर"

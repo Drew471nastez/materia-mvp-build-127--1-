@@ -333,7 +333,10 @@
       "next": "Próximo",
       "previous": "Anterior",
       "load_more": "Carregar mais",
-      "result": "Você visualizou {{ amount }} de {{ count }} resultado"
+      "result": {
+        "one": "Você viu {{ amount }} de {{ count }} resultado",
+        "other": "Você viu {{ amount }} de {{ count }} resultados"
+      }
     },
     "breadcrumb": {
       "home": "Lar"

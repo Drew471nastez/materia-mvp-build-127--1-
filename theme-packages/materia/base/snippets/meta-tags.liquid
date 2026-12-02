@@ -46,14 +46,15 @@
 <meta property="og:description" content="{{ og_description | escape }}">
 
 {%- if og_image != blank -%}
-  <meta property="og:image" content="http:{{ og_image | image_url }}">
+  <meta property="og:image" content="https:{{ og_image | image_url }}">
   <meta property="og:image:secure_url" content="https:{{ og_image | image_url }}">
   <meta property="og:image:width" content="{{ og_image.width }}">
   <meta property="og:image:height" content="{{ og_image.height }}">
 {%- endif -%}
 
 {%- if request.page_type == 'product' -%}
-  <meta property="og:price:amount" content="{{ product.price | money_without_currency | strip_html }}">
+  {%- comment -%} A plain number with a dot (98.00): the store's money format can print 98,00 or 1.234,50, which sharing previews read wrongly. {%- endcomment -%}
+  <meta property="og:price:amount" content="{{ product.price | divided_by: 100.0 | times: 1.0 | round: 2 }}">
   <meta property="og:price:currency" content="{{ cart.currency.iso_code }}">
 {%- endif -%}
 

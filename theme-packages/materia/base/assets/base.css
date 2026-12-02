@@ -8057,7 +8057,7 @@ input[type='search'].field__input {
 }
 .card-shadow,
 .card.card--shadow,
-.product-item__inner.card-shadow,
+.product-item__inner,
 .shadow-soft {
   box-shadow: var(--card-shadow, none);
 }

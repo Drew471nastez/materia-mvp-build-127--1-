@@ -593,6 +593,23 @@
         "@type": "Brand",
         "name": {{ product.vendor | json }}
       },
+      {%- comment -%}
+        The star rating search engines show next to the product, from the reviews app's standard
+        platform fields (product rating and rating count), only when the product has at least one review.
+      {%- endcomment -%}
+      {%- liquid
+        assign ld_rating = product.metafields.reviews.rating.value
+        assign ld_count = product.metafields.reviews.rating_count.value | plus: 0
+      -%}
+      {%- if ld_rating != blank and ld_count > 0 %}
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": {{ ld_rating.rating | append: '' | json }},
+        "bestRating": {{ ld_rating.scale_max | default: 5 | append: '' | json }},
+        "worstRating": {{ ld_rating.scale_min | default: 1 | append: '' | json }},
+        "ratingCount": {{ ld_count | json }}
+      },
+      {%- endif %}
       "offers": [
         {%- for variant in product.variants -%}
           {

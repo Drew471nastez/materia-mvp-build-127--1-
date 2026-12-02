@@ -333,7 +333,10 @@
       "next": "Próximo",
       "previous": "Anterior",
       "load_more": "Cargar más",
-      "result": "has visto {{ amount }} de {{ count }} resultado"
+      "result": {
+        "one": "Has visto {{ amount }} de {{ count }} resultado",
+        "other": "Has visto {{ amount }} de {{ count }} resultados"
+      }
     },
     "breadcrumb": {
       "home": "Hogar"

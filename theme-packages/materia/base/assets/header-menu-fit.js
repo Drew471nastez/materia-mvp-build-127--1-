@@ -58,6 +58,14 @@
     return true;
   }
 
+  function rows(ul) {
+    var tops = [];
+    items(ul).forEach(function (li) { if (!li.classList.contains('hs-fit-hide') && li.offsetWidth) { var t = li.offsetTop; if (!tops.some(function (x) { return Math.abs(x - t) < 5; })) tops.push(t); } });
+    var more = ul.querySelector(':scope > .hs-more:not([hidden])');
+    if (more && !tops.some(function (x) { return Math.abs(x - more.offsetTop) < 5; })) tops.push(more.offsetTop);
+    return tops.length;
+  }
+
   function moreItem(ul, label) {
     var li = ul.querySelector(':scope > .hs-more');
     if (li) return li;
@@ -88,7 +96,7 @@
     var list = li.querySelector('.hs-more__list');
     list.textContent = '';
     hidden.forEach(function (src) {
-      var a = src.querySelector('menu-item > a, :scope > a');
+      var a = src.tagName === 'A' ? src : src.querySelector('menu-item > a, :scope > a');
       if (!a) return;
       var row = document.createElement('li');
       var link = document.createElement('a');
@@ -117,7 +125,7 @@
   }
 
   function reset(header, ul) {
-    header.classList.remove('hs-fit-1', 'hs-fit-2', 'hs-search-icon');
+    header.classList.remove('hs-fit-1', 'hs-fit-2', 'hs-search-icon', 'hs-sec-in-more');
     items(ul).forEach(function (li) { li.classList.remove('hs-fit-hide'); });
     var more = ul.querySelector(':scope > .hs-more');
     if (more) { more.hidden = true; more.classList.remove('is-open'); }
@@ -153,27 +161,40 @@
     if (!ul) return;
     var mode = header.getAttribute('data-menu-overflow') || 'more';
     reset(header, ul);
-    if (!DESKTOP.matches || mode === 'wrap') { header.classList.toggle('hs-menu-wrap', mode === 'wrap'); return; }
-    if (fits(ul, header)) return;
-    if (header.getAttribute('data-search-narrow') === 'icon' && header.querySelector('.msb-toggle-mobile') && document.getElementById('search-form')) {
+    var canIcon = header.getAttribute('data-search-narrow') === 'icon' && header.querySelector('.msb-toggle-mobile') && document.getElementById('search-form');
+    header.classList.toggle('hs-menu-wrap', mode === 'wrap');
+    if (!DESKTOP.matches) return;
+    if (mode === 'wrap') {
+      // Second row: the search field turns into the icon first, so the menu needs as few rows as it can;
+      // it never takes more than two rows: past that the rest goes into "More".
+      if (canIcon && !fits(ul, header)) header.classList.add('hs-search-icon');
+      if (rows(ul) <= 2) return;
+    } else if (fits(ul, header)) return;
+    if (canIcon && mode !== 'wrap') {
       header.classList.add('hs-search-icon');
       if (fits(ul, header)) return;
     }
+    // Header > Secondary menu: when space runs out, its links join the "More" list instead of crowding the icons.
+    var secLinks = Array.prototype.slice.call(header.querySelectorAll('.hs-secondary .hs-secondary__link'));
+    if (secLinks.length) header.classList.add('hs-sec-in-more');
     if (mode === 'shrink') {
       header.classList.add('hs-fit-1'); if (fits(ul, header)) return;
       header.classList.remove('hs-fit-1'); header.classList.add('hs-fit-2'); if (fits(ul, header)) return;
     }
     var all = items(ul);
-    if (all.length < 2) return;
+    if (all.length < 2 && !secLinks.length) return;
     var more = moreItem(ul, header.getAttribute('data-more-label') || 'More');
     more.hidden = false;
     var hidden = [];
-    for (var i = all.length - 1; i >= 1; i--) {
-      all[i].classList.add('hs-fit-hide');
-      hidden.unshift(all[i]);
-      if (fits(ul, header)) break;
+    var ok = mode === 'wrap' ? function () { return rows(ul) <= 2; } : function () { return fits(ul, header); };
+    if (!ok()) {
+      for (var i = all.length - 1; i >= 0; i--) {
+        all[i].classList.add('hs-fit-hide');
+        hidden.unshift(all[i]);
+        if (ok()) break;
+      }
     }
-    fillMore(more, hidden);
+    fillMore(more, hidden.concat(secLinks));
   }
 
   var queued = new WeakMap();

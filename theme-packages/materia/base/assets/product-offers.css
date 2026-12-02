@@ -818,3 +818,29 @@ pair-with [data-add-btn][hidden] { display:none !important; }
     .po .po-select select, .upsell-pro :is(.upsell-card__variant,.po-select) select, pair-with .pw-variant { font-size: 16px !important; }
   }
 }
+
+/* ==========================================================================
+   Quantity offer: one calm pick in every style
+   Picking a tier only fades colours: the card's border, fill and ring, the
+   text colour and the dot or tick. Rings keep the same size on every card
+   and only change colour, so nothing grows, pops or moves.
+   ========================================================================== */
+.po-qty .po-tier__card { transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, color .18s ease; }
+.po-qty .po-tier__card :is(.po-tier__label, .po-tier__total, .po-tier__compare, .po-tier__each, .po-tier__save, .po-tier__yousave, .po-tier__caption) { transition: color .18s ease; }
+.po-qty .po-tier__dot { transition: border-color .18s ease, background-color .18s ease; }
+.po-qty .po-tier__dot::after { transform: none; opacity: 0; transition: opacity .18s ease, background-color .18s ease; }
+.po-qty .po-tier__radio:checked + .po-tier__card .po-tier__dot::after { transform: none; opacity: 1; }
+.po-qty[data-indicator="check"] .po-tier__dot::after,
+.po-qty[data-indicator="check"] .po-tier__radio:checked + .po-tier__card .po-tier__dot::after { transform: translateY(-1px) rotate(45deg); }
+/* Bold: the ring sits on every card in a clear colour and only takes its colour when picked. */
+.po-qty[data-style="bold"] .po-tier__card { box-shadow: 0 0 0 2px transparent, 0 0 0 4px transparent; }
+/* Bold hover is a lighter step than the picked card, so a hovered card never looks picked. */
+@media (hover: hover) {
+  .po-qty[data-style="bold"] .po-tier:hover .po-tier__radio:not(:checked) + .po-tier__card { background: color-mix(in srgb, var(--po-card-bg) 94%, var(--po-bg)); }
+}
+@media (hover: none) {
+  .po-qty[data-style="bold"] .po-tier:hover .po-tier__radio:not(:checked) + .po-tier__card { background: color-mix(in srgb, var(--po-card-bg) 88%, var(--po-bg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .po-qty .po-tier__card, .po-qty .po-tier__card *, .po-qty .po-tier__dot, .po-qty .po-tier__dot::after { transition: none; }
+}

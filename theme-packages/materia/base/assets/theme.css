@@ -2084,7 +2084,7 @@ input[type='search'].field__input {
 /* Global shadow / border / gutter / grid-gap hooks driven by Layout & spacing */
 .card-shadow,
 .card.card--shadow,
-.product-item__inner.card-shadow,
+.product-item__inner,
 .shadow-soft {
   box-shadow: var(--card-shadow, none);
 }
