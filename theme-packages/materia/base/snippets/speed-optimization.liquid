@@ -425,17 +425,31 @@
      asked for when the section comes within one and a half screens of view
      (half a screen when the visitor saves data), all of them, the carousel's
      next slides included. Hover pictures wait on phones, which have no
-     hover. Nothing changes what is drawn or where. */
+     hover. Nothing changes what is drawn or where.
+     Round 77: started once the page has loaded, its first screen's pictures
+     in, not as it starts. From the start, every card and carousel slide
+     within a screen and a half was asked for beside the first screen's own
+     pictures, and a page change waited longer for those. A browser with
+     lazy loading still loads what is near the window by itself. A picture
+     sized "auto" is measured before it stops being lazy: auto only counts
+     for a lazy picture, and without it the file asked for was the widest
+     the rest of its sizes allowed. */
   if (s.images && 'IntersectionObserver' in window) {
     var aheadSaving = !!(navigator.connection && navigator.connection.saveData);
     var aheadHover = !!(window.matchMedia && matchMedia('(hover: hover)').matches);
     var aheadSeen = 'WeakSet' in window ? new WeakSet() : null;
+    var aheadAuto = /^\s*auto\s*(,|$)/i;
     var aheadLoad = function (box) {
-      var lazy = box.querySelectorAll('img[loading="lazy"]');
+      var lazy = box.querySelectorAll('img[loading="lazy"]'), pick = [], wide = [];
       for (var i = 0; i < lazy.length; i++) {
         var img = lazy[i];
         if (!aheadHover && /(^|\s)secondary-image(\s|$)/.test(img.className)) continue;
-        img.loading = 'eager';
+        pick.push(img);
+        wide.push(aheadAuto.test(img.getAttribute('sizes') || '') ? img.getBoundingClientRect().width : 0);
+      }
+      for (var j = 0; j < pick.length; j++) {
+        if (wide[j] > 0) pick[j].sizes = Math.ceil(wide[j]) + 'px';
+        pick[j].loading = 'eager';
       }
     };
     var aheadIO = new IntersectionObserver(function (entries) {
@@ -453,7 +467,6 @@
         if (b.querySelector('img[loading="lazy"]')) aheadIO.observe(b);
       }
     };
-    onReady(function () { aheadWatch(document); });
     document.addEventListener('shopify:section:load', function (e) { if (e.target && e.target.querySelectorAll) { if (aheadSeen) aheadSeen.delete(e.target); aheadWatch(e.target.parentNode || document); } });
     addEventListener('load', function () { aheadWatch(document); }, { once: true });
   }
