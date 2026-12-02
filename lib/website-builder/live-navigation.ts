@@ -179,7 +179,7 @@ if(blocker){if(!can)blocker.remove();else setTimeout(function(){blocker.remove()
 var started=false,waiting=null;
 d.addEventListener("DOMContentLoaded",function(){setTimeout(function(){started=true;if(waiting)requestAnimationFrame(waiting)},0)});
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;
-try{if(t.ready&&t.ready.catch)t.ready.catch(function(){})}catch(x){}
+try{[t.ready,t.updateCallbackDone].forEach(function(p){if(p&&p.catch)p.catch(function(){})})}catch(x){}
 var skip=function(){try{t.skipTransition()}catch(x){}};["pointerdown","keydown"].forEach(function(n){d.addEventListener(n,skip,{once:true,capture:true})});
 var go=function(){root.removeAttribute("data-sl-arriving")};
 if(drawnAsText&&!started){root.setAttribute("data-sl-arriving","");waiting=go;setTimeout(go,left())}

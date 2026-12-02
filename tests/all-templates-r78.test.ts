@@ -101,7 +101,7 @@ console.log("\nSKIPPED: a page change cut short says nothing in the console")
   /* The live head script run with a pretend window, then a transition Chromium skips (a tap during it, a navigation aborted): its `ready` rejects. */
   const nav = read("lib/website-builder/live-navigation.ts")
   const reveal = nav.slice(nav.indexOf('addEventListener("pagereveal"'), nav.indexOf("var go=function()"))
-  check("the arriving page's transition has its `ready` listened to at once, not only when the visitor presses", /^addEventListener\("pagereveal",function\(e\)\{var t=e\.viewTransition;if\(!t\)return;\ntry\{if\(t\.ready&&t\.ready\.catch\)t\.ready\.catch\(function\(\)\{\}\)\}catch\(x\)\{\}/.test(reveal))
+  check("the arriving page's transition has its `ready` listened to at once, not only when the visitor presses", /^addEventListener\("pagereveal",function\(e\)\{var t=e\.viewTransition;if\(!t\)return;\ntry\{\[t\.ready,t\.updateCallbackDone\]\.forEach\(function\(p\)\{if\(p&&p\.catch\)p\.catch\(function\(\)\{\}\)\}\)\}catch\(x\)\{\}/.test(reveal)) /* Changed on purpose (round 78): updateCallbackDone too ("InvalidStateError: Page already revealed" on digital-studio). */
 }
 
 console.log("\nthe browser half")

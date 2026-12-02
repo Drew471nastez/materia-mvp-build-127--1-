@@ -262,3 +262,14 @@ body:has(cart-items.is-empty) .page-title {
 [dir="rtl"] .fsb--glow .fsb__fill { background: linear-gradient(270deg, var(--fsb-glow-end), var(--fsb-fill)); }
 [dir="rtl"] .fsb--glow .fsb__fill::after { right: auto; left: -1px; }
 @media (prefers-reduced-motion: reduce) { .fsb--card { transition: none; } }
+/* Round 78: on a phone, the suggestions come after the summary. They are fetched after the page is drawn, and
+   above the summary they pushed the Checkout button about 220px down as it was reached for (CLS 0.15 on the
+   cart page). The left column's boxes step aside below 1025px so its parts and the summary share one column
+   and can be ordered; above it nothing changes. */
+@media (max-width: 1024px) {
+  .template-cart .main-cart > .cart-left,
+  .template-cart .main-cart > .cart-left > .sticky-1025 { display: contents; }
+  .template-cart .main-cart > .cart-left > .sticky-1025 > * { flex: 0 0 100%; max-width: 100%; min-width: 0; }
+  .template-cart .main-cart > .cart-right { order: 1; }
+  .template-cart .main-cart > .cart-left > .sticky-1025 > :is(minicart-recommendations, .cart-recommend) { order: 2; }
+}
