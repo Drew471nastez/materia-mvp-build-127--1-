@@ -333,7 +333,10 @@
       "next": "下一個",
       "previous": "上一個",
       "load_more": "加載更多",
-      "result": "您已瀏覽過 {{ amount }} 的 {{ count }} 結果"
+      "result": {
+        "one": "已瀏覽 {{ amount }} / {{ count }} 個結果",
+        "other": "已瀏覽 {{ amount }} / {{ count }} 個結果"
+      }
     },
     "breadcrumb": {
       "home": "家"

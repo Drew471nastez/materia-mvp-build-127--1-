@@ -341,8 +341,12 @@
 #minicart_wrapper.open_drawer .mini_cart_addon_btn.show-overlay { min-height: 44px; padding-inline: 16px; }
 
 /* On short screens, use one scroll area for the complete cart instead of
-   squeezing the product list or adding a second scrollbar to the totals. */
-@media (max-height: 600px) {
+   squeezing the product list or adding a second scrollbar to the totals.
+   Up to 760px tall, not 600: with the drawer's extras on (tools, trust row,
+   shipping estimate, savings, terms, express buttons) the fixed totals took
+   418px, and on a 667px phone (iPhone SE, or any phone with the browser bars
+   showing) not one cart item was left in view. */
+@media (max-height: 760px) {
   #minicart_wrapper.open_drawer #minicart-form {
     display: block;
     overflow-y: auto;
@@ -3055,3 +3059,4 @@ html.materia-drawer-restoring .overlayminicart::after { transition: none !import
 [dir="rtl"] .fsb--glow .fsb__fill { background: linear-gradient(270deg, var(--fsb-glow-end), var(--fsb-fill)); }
 [dir="rtl"] .fsb--glow .fsb__fill::after { right: auto; left: -1px; }
 @media (prefers-reduced-motion: reduce) { .fsb--card { transition: none; } }
+

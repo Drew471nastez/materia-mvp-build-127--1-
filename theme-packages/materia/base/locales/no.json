@@ -333,7 +333,10 @@
       "next": "Neste",
       "previous": "Forrige",
       "load_more": "Last inn mer",
-      "result": "Du har sett {{ amount }} av {{ count }} resultat"
+      "result": {
+        "one": "Du har sett {{ amount }} av {{ count }} resultat",
+        "other": "Du har sett {{ amount }} av {{ count }} resultater"
+      }
     },
     "breadcrumb": {
       "home": "Hjem"

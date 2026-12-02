@@ -354,6 +354,25 @@
         assign is_free = true
       endif
       comment
+        The free shipping bar above already told the customer shipping is free once the cart passes
+        Free shipping minimum. A fixed rate here would contradict it ("You've got free shipping!" next to
+        "$8.00"), so past that amount the row says Free too.
+      endcomment
+      assign eta_bar_min = settings.free_shipping_minimum | times: 100 | default: 0
+      if settings.show_on_minicart_cart_page and eta_bar_min > 0 and cart.total_price >= eta_bar_min
+        assign is_free = true
+      endif
+      comment
+        Minimal style has no background of its own, so it sits on the drawer's colour. The price colour's
+        dark default then disappears on a dark drawer; until the creator picks one, it follows the text.
+      endcomment
+      assign eta_accent = s.cd_eta_accent | append: '' | downcase
+      if eta_style == 'minimal' and eta_accent == '#0f172a'
+        assign eta_accent = 'var(--cda-eta-color)'
+      elsif eta_accent == '' or eta_accent == 'rgba(0,0,0,0)'
+        assign eta_accent = 'var(--color-heading, var(--color-text, #111111))'
+      endif
+      comment
         Live: cart-drawer.js asks the platform for the real rates (the address from the shipping estimate, the
         customer's default address, or the visitor's country) and shows the cheapest; until then, or when
         the platform has none, the fixed amount below shows.
@@ -373,7 +392,7 @@
          {%- endif %}
          style="--cda-eta-bg: {{ s.cd_eta_bg | default: 'color-mix(in srgb, var(--color-background, #ffffff) 93%, var(--color-text, #111111) 7%)' }};
                 --cda-eta-color: {{ s.cd_eta_text_color | default: 'var(--color-text, #111111)' }};
-                --cda-eta-accent: {{ s.cd_eta_accent | default: 'var(--color-heading, var(--color-text, #111111))' }};
+                --cda-eta-accent: {{ eta_accent }};
                 --cda-eta-free: {{ s.cd_eta_free_color | default: '#059669' }};
                 margin-top: {{ s.cd_eta_padding_top | default: 8 }}px;
                 margin-bottom: {{ s.cd_eta_padding_bottom | default: 8 }}px;">

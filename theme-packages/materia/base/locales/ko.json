@@ -333,7 +333,10 @@
       "next": "다음",
       "previous": "이전",
       "load_more": "더 로드하기",
-      "result": "당신은 본 {{ amount }} ~의 {{ count }} 결과"
+      "result": {
+        "one": "{{ count }}개 중 {{ amount }}개를 보셨습니다",
+        "other": "{{ count }}개 중 {{ amount }}개를 보셨습니다"
+      }
     },
     "breadcrumb": {
       "home": "집"

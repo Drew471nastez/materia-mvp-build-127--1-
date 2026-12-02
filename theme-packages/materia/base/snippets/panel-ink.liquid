@@ -1,0 +1,47 @@
+{%- comment -%}
+  Materia Themes. Readable text on a section's own panel colour.
+  Some sections paint a fixed panel colour (light by default) behind their content while the text
+  follows the section's colour scheme. On a dark scheme that gave white text on a pale panel.
+  When the panel and the scheme's text are too close in brightness, this outputs text, heading,
+  link and outline-button colours that read on the panel. Otherwise it outputs nothing, so light
+  schemes and deliberate pairings are untouched.
+  Accepts:
+  - panel: the panel colour (hex or rgb string)
+  - scheme: the colour scheme id
+  Usage (inside a style attribute): {% render 'panel-ink', panel: st.panel_color, scheme: color_scheme %}
+{%- endcomment -%}
+{%- liquid
+  assign pi_on = false
+  assign pi_panel = panel | strip
+  assign pi_text = ''
+  for pi_s in settings.color_schemes
+    if pi_s.id == scheme
+      assign pi_text = pi_s.settings.text_color
+      break
+    endif
+  endfor
+  unless pi_panel == blank or pi_panel == 'rgba(0,0,0,0)' or pi_panel == 'transparent' or pi_text == blank
+    assign pi_pb = pi_panel | color_brightness
+    assign pi_tb = pi_text | color_brightness
+    assign pi_diff = pi_pb | minus: pi_tb | abs
+    if pi_diff < 110
+      assign pi_on = true
+    endif
+  endunless
+  if pi_pb > 128
+    assign pi_t = '#3a3a3a'
+    assign pi_trgb = '58, 58, 58'
+    assign pi_h = '#141414'
+    assign pi_hrgb = '20, 20, 20'
+    assign pi_b = 'rgba(20, 20, 20, 0.16)'
+  else
+    assign pi_t = '#ececec'
+    assign pi_trgb = '236, 236, 236'
+    assign pi_h = '#ffffff'
+    assign pi_hrgb = '255, 255, 255'
+    assign pi_b = 'rgba(255, 255, 255, 0.2)'
+  endif
+-%}
+{%- if pi_on -%}
+--color-text: {{ pi_t }}; --color-text-rgb: {{ pi_trgb }}; --color-heading: {{ pi_h }}; --color-heading-rgb: {{ pi_hrgb }}; --color-link: {{ pi_h }}; --color-border: {{ pi_b }}; --btn-outline-color: {{ pi_h }}; --btn-outline-border-color: {{ pi_h }}; --btn-link-color: {{ pi_h }}; --btn-secondary-color: {{ pi_h }}; --btn-secondary-border-color: {{ pi_h }}; --btn-secondary-bg-color: transparent; --btn-secondary-bg: transparent; color: {{ pi_t }};
+{%- endif -%}

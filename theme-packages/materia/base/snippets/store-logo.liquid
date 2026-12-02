@@ -1,0 +1,22 @@
+{%- doc -%}
+  The store's logo for comparison tables ("Our brand" column). Uses the logo in
+  Settings › Brand; with none there, assets/store-logo.js copies the header's
+  logo in. The column's own text stays as the screen-reader name, and is shown
+  on the page only when no logo can be found.
+
+  @param {string} class - Class for the logo image
+  @param {number} [height] - Display height in px (default 40)
+
+  @example
+  {% render 'store-logo', class: 'fbct__logo', height: 40 %}
+{%- enddoc -%}
+{%- liquid
+  assign h = height | default: 40
+  assign h2 = h | times: 3
+-%}
+{%- if shop.brand.logo != blank -%}
+  {{ shop.brand.logo | image_url: height: h2 | image_tag: loading: 'lazy', alt: shop.name, class: class, height: h, width: nil }}
+{%- else -%}
+  <img class="{{ class }}" data-store-logo alt="{{ shop.name | escape }}" width="{{ h | times: 3 }}" height="{{ h }}" loading="lazy" hidden>
+  <script src="{{ 'store-logo.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}

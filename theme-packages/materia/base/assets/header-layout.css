@@ -233,7 +233,7 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 :is(#materia-header, .shopify-section.section-header:has(> header.header[data-reset-spacing])) {
   margin-block: 0 !important;
 }
-:is(#materia-header, .shopify-section.section-header) > header.header:not(.transparent):not(.transparent-mobile):not(.glass-enabled) {
+:is(#materia-header, .shopify-section.section-header) > header.header:not(.transparent):not(.transparent-mobile):not(.glass-enabled):not(.is-pill) {
   background-color: var(--color-background) !important;
   background-image: var(--gradient-background, none) !important;
   background-attachment: scroll !important;
@@ -1334,4 +1334,32 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
 }
 @media (min-width: 1025px) and (prefers-reduced-motion: reduce) {
   :is(#materia-header, .shopify-section.section-header) .header_search[data-bar] .hs-search-bar { transition: none; }
+}
+
+/* Phone menu › Categories tab: each collection with its picture (circle,
+   rounded or square) and its name. */
+.categories-list-menu-mobile .categories-menu-items-link { gap: 14px; }
+.categories-list-menu-mobile .cm-pic {
+  flex: none; width: var(--cm-size, 48px); height: var(--cm-size, 48px);
+  border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.categories-list-menu-mobile[data-cm-shape="rounded"] .cm-pic { border-radius: calc(var(--cm-size, 48px) * .25); }
+.categories-list-menu-mobile[data-cm-shape="square"] .cm-pic { border-radius: 0; }
+.categories-list-menu-mobile .cm-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.categories-list-menu-mobile .cm-pic__initial { font-size: calc(var(--cm-size, 48px) * .4); font-weight: 600; text-transform: uppercase; opacity: .7; }
+.categories-list-menu-mobile .cm-name { min-width: 0; overflow-wrap: anywhere; }
+
+/* Phones with the Header button in the row: the row is full, so the text
+   next to the logo is left out there (the picture stays) and the picture
+   shrinks to the room left, instead of running under the icons. */
+@media (max-width: 1024.98px) {
+  :is(#materia-header, .shopify-section.section-header) > header.header:has(.hs-cta--m-in_row:not(.hs-cta--desktop)) header-inner .header__logo-beside { display: none !important; }
+  :is(#materia-header, .shopify-section.section-header) > header.header:has(.hs-cta--m-in_row:not(.hs-cta--desktop)) header-inner .header__logo :is(a, span.header__logo) { min-width: 0; max-width: 100% !important; }
+  :is(#materia-header, .shopify-section.section-header) > header.header:has(.hs-cta--m-in_row:not(.hs-cta--desktop)) header-inner .header__logo img { width: auto !important; max-width: 100% !important; height: auto; }
+}
+
+/* Header > Secondary menu: when the bar is full its links move into "More". */
+@media (min-width: 1025px) {
+  header.header.hs-sec-in-more .hs-secondary { display: none !important; }
 }

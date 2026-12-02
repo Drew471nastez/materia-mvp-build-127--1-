@@ -127,6 +127,12 @@ export function inlineBranch(blockText, type, branches) {
   return blockText.slice(0, own.at) + ours.body + blockText.slice(own.end)
 }
 
+/** A pib-b-<type> snippet with our branch. As the export's generator does, the Add block preview's
+    sample copy is off in these snippets (request.visual_preview_mode reads false there). */
+export function snippetBranch(snippetText, type, branches) {
+  return inlineBranch(snippetText, type, branches).replace(/\brequest\.visual_preview_mode\b/g, "false")
+}
+
 if (process.argv[1] && process.argv[1].endsWith("build-materia-pib-one.mjs")) {
   const src = readFileSync(join(SNIPPETS, "product-info-blocks.liquid"), "utf8")
   const out = buildPibOne(src)
@@ -138,14 +144,23 @@ if (process.argv[1] && process.argv[1].endsWith("build-materia-pib-one.mjs")) {
     const now = readFileSync(path, "utf8")
     return { path, now, next: inlineBranch(now, f.replace(/\.liquid$/, ""), branches) }
   })
+  /* Round 79: the owner's export moved each block's markup out of blocks/<type>.liquid into
+     snippets/pib-b-<type>.liquid (the same case pib_t, one branch). Those copies are of their
+     product-info-blocks too, so each one gets our branch the same way. */
+  const ownSnippets = readdirSync(SNIPPETS).filter((f) => /^pib-b-.+\.liquid$/.test(f)).map((f) => {
+    const path = join(SNIPPETS, f)
+    const now = readFileSync(path, "utf8")
+    return { path, now, next: snippetBranch(now, f.replace(/^pib-b-/, "").replace(/\.liquid$/, ""), branches) }
+  })
+  blocks.push(...ownSnippets)
   const stale = blocks.filter((b) => b.now !== b.next)
   if (process.argv.includes("--check")) {
     const now = readFileSync(file, "utf8")
-    if (now !== out || stale.length) { console.error(`pib-one.liquid${stale.length ? ` and ${stale.length} block files` : ""} stale: run node scripts/build-materia-pib-one.mjs`); process.exit(1) }
-    console.log("pib-one.liquid and the blocks' branches are up to date")
+    if (now !== out || stale.length) { console.error(`pib-one.liquid${stale.length ? ` and ${stale.length} block and pib-b files` : ""} stale: run node scripts/build-materia-pib-one.mjs`); process.exit(1) }
+    console.log("pib-one.liquid and the blocks' and pib-b snippets' branches are up to date")
   } else {
     writeFileSync(file, out)
     for (const b of stale) writeFileSync(b.path, b.next)
-    console.log(`wrote ${file} (${out.split("\n").length} lines), ${stale.length} block files given pib-one's branch`)
+    console.log(`wrote ${file} (${out.split("\n").length} lines), ${stale.length} block and pib-b files given pib-one's branch`)
   }
 }

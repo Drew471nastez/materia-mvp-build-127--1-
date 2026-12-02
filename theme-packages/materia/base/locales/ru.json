@@ -333,7 +333,12 @@
       "next": "Следующий",
       "previous": "Предыдущий",
       "load_more": "Загрузить больше",
-      "result": "Вы просмотрели {{ amount }} из {{ count }} результат"
+      "result": {
+        "one": "Показано {{ amount }} из {{ count }}",
+        "few": "Показано {{ amount }} из {{ count }}",
+        "many": "Показано {{ amount }} из {{ count }}",
+        "other": "Показано {{ amount }} из {{ count }}"
+      }
     },
     "breadcrumb": {
       "home": "Дом"

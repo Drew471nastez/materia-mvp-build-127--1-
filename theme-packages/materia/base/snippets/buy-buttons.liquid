@@ -163,6 +163,7 @@
                   tabindex="0"
                   aria-pressed="false"
                   aria-label="{{ wl_add }}"
+                  data-tip="{{ wl_add }}"
                   data-product-id="{{ product.id }}"
                   data-action="{% if settings.action_when_click_added_wishlist == 'go_to_page' %}go_to_page{% else %}remove{% endif %}"
                   data-tooltip-add="{{ wl_add }}"

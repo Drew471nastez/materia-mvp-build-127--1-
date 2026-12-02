@@ -174,6 +174,9 @@
       const t = this.track; if (!t) return;
       const max = t.scrollWidth - t.clientWidth; const scrolls = max > 4;
       this.toggleAttribute('data-scrolls', scrolls);
+      // A row that scrolls sideways can be reached with Tab and moved with the arrow keys when its cards hold no link
+      // or button of their own (WCAG 2.1.1); a row that fits, or one the theme already made focusable, is left alone.
+      if (scrolls && !t.hasAttribute('tabindex') && !t.querySelector('a[href],button,input,select,textarea,[tabindex]')) { t.tabIndex = 0; t._mtTab = true; } else if (!scrolls && t._mtTab) { t.removeAttribute('tabindex'); t._mtTab = false; }
       const pos = Math.abs(t.scrollLeft);
       if (this.prev) this.prev.disabled = pos < 4;
       if (this.next) this.next.disabled = pos > max - 4;

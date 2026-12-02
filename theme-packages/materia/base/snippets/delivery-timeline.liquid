@@ -1,0 +1,60 @@
+{%- doc -%}
+  Delivery timeline: "If you order within 03 Hrs. 39 Min. you'll get it by" with a live countdown to
+  the daily cutoff (store time), then Ordered → Shipped → Delivered with date ranges.
+  Dates are worked out in assets/delivery-timeline.js; the Liquid output is a still fallback.
+
+  @param {block} block - The block being rendered
+
+  @example
+  {% render 'delivery-timeline', block: block %}
+{%- enddoc -%}
+{{ 'product-extra-blocks.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'delivery-timeline.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign s = block.settings
+  assign dt_now = 'now' | date: '%s' | plus: 0
+  assign day = 86400
+  assign p_min = s.processing_min | default: 1
+  assign p_max = s.processing_max | default: 2
+  assign t_min = s.transit_min | default: 3
+  assign t_max = s.transit_max | default: 5
+  assign sh1 = p_min | times: day | plus: dt_now | date: '%B %-d'
+  assign sh2 = p_max | times: day | plus: dt_now | date: '%B %-d'
+  assign dl_min = p_min | plus: t_min
+  assign dl_max = p_max | plus: t_max
+  assign dl1 = dl_min | times: day | plus: dt_now | date: '%B %-d'
+  assign dl2 = dl_max | times: day | plus: dt_now | date: '%B %-d'
+  assign dt_offset = 'now' | date: '%z'
+-%}
+<div class="dtl" {{ block.shopify_attributes }}
+  data-delivery-timeline
+  data-cutoff="{{ s.cutoff | default: '14:00' | escape }}"
+  data-offset="{{ dt_offset }}"
+  data-pmin="{{ p_min }}" data-pmax="{{ p_max }}" data-tmin="{{ t_min }}" data-tmax="{{ t_max }}"
+  data-weekends="{% if s.skip_weekends %}skip{% else %}ship{% endif %}"
+  data-holidays="{{ s.holidays | escape }}"
+  data-locale="{{ request.locale.iso_code }}"
+  style="--dtl-accent:{{ s.accent_color | default: '#6C4DFF' }};--dtl-pt:{{ s.padding_top | default: 8 }}px;--dtl-pb:{{ s.padding_bottom | default: 16 }}px;">
+  <p class="dtl__lead">
+    {{ s.text_before | default: 'If you order within' }}
+    <strong class="dtl__countdown" data-dtl-countdown data-h="{{ 'sections.countdown.hrs' | t | escape }}" data-m="{{ 'sections.countdown.min' | t | escape }}">{{ s.cutoff | default: '14:00' }}</strong>
+    {{ s.text_after | default: "you'll get it by" }}
+  </p>
+  <ol class="dtl__steps" role="list">
+    <li class="dtl__step">
+      <span class="dtl__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="dtl__label">{{ s.label_ordered | default: 'Ordered' }}</span>
+      <span class="dtl__date" data-dtl-ordered>{{ s.label_today | default: 'Today' }}</span>
+    </li>
+    <li class="dtl__step">
+      <span class="dtl__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="17" r="1.8" fill="#fff" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17" r="1.8" fill="#fff" stroke="currentColor" stroke-width="1.6"/></svg></span>
+      <span class="dtl__label">{{ s.label_shipped | default: 'Shipped' }}</span>
+      <span class="dtl__date" data-dtl-shipped>{{ sh1 }} – {{ sh2 }}</span>
+    </li>
+    <li class="dtl__step">
+      <span class="dtl__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.8l8 4.2v10l-8 4.2-8-4.2V7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 7l8 4.2L20 7M12 11.2v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+      <span class="dtl__label">{{ s.label_delivered | default: 'Delivered' }}</span>
+      <span class="dtl__date" data-dtl-delivered>{{ dl1 }} – {{ dl2 }}</span>
+    </li>
+  </ol>
+</div>

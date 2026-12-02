@@ -819,7 +819,7 @@
                           {%- if product.featured_image != blank -%}
                             {{ product.featured_image | image_url: width: mc_w2 | image_tag: width: mc_w, alt: product.title, loading: 'lazy', style: 'width:100%;height:auto;display:block;' }}
                           {%- else -%}
-                            {%- render 'placeholder-render', type: 'product', index: forloop.index -%}
+                            {%- render 'placeholder-render', type: 'product', index: 1 -%}
                           {%- endif -%}
                         </span>
                       </div>
@@ -3102,6 +3102,12 @@ Pick the source:
   {{ 'block-verticalbenefits.css' | asset_url | stylesheet_tag }}
 </div>
 
+{%- when 'benefit_bullets' -%}
+{%- render 'benefit-bullets', block: block -%}
+{%- when 'proof_badge' -%}
+{%- render 'proof-badge', block: block, product: product -%}
+{%- when 'delivery_timeline' -%}
+{%- render 'delivery-timeline', block: block -%}
 {%- when 'modern_collapsible_row' -%}
 {%- assign bs = block.settings -%}
 

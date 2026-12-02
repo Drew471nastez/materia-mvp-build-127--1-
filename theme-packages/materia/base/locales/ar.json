@@ -333,7 +333,14 @@
       "next": "التالي",
       "previous": "سابق",
       "load_more": "تحميل المزيد",
-      "result": "لقد شاهدت {{ amount }} ل {{ count }} نتيجة"
+      "result": {
+        "zero": "تم عرض {{ amount }} من أصل {{ count }}",
+        "one": "تم عرض {{ amount }} من أصل {{ count }}",
+        "two": "تم عرض {{ amount }} من أصل {{ count }}",
+        "few": "تم عرض {{ amount }} من أصل {{ count }}",
+        "many": "تم عرض {{ amount }} من أصل {{ count }}",
+        "other": "تم عرض {{ amount }} من أصل {{ count }}"
+      }
     },
     "breadcrumb": {
       "home": "بيت"

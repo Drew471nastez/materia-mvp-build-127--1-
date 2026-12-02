@@ -46,6 +46,7 @@
   #shopify-section-{{ sid }} .ap__h {
     color: var(--ap-h-c, var(--color-heading));
     font-size: var(--ap-hfs-m, var(--h3-size));
+    font-size: calc(var(--ap-hfs-m, 2.4rem) * var(--heading-font-scale, 1));
     margin: 0 0 12px;
     overflow-wrap: anywhere;
   }
@@ -54,7 +55,7 @@
   #shopify-section-{{ sid }} .ap__t > :first-child { margin-top: 0; }
   #shopify-section-{{ sid }} .ap__t > :last-child { margin-bottom: 0; }
   @media (min-width: 768px) {
-    #shopify-section-{{ sid }} .ap__h { font-size: var(--ap-hfs-d, var(--ap-hfs-m, var(--h3-size))); }
+    #shopify-section-{{ sid }} .ap__h { font-size: calc(var(--ap-hfs-d, var(--ap-hfs-m, 3rem)) * var(--heading-font-scale, 1)); }
     #shopify-section-{{ sid }} .ap__t { font-size: var(--ap-tfs-d, var(--ap-tfs-m, inherit)); }
   }
   #shopify-section-{{ sid }} .ap__form { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }

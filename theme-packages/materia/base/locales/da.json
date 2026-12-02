@@ -333,7 +333,10 @@
       "next": "Næste",
       "previous": "Forrige",
       "load_more": "Indlæs mere",
-      "result": "Du har set {{ amount }} af {{ count }} resultat"
+      "result": {
+        "one": "Du har set {{ amount }} af {{ count }} resultat",
+        "other": "Du har set {{ amount }} af {{ count }} resultater"
+      }
     },
     "breadcrumb": {
       "home": "Hjem"

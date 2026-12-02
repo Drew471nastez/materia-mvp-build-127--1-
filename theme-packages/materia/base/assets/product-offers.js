@@ -330,8 +330,10 @@
       if (this.button) {actionLabel(this.button, this.addedText);this.button.dataset.loadingText=this.dataset.loadingText||'';}
       this.addEventListener('change', () => {
         this.selectionVersion = (this.selectionVersion || 0) + 1;
-        if (this.button) { this.button.dataset.added = 'false'; actionLabel(this.button, this.addedText).textContent = this.button.dataset.idleLabel; }
-        this.say('');
+        // Only an "Added" button or a shown message needs resetting; an idle button is left as it is,
+        // so picking a choice changes nothing but the choice itself.
+        if (this.button && this.button.dataset.added === 'true') { this.button.dataset.added = 'false'; actionLabel(this.button, this.addedText).textContent = this.button.dataset.idleLabel; }
+        if (this.message && (this.message.textContent || !this.message.hidden)) this.say('');
       }, {signal:this.events.signal});
       this.button?.addEventListener('click', () => this.submit(), {signal: this.events.signal});
       document.addEventListener('cart:updated', event => {
@@ -667,28 +669,31 @@
         const compare = card.querySelector('[data-tier-compare]');
         const eachEl = card.querySelector('[data-tier-each]');
         const save = card.querySelector('[data-tier-saving]');
-        const percent = card.querySelector('[data-tier-percent]');
-        if(percent){percent.hidden=!(p.percent>0);const value=percent.querySelector('[data-tier-percent-value]');if(value)value.textContent=String(p.percent);}
-        if (total) total.textContent = money(p.total, this.format);
-        if (eachEl) eachEl.textContent = money(p.each, this.format);
+        /* Text and visibility are written only when they change, so picking a tier
+           repaints the cards' colours and nothing else. */
+        const put = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+        const show = (el, on) => { if (el && el.hidden === on) el.hidden = !on; };
+        // The percent pill's visibility is set once, below (it also needs the Save label).
+        put(total, money(p.total, this.format));
+        put(eachEl, money(p.each, this.format));
         if (compare) {
-          const show = showCompare && p.compare > p.total;
-          compare.hidden = !show;
-          compare.textContent = show ? money(p.compare, this.format) : '';
+          const on = showCompare && p.compare > p.total;
+          show(compare, on);
+          put(compare, on ? money(p.compare, this.format) : '');
         }
         if (save) {
-          save.hidden = !(p.saving > 0);
-          const amount = save.querySelector('[data-tier-saving-amount]');
-          if (amount) amount.textContent = money(p.saving, this.format);
+          show(save, p.saving > 0);
+          put(save.querySelector('[data-tier-saving-amount]'), money(p.saving, this.format));
         }
         const percentEl = card.querySelector('[data-tier-percent]');
         if (percentEl) {
           const configured = Number(radio.dataset.configuredDiscount) || 0;
           const shown = p.percent > 0 ? p.percent : (!radio.dataset.offerId && (radio.dataset.discountCode || this.dataset.discountMode === 'automatic') && configured > 0 ? configured : 0);
           const label = (this.dataset.saveLabel || '').trim();
-          percentEl.hidden = !(shown > 0 && label);
+          const on = shown > 0 && !!label;
+          if (percentEl.hidden === on) percentEl.hidden = !on;
           const value = percentEl.querySelector('[data-tier-percent-value]');
-          if (value && shown > 0) value.textContent = String(shown);
+          if (value && shown > 0 && value.textContent !== String(shown)) value.textContent = String(shown);
         }
       });
       /* "The saving comes off at checkout" goes with a chosen tier that has one. */
@@ -699,7 +704,7 @@
              a tier never moves the button below it. */
           const on = !!(chosen && this.priceOf(chosen, variant).discounted);
           const any = on || [...this.querySelectorAll('.po-tier__radio')].some(r => { try { return this.priceOf(r, variant).discounted; } catch (_) { return false; } });
-          note.hidden = !any; note.toggleAttribute('data-dim', !on);
+          if (note.hidden === any) note.hidden = !any; if (note.hasAttribute('data-dim') === on) note.toggleAttribute('data-dim', !on);
         }
       }
       if (this.button) {
@@ -707,7 +712,8 @@
         const text = this.button.querySelector('.po-button__text');
         if (text) {
           if (!this.label) this.label = text.textContent;
-          text.textContent = variant.available ? (this.button.dataset.added === 'true' ? this.addedText : this.button.dataset.idleLabel || this.label) : (this.dataset.soldOut || this.label);
+          const want = variant.available ? (this.button.dataset.added === 'true' ? this.addedText : this.button.dataset.idleLabel || this.label) : (this.dataset.soldOut || this.label);
+          if (text.textContent !== want) text.textContent = want;
         }
       }
     }
@@ -1104,12 +1110,17 @@
   function refreshTierImages(root){
     if(!root.isConnected)return;
     const options=parse(root.dataset.options)||{},overrides=root._tierImageOverrides||{};
-    root.dataset.tierImagePosition=({beside:'left',above:'top'})[options.tier_image_position]||options.tier_image_position||'auto';
-    root.dataset.tierImagePreset=options.style||root.dataset.style||'cards';
-    for(const [key,token,fallback]of [['tier_image_size','--tier-image-size',48],['tier_image_gap','--tier-image-gap',8],['tier_image_radius','--tier-image-radius',6]])root.style.setProperty(token,(Number.isFinite(Number(options[key]))?Number(options[key]):fallback)+'px');
-    if(!(Number(options.tier_image_size)>0))root.style.removeProperty('--tier-image-size');
-    if(!options.custom_style)root.style.setProperty('--tier-image-radius','var(--input-border-radius,var(--rounded-radius,6px))');
-    root.style.setProperty('--tier-image-fit',options.tier_image_fit==='cover'?'cover':'contain');
+    // Written only when a value changes: a repeat run leaves the offer's style untouched,
+    // so it never restyles the cards in the middle of a tier's colour fade.
+    const setData=(k,v)=>{if(root.dataset[k]!==v)root.dataset[k]=v;};
+    const style0=root.style,setProp=(t,v)=>{if(style0.getPropertyValue(t)!==String(v))style0.setProperty(t,v);};
+    const remProp=t=>{if(style0.getPropertyValue(t)!=='')style0.removeProperty(t);};
+    setData('tierImagePosition',({beside:'left',above:'top'})[options.tier_image_position]||options.tier_image_position||'auto');
+    setData('tierImagePreset',options.style||root.dataset.style||'cards');
+    for(const [key,token,fallback]of [['tier_image_size','--tier-image-size',48],['tier_image_gap','--tier-image-gap',8],['tier_image_radius','--tier-image-radius',6]])if(key!=='tier_image_size'||Number(options.tier_image_size)>0)setProp(token,(Number.isFinite(Number(options[key]))?Number(options[key]):fallback)+'px');
+    if(!(Number(options.tier_image_size)>0))remProp('--tier-image-size');
+    if(!options.custom_style)setProp('--tier-image-radius','var(--input-border-radius,var(--rounded-radius,6px))');
+    setProp('--tier-image-fit',options.tier_image_fit==='cover'?'cover':'contain');
     root.querySelectorAll('.po-tier[data-tier-index]').forEach(row=>{
       const index=row.dataset.tierIndex,key='tier_'+index+'_image';
       const stored=root.getAttribute('data-tier-image-'+index);
@@ -1123,7 +1134,8 @@
       if(!src){img?.remove();return;}
       if(!img){img=node('img','po-tier__image');img.width=120;img.height=120;img.loading='eager';img.decoding='async';(row.querySelector('.po-tier__main')||row.querySelector('.po-tier__card')).prepend(img);}
       if(img.getAttribute('src')!==src){img.removeAttribute('srcset');img.src=src;}
-      img.alt=(typeof picked==='object'&&picked?.alt)||options['tier_'+index+'_caption']||options['tier_'+index+'_label']||root.dataset.title||'';
+      const alt=(typeof picked==='object'&&picked?.alt)||options['tier_'+index+'_caption']||options['tier_'+index+'_label']||root.dataset.title||'';
+      if(img.alt!==alt)img.alt=alt;
     });
   }
   function unwatchTierImages(root){const watch=tierImageWatches.get(root);if(watch){watch.observer.disconnect();cancelAnimationFrame(watch.frame);tierImageWatches.delete(root);}}

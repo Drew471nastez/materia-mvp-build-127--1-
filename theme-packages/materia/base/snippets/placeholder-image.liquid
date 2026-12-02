@@ -109,7 +109,8 @@
   if attrs != blank
     assign ph_attrs = ph_attrs | append: ' ' | append: attrs
   endif
-  assign ph_class = 'placeholder-image placeholder-svg ' | append: class | strip
+  assign ph_hue = ph_i | minus: 1 | modulo: 4 | plus: 1
+  assign ph_class = 'placeholder-image placeholder-svg ph-hue-' | append: ph_hue | append: ' ' | append: class | strip
 -%}
 {%- if format == 'url' -%}
   {%- liquid

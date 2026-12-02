@@ -304,6 +304,10 @@
             if theme_st.cd_eta_mode == 'threshold' and sf_subtotal >= sf_eta_threshold
               assign sf_eta_free = true
             endif
+            # Past the free shipping bar's minimum the rate reads Free too, as the bar says.
+            if sf_has_min and sf_subtotal >= sf_min
+              assign sf_eta_free = true
+            endif
           -%}
           <p class="shipping-estimate__line shipping-estimate__rate">
             <span>{% assign _mt_t1 = 'accessibility.estimated_shipping' | t %}{{ theme_st.cd_eta_label | default: _mt_t1 }}</span>

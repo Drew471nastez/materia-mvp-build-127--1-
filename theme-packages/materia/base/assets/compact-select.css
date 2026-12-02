@@ -1,0 +1,43 @@
+/* Materia Themes. Compact option pickers.
+   The variant and plan selects that sit next to a product name (Build your set, Try the look,
+   social product cards, the Add to cart section, add-ons, quick view plans) were drawn as full
+   form fields: 48px tall, the large field type and top-heavy padding, so the text sat high and
+   the box looked heavier than the product it belongs to. Here they are sized like the line they
+   sit in: 38px tall on desktop, 44px on touch screens (a comfortable tap), text vertically
+   centred, room on the right for the chevron, and no wider than their longest option.
+   Colours, border and corner radius still come from Theme settings › Forms.
+   The theme paints fields from !important rules in @layer materia-fields; materia-controls is
+   declared before it, so its !important rules win (the same approach as product-offers.css). */
+@layer materia-controls {
+  :is(.ms-bundle__select, .ttl__sel, .sc-prod__select, .pd-atc__variant, .pa__select, .qv__plan-select) {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding-block: 0 !important;
+    padding-inline: 12px 34px !important;
+    line-height: normal !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    width: auto !important;
+    justify-self: start;
+    align-self: center;
+    flex: 0 0 auto;
+    min-width: 96px;
+    max-width: min(100%, 220px) !important;
+    text-overflow: ellipsis;
+  }
+  .mt-select-wrap:has(> :is(.ms-bundle__select, .ttl__sel, .sc-prod__select, .pd-atc__variant, .pa__select, .qv__plan-select)) {
+    width: auto !important;
+    max-width: min(100%, 220px);
+  }
+  .mt-select-wrap > :is(.ms-bundle__select, .ttl__sel, .sc-prod__select, .pd-atc__variant, .pa__select, .qv__plan-select) {
+    padding-inline-end: 34px !important;
+  }
+  @media (pointer: coarse), (max-width: 767.98px) {
+    :is(.ms-bundle__select, .ttl__sel, .sc-prod__select, .pd-atc__variant, .pa__select, .qv__plan-select) {
+      height: 44px !important;
+      min-height: 44px !important;
+      /* 16px keeps iOS from zooming the page when the field is tapped. */
+      font-size: 16px !important;
+    }
+  }
+}

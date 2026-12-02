@@ -1,19 +1,26 @@
 {% doc %}
-  Prints a sized URL for an offer image from any image-like value.
+  Prints a sized URL for an offer image from any image-like value. A Shopify image or media
+  object is served through the image CDN at a capped width (never the original upload,
+  which can be several MB); a plain URL string is printed as it is.
 
   @param {boolean} [escaped] - Escaped
   @param {image} image - Image (desktop)
+  @param {number} [width] - Largest width in pixels (default 1920)
 
   @example
   {% render 'offer-image-url', image: b.icon_image, escaped: true %}
 {% enddoc -%}
 {%- liquid
-  assign src = image.src | default: image.url | default: image.preview_image.src | default: image.preview_image.url
+  assign src = ''
+  assign w = width | default: 1920
+  if image.preview_image != blank
+    assign src = image.preview_image | image_url: width: w
+  elsif image.id != blank or image.src != blank
+    assign src = image | image_url: width: w
+  endif
   if src == blank and image != blank
-    if image.id != blank
-      assign sized = image | image_url: width: 480
-      assign src = sized.src | default: sized.url | default: sized
-    else
+    assign src = image.src | default: image.url
+    if src == blank
       assign src = image
     endif
   endif

@@ -180,22 +180,12 @@
     el.addEventListener('click', (e) => { if (e.target === el) close(); });
     document.addEventListener('keydown', onKey, true);
     bindGestures();
-    // Open from the tapped circle: the stage starts at the circle's box and grows into place.
-    const from = opener && opener.querySelector('.pp-stories__ring');
-    const r = from && from.getBoundingClientRect();
     go(index, true);
-    if (r && r.width && !reduced()) {
-      const sr = V.stage.getBoundingClientRect();
-      const sc = Math.max(r.width / sr.width, .08);
-      const dx = r.left + r.width / 2 - (sr.left + sr.width / 2), dy = r.top + r.height / 2 - (sr.top + sr.height / 2);
-      V.stage.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(${sc})`, borderRadius: `${sr.width / 2}px`, opacity: .4 },
-        { transform: 'none', borderRadius: getComputedStyle(V.stage).borderRadius, opacity: 1 }
-      ], { duration: 420, easing: SPRING });
-      // The side arrows live outside the stage; they come in on the same clock, so nothing appears early.
-      el.querySelectorAll('.pp-sv__arrow').forEach((a) => a.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 420, easing: SPRING }));
-    }
-    requestAnimationFrame(() => el.classList.add('is-open'));
+    // The viewer opens as one piece: stage, arrows and controls fade in together on one clock
+    // (a short fade with a slight settle, no zoom from the circle). The first style is read before
+    // the class is added, so the fade always runs from its start.
+    void V.stage.offsetWidth;
+    el.classList.add('is-open');
     $('.pp-sv__close').focus({ preventScroll: true });
   }
   function bindGestures() {
@@ -260,7 +250,7 @@
   }
   function settle(instant) {
     if (!V) return;
-    V.track.style.transition = instant || reduced() ? 'none' : `transform .42s ${SPRING}`;
+    V.track.style.transition = instant || reduced() ? 'none' : `transform .32s ${SPRING}`;
     V.track.style.transform = `translate3d(${-V.i * 100}%,0,0)`;
   }
   function onKey(e) {
@@ -387,19 +377,10 @@
     const done = () => { el.querySelectorAll('video').forEach((v) => { v.removeAttribute('src'); v.load(); }); el.remove(); };
     if (now || reduced()) done();
     else {
-      const ring = opener && opener.isConnected && opener.querySelector('.pp-stories__ring');
-      const r = ring && ring.getBoundingClientRect();
-      const sr = stage.getBoundingClientRect();
-      if (r && r.width && sr.width) {
-        const sc = Math.max(r.width / sr.width, .08);
-        const dx = r.left + r.width / 2 - (sr.left + sr.width / 2), dy = r.top + r.height / 2 - (sr.top + sr.height / 2);
-        stage.style.transition = 'none';
-        stage.animate([{ transform: getComputedStyle(stage).transform === 'none' ? 'none' : getComputedStyle(stage).transform, opacity: 1 },
-          { transform: `translate(${dx}px, ${dy}px) scale(${sc})`, borderRadius: `${sr.width / 2}px`, opacity: 0 }], { duration: 320, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
-      }
-      el.querySelectorAll('.pp-sv__arrow').forEach((a) => a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }));
+      // Closing mirrors opening: everything fades out together, from wherever a swipe left the stage.
+      stage.style.transition = '';
       el.classList.remove('is-open');
-      setTimeout(done, 330);
+      setTimeout(done, 230);
     }
     if (opener && opener.isConnected) opener.focus({ preventScroll: true });
   }

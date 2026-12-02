@@ -1,0 +1,44 @@
+/* Materia Themes. Benefit bullets, Social proof badge and Delivery timeline blocks
+   (product information, Featured product and hero sections). */
+
+/* Benefit bullets */
+.bb { padding: var(--bb-pt, 8px) 0 var(--bb-pb, 16px); color: var(--bb-text, inherit); }
+.bb__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--bb-gap, 8px); }
+.bb__item { display: flex; align-items: flex-start; gap: 10px; font-size: var(--bb-fs-m, 14px); font-weight: var(--bb-fw, 500); line-height: 1.4; }
+.bb__icon { flex: none; width: var(--bb-icon, 18px); height: var(--bb-icon, 18px); color: var(--bb-icon-color, #4E89FF); margin-top: max(0px, calc((1.4em - var(--bb-icon, 18px)) / 2)); display: block; }
+@media (min-width: 750px) { .bb__item { font-size: var(--bb-fs, 15px); } }
+
+/* Social proof badge */
+.pbg { --pbg-bg: color-mix(in srgb, var(--color-heading, #111) 10%, var(--color-background, #fff));
+  --pbg-ink: var(--color-heading, #111);
+  display: flex; align-items: flex-start; padding: var(--pbg-pt, 4px) 0 var(--pbg-pb, 12px); }
+.pbg--rose { --pbg-bg: #A9686F; --pbg-ink: #fff; }
+.pbg--center { justify-content: center; text-align: center; }
+.pbg__pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 7px; border-radius: 999px;
+  background: var(--pbg-bg); color: var(--pbg-ink); font-size: var(--pbg-fs, 14px); font-weight: 500; line-height: 1.3;
+  border: 1px solid color-mix(in srgb, var(--pbg-ink) 28%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pbg-bg) 82%, #fff); max-width: 100%; }
+.pbg__icon { width: 1.4em; height: 1.4em; flex: none; display: block; }
+/* The seal is drawn in the pill text colour, so its check is cut out in the pill colour. */
+.pbg .seal-check { --seal-ink: var(--pbg-bg); }
+.pbg__text { min-width: 0; }
+
+/* Delivery timeline */
+.dtl { padding: var(--dtl-pt, 8px) 0 var(--dtl-pb, 16px); }
+.dtl__lead { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+.dtl__countdown { color: var(--dtl-accent, #6C4DFF); font-weight: 700; white-space: nowrap; }
+.dtl__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: relative; }
+.dtl__step { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; position: relative; }
+.dtl__step + .dtl__step::before { content: ""; position: absolute; top: 28px; right: calc(50% + 34px); left: calc(-50% + 34px);
+  border-top: 2px dashed color-mix(in srgb, currentColor 30%, transparent); }
+.dtl__icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 6px;
+  background: color-mix(in srgb, var(--dtl-accent, #6C4DFF) 10%, var(--color-background, #fff)); }
+.dtl__icon svg { width: 26px; height: 26px; display: block; }
+.dtl__label { font-weight: 700; font-size: 13px; }
+.dtl__date { font-size: 13px; color: color-mix(in srgb, currentColor 75%, transparent); line-height: 1.35; }
+@media (max-width: 749px) {
+  .dtl__icon { width: 46px; height: 46px; }
+  .dtl__icon svg { width: 22px; height: 22px; }
+  .dtl__step + .dtl__step::before { top: 23px; right: calc(50% + 28px); left: calc(-50% + 28px); }
+  .dtl__label, .dtl__date { font-size: 12px; }
+}

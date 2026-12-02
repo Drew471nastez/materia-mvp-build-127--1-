@@ -333,7 +333,10 @@
       "next": "Next",
       "previous": "Previous",
       "load_more": "Load more",
-      "result": "You've viewed {{ amount }} of {{ count }} result"
+      "result": {
+        "one": "You've viewed {{ amount }} of {{ count }} result",
+        "other": "You've viewed {{ amount }} of {{ count }} results"
+      }
     },
     "breadcrumb": {
       "home": "Home"
@@ -669,7 +672,7 @@
         "other": "{{ terms }}: {{ count }} results"
       },
       "results_with_count_and_term": {
-        "none": "No result found for “{{ terms }}”",
+        "none": "No results found for “{{ terms }}”",
         "one": "{{ count }} result found for “{{ terms }}”",
         "other": "{{ count }} results found for “{{ terms }}”"
       },
@@ -1187,7 +1190,7 @@
     "title": "New Summer",
     "short_content": "These are the people who make your life easier. Large tiles were arranged on the counter top plate near the window of the living room, they were connected to the kitchen...",
     "date": "Oct 13 2022",
-    "post_by": "Post by",
+    "post_by": "Posted by",
     "author": "Blueskytech",
     "read_more": "Read more"
   },

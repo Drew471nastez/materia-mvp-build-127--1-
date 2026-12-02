@@ -1,0 +1,131 @@
+{% doc %}
+  Pricing cards and Pricing table: the section markup shared by sections/pricing-cards and
+  sections/pricing-table. Two to four plan blocks, an optional Monthly / Yearly switch, a
+  footnote and a bottom link. A feature line written "Label | Value" shows as a row; any other
+  line shows with a check. Styles: assets/section-pricing-cards.css, switch: assets/pricing-cards.js.
+
+  @param {object} section - the section being drawn
+
+  @example
+  {% render 'pricing-cards', section: section %}
+{% enddoc %}
+{%- liquid
+  assign st = section.settings
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign period = st.default_period | default: 'monthly'
+  unless st.show_toggle
+    assign period = 'monthly'
+  endunless
+  assign uid = 'pc-' | append: section.id
+-%}
+{%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
+<style data-mt-reveal>
+  #shopify-section-{{ section.id }}.scroll-trigger {
+    --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
+    --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
+  }
+</style>
+{%- endif -%}
+{{ 'section-pricing-cards.css' | asset_url | stylesheet_tag }}
+{%- if st.show_toggle -%}<script src="{{ 'pricing-cards.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+<div
+  class="pc color-{{ color_scheme }} pc--m-{{ st.mobile_layout }}"
+  data-style="{{ st.design }}"
+  data-period="{{ period }}"
+  data-pricing-cards
+  style="
+    --pc-pad-top: {{ st.padding_top }}px; --pc-pad-bottom: {{ st.padding_bottom }}px;
+    --pc-pad-top-m: {{ st.padding_top_mobile }}px; --pc-pad-bottom-m: {{ st.padding_bottom_mobile }}px;
+    --pc-radius: {{ st.card_radius }}px; --pc-h: {{ st.heading_size }}px; --pc-h-m: {{ st.heading_size_mobile }}px;
+    --pc-price: {{ st.price_size }}px; --pc-count: {{ section.blocks.size | at_least: 1 }};
+    {%- if st.custom_colors %}
+      --pc-bg: {{ st.c_bg }}; --pc-panel: {{ st.c_bg }}; --pc-card: {{ st.c_card }}; --pc-card-2: {{ st.c_card }}; --pc-card-3: {{ st.c_card }};
+      --pc-ink: {{ st.c_text }}; --pc-ink-2: {{ st.c_text }}; --pc-ink-3: {{ st.c_text }}; --pc-head: {{ st.c_heading }};
+      --pc-accent: {{ st.c_accent }}; --pc-btn: {{ st.c_button }}; --pc-btn-ink: {{ st.c_button_text }};
+      --pc-btn-hl: {{ st.c_accent }}; --pc-btn-hl-2: {{ st.c_accent }};
+    {%- endif %}
+  "
+>
+  <div class="pc__wrap {{ st.section_width | default: 'page-width' }}">
+    <div class="pc__panel">
+      {%- if st.heading != blank or st.subheading != blank -%}
+        <div class="pc__head">
+          {%- if st.heading != blank -%}<h2 class="pc__heading">{{ st.heading | escape }}</h2>{%- endif -%}
+          {%- if st.subheading != blank -%}<p class="pc__sub">{{ st.subheading | escape }}</p>{%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if st.show_toggle -%}
+        <div class="pc__toggle" role="tablist" aria-label="{{ st.toggle_label | default: 'Billing period' | escape }}">
+          <button type="button" role="tab" class="pc__tab" data-pc-period="monthly" aria-selected="{% if period == 'monthly' %}true{% else %}false{% endif %}" aria-controls="{{ uid }}-cards">{{ st.monthly_label | escape }}</button>
+          <button type="button" role="tab" class="pc__tab" data-pc-period="yearly" aria-selected="{% if period == 'yearly' %}true{% else %}false{% endif %}" aria-controls="{{ uid }}-cards">
+            {{- st.yearly_label | escape -}}
+            {%- if st.save_label != blank %} <span class="pc__save">{{ st.save_label | escape }}</span>{%- endif -%}
+          </button>
+        </div>
+      {%- endif -%}
+
+      <div class="pc__cards" id="{{ uid }}-cards" data-count="{{ section.blocks.size }}" {% if st.show_toggle %}role="tabpanel"{% endif %}>
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b = block.settings
+            assign yearly_price = b.price_yearly | default: b.price
+            assign yearly_period = b.period_yearly | default: b.period
+          -%}
+          <article class="pc-card{% if b.highlight %} pc-card--hl{% endif %} pc-card--n{{ forloop.index }}" {{ block.shopify_attributes }}>
+            {%- if b.badge != blank -%}<span class="pc-card__badge">{{ b.badge | escape }}</span>{%- endif -%}
+            <h3 class="pc-card__name">{{ b.name | escape }}</h3>
+            {%- if b.description != blank -%}<p class="pc-card__desc">{{ b.description | escape }}</p>{%- endif -%}
+            <div class="pc-card__price">
+              <span class="pc-card__amount pc-card__amount--monthly">
+                {%- if b.compare_price != blank -%}<s class="pc-card__compare">{{ b.compare_price | escape }}</s>{%- endif -%}
+                <span class="pc-card__value">{{ b.price | escape }}</span>{%- if b.period != blank -%}<span class="pc-card__period">{{ b.period | escape }}</span>{%- endif -%}
+              </span>
+              {%- if st.show_toggle -%}
+                <span class="pc-card__amount pc-card__amount--yearly">
+                  {%- if b.compare_price_yearly != blank -%}<s class="pc-card__compare">{{ b.compare_price_yearly | escape }}</s>{%- endif -%}
+                  <span class="pc-card__value">{{ yearly_price | escape }}</span>{%- if yearly_period != blank -%}<span class="pc-card__period">{{ yearly_period | escape }}</span>{%- endif -%}
+                </span>
+              {%- endif -%}
+            </div>
+            {%- if b.button_label != blank -%}
+              {%- if st.button_source == 'theme' -%}
+                <a class="btn {% if b.highlight %}btn-primary{% else %}btn-secondary{% endif %} pc-card__btn" data-theme-button="{% if b.highlight %}primary{% else %}secondary{% endif %}" href="{{ b.button_link | default: routes.all_products_collection_url }}">{{ b.button_label | escape }}</a>
+              {%- else -%}
+                <a class="pc-card__btn pc-btn" href="{{ b.button_link | default: routes.all_products_collection_url }}">{{ b.button_label | escape }}</a>
+              {%- endif -%}
+            {%- endif -%}
+            {%- assign lines = b.features | newline_to_br | split: '<br />' -%}
+            {%- assign has_lines = false -%}
+            {%- for line in lines -%}{%- if line != blank -%}{%- assign has_lines = true -%}{%- break -%}{%- endif -%}{%- endfor -%}
+            {%- if has_lines -%}
+              <ul class="pc-card__features" role="list">
+                {%- for line in lines -%}
+                  {%- assign l = line | strip -%}
+                  {%- if l == blank -%}{%- continue -%}{%- endif -%}
+                  {%- if l contains '|' -%}
+                    {%- assign parts = l | split: '|' -%}
+                    <li class="pc-card__row"><span class="pc-card__label">{{ parts[0] | strip | escape }}</span><span class="pc-card__val">{{ parts[1] | strip | escape }}</span></li>
+                  {%- else -%}
+                    <li class="pc-card__check"><svg class="pc-card__tick" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="m5.8 10.3 2.7 2.7 5.7-5.9" fill="none" stroke="var(--pc-tick-ink, #fff)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ l | escape }}</span></li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      </div>
+
+      {%- if st.footnote != blank -%}<div class="pc__note rte">{{ st.footnote }}</div>{%- endif -%}
+      {%- if st.bottom_label != blank -%}
+        <div class="pc__bottom">
+          {%- if st.bottom_style == 'link' -%}
+            <a class="pc__link" href="{{ st.bottom_link | default: routes.all_products_collection_url }}">{{ st.bottom_label | escape }}</a>
+          {%- else -%}
+            <a class="btn btn-primary pc__bottom-btn" data-theme-button="primary" href="{{ st.bottom_link | default: routes.all_products_collection_url }}">{{ st.bottom_label | escape }}</a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

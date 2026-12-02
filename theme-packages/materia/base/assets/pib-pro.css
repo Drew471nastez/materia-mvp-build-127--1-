@@ -347,9 +347,9 @@ a.pp-trust:hover .pp-trust__label { text-decoration: underline; text-underline-o
 .pp-stories__label { font-size: .76em; font-weight: 500; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 .pp-stories.is-seen .pp-stories__btn.is-seen .pp-stories__ring { background: color-mix(in srgb, var(--pp-text) 22%, transparent); }
 
-.pp-sv { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; }
+.pp-sv { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; --sv-w: min(420px, 100vw, calc(100dvh * 9 / 16)); }
 /* The backdrop is its own layer: the viewer's content never fades in behind it. Default: no darkening. */
-.pp-sv::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.pp-sv::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .22s ease; pointer-events: none; }
 .pp-sv[data-backdrop="dark"]::before { background: rgba(8, 8, 10, .86); }
 .pp-sv[data-backdrop="blur"]::before { background: rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .pp-sv.is-open::before { opacity: var(--sv-dim, 1); }
@@ -359,7 +359,7 @@ a.pp-trust:hover .pp-trust__label { text-decoration: underline; text-underline-o
 .pp-sv__media > svg.pp-sv__base { background: #e9e9ec; }
 .pp-sv__media > :is(.pp-sv__img, .pp-sv__vid) { position: absolute; inset: 0; opacity: 0; transition: opacity .18s linear; }
 .pp-sv__media > :is(.pp-sv__img, .pp-sv__vid).is-ready { opacity: 1; }
-.pp-sv__stage { position: relative; width: min(420px, 100vw); height: min(calc(min(420px, 100vw) * 16 / 9), 100dvh); border-radius: 18px; overflow: hidden; background: #000; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; contain: layout paint; }
+.pp-sv__stage { position: relative; width: var(--sv-w); height: min(calc(var(--sv-w) * 16 / 9), 100dvh); border-radius: 18px; overflow: hidden; background: #000; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; contain: layout paint; }
 .pp-sv__stage:active { cursor: grabbing; }
 .pp-sv__track { position: absolute; inset: 0; transform: translate3d(0, 0, 0); }
 .pp-sv__slide { position: absolute; top: 0; bottom: 0; left: calc(var(--k) * 100%); width: 100%; overflow: hidden; background: #1a1a1c; }
@@ -382,15 +382,19 @@ a.pp-trust:hover .pp-trust__label { text-decoration: underline; text-underline-o
 .pp-sv__shop:hover { transform: translateY(-1px); }
 .pp-sv__arrow { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; background: rgba(20, 20, 22, .55); box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .35); }
 .pp-sv__arrow:hover { background: rgba(20, 20, 22, .72); }
-.pp-sv__arrow--prev { left: calc(50% - min(420px, 100vw) / 2 - 60px); }
-.pp-sv__arrow--next { right: calc(50% - min(420px, 100vw) / 2 - 60px); }
+.pp-sv__arrow--prev { left: max(12px, calc(50% - var(--sv-w) / 2 - 60px)); }
+.pp-sv__arrow--next { right: max(12px, calc(50% - var(--sv-w) / 2 - 60px)); }
+/* Opening and closing: the stage and its arrows are one unit. They fade in together with a slight
+   settle (98% to 100%), on one clock, and fade out the same way. No zoom from the circle. */
+.pp-sv__stage, .pp-sv__arrow { opacity: 0; scale: .98; transition: opacity .22s ease, scale .22s cubic-bezier(.2, .8, .2, 1), background-color .2s ease; }
+.pp-sv.is-open .pp-sv__stage, .pp-sv.is-open .pp-sv__arrow { opacity: 1; scale: 1; }
 .pp-sv.is-paused .pp-sv__bars, .pp-sv.is-paused .pp-sv__top, .pp-sv.is-paused .pp-sv__foot { opacity: 0; transition: opacity .2s ease; }
 html.pp-sv-lock, html.pp-sv-lock body { overflow: hidden !important; }
 @media (max-width: 560px) {
   .pp-sv__stage { width: 100vw; height: 100dvh; border-radius: 0; }
   .pp-sv__arrow { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .pp-sv, .pp-sv__stage, .pp-sv__track, .pp-stories__ring { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .pp-sv, .pp-sv::before, .pp-sv__stage, .pp-sv__arrow, .pp-sv__track, .pp-stories__ring { transition: none !important; } .pp-sv__stage, .pp-sv__arrow { scale: 1; } }
 
 /* ---------- Social proof ---------- */
 .pp-sp { --pp-badge: #2f80ed; display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border-radius: 14px; background: var(--pp-bg); width: fit-content; max-width: 100%; }
@@ -627,3 +631,9 @@ html.pp-sv-lock, html.pp-sv-lock body { overflow: hidden !important; }
 @media (max-width: 420px) {
   .pp-cmp__split[style*="--pp-n: 3"] { grid-template-columns: 1fr; }
 }
+
+/* Comparison table: soft depth only. The card, highlighted column and pricing styles used long,
+   strong drop shadows; they now sit on a light hairline-and-glow. */
+.pp-cmp--card, .pp-cmp--glass { box-shadow: 0 1px 2px rgba(17, 17, 17, .04), 0 4px 14px -10px rgba(17, 17, 17, .18); }
+.pp-cmp--card .pp-cmp__hl, .pp-cmp__card--us, .pp-cmp--pricing .pp-cmp__hl { box-shadow: 0 2px 10px -6px color-mix(in srgb, var(--pp-accent) 40%, transparent); }
+.pp-cmp--glass .pp-cmp__hl { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); }

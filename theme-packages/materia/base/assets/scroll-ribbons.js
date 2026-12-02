@@ -16,12 +16,13 @@
     a.dataset.mqBase = base;
     if (!base.trim()) return;
     const need = Math.max(track.parentElement ? track.parentElement.clientWidth : 0, window.innerWidth) + 40;
-    let html = base;
-    a.innerHTML = html;
+    a.innerHTML = base;
     const baseW = a.scrollWidth;
+    // Extra copies only fill the row: screen readers and the keyboard meet the words once.
+    let extra = '';
     let guard = 0;
-    while (a.scrollWidth < need && guard < 12) { html += base; a.innerHTML = html; guard++; }
-    b.innerHTML = html;
+    while (a.scrollWidth < need && guard < 12) { extra += base; a.innerHTML = base + '<span class="mq-dup" aria-hidden="true" inert>' + extra + '</span>'; guard++; }
+    b.innerHTML = base + (extra ? '<span class="mq-dup">' + extra + '</span>' : '');
     // Keep the speed the merchant set: seconds per pass of the words, however many copies fill the row.
     const perCopy = parseFloat(track.dataset.mqCopy);
     const reps = parseFloat(a.dataset.mqReps) || 1;

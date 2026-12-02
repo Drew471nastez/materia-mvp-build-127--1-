@@ -207,10 +207,14 @@ class StickyAddCart extends HTMLElement {
       let price = full;
       if (title && full.indexOf(title) === 0) price = full.slice(title.length).replace(/^\s*-\s*/, "");
       else if (full.lastIndexOf(" - ") > -1) price = full.slice(full.lastIndexOf(" - ") + 3);
+      // The price and the sold-out note come from their own attributes when the
+      // option has them, so the note never reaches the button's price.
+      if (opt.dataset.price) price = opt.dataset.price;
       opt.dataset.mtPrice = price;
-      opt.dataset.mtTitle = title && !/default title/i.test(title) ? title : "";
+      const sold = opt.dataset.soldout ? " – " + opt.dataset.soldout : "";
+      opt.dataset.mtTitle = title && !/default title/i.test(title) ? title + sold : "";
     });
-    const real = Array.from(select.options).filter((o) => o.dataset.mtTitle);
+    const real = Array.from(select.options).filter((o) => o.dataset.mtTitle && o.dataset.value && !/default title/i.test(o.dataset.value));
     if (real.length < 2) this.classList.add("no-picker");
   }
   layoutForWidth() {
@@ -1467,38 +1471,24 @@ class ProductBoughtTogether extends HTMLElement {
 customElements.define("product-bought-together", ProductBoughtTogether);
 
 document.addEventListener("DOMContentLoaded", function () {
+  /* Recently viewed: newest first, at most 25 ids. Storage can be refused (blocked
+     site data, private windows) or hold an old or broken value: the product page
+     never stops on it. */
+  const RV_KEY = "materia__recently-viewed-products";
   function addProductEntry(productJson, storedProducts) {
-    if (storedProducts === null) storedProducts = [];
-
-    var currentProductID = productJson.id.toString();
-    if (!storedProducts.includes(currentProductID)) {
-      storedProducts.unshift(currentProductID);
-      if (storedProducts.length > 25) {
-        storedProducts.pop();
-      }
-      localStorage.setItem(
-        "materia__recently-viewed-products",
-        JSON.stringify(storedProducts)
-      );
-    } else {
-      const index = storedProducts.indexOf(currentProductID);
-      if (index > -1) {
-        storedProducts.splice(index, 1);
-      }
-      storedProducts.unshift(currentProductID);
-      localStorage.setItem(
-        "materia__recently-viewed-products",
-        JSON.stringify(storedProducts)
-      );
-    }
+    const id = String(productJson.id);
+    const list = (Array.isArray(storedProducts) ? storedProducts : []).map(String).filter((x) => x && x !== id);
+    list.unshift(id);
+    try { localStorage.setItem(RV_KEY, JSON.stringify(list.slice(0, 25))); } catch (e) {}
   }
 
   const prodData = document.querySelector("[data-product-json]");
   if (prodData != null) {
-    var productJson = JSON.parse(prodData.innerHTML);
-    var storedProducts = JSON.parse(
-      localStorage.getItem("materia__recently-viewed-products")
-    );
+    let productJson = null;
+    try { productJson = JSON.parse(prodData.textContent); } catch (e) {}
+    if (!productJson || productJson.id == null) return;
+    let storedProducts = null;
+    try { storedProducts = JSON.parse(localStorage.getItem(RV_KEY)); } catch (e) {}
     addProductEntry(productJson, storedProducts);
     try {
       var rvHandles = JSON.parse(localStorage.getItem("materia__recently-viewed-handles") || "{}") || {};

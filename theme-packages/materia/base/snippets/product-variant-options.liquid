@@ -93,6 +93,8 @@
       id="{{ pvo_input_id }}"
       name="{{ option.name }}"
       value="{{ value | escape }}"
+      {%- comment -%} A colour swatch shows its name only as a hover tooltip, which screen readers skip, so the radio carries the name itself. {%- endcomment -%}
+      {%- if isColorOption and pvo_color_enabled != false %} aria-label="{{ option.name | escape }}: {{ value | escape }}"{% endif %}
       form="{{ product_form_id }}"
       {% if pvo_checked %}
         checked

@@ -416,6 +416,9 @@
         data-name="{{ color_option }}"
         data-color-value="{{ color_value }}"
         data-value="{{ variant.title | escape }}"
+        data-available="{{ variant.available }}"
+        data-price="{% if settings.show_currency_code %}{{ variant.price | money_with_currency | escape }}{% else %}{{ variant.price | money | escape }}{% endif %}"
+        {%- unless variant.available %} data-soldout="{{ 'products.product.sold_out' | t | escape }}"{%- endunless %}
         value="{{ variant.title | escape }}"
         {% if variant.id == product.selected_or_first_available_variant.id %}
           selected="true"
@@ -435,6 +438,8 @@
         {% else %}
           {{ variant.price | money }}
         {% endif %}
+        {%- comment -%} A variant that can't be bought says so in the list, as the main picker shows it. {%- endcomment -%}
+        {%- unless variant.available %} – {{ 'products.product.sold_out' | t }}{%- endunless -%}
       </option>
     {% endfor %}
   </select>

@@ -46,7 +46,7 @@
       assign d_badge = 'none'
       assign d_badge_color = '#ff4d6d'
       assign d_badge_position = 'center'
-      assign d_rb = 'High protein | No artificial sweeteners~alternate~true~#ffc400~#ffffff~7~34~left~50~100~flower~✨^No artificial sweeteners | High protein~alternate~true~#ff4d00~#ffffff~-6~30~right~50~100~flower~✨'
+      assign d_rb = 'High protein | No artificial sweeteners~alternate~true~#ffc400~#1a1a1a~7~34~left~50~100~flower~✨^No artificial sweeteners | High protein~alternate~true~#ff4d00~#ffffff~-6~30~right~50~100~flower~✨'
     when 'christmas'
       assign d_layout = 'stack'
       assign d_bg_color = '#0f3d2e'
@@ -73,7 +73,7 @@
       assign d_badge = 'heart'
       assign d_badge_color = '#e5383b'
       assign d_badge_position = 'right'
-      assign d_rb = 'Made with love | Gifts they’ll keep~alternate~true~#e5383b~#ffffff~6~34~left~50~100~heart~✨^Valentine’s edit | Ships in time~alternate~true~#ff8fab~#ffffff~-5~30~right~50~100~heart~✨'
+      assign d_rb = 'Made with love | Gifts they’ll keep~alternate~true~#e5383b~#ffffff~6~34~left~50~100~heart~✨^Valentine’s edit | Ships in time~alternate~true~#ff8fab~#4a0d1f~-5~30~right~50~100~heart~✨'
     when 'summer'
       assign d_layout = 'cross'
       assign d_bg_color = '#5ec8f2'
@@ -82,7 +82,7 @@
       assign d_badge = 'tag'
       assign d_badge_color = '#ff7b00'
       assign d_badge_position = 'left'
-      assign d_rb = 'Summer sale | Up to 50% off~alternate~true~#ffd60a~#1d3557~6~32~left~50~100~sun~✨^Sun’s out | Deals out~alternate~true~#ff7b00~#ffffff~-5~28~right~50~100~sun~✨'
+      assign d_rb = 'Summer sale | Up to 50% off~alternate~true~#ffd60a~#1d3557~6~32~left~50~100~sun~✨^Sun’s out | Deals out~alternate~true~#e85d04~#ffffff~-5~28~right~50~100~sun~✨'
     when 'organic'
       assign d_layout = 'cross'
       assign d_bg_color = '#f4f1e6'
@@ -233,8 +233,8 @@
       <div class="r3d__ribbon{% if b_band == false %} r3d__ribbon--bare{% endif %}" data-dir="{{ b_direction }}" {% if rb_block %}{{ rb_block.shopify_attributes }}{% endif %}
         style="--rb-bg: {{ b_band_color }}; --rb-text: {{ b_text_color }}; --rb-angle: {{ b_angle }}deg; --rb-dur: {{ b_speed | times: reps }}s; --rb-z: {{ z }}px; --rb-op: {{ op }}; --rb-index: {{ forloop.index }};">
         <div class="r3d__track" data-mq-track data-mq-copy="{{ b_speed }}">
-          <div class="r3d__group" data-mq-group data-mq-reps="{{ reps }}">{%- for i in (1..reps) -%}{{ rb_words }}{%- endfor -%}</div>
-          <div class="r3d__group" data-mq-group aria-hidden="true">{%- for i in (1..reps) -%}{{ rb_words }}{%- endfor -%}</div>
+          <div class="r3d__group" data-mq-group data-mq-reps="{{ reps }}">{{ rb_words }}{%- if reps > 1 -%}<span class="mq-dup" aria-hidden="true" inert>{%- for i in (2..reps) -%}{{ rb_words }}{%- endfor -%}</span>{%- endif -%}</div>
+          <div class="r3d__group" data-mq-group aria-hidden="true" inert>{%- for i in (1..reps) -%}{{ rb_words }}{%- endfor -%}</div>
         </div>
       </div>
     {%- endfor -%}

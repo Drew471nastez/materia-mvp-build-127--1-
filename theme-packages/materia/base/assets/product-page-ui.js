@@ -951,6 +951,7 @@
       var label = button.querySelector(".pdp-wishlist__label");
       var text = on ? button.dataset.tooltipRemove : button.dataset.tooltipAdd;
       if (label && text && label.textContent !== text) label.textContent = text;
+      if (text) { button.setAttribute("aria-label", text); button.setAttribute("data-tip", text); }
     });
   }
   function wishlistToggle(button) {
