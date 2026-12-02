@@ -410,8 +410,14 @@ const PREFETCH = `if(!EDITING&&HTMLScriptElement.supports&&HTMLScriptElement.sup
   and a cart that did change is put into the page by asking its part again
   (./personal-fill.ts S.storelibRefill). Only a page drawn for this visitor
   alone, which has no part to ask for, still loads itself again.
+
+  NOR FOR A REFILL THAT FAILED (round 76). A shared page whose second ask
+  for the visitor's part failed (offline for a moment) loaded itself again
+  to show a count: a page reloading because a request failed. It keeps what
+  it shows; the theme's own cart sync (Materia's utils.js on pageshow) and
+  the next page put the count right. scripts/check-self-reload-r76.mjs.
 */
-export const BACK_FORWARD = `if(!EDITING){var cartCheck=function(){if(typeof S.storelibCartAtDraw!=="number"&&S.storelibFillFailed)return;fetch("/cart.js",{credentials:"same-origin",headers:{Accept:"application/json"}}).then(function(r){return r.ok?r.json():null}).then(function(c){if(c&&Number(c.item_count)!==(typeof S.storelibCartAtDraw==="number"?S.storelibCartAtDraw:CART_AT_DRAW)){if(typeof S.storelibRefill==="function")S.storelibRefill().then(function(ok){if(!ok)location.reload()});else location.reload()}}).catch(function(){})};var cartNow=function(){if(typeof S.storelibCartAtDraw!=="number"&&S.storelibFilling){var t=setTimeout(cartCheck,4000);document.addEventListener("storelib:personal",function(){clearTimeout(t);cartCheck()},{once:true});return}cartCheck()};window.addEventListener("pageshow",function(e){if(e.persisted)cartNow()});if(document.prerendering)document.addEventListener("prerenderingchange",cartNow,{once:true})}`
+export const BACK_FORWARD = `if(!EDITING){var cartCheck=function(){if(typeof S.storelibCartAtDraw!=="number"&&S.storelibFillFailed)return;fetch("/cart.js",{credentials:"same-origin",headers:{Accept:"application/json"}}).then(function(r){return r.ok?r.json():null}).then(function(c){if(c&&Number(c.item_count)!==(typeof S.storelibCartAtDraw==="number"?S.storelibCartAtDraw:CART_AT_DRAW)){if(typeof S.storelibRefill==="function")S.storelibRefill();else location.reload()}}).catch(function(){})};var cartNow=function(){if(typeof S.storelibCartAtDraw!=="number"&&S.storelibFilling){var t=setTimeout(cartCheck,4000);document.addEventListener("storelib:personal",function(){clearTimeout(t);cartCheck()},{once:true});return}cartCheck()};window.addEventListener("pageshow",function(e){if(e.persisted)cartNow()});if(document.prerendering)document.addEventListener("prerenderingchange",cartNow,{once:true})}`
 
 /*
   ONE PAGE FADES INTO THE NEXT. Between a store's own pages the browser

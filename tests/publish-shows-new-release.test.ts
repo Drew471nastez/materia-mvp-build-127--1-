@@ -232,11 +232,18 @@ type FakeWindow = {
 }
 
 /** Runs the release watch in a window of its own: its fetch answers `answer()`. */
-function runWatch(script: string, opts: { navType?: string; deliveryType?: string; answer: () => { status: number; body: unknown }; href?: string; framed?: boolean; storage?: Map<string, string> }): FakeWindow {
+/*
+  Round 76: before it reloads, the watch asks for its own address and reads
+  the marker in it (lib/website-builder/live-release-script.ts same()). By
+  default that copy is the new one, the marker the endpoint names; `page`
+  says otherwise (a copy that still carries the old marker).
+*/
+function runWatch(script: string, opts: { navType?: string; deliveryType?: string; answer: () => { status: number; body: unknown }; page?: () => string; href?: string; framed?: boolean; storage?: Map<string, string> }): FakeWindow {
   const winListeners = new Map<string, ((e: unknown) => void)[]>()
   const docListeners = new Map<string, ((e: unknown) => void)[]>()
   const storage = opts.storage ?? new Map<string, string>()
   let state = "visible"
+  let lastAnswer: unknown = null
   const out: FakeWindow = {
     reloads: 0,
     assigned: [],
@@ -270,8 +277,14 @@ function runWatch(script: string, opts: { navType?: string; deliveryType?: strin
       replace: (u: string) => out.replaced.push(u),
     },
     sessionStorage: { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => storage.set(k, v) },
-    fetch: async () => {
+    fetch: async (url: string) => {
+      if (!String(url).startsWith("/api/")) {
+        const live = lastAnswer as { marker?: unknown } | null
+        const text = opts.page ? opts.page() : `<script data-storelib-release>(function(){try{\nvar mine=${JSON.stringify(live?.marker ?? "")},url="/api/public/site-release"</script>`
+        return { ok: true, text: async () => text }
+      }
       const a = opts.answer()
+      lastAnswer = a.body
       return { ok: a.status === 200, json: async () => a.body }
     },
     URL,

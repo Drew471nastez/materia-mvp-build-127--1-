@@ -33,6 +33,20 @@
  * failed or refused answer is "not known" and changes nothing. One reload
  * per change at most, remembered for the tab, so a page that cannot catch
  * up (a server serving its last good copy) is never reloaded in a loop.
+ *
+ * ONLY A RELOAD THAT CHANGES SOMETHING, AND NEVER UNDER THE VISITOR (round
+ * 76). The owner: "sometimes when I land on a page, it reloads". The marker
+ * moves with every change to the live rows (SQL part 180 counts `rev` up),
+ * also one made without a Publish, which expires no copy: a page the CDN
+ * still held came back with the old marker, so a visitor landing on it saw
+ * it load a second time for nothing, once a tab (scripts/check-self-reload-
+ * r76.mjs, held-stale and restore-stale). And a tab shown again was reloaded
+ * at the top while it was being read. Now, before it reloads, the page asks
+ * for itself once (`same()`, the address a reload would load) and reloads
+ * only when that answer carries another marker than its own; and never once
+ * the visitor has pressed, typed, touched or scrolled with the wheel on this
+ * page since it was shown (a page restored by Back starts afresh). Instead
+ * the page is marked old, so a link opened in place opens as a whole page.
  */
 
 /** How old the last answer may be for a link opened in place to trust it. */
@@ -46,6 +60,8 @@ export const SHOWN_AFTER_MS = 4_000
  * this request never asks.
  */
 export const HELD_PAGE_MS = 10_000
+/** After the page asked for itself and got its own marker back, how long before it asks for itself again. */
+export const SAME_AGAIN_MS = 60_000
 /** How long a link waits for an answer before it opens anyway. */
 export const LINK_WAIT_MS = 400
 
@@ -77,9 +93,11 @@ export function liveReleaseScript(name: string, marker: string, drawnAt: number 
 var mine=${JSON.stringify(marker)},url=${JSON.stringify(`${RELEASE_ENDPOINT}?name=${encodeURIComponent(name.toLowerCase())}`)},drawn=${drawn},last=Date.now(),hidden=0,busy=null,old=false;
 function changed(){if(old)return Promise.resolve(true);if(busy)return busy;busy=fetch(url,{cache:"no-store",credentials:"omit"}).then(function(r){return r.ok?r.json():null}).then(function(j){last=Date.now();if(j&&typeof j==="object"&&"marker"in j&&j.marker!==mine)old=true;return old}).catch(function(){return false}).then(function(c){busy=null;return c});return busy}
 function once(){var k="sl-release:"+mine;try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,"1")}catch(e){}return true}
-function check(){changed().then(function(c){if(c&&once())location.reload()})}
+var acted=0,tried=0;["pointerdown","keydown","touchstart","wheel"].forEach(function(t){window.addEventListener(t,function(){acted=1},{capture:true,passive:true})});
+function same(){if(Date.now()-tried<${SAME_AGAIN_MS})return Promise.resolve(true);tried=Date.now();return fetch(location.href,{cache:"no-store",credentials:"same-origin",headers:{Accept:"text/html"}}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/var mine=\\\\*"([0-9a-f]{16})/.exec(t);return !m||m[1]===mine}).catch(function(){return true})}
+function check(){changed().then(function(c){if(!c||acted)return;return same().then(function(s){if(!s&&!acted&&once())location.reload()})})}
 window.__storelibRelease={outdated:function(){return old},due:function(){return Date.now()-last>${FRESH_MS}},changed:changed};
-window.addEventListener("pageshow",function(e){if(e.persisted)check()});
+window.addEventListener("pageshow",function(e){if(e.persisted){acted=0;check()}});
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(document.prerendering)document.addEventListener("prerenderingchange",check,{once:true});else if(nav&&(nav.type==="back_forward"||nav.deliveryType==="cache"||nav.deliveryType==="navigational-prefetch"))check();
 else if(Date.now()-drawn>${HELD_PAGE_MS}){var idle=function(){(window.requestIdleCallback||function(f){return setTimeout(f,1)})(check,{timeout:3000})};if(document.readyState==="complete")idle();else window.addEventListener("load",idle,{once:true})}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){hidden=Date.now();return}if(hidden&&Date.now()-hidden>${SHOWN_AFTER_MS})check()});

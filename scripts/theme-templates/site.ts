@@ -9,7 +9,7 @@
  * tests/theme-templates.test.ts (which only imports and draws, no browser).
  */
 import { imageSizeOf } from "../../lib/storelib-theme/compat/image-size"
-import { createServer, type Server } from "node:http"
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http"
 import { existsSync, readFileSync } from "node:fs"
 import { extname, join } from "node:path"
 import JSZip from "jszip"
@@ -178,12 +178,24 @@ export function siteFor(imported: ImportedTemplate, shop: { name: string; produc
   return { site, theme, imported }
 }
 
+/*
+  Round 76 (scripts/check-self-reload-r76.mjs): a visitor with a cart said in
+  a cookie. __cart=1: the shared page is a stranger's and only what a script
+  asks for (the personal fill, /cart.js) is the visitor's, as on the live
+  site; __cart=2: the page itself is drawn for the visitor (a private page).
+*/
+function cartCookie(cookie: string, document: boolean): boolean {
+  const m = /(?:^|;\s*)__cart=([12])/.exec(cookie)
+  return !!m && (m[1] === "2" || !document)
+}
+
 /** The site on a local port. `productsDir` holds the sample products' pictures. */
-export async function serve(built: BuiltSite, productsDir: string, opts: { eager?: boolean; cart?: CartEntry[]; post?: (html: string) => string; assetCache?: string; assetDelayMs?: number } = {}): Promise<{ base: string; server: Server; missing: string[] }> {
+export async function serve(built: BuiltSite, productsDir: string, opts: { eager?: boolean; cart?: CartEntry[] | ((cookie: string) => CartEntry[]); post?: (html: string, out: { personal?: unknown }, url: URL) => string; every?: (html: string, out: { personal?: unknown }, url: URL) => string; route?: (url: URL, req: IncomingMessage, res: ServerResponse) => boolean; assetCache?: string; assetDelayMs?: number } = {}): Promise<{ base: string; server: Server; missing: string[] }> {
   const { site, theme, imported } = built
   const missing: string[] = []
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1")
+    if (opts.route?.(url, req, res)) return
     /* The website sizes a picture through Next's image optimizer; here the picture itself answers. */
     if (url.pathname === "/_next/image") {
       const to = url.searchParams.get("url") ?? ""
@@ -216,7 +228,8 @@ export async function serve(built: BuiltSite, productsDir: string, opts: { eager
       res.writeHead(200, { "Content-Type": a.type }); res.end(a.body); return
     }
     /* A visitor with something in the cart: any address asked with ?__cart, and the scripts of the page it drew. */
-    const cart = opts.cart && (url.searchParams.has("__cart") || /[?&]__cart\b/.test(String(req.headers.referer ?? ""))) ? opts.cart : []
+    const listed = typeof opts.cart === "function" ? opts.cart(String(req.headers.cookie ?? "")) : opts.cart
+    const cart = listed && (url.searchParams.has("__cart") || /[?&]__cart\b/.test(String(req.headers.referer ?? "")) || cartCookie(String(req.headers.cookie ?? ""), req.headers["sec-fetch-dest"] !== "empty")) ? listed : []
     if (url.pathname === "/cart.js" && !cart.length) { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ item_count: 0, items: [], total_price: 0 })); return }
     try {
       const out = await answer(site, { method: req.method ?? "GET", path: url.pathname, query: url.searchParams, body: null, cart })
@@ -224,7 +237,9 @@ export async function serve(built: BuiltSite, productsDir: string, opts: { eager
       /* For a photograph of the whole page at once: no picture waits to be scrolled to. */
       const body = opts.eager && typeof out.body === "string" && /html/.test(out.type) ? out.body.replace(/\sloading=(["'])lazy\1/g, ' loading="eager"') : out.body
       /* What the live route does to a page opened as a document after the engine drew it (round 71, scripts/check-speed-r71.ts). */
-      const done = opts.post && typeof body === "string" && /html/.test(out.type) && req.headers["sec-fetch-dest"] !== "empty" ? opts.post(body) : body
+      /* Round 76: what the live route adds to every page it answers, a document or a script's fetch (the release watch). */
+      const all = opts.every && typeof body === "string" && /html/.test(out.type) ? opts.every(body, out, url) : body
+      const done = opts.post && typeof all === "string" && /html/.test(out.type) && req.headers["sec-fetch-dest"] !== "empty" ? opts.post(all, out, url) : all
       /* Round 75: a stylesheet or script answered as the editor's draft route answers it (must-revalidate, a round trip late), where a copy switched off while loading shows. */
       if (opts.assetCache && /(css|javascript)/.test(out.type)) {
         if (opts.assetDelayMs) await new Promise((r) => setTimeout(r, opts.assetDelayMs))
