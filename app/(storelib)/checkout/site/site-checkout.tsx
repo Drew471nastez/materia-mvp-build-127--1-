@@ -55,7 +55,7 @@ import { checkoutOrigin } from "@/lib/orders/checkout-origin-browser"
 import { adoptCarriedTouches } from "@/lib/attribution/browser"
 import { EMPTY_BUSINESS, checkBusiness, type BusinessDetails } from "@/lib/checkout/business"
 import type { SiteQuote } from "@/lib/checkout/site-quote-server"
-import { CheckRow, CheckoutAccent, ErrorBanner, Field, PayButton, PayDock, PoweredByStripe, SectionTitle, TextInput, inputClass, useCheckoutCurrency, useMoney, FIELD_SHADOW } from "@/components/checkout/parts/ui"
+import { CheckRow, CheckoutAccent, optionCard, ErrorBanner, Field, PayButton, PayDock, PoweredByStripe, SectionTitle, TextInput, inputClass, useCheckoutCurrency, useMoney, FIELD_SHADOW } from "@/components/checkout/parts/ui"
 import { CheckoutSplit } from "@/components/checkout/parts/frame"
 import { minimumChargeMinor } from "@/lib/store/selling-currency"
 import { TOTAL_CHANGED } from "@/lib/checkout/shown-total"
@@ -900,7 +900,8 @@ export function SiteCheckout({
     </Field>
   )
 
-  const choiceRow = (selected: boolean) => cn("flex min-h-14 cursor-pointer items-start gap-3 border-b border-[#d9d9d9] px-3.5 py-3.5 last:border-b-0 transition-[background-color,box-shadow]", selected ? "bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[inset_0_0_0_1px_var(--ck-accent,#2563eb)]" : "bg-white hover:bg-[#fafafa]")
+  /* Round 79: each choice its own card, one even 1px border and an 8px corner all round (components/checkout/parts/ui optionCard). */
+  const choiceRow = (selected: boolean) => optionCard(selected, "flex min-h-14 cursor-pointer items-start gap-3 px-3.5 py-3.5")
   const fmt = addressFormat(address.country)
   const regions = regionsOf(address.country)
   /* Only the countries the shop ships this cart to (Settings › Shipping), and the one chosen, so "We don't ship there" is said rather than hidden. */
@@ -935,10 +936,9 @@ export function SiteCheckout({
                   setMode(o.id)
                   setOptionId(o.id === "pickup" ? (quote.pickups?.[0]?.id ?? null) : null)
                 }}
-                className={cn(
-                  "flex h-14 items-center justify-center gap-2 rounded-[8px] border text-[14.5px] font-medium transition-colors",
-                  mode === o.id ? "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] text-[#1a1a2e] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)]" : "border-[#d9d9d9] bg-white text-[#4b5563] hover:border-[#bdbdbd]",
-                )}
+                data-option-card=""
+                data-selected={mode === o.id ? "" : undefined}
+                className={optionCard(mode === o.id, cn("flex h-14 items-center justify-center gap-2 text-[14.5px] font-medium", mode === o.id ? "text-[#1a1a2e]" : "text-[#4b5563]"))}
               >
                 <o.icon className="h-4 w-4" aria-hidden />
                 {o.label}
@@ -949,9 +949,9 @@ export function SiteCheckout({
 
         {mode === "pickup" ? (
           <div className="space-y-3" data-pickup="">
-            <div className="overflow-hidden rounded-[8px] border border-[#d9d9d9]">
+            <div className="space-y-2">
               {(quote.pickups ?? []).map((p) => (
-                <label key={p.id} className={choiceRow(optionId === p.id)}>
+                <label key={p.id} data-option-card="" data-selected={optionId === p.id ? "" : undefined} className={choiceRow(optionId === p.id)}>
                   <input type="radio" name="pickup" checked={optionId === p.id} onChange={() => setOptionId(p.id)} className="mt-1 h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-medium text-[#1a1a2e]">{p.name}</span>
@@ -1004,9 +1004,9 @@ export function SiteCheckout({
               <p className="mt-0.5 text-[13.5px]">{notServed ? ((quote.pickups?.length ?? 0) > 0 ? ct("Choose a country we ship to, or pick it up instead.") : ct("Choose a country we ship to.")) : !quote.delivery.ok && quote.delivery.error ? ct(quote.delivery.error) : (quote.pickups?.length ?? 0) > 0 ? ct("You can choose Pick up instead.") : ct("Try another address, or contact the shop.")}</p>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-[8px] border border-[#d9d9d9]">
+            <div className="space-y-2" data-shipping-methods="">
               {quote.delivery.options.map((o) => (
-                <label key={o.id} className={cn(choiceRow(optionId === o.id), "items-center")}>
+                <label key={o.id} data-option-card="" data-selected={optionId === o.id ? "" : undefined} className={cn(choiceRow(optionId === o.id), "items-center")}>
                   <input type="radio" name="delivery" checked={optionId === o.id} onChange={() => setOptionId(o.id)} className="h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-medium text-[#1a1a2e]">{o.name}</span>
@@ -1364,7 +1364,8 @@ export function SiteCheckout({
 
         <ShopBar brand={brand} backTo={backTo} shopUrl={shopUrl} />
 
-        <CheckoutSplit summary={details} total={quote ? money(total) : ""} summaryLabel={ct("Pay {shop}", { shop: brand.name })}>
+        {/* Round 79: open on a phone as the page arrives, as before round 78: the code, the options to change and the offers are in it. Show order summary still folds it. */}
+        <CheckoutSplit summary={details} total={quote ? money(total) : ""} summaryLabel={ct("Pay {shop}", { shop: brand.name })} defaultOpen>
               <OwnedNote owned={owned} accountUrl={accountUrl} />
               {dropped.length > 0 ? (
                 <p role="status" className="mb-5 rounded-[8px] border border-[#fde68a] bg-[#fffbeb] px-3.5 py-2.5 text-[13.5px] text-[#92400e]">

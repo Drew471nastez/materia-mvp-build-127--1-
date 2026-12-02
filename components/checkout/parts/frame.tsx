@@ -20,6 +20,9 @@
  * (physical/physical-checkout.tsx) and a membership (membership-checkout.tsx).
  * The bars above it are their own (each knows where Back goes); they share
  * BAR_INNER so the store's name lines up with the form under it.
+ *
+ * Round 79: on a computer the order stays in view while the form scrolls
+ * (sticky inside the full height grey column); a phone keeps the fold.
  */
 
 import * as React from "react"
@@ -89,7 +92,7 @@ export function CheckoutSplit({
       <aside
         aria-label={summaryLabel ?? ct("Order summary")}
         data-summary=""
-        className="border-b border-[#dedede] bg-[#f5f5f5] lg:col-start-2 lg:row-start-1 lg:border-b-0 lg:border-l"
+        className="border-b border-[#dedede] bg-[#f5f5f5] lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:border-b-0 lg:border-l"
       >
         <button
           type="button"
@@ -113,12 +116,23 @@ export function CheckoutSplit({
           data-open={shown ? "" : undefined}
           inert={!shown}
           className={cn(
-            "grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:grid-rows-[1fr] lg:opacity-100",
+            "grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:flex-1 lg:grid-rows-[1fr] lg:opacity-100",
             shown ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           )}
         >
-          <div className="min-h-0 overflow-hidden">
-            <div className="checkout-enter px-5 pb-6 pt-1 sm:px-6 lg:px-[38px] lg:pb-16 lg:pt-[38px]">
+          {/*
+            STICKY ON A COMPUTER (round 79, the owner). The grey panel is the
+            whole column, as tall as the form; the order inside it stays in
+            view while the form scrolls, held at the top of the screen (below
+            the notch in the app). An order taller than the screen scrolls
+            inside itself instead of being cut off. The fold's clip is a
+            phone's only: overflow-hidden on a computer would stop the sticky.
+          */}
+          <div className="min-h-0 overflow-hidden lg:overflow-visible">
+            <div
+              data-summary-body=""
+              className="checkout-enter px-5 pb-6 pt-1 sm:px-6 lg:sticky lg:top-[env(safe-area-inset-top,0px)] lg:max-h-[calc(100dvh-env(safe-area-inset-top,0px))] lg:overflow-y-auto lg:overscroll-contain lg:px-[38px] lg:pb-16 lg:pt-[38px]"
+            >
               <div className="mx-auto w-full max-w-[520px] lg:mx-0 lg:max-w-[460px]">{summary}</div>
             </div>
           </div>

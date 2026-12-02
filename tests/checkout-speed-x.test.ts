@@ -167,7 +167,7 @@ async function main() {
     const page = read("app/(storelib)/checkout/physical/page.tsx")
     const client = read("app/(storelib)/checkout/physical/physical-checkout.tsx")
     check("the page asks the quote route itself (its checks and limits)", /import\("@\/app\/api\/physical\/checkout\/quote\/route"\)/.test(page) && /await POST\(/.test(page))
-    check("only for a cart in the link, started before the shop's reads", page.indexOf("const quoteRead = ") > 0 && page.indexOf("const quoteRead = ") < page.indexOf("checkoutBrand(db, shop)"))
+    check("only for a cart in the link, started before the shop's reads", page.indexOf("const quoteRead = ") > 0 && page.indexOf("const quoteRead = ") < page.indexOf("checkoutBrandOf(shop),")) /* Changed on purpose (round 79): the shop's brand through the request's cached read, which the tab's title shares. */
     check("the buyer's address goes with it for the rate limit", /"x-forwarded-for", "x-real-ip"/.test(page))
     const suspenseAt = page.indexOf("<Suspense")
     check("the shop's bar is sent at once and the priced order streams in after it", suspenseAt > 0 && /<ShopBar brand=\{brand\} backTo=\{null\} shopUrl=\{shopUrl\} \/>/.test(page) && /const quote = use\(quoteRead\)/.test(page.slice(page.indexOf("function PricedCheckout"))))

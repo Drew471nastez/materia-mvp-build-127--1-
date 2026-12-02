@@ -6,7 +6,8 @@ import { PhysicalCheckout } from "./physical-checkout"
 import { loadCheckoutConfig } from "@/lib/store/settings-server"
 import { DEFAULT_CHECKOUT } from "@/lib/store/checkout-config"
 import { checkoutReturns } from "@/lib/checkout/site-hosts"
-import { checkoutBrand, type CheckoutBrand } from "@/lib/checkout/brand-server"
+import { checkoutBrandOf, type CheckoutBrand } from "@/lib/checkout/brand-server"
+import { checkoutTabTitle } from "@/lib/checkout/share-meta"
 import { redirect } from "next/navigation"
 import { getMainDomain } from "@/lib/url-helpers"
 import { legacyBasketTarget } from "@/lib/checkout/site-checkout"
@@ -28,7 +29,16 @@ import type * as React from "react"
 
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false, follow: false } }
+/*
+  THE TAB (round 79, the owner): "Checkout - <shop>", the shop's name as its
+  bar draws it. checkoutBrandOf is cached for the request and the page asks
+  the same below, so the tab adds no read. No shop in the link: Checkout.
+*/
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ shop?: string }> }): Promise<Metadata> {
+  const { shop } = await searchParams
+  const brand = shop && /^[0-9a-f-]{36}$/i.test(shop) ? await checkoutBrandOf(shop).catch(() => null) : null
+  return { title: { absolute: checkoutTabTitle(brand?.name) }, robots: { index: false, follow: false } }
+}
 
 /** A read started before it is needed: awaited later as it is, and never an unheard rejection when the page ends first. */
 function early<T>(read: Promise<T>): Promise<T> {
@@ -99,7 +109,7 @@ export default async function PhysicalCheckoutPage({ searchParams }: { searchPar
     const db = createAdminClient()
     /* The shop across the top, as the basket checkout draws it: its website's logo, its store name before the person's (lib/checkout/brand-server), and how its checkout behaves (Settings › Checkout). */
     const [shopBrand, checkout, returns, store] = await Promise.all([
-      checkoutBrand(db, shop),
+      checkoutBrandOf(shop),
       loadCheckoutConfig(db, shop),
       /* Back goes to the store's own website only: any other address in ?return= is dropped (lib/checkout/site-hosts.ts). */
       asked ? checkoutReturns({ creatorId: shop, cancel: asked }) : Promise.resolve({ cancel: null }),

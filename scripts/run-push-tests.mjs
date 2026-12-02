@@ -2102,6 +2102,8 @@ const STRICT_SUITES = [
   "tests/nav-shell-r77.test.ts",
   /* Round 78 (c1): every checkout a little more like Shopify's, as one set of parts (components/checkout/parts/frame.tsx and ui.tsx): the form on white at the left, the order on a #f5f5f5 panel at the right behind a hairline and folded under Show order summary on a phone; 56px fields with the label inside, 20px headings, 64px Pay in the accent; Stripe's fields through the Appearance API to match; the money and its server calls unchanged. scripts/check-checkout-r78.mjs measures it in Chromium at 390 and 1440. */
   "tests/checkout-look-r78.test.ts",
+  /* Round 79 (k1): the checkout's tab says "Checkout - <who is paid>" (store, creator or community; the receipt and the order page with their own word) through reads the pages already make; on a computer the order stays in view while the form scrolls; every choice (shipping method, pickup point, Ship or Pick up, Monthly or Yearly, card or cash) is its own card with one even 1px border and an 8px corner; the order open on a phone where it holds the tip and the code, as before round 78. scripts/check-checkout-r79.mjs measures every flow in Chromium at 390 and 1440. */
+  "tests/checkout-r79.test.ts",
 ]
 
 const out = mkdtempSync(join(tmpdir(), "storelib-push-"))

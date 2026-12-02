@@ -1435,7 +1435,8 @@ export default function CheckoutPageClient({
         </div>
       </header>
 
-      <CheckoutSplit summary={details("")} total={money(total)}>
+      {/* Round 79: open on a phone as the page arrives, as it was before round 78 (the owner had asked for it): the tip, the code and the tax country are in it. Show order summary still folds it. */}
+      <CheckoutSplit summary={details("")} total={money(total)} defaultOpen>
         {payment}
         {/* Under the button, paid or free. */}
         <PoweredByStripe />

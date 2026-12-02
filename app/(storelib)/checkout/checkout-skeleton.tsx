@@ -5,8 +5,8 @@
   The page's own frame, drawn at once, in round 78's shape
   (components/checkout/parts/frame): the white bar on its hairline with Back,
   the store and the bag; the form on white at the left and the order on the
-  grey panel at the right, full height; on a phone the folded Show order
-  summary bar above the form. The blocks inside sit where the real page's
+  grey panel at the right, full height; on a phone the order bar above the
+  form, open as the page opens it (round 79). The blocks inside sit where the real page's
   are (the express row and OR, Contact, Payment, Pay; the line with its
   picture, the code field, the totals), so nothing moves when the page
   lands. The blocks appear only after 200ms (skeleton-deferred), so a quick
@@ -35,7 +35,8 @@ export function CheckoutSkeleton() {
             <div className={`${bar} h-3.5 w-36`} />
             <div className={`${bar} ml-auto h-4 w-20`} />
           </div>
-          <div className="skeleton-deferred checkout-shimmer-soft hidden px-[38px] pb-16 pt-[38px] lg:block">
+          {/* Round 79: a phone opens the order as the page arrives (checkout-client defaultOpen), so its blocks are drawn there too. */}
+          <div className="skeleton-deferred checkout-shimmer-soft px-5 pb-6 pt-1 sm:px-6 lg:px-[38px] lg:pb-16 lg:pt-[38px]">
             <div className="w-full max-w-[460px]">
               <div className="flex items-center gap-3.5">
                 <div className="h-16 w-16 shrink-0 rounded-[8px] bg-[#e1e3e7]" />

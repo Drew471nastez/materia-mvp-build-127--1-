@@ -196,8 +196,9 @@ export const EmbeddedCheckoutProvider = ({ children }) => children
         expect(m.formW === 520 && m.formX + m.formW === 720 - 38, "SPLIT: the form 520px wide, 38px from the middle", { formW: m.formW, formX: m.formX })
         expect(!m.toggleShown, "SPLIT: no Show order summary bar on a computer", m.toggleShown)
       } else {
-        /* A membership with a monthly and a yearly price keeps its order open: the choice between them is in it. */
-        if (which === "membership") expect(m.toggleShown && /Hide order summary/.test(m.toggleText || "") && m.orderOpen === true, "SPLIT: a membership with a billing choice shows its order open, with Hide order summary", m.toggleText)
+        /* A membership with a monthly and a yearly price keeps its order open: the choice between them is in it.
+           Changed on purpose (round 79): Storelib's own checkout is open too as the page arrives, as before round 78 (the tip and the code are in it); the bar still folds it. */
+        if (which === "membership" || which === "product") expect(m.toggleShown && /Hide order summary/.test(m.toggleText || "") && m.orderOpen === true, "SPLIT: a membership with a billing choice shows its order open, with Hide order summary", m.toggleText)
         else expect(m.toggleShown && /Show order summary/.test(m.toggleText || "") && m.orderOpen === false, "SPLIT: a phone folds the order into Show order summary, with the total", m.toggleText)
         expect(m.formW === m.innerW - 40, "SPLIT: the form takes the phone's width less 20px each side", { formW: m.formW, innerW: m.innerW })
       }
@@ -237,7 +238,7 @@ export const EmbeddedCheckoutProvider = ({ children }) => children
         await p.click("[data-summary-toggle]")
         await sleep(500)
         const open = await p.evaluate(() => ({ open: document.querySelector("#checkout-order")?.hasAttribute("data-open"), text: document.querySelector("[data-summary-toggle]")?.textContent }))
-        const wasOpen = which === "membership"
+        const wasOpen = which === "membership" || which === "product"
         expect(open.open === !wasOpen && (wasOpen ? /Show order summary/ : /Hide order summary/).test(open.text || ""), "SPLIT: the bar opens and folds the order", open)
         await p.screenshot({ path: join(shots, `${which}-${label}-${TAG}-summary-open.png`), fullPage: true })
         await p.click("[data-summary-toggle]")

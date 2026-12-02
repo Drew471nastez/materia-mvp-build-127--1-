@@ -4,6 +4,8 @@ import { physicalOrderPageFor } from "@/lib/receipts/physical-order"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { loadReceiptByToken } from "@/lib/receipts/load"
+import { checkoutTabTitle } from "@/lib/checkout/share-meta"
+import { cache } from "react"
 import { isPlausibleToken } from "@/lib/receipts/rules"
 import { withDiscount, withinTime } from "@/lib/receipts/discount"
 import { invoiceForReceipt } from "@/lib/checkout/invoice"
@@ -33,10 +35,24 @@ export const dynamic = "force-dynamic"
  * is never indexed, and the Referer header is switched off so the address
  * does not travel to a thumbnail host or to the seller's store.
  */
-export const metadata: Metadata = {
-  title: "Your receipt",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
+/* The receipt and whether it is a shipped order's, once per request: the tab and the page share both reads (round 79). */
+const readOrderPage = cache((token: string) => physicalOrderPageFor(createAdminClient(), token))
+const readReceipt = cache((token: string) => loadReceiptByToken(createAdminClient(), token))
+
+/*
+  THE TAB (round 79, the owner): "Your receipt - <seller>", the store or
+  creator the receipt is signed by, never Storelib. The page's own reads,
+  cached above. A shipped order is sent to its own page, which names its
+  shop, so nothing more is read for it here.
+*/
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const base: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" }
+  const { token } = await params
+  let seller: string | null = null
+  if (isPlausibleToken(token) && !(await readOrderPage(token).catch(() => null))) {
+    seller = (await readReceipt(token).catch(() => null))?.view.seller.name ?? null
+  }
+  return { ...base, title: { absolute: checkoutTabTitle(seller, "Your receipt") } }
 }
 
 /** The receipt's language as a tag dates and money are written in: English is en-US, as the receipt always was (lib/markets/buyer-language.ts buyerMoneyLocale, shared with the emails, the PDF and the slip). */
@@ -49,9 +65,9 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
 
   const admin = createAdminClient()
   /* A thing that ships is followed on its order page (status, delivery, tracking, returns), never a download receipt (lib/receipts/physical-order.ts). */
-  const orderPage = await physicalOrderPageFor(admin, token)
+  const orderPage = await readOrderPage(token)
   if (orderPage) redirect(orderPage)
-  const loaded = await loadReceiptByToken(admin, token)
+  const loaded = await readReceipt(token)
   if (!loaded) notFound()
 
   let viewer: ReceiptViewer = { signedIn: false, isBuyer: false }
