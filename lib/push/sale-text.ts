@@ -18,7 +18,11 @@ export function moneyText(minor: number, currency: string | null | undefined): s
 }
 
 /** The words of a sale's push. A free claim is an order, not a sale, and is never a sales milestone. Pure, for tests. */
-export function saleText(opts: { productName: string; amountCents: number; currency?: string | null; more?: number }, milestone: string | null): { title: string; body: string } {
+export function saleText(opts: { productName: string; amountCents: number; currency?: string | null; more?: number; kind?: "sale" | "tip" }, milestone: string | null): { title: string; body: string } {
+  if (opts.kind === "tip") {
+    const amount = moneyText(opts.amountCents, opts.currency)
+    return { title: "You got a tip", body: amount ? `Someone tipped you ${amount} on your page` : "Someone tipped you on your page" }
+  }
   const what = opts.more && opts.more > 0 ? `${opts.productName} and ${opts.more} more` : opts.productName
   if (!(opts.amountCents > 0)) return { title: "New free order", body: `Someone got ${what}` }
   const amount = moneyText(opts.amountCents, opts.currency)

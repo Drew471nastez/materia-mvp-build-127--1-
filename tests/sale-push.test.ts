@@ -86,7 +86,9 @@ console.log("\nThe phone")
 const notifications = readCode("lib/push/notifications.ts")
 check("the same order told twice collapses on the device", /collapseKey: `sale:\$\{opts\.orderId\}`/.test(notifications))
 const client = readCode("lib/push/client.ts")
-check("Android has the channel every push names, with a banner and a sound", /createChannel\(\{ id: "default", name: "Notifications", importance: 4/.test(client) && /channelId: "default"/.test(readCode("lib/push/sender.ts")))
+/* Changed on purpose (r79): the channels are made from lib/push/sound.ts ANDROID_CHANNELS, "sales" for money coming in, "default" for the rest. */
+const sound = readCode("lib/push/sound.ts")
+check("Android has the channel every push names, with a banner and a sound", /makeAndroidChannels\(PushNotifications\)/.test(client) && /id: DEFAULT_CHANNEL, name: "Notifications", [^}]*importance: 4/.test(sound) && /id: SALES_CHANNEL, name: "Sales", [^}]*importance: 4/.test(sound) && /channelId: channelFor\(payload\.data\)/.test(readCode("lib/push/sender.ts")))
 check("this suite runs with the others", readCode("scripts/run-push-tests.mjs").includes('"tests/sale-push.test.ts"'))
 
 console.log(`\n${passed} passed, ${failed} failed`)

@@ -79,6 +79,35 @@ public class MainActivity extends BridgeActivity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Runnable safetyTimeout;
 
+    /**
+     * The two channels a push names (lib/push/sound.ts ANDROID_CHANNELS),
+     * made natively at every start (r79), so they exist from the first
+     * launch, before anybody signs in and before the page has run. The web
+     * layer makes the same two on every launch for builds before this one
+     * (lib/push/client.ts). Importance high and the system sound; making a
+     * channel that exists keeps whatever the person set for it.
+     */
+    private void makeNotificationChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        try {
+            android.app.NotificationManager manager = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager == null) return;
+            android.app.NotificationChannel sales = new android.app.NotificationChannel("sales", "Sales", android.app.NotificationManager.IMPORTANCE_HIGH);
+            sales.setDescription("Each sale, tip and order, the moment it happens.");
+            sales.enableVibration(true);
+            sales.enableLights(true);
+            sales.setLockscreenVisibility(android.app.Notification.VISIBILITY_PRIVATE);
+            manager.createNotificationChannel(sales);
+            android.app.NotificationChannel other = new android.app.NotificationChannel("default", "Notifications", android.app.NotificationManager.IMPORTANCE_HIGH);
+            other.setDescription("Payouts, messages and your communities.");
+            other.enableVibration(true);
+            other.setLockscreenVisibility(android.app.Notification.VISIBILITY_PRIVATE);
+            manager.createNotificationChannel(other);
+        } catch (Exception e) {
+            android.util.Log.e("StorelibPush", "channels not made", e);
+        }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         // ── AndroidX SplashScreen ─────────────────────────────────────
@@ -87,6 +116,8 @@ public class MainActivity extends BridgeActivity {
         SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
 
         super.onCreate(savedInstanceState);
+
+        makeNotificationChannels();
 
         // Keep the system splash on screen until the web app calls appReady().
         // This covers Android 12+ natively; on older devices the condition is

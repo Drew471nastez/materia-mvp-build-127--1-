@@ -888,6 +888,8 @@ const SUITES = [
   "tests/notification-snapshot.test.ts",
   "tests/notify-integration.test.ts",
   "tests/sale-push.test.ts",
+  /* Round 79: the app asks for notifications after sign in (Storelib's sheet, then the phone's prompt, Settings after a no, once a week), registers its token every launch and removes it at Log out, makes the "sales" and "default" Android channels, sends FCM and APNs the system sound and the order a tap opens, one push per sale whatever the path or retry, tips too, the creator's Sales preference respected, and a banner of its own only when the phone showed nothing with the app open. */
+  "tests/native-push-r79.test.ts",
   "tests/wb-live-r15.test.ts",
   "tests/wb-write-r16.test.ts",
   "tests/wb-r18.test.ts",

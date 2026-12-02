@@ -273,6 +273,12 @@ export async function recordTipFromSession(db: Db, session: Stripe.Checkout.Sess
       console.error("[onepage-tip] ledger:", e instanceof Error ? e.message.slice(0, 200) : "unknown")
       posted = "failed"
     }
+    /* r79: the creator's phone hears it once, from the call that wrote the row (the webhook or the return, whichever was first). */
+    if (created && m.creator_id) {
+      await import("@/lib/orders/sale-events")
+        .then(({ pushTip }) => pushTip(db, { creatorId: m.creator_id, amountCents: amount, currency, sessionId: session.id }))
+        .catch(() => undefined)
+    }
     return { ok: true, created, stored: true, amountCents: amount, currency, onepageId: m.onepage_id, posted }
   } catch {
     return { ok: false, status: 500, error: "not_saved" }

@@ -1,6 +1,7 @@
 import "server-only"
 import { after } from "next/server"
 import { emit } from "@/lib/notify/outbox"
+import type { SaleOptions } from "@/lib/push/notifications"
 
 /**
  * ===========================================================================
@@ -159,7 +160,7 @@ async function isFirstSale(db: Db, creatorId: string, these: string[]): Promise<
 }
 
 /** After the response has gone, inside a request; outside one (a script, a test) now. Never throws. */
-function afterResponse(task: () => Promise<void>): void {
+function afterResponse(task: () => Promise<unknown>): void {
   const safe = () => task().catch((e) => console.error("[push] sale:", e instanceof Error ? e.message : e))
   try {
     after(safe)
@@ -168,13 +169,39 @@ function afterResponse(task: () => Promise<void>): void {
   }
 }
 
-/** The purchase on the seller's phones and browsers. Settings' push switch is for communities and follows; a sale is the seller's own (components/account/push-switch-row.tsx). */
-export async function pushPurchase(db: Db, creatorId: string, p: { orderId: string; productId: string | null; productTitle: string | null; amountCents: number; lineCount: number; currency: string | null }): Promise<void> {
+type SaleSender = (userId: string, opts: SaleOptions) => Promise<unknown>
+const sendSale: SaleSender = (userId, opts) => import("@/lib/push/notifications").then((m) => m.notifySale(userId, opts))
+
+/**
+ * WHETHER THE SELLER WANTS SALES ON THEIR PHONE (r79). Settings' push switch
+ * is for communities and follows; a sale follows the creator's own Sales row
+ * (Settings, Email and notifications: "In app"), the same switch the order
+ * events already follow (lib/physical/seller-push.ts). On by default, and on
+ * when the preferences cannot be read, so a sale is never lost to a
+ * database that is slow or not set up.
+ */
+export async function salePushAllowed(db: Db, userId: string): Promise<boolean> {
+  try {
+    const [{ allowed }, { entryFor }] = await Promise.all([import("@/lib/notify/preferences"), import("@/lib/notify/registry")])
+    const entry = entryFor("NEW_SALE")
+    return (await allowed(db as never, userId, entry, "in_app")) && (await allowed(db as never, userId, entry, "push"))
+  } catch {
+    return true
+  }
+}
+
+/** The purchase on the seller's phones and browsers, unless the seller turned sales off (salePushAllowed). */
+export async function pushPurchase(
+  db: Db,
+  creatorId: string,
+  p: { orderId: string; productId: string | null; productTitle: string | null; amountCents: number; lineCount: number; currency: string | null },
+  send: SaleSender = sendSale,
+): Promise<"sent" | "off" | "no_user"> {
   const { data: creator } = await db.from("creators").select("user_id").eq("id", creatorId).maybeSingle()
   const userId = creator?.user_id as string | undefined
-  if (!userId) return
-  const { notifySale } = await import("@/lib/push/notifications")
-  await notifySale(userId, {
+  if (!userId) return "no_user"
+  if (!(await salePushAllowed(db, userId))) return "off"
+  await send(userId, {
     productName: p.productTitle || "an item",
     amountCents: p.amountCents,
     currency: p.currency,
@@ -182,6 +209,30 @@ export async function pushPurchase(db: Db, creatorId: string, p: { orderId: stri
     productId: p.productId ?? "",
     more: Math.max(0, p.lineCount - 1),
   })
+  return "sent"
+}
+
+/**
+ * A TIP ON A ONEPAGE (r79): no order is written for one, so nothing above
+ * saw it and the creator heard nothing on their phone. Told once, by the
+ * call that recorded it first (lib/onepage/tips-server.ts, `created`, one
+ * row per checkout session), after the response has gone. The tipper's name
+ * and message stay off the lock screen. Never throws.
+ */
+export function pushTip(db: Db, t: { creatorId: string; amountCents: number; currency: string | null; sessionId: string }, send: SaleSender = sendSale): void {
+  afterResponse(async () => {
+    await pushTipNow(db, t, send)
+  })
+}
+
+/** pushTip's work, awaited, for tests. */
+export async function pushTipNow(db: Db, t: { creatorId: string; amountCents: number; currency: string | null; sessionId: string }, send: SaleSender = sendSale): Promise<"sent" | "off" | "no_user"> {
+  const { data: creator } = await db.from("creators").select("user_id").eq("id", t.creatorId).maybeSingle()
+  const userId = creator?.user_id as string | undefined
+  if (!userId) return "no_user"
+  if (!(await salePushAllowed(db, userId))) return "off"
+  await send(userId, { productName: "a tip", amountCents: t.amountCents, currency: t.currency, orderId: t.sessionId, productId: "", url: "/app/onepage", kind: "tip" })
+  return "sent"
 }
 
 /**
@@ -195,7 +246,7 @@ export function pushCommunitySale(db: Db, s: { communityId: string; buyerId: str
     const { data: community } = await db.from("communities").select("owner_user_id").eq("id", s.communityId).maybeSingle()
     const userId = community?.owner_user_id as string | undefined
     if (!userId || userId === s.buyerId) return
-    const { notifySale } = await import("@/lib/push/notifications")
-    await notifySale(userId, { productName: s.title, amountCents: s.amountCents ?? 0, currency: s.currency, orderId: s.saleId, productId: "", url: `/app/community/${s.communityId}/learn` })
+    if (!(await salePushAllowed(db, userId))) return
+    await sendSale(userId, { productName: s.title, amountCents: s.amountCents ?? 0, currency: s.currency, orderId: s.saleId, productId: "", url: `/app/community/${s.communityId}/learn` })
   })
 }

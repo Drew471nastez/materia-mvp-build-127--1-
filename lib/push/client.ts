@@ -5,6 +5,8 @@ import { appRouter } from "@/lib/navigation/app-router-handle"
 import { Capacitor } from "@capacitor/core"
 import { pushTapTarget } from "./tap"
 import { PUSH_FORGET_EVENT } from "./unregister"
+import { FOREGROUND_CHECK_MS, PUSH_BANNER_EVENT, foregroundBanner } from "./foreground"
+import { makeAndroidChannels } from "./sound"
 
 /**
  * Initialise push notifications for the native app.
@@ -189,9 +191,25 @@ export async function registerDevice(): Promise<void> {
     console.error("[push] registration was refused:", err.error)
   })
 
+  /*
+    WITH THE APP OPEN (r79). The app's own config asks both systems to show
+    a push that arrives in the foreground (capacitor.config.ts
+    presentationOptions), but only in a build that carries it. So after a
+    moment the phone's delivered list is read: when the system showed it,
+    nothing more; when it did not, Storelib's own banner says it
+    (components/notifications/push-banner.tsx), and a tap opens the same
+    page a tap on the notification would.
+  */
   PushNotifications.addListener("pushNotificationReceived", (notification) => {
-    // App is in foreground: notification is delivered silently
-    console.log("[push] Received foreground notification:", notification.title)
+    window.setTimeout(() => {
+      void PushNotifications.getDeliveredNotifications()
+        .then((list) => list.notifications)
+        .catch(() => [])
+        .then((delivered) => {
+          const banner = foregroundBanner(notification, delivered)
+          if (banner) window.dispatchEvent(new CustomEvent(PUSH_BANNER_EVENT, { detail: banner }))
+        })
+    }, FOREGROUND_CHECK_MS)
   })
 
   PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
@@ -231,11 +249,8 @@ export async function registerDevice(): Promise<void> {
     Making a channel that exists changes nothing, and Android keeps whatever
     the person set for it.
   */
-  if (platform === "android") {
-    await PushNotifications.createChannel({ id: "default", name: "Notifications", importance: 4, visibility: 0, vibration: true }).catch((err) => {
-      console.error("[push] channel not made:", err instanceof Error ? err.message : err)
-    })
-  }
+  /* r79: and "sales", its own channel for money coming in (lib/push/sound.ts), so a person can keep sales loud and quiet the rest. */
+  if (platform === "android") await makeAndroidChannels(PushNotifications)
 
   /* Listeners first, so the token event is never missed. */
   await PushNotifications.register().catch((err: unknown) => {

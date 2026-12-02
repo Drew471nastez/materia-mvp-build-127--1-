@@ -8,12 +8,17 @@ import { bodyOn, devicesFor, titleOn, type TokenRow } from "./recipients"
 import { businessGroup, listBusinesses } from "@/lib/businesses/server"
 import { pushTapTarget } from "./tap"
 import { groupIds } from "@/lib/businesses/rules"
+import { apnsSound, channelFor, pushSound } from "./sound"
 
 export interface PushPayload {
   title: string
   body: string
   data?: Record<string, string>
-  /** iOS: filename without extension (e.g. "cash"). Android: channel sound name. Defaults to "default". */
+  /**
+   * A sound the app bundles, by name without extension. Only a name in
+   * lib/push/sound.ts BUNDLED_SOUNDS is sent; anything else plays the
+   * system's own sound, so a push never names a file the phone lacks.
+   */
   sound?: string
   /**
    * Pushes with the same key replace each other on the device instead of
@@ -45,7 +50,7 @@ export function threadOf(payload: Pick<PushPayload, "data" | "threadId">): strin
   if (d.type === "sale") return "sales"
   if (d.type === "payout_available") return "payouts"
   if (d.type === "inbox") return "community"
-  if (d.type === "notification" && typeof d.kind === "string" && d.kind) return d.kind === "sale" ? "sales" : "storelib"
+  if (d.type === "notification" && typeof d.kind === "string" && d.kind) return d.kind === "sale" || d.kind === "tip" ? "sales" : "storelib"
   return "storelib"
 }
 
@@ -55,15 +60,17 @@ export function threadOf(payload: Pick<PushPayload, "data" | "threadId">): strin
  *
  *   both     notification { title, body } (FCM turns it into the APNs alert
  *            and the Android tray entry), data as strings for the tap
- *   iOS      aps: sound ("default" or "<name>.wav", bundled in the app),
- *            badge 1, thread-id for the stack; apns-collapse-id when one
- *            push replaces another; apns-priority 10 so it shows now
+ *   iOS      aps: sound "default" (or a file the app bundles: lib/push/
+ *            sound.ts), badge 1, thread-id for the stack; apns-collapse-id
+ *            when one push replaces another; apns-priority 10 and push type
+ *            alert so it shows now
  *   Android  priority high (shown at once, not held for Doze), the channel
- *            "default" the app makes (lib/push/client.ts createChannel),
- *            the sound, and tag/collapse key for replacing
+ *            the app makes for it (lib/push/client.ts createChannel):
+ *            "sales" for money coming in, "default" for the rest; the
+ *            system sound, and tag/collapse key for replacing
  */
 export function fcmMessage(token: string, platform: string, title: string, body: string, payload: PushPayload): Message {
-  const sound = payload.sound ?? "default"
+  const sound = pushSound(payload.sound)
   const collapse = payload.collapseKey ? payload.collapseKey.slice(0, 64) : undefined
   return {
     token,
@@ -75,10 +82,10 @@ export function fcmMessage(token: string, platform: string, title: string, body:
     ...(platform === "ios"
       ? {
           apns: {
-            headers: { "apns-priority": "10", ...(collapse ? { "apns-collapse-id": collapse } : {}) },
+            headers: { "apns-priority": "10", "apns-push-type": "alert", ...(collapse ? { "apns-collapse-id": collapse } : {}) },
             payload: {
               aps: {
-                sound: sound === "default" ? "default" : `${sound}.wav`,
+                sound: apnsSound(payload.sound),
                 badge: 1,
                 threadId: threadOf(payload),
               },
@@ -91,7 +98,10 @@ export function fcmMessage(token: string, platform: string, title: string, body:
             ...(collapse ? { collapseKey: collapse } : {}),
             notification: {
               sound,
-              channelId: "default",
+              /* Android 7 and older have no channels: the message itself asks for the system sound and vibration. */
+              defaultSound: sound === "default",
+              defaultVibrateTimings: true,
+              channelId: channelFor(payload.data),
               ...(collapse ? { tag: collapse } : {}),
             },
           },

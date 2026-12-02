@@ -208,6 +208,16 @@
             </intent-filter>
         </activity>
 
+        <!--
+            A push that names no channel, or one this phone does not have yet,
+            lands in "default" (made in MainActivity and by the web layer,
+            lib/push/client.ts) rather than Firebase's own "Miscellaneous"
+            channel, which shows no banner (r79, needs an app release).
+        -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="default" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

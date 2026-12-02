@@ -412,7 +412,8 @@ export * as tokenRoute from "@/app/api/push/register/route"
     const ios = fcm.sent.find((m) => m.token === "ios-token-A")
     check("one push to each phone", fcm.sent.length === 2, fcm.sent.length)
     check("  names the item, how many more, the amount in pounds", /Mug and 2 more/.test(ios?.notification?.body ?? "") && /£/.test(ios?.notification?.body ?? ""), ios?.notification)
-    check("  the cash sound on iOS, collapsed by order", ios?.apns.payload.aps.sound === "cash.wav" && ios.apns.headers["apns-collapse-id"] === `sale:${ORDER}`, ios?.apns)
+    /* Changed on purpose (r79): no app bundles cash.wav, so the system's own sound until a release does (lib/push/sound.ts). */
+    check("  the system sound on iOS, collapsed by order", ios?.apns.payload.aps.sound === "default" && ios.apns.headers["apns-collapse-id"] === `sale:${ORDER}`, ios?.apns)
     check("  a tap opens that order, not the list", M.pushTapTarget(ios?.data) === `/app/orders?order=${ORDER}`, ios?.data)
   }
 

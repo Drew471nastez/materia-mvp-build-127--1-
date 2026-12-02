@@ -20,6 +20,8 @@ export interface SaleOptions {
   more?: number
   /** A sale that is not an order (a community program or module): the page inside /app a tap opens. */
   url?: string
+  /** "tip" for a OnePage tip (lib/orders/sale-events.ts pushTip): its own words, never a sales milestone. */
+  kind?: "sale" | "tip"
 }
 
 /**
@@ -39,10 +41,13 @@ async function milestoneTitle(userId: string): Promise<string | null> {
 }
 
 export async function notifySale(userId: string, opts: SaleOptions): Promise<PushResult> {
-  const milestone = opts.amountCents > 0 ? await milestoneTitle(userId) : null
+  const tip = opts.kind === "tip"
+  /* A tip is never a sales milestone. */
+  const milestone = opts.amountCents > 0 ? (tip ? null : await milestoneTitle(userId)) : null
   return sendPushToUser(userId, {
     ...saleText(opts, milestone),
-    data: opts.url ? { type: "notification", kind: "sale", url: opts.url } : { type: "sale", orderId: opts.orderId, productId: opts.productId },
+    data: opts.url ? { type: "notification", kind: tip ? "tip" : "sale", url: opts.url } : { type: "sale", orderId: opts.orderId, productId: opts.productId },
+    /* Played only once an app release bundles it (lib/push/sound.ts); until then the system's own sound. */
     sound: "cash",
     /* The same order told twice (two paths, one retry) replaces itself on the phone instead of stacking. */
     collapseKey: `sale:${opts.orderId}`,
