@@ -16,7 +16,7 @@
  *      Monaco) are not a proxy run each, which could leave with a Set-Cookie
  *      that keeps the CDN from holding them;
  *   3. the pictures, films and fonts under public/ that had no rule (home,
- *      marketing, help, carriers, themes, brand, the logo) are kept a day in
+ *      marketing, help, carriers, brand, the logo) are kept a day in
  *      the browser and a week at the CDN instead of asked about every time;
  *   4. two loading screens that showed a spinner on a fast load wait first;
  *   5. what must not change did not: /app, /dashboard and /sell still decide
@@ -105,15 +105,15 @@ console.log("\n2. Storelib's own public files skip the proxy")
 console.log("\n3. Public pictures, films and fonts are kept")
 {
   const config = read("next.config.mjs")
-  const rule = config.match(/source: '(\/:dir\(home\|marketing\|help\|carriers\|themes\|brand\)[^']*)'[\s\S]{0,200}?Cache-Control', value: '([^']+)'/)
-  check("one rule for home, marketing, help, carriers, themes and brand", !!rule, rule?.[1])
+  const rule = config.match(/source: '(\/:dir\(home\|marketing\|help\|carriers\|brand\)[^']*)'[\s\S]{0,200}?Cache-Control', value: '([^']+)'/)
+  check("one rule for home, marketing, help, carriers and brand (themes keeps its own ?v= rule)", !!rule, rule?.[1])
   const value = rule?.[2] ?? ""
   check("a day in the browser, a week at the CDN, a week served stale", value === "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800", value)
   check("only files with a picture, film or font extension (never a /help page)", /\.\(\?:[a-z0-9|]+\)\)/.test(rule?.[1] ?? "") && /woff2/.test(rule?.[1] ?? "") && /mp4/.test(rule?.[1] ?? ""), rule?.[1])
-  const pathRe = new RegExp(`^/(home|marketing|help|carriers|themes|brand)/(.+\\.(?:${(rule?.[1].match(/\(\?:([a-z0-9|]+)\)/)?.[1]) ?? "x"}))$`)
+  const pathRe = new RegExp(`^/(home|marketing|help|carriers|brand)/(.+\\.(?:${(rule?.[1].match(/\(\?:([a-z0-9|]+)\)/)?.[1]) ?? "x"}))$`)
   check("a /help page is not matched", !pathRe.test("/help/orders-and-payouts"))
   check("a hero picture is matched", pathRe.test("/marketing/hero/slide-editor.webp"))
-  const ruleAt = config.indexOf("/:dir(home|marketing|help|carriers|themes|brand)")
+  const ruleAt = config.indexOf("/:dir(home|marketing|help|carriers|brand)")
   const vRuleAt = config.indexOf("source: '/themes/materia/seo/:path*'")
   check("placed before the year long ?v= rule for themes (the last header of a key wins)", ruleAt > 0 && vRuleAt > ruleAt, { ruleAt, vRuleAt })
   check("the logo at the root is kept the same way", /source: '\/storelib-logo\.webp'/.test(config))

@@ -506,14 +506,14 @@ const nextConfig = {
       /*
         ROUND 77: STORELIB'S OWN PICTURES, FILMS AND FONTS IN public/ THAT HAD NO RULE. The landing's hero film and
         pictures (marketing/hero), its sections' pictures and the builder mock's fonts (home), the Help Center's
-        pictures, the carriers' marks, the theme cards (themes) and the logo were sent Vercel's own
+        pictures, the carriers' marks and the logo (not themes: its cards are named by ?v=, and without one they are checked each time, tests/preview-modal-r73) were sent Vercel's own
         `public, max-age=0, must-revalidate`: every page asked about each of them again before drawing it. Their names
         are not hashed, so not a year: a day in the browser and a week at the CDN, as the integration logos. Only a
         file name with one of these endings, so a /help page is never matched. Before the ?v= rule for themes below,
         so its year stands (the last header of a key wins).
       */
       {
-        source: '/:dir(home|marketing|help|carriers|themes|brand)/:file(.+\\.(?:webp|png|jpg|jpeg|svg|avif|gif|mp4|webm|woff2))',
+        source: '/:dir(home|marketing|help|carriers|brand)/:file(.+\\.(?:webp|png|jpg|jpeg|svg|avif|gif|mp4|webm|woff2))',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800' },
         ],
