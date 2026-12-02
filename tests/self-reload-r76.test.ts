@@ -105,6 +105,8 @@ const INVENTORY: Record<string, Entry> = {
   "theme-packages/materia/base/snippets/bundle-deal-render.liquid": { n: 1, trigger: "Add to cart" },
   "theme-packages/materia/base/snippets/lod-rating-badge.liquid": { n: 1, trigger: "a rating badge pressed" },
   "theme-packages/materia/base/snippets/section-link-capture.liquid": { n: 2, trigger: "a form sent again once its section's link is held (the visitor's submit)" },
+  /* Round 78: Materia's own blocks as cached files (a copy of the theme's text, the same triggers). */
+  "lib/storelib-theme/compat/theme-blocks-list.ts": { n: 2, trigger: "section-link-capture's block as a file: a form sent again once its section's link is held (the visitor's submit)" },
 }
 const SCANNED = ["lib/storelib-theme", "lib/website-builder", "lib/net", "lib/ui", "components/website-builder", "app/(site)", "theme-packages/materia/base"]
 

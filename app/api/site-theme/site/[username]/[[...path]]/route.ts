@@ -51,6 +51,7 @@ import { calmerScripts, runsThirdPartyScripts } from "@/lib/storelib-theme/compa
 import { withDesktopPrerender } from "@/lib/storelib-theme/compat/prerender"
 import { withTouchPrefetch } from "@/lib/storelib-theme/compat/touch-prefetch"
 import { withSharedHead } from "@/lib/storelib-theme/compat/shared-head"
+import { withSharedThemeBlocks } from "@/lib/storelib-theme/compat/theme-blocks"
 import { creatorByName, creatorShopTag, creatorSiteTag } from "@/lib/website-builder/published-site"
 import { siteBlogTag } from "@/lib/site-blog/cache"
 import { siteLanguages } from "@/lib/markets/live"
@@ -604,6 +605,8 @@ async function handle(req: Request, { params }: Params): Promise<Response> {
       html = withTouchPrefetch(html, { prerender: ownScriptsOnly })
       /* Storelib's own head CSS and JS, the same on every page of every store, as two cached files and one, not 100 KB in each page (lib/storelib-theme/compat/shared-head.ts, round 76). */
       html = withSharedHead(html).html
+      /* The theme's own static CSS and JS blocks, exactly as Materia ships them, as cached files in the same places, not 120 to 165 KB in each page (lib/storelib-theme/compat/theme-blocks.ts, round 78). */
+      html = withSharedThemeBlocks(html).html
     }
   }
   /*
