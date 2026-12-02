@@ -38,7 +38,7 @@ const ViewerContext = createContext<CreatorPageViewer | null>(null)
 
 /** One question per page view, shared by every part that asks. */
 const asked = new Map<string, Promise<CreatorPageViewer>>()
-function askViewer(creatorId: string): Promise<CreatorPageViewer> {
+export function askViewer(creatorId: string): Promise<CreatorPageViewer> {
   const hit = asked.get(creatorId)
   if (hit) return hit
   const p = fetch(`/api/creator-page/viewer?creator=${encodeURIComponent(creatorId)}`, { credentials: "same-origin", cache: "no-store" })
@@ -53,12 +53,34 @@ function askViewer(creatorId: string): Promise<CreatorPageViewer> {
   asked.set(creatorId, p)
   /* Forgotten once answered, so a sign in or a purchase is seen on the next page view. */
   void p.finally(() => setTimeout(() => asked.delete(creatorId), 0))
+  void p.then((v) => lastAnswer.set(creatorId, v))
   return p
 }
 
+/*
+  THE LAST ANSWER, KEPT FOR THIS TAB (round 77). The page is one HTML for
+  everybody, so the owner's Edit profile and a buyer's Contact arrive after a
+  request. Going to a product and pressing Back mounted this again from
+  STRANGER: the page came back without them, then they popped in a moment
+  later (measured: Edit profile absent at the first frame back,
+  scripts/check-creator-bio-r77). A page come back to in the same tab now
+  starts from what this tab was last told and still asks again, so a sign in,
+  a sign out or a purchase in between is seen as before.
+
+  Only in this tab's memory: never stored, never sent anywhere, gone with the
+  document. A first load starts from STRANGER exactly as the server drew it,
+  so hydration is unchanged; only a page mounted by a move inside the app
+  reads this. No session cookie, no kept answer.
+*/
+const lastAnswer = new Map<string, CreatorPageViewer>()
+export function keptAnswer(creatorId: string): CreatorPageViewer {
+  return (mayBeSignedIn() && lastAnswer.get(creatorId)) || STRANGER
+}
+
 export function CreatorPageViewerProvider({ creatorId, children }: { creatorId: string; children: ReactNode }) {
-  const [viewer, setViewer] = useState<CreatorPageViewer>(STRANGER)
+  const [viewer, setViewer] = useState<CreatorPageViewer>(() => keptAnswer(creatorId))
   useEffect(() => {
+    setViewer(keptAnswer(creatorId))
     if (!mayBeSignedIn()) return
     let live = true
     void askViewer(creatorId).then((v) => {
