@@ -2280,8 +2280,16 @@
    ]
   },
   "sections/media-story.liquid": {
-   "why": "no invented counts in the owner's new defaults and presets (round 79)",
+   "why": "no invented counts or invented people in the owner's new defaults and presets (round 79)",
    "hunks": [
+    [
+     "          \"label\": \"Quote\",\n          \"default\": \"\\\"A short quote from someone who uses it.\\\"\"\n        },\n",
+     "          \"label\": \"Quote\",\n          \"default\": \"\\\"The simplest routine I recommend to clients.\\\"\"\n        },\n"
+    ],
+    [
+     "          \"label\": \"Name and title\",\n          \"default\": \"Name, role\"\n        }\n",
+     "          \"label\": \"Name and title\",\n          \"default\": \"Dr. Hannah Reeves, nutritionist\"\n        }\n"
+    ],
     [
      "          \"info\": \"[rating] is replaced by the number.\",\n          \"default\": \"[rating]/5 from verified reviews\"\n        },\n",
      "          \"info\": \"[rating] is replaced by the number.\",\n          \"default\": \"[rating]/5 based on 12,400+ reviews\"\n        },\n"

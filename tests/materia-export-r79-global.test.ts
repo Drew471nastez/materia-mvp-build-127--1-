@@ -60,9 +60,14 @@ const inLane = (p: string) => /^(layout|config|locales|snippets)\//.test(p) || (
 /** Lines the owner added that are here as Storelib had them, and why. */
 const KEPT_OURS: { file: string; line: string; why: string }[] = [
   { file: "assets/contact.js", line: "var ProductAddons = window.ProductAddons || class ProductAddons extends PopupBase {", why: "round 70's block scope: a top level var beside main-product.js's top level class is a SyntaxError on a product page with a contact section" },
+  { file: "assets/live-countdown.js", line: "v('bg', 'var(--color-background)'); v('wrap-bg', 'transparent'); v('box-bg', 'transparent');", why: "stores' saved section and container colours keep applying" },
+  { file: "assets/live-countdown.js", line: "for (const k of ['l1', 'l2', 'l3']) v(k, pick(o, s.timer_color, 'var(--color-text)'));", why: "stores' saved label colour (hours_text_color) keeps applying" },
+  { file: "assets/live-countdown.js", line: "v('img-bg', 'transparent'); v('img-fit', str(s.section_background_size, 'cover')); v('bright', num(s.background_image_brightness, 100) + '%');", why: "stores' saved image background colour keeps applying" },
 ]
 /** Lines the owner added that are here reworded. */
 const REWORDED: { file: string; line: string; now: string; why: string }[] = [
+  { file: "snippets/proof-badge.liquid", line: "Social proof badge: one soft pill with a check and a short line (\"Loved by 25,000+ happy customers\").", now: "Social proof badge: one soft pill with a check and a short line (\"Loved by our customers\").", why: "no invented counts in defaults" },
+  { file: "snippets/proof-badge.liquid", line: "assign pb_text = s.text | default: 'Loved by 25,000+ happy customers'", now: "assign pb_text = s.text | default: 'Loved by our customers'", why: "no invented counts in defaults" },
   { file: "assets/placeholders.css", line: "and the sections that print Shopify's placeholder drawings themselves) gets a soft pastel", now: "and the sections that print the platform's placeholder drawings themselves) gets a soft pastel", why: "no platform name in prose" },
   { file: "assets/theme.js", line: "// merchant meets: Shopify's date_time (\"2030-11-21T23:59:00+00:00\"),", now: "// merchant meets: the platform's date_time (\"2030-11-21T23:59:00+00:00\"),", why: "no platform name in prose" },
   { file: "snippets/main-product-body.liquid", line: "Shopify fields (product rating and rating count), only when the product has at least one review.", now: "platform fields (product rating and rating count), only when the product has at least one review.", why: "no platform name in prose" },

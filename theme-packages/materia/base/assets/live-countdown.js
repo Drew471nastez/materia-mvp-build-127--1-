@@ -267,7 +267,7 @@
   function timer1(c) {
     const {root, s, put} = c, o = bool(s.enable_custom_style), f = bool(s.enable_custom_fonts), legacy = bool(s.override_fonts), v = (k, x) => put(root, '--cd1-' + k, x);
     const sub = c.blocks.find(x => x.type === 'subheading'), subFont = legacy && sub ? font(sub.b.text_font) : '';
-    v('bg', 'var(--color-background)'); v('wrap-bg', 'transparent'); v('box-bg', 'transparent');
+    v('bg', pick(o, s.section_background_color, 'var(--color-background)')); v('wrap-bg', pick(o, s.section_bg, 'transparent')); v('box-bg', pick(o, s.container_background_color, 'transparent'));
     v('num-bg', pick(o, s.countdown_background_color, 'color-mix(in srgb, var(--color-heading) 8%, var(--color-background))')); v('num', pick(o, s.timer_color, 'var(--color-heading)'));
     v('g1', pick(o, s.gradient_start_color, 'color-mix(in srgb, var(--color-heading) 65%, var(--color-background))')); v('g2', pick(o, s.gradient_middle_color, 'var(--color-heading)')); v('g3', pick(o, s.gradient_end_color, 'var(--color-heading)'));
     v('gdeg', str(s.gradient_degrees, '180deg'));
