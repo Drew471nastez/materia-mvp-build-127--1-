@@ -8783,7 +8783,7 @@ class CountdownTimer extends HTMLElement {
 
     if (cddl) {
       // The end comes from a metafield or a setting in any of the forms a
-      // merchant meets: Shopify's date_time ("2030-11-21T23:59:00+00:00"),
+      // merchant meets: the platform's date_time ("2030-11-21T23:59:00+00:00"),
       // date ("2030-11-21"), "...Z", "2030-11-21 23:59", and the older
       // "11-21-2030" / "11-21-2030 23:59:00". Read by hand where browsers
       // disagree (Safari and Firefox refuse the month-first forms).

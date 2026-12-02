@@ -98,7 +98,8 @@ async function main() {
   console.log("\nGLASS")
   const layout = read(join(BASE, "assets", "header-layout.css"))
   check("the sticky bar's solid fill leaves a glass header alone", /\.shopify-section-header-sticky > header\.header:not\(\.glass-enabled\):where\(/.test(layout) && !/\.shopify-section-header-sticky > header\.header:where\(header\.header:not\(\.is-pill\):not\(\[data-sticky="none"\]\)[^{]*\{\s*--header-background-opacity: 1 !important;/.test(layout))
-  check("so does the bar's fill at the top of the page", /> header\.header:not\(\.transparent\):not\(\.transparent-mobile\):not\(\.glass-enabled\) \{/.test(layout))
+  /* Changed on purpose (r79): the owner's export also leaves a pill header alone there (:not(.is-pill)). */
+  check("so does the bar's fill at the top of the page", /> header\.header:not\(\.transparent\):not\(\.transparent-mobile\):not\(\.glass-enabled\)(?::not\(\.is-pill\))? \{/.test(layout))
   const lowmoth = json(join(TEMPLATES, "soundpacks", "sections", "header-group.json"))
   const glass = Object.values(lowmoth.sections.header.blocks as Record<string, { type: string; settings: Record<string, unknown> }>).find((b) => b.type === "pill_glass")!.settings
   check("Lowmoth's header is dark glass: translucent and blurred", glass.glass_enabled === true && Number(glass.glass_opacity) <= 70 && Number(glass.glass_blur) >= 16 && glass.glass_color === "#0b0b0c")

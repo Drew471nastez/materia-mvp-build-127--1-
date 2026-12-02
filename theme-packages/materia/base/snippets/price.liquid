@@ -27,7 +27,7 @@
   endif
   assign compare_at_price = target.compare_at_price
   assign price = target.price | default: 1999
-  # r79: a card's price is the product's lowest, as on Shopify (product.price there). Storelib's
+  # r79: a card's price is the product's lowest, as the platform's product.price is. Storelib's
   # product.price is the price the product was saved with, which a variant can undercut.
   if target == product and product.price_min != blank
     assign price = product.price_min

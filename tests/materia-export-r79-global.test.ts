@@ -64,6 +64,9 @@ const KEPT_OURS: { file: string; line: string; why: string }[] = [
 /** Lines the owner added that are here reworded. */
 const REWORDED: { file: string; line: string; now: string; why: string }[] = [
   { file: "assets/placeholders.css", line: "and the sections that print Shopify's placeholder drawings themselves) gets a soft pastel", now: "and the sections that print the platform's placeholder drawings themselves) gets a soft pastel", why: "no platform name in prose" },
+  { file: "assets/theme.js", line: "// merchant meets: Shopify's date_time (\"2030-11-21T23:59:00+00:00\"),", now: "// merchant meets: the platform's date_time (\"2030-11-21T23:59:00+00:00\"),", why: "no platform name in prose" },
+  { file: "snippets/main-product-body.liquid", line: "Shopify fields (product rating and rating count), only when the product has at least one review.", now: "platform fields (product rating and rating count), only when the product has at least one review.", why: "no platform name in prose" },
+  { file: "snippets/offer-image-url.liquid", line: "Prints a sized URL for an offer image from any image-like value. A Shopify image or media", now: "Prints a sized URL for an offer image from any image-like value. An image or media", why: "no platform name in prose" },
   { file: "snippets/cart-drawer-addons.liquid", line: "Live: cart-drawer.js asks Shopify for the real rates (the address from the shipping estimate, the", now: "Live: cart-drawer.js asks the platform for the real rates (the address from the shipping estimate, the", why: "no platform name in prose (as before)" },
 ]
 /** Files the owner removed that Storelib's sections still render, with who renders them. */
