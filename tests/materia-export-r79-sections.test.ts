@@ -69,7 +69,7 @@ function asExported(rel: string, text: string): { text: string } | { missing: st
 
 console.log("\nEvery file of the export is here\n")
 const scope = Object.keys(fixture.files)
-check(`the fixture holds the export's ${scope.length} files`, scope.length === 209)
+check(`the fixture holds the export's ${scope.length} files`, scope.length === 210)
 const absent = scope.filter((rel) => !existsSync(join(BASE, where(rel))))
 check("all of them are in Storelib's copy", absent.length === 0, absent)
 
@@ -88,7 +88,7 @@ check(`${same.length} files are the export as it is`, differ.length === 0, diffe
 check("every adaptation says why", Object.values(fixture.adapted).every((a) => a.why && a.why !== "?" && a.hunks.length > 0))
 
 console.log("\nNew sections, in Add section\n")
-const NEW: Record<string, string> = { "hero-spotlight": "03 · Hero & slideshows", "media-story": "07 · Image & text", "proof-split": "07 · Image & text", "pricing-plans": "14 · Comparisons", "pricing-plans-table": "14 · Comparisons" }
+const NEW: Record<string, string> = { "hero-spotlight": "03 · Hero & slideshows", "media-story": "07 · Image & text", "proof-split": "07 · Image & text", "pricing-plans": "14 · Comparisons", "pricing-plans-table": "14 · Comparisons", "guarantee-banner-2": "06 · Benefits & features" }
 const catalogue = readFileSync(join(process.cwd(), "lib", "storelib-ai", "materia", "catalogue.generated.ts"), "utf8")
 for (const [type, category] of Object.entries(NEW)) {
   const s = schemaOf(`sections/${type}.liquid`)
@@ -111,6 +111,13 @@ check("  the owner's star rating for search engines is taken", read("sections/ma
 
 check("main-product and featured-product offer Benefit bullets, Social proof badge and Delivery timeline (every template's product page)", ["main-product", "featured-product"].every((t) => ["benefit_bullets", "proof_badge", "delivery_timeline"].every((b) => (schemaOf(`sections/${t}.liquid`).blocks ?? []).some((x) => x.type === b))))
 check("  the proof badge says Loved by our customers, with no number, by default and as its fallback", (schemaOf("sections/main-product.liquid").blocks ?? []).find((x) => x.type === "proof_badge")?.settings?.find((f) => f.id === "text")?.default === "Loved by our customers" && read("snippets/proof-badge.liquid").includes("default: 'Loved by our customers'") && !/\d,\d{3}\+/.test(read("snippets/proof-badge.liquid")))
+
+console.log("\nWhat stores already saved still works\n")
+check("Storelib's Guarantee banner keeps its settings and blocks (ten templates use them); the owner's rewrite is Guarantee trust bar", (schemaOf("sections/guarantee-banner.liquid").blocks ?? []).some((b) => b.type === "point") && schemaOf("sections/guarantee-banner-2.liquid").name === "Guarantee trust bar" && read("sections/guarantee-banner-2.liquid").includes("'section-guarantee-banner-2.css' | asset_url") && existsSync(join(BASE, "assets", "section-guarantee-banner-2.css")))
+check("main-product and featured-product keep the Vertical benefits block", ["main-product", "featured-product"].every((t) => (schemaOf(`sections/${t}.liquid`).blocks ?? []).some((b) => b.type === "vertical_benefits")))
+const cd1Ids = (schemaOf("sections/countdown-timer1.liquid").settings ?? []).map((f) => f.id)
+check("Countdown Pro 1 keeps the seven colours stores saved, and its labels fall back to Text colour", ["section_background_color", "container_background_color", "section_background_image_color", "hours_text_color", "minutes_text_color", "seconds_text_color", "section_bg"].every((id) => cd1Ids.includes(id)) && read("sections/countdown-timer1.liquid").includes("assign cd1_l1 = st.hours_text_color | default: st.timer_color"))
+check("  the editor's live colours say the same", read("assets/live-countdown.js").includes("s.hours_text_color || s.timer_color") && read("assets/live-countdown.js").includes("v('num-pad-m', px(s.countdown_padding_mobile, 10))"))
 
 console.log("\nKept although the export dropped them\n")
 for (const rel of ["sections/hero-product2.liquid", "sections/hero-product3.liquid", "sections/hero-split-media.liquid", "sections/social-follow-cta.liquid", "sections/testimon4.liquid", "assets/hero-product-two.css", "assets/section-hero-split-media.css", "assets/section-testimon4.css"]) check(rel, existsSync(join(BASE, rel)))

@@ -26140,6 +26140,566 @@
         }
       ]
     },
+    {
+      "type": "vertical_benefits",
+      "name": "Benefits list",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Benefit 1"
+        },
+        {
+          "type": "text",
+          "id": "item1_title",
+          "default": "Natural ingredients",
+          "label": "Title"
+        },
+        {
+          "type": "checkbox",
+          "id": "item1_use_image",
+          "label": "Use uploaded image instead of icon",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "item1_icon_library",
+          "label": "Icon (library)",
+          "default": "leaf",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "recycle",
+              "label": "Recycle"
+            },
+            {
+              "value": "medal",
+              "label": "Medal"
+            },
+            {
+              "value": "cart",
+              "label": "Cart"
+            },
+            {
+              "value": "support",
+              "label": "Support"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "thumbsup",
+              "label": "Thumbs up"
+            }
+          ],
+          "visible_if": "{{ block.settings.item1_use_image == false }}"
+        },
+        {
+          "type": "range",
+          "id": "item1_image_size",
+          "label": "Image size",
+          "min": 10,
+          "max": 160,
+          "step": 10,
+          "default": 50,
+          "visible_if": "{{ block.settings.item1_use_image }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "item1_image",
+          "label": "Image",
+          "visible_if": "{{ block.settings.item1_use_image }}"
+        },
+        {
+          "type": "textarea",
+          "id": "item1_svg",
+          "label": "Custom SVG code (overrides library)",
+          "visible_if": "{{ block.settings.item1_use_image == false }}"
+        },
+        {
+          "type": "header",
+          "content": "Benefit 2"
+        },
+        {
+          "type": "text",
+          "id": "item2_title",
+          "default": "Visible results",
+          "label": "Title"
+        },
+        {
+          "type": "checkbox",
+          "id": "item2_use_image",
+          "label": "Use uploaded image instead of icon",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "item2_icon_library",
+          "label": "Icon (library)",
+          "default": "sparkle",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "recycle",
+              "label": "Recycle"
+            },
+            {
+              "value": "medal",
+              "label": "Medal"
+            },
+            {
+              "value": "cart",
+              "label": "Cart"
+            },
+            {
+              "value": "support",
+              "label": "Support"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "thumbsup",
+              "label": "Thumbs up"
+            }
+          ],
+          "visible_if": "{{ block.settings.item2_use_image == false }}"
+        },
+        {
+          "type": "range",
+          "id": "item2_image_size",
+          "label": "Image size",
+          "min": 10,
+          "max": 160,
+          "step": 10,
+          "default": 50,
+          "visible_if": "{{ block.settings.item2_use_image }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "item2_image",
+          "label": "Image",
+          "visible_if": "{{ block.settings.item2_use_image }}"
+        },
+        {
+          "type": "textarea",
+          "id": "item2_svg",
+          "label": "Custom SVG code (overrides library)",
+          "visible_if": "{{ block.settings.item2_use_image == false }}"
+        },
+        {
+          "type": "header",
+          "content": "Benefit 3"
+        },
+        {
+          "type": "text",
+          "id": "item3_title",
+          "default": "Quality guaranteed",
+          "label": "Title"
+        },
+        {
+          "type": "checkbox",
+          "id": "item3_use_image",
+          "label": "Use uploaded image instead of icon",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "item3_icon_library",
+          "label": "Icon (library)",
+          "default": "shield",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "recycle",
+              "label": "Recycle"
+            },
+            {
+              "value": "medal",
+              "label": "Medal"
+            },
+            {
+              "value": "cart",
+              "label": "Cart"
+            },
+            {
+              "value": "support",
+              "label": "Support"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "thumbsup",
+              "label": "Thumbs up"
+            }
+          ],
+          "visible_if": "{{ block.settings.item3_use_image == false }}"
+        },
+        {
+          "type": "range",
+          "id": "item3_image_size",
+          "label": "Image size",
+          "min": 15,
+          "max": 160,
+          "step": 5,
+          "default": 45,
+          "visible_if": "{{ block.settings.item3_use_image }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "item3_image",
+          "label": "Image",
+          "visible_if": "{{ block.settings.item3_use_image }}"
+        },
+        {
+          "type": "textarea",
+          "id": "item3_svg",
+          "label": "Custom SVG code (overrides library)",
+          "visible_if": "{{ block.settings.item3_use_image == false }}"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "vb_pt",
+          "label": "Padding top (section)",
+          "min": 0,
+          "max": 120,
+          "step": 10,
+          "default": 30
+        },
+        {
+          "type": "range",
+          "id": "vb_pb",
+          "label": "Padding bottom (section)",
+          "min": 0,
+          "max": 120,
+          "step": 10,
+          "default": 30
+        },
+        {
+          "type": "range",
+          "id": "vb_mt",
+          "label": "Margin top (section)",
+          "min": 0,
+          "max": 120,
+          "step": 10,
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "vb_mb",
+          "label": "Margin bottom (section)",
+          "min": 0,
+          "max": 120,
+          "step": 10,
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "vb_item_space",
+          "label": "Space between benefit blocks",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "default": 6
+        },
+        {
+          "type": "range",
+          "id": "vb_maxw",
+          "label": "Max section width (rem)",
+          "min": 0,
+          "max": 140,
+          "step": 10,
+          "default": 100
+        },
+        {
+          "type": "range",
+          "id": "vb_pl",
+          "label": "Section left padding",
+          "min": 0,
+          "max": 300,
+          "step": 10,
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "vb_pr",
+          "label": "Section right padding",
+          "min": 0,
+          "max": 300,
+          "step": 10,
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "range",
+          "id": "vb_text_size_d",
+          "label": "Font size (desktop)",
+          "min": 10,
+          "max": 32,
+          "step": 1,
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "vb_text_size_m",
+          "label": "Font size (mobile)",
+          "min": 10,
+          "max": 28,
+          "step": 1,
+          "default": 14
+        },
+        {
+          "type": "header",
+          "content": "Colours"
+        },
+        {
+          "type": "color",
+          "id": "vb_text_color",
+          "label": "Text color",
+          "default": "rgba(0,0,0,0)"
+        },
+        {
+          "type": "color",
+          "id": "vb_bg",
+          "label": "Background color",
+          "default": "rgba(0,0,0,0)"
+        },
+        {
+          "type": "header",
+          "content": "Icons"
+        },
+        {
+          "type": "color",
+          "id": "vb_icon_color",
+          "label": "Icon color",
+          "default": "rgba(0,0,0,0)"
+        },
+        {
+          "type": "range",
+          "id": "vb_icon_gap",
+          "label": "Space between Icon and Text",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "vb_icon_size_m",
+          "label": "Icon Size on Mobile",
+          "min": 12,
+          "max": 100,
+          "step": 1,
+          "default": 44
+        },
+        {
+          "type": "range",
+          "id": "vb_icon_gap_m",
+          "label": "Space between Icon and Text on Mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "default": 6
+        },
+        {
+          "type": "range",
+          "id": "vb_icon_size",
+          "label": "Icon Size",
+          "min": 0,
+          "max": 120,
+          "step": 5,
+          "default": 40
+        },
+        {
+          "type": "header",
+          "content": "Custom colours"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false,
+          "info": "Off follows the colour scheme."
+        },
+        {
+          "type": "color",
+          "id": "own_heading_color",
+          "label": "Heading colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "own_text_color",
+          "label": "Text colour",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "header",
+          "content": "Custom fonts"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_fonts",
+          "label": "Enable custom fonts",
+          "default": false,
+          "info": "Off follows Theme settings > Typography."
+        },
+        {
+          "type": "font_picker",
+          "id": "heading_font",
+          "label": "Heading font",
+          "default": "assistant_n4",
+          "visible_if": "{{ block.settings.enable_custom_fonts }}"
+        },
+        {
+          "type": "font_picker",
+          "id": "body_font",
+          "label": "Text font",
+          "default": "assistant_n4",
+          "visible_if": "{{ block.settings.enable_custom_fonts }}"
+        }
+      ]
+    },
     {"type": "benefit_bullets", "name": "Benefit bullets", "limit": 3, "settings": [{"type": "header", "content": "Bullets"}, {"type": "text", "id": "text_1", "label": "Bullet 1", "default": "Clean, third-party tested formula"}, {"type": "text", "id": "text_2", "label": "Bullet 2", "default": "Mixes in seconds, no clumps"}, {"type": "text", "id": "text_3", "label": "Bullet 3", "default": "Gentle on the stomach, every day"}, {"type": "text", "id": "text_4", "label": "Bullet 4"}, {"type": "text", "id": "text_5", "label": "Bullet 5"}, {"type": "text", "id": "text_6", "label": "Bullet 6"}, {"type": "header", "content": "Icon"}, {"type": "select", "id": "icon", "label": "Icon", "default": "seal", "options": [{"value": "seal", "label": "Seal check"}, {"value": "circle", "label": "Circle check"}, {"value": "check", "label": "Check"}, {"value": "none", "label": "None"}]}, {"type": "color", "id": "icon_color", "label": "Icon colour", "default": "#4E89FF"}, {"type": "range", "id": "icon_size", "label": "Icon size", "min": 12, "max": 32, "step": 1, "unit": "px", "default": 18}, {"type": "header", "content": "Text"}, {"type": "range", "id": "font_size_desktop", "label": "Text size (desktop)", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 15}, {"type": "range", "id": "font_size_mobile", "label": "Text size (mobile)", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 14}, {"type": "select", "id": "font_weight", "label": "Weight", "default": "500", "options": [{"value": "400", "label": "Regular"}, {"value": "500", "label": "Medium"}, {"value": "600", "label": "Semibold"}, {"value": "700", "label": "Bold"}]}, {"type": "color", "id": "text_color", "label": "Text colour"}, {"type": "header", "content": "Spacing"}, {"type": "range", "id": "row_gap", "label": "Space between bullets", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 8}, {"type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 8}, {"type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 16}]},
     {"type": "proof_badge", "name": "Social proof badge", "limit": 2, "settings": [{"type": "text", "id": "text", "label": "Text", "default": "Loved by our customers"}, {"type": "select", "id": "icon", "label": "Icon", "default": "check", "options": [{"value": "check", "label": "Check in circle"}, {"value": "seal", "label": "Seal check"}, {"value": "none", "label": "None"}]}, {"type": "select", "id": "align", "label": "Alignment", "default": "left", "options": [{"value": "left", "label": "Left"}, {"value": "center", "label": "Center"}]}, {"type": "range", "id": "font_size", "label": "Text size", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 14}, {"type": "header", "content": "Colours"}, {"type": "select", "id": "color_mode", "label": "Colours", "default": "rose", "options": [{"value": "rose", "label": "Dusty rose"}, {"value": "theme", "label": "Colour scheme"}, {"value": "custom", "label": "Custom"}]}, {"type": "color", "id": "pill_bg", "label": "Pill background", "default": "#A9686F"}, {"type": "color", "id": "pill_text", "label": "Pill text", "default": "#FFFFFF"}, {"type": "header", "content": "Spacing"}, {"type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 4}, {"type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 12}]},
     {"type": "delivery_timeline", "name": "Delivery timeline", "limit": 1, "settings": [{"type": "text", "id": "text_before", "label": "Text before the countdown", "default": "If you order within"}, {"type": "text", "id": "text_after", "label": "Text after the countdown", "default": "you'll get it by"}, {"type": "text", "id": "cutoff", "label": "Daily order cutoff (store time, HH:MM)", "default": "14:00"}, {"type": "header", "content": "Dates"}, {"type": "range", "id": "processing_min", "label": "Ships in (from, business days)", "min": 0, "max": 10, "step": 1, "default": 1}, {"type": "range", "id": "processing_max", "label": "Ships in (to, business days)", "min": 0, "max": 15, "step": 1, "default": 2}, {"type": "range", "id": "transit_min", "label": "Delivery after shipping (from, days)", "min": 0, "max": 20, "step": 1, "default": 3}, {"type": "range", "id": "transit_max", "label": "Delivery after shipping (to, days)", "min": 0, "max": 30, "step": 1, "default": 5}, {"type": "checkbox", "id": "skip_weekends", "label": "Skip weekends", "default": true}, {"type": "textarea", "id": "holidays", "label": "Days off (YYYY-MM-DD, one per line)"}, {"type": "header", "content": "Labels"}, {"type": "text", "id": "label_ordered", "label": "Step 1", "default": "Ordered"}, {"type": "text", "id": "label_today", "label": "Step 1 date", "default": "Today"}, {"type": "text", "id": "label_shipped", "label": "Step 2", "default": "Shipped"}, {"type": "text", "id": "label_delivered", "label": "Step 3", "default": "Delivered"}, {"type": "header", "content": "Style"}, {"type": "color", "id": "accent_color", "label": "Accent colour", "default": "#6C4DFF"}, {"type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 8}, {"type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 16}]},

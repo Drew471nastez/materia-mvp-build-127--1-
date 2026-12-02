@@ -48,20 +48,24 @@
   assign mm = st.start_minutes | default: 0 | plus: 0
   assign ss = st.start_seconds | default: 0 | plus: 0
 -%}
+{%- comment -%} Storelib: a label colour saved before the single Text colour still applies. {%- endcomment -%}
+{%- assign cd1_l1 = st.hours_text_color | default: st.timer_color -%}
+{%- assign cd1_l2 = st.minutes_text_color | default: st.timer_color -%}
+{%- assign cd1_l3 = st.seconds_text_color | default: st.timer_color -%}
 {%- capture cd1_vars -%}
---cd1-bg:var(--color-background);
---cd1-wrap-bg:transparent;
---cd1-box-bg:transparent;
+--cd1-bg:{% render 'countdown-live-color', on: own, color: st.section_background_color, fallback: 'var(--color-background)' %};
+--cd1-wrap-bg:{% render 'countdown-live-color', on: own, color: st.section_bg, fallback: 'transparent' %};
+--cd1-box-bg:{% render 'countdown-live-color', on: own, color: st.container_background_color, fallback: 'transparent' %};
 --cd1-num-bg:{% render 'countdown-live-color', on: own, color: st.countdown_background_color, fallback: 'color-mix(in srgb, var(--color-heading) 8%, var(--color-background))' %};
 --cd1-num:{% render 'countdown-live-color', on: own, color: st.timer_color, fallback: 'var(--color-heading)' %};
 --cd1-g1:{% render 'countdown-live-color', on: own, color: st.gradient_start_color, fallback: 'color-mix(in srgb, var(--color-heading) 65%, var(--color-background))' %};
 --cd1-g2:{% render 'countdown-live-color', on: own, color: st.gradient_middle_color, fallback: 'var(--color-heading)' %};
 --cd1-g3:{% render 'countdown-live-color', on: own, color: st.gradient_end_color, fallback: 'var(--color-heading)' %};
 --cd1-gdeg:{{ st.gradient_degrees | default: '180deg' }};
---cd1-l1:{% render 'countdown-live-color', on: own, color: st.timer_color, fallback: 'var(--color-text)' %};
---cd1-l2:{% render 'countdown-live-color', on: own, color: st.timer_color, fallback: 'var(--color-text)' %};
---cd1-l3:{% render 'countdown-live-color', on: own, color: st.timer_color, fallback: 'var(--color-text)' %};
---cd1-img-bg:transparent;
+--cd1-l1:{% render 'countdown-live-color', on: own, color: cd1_l1, fallback: 'var(--color-text)' %};
+--cd1-l2:{% render 'countdown-live-color', on: own, color: cd1_l2, fallback: 'var(--color-text)' %};
+--cd1-l3:{% render 'countdown-live-color', on: own, color: cd1_l3, fallback: 'var(--color-text)' %};
+--cd1-img-bg:{% render 'countdown-live-color', on: own, color: st.section_background_image_color, fallback: 'transparent' %};
 --cd1-img-fit:{{ st.section_background_size | default: 'cover' }};--cd1-bright:{{ st.background_image_brightness | default: 100 }}%;
 --cd1-pt-d:{{ st.section_padding_top | default: 0 }}px;--cd1-pb-d:{{ st.section_padding_bottom | default: 0 }}px;--cd1-px-d:{{ st.section_padding_left_right | default: 0 }}px;
 --cd1-pt-m:{{ st.mobile_section_padding_top | default: 0 }}px;--cd1-pb-m:{{ st.mobile_section_padding_bottom | default: 0 }}px;--cd1-px-m:{{ st.mobile_section_padding_left_right | default: 0 }}px;
@@ -483,16 +487,55 @@
     },
     {
       "type": "color",
+      "id": "section_background_color",
+      "label": "Background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "container_background_color",
+      "label": "Content background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "section_background_image_color",
+      "label": "Behind the image",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
       "id": "timer_color",
       "label": "Text colour",
       "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_timer_gradient == false }}",
-      "info": "Numbers and labels."
+      "info": "Numbers, and labels without their own colour."
     },
     {
       "type": "color",
       "id": "countdown_background_color",
       "label": "Box colour",
       "visible_if": "{{ section.settings.enable_custom_style and section.settings.enable_countdown_background }}"
+    },
+    {
+      "type": "color",
+      "id": "hours_text_color",
+      "label": "Hours label colour",
+      "visible_if": "{{ section.settings.enable_custom_style }}",
+      "info": "Leave empty to use Text colour."
+    },
+    {
+      "type": "color",
+      "id": "minutes_text_color",
+      "label": "Minutes label colour",
+      "visible_if": "{{ section.settings.enable_custom_style }}",
+      "info": "Leave empty to use Text colour."
+    },
+    {
+      "type": "color",
+      "id": "seconds_text_color",
+      "label": "Seconds label colour",
+      "visible_if": "{{ section.settings.enable_custom_style }}",
+      "info": "Leave empty to use Text colour."
     },
     {
       "type": "checkbox",
@@ -558,6 +601,12 @@
       ],
       "default": "180deg",
       "visible_if": "{{ section.settings.enable_timer_gradient }}"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "visible_if": "{{ false }}"
     },
     {
       "type": "header",

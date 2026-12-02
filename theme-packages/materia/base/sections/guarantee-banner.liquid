@@ -1,31 +1,9 @@
-{%- comment -%}
-  Materia Themes. Guarantee Banner.
-
-  A rounded panel that states the store's promise: a shield with a check, a
-  two-tone heading (words in [brackets] take the accent colour), a short
-  paragraph, a wide button and a row of trust points (blocks). Up to four
-  polaroid photos sit two on each side on wide screens; on phones they hide or
-  form a row above the text. Colours follow the colour scheme; the panel and
-  accent colours are their own settings. Styles: assets/section-guarantee-banner.css.
-{%- endcomment -%}
+{%- if request.design_mode -%}<script src="{{ 'live-r7-features.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+{% render 'theme-type' %}
 {%- liquid
-  assign st = section.settings
-  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
-  assign has_photo = false
-  if st.show_photos
-    assign has_photo = true
-  endif
-  assign heading_html = ''
-  assign parts = st.heading | split: '['
-  for part in parts
-    if part contains ']'
-      assign inner = part | split: ']'
-      assign heading_html = heading_html | append: '<span class="gb2__accent">' | append: inner[0] | append: '</span>' | append: inner[1]
-    else
-      assign heading_html = heading_html | append: part
-    endif
-  endfor
+  assign color_scheme = section.settings.color_scheme.id | default: section.settings.color_scheme | default: 'default'
 -%}
+{%- comment -%} Materia: connect this section to the theme-level animation settings (settings.scroll_animation / animation_duration / animation_delay). {%- endcomment -%}
 {%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
 <style data-mt-reveal>
   #shopify-section-{{ section.id }}.scroll-trigger {
@@ -34,168 +12,846 @@
   }
 </style>
 {%- endif -%}
+{%- comment -%}
+  Materia Themes. Guarantee Banner.
+
+  One calm band that states a promise (returns, warranty, delivery): a seal
+  (an icon from the theme's guarantee icons, or a picked image), a heading, a
+  line of text, an optional link to the policy page, and up to three short
+  supporting points. Wide columns put the points beside the promise or centre
+  everything; a phone (or any column under 750px) stacks it.
+
+  Nothing moves here. Colours follow the colour scheme until Enable custom
+  styling is on, fonts follow Theme settings until Enable custom fonts is on.
+  The shared CSS is snippets/r7-features-base, the heading, text and button
+  blocks are snippets/r7-features-block, and builder edits are applied in
+  place by shopify/assets/live-r7-features.js.
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign sid = section.id
+  assign points = section.blocks | where: 'type', 'point'
+  assign main_count = section.blocks.size | minus: points.size
+  assign icon = st.icon | default: 'shield_check'
+  assign icon_names = 'shield_check,badge_check,award,refresh,truck,package,lock,clock,check_circle,heart,leaf,globe' | split: ','
+  assign seal_empty = false
+  if st.image == blank and icon == 'none'
+    assign seal_empty = true
+  endif
+  assign spx = 'content_max_width,icon_size,padding_top_desktop,padding_bottom_desktop,section_margin_top_desktop,section_margin_bottom_desktop,padding_top_mobile,padding_bottom_mobile,section_margin_top_mobile,section_margin_bottom_mobile'
+  assign sc = 'section_bg,icon_color,border_color,point_color,marker_color'
+  assign sf = 'enable_custom_fonts:heading_font,enable_custom_fonts:body_font'
+  assign sa = 'section_width,show_section_on,reset_spacing,layout,frame,point_style'
+  assign sa_list = sa | split: ','
+-%}
+{% render 'r7-features-base', sid: sid, st: st %}
 {{ 'section-guarantee-banner.css' | asset_url | stylesheet_tag }}
-<div
-  class="gb2 color-{{ color_scheme }}{% if st.uppercase %} gb2--upper{% endif %} gb2--m-{{ st.mobile_photos }}"
-  style="
-    --gb2-pad-top: {{ st.padding_top }}px; --gb2-pad-bottom: {{ st.padding_bottom }}px;
-    --gb2-pad-top-m: {{ st.padding_top_mobile }}px; --gb2-pad-bottom-m: {{ st.padding_bottom_mobile }}px;
-    {%- if st.panel_color != blank and st.panel_color != 'rgba(0,0,0,0)' %} --gb2-panel: {{ st.panel_color }};{% endif %}
-    --gb2-accent: {{ st.accent_color | default: '#24456E' }};
-    --gb2-icon: {{ st.icon_color | default: '#111111' }};
-    --gb2-radius: {{ st.panel_radius }}px;
-    --gb2-h: {{ st.heading_size }}px; --gb2-h-m: {{ st.heading_size_mobile }}px;
-    --gb2-text: {{ st.text_size }}px; --gb2-content: {{ st.content_width }}px;
-    --gb2-tilt: {{ st.photo_tilt }}deg;
-  "
->
-  <div class="gb2__wrap {{ st.section_width | default: 'page-width' }}">
-    <div class="gb2__panel" style="{% render 'panel-ink', panel: st.panel_color, scheme: color_scheme %}">
-      {%- if has_photo -%}
-        <div class="gb2__photos gb2__photos--l">
-          {%- for i in (1..2) -%}
-            {%- liquid
-              assign key = 'photo_' | append: i
-              assign img = st[key]
-            -%}
-            <figure class="gb2__photo gb2__photo--{{ i }}">
-              {%- if img != blank -%}
-                {{ img | image_url: width: 600 | image_tag: loading: 'lazy', widths: '240, 360, 480, 600', sizes: '(min-width: 990px) 180px, 120px', alt: img.alt | default: '' }}
-              {%- else -%}
-                {% render 'placeholder-image', type: 'lifestyle-1', index: i, ratio: '4/5', class: 'gb2__ph' %}
-              {%- endif -%}
-            </figure>
+
+{%- capture spec -%}{"px":"{{ spx }}","c":"{{ sc }}","f":"{{ sf }}","a":"{{ sa }}","own":"font:enable_custom_fonts","seal":"icon:image:image_alt"}{%- endcapture -%}
+{%- capture bspec -%}{"heading":{"px":"size_desktop:px:size_enable,size_mobile:px:size_enable,line_height:n:size_enable,tracking:px:size_enable","c":"color","w":"weight:weight_enable","own":"size:size_enable,weight:weight_enable","r":"text"},"subheading":{"px":"size:px:size_enable","c":"color","r":"text"},"point":{"r":"text"},"button":{"kind":"button"}}{%- endcapture -%}
+<div class="r7s gbn color-{{ color_scheme }} gradient" data-r7e="guarantee-banner" data-r7e-section="{{ sid }}"{% if request.design_mode %} data-r7e-editing data-r7e-settings="{{ st | json | escape }}" data-r7e-spec="{{ spec | escape }}" data-r7e-bspec="{{ bspec | escape }}"{% endif %}{% for k in sa_list %} data-{{ k }}="{{ st[k] }}"{% endfor %}{% if st.enable_custom_fonts %} data-own-font{% endif %} style="{% render 'r7-features-vars', s: st, px: spx, c: sc, f: sf, gate: st.enable_custom_style %}">
+  {%- if request.design_mode -%}{%- for n in icon_names -%}<template data-r7e-icon-src="{{ n }}">{% render 'guarantee-icon', icon: n, stroke: 1.5 %}</template>{%- endfor -%}{%- endif -%}
+  <div class="r7s__inner">
+    <div class="gbn__band">
+      {%- unless seal_empty and request.design_mode != true -%}
+        <div class="gbn__seal" data-r7e-seal{% if seal_empty %} hidden{% endif %}>
+          {%- if st.image != blank or request.design_mode -%}
+            <img class="gbn__seal-img" data-r7e-i="image"{% if st.image != blank %} src="{{ st.image | image_url: width: 240 }}"{% else %} hidden{% endif %} width="{{ st.image.width | default: 240 }}" height="{{ st.image.height | default: 240 }}" alt="{{ st.image_alt | default: st.image.alt | escape }}" loading="lazy" decoding="async">
+          {%- endif -%}
+          {%- if st.image == blank or request.design_mode -%}
+            <span class="gbn__icon" data-r7e-icon="{{ icon }}" aria-hidden="true"{% if st.image != blank or icon == 'none' %} hidden{% endif %}>{%- if icon != 'none' -%}{%- render 'guarantee-icon', icon: icon, stroke: 1.5 -%}{%- endif -%}</span>
+          {%- endif -%}
+        </div>
+      {%- endunless -%}
+      {%- if main_count > 0 -%}
+        <div class="r7h gbn__main">
+          {%- for block in section.blocks -%}
+            {%- unless block.type == 'point' -%}
+              {%- render 'r7-features-block', block: block -%}
+            {%- endunless -%}
           {%- endfor -%}
         </div>
       {%- endif -%}
-
-      <div class="gb2__content">
-        {%- if st.show_icon -%}
-          <span class="gb2__icon">{% render 'gb-icon', name: 'shield', size: st.icon_size %}</span>
-        {%- endif -%}
-        {%- if st.heading != blank -%}
-          <h2 class="gb2__heading">{{ heading_html }}</h2>
-        {%- endif -%}
-        {%- if st.text != blank -%}
-          <div class="gb2__text rte">{{ st.text }}</div>
-        {%- endif -%}
-        {%- if st.button_label != blank -%}
-          <a class="btn {% if st.button_style == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %} gb2__btn{% if st.button_full %} gb2__btn--full{% endif %}" data-theme-button="{{ st.button_style | default: 'primary' }}" href="{{ st.button_link | default: routes.all_products_collection_url }}">{{ st.button_label | escape }}</a>
-        {%- endif -%}
-        {%- if section.blocks.size > 0 -%}
-          <ul class="gb2__trust" role="list">
-            {%- for block in section.blocks -%}
-              <li class="gb2__item" {{ block.shopify_attributes }}>
-                <span class="gb2__item-icon">{% render 'gb-icon', name: block.settings.icon, size: 26 %}</span>
-                <span class="gb2__item-text">{{ block.settings.text | escape }}</span>
-              </li>
-            {%- endfor -%}
-          </ul>
-        {%- endif -%}
-      </div>
-
-      {%- if has_photo -%}
-        <div class="gb2__photos gb2__photos--r">
-          {%- for i in (3..4) -%}
-            {%- liquid
-              assign key = 'photo_' | append: i
-              assign img = st[key]
-            -%}
-            <figure class="gb2__photo gb2__photo--{{ i }}">
-              {%- if img != blank -%}
-                {{ img | image_url: width: 600 | image_tag: loading: 'lazy', widths: '240, 360, 480, 600', sizes: '(min-width: 990px) 180px, 120px', alt: img.alt | default: '' }}
-              {%- else -%}
-                {% render 'placeholder-image', type: 'lifestyle-2', index: i, ratio: '4/5', class: 'gb2__ph' %}
-              {%- endif -%}
-            </figure>
+      {%- if points.size > 0 -%}
+        <ul class="gbn__points" role="list">
+          {%- for block in points limit: 3 -%}
+            {%- assign bs = block.settings -%}
+            <li class="gbn__point" data-r7e-block="{{ block.id }}" data-r7e-type="point" data-r7e-hide{% if request.design_mode %} data-r7e-bs="{{ bs | json | escape }}"{% endif %}{% if bs.text == blank %} hidden{% endif %} {{ block.shopify_attributes }}>
+              <span class="gbn__tick" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span>
+              <span class="gbn__ptext" data-r7e-bt="{{ block.id }}:text">{{ bs.text }}</span>
+            </li>
           {%- endfor -%}
-        </div>
+        </ul>
       {%- endif -%}
     </div>
   </div>
-</div>
-
+</div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}
 {% schema %}
 {
-  "name": "t:mt_sections.guarantee-banner.name",
   "class": "s-tt sx-guarantee-banner",
-  "disabled_on": { "groups": ["header", "footer"] },
-  "max_blocks": 4,
+  "name": "t:mt_sections.guarantee-banner.name",
   "settings": [
-    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "default" },
-    { "type": "color", "id": "panel_color", "label": "Panel color", "default": "#ECEEF0" },
-    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#24456E" },
-    { "type": "select", "id": "section_width", "label": "Width", "default": "page-width", "options": [
-      { "value": "page-width", "label": "Page width" }, { "value": "full-width", "label": "Full width" }
-    ] },
-    { "type": "header", "content": "Photos" },
-    { "type": "checkbox", "id": "show_photos", "label": "Show photos", "default": true },
-    { "type": "image_picker", "id": "photo_1", "label": "Photo 1 (left, top)" },
-    { "type": "image_picker", "id": "photo_2", "label": "Photo 2 (left, bottom)" },
-    { "type": "image_picker", "id": "photo_3", "label": "Photo 3 (right, top)" },
-    { "type": "image_picker", "id": "photo_4", "label": "Photo 4 (right, bottom)" },
-    { "type": "range", "id": "photo_tilt", "label": "Photo tilt", "min": 0, "max": 8, "step": 1, "unit": "°", "default": 4 },
-    { "type": "header", "content": "Content" },
-    { "type": "checkbox", "id": "show_icon", "label": "Show shield icon", "default": true },
-    { "type": "color", "id": "icon_color", "label": "Icon color", "default": "#111111" },
-    { "type": "range", "id": "icon_size", "label": "Icon size", "min": 24, "max": 72, "step": 2, "unit": "px", "default": 48 },
-    { "type": "text", "id": "heading", "label": "Heading", "default": "[30 days money back] guarantee", "info": "Words in [brackets] use the accent color." },
-    { "type": "checkbox", "id": "uppercase", "label": "Uppercase heading", "default": true },
-    { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "min": 20, "max": 56, "step": 1, "unit": "px", "default": 36 },
-    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 18, "max": 40, "step": 1, "unit": "px", "default": 24 },
-    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Trust is earned, not claimed. If you don't feel the difference, get your money back within 30 days. Guaranteed.</p>" },
-    { "type": "range", "id": "text_size", "label": "Text size", "min": 13, "max": 20, "step": 1, "unit": "px", "default": 16 },
-    { "type": "range", "id": "content_width", "label": "Content width", "min": 420, "max": 900, "step": 20, "unit": "px", "default": 760 },
-    { "type": "header", "content": "Button" },
-    { "type": "text", "id": "button_label", "label": "Label", "default": "Try it out" },
-    { "type": "url", "id": "button_link", "label": "Link" },
-    { "type": "select", "id": "button_style", "label": "Style", "default": "primary", "options": [
-      { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }
-    ] },
-    { "type": "checkbox", "id": "button_full", "label": "Full width button", "default": true },
-    { "type": "header", "content": "Spacing" },
-    { "type": "range", "id": "panel_radius", "label": "Panel corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 16 },
-    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
-    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
-    { "type": "header", "content": "Mobile" },
-    { "type": "select", "id": "mobile_photos", "label": "Photos on phones", "default": "row", "options": [
-      { "value": "row", "label": "Row above the text" }, { "value": "hide", "label": "Hide" }
-    ] },
-    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 32 },
-    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 32 }
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Seal icon",
+      "default": "shield_check",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "shield_check",
+          "label": "Shield"
+        },
+        {
+          "value": "badge_check",
+          "label": "Seal"
+        },
+        {
+          "value": "award",
+          "label": "Award"
+        },
+        {
+          "value": "refresh",
+          "label": "Returns"
+        },
+        {
+          "value": "truck",
+          "label": "Delivery"
+        },
+        {
+          "value": "package",
+          "label": "Package"
+        },
+        {
+          "value": "lock",
+          "label": "Lock"
+        },
+        {
+          "value": "clock",
+          "label": "Clock"
+        },
+        {
+          "value": "check_circle",
+          "label": "Check"
+        },
+        {
+          "value": "heart",
+          "label": "Heart"
+        },
+        {
+          "value": "leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "globe",
+          "label": "Globe"
+        }
+      ]
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Seal image",
+      "info": "Shown in place of the icon."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Seal image description",
+      "visible_if": "{{ section.settings.image != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Seal size",
+      "min": 32,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 56,
+      "info": "A phone shows it at 72px at most."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "default": "split",
+      "info": "A phone stacks the seal, the promise and the points.",
+      "options": [
+        {
+          "value": "split",
+          "label": "Side by side"
+        },
+        {
+          "value": "stacked",
+          "label": "Centered"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "frame",
+      "label": "Frame",
+      "default": "box",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "lines",
+          "label": "Lines"
+        },
+        {
+          "value": "box",
+          "label": "Box"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content width",
+      "min": 600,
+      "max": 1300,
+      "step": 20,
+      "unit": "px",
+      "default": 1100
+    },
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "show_section_on",
+      "label": "Show on",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "All Devices"
+        },
+        {
+          "value": "mobile",
+          "label": "Only Mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Only Desktop"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "select",
+      "id": "point_style",
+      "label": "Point marker",
+      "default": "check",
+      "options": [
+        {
+          "value": "check",
+          "label": "Check"
+        },
+        {
+          "value": "dot",
+          "label": "Dot"
+        },
+        {
+          "value": "plain",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_style",
+      "label": "Enable custom styling",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Seal icon colour",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Frame and dividers",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "point_color",
+      "label": "Point text",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "marker_color",
+      "label": "Point marker colour",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_fonts",
+      "label": "Enable custom fonts",
+      "default": false
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Top padding",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_desktop",
+      "label": "Top margin (desktop)",
+      "min": -200,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_desktop",
+      "label": "Bottom margin (desktop)",
+      "min": -200,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top_mobile",
+      "label": "Top margin (mobile)",
+      "min": -200,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom margin (mobile)",
+      "min": -200,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 0,
+      "visible_if": "{{ section.settings.reset_spacing == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "section_animation",
+      "label": "Entrance animation",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "Theme default"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "fade_up",
+          "label": "Fade in up"
+        },
+        {
+          "value": "left",
+          "label": "Fade in from left"
+        },
+        {
+          "value": "right",
+          "label": "Fade in from right"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom in"
+        }
+      ]
+    }
   ],
   "blocks": [
     {
-      "type": "item",
-      "name": "Trust item",
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
       "settings": [
-        { "type": "select", "id": "icon", "label": "Icon", "default": "badge", "options": [
-          { "value": "badge", "label": "Check badge" }, { "value": "truck", "label": "Truck" },
-          { "value": "lock", "label": "Lock" }, { "value": "return", "label": "Return" },
-          { "value": "leaf", "label": "Leaf" }, { "value": "heart", "label": "Heart" },
-          { "value": "star", "label": "Star" }, { "value": "chat", "label": "Chat" }
-        ] },
-        { "type": "text", "id": "text", "label": "Text", "default": "100% satisfaction guarantee" }
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Heading",
+          "default": "Our guarantee"
+        },
+        {
+          "type": "header",
+          "content": "Appearance"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "checkbox",
+          "id": "weight_enable",
+          "label": "Custom font weight",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "weight",
+          "label": "Weight",
+          "default": "700",
+          "visible_if": "{{ block.settings.weight_enable }}",
+          "options": [
+            {
+              "value": "400",
+              "label": "Regular"
+            },
+            {
+              "value": "500",
+              "label": "Medium"
+            },
+            {
+              "value": "600",
+              "label": "Semibold"
+            },
+            {
+              "value": "700",
+              "label": "Bold"
+            },
+            {
+              "value": "800",
+              "label": "Extra bold"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "size_enable",
+          "label": "Custom size",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "size_desktop",
+          "label": "Size (desktop)",
+          "min": 18,
+          "max": 80,
+          "step": 1,
+          "unit": "px",
+          "default": 30,
+          "visible_if": "{{ block.settings.size_enable }}"
+        },
+        {
+          "type": "range",
+          "id": "size_mobile",
+          "label": "Size (mobile)",
+          "min": 16,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 24,
+          "visible_if": "{{ block.settings.size_enable }}"
+        },
+        {
+          "type": "range",
+          "id": "line_height",
+          "label": "Line height",
+          "min": 0.9,
+          "max": 2,
+          "step": 0.1,
+          "default": 1.2,
+          "visible_if": "{{ block.settings.size_enable }}"
+        },
+        {
+          "type": "range",
+          "id": "tracking",
+          "label": "Letter spacing",
+          "min": -3,
+          "max": 7,
+          "step": 0.5,
+          "unit": "px",
+          "default": 0,
+          "visible_if": "{{ block.settings.size_enable }}"
+        }
+      ]
+    },
+    {
+      "type": "subheading",
+      "name": "Subheading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Love it or send it back. Returns are free for 30 days.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Appearance"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Color",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "header",
+          "content": "Typography"
+        },
+        {
+          "type": "checkbox",
+          "id": "size_enable",
+          "label": "Custom size",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "size",
+          "label": "Size",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 17,
+          "visible_if": "{{ block.settings.size_enable }}"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Read the full policy"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "default": "link",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary"
+            },
+            {
+              "value": "link",
+              "label": "Link"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Appearance"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_style",
+          "label": "Enable custom styling",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "bg",
+          "label": "Background",
+          "visible_if": "{{ block.settings.enable_custom_style and block.settings.style != 'link' }}"
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Text",
+          "visible_if": "{{ block.settings.enable_custom_style }}"
+        },
+        {
+          "type": "color",
+          "id": "bg_hover",
+          "label": "Background on hover",
+          "visible_if": "{{ block.settings.enable_custom_style and block.settings.style != 'link' }}"
+        },
+        {
+          "type": "header",
+          "content": "Shape"
+        },
+        {
+          "type": "checkbox",
+          "id": "use_theme_button",
+          "label": "Match theme button",
+          "default": true,
+          "visible_if": "{{ block.settings.style != 'link' }}"
+        },
+        {
+          "type": "range",
+          "id": "radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "px",
+          "default": 100,
+          "visible_if": "{{ block.settings.style != 'link' and block.settings.use_theme_button == false }}"
+        },
+        {
+          "type": "range",
+          "id": "size",
+          "label": "Text size",
+          "min": 12,
+          "max": 22,
+          "step": 1,
+          "unit": "px",
+          "default": 16,
+          "visible_if": "{{ block.settings.style != 'link' and block.settings.use_theme_button == false }}"
+        },
+        {
+          "type": "range",
+          "id": "pad_x",
+          "label": "Side padding",
+          "min": 8,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 28,
+          "visible_if": "{{ block.settings.style != 'link' and block.settings.use_theme_button == false }}"
+        },
+        {
+          "type": "range",
+          "id": "pad_y",
+          "label": "Top and bottom padding",
+          "min": 6,
+          "max": 28,
+          "step": 1,
+          "unit": "px",
+          "default": 14,
+          "visible_if": "{{ block.settings.style != 'link' and block.settings.use_theme_button == false }}"
+        }
+      ]
+    },
+    {
+      "type": "point",
+      "name": "Point",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "Secure, hassle-free checkout"
+        }
       ]
     }
   ],
   "presets": [
-    {
-      "name": "Guarantee Banner",
-      "category": "01 · Popular picks",
-      "blocks": [
-        { "type": "item", "settings": { "icon": "badge", "text": "100% satisfaction guarantee" } },
-        { "type": "item", "settings": { "icon": "truck", "text": "Fast, tracked shipping" } },
-        { "type": "item", "settings": { "icon": "lock", "text": "Secure payment" } }
-      ]
-    },
+    {"name": "Guarantee Banner", "category": "01 · Popular picks", "blocks": [{"type": "heading", "settings": {"text": "Our guarantee"}}, {"type": "subheading", "settings": {"text": "<p>Love it or send it back. Returns are free for 30 days.</p>"}}, {"type": "button", "settings": {"label": "Read the full policy", "style": "link"}}, {"type": "point", "settings": {"text": "30-day free returns"}}, {"type": "point", "settings": {"text": "Free returns within 30 days"}}, {"type": "point", "settings": {"text": "Refunds within 5 working days"}}]},
     {
       "name": "t:mt_sections.guarantee-banner.presets.p1",
       "category": "06 · Benefits & features",
       "blocks": [
-        { "type": "item", "settings": { "icon": "badge", "text": "100% satisfaction guarantee" } },
-        { "type": "item", "settings": { "icon": "truck", "text": "Fast, tracked shipping" } },
-        { "type": "item", "settings": { "icon": "lock", "text": "Secure payment" } }
+        {
+          "type": "heading",
+          "settings": {
+            "text": "Our guarantee"
+          }
+        },
+        {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Love it or send it back. Returns are free for 30 days.</p>"
+          }
+        },
+        {
+          "type": "button",
+          "settings": {
+            "label": "Read the full policy",
+            "style": "link"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "text": "30-day free returns"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "text": "Free returns within 30 days"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "text": "Refunds within 5 working days"
+          }
+        }
       ]
     }
   ]

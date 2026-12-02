@@ -271,7 +271,7 @@
     v('num-bg', pick(o, s.countdown_background_color, 'color-mix(in srgb, var(--color-heading) 8%, var(--color-background))')); v('num', pick(o, s.timer_color, 'var(--color-heading)'));
     v('g1', pick(o, s.gradient_start_color, 'color-mix(in srgb, var(--color-heading) 65%, var(--color-background))')); v('g2', pick(o, s.gradient_middle_color, 'var(--color-heading)')); v('g3', pick(o, s.gradient_end_color, 'var(--color-heading)'));
     v('gdeg', str(s.gradient_degrees, '180deg'));
-    v('l1', pick(o, s.hours_text_color, 'var(--color-text)')); v('l2', pick(o, s.minutes_text_color, 'var(--color-text)')); v('l3', pick(o, s.seconds_text_color, 'var(--color-text)'));
+    v('l1', pick(o, s.hours_text_color || s.timer_color, 'var(--color-text)')); v('l2', pick(o, s.minutes_text_color || s.timer_color, 'var(--color-text)')); v('l3', pick(o, s.seconds_text_color || s.timer_color, 'var(--color-text)'));
     v('img-bg', pick(o, s.section_background_image_color, 'transparent')); v('img-fit', str(s.section_background_size, 'cover')); v('bright', num(s.background_image_brightness, 100) + '%');
     v('pt-d', px(s.section_padding_top)); v('pb-d', px(s.section_padding_bottom)); v('px-d', px(s.section_padding_left_right));
     v('pt-m', px(s.mobile_section_padding_top)); v('pb-m', px(s.mobile_section_padding_bottom)); v('px-m', px(s.mobile_section_padding_left_right));
@@ -279,7 +279,7 @@
     v('cpt-m', px(s.mobile_container_padding_top)); v('cpb-m', px(s.mobile_container_padding_bottom)); v('cpx-m', px(s.mobile_container_padding_left_right));
     v('max', px(s.container_max_width, 800)); v('text-gap', px(s.headline_spacing)); v('el-gap', px(s.element_spacing));
     v('align-d', str(s.text_alignment, 'center')); v('align-m', str(s.mobile_text_alignment, 'center')); v('t-align', s.timer_alignment === 'left' ? 'start' : s.timer_alignment === 'right' ? 'end' : 'center');
-    v('col', px(s.item_width, 90)); v('gap-d', px(s.grid_gap)); v('gap-m', px(s.grid_gap_mobile)); v('num-pad', px(s.countdown_padding)); v('num-r', px(s.countdown_background_border_radius));
+    v('col', px(s.item_width, 90)); v('gap-d', px(s.grid_gap)); v('gap-m', px(s.grid_gap_mobile)); v('num-pad', px(s.countdown_padding)); v('num-pad-m', px(s.countdown_padding_mobile, 10)); v('num-r', px(s.countdown_background_border_radius));
     v('ns-d', px(s.timer_size, 41)); v('ns-m', px(s.timer_size_mobile, 41)); v('nw', s.countdown_font_weight === 'light' ? '300' : s.countdown_font_weight === 'bold' ? '700' : '400');
     v('ls-d', px(s.label_size, 16)); v('ls-m', px(s.mobile_label_size, 16));
     v('hf', f ? font(s.heading_font) || null : subFont || null); v('bf', f ? font(s.body_font) || null : subFont || null);
