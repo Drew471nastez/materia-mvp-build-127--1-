@@ -102,7 +102,7 @@
           {%- capture pib_out -%}
           {%- case pib_t -%}
             {%- when 'benefit_bullets' -%}
-              {%- render 'benefit-bullets', block: block -%}
+{%- render 'benefit-bullets', block: block -%}
             {%- endcase -%}
 {%- endcapture -%}
 {{- pib_out -}}

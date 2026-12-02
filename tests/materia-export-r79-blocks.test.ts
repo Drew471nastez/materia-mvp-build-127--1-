@@ -27,7 +27,8 @@
  *              Vertical benefits, two more cart questions, in Storelib's words.
  *
  * tests/fixtures/materia-export-r79-blocks.json pins the export: each block's
- * schema, the new files, the new blocks' branches.
+ * schema, the new files, the new blocks' branches. Browser half: scripts/check-blocks-r79.mjs
+ * (details, flat and Featured product, merch, clothing, default, 1440 and 390).
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs"
 import { createHash } from "node:crypto"

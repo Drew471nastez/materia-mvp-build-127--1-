@@ -102,7 +102,7 @@
           {%- capture pib_out -%}
           {%- case pib_t -%}
             {%- when 'proof_badge' -%}
-              {%- render 'proof-badge', block: block, product: product -%}
+{%- render 'proof-badge', block: block, product: product -%}
             {%- endcase -%}
 {%- endcapture -%}
 {{- pib_out -}}

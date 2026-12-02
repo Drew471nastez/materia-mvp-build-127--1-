@@ -102,7 +102,7 @@
           {%- capture pib_out -%}
           {%- case pib_t -%}
             {%- when 'delivery_timeline' -%}
-              {%- render 'delivery-timeline', block: block -%}
+{%- render 'delivery-timeline', block: block -%}
             {%- endcase -%}
 {%- endcapture -%}
 {{- pib_out -}}
