@@ -89,6 +89,20 @@
             "show_mastercard": true,
             "show_payment_badges": true
           }
+        },
+        "faq_payments_mt72": {
+          "type": "faq",
+          "settings": {
+            "question": "How can I pay?",
+            "answer": "<p>With the cards and wallets shown at checkout. Your card details go to the payment provider, never to us.</p>"
+          }
+        },
+        "faq_codes_mt72": {
+          "type": "faq",
+          "settings": {
+            "question": "Where do I add a discount code?",
+            "answer": "<p>At checkout. One code per order.</p>"
+          }
         }
       },
       "block_order": [
@@ -96,6 +110,8 @@
         "faq_section_YwdEFh",
         "faq_fCF8Pm",
         "faq_xzMcPw",
+        "faq_payments_mt72",
+        "faq_codes_mt72",
         "payment_badges_67Mgyc"
       ]
     },

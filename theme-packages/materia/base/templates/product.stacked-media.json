@@ -29,7 +29,7 @@
               "settings": {}
             },
             "vertical_benefits_1": {
-              "type": "vertical_benefits",
+              "type": "benefit_bullets",
               "settings": {}
             },
             "money_back_guarantee_1": {
