@@ -11,7 +11,8 @@ import { snapshotOf, takeBackup } from "@/lib/website-builder/backups"
 import { promoteFileDrafts, recordVersion } from "@/lib/website-builder/theme-file-drafts"
 import { revalidatePublishedSite } from "@/lib/website-builder/published-site"
 import { translationsChanged } from "@/lib/markets/translate-queue"
-import { pruneReleases, recordRelease, releasePointed } from "@/lib/website-builder/site-releases-server"
+import { carryRelease, pruneReleases, readPointerRow, recordRelease, releasePointed } from "@/lib/website-builder/site-releases-server"
+import { inTime } from "@/lib/net/in-time"
 import { mirrorWholeTheme } from "@/lib/github-sync/mirror"
 import { warmAfterPublish } from "@/lib/website-builder/warm-sites"
 import { refreshAfter } from "@/lib/edge/snapshot-capture"
@@ -30,6 +31,9 @@ import { beginJob, endJob, isJobId, pruneJobs, readJob } from "@/lib/website-bui
  * may hold the function for the platform's five minutes.
  */
 export const maxDuration = 120
+
+/** How long the answer waits for the release carried from the one before (round 76): it is a few small asks; past this it goes on after the answer. */
+const CARRY_WAIT_MS = 1500
 
 type Params = { params: Promise<{ installId: string }> }
 
@@ -156,7 +160,7 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
     // (and the pages)
     const { data: pagesRows, error: pagesReadErr } = await admin
       .from("store_theme_pages")
-      .select("id, sections, draft_sections")
+      .select("id, page_key, sections, draft_sections")
       .eq("install_id", installId)
     if (pagesReadErr) return failed("Could not read the website's pages. Nothing was published.", pagesReadErr.message)
 
@@ -183,7 +187,12 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
       so the one going live draws them, not its own. Once there is a row this
       reads it and does nothing else.
     */
-    await ensureStoreMenus(admin, creator.id, { names: false, preferInstallId: installId })
+    /*
+      AND WHICH RELEASE THE WEBSITE IS DRAWN FROM JUST BEFORE IT (round 76,
+      site-releases-server.ts carryRelease): the new release is that one with
+      this publish laid over it, made without reading the theme again.
+    */
+    const [pointerBefore] = await Promise.all([readPointerRow(admin, installId), ensureStoreMenus(admin, creator.id, { names: false, preferInstallId: installId })])
     /*
       ======================================================================
        ALL OF IT OR NONE OF IT
@@ -200,18 +209,20 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
     */
     const pages = drafts.map((page) => ({
       id: page.id,
+      page_key: page.page_key as string,
       sections: sanitizeSections(page.draft_sections as SectionInstance[], own),
       draft: page.draft_sections,
     }))
+    const publishedSettings = settingsRow?.draft_settings ? sanitizeThemeSettings(settingsRow.draft_settings as Record<string, unknown>) : null
     /* Asked once more when the database cancelled it or was reloading (lib/website-builder/publish-retry): nothing changed either time. */
     const oneStep = await publishWithOneRetry(
       () =>
         admin.rpc("publish_theme_install", {
           p_install: installId,
           p_creator: creator.id,
-          p_settings: settingsRow?.draft_settings ? sanitizeThemeSettings(settingsRow.draft_settings as Record<string, unknown>) : null,
+          p_settings: publishedSettings,
           p_settings_draft: settingsRow?.draft_settings ?? null,
-          p_pages: pages,
+          p_pages: pages.map(({ id, sections, draft }) => ({ id, sections, draft })),
         }),
       (error) => console.warn("[theme publish] asked once more", { installId, code: error.code }),
     )
@@ -311,6 +322,26 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
     const follow = publishFollowUp(admin, installId)
 
     /*
+      ======================================================================
+       THE NEW RELEASE BEFORE THE CACHES ARE CLEARED (round 76)
+      ======================================================================
+      The release before this publish with what it wrote laid over it
+      (site-releases-server.ts carryRelease): no file is read, so it is a
+      few small asks, and the website is pointed at it before the purge
+      below. The first page drawn after the answer, the owner's View website
+      first, reads the release's files every server keeps, not 31 MB of rows
+      (tests/publish-first-visit-r76.test.ts). Waited for CARRY_WAIT_MS at
+      most: a slow one goes on after the answer and lets go of the pointer
+      the servers held when it lands. When it cannot be carried (no release
+      before, another change in between, part 130 or 180 not run) the full
+      release runs after the answer, as before.
+    */
+    const carrying = !oneStep.error && pointerBefore
+      ? carryRelease(admin, { installId, creatorId, before: pointerBefore, settings: publishedSettings, pages: pages.map((p) => ({ page_key: p.page_key, sections: p.sections })), files: movedFiles })
+      : Promise.resolve(null)
+    const carriedInTime = (await inTime(carrying, CARRY_WAIT_MS, null)).value
+
+    /*
       THE RECORD OF IT: each section file's version, the publish history row
       and the backup to go back to (RUN_THEME_BACKUPS.sql), from the same
       read, once the release is done. Light: the files Storelib already
@@ -367,8 +398,22 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
     after(async () => {
       let seen: { pointed: boolean; blobs: string[] } | null = null
       try {
+        /* Carried before the answer (round 76): nothing to read or write but the prune, still after the editor's first read. */
+        const carried = await carrying
+        const wasCarried = Boolean(carried?.ok && carried.live)
+        if (carried && wasCarried) {
+          /* Landed after the purge: every server lets go of the pointer it held. */
+          if (!carriedInTime) releasePointed(creatorId)
+          /* And kept where every other server looks for it (the data cache): small, so at once. */
+          await carried.prime?.()
+          seen = { pointed: true, blobs: carried.blobs }
+        }
         /* After the editor's first read (round 67, after-publish.ts quietAfterPublish); still first of the heavy work. */
         await quietAfterPublish(installId)
+        if (wasCarried) {
+          await pruneReleases(admin, installId)
+          return
+        }
         const kept = await recordRelease(admin, { installId, creatorId }, follow.liveRows)
         if (kept.ok === false) {
           if (kept.reason === "failed") console.error("[publish] the release was not written:", kept.detail)
@@ -404,7 +449,21 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
     */
     after(async () => {
       await quietAfterPublish(installId)
+      /* Drawn from the release carried before the answer (round 76): no page reads the rows, so they are not read ahead either. */
+      if ((await carrying)?.live) return
       await (await import("@/lib/website-builder/compat-site")).primeLiveFiles(installId, creatorId)
+    })
+    /*
+      THE FRONT PAGE AT ONCE (round 76). Drawn from the release carried before
+      the answer, a page reads no theme file from the database: a light draw
+      that does not wait for the editor's quiet window. The person who just
+      pressed Publish opens the front page first (View website), and finds it
+      drawn, for their country, a moment later. The rest of the pages follow
+      below, as before.
+    */
+    after(async () => {
+      if (!(await carrying)?.live) return
+      await warmAfterPublish(creatorId, { countries: [publisherCountry], frontOnly: true })
     })
     after(async () => {
       /* Its wait for the release counts from the same moment the release starts (round 67). */

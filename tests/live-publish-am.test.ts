@@ -397,7 +397,8 @@ function sources() {
   const publish = code("app/api/website-builder/themes/[installId]/publish/route.ts")
   /* Changed on purpose (r66): the release is handed the publish's one read (follow.liveRows). */
   const recorded = publish.indexOf("const kept = await recordRelease(admin, { installId, creatorId }")
-  check("once Publish's release is pointed at, only the pointer is let go", publish.indexOf("releasePointed(creatorId)") > recorded && /if \(\(kept as \{ live\?: boolean \}\)\.live\) releasePointed\(creatorId\)/.test(publish))
+  /* Changed on purpose (r76): a release carried before the answer is pointed at first, so its let go comes before the full release's. */
+  check("once Publish's release is pointed at, only the pointer is let go", publish.lastIndexOf("releasePointed(creatorId)") > recorded && publish.indexOf("releasePointed(creatorId)") > publish.indexOf("if (carried && wasCarried)") &&/if \(\(kept as \{ live\?: boolean \}\)\.live\) releasePointed\(creatorId\)/.test(publish))
   check("the site from memory only for the live site, never a preview", /const known = previewToken !== null \? null :/.test(compat) && /siteMemo\.get\(memoKey, known\.stamp\)/.test(compat))
   const route = code("app/api/site-theme/site/[username]/[[...path]]/route.ts")
   check("the held page asks the stamp beside the name, and hands both to its draw", /const creator = await nameAndStamp\(username\)/.test(route) && /askedFor\.set\(req, creator\)/.test(route) && /compatSiteByName\(username, host, token, token \? undefined :/.test(route))
