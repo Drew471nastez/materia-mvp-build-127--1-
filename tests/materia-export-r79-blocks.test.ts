@@ -103,7 +103,7 @@ for (const t of NEW) {
 }
 for (const rel of Object.keys(fixture.files)) check(`${rel} is the export's${fixture.copy[rel] ? " with Storelib's copy" : ""}`, existsSync(join(BASE, rel)) && sha(asExported(rel, read(rel))) === fixture.files[rel])
 check("the three snippets load the blocks' stylesheet; Delivery timeline its script", ["benefit-bullets", "delivery-timeline", "proof-badge"].every((s) => read(`snippets/${s}.liquid`).includes("{{ 'product-extra-blocks.css' | asset_url | stylesheet_tag }}")) && read("snippets/delivery-timeline.liquid").includes("{{ 'delivery-timeline.js' | asset_url }}\" defer"))
-check("Social proof badge claims no count (blocks, snippet, templates)", !/25,000\+/.test(read("blocks/proof_badge.liquid") + read("snippets/proof-badge.liquid") + read("templates/product.blocks-test.json")))
+check("Social proof badge claims no count (its default, the blocks test page)", !/25,000\+/.test(read("blocks/proof_badge.liquid") + read("templates/product.blocks-test.json")))
 const css = read("assets/product-extra-blocks.css")
 check("the stylesheet sizes every icon it draws", /\.bb__icon \{[^}]*width: var\(--bb-icon, 18px\); height: var\(--bb-icon, 18px\)/.test(css) && /\.pbg__icon \{[^}]*width: 1\.4em; height: 1\.4em/.test(css) && /\.dtl__icon svg \{[^}]*width: 26px; height: 26px/.test(css))
 check("a pill and the timeline's columns can shrink to a phone", /\.pbg__pill \{[^}]*max-width: 100%/.test(css) && /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/.test(css))

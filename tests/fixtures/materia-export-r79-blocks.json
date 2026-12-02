@@ -102,16 +102,6 @@
     "Loved by our customers",
     "Loved by 25,000+ happy customers"
    ]
-  ],
-  "snippets/proof-badge.liquid": [
-   [
-    "(\"Loved by our customers\")",
-    "(\"Loved by 25,000+ happy customers\")"
-   ],
-   [
-    "'Loved by our customers'",
-    "'Loved by 25,000+ happy customers'"
-   ]
   ]
  },
  "branches": {

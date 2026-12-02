@@ -1112,7 +1112,7 @@
               "type": "bundle",
               "name": "Bundle offer",
               "settings": {
-                "product_1": "prime1-super-dense-complex",
+                "product_1": "",
                 "product_2": "",
                 "product_3": "",
                 "style": "list",

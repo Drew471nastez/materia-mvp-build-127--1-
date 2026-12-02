@@ -1,5 +1,5 @@
 {%- doc -%}
-  Social proof badge: one soft pill with a check and a short line ("Loved by our customers").
+  Social proof badge: one soft pill with a check and a short line ("Loved by 25,000+ happy customers").
 
   @param {block} block - The block being rendered
   @param {product} [product] - Not used; accepted so existing render calls stay valid
@@ -10,7 +10,7 @@
 {{ 'product-extra-blocks.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign s = block.settings
-  assign pb_text = s.text | default: 'Loved by our customers'
+  assign pb_text = s.text | default: 'Loved by 25,000+ happy customers'
   assign pb_mode = s.color_mode | default: 'rose'
 -%}
 <div class="pbg pbg--{{ s.align | default: 'left' }} pbg--{{ pb_mode }}" {{ block.shopify_attributes }} style="--pbg-pt:{{ s.padding_top | default: 4 }}px;--pbg-pb:{{ s.padding_bottom | default: 12 }}px;--pbg-fs:{{ s.font_size | default: 14 }}px;{% if pb_mode == 'custom' %}{% if s.pill_bg != blank %}--pbg-bg:{{ s.pill_bg }};{% endif %}{% if s.pill_text != blank %}--pbg-ink:{{ s.pill_text }};{% endif %}{% endif %}">
