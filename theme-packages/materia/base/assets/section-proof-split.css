@@ -1,0 +1,42 @@
+/* Materia Themes. Proof split: picture beside a soft panel with bullets and a quote card. */
+.psp { padding: var(--psp-pad-top) 0 var(--psp-pad-bottom); }
+.psp__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: var(--psp-radius); overflow: hidden; background: var(--psp-panel, rgba(var(--color-foreground, 17,17,17), .04)); }
+.psp--img-right .psp__media { order: 2; }
+.psp__media { position: relative; min-height: 100%; }
+.psp__media :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.psp__media:not(:has(> img)) :is(svg, img) { aspect-ratio: 1/1; }
+.psp__panel { padding: clamp(28px, 4.5vw, 64px); display: flex; flex-direction: column; justify-content: center; gap: 0; }
+.psp--align-start .psp__panel { justify-content: flex-start; }
+:is(.psp, #_) .psp__panel .psp__heading { font-weight: 700; margin: 0 0 18px; font-size: var(--psp-h); line-height: 1.12; letter-spacing: -.01em; }
+.psp__accent { display: block; color: var(--psp-accent); }
+.psp__text { font-size: 15.5px; line-height: 1.7; opacity: .82; margin: 0 0 22px; }
+.psp__text p { margin: 0; }
+.psp__bullets { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 12px; }
+.psp__bullet { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.45; }
+.psp__check { color: var(--psp-check); flex: none; display: inline-flex; margin-top: .05em; }
+.psp__check svg { width: 20px; height: 20px; display: block; }
+.psp__review { margin: 0; display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border: 1.5px solid rgba(var(--color-foreground, 17,17,17), .55); border-radius: 12px; background: transparent; }
+.psp__avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: inline-grid; place-items: center; font-weight: 600; font-size: 20px; color: #fff; background: linear-gradient(135deg, var(--psp-accent), color-mix(in srgb, var(--psp-accent) 55%, #f3c9a8)); }
+.psp__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.psp .psp__review .psp__quote { margin: 0 0 8px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; quotes: none; font-size: 15px; line-height: 1.55; letter-spacing: normal; font-weight: 400; font-style: normal; }
+.psp__quote::before, .psp__quote::after { content: none; }
+.psp__meta { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
+.psp__stars { display: inline-flex; gap: 2px; color: currentColor; }
+.psp__stars svg.is-off { opacity: .25; }
+@media (max-width: 989px) {
+  .psp { padding: var(--psp-pad-top-m) 0 var(--psp-pad-bottom-m); }
+  .psp__grid { grid-template-columns: minmax(0, 1fr); }
+  .psp--img-right .psp__media { order: 0; }
+  .psp--m-text-first .psp__media { order: 2; }
+  .psp__media :is(img, svg) { aspect-ratio: 4/3; height: auto; }
+  .psp__heading { font-size: var(--psp-h-m); }
+  .psp__panel { padding: 26px 20px 28px; }
+}
+.psp--ratio .psp__media { display: flex; align-items: center; }
+.psp--ratio .psp__media :is(img, svg) { aspect-ratio: var(--psp-ratio); height: auto; }
+@media (max-width: 749px) {
+  .psp__review { padding: 14px 16px; gap: 12px; }
+  .psp__avatar { width: 42px; height: 42px; font-size: 17px; }
+  .psp__name { white-space: nowrap; }
+  .psp__meta { flex-wrap: wrap; row-gap: 4px; }
+}

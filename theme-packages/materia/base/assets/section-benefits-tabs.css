@@ -29,6 +29,14 @@
     :is(#_, .btab) .btab__sub { font-size: var(--btab-s-d); }
     :is(#_, .btab) .btab__list { grid-template-columns: repeat(var(--btab-cols-d), minmax(0, 1fr)); gap: var(--btab-gap-d); }
   }
+/* Tablets: 3 to 6 tabs in one row leave each title a few letters wide, so it breaks mid-word.
+   Two per row up to 1023px, at most four up to 1279px; the chosen count from 1280px. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    :is(#_, .btab) .btab__list { grid-template-columns: repeat(var(--btab-cols-t, 2), minmax(0, 1fr)); }
+  }
+@media (min-width: 1024px) and (max-width: 1279px) {
+    :is(#_, .btab) .btab__list { grid-template-columns: repeat(var(--btab-cols-l, 4), minmax(0, 1fr)); }
+  }
 @media (prefers-reduced-motion: reduce) {
     :is(#_, .btab) :is(.btab__panel, .btab__chev, .btab__item) { transition: none !important; }
   }

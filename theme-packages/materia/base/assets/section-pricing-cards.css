@@ -1,0 +1,196 @@
+/* Materia Themes. Pricing cards: plan cards with an optional Monthly / Yearly switch.
+   Each design sets the same variables; Custom colours override them inline. */
+.pc {
+  --pc-bg: transparent; --pc-panel: transparent; --pc-head: #111; --pc-ink: #3c3c43; --pc-muted: color-mix(in srgb, var(--pc-ink) 62%, transparent);
+  --pc-card: #fff; --pc-card-2: var(--pc-card); --pc-card-3: var(--pc-card); --pc-ink-2: var(--pc-ink); --pc-ink-3: var(--pc-ink);
+  --pc-line: color-mix(in srgb, var(--pc-ink) 14%, transparent); --pc-border: color-mix(in srgb, var(--pc-ink) 10%, transparent);
+  --pc-accent: #1E6BFF; --pc-btn: #111; --pc-btn-ink: #fff; --pc-btn-hl: #4FB3FF; --pc-btn-hl-2: #0A5CFF; --pc-btn-hl-ink: #fff;
+  --pc-tick: currentColor; --pc-shadow: 0 1px 2px rgba(17,17,17,.04), 0 18px 40px -26px rgba(17,17,17,.28);
+  --pc-toggle-bg: color-mix(in srgb, var(--pc-ink) 7%, transparent); --pc-toggle-on: var(--pc-btn); --pc-toggle-on-ink: var(--pc-btn-ink); --pc-toggle-ink: var(--pc-head);
+  background: var(--pc-bg); color: var(--pc-ink);
+  padding: var(--pc-pad-top) 0 var(--pc-pad-bottom);
+}
+.pc[data-style="beige"] {
+  --pc-panel: #F1ECE2; --pc-head: #2A2440; --pc-ink: #3A3650; --pc-card: #F8F7F4; --pc-accent: #E94E89;
+  --pc-btn: #E94E89; --pc-btn-ink: #fff; --pc-btn-hl: #E94E89; --pc-btn-hl-2: #D93B78; --pc-shadow: none; --pc-border: transparent;
+  --pc-toggle-bg: #F8F7F4; --pc-toggle-on: #E94E89; --pc-toggle-on-ink: #fff; --pc-toggle-ink: #E94E89;
+}
+.pc[data-style="forest"] {
+  --pc-bg: #0B3B24; --pc-head: #D9C6FF; --pc-ink: #EAF7EF; --pc-muted: color-mix(in srgb, #EAF7EF 75%, transparent);
+  --pc-card: #7AD9A9; --pc-ink: #0B3B24; --pc-card-2: #D8C3FB; --pc-ink-2: #4B0E8F; --pc-card-3: #F3D7A5; --pc-ink-3: #5A3410;
+  --pc-btn: rgba(255,255,255,.62); --pc-btn-ink: currentColor; --pc-btn-hl: rgba(255,255,255,.75); --pc-btn-hl-2: rgba(255,255,255,.75); --pc-btn-hl-ink: currentColor;
+  --pc-line: color-mix(in srgb, currentColor 18%, transparent); --pc-shadow: none; --pc-border: transparent;
+  --pc-toggle-bg: transparent; --pc-toggle-on: #D9C6FF; --pc-toggle-on-ink: #2A0A55; --pc-toggle-ink: #fff;
+}
+.pc[data-style="forest"] .pc__toggle { border: 2px solid #8B6CF0; }
+.pc[data-style="forest"] :is(.pc__note, .pc__sub) { color: #EAF7EF; }
+.pc[data-style="dark"] {
+  --pc-bg: #0F0F10; --pc-head: #fff; --pc-ink: #C9C9CF; --pc-card: #1A1A1D; --pc-accent: #C8F560;
+  --pc-btn: #2A2A2E; --pc-btn-ink: #fff; --pc-btn-hl: #C8F560; --pc-btn-hl-2: #A9E33A; --pc-btn-hl-ink: #0F0F10;
+  --pc-line: rgba(255,255,255,.1); --pc-border: rgba(255,255,255,.08); --pc-shadow: none;
+  --pc-toggle-bg: #1A1A1D; --pc-toggle-on: #C8F560; --pc-toggle-on-ink: #0F0F10; --pc-toggle-ink: #fff;
+}
+.pc[data-style="outline"] {
+  --pc-card: transparent; --pc-border: color-mix(in srgb, var(--pc-head) 22%, transparent); --pc-shadow: none;
+  --pc-accent: #111; --pc-btn: transparent; --pc-btn-ink: #111; --pc-btn-hl: #111; --pc-btn-hl-2: #111;
+}
+.pc[data-style="scheme"] {
+  --pc-head: var(--color-heading); --pc-ink: var(--color-text); --pc-card: color-mix(in srgb, var(--color-text) 4%, var(--color-background));
+  --pc-accent: var(--color-primary); --pc-btn: var(--btn-primary-bg-color); --pc-btn-ink: var(--btn-primary-color);
+  --pc-btn-hl: var(--color-primary); --pc-btn-hl-2: var(--color-primary); --pc-btn-hl-ink: var(--btn-primary-color);
+  --pc-border: var(--color-border); --pc-shadow: none;
+}
+
+.pc__panel { background: var(--pc-panel); border-radius: calc(var(--pc-radius) + 8px); padding: 0; }
+.pc[data-style="beige"] .pc__panel { padding: clamp(36px, 5vw, 64px) clamp(16px, 3vw, 40px); }
+.pc__head { text-align: center; max-width: 760px; margin: 0 auto clamp(20px, 3vw, 28px); }
+:is(.pc, #_) .pc__head .pc__heading { margin: 0; color: var(--pc-head); font-size: var(--pc-h); line-height: 1.12; font-weight: 700; letter-spacing: -.01em; }
+.pc__sub { margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: var(--pc-muted); }
+
+.pc__toggle { display: flex; width: max-content; max-width: 100%; margin: 0 auto clamp(26px, 4vw, 44px); padding: 4px; gap: 4px; border-radius: 999px; background: var(--pc-toggle-bg); }
+.pc__tab {
+  appearance: none; border: 0; cursor: pointer; border-radius: 999px; padding: 9px 20px; min-height: 40px;
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--pc-toggle-ink); background: transparent;
+  transition: background-color .25s ease, color .25s ease;
+}
+.pc__tab[aria-selected="true"] { background: var(--pc-toggle-on); color: var(--pc-toggle-on-ink); }
+.pc__tab:focus-visible { outline: 2px solid var(--pc-accent); outline-offset: 2px; }
+.pc__save { font-weight: 500; opacity: .85; }
+
+.pc__cards { display: grid; grid-template-columns: repeat(var(--pc-count), minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); max-width: calc(var(--pc-count) * 380px); margin: 0 auto; align-items: stretch; }
+.pc-card {
+  position: relative; display: flex; flex-direction: column; background: var(--pc-card); color: var(--pc-ink);
+  border: 1px solid var(--pc-border); border-radius: var(--pc-radius); box-shadow: var(--pc-shadow);
+  padding: clamp(24px, 2.4vw, 34px) clamp(20px, 2vw, 28px);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.pc[data-style="forest"] .pc-card--n2 { background: var(--pc-card-2); color: var(--pc-ink-2); }
+.pc[data-style="forest"] .pc-card--n3 { background: var(--pc-card-3); color: var(--pc-ink-3); }
+:is(.pc, #_)[data-style="forest"] .pc-card :is(.pc-card__name, .pc-card__value) { color: currentColor; }
+.pc[data-style="outline"] .pc-card { border-width: 1.5px; }
+.pc[data-style="clean"] .pc-card--hl, .pc[data-style="outline"] .pc-card--hl { border-color: color-mix(in srgb, var(--pc-btn-hl-2) 45%, transparent); }
+.pc[data-style="dark"] .pc-card--hl { border-color: color-mix(in srgb, var(--pc-accent) 55%, transparent); }
+@media (hover: hover) { .pc-card:hover { transform: translateY(-3px); } }
+
+.pc-card__badge {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); white-space: nowrap;
+  padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.2;
+  background: var(--pc-card); color: var(--pc-accent); border: 1px solid var(--pc-border);
+  box-shadow: 0 2px 8px -4px rgba(0,0,0,.18);
+}
+.pc[data-style="clean"] .pc-card--n3 .pc-card__badge { color: #B044E0; }
+.pc[data-style="beige"] .pc-card__badge, .pc[data-style="forest"] .pc-card__badge { background: var(--pc-accent, #E94E89); color: #fff; border-color: transparent; }
+
+:is(.pc, #_) .pc-card .pc-card__name { margin: 0; color: var(--pc-head); font-size: 26px; line-height: 1.2; font-weight: 700; }
+.pc[data-style="clean"] .pc-card__name, .pc[data-style="beige"] .pc-card__name, .pc[data-style="outline"] .pc-card__name, .pc[data-style="scheme"] .pc-card__name { text-align: center; }
+:is(.pc, #_)[data-style="clean"] .pc-card .pc-card__name { font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--pc-muted); }
+.pc-card__desc { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--pc-muted); min-height: 1.5em; }
+.pc[data-style="forest"] .pc-card__desc { color: currentColor; opacity: .85; }
+.pc[data-style="clean"] .pc-card__desc, .pc[data-style="beige"] .pc-card__desc, .pc[data-style="outline"] .pc-card__desc, .pc[data-style="scheme"] .pc-card__desc { text-align: center; }
+
+/* Both periods share one grid cell, so switching never changes the card size. */
+.pc-card__price { display: grid; margin: clamp(18px, 2vw, 26px) 0 clamp(18px, 2vw, 24px); }
+.pc[data-style="clean"] .pc-card__price, .pc[data-style="beige"] .pc-card__price, .pc[data-style="outline"] .pc-card__price, .pc[data-style="scheme"] .pc-card__price { justify-items: center; text-align: center; }
+.pc-card__amount { grid-area: 1 / 1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; transition: opacity .25s ease, visibility .25s ease; }
+.pc[data-style="clean"] .pc-card__amount, .pc[data-style="beige"] .pc-card__amount, .pc[data-style="outline"] .pc-card__amount, .pc[data-style="scheme"] .pc-card__amount { justify-content: center; }
+.pc[data-period="monthly"] .pc-card__amount--yearly, .pc[data-period="yearly"] .pc-card__amount--monthly { opacity: 0; visibility: hidden; }
+.pc-card__value { font-size: var(--pc-price); line-height: 1; font-weight: 800; letter-spacing: -.02em; color: var(--pc-head); }
+.pc-card--hl .pc-card__value { color: var(--pc-accent); }
+.pc[data-style="forest"] .pc-card__value, .pc[data-style="beige"] .pc-card--hl .pc-card__value { color: currentColor; }
+.pc[data-style="beige"] .pc-card--hl .pc-card__value { color: var(--pc-head); }
+.pc-card__period { font-size: max(14px, calc(var(--pc-price) * .42)); font-weight: 600; color: var(--pc-head); opacity: .9; }
+.pc[data-style="forest"] .pc-card__period { color: currentColor; }
+.pc[data-style="clean"] .pc-card__period { flex-basis: 100%; text-align: center; font-weight: 500; margin-top: 8px; color: var(--pc-muted); font-size: max(15px, calc(var(--pc-price) * .36)); }
+.pc[data-style="clean"] .pc-card--hl .pc-card__period { color: var(--pc-accent); }
+.pc-card__compare { font-size: max(14px, calc(var(--pc-price) * .38)); font-weight: 500; color: var(--pc-muted); margin-inline-end: 6px; }
+
+.pc-card__btn { width: 100%; }
+.pc-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px;
+  border-radius: 999px; background: var(--pc-btn); color: var(--pc-btn-ink); border: 1.5px solid transparent;
+  font-weight: 700; font-size: 15px; text-decoration: none; text-align: center; line-height: 1.2;
+  transition: transform .2s ease, filter .2s ease, background-color .2s ease;
+}
+.pc[data-style="clean"] .pc-btn { border-radius: 14px; min-height: 54px; font-size: 17px; }
+.pc[data-style="outline"] .pc-btn { border-color: currentColor; }
+.pc-card--hl .pc-btn { background: linear-gradient(90deg, var(--pc-btn-hl), var(--pc-btn-hl-2)); color: var(--pc-btn-hl-ink); border-color: transparent; }
+.pc[data-style="outline"] .pc-card--hl .pc-btn { color: #fff; }
+.pc-btn:focus-visible { outline: 2px solid var(--pc-accent); outline-offset: 3px; }
+
+/* Button states keep their text colour. Hover only shifts the background a
+   little (darker on light buttons, lighter on dark ones). The colour is held
+   with !important because link hover colours from Theme settings or an app's
+   style sheet (a:hover { color }) would otherwise repaint the label, e.g.
+   black text on a pink button. */
+.pc { --pc-hover-mix: #000; --pc-hover-amt: 10%; }
+.pc[data-style="dark"], .pc[data-style="forest"] { --pc-hover-mix: #fff; --pc-hover-amt: 14%; }
+.pc-card { --pc-card-ink: var(--pc-ink); }
+.pc[data-style="forest"] .pc-card--n2 { --pc-card-ink: var(--pc-ink-2); }
+.pc[data-style="forest"] .pc-card--n3 { --pc-card-ink: var(--pc-ink-3); }
+:is(.pc, #_) a.pc-btn:is(:link, :visited, :hover, :focus, :focus-visible, :active) { color: var(--pc-btn-ink) !important; text-decoration: none !important; }
+:is(.pc, #_) .pc-card--hl a.pc-btn:is(:link, :visited, :hover, :focus, :focus-visible, :active) { color: var(--pc-btn-hl-ink) !important; }
+:is(.pc, #_)[data-style="forest"] a.pc-btn:is(:link, :visited, :hover, :focus, :focus-visible, :active) { color: var(--pc-card-ink) !important; }
+:is(.pc, #_)[data-style="outline"] .pc-card--hl a.pc-btn:is(:link, :visited, :hover, :focus, :focus-visible, :active) { color: #fff !important; }
+@media (hover: hover) {
+  .pc-btn:hover { background-color: color-mix(in srgb, var(--pc-btn) calc(100% - var(--pc-hover-amt)), var(--pc-hover-mix)); transform: translateY(-1px); }
+  .pc[data-style="outline"] .pc-card:not(.pc-card--hl) .pc-btn:hover { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+  .pc-card--hl .pc-btn:hover { filter: brightness(.94); }
+  .pc[data-style="dark"] .pc-card--hl .pc-btn:hover, .pc[data-style="forest"] .pc-btn:hover { filter: brightness(1.06); }
+  .pc__tab:not([aria-selected="true"]):hover { background: color-mix(in srgb, var(--pc-toggle-ink) 10%, transparent); }
+}
+.pc-btn:active { transform: translateY(0); }
+:is(.pc, #_) a.pc__link:is(:link, :visited, :hover, :focus, :active) { color: var(--pc-head) !important; }
+:is(.pc, #_)[data-style="forest"] a.pc__link:is(:link, :visited, :hover, :focus, :active) { color: #7AD9A9 !important; }
+.pc__link:hover { text-decoration-thickness: 2px; }
+
+.pc-card__features { list-style: none; margin: clamp(18px, 2vw, 24px) 0 0; padding: 0; display: grid; gap: 0; }
+.pc[data-style="clean"] .pc-card__features { order: 3; }
+.pc[data-style="clean"] .pc-card__btn { order: 4; margin-top: clamp(20px, 2.4vw, 30px); }
+.pc[data-style="clean"] .pc-card__features { margin-top: 0; }
+.pc-card__row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--pc-line); font-size: 14px; }
+.pc-card__val { font-weight: 700; font-size: 17px; color: var(--pc-head); text-align: end; }
+.pc[data-style="forest"] .pc-card__val { color: currentColor; }
+.pc-card__check { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; font-size: 15px; line-height: 1.4; }
+.pc-card__tick { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--pc-head); --pc-tick-ink: var(--pc-card); }
+.pc-card--hl .pc-card__tick { color: var(--pc-accent); }
+.pc[data-style="forest"] .pc-card__tick { color: currentColor; }
+.pc[data-style="dark"] .pc-card__tick { --pc-tick-ink: #0F0F10; }
+.pc[data-style="outline"] .pc-card__tick { --pc-tick-ink: #fff; }
+
+.pc__note { max-width: calc(var(--pc-count, 3) * 380px); margin: 18px auto 0; font-size: 12.5px; line-height: 1.55; color: var(--pc-muted); }
+.pc__note p { margin: 0; }
+.pc__bottom { text-align: center; margin-top: clamp(22px, 3vw, 32px); }
+.pc__link { color: var(--pc-head); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+
+@media (max-width: 989px) {
+  .pc { padding: var(--pc-pad-top-m) 0 var(--pc-pad-bottom-m); }
+  :is(.pc, #_) .pc__head .pc__heading { font-size: var(--pc-h-m); }
+  .pc__cards { grid-template-columns: repeat(var(--pc-count), minmax(0, 1fr)); }
+}
+@media (max-width: 749px) {
+  .pc[data-style="beige"] .pc__panel { padding: 28px 14px; }
+  .pc--m-stack .pc__cards { grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 440px; }
+  .pc--m-swipe .pc__cards {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; max-width: none;
+    margin-inline: calc(var(--page-gutter, 16px) * -1); padding: 18px var(--page-gutter, 16px) 8px;
+    scroll-padding-inline: var(--page-gutter, 16px); scrollbar-width: none;
+  }
+  .pc--m-swipe .pc__cards::-webkit-scrollbar { display: none; }
+  .pc--m-swipe .pc-card { flex: 0 0 84%; scroll-snap-align: start; }
+  .pc--m-swipe [data-count="1"] .pc-card { flex-basis: 100%; }
+  .pc__tab { padding: 8px 14px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-card, .pc-btn, .pc-card__amount, .pc__tab { transition: none; }
+}
+
+/* Storelib (round 79): Clean white keeps its white cards, and the words around them (heading, switch, note, bottom link)
+   follow the page's colour scheme, so the section added to a dark page is not dark words on a dark page.
+   Custom colours, which set --pc-head on the section, keep theirs. */
+.pc[data-style="clean"]:not([style*="--pc-head:"]) > .pc__wrap > .pc__panel > :is(.pc__head, .pc__toggle, .pc__note, .pc__bottom) {
+  --pc-head: var(--color-heading, #111); --pc-ink: var(--color-text, #3c3c43); --pc-muted: color-mix(in srgb, var(--color-text, #3c3c43) 72%, transparent);
+  --pc-toggle-bg: color-mix(in srgb, var(--color-text, #3c3c43) 7%, transparent); --pc-toggle-ink: var(--color-heading, #111);
+  --pc-toggle-on: var(--color-heading, #111); --pc-toggle-on-ink: var(--color-background, #fff);
+}
+/* Soft beige: the switch's words in the darker of the design's two pinks, readable on its pale ground. */
+.pc[data-style="beige"]:not([style*="--pc-head:"]) { --pc-toggle-ink: #C72E6B; }

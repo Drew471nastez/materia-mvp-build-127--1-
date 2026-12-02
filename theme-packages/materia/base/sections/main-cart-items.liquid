@@ -381,7 +381,7 @@
             {% if cart == empty %}
               <div class="cart__warnings text-center">
                 {%- comment -%} The page heading is hidden while the cart is empty, so this is the page's title. {%- endcomment -%}
-                <h1 class="h1 heading-letter-spacing cart__empty-title mb-20">{{ 'general.cart.empty' | t }}</h1>
+                <h2 class="h1 h1-size heading-letter-spacing cart__empty-title mb-20">{{ 'general.cart.empty' | t }}</h2>
                 <a href="{{ routes.all_products_collection_url }}" class="btn-primary no-underline inline-block" data-theme-button="primary" data-sl-button>
                   {{ 'general.continue_shopping' | t }}
                 </a>
@@ -4741,13 +4741,13 @@
           "type": "text",
           "id": "question",
           "label": "Question",
-          "default": "Question goes here"
+          "default": "How long does shipping take?"
         },
         {
           "type": "richtext",
           "id": "answer",
           "label": "Answer",
-          "default": "<p>Answer goes here</p>"
+          "default": "<p>Orders ship within 1–2 business days. Most arrive within 2–5 business days, and you'll get a tracking link by email as soon as yours is on its way.</p>"
         }
       ]
     }

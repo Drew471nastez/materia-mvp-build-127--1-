@@ -517,6 +517,7 @@
         {% if section.settings.image_zoom == 'external_zoom' %}
           <div class="zoom-external-area"></div>
         {% endif %}
+        {%- comment -%} Storelib (round 79): the static Product details block stays (blocks/_product-details, the same quantity offer clean up as the export's inlined copy), so a page whose product blocks sit inside it, every store since round 75, keeps them; product blocks at the section's top level are moved into it as the page is drawn (lib/website-builder/product-details-rule.ts). {%- endcomment -%}
         {% content_for 'block', type: '_product-details', id: 'product-details', closest.product: product %}
         {% if enable_sticky_content_on_desktop %}</div>{% endif %}
       </motion-element>
@@ -631,6 +632,23 @@
         "@type": "Brand",
         "name": {{ product.vendor | json }}
       },
+      {%- comment -%}
+        The star rating search engines show next to the product, from the reviews app's standard
+        product fields (rating and rating count), only when the product has at least one review.
+      {%- endcomment -%}
+      {%- liquid
+        assign ld_rating = product.metafields.reviews.rating.value
+        assign ld_count = product.metafields.reviews.rating_count.value | plus: 0
+      -%}
+      {%- if ld_rating != blank and ld_count > 0 %}
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": {{ ld_rating.rating | append: '' | json }},
+        "bestRating": {{ ld_rating.scale_max | default: 5 | append: '' | json }},
+        "worstRating": {{ ld_rating.scale_min | default: 1 | append: '' | json }},
+        "ratingCount": {{ ld_count | json }}
+      },
+      {%- endif %}
       "offers": [
         {%- for variant in product.variants -%}
           {
@@ -1183,7 +1201,6 @@
     "templates": [
       "product"
     ]
-  },
-  "presets": []
+  }
 }
 {% endschema %}

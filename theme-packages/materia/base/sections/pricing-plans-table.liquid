@@ -1,0 +1,514 @@
+{%- comment -%}
+  Materia Themes. Pricing table: plan cards whose features show as Label | Value rows. The
+  markup is snippets/pricing-cards (shared with sections/pricing-plans); "Design" picks the look.
+  Storelib (round 79): the export's sections/pricing-table.liquid, filed here because Storelib's own
+  pricing-table section (other settings, in templates and stores) keeps that name.
+{%- endcomment -%}
+{% render 'pricing-cards', section: section %}
+
+{% schema %}
+{
+  "name": "Plan table",
+  "class": "s-tt sx-pricing-table",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "select",
+      "id": "design",
+      "label": "Design",
+      "default": "beige",
+      "options": [
+        {
+          "value": "clean",
+          "label": "Clean white"
+        },
+        {
+          "value": "beige",
+          "label": "Soft beige"
+        },
+        {
+          "value": "forest",
+          "label": "Forest pastels"
+        },
+        {
+          "value": "dark",
+          "label": "Dark minimal"
+        },
+        {
+          "value": "outline",
+          "label": "Bordered outline"
+        },
+        {
+          "value": "scheme",
+          "label": "Colour scheme"
+        }
+      ]
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "default": "page-width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Subscription plans"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Subscribe and save. Pause, skip or cancel any time."
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 22,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 20,
+      "max": 44,
+      "step": 1,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Billing switch"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_toggle",
+      "label": "Show Monthly / Yearly switch",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "monthly_label",
+      "label": "First option",
+      "default": "Monthly",
+      "visible_if": "{{ section.settings.show_toggle }}"
+    },
+    {
+      "type": "text",
+      "id": "yearly_label",
+      "label": "Second option",
+      "default": "Yearly",
+      "visible_if": "{{ section.settings.show_toggle }}"
+    },
+    {
+      "type": "text",
+      "id": "save_label",
+      "label": "Saving label",
+      "default": "Save 15%",
+      "visible_if": "{{ section.settings.show_toggle }}"
+    },
+    {
+      "type": "select",
+      "id": "default_period",
+      "label": "Shown first",
+      "default": "monthly",
+      "visible_if": "{{ section.settings.show_toggle }}",
+      "options": [
+        {
+          "value": "monthly",
+          "label": "First option"
+        },
+        {
+          "value": "yearly",
+          "label": "Second option"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "toggle_label",
+      "label": "Switch name for screen readers",
+      "default": "Billing period",
+      "visible_if": "{{ section.settings.show_toggle }}"
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Price size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "button_source",
+      "label": "Buttons",
+      "default": "design",
+      "options": [
+        {
+          "value": "design",
+          "label": "Design buttons"
+        },
+        {
+          "value": "theme",
+          "label": "Theme buttons"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "On phones",
+      "default": "swipe",
+      "options": [
+        {
+          "value": "swipe",
+          "label": "Swipe row"
+        },
+        {
+          "value": "stack",
+          "label": "Stack"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Below the cards"
+    },
+    {
+      "type": "richtext",
+      "id": "footnote",
+      "label": "Footnote",
+      "default": "<p>*Plans renew automatically. Change, pause or cancel from your account before your next delivery.</p>"
+    },
+    {
+      "type": "text",
+      "id": "bottom_label",
+      "label": "Bottom link or button"
+    },
+    {
+      "type": "url",
+      "id": "bottom_link",
+      "label": "Bottom link"
+    },
+    {
+      "type": "select",
+      "id": "bottom_style",
+      "label": "Bottom style",
+      "default": "button",
+      "options": [
+        {
+          "value": "button",
+          "label": "Button"
+        },
+        {
+          "value": "link",
+          "label": "Underlined link"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_colors",
+      "label": "Use custom colours",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "c_bg",
+      "label": "Background",
+      "default": "#F3EEE5",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "c_card",
+      "label": "Cards",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "c_heading",
+      "label": "Headings and prices",
+      "default": "#1D1B2E",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "c_text",
+      "label": "Text",
+      "default": "#3A3650",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "c_accent",
+      "label": "Accent",
+      "default": "#E94E89",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "c_button",
+      "label": "Buttons",
+      "default": "#E94E89",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "color",
+      "id": "c_button_text",
+      "label": "Button text",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.custom_colors }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "plan",
+      "name": "Plan",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "default": "Routine"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Short line",
+          "default": "Our most popular way to stay stocked"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge",
+          "info": "For example Most popular. Sits on the card's top edge."
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "label": "Highlight this card",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Price"
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Price",
+          "default": "$39"
+        },
+        {
+          "type": "text",
+          "id": "period",
+          "label": "After the price",
+          "default": "/mo"
+        },
+        {
+          "type": "text",
+          "id": "compare_price",
+          "label": "Compare-at price"
+        },
+        {
+          "type": "text",
+          "id": "price_yearly",
+          "label": "Price (second option)",
+          "default": "$33"
+        },
+        {
+          "type": "text",
+          "id": "period_yearly",
+          "label": "After the price (second option)",
+          "default": "/mo, billed yearly"
+        },
+        {
+          "type": "text",
+          "id": "compare_price_yearly",
+          "label": "Compare-at price (second option)"
+        },
+        {
+          "type": "header",
+          "content": "Button"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Label",
+          "default": "Start Routine"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Link"
+        },
+        {
+          "type": "header",
+          "content": "Features"
+        },
+        {
+          "type": "textarea",
+          "id": "features",
+          "label": "Features",
+          "default": "Savings | 10%\nBags a month | 2\nSamples | Included\nShipping | Free",
+          "info": "One per line, written Label | Value, e.g. Deliveries | 2 a month. A line without | shows with a check."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Plan table",
+      "category": "14 · Comparisons",
+      "settings": {
+        "design": "beige",
+        "heading": "Subscription plans",
+        "monthly_label": "Monthly",
+        "yearly_label": "Every 3 months",
+        "bottom_label": "Compare plans",
+        "bottom_style": "button"
+      },
+      "blocks": [
+        {
+          "type": "plan",
+          "settings": {
+            "name": "Basic",
+            "description": "For everyday use",
+            "price": "$34.99",
+            "period": "/mo",
+            "price_yearly": "$94.99",
+            "period_yearly": "/3 mo",
+            "button_label": "Get started",
+            "features": "Savings | 5%\nBags a month | 1\nSamples | Included\nWelcome gift | Not included\nShipping | Free"
+          }
+        },
+        {
+          "type": "plan",
+          "settings": {
+            "name": "Plus",
+            "description": "A little extra each month",
+            "price": "$59.99",
+            "period": "/mo",
+            "price_yearly": "$164.99",
+            "period_yearly": "/3 mo",
+            "button_label": "Get started",
+            "features": "Savings | 10%\nBags a month | 2\nSamples | Included\nWelcome gift | Included\nShipping | Free"
+          }
+        },
+        {
+          "type": "plan",
+          "settings": {
+            "name": "Household",
+            "description": "Stocked up for everyone at home",
+            "price": "$99.99",
+            "period": "/mo",
+            "price_yearly": "$274.99",
+            "period_yearly": "/3 mo",
+            "button_label": "Get started",
+            "features": "Savings | 20%\nBags a month | 4\nSamples | Included\nWelcome gift | Included\nShipping | Free"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

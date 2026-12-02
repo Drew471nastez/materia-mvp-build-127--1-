@@ -45,3 +45,10 @@
     :is(.sx-reviews2, #sx-reviews2) .tcp__card[data-copy] { display: none; }
     :is(.sx-reviews2, #sx-reviews2) .tcp__card { scroll-snap-align: start; }
   }
+
+/* Avatar placeholder: the reviewer's initial on a soft gradient. */
+:is(.sx-reviews2, #sx-reviews2) .tcp__initials { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 600; font-size: calc(var(--mt-av-size, 54px) * .4); color: #33333d; line-height: 1; }
+:is(.sx-reviews2, #sx-reviews2) .tcp__initials--1 { background: linear-gradient(135deg, #f6d5c5, #efb49c); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__initials--2 { background: linear-gradient(135deg, #d3e5f8, #a8c8ee); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__initials--3 { background: linear-gradient(135deg, #dbf0dc, #b0dab4); }
+:is(.sx-reviews2, #sx-reviews2) .tcp__initials--0 { background: linear-gradient(135deg, #e8dcf6, #c9b4ec); }

@@ -261,7 +261,7 @@
                   {%- if banner_mobile != blank -%}
                     <source media="(max-width: 767px)" srcset="{{ banner_mobile | image_url: width: 750 }} 750w, {{ banner_mobile | image_url: width: 1100 }} 1100w, {{ banner_mobile | image_url: width: 1500 }} 1500w" sizes="100vw">
                   {%- endif -%}
-                  {{ banner_image | image_url: width: 2000 | image_tag: class: 'cb2__img', loading: 'lazy', alt: banner_heading, sizes: img_sizes, widths: '600, 900, 1200, 1600, 2000' }}
+                  {%- comment -%} A banner that opens the page is its largest picture: the first two load at once, with priority, instead of waiting to be scrolled to. {%- endcomment -%}{%- assign cb2_n = cb2_n | plus: 1 -%}{%- if section.index <= 2 and cb2_n <= 2 -%}{%- assign cb_load = 'eager' -%}{%- assign cb_fp = 'high' -%}{%- else -%}{%- assign cb_load = 'lazy' -%}{%- assign cb_fp = 'auto' -%}{%- endif -%}{{ banner_image | image_url: width: 2000 | image_tag: class: 'cb2__img', loading: cb_load, fetchpriority: cb_fp, alt: banner_heading, sizes: img_sizes, widths: '600, 900, 1200, 1600, 2000' }}
                 </picture>
               {%- else -%}
                 {%- render 'placeholder-image', type: 'collection', index: forloop.index, class: 'cb2__ph', attrs: 'data-cl-ph' -%}
@@ -1103,7 +1103,7 @@
           "type": "richtext",
           "id": "subheading",
           "label": "Subheading",
-          "default": "<p>Find what you need, faster.</p>"
+          "default": "<p>Everything you need, sorted for you.</p>"
         },
         {
           "type": "select",
@@ -1319,25 +1319,25 @@
         {
           "type": "banner",
           "settings": {
-            "heading": "Shop"
+            "heading": "New arrivals"
           }
         },
         {
           "type": "banner",
           "settings": {
-            "heading": "Brand mission"
+            "heading": "Best sellers"
           }
         },
         {
           "type": "banner",
           "settings": {
-            "heading": "Building the brand"
+            "heading": "Bundles & sets"
           }
         },
         {
           "type": "banner",
           "settings": {
-            "heading": "Lookbook"
+            "heading": "Gift guide"
           }
         }
       ]

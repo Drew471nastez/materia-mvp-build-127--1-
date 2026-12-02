@@ -136,7 +136,7 @@
                   {%- if block.type == '@app' -%}
                     {{ 'products.product.review_app' | t }}
                   {%- elsif block.type == 'description' and bk_st.title == blank -%}
-                    Description
+                    {{ 'accessibility.ui.description' | t }}
                   {%- else -%}
                     {{- bk_st.title | escape -}}
                   {%- endif -%}
@@ -474,7 +474,7 @@
           "type": "text",
           "id": "title",
           "label": "Tab title",
-          "default": "Custom tab"
+          "default": "Shipping & returns"
         },
         {
           "type": "select",
@@ -524,9 +524,16 @@
           }
         },
         {
-          "type": "custom_tab"
+          "type": "custom_tab",
+          "settings": {
+            "title": "Shipping & returns"
+          }
         }
-      ]
+      ],
+      "settings": {
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
     }
   ]
 }

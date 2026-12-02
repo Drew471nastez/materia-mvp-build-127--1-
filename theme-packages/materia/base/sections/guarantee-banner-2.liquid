@@ -1,0 +1,194 @@
+{%- comment -%}
+  Materia Themes. Guarantee Banner.
+
+  A rounded panel that states the store's promise: a shield with a check, a
+  two-tone heading (words in [brackets] take the accent colour), a short
+  paragraph, a wide button and a row of trust points (blocks). Up to four
+  polaroid photos sit two on each side on wide screens; on phones they hide or
+  form a row above the text. Colours follow the colour scheme; the panel and
+  accent colours are their own settings. Styles: assets/section-guarantee-banner.css.
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign color_scheme = st.color_scheme.id | default: st.color_scheme | default: 'default'
+  assign has_photo = false
+  if st.show_photos
+    assign has_photo = true
+  endif
+  assign heading_html = ''
+  assign parts = st.heading | split: '['
+  for part in parts
+    if part contains ']'
+      assign inner = part | split: ']'
+      assign heading_html = heading_html | append: '<span class="gb2__accent">' | append: inner[0] | append: '</span>' | append: inner[1]
+    else
+      assign heading_html = heading_html | append: part
+    endif
+  endfor
+-%}
+{%- if settings.scroll_animation != blank and settings.scroll_animation != 'none' -%}
+<style data-mt-reveal>
+  #shopify-section-{{ section.id }}.scroll-trigger {
+    --animation-duration: {{ settings.animation_duration | default: 700 }}ms;
+    --animation-delay: {{ settings.animation_delay | default: 0 }}ms;
+  }
+</style>
+{%- endif -%}
+{{ 'section-guarantee-banner-2.css' | asset_url | stylesheet_tag }}
+<div
+  class="gb2 color-{{ color_scheme }}{% if st.uppercase %} gb2--upper{% endif %} gb2--m-{{ st.mobile_photos }}"
+  style="
+    --gb2-pad-top: {{ st.padding_top }}px; --gb2-pad-bottom: {{ st.padding_bottom }}px;
+    --gb2-pad-top-m: {{ st.padding_top_mobile }}px; --gb2-pad-bottom-m: {{ st.padding_bottom_mobile }}px;
+    {%- if st.panel_color != blank and st.panel_color != 'rgba(0,0,0,0)' %} --gb2-panel: {{ st.panel_color }};{% endif %}
+    --gb2-accent: {{ st.accent_color | default: '#24456E' }};
+    --gb2-icon: {{ st.icon_color | default: '#111111' }};
+    --gb2-radius: {{ st.panel_radius }}px;
+    --gb2-h: {{ st.heading_size }}px; --gb2-h-m: {{ st.heading_size_mobile }}px;
+    --gb2-text: {{ st.text_size }}px; --gb2-content: {{ st.content_width }}px;
+    --gb2-tilt: {{ st.photo_tilt }}deg;
+  "
+>
+  <div class="gb2__wrap {{ st.section_width | default: 'page-width' }}">
+    <div class="gb2__panel" style="{% render 'panel-ink', panel: st.panel_color, scheme: color_scheme %}">
+      {%- if has_photo -%}
+        <div class="gb2__photos gb2__photos--l">
+          {%- for i in (1..2) -%}
+            {%- liquid
+              assign key = 'photo_' | append: i
+              assign img = st[key]
+            -%}
+            <figure class="gb2__photo gb2__photo--{{ i }}">
+              {%- if img != blank -%}
+                {{ img | image_url: width: 600 | image_tag: loading: 'lazy', widths: '240, 360, 480, 600', sizes: '(min-width: 990px) 180px, 120px', alt: img.alt | default: '' }}
+              {%- else -%}
+                {% render 'placeholder-image', type: 'lifestyle-1', index: i, ratio: '4/5', class: 'gb2__ph' %}
+              {%- endif -%}
+            </figure>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <div class="gb2__content">
+        {%- if st.show_icon -%}
+          <span class="gb2__icon">{% render 'gb-icon', name: 'shield', size: st.icon_size %}</span>
+        {%- endif -%}
+        {%- if st.heading != blank -%}
+          <h2 class="gb2__heading">{{ heading_html }}</h2>
+        {%- endif -%}
+        {%- if st.text != blank -%}
+          <div class="gb2__text rte">{{ st.text }}</div>
+        {%- endif -%}
+        {%- if st.button_label != blank -%}
+          <a class="btn {% if st.button_style == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %} gb2__btn{% if st.button_full %} gb2__btn--full{% endif %}" data-theme-button="{{ st.button_style | default: 'primary' }}" href="{{ st.button_link | default: routes.all_products_collection_url }}">{{ st.button_label | escape }}</a>
+        {%- endif -%}
+        {%- if section.blocks.size > 0 -%}
+          <ul class="gb2__trust" role="list">
+            {%- for block in section.blocks -%}
+              <li class="gb2__item" {{ block.shopify_attributes }}>
+                <span class="gb2__item-icon">{% render 'gb-icon', name: block.settings.icon, size: 26 %}</span>
+                <span class="gb2__item-text">{{ block.settings.text | escape }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      {%- if has_photo -%}
+        <div class="gb2__photos gb2__photos--r">
+          {%- for i in (3..4) -%}
+            {%- liquid
+              assign key = 'photo_' | append: i
+              assign img = st[key]
+            -%}
+            <figure class="gb2__photo gb2__photo--{{ i }}">
+              {%- if img != blank -%}
+                {{ img | image_url: width: 600 | image_tag: loading: 'lazy', widths: '240, 360, 480, 600', sizes: '(min-width: 990px) 180px, 120px', alt: img.alt | default: '' }}
+              {%- else -%}
+                {% render 'placeholder-image', type: 'lifestyle-2', index: i, ratio: '4/5', class: 'gb2__ph' %}
+              {%- endif -%}
+            </figure>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Guarantee trust bar",
+  "class": "s-tt sx-guarantee-banner",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 4,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "default" },
+    { "type": "color", "id": "panel_color", "label": "Panel color", "default": "#ECEEF0" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#24456E" },
+    { "type": "select", "id": "section_width", "label": "Width", "default": "page-width", "options": [
+      { "value": "page-width", "label": "Page width" }, { "value": "full-width", "label": "Full width" }
+    ] },
+    { "type": "header", "content": "Photos" },
+    { "type": "checkbox", "id": "show_photos", "label": "Show photos", "default": true },
+    { "type": "image_picker", "id": "photo_1", "label": "Photo 1 (left, top)" },
+    { "type": "image_picker", "id": "photo_2", "label": "Photo 2 (left, bottom)" },
+    { "type": "image_picker", "id": "photo_3", "label": "Photo 3 (right, top)" },
+    { "type": "image_picker", "id": "photo_4", "label": "Photo 4 (right, bottom)" },
+    { "type": "range", "id": "photo_tilt", "label": "Photo tilt", "min": 0, "max": 8, "step": 1, "unit": "°", "default": 4 },
+    { "type": "header", "content": "Content" },
+    { "type": "checkbox", "id": "show_icon", "label": "Show shield icon", "default": true },
+    { "type": "color", "id": "icon_color", "label": "Icon color", "default": "#111111" },
+    { "type": "range", "id": "icon_size", "label": "Icon size", "min": 24, "max": 72, "step": 2, "unit": "px", "default": 48 },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "[30 days money back] guarantee", "info": "Words in [brackets] use the accent color." },
+    { "type": "checkbox", "id": "uppercase", "label": "Uppercase heading", "default": true },
+    { "type": "range", "id": "heading_size", "label": "Heading size (desktop)", "min": 20, "max": 56, "step": 1, "unit": "px", "default": 36 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 18, "max": 40, "step": 1, "unit": "px", "default": 24 },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Trust is earned, not claimed. If you don't feel the difference, get your money back within 30 days. Guaranteed.</p>" },
+    { "type": "range", "id": "text_size", "label": "Text size", "min": 13, "max": 20, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "content_width", "label": "Content width", "min": 420, "max": 900, "step": 20, "unit": "px", "default": 760 },
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "button_label", "label": "Label", "default": "Try it out" },
+    { "type": "url", "id": "button_link", "label": "Link" },
+    { "type": "select", "id": "button_style", "label": "Style", "default": "primary", "options": [
+      { "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }
+    ] },
+    { "type": "checkbox", "id": "button_full", "label": "Full width button", "default": true },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "panel_radius", "label": "Panel corner radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 16 },
+    { "type": "range", "id": "padding_top", "label": "Top padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding (desktop)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "header", "content": "Mobile" },
+    { "type": "select", "id": "mobile_photos", "label": "Photos on phones", "default": "row", "options": [
+      { "value": "row", "label": "Row above the text" }, { "value": "hide", "label": "Hide" }
+    ] },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding (mobile)", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 32 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Trust item",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "badge", "options": [
+          { "value": "badge", "label": "Check badge" }, { "value": "truck", "label": "Truck" },
+          { "value": "lock", "label": "Lock" }, { "value": "return", "label": "Return" },
+          { "value": "leaf", "label": "Leaf" }, { "value": "heart", "label": "Heart" },
+          { "value": "star", "label": "Star" }, { "value": "chat", "label": "Chat" }
+        ] },
+        { "type": "text", "id": "text", "label": "Text", "default": "100% satisfaction guarantee" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Guarantee trust bar",
+      "category": "06 · Benefits & features",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "badge", "text": "100% satisfaction guarantee" } },
+        { "type": "item", "settings": { "icon": "truck", "text": "Fast, tracked shipping" } },
+        { "type": "item", "settings": { "icon": "lock", "text": "Secure payment" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

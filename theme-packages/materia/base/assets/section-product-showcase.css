@@ -82,6 +82,13 @@
     :is(.sx-product-showcase, #sx-product-showcase) .ps-desc { font-size: var(--ps-d-d); }
     :is(.sx-product-showcase, #sx-product-showcase) .ps-price { font-size: calc(var(--ps-d-d) * 1.1); }
   }
+/* Tablets: three columns left the picture a thumbnail; text and checklist stack on the left, picture fills the right. */
+@media (min-width: 750px) and (max-width: 1023.98px) {
+    :is(.sx-product-showcase, #sx-product-showcase) .ps-slide { grid-template-columns: 1fr 1fr; gap: 28px 36px; }
+    :is(.sx-product-showcase, #sx-product-showcase) .ps-col-left { grid-column: 1; grid-row: 1; min-height: 0; }
+    :is(.sx-product-showcase, #sx-product-showcase) .ps-col-right { grid-column: 1; grid-row: 2; }
+    :is(.sx-product-showcase, #sx-product-showcase) .ps-col-center { grid-column: 2; grid-row: 1 / span 2; }
+  }
 @media (prefers-reduced-motion: reduce) {
     :is(.sx-product-showcase, #sx-product-showcase) .ps-track, :is(.sx-product-showcase, #sx-product-showcase) .ps-arrow { transition: none; }
     :is(.sx-product-showcase, #sx-product-showcase) .ps-slide.is-entering :is(.ps-col-left, .ps-col-center, .ps-col-right) { animation: none; }

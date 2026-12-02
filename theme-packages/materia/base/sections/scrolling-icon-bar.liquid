@@ -70,7 +70,7 @@
   {%- if n > 0 -%}
     <div class="imq__viewport">
       <div class="imq__track" data-mq-track data-mq-copy="{{ st.speed }}">
-        <div class="imq__group" data-mq-group data-mq-reps="{{ reps }}">{%- for i in (1..reps) -%}{{ imq_items }}{%- endfor -%}</div>
+        <div class="imq__group" data-mq-group data-mq-reps="{{ reps }}">{{ imq_items }}{%- if reps > 1 -%}<span class="mq-dup" aria-hidden="true" inert>{%- for i in (2..reps) -%}{{ imq_items }}{%- endfor -%}</span>{%- endif -%}</div>
         <div class="imq__group" data-mq-group aria-hidden="true" inert>{%- for i in (1..reps) -%}{{ imq_items }}{%- endfor -%}</div>
       </div>
     </div>

@@ -38,7 +38,7 @@
 
 <section class="btab color-{{ scheme }} gradient"
   {% render 'features-a-root', section: section, part: 'attrs', type: 'benefits-tabs', width: st.section_width, width_default: 'container' %}
-  style="{% render 'features-a-root', section: section, part: 'vars', bg: st.section_bg, pt_m: st.padding_top_mobile, pb_m: st.padding_bottom_mobile, pt_d: st.padding_top_desktop, pb_d: st.padding_bottom_desktop %}--btab-cols-d: {{ st.cols_desktop | default: 4 }};--btab-cols-m: {% if st.cols_mobile == '2' %}2{% else %}1{% endif %};--btab-gap-m: {{ st.tab_gap | default: 16 }}px;--btab-gap-d: {{ st.tab_gap_desktop | default: 20 }}px;--btab-pad: {{ st.tab_padding | default: 18 }}px;--btab-radius: {{ st.tab_radius | default: 0 }}px;--btab-bw: {{ st.tab_border_width | default: 0 }}px;--btab-title-size: {{ st.tab_title_size | default: 16 }}px;--btab-desc-size: {{ st.tab_desc_size | default: 14 }}px;--btab-box: {{ st.icon_box_size | default: 40 }}px;--btab-icon-size: {{ st.icon_size | default: 22 }}px;--btab-hgap: {{ st.gap_header_blocks | default: 14 }}px;--btab-to-tabs: {{ st.gap_header_to_tabs | default: 32 }}px;--btab-to-cta: {{ st.gap_tabs_to_cta | default: 0 }}px;--btab-bg: {% if own %}{% render 'scheme-color', color: st.tab_bg, fallback: 'color-mix(in srgb, var(--color-heading) 6%, var(--color-background))' %}{% else %}color-mix(in srgb, var(--color-heading) 6%, var(--color-background)){% endif %};--btab-border: {% if own %}{% render 'scheme-color', color: st.tab_border_color, fallback: 'var(--color-border)' %}{% else %}var(--color-border){% endif %};--btab-chev: {% if own %}{% render 'scheme-color', color: st.tab_chev_color, fallback: 'var(--color-primary)' %}{% else %}var(--color-primary){% endif %};--btab-desc: {% if own %}{% render 'scheme-color', color: st.tab_desc_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %};">
+  style="{% render 'features-a-root', section: section, part: 'vars', bg: st.section_bg, pt_m: st.padding_top_mobile, pb_m: st.padding_bottom_mobile, pt_d: st.padding_top_desktop, pb_d: st.padding_bottom_desktop %}--btab-cols-d: {{ st.cols_desktop | default: 4 }};--btab-cols-t: {% if st.cols_desktop > 2 %}2{% else %}{{ st.cols_desktop | default: 2 }}{% endif %};--btab-cols-l: {% if st.cols_desktop > 4 %}4{% else %}{{ st.cols_desktop | default: 4 }}{% endif %};--btab-cols-m: {% if st.cols_mobile == '2' %}2{% else %}1{% endif %};--btab-gap-m: {{ st.tab_gap | default: 16 }}px;--btab-gap-d: {{ st.tab_gap_desktop | default: 20 }}px;--btab-pad: {{ st.tab_padding | default: 18 }}px;--btab-radius: {{ st.tab_radius | default: 0 }}px;--btab-bw: {{ st.tab_border_width | default: 0 }}px;--btab-title-size: {{ st.tab_title_size | default: 16 }}px;--btab-desc-size: {{ st.tab_desc_size | default: 14 }}px;--btab-box: {{ st.icon_box_size | default: 40 }}px;--btab-icon-size: {{ st.icon_size | default: 22 }}px;--btab-hgap: {{ st.gap_header_blocks | default: 14 }}px;--btab-to-tabs: {{ st.gap_header_to_tabs | default: 32 }}px;--btab-to-cta: {{ st.gap_tabs_to_cta | default: 0 }}px;--btab-bg: {% if own %}{% render 'scheme-color', color: st.tab_bg, fallback: 'color-mix(in srgb, var(--color-heading) 6%, var(--color-background))' %}{% else %}color-mix(in srgb, var(--color-heading) 6%, var(--color-background)){% endif %};--btab-border: {% if own %}{% render 'scheme-color', color: st.tab_border_color, fallback: 'var(--color-border)' %}{% else %}var(--color-border){% endif %};--btab-chev: {% if own %}{% render 'scheme-color', color: st.tab_chev_color, fallback: 'var(--color-primary)' %}{% else %}var(--color-primary){% endif %};--btab-desc: {% if own %}{% render 'scheme-color', color: st.tab_desc_color, fallback: 'var(--color-text)' %}{% else %}var(--color-text){% endif %};">
   {%- if request.design_mode -%}{%- for n in icon_names -%}<template data-fa-icon="{{ n }}">{% render 'benefits-icon', icon: n, size: 24 %}</template>{%- endfor -%}{%- endif -%}
   <div class="btab__inner fa-inner">
     <div class="btab__header">
@@ -1008,38 +1008,47 @@
           "type": "tab",
           "settings": {
             "icon": "leaf",
-            "title": "Ingredients",
-            "description": "Each ingredient is listed on the label."
+            "title": "What's inside",
+            "description": "Eight clean ingredients, each at a dose that actually does something. Every one is listed on the label."
           }
         },
         {
           "type": "tab",
           "settings": {
-            "icon": "box",
-            "title": "Packaging",
-            "description": "How we pack each order before it ships."
+            "icon": "shield",
+            "title": "What we leave out",
+            "description": "No artificial sweeteners, colours or fillers. Nothing you'd need to look up."
           }
         },
         {
           "type": "tab",
           "settings": {
             "icon": "truck",
-            "title": "Delivery",
-            "description": "Delivery options and times are shown at checkout."
+            "title": "Fresh delivery",
+            "description": "Made in small batches and shipped within 24 hours, so it reaches you fresh."
           }
         },
         {
           "type": "tab",
           "settings": {
             "icon": "refresh",
-            "title": "Returns",
-            "description": "How to send something back if it is not right."
+            "title": "Our 30-day promise",
+            "description": "Try it for a month. If it isn't for you, we'll refund every penny."
           }
         },
         {
-          "type": "cta"
+          "type": "cta",
+          "settings": {
+            "label": "Shop the formula"
+          }
         }
-      ]
+      ],
+      "settings": {
+        "open_first_by_default": true,
+        "icon_box_size": 48,
+        "icon_size": 24,
+        "tab_title_size": 17
+      }
     }
   ]
 }

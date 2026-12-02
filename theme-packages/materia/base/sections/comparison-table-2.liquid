@@ -207,72 +207,63 @@
   "settings": [
     {
       "type": "header",
-      "content": "Content"
+      "content": "Colour scheme and width"
     },
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Why choose us",
-      "visible_if": "{{ false }}"
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
     },
     {
       "type": "select",
-      "id": "heading_tag",
-      "label": "Heading tag",
-      "default": "h2",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
       "options": [
         {
-          "value": "h1",
-          "label": "H1"
+          "value": "container",
+          "label": "Default"
         },
         {
-          "value": "h2",
-          "label": "H2"
+          "value": "fluid_container",
+          "label": "Fluid container"
         },
         {
-          "value": "h3",
-          "label": "H3"
+          "value": "stretch_width",
+          "label": "Stretched"
         },
         {
-          "value": "h4",
-          "label": "H4"
+          "value": "full_width",
+          "label": "Full width"
         }
-      ],
-      "visible_if": "{{ false }}"
+      ]
     },
     {
-      "type": "richtext",
-      "id": "subheading",
-      "label": "Subheading",
-      "default": "<p>A clean side-by-side comparison so you can see exactly what makes us different.</p>",
-      "visible_if": "{{ false }}"
+      "type": "select",
+      "id": "show_section_on",
+      "label": "Show on",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "All Devices"
+        },
+        {
+          "value": "mobile",
+          "label": "Only Mobile"
+        },
+        {
+          "value": "desktop",
+          "label": "Only Desktop"
+        }
+      ]
     },
     {
-      "id": "check_label",
-      "type": "text",
-      "default": "Included",
-      "label": "Check label (screen readers)"
-    },
-    {
-      "id": "cross_label",
-      "type": "text",
-      "default": "Not included",
-      "label": "Cross label (screen readers)"
-    },
-    {
-      "type": "header",
-      "content": "Media"
-    },
-    {
-      "type": "range",
-      "id": "col_image_size",
-      "label": "Image size",
-      "min": 60,
-      "max": 220,
-      "step": 2,
-      "unit": "px",
-      "default": 110
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -445,187 +436,17 @@
     },
     {
       "type": "header",
-      "content": "General"
+      "content": "Media"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Colour scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "show_section_on",
-      "label": "Show on",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "label": "All Devices"
-        },
-        {
-          "value": "mobile",
-          "label": "Only Mobile"
-        },
-        {
-          "value": "desktop",
-          "label": "Only Desktop"
-        }
-      ]
-    },
-    {
-      "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Appearance"
-    },
-    {
-      "id": "enable_custom_style",
-      "type": "checkbox",
-      "default": false,
-      "label": "Enable custom styling"
-    },
-    {
-      "type": "color",
-      "id": "section_bg",
-      "label": "Section background",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "heading_color",
-      "label": "Heading color",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "sub_color",
-      "label": "Subheading color",
-      "visible_if": "{{ false }}"
-    },
-    {
-      "type": "color",
-      "id": "col_title_color",
-      "label": "Column title color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "col_bg_top",
-      "label": "Column header backdrop",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "col_bg",
-      "label": "Column body bg (default)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "col_border_color",
-      "label": "Column border (default)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "col_bg_highlight",
-      "label": "Column body bg (highlighted)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "col_border_highlight",
-      "label": "Column border (highlighted)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "row_label_color",
-      "label": "Row label color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "cell_color",
-      "label": "Cell text color (default)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "cell_color_highlight",
-      "label": "Cell text color (highlighted)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "check_color",
-      "label": "Check color (default)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "check_color_highlight",
-      "label": "Check color (highlighted)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "cross_color",
-      "label": "Cross color",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "divider_color",
-      "label": "Divider color (default)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "divider_color_highlight",
-      "label": "Divider color (highlighted)",
-      "visible_if": "{{ section.settings.enable_custom_style }}"
-    },
-    {
-      "type": "color",
-      "id": "progress_color",
-      "label": "Progress bar color",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_progress }}"
-    },
-    {
-      "type": "color",
-      "id": "progress_track_color",
-      "label": "Progress track color",
-      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_progress }}"
+      "type": "range",
+      "id": "col_image_size",
+      "label": "Image size",
+      "min": 60,
+      "max": 220,
+      "step": 2,
+      "unit": "px",
+      "default": 110
     },
     {
       "type": "header",
@@ -825,6 +646,130 @@
     },
     {
       "type": "header",
+      "content": "Custom colours"
+    },
+    {
+      "id": "enable_custom_style",
+      "type": "checkbox",
+      "default": false,
+      "label": "Enable custom styling"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "sub_color",
+      "label": "Subheading color",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "color",
+      "id": "col_title_color",
+      "label": "Column title color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "col_bg_top",
+      "label": "Column header backdrop",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "col_bg",
+      "label": "Column body bg (default)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "col_border_color",
+      "label": "Column border (default)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "col_bg_highlight",
+      "label": "Column body bg (highlighted)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "col_border_highlight",
+      "label": "Column border (highlighted)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "row_label_color",
+      "label": "Row label color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "cell_color",
+      "label": "Cell text color (default)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "cell_color_highlight",
+      "label": "Cell text color (highlighted)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "check_color",
+      "label": "Check color (default)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "check_color_highlight",
+      "label": "Check color (highlighted)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "cross_color",
+      "label": "Cross color",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider color (default)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_color_highlight",
+      "label": "Divider color (highlighted)",
+      "visible_if": "{{ section.settings.enable_custom_style }}"
+    },
+    {
+      "type": "color",
+      "id": "progress_color",
+      "label": "Progress bar color",
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_progress }}"
+    },
+    {
+      "type": "color",
+      "id": "progress_track_color",
+      "label": "Progress track color",
+      "visible_if": "{{ section.settings.enable_custom_style and section.settings.show_progress }}"
+    },
+    {
+      "type": "header",
       "content": "Desktop spacing"
     },
     {
@@ -980,6 +925,61 @@
           "label": "Zoom in"
         }
       ]
+    },
+    {
+      "type": "header",
+      "content": "Screen reader labels"
+    },
+    {
+      "id": "check_label",
+      "type": "text",
+      "default": "Included",
+      "label": "Check label (screen readers)"
+    },
+    {
+      "id": "cross_label",
+      "type": "text",
+      "default": "Not included",
+      "label": "Cross label (screen readers)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why choose us",
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "default": "h2",
+      "options": [
+        {
+          "value": "h1",
+          "label": "H1"
+        },
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "h3",
+          "label": "H3"
+        },
+        {
+          "value": "h4",
+          "label": "H4"
+        }
+      ],
+      "visible_if": "{{ false }}"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>A clean side-by-side comparison so you can see exactly what makes us different.</p>",
+      "visible_if": "{{ false }}"
     }
   ],
   "blocks": [
@@ -1103,7 +1103,7 @@
           "type": "text",
           "id": "label",
           "label": "Row label",
-          "default": "Feature"
+          "default": "Price per serving"
         }
       ]
     },

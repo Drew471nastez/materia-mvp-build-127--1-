@@ -204,10 +204,16 @@
     {%- if col_count > 0 -%}
     <div class="cmp__tablecol">
       <div class="cmp__scroll" data-fb-scroll role="region" {% if title_done %}aria-labelledby="fb-title-{{ sid }}"{% else %}aria-label="{{ columns.first.settings.title | escape }}"{% endif %} tabindex="0">
-        <div class="cmp__box"{% if brand_col %} data-fb-block="{{ brand_col.id }}" style="--n: {{ col_count }}; --bi: {{ brand_index }}; {% render 'features-b-vars', s: brand_col.settings, px: c_px, c: 'cap_bg,cap_text', gate: brand_col.settings.enable_custom_style %}"{% else %} style="--n: {{ col_count }}; --bi: 0;"{% endif %}>
+        <div class="cmp__box" data-store-logo-scope{% if brand_col %} data-fb-block="{{ brand_col.id }}" style="--n: {{ col_count }}; --bi: {{ brand_index }}; {% render 'features-b-vars', s: brand_col.settings, px: c_px, c: 'cap_bg,cap_text', gate: brand_col.settings.enable_custom_style %}"{% else %} style="--n: {{ col_count }}; --bi: 0;"{% endif %}>
           {%- if brand_col -%}
             <div class="cmp__capsule" aria-hidden="true">
-              <span class="cmp__logo"><img data-fb-bi="{{ brand_col.id }}:logo_image" src="{% if brand_col.settings.logo_image != blank %}{{ brand_col.settings.logo_image | image_url: width: 220 }}{% endif %}" alt="" width="110" height="40" loading="lazy"{% if brand_col.settings.logo_image == blank %} hidden data-fb-empty{% endif %}><span class="cmp__logo-text" data-fb-bt="{{ brand_col.id }}:title">{{ brand_col.settings.title | escape }}</span></span>
+              {%- liquid
+                assign b_head = brand_col.settings.brand_content | default: 'logo'
+                if b_head == 'logo' and brand_col.settings.logo_image != blank
+                  assign b_head = 'image'
+                endif
+              -%}
+              <span class="cmp__logo">{%- if b_head == 'logo' -%}{%- render 'store-logo', class: 'cmp__store-logo', height: 32 -%}{%- endif -%}<img data-fb-bi="{{ brand_col.id }}:logo_image" src="{% if brand_col.settings.logo_image != blank %}{{ brand_col.settings.logo_image | image_url: width: 220 }}{% endif %}" alt="" width="110" height="40" loading="lazy"{% if brand_col.settings.logo_image == blank or b_head != 'image' %} hidden data-fb-empty{% endif %}><span class="cmp__logo-text" data-fb-bt="{{ brand_col.id }}:title">{{ brand_col.settings.title | escape }}</span></span>
             </div>
           {%- endif -%}
           <table class="cmp__table">
@@ -216,7 +222,7 @@
               <tr>
                 <td class="cmp__head cmp__feature"></td>
                 {%- for col in columns -%}
-                  <th scope="col" class="cmp__head" data-fb-block="{{ col.id }}" data-fb-type="column_header"{% if request.design_mode %} data-fb-bs="{{ col.settings | json | escape }}"{% endif %}{% if col.settings.is_brand %} data-brand{% endif %} style="{% render 'features-b-vars', s: col.settings, px: c_px, c: 'cap_bg,cap_text', gate: col.settings.enable_custom_style %}" {{ col.shopify_attributes }}><span data-fb-bt="{{ col.id }}:title">{{ col.settings.title | escape }}</span></th>
+                  <th scope="col" class="cmp__head" data-fb-block="{{ col.id }}" data-fb-type="column_header"{% if request.design_mode %} data-fb-bs="{{ col.settings | json | escape }}"{% endif %}{% if col.settings.is_brand %} data-brand{% endif %} style="{% render 'features-b-vars', s: col.settings, px: c_px, c: 'cap_bg,cap_text', gate: col.settings.enable_custom_style %}" {{ col.shopify_attributes }}><span data-fb-bt="{{ col.id }}:title"{% if col.settings.is_brand and b_head == 'logo' %} data-store-logo-text{% if shop.brand.logo != blank %} class="fb-vh"{% endif %}{% endif %}>{{ col.settings.title | escape }}</span></th>
                 {%- endfor -%}
               </tr>
             </thead>
@@ -261,19 +267,87 @@
   "settings": [
     {
       "type": "header",
-      "content": "Content"
+      "content": "Colour scheme and width"
     },
     {
-      "id": "check_label",
-      "type": "text",
-      "default": "Included",
-      "label": "Check label (screen readers)"
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
     },
     {
-      "id": "cross_label",
-      "type": "text",
-      "default": "Not included",
-      "label": "Cross label (screen readers)"
+      "type": "select",
+      "id": "table_style",
+      "label": "Table style",
+      "default": "capsule",
+      "options": [
+        {
+          "value": "capsule",
+          "label": "Capsule"
+        },
+        {
+          "value": "clean",
+          "label": "Clean outline"
+        },
+        {
+          "value": "striped",
+          "label": "Striped"
+        },
+        {
+          "value": "bold",
+          "label": "Bold header"
+        },
+        {
+          "value": "minimal",
+          "label": "Minimal lines"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "phone_layout",
+      "label": "Phone layout",
+      "default": "table",
+      "options": [
+        {
+          "value": "table",
+          "label": "Table (scrolls sideways)"
+        },
+        {
+          "value": "cards",
+          "label": "Cards"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "full_width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Default"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Fluid container"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Stretched"
+        },
+        {
+          "value": "full_width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "reset_spacing",
+      "label": "Remove space between sections",
+      "default": true
     },
     {
       "type": "header",
@@ -532,91 +606,51 @@
     },
     {
       "type": "header",
-      "content": "General"
+      "content": "Typography"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Colour scheme",
-      "default": "default"
-    },
-    {
-      "type": "select",
-      "id": "table_style",
-      "label": "Table style",
-      "default": "capsule",
-      "options": [
-        {
-          "value": "capsule",
-          "label": "Capsule"
-        },
-        {
-          "value": "clean",
-          "label": "Clean outline"
-        },
-        {
-          "value": "striped",
-          "label": "Striped"
-        },
-        {
-          "value": "bold",
-          "label": "Bold header"
-        },
-        {
-          "value": "minimal",
-          "label": "Minimal lines"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "phone_layout",
-      "label": "Phone layout",
-      "default": "table",
-      "options": [
-        {
-          "value": "table",
-          "label": "Table (scrolls sideways)"
-        },
-        {
-          "value": "cards",
-          "label": "Cards"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "full_width",
-      "options": [
-        {
-          "value": "container",
-          "label": "Default"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Fluid container"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Stretched"
-        },
-        {
-          "value": "full_width",
-          "label": "Full width"
-        }
-      ]
-    },
-    {
+      "id": "enable_custom_fonts",
       "type": "checkbox",
-      "id": "reset_spacing",
-      "label": "Remove space between sections",
-      "default": true
+      "default": false,
+      "label": "Enable custom fonts"
+    },
+    {
+      "id": "heading_font",
+      "type": "font_picker",
+      "default": "assistant_n4",
+      "label": "Heading font",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "id": "body_font",
+      "type": "font_picker",
+      "default": "assistant_n4",
+      "label": "Body font",
+      "visible_if": "{{ section.settings.enable_custom_fonts }}"
+    },
+    {
+      "type": "range",
+      "id": "feature_size",
+      "label": "Feature label size (desktop)",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "col_head_size",
+      "label": "Column title size (desktop)",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
     },
     {
       "type": "header",
-      "content": "Appearance"
+      "content": "Custom colours"
     },
     {
       "id": "enable_custom_style",
@@ -707,50 +741,6 @@
       "id": "pattern_color_2",
       "label": "Pattern color (back)",
       "visible_if": "{{ section.settings.enable_custom_style and section.settings.pattern_style != 'none' }}"
-    },
-    {
-      "type": "header",
-      "content": "Typography"
-    },
-    {
-      "id": "enable_custom_fonts",
-      "type": "checkbox",
-      "default": false,
-      "label": "Enable custom fonts"
-    },
-    {
-      "id": "heading_font",
-      "type": "font_picker",
-      "default": "assistant_n4",
-      "label": "Heading font",
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "id": "body_font",
-      "type": "font_picker",
-      "default": "assistant_n4",
-      "label": "Body font",
-      "visible_if": "{{ section.settings.enable_custom_fonts }}"
-    },
-    {
-      "type": "range",
-      "id": "feature_size",
-      "label": "Feature label size (desktop)",
-      "min": 12,
-      "max": 22,
-      "step": 1,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "col_head_size",
-      "label": "Column title size (desktop)",
-      "min": 12,
-      "max": 22,
-      "step": 1,
-      "unit": "px",
-      "default": 16
     },
     {
       "type": "header",
@@ -911,6 +901,22 @@
           "label": "Zoom in"
         }
       ]
+    },
+    {
+      "type": "header",
+      "content": "Screen reader labels"
+    },
+    {
+      "id": "check_label",
+      "type": "text",
+      "default": "Included",
+      "label": "Check label (screen readers)"
+    },
+    {
+      "id": "cross_label",
+      "type": "text",
+      "default": "Not included",
+      "label": "Cross label (screen readers)"
     }
   ],
   "blocks": [
@@ -1194,10 +1200,31 @@
           "content": "Brand capsule"
         },
         {
+          "type": "select",
+          "id": "brand_content",
+          "label": "Brand column shows",
+          "default": "logo",
+          "options": [
+            {
+              "value": "logo",
+              "label": "Store logo"
+            },
+            {
+              "value": "image",
+              "label": "Custom image"
+            },
+            {
+              "value": "text",
+              "label": "Text"
+            }
+          ],
+          "visible_if": "{{ block.settings.is_brand }}"
+        },
+        {
           "type": "image_picker",
           "id": "logo_image",
           "label": "Logo",
-          "visible_if": "{{ block.settings.is_brand }}"
+          "visible_if": "{{ block.settings.is_brand and block.settings.brand_content == 'image' }}"
         },
         {
           "id": "enable_custom_style",
@@ -1305,7 +1332,7 @@
           "type": "text",
           "id": "feature",
           "label": "Feature label",
-          "default": "Feature"
+          "default": "Third-party tested"
         },
         {
           "type": "text",
@@ -1344,49 +1371,50 @@
         {
           "type": "column_header",
           "settings": {
-            "title": "Ours",
-            "is_brand": true
+            "title": "Us",
+            "is_brand": true,
+            "brand_content": "logo"
           }
         },
         {
           "type": "column_header",
           "settings": {
-            "title": "Brand A",
+            "title": "Typical brand",
             "is_brand": false
           }
         },
         {
           "type": "column_header",
           "settings": {
-            "title": "Brand B",
+            "title": "Budget option",
             "is_brand": false
           }
         },
         {
           "type": "row",
           "settings": {
-            "feature": "Feature 1",
+            "feature": "Clinically studied ingredients",
             "values": "yes,no,yes"
           }
         },
         {
           "type": "row",
           "settings": {
-            "feature": "Feature 2",
+            "feature": "No artificial sweeteners",
             "values": "yes,yes,no"
           }
         },
         {
           "type": "row",
           "settings": {
-            "feature": "Feature 3",
+            "feature": "Third-party tested",
             "values": "yes,no,no"
           }
         },
         {
           "type": "row",
           "settings": {
-            "feature": "Feature 4",
+            "feature": "Free shipping & 30-day returns",
             "values": "yes,yes,yes"
           }
         }
@@ -1418,21 +1446,22 @@
         {
           "type": "column_header",
           "settings": {
-            "title": "Ours",
-            "is_brand": true
+            "title": "Us",
+            "is_brand": true,
+            "brand_content": "logo"
           }
         },
         {
           "type": "column_header",
           "settings": {
-            "title": "Brand A",
+            "title": "Typical brand",
             "is_brand": false
           }
         },
         {
           "type": "column_header",
           "settings": {
-            "title": "Brand B",
+            "title": "Budget option",
             "is_brand": false
           }
         },
@@ -1502,21 +1531,22 @@
         {
           "type": "column_header",
           "settings": {
-            "title": "Ours",
-            "is_brand": true
+            "title": "Us",
+            "is_brand": true,
+            "brand_content": "logo"
           }
         },
         {
           "type": "column_header",
           "settings": {
-            "title": "Brand A",
+            "title": "Typical brand",
             "is_brand": false
           }
         },
         {
           "type": "column_header",
           "settings": {
-            "title": "Brand B",
+            "title": "Budget option",
             "is_brand": false
           }
         },
@@ -1587,21 +1617,22 @@
         {
           "type": "column_header",
           "settings": {
-            "title": "Ours",
-            "is_brand": true
+            "title": "Us",
+            "is_brand": true,
+            "brand_content": "logo"
           }
         },
         {
           "type": "column_header",
           "settings": {
-            "title": "Brand A",
+            "title": "Typical brand",
             "is_brand": false
           }
         },
         {
           "type": "column_header",
           "settings": {
-            "title": "Brand B",
+            "title": "Budget option",
             "is_brand": false
           }
         },

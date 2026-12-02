@@ -189,7 +189,7 @@
           <{{ tag }} class="cb1__item"{% if tag == 'a' %} href="{{ banner_link }}"{% endif %}{% if banner_heading == blank and tag == 'a' %} aria-label="{{ fb_accessibility_banner | escape }}"{% endif %}>
             <div class="cb1__media">
               {%- if banner_image != blank -%}
-                {{ banner_image | image_url: width: 2000 | image_tag: class: 'cb1__img', loading: 'lazy', alt: banner_heading, sizes: img_sizes, widths: '600, 900, 1200, 1600, 2000' }}
+                {%- comment -%} A banner that opens the page is its largest picture: the first two load at once, with priority, instead of waiting to be scrolled to. {%- endcomment -%}{%- assign cb1_n = cb1_n | plus: 1 -%}{%- if section.index <= 2 and cb1_n <= 2 -%}{%- assign cb_load = 'eager' -%}{%- assign cb_fp = 'high' -%}{%- else -%}{%- assign cb_load = 'lazy' -%}{%- assign cb_fp = 'auto' -%}{%- endif -%}{{ banner_image | image_url: width: 2000 | image_tag: class: 'cb1__img', loading: cb_load, fetchpriority: cb_fp, alt: banner_heading, sizes: img_sizes, widths: '600, 900, 1200, 1600, 2000' }}
               {%- elsif s.placeholder_url != blank -%}
                 <img class="cb1__img" src="{{ s.placeholder_url }}" alt="{{ banner_heading | escape }}" width="2100" height="900" loading="lazy">
               {%- else -%}
@@ -823,19 +823,19 @@
         {
           "type": "banner",
           "settings": {
-            "heading": "Shop"
+            "heading": "New arrivals"
           }
         },
         {
           "type": "banner",
           "settings": {
-            "heading": "Brand mission"
+            "heading": "Best sellers"
           }
         },
         {
           "type": "banner",
           "settings": {
-            "heading": "Building the brand"
+            "heading": "Bundles & sets"
           }
         }
       ]

@@ -74,3 +74,5 @@
 @media (prefers-reduced-motion: reduce) {
   .imq__track { animation: none; }
 }
+/* Repeated copies that only fill the row (hidden from screen readers and the keyboard) lay out like the first. */
+.mq-dup { display: contents; }

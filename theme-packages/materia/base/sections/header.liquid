@@ -81,9 +81,13 @@
   endcomment
   assign pill_enabled = false
   assign pill_legacy = false
-  if pgs.header_pill_enable and request.page_type == 'index'
-    assign pill_enabled = true
-    assign pill_legacy = true
+  if pgs.header_pill_enable
+    if request.page_type == 'index'
+      assign pill_enabled = true
+      assign pill_legacy = true
+    elsif pgs.header_pill_pages != 'index'
+      assign pill_enabled = true
+    endif
   endif
   comment
     Header style > Floating pill with glass (round 70): the pill on every page
@@ -907,6 +911,15 @@
   #shopify-section-{{ section.id }} .header__logo-beside { display: inline-block; flex: 0 0 auto; white-space: nowrap; font-size: var(--logo-beside-size, 20px); font-weight: var(--logo-beside-weight, 600); line-height: 1.1; letter-spacing: -0.01em; color: var(--color-heading); }
   @media (max-width: 1024.98px) { #shopify-section-{{ section.id }} .header__logo-beside { font-size: var(--logo-beside-size-mobile, 16px); } }
   #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-beside), #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-beside) :is(h1, a) { width: auto !important; min-width: max-content !important; max-width: 70vw !important; }
+  {%- comment -%} The text beside the logo never pushes or covers the menu icon or the action icons. Desktop: it stops at a sensible width and ends with an ellipsis. Phones and tablets: hidden unless Show the text on phones is on; then the logo column may shrink and the text ends with an ellipsis. {%- endcomment -%}
+  #shopify-section-{{ section.id }} .header__logo-beside { max-width: min(32vw, 380px); overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 1024.98px) {
+    #shopify-section-{{ section.id }} > header:not([data-logo-text-m]) .header__logo-beside { display: none !important; }
+    #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-beside), #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-beside) :is(h1, a) { min-width: 0 !important; max-width: 100% !important; }
+    #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-beside) :is(h1, a) { display: inline-flex; overflow: hidden; }
+    #shopify-section-{{ section.id }} > header[data-logo-text-m] .header__logo-beside { flex: 1 1 auto; min-width: 0; max-width: none; }
+    #shopify-section-{{ section.id }} header-inner .header__logo:has(.header__logo-beside) .header__logo { flex: none; }
+  }
   {%- comment -%} Spacing and logo nudge: menu link gap, icon gap and the logo's horizontal offset, each a Header setting; a 0 is kept as 0. The offsets act only with Custom logo position on. The rules, and the logo on the left sitting flush, are in header-section.css. {%- endcomment -%}
   {%- liquid
     assign hs_menu_gap = section_st.menu_link_spacing | default: 32
@@ -1418,6 +1431,10 @@
       top: var(--header-stack-top, 0px) !important;
       transform: none !important;
     }
+    {%- if pgs.glass_enabled %}
+    {%- comment %}Glass: once the pill sticks, the page scrolls behind it, so the band around it is clear and the frost shows the content underneath.{% endcomment %}
+    #shopify-section-{{ section.id }}#shopify-section-{{ section.id }}.shopify-section-header-sticky { background: transparent !important; }
+    {%- endif %}
     #shopify-section-{{ section.id }}#shopify-section-{{ section.id }}.shopify-section-header-hidden {
       position: sticky !important;
       top: var(--header-stack-top, 0px) !important;
@@ -1721,7 +1738,7 @@
 {%- capture cta_vars -%}--hs-cta-gap: {{ cta_gap }}px; --hs-cta-gap-mobile: {{ cta_gap_m }}px; --hs-cta-x: {{ cta_x }}px; --hs-cta-y: {{ cta_y }}px; --hs-cta-bg: {{ cta_bg }}; --hs-cta-fg: {{ cta_fg }}; --hs-cta-bd: {{ cta_bd }}; --hs-cta-bw: {{ cta_bw }}px; --hs-cta-radius: {{ cta_radius }}; --hs-cta-fs: {{ cta_fs }}px; --hs-cta-fw: {{ cta_fw }}; --hs-cta-tt: {{ cta_tt }}; --hs-cta-ls: {{ cta_ls }}px; --hs-cta-py: {{ cta_py }}px; --hs-cta-px: {{ cta_px }}px; --hs-cta-deco: {{ cta_deco }}; --hs-cta-shadow: {{ cta_shadow }}; --hs-cta-dur: {{ cta_dur }}ms; --hs-cta-ease: {{ cta_ease }}; --hs-cta-hbg: {{ cta_hbg }}; --hs-cta-hfg: {{ cta_hfg }}; --hs-cta-hbd: {{ cta_hbd }}; --hs-cta-htransform: {{ cta_hover_transform }}; --hs-cta-hshadow: {{ cta_hover_shadow }}; --hs-cta-hfilter: {{ cta_hover_filter }}; --hs-cta-hdeco: {{ cta_hover_deco }};{%- endcapture -%}
 {%- capture hs_cta -%}
   {%- if cta_block and cbs.button_text != blank -%}
-    {%- assign cta_href = cbs.button_link | default: '/products' -%}
+    {%- assign cta_href = cbs.button_link | default: routes.all_products_collection_url -%}
     {%- comment -%} Primary and Secondary are real theme buttons: data-theme-button and data-sl-button hand them to Theme settings > Buttons (theme-button-contract.css), which draws shape, size, font, border, shadow and every hover effect. The scheme's button colours reach it as --mb-* tokens. Custom keeps the block's own look. {%- endcomment -%}
     {%- if cta_kind == 'secondary' -%}
       {%- capture cta_tokens -%}--mb-bg: var(--btn-secondary-bg-color); --mb-text: var(--btn-secondary-color); --mb-hover-bg: var(--btn-secondary-hover-bg-color); --mb-hover-text: var(--btn-secondary-hover-color);{%- endcapture -%}
@@ -1746,7 +1763,7 @@
   data-menu-hover="{{ hover_value }}"{% if mhover == 'inherit' or mhover == blank %} data-menu-hover-theme{% endif %} data-theme-hover="{{ theme_hover }}"{% if request.page_type == 'index' %} data-page-index{% endif %}
   data-header-blocks="{% for b in section.blocks %}{{ b.id }}:{{ b.type }} {% endfor %}" data-menu-type='{"on":{% if section_st.enable_custom_fonts %}true{% else %}false{% endif %},"font":{{ section_st.menu_custom_font.family | append: ', ' | append: section_st.menu_custom_font.fallback_families | json | escape }},"size":{{ section_st.menu_font_size | default: 15 }},"weight":{{ section_st.menu_font_weight | default: 'theme' | json | escape }}}'{% if section_st.enable_custom_fonts %} data-own-size{% if own_font %} data-own-font{% endif %}{% endif %}{% if own_weight %} data-own-weight{% endif %}
   data-mega-label="{{ mega_card_label }}"{% if section_st.mega_column_dividers %} data-mega-dividers{% endif %}{% if section_st.menu_mobile_dividers == false %} data-mm-no-dividers{% endif %}{% if section_st.menu_mobile_chevrons %} data-mm-chevrons{% endif %}{% if section_st.menu_dropdown_tinted_bg %} data-dd-tinted{% endif %}
-  {%- if settings.menu_font == 'heading_font' %} data-act-heading{% endif %}{% if hs_logo_m == 'left' %} data-logo-m="left"{% endif %}{% if cta_m_on and cta_m_place == 'in_row' and cta_m_hide != 'none' %} data-cta-hide="{{ cta_m_hide }}"{% endif %}{% if pill_enabled == false and transparent != true %} data-hs-flush{% endif %}{% if section_st.logo_custom_position %} data-logo-custom{% endif %} data-logo-x="{{ section_st.logo_offset_x | default: 0 }} {{ section_st.logo_offset_x_mobile | default: 0 }}"
+  {%- if settings.menu_font == 'heading_font' %} data-act-heading{% endif %}{% if hs_logo_m == 'left' or cta_m_on and cta_m_place == 'in_row' %} data-logo-m="left"{% endif %}{% if cta_m_on and cta_m_place == 'in_row' and cta_m_hide != 'none' %} data-cta-hide="{{ cta_m_hide }}"{% endif %}{% if pill_enabled == false and transparent != true %} data-hs-flush{% endif %}{% if section_st.logo_custom_position %} data-logo-custom{% endif %}{% if section_st.logo_text_beside and section_st.logo_text_beside_mobile %} data-logo-text-m{% endif %} data-logo-x="{{ section_st.logo_offset_x | default: 0 }} {{ section_st.logo_offset_x_mobile | default: 0 }}"
   data-design="{{ hs_design }}" data-m-layout="{{ section_st.mobile_layout | default: 'menu_first' }}"{% if section_st.mobile_menu_from == 'right' %} data-mm-from="right"{% endif %}{% if section_st.menu_icon_style == 'text' %} data-menu-icon="text"{% endif %}{% if section_st.logo_sticky_resize %} data-logo-sticky{% endif %}{% if section_st.sticky_shadow and pill_enabled == false %} data-sticky-shadow{% endif %}{% if pill_style %} data-pill-style{% if pill_float %} data-pill-float{% endif %}{% endif %}{% if hs_two_rows and section_st.menu_bar_separator != false %} data-row-line{% endif %}{% if section_st.separator_line != 'unset' and section_st.separator_line != blank %} data-sep{% endif %}
   style="{{ style | strip | strip_newlines }}--transparent-color: {{ transparent_color }};{{ menu_vars }}{{ hs_vars }}{{ hs_design_vars }}"
 >
@@ -1988,6 +2005,14 @@
       "id": "logo_text_beside",
       "label": "Show text next to the logo",
       "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "logo_text_beside_mobile",
+      "label": "Show the text on phones",
+      "info": "Long text is shortened with … so it never covers the icons.",
+      "default": false,
+      "visible_if": "{{ section.settings.logo_text_beside }}"
     },
     {
       "type": "text",
@@ -2923,22 +2948,59 @@
       "type": "select",
       "id": "menu_tab",
       "default": "unset",
-      "label": "Menu tab layout",
+      "label": "Phone menu tabs",
       "options": [
         {
           "value": "unset",
-          "label": "Unset"
+          "label": "Menu only"
         },
         {
           "value": "custom-collections",
-          "label": "Custom collections list"
+          "label": "Menu and Categories"
         }
       ]
     },
     {
       "type": "collection_list",
       "id": "collection_list",
-      "label": "Featured collections"
+      "label": "Categories",
+      "info": "Shown when Phone menu tabs is Menu and Categories."
+    },
+    {
+      "type": "select",
+      "id": "menu_collection_image",
+      "label": "Category picture",
+      "default": "circle",
+      "options": [
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "rounded",
+          "label": "Rounded"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ],
+      "visible_if": "{{ section.settings.menu_tab == 'custom-collections' }}"
+    },
+    {
+      "type": "range",
+      "id": "menu_collection_image_size",
+      "label": "Picture size",
+      "min": 32,
+      "max": 72,
+      "step": 4,
+      "unit": "px",
+      "default": 48,
+      "visible_if": "{{ section.settings.menu_tab == 'custom-collections' and section.settings.menu_collection_image != 'none' }}"
     },
     {
       "type": "select",
@@ -6068,9 +6130,26 @@
           "type": "checkbox",
           "id": "header_pill_enable",
           "label": "Enable pill-shaped header",
-          "info": "Header style > Floating pill with glass turns the pill on for every page; this switch is the older homepage only pill.",
+          "info": "Header style > Floating pill with glass turns the pill on for every page; this switch is the older pill, on the pages Show the pill on picks.",
           "default": false,
           "visible_if": "{{ section.settings.header_style != 'pill' }}"
+        },
+        {
+          "type": "select",
+          "id": "header_pill_pages",
+          "label": "Show the pill on",
+          "options": [
+            {
+              "value": "all",
+              "label": "Every page"
+            },
+            {
+              "value": "index",
+              "label": "Homepage only"
+            }
+          ],
+          "default": "all",
+          "visible_if": "{{ block.settings.header_pill_enable }}"
         },
         {
           "type": "select",
@@ -6217,7 +6296,7 @@
         },
         {
           "type": "header",
-          "content": "Pill on phones & tablets"
+          "content": "Pill on phones and tablets"
         },
         {
           "type": "checkbox",
@@ -6261,97 +6340,13 @@
         },
         {
           "type": "header",
-          "content": "Glass appearance"
+          "content": "Glass"
         },
         {
           "type": "checkbox",
           "id": "glass_enabled",
           "label": "Enable glassmorphism",
           "default": false
-        },
-        {
-          "type": "color",
-          "id": "glass_color",
-          "label": "Tint color",
-          "default": "#ffffff",
-          "visible_if": "{{ block.settings.glass_enabled }}"
-        },
-        {
-          "type": "range",
-          "id": "glass_opacity",
-          "label": "Tint opacity",
-          "min": 5,
-          "max": 90,
-          "step": 1,
-          "unit": "%",
-          "default": 30,
-          "visible_if": "{{ block.settings.glass_enabled }}"
-        },
-        {
-          "type": "range",
-          "id": "glass_blur",
-          "label": "Blur strength",
-          "min": 4,
-          "max": 60,
-          "step": 1,
-          "unit": "px",
-          "default": 20,
-          "visible_if": "{{ block.settings.glass_enabled }}"
-        },
-        {
-          "type": "range",
-          "id": "glass_brightness",
-          "label": "Brightness",
-          "min": 70,
-          "max": 140,
-          "step": 1,
-          "unit": "%",
-          "default": 105,
-          "visible_if": "{{ block.settings.glass_enabled }}"
-        },
-        {
-          "type": "range",
-          "id": "glass_saturation",
-          "label": "Saturation boost",
-          "min": 100,
-          "max": 200,
-          "step": 5,
-          "unit": "%",
-          "default": 140,
-          "visible_if": "{{ block.settings.glass_enabled }}"
-        },
-        {
-          "type": "range",
-          "id": "glass_contrast",
-          "label": "Contrast",
-          "min": 80,
-          "max": 140,
-          "step": 1,
-          "unit": "%",
-          "default": 110,
-          "visible_if": "{{ block.settings.glass_enabled }}"
-        },
-        {
-          "type": "range",
-          "id": "glass_shine",
-          "label": "Edge highlight",
-          "min": 0,
-          "max": 80,
-          "step": 1,
-          "unit": "%",
-          "default": 35,
-          "visible_if": "{{ block.settings.glass_enabled }}"
-        },
-        {
-          "type": "range",
-          "id": "glass_shadow",
-          "label": "Drop shadow depth",
-          "min": 0,
-          "max": 60,
-          "step": 1,
-          "unit": "px",
-          "default": 28,
-          "visible_if": "{{ block.settings.glass_enabled }}"
         },
         {
           "type": "checkbox",
@@ -6373,6 +6368,97 @@
           "label": "Text & icons color",
           "default": "#ffffff",
           "visible_if": "{{ block.settings.glass_enabled and block.settings.glass_text_enable }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "glass_fine_tune",
+          "label": "Fine-tune the glass",
+          "default": false,
+          "visible_if": "{{ block.settings.glass_enabled }}"
+        },
+        {
+          "type": "color",
+          "id": "glass_color",
+          "label": "Tint color",
+          "default": "#ffffff",
+          "visible_if": "{{ block.settings.glass_enabled and block.settings.glass_fine_tune }}"
+        },
+        {
+          "type": "range",
+          "id": "glass_opacity",
+          "label": "Tint opacity",
+          "min": 5,
+          "max": 90,
+          "step": 1,
+          "unit": "%",
+          "default": 30,
+          "visible_if": "{{ block.settings.glass_enabled and block.settings.glass_fine_tune }}"
+        },
+        {
+          "type": "range",
+          "id": "glass_blur",
+          "label": "Blur strength",
+          "min": 4,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 20,
+          "visible_if": "{{ block.settings.glass_enabled and block.settings.glass_fine_tune }}"
+        },
+        {
+          "type": "range",
+          "id": "glass_brightness",
+          "label": "Brightness",
+          "min": 70,
+          "max": 140,
+          "step": 1,
+          "unit": "%",
+          "default": 105,
+          "visible_if": "{{ block.settings.glass_enabled and block.settings.glass_fine_tune }}"
+        },
+        {
+          "type": "range",
+          "id": "glass_saturation",
+          "label": "Saturation boost",
+          "min": 100,
+          "max": 200,
+          "step": 5,
+          "unit": "%",
+          "default": 140,
+          "visible_if": "{{ block.settings.glass_enabled and block.settings.glass_fine_tune }}"
+        },
+        {
+          "type": "range",
+          "id": "glass_contrast",
+          "label": "Contrast",
+          "min": 80,
+          "max": 140,
+          "step": 1,
+          "unit": "%",
+          "default": 110,
+          "visible_if": "{{ block.settings.glass_enabled and block.settings.glass_fine_tune }}"
+        },
+        {
+          "type": "range",
+          "id": "glass_shine",
+          "label": "Edge highlight",
+          "min": 0,
+          "max": 80,
+          "step": 1,
+          "unit": "%",
+          "default": 35,
+          "visible_if": "{{ block.settings.glass_enabled and block.settings.glass_fine_tune }}"
+        },
+        {
+          "type": "range",
+          "id": "glass_shadow",
+          "label": "Drop shadow depth",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "unit": "px",
+          "default": 28,
+          "visible_if": "{{ block.settings.glass_enabled and block.settings.glass_fine_tune }}"
         },
         {
           "type": "header",
@@ -6404,7 +6490,7 @@
           "type": "text",
           "id": "button_text",
           "label": "Button label",
-          "default": "Shop sounds"
+          "default": "Shop now"
         },
         {
           "type": "url",

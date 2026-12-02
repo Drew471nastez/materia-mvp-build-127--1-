@@ -9,4 +9,4 @@
 #login-popup .ap__field { display: flex; flex-direction: column; gap: 6px; text-align: start; }
 #login-popup .ap__field input, #login-popup .ap__btn { width: 100%; }
 #login-popup .ap__msg { margin: 0; text-align: start; }
-#login-popup .ap-popup__forgot { align-self: flex-start; min-height: 0; padding: 0; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; }
+#login-popup .ap-popup__forgot { align-self: flex-start; min-height: 0; padding: 0; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; color: var(--ap-h-c, var(--color-heading)); text-decoration: underline; text-underline-offset: 3px; }

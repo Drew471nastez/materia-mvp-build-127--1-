@@ -2,7 +2,7 @@
   Materia Themes. GENERATED: Featured product on theme blocks (blocks/*.liquid, the same
   blocks as the product page). Markup from sections/featured-product and
   snippets/product-single-layout; regenerate with tools/tb-gen.py after either changes.
-  Each block finds the product through closest.product (this section's Product setting).
+  Each block takes the product from this section's Product setting (section.settings.product).
 {%- endcomment -%}
 {%- if request.design_mode -%}<script src="{{ 'live-products-a.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {% render 'theme-type' %}
@@ -392,6 +392,7 @@
           <div class="zoom-external-area"></div>
         {%- endif -%}
         {%- assign product_form_id = 'product-form-' | append: section.id -%}
+        {%- comment -%} Storelib (round 79): the static Product details block stays (blocks/_product-details, the same quantity offer clean up as the export's inlined copy), so a page whose product blocks sit inside it, every store since round 75, keeps them; product blocks at the section's top level are moved into it as the page is drawn (lib/website-builder/product-details-rule.ts). {%- endcomment -%}
         {%- capture fp_details_out -%}{% content_for 'block', type: '_product-details', id: 'product-details', closest.product: product %}{%- endcapture -%}{{ fp_details_out }}
         {% assign _mt_t1 = 'accessibility.view_product' | t %}{%- assign psl_view_label = section.settings.view_link_label | default: _mt_t1 -%}
         {%- comment -%} Always drawn, hidden when off, so the builder's Link to the product page shows it live. {%- endcomment -%}
@@ -890,96 +891,54 @@
   ],
   "presets": [
     {
-      "name": "t:mt_sections.featured-product-tb.presets.p0",
-      "blocks": {
-        "product-details": {
-          "type": "_product-details",
-          "static": true,
-          "blocks": {
-            "badges_1": {
-              "type": "badges"
-            },
-            "title_2": {
-              "type": "title"
-            },
-            "price_3": {
-              "type": "price"
-            },
-            "short_description_4": {
-              "type": "short_description"
-            },
-            "variant_picker_5": {
-              "type": "variant_picker"
-            },
-            "buy_buttons_6": {
-              "type": "buy_buttons",
-              "settings": {
-                "show_dynamic_checkout": true
-              }
-            },
-            "money_back_guarantee_7": {
-              "type": "money_back_guarantee"
-            }
-          },
-          "block_order": [
-            "badges_1",
-            "title_2",
-            "price_3",
-            "short_description_4",
-            "variant_picker_5",
-            "buy_buttons_6",
-            "money_back_guarantee_7"
-          ]
-        }
-      },
-      "category": "01 · Popular picks",
-      "block_order": []
-    },
-    {
       "name": "t:mt_sections.featured-product-tb.presets.p1",
       "blocks": {
-        "product-details": {
-          "type": "_product-details",
-          "static": true,
-          "blocks": {
-            "badges_1": {
-              "type": "badges"
-            },
-            "title_2": {
-              "type": "title"
-            },
-            "price_3": {
-              "type": "price"
-            },
-            "short_description_4": {
-              "type": "short_description"
-            },
-            "variant_picker_5": {
-              "type": "variant_picker"
-            },
-            "buy_buttons_6": {
-              "type": "buy_buttons",
-              "settings": {
-                "show_dynamic_checkout": true
-              }
-            },
-            "money_back_guarantee_7": {
-              "type": "money_back_guarantee"
-            }
-          },
-          "block_order": [
-            "badges_1",
-            "title_2",
-            "price_3",
-            "short_description_4",
-            "variant_picker_5",
-            "buy_buttons_6",
-            "money_back_guarantee_7"
-          ]
+        "badges_1": {
+          "type": "badges"
+        },
+        "title_2": {
+          "type": "title"
+        },
+        "price_3": {
+          "type": "price"
+        },
+        "short_description_4": {
+          "type": "short_description"
+        },
+        "variant_picker_5": {
+          "type": "variant_picker"
+        },
+        "buy_buttons_6": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": true
+          }
+        },
+        "money_back_guarantee_7": {
+          "type": "money_back_guarantee"
+        },
+        "benefits_stack_8": {
+          "type": "benefits_stack",
+          "settings": {
+            "icon_color": "#4E89FF",
+            "padding_top": 8,
+            "padding_bottom": 30,
+            "font_size_desktop": 16,
+            "font_size_mobile": 14
+          }
         }
       },
       "category": "04 · Products",
-      "block_order": []
+      "block_order": [
+        "badges_1",
+        "title_2",
+        "price_3",
+        "short_description_4",
+        "benefits_stack_8",
+        "variant_picker_5",
+        "buy_buttons_6",
+        "money_back_guarantee_7"
+      ]
     }
   ]
 }

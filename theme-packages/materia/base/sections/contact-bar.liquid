@@ -2,6 +2,7 @@
   Materia Themes. Contact bar: a slim row of ways to reach the store (phone, email, address, hours, chat or any link). A phone number or an email address becomes a tel: or mailto: link on its own.
 {%- endcomment -%}
 {{ 'materia-sections.css' | asset_url | stylesheet_tag }}
+{{ 'section-contact-bar.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'materia-sections.js' | asset_url }}" defer="defer"></script>
 {% render 'theme-type' %}
 {%- liquid
@@ -27,7 +28,7 @@
 -%}
 <div class="section ms ms-cb{% if s.padding_top < 30 %} pt-min{% endif %}{% if s.padding_bottom < 30 %} pb-min{% endif %} color-{{ scheme }} gradient" style="--section-pt: {{ s.padding_top }}; --section-pb: {{ s.padding_bottom }};">
   <div class="{{ s.section_width }}">
-    <ul class="ms-contact" data-layout="{{ s.layout }}"{% if s.show_dividers %} data-dividers{% endif %}{% if s.label_position == 'inline' %} data-inline-label{% endif %} style="--cb-justify: {{ justify }}; --cb-items: {{ items }}; --cb-margin: {{ m_margin }}; --cb-gap: {{ s.gap }}px; --cb-icon: {{ s.icon_size }}px; --cb-fs: {{ s.text_size }}px; --cb-cols: {{ section.blocks.size | at_least: 1 | at_most: 6 }}; --cb-cols-m: {{ s.columns_mobile }};">
+    <ul class="ms-contact" data-layout="{{ s.layout }}" data-cols-m="{{ s.columns_mobile }}"{% if s.show_dividers %} data-dividers{% endif %}{% if s.label_position == 'inline' %} data-inline-label{% endif %} style="--cb-justify: {{ justify }}; --cb-items: {{ items }}; --cb-margin: {{ m_margin }}; --cb-gap: {{ s.gap }}px; --cb-icon: {{ s.icon_size }}px; --cb-icon-m: {{ s.icon_size_mobile | default: 26 }}px; --cb-fs: {{ s.text_size }}px; --cb-fs-m: {{ s.text_size_mobile | default: 14 }}px; --cb-cols: {{ section.blocks.size | at_least: 1 | at_most: 6 }}; --cb-cols-m: {{ s.columns_mobile }};">
       {%- for block in section.blocks -%}
         {%- liquid
           assign bs = block.settings
@@ -72,6 +73,32 @@
   "class": "s-tt",
   "max_blocks": 6,
   "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Colour scheme",
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Page width"
+        },
+        {
+          "value": "fluid_container",
+          "label": "Wide"
+        },
+        {
+          "value": "stretch_width",
+          "label": "Full width"
+        }
+      ]
+    },
     {
       "type": "header",
       "content": "Layout"
@@ -119,7 +146,7 @@
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "Columns on mobile",
+      "label": "Columns on phones",
       "default": "1",
       "options": [
         {
@@ -130,8 +157,7 @@
           "value": "2",
           "label": "2"
         }
-      ],
-      "info": "Columns layout."
+      ]
     },
     {
       "type": "range",
@@ -155,22 +181,6 @@
     },
     {
       "type": "checkbox",
-      "id": "show_icons",
-      "label": "Show icons",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "icon_size",
-      "label": "Icon size",
-      "min": 14,
-      "max": 32,
-      "step": 1,
-      "default": 20,
-      "unit": "px"
-    },
-    {
-      "type": "checkbox",
       "id": "show_labels",
       "label": "Show labels",
       "default": true
@@ -189,47 +199,64 @@
           "value": "inline",
           "label": "Before the value"
         }
-      ]
+      ],
+      "visible_if": "{{ section.settings.show_labels }}"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
     },
     {
       "type": "range",
       "id": "text_size",
-      "label": "Text size",
+      "label": "Text size (desktop)",
       "min": 12,
-      "max": 18,
+      "max": 24,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "label": "Text size (phones)",
+      "min": 12,
+      "max": 20,
       "step": 1,
       "default": 14,
       "unit": "px"
     },
     {
       "type": "header",
-      "content": "Colours and width"
+      "content": "Icons"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Colour scheme",
-      "default": "default"
+      "type": "checkbox",
+      "id": "show_icons",
+      "label": "Show icons",
+      "default": true
     },
     {
-      "type": "select",
-      "id": "section_width",
-      "label": "Section width",
-      "default": "container",
-      "options": [
-        {
-          "value": "container",
-          "label": "Page width"
-        },
-        {
-          "value": "fluid_container",
-          "label": "Wide"
-        },
-        {
-          "value": "stretch_width",
-          "label": "Full width"
-        }
-      ]
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size (desktop)",
+      "min": 14,
+      "max": 48,
+      "step": 1,
+      "default": 32,
+      "unit": "px",
+      "visible_if": "{{ section.settings.show_icons }}"
+    },
+    {
+      "type": "range",
+      "id": "icon_size_mobile",
+      "label": "Icon size (phones)",
+      "min": 14,
+      "max": 40,
+      "step": 1,
+      "default": 26,
+      "unit": "px",
+      "visible_if": "{{ section.settings.show_icons }}"
     },
     {
       "type": "header",
@@ -355,7 +382,44 @@
     }
   ],
   "presets": [
-    {"name": "Contact bar", "category": "01 · Popular picks", "blocks": [{"type": "item", "settings": {"kind": "phone", "label": "Call us", "value": "+1 (555) 010-2030"}}, {"type": "item", "settings": {"kind": "mail", "label": "Write to us", "value": "hello@example.com"}}, {"type": "item", "settings": {"kind": "clock", "label": "Open", "value": "Mon to Fri, 9am to 6pm"}}, {"type": "item", "settings": {"kind": "pin", "label": "Visit", "value": "12 Market Street, Springfield"}}]},
+    {
+      "name": "Contact bar",
+      "category": "01 · Popular picks",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "kind": "phone",
+            "label": "Call us",
+            "value": "+1 (555) 010-2030"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "kind": "mail",
+            "label": "Write to us",
+            "value": "hello@example.com"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "kind": "clock",
+            "label": "Open",
+            "value": "Mon to Fri, 9am to 6pm"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "kind": "pin",
+            "label": "Visit",
+            "value": "12 Market Street, Springfield"
+          }
+        }
+      ]
+    },
     {
       "name": "t:mt_sections.contact-bar.presets.p1",
       "category": "18 · Newsletter & contact",

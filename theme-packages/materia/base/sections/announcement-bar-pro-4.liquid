@@ -80,15 +80,14 @@
   {%- else -%}
   <p class="abp4__date-error" role="status" hidden>{{ s.invalid_date_label | escape }}</p>
   {%- endif -%}
-  {%- unless request.design_mode -%}{%- if s.show_close and s.dismissal != 'none' -%}
+  {%- unless request.design_mode or request.visual_preview_mode -%}{%- if s.show_close and s.dismissal != 'none' -%}
   <script>(function(){try{var r=document.getElementById('abp4-{{ section.id }}'),k='abp4-dismissed-{{ section.id }}';if(({% if s.dismissal == 'persistent' %}localStorage{% else %}sessionStorage{% endif %}).getItem(k)==='1')r.hidden=true;}catch(e){}})();</script>
   {%- endif -%}{%- endunless -%}
   <button type="button" class="abp4__close" aria-label="{% assign _mt_t6 = 'accessibility.ui.close_announcement' | t %}{{ s.close_label | default: _mt_t6 | escape }}"{% unless s.show_close %} hidden{% endunless %}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </div>{% schema %}
 {
   "name": "t:mt_sections.announcement-bar-pro-4.name",
-  "class": "section-announcement-bar-pro-4 section-edge-bleed",
-  "limit": 1,
+  "class": "section-announcement-bar-pro-4 section-edge-bleed has-overlay",
   "enabled_on": {
     "groups": [
       "header"
