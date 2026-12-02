@@ -149,6 +149,8 @@ import { COLLECTION_FIX_HEAD } from "./collection-fix"
 import { withSheetCopiesFix } from "./sheet-copies"
 import { THEME_BLOCKS_FIX_HEAD } from "./theme-blocks-fix"
 import { RAIL_TURN_FIX_HEAD } from "./rail-turn-fix"
+/* What follows is one run, in this order, that a live page swaps for two cached files (./fix-head.ts STORELIB_FIX_HEAD, ./shared-head.ts, round 76). */
+import { FOCUS_RING_FIX } from "./fix-head"
 import { withHeaderLogoFix } from "./header-logo-fix"
 import { fixButtonLabels } from "./button-label"
 import { SEALED_NOTE, sealMarkup } from "./seal"
@@ -612,8 +614,8 @@ function defaultLocalePath(files: Record<string, string>, schema: boolean): stri
   return null
 }
 
-/** See renderDocument: a container the page focused itself shows no focus ring. */
-export const FOCUS_RING_FIX = `<style data-sl-focus>[tabindex="-1"]:focus,dialog:focus,[role="dialog"]:focus,[aria-modal="true"]:focus,details-modal:focus,modal-dialog:focus{outline:none!important}</style>`
+/* See renderDocument: a container the page focused itself shows no focus ring (./fix-head.ts, with the run it starts). */
+export { FOCUS_RING_FIX }
 
 /* A theme's default locale, its schema's locale and its settings schema, by the files object they were read from (CompatTheme's constructor). */
 const filesRead = new WeakMap<object, { locale: O | null; lang: string; schemaLocale: O | null; settingsSchema: O[] }>()

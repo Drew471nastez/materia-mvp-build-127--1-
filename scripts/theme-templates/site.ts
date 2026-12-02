@@ -20,6 +20,7 @@ import { ASSET_MAP_PATH } from "../../lib/storelib-theme/compat/install"
 import { themeOfInstall } from "../../lib/storelib-theme/compat/page"
 import { answer, themeAsset, type CartEntry, type SiteData } from "../../lib/storelib-theme/compat/site"
 import { compatMenus } from "../../lib/storelib-theme/compat/menus"
+import { SHARED_HEAD_PATH, sharedHeadCache, sharedHeadFile } from "../../lib/storelib-theme/compat/shared-head"
 import type { CompatTheme } from "../../lib/storelib-theme/compat/theme"
 import { SAMPLE_SHOPS } from "./shops"
 
@@ -192,6 +193,12 @@ export async function serve(built: BuiltSite, productsDir: string, opts: { eager
     const name = decodeURIComponent(url.pathname.split("/").pop() ?? "")
     /* Round 30: the country flags beside a currency (storelib.com/flags/<code>.svg, public/) answer as on storelib.com; covers drew a grey dot without them. */
     if (/^\/flags\/[A-Z]{2}\.svg$/.test(url.pathname) && existsSync(join("public", url.pathname))) { res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600" }); res.end(readFileSync(join("public", url.pathname))); return }
+    /* Round 76: Storelib's own head CSS and JS, as the live route names them (lib/storelib-theme/compat/shared-head.ts, app/api/site-theme/shared). */
+    if (url.pathname.startsWith(`${SHARED_HEAD_PATH}/`)) {
+      const f = sharedHeadFile(name)
+      if (!f) { missing.push(url.pathname); res.writeHead(404); res.end(); return }
+      res.writeHead(200, { "Content-Type": f.type, "Cache-Control": sharedHeadCache(f.current) }); res.end(f.body); return
+    }
     if (url.pathname.startsWith(MEDIA_PREFIX)) {
       const bytes = imported.media.get(name)
       if (!bytes) { missing.push(url.pathname); res.writeHead(404); res.end(); return }

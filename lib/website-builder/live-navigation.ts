@@ -84,7 +84,8 @@ export const VIEW_TRANSITION_CSS =
   `html:root:root${HELD}::view-transition-new(*){opacity:0!important}` +
   `html:root:root${SHOWN}::view-transition-old(*){opacity:0!important}` +
   `html:root:root${SHOWN}::view-transition-new(*){opacity:1!important}` +
-  "::view-transition{pointer-events:none}}" +
+  /* On <html> by name (round 76): a bare ::view-transition rule was tried on every element of the page at every style pass, this one on <html> alone. */
+  "html::view-transition{pointer-events:none}}" +
   /* The scrollbar, there while the page arrives (ARRIVING_ROOM). */
   `${ARRIVING_ROOM}{overflow-y:scroll}`
 

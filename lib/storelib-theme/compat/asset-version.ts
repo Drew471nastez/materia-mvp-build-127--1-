@@ -31,6 +31,7 @@
  */
 import { createHash } from "node:crypto"
 import { themeJsFixMark } from "./js-fixes"
+import { selectorBucketMark } from "./selector-buckets"
 
 /**
  * Raised when what the route does to a file changes (css-fixes.ts, the SCSS
@@ -107,7 +108,8 @@ export function assetSource(rows: Record<string, string>, name: string): { text:
 /** The version of a plain file's address: its text alone. */
 export function plainAssetVersion(text: string): string {
   /* A script js-fixes.ts mends is a different file from the one first served at its old address, which browsers keep for a year: a new address for it alone (round 65). */
-  return PREFIX + textHash(`${ASSET_RENDER_SALT}\0plain\0${textHash(text)}${themeJsFixMark(text)}`).slice(0, 16)
+  /* And a stylesheet whose selectors are now written out (selector-buckets.ts, round 76). */
+  return PREFIX + textHash(`${ASSET_RENDER_SALT}\0plain\0${textHash(text)}${themeJsFixMark(text)}${selectorBucketMark(text)}`).slice(0, 16)
 }
 
 /**

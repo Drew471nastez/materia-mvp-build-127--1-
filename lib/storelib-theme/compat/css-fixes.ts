@@ -27,6 +27,7 @@
  * (site.ts themeAsset and the asset route). Pure, so tests/compat-css-fixes
  * reads exactly what comes out.
  */
+import { bucketedSelectors } from "./selector-buckets"
 
 /* What a theme calls a button, read from the selector's last part. */
 const BUTTONISH = /(?:\bbtn\b|btn[-_]|[-_]btn\b|button|\bcheckout\b|checkout[-_]|[-_]checkout\b|\bsubmit\b|\bcta\b|add[-_]to[-_]cart|\[name=["']?(?:add|checkout)["']?\])/i
@@ -71,10 +72,16 @@ function clearBackgrounds(body: string): string | null {
 }
 
 /**
- * One stylesheet with the fix above made. Fast to say no: a sheet with no
- * ` *` and no background in it comes back as it was.
+ * One stylesheet with the fixes made: the one above, and (round 76) each
+ * selector that ends in an :is() or :where() of several written so the
+ * browser tries it only on the elements it can match (./selector-buckets.ts).
  */
 export function fixThemeCss(css: string): string {
+  return bucketedSelectors(clearInsideButtons(css))
+}
+
+/* The fix above. Fast to say no: a sheet with no ` *` and no background in it comes back as it was. */
+function clearInsideButtons(css: string): string {
   if (!css || css.indexOf("*") < 0 || !/background/i.test(css)) return css
   return css.replace(/([^{};]+)\{([^{}]*)\}/g, (whole, rawSelectors: string, body: string) => {
     if (rawSelectors.indexOf("*") < 0 || !/background/i.test(body)) return whole

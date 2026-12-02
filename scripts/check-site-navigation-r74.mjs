@@ -49,6 +49,7 @@ import { withLcpHint } from "../lib/storelib-theme/compat/lcp-hint.ts"
 import { calmerScripts, runsThirdPartyScripts } from "../lib/storelib-theme/compat/script-order.ts"
 import { withDesktopPrerender } from "../lib/storelib-theme/compat/prerender.ts"
 import { withTouchPrefetch } from "../lib/storelib-theme/compat/touch-prefetch.ts"
+import { withSharedHead } from "../lib/storelib-theme/compat/shared-head.ts"
 import { liveNavigationEnd, liveNavigationMarkup } from "../lib/website-builder/live-navigation.ts"
 import { compatMenus } from "../lib/storelib-theme/compat/menus.ts"
 
@@ -71,7 +72,9 @@ function asLive(html) {
   h = calmerScripts(h).html
   const own = !runsThirdPartyScripts(h)
   if (own) h = withDesktopPrerender(h)
-  return withTouchPrefetch(h, { prerender: own })
+  h = withTouchPrefetch(h, { prerender: own })
+  /* Round 76: Storelib's own head CSS and JS as the cached files the live route names (lib/storelib-theme/compat/shared-head.ts). */
+  return withSharedHead(h).html
 }
 
 /*
