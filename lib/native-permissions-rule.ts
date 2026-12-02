@@ -45,7 +45,10 @@ export function takesMedia(accept: string): boolean {
  *                             after that this is the only way; Android says
  *                             "denied" only once its prompt is spent too.
  *                             Every ASK_EVERY_MS at most.
- *   asked ASK_AT_MOST_TIMES   nothing more on this install
+ *   asked ASK_AT_MOST_TIMES   nothing more on this install, for the camera
+ *                             and library. Notifications have no cap (round
+ *                             79, the owner: whenever notifications are not
+ *                             on, ask): still once a week at most.
  *
  * Pure, so tests/native-permissions-ask.test.ts holds it.
  */
@@ -69,13 +72,15 @@ export interface PermissionAskContext {
   /** What the phone says now (lib/native-push, lib/native-permissions words). */
   permission: "granted" | "limited" | "prompt" | "denied" | "unsupported"
   record: PermissionAskRecord | null
+  /** Which ask; notifications are not capped by ASK_AT_MOST_TIMES. */
+  kind?: AskKind
 }
 
 export function permissionAskStep(ctx: PermissionAskContext, now: number): AskStep {
   if (!ctx.signedIn || ctx.askedThisSession) return null
   if (ctx.permission !== "prompt" && ctx.permission !== "denied") return null
   const r = ctx.record
-  if (r && r.count >= ASK_AT_MOST_TIMES) return null
+  if (r && ctx.kind !== "notifications" && r.count >= ASK_AT_MOST_TIMES) return null
   if (r && now - r.at < ASK_EVERY_MS) return null
   return ctx.permission === "prompt" ? "explain" : "settings"
 }

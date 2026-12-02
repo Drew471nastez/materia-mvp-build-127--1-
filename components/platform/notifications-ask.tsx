@@ -177,7 +177,7 @@ export function NotificationsAsk() {
       const permission =
         kind === "notifications" ? await readPushPermission() : mediaAskPermission(await readMediaPermission("camera"), await readMediaPermission("photos"))
       if (permission === "granted" || permission === "limited" || permission === "unsupported") settled.add(kind)
-      const step = permissionAskStep({ signedIn: true, askedThisSession: askedThisSession(), permission, record: readRecord(kind) }, Date.now())
+      const step = permissionAskStep({ signedIn: true, askedThisSession: askedThisSession(), permission, record: readRecord(kind), kind }, Date.now())
       if (!step) return
       if (pageIsBusy()) {
         if (tries > 1) later(() => void consider(kind, moment, tries - 1), NUDGE_AFTER_MS)

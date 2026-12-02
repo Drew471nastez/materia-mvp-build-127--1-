@@ -38,6 +38,8 @@ check("refused: the sheet that opens the phone's Settings", permissionAskStep(ct
 check("a Not now waits seven days", permissionAskStep(ctx({ record: { at: now - 6 * DAY, count: 1 } }), now) === null && permissionAskStep(ctx({ record: { at: now - 7 * DAY, count: 1 } }), now) === "explain")
 check("  a refusal too", permissionAskStep(ctx({ permission: "denied", record: { at: now - DAY, count: 1 } }), now) === null && permissionAskStep(ctx({ permission: "denied", record: { at: now - ASK_EVERY_MS, count: 2 } }), now) === "settings")
 check("a limited number of times per install", permissionAskStep(ctx({ permission: "denied", record: { at: now - 365 * DAY, count: ASK_AT_MOST_TIMES } }), now) === null)
+/* Round 79: notifications keep asking once a week while they are off (the owner: "whenever notifications are not on, ask"). */
+check("notifications are not capped: still asked once a week", permissionAskStep(ctx({ permission: "denied", record: { at: now - 8 * DAY, count: ASK_AT_MOST_TIMES + 3 }, kind: "notifications" }), now) === "settings" && permissionAskStep(ctx({ permission: "denied", record: { at: now - 2 * DAY, count: ASK_AT_MOST_TIMES + 3 }, kind: "notifications" }), now) === null)
 check("seven days, eight times", ASK_EVERY_MS === 7 * DAY && ASK_AT_MOST_TIMES === 8)
 
 console.log("\nThe camera and photos as one ask")
