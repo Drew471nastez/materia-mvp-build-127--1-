@@ -401,7 +401,7 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
         /* Carried before the answer (round 76): nothing to read or write but the prune, still after the editor's first read. */
         const carried = await carrying
         const wasCarried = Boolean(carried?.ok && carried.live)
-        if (carried && wasCarried) {
+        if (carried?.ok && carried.live) {
           /* Landed after the purge: every server lets go of the pointer it held. */
           if (!carriedInTime) releasePointed(creatorId)
           /* And kept where every other server looks for it (the data cache): small, so at once. */
@@ -450,7 +450,8 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
     after(async () => {
       await quietAfterPublish(installId)
       /* Drawn from the release carried before the answer (round 76): no page reads the rows, so they are not read ahead either. */
-      if ((await carrying)?.live) return
+      const carriedLive = await carrying
+      if (carriedLive?.ok && carriedLive.live) return
       await (await import("@/lib/website-builder/compat-site")).primeLiveFiles(installId, creatorId)
     })
     /*
@@ -462,7 +463,8 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
       below, as before.
     */
     after(async () => {
-      if (!(await carrying)?.live) return
+      const carriedFront = await carrying
+      if (!(carriedFront?.ok && carriedFront.live)) return
       await warmAfterPublish(creatorId, { countries: [publisherCountry], frontOnly: true })
     })
     after(async () => {
