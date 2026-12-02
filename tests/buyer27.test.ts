@@ -241,7 +241,8 @@ async function main() {
 
     const page = read("app/(storelib)/checkout/physical/order/[token]/page.tsx")
     check("Visit store is the live website the order came from (lib/physical/store-link.ts), never the creator page", /orderStoreUrl\(\{ creator_id: order\.creatorId, origin \}, \{ db \}\)/.test(page) && /websiteUrl: storeUrl \|\| null/.test(page) && !/websiteUrl: store\.websiteUrl/.test(page))
-    check("the shop's logo as its website draws it (checkoutBrand), its photo otherwise", /checkoutBrand\(db, order\.creatorId\)/.test(page) && /avatarKind: brand\.imageUrl \? brand\.kind/.test(page))
+    // Changed on purpose (round 79): the page reads the brand through the cached checkoutBrandOf, so its tab title shares the read.
+    check("the shop's logo as its website draws it (checkoutBrand), its photo otherwise", /checkoutBrandOf\(order\.creatorId\)/.test(page) && /avatarKind: brand\.imageUrl \? brand\.kind/.test(page))
 
     const base = {
       token: TOKEN,
