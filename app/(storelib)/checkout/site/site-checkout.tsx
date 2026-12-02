@@ -55,7 +55,8 @@ import { checkoutOrigin } from "@/lib/orders/checkout-origin-browser"
 import { adoptCarriedTouches } from "@/lib/attribution/browser"
 import { EMPTY_BUSINESS, checkBusiness, type BusinessDetails } from "@/lib/checkout/business"
 import type { SiteQuote } from "@/lib/checkout/site-quote-server"
-import { CheckRow, ErrorBanner, Field, PayButton, PayDock, PoweredByStripe, Reveal, SectionTitle, TextInput, inputClass, useCheckoutCurrency, useMoney, FIELD_SHADOW } from "@/components/checkout/parts/ui"
+import { CheckRow, CheckoutAccent, ErrorBanner, Field, PayButton, PayDock, PoweredByStripe, SectionTitle, TextInput, inputClass, useCheckoutCurrency, useMoney, FIELD_SHADOW } from "@/components/checkout/parts/ui"
+import { CheckoutSplit } from "@/components/checkout/parts/frame"
 import { minimumChargeMinor } from "@/lib/store/selling-currency"
 import { TOTAL_CHANGED } from "@/lib/checkout/shown-total"
 import { DiscountForm, Totals } from "../parts/order-summary"
@@ -489,15 +490,7 @@ export function SiteCheckout({
   const [busy, setBusy] = React.useState(false)
   const [paid, setPaid] = React.useState<{ total: number; free: boolean; cash?: boolean } | null>(null)
   const [settled, setSettled] = React.useState(false)
-  const [summaryOpen, setSummaryOpen] = React.useState(true)
-  const [wide, setWide] = React.useState(false)
-  React.useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)")
-    const read = () => setWide(mq.matches)
-    read()
-    mq.addEventListener("change", read)
-    return () => mq.removeEventListener("change", read)
-  }, [])
+  /* Round 78: the order folds on a phone into Show order summary and stays beside the form on a computer (components/checkout/parts/frame). */
   const secretRef = React.useRef<string | null>(null)
   /* A held checkout's key (a cart that ships): the same while the order is the same, a new one once it changes. */
   const intentKey = React.useRef<{ key: string; sig: string; at: number } | null>(null)
@@ -907,7 +900,7 @@ export function SiteCheckout({
     </Field>
   )
 
-  const choiceRow = (selected: boolean) => cn("flex cursor-pointer items-start gap-3 border-b border-[#e1e3e7] px-3.5 py-3 last:border-b-0 transition-colors", selected ? "bg-[#f7f7f8]" : "bg-white hover:bg-[#fafafb]")
+  const choiceRow = (selected: boolean) => cn("flex min-h-14 cursor-pointer items-start gap-3 border-b border-[#d9d9d9] px-3.5 py-3.5 last:border-b-0 transition-[background-color,box-shadow]", selected ? "bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[inset_0_0_0_1px_var(--ck-accent,#2563eb)]" : "bg-white hover:bg-[#fafafa]")
   const fmt = addressFormat(address.country)
   const regions = regionsOf(address.country)
   /* Only the countries the shop ships this cart to (Settings › Shipping), and the one chosen, so "We don't ship there" is said rather than hidden. */
@@ -943,8 +936,8 @@ export function SiteCheckout({
                   setOptionId(o.id === "pickup" ? (quote.pickups?.[0]?.id ?? null) : null)
                 }}
                 className={cn(
-                  "flex h-11 items-center justify-center gap-2 rounded-[8px] border text-[14.5px] font-medium transition-colors",
-                  mode === o.id ? "border-[#1a1a2e] bg-white text-[#1a1a2e] shadow-[0_0_0_1px_#1a1a2e]" : "border-[#e1e3e7] bg-white text-[#4b5563] hover:border-[#d2d5da]",
+                  "flex h-14 items-center justify-center gap-2 rounded-[8px] border text-[14.5px] font-medium transition-colors",
+                  mode === o.id ? "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] text-[#1a1a2e] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)]" : "border-[#d9d9d9] bg-white text-[#4b5563] hover:border-[#bdbdbd]",
                 )}
               >
                 <o.icon className="h-4 w-4" aria-hidden />
@@ -956,10 +949,10 @@ export function SiteCheckout({
 
         {mode === "pickup" ? (
           <div className="space-y-3" data-pickup="">
-            <div className="overflow-hidden rounded-[8px] border border-[#e1e3e7]" style={{ boxShadow: FIELD_SHADOW }}>
+            <div className="overflow-hidden rounded-[8px] border border-[#d9d9d9]">
               {(quote.pickups ?? []).map((p) => (
                 <label key={p.id} className={choiceRow(optionId === p.id)}>
-                  <input type="radio" name="pickup" checked={optionId === p.id} onChange={() => setOptionId(p.id)} className="mt-1 h-4 w-4 accent-[#1a1a2e]" />
+                  <input type="radio" name="pickup" checked={optionId === p.id} onChange={() => setOptionId(p.id)} className="mt-1 h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-medium text-[#1a1a2e]">{p.name}</span>
                     <span className="block text-[13px] leading-[19px] text-[#6b7280]">{p.address.join(", ")}</span>
@@ -1011,10 +1004,10 @@ export function SiteCheckout({
               <p className="mt-0.5 text-[13.5px]">{notServed ? ((quote.pickups?.length ?? 0) > 0 ? ct("Choose a country we ship to, or pick it up instead.") : ct("Choose a country we ship to.")) : !quote.delivery.ok && quote.delivery.error ? ct(quote.delivery.error) : (quote.pickups?.length ?? 0) > 0 ? ct("You can choose Pick up instead.") : ct("Try another address, or contact the shop.")}</p>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-[8px] border border-[#e1e3e7]" style={{ boxShadow: FIELD_SHADOW }}>
+            <div className="overflow-hidden rounded-[8px] border border-[#d9d9d9]">
               {quote.delivery.options.map((o) => (
                 <label key={o.id} className={cn(choiceRow(optionId === o.id), "items-center")}>
-                  <input type="radio" name="delivery" checked={optionId === o.id} onChange={() => setOptionId(o.id)} className="h-4 w-4 accent-[#1a1a2e]" />
+                  <input type="radio" name="delivery" checked={optionId === o.id} onChange={() => setOptionId(o.id)} className="h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-medium text-[#1a1a2e]">{o.name}</span>
                     {o.estimate ? <span className="block text-[13px] text-[#6b7280]">{estimateText(ct, o.estimate)}</span> : null}
@@ -1132,10 +1125,10 @@ export function SiteCheckout({
   const shippingPaid = t ? t.shippingCents - t.shippingDiscountCents : 0
   const details = quote ? (
     <div className="space-y-6">
-      <ul className="space-y-4" data-lines="">
+      <ul className="space-y-5 pt-2" data-lines="">
         {quote.lines.map((l) => (
           <li key={`${l.productId}:${l.variantId ?? ""}:${l.propertiesKey ?? ""}`} data-line-item="" className="flex items-start gap-3.5">
-            <LineImage url={l.imageUrl} />
+            <LineImage url={l.imageUrl} quantity={l.quantity} />
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-[14px] font-medium leading-snug text-[#1a1a2e]">{l.title}</p>
               <VariantEdit
@@ -1208,7 +1201,7 @@ export function SiteCheckout({
       </ul>
       {/* The store's checkout offers this order qualifies for (lib/offers): one press puts it in the order, and the quote prices it again on the server. */}
       <CheckoutSuggestions suggestions={editable ? (quote.suggestions ?? []) : []} onAdd={addSuggestion} busy={quoting} money={money} />
-      <div className="border-t border-black/[0.07] pt-5">
+      <div>
         <Totals
           part="top"
           subtotal={t?.itemsSubtotalCents ?? 0}
@@ -1360,55 +1353,18 @@ export function SiteCheckout({
 
   return (
     <>
+      <CheckoutAccent>
       <div
         data-page="checkout"
         data-site-checkout=""
         inert={!!paid}
-        className="group/page relative min-h-screen bg-white transition-opacity duration-100 lg:bg-[#f8f9fa]"
+        className="group/page relative flex min-h-dvh flex-col bg-white transition-opacity duration-100"
       >
         <HtmlClass name="with-page-checkout" />
-        <div aria-hidden className="pointer-events-none fixed inset-y-0 right-0 hidden w-1/2 bg-white shadow-[-8px_0_24px_-14px_rgba(17,24,39,0.11)] lg:block" />
 
         <ShopBar brand={brand} backTo={backTo} shopUrl={shopUrl} />
 
-        <div className="relative mx-auto grid max-w-[1120px] lg:grid-cols-2">
-          <section
-            aria-label={ct("Order summary")}
-            data-summary=""
-            className="checkout-enter border-b border-black/[0.06] bg-[#f8f9fa] px-5 pb-6 pt-6 sm:px-8 lg:border-b-0 lg:bg-transparent lg:px-16 lg:pb-16 lg:pt-12"
-          >
-            <div className="mx-auto w-full max-w-[440px] lg:ml-auto lg:mr-0 lg:sticky lg:top-12">
-              <div>
-                <p className="text-[15px] font-medium text-[#6b7280]">{ct("Pay {shop}", { shop: brand.name })}</p>
-                <p data-total="" className="mt-1 text-[32px] font-semibold leading-tight tracking-[-0.02em] tabular-nums text-[#1a1a2e] sm:text-[36px]">
-                  {quote ? money(total) : " "}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSummaryOpen((o) => !o)}
-                aria-expanded={summaryOpen}
-                aria-controls="checkout-details"
-                className="mt-3 inline-flex h-8 cursor-pointer items-center gap-1 rounded-[6px] bg-[#e9ebee] px-2.5 text-[13px] font-medium text-[#1a1a2e] transition-colors hover:bg-[#e1e3e7] active:bg-[#d9dce1] lg:hidden [-webkit-tap-highlight-color:transparent]"
-              >
-                <span className="grid justify-items-center">
-                  <span aria-hidden={!summaryOpen} className={cn("[grid-area:1/1] transition-opacity duration-200", summaryOpen ? "opacity-100" : "opacity-0")}>
-                    {ct("Hide details")}
-                  </span>
-                  <span aria-hidden={summaryOpen} className={cn("[grid-area:1/1] transition-opacity duration-200", summaryOpen ? "opacity-0" : "opacity-100")}>
-                    {ct("Details")}
-                  </span>
-                </span>
-                <ChevronDown aria-hidden className={cn("h-3.5 w-3.5 text-[#6b7280] transition-[rotate] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", summaryOpen && "rotate-180")} />
-              </button>
-              <Reveal id="checkout-details" open={summaryOpen || wide} tall>
-                <div className="pt-6 lg:pt-10">{details}</div>
-              </Reveal>
-            </div>
-          </section>
-
-          <main className="checkout-enter px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-7 sm:px-8 lg:px-16 lg:pb-16 lg:pt-12 [animation-delay:60ms]">
-            <div className="mx-auto w-full max-w-[440px] lg:ml-0 lg:mr-auto">
+        <CheckoutSplit summary={details} total={quote ? money(total) : ""} summaryLabel={ct("Pay {shop}", { shop: brand.name })}>
               <OwnedNote owned={owned} accountUrl={accountUrl} />
               {dropped.length > 0 ? (
                 <p role="status" className="mb-5 rounded-[8px] border border-[#fde68a] bg-[#fffbeb] px-3.5 py-2.5 text-[13.5px] text-[#92400e]">
@@ -1431,10 +1387,9 @@ export function SiteCheckout({
               {payment}
               <PoweredByStripe />
               {languages && pageLang ? <CheckoutLanguageSelect current={pageLang} languages={languages} /> : null}
-            </div>
-          </main>
-        </div>
+        </CheckoutSplit>
       </div>
+      </CheckoutAccent>
       <PaidOverlay state={paid ? "paid" : arriving ? "finishing" : null} total={paid?.total ?? 0} free={!!paid?.free} cash={!!paid?.cash} returningTo={siteHost} />
     </>
   )
@@ -1518,10 +1473,18 @@ function LineProperties({ items, line }: { items: LinkItem[] | null; line: { pro
   )
 }
 
-function LineImage({ url, muted = false }: { url: string | null; muted?: boolean }) {
+/* Round 78, Shopify's line: a 64px picture on a white tile with a hairline, the quantity as a dark badge on its corner. */
+function LineImage({ url, muted = false, quantity }: { url: string | null; muted?: boolean; quantity?: number }) {
   return (
-    <div className={cn("relative h-12 w-12 shrink-0 overflow-hidden rounded-[8px] border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)]", muted && "opacity-60")}>
-      <ProductImg src={url} className="h-full w-full object-cover" />
+    <div className="relative shrink-0">
+      <div data-line-picture="" className={cn("relative h-16 w-16 overflow-hidden rounded-[8px] border border-black/[0.1] bg-white", muted && "opacity-60")}>
+        <ProductImg src={url} className="h-full w-full object-cover" />
+      </div>
+      {quantity ? (
+        <span aria-hidden data-qty-badge="" className="absolute -right-2 -top-2 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[#1a1a1a] px-1.5 text-[12px] font-semibold tabular-nums text-white">
+          {quantity}
+        </span>
+      ) : null}
     </div>
   )
 }

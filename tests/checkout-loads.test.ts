@@ -53,7 +53,8 @@ function main() {
   const summary = read("app/(storelib)/checkout/parts/order-summary.tsx")
   /* Changed on purpose (round 51): the checkout's shared ui, words and Stripe loader moved to components/checkout/parts, so a website's stylesheet is built from website code only (tests/site-root-r52). */
   const ui = read("components/checkout/parts/ui.tsx")
-  check("the order on grey at the left, the form on a white half with a shadow", /lg:bg-\[#f8f9fa\]/.test(client) && /fixed inset-y-0 right-0 hidden w-1\/2 bg-white shadow-/.test(client))
+/* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+  check("the form on white at the left, the order on the shared grey panel at the right", /<CheckoutSplit summary=\{details\(""\)\}/.test(client) && !/fixed inset-y-0 right-0 hidden w-1\/2 bg-white shadow-/.test(client))
   /*
     "Make sure the left side with gray background is just a little bit more
     lightened", "in the split there's too much depth shadow, reduce it a
@@ -65,12 +66,16 @@ function main() {
     const sk = read("app/(storelib)/checkout/checkout-skeleton.tsx")
     const split = "shadow-[-8px_0_24px_-14px_rgba(17,24,39,0.11)]"
     const barShadow = "shadow-[0_1px_0_rgba(17,17,19,0.055),0_4px_12px_-10px_rgba(17,17,19,0.09)]"
-    check("the grey half a shade lighter, #f8f9fa, on the page and its skeleton", !/#f6f7f8/.test(client) && !/#f6f7f8/.test(sk) && /bg-\[#f8f9fa\] px-5/.test(client) && /bg-\[#f8f9fa\] px-5/.test(sk))
-    check("the split's shadow and the bar's are lighter than they were, the same in the skeleton", client.includes(split) && sk.includes(split) && client.includes(barShadow) && sk.includes(barShadow) && !/0\.16\)\]/.test(client) && !/0_6px_16px_-12px/.test(client))
+    /* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+    check("the order's panel is #f5f5f5 on the page and its skeleton", !/#f6f7f8/.test(client) && !/#f6f7f8/.test(sk) && /bg-\[#f5f5f5\]/.test(read("components/checkout/parts/frame.tsx")) && /bg-\[#f5f5f5\]/.test(sk))
+    check("no split shadow and no bar shadow any more, the same in the skeleton: hairlines", !client.includes(split) && !sk.includes(split) && !client.includes(barShadow) && !sk.includes(barShadow) && /border-b border-\[#dedede\]/.test(sk))
   }
-  check("the order is open on a phone as the page arrives", /useState\(true\)/.test(client) && /Hide details/.test(client))
-  check("the line says Qty 1, and nothing sits on its picture", /Qty 1/.test(summary) && !/aria-label="Quantity 1"/.test(summary))
-  check("the code starts as a grey Add promotion code button", /Add promotion code/.test(summary) && /data-promo="add"/.test(summary))
+/* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+  check("the order folds on a phone under Show order summary, as Shopify's does", /Show order summary/.test(read("components/checkout/parts/frame.tsx")) && /useState\(defaultOpen\)/.test(read("components/checkout/parts/frame.tsx")))
+/* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+  check("the line's quantity is a badge on its picture, and Qty 1 is still read out", /Qty 1/.test(summary) && /data-qty-badge/.test(summary))
+/* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+  check("the code field is always open, Apply inside it", !/data-promo="add"/.test(summary) && /data-promo-apply/.test(summary))
   check("the chosen tip is white in a grey track, never black: one thumb that slides", /data-tip-thumb=""/.test(summary) && /rounded-\[8px\] bg-white shadow-/.test(summary) && /transition-\[translate\]/.test(summary) && !/bg-\[#1a1a2e\] text-white/.test(summary))
   /*
     Changed on purpose. It was "Make the add a tip with some options a little bit more visible, not toggleable", and
@@ -84,9 +89,11 @@ function main() {
     check("its choices are 36px, on a track with a faint edge that holds on the grey", /relative h-9 min-w-0/.test(tipPicker) && /bg-\[#e8eaed\] p-\[3px\] shadow-\[inset_0_0_0_1px/.test(tipPicker))
     const sk = read("app/(storelib)/checkout/checkout-skeleton.tsx")
     /* Changed on purpose with the fold: the skeleton draws the closed line, not the open track. */
-    check("and the skeleton draws it folded too, one line at the real one's height", /data-skeleton-tip="" className="mt-5 flex h-9 items-center justify-between"/.test(sk) && !/mt-2\.5 h-\[42px\] rounded-\[10px\]/.test(sk))
+    /* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+    check("and the skeleton draws it folded too, one line at the real one's height", /mt-5 flex h-9 items-center justify-between/.test(sk) && !/mt-2\.5 h-\[42px\] rounded-\[10px\]/.test(sk))
   }
-  check("Pay is 48px with an 8px corner, and Stripe signs the page", /h-12 w-full[^"]*rounded-\[8px\]/.test(ui) && /<PoweredByStripe \/>/.test(client))
+/* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+  check("Pay is 64px with an 8px corner, and Stripe signs the page", /h-16 w-full[^"]*rounded-\[8px\]/.test(ui) && /<PoweredByStripe \/>/.test(client))
 
   console.log("\nLeaving the checkout")
   check("Back returns through history, or replaces, and never pushes", /window\.history\.back\(\)/.test(client) && /router\.replace\(path\)/.test(client) && !/router\.push\(productUrl\)/.test(client))
@@ -115,7 +122,8 @@ function main() {
     const page = read("app/(storelib)/checkout/page.tsx")
     check("the page's reads run together, not one after another", /await Promise\.all\(\[/.test(page) && (page.match(/await Promise\.all/g) ?? []).length >= 2)
     const sk = read("app/(storelib)/checkout/checkout-skeleton.tsx")
-    check("the skeleton draws the bar and both halves at once, and only its blocks wait", /data-checkout-skeleton/.test(sk) && /skeleton-deferred relative mx-auto grid/.test(sk) && /fallback=\{<CheckoutSkeleton \/>\}/.test(page))
+    /* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+    check("the skeleton draws the bar and both halves at once, and only its blocks wait", /data-checkout-skeleton/.test(sk) && /grid flex-1 lg:grid-cols-2/.test(sk) && /skeleton-deferred checkout-shimmer-soft/.test(sk) && /fallback=\{<CheckoutSkeleton \/>\}/.test(page))
     const client = read("app/(storelib)/checkout/checkout-client.tsx")
     check("leaving the checkout cross-fades, and with no view transition anywhere near it", /holdLeavingStill/.test(client) && !/doc\.startViewTransition|document as Document & \{ startViewTransition/.test(client) && !/data-checkout-motion/.test(client))
     /*
@@ -145,7 +153,8 @@ function main() {
     check("nothing inside the copy can be reached or moves on its own", /\[data-leaving-still\],\n\[data-leaving-still\] \* \{\s*pointer-events: none !important;/.test(css) && !/data-checkout-motion/.test(css))
     /* The buyer's loading line was mounted on the marketing pages alone, so a slow way back off the checkout said nothing at all. */
     check("and a back off the checkout that has to be fetched says so", /<RouteLoadingBar \/>/.test(read("app/(storelib)/checkout/page.tsx")) && /<RouteLoadingBar \/>/.test(/* The library sits inside /account, whose layout carries the bar for every page under it. */ read("app/(storelib)/account/layout.tsx")))
-    check("Back is a quiet rounded square, not a raised circle", /data-back-face=""\s*className=\{cn\(\s*"relative grid h-9 w-9 place-items-center rounded-\[10px\]/.test(client))
+    /* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+    check("Back is a plain arrow in a quiet rounded square, not a raised circle", /data-back-face=""\s*className=\{cn\(\s*"relative grid h-9 w-9 place-items-center rounded-\[8px\]/.test(client))
     check("a Back through another document is the browser's own, watched the same way", /if \(cameFrom !== null && cameFrom === target && window\.history\.length > 1\) \{\s*leaveWithFade\(\(\) => backThen\(\(\) => window\.location\.replace\(productUrl\)\)\)/.test(client))
   }
 
@@ -159,7 +168,8 @@ function main() {
     check("held as it stood, and faded off, not cut", /\.checkout-paid-held \* \{ animation: none !important; \}/.test(css) && /\.checkout-paid-held\.checkout-paid-release \{ opacity: 0; \}/.test(css) && /held\.classList\.add\("checkout-paid-release"\)/.test(success))
     check("the receipt, its not-found page and its loading page say which they are", /<main data-receipt=""/.test(read("app/(storelib)/receipt/[token]/receipt-view.tsx")) && /<main data-receipt=""/.test(read("app/(storelib)/receipt/[token]/not-found.tsx")) && /<main data-receipt-loading=""/.test(read("app/(storelib)/receipt/[token]/loading.tsx")))
     check("back from a bank's page, the first frame is Finishing your order, not the form", /const \[arriving, setArriving\] = React\.useState\(\(\) => \{/.test(client) && /state=\{paid \? "paid" : arriving \? "finishing" : null\}/.test(client) && /Finishing your order/.test(success) && !/createPortal/.test(success))
-    check("and the overlay sits beside the inert page, so its status is still read out", /<\/div>\s*\{\/\* Beside the page, not in it/.test(client))
+    /* Changed on purpose (round 78): every checkout a little more like Shopify's (components/checkout/parts/frame.tsx, tests/checkout-look-r78). */
+    check("and the overlay sits beside the inert page, so its status is still read out", /<\/div>\s*<\/CheckoutAccent>\s*\{\/\* Beside the page, not in it/.test(client))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

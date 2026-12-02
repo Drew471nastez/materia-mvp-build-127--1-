@@ -95,7 +95,9 @@ async function main() {
     check("no checkout page or checkout window has a fixed or sticky bar at the bottom", offenders.length === 0, offenders)
     check("and no inline style pins one either", files.filter((f) => /position:\s*["']?(?:fixed|sticky)["']?[^}]*bottom:/.test(code(f))).length === 0)
     for (const f of ["app/(storelib)/checkout/checkout-client.tsx", "app/(storelib)/checkout/site/site-checkout.tsx", "app/(storelib)/checkout/membership-checkout.tsx", "app/(storelib)/checkout/physical/physical-checkout.tsx"]) {
-      check(`${f}: the page keeps the home indicator's room itself`, /pb-\[max\([^)]*env\(safe-area-inset-bottom\)\)\]/.test(code(f)))
+      /* Changed on purpose (round 78): a checkout drawn in the shared page (components/checkout/parts/frame.tsx) keeps the room there. */
+      const room = /pb-\[max\([^)]*env\(safe-area-inset-bottom\)\)\]/
+      check(`${f}: the page keeps the home indicator's room itself`, room.test(code(f)) || (/<CheckoutSplit\b/.test(code(f)) && room.test(code("components/checkout/parts/frame.tsx"))))
     }
     for (const f of ["app/(storelib)/checkout/checkout-client.tsx", "app/(storelib)/checkout/site/site-checkout.tsx", "app/(storelib)/checkout/membership-checkout.tsx", "app/(storelib)/checkout/parts/stripe-pay.tsx"]) {
       check(`${f}: Pay goes through the one shared box`, /<PayDock\b/.test(code(f)))

@@ -256,7 +256,7 @@ export function CheckoutWindow({ mark, title, subtitle, onBack, backLabel = "All
           leaving && "sm:translate-y-2 sm:opacity-0 sm:duration-[140ms] sm:ease-in",
         )}
       >
-        <div className="relative shrink-0 border-b border-[#eef0f2] bg-[#f8f9fa] px-5 pb-5 pt-[max(0.75rem,env(safe-area-inset-top))] sm:rounded-t-[20px] sm:px-8 sm:pt-4" data-checkout-head="">
+        <div className="relative shrink-0 border-b border-[#dedede] bg-[#f5f5f5] px-5 pb-5 pt-[max(0.75rem,env(safe-area-inset-top))] sm:rounded-t-[20px] sm:px-8 sm:pt-4" data-checkout-head="">
           <div className="flex items-center justify-between">
             {onBack ? (
               <button type="button" onClick={onBack} className="-ml-2 inline-flex h-10 items-center rounded-full px-2.5 text-[13.5px] font-medium text-[#4b5563] hover:bg-black/[0.04]" data-checkout-back="">

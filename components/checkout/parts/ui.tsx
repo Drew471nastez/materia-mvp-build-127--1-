@@ -8,7 +8,7 @@
  * shadow you feel more than see, labels small and grey above them, and
  * placeholders a light grey so a typed value is never mistaken for one.
  *
- * 44px boxes. 16px text on a phone, because iOS zooms the whole page into
+ * 56px boxes since round 78 (44 before). 16px text on a phone, because iOS zooms the whole page into
  * any input set smaller and a checkout that jumps when you tap it feels
  * broken; 15px on a computer, where nothing zooms and 16 reads large.
  *
@@ -25,16 +25,45 @@ import { useCt } from "./words"
 
 export const INK = "#1a1a2e"
 
-/* Stripe's own input shadow: a one pixel lip and a soft drop, barely there. */
+/*
+  ROUND 78, THE CHECKOUT IN SHOPIFY'S SHAPE (the owner: "a little bit" more
+  like Shopify's checkout, clean and smooth). Fields are 56px with the label
+  inside the box (globals.css .ck-field), on a #d9d9d9 hairline with an 8px
+  corner and no shadow, and the focus is a ring in the checkout's accent.
+  Pay is 64px in the accent: blue, or the store's own button colour where a
+  checkout is handed one (CheckoutAccent).
+*/
+export const CHECKOUT_BLUE = "#2563eb"
+export const FIELD_BORDER = "#d9d9d9"
+const AccentContext = React.createContext<string>(CHECKOUT_BLUE)
+
+/** The checkout's action colour for everything inside it: Pay, the focus ring, ticked boxes, the chosen tile, and Stripe's own fields. */
+export function CheckoutAccent({ color, children }: { color?: string | null; children: React.ReactNode }) {
+  const accent = color && /^#[0-9a-f]{3,8}$/i.test(color) ? color : CHECKOUT_BLUE
+  return (
+    <AccentContext.Provider value={accent}>
+      <div className="contents" style={{ ["--ck-accent" as string]: accent }}>
+        {children}
+      </div>
+    </AccentContext.Provider>
+  )
+}
+
+/** The accent as a colour value, for what cannot read a CSS variable (Stripe's Appearance API). */
+export function useCheckoutAccent(): string {
+  return React.useContext(AccentContext)
+}
+
+/* Kept for the pieces that still lift a box off the page (the cash choice). The fields themselves are flat since round 78. */
 export const FIELD_SHADOW = "0 1px 1px rgba(0,0,0,0.03), 0 3px 6px rgba(0,0,0,0.02)"
 
 export const inputClass =
-  "block h-11 w-full min-w-0 rounded-[8px] border border-[#e1e3e7] bg-white px-3.5 text-[16px] text-[#1a1a2e] shadow-[0_1px_1px_rgba(0,0,0,0.03),0_3px_6px_rgba(0,0,0,0.02)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#a2a7b0] hover:border-[#d2d5da] focus:border-[#1a1a2e]/55 focus:shadow-[0_0_0_3px_rgba(26,26,46,0.08),0_1px_1px_rgba(0,0,0,0.03)] aria-[invalid=true]:border-[#dc2626] aria-[invalid=true]:shadow-[0_0_0_3px_rgba(220,38,38,0.10)] disabled:bg-[#f7f7f8] disabled:text-[#9ca3af] sm:text-[15px]"
+  "ck-input block h-14 w-full min-w-0 rounded-[8px] border border-[#d9d9d9] bg-white px-[13px] text-[16px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#8a8a8a] focus:border-[var(--ck-accent,#2563eb)] focus:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] aria-[invalid=true]:border-[#dc2626] aria-[invalid=true]:shadow-[0_0_0_1px_#dc2626] disabled:bg-[#f5f5f5] disabled:text-[#9ca3af] sm:text-[15px]"
 
 export function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h2 className="text-[16px] font-semibold text-[#1a1a2e]">{children}</h2>
+    <div className="mb-3.5 flex items-baseline justify-between gap-3">
+      <h2 className="text-[20px] font-semibold leading-7 tracking-[-0.01em] text-[#1a1a2e]">{children}</h2>
       {aside}
     </div>
   )
@@ -56,8 +85,8 @@ export function Field({
   className?: string
 }) {
   return (
-    <div className={cn("min-w-0", className)}>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-[#4b5563]">
+    <div className={cn("ck-field min-w-0", className)}>
+      <label htmlFor={id} className="ck-label mb-1.5 block text-[13px] font-medium text-[#4b5563]">
         {label}
       </label>
       {children}
@@ -118,9 +147,9 @@ export function CheckRow({
           onChange={(e) => onChange(e.target.checked)}
           aria-invalid={invalid || undefined}
           className={cn(
-            "absolute inset-0 m-0 h-[18px] w-[18px] cursor-pointer appearance-none rounded-[5px] border bg-white shadow-[0_1px_1px_rgba(0,0,0,0.04)] transition-[border-color] duration-200 ease-out",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a1a2e]",
-            checked ? "border-[#1a1a2e]" : invalid ? "border-[#dc2626]" : "border-[#c9ccd2] group-hover/check:border-[#9ca3af]",
+            "absolute inset-0 m-0 h-[18px] w-[18px] cursor-pointer appearance-none rounded-[5px] border bg-white transition-[border-color] duration-200 ease-out",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ck-accent,#2563eb)]",
+            checked ? "border-[var(--ck-accent,#2563eb)]" : invalid ? "border-[#dc2626]" : "border-[#c9ccd2] group-hover/check:border-[#9ca3af]",
           )}
         />
         {/* The fill grows from the middle; the tick then draws itself, left to right, like a pen stroke. Out, both simply fade. */}
@@ -128,7 +157,7 @@ export function CheckRow({
           aria-hidden
           data-check-fill=""
           className={cn(
-            "pointer-events-none absolute inset-0 rounded-[5px] bg-[#1a1a2e] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_2px_rgba(17,17,19,0.22)] transition-[opacity,scale] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            "pointer-events-none absolute inset-0 rounded-[5px] bg-[var(--ck-accent,#2563eb)] transition-[opacity,scale] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             checked ? "scale-100 opacity-100 duration-[220ms]" : "scale-[0.7] opacity-0 duration-[180ms]",
           )}
         />
@@ -213,10 +242,10 @@ export function Reveal({
 /** "OR" between the express buttons and the form, as a rule with a word in it. */
 export function OrDivider() {
   return (
-    <div className="my-6 flex items-center gap-3 text-[13px] text-[#6b7280]" aria-hidden>
-      <span className="h-px flex-1 bg-[#e5e7eb]" />
+    <div data-or="" className="my-6 flex items-center gap-4 text-[13px] text-[#707070]" aria-hidden>
+      <span className="h-px flex-1 bg-[#dedede]" />
       OR
-      <span className="h-px flex-1 bg-[#e5e7eb]" />
+      <span className="h-px flex-1 bg-[#dedede]" />
     </div>
   )
 }
@@ -275,7 +304,7 @@ export function PayButton({
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       data-pay=""
-      className="relative flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#1a1a2e] text-[16px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_1px_rgba(0,0,0,0.12),0_3px_8px_-2px_rgba(26,26,46,0.35)] transition-[background-color,scale,opacity] duration-150 hover:bg-[#262640] active:scale-[0.99] active:bg-[#111122] disabled:cursor-not-allowed disabled:opacity-60 [-webkit-tap-highlight-color:transparent]"
+      className="relative flex h-16 w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--ck-accent,#2563eb)] text-[17px] font-semibold text-white transition-[filter,scale,opacity] duration-150 hover:brightness-[0.93] active:scale-[0.99] active:brightness-[0.86] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ck-accent,#2563eb)] disabled:cursor-not-allowed disabled:opacity-60 [-webkit-tap-highlight-color:transparent]"
     >
       {busy ? <Spinner /> : null}
       {children}

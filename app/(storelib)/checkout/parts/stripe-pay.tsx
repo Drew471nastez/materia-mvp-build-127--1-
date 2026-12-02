@@ -35,7 +35,7 @@ import { RefreshCw, WifiOff } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getStripePromise, notePaymentReady, resetStripePromise } from "@/components/checkout/parts/stripe-loader"
 import { METHOD_SETS, type CheckoutMethod } from "@/lib/checkout/payment-methods"
-import { FIELD_SHADOW, useCheckoutCurrency, OrDivider, PayButton, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
+import { CHECKOUT_BLUE, FIELD_BORDER, useCheckoutAccent, useCheckoutCurrency, OrDivider, PayButton, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
 import { perfFail, perfStep, sinceScreenStart, timedStep } from "@/lib/perf/mark"
 import { checkoutMsg } from "@/lib/markets/checkout-words"
 import { useCheckoutLang, useCt } from "@/components/checkout/parts/words"
@@ -54,41 +54,54 @@ function touchScreen(): boolean {
   }
 }
 
-export function stripeAppearance(fontSize = "15px"): Appearance {
+export function stripeAppearance(fontSize = "15px", accent: string = CHECKOUT_BLUE): Appearance {
+  /* Round 78: Stripe's fields drawn as the checkout's own (components/checkout/parts/ui inputClass): 56px, the label
+     floating inside the box, a #d9d9d9 hairline, an 8px corner, no shadow, a ring in the accent on focus; and the
+     ways to pay as a row of tiles, the chosen one on an accent border with a pale tint of it. */
   return {
     theme: "stripe",
+    labels: "floating",
     variables: {
-      colorPrimary: "#1a1a2e",
+      colorPrimary: accent,
       colorBackground: "#ffffff",
       colorText: "#1a1a2e",
-      colorTextSecondary: "#4b5563",
-      colorTextPlaceholder: "#a2a7b0",
+      colorTextSecondary: "#707070",
+      colorTextPlaceholder: "#8a8a8a",
       colorDanger: "#dc2626",
-      colorIcon: "#6b7280",
+      colorIcon: "#707070",
       fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
       fontSizeBase: fontSize,
       fontWeightMedium: "500",
       borderRadius: "8px",
       spacingUnit: "4px",
       gridRowSpacing: "14px",
-      gridColumnSpacing: "12px",
-      focusBoxShadow: "0 0 0 3px rgba(26,26,46,0.08)",
+      gridColumnSpacing: "14px",
+      focusBoxShadow: `0 0 0 1px ${accent}`,
       focusOutline: "none",
     },
     rules: {
-      ".Input": { border: "1px solid #e1e3e7", boxShadow: FIELD_SHADOW, padding: "11px 14px" },
-      ".Input:hover": { border: "1px solid #d2d5da" },
-      ".Input:focus": { border: "1px solid rgba(26,26,46,0.55)", boxShadow: "0 0 0 3px rgba(26,26,46,0.08), 0 1px 1px rgba(0,0,0,0.03)" },
-      ".Input--invalid": { border: "1px solid #dc2626", boxShadow: "0 0 0 3px rgba(220,38,38,0.10)" },
-      ".Label": { fontSize: "13px", fontWeight: "500", color: "#4b5563", marginBottom: "6px" },
-      ".AccordionItem": { border: "1px solid #e1e3e7", boxShadow: FIELD_SHADOW, padding: "14px 16px" },
-      ".AccordionItem--selected": { color: "#1a1a2e" },
-      ".RadioIconOuter": { stroke: "#c9ccd2" },
-      ".RadioIconOuter--checked": { stroke: "#1a1a2e" },
-      ".RadioIconInner--checked": { fill: "#1a1a2e" },
+      ".Input": { border: `1px solid ${FIELD_BORDER}`, boxShadow: "none", padding: "17px 13px 7px", lineHeight: "20px" },
+      ".Input:focus": { border: `1px solid ${accent}`, boxShadow: `0 0 0 1px ${accent}` },
+      ".Input--invalid": { border: "1px solid #dc2626", boxShadow: "0 0 0 1px #dc2626" },
+      ".Label": { color: "#707070", fontWeight: "400" },
+      ".Tab": { border: `1px solid ${FIELD_BORDER}`, boxShadow: "none", padding: "12px 14px", backgroundColor: "#ffffff" },
+      ".Tab:hover": { border: "1px solid #bdbdbd" },
+      ".Tab--selected, .Tab--selected:hover, .Tab--selected:focus": { border: `1px solid ${accent}`, backgroundColor: tint(accent), boxShadow: `0 0 0 1px ${accent}`, color: "#1a1a2e" },
+      ".TabIcon--selected": { fill: accent },
+      ".TabLabel": { fontWeight: "500" },
       ".Error": { fontSize: "13px" },
     },
   }
+}
+
+/** The accent at 6% on white, as a solid colour, for the chosen tile. */
+function tint(hex: string): string {
+  const h = hex.replace("#", "")
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6)
+  const n = parseInt(full, 16)
+  if (Number.isNaN(n)) return "#f0f5ff"
+  const mix = (c: number) => Math.round(255 - (255 - c) * 0.06)
+  return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => mix(c).toString(16).padStart(2, "0")).join("")}`
 }
 
 const FONTS: StripeElementsOptions["fonts"] = [{ cssSrc: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" }]
@@ -211,7 +224,8 @@ export function StripePay(props: StripePayProps) {
   const [fontSize, setFontSize] = React.useState<string | null>(null)
   React.useEffect(() => setFontSize(touchScreen() ? "16px" : "15px"), [])
   const methods = METHOD_SETS[setIndex] as CheckoutMethod[]
-  const appearance = React.useMemo(() => stripeAppearance(fontSize ?? "15px"), [fontSize])
+  const accent = useCheckoutAccent()
+  const appearance = React.useMemo(() => stripeAppearance(fontSize ?? "15px", accent), [fontSize, accent])
   /* The card form in the checkout's language, where Stripe has it (a declined card's message comes back in it too). */
   const lang = useCheckoutLang()
   const locale = (STRIPE_LOCALES.has(lang) ? lang : STRIPE_LOCALES.has(lang.split("-")[0]) ? lang.split("-")[0] : "auto") as StripeElementsOptions["locale"]
@@ -480,10 +494,14 @@ function StripePayInner({
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className={cn("min-h-[44px] rounded-[8px]", express === null && "checkout-shimmer")}>
+          {/* Round 78: Shopify's row, a small grey heading over equal buttons at Stripe's tallest (55px), then OR. */}
+          <p aria-hidden data-express-heading="" className="mb-3 text-center text-[14px] text-[#707070]">
+            {ct("Express checkout")}
+          </p>
+          <div className={cn("min-h-[55px] rounded-[8px]", express === null && "checkout-shimmer")}>
             <ExpressCheckoutElement
               options={{
-                buttonHeight: 44,
+                buttonHeight: 55,
                 buttonType: { applePay: "plain", googlePay: "plain" },
                 buttonTheme: { applePay: "black", googlePay: "black" },
                 layout: { maxColumns: 2, maxRows: 1, overflow: "auto" },
@@ -582,8 +600,12 @@ function StripePayInner({
         <SectionTitle>
           <span id="checkout-contact">{ct("Contact information")}</span>
         </SectionTitle>
-        <div className="min-h-[70px]">
+        <div className="ck-field min-h-[56px]">
+          <label htmlFor="checkout-pay-email" className="ck-label">
+            {ct("Email")}
+          </label>
           <TextInput
+            id="checkout-pay-email"
             type="email"
             inputMode="email"
             autoComplete="email"
@@ -594,7 +616,7 @@ function StripePayInner({
             onChange={(e) => onEmail(e.target.value.slice(0, 254))}
             readOnly={emailLocked}
             aria-readonly={emailLocked || undefined}
-            className={emailLocked ? "bg-[#f7f7f8] text-[#4b5563]" : undefined}
+            className={emailLocked ? "bg-[#f5f5f5] text-[#4b5563]" : undefined}
             aria-label={ct("Email")}
             data-checkout-email=""
             invalid={!!emailError}
@@ -616,6 +638,9 @@ function StripePayInner({
         <SectionTitle>
           <span id="checkout-payment">{ct("Payment method")}</span>
         </SectionTitle>
+        <p data-secure-line="" className="-mt-2 mb-3.5 text-[14px] text-[#707070]">
+          {ct("All transactions are secure and encrypted.")}
+        </p>
         {cash ? (
           <div role="radiogroup" aria-label={ct("How to pay")} data-pay-choice="" className="mb-3 grid grid-cols-2 gap-2">
             {([
@@ -636,13 +661,14 @@ function StripePayInner({
                 }}
                 className={cn(
                   /* At least 44px; a longer name in another language wraps rather than being cut off. */
-                  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[8px] border bg-white px-3.5 py-2 text-left text-[14px] font-medium leading-[18px] text-[#1a1a2e] transition-colors [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed",
-                  byCash === value ? "border-[#1a1a2e]" : "border-[#e1e3e7] hover:border-[#d2d5da]",
+                  "flex min-h-14 cursor-pointer items-center gap-2.5 rounded-[8px] border px-3.5 py-2 text-left text-[14px] font-medium leading-[18px] text-[#1a1a2e] transition-colors [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed",
+                  byCash === value
+                    ? "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)]"
+                    : "border-[#d9d9d9] bg-white hover:border-[#bdbdbd]",
                 )}
-                style={{ boxShadow: FIELD_SHADOW }}
               >
-                <span aria-hidden className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-full border", byCash === value ? "border-[#1a1a2e]" : "border-[#c9ccd2]")}>
-                  {byCash === value ? <span className="h-2 w-2 rounded-full bg-[#1a1a2e]" /> : null}
+                <span aria-hidden className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-full border", byCash === value ? "border-[var(--ck-accent,#2563eb)]" : "border-[#bdbdbd]")}>
+                  {byCash === value ? <span className="h-2 w-2 rounded-full bg-[var(--ck-accent,#2563eb)]" /> : null}
                 </span>
                 <span className="min-w-0 break-words">{label}</span>
               </button>
@@ -670,7 +696,8 @@ function StripePayInner({
             /* Stripe refused this list of methods: the next one, which it takes. With none left, say so. */
             onLoadError={() => (onRefused ? onRefused() : setFailed(true))}
             options={{
-              layout: { type: "accordion", defaultCollapsed: false, radios: true, spacedAccordionItems: false },
+              /* Round 78: the ways to pay as a row of tiles (Shopify's Credit card, PayPal, Klarna row), not an accordion. */
+              layout: { type: "tabs", defaultCollapsed: false },
               fields: { billingDetails: { name: "never", email: "never" } },
               /* The wallets are the express buttons above; twice is noise. */
               wallets: { applePay: "never", googlePay: "never" },

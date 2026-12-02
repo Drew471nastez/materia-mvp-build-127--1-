@@ -221,7 +221,8 @@ async function main() {
   {
     const pay = read("app/(storelib)/checkout/parts/stripe-pay.tsx")
     check("before the type size is known, the form's whole height is held", /if \(fontSize === null\) return <div aria-hidden className="min-h-\[420px\]" \/>/.test(pay))
-    check("the wallets' row is held at a button's height while asked", /min-h-\[44px\] rounded-\[8px\]/.test(pay))
+    /* Changed on purpose (round 78): the wallet buttons are 55px, Stripe's tallest, as Shopify's row is (tests/checkout-look-r78). */
+    check("the wallets' row is held at a button's height while asked", /min-h-\[55px\] rounded-\[8px\]/.test(pay) && /buttonHeight: 55/.test(pay))
     check("the card form's place is held at 200px", /className=\{cn\("min-h-\[200px\]", cashOn && "hidden"\)\}/.test(pay))
     check("ready is written on the page when Stripe says so", /data-payment-ready=\{paymentReady \? "" : undefined\}/.test(pay))
   }

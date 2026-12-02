@@ -285,7 +285,8 @@ export function InstantCheckout({ productId, title, sellerName, sellerAvatar, pr
     }
   }
 
-  const field = "h-12 w-full rounded-xl border border-[#e1e3e7] bg-white px-3.5 text-[16px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#9ca3af] focus:border-[#1a1a2e] focus:shadow-[0_0_0_1px_#1a1a2e] disabled:opacity-60"
+  /* Round 78: the checkout's field (components/checkout/parts/ui inputClass): 56px, #d9d9d9, an 8px corner, a ring in the accent. */
+  const field = "h-14 w-full rounded-[8px] border border-[#d9d9d9] bg-white px-[13px] text-[16px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#707070] focus:border-[var(--ck-accent,#2563eb)] focus:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] disabled:opacity-60"
   const shownName = facts?.seller.name || sellerName || ""
   const continueLink = (label: string, href: string) => (
     <a href={onePageOutboundHref(href, back)} className="inline-flex h-11 items-center rounded-xl border border-[#e5e7eb] px-4 text-[14px] font-medium text-[#1a1a2e] hover:bg-[#f7f7f8]" data-instant-continue="">
@@ -418,7 +419,7 @@ export function InstantCheckout({ productId, title, sellerName, sellerAvatar, pr
             <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={facts.checkout.lastNameRequired ? "First and last name" : "Name"} aria-label="Name" disabled={busy} className={field} data-instant-name="" />
             {facts.checkout.marketingOptIn ? (
               <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[13.5px] text-[#4b5563]">
-                <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="h-4 w-4 accent-[#1a1a2e]" />
+                <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
                 Email me news and offers
               </label>
             ) : null}
