@@ -73,3 +73,8 @@
   .hs[data-mobile="stack"] .hs__content { min-height: 0; color: var(--color-text, #111); background: var(--color-background, #fff); }
   .hs[data-mobile="stack"] { color: inherit; }
 }
+
+/* Storelib (round 79): with no picture picked yet, the placeholder drawing sits quietly on the overlay colour,
+   so the white words of a newly added section are readable before a picture is chosen. */
+.hs__ph { background: var(--hs-overlay, #2b3a67); }
+.hs__ph > .hs__ph-svg { opacity: .3; }

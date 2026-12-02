@@ -183,3 +183,14 @@
 @media (prefers-reduced-motion: reduce) {
   .pc-card, .pc-btn, .pc-card__amount, .pc__tab { transition: none; }
 }
+
+/* Storelib (round 79): Clean white keeps its white cards, and the words around them (heading, switch, note, bottom link)
+   follow the page's colour scheme, so the section added to a dark page is not dark words on a dark page.
+   Custom colours, which set --pc-head on the section, keep theirs. */
+.pc[data-style="clean"]:not([style*="--pc-head:"]) > .pc__wrap > .pc__panel > :is(.pc__head, .pc__toggle, .pc__note, .pc__bottom) {
+  --pc-head: var(--color-heading, #111); --pc-ink: var(--color-text, #3c3c43); --pc-muted: color-mix(in srgb, var(--color-text, #3c3c43) 72%, transparent);
+  --pc-toggle-bg: color-mix(in srgb, var(--color-text, #3c3c43) 7%, transparent); --pc-toggle-ink: var(--color-heading, #111);
+  --pc-toggle-on: var(--color-heading, #111); --pc-toggle-on-ink: var(--color-background, #fff);
+}
+/* Soft beige: the switch's words in the darker of the design's two pinks, readable on its pale ground. */
+.pc[data-style="beige"]:not([style*="--pc-head:"]) { --pc-toggle-ink: #C72E6B; }

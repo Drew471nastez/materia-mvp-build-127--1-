@@ -392,26 +392,8 @@
           <div class="zoom-external-area"></div>
         {%- endif -%}
         {%- assign product_form_id = 'product-form-' | append: section.id -%}
-        {%- capture fp_details_out -%}{% content_for 'blocks' %}{%- endcapture -%}
-{%- liquid
-  if fp_details_out contains '<!--mt-nqo-->' and fp_details_out contains 'data-mt-type="quantity_offer"'
-    assign mt_pd_parts = fp_details_out | split: '<!--mt-nqo-->'
-    assign mt_pd_clean = ''
-    for mt_pd_part in mt_pd_parts
-      if forloop.first
-        assign mt_pd_clean = mt_pd_clean | append: mt_pd_part
-      else
-        assign mt_pd_tail = mt_pd_part | append: '~' | split: '<!--/mt-nqo-->' | last | remove_last: '~'
-        unless mt_pd_part contains '<!--/mt-nqo-->'
-          assign mt_pd_tail = ''
-        endunless
-        assign mt_pd_clean = mt_pd_clean | append: mt_pd_tail
-      endif
-    endfor
-    assign fp_details_out = mt_pd_clean
-  endif
--%}
-<div class="mt-product-details">{{ fp_details_out }}</div>
+        {%- comment -%} Storelib (round 79): the static Product details block stays (blocks/_product-details, the same quantity offer clean up as the export's inlined copy), so a page whose product blocks sit inside it, every store since round 75, keeps them; product blocks at the section's top level are moved into it as the page is drawn (lib/website-builder/product-details-rule.ts). {%- endcomment -%}
+        {%- capture fp_details_out -%}{% content_for 'block', type: '_product-details', id: 'product-details', closest.product: product %}{%- endcapture -%}{{ fp_details_out }}
         {% assign _mt_t1 = 'accessibility.view_product' | t %}{%- assign psl_view_label = section.settings.view_link_label | default: _mt_t1 -%}
         {%- comment -%} Always drawn, hidden when off, so the builder's Link to the product page shows it live. {%- endcomment -%}
         <a
