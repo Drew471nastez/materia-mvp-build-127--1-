@@ -71,11 +71,50 @@ function setAttr(raw: string, name: string, value: string): string {
   return raw.replace(/^<([a-zA-Z]+)\b/, (m) => `${m} ${name}="${encodeAttr(value)}"`)
 }
 
+/*
+  A SRCSET THAT SAYS WHAT EACH FILE IS (round 78). A theme that writes its
+  own srcset (`{{ img | image_url: width: 1400 }} 1400w`) labels each file
+  by the width it asked for, but the optimizer makes only its own widths:
+  "1400w" is a 1920 file, "450w" a 640 one, "900w" and "1080w" the same
+  file. The browser chooses by the label, so it downloaded up to twice the
+  pixels it meant to (Materia's hero collage: a 640 file for a tile drawn
+  371 wide on a 1x desktop). When every candidate is one of the optimizer's
+  addresses with a w descriptor, each is labelled with its file's width and
+  a width named twice is offered once, by its first address. Anything else
+  (x descriptors, another host's file, one address) is left as it is.
+  image_tag does the same as it writes (filters.ts pictureSet).
+*/
+export function relabelledSrcset(set: string): string | null {
+  const byWidth = new Map<number, string>()
+  let changed = false
+  for (const part of set.trim().split(/,\s+/)) {
+    const m = /^(\S+)\s+(\d+)w$/.exec(part.trim())
+    if (!m || !/(?:^|\/)_next\/image\?/.test(m[1])) return null
+    const file = Math.trunc(Number(new URLSearchParams(m[1].split("?")[1] ?? "").get("w")))
+    if (!file) return null
+    if (file !== Number(m[2])) changed = true
+    if (byWidth.has(file)) { changed = true; continue }
+    byWidth.set(file, m[1])
+  }
+  if (!changed || byWidth.size === 0) return null
+  return [...byWidth].sort((a, b) => a[0] - b[0]).map(([w, u]) => `${u} ${w}w`).join(", ")
+}
+
+function relabelledTag(raw: string): string | null {
+  const set = attr(raw, "srcset")
+  if (!set) return null
+  const next = relabelledSrcset(decode(set))
+  return next ? setAttr(raw, "srcset", next) : null
+}
+
 /** The tag sized, or null when it is left as it is. */
 function sizedTag(raw: string, kind: "img" | "source"): string | null {
+  const relabelled = relabelledTag(raw)
+  if (relabelled) return relabelled
   if (kind === "img") {
+    if (attr(raw, "srcset")) return null
     const src = attr(raw, "src")
-    if (!src || attr(raw, "srcset")) return null
+    if (!src) return null
     const original = decode(src.trim())
     if (!isSizableUpload(original)) return null
     const width = Number(attr(raw, "width") ?? NaN)

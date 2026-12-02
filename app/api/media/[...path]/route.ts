@@ -63,6 +63,22 @@ export function cdnRuleFor(cacheControl: string | null): string {
   return `max-age=${keep}, stale-while-revalidate=604800`
 }
 
+/*
+  A NEW PICTURE IS A NEW ADDRESS (round 78). An upload is stored as
+  <creator>/<folder>/<milliseconds>-<random key>.<ext> (generateStoragePath in
+  lib/storage/validation.ts); other writers name theirs by a UUID. Such an
+  address never names other bytes, so the browser keeps it a year without
+  asking again (immutable: no revalidation on a reload or a back button).
+  Any other name keeps the file's own Cache-Control, as before, and the CDN
+  rule above is unchanged, so a removed picture still leaves the CDN within
+  a day. Only public bucket objects are ever answered here.
+*/
+export const VERSIONED_BROWSER_RULE = "public, max-age=31536000, immutable"
+export function isVersionedMedia(path: readonly string[]): boolean {
+  const name = path[path.length - 1] ?? ""
+  return /^\d{12,14}-[0-9a-f]{16,40}\.[a-z0-9]{2,5}$/i.test(name) || /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/i.test(name)
+}
+
 async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }): Promise<Response> {
   const { path } = await ctx.params
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "")
@@ -71,7 +87,13 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   }
   const object = path.map(encodeURIComponent).join("/")
   const forward = new Headers()
-  for (const h of ["if-none-match", "if-modified-since", "accept"]) {
+  /*
+    Not Accept (round 78): storage answers a public object with the same
+    bytes whatever the browser accepts, and the CDN keeps one copy per
+    address with no Vary. Choosing AVIF or WebP is /_next/image's, which
+    sends Vary: Accept itself.
+  */
+  for (const h of ["if-none-match", "if-modified-since"]) {
     const v = req.headers.get(h)
     if (v) forward.set(h, v)
   }
@@ -95,6 +117,7 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   }
   headers.set("X-Content-Type-Options", "nosniff")
   headers.set("Content-Security-Policy", MEDIA_DOCUMENT_POLICY)
+  if ((upstream.status === 200 || upstream.status === 304) && isVersionedMedia(path)) headers.set("Cache-Control", VERSIONED_BROWSER_RULE)
   if (upstream.status === 200) headers.set("Vercel-CDN-Cache-Control", cdnRuleFor(upstream.headers.get("cache-control")))
   else if (upstream.status !== 304) {
     /* A missing or failing file is never held: an upload right after must show. */

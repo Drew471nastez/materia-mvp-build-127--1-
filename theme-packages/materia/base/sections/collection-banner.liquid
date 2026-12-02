@@ -114,8 +114,9 @@
           <div class="cbn__media">
             {%- if img != blank -%}
               <picture>
-                {%- if img_m != blank -%}<source media="(max-width: 767px)" srcset="{{ img_m | image_url: width: 900 }}">{%- endif -%}
-                <img class="cbn__img" src="{{ img | image_url: width: 1600 }}" alt="{{ heading | escape }}" loading="lazy" width="{{ img.width }}" height="{{ img.height }}">
+                {%- comment -%} Round 78: a srcset, so a card drawn 350 wide is not sent a 1600 file. The editor's live script drops it when it sets a new picture (assets/live-collections.js). {%- endcomment -%}
+                {%- if img_m != blank -%}<source media="(max-width: 767px)" srcset="{{ img_m | image_url: width: 384 }} 384w, {{ img_m | image_url: width: 640 }} 640w, {{ img_m | image_url: width: 828 }} 828w, {{ img_m | image_url: width: 1080 }} 1080w" sizes="100vw">{%- endif -%}
+                <img class="cbn__img" src="{{ img | image_url: width: 1600 }}" srcset="{{ img | image_url: width: 384 }} 384w, {{ img | image_url: width: 640 }} 640w, {{ img | image_url: width: 828 }} 828w, {{ img | image_url: width: 1080 }} 1080w, {{ img | image_url: width: 1920 }} 1920w" sizes="auto, (min-width: 768px) 50vw, 100vw" alt="{{ heading | escape }}" loading="lazy" width="{{ img.width }}" height="{{ img.height }}">
               </picture>
             {%- else -%}
               {%- render 'placeholder-image', type: 'collection', index: forloop.index, class: 'cbn__ph', attrs: 'data-cl-ph' -%}

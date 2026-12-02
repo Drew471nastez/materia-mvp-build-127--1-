@@ -56,6 +56,14 @@ const PRODUCTION_STORAGE_HOST = "skgtqglupjcnfhfscink.supabase.co"
 /** Whether a host and path are one of Storelib's own storage files. */
 export function ownStorageFile(hostname: string, pathname: string): boolean {
   if (!pathname.startsWith("/storage/v1/")) return false
+  /*
+    Round 78: a public object only. The optimizer keeps what it makes for a
+    year (minimumCacheTTL) and answers it to anyone with the address, so a
+    signed or authenticated address (a purchase, a course file, a review or
+    support photo before it is public) is drawn as it is, never resized and
+    held where its token's expiry no longer counts.
+  */
+  if (!/^\/storage\/v1\/(?:object|render\/image)\/public\//.test(pathname)) return false
   const host = hostname.toLowerCase()
   if (host === PRODUCTION_STORAGE_HOST) return true
   try {

@@ -185,17 +185,50 @@ const IMAGE_TAG_KEYS = new Set(["widths", "sizes", "preload", "alt", "class", "l
 */
 function kept(ctx: Ctx | undefined, image: unknown, url: string): string {
   if (!ctx || !url || !image || typeof image !== "object") return url
-  const alt = imageAttrs(image).alt
+  const { alt, width } = imageAttrs(image)
+  /* Round 78: its width too, so image_tag after it labels each candidate by the file the visitor gets (pictureSet). */
+  if (width) {
+    const widths = (ctx.registers.imageWidths ??= new Map<string, number>()) as Map<string, number>
+    if (widths.size < 2000) widths.set(url, width)
+  }
   if (alt === undefined) return url
   const map = (ctx.registers.imageAlts ??= new Map<string, string>()) as Map<string, string>
   if (map.size < 2000) map.set(url, alt)
   return url
 }
 
+/** The optimizer's width in a sized address (`/_next/image?…&w=640`), or 0. */
+function fileWidth(url: string): number {
+  if (!url.startsWith("/_next/image")) return 0
+  return Math.trunc(Number(new URLSearchParams(url.split("?")[1] ?? "").get("w"))) || 0
+}
+
+/*
+  A SRCSET THAT SAYS WHAT EACH FILE IS (round 78). The optimizer makes only
+  its own widths (NEXT_IMAGE_WIDTHS), so a theme's "1440w" was a 1920 file,
+  "900w" and "1080w" the same 1080 file twice, and "185w" a 256 file: the
+  browser chose by the label and downloaded more than it meant to. Each
+  candidate is now labelled with the width of the file it names (never
+  wider than the picture itself when its width is known: the optimizer does
+  not enlarge), and a width named twice is offered once, by its cheapest
+  address. "" when no candidate is a sized file. Pure.
+*/
+export function pictureSet(base: string, widths: number[], original = 0): string {
+  const byWidth = new Map<number, string>()
+  for (const w of [...widths].sort((a, b) => a - b)) {
+    const u = sized(base, w)
+    if (u === base) continue
+    const file = fileWidth(u) || w
+    const real = original > 0 ? Math.min(file, original) : file
+    if (!byWidth.has(real)) byWidth.set(real, u)
+  }
+  return [...byWidth].sort((a, b) => a[0] - b[0]).map(([w, u]) => `${u} ${w}w`).join(", ")
+}
+
 function imageTag(input: unknown, kwargs: Record<string, unknown>, ctx?: Ctx): string {
   const src = typeof input === "string" ? input : imageSrc(input)
   if (!src) return ""
-  const meta = typeof input === "string" ? { alt: ((ctx?.registers.imageAlts as Map<string, string> | undefined)?.get(input)) } : imageAttrs(input)
+  const meta = typeof input === "string" ? { alt: ((ctx?.registers.imageAlts as Map<string, string> | undefined)?.get(input)), width: (ctx?.registers.imageWidths as Map<string, number> | undefined)?.get(input) } : imageAttrs(input)
   const widthsRaw = kwargs.widths !== undefined ? str(kwargs.widths) : ""
   const widths = widthsRaw ? widthsRaw.split(",").map((x) => Math.trunc(Number(x.trim()))).filter((x) => x > 0) : [352, 832, 1200, 1600, 2400]
   const base = src
@@ -207,8 +240,7 @@ function imageTag(input: unknown, kwargs: Record<string, unknown>, ctx?: Ctx): s
     808KB of the 1.8MB front page of a live imported site was those copies.
     Its src alone draws exactly the same picture.
   */
-  const sizedSet = kwargs.srcset === null ? [] : widths.map((w) => [sized(base, w), w] as const)
-  const srcset = sizedSet.every(([u]) => u === base) ? "" : sizedSet.map(([u, w]) => `${u} ${w}w`).join(", ")
+  const srcset = kwargs.srcset === null ? "" : pictureSet(base, widths, Number(meta.width) || 0)
   const parts = [`src="${attr(src)}"`]
   if (srcset) parts.push(`srcset="${attr(srcset)}"`)
   const alt = kwargs.alt !== undefined ? str(kwargs.alt) : meta.alt ?? ""

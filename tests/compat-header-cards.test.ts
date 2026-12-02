@@ -165,7 +165,8 @@ async function main() {
     check("Storelib's own upload is resized, at the width asked for (720: the 750 file, not 1920)", first.includes(`data-a="/_next/image?url=${enc}&amp;w=750&amp;q=90"`) || first.includes(`data-a="/_next/image?url=${enc}&w=750&q=90"`), first.slice(0, 400))
     check("  a small one small (165: the 256 file)", /data-b="\/_next\/image\?url=[^"]*?(&amp;|&)w=256(&amp;|&)q=90"/.test(first), first.slice(0, 400))
     check("  a picture from a host the optimizer does not fetch goes as it is", first.includes('data-c="https://img.test/x.png"'))
-    check("  a srcset's widths are those widths", /srcset="[^"]*w=384[^"]* 360w, [^"]*w=750[^"]* 720w"/.test(first), first)
+    /* Changed on purpose (round 78): each candidate is labelled with the width of the file it names (tests/live-pictures-r78.test.ts). */
+    check("  a srcset's widths are those widths, labelled by the file each names", /srcset="[^"]*w=384[^"]* 384w, [^"]*w=750[^"]* 750w"/.test(first), first)
     check("image_tag in the page's first section is not lazy", !/<img [^>]*loading="lazy"/.test(first), first)
     check("  in the fifth it is", /<img [^>]*w=1200[^>]*loading="lazy"/.test(fifth), fifth)
     check("  and what the theme says wins", /<img [^>]*loading="eager"/.test(fifth) && !/loading="eager"[^>]*loading="lazy"/.test(fifth), fifth)
