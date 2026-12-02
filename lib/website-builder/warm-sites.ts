@@ -450,12 +450,21 @@ export function publishWarmList(addresses: string[]): string[] {
  * pressed Publish got when they opened their site a moment later. The
  * publish route names the publisher's country first, then the warm's own.
  */
-export async function warmAfterPublish(creatorId: string, options: { fetcher?: typeof fetch; addresses?: (id: string) => Promise<string[]>; countries?: (string | null)[] } = {}): Promise<{ held: number; drawn: number; failed: number; assets: Counted }> {
+export async function warmAfterPublish(creatorId: string, options: { fetcher?: typeof fetch; addresses?: (id: string) => Promise<string[]>; countries?: (string | null)[]; frontOnly?: boolean } = {}): Promise<{ held: number; drawn: number; failed: number; assets: Counted }> {
   const pages = { held: 0, drawn: 0, failed: 0 }
   const assets: Counted = { held: 0, drawn: 0, failed: 0 }
   const seenAssets = new Set<string>()
   try {
-    const list = publishWarmList(await (options.addresses ?? websiteAddresses)(creatorId))
+    /*
+      `frontOnly` (round 76): the front page alone, right after a Publish, for
+      whoever opens it first. Its address from the website's origin (a few
+      small reads), not from the sitemap, which reads the whole shop.
+    */
+    const front = async (): Promise<string[]> => {
+      const origin = options.addresses ? (await options.addresses(creatorId)).map((a) => new URL(a).origin)[0] : (await publishedWebsiteOriginsOf([creatorId])).get(creatorId)
+      return origin ? [`${origin}/`] : []
+    }
+    const list = options.frontOnly ? await front() : publishWarmList(await (options.addresses ?? websiteAddresses)(creatorId))
     const fetcher = options.fetcher ?? fetch
     const countries = publishWarmCountries(options.countries)
     /* Each page for each country before the next page: the front page first, for whoever opens it first. */

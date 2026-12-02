@@ -44,8 +44,12 @@ import { fileCols, refsOn, resolveRef, withRefColumn } from "@/lib/website-build
   for a `.liquid` file, the rare one, and are loaded then.
 */
 const liquidParts = () =>
-  Promise.all([import("@/lib/website-builder/compat-site"), import("@/lib/storelib-theme/compat/site"), import("@/lib/storelib-theme/compat/scss")]).then(([site, compat, scss]) => ({
+  Promise.all([import("@/lib/website-builder/compat-site"), import("@/lib/storelib-theme/compat/site"), import("@/lib/storelib-theme/compat/scss"), import("@/lib/website-builder/site-releases-server"), import("@/lib/website-builder/site-releases")]).then(([site, compat, scss, releases, release]) => ({
     installFiles: site.installFiles,
+    readPointerRow: releases.readPointerRow,
+    releaseManifest: releases.releaseManifest,
+    releaseFiles: releases.releaseFiles,
+    settingsRowOf: release.settingsRowOf,
     compatThemeFor: site.compatThemeFor,
     themeAsset: compat.themeAsset,
     compileScss: scss.compileScss,
@@ -144,9 +148,22 @@ export async function GET(_req: Request, { params }: Params) {
   }
   if (!rows.some((r) => r.path.endsWith(".liquid"))) return new NextResponse("Not found", { status: 404, headers: cors })
   /* A `.css.liquid` asset is drawn with the theme's settings, which needs the theme. */
-  const { installFiles, compatThemeFor, themeAsset, compileScss } = await liquidParts()
-  const files = await installFiles(admin, installId, draft)
-  const { data: settingsRow } = await admin.from("store_theme_settings").select("settings, draft_settings").eq("install_id", installId).maybeSingle()
+  const { installFiles, compatThemeFor, themeAsset, compileScss, readPointerRow, releaseManifest, releaseFiles, settingsRowOf } = await liquidParts()
+  /*
+    THE LIVE FILES FROM THE RELEASE THE WEBSITE IS DRAWN FROM (round 76),
+    when it is pointed at one: the very rows (part 180's trigger lets go of
+    the pointer on any other change), read from the groups every server
+    keeps, not every row of the theme from the database. A Publish that
+    changed a setting moves this file's address, and every visitor's first
+    page after it asked for it here: a read of the whole theme with no
+    bound, before the stylesheet the page waits for. The rows otherwise, and
+    always for a draft.
+  */
+  const pointer = draft ? null : await readPointerRow(admin as never, installId)
+  const manifest = pointer?.releaseId ? await releaseManifest(pointer.releaseId) : null
+  const fromRelease = manifest ? await releaseFiles(manifest) : null
+  const files = fromRelease ?? (await installFiles(admin, installId, draft))
+  const settingsRow = fromRelease && manifest ? settingsRowOf(manifest) : (await admin.from("store_theme_settings").select("settings, draft_settings").eq("install_id", installId).maybeSingle()).data
   const s = settingsRow as { settings?: unknown; draft_settings?: unknown } | null
   const settings = (draft ? s?.draft_settings ?? s?.settings : s?.settings) ?? {}
   const theme = compatThemeFor(installId, version, files, settings)

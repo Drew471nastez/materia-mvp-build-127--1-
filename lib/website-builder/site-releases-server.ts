@@ -227,10 +227,15 @@ export async function readBlobs(db: Db, shas: string[]): Promise<Record<string, 
  * held, from another release or website, is left as it is), and this
  * server keeps the manifest. Best effort: a failure here is a read later.
  */
+function holdManifest(releaseId: string, manifest: ReleaseManifest): void {
+  if (manifestsHeld.has(releaseId)) return
+  if (manifestsHeld.size >= MANIFESTS_MAX) manifestsHeld.delete(manifestsHeld.keys().next().value as string)
+  manifestsHeld.set(releaseId, manifest)
+}
+
 export async function primeRelease(releaseId: string, manifest: ReleaseManifest, blobs: Map<string, string>): Promise<void> {
   try {
-    if (manifestsHeld.size >= MANIFESTS_MAX) manifestsHeld.delete(manifestsHeld.keys().next().value as string)
-    manifestsHeld.set(releaseId, manifest)
+    holdManifest(releaseId, manifest)
     await unstable_cache(keyedAs("site-release:v2", async () => packHeld(manifest)), ["site-release", "v2", releaseId], { revalidate: false })()
     const groups = blobGroups(manifest.files)
     for (let i = 0; i < groups.length; i += 8) {
@@ -410,6 +415,195 @@ export async function recordRelease(
     return { ok: true, releaseId, live, files: manifest.files.length, newBlobs: fresh.length, blobs: shas }
   } catch (e) {
     return fail(e, "release")
+  }
+}
+
+/* ── Carried forward from the release before (round 76) ──────────────────── */
+
+/** The pointer row of an install: the release it is drawn from (null: its rows) and the live rows' count. */
+export interface PointerRow {
+  releaseId: string | null
+  rev: number
+}
+
+/** The pointer row as it is now. Null when there is none, the read failed, or part 180 has not run: nothing is carried then. Never throws. */
+export async function readPointerRow(db: Db, installId: string): Promise<PointerRow | null> {
+  if (releasesKnownMissing()) return null
+  try {
+    const r: Result<{ release_id?: string | null; rev?: number | string | null } | null> = await db.from("site_live_releases").select("release_id, rev").eq("install_id", installId).maybeSingle()
+    if (r.error || !r.data) return null
+    const rev = typeof r.data.rev === "number" ? r.data.rev : typeof r.data.rev === "string" && /^\d{1,15}$/.test(r.data.rev) ? Number(r.data.rev) : null
+    if (rev === null) return null
+    return { releaseId: typeof r.data.release_id === "string" && r.data.release_id ? r.data.release_id : null, rev }
+  } catch {
+    return null
+  }
+}
+
+/** JSON with its keys in order, as jsonb compares values: the same value written in another key order is the same. */
+function canonical(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value ?? null)
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`
+  const o = value as Record<string, unknown>
+  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonical(o[k])}`).join(",")}}`
+}
+
+/**
+ * What a publish changed, laid over the release the website was drawn from
+ * before it: the manifest of the rows as the publish left them, and the text
+ * of each file it wrote. `changed` is false when nothing in it differs from
+ * the release (the database then counted nothing either). A page the
+ * release does not name is one added since with no live sections (only such
+ * a row leaves the pointer where it was, once part 180's trigger skips an
+ * empty page: see the round 76 report); it is added. Pure, for the tests.
+ */
+export function carriedManifest(
+  before: ReleaseManifest,
+  published: { settings: unknown | null; pages: ReleasePage[]; files: { path: string; content: string }[] },
+): { manifest: ReleaseManifest; blobs: Map<string, string>; totalBytes: number; changed: boolean } | null {
+  let changed = false
+  const settings = published.settings === null || published.settings === undefined ? before.settings : published.settings
+  if (canonical(settings) !== canonical(before.settings)) changed = true
+  const pages = new Map(before.pages.map((p) => [p.page_key, p.sections ?? null] as const))
+  for (const p of published.pages) {
+    if (!pages.has(p.page_key)) changed = true
+    else if (canonical(p.sections ?? null) !== canonical(pages.get(p.page_key))) changed = true
+    pages.set(p.page_key, p.sections ?? null)
+  }
+  const files = new Map(before.files.map((f) => [f.path, f] as const))
+  const blobs = new Map<string, string>()
+  for (const f of published.files) {
+    const was = files.get(f.path)
+    if (typeof f.content !== "string" || f.content === "") {
+      /* An empty file is nothing published at its path (buildManifest). */
+      if (was) changed = true
+      files.delete(f.path)
+      continue
+    }
+    const sha256 = sha256Hex(f.content)
+    if (!was || was.sha256 !== sha256) changed = true
+    files.set(f.path, { path: f.path, sha256, size: Buffer.byteLength(f.content, "utf8") })
+    blobs.set(sha256, f.content)
+  }
+  const byPath = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+  const list = [...files.values()].sort((a, b) => byPath(a.path, b.path))
+  const manifest: ReleaseManifest = {
+    v: before.v,
+    settings: settings ?? null,
+    pages: [...pages].map(([page_key, sections]) => ({ page_key, sections })).sort((a, b) => byPath(a.page_key, b.page_key)),
+    files: list,
+  }
+  return { manifest, blobs, totalBytes: list.reduce((n, f) => n + (Number(f.size) || 0), 0), changed }
+}
+
+/**
+ * ===========================================================================
+ *  THE NEW RELEASE WITHOUT READING THE THEME AGAIN (round 76)
+ * ===========================================================================
+ * The owner: "sometimes after I just hit publish and I click view website,
+ * it takes ... around 10 seconds". Publish lets go of the release pointer
+ * (part 180's trigger), and recordRelease points at the new one only after
+ * reading every live file again: four seconds of quiet for the editor, then
+ * 31 MB of a Materia theme read, hashed and checked, about seven seconds in
+ * all (tests/publish-first-visit-r76.test.ts). Every page drawn in between,
+ * the owner's View website first, read every file from the rows too, and on
+ * a busy database those reads missed their bound, were asked again, and
+ * then read once more with the database's own deadline: 30 s measured at a
+ * quarter of the speed.
+ *
+ * Most of a publish is the release before it. When the website was drawn
+ * from a release just before this publish (`before`, read before the
+ * publish's own transaction), its rows were exactly that release, and the
+ * new rows are that release with what this publish wrote laid over it: the
+ * settings, the pages and the files it moved, which the route holds
+ * already. That is the new manifest, made without reading any file.
+ *
+ * KEPT HONEST BY THE SAME COUNT AS recordRelease. Every transaction that
+ * changes live rows counts `rev` up once and lets go of the pointer. So the
+ * new release is written only when the pointer now reads `before.rev + 1`
+ * with no release, and this publish changed something (it counted that
+ * one): nothing but this publish touched the rows since they were the
+ * release. Pointed at with the same `rev` check, so an edit landing while
+ * this runs is never hidden behind it. Anything else (no release before, a
+ * failed read, another change, part 180 not run) answers `carried: false`,
+ * and the full recordRelease runs after the answer as before. Never throws.
+ */
+/** recordRelease's answer, and whether the release was carried, with its data cache priming for after the answer. */
+export type CarryResult = RecordResult & { carried: boolean; prime?: () => Promise<void> }
+
+export async function carryRelease(
+  db: Db,
+  input: { installId: string; creatorId: string; before: PointerRow; settings: unknown | null; pages: ReleasePage[]; files: { path: string; content: string }[] },
+): Promise<CarryResult> {
+  const { installId, creatorId, before } = input
+  const not = (detail: string): CarryResult => ({ ok: false, reason: "failed", detail, carried: false })
+  try {
+    if (!before.releaseId) return not("no release before")
+    const was = await releaseManifest(before.releaseId)
+    if (!was) return not("the release before could not be read")
+    const next = carriedManifest(was, { settings: input.settings, pages: input.pages, files: input.files })
+    if (!next) return not("a page the release does not name")
+    const shas = [...new Set(next.manifest.files.map((f) => f.sha256))]
+    /* Nothing in it differs from the release before: no new release; still drawn from that one if nothing else moved the rows. */
+    if (!next.changed) {
+      const now = await readPointerRow(db, installId)
+      return now && now.rev === before.rev && now.releaseId === before.releaseId
+        ? { ok: true, releaseId: before.releaseId, live: true, files: next.manifest.files.length, newBlobs: 0, blobs: shas, carried: true }
+        : not("the rows moved some other way")
+    }
+    /*
+      The pointer read again, the text this publish wrote that Storelib does
+      not hold yet written, and the release row written, together: the
+      pointer is set only after all three, so it never names a release whose
+      text is not all there. A release written and then not pointed at is
+      kept for the record, as recordRelease keeps one, and pruned with the rest.
+    */
+    const ask = [...next.blobs.keys()]
+    const writeBlobs = async (): Promise<number> => {
+      const have = new Set<string>()
+      for (let i = 0; i < ask.length; i += BLOB_READ_CHUNK) {
+        const r: Result<{ sha256: string }[] | null> = await db.from("theme_file_blobs").select("sha256").in("sha256", ask.slice(i, i + BLOB_READ_CHUNK))
+        if (r.error) throw new Error(`blobs: ${r.error.message ?? r.error.code}`)
+        for (const row of r.data ?? []) have.add(row.sha256)
+      }
+      const fresh = ask.filter((sha) => !have.has(sha)).map((sha256) => ({ sha256, content: next.blobs.get(sha256)!, size: Buffer.byteLength(next.blobs.get(sha256)!, "utf8") }))
+      for (let i = 0; i < fresh.length; i += BLOB_WRITE_ROWS) {
+        const w: Result = await db.from("theme_file_blobs").upsert(fresh.slice(i, i + BLOB_WRITE_ROWS), { onConflict: "sha256", ignoreDuplicates: true })
+        if (w.error) throw new Error(`blobs: ${w.error.message ?? w.error.code}`)
+      }
+      return fresh.length
+    }
+    const [now, written, made] = await Promise.all([
+      readPointerRow(db, installId),
+      writeBlobs(),
+      db
+        .from("site_releases")
+        .insert({ creator_id: creatorId, install_id: installId, manifest: next.manifest, file_count: next.manifest.files.length, total_bytes: next.totalBytes })
+        .select("id")
+        .single() as Promise<Result<{ id: string } | null>>,
+    ])
+    if (made.error || !made.data) return not(`release: ${made.error?.message ?? "no id"}`)
+    /* Nothing but this publish moved the rows since they were the release before: it counted one, and let go of the pointer. */
+    if (!now || now.rev !== before.rev + 1 || now.releaseId !== null) return not("the rows moved some other way")
+    const releaseId = made.data.id
+    const pointed: Result<{ install_id: string }[] | null> = await db
+      .from("site_live_releases")
+      .update({ release_id: releaseId, updated_at: new Date().toISOString() })
+      .eq("install_id", installId)
+      .eq("rev", now.rev)
+      .select("install_id")
+    if (pointed.error) return not(`pointer: ${pointed.error.message ?? pointed.error.code}`)
+    const live = (pointed.data ?? []).length > 0
+    /*
+      Held by this server at once; put where every other server looks (the
+      data cache: the manifest, and each group whose text is all in hand, the
+      others being the release before's, held already) by `prime`, which the
+      caller runs after its answer.
+    */
+    if (live) holdManifest(releaseId, next.manifest)
+    return { ok: true, releaseId, live, files: next.manifest.files.length, newBlobs: written, blobs: shas, carried: live, prime: live ? () => primeRelease(releaseId, next.manifest, next.blobs) : undefined }
+  } catch (e) {
+    return not(e instanceof Error ? e.message : String(e))
   }
 }
 
