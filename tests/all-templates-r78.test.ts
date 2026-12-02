@@ -21,6 +21,11 @@
  *            and a jump into a section never seen shifted the screen by 1.0.
  *            Now a press on such a link, a change of the #, and a page
  *            opened with a # lay every section out first.
+ *   SKIPPED  a page change Chromium skipped (a tap during it, a navigation
+ *            aborted) rejected the transition's `ready`, which the live head
+ *            script only listened to on a press: "AbortError: Transition was
+ *            skipped" as an uncaught error (Art books, 1440). Listened to as
+ *            the page is revealed now.
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -90,6 +95,14 @@ function pretend(href: string, ids: string[]) {
   check("Enter on a focused link to a place lays the sections out", p.laid())
 }
 check("a page opened with a # is laid out from the start", pretend("https://shop.example/#buy", []).laid())
+
+console.log("\nSKIPPED: a page change cut short says nothing in the console")
+{
+  /* The live head script run with a pretend window, then a transition Chromium skips (a tap during it, a navigation aborted): its `ready` rejects. */
+  const nav = read("lib/website-builder/live-navigation.ts")
+  const reveal = nav.slice(nav.indexOf('addEventListener("pagereveal"'), nav.indexOf("var go=function()"))
+  check("the arriving page's transition has its `ready` listened to at once, not only when the visitor presses", /^addEventListener\("pagereveal",function\(e\)\{var t=e\.viewTransition;if\(!t\)return;\ntry\{if\(t\.ready&&t\.ready\.catch\)t\.ready\.catch\(function\(\)\{\}\)\}catch\(x\)\{\}/.test(reveal))
+}
 
 console.log("\nthe browser half")
 const probe = read("scripts/check-all-templates-r78.mjs")
