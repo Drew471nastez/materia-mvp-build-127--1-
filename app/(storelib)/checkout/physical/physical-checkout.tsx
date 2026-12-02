@@ -50,7 +50,7 @@ import { backThen } from "@/lib/navigation/go-back"
 import { ShopBar, type ShopBrand } from "../parts/shop-bar"
 import { VariantEdit } from "../parts/variant-edit"
 import type { ChoicesByProduct } from "@/lib/checkout/variant-choices"
-import { CheckoutAccent, useCheckoutCurrency, useMoney } from "@/components/checkout/parts/ui"
+import { CheckoutAccent, optionCard, useCheckoutCurrency, useMoney } from "@/components/checkout/parts/ui"
 import { CheckoutSplit } from "@/components/checkout/parts/frame"
 import { useBackFromCache } from "@/hooks/use-back-from-cache"
 import { optimisticQuote } from "@/lib/checkout/optimistic-quote"
@@ -809,7 +809,9 @@ export function PhysicalCheckout({
                         setMode(o.id)
                         setOptionId(o.id === "pickup" ? (quote.pickups?.[0]?.id ?? null) : null)
                       }}
-                      className={cn("flex h-14 items-center justify-center gap-2 rounded-[8px] border text-[15px] font-medium transition-colors", mode === o.id ? "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] text-[#1a1a2e] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)]" : "border-[#d9d9d9] text-[#4b5563] hover:border-[#bdbdbd]")}
+                      data-option-card=""
+                      data-selected={mode === o.id ? "" : undefined}
+                      className={optionCard(mode === o.id, cn("flex h-14 items-center justify-center gap-2 text-[15px] font-medium", mode === o.id ? "text-[#1a1a2e]" : "text-[#4b5563]"))}
                     >
                       <o.icon className="h-4 w-4" />
                       {o.label}
@@ -822,9 +824,9 @@ export function PhysicalCheckout({
             {quote?.requiresShipping && mode === "pickup" ? (
               <div className="space-y-3" data-pickup="">
                 <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-[#1a1a2e]">Pickup point</h2>
-                <div className="overflow-hidden rounded-[8px] border border-[#d9d9d9]">
+                <div className="space-y-2">
                   {(quote.pickups ?? []).map((p) => (
-                    <label key={p.id} className={cn("flex min-h-14 cursor-pointer items-start gap-3 border-b border-[#d9d9d9] px-3.5 py-3.5 last:border-b-0", optionId === p.id && "bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[inset_0_0_0_1px_var(--ck-accent,#2563eb)]")}>
+                    <label key={p.id} data-option-card="" data-selected={optionId === p.id ? "" : undefined} className={optionCard(optionId === p.id, "flex min-h-14 cursor-pointer items-start gap-3 px-3.5 py-3.5")}>
                       <input type="radio" name="pickup" checked={optionId === p.id} onChange={() => setOptionId(p.id)} className="mt-1 h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14px] font-medium text-[#1a1a2e]">{p.name}</span>
@@ -905,9 +907,9 @@ export function PhysicalCheckout({
                     <p className="mt-0.5 text-[13.5px]">{!quote.delivery.ok && quote.delivery.error ? quote.delivery.error : `This shop doesn't ship there yet. ${(quote.pickups?.length ?? 0) > 0 ? "You can choose Pick up above instead." : "Try another address, or contact the shop."}`}</p>
                   </div>
                 ) : (
-                  <div className="overflow-hidden rounded-[8px] border border-[#d9d9d9]">
+                  <div className="space-y-2" data-shipping-methods="">
                     {quote.delivery.options.map((o) => (
-                      <label key={o.id} className={cn("flex min-h-14 cursor-pointer items-center gap-3 border-b border-[#d9d9d9] px-3.5 py-3.5 last:border-b-0", optionId === o.id && "bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[inset_0_0_0_1px_var(--ck-accent,#2563eb)]")}>
+                      <label key={o.id} data-option-card="" data-selected={optionId === o.id ? "" : undefined} className={optionCard(optionId === o.id, "flex min-h-14 cursor-pointer items-center gap-3 px-3.5 py-3.5")}>
                         <input type="radio" name="delivery" checked={optionId === o.id} onChange={() => setOptionId(o.id)} className="h-4 w-4 accent-[var(--ck-accent,#2563eb)]" />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[14px] font-medium text-[#1a1a2e]">{o.name}</span>

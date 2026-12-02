@@ -104,7 +104,7 @@ async function main() {
     const creatorAt = page.indexOf("readCreatorRow(product.creator_id),")
     check("the store's reads start before the creator and options are awaited", storeAt > 0 && creatorAt > storeAt)
     check("and are awaited where they were used", /= await storeReads/.test(page))
-    check("they are the same reads as before", ["loadCheckoutConfig(checkoutAdmin(), storeId", "loadTaxForCheckout(checkoutAdmin(), storeId", "headers(),", "loadStoreName(checkoutAdmin(), storeId)", "readStoreCurrency(checkoutAdmin(), storeId"].every((s) => page.slice(storeAt, creatorAt).includes(s)))
+    check("they are the same reads as before", ["loadCheckoutConfig(checkoutAdmin(), storeId", "loadTaxForCheckout(checkoutAdmin(), storeId", "headers(),", "readStoreName(storeId)", "readStoreCurrency(checkoutAdmin(), storeId"].every((s) => page.slice(storeAt, creatorAt).includes(s)) && /const readStoreName = cache\(\(creatorId: string\) => loadStoreName\(checkoutAdmin\(\), creatorId\)\)/.test(page)) /* Changed on purpose (round 79): the store's name through a read cached for the request, which the tab's title shares. */
     check("Back's address starts with them", page.indexOf("const returnsRead = early(checkoutReturns(") > storeAt && /\breturnsRead,\n\s*\]\)/.test(page))
     check("a membership leaves before any of it is asked", page.indexOf('if (product.type === "membership") return membershipCheckoutContent') < storeAt)
     const productAt = page.indexOf("await readPublishedProduct(productId)")
@@ -167,7 +167,7 @@ async function main() {
     const page = read("app/(storelib)/checkout/physical/page.tsx")
     const client = read("app/(storelib)/checkout/physical/physical-checkout.tsx")
     check("the page asks the quote route itself (its checks and limits)", /import\("@\/app\/api\/physical\/checkout\/quote\/route"\)/.test(page) && /await POST\(/.test(page))
-    check("only for a cart in the link, started before the shop's reads", page.indexOf("const quoteRead = ") > 0 && page.indexOf("const quoteRead = ") < page.indexOf("checkoutBrand(db, shop)"))
+    check("only for a cart in the link, started before the shop's reads", page.indexOf("const quoteRead = ") > 0 && page.indexOf("const quoteRead = ") < page.indexOf("checkoutBrandOf(shop),")) /* Changed on purpose (round 79): the shop's brand through the request's cached read, which the tab's title shares. */
     check("the buyer's address goes with it for the rate limit", /"x-forwarded-for", "x-real-ip"/.test(page))
     const suspenseAt = page.indexOf("<Suspense")
     check("the shop's bar is sent at once and the priced order streams in after it", suspenseAt > 0 && /<ShopBar brand=\{brand\} backTo=\{null\} shopUrl=\{shopUrl\} \/>/.test(page) && /const quote = use\(quoteRead\)/.test(page.slice(page.indexOf("function PricedCheckout"))))

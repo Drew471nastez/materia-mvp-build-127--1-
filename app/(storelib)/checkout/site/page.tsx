@@ -10,6 +10,7 @@ import { onePageReturnFor } from "@/lib/checkout/site-hosts"
 import { siteBuyerFrom, siteOfThisHost, sessionCookieName } from "@/lib/checkout/site-checkout-server"
 import { siteQuote } from "@/lib/checkout/site-quote-server"
 import { checkoutBrandOf } from "@/lib/checkout/brand-server"
+import { checkoutTabTitle } from "@/lib/checkout/share-meta"
 import { loadCheckoutConfig } from "@/lib/store/settings-server"
 import { checkoutReadyForCreator } from "@/lib/payments/service"
 import { BUYER_UNAVAILABLE } from "@/lib/payments/stripe/readiness"
@@ -40,7 +41,18 @@ function early<T>(read: Promise<T>): Promise<T> {
   return read
 }
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false, follow: false }, referrer: "same-origin" }
+/*
+  THE TAB (round 79, the owner): "Checkout - <store>", the store's name as
+  the bar draws it. Both reads are the layout's and the page's own, cached
+  for the request (siteOfThisHost, checkoutBrandOf), so the tab costs none.
+  No website here: Checkout alone.
+*/
+export async function generateMetadata(): Promise<Metadata> {
+  const base: Metadata = { robots: { index: false, follow: false }, referrer: "same-origin" }
+  const site = await siteOfThisHost((await headers()).get("host")).catch(() => null)
+  const brand = site ? await checkoutBrandOf(site.creatorId).catch(() => null) : null
+  return { ...base, title: { absolute: checkoutTabTitle(brand?.name) } }
+}
 
 /**
  * ===========================================================================

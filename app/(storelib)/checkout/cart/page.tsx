@@ -9,7 +9,8 @@ import { SiteProblem } from "../site/site-checkout"
 
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false, follow: false } }
+/* Round 79: never "Checkout | Storelib". This address only forwards; it reads no shop before deciding, so the tab says Checkout alone. */
+export const metadata: Metadata = { title: { absolute: "Checkout" }, robots: { index: false, follow: false } }
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

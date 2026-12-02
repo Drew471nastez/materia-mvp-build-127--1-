@@ -8,7 +8,8 @@ import { STRIPE_RENDER_WAIT_MS, isStripeUnreachable } from "@/lib/stripe-wait"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
-  title: "Your order",
+  /* Round 79: never "Your order | Storelib". It only forwards to the receipt, which names the seller. */
+  title: { absolute: "Your order" },
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 }

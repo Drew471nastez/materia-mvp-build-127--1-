@@ -35,7 +35,7 @@ import { RefreshCw, WifiOff } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getStripePromise, notePaymentReady, resetStripePromise } from "@/components/checkout/parts/stripe-loader"
 import { METHOD_SETS, type CheckoutMethod } from "@/lib/checkout/payment-methods"
-import { CHECKOUT_BLUE, FIELD_BORDER, useCheckoutAccent, useCheckoutCurrency, OrDivider, PayButton, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
+import { CHECKOUT_BLUE, FIELD_BORDER, optionCard, useCheckoutAccent, useCheckoutCurrency, OrDivider, PayButton, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
 import { perfFail, perfStep, sinceScreenStart, timedStep } from "@/lib/perf/mark"
 import { checkoutMsg } from "@/lib/markets/checkout-words"
 import { useCheckoutLang, useCt } from "@/components/checkout/parts/words"
@@ -86,7 +86,8 @@ export function stripeAppearance(fontSize = "15px", accent: string = CHECKOUT_BL
       ".Label": { color: "#707070", fontWeight: "400" },
       ".Tab": { border: `1px solid ${FIELD_BORDER}`, boxShadow: "none", padding: "12px 14px", backgroundColor: "#ffffff" },
       ".Tab:hover": { border: "1px solid #bdbdbd" },
-      ".Tab--selected, .Tab--selected:hover, .Tab--selected:focus": { border: `1px solid ${accent}`, backgroundColor: tint(accent), boxShadow: `0 0 0 1px ${accent}`, color: "#1a1a2e" },
+      /* Round 79: one 1px border in the accent, as Storelib's own choice cards (ui optionCard); no second ring. */
+      ".Tab--selected, .Tab--selected:hover, .Tab--selected:focus": { border: `1px solid ${accent}`, backgroundColor: tint(accent), boxShadow: "none", color: "#1a1a2e" },
       ".TabIcon--selected": { fill: accent },
       ".TabLabel": { fontWeight: "500" },
       ".Error": { fontSize: "13px" },
@@ -659,12 +660,12 @@ function StripePayInner({
                   cash?.onChoose?.(value)
                   onError(null)
                 }}
-                className={cn(
+                data-option-card=""
+                data-selected={byCash === value ? "" : undefined}
+                className={optionCard(
+                  byCash === value,
                   /* At least 44px; a longer name in another language wraps rather than being cut off. */
-                  "flex min-h-14 cursor-pointer items-center gap-2.5 rounded-[8px] border px-3.5 py-2 text-left text-[14px] font-medium leading-[18px] text-[#1a1a2e] transition-colors [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed",
-                  byCash === value
-                    ? "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)]"
-                    : "border-[#d9d9d9] bg-white hover:border-[#bdbdbd]",
+                  "flex min-h-14 cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left text-[14px] font-medium leading-[18px] text-[#1a1a2e] [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed",
                 )}
               >
                 <span aria-hidden className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-full border", byCash === value ? "border-[var(--ck-accent,#2563eb)]" : "border-[#bdbdbd]")}>

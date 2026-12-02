@@ -42,7 +42,7 @@ import { isNativeApp } from "@/lib/platform-utils"
 import { AppAvatar } from "@/components/app/app-avatar"
 import { HtmlClass } from "@/components/platform/html-class"
 import { money as moneyOf, yearlySaving, type BillingInterval } from "@/lib/memberships/state"
-import { CheckRow, CheckoutAccent, ErrorBanner, Field, PayButton, PoweredByStripe, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
+import { CheckRow, CheckoutAccent, optionCard, ErrorBanner, Field, PayButton, PoweredByStripe, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
 import { BAR_CLASS, BAR_INNER, CheckoutSplit } from "@/components/checkout/parts/frame"
 import { EMPTY_CARD, NativeCardFields, nativeCardComplete, type NativeCard } from "./parts/native-card"
 import { StripePay, type IntentResult } from "./parts/stripe-pay"
@@ -459,10 +459,9 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
                   setInterval(o)
                   setError(null)
                 }}
-                className={cn(
-                  "rounded-[8px] border px-3.5 py-3 text-left outline-none transition-[border-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[var(--ck-accent,#2563eb)]/30",
-                  on ? "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)]" : "border-[#d9d9d9] bg-white hover:border-[#bdbdbd]",
-                )}
+                data-option-card=""
+                data-selected={on ? "" : undefined}
+                className={optionCard(on, "px-3.5 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--ck-accent,#2563eb)]/30")}
               >
                 <span className="block text-[13px] font-medium text-[#6b7280]">{o === "year" ? "Yearly" : "Monthly"}</span>
                 <span className="mt-0.5 block text-[16px] font-semibold text-[#1a1a2e]">{pricePer(cents, o)}</span>
@@ -534,7 +533,8 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
       </header>
 
       {/* The billing choice lives in the order, so a phone shows it open when there is a choice to make. */}
-      <CheckoutSplit summary={summary} total={moneyExact(trial ? 0 : chargedCents)} summaryLabel="Membership" defaultOpen={offers.length > 1}>
+      {/* Round 79: the bar's figure is the price and what it is per ("$9/month"), the big figure this page showed before round 78 (scripts/check-memberships reads it as [data-total]); Due today is in the order. */}
+      <CheckoutSplit summary={summary} total={`${moneyExact(priceCents)}/${interval === "year" ? "year" : "month"}`} summaryLabel="Membership" defaultOpen={offers.length > 1}>
             {done ? (
               <div data-membership-done="" role="status" className="rounded-2xl border border-[#e5e7eb] bg-white px-5 py-6">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-[#ecfdf3] text-[#15803d]">

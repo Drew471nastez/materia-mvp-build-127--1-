@@ -62,7 +62,7 @@ check("/order-help is Storelib's on every host, and closed to search engines on 
 
 console.log("\nA thing that ships has no download receipt")
 const receiptPage = read("app/(storelib)/receipt/[token]/page.tsx")
-check("a receipt link for a physical item opens its order page", /physicalOrderPageFor\(admin, token\)/.test(receiptPage) && /redirect\(orderPage\)/.test(receiptPage))
+check("a receipt link for a physical item opens its order page", /physicalOrderPageFor\(createAdminClient\(\), token\)/.test(receiptPage) && /const orderPage = await readOrderPage\(token\)/.test(receiptPage) && /redirect\(orderPage\)/.test(receiptPage)) /* Changed on purpose (round 79): the same check through a read cached for the request, which the tab's title shares. */
 const po = read("lib/receipts/physical-order.ts")
 check("found by the Stripe session, or by the fingerprint a free order keeps", /stripe_session_id/.test(po) && /session_fingerprint/.test(po))
 

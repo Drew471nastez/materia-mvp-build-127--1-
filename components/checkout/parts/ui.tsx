@@ -54,6 +54,26 @@ export function useCheckoutAccent(): string {
   return React.useContext(AccentContext)
 }
 
+/*
+  A CHOICE AS A CARD (round 79). The owner's screenshot of the chosen
+  shipping method: the blue edge thicker at the left, square corners at the
+  left and round at the right. Each choice was a row inside one clipped,
+  bordered box with an inset ring drawn over it, so the box's grey line and
+  the ring's blue line doubled on some sides and the clip cut the corners on
+  others. Now every choice is its own card: one 1px border on all four
+  sides, the same 8px corner at each, the chosen one with the border in the
+  accent and a pale tint of it, no ring, nothing clipping it. Used by the
+  shipping methods, the pickup points, Ship or Pick up, the membership's
+  Monthly or Yearly, and the card or cash choice.
+*/
+export const OPTION_CARD = "rounded-[8px] border transition-[border-color,background-color] duration-150"
+export const OPTION_ON = "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)]"
+export const OPTION_OFF = "border-[#d9d9d9] bg-white hover:border-[#bdbdbd]"
+/** One choice's card, chosen or not. */
+export function optionCard(selected: boolean, className?: string): string {
+  return cn(OPTION_CARD, selected ? OPTION_ON : OPTION_OFF, className)
+}
+
 /* Kept for the pieces that still lift a box off the page (the cash choice). The fields themselves are flat since round 78. */
 export const FIELD_SHADOW = "0 1px 1px rgba(0,0,0,0.03), 0 3px 6px rgba(0,0,0,0.02)"
 

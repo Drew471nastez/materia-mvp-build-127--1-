@@ -65,3 +65,17 @@ export function checkoutSiteName(host: string, creatorName: string | null | unde
 export function checkoutShareImage(cover: string | null): string {
   return cover || storelibLogoUrl()
 }
+
+/**
+ * THE CHECKOUT'S BROWSER TAB (round 79, the owner): "Checkout - <name>", the
+ * name being whoever the buyer pays: the store's name for a website or a
+ * store, the creator's for a creator's product, the community's for a
+ * community. Never "Storelib": with no name known the tab says the page's
+ * word alone. The same rule names an order or a receipt ("Your order -
+ * <store>"). Shopify's checkout tab reads the same way.
+ */
+export function checkoutTabTitle(name: string | null | undefined, word = "Checkout"): string {
+  const clean = (name || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim()
+  if (!clean || clean.toLowerCase() === "storelib" || clean === word) return word
+  return `${word} - ${clean}`
+}

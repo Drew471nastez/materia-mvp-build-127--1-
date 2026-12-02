@@ -236,7 +236,8 @@ function CompactPayInner({ dueTodayCents, currency, label, payLabel, disabled, d
                 }}
                 className={cn(
                   "inline-flex h-14 items-center justify-center gap-2 rounded-[8px] border bg-white text-[15px] font-medium text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[var(--ck-accent,#2563eb)]/25",
-                  on ? "border-[var(--ck-accent,#2563eb)] shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] [[data-community-theme=dark]_&]:border-[#e4e4e7]! [html[data-sl-dark]_&]:border-[#e4e4e7]! [[data-community-theme=dark]_&]:shadow-[0_0_0_1px_#e4e4e7]! [html[data-sl-dark]_&]:shadow-[0_0_0_1px_#e4e4e7]!" : "border-[#d9d9d9] hover:border-[#bdbdbd]",
+                  /* Round 79: one 1px border in the accent, as every checkout's choice cards (no second ring). */
+                  on ? "border-[var(--ck-accent,#2563eb)] [[data-community-theme=dark]_&]:border-[#e4e4e7]! [html[data-sl-dark]_&]:border-[#e4e4e7]!" : "border-[#d9d9d9] hover:border-[#bdbdbd]",
                 )}
                 data-pay-method={m}
               >

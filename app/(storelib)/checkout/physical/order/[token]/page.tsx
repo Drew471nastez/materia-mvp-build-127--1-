@@ -17,7 +17,9 @@ import { buyerCaseLink, casesReady, openCaseFor } from "@/lib/support/cases-serv
 import { appUrl } from "@/lib/notify/urls"
 import { loadCheckoutConfig } from "@/lib/store/settings-server"
 import { buyerCancelState, cancelMode } from "@/lib/physical/buyer-cancel"
-import { checkoutBrand } from "@/lib/checkout/brand-server"
+import { checkoutBrandOf } from "@/lib/checkout/brand-server"
+import { checkoutTabTitle } from "@/lib/checkout/share-meta"
+import { cache } from "react"
 import { savingsOfLines } from "@/lib/offers/snapshot"
 import { orderStoreUrl } from "@/lib/physical/store-link"
 import { orderPagePath } from "@/lib/physical/order-link"
@@ -29,7 +31,23 @@ import { creditNoteNumber, creditNotePath, creditNotesForReceipt } from "@/lib/c
 import { withinTime } from "@/lib/receipts/discount"
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } }
+/* The order and its shop, once per request: the tab and the page share both reads (round 79). */
+const readOrder = cache((token: string) => loadOrder(createAdminClient(), { receiptToken: token }))
+
+/*
+  THE TAB (round 79, the owner): "Your order - <shop>", the shop as the page's
+  bar draws it, never Storelib. Both reads are the page's own, cached above
+  and in checkoutBrandOf. No order: Your order alone.
+*/
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const base: Metadata = { robots: { index: false, follow: false } }
+  const { token } = await params
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return { ...base, title: { absolute: checkoutTabTitle(null, "Your order") } }
+  const order = await readOrder(token).catch(() => null)
+  const live = !!order && (order.status === "paid" || order.status === "refunded" || order.status === "partially_refunded")
+  const brand = live ? await checkoutBrandOf(order.creatorId).catch(() => null) : null
+  return { ...base, title: { absolute: checkoutTabTitle(brand?.name, "Your order") } }
+}
 
 /**
  * The buyer's order page, reached from the confirmation email and the
@@ -43,7 +61,7 @@ export default async function OrderStatusPage({ params, searchParams }: { params
   if (token === "pending") return <PendingOrder reason={reason ?? null} />
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) notFound()
   const db = createAdminClient()
-  const order = await loadOrder(db, { receiptToken: token })
+  const order = await readOrder(token)
   if (!order || (order.status !== "paid" && order.status !== "refunded" && order.status !== "partially_refunded")) {
     if (order?.status === "pending") return <PendingOrder reason="unpaid" />
     notFound()
@@ -56,7 +74,7 @@ export default async function OrderStatusPage({ params, searchParams }: { params
   const [store, brand, storeUrl, settings, reasons, ready, open, checkout, language] = await Promise.all([
     storeIdentity(db, order.creatorId),
     /* The shop at the top, as its website and checkout draw it: the website's logo, else Store details', else the photo (lib/checkout/brand-server). */
-    checkoutBrand(db, order.creatorId),
+    checkoutBrandOf(order.creatorId),
     /* Visit store: the live website the order was placed on, never the creator page (lib/physical/store-link.ts); empty when there is none. */
     orderStoreUrl({ creator_id: order.creatorId, origin }, { db }),
     loadSettings(db, order.creatorId),

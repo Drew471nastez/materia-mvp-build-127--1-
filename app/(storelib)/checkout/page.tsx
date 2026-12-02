@@ -11,6 +11,7 @@ import {
   checkoutShareImage,
   checkoutShareTitle,
   checkoutSiteName,
+  checkoutTabTitle,
 } from "@/lib/checkout/share-meta"
 import { Suspense, cache } from "react"
 import { MAX_PWYW_CENTS } from "@/lib/checkout/pricing"
@@ -58,6 +59,18 @@ const readCreatorRow = cache(async (creatorId: string) => {
 const readCreatorProfile = cache(async (userId: string) => {
   const supabase = await createClient()
   return supabase.from("profiles").select("display_name, avatar_url, username").eq("id", userId).single()
+})
+
+/* Settings › Store details' store name, the bar's name: the page and the tab share the one read (round 79). */
+const readStoreName = cache((creatorId: string) => loadStoreName(checkoutAdmin(), creatorId))
+/* A community's name, for a community tier's tab only (round 79): the one read the tab adds, and only for a community. */
+const readCommunityName = cache(async (communityId: string): Promise<string | null> => {
+  try {
+    const { data } = await checkoutAdmin().from("communities").select("name").eq("id", communityId).maybeSingle()
+    return typeof data?.name === "string" && data.name.trim() ? data.name.trim() : null
+  } catch {
+    return null
+  }
 })
 
 /** A read started before it is needed: awaited later as it is, and never an unheard rejection when the page ends first (a redirect). */
@@ -203,7 +216,7 @@ async function CheckoutContent({ searchParams }: CheckoutPageProps) {
       loadTaxForCheckout(checkoutAdmin(), storeId ?? undefined),
       headers(),
       /* Settings › Store details' store name, which receipts already sign with ("On receipts, order emails and checkout"). */
-      storeId ? loadStoreName(checkoutAdmin(), storeId) : Promise.resolve(null),
+      storeId ? readStoreName(storeId) : Promise.resolve(null),
       /* The currency the store sells in: its prices are in it and Pay charges it (lib/store/selling-currency). */
       readStoreCurrency(checkoutAdmin(), storeId ?? undefined),
     ]),
@@ -470,7 +483,8 @@ export async function generateMetadata({ searchParams }: CheckoutPageProps): Pro
   const canonical = checkoutCanonical(origin, { productId: params.productId, variantId: params.variantId })
   const fallback: Metadata = {
     metadataBase: new URL(origin),
-    title: { absolute: "Storelib" },
+    /* Round 79: the tab names who is paid, never Storelib; with nothing known it says Checkout. */
+    title: { absolute: checkoutTabTitle(null) },
     description: "Checkout",
     openGraph: { type: "website", url: canonical, siteName: checkoutSiteName(host, null), title: "Storelib", description: "Checkout", images: [{ url: checkoutShareImage(null), alt: "Storelib" }] },
     twitter: { card: "summary_large_image", title: "Storelib", description: "Checkout", images: [checkoutShareImage(null)] },
@@ -483,6 +497,17 @@ export async function generateMetadata({ searchParams }: CheckoutPageProps): Pro
     const { data: creator } = await readCreatorRow(product.creator_id)
     const { data: profile } = creator ? await readCreatorProfile(creator.user_id) : { data: null }
     const creatorName = personName({ name: profile?.display_name, username: profile?.username, slug: creator?.slug })
+    /*
+      THE TAB (round 79): "Checkout - <who is paid>", as the bar at the top
+      names them. A community's tier: the community. A membership: the
+      creator, as its bar says. Anything else: Store details' store name,
+      else the creator (the page reads the same, readStoreName).
+    */
+    const communityId = (product as { community_id?: string | null }).community_id ?? null
+    const payee =
+      (communityId ? await readCommunityName(communityId) : null) ||
+      (product.type === "membership" ? creatorName : (await readStoreName(product.creator_id)) || creatorName)
+    const tab = checkoutTabTitle(payee)
     const title = checkoutShareTitle(product.title)
     const description = checkoutShareDescription(product.description, creatorName)
     const image = checkoutShareImage(checkoutCoverUrl({ thumbnailUrl: product.thumbnail_url, galleryUrls: product.gallery_urls }))
@@ -490,7 +515,7 @@ export async function generateMetadata({ searchParams }: CheckoutPageProps): Pro
     const siteName = checkoutSiteName(host, creatorName)
     return {
       metadataBase: new URL(origin),
-      title: { absolute: title },
+      title: { absolute: tab },
       description,
       icons: icon ? { icon: [{ url: icon }], shortcut: [icon], apple: [{ url: icon }] } : undefined,
       openGraph: { type: "website", url: canonical, siteName, title, description, images: [{ url: image, alt: title }] },
