@@ -38,7 +38,7 @@ import type { SizeChart } from "@/lib/size-charts/model"
 import { checkAnswers, readPersonalization } from "@/lib/products/personalization"
 import { escapeHtml, handleize } from "./filters"
 import type { CardLike, CollectionLike, MenuLinkLike, CartLineLike, SiteI18n } from "./objects"
-import { localeRoot } from "./objects"
+import { SORT_OPTIONS, localeRoot } from "./objects"
 import { cartObject, productObject, shopifyJson, type CartDiscount, type CartOffers } from "./objects"
 import { countryCode } from "@/lib/checkout/countries"
 import { regionCode } from "@/lib/physical/regions"
@@ -1136,7 +1136,7 @@ async function pageFor(site: SiteData, path: string, req: SiteRequest): Promise<
     /* Filtered (availability, price, options, type), then sorted, as the theme's filter and sort controls ask. */
     const { filters, products } = facet(c.products ?? [], req.query, path)
     const sorted = sortProducts(products, req.query.get("sort_by"))
-    return at("collection", { collection: { ...c, products: sorted, products_count: sorted.length }, title: c.title, catalog: { filters, sortBy: req.query.get("sort_by") ?? "" } })
+    return at("collection", { collection: { ...c, products: sorted, products_count: sorted.length }, title: c.title, catalog: { filters, sortBy: knownSort(req.query.get("sort_by")) } })
   }
 
   if (path === "/search") {
@@ -1146,7 +1146,7 @@ async function pageFor(site: SiteData, path: string, req: SiteRequest): Promise<
     const found = terms ? searchProducts(site.products, terms) : []
     const { filters, products } = facet(found, req.query, path)
     const results = sortProducts(products, req.query.get("sort_by"))
-    return at("search", { search: { terms, results, performed: !!terms }, title: terms ? `Search: ${terms}` : req.query.get("view") === "wishlist" ? "Wishlist" : "Search", catalog: { filters, sortBy: req.query.get("sort_by") ?? "" } })
+    return at("search", { search: { terms, results, performed: !!terms }, title: terms ? `Search: ${terms}` : req.query.get("view") === "wishlist" ? "Wishlist" : "Search", catalog: { filters, sortBy: knownSort(req.query.get("sort_by"), "relevance") } })
   }
 
   if (path === "/cart") return at("cart", { title: "Your cart" })
@@ -1574,6 +1574,21 @@ function searchProducts(products: CardLike[], terms: string): CardLike[] {
 }
 
 const priceOf = (p: CardLike) => Number(String(p.settings.price ?? "").replace(/[^0-9.]/g, "")) || 0
+
+/*
+  THE SORT A PAGE SAYS IT IS IN, ONLY ONE THERE IS (round 78). Shopify's
+  collection.sort_by and search.sort_by are always one of the store's sort
+  options; here they were the address's own text, and a theme prints them
+  where Shopify's could never hold markup: Materia's filter panel wrote
+  `href="{{ clear_url }}"` with ?sort_by= in it, so /collections/all?sort_by=
+  "><img src=x onerror=...> put a working tag on the page (every template
+  with a filter panel, scripts/check-all-templates-r78.mjs). Anything else
+  is read as no sort, as Shopify reads it.
+*/
+const SORTS = new Set<string>(SORT_OPTIONS.map((o) => o.value))
+export function knownSort(asked: string | null, also?: string): string {
+  return asked && (SORTS.has(asked) || asked === also) ? asked : ""
+}
 
 function sortProducts(list: CardLike[], sort: string | null): CardLike[] {
   const out = [...list]

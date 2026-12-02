@@ -105,10 +105,73 @@ export function installMenuPress(w: Window & typeof globalThis): void {
   )
 }
 
+/*
+  3. A LINK TO A PLACE ON THE PAGE LANDS THERE (round 78). The sections from
+     the third on are laid out only near the screen (content-visibility:
+     auto, 600px each until seen, snippets/head-guards.liquid), so a jump
+     past them was worked out on stand-in heights. A header link to
+     "/#shopify-section-pricing" on the Digital Renaissance template left
+     the pricing 3583px below the top of the window once the sections it
+     passed had their real heights, and a scripted jump into a section never
+     seen moved the whole screen at once (layout shift 1.0 on the Online
+     course, Digital Renaissance and VSL funnel templates,
+     scripts/check-all-templates-r78.mjs). A press on a link to a place on
+     this page, a change of the address's #, and a page opened with a # lay
+     every section out first (LAID_OUT_CSS below), so the jump is to where
+     the place really is. Pages without one keep the saving.
+*/
+export const SL_LAID_OUT = "sl-laid-out"
+export function installAnchorLanding(w: Window & typeof globalThis): void {
+  const d = w.document
+  const flag = w as unknown as { __slAnchorLanding?: boolean }
+  if (flag.__slAnchorLanding) return
+  flag.__slAnchorLanding = true
+  const lay = () => d.documentElement.classList.add("sl-laid-out")
+  const here = (hash: string) => {
+    if (hash.length < 2) return false
+    let id = hash.slice(1)
+    try {
+      id = decodeURIComponent(id)
+    } catch {}
+    return !!(d.getElementById(id) || d.getElementsByName(id).length)
+  }
+  /* Opened with a #: the place is not drawn yet, so every section is laid out from the start. */
+  if (w.location.hash.length > 1) lay()
+  /*
+    As the press starts, not on its click: Materia's section links
+    (snippets/section-link-capture.liquid, assets/section-links.js) take the
+    click on the window, before anything else hears it, and measure where to
+    scroll right then. A key's Enter on a focused link comes as keydown.
+  */
+  const pressed = (e: Event) => {
+    if (e.type === "keydown" && (e as KeyboardEvent).key !== "Enter") return
+    const t = e.target as Element | null
+    const a = t && t.closest ? (t.closest("a[href*='#']") as HTMLAnchorElement | null) : null
+    if (!a || !a.href) return
+    let u: URL
+    try {
+      u = new URL(a.href, w.location.href)
+    } catch {
+      return
+    }
+    if (u.origin === w.location.origin && u.pathname === w.location.pathname && u.search === w.location.search && here(u.hash)) lay()
+  }
+  w.addEventListener("pointerdown", pressed, true)
+  w.addEventListener("keydown", pressed, true)
+  w.addEventListener("click", pressed, true)
+  w.addEventListener("hashchange", () => {
+    if (here(w.location.hash)) lay()
+  })
+}
+
 /** The first section of <main> laid out at its own height (1 above). */
 export const FIRST_SECTION_CSS =
   "main>.shopify-section:not(.shopify-section~.shopify-section){content-visibility:visible!important;contain-intrinsic-size:none!important}"
 
+/** Every section laid out, once a jump to a place on the page is asked for (3 above). */
+export const LAID_OUT_CSS = `html.${SL_LAID_OUT} main>.shopify-section{content-visibility:visible!important;contain-intrinsic-size:none!important}`
+
 export const NAVIGATION_FIX_HEAD =
-  `<style data-sl-first-section>${FIRST_SECTION_CSS}</style>` +
-  `<script data-sl-menu-press>try{(${installMenuPress.toString()})(window)}catch(e){}</script>`
+  `<style data-sl-first-section>${FIRST_SECTION_CSS}${LAID_OUT_CSS}</style>` +
+  `<script data-sl-menu-press>try{(${installMenuPress.toString()})(window)}catch(e){}</script>` +
+  `<script data-sl-anchor-landing>try{(${installAnchorLanding.toString()})(window)}catch(e){}</script>`
