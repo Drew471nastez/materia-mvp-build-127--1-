@@ -45,21 +45,30 @@ export async function POST(request: Request) {
     productIds.length
       ? db.from("products").select("id, price_cents, pay_what_you_want, pwyw_min_price_cents").in("id", productIds).eq("creator_id", shopId).eq("status", "published")
       : Promise.resolve({ data: [] }),
-    variantIds.length ? db.from("product_variants").select("id, product_id, price_cents, active").in("id", variantIds) : Promise.resolve({ data: [] }),
+    variantIds.length ? db.from("product_variants").select("id, product_id, name, price_cents, pay_what_you_want, pwyw_min_price_cents, active").in("id", variantIds) : Promise.resolve({ data: [] }),
   ])
-  const byProduct = new Map(((products.data ?? []) as { id: string; price_cents: number | null; pay_what_you_want?: boolean | null; pwyw_min_price_cents?: number | null }[]).map((p) => [p.id, p]))
-  const byVariant = new Map(((variants.data ?? []) as { id: string; product_id: string; price_cents: number | null; active?: boolean | null }[]).map((v) => [v.id, v]))
+  type Priced = { price_cents: number | null; pay_what_you_want?: boolean | null; pwyw_min_price_cents?: number | null }
+  const byProduct = new Map(((products.data ?? []) as ({ id: string } & Priced)[]).map((p) => [p.id, p]))
+  const byVariant = new Map(((variants.data ?? []) as ({ id: string; product_id: string; name?: string | null; active?: boolean | null } & Priced)[]).map((v) => [v.id, v]))
+  /*
+    The price checkout charges a line that named no amount (lib/checkout/pricing
+    baseFor, on the option when there is one, else the product): pay what you
+    want is its minimum, never `price_cents`, which the editor leaves at 0. An
+    option's own pay what you want was read as its `price_cents`, so after a
+    currency change the cart showed it free and checkout charged the minimum.
+  */
+  const shown = (o: Priced) => Math.max(0, Math.round(Number(o.pay_what_you_want ? o.pwyw_min_price_cents : o.price_cents) || 0))
 
   const lines: LinePrice[] = items.map(({ productId, variantId }) => {
     const p = byProduct.get(productId)
     if (!p) return { productId, variantId, priceCents: null }
     if (variantId) {
       const v = byVariant.get(variantId)
-      if (!v || v.product_id !== productId || v.active === false) return { productId, variantId, priceCents: null }
-      return { productId, variantId, priceCents: Math.max(0, Number(v.price_cents) || 0) }
+      /* Gone as checkout reads it: switched off, or archived by name (lib/checkout/pricing priceCart). */
+      if (!v || v.product_id !== productId || v.active === false || /^Archived /.test(v.name ?? "")) return { productId, variantId, priceCents: null }
+      return { productId, variantId, priceCents: shown(v) }
     }
-    const own = p.pay_what_you_want ? p.pwyw_min_price_cents ?? p.price_cents : p.price_cents
-    return { productId, variantId, priceCents: Math.max(0, Number(own) || 0) }
+    return { productId, variantId, priceCents: shown(p) }
   })
   return NextResponse.json({ currency: store.currency, lines }, { headers: { "Cache-Control": "no-store" } })
 }

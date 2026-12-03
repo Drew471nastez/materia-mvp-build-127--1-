@@ -36,6 +36,7 @@ import { cn } from "@/lib/utils"
 import { ProductImg } from "@/components/media/missing-image"
 import { COUNTRIES } from "@/lib/checkout/countries"
 import { cartStorageKey, parseCart, serializeCart, type CartLine } from "@/lib/website-builder/cart"
+import { forgetCart } from "@/lib/website-builder/cart-extras"
 import { decodeItems, type LinkItem } from "@/lib/physical/cart-link"
 import { postalCodeRequired } from "@/lib/physical/address"
 import { postalKey } from "@/lib/physical/local-delivery"
@@ -436,11 +437,7 @@ export function PhysicalCheckout({
         return
       }
       if ((data.free === true || data.cod === true) && fromCart) {
-        try {
-          window.localStorage.removeItem(cartStorageKey(shopId))
-        } catch {
-          /* Left as it was. */
-        }
+        forgetCart(shopId)
       }
       window.location.href = data.url
     } catch {

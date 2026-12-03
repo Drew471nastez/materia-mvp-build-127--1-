@@ -309,7 +309,8 @@ async function main() {
   {
     check("what is kept is read back, held to what the checkout takes", JSON.stringify(parseCartExtras(JSON.stringify({ code: " SAVE10 ", note: "x".repeat(2000) }))) === JSON.stringify({ code: "SAVE10", note: "x".repeat(1000) }) && JSON.stringify(parseCartExtras("{not json")) === '{"code":"","note":""}')
     const page = code("components/website-builder/cart-page-body.tsx")
-    check("the cart page restores them after a reload and keeps what is applied", /const kept = readCartExtras\(shopId\)/.test(page) && /writeCartExtras\(shopId, \{ code: applied\?\.code \?\? "", note \}\)/.test(page))
+    check("the cart page restores them after a reload and keeps what is applied", /const kept = readCartExtras\(shopId\)/.test(page) && /writeCartExtras\(shopId, \{ code: applied\?\.code \?\? heldCode\.current, note \}\)/.test(page))
+    /* Changed on purpose (round 81): a kept code the basket does not reach yet is held, not written away as "" (tests/site-cart-extras-r81.test.ts). */
     const drawer = code("lib/website-builder/cart-checkout.ts")
     check("the drawer's Check out sends the code and the note on", /couponCode: extras\.code \|\| null, note: extras\.note \|\| null/.test(drawer) && /couponCode: extras\.code/.test(drawer))
     const cart = code("components/website-builder/site-cart.tsx")

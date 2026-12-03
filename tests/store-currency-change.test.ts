@@ -170,6 +170,16 @@ async function main() {
   check("  a product no longer for sale answers nothing to buy", priceOf("00000000-0000-4000-8000-0000000000ff") === null)
   const otherShop = await j.call("POST /api/cart/prices", { body: { shopId: "00000000-0000-4000-8000-0000000000aa", items: [{ productId: ebook.id, variantId: null }] } })
   check("  and never prices another store's product", otherShop.status === 200 && otherShop.json?.lines?.[0]?.priceCents === null, otherShop.json)
+  /* Round 81: an option is priced as checkout charges it (lib/checkout/pricing baseFor on the option): its own pay what you want minimum, and an archived one is gone. */
+  const [pack] = j.db.insert("products", { creator_id: creator.id, type: "digital", title: "Pack", slug: "pack", status: "published", price_cents: 0, thumbnail_url: "https://cdn.example.com/p.jpg" }, {})
+  const [pwywOption] = j.db.insert("product_variants", { product_id: pack.id, name: "Name your price", price_cents: 0, pay_what_you_want: true, pwyw_min_price_cents: 1500, active: true }, {})
+  const [fixedOption] = j.db.insert("product_variants", { product_id: pack.id, name: "Studio", price_cents: 4000, pay_what_you_want: false, active: true }, {})
+  const [archivedOption] = j.db.insert("product_variants", { product_id: pack.id, name: "Archived Old", price_cents: 900, active: true }, {})
+  const optionPrices = await j.call("POST /api/cart/prices", { body: { shopId: creator.id, items: [{ productId: pack.id, variantId: pwywOption.id }, { productId: pack.id, variantId: fixedOption.id }, { productId: pack.id, variantId: archivedOption.id }] } })
+  const optionPrice = (id: unknown) => (optionPrices.json?.lines ?? []).find((l: any) => l.variantId === id)?.priceCents
+  check("  a pay what you want option is its minimum, the price checkout charges, never free", optionPrices.status === 200 && optionPrice(pwywOption.id) === 1500 && baseFor(pwywOption as never, undefined).ok && (baseFor(pwywOption as never, undefined) as { cents: number }).cents === 1500, optionPrices.json)
+  check("  a fixed price option is its price", optionPrice(fixedOption.id) === 4000, optionPrices.json)
+  check("  an archived option answers nothing to buy, as checkout drops it", optionPrice(archivedOption.id) === null, optionPrices.json)
   const named = { ...euroLine, productId: "p2", customPriceCents: 700 }
   const repriced = repricedLines([euroLine, named, { ...euroLine, productId: "gone" }], [{ productId: euroLine.productId, variantId: null, priceCents: Math.round(1000 * rate) }, { productId: "p2", variantId: null, priceCents: 300 }, { productId: "gone", variantId: null, priceCents: null }], "RON")
   check("repriced: the new price and currency, a pay what you want amount named in euros dropped to the minimum, a gone product removed", repriced.length === 2 && repriced[0].priceCents === Math.round(1000 * rate) && repriced[0].currency === "RON" && repriced[1].priceCents === 300 && repriced[1].customPriceCents === undefined)

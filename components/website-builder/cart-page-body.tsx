@@ -95,10 +95,30 @@ export function CartPageBody({ palette, radius }: { palette: CartPalette; radius
   const amountMoney = useAmountMoney()
   const unitMoney = (cents: number) => cartMoney([{ priceCents: cents, quantity: 1 }]).lines[0]
 
+  /*
+    THE CODE THIS CART HOLDS, applied or not yet. A code from a discount link
+    or from before a reload that does not apply to the basket as it is (a
+    minimum not reached, a product not in it yet, the check still on its way)
+    was written away as "no code" by the very first save, so adding the line
+    that qualifies found nothing to apply. It is kept, as a shop's cart keeps
+    it, until the buyer takes it off or types another that is refused.
+    (Round 81.)
+  */
+  const heldCode = useRef("")
+  /* Saved again whenever the held code changes without `applied` changing (a refused code typed over it, Remove). */
+  const [heldChanged, setHeldChanged] = useState(0)
+  const holdCode = useCallback((value: string) => {
+    if (heldCode.current === value) return
+    heldCode.current = value
+    setHeldChanged((n) => n + 1)
+  }, [])
+
   const applyCode = useCallback(
     async (typed: string, quiet: boolean) => {
       const value = typed.trim()
       if (!value) return
+      /* Typed and pressed by the buyer: their choice replaces whatever was held, once it is accepted. */
+      if (!quiet) holdCode("")
       setCodeBusy(true)
       setCodeError(null)
       setCodeQuiet(quiet)
@@ -114,6 +134,7 @@ export function CartPageBody({ palette, radius }: { palette: CartPalette; radius
           setCodeError(typeof data?.error === "string" ? data.error : "That code is not valid.")
           return
         }
+        holdCode(data.code || value)
         setApplied({
           code: data.code || value,
           label: data.label || "",
@@ -129,7 +150,7 @@ export function CartPageBody({ palette, radius }: { palette: CartPalette; radius
         setCodeBusy(false)
       }
     },
-    [items],
+    [items, holdCode],
   )
 
   /* ?discountCode= in the link, else the code and note kept from before a reload (lib/website-builder/cart-extras): applied once the basket has been read. */
@@ -146,6 +167,7 @@ export function CartPageBody({ palette, radius }: { palette: CartPalette; radius
     if (kept.note) setNote(kept.note)
     const first = fromLink || kept.code
     linkCode.current = first
+    heldCode.current = first
     if (first && lines.length > 0) {
       setCode(first)
       void applyCode(first, true)
@@ -155,8 +177,8 @@ export function CartPageBody({ palette, radius }: { palette: CartPalette; radius
   /* What is applied and written is kept, so a reload or the drawer's Check out still has it. */
   useEffect(() => {
     if (!ready || linkCode.current === null) return
-    writeCartExtras(shopId, { code: applied?.code ?? "", note })
-  }, [ready, shopId, applied?.code, note])
+    writeCartExtras(shopId, { code: applied?.code ?? heldCode.current, note })
+  }, [ready, shopId, applied?.code, note, heldChanged])
 
   /* Another quantity or one line fewer is another price: the code is priced
      again, once the presses have stopped (the check is rate limited). */
@@ -172,6 +194,7 @@ export function CartPageBody({ palette, radius }: { palette: CartPalette; radius
   }, [items])
 
   function removeCode() {
+    holdCode("")
     setApplied(null)
     setCode("")
     setCodeError(null)

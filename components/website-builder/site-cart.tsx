@@ -118,15 +118,25 @@ export function SiteCartProvider({ shopId, cartType = "drawer", currency, childr
   const goToCart = useRef(false)
   const key = shopId ? cartStorageKey(shopId) : null
 
-  /* Writes are skipped until the read has happened, or the empty first
-     render would overwrite a cart that was already there. */
-  const loaded = useRef(false)
+  /*
+    Writes wait for `ready`, which is set in the same transition as the lines
+    that were read, so the first write is of those lines. They used to wait
+    for a ref set at the end of the read: the write effect runs right after
+    the read in the same commit, still holding the empty first render, so
+    every page load wrote an empty cart for a moment and, the cart being
+    empty, threw away its discount code and note (lib/website-builder/
+    cart-extras). A /discount/<code> link, or a code typed on /cart, never
+    lived to the next page. (Round 81.)
+  */
+  /* How many lines the browser holds as last read or written: the code and note go only when a cart that had lines is emptied here. */
+  const savedCount = useRef(0)
 
   /* Marked non-urgent (startTransition): an urgent update at hydration reaches
      lazy sections whose code has not arrived yet, and React then throws their
      server HTML away and draws it again, which shifts the page (CLS). */
   useEffect(() => {
     if (!key) { startTransition(() => setReady(true)); return }
+    let kept: CartLine[] = []
     try {
       /* Back from paying for this whole cart (lib/checkout/basket-link): it is an order now, so the bag is empty. */
       const url = new URL(window.location.href)
@@ -136,8 +146,8 @@ export function SiteCartProvider({ shopId, cartType = "drawer", currency, childr
         window.localStorage.removeItem(key)
         if (shopId) window.localStorage.removeItem(cartExtrasKey(shopId))
       }
-      const kept = parseCart(window.localStorage.getItem(key))
-      if (kept.length > 0) startTransition(() => setLines(kept))
+      kept = parseCart(window.localStorage.getItem(key))
+      savedCount.current = kept.length
       /*
         PRICED IN ANOTHER CURRENCY. The store converted its currency since
         these lines were added (or they were saved before lines said which):
@@ -167,16 +177,24 @@ export function SiteCartProvider({ shopId, cartType = "drawer", currency, childr
       /* Private mode, blocked site data, a quota error on read: an empty
          cart is the right answer and a broken shop is not. */
     }
-    loaded.current = true
-    startTransition(() => setReady(true))
+    /* The kept lines and `ready` in one update, so the first write (below) is of those lines. */
+    startTransition(() => {
+      if (kept.length > 0) setLines(kept)
+      setReady(true)
+    })
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!key || !loaded.current) return
+    if (!key || !ready) return
     try {
       window.localStorage.setItem(key, serializeCart(lines))
-      /* An empty cart keeps no code or note for the next one (lib/website-builder/cart-extras). */
-      if (lines.length === 0 && shopId) window.localStorage.removeItem(cartExtrasKey(shopId))
+      /*
+        A cart emptied here keeps no code or note for the next one
+        (lib/website-builder/cart-extras). One that was empty when the page
+        opened keeps them: a discount link's code waits for the first line.
+      */
+      if (lines.length === 0 && savedCount.current > 0 && shopId) window.localStorage.removeItem(cartExtrasKey(shopId))
+      savedCount.current = lines.length
     } catch {
       /* Out of quota or storage refused. The cart still works for this
          page; it just will not survive a reload. */
@@ -185,7 +203,7 @@ export function SiteCartProvider({ shopId, cartType = "drawer", currency, childr
       goToCart.current = false
       window.location.assign("/cart")
     }
-  }, [key, lines])
+  }, [key, lines, ready])
 
   /* The same shop open in a second tab. Without this, adding something
      there and coming back here shows a stale bag, and whichever tab writes
@@ -194,7 +212,10 @@ export function SiteCartProvider({ shopId, cartType = "drawer", currency, childr
     if (!key) return
     const onStorage = (e: StorageEvent) => {
       if (e.key !== key) return
-      setLines(parseCart(e.newValue))
+      const next = parseCart(e.newValue)
+      /* Emptied in the other tab (an order placed there): that tab has dealt with the code and note. */
+      if (next.length === 0) savedCount.current = 0
+      setLines(next)
     }
     window.addEventListener("storage", onStorage)
     return () => window.removeEventListener("storage", onStorage)

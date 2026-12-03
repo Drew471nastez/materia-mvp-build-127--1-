@@ -49,6 +49,7 @@ import { postalKey } from "@/lib/physical/local-delivery"
 import { regionsOf } from "@/lib/physical/regions"
 import { addressFormat } from "@/lib/address/format"
 import { cartStorageKey, parseCart, serializeCart, type CartLine } from "@/lib/website-builder/cart"
+import { forgetCart } from "@/lib/website-builder/cart-extras"
 import { encodeItems, type LinkItem } from "@/lib/physical/cart-link"
 import { readUploadValue } from "@/lib/cart-uploads/rules"
 import { checkoutOrigin } from "@/lib/orders/checkout-origin-browser"
@@ -521,11 +522,7 @@ export function SiteCheckout({
     (thanks: string) => {
       /* The whole cart is an order now: a built site's cart leaves this browser (an imported theme's cookie went with the answer). */
       if (wholeCart) {
-        try {
-          window.localStorage.removeItem(cartStorageKey(shopId))
-        } catch {
-          /* nothing kept to clear */
-        }
+        forgetCart(shopId)
       }
       /* The thank you page in the language this page was in. */
       const inLang = pageLang ? `${thanks}${thanks.includes("?") ? "&" : "?"}lang=${encodeURIComponent(pageLang)}` : thanks
