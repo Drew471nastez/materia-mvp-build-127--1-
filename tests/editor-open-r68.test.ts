@@ -153,7 +153,8 @@ async function main() {
        the rest, which is mostly schemas, shrank more than the page's part (7970 of 26817 KB before, 6555 of 20943
        after). What this guards is the open reading far less than the whole: under 7 MB, and under a third of it. */
     /* Changed on purpose (r75): the owner's export makes each block carry its own copy of the product code, so blocks/ went from 0.7 to 1.4 MB, and every block is in the page's part (7312 of 21986 KB). Still under a third of the whole. */
-    check("the page's part is under 7.5 MB and a third of the whole (22.8 MB before round 68, every open)", page.kb < 7500 && page.kb < whole.kb / 3, `${page.kb} of ${whole.kb} KB`)
+    /* Changed on purpose (round 81): the owner's round 79 export added blocks and snippets that every page draws with (8050 of 23200 KB on main before round 81, the same after). Still well under the 22.8 MB every open read before round 68. */
+    check("the page's part is under 8.5 MB and 36% of the whole (22.8 MB before round 68, every open)", page.kb < 8500 && page.kb < whole.kb * 0.36, `${page.kb} of ${whole.kb} KB`)
     check("the rest holds sections only", Object.keys(r).every((k) => k.startsWith("sections/")))
     check("a section the layout names ({% section %}) is in the page's part", sectionTagNames(p).every((t) => p[`sections/${t}.storelib`] !== undefined), sectionTagNames(p))
     check("Storelib's own sections an imported theme always has are in the page's part", OWN_SECTION_TYPES.every((t) => p[`sections/${t}.storelib`] !== undefined))

@@ -8977,7 +8977,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     isDirtyRef.current = false
     if (!fromTab) clearHistory()
     await loadData({ quiet: true })
-    if (fromTab) showNotification("Loaded the newer version. Undo brings yours back.")
+    if (fromTab) showNotification("Newer version loaded. Undo to get yours.")
   }
   /** A save or a publish refused because another tab or device saved first: the conflict line, and nothing autosaves until a pick. */
   function showDraftConflict(c: DraftConflict) {
