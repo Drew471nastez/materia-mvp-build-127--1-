@@ -199,6 +199,13 @@ export async function priceOrder(db: Db, req: PriceRequest, productSelect = "*")
      (lib/physical), which takes an address and holds stock; this checkout
      would sell it as a download. */
   if ((product as PricedProduct).type === "physical") return { ok: false, status: 400, error: "This product ships, so it is bought from the shop's cart." }
+  /*
+    A MEMBERSHIP IS JOINED, NOT BOUGHT ONCE (round 80). Its `price_cents` is one month's price (lib/memberships/creator),
+    and the one time checkouts priced it like any download: a request naming a membership's id paid one month once and
+    the order's library entry stood for good, which for a community's monthly or yearly plan is the community itself
+    for life (lib/communities/server/membership ownership). Its own checkout is /api/memberships/checkout, a subscription.
+  */
+  if ((product as PricedProduct).type === "membership") return { ok: false, status: 400, error: "This is a membership. Join it from its page." }
 
   let variant: PricedVariant | null = null
   const noVariant = req.variantId === undefined || req.variantId === null || req.variantId === ""

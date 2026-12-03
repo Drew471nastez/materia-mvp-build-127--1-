@@ -392,8 +392,12 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
     { onConflict: "stripe_invoice_id" },
   )
   const { data: kept } = await admin.from("membership_invoices").select("order_id").eq("stripe_invoice_id", invoice.id).maybeSingle()
-  if (kept?.order_id) return { orderId: kept.order_id as string }
   const total = invoice.amount_paid ?? 0
+  /* Written before: its sale on the seller's balance, if the delivery that wrote it could not put it there (round 80, saleOnLedger). */
+  if (kept?.order_id) {
+    if (total > 0 && row.creator_id) await saleOnLedger(admin, invoice, { creatorId: row.creator_id, orderId: kept.order_id as string, total })
+    return { orderId: kept.order_id as string }
+  }
   if (total <= 0 || !row.product_id || !row.creator_id) return { orderId: null }
   /* A second membership already settled as a duplicate (./duplicates): refunded, so not a sale. */
   if (row.status === "expired") {
@@ -443,7 +447,11 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
     orderId = raced.id
   }
   await admin.from("membership_invoices").update({ order_id: orderId }).eq("stripe_invoice_id", invoice.id)
-  if (!created || !orderId) return { orderId }
+  if (!created || !orderId) {
+    /* Another delivery wrote this order (invoice.paid and invoice.payment_succeeded come together), or one that died before its link above: the sale on the balance either way (round 80). */
+    if (orderId) await saleOnLedger(admin, invoice, { creatorId: row.creator_id, orderId, total })
+    return { orderId }
+  }
 
   const step = async (what: string, fn: () => Promise<unknown>) => {
     try {
@@ -467,7 +475,20 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
   })
   await step("customer", () => recordCustomer(admin, { creatorId, email: row!.buyer_email, first: first || undefined, last: rest.join(" ") || undefined, total }))
   /* In the invoice's currency, turned into the wallet's (lib/payments/ledger-currency): without it a 100 lei or ¥1000 renewal was added to the balance as $100 or $10, and its refund (charged currency, converted) came off at a different figure. */
-  await step("ledger", () => recordSale(admin, { creatorId, orderId: orderId!, total, fee: feeCents, destinationPaymentId: facts?.destinationPaymentId ?? null, currency: invoice.currency }))
+  /*
+    THE SALE ON THE SELLER'S BALANCE IS NOT A STEP THAT MAY QUIETLY FAIL (round 80). It was caught and logged like the
+    emails, the webhook answered 200, and every later delivery found the order and stopped: a renewal whose ledger
+    write met a database hiccup was never on the seller's balance, so Payouts paid them that much less for good, and a
+    later refund of it still came off. Now a failure here fails the event once the other steps have run, Stripe sends it
+    again, and the delivery that finds the order puts the sale on (saleOnLedger, keyed per order, so once).
+  */
+  let ledgerError: unknown = null
+  try {
+    await recordSale(admin, { creatorId, orderId: orderId!, total, fee: feeCents, destinationPaymentId: facts?.destinationPaymentId ?? null, currency: invoice.currency })
+  } catch (e) {
+    ledgerError = e
+    console.error(`[memberships] ledger failed for order ${orderId}:`, e instanceof Error ? e.message : e)
+  }
   if (firstPayment) {
     await step("sales count", async () => {
       await admin.rpc("increment_product_sales", { p_product_id: productId })
@@ -516,7 +537,25 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
   if (invoice.billing_reason === "subscription_cycle") {
     await step("renewal receipt", () => notice(admin, row!, "membership.renewed", `membership:${row!.id}:renewed:${invoice.id}`, { amountCents: total, invoiceId: invoice.id, cardLast4: facts?.cardLast4 ?? row!.card_last4 }))
   }
+  if (ledgerError) throw new Error(`membership sale not on the ledger for order ${orderId}: ${ledgerError instanceof Error ? ledgerError.message : String(ledgerError)}`)
   return { orderId }
+}
+
+/**
+ * A membership order's sale on the seller's balance, when it is not there yet: the delivery that wrote the order
+ * could not put it on (round 80). Read first, so an event sent again for an order whose sale is on (every invoice
+ * comes as invoice.paid and invoice.payment_succeeded) asks Stripe nothing; written under the order's own key
+ * (lib/checkout/fulfil-payment recordSale, `sale:<order>`), so two deliveries at once post it once. Throws when it
+ * cannot be read or written, and the webhook answers 500 so Stripe tries again.
+ */
+async function saleOnLedger(admin: Db, invoice: Stripe.Invoice, s: { creatorId: string; orderId: string; total: number }): Promise<void> {
+  if (s.total <= 0) return
+  const { data, error } = await admin.from("ledger_events").select("id").eq("order_id", s.orderId).eq("event_type", "sale").limit(1)
+  if (error) throw new Error(`ledger read for order ${s.orderId}: ${error.message ?? error.code ?? "failed"}`)
+  if (Array.isArray(data) && data.length > 0) return
+  const pi = await paymentIntentOf(invoice)
+  const facts = pi ? paymentFacts(pi) : null
+  await recordSale(admin, { creatorId: s.creatorId, orderId: s.orderId, total: s.total, fee: facts?.applicationFeeCents ?? 0, destinationPaymentId: facts?.destinationPaymentId ?? null, currency: invoice.currency })
 }
 
 /** A payment that failed: kept, the row brought up to date (past due), and the member told once per attempt. */
