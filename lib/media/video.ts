@@ -28,6 +28,22 @@ export const VIDEO_TYPES: Readonly<Record<string, string>> = {
   "video/x-m4v": "m4v",
 }
 
+/**
+ * THE TYPE A PICKED VIDEO IS SENT AS (round 80). Its declared type when it is
+ * one of ours; when the browser declared none (some Android file pickers,
+ * some desktop systems for a .mov or .m4v) the type its name says. Every
+ * upload path already took such a file as a video by its name (isVideoFile)
+ * and then refused it as "only MP4, WebM and MOV" because its type was
+ * blank. The bytes are still checked on the server after (confirmUpload).
+ */
+const TYPE_BY_EXT: Readonly<Record<string, string>> = { mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", m4v: "video/x-m4v" }
+export function videoTypeOf(f: { name: string; type: string }): string | null {
+  if (VIDEO_TYPES[f.type]) return f.type
+  if (f.type) return null
+  const ext = /\.(mp4|webm|mov|m4v)$/i.exec(f.name)?.[1]?.toLowerCase()
+  return ext ? TYPE_BY_EXT[ext] : null
+}
+
 /** The input's `accept` for a video. */
 export const VIDEO_ACCEPT = Object.keys(VIDEO_TYPES).join(",")
 

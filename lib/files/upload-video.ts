@@ -25,14 +25,14 @@ import { createClient } from "@/lib/supabase/client"
 import { teamSignedUpload } from "@/lib/team/upload-fallback"
 import { confirmUpload } from "@/lib/storage/confirm-upload"
 import { mediaUrl } from "@/lib/storage/media-url"
-import { MAX_VIDEO_BYTES, MAX_VIDEO_TEXT, VIDEO_TYPES, posterPathFor } from "@/lib/media/video"
+import { MAX_VIDEO_BYTES, MAX_VIDEO_TEXT, VIDEO_TYPES, posterPathFor, videoTypeOf } from "@/lib/media/video"
 import { watchUploadStall } from "@/lib/net/request"
 
 export const VIDEO_BUCKET = "store-builder-images"
 
 /** Why a file is not taken as a video, in words, or null when it is. */
 export function videoRefusal(f: { name: string; type: string; size: number }): string | null {
-  if (!VIDEO_TYPES[f.type]) return `${f.name}: only MP4, WebM and MOV videos.`
+  if (!videoTypeOf(f)) return `${f.name}: only MP4, WebM and MOV videos.`
   if (f.size > MAX_VIDEO_BYTES) return `${f.name} is over ${MAX_VIDEO_TEXT}.`
   if (f.size === 0) return `${f.name} is empty.`
   return null
@@ -171,7 +171,9 @@ export async function uploadVideo(file: File, folder: "files" | "products" | "vi
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) throw new Error("signed out")
-  const ext = VIDEO_TYPES[file.type]
+  /* A blank declared type is read from the name (videoTypeOf), and the file goes up as that type. */
+  const type = videoTypeOf(file)!
+  const ext = VIDEO_TYPES[type]
   const probe = await probeVideo(file)
   const secs = probe.duration !== null && probe.poster ? `-${Math.max(1, Math.round(probe.duration))}s` : ""
   const path = `${owner || user.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${secs}.${ext}`
@@ -190,7 +192,7 @@ export async function uploadVideo(file: File, folder: "files" | "products" | "vi
   /* Without its frame the name drops the stamp, so nothing looks for a frame that is not there. */
   const finalPath = poster ? path : path.replace(/-\d+s\.(\w+)$/, ".$1")
   try {
-    await putObject(VIDEO_BUCKET, finalPath, file, file.type, onProgress)
+    await putObject(VIDEO_BUCKET, finalPath, file, type, onProgress)
   } catch (e) {
     /* A frame with no video beside it is nothing: let it go. */
     if (poster) void supabase.storage.from(VIDEO_BUCKET).remove([posterPathFor(path)]).then(() => {}, () => {})
@@ -198,5 +200,5 @@ export async function uploadVideo(file: File, folder: "files" | "products" | "vi
   }
   confirmUpload(VIDEO_BUCKET, finalPath)
   const url = mediaUrl(supabase.storage.from(VIDEO_BUCKET).getPublicUrl(finalPath).data.publicUrl)
-  return { path: finalPath, url, poster, duration: probe.duration, bytes: file.size, type: file.type }
+  return { path: finalPath, url, poster, duration: probe.duration, bytes: file.size, type }
 }
