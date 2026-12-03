@@ -164,7 +164,8 @@ async function main() {
       const paused = await priceOrder(fakeDb(old) as never, { productId: PRODUCT, pricing: { context: "mp" } })
       check("no fresh rate: paused (503), never charged in lei instead", paused.ok === false && paused.status === 503 && paused.code === "rates_paused", paused)
       const plan = tables()
-      plan.products[0].type = "membership"
+      /* Changed on purpose (round 80): a community's one time plan, the dollar plan this checkout sells. A membership is refused by priceOrder now (it is joined, never bought once: tests/money-path-r80.test.ts). */
+      plan.products[0].type = "community"
       const planned = await priceOrder(fakeDb(plan) as never, { productId: PRODUCT, pricing: { context: "mp" } })
       check("a dollar plan on the marketplace is charged its own dollars", planned.ok && planned.currency === "USD" && planned.totals.totalCents === 4900)
     } finally {

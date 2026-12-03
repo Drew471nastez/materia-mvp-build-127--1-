@@ -96,7 +96,8 @@ async function handlePOST(request: Request) {
        product with a paid option, whose files an order without a variant
        would have handed over whole. */
     const base = baseFor(product, undefined)
-    if (base.ok === false || base.cents > 0) {
+    /* A membership is joined from its page, never claimed as a free download (round 80, lib/checkout/pricing priceOrder). */
+    if (base.ok === false || base.cents > 0 || product.type === "membership") {
       return NextResponse.json({ error: "Quick checkout is only available for free products" }, { status: 400 })
     }
     const { data: paidOption } = await admin
