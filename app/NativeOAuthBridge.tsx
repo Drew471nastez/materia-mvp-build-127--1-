@@ -31,11 +31,8 @@
 import { useEffect, useCallback } from "react"
 import { usePathname } from "next/navigation"
 import { setupNativeOAuthListeners } from "@/lib/native-oauth"
-import {
-  nativeAppReady,
-  nativeAuthStart,
-  isNativeAuthInProgress,
-} from "@/lib/native-bridge"
+import { nativeAppReady } from "@/lib/native-bridge"
+import { nativeOAuthOverlay } from "@/lib/native-oauth-overlay"
 
 export default function NativeOAuthBridge() {
   // ── 1. One-time OAuth listener registration ──────────────────────────────
@@ -75,10 +72,13 @@ export default function NativeOAuthBridge() {
   // visible when the Activity resumes.  This listener is a belt-and-suspenders
   // fallback — it calls nativeAuthStart() again on resume so even OEM devices
   // that dismiss the overlay unexpectedly are covered.
+  //
+  // Round 81: showing it again is half the job. lib/native-oauth-overlay.ts
+  // also takes it down once the sheet is closed and no deep link came, so a
+  // person who backed out of Google or Apple is never left behind a spinner,
+  // whichever of resume, browserFinished and appUrlOpen came first.
   const onResume = useCallback(() => {
-    if (isNativeAuthInProgress() || (window as any).__oauthStarting) {
-      nativeAuthStart()
-    }
+    nativeOAuthOverlay()?.resume()
   }, [])
 
   useEffect(() => {
@@ -98,6 +98,18 @@ export default function NativeOAuthBridge() {
         /* Unmounted while the bridge answered: the cleanup has run already, so take it off now. */
         if (gone) return void handle.remove()
         removeHandle = () => handle.remove()
+        /* The sheet closing, heard here whichever page opened it, so the overlay never depends on that page's own handler. */
+        try {
+          const { Browser } = await import("@capacitor/browser")
+          const closed = await Browser.addListener("browserFinished", () => nativeOAuthOverlay()?.browserFinished())
+          if (gone) return void closed.remove()
+          removeHandle = () => {
+            handle.remove()
+            closed.remove()
+          }
+        } catch {
+          /* no Browser plugin in this build: resume alone settles it */
+        }
       } catch {
         if (gone) return
         // Capacitor plugin unavailable — fall back to visibilitychange

@@ -19,6 +19,7 @@ import { AppleSignInButton } from "@/components/auth/apple-sign-in-button"
 import { useAuthGate } from "@/lib/use-auth-gate"
 import { readSessionBounded } from "@/lib/auth/session-read"
 import { nativeAuthStart, nativeAppReady } from "@/lib/native-bridge"
+import { NATIVE_OAUTH_CANCELLED } from "@/lib/native-oauth-overlay"
 import { useNativeScrollLock } from "@/lib/use-native-scroll-lock"
 import { useLocale } from "@/components/locale-provider"
 /* The words t() reads (lib/i18n/locale-words.ts): imported where they are used, not by the provider every page has. */
@@ -426,6 +427,16 @@ function SignUpFormContent() {
       setIsLoading(false)
     }
   }
+
+  /* The app's sign in sheet closed with no deep link back (lib/native-oauth-overlay.ts): the buttons stop spinning too. */
+  useEffect(() => {
+    const stop = () => {
+      setIsGoogleLoading(false)
+      setIsAppleLoading(false)
+    }
+    window.addEventListener(NATIVE_OAUTH_CANCELLED, stop)
+    return () => window.removeEventListener(NATIVE_OAUTH_CANCELLED, stop)
+  }, [])
 
   const handleGoogleSignIn = async () => {
     // Prevent rapid clicks that could cause rate limiting

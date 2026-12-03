@@ -41,6 +41,7 @@ import { completeNativeSession } from "@/lib/auth/native-session"
 import { goToAuthHref, hrefForLog } from "@/lib/auth/session-sync"
 import { classifyOAuthError, describeForLog, loginErrorQuery } from "@/lib/auth/oauth-errors"
 import { connectReturnPath, finishConnect } from "@/lib/native-connect"
+import { nativeOAuthOverlay } from "@/lib/native-oauth-overlay"
 
 const TAG = "[NativeOAuth]"
 const DEBUG =
@@ -375,6 +376,8 @@ export async function handleOAuthCallback(rawUrl: string): Promise<void> {
   }
   isHandling = true
   try { sessionStorage.setItem('nativeAuthInProgress', '1') } catch {}
+  /* The exchange owns the overlay now: the sheet closing or the app resuming does not take it down (round 81). */
+  nativeOAuthOverlay()?.exchangeStarted()
 
   try {
     // ── LOG 2: close browser ─────────────────────────────────────────────────
@@ -523,6 +526,8 @@ export async function handleOAuthCallback(rawUrl: string): Promise<void> {
   } finally {
     isHandling = false
     try { sessionStorage.removeItem('nativeAuthInProgress') } catch {}
+    /* Every path above navigates; the page it lands on takes the overlay down. */
+    nativeOAuthOverlay()?.exchangeFinished()
     // Always dismiss native loading overlay — covers success, catch,
     // AND all early-return error paths inside try (OAuth error, no code,
     // exchange failure, session not persisted).

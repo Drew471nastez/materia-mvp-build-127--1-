@@ -17,6 +17,7 @@ import { useMaybeSignedIn } from "@/components/auth/auth-arrival"
 import { AppleSignInButton } from "@/components/auth/apple-sign-in-button"
 import { useAuthGate } from "@/lib/use-auth-gate"
 import { nativeAuthStart, nativeAppReady } from "@/lib/native-bridge"
+import { NATIVE_OAUTH_CANCELLED } from "@/lib/native-oauth-overlay"
 import { useNativeScrollLock } from "@/lib/use-native-scroll-lock"
 import { classifyOAuthError, existingAccountHint, messageForCode, type OAuthErrorCode, type OAuthProvider, type SignInMethod } from "@/lib/auth/oauth-errors"
 import { openAuthSheet, signInWithNativeGoogle } from "@/lib/auth/native-sign-in"
@@ -481,6 +482,16 @@ function LoginFormContent() {
       setIsLoading(false)
     }
   }
+
+  /* The app's sign in sheet closed with no deep link back (lib/native-oauth-overlay.ts): the buttons stop spinning too. */
+  useEffect(() => {
+    const stop = () => {
+      setIsGoogleLoading(false)
+      setIsAppleLoading(false)
+    }
+    window.addEventListener(NATIVE_OAUTH_CANCELLED, stop)
+    return () => window.removeEventListener(NATIVE_OAUTH_CANCELLED, stop)
+  }, [])
 
   const handleGoogleSignIn = async () => {
     if (isGoogleLoading) return
