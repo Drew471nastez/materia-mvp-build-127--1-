@@ -111,6 +111,44 @@
       endif
     endif
 
+    comment
+      Storelib (round 80): each button carries from the start the hover and appearance
+      materia-experience.js syncButtons gives it at DOMContentLoaded (the block's appearance, else
+      Theme settings > Buttons), so it is drawn in its own look at first paint. syncButtons still
+      writes the same attributes when a setting changes in the editor. The sticky bar's Add to cart
+      follows the section's own Buy buttons block, as syncButtons reads it.
+    endcomment
+    assign sl_hover = settings.btn_hover_effect | default: 'fade'
+    assign sl_atc_look = atc_appearance
+    if type == 'sticky'
+      assign sl_source = blank
+      for sl_b in section.blocks
+        if sl_b.type == 'buy_buttons'
+          assign sl_source = sl_b
+          break
+        endif
+        for sl_n in sl_b.blocks
+          if sl_n.type == 'buy_buttons'
+            assign sl_source = sl_n
+            break
+          endif
+        endfor
+        if sl_source != blank
+          break
+        endif
+      endfor
+      if sl_source != blank and sl_source.settings.atc_appearance != blank and sl_source.settings.atc_appearance != 'theme'
+        assign sl_atc_look = sl_source.settings.atc_appearance
+      endif
+    endif
+    if sl_atc_look == blank
+      assign sl_atc_look = settings.btn_style | default: 'solid'
+    endif
+    assign sl_buy_look = buy_appearance
+    if sl_buy_look == blank
+      assign sl_buy_look = settings.btn_secondary_style | default: 'outline'
+    endif
+
     assign atc_icon_color = ''
     assign buy_icon_color = ''
     if has_block and bb.icon_custom_color
@@ -268,7 +306,8 @@
                   name="add"
                   class="btn btn-primary w-full product_submit_button product-form__submit word-wrap relative"
                   data-sl-button data-button-role="primary" data-theme-button="primary"
-                  {% if atc_appearance != blank %}data-button-local-appearance="{{ atc_appearance }}" data-button-appearance="{{ atc_appearance }}"{% endif %}
+                  {% if atc_appearance != blank %}data-button-local-appearance="{{ atc_appearance }}"{% endif %}
+                  data-button-hover="{{ sl_hover | escape }}" data-button-appearance="{{ sl_atc_look | escape }}"
                   style="--btn-padding-x: 2.5rem;{% if atc_weight != blank %} --mb-weight: {{ atc_weight }};{% endif %}"
                   {% if variant.available == false %}
                     disabled
@@ -309,8 +348,10 @@
               {%- comment -%} the platform's own dynamic checkout: Shop Pay, Apple Pay, Google Pay,
                  PayPal… whichever wallets the store has on and the shopper's device supports,
                  else the platform's unbranded "Buy it now". {%- endcomment -%}
+              {%- comment -%} Storelib (round 80): the unbranded Buy it now with its button contract from the start (sl_hover, sl_buy_look above). {%- endcomment -%}
+              {%- capture pb_attrs %} data-storelib-buy-now data-theme-button="secondary" data-sl-button="" data-button-hover="{{ sl_hover | escape }}" data-button-appearance="{{ sl_buy_look | escape }}">{% endcapture -%}
               <div class="btn-checkout-dynamic btn-checkout-express w-full"{% if pt_terms %} id="{{ pt_id }}-buy" data-requires-terms="product" aria-disabled="true"{% endif %}>
-                {{ form | payment_button }}
+                {{ form | payment_button | replace: ' data-storelib-buy-now>', pb_attrs }}
               </div>
             {%- elsif show_dynamic_checkout -%}
               {%- comment -%} the platform: Buy now is handled by product-offers.js (add, then checkout). {%- endcomment -%}
@@ -325,7 +366,8 @@
                     class="shopify-payment-button__button shopify-payment-button__button--unbranded"
                     data-storelib-buy-now
                     data-sl-button data-button-role="secondary" data-theme-button="secondary"
-                    {% if buy_appearance != blank %}data-button-local-appearance="{{ buy_appearance }}" data-button-appearance="{{ buy_appearance }}"{% endif %}
+                    {% if buy_appearance != blank %}data-button-local-appearance="{{ buy_appearance }}"{% endif %}
+                    data-button-hover="{{ sl_hover | escape }}" data-button-appearance="{{ sl_buy_look | escape }}"
                     {% if buy_weight != blank %}style="--mb-weight: {{ buy_weight }};"{% endif %}
                     {% if variant.available == false %}disabled{% endif %}
                   >

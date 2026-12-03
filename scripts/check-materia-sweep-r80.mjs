@@ -24,6 +24,15 @@
  *            where no picture or gradient is behind it
  *   from     on the collection, the cards of products whose variants cost
  *            different amounts that do not say "From"
+ *   buttons  on the product, Add to cart and Buy now look at first paint as
+ *            they look once the page's scripts have run: each button's
+ *            colour, background and border read with the page's script
+ *            files refused (what the markup, the stylesheets and the inline
+ *            head scripts draw before the deferred scripts run: the first
+ *            paint) and again after load (round 80: Buy now was drawn filled, then turned
+ *            into the secondary look when materia-experience.js ran). The
+ *            sticky bar's buttons are read but not compared: the bar is
+ *            hidden at load and moved out of <main> by its script
  *
  * Prints one line per finding and exits 1 on any.
  */
@@ -132,6 +141,15 @@ function read() {
   }
 }
 
+/* The purchase buttons' look: Add to cart and Buy now in the product's form. */
+const BUTTONS = '.product-detail__buy-buttons :is(button[name="add"], .shopify-payment-button__button)'
+function buttonLook(sel) {
+  return [...document.querySelectorAll(sel)].filter((b) => b.getBoundingClientRect().width > 0).map((b) => {
+    const s = getComputedStyle(b)
+    return { kind: (b.closest("sticky-add-cart") ? "sticky " : "") + (b.name === "add" ? "add" : "buy"), color: s.color, bg: s.backgroundColor, border: `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`, radius: s.borderTopLeftRadius }
+  })
+}
+
 /* The price text of each card on the page, by its product link. */
 function cardPrices() {
   const out = {}
@@ -176,9 +194,23 @@ async function one(t) {
           await sleep(1200)
           const r = await page.evaluate(read)
           const prices = name === "collection" ? await page.evaluate(cardPrices) : {}
+          let looks = null
+          if (name === "product") {
+            const after = await page.evaluate(buttonLook, BUTTONS)
+            const still = await browser.newPage()
+            /* The first paint: inline scripts run (the head's `js` class), script files never arrive. */
+            await still.setRequestInterception(true)
+            still.on("request", (q) => (q.resourceType() === "script" ? q.abort() : q.continue()))
+            await still.evaluateOnNewDocument("window.__name = function (f) { return f }")
+            await still.setViewport(page.viewport())
+            await still.goto(base + path, { waitUntil: "load", timeout: 60000 })
+            const first = await still.evaluate(buttonLook, BUTTONS)
+            await still.close()
+            looks = { first, after }
+          }
           const noFrom = Object.entries(prices).filter(([h, p]) => varies.has(h) && !/from/i.test(p))
           const key = `${t.slug} ${width} ${name}`
-          results[key] = { ...r, errors, missing, prices }
+          results[key] = { ...r, errors, missing, prices, looks }
           const note = (what, detail) => { findings.push({ key, what, detail }); console.log(`  FAIL  ${key}: ${what}  ${JSON.stringify(detail).slice(0, 500)}`) }
           if (errors.length) note("console errors", errors.slice(0, 4))
           if (missing.length) note("404", [...new Set(missing)].slice(0, 6))
@@ -188,6 +220,9 @@ async function one(t) {
           if (r.broken.length) note("pictures not loaded", r.broken.slice(0, 5))
           if (r.faint.length) note("faint text", r.faint.slice(0, 5))
           if (noFrom.length) note("varied price without From", noFrom.slice(0, 4))
+          /* The sticky bar is left out: it is hidden at load, and its script moves it out of <main> before it shows (on Retro and XP the page's own button rules then no longer reach it). */
+          const inPage = (list) => list.filter((b) => !b.kind.startsWith("sticky"))
+          if (looks && JSON.stringify(inPage(looks.first)) !== JSON.stringify(inPage(looks.after))) note("a purchase button changes its look after load", looks)
           if (r.main < 150) note("main nearly empty", r.main)
         } catch (e) {
           findings.push({ key: `${t.slug} ${width} ${name}`, what: "did not load", detail: String(e).slice(0, 200) })
