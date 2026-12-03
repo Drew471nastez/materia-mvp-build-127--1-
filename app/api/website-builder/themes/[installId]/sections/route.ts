@@ -24,6 +24,7 @@ import { z } from "zod"
 import { loadReviewsApp } from "@/lib/reviews/app-server"
 import type { SectionInstance } from "@/lib/website-builder/types"
 import { dbFailure, isDuplicate } from "@/lib/website-builder/write-retry"
+import { NO_ROW, pageDraftOf, pageVersion, sameJson } from "@/lib/website-builder/draft-version"
 
 type Params = { params: Promise<{ installId: string }> }
 
@@ -53,6 +54,8 @@ const PutBodySchema = z.object({
   page_key: z.string().min(1).max(64),
   sections: z.array(SectionSchema).max(500),
   mode: z.enum(["draft", "publish"]).optional(),
+  /* The version of the draft this save was made from (lib/website-builder/draft-version.ts). Absent: written as before. */
+  base_version: z.string().min(1).max(64).optional(),
 })
 
 /* The owner, or a team member with Website working in the store (lib/team/website): the site in the URL must be the store's. */
@@ -175,7 +178,7 @@ async function readGET(req: Request, { params }: Params) {
                   : pageKey === "article"
                     ? blogArticleSections(homeSections, theme)
                     : (accountPageSections(pageKey, homeSections) ?? [])
-    return NextResponse.json({ page: null, sections: sanitizeSections(generated), has_draft: false, generated: true })
+    return NextResponse.json({ page: null, sections: sanitizeSections(generated), has_draft: false, generated: true, version: pageVersion(data) })
   }
 
   /**
@@ -225,6 +228,8 @@ async function readGET(req: Request, { params }: Params) {
     page,
     sections: clean,
     has_draft: data?.draft_sections !== null,
+    /* What a save of this page sends back as base_version (lib/website-builder/draft-version.ts). */
+    version: pageVersion(data),
     ...(reviewsOn ? { reviews_on: true } : {}),
   })
 }
@@ -258,10 +263,11 @@ export async function PUT(req: Request, { params }: Params) {
       { status: 400 },
     )
   }
-  const { page_key, sections: raw, mode } = parsed.data as {
+  const { page_key, sections: raw, mode, base_version: base } = parsed.data as {
     page_key: string
     sections: SectionInstance[]
     mode?: "draft" | "publish"
+    base_version?: string
   }
 
   /**
@@ -308,14 +314,29 @@ export async function PUT(req: Request, { params }: Params) {
       ? { sections, draft_sections: null }
       : { draft_sections: sections }
 
-  // Upsert
+  /*
+    ═══════════════════════════════════════════════════════════════════════
+     NOT OVER A DRAFT THIS EDITOR NEVER SAW (round 81)
+    ═══════════════════════════════════════════════════════════════════════
+    A save that says which version it was made from (base_version) is
+    written only over that version. Two tabs, or a phone and a laptop, on
+    the same page each saved their whole copy and the second threw the
+    first one's work away without a word. Now the second is answered 409
+    with the draft that is there, and the editor asks which to keep.
+    The write itself is conditional on the updated_at read here, so two
+    saves made from the same version at the same moment cannot both land.
+    A save with no base_version (the assistant, a page being made, an
+    editor opened before this deploy) is written as before.
+  */
+  const checked = base !== undefined
   const { data: existing, error: lookupErr } = await supabase
     .from("store_theme_pages")
-    .select("id")
+    .select(checked ? "id, updated_at, sections, draft_sections" : "id")
     .eq("install_id", installId)
     .eq("page_key", page_key)
     .maybeSingle()
   if (lookupErr) return dbFailure(lookupErr, "Could not save the page. Try again.")
+  const found = existing as { id: string; updated_at?: string; sections?: unknown; draft_sections?: unknown } | null
 
   /**
    * A NEW page takes an address the editor could have made: lowercase
@@ -328,19 +349,56 @@ export async function PUT(req: Request, { params }: Params) {
     return NextResponse.json({ error: "A page address uses lowercase letters, numbers and hyphens." }, { status: 400 })
   }
 
+  type PageRow = { sections?: unknown; draft_sections?: unknown } & Record<string, unknown>
+  /* The draft that is there, for the editor to show when it asks which to keep. */
+  const conflict = async (row: PageRow | null) => {
+    const current = (pageDraftOf(row) ?? []) as SectionInstance[]
+    const lookup = await readOwnSectionFields(supabase, installId, current.map((s) => s.type)).catch(() => undefined)
+    return NextResponse.json(
+      { error: "This page changed in another tab or device.", conflict: "page", page_key, version: pageVersion(row), sections: sanitizeSections(current, lookup) },
+      { status: 409, headers: { "Cache-Control": "no-store" } },
+    )
+  }
+  /* What this save writes is already there: the same save sent again after its answer was lost. Saved, not a conflict. */
+  const alreadyThere = (row: PageRow | null) =>
+    !!row && (mode === "publish" ? row.draft_sections == null && sameJson(row.sections, sections) : sameJson(row.draft_sections, sections))
+  /* The row as it is now, after a conditional write matched nothing or a save found another version. */
+  const readAgain = async (): Promise<PageRow | null> => {
+    const { data } = await supabase
+      .from("store_theme_pages")
+      .select("*")
+      .eq("install_id", installId)
+      .eq("page_key", page_key)
+      .maybeSingle()
+    return (data as PageRow | null) ?? null
+  }
+  const savedAlready = (row: PageRow | null) => NextResponse.json({ page: row, version: pageVersion(row) })
+
+  if (checked && pageVersion(found) !== base) {
+    if (alreadyThere(found as PageRow | null)) return savedAlready(await readAgain())
+    return conflict(found as PageRow | null)
+  }
+
   let result
-  if (existing) {
-    const { data, error: updateErr } = await supabase
+  if (found) {
+    let write = supabase
       .from("store_theme_pages")
       .update(update)
-      .eq("id", existing.id)
-      .select()
-      .single()
+      .eq("id", found.id)
+    /* where id = X and updated_at = what was read: a save that landed in between makes this match nothing. */
+    if (checked) write = write.eq("updated_at", found.updated_at as string)
+    const { data, error: updateErr } = await write.select()
     if (updateErr) {
       console.error("[sections] save failed", { code: updateErr.code })
       return dbFailure(updateErr, "Could not save this page. Try again.")
     }
-    result = data
+    const rows = (data ?? []) as PageRow[]
+    if (rows.length === 0) {
+      const now = await readAgain()
+      if (alreadyThere(now)) return savedAlready(now)
+      return conflict(now)
+    }
+    result = rows[0]
   } else {
     const insertData =
       mode === "publish"
@@ -359,8 +417,16 @@ export async function PUT(req: Request, { params }: Params) {
       its answer was lost. UNIQUE(install_id, page_key) then refused the
       second, and the editor said the save failed. The page is there, so
       this save is written to it, as it would have been one moment later.
+      A save made from "no page yet" (NO_ROW) is only answered saved when
+      the row there holds this same draft: otherwise another tab made the
+      page first, and that is a conflict (round 81).
     */
     if (insertErr && isDuplicate(insertErr)) {
+      if (checked && base === NO_ROW) {
+        const now = await readAgain()
+        if (alreadyThere(now)) return savedAlready(now)
+        return conflict(now)
+      }
       ;({ data, error: insertErr } = await supabase
         .from("store_theme_pages")
         .update(update)
@@ -391,7 +457,8 @@ export async function PUT(req: Request, { params }: Params) {
     if (indexNowKey()) after(() => announce(async () => addressesAt(await websiteAddresses(announced), [pagePath(page_key)])))
   }
 
-  return NextResponse.json({ page: result })
+  /* The version the next save of this page is made from. */
+  return NextResponse.json({ page: result, version: pageVersion(result as { sections?: unknown; draft_sections?: unknown } | null) })
 }
 
 /**

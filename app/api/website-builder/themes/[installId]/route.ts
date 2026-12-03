@@ -7,6 +7,7 @@ import { ensurePolicyPages, type PagesTable } from "@/lib/website-builder/ensure
 import { sanitizeInstallRow } from "@/lib/website-builder/sanitize-sections"
 import { creatorFacts } from "@/lib/website-builder/storefront-data-server"
 import { dbFailure } from "@/lib/website-builder/write-retry"
+import { settingsVersion } from "@/lib/website-builder/draft-version"
 
 type Params = { params: Promise<{ installId: string }> }
 
@@ -214,7 +215,10 @@ async function readGET(_req: Request, { params }: Params) {
     no sections here (round 65), so only the settings have anything to clean.
   */
   /* storeOwner: for a team member, the account whose folder the editor's pictures go into (lib/website-builder/team-upload-owner); null for the owner. */
-  return NextResponse.json({ install: sanitizeInstallRow(data), username, siteHandle, creatorFacts: facts, communities, collections, forms, storeMenus, liveName, storeOwner: isOwner ? null : ownerUserId })
+  /* settingsVersion: what a save of the settings sends back as base_version (round 81, lib/website-builder/draft-version.ts), from the row as stored. */
+  const settingsRow = (data as { settings?: unknown } | null)?.settings
+  const settingsVersionNow = settingsVersion((Array.isArray(settingsRow) ? settingsRow[0] : settingsRow) as { settings?: unknown; draft_settings?: unknown } | null)
+  return NextResponse.json({ install: sanitizeInstallRow(data), username, siteHandle, creatorFacts: facts, communities, collections, forms, storeMenus, liveName, storeOwner: isOwner ? null : ownerUserId, settingsVersion: settingsVersionNow })
 }
 
 // PATCH /api/website-builder/themes/[installId]
