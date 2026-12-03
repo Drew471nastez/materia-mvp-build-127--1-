@@ -41,8 +41,28 @@ function sectionStarts(html: string, from: number, to: number): { at: number; gr
   return out
 }
 
+/*
+  THE PAGE'S OWN <body> TAG, not the words "<body>" in a rule's comment
+  (round 80). Storelib's first load gathers the sections' <style> into the
+  head (./first-load.ts), and Materia's product section says in a CSS
+  comment that its lightbox "portals to <body>": the first match was in the
+  head, no </head> came before it, and no product page of any Materia
+  template had its picture preloaded (scripts/check-live-cold-r80.mjs).
+  A match inside a <style> or <script> is passed over.
+*/
+export function bodyTagAt(html: string): number {
+  const re = /<body\b/gi
+  let m: RegExpExecArray | null
+  while ((m = re.exec(html))) {
+    const i = m.index
+    const inside = (tag: string) => html.lastIndexOf(`<${tag}`, i) > html.lastIndexOf(`</${tag}`, i)
+    if (!inside("style") && !inside("script")) return i
+  }
+  return -1
+}
+
 export function withLcpHint(html: string): LcpHint {
-  const bodyAt = html.search(/<body\b/i)
+  const bodyAt = bodyTagAt(html)
   if (bodyAt < 0) return { html, src: null }
   const headEnd = html.lastIndexOf("</head>", bodyAt)
   if (headEnd < 0) return { html, src: null }
@@ -103,13 +123,23 @@ export function withLcpHint(html: string): LcpHint {
     /* Never one that names the platform the theme came from (page.ts withoutVendorTraces leaves those out too). */
     if (origin && !/shopify/i.test(origin)) preload = `<link rel="preconnect" href="${q(origin)}" data-sl-lcp>${preload}`
     const marked = priority === null ? tag.raw.replace(/^<img\b/i, '<img fetchpriority="high"') : tag.raw
-    /* The preload as early in the head as it can go: after its charset and viewport, before any stylesheet. */
+    /*
+      The preload as early in the head as it can go: after its charset and
+      viewport, before any stylesheet. ALWAYS AFTER THE VIEWPORT (round 80):
+      the browser reads a preload's media and imagesizes with the window it
+      has when it meets the tag, and before <meta name="viewport"> a phone's
+      window is 980 wide. Materia's head opens with an import map of a
+      kilobyte, so the preload went first: a phone asked for the desktop
+      hero (1920 wide) beside the phone's own, and for a product picture a
+      size the page never drew (scripts/check-live-cold-r80.mjs).
+    */
     const headStart = html.search(/<head\b[^>]*>/i)
     const headOpenEnd = headStart >= 0 ? html.indexOf(">", headStart) + 1 : -1
     if (headOpenEnd <= 0 || headOpenEnd > headEnd) return { html, src: null }
-    let at = headOpenEnd
+    const viewport = /<meta\b[^>]*name=["']?viewport[^>]*>/i.exec(html.slice(headOpenEnd, headEnd))
+    let at = viewport ? headOpenEnd + viewport.index + viewport[0].length : headOpenEnd
     const meta = /<meta\b[^>]*(?:charset|name=["']?viewport)[^>]*>/gi
-    meta.lastIndex = headOpenEnd
+    meta.lastIndex = at
     let mm: RegExpExecArray | null
     while ((mm = meta.exec(html)) && mm.index < headEnd && mm.index - at < 400) at = mm.index + mm[0].length
     const out = html.slice(0, at) + preload + html.slice(at, tag.start) + marked + html.slice(tag.end)
