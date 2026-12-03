@@ -75,7 +75,16 @@ async function main() {
       nodePaths: [join(root, "node_modules")],
     })
     const js = readFileSync(join(out, "app.js"), "utf8")
-    const html = `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="app"></div><script>window.__SHOP__=${JSON.stringify(SHOP)}</script><script>${js.replace(/<\/script/gi, "<\\/script")}</script></body></html>`
+    const htmlFor = (page: string) => `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="app"></div><script>window.__SHOP__=${JSON.stringify(SHOP)};window.__PAGE__=${JSON.stringify(page)}</script><script>${js.replace(/<\/script/gi, "<\\/script")}</script></body></html>`
+    /* What /api/coupons/validate answers: the code's minimum is 30.00, so it applies once the basket has two guides. */
+    let validations = 0
+    const validate = (body: string | undefined) => {
+      validations++
+      const items = (JSON.parse(body || "{}").items ?? []) as unknown[]
+      return items.length >= 2
+        ? { ok: true, code: "SPRING10", label: "10% off", discountCents: 500, offerCents: 0, subtotalCents: 5000, totalCents: 4500 }
+        : { ok: false, error: "Spend 30.00 to use this code." }
+    }
 
     const puppeteer = (await import("puppeteer-core")).default
     const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--no-sandbox"] })
@@ -86,7 +95,8 @@ async function main() {
       page.on("pageerror", (e) => errors.push(String((e as Error).message || e)))
       await page.setRequestInterception(true)
       page.on("request", (r) => {
-        if (r.isNavigationRequest()) return void r.respond({ status: 200, contentType: "text/html", body: html })
+        if (r.isNavigationRequest()) return void r.respond({ status: 200, contentType: "text/html", body: htmlFor(new URL(r.url()).pathname === "/cart" ? "cart" : "shop") })
+        if (r.url().endsWith("/api/coupons/validate")) return void r.respond({ status: 200, contentType: "application/json", body: JSON.stringify(validate(r.postData())) })
         return void r.respond({ status: 204, body: "" })
       })
       /* Every write to storage, in order, as the page made it. */
@@ -147,6 +157,38 @@ async function main() {
       await sleep(100)
       const emptied = await page.evaluate((e) => localStorage.getItem(e), cartExtrasKey(SHOP))
       check("a cart emptied by the buyer forgets its code and note", emptied === null, emptied)
+
+      console.log("\n3. the /cart page keeps a code the basket does not reach yet")
+      {
+        await page.goto(`${ORIGIN}/`, { waitUntil: "load" })
+        await page.waitForSelector("[data-ready='1']", { timeout: 5000 })
+        await page.evaluate(
+          (k, e, l, x) => {
+            localStorage.clear()
+            localStorage.setItem(k, l)
+            localStorage.setItem(e, x)
+          },
+          cartStorageKey(SHOP),
+          cartExtrasKey(SHOP),
+          JSON.stringify([LINE]),
+          LINK_ONLY,
+        )
+        await page.goto(`${ORIGIN}/cart`, { waitUntil: "load" })
+        await page.waitForSelector("[data-ready='1']", { timeout: 5000 })
+        for (let i = 0; i < 40 && validations < 1; i++) await sleep(100)
+        await sleep(200)
+        const kept = await page.evaluate((e) => localStorage.getItem(e), cartExtrasKey(SHOP))
+        check("the code was checked against the basket", validations === 1, { validations, count: await page.evaluate(() => document.querySelector("[data-count]")?.getAttribute("data-count")), text: await page.evaluate(() => document.body.innerText.slice(0, 300)) })
+        check("a code under its minimum stays with the cart, not written away", kept === LINK_ONLY, kept)
+        await page.evaluate((line) => (window as unknown as Probe).__cart.add(line), { ...LINE, productId: "5b1c0000-0000-4000-8000-0000000000a2", slug: "guide-2" })
+        await page.reload({ waitUntil: "load" })
+        await page.waitForSelector("[data-ready='1']", { timeout: 5000 })
+        for (let i = 0; i < 40 && validations < 2; i++) await sleep(100)
+        await sleep(300)
+        const applied = await page.evaluate((e) => localStorage.getItem(e), cartExtrasKey(SHOP))
+        const shown = await page.evaluate(() => document.body.innerText)
+        check("with the line that reaches it, the held code applies on the next visit to the cart", validations === 2 && applied === LINK_ONLY && /SPRING10/.test(shown), { validations, applied })
+      }
       check("no page errors", errors.length === 0, errors)
     } finally {
       await browser.close()
