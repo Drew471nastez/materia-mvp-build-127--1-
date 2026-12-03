@@ -67,7 +67,7 @@ export function NativeCardFields({ value, onChange }: { value: NativeCard; onCha
             className="tabular-nums"
           />
         </Field>
-        <Field id="native-card-cvc" label="Security code">
+        <Field id="native-card-cvc" label="Security code" tip="The 3 digits on the back of your card. American Express cards have 4 digits on the front.">
           <TextInput
             id="native-card-cvc"
             type="tel"

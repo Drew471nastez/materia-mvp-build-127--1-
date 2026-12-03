@@ -71,14 +71,23 @@ export function CompactPay(props: CompactPayProps) {
 /** The account's country, which Stripe's wallet sheet needs; Storelib's platform account is set in the environment. */
 const ACCOUNT_COUNTRY = (process.env.NEXT_PUBLIC_STRIPE_ACCOUNT_COUNTRY || "US").toUpperCase()
 
+/* Round 80: 14px as the checkout's fields (components/checkout/parts/ui inputClass); 16px on iOS alone, which zooms into a smaller field. A CSS feature only iOS has, never the user agent. */
+function zoomsSmallFields(): boolean {
+  try {
+    return typeof CSS !== "undefined" && CSS.supports("-webkit-touch-callout", "none")
+  } catch {
+    return false
+  }
+}
+
 function cardStyle(dark: boolean) {
   return {
     base: {
-      fontSize: "16px",
+      fontSize: zoomsSmallFields() ? "16px" : "14px",
       fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif",
       color: dark ? "#ececee" : "#1a1a2e",
       iconColor: dark ? "#a1a1aa" : "#6b7280",
-      "::placeholder": { color: dark ? "#71717a" : "#9ca3af" },
+      "::placeholder": { color: dark ? "#71717a" : "#707070" },
     },
     invalid: { color: dark ? "#fca5a5" : "#b42318", iconColor: dark ? "#fca5a5" : "#b42318" },
   }
@@ -235,9 +244,9 @@ function CompactPayInner({ dueTodayCents, currency, label, payLabel, disabled, d
                   onError(null)
                 }}
                 className={cn(
-                  "inline-flex h-14 items-center justify-center gap-2 rounded-[8px] border bg-white text-[15px] font-medium text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[var(--ck-accent,#2563eb)]/25",
+                  "inline-flex h-12 items-center justify-center gap-2 rounded-[10px] border bg-white text-[14px] font-medium text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-[var(--ck-accent,#2563eb)]/25",
                   /* Round 79: one 1px border in the accent, as every checkout's choice cards (no second ring). */
-                  on ? "border-[var(--ck-accent,#2563eb)] [[data-community-theme=dark]_&]:border-[#e4e4e7]! [html[data-sl-dark]_&]:border-[#e4e4e7]!" : "border-[#d9d9d9] hover:border-[#bdbdbd]",
+                  on ? "border-[var(--ck-accent,#2563eb)] [[data-community-theme=dark]_&]:border-[#e4e4e7]! [html[data-sl-dark]_&]:border-[#e4e4e7]!" : "border-[#dedede] hover:border-[#bdbdbd]",
                 )}
                 data-pay-method={m}
               >
@@ -252,8 +261,8 @@ function CompactPayInner({ dueTodayCents, currency, label, payLabel, disabled, d
       <div className={cn("mt-3", method === "wallet" && wallet && "hidden")}>
         <div
           className={cn(
-            "relative flex h-14 items-center rounded-[8px] border bg-white px-[13px] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--ck-accent,#2563eb)] focus-within:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] [[data-community-theme=dark]_&]:focus-within:border-[#e4e4e7]! [html[data-sl-dark]_&]:focus-within:border-[#e4e4e7]! [[data-community-theme=dark]_&]:focus-within:shadow-[0_0_0_1px_#e4e4e7]! [html[data-sl-dark]_&]:focus-within:shadow-[0_0_0_1px_#e4e4e7]!",
-            card.error ? "border-[#f0a8a2]" : "border-[#d9d9d9]",
+            "relative flex h-12 items-center rounded-[10px] border bg-white px-[11px] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--ck-accent,#2563eb)] focus-within:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] [[data-community-theme=dark]_&]:focus-within:border-[#e4e4e7]! [html[data-sl-dark]_&]:focus-within:border-[#e4e4e7]! [[data-community-theme=dark]_&]:focus-within:shadow-[0_0_0_1px_#e4e4e7]! [html[data-sl-dark]_&]:focus-within:shadow-[0_0_0_1px_#e4e4e7]!",
+            card.error ? "border-[#f0a8a2]" : "border-[#dedede]",
           )}
           data-card-field=""
         >

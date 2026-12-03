@@ -50,7 +50,8 @@ import { backThen } from "@/lib/navigation/go-back"
 import { ShopBar, type ShopBrand } from "../parts/shop-bar"
 import { VariantEdit } from "../parts/variant-edit"
 import type { ChoicesByProduct } from "@/lib/checkout/variant-choices"
-import { CheckoutAccent, optionCard, useCheckoutCurrency, useMoney } from "@/components/checkout/parts/ui"
+import { CheckRow, CheckoutAccent, inputClass, optionCard, useCheckoutCurrency, useMoney } from "@/components/checkout/parts/ui"
+import { InfoTip } from "@/components/checkout/parts/info-tip"
 import { CheckoutSplit } from "@/components/checkout/parts/frame"
 import { useBackFromCache } from "@/hooks/use-back-from-cache"
 import { optimisticQuote } from "@/lib/checkout/optimistic-quote"
@@ -89,8 +90,8 @@ interface Quote {
   suggestions?: Suggestion[]
 }
 
-const INPUT =
-  "h-14 w-full rounded-[8px] border border-[#d9d9d9] bg-white px-[13px] text-[16px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] placeholder:text-[#8a8a8a] focus:border-[var(--ck-accent,#2563eb)] focus:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] aria-[invalid=true]:border-[#dc2626] sm:text-[15px]"
+/* Round 80: the checkout's own field (components/checkout/parts/ui inputClass), Shopify's 48px, 14px, #dedede, 10px corner. */
+const INPUT = inputClass
 
 /*
   THE NAME STAYS IN THE FIELD. A placeholder disappears with the first letter,
@@ -99,12 +100,13 @@ const INPUT =
   once something is in it or it has focus, as a store's checkout does on
   Shopify. Pure CSS (the input's own placeholder, kept invisible, tells it).
 */
-const FLOAT_INPUT = `${INPUT} peer h-14 pt-[17px] placeholder:text-transparent`
+/* Merged with cn, so the transparent placeholder replaces the field's grey one rather than racing it in the stylesheet. */
+const FLOAT_INPUT = cn(INPUT, "peer pt-[18px] pb-[4px] placeholder:text-transparent")
 const FLOAT_LABEL =
-  "pointer-events-none absolute left-[14px] right-[14px] top-1/2 -translate-y-1/2 truncate text-[14px] text-[#707070] transition-[top,font-size,translate,color] duration-150 ease-out peer-focus:top-[9px] peer-focus:translate-y-0 peer-focus:text-[12px] peer-[:not(:placeholder-shown)]:top-[9px] peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[12px]"
-const FLOAT_SELECT = `${INPUT} h-14 appearance-none pr-10 pt-[17px] data-[empty=true]:pt-0 data-[empty=true]:text-transparent`
+  "pointer-events-none absolute left-[12px] right-[12px] top-1/2 -translate-y-1/2 truncate text-[14px] leading-4 text-[#707070] transition-[top,font-size,translate,color] duration-150 ease-out peer-focus:top-[6px] peer-focus:translate-y-0 peer-focus:text-[12px] peer-[:not(:placeholder-shown)]:top-[6px] peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[12px]"
+const FLOAT_SELECT = cn(INPUT, "cursor-pointer appearance-none pr-10 pt-[18px] pb-[4px] data-[empty=true]:pt-0 data-[empty=true]:pb-0 data-[empty=true]:text-transparent [&>option]:text-[#1a1a2e]")
 const FLOAT_SELECT_LABEL =
-  "pointer-events-none absolute left-[14px] right-10 top-[9px] truncate text-[12px] text-[#707070] transition-[top,font-size,translate] duration-150 ease-out data-[empty=true]:top-1/2 data-[empty=true]:-translate-y-1/2 data-[empty=true]:text-[14px]"
+  "pointer-events-none absolute left-[12px] right-10 top-[6px] truncate text-[12px] leading-4 text-[#707070] transition-[top,font-size,translate] duration-150 ease-out data-[empty=true]:top-1/2 data-[empty=true]:-translate-y-1/2 data-[empty=true]:text-[14px]"
 
 function guessCountry(): string {
   try {
@@ -567,8 +569,8 @@ export function PhysicalCheckout({
               if (code.trim()) setAppliedCode(code.trim())
             }}
           >
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Discount code" className={cn(INPUT, "h-11")} autoCapitalize="characters" />
-            <button type="submit" className="h-11 shrink-0 rounded-[10px] border border-[#d9dce1] px-4 text-[14px] font-medium text-[#1a1a2e] hover:bg-[#f7f7f8]">
+            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Discount code" className={INPUT} autoCapitalize="characters" />
+            <button type="submit" className="h-12 shrink-0 rounded-[10px] border border-[#d9dce1] px-4 text-[14px] font-medium text-[#1a1a2e] hover:bg-[#f7f7f8]">
               Apply
             </button>
           </form>
@@ -601,7 +603,10 @@ export function PhysicalCheckout({
           ) : null}
           {quote.requiresShipping ? (
             <div className="flex justify-between">
-              <dt className="text-[#4b5563]">{mode === "pickup" ? "Pickup" : "Shipping"}</dt>
+              <dt className="flex items-center gap-1.5 text-[#4b5563]">
+                {mode === "pickup" ? "Pickup" : "Shipping"}
+                {mode === "pickup" ? null : <InfoTip text="The cost depends on your address and the delivery method you choose." />}
+              </dt>
               <dd className="tabular-nums text-[#1a1a2e]">{mode === "pickup" ? "Free" : !optionId ? (quote.delivery.needsRegion ? `Choose your ${(addressFormat(address.country).region?.label ?? "state").toLowerCase()}` : address.country ? "Not available" : "Enter your address") : t.shippingCents - t.shippingDiscountCents === 0 ? "Free" : money(t.shippingCents - t.shippingDiscountCents)}</dd>
             </div>
           ) : null}
@@ -777,16 +782,18 @@ export function PhysicalCheckout({
 
             <div className="space-y-3">
               <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-[#1a1a2e]">Contact</h2>
-              <label className="relative block">
-                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" placeholder="Email" aria-label="Email" aria-invalid={payError?.field === "email" || undefined} className={FLOAT_INPUT} />
-                <span aria-hidden className={FLOAT_LABEL}>Email</span>
-              </label>
-              <p className="text-[12.5px] text-[#6b7280]">Your receipt and shipping updates go here.</p>
+              {/* Round 80: what the address is for sits behind the question mark at the field's edge, as Shopify's does, not in a line under it. */}
+              <div className="relative">
+                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" autoComplete="email" placeholder="Email" aria-label="Email" aria-invalid={payError?.field === "email" || undefined} className={FLOAT_INPUT} style={{ paddingRight: 40 }} />
+                <span aria-hidden className={cn(FLOAT_LABEL, "right-10")}>Email</span>
+                <InfoTip text="Your receipt and shipping updates go here." className="absolute right-[14px] top-4" />
+              </div>
               {config.marketingOptIn ? (
-                <label className="flex cursor-pointer items-center gap-2.5 pt-0.5 text-[14px] text-[#374151]" data-checkout-news="">
-                  <input type="checkbox" checked={emailOptIn} onChange={(e) => setEmailOptIn(e.target.checked)} className="h-4 w-4 rounded accent-[var(--ck-accent,#2563eb)]" />
-                  Email me with news and offers
-                </label>
+                <div data-checkout-news="">
+                  <CheckRow id="physical-news" checked={emailOptIn} onChange={setEmailOptIn}>
+                    Email me with news and offers
+                  </CheckRow>
+                </div>
               ) : null}
             </div>
 
@@ -858,7 +865,7 @@ export function PhysicalCheckout({
                       ))}
                     </select>
                     <span aria-hidden data-empty={!address.country} className={FLOAT_SELECT_LABEL}>Country/region</span>
-                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b7280]" />
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707070]" />
                   </div>
                 </label>
                 {nameFields()}
@@ -880,7 +887,7 @@ export function PhysicalCheckout({
                           ))}
                         </select>
                         <span aria-hidden data-empty={!address.region} className={FLOAT_SELECT_LABEL}>{addressFormat(address.country).region?.label}</span>
-                        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b7280]" />
+                        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707070]" />
                       </div>
                     </label>
                   ) : (

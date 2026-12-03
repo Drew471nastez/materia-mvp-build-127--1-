@@ -71,7 +71,7 @@ export function CountrySelect({
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         onChange={(e) => onChange(e.target.value)}
-        className={cn(inputClass, "cursor-pointer appearance-none pr-10 [&>option]:text-[#1a1a2e]", !value && "text-[#a2a7b0]")}
+        className={cn(inputClass, "cursor-pointer appearance-none pr-10 [&>option]:text-[#1a1a2e]", !value && "text-[#707070]")}
       >
         <option value="" disabled>
           {ct("Select a country")}
@@ -82,7 +82,7 @@ export function CountrySelect({
           </option>
         ))}
       </select>
-      <ChevronDown aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b7280]" />
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707070]" />
     </div>
   )
 }
