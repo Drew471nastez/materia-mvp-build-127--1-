@@ -225,6 +225,43 @@ async function main() {
     check("a third delivery (invoice.payment_succeeded beside invoice.paid) changes nothing and asks Stripe nothing", sales().length === 1 && stripeReads === readsBefore && ledgerCalls === callsBefore)
   }
 
+  console.log("\n3. The first paid invoice is the first purchase, whatever Stripe calls it")
+  {
+    const run = async (earlier: Row[], reason: string, amount: number) => {
+      const tables: Record<string, Row[]> = {
+        memberships: [{ id: "m3", product_id: MEMBERSHIP, creator_id: "c1", buyer_id: "u1", buyer_email: "ana@example.com", buyer_name: "Ana Pop", title: "Club", stripe_subscription_id: "sub_r80b", billing_interval: "month", status: "active", card_last4: "4242" }],
+        membership_invoices: earlier.map((r) => ({ membership_id: "m3", status: "paid", ...r })),
+        orders: [],
+        ledger_events: [],
+        analytics_events: [],
+        creators: [{ id: "c1", user_id: "owner1", stripe_account_id: null }],
+        products: [{ id: MEMBERSHIP, creator_id: "c1", title: "Club" }],
+      }
+      const rpcs: string[] = []
+      const db = memoryDb(tables, async (fn) => {
+        rpcs.push(fn)
+        return { data: fn === "ledger_post" ? { applied: true } : null, error: null }
+      })
+      const invoice = { id: `in_${reason}`, amount_paid: amount, currency: ledgerCurrency(), billing_reason: reason, status: "paid", status_transitions: { paid_at: 1_790_000_000 }, lines: { data: [] }, parent: { subscription_details: { subscription: "sub_r80b", metadata: { kind: "membership" } } } } as unknown as Stripe.Invoice
+      await recordPaidInvoice(db, invoice)
+      return { sales: rpcs.filter((f) => f === "increment_product_sales").length, purchases: tables.analytics_events.filter((e) => e.event_type === "purchase").length, orders: tables.orders.length }
+    }
+    /* A free trial: its subscription_create invoice was paid at nothing; the first charge comes as a cycle. */
+    const afterTrial = await run([{ stripe_invoice_id: "in_trial", amount_cents: 0, billing_reason: "subscription_create" }], "subscription_cycle", 1500)
+    check("the first payment after a free trial counts as the purchase (one sale counted)", afterTrial.orders === 1 && afterTrial.sales === 1 && afterTrial.purchases === 1, afterTrial)
+    const planChange = await run([{ stripe_invoice_id: "in_first", amount_cents: 1500, billing_reason: "subscription_create" }], "subscription_update", 9000)
+    check("a plan change is a sale but not a new purchase (no sale counted)", planChange.orders === 1 && planChange.sales === 0 && planChange.purchases === 0, planChange)
+    const renewal = await run([{ stripe_invoice_id: "in_first", amount_cents: 1500, billing_reason: "subscription_create" }], "subscription_cycle", 1500)
+    check("a renewal is still not a purchase", renewal.orders === 1 && renewal.sales === 0)
+    const joined = await run([], "subscription_create", 1500)
+    check("joining and paying at once is still the purchase", joined.orders === 1 && joined.sales === 1)
+    const { renderEmail } = await import("@/lib/notify/templates")
+    const first = renderEmail("MEMBERSHIP_RENEWED", { membershipTitle: "Club", amountCents: 1500, currency: "usd", interval: "month", firstPayment: true }, { baseUrl: "https://storelib.com" })
+    const again = renderEmail("MEMBERSHIP_RENEWED", { membershipTitle: "Club", amountCents: 1500, currency: "usd", interval: "month" }, { baseUrl: "https://storelib.com" })
+    check("the first payment's receipt never says renewed", !/renew/i.test(`${first.subject} ${first.text}`) && /trial ended/i.test(first.text), first.subject)
+    check("a renewal's receipt still says renewed", /renewed/i.test(again.text))
+  }
+
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) {
     console.log(`\nFailed:\n${failures.map((f) => `  - ${f}`).join("\n")}`)

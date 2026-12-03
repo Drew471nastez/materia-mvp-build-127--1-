@@ -66,7 +66,7 @@ export const BRAND_KEYS = ["brandName", "brandLogoUrl", "brandPicture", "brandRe
 const TPL_KEYS = ["tplSubject", "tplHeading", "tplIntro", "tplButton", "tplMode", "tplDropIntro", "tplPreheader", "tplFooter"] as const
 
 const MEMBERSHIP_KEYS = [
-  "membershipId", "membershipTitle", "creatorName", "amountCents", "currency", "interval", "periodEnd", "endsAt", "trialEnd", "graceEndsAt", "cardLast4", "withdrawalWaiver", "fromTitle", "changeKind",
+  "membershipId", "membershipTitle", "creatorName", "amountCents", "currency", "interval", "periodEnd", "endsAt", "trialEnd", "graceEndsAt", "cardLast4", "withdrawalWaiver", "fromTitle", "changeKind", "firstPayment",
   "buyerName", "storeName", "communityName", "communitySlug", ...BRAND_KEYS, ...TPL_KEYS,
 ] as const
 
@@ -1657,6 +1657,20 @@ export const CATALOG: Record<NotificationType, Entry> = {
   MEMBERSHIP_RENEWED: (d) => {
     const m = membershipOf(d)
     const paid = d.money()
+    /* The first payment after a free trial (round 80, lib/memberships/sync isFirstPaidInvoice): a receipt for it, never "renewed". */
+    if (d.bool("firstPayment")) {
+      return {
+        family: "receipt",
+        audience: "customer",
+        subject: paid ? fitSubject(`${paid} for `, m.title, "") || "Your first membership payment" : "Your first membership payment",
+        preview: m.next ? `Next payment ${m.next}.` : "Thanks for being a member.",
+        heading: "Your trial ended and your membership is paid",
+        paragraphs: [join("We charged", paid || "your card", m.title ? `for ${m.title}` : "for your membership", m.creator ? `by ${m.creator}.` : "."), m.next ? `Your next payment is on ${m.next}.` : ""].filter(Boolean),
+        facts: [["Membership", m.title], ["Amount", paid], ["Card", ending(d.last4("cardLast4"))], ["Next payment", m.next]],
+        action: { label: "Open your membership", path: m.path },
+        inApp: { title: "Membership paid", body: paid ? `${paid} for ${m.title || "your membership"}.` : "Your first membership payment went through.", actionLabel: "Open", actionPath: m.path },
+      }
+    }
     return {
       family: "receipt",
       audience: "customer",
