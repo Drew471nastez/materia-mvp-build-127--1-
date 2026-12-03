@@ -73,7 +73,8 @@ console.log("\nA native site keeps its server HTML while its sections load\n")
 const cart = code("components/website-builder/site-cart.tsx")
 const wish = code("components/website-builder/site-wishlist.tsx")
 const sandbox = code("components/website-builder/sections/section-sandbox.tsx")
-check("the cart's first read is non-urgent (an urgent one made React redraw lazy sections, CLS 0.25 to 1.0)", /startTransition\(\(\) => setReady\(true\)\)/.test(cart) && /if \(kept\.length > 0\) startTransition\(\(\) => setLines\(kept\)\)/.test(cart) && !/\n\s+setReady\(true\)\n/.test(cart))
+check("the cart's first read is non-urgent (an urgent one made React redraw lazy sections, CLS 0.25 to 1.0)", /startTransition\(\(\) => setReady\(true\)\)/.test(cart) && /startTransition\(\(\) => \{\n\s+if \(kept\.length > 0\) setLines\(kept\)\n\s+setReady\(true\)\n\s+\}\)/.test(cart) && !/^\s+setReady\(true\)\n(?!\s+\}\))/m.test(cart))
+/* Changed on purpose (round 81): the kept lines and `ready` go in ONE transition, still non-urgent, so the first write is of the kept lines and a page load no longer throws the cart's code and note away (tests/site-cart-extras-r81.test.ts). */
 check("the wishlist's first read is non-urgent", /startTransition\(\(\) => setReady\(true\)\)/.test(wish) && /startTransition\(\(\) => \{\n\s+setSignedIn\(true\)/.test(wish) && (wish.match(/startTransition\(/g) ?? []).length >= 3)
 check("a section script asking for the sandbox is non-urgent", /startTransition\(\(\) => setNeeded\(true\)\)/.test(sandbox))
 

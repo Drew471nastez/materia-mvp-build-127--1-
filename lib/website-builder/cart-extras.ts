@@ -55,3 +55,24 @@ export function writeCartExtras(shopId: string | null | undefined, extras: CartE
     /* Not kept: the page still has them until it is left. */
   }
 }
+
+/**
+ * The cart became an order: its lines and its code and note leave this
+ * browser together. The provider only forgets the code when it empties a
+ * cart itself, so every other place that ends a cart (a checkout's thank
+ * you, a free order) goes through here, or the next basket would start
+ * with the last one's code.
+ */
+export function forgetCart(shopId: string | null | undefined): void {
+  if (!shopId) return
+  try {
+    window.localStorage.removeItem(cartStorageKey(shopId))
+  } catch {
+    /* nothing kept to clear */
+  }
+  try {
+    window.localStorage.removeItem(cartExtrasKey(shopId))
+  } catch {
+    /* nothing kept to clear */
+  }
+}
