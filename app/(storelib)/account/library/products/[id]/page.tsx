@@ -5,7 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { withOriginalCoverRow } from "@/lib/products/cover"
 import { fillOwnedProduct } from "@/lib/library/owned-products"
 import { pageUser } from "@/lib/auth/page-user"
-import { accessStateOf, canDeliver, decideAccess, orderNumberOf, overallState, type AccessState } from "@/lib/receipts/rules"
+import { accessStateOf, canDeliver, orderNumberOf, overallState, type AccessState } from "@/lib/receipts/rules"
+import { libraryProductFiles } from "@/lib/library/product-files"
 import { LibraryProduct, type LibraryProductData } from "@/components/library/library-product"
 import { displayEmail } from "@/lib/businesses/email-alias"
 
@@ -77,16 +78,12 @@ export default async function ProductAccessPage({ params }: ProductAccessPagePro
   const state: AccessState = orders.length === 0 ? "open" : overallState(orders.map((o) => accessStateOf(o)))
   const isOwn = !!ownCreator?.id && ownCreator.id === creatorId
 
-  const variantIds = [...new Set(orders.map((o) => o.variant_id).filter(Boolean) as string[])]
-  const [creatorRes, supportRes, assetsRes, variantRes] = await Promise.all([
+  const [creatorRes, supportRes, files] = await Promise.all([
     creatorId ? admin.from("creators").select("id, user_id, slug, display_name").eq("id", creatorId).maybeSingle() : Promise.resolve({ data: null }),
     /* Its own read: support_email came later, and a database without it must still show the product. */
     creatorId ? admin.from("creators").select("support_email").eq("id", creatorId).maybeSingle() : Promise.resolve({ data: null }),
-    /* Whole rows: upload_status and file_size arrived in later migrations. */
-    admin.from("digital_assets").select("*").eq("product_id", id).order("created_at", { ascending: true }),
-    variantIds.length
-      ? admin.from("product_variant_files").select("variant_id, digital_asset_id").in("variant_id", variantIds)
-      : Promise.resolve({ data: [] }),
+    /* Exactly what the download door hands this buyer, by their orders or their real entitlements with their options (lib/library/product-files). */
+    libraryProductFiles(admin, { userId: user.id, productId: id, orders, isOwn, purchasedAt }),
   ])
 
   const creator: any = (creatorRes as any)?.data ?? null
@@ -94,35 +91,6 @@ export default async function ProductAccessPage({ params }: ProductAccessPagePro
     ? await admin.from("profiles").select("display_name, avatar_url").eq("id", creator.user_id).maybeSingle()
     : { data: null as any }
   const creatorName: string = personName({ name: creatorProfile?.display_name || creator?.display_name, slug: creator?.slug })
-
-  const variantFiles = new Map<string, string[]>()
-  for (const m of (((variantRes as any)?.error ? [] : (variantRes as any)?.data) ?? []) as any[]) {
-    const list = variantFiles.get(m.variant_id) ?? []
-    if (m.digital_asset_id) list.push(m.digital_asset_id)
-    variantFiles.set(m.variant_id, list)
-  }
-
-  const files = (((assetsRes as any)?.data ?? []) as any[])
-    /* A file still uploading, or whose upload failed, has nothing to download yet. */
-    .filter((a) => !(typeof a.upload_status === "string" && a.upload_status !== "completed"))
-    .filter(
-      (a) =>
-        decideAccess({
-          assetId: a.id,
-          assetProductId: id,
-          accountOrders: orders.map((o) => ({ variant_id: o.variant_id ?? null, status: o.status, amount_cents: o.amount_cents, refund_amount_cents: o.refund_amount_cents })),
-          entitlements: orders.length === 0 ? [{ variant_id: null }] : [],
-          isCreator: isOwn,
-          variantFiles,
-        }).ok,
-    )
-    .map((a) => ({
-      id: a.id as string,
-      name: (a.file_name as string) || "File",
-      sizeBytes: Number(a.file_size) > 0 ? Number(a.file_size) : null,
-      /* A file the seller added after this purchase is marked, so an update is noticed. */
-      addedAt: typeof a.created_at === "string" && purchasedAt && a.created_at > purchasedAt ? (a.created_at as string) : null,
-    }))
 
   const support = displayEmail(String(((supportRes as any)?.error ? null : (supportRes as any)?.data?.support_email) ?? "")) ?? ""
   const invoice = orders.some((o) => canDeliver(o) && Number(o.amount_cents) > 0 && !!o.stripe_payment_intent_id)

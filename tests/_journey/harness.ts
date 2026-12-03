@@ -97,6 +97,9 @@ const ROUTES: Record<string, () => Promise<RouteModule>> = {
   "/api/offers": () => import("@/app/api/offers/route"),
   "/api/offers/cart": () => import("@/app/api/offers/cart/route"),
   "/api/cart/prices": () => import("@/app/api/cart/prices/route"),
+  /* Round 81: a website's header search and a lesson's place (tests/buyer-small-r81.test.ts). */
+  "/api/website-builder/search": () => import("@/app/api/website-builder/search/route"),
+  "/api/courses/progress": () => import("@/app/api/courses/progress/route"),
   "/api/tracking/webhooks/[provider]/[token]": () => import("@/app/api/tracking/webhooks/[provider]/[token]/route"),
   "/api/order-help": () => import("@/app/api/order-help/route"),
   "/api/order-help/[id]": () => import("@/app/api/order-help/[id]/route"),
