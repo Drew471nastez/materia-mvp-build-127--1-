@@ -8420,14 +8420,21 @@ html[data-tab-hidden] .ask-step-mark[data-state="running"] .ask-step-dot { anima
    :focus makes every focus change anywhere re-check it (editor-engine-w4b).
    A field around anything else (a phone number with its country, a group)
    keeps the label above, moved up by order. A select always has a value, so
-   its label is always the small one. */
+   its label is always the small one, unless it says it is empty
+   (data-empty), when the label sits in the middle as a typed field's does.
+
+   Round 80: the box is Shopify's, 48px with 14px text (ui.tsx inputClass).
+   The small label 6px from the top and 12px in, the value under it; empty,
+   the label grows to the text's 14px and sits on the box's middle line
+   (6px + 8.5px + 18.67px / 2 = 24px of 48). A field with a question mark
+   (data-tip) keeps its text and label clear of it. */
 .ck-field { position: relative; display: flex; flex-direction: column; }
 .ck-field > .ck-label { order: -1; }
 .ck-field > .ck-input ~ .ck-label {
   position: absolute;
-  left: 13px;
-  top: 9px;
-  max-width: calc(100% - 26px);
+  left: 12px;
+  top: 6px;
+  max-width: calc(100% - 24px);
   z-index: 1;
   margin: 0;
   overflow: hidden;
@@ -8441,15 +8448,43 @@ html[data-tab-hidden] .ask-step-mark[data-state="running"] .ask-step-dot { anima
   transform-origin: 0 0;
   transition: transform 150ms ease-out, color 150ms ease-out;
 }
-.ck-field > .ck-input { padding-top: 21px; padding-bottom: 5px; }
-.ck-field > .ck-input:placeholder-shown:not(:focus) ~ .ck-label {
-  transform: translateY(10px) scale(1.1667);
+.ck-field > .ck-input { padding-top: 18px; padding-bottom: 4px; }
+.ck-field > .ck-input:placeholder-shown:not(:focus) ~ .ck-label,
+.ck-field > select.ck-input[data-empty] ~ .ck-label {
+  transform: translateY(8.5px) scale(1.1667);
   /* Scaled from its left edge, so it is made narrower first and its right end stays inside the box. */
-  max-width: calc((100% - 26px) / 1.1667);
+  max-width: calc((100% - 24px) / 1.1667);
 }
 .ck-field > .ck-input:placeholder-shown:not(:focus)::placeholder { color: transparent; }
+.ck-field > select.ck-input[data-empty] { color: transparent; }
+.ck-field > select.ck-input > option { color: #1a1a2e; }
+.ck-field > select.ck-input { padding-right: 36px; }
+.ck-field > .ck-chevron { position: absolute; right: 12px; top: 16px; width: 16px; height: 16px; color: #707070; pointer-events: none; }
+.ck-field[data-tip] > .ck-input { padding-right: 40px; }
+.ck-field[data-tip] > .ck-input ~ .ck-label { max-width: calc(100% - 52px); }
+.ck-field[data-tip] > .ck-input:placeholder-shown:not(:focus) ~ .ck-label { max-width: calc((100% - 52px) / 1.1667); }
+.ck-field > .ck-tip { position: absolute; right: 14px; top: 16px; z-index: 2; }
+/* iOS zooms the page into a field under 16px; there alone the text is 16px. A feature only iOS has, never the user agent.
+   Everywhere else the field is Shopify's 14px on a phone too, over the 16px every input is given under 768px (the
+   "Prevent iOS / mobile auto-zoom" rule above, which is right for every other form and which this outranks by one
+   class). Android and a computer never zoom into a field. */
+@supports (-webkit-touch-callout: none) {
+  .ck-input { font-size: 16px; }
+}
+@supports not (-webkit-touch-callout: none) {
+  @media screen and (max-width: 767px) {
+    input.ck-input:not(.theme-checkbox):not(.theme-checkbox-purple),
+    select.ck-input,
+    textarea.ck-input {
+      font-size: 14px !important;
+    }
+  }
+}
+@keyframes ck-tip-in { from { opacity: 0; } to { opacity: 1; } }
+.ck-tip-bubble { animation: ck-tip-in 120ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .ck-field > .ck-label { transition: none; }
+  .ck-tip-bubble { animation: none; }
 }
 
 @keyframes checkout-paid-in { from { opacity: 0; } to { opacity: 1; } }

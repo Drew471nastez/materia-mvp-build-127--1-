@@ -79,7 +79,7 @@ check("  an order taller than the screen scrolls inside itself", /lg:max-h-\[cal
 check("a phone keeps the Show order summary bar", /data-summary-toggle=""/.test(frame) && /lg:hidden/.test(frame) && /aria-expanded=\{shown\}/.test(frame) && /aria-controls="checkout-order"/.test(frame))
 
 console.log("\n3. Every choice is a clean card")
-check("one card: 1px border, 8px corner, accent and tint when chosen, no ring", /OPTION_CARD = "rounded-\[8px\] border /.test(ui) && /OPTION_ON = "border-\[var\(--ck-accent,#2563eb\)\] bg-\[color-mix/.test(ui) && /export function optionCard/.test(ui) && !/shadow/.test(ui.match(/OPTION_(CARD|ON|OFF) = "[^"]*"/g)?.join(" ") ?? "shadow"))
+check("one card: 1px border, 8px corner, accent and tint when chosen, no ring", /OPTION_CARD = "rounded-\[10px\] border /.test(ui) /* Changed on purpose (round 80): the fields' 10px corner. */ && /OPTION_ON = "border-\[var\(--ck-accent,#2563eb\)\] bg-\[color-mix/.test(ui) && /export function optionCard/.test(ui) && !/shadow/.test(ui.match(/OPTION_(CARD|ON|OFF) = "[^"]*"/g)?.join(" ") ?? "shadow"))
 for (const [name, src] of [["a website's checkout", site], ["a shipped order's checkout", physical]] as const) {
   check(`${name}: shipping methods and pickup points are cards`, /data-shipping-methods=""/.test(src) && (src.match(/data-option-card=""/g) ?? []).length >= 3 && /optionCard\(/.test(src))
   check(`${name}: no inset ring, no clipped box around the choices`, !/shadow-\[inset_0_0_0_1px_var\(--ck-accent/.test(src) && !/overflow-hidden rounded-\[8px\] border border-\[#d9d9d9\]/.test(src))

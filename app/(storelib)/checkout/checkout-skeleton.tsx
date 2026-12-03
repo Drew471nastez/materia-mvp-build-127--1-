@@ -14,7 +14,7 @@
 */
 export function CheckoutSkeleton() {
   const bar = "rounded-[6px] bg-[#e7e9ec]"
-  const field = "h-14 rounded-[8px] border border-[#e6e6e6] bg-white"
+  const field = "h-12 rounded-[10px] border border-[#e6e6e6] bg-white"
   return (
     <div data-checkout-skeleton="" className="relative flex min-h-dvh flex-col bg-white" aria-busy aria-label="Loading checkout">
       <div className="relative z-10 border-b border-[#dedede] bg-white pt-[env(safe-area-inset-top)]">
@@ -45,7 +45,7 @@ export function CheckoutSkeleton() {
                 </div>
                 <div className={`${bar} h-3.5 w-16`} />
               </div>
-              <div className="mt-6 h-14 rounded-[8px] border border-[#e6e6e6] bg-white" />
+              <div className="mt-6 h-12 rounded-[10px] border border-[#e6e6e6] bg-white" />
               <div className="mt-5 flex h-5 items-center justify-between">
                 <div className={`${bar} h-3.5 w-16`} />
                 <div className={`${bar} h-3.5 w-16`} />

@@ -70,15 +70,16 @@ check("the bag at the right, Continue shopping by name", /ShoppingBag/.test(fram
 check("the shop bar and Storelib's own bar both use it", /<BagLink/.test(bar) && /<BagLink/.test(client) && /BAR_INNER/.test(membership))
 
 console.log("\nFields, headings, Pay")
-check("fields are 56px, #d9d9d9, an 8px corner, a ring in the accent", /ck-input block h-14/.test(ui) && /border-\[#d9d9d9\]/.test(ui) && /rounded-\[8px\]/.test(ui) && /focus:shadow-\[0_0_0_1px_var\(--ck-accent,#2563eb\)\]/.test(ui))
+/* Changed on purpose (round 80): Shopify's field, 48px, #dedede, a 10px corner, 14px with an #707070 placeholder (tests/checkout-inputs-r80). */
+check("fields are 48px, #dedede, a 10px corner, a ring in the accent", /ck-input block h-12/.test(ui) && /border-\[#dedede\]/.test(ui) && /rounded-\[10px\]/.test(ui) && /focus:shadow-\[0_0_0_1px_var\(--ck-accent,#2563eb\)\]/.test(ui))
 check("the label sits inside the box and floats up on focus or a value", /\.ck-field > \.ck-input ~ \.ck-label/.test(css) && /\.ck-input:placeholder-shown:not\(:focus\) ~ \.ck-label/.test(css) && !/:has\([^)]*:focus/.test(css)) /* Changed on purpose (round 78): read by a sibling rule, the label after the box, not :has() on the focus (editor-engine-w4b). */
-check("the scaled label is narrowed first, so it never widens the page", /max-width: calc\(\(100% - 26px\) \/ 1\.1667\)/.test(css))
+check("the scaled label is narrowed first, so it never widens the page", /max-width: calc\(\(100% - 24px\) \/ 1\.1667\)/.test(css)) /* Changed on purpose (round 80): 12px in from each side of the 48px box, 13 before. */
 check("headings are 20px", /text-\[20px\] font-semibold/.test(ui))
 check("Pay is 64px with an 8px corner in the accent", /h-16 w-full[^"]*rounded-\[8px\] bg-\[var\(--ck-accent,#2563eb\)\]/.test(ui))
 check("the accent is blue unless a checkout is given the store's colour", /CHECKOUT_BLUE = "#2563eb"/.test(ui) && /export function CheckoutAccent/.test(ui))
 
 console.log("\nStripe's fields")
-check("drawn through the Appearance API with the checkout's values", /labels: "floating"/.test(pay) && /FIELD_BORDER/.test(pay) && /borderRadius: "8px"/.test(pay) && /colorPrimary: accent/.test(pay))
+check("drawn through the Appearance API with the checkout's values", /labels: "floating"/.test(pay) && /FIELD_BORDER/.test(pay) && /borderRadius: FIELD_RADIUS/.test(pay) /* Changed on purpose (round 80): the fields' own 10px corner, ui FIELD_RADIUS. */ && /colorPrimary: accent/.test(pay))
 check("the ways to pay as tiles, the chosen one on the accent", /type: "tabs"/.test(pay) && /\.Tab--selected/.test(pay))
 check("Express checkout heading over the wallet row, then OR", /data-express-heading/.test(pay) && /buttonHeight: 55/.test(pay) && /<OrDivider \/>/.test(pay))
 check("the secure line under Payment", /All transactions are secure and encrypted\./.test(pay))
@@ -91,8 +92,9 @@ check("Total with the currency code before the amount", /data-total-currency/.te
 check("a screen reader still hears the quantity", /ct\("Qty \{quantity\}", \{ quantity: 1 \}\)/.test(summary))
 
 console.log("\nThe smaller checkouts match")
-check("the compact card form (community, instant): 56px card box, 64px Pay in the accent", /relative flex h-14 items-center rounded-\[8px\]/.test(compact) && /h-16 w-full[^"]*bg-\[var\(--ck-accent,#2563eb\)\]/.test(compact))
-check("the instant checkout's fields are the checkout's", /const field = "h-14 w-full rounded-\[8px\] border border-\[#d9d9d9\]/.test(instant))
+/* Changed on purpose (round 80): the card box is the fields' 48px with a 10px corner. */
+check("the compact card form (community, instant): 48px card box, 64px Pay in the accent", /relative flex h-12 items-center rounded-\[10px\]/.test(compact) && /h-16 w-full[^"]*bg-\[var\(--ck-accent,#2563eb\)\]/.test(compact))
+check("the instant checkout's fields are the checkout's", /const field = "ck-input h-12 w-full rounded-\[10px\] border border-\[#dedede\]/.test(instant)) /* Changed on purpose (round 80): Shopify's field, as ui inputClass. */
 
 console.log("\nNothing about money moved")
 check("the intent is still created through createIntent, then confirmed", /createIntent\(contact, methods\)/.test(pay) && /stripe\.confirmPayment\(/.test(pay) && /elements\.submit\(\)/.test(pay))

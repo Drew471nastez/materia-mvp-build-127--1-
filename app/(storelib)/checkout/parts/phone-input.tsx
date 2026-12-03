@@ -23,7 +23,6 @@ import { cn } from "@/lib/utils"
 import { COUNTRIES } from "@/lib/checkout/countries"
 import { FLAG_CODES, FLAG_SPRITE } from "@/lib/account/flag-sprite"
 import { callingCode, countryOfInternational, digitsFromKept, formatNational, fullNumber, nationalDigits } from "@/lib/account/phone"
-import { FIELD_SHADOW } from "@/components/checkout/parts/ui"
 
 /** Every country with a calling code, as the select lists them: "Romania (+40)". */
 const DIALS = COUNTRIES.flatMap((c) => {
@@ -127,12 +126,12 @@ export function CheckoutPhone({
   return (
     <div
       data-checkout-phone=""
-      style={{ boxShadow: invalid ? undefined : FIELD_SHADOW }}
       className={cn(
-        "flex h-11 w-full items-stretch overflow-hidden rounded-[8px] border bg-white text-[16px] text-[#1a1a2e] transition-[border-color,box-shadow] duration-150 sm:text-[15px]",
+        /* Round 80: the checkout's field (./ui inputClass), Shopify's 48px, 14px, #dedede, 10px corner, the accent ring on focus. */
+        "flex h-12 w-full items-stretch overflow-hidden rounded-[10px] border bg-white text-[14px] text-[#1a1a2e] transition-[border-color,box-shadow] duration-150",
         invalid
-          ? "border-[#dc2626] shadow-[0_0_0_3px_rgba(220,38,38,0.10)]"
-          : "border-[#e1e3e7] hover:border-[#d2d5da] focus-within:border-[#1a1a2e]/55 focus-within:!shadow-[0_0_0_3px_rgba(26,26,46,0.08),0_1px_1px_rgba(0,0,0,0.03)]",
+          ? "border-[#dc2626] shadow-[0_0_0_1px_#dc2626]"
+          : "border-[#dedede] focus-within:border-[var(--ck-accent,#2563eb)] focus-within:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)]",
         className,
       )}
     >
@@ -152,7 +151,7 @@ export function CheckoutPhone({
         uniform
         scrollClassName="max-h-[min(400px,min(52dvh,520px))]"
         sheetHeight="min(72dvh, 580px)"
-        fieldClassName="h-full w-auto shrink-0 gap-1.5 rounded-none border-0 border-r border-[#eceef1] bg-transparent pl-3.5 pr-2.5 tabular-nums text-[#4b5563] shadow-none hover:bg-[#fafafb] focus-visible:border-[#eceef1] focus-visible:bg-[#f7f7f8] focus-visible:shadow-none data-[state=open]:border-[#eceef1] data-[state=open]:shadow-none sm:text-[15px]"
+        fieldClassName="h-full w-auto shrink-0 gap-1.5 rounded-none border-0 border-r border-[#eceef1] bg-transparent pl-3.5 pr-2.5 tabular-nums text-[#4b5563] shadow-none hover:bg-[#fafafb] focus-visible:border-[#eceef1] focus-visible:bg-[#f7f7f8] focus-visible:shadow-none data-[state=open]:border-[#eceef1] data-[state=open]:shadow-none"
       />
       <input
         ref={input}
@@ -165,7 +164,7 @@ export function CheckoutPhone({
         placeholder={placeholder}
         value={shown}
         onChange={change}
-        className="w-0 min-w-0 flex-1 bg-transparent px-3 tabular-nums outline-none placeholder:text-[#a2a7b0]"
+        className="ck-input w-0 min-w-0 flex-1 bg-transparent px-[11px] tabular-nums outline-none placeholder:text-[#707070]"
       />
     </div>
   )

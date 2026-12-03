@@ -285,8 +285,8 @@ export function InstantCheckout({ productId, title, sellerName, sellerAvatar, pr
     }
   }
 
-  /* Round 78: the checkout's field (components/checkout/parts/ui inputClass): 56px, #d9d9d9, an 8px corner, a ring in the accent. */
-  const field = "h-14 w-full rounded-[8px] border border-[#d9d9d9] bg-white px-[13px] text-[16px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#707070] focus:border-[var(--ck-accent,#2563eb)] focus:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] disabled:opacity-60"
+  /* Round 80: the checkout's field (components/checkout/parts/ui inputClass), as Shopify draws it: 48px, 14px (16px on iOS through .ck-input), #dedede, a 10px corner, a ring in the accent. */
+  const field = "ck-input h-12 w-full rounded-[10px] border border-[#dedede] bg-white px-[11px] text-[14px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#707070] focus:border-[var(--ck-accent,#2563eb)] focus:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] disabled:opacity-60"
   const shownName = facts?.seller.name || sellerName || ""
   const continueLink = (label: string, href: string) => (
     <a href={onePageOutboundHref(href, back)} className="inline-flex h-11 items-center rounded-xl border border-[#e5e7eb] px-4 text-[14px] font-medium text-[#1a1a2e] hover:bg-[#f7f7f8]" data-instant-continue="">
@@ -462,8 +462,8 @@ export function InstantCheckout({ productId, title, sellerName, sellerAvatar, pr
               </button>
             ) : codeOpen ? (
               <div className="flex gap-2">
-                <input value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && applyCode()} placeholder="Discount code" aria-label="Discount code" autoCapitalize="characters" className={cn(field, "h-11 text-[15px]")} />
-                <button type="button" onClick={applyCode} disabled={codeBusy || !code.trim()} className="inline-flex h-11 shrink-0 items-center rounded-xl border border-[#e5e7eb] px-4 text-[14px] font-medium text-[#1a1a2e] hover:bg-[#f7f7f8] disabled:opacity-60">
+                <input value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && applyCode()} placeholder="Discount code" aria-label="Discount code" autoCapitalize="characters" className={field} />
+                <button type="button" onClick={applyCode} disabled={codeBusy || !code.trim()} className="inline-flex h-12 shrink-0 items-center rounded-[10px] border border-[#e5e7eb] px-4 text-[14px] font-medium text-[#1a1a2e] hover:bg-[#f7f7f8] disabled:opacity-60">
                   {codeBusy ? "Checking" : "Apply"}
                 </button>
               </div>

@@ -1091,7 +1091,7 @@ export default function CheckoutPageClient({
   )
 
   const emailField = (
-    <Field id="checkout-email" label="Email" error={fieldError?.field === "email" ? fieldError.message : null}>
+    <Field id="checkout-email" label="Email" error={fieldError?.field === "email" ? fieldError.message : null} tip="Your receipt and order updates go here.">
       <TextInput
         id="checkout-email"
         invalid={fieldError?.field === "email"}

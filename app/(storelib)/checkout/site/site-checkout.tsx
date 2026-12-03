@@ -55,6 +55,7 @@ import { checkoutOrigin } from "@/lib/orders/checkout-origin-browser"
 import { adoptCarriedTouches } from "@/lib/attribution/browser"
 import { EMPTY_BUSINESS, checkBusiness, type BusinessDetails } from "@/lib/checkout/business"
 import type { SiteQuote } from "@/lib/checkout/site-quote-server"
+import { InfoTip } from "@/components/checkout/parts/info-tip"
 import { CheckRow, CheckoutAccent, optionCard, ErrorBanner, Field, PayButton, PayDock, PoweredByStripe, SectionTitle, TextInput, inputClass, useCheckoutCurrency, useMoney, FIELD_SHADOW } from "@/components/checkout/parts/ui"
 import { CheckoutSplit } from "@/components/checkout/parts/frame"
 import { minimumChargeMinor } from "@/lib/store/selling-currency"
@@ -886,17 +887,16 @@ export function SiteCheckout({
 
   const select = (id: string, label: string, value: string, options: { code: string; name: string }[], onChange: (v: string) => void, autoComplete: string) => (
     <Field id={id} label={label} error={errorOf(id.replace("checkout-", "")) ?? (id === "checkout-region" && regionAsked && fmt.region ? ct(`Choose your ${lowerLabel(fmt.region.label)} to see delivery options.`) : null)}>
-      <div className="relative">
-        <select id={id} value={value} autoComplete={autoComplete} onChange={(e) => { onChange(e.target.value); clearError(id.replace("checkout-", "")) }} aria-invalid={!!errorOf(id.replace("checkout-", "")) || (id === "checkout-region" && regionAsked) || undefined} className={cn(inputClass, "appearance-none pr-9")}>
-          <option value="">{label}</option>
-          {options.map((o) => (
-            <option key={o.code} value={o.code}>
-              {o.name}
-            </option>
-          ))}
-        </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b7280]" />
-      </div>
+      {/* Round 80: the select is the field's own box, so its label sits inside it as Shopify's Country/Region does (globals.css .ck-field > select.ck-input). */}
+      <select id={id} value={value} data-empty={value ? undefined : ""} autoComplete={autoComplete} onChange={(e) => { onChange(e.target.value); clearError(id.replace("checkout-", "")) }} aria-invalid={!!errorOf(id.replace("checkout-", "")) || (id === "checkout-region" && regionAsked) || undefined} className={cn(inputClass, "cursor-pointer appearance-none pr-9")}>
+        <option value="">{label}</option>
+        {options.map((o) => (
+          <option key={o.code} value={o.code}>
+            {o.name}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden className="ck-chevron" />
     </Field>
   )
 
@@ -1243,7 +1243,10 @@ export function SiteCheckout({
             ))}
             {ships ? (
               <div className="flex justify-between gap-4" data-shipping-line="">
-                <dt className="text-[#6b7280]">{mode === "pickup" ? ct("Pickup") : ct("Shipping")}</dt>
+                <dt className="flex items-center gap-1.5 text-[#6b7280]">
+                  {mode === "pickup" ? ct("Pickup") : ct("Shipping")}
+                  {mode === "pickup" ? null : <InfoTip text={ct("The cost depends on your address and the delivery method you choose.")} />}
+                </dt>
                 <dd className="tabular-nums text-[#6b7280]">{mode === "pickup" ? ct("Free") : !optionId ? (quote.delivery.needsRegion && !address.region.trim() ? (fmt.region ? ct(`Choose your ${lowerLabel(fmt.region.label)}.`) : ct("Choose your state or province.")) : address.country ? ct("Not available") : ct("Enter your address")) : shippingPaid === 0 ? ct("Free") : money(shippingPaid)}</dd>
               </div>
             ) : null}
@@ -1294,7 +1297,7 @@ export function SiteCheckout({
             <span id="checkout-contact-free">{ct("Contact information")}</span>
           </SectionTitle>
           <div className="space-y-3">
-            <Field id="checkout-email" label={ct("Email")} error={errorOf("email")}>
+            <Field id="checkout-email" label={ct("Email")} error={errorOf("email")} tip={ct("Your receipt and order updates go here.")}>
               <TextInput id="checkout-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" value={email} readOnly={!!lockedEmail} invalid={!!errorOf("email")} onChange={(e) => { setEmail(e.target.value.slice(0, 254)); clearError("email") }} />
             </Field>
             {contactExtra}

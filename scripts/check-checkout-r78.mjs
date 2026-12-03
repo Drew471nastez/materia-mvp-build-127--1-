@@ -204,9 +204,10 @@ export const EmbeddedCheckoutProvider = ({ children }) => children
       }
       expect(m.barBorder?.startsWith("1px") && m.barShadow === "none", "BAR: a hairline, no shadow", { border: m.barBorder, shadow: m.barShadow })
       if (which === "product") expect(m.bag, "BAR: the bag at the right")
-      expect(m.inputs > 0 && m.inputH.length === 1 && m.inputH[0] === 56, "FIELDS: 56px", m.inputH)
-      expect(m.inputR.join() === "8px", "FIELDS: an 8px corner", m.inputR)
-      expect(m.inputBorder.join() === "rgb(217, 217, 217) 1px", "FIELDS: a 1px #d9d9d9 border", m.inputBorder)
+      /* Changed on purpose (round 80): Shopify's field, 48px, a 10px corner, #dedede (scripts/check-checkout-inputs-r80.mjs). */
+      expect(m.inputs > 0 && m.inputH.length === 1 && m.inputH[0] === 48, "FIELDS: 48px", m.inputH)
+      expect(m.inputR.join() === "10px", "FIELDS: a 10px corner", m.inputR)
+      expect(m.inputBorder.join() === "rgb(222, 222, 222) 1px", "FIELDS: a 1px #dedede border", m.inputBorder)
       expect(m.payH === 64 && m.payR === "8px" && m.payBg === "rgb(37, 99, 235)", "PAY: 64px, 8px corner, blue", { h: m.payH, r: m.payR, bg: m.payBg })
       expect(m.h2 === 20, "SECTIONS: headings 20px", m.h2)
       if (which === "product") {

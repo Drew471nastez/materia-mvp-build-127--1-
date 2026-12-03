@@ -184,7 +184,7 @@ export function DiscountForm({
               onClick={onApply}
               disabled={!code.trim() || busy}
               data-promo-apply=""
-              className="absolute right-2 top-1/2 flex h-10 -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-[6px] bg-[#e8e8e8] px-4 text-[14px] font-semibold text-[#1a1a2e] transition-colors duration-150 hover:bg-[#dedede] disabled:cursor-not-allowed disabled:bg-[#f0f0f0] disabled:text-[#a3a3a3] disabled:hover:bg-[#f0f0f0]"
+              className="absolute right-1.5 top-1/2 flex h-9 -translate-y-1/2 cursor-pointer items-center gap-1.5 rounded-[6px] bg-[#e8e8e8] px-4 text-[14px] font-semibold text-[#1a1a2e] transition-colors duration-150 hover:bg-[#dedede] disabled:cursor-not-allowed disabled:bg-[#f0f0f0] disabled:text-[#a3a3a3] disabled:hover:bg-[#f0f0f0]"
             >
               {busy ? <Spinner className="h-3.5 w-3.5" /> : null}
               {ct("Apply")}
@@ -375,7 +375,7 @@ export function TipPicker({
               <label htmlFor={id} className="sr-only">
                 {ct("Your own tip, in {currency}", { currency: CHECKOUT_CURRENCY.toUpperCase() })}
               </label>
-              <span aria-hidden className="pointer-events-none absolute bottom-0 left-3.5 flex h-11 items-center text-[15px] text-[#a2a7b0]">
+              <span aria-hidden className="pointer-events-none absolute bottom-0 left-3 flex h-12 items-center text-[14px] text-[#707070]">
                 {CURRENCY_MARK}
               </span>
               <TextInput

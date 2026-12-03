@@ -144,7 +144,7 @@ export const EmbeddedCheckoutProvider = ({ children }) => children
   const checkCards = (cards, where) => {
     expect(cards.length > 0, `CARDS ${where}: drawn`, cards.length)
     expect(cards.every((c) => c.widths.length === 1 && c.widths[0] === "1px"), `CARDS ${where}: each of the four borders is 1px`, cards.map((c) => c.widths.join("/")))
-    expect(cards.every((c) => c.radii.length === 1 && c.radii[0] === "8px"), `CARDS ${where}: each of the four corners is 8px`, cards.map((c) => c.radii.join("/")))
+    expect(cards.every((c) => c.radii.length === 1 && c.radii[0] === "10px"), `CARDS ${where}: each of the four corners is 10px (changed on purpose, round 80: the fields' corner)`, cards.map((c) => c.radii.join("/")))
     expect(cards.every((c) => c.shadow === "none"), `CARDS ${where}: no second ring`, [...new Set(cards.map((c) => c.shadow))])
     expect(cards.every((c) => !c.clipped && c.parentBorder === "0px"), `CARDS ${where}: nothing clips them, no box around them`, cards.map((c) => ({ clipped: c.clipped, parentBorder: c.parentBorder })))
     const on = cards.filter((c) => c.selected)

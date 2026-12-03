@@ -8,9 +8,11 @@
  * shadow you feel more than see, labels small and grey above them, and
  * placeholders a light grey so a typed value is never mistaken for one.
  *
- * 56px boxes since round 78 (44 before). 16px text on a phone, because iOS zooms the whole page into
- * any input set smaller and a checkout that jumps when you tap it feels
- * broken; 15px on a computer, where nothing zooms and 16 reads large.
+ * 48px boxes since round 80 (56 in round 78, 44 before), 14px text, as
+ * Shopify's checkout draws them. On iOS alone the text is 16px
+ * (globals.css, `@supports (-webkit-touch-callout: none)`): Safari zooms the
+ * whole page into any field set smaller, and a checkout that jumps when you
+ * tap it feels broken.
  *
  * The same values are handed to Stripe's own fields (`stripeAppearance` in
  * stripe-pay.tsx) so the card number and the name box beside it are one
@@ -22,6 +24,7 @@ import { cn } from "@/lib/utils"
 import { PLATFORM_CURRENCY } from "@/lib/checkout/currency"
 import { currencyMarkOf, formatCurrency } from "@/lib/markets/money"
 import { useCt } from "./words"
+import { InfoTip } from "./info-tip"
 
 export const INK = "#1a1a2e"
 
@@ -33,8 +36,17 @@ export const INK = "#1a1a2e"
   Pay is 64px in the accent: blue, or the store's own button colour where a
   checkout is handed one (CheckoutAccent).
 */
+/*
+  ROUND 80, THE FIELDS AS SHOPIFY DRAWS THEM (the owner's screenshots of
+  Shopify's checkout): 48px tall, a 10px corner, a 1px #dedede border, 14px
+  text with an #707070 placeholder, 11px in from the left. The label still
+  floats inside the box. Email, the security code and the order's Shipping
+  line carry a question mark that explains them (info-tip.tsx).
+*/
 export const CHECKOUT_BLUE = "#2563eb"
-export const FIELD_BORDER = "#d9d9d9"
+export const FIELD_BORDER = "#dedede"
+export const FIELD_RADIUS = "10px"
+export const FIELD_PLACEHOLDER = "#707070"
 const AccentContext = React.createContext<string>(CHECKOUT_BLUE)
 
 /** The checkout's action colour for everything inside it: Pay, the focus ring, ticked boxes, the chosen tile, and Stripe's own fields. */
@@ -61,14 +73,14 @@ export function useCheckoutAccent(): string {
   bordered box with an inset ring drawn over it, so the box's grey line and
   the ring's blue line doubled on some sides and the clip cut the corners on
   others. Now every choice is its own card: one 1px border on all four
-  sides, the same 8px corner at each, the chosen one with the border in the
+  sides, the same corner as a field at each (10px since round 80), the chosen one with the border in the
   accent and a pale tint of it, no ring, nothing clipping it. Used by the
   shipping methods, the pickup points, Ship or Pick up, the membership's
   Monthly or Yearly, and the card or cash choice.
 */
-export const OPTION_CARD = "rounded-[8px] border transition-[border-color,background-color] duration-150"
+export const OPTION_CARD = "rounded-[10px] border transition-[border-color,background-color] duration-150"
 export const OPTION_ON = "border-[var(--ck-accent,#2563eb)] bg-[color-mix(in_srgb,var(--ck-accent,#2563eb)_6%,white)]"
-export const OPTION_OFF = "border-[#d9d9d9] bg-white hover:border-[#bdbdbd]"
+export const OPTION_OFF = "border-[#dedede] bg-white hover:border-[#bdbdbd]"
 /** One choice's card, chosen or not. */
 export function optionCard(selected: boolean, className?: string): string {
   return cn(OPTION_CARD, selected ? OPTION_ON : OPTION_OFF, className)
@@ -78,7 +90,20 @@ export function optionCard(selected: boolean, className?: string): string {
 export const FIELD_SHADOW = "0 1px 1px rgba(0,0,0,0.03), 0 3px 6px rgba(0,0,0,0.02)"
 
 export const inputClass =
-  "ck-input block h-14 w-full min-w-0 rounded-[8px] border border-[#d9d9d9] bg-white px-[13px] text-[16px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#8a8a8a] focus:border-[var(--ck-accent,#2563eb)] focus:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] aria-[invalid=true]:border-[#dc2626] aria-[invalid=true]:shadow-[0_0_0_1px_#dc2626] disabled:bg-[#f5f5f5] disabled:text-[#9ca3af] sm:text-[15px]"
+  "ck-input block h-12 w-full min-w-0 rounded-[10px] border border-[#dedede] bg-white px-[11px] text-[14px] text-[#1a1a2e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#707070] focus:border-[var(--ck-accent,#2563eb)] focus:shadow-[0_0_0_1px_var(--ck-accent,#2563eb)] aria-[invalid=true]:border-[#dc2626] aria-[invalid=true]:shadow-[0_0_0_1px_#dc2626] disabled:bg-[#f5f5f5] disabled:text-[#9ca3af]"
+
+/**
+ * True where the browser zooms into a field set under 16px: Safari on an
+ * iPhone or iPad, and the iOS app's WKWebView. Read off a CSS feature only
+ * iOS has, never the user agent: the same test globals.css makes for .ck-input.
+ */
+export function zoomsSmallFields(): boolean {
+  try {
+    return typeof CSS !== "undefined" && CSS.supports("-webkit-touch-callout", "none")
+  } catch {
+    return false
+  }
+}
 
 export function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
@@ -94,6 +119,7 @@ export function Field({
   label,
   error,
   hint,
+  tip,
   children,
   className,
 }: {
@@ -101,15 +127,18 @@ export function Field({
   label: string
   error?: string | null
   hint?: React.ReactNode
+  /** A question mark at the field's right edge that says this on hover, focus or a tap (info-tip.tsx). */
+  tip?: string
   children: React.ReactNode
   className?: string
 }) {
   return (
-    <div className={cn("ck-field min-w-0", className)}>
+    <div className={cn("ck-field min-w-0", className)} data-tip={tip ? "" : undefined}>
       {children}
       <label htmlFor={id} className="ck-label mb-1.5 block text-[13px] font-medium text-[#4b5563]">
         {label}
       </label>
+      {tip ? <InfoTip text={tip} className="ck-tip" /> : null}
       {error ? (
         <p id={`${id}-error`} role="alert" className="mt-1.5 text-[13px] text-[#dc2626]">
           {error}
@@ -167,7 +196,7 @@ export function CheckRow({
           onChange={(e) => onChange(e.target.checked)}
           aria-invalid={invalid || undefined}
           className={cn(
-            "absolute inset-0 m-0 h-[18px] w-[18px] cursor-pointer appearance-none rounded-[5px] border bg-white transition-[border-color] duration-200 ease-out",
+            "absolute inset-0 m-0 h-[18px] w-[18px] cursor-pointer appearance-none rounded-[4px] border bg-white transition-[border-color] duration-200 ease-out",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ck-accent,#2563eb)]",
             checked ? "border-[var(--ck-accent,#2563eb)]" : invalid ? "border-[#dc2626]" : "border-[#c9ccd2] group-hover/check:border-[#9ca3af]",
           )}
@@ -177,7 +206,7 @@ export function CheckRow({
           aria-hidden
           data-check-fill=""
           className={cn(
-            "pointer-events-none absolute inset-0 rounded-[5px] bg-[var(--ck-accent,#2563eb)] transition-[opacity,scale] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            "pointer-events-none absolute inset-0 rounded-[4px] bg-[var(--ck-accent,#2563eb)] transition-[opacity,scale] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             checked ? "scale-100 opacity-100 duration-[220ms]" : "scale-[0.7] opacity-0 duration-[180ms]",
           )}
         />

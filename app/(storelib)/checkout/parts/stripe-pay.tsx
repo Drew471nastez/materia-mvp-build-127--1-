@@ -35,7 +35,8 @@ import { RefreshCw, WifiOff } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getStripePromise, notePaymentReady, resetStripePromise } from "@/components/checkout/parts/stripe-loader"
 import { METHOD_SETS, type CheckoutMethod } from "@/lib/checkout/payment-methods"
-import { CHECKOUT_BLUE, FIELD_BORDER, optionCard, useCheckoutAccent, useCheckoutCurrency, OrDivider, PayButton, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
+import { InfoTip } from "@/components/checkout/parts/info-tip"
+import { CHECKOUT_BLUE, FIELD_BORDER, FIELD_PLACEHOLDER, FIELD_RADIUS, zoomsSmallFields, optionCard, useCheckoutAccent, useCheckoutCurrency, OrDivider, PayButton, SectionTitle, TextInput, PayDock } from "@/components/checkout/parts/ui"
 import { perfFail, perfStep, sinceScreenStart, timedStep } from "@/lib/perf/mark"
 import { checkoutMsg } from "@/lib/markets/checkout-words"
 import { useCheckoutLang, useCt } from "@/components/checkout/parts/words"
@@ -45,19 +46,15 @@ import { CHECKING_MESSAGE } from "@/lib/checkout/confirm-outcome"
 /** The languages Stripe draws its card form in; any other is left to the browser (lib/markets/checkout-words). */
 const STRIPE_LOCALES = new Set(["ar", "bg", "cs", "da", "de", "el", "en", "en-GB", "es", "es-419", "et", "fi", "fil", "fr", "fr-CA", "he", "hr", "hu", "id", "it", "ja", "ko", "lt", "lv", "ms", "mt", "nb", "nl", "pl", "pt", "pt-BR", "ro", "ru", "sk", "sl", "sv", "th", "tr", "vi", "zh", "zh-HK", "zh-TW"])
 
-/** A phone's own keyboard zooms into any field set under 16px. */
-function touchScreen(): boolean {
-  try {
-    return window.matchMedia("(pointer: coarse)").matches
-  } catch {
-    return false
-  }
-}
-
-export function stripeAppearance(fontSize = "15px", accent: string = CHECKOUT_BLUE): Appearance {
-  /* Round 78: Stripe's fields drawn as the checkout's own (components/checkout/parts/ui inputClass): 56px, the label
-     floating inside the box, a #d9d9d9 hairline, an 8px corner, no shadow, a ring in the accent on focus; and the
-     ways to pay as a row of tiles, the chosen one on an accent border with a pale tint of it. */
+export function stripeAppearance(fontSize = "14px", accent: string = CHECKOUT_BLUE): Appearance {
+  /* Round 78: Stripe's fields drawn as the checkout's own (components/checkout/parts/ui inputClass): the label
+     floating inside the box, a hairline, no shadow, a ring in the accent on focus; and the ways to pay as a row of
+     tiles, the chosen one on an accent border with a pale tint of it.
+     Round 80, Shopify's numbers, as ui.tsx's own fields: 14px text (16px on iOS, which zooms into anything smaller),
+     a #dedede border, a 10px corner, an #707070 placeholder, 11px in from the left. The box is 48px: Stripe adds its
+     floating label's room on top of .Input's own padding, so the padding is round 78's less the same 8px the
+     Storelib fields lost (17/7 to 13/3). Stripe's iframe cannot be measured from the sandbox; the height is the
+     arithmetic, the rest is the same values the measured fields use. */
   return {
     theme: "stripe",
     labels: "floating",
@@ -66,13 +63,13 @@ export function stripeAppearance(fontSize = "15px", accent: string = CHECKOUT_BL
       colorBackground: "#ffffff",
       colorText: "#1a1a2e",
       colorTextSecondary: "#707070",
-      colorTextPlaceholder: "#8a8a8a",
+      colorTextPlaceholder: FIELD_PLACEHOLDER,
       colorDanger: "#dc2626",
       colorIcon: "#707070",
       fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
       fontSizeBase: fontSize,
       fontWeightMedium: "500",
-      borderRadius: "8px",
+      borderRadius: FIELD_RADIUS,
       spacingUnit: "4px",
       gridRowSpacing: "14px",
       gridColumnSpacing: "14px",
@@ -80,16 +77,18 @@ export function stripeAppearance(fontSize = "15px", accent: string = CHECKOUT_BL
       focusOutline: "none",
     },
     rules: {
-      ".Input": { border: `1px solid ${FIELD_BORDER}`, boxShadow: "none", padding: "17px 13px 7px", lineHeight: "20px" },
+      ".Input": { border: `1px solid ${FIELD_BORDER}`, boxShadow: "none", padding: "13px 11px 3px", lineHeight: "20px", fontSize },
+      ".Input::placeholder": { color: FIELD_PLACEHOLDER },
       ".Input:focus": { border: `1px solid ${accent}`, boxShadow: `0 0 0 1px ${accent}` },
       ".Input--invalid": { border: "1px solid #dc2626", boxShadow: "0 0 0 1px #dc2626" },
       ".Label": { color: "#707070", fontWeight: "400" },
-      ".Tab": { border: `1px solid ${FIELD_BORDER}`, boxShadow: "none", padding: "12px 14px", backgroundColor: "#ffffff" },
+      ".Label--floating": { fontSize: "12px" },
+      ".Tab": { border: `1px solid ${FIELD_BORDER}`, borderRadius: FIELD_RADIUS, boxShadow: "none", padding: "12px 14px", backgroundColor: "#ffffff" },
       ".Tab:hover": { border: "1px solid #bdbdbd" },
       /* Round 79: one 1px border in the accent, as Storelib's own choice cards (ui optionCard); no second ring. */
       ".Tab--selected, .Tab--selected:hover, .Tab--selected:focus": { border: `1px solid ${accent}`, backgroundColor: tint(accent), boxShadow: "none", color: "#1a1a2e" },
       ".TabIcon--selected": { fill: accent },
-      ".TabLabel": { fontWeight: "500" },
+      ".TabLabel": { fontWeight: "500", fontSize: "14px" },
       ".Error": { fontSize: "13px" },
     },
   }
@@ -223,10 +222,10 @@ export function StripePay(props: StripePayProps) {
   /* A fresh Stripe.js and a fresh form, after Try again. */
   const [attempt, setAttempt] = React.useState(0)
   const [fontSize, setFontSize] = React.useState<string | null>(null)
-  React.useEffect(() => setFontSize(touchScreen() ? "16px" : "15px"), [])
+  React.useEffect(() => setFontSize(zoomsSmallFields() ? "16px" : "14px"), [])
   const methods = METHOD_SETS[setIndex] as CheckoutMethod[]
   const accent = useCheckoutAccent()
-  const appearance = React.useMemo(() => stripeAppearance(fontSize ?? "15px", accent), [fontSize, accent])
+  const appearance = React.useMemo(() => stripeAppearance(fontSize ?? "14px", accent), [fontSize, accent])
   /* The card form in the checkout's language, where Stripe has it (a declined card's message comes back in it too). */
   const lang = useCheckoutLang()
   const locale = (STRIPE_LOCALES.has(lang) ? lang : STRIPE_LOCALES.has(lang.split("-")[0]) ? lang.split("-")[0] : "auto") as StripeElementsOptions["locale"]
@@ -601,7 +600,7 @@ function StripePayInner({
         <SectionTitle>
           <span id="checkout-contact">{ct("Contact information")}</span>
         </SectionTitle>
-        <div className="ck-field min-h-[56px]">
+        <div className="ck-field min-h-[48px]" data-tip="">
           <TextInput
             id="checkout-pay-email"
             type="email"
@@ -623,6 +622,7 @@ function StripePayInner({
           <label htmlFor="checkout-pay-email" className="ck-label">
             {ct("Email")}
           </label>
+          <InfoTip text={ct("Your receipt and order updates go here.")} className="ck-tip" />
           {emailError ? (
             <p id="checkout-email-error" role="alert" className="mt-1.5 text-[13px] text-[#dc2626]">
               {emailError}

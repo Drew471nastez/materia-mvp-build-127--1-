@@ -338,7 +338,7 @@ export default function MembershipCheckout({ product, creator, plan, userEmail, 
     </div>
   )
   const emailField = (
-    <Field id="membership-email" label="Email">
+    <Field id="membership-email" label="Email" tip="Your receipt and membership updates go here.">
       <TextInput id="membership-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value.slice(0, 254))} />
     </Field>
   )
