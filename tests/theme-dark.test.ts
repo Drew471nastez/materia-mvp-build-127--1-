@@ -76,7 +76,8 @@ async function main() {
   check("once per tab, the account's choice is read and taken when it differs", /sessionStorage\.getItem\(SYNCED\)/.test(root) && /adoptAccountAppearance\(d\?\.appearance\)/.test(root))
   check("the look is put on <html> in a layout effect on every move, so the dashboard is light on its first frame", /useLayoutEffect\(\(\) => paintAppearance\(pathname, choice, pageDefault\), \[pathname, choice, pageDefault\]\)/.test(root))
   const layout = read("app/(storelib)/layout.tsx")
-  check("the root prints the boot in <head> and mounts the painter", /<script dangerouslySetInnerHTML=\{\{ __html: APPEARANCE_BOOT \}\} \/>/.test(layout) && /<SiteAppearance \/>/.test(layout) && /import "\.\/theme-dark\.css"/.test(layout))
+  /* Changed on purpose (round 81): 643e9dade (r52-b) moved the Storelib root layout into app/(storelib)/ so websites get one of their own; the stylesheet stayed at app/theme-dark.css, one folder up. */
+  check("the root prints the boot in <head> and mounts the painter", /<script dangerouslySetInnerHTML=\{\{ __html: APPEARANCE_BOOT \}\} \/>/.test(layout) && /<SiteAppearance \/>/.test(layout) && /import "\.\.\/theme-dark\.css"/.test(layout))
 
   section("Where the switch is")
   const menu = read("components/platform/platform-header-client.tsx")
