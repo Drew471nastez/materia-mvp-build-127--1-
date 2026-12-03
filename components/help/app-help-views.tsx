@@ -82,7 +82,7 @@ function ArticleRows({ articles, summary = true, label }: { articles: HelpArticl
 function Contact() {
   return (
     <div className={cn(CARD, "mt-10")} data-app-help-contact="">
-      <ContactSupport inCard />
+      <ContactSupport inCard inApp />
     </div>
   )
 }
@@ -294,7 +294,7 @@ export function AppHelpArticle({ article, category }: { article: HelpArticle; ca
         ) : null}
 
         <div className={cn(CARD, "mt-8 px-5 py-4")}>
-          <ContactSupport compact />
+          <ContactSupport compact inApp />
         </div>
       </div>
 

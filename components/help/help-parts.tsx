@@ -286,7 +286,22 @@ export function OnThisPage({ items, variant }: { items: { id: string; text: stri
  * so the first reply can be an answer rather than a question.
  */
 /* `inCard`: inside a card of the dashboard's Help (components/help/app-help-views), with no rule above it and a card's padding. */
-export function ContactSupport({ compact = false, frame = HELP_CONTAINER, inCard = false }: { compact?: boolean; frame?: string; inCard?: boolean }) {
+/*
+  `inApp`: drawn in the dashboard's own Help (/app/help on storelib.com), where Open a request is a page of the same app: a
+  router link, so it opens without a reload and the iOS and Android shells never leave the page they are on. On the public
+  center (help.storelib.com) it is the dashboard on the main domain, a plain link across.
+*/
+export function ContactSupport({ compact = false, frame = HELP_CONTAINER, inCard = false, inApp = false }: { compact?: boolean; frame?: string; inCard?: boolean; inApp?: boolean }) {
+  const requestLink = (className: string) =>
+    inApp ? (
+      <Link href="/app/support" className={className}>
+        Open a request
+      </Link>
+    ) : (
+      <a href={mainSiteUrl("/app/support")} className={className}>
+        Open a request
+      </a>
+    )
   if (compact) {
     return (
       <p className="text-[14px] text-[#6b7280]">
@@ -295,9 +310,7 @@ export function ContactSupport({ compact = false, frame = HELP_CONTAINER, inCard
           Contact support
         </a>{" "}
         and a person on the team replies by email. Selling on Storelib?{" "}
-        <a href={mainSiteUrl("/app/support")} className="font-medium text-[#1a1a2e] underline decoration-[#1a1a2e]/30 underline-offset-2 hover:decoration-[#1a1a2e]">
-          Open a request
-        </a>{" "}
+        {requestLink("font-medium text-[#1a1a2e] underline decoration-[#1a1a2e]/30 underline-offset-2 hover:decoration-[#1a1a2e]")}{" "}
         from your dashboard.
       </p>
     )
@@ -321,12 +334,7 @@ export function ContactSupport({ compact = false, frame = HELP_CONTAINER, inCard
           >
             Contact support
           </a>
-          <a
-            href={mainSiteUrl("/app/support")}
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-[#e5e7eb] bg-white px-5 text-[14px] font-medium text-[#1a1a2e] transition-colors hover:bg-[#f8f9fa]"
-          >
-            Open a request
-          </a>
+          {requestLink("inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-[#e5e7eb] bg-white px-5 text-[14px] font-medium text-[#1a1a2e] transition-colors hover:bg-[#f8f9fa]")}
         </div>
       </div>
     </section>

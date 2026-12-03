@@ -132,7 +132,8 @@ async function main() {
     const pwyw = variantRow("p1", variant({ price: "", payWhatYouWant: true, pwywMinPrice: "5", pwywSuggestedPrice: "12", compareAtPrice: "30" }), 0)
     check("pay what you want is listed at its minimum, with no compare at", pwyw.price_cents === 500 && pwyw.pwyw_min_price_cents === 500 && pwyw.pwyw_suggested_price_cents === 1200 && pwyw.compare_at_price_cents === null, pwyw)
     check("a fixed price keeps no pay what you want amounts", variantRow("p1", variant({ pwywMinPrice: "5" }), 0).pwyw_min_price_cents === null)
-    check("no name is Untitled, an empty description and a zero limit are nothing", (() => { const x = variantRow("p1", variant({ name: "  ", description: " ", maxPurchases: "0" }), 0); return x.name === "Untitled" && x.description === null && x.max_purchases === null })())
+    /* Changed on purpose (round 81): ccce35c2e ("unify variant pricing") names a lone unnamed option "Standard" and refuses to save several options while one has no name. */
+    check("no name is Standard, an empty description and a zero limit are nothing", (() => { const x = variantRow("p1", variant({ name: "  ", description: " ", maxPurchases: "0" }), 0); return x.name === "Standard" &&x.description === null && x.max_purchases === null })())
   }
 
   console.log("\nSaving the list")
@@ -213,15 +214,18 @@ async function main() {
 
   console.log("\nThe editor's look (app/(storelib)/app/products/new/product-editor.tsx)")
   const editor = code("app/(storelib)/app/products/new/product-editor.tsx")
-  const variants = editor.slice(editor.indexOf("sectionRefs.current.variants = el"), editor.indexOf(">Pricing</h2>"))
+  /* Changed on purpose (round 81): 8495bfd69 put the headings through tt(), so the card ends at {tt("Pricing")}</h2>; the old anchor ran the slice to the end of the file. */
+  const variants = editor.slice(editor.indexOf("sectionRefs.current.variants = el"), editor.indexOf('{tt("Pricing")}</h2>'))
   check("no info circles anywhere in the editor", !/TooltipIcon|TooltipProvider|PopoverTrigger|rounded-full bg-violet-100/.test(editor))
   check("the variants have no violet and no layers badge", !/violet|purple|#8b5cf6|Layers/.test(variants) && !/violet/.test(editor.slice(editor.indexOf("const VariantFileCheckbox"), editor.indexOf("const VariantFileCheckbox") + 2500)))
   check("each variant moves up and down, and a move is saved as its position", /moveVariant\(variant\.id, -1\)/.test(variants) && /moveVariant\(variant\.id, 1\)/.test(variants) && /disabled=\{index === 0\}/.test(variants) && /disabled=\{index === variants\.length - 1\}/.test(variants))
   check("the save goes through variant-save, keeping unread variants", /await saveVariants\(supabase, finalProductId, variants, \{ keepUnlisted: variantsUnread\.current \}\)/.test(editor) && /savedIds\.has\(v\.id\)/.test(editor))
   check("one quiet focus for every field: grey border, a 3px ring at 6%, no violet select ring",
     /const FIELD_FOCUS =/.test(editor) && /:focus\]:border-\[#9ca3af\]/.test(editor) && /:focus\]:ring-\[rgba\(17,24,39,0\.06\)\]/.test(editor) && /:focus\]:ring-\[3px\]/.test(editor)
-      && (editor.match(/cn\(FIELD_FOCUS,/g) ?? []).length === 3 && !/focus:ring-violet|focus:border-violet/.test(editor))
-  const included = editor.slice(editor.indexOf("What's Included</h2>"), editor.indexOf("sectionRefs.current.files = el"))
+      /* Changed on purpose (round 81): 1aa4f89ae folded the search listing open inline in place of its sheet and dialog, so the quiet focus is set on the page and on that fold: two places, the second written over lines. */
+      && (editor.match(/cn\(\s*FIELD_FOCUS,/g) ?? []).length === 2 && !/focus:ring-violet|focus:border-violet/.test(editor))
+  /* Changed on purpose (round 81): 8495bfd69 put the heading through tt(), and 70936468c moved the files card above it, so the card now ends where the variants begin. */
+  const included = editor.slice(editor.indexOf(`{tt("What's Included")}</h2>`), editor.indexOf("sectionRefs.current.variants = el"))
   check("what's included: one thin grey check, no green or violet", /<Check aria-hidden strokeWidth=\{2\} className="h-4 w-4 shrink-0 text-\[#6b7280\]" \/>/.test(included) && !/green|violet/.test(included))
 
   console.log("\nThe product page (app/(storelib)/(marketing)/p/[slug]/page.tsx)")

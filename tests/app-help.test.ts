@@ -27,6 +27,7 @@ import { ALL_HELP_ARTICLES, HELP_MOVED, helpArticlePath } from "@/lib/help/artic
 import { HELP_TOPICS } from "@/lib/help/questions"
 import { APP_HELP_BASE, HELP_BASE, helpHref } from "@/lib/help/paths"
 import { areaOfPath } from "@/lib/team/roles"
+import { pathPermits } from "@/lib/team/permissions"
 
 let passed = 0
 let failed = 0
@@ -38,7 +39,17 @@ function check(label: string, ok: boolean, detail?: unknown) {
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8")
 
 console.log("\nOne Help Center, two addresses (lib/help/paths)")
-check("the public center keeps every link as written", helpHref("/help/products/add-a-product") === "/help/products/add-a-product" && helpHref("/app/settings") === "/app/settings")
+/* Changed on purpose (round 81): rounds AS and AT (9f90d5d83, 67e126b9d) put the public center at help.storelib.com, whose pages sit at the root, so there a /help link loses its /help; a local run, with no subdomain, keeps every link as written. */
+{
+  const before = process.env.NEXT_PUBLIC_MAIN_DOMAIN
+  process.env.NEXT_PUBLIC_MAIN_DOMAIN = "storelib.com"
+  const onHelpHost = helpHref("/help/products/add-a-product") === "/products/add-a-product" && helpHref("/help") === "/" && helpHref("/help?q=x") === "/?q=x" && helpHref("/app/settings") === "/app/settings" && helpHref("/help/physical/x.webp") === "/help/physical/x.webp"
+  process.env.NEXT_PUBLIC_MAIN_DOMAIN = "localhost:3000"
+  const local = helpHref("/help/products/add-a-product") === "/help/products/add-a-product" && helpHref("/app/settings") === "/app/settings"
+  if (before === undefined) delete process.env.NEXT_PUBLIC_MAIN_DOMAIN
+  else process.env.NEXT_PUBLIC_MAIN_DOMAIN = before
+  check("the public center at help.storelib.com drops /help from its own links and keeps the rest; a local run keeps every link as written", onHelpHost && local)
+}
 check("in the app a help address moves under /app/help", helpHref("/help", APP_HELP_BASE) === "/app/help" && helpHref("/help/products/add-a-product", APP_HELP_BASE) === "/app/help/products/add-a-product" && helpHref("/help/questions#lost-parcel", APP_HELP_BASE) === "/app/help/questions#lost-parcel" && helpHref("/help?q=x", APP_HELP_BASE) === "/app/help?q=x")
 check("  and nothing else does: files, other pages, look-alikes and outside links stay", helpHref("/help/physical/x.webp", APP_HELP_BASE) === "/help/physical/x.webp" && helpHref("/helpful", APP_HELP_BASE) === "/helpful" && helpHref("/app/settings/billing", APP_HELP_BASE) === "/app/settings/billing" && helpHref("https://storelib.com/help", APP_HELP_BASE) === "https://storelib.com/help" && helpHref("mailto:support@storelib.com", APP_HELP_BASE) === "mailto:support@storelib.com")
 check("the two bases", HELP_BASE === "/help" && APP_HELP_BASE === "/app/help")
@@ -91,13 +102,15 @@ check("the search: 16px type (no zoom on focus), Search on the keyboard, the fie
 check("  and its results fit in what the keyboard leaves (--vv-h)", /calc\(var\(--vv-h,100dvh\)\*0\.4\)/.test(search) && /overscroll-contain/.test(search))
 check("  the results page and the results stay in the app", /action=\{`\$\{base\}\/search`\}/.test(search) && /router\.push\(pathOf\(/.test(search) && /href=\{pathOf\(r\.article\)\}/.test(search))
 check("an article reads edge to edge on a phone and as a sheet at a desk", /app-gutter-bleed rounded-none border-x-0 px-5 py-6 sm:mx-0 sm:rounded-2xl/.test(views) && /text-\[16px\] leading-\[1\.7\]/.test(read("components/help/help-parts.tsx")))
-check("Open a request is a link the router follows, not a reload", /<Link\s+href="\/app\/support"/.test(read("components/help/help-parts.tsx")))
+check("Open a request is a link the router follows, not a reload", /<Link\s+href="\/app\/support"/.test(read("components/help/help-parts.tsx")) && (views.match(/<ContactSupport [^>]*\binApp\b[^>]*\/>/g) ?? []).length === 2)
 
 console.log("\nEveryone in the dashboard can open it")
 check("Help belongs to nobody's store: a team member opens it like the home page", areaOfPath("/app/help") === null && areaOfPath("/app/help/products/add-a-product") === null && areaOfPath("/app/helpful") === "store")
-check("  so the team bar (components/app/team-bar) lets every member in: it opens what has no area", /const allowed = area === null \|\| memberCan\(role, area\)/.test(read("components/app/team-bar.tsx")))
+/* Changed on purpose (round 81): ff5e632ef (per-member permission lists) and 01d63c72c (round 51, Contacts) moved the bar's rule into lib/team/permissions pathPermits; what has no area still opens for everyone, now asked of the rule itself with no permissions at all. */
+check("  so the team bar (components/app/team-bar) lets every member in: it opens what has no area", /const allowed = pathPermits\(permissions, pathname\)/.test(read("components/app/team-bar.tsx")) && pathPermits([], "/app/help") && pathPermits([], "/app/help/products/add-a-product") && !pathPermits([], "/app/helpful"))
 check("the app's search opens /app/help, by the router, not Safari", /href: "\/app\/help", group: "Pages"/.test(read("lib/search/app-pages.ts")) && !/"\/help": `https:/.test(read("components/app/app-search.tsx")))
-check("Settings' Help Center row opens it too", /<SmartLink\s+href="\/app\/help"[\s\S]{0,200}data-settings-help=""/.test(read("components/app/settings-form-new.tsx")) && !/openExternal\(`https:\/\/\$\{process\.env\.NEXT_PUBLIC_MAIN_DOMAIN \|\| "storelib\.com"\}\/help`\)/.test(read("components/app/settings-form-new.tsx")))
+/* Changed on purpose (round 81): round AS (9f90d5d83) has the dashboard's Help rows open the public center at help.storelib.com in a new tab, the way Shopify's does; the row still never builds the address by hand. */
+check("Settings' Help Center row opens the Help Center", /<a\s+href=\{publicHelpUrl\(\)\}\s+target="_blank"\s+rel="noopener"[\s\S]{0,200}data-settings-help=""/.test(read("components/app/settings-form-new.tsx")) && !/openExternal\(`https:\/\/\$\{process\.env\.NEXT_PUBLIC_MAIN_DOMAIN \|\| "storelib\.com"\}\/help`\)/.test(read("components/app/settings-form-new.tsx")))
 
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) {

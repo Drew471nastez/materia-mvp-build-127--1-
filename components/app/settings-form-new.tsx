@@ -2191,7 +2191,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
                       {tt("Set up domain")}
                     </span>
                   </button>
-                  {/* The Help Center inside the app (app/app/help), as the account menu opens it: a page here, not a new tab. */}
+                  {/* The public Help Center (help.storelib.com, lib/help/paths publicHelpUrl) in a new tab, as the account menu opens it. */}
                   <a
                     href={publicHelpUrl()}
                     target="_blank"

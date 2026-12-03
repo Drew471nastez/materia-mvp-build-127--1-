@@ -284,7 +284,7 @@ async function run(files: ProjectFiles): Promise<RenderResult> {
   const sources = Object.keys(files).filter((p) => p.startsWith("src/"))
   if (sources.length === 0) return { ran: false, reason: "No source files." }
 
-  const { mkdtemp, mkdir, writeFile, symlink, rm } = await import("node:fs/promises")
+  const { mkdtemp, mkdir, writeFile, symlink, rm, realpath } = await import("node:fs/promises")
   const { join, dirname } = await import("node:path")
   const { tmpdir } = await import("node:os")
   const { execFile } = await import("node:child_process")
@@ -300,6 +300,12 @@ async function run(files: ProjectFiles): Promise<RenderResult> {
   if (!flag) return { ran: false, reason: "This runtime cannot sandbox a render." }
 
   const modules = join(process.cwd(), "node_modules")
+  /*
+    Node's loader resolves a package to its real path before reading it, and the permission model checks that path. Where
+    node_modules is itself a link (a checkout sharing another's install), React's real files are outside `modules/*` and
+    every render failed as "could not check". The real path names the same files, so the sandbox reads nothing more.
+  */
+  const realModules = await realpath(modules).catch(() => modules)
   const dir = await mkdtemp(join(tmpdir(), "storelib-render-"))
 
   try {
@@ -381,6 +387,7 @@ try {
             flag,
             `--allow-fs-read=${dir}/*`,
             `--allow-fs-read=${modules}/*`,
+            ...(realModules === modules ? [] : [`--allow-fs-read=${realModules}/*`]),
             join(dir, "__render.cjs"),
           ],
           {
