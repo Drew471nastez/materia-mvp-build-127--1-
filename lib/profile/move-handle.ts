@@ -102,15 +102,23 @@ export async function moveStoreHandle(db: Db, userId: string, wanted: unknown): 
     }
   }
 
-  if (same) return { ok: true, username: target, previous: null, onepageMoved: true }
-
-  if (now.username) {
+  if (!same && now.username) {
     const { error } = await db.from("username_history").insert({ user_id: userId, old_username: now.username, new_username: target })
     if (error) console.error("[handle] username_history insert failed", error.message)
   }
 
+  /*
+    THE SAME NAME AGAIN STILL BRINGS A OnePage THAT STAYED BEHIND (round 80).
+    A OnePage that could not follow is reported with "Save again to retry",
+    and that retry asks for the name the account already has. This returned
+    before the OnePage step for that name, so the retry answered "moved" and
+    storelib.me/<new name> stayed a 404 while the page sat at the old one.
+  */
+  const behind = now.pages.some((page) => (page.slug || "") !== target)
+  if (same && !behind) return { ok: true, username: target, previous: null, onepageMoved: true }
+
   let onepageMoved = true
-  if (now.pages.length > 0) {
+  if (behind) {
     const { error } = await db.from("onepages").update({ slug: target }).eq("owner_id", userId)
     if (error) {
       console.error("[handle] onepage address not moved", error.code, error.message)
@@ -129,7 +137,7 @@ export async function moveStoreHandle(db: Db, userId: string, wanted: unknown): 
       }
     }
   }
-  return { ok: true, username: target, previous: now.username || null, onepageMoved }
+  return { ok: true, username: target, previous: same ? null : now.username || null, onepageMoved }
 }
 
 /**

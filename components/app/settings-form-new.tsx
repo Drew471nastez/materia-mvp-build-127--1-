@@ -747,6 +747,8 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
   const [username, setUsername] = useState(profile.username || creator.slug || "")
   /* The handle and the store address as saved, so Save asks the server to move them only when one would change. */
   const savedAddress = useRef({ username: profile.username || "", slug: creator.slug || "" })
+  /* A OnePage the last move left at its old address: the next Save asks the server again, which brings it over (lib/profile/move-handle.ts). */
+  const onepageBehind = useRef(false)
   /* The Name field's own text while it is being typed (see the field). */
   const [nameDraft, setNameDraft] = useState<string | null>(null)
 
@@ -1236,7 +1238,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
       */
       let previousHandle: string | null = null
       let onepageWarning: string | null = null
-      if (cleanUsername !== savedAddress.current.username || cleanUsername !== savedAddress.current.slug) {
+      if (cleanUsername !== savedAddress.current.username || cleanUsername !== savedAddress.current.slug || onepageBehind.current) {
         const res = await fetchWithDeadline("/api/profile/username", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -1251,6 +1253,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
         }
         previousHandle = moved.previous || null
         savedAddress.current = { username: moved.username, slug: moved.username }
+        onepageBehind.current = moved.onepageMoved === false
         if (moved.onepageMoved === false) {
           onepageWarning = `Your details were saved, but your OnePage address could not be moved to ${getLinksUrlDisplay(moved.username)}. Save again to retry.`
         }
