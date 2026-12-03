@@ -8,6 +8,7 @@ import { LIMITS, rateLimit } from "@/lib/api/rate-limit"
 import { BODY_LIMITS, readEditorBody } from "@/lib/website-builder/request-body"
 import { dbFailure, isDuplicate } from "@/lib/website-builder/write-retry"
 import { syncDesignMdFromSettings } from "@/lib/website-builder/design-md-sync"
+import { NO_ROW, sameJson, settingsDraftOf, settingsVersion } from "@/lib/website-builder/draft-version"
 
 type Params = { params: Promise<{ installId: string }> }
 
@@ -17,6 +18,8 @@ const SettingsBodySchema = z.object({
   settings: z.record(z.unknown()).optional(),
   draft_settings: z.record(z.unknown()).optional(),
   mode: z.enum(["draft", "publish"]).optional(),
+  /* The version of the settings this save was made from (lib/website-builder/draft-version.ts). Absent: written as before. */
+  base_version: z.string().min(1).max(64).optional(),
 })
 
 /* The owner, or a team member with Website working in the store (lib/team/website): the site in the URL must be the store's. */
@@ -46,7 +49,7 @@ export async function GET(_req: Request, { params }: Params) {
     console.error("[theme-settings] failed", { code: fetchErr.code })
     return dbFailure(fetchErr, "Could not load that. Try again.")
   }
-  return NextResponse.json({ settings: data })
+  return NextResponse.json({ settings: data, version: settingsVersion(data) })
 }
 
 // PUT /api/website-builder/themes/[installId]/settings
@@ -89,6 +92,7 @@ export async function PUT(req: Request, { params }: Params) {
   const settings = parsedSettings.settings ? sanitizeThemeSettings(parsedSettings.settings) : undefined
   const draft_settings = parsedSettings.draft_settings ? sanitizeThemeSettings(parsedSettings.draft_settings) : parsedSettings.draft_settings
   const mode = parsedSettings.mode
+  const base = parsedSettings.base_version
 
   const update: Record<string, unknown> = {}
 
@@ -101,10 +105,19 @@ export async function PUT(req: Request, { params }: Params) {
     update.settings = settings
   }
 
-  // Upsert
+  /*
+    NOT OVER SETTINGS THIS EDITOR NEVER SAW (round 81): the same rule as a
+    page's sections (sections/route.ts, lib/website-builder/draft-version.ts).
+    A save that says which version it was made from is written only over
+    that version, conditional on the updated_at read here; otherwise it is
+    answered 409 with the settings that are there. Without base_version it
+    is written as before.
+  */
+  const checked = base !== undefined
+  type SettingsRow = { id?: string; updated_at?: string; settings?: unknown; draft_settings?: unknown } & Record<string, unknown>
   const { data: existing, error: lookupErr } = await supabase
     .from("store_theme_settings")
-    .select("id")
+    .select(checked ? "id, updated_at, settings, draft_settings" : "id")
     .eq("install_id", installId)
     .maybeSingle()
   /* Round 50: a lookup that failed is not "no settings row": read as one, the insert below met the row that was there and the save failed. */
@@ -112,29 +125,64 @@ export async function PUT(req: Request, { params }: Params) {
     console.error("[theme-settings] failed", { code: lookupErr.code })
     return dbFailure(lookupErr, "Could not save the settings. Try again.")
   }
+  const found = existing as SettingsRow | null
+
+  const conflict = (row: SettingsRow | null) =>
+    NextResponse.json(
+      { error: "The theme settings changed in another tab or device.", conflict: "settings", version: settingsVersion(row), settings: sanitizeThemeSettings((settingsDraftOf(row) ?? {}) as Record<string, unknown>) },
+      { status: 409, headers: { "Cache-Control": "no-store" } },
+    )
+  /* What this save writes is already there: the same save sent again after its answer was lost. */
+  const alreadyThere = (row: SettingsRow | null) => {
+    if (!row) return false
+    if (update.draft_settings !== undefined) return sameJson(row.draft_settings, update.draft_settings)
+    return update.settings !== undefined && sameJson(row.settings, update.settings) && (update.draft_settings === undefined || row.draft_settings == null)
+  }
+  const readAgain = async (): Promise<SettingsRow | null> => {
+    const { data } = await supabase.from("store_theme_settings").select("*").eq("install_id", installId).maybeSingle()
+    return (data as SettingsRow | null) ?? null
+  }
+  const savedAlready = (row: SettingsRow | null) => NextResponse.json({ settings: row, version: settingsVersion(row) })
+
+  if (checked && settingsVersion(found) !== base) {
+    if (alreadyThere(found)) return savedAlready(await readAgain())
+    return conflict(found)
+  }
 
   let result
-  if (existing) {
-    const { data, error: updateErr } = await supabase
+  if (found) {
+    let write = supabase
       .from("store_theme_settings")
       .update(update)
       .eq("install_id", installId)
-      .select()
-      .single()
+    /* where install_id = X and updated_at = what was read: a save that landed in between makes this match nothing. */
+    if (checked) write = write.eq("updated_at", found.updated_at as string)
+    const { data, error: updateErr } = await write.select()
     /* The database's own words go to the log, never to the browser. */
     if (updateErr) {
       console.error("[theme-settings] failed", { code: updateErr.code })
       return dbFailure(updateErr, "Could not save the settings. Try again.")
     }
-    result = data
+    const rows = (data ?? []) as SettingsRow[]
+    if (rows.length === 0) {
+      const now = await readAgain()
+      if (alreadyThere(now)) return savedAlready(now)
+      return conflict(now)
+    }
+    result = rows[0]
   } else {
     let { data, error: insertErr } = await supabase
       .from("store_theme_settings")
       .insert({ install_id: installId, ...update })
       .select()
       .single()
-    /* The same save sent again after its answer was lost (round 50): the row the first try made is written to, not refused. */
+    /* The same save sent again after its answer was lost (round 50): the row the first try made is written to, not refused. Made from "no row yet", only when that row holds this same save (round 81). */
     if (insertErr && isDuplicate(insertErr)) {
+      if (checked && base === NO_ROW) {
+        const now = await readAgain()
+        if (alreadyThere(now)) return savedAlready(now)
+        return conflict(now)
+      }
       ;({ data, error: insertErr } = await supabase
         .from("store_theme_settings")
         .update(update)
@@ -165,5 +213,6 @@ export async function PUT(req: Request, { params }: Params) {
     translationsChanged(creatorId)
   }
 
-  return NextResponse.json({ settings: result })
+  /* The version the next save of the settings is made from. */
+  return NextResponse.json({ settings: result, version: settingsVersion(result as { settings?: unknown; draft_settings?: unknown } | null) })
 }

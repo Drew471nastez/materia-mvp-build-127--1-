@@ -99,6 +99,12 @@ export interface SyncConflict {
   /** "the Home page", "the theme settings". */
   what: string
   by: string
+  /**
+   * "draft": another tab or device saved over the draft this editor loaded
+   * (round 81, lib/website-builder/draft-version.ts). The same two choices,
+   * in its own words: keep mine and save over it, or load the newer one.
+   */
+  kind?: "github" | "draft"
 }
 
 export interface AgentNote {
@@ -233,8 +239,8 @@ export function SyncNotice({
     shown = {
       key: "conflict",
       tone: "warn",
-      title: tt("GitHub changed {what} while you were editing it", { what: conflict.what }),
-      body: tt("Keep your edits, or use the version from GitHub. Nothing is saved until you pick."),
+      title: conflict.kind === "draft" ? tt("Another tab or device changed {what}", { what: conflict.what }) : tt("GitHub changed {what} while you were editing it", { what: conflict.what }),
+      body: conflict.kind === "draft" ? tt("Your edits are kept here. Load the newer version, or keep yours and save over it.") : tt("Keep your edits, or use the version from GitHub. Nothing is saved until you pick."),
       primary: null,
       details: false,
     }
@@ -351,7 +357,7 @@ export function SyncNotice({
               {tt("Keep mine")}
             </button>
             <button type="button" onClick={onUseTheirs} className={primaryBtn}>
-              {tt("Use GitHub's")}
+              {conflict?.kind === "draft" ? tt("Load newer") : tt("Use GitHub's")}
             </button>
           </>
         ) : (
@@ -385,7 +391,7 @@ export function SyncNotice({
             {tt("Keep mine")}
           </button>
           <button type="button" onClick={onUseTheirs} className={cn(primaryBtn, "flex-1 justify-center")}>
-            {tt("Use GitHub's")}
+            {conflict?.kind === "draft" ? tt("Load newer") : tt("Use GitHub's")}
           </button>
         </div>
       )}

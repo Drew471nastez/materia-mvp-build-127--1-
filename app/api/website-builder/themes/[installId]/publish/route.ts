@@ -23,6 +23,7 @@ import { ensureStoreMenus } from "@/lib/website-builder/store-menus-server"
 import type { SectionInstance } from "@/lib/website-builder/types"
 import { publishWithOneRetry } from "@/lib/website-builder/publish-retry"
 import { beginJob, endJob, isJobId, pruneJobs, readJob } from "@/lib/website-builder/publish-job"
+import { staleDraft } from "@/lib/website-builder/draft-version"
 
 /**
  * Two minutes, stated rather than inherited. The publish itself is one
@@ -104,7 +105,7 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
   const read = await readEditorBody(req, BODY_LIMITS.small)
   if (read.ok === false) return read.response
   /* A body that is not JSON falls through to "Invalid action", a 400, not a 500. */
-  const body = (read.invalid ? null : read.json) as { action?: unknown; job?: unknown } | null
+  const body = (read.invalid ? null : read.json) as { action?: unknown; job?: unknown; expect?: unknown } | null
   const action = body?.action as "publish" | "unpublish" | "save_draft"
 
   if (action === "publish") {
@@ -163,6 +164,23 @@ async function handlePost(req: Request, { params }: Params, holder: JobHolder): 
       .select("id, page_key, sections, draft_sections")
       .eq("install_id", installId)
     if (pagesReadErr) return failed("Could not read the website's pages. Nothing was published.", pagesReadErr.message)
+
+    /*
+      WHAT THE CREATOR SEES, NOT A DRAFT THEY NEVER SAW (round 81). The
+      editor sends the version of the page on screen and of the settings it
+      holds (lib/website-builder/draft-version.ts). When another tab or
+      device saved over either since, publishing would put that work live
+      under this creator's press without them having seen it: nothing is
+      published, and the editor asks which version to keep. A press without
+      `expect` (an older editor, Website settings) publishes the draft as before.
+    */
+    const stale = staleDraft(body?.expect, settingsRow, pagesRows ?? [])
+    if (stale) {
+      return NextResponse.json(
+        { error: stale === "settings" ? "The theme settings changed in another tab or device. Nothing was published." : "This page changed in another tab or device. Nothing was published.", conflict: stale === "settings" ? "settings" : "page", page_key: stale === "settings" ? undefined : stale },
+        { status: 409 },
+      )
+    }
 
     /* A section type the install wrote itself is cleaned by its own file: lib/website-builder/sanitize-sections.ts. */
     const drafts = (pagesRows ?? []).filter((page) => page.draft_sections)

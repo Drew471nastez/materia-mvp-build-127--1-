@@ -9,6 +9,7 @@ import { SyncNotice, useSyncStatus, type AgentNote, type SyncConflict } from "@/
 import type { ReportFile, SyncAction } from "@/lib/github-sync/editor-status"
 import { isGitHubName } from "@/lib/agent-access/connection-mark"
 import { putJsonWithRetry } from "@/lib/website-builder/save-request"
+import { adoptSynced, conflictOf, conflictWhat, keepMine, newDraftVersions, openDraftChannel, peerAction, type DraftConflict } from "@/lib/website-builder/draft-versions-client"
 import { fetchSignedIn } from "@/lib/website-builder/session-keep"
 import { createSaveQueue, retryDelayMs } from "@/lib/website-builder/save-queue"
 import { useEffect, useState, useLayoutEffect, useCallback, useDeferredValue, useMemo, useRef, use, memo, startTransition, type ReactNode } from "react"
@@ -3582,6 +3583,19 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   const [syncConflict, setSyncConflict] = useState<SyncConflict | null>(null)
   const syncConflictRef = useRef<SyncConflict | null>(null)
   syncConflictRef.current = syncConflict
+  /*
+    WHICH DRAFT THIS EDITOR LOADED (round 81, lib/website-builder/draft-
+    versions-client.ts). Each page's version and the settings' version, as
+    the server last gave them; a save sends them back and is refused with
+    409 when another tab or device saved since. The refusal is the conflict
+    line above (kind "draft"): nothing autosaves until the creator picks.
+  */
+  const draftVersions = useRef(newDraftVersions())
+  /** The refusal the conflict line is about: what "Keep mine" saves over. */
+  const draftConflict = useRef<DraftConflict | null>(null)
+  /** This tab, to the editor's other tabs of the same site (BroadcastChannel). */
+  const [tabId] = useState(() => Math.random().toString(36).slice(2))
+  const draftChannel = useRef<ReturnType<typeof openDraftChannel>>(null)
   /** Changes a connected agent (not GitHub) made in this visit, for "3 changes from Claude Code. Publish to make them live." */
   const [agentNote, setAgentNote] = useState<AgentNote | null>(null)
   /** An imported theme's own files changed underneath the canvas (a push or an agent): it reads them again. */
@@ -4762,6 +4776,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     const data = await deadline(res.json(), BODY_MS, `the ${page} page's sections`)
     // The server's own answer to "is the draft ahead of live". See `unpublished`.
     if (data.has_draft) setUnpublished(true)
+    /* The version a save of this page is made from (round 81). */
+    if (typeof data.version === "string") draftVersions.current.pages.set(page, data.version)
     /* Built from home and the settings, not stored: kept for a moment only (pageCache, below). */
     if (data.generated === true) generatedPages.current.add(page)
     else generatedPages.current.delete(page)
@@ -5069,6 +5085,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     // Load settings
     const settings = inst.settings
     const loadedSettings = settings?.draft_settings ?? settings?.settings ?? {}
+    /* The version a save of the settings is made from (round 81); an older server sends none and is saved as before. */
+    draftVersions.current.settings = typeof data.settingsVersion === "string" ? data.settingsVersion : undefined
     if (compatOf(loadedSettings)) {
       importedTheme.current = true
       /* An imported theme's canvas code is asked for now; its files once this read has answered (round 65, warmCompatCode). */
@@ -7704,6 +7722,9 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       console.warn("Failed to sync header/footer to other pages")
       return false
     }
+    /* Each page it wrote, before and after: a page held at the version before takes the one after (round 81). */
+    const written = (await res.json().catch(() => null)) as { versions?: unknown } | null
+    adoptSynced(draftVersions.current, written?.versions)
     return true
   }
 
@@ -7750,7 +7771,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
    * is sent. Publish writes its draft through the same queue.
    */
   type DraftSnapshot = { page: PageKey; sections: SectionInstance[]; settings: ThemeSettingsValues; rev: number }
-  type DraftResult = { ok: true } | { ok: false; problem: SaveProblem; reason: string }
+  type DraftResult = { ok: true } | { ok: false; problem: SaveProblem; reason: string; conflict?: DraftConflict }
   const sendDraft = async (snap: DraftSnapshot): Promise<DraftResult> => {
     try {
       /*
@@ -7779,20 +7800,42 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       const last = lastWritten.current
       const settingsSame = !!last.settings && last.settings.settings === settingsKey.settings && last.settings.groups === settingsKey.groups
       const chromeSame = !!last.chrome && sameChrome(last.chrome, chromeKey)
+      /* The versions these writes were made from (round 81): absent when unknown, and then written as before. */
+      const versions = draftVersions.current
+      const pageBase = versions.pages.get(snap.page)
+      const settingsBase = versions.settings
       const [settingsRes, sectionsRes, chromeOk] = await Promise.all([
-        settingsSame ? Promise.resolve(new Response(null, { status: 200 })) : putJsonWithRetry(`/api/website-builder/themes/${installId}/settings`, { draft_settings: withThemeDefaults(snap.settings as Record<string, unknown>, themeGroups) }),
-        putJsonWithRetry(`/api/website-builder/themes/${installId}/sections`, { page_key: snap.page, sections: sent, mode: "draft" }),
+        settingsSame ? Promise.resolve(new Response(null, { status: 200 })) : putJsonWithRetry(`/api/website-builder/themes/${installId}/settings`, { draft_settings: withThemeDefaults(snap.settings as Record<string, unknown>, themeGroups), ...(settingsBase ? { base_version: settingsBase } : {}) }),
+        putJsonWithRetry(`/api/website-builder/themes/${installId}/sections`, { page_key: snap.page, sections: sent, mode: "draft", ...(pageBase ? { base_version: pageBase } : {}) }),
         // Sync header/footer to all other pages
         chromeSame ? Promise.resolve(true) : syncHeaderFooterToAllPages("draft", snap.sections, snap.page),
       ])
       if (settingsRes.ok) last.settings = settingsKey
       if (chromeOk) last.chrome = chromeKey
+      /* Each write that landed answers the version the next is made from; the other tabs of this site hear of it (round 81). */
+      const settingsBody = settingsRes.ok && !settingsSame ? ((await settingsRes.json().catch(() => null)) as { version?: unknown } | null) : null
+      const sectionsBody = sectionsRes.ok ? ((await sectionsRes.json().catch(() => null)) as { version?: unknown } | null) : null
+      if (typeof settingsBody?.version === "string") versions.settings = settingsBody.version
+      if (typeof sectionsBody?.version === "string") versions.pages.set(snap.page, sectionsBody.version)
+      if (settingsBody || sectionsBody) {
+        draftChannel.current?.post({
+          kind: "saved",
+          tab: tabId,
+          ...(typeof sectionsBody?.version === "string" ? { page: snap.page, version: sectionsBody.version } : {}),
+          ...(typeof settingsBody?.version === "string" ? { settings: settingsBody.version } : {}),
+        })
+      }
       if (!settingsRes.ok) {
         const d = await settingsRes.json().catch(() => ({}))
+        /* Another tab or device saved the settings since they were loaded: not a failure to try again, a choice to make. */
+        const conflict = conflictOf(settingsRes.status, d, snap.page)
+        if (conflict) return { ok: false, problem: explainSaveProblem(409, d), reason: "conflict", conflict }
         return { ok: false, problem: explainSaveProblem(settingsRes.status, d), reason: `http_${settingsRes.status}` }
       }
       if (!sectionsRes.ok) {
         const d = await sectionsRes.json().catch(() => ({}))
+        const conflict = conflictOf(sectionsRes.status, d, snap.page)
+        if (conflict) return { ok: false, problem: explainSaveProblem(409, d), reason: "conflict", conflict }
         // A FAILED autosave is not quiet. Silence here is how somebody keeps
         // working for an hour against a server that stopped accepting writes.
         return { ok: false, problem: explainSaveProblem(sectionsRes.status, d, sent), reason: `http_${sectionsRes.status}` }
@@ -7842,7 +7885,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
    */
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const retryAttempt = useRef(0)
-  const saveDraftLatest = useRef<(o?: { quiet?: boolean }) => Promise<boolean>>(async () => false)
+  const saveDraftLatest = useRef<(o?: { quiet?: boolean; keepMine?: boolean }) => Promise<boolean>>(async () => false)
   const retrySaveNow = useCallback(() => {
     if (retryTimer.current) clearTimeout(retryTimer.current)
     retryTimer.current = null
@@ -7883,6 +7926,10 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     const result = await draftQueue.save(snap)
     if (!result.ok) {
       perfFail("/step/editor/save", result.reason)
+      if (result.conflict) {
+        showDraftConflict(result.conflict)
+        return false
+      }
       setSaveProblem(result.problem)
       scheduleRetry(result.problem)
       return false
@@ -7947,8 +7994,11 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
           return
         }
         if (!written.ok) {
-          setSaveProblem(written.problem)
-          scheduleRetry(written.problem)
+          if (written.conflict) showDraftConflict(written.conflict)
+          else {
+            setSaveProblem(written.problem)
+            scheduleRetry(written.problem)
+          }
           setPublishing(false)
           return
         }
@@ -7966,9 +8016,18 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
            publish) when it never arrived.
       */
       const url = `/api/website-builder/themes/${installId}/publish`
+      /*
+        WHAT IS ON SCREEN IS WHAT GOES LIVE (round 81): the versions of this
+        page and of the settings as this editor holds them, saved or loaded.
+        When another tab or device saved over either since, the server
+        publishes nothing and the conflict line asks which to keep.
+      */
+      const heldPage = draftVersions.current.pages.get(snap.page)
+      const heldSettings = draftVersions.current.settings
+      const expect = heldPage || heldSettings ? { ...(heldPage ? { pages: { [snap.page]: heldPage } } : {}), ...(heldSettings ? { settings: heldSettings } : {}) } : null
       const read = async (r: Response) => ({ status: r.status, body: (await deadline(r.json(), BODY_MS, "the publish answer").catch(() => null)) as { job?: unknown; error?: unknown } | null })
       const outcome = await runPublish({
-        post: async (job) => read(await fetchSignedIn(() => fetchWithin(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "publish", job }) }, PUBLISH_TIMES.postMs))),
+        post: async (job) => read(await fetchSignedIn(() => fetchWithin(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "publish", job, ...(expect ? { expect } : {}) }) }, PUBLISH_TIMES.postMs))),
         status: async (job) => read(await fetchWithin(`${url}?job=${encodeURIComponent(job)}`, { cache: "no-store" }, 10_000)),
         wait: (ms) => new Promise((r) => setTimeout(r, ms)),
         now: () => Date.now(),
@@ -7978,7 +8037,9 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       })
 
       if (!outcome.ok) {
-        showNotification(outcome.error, "error")
+        /* Refused because the draft is not the one on screen: the conflict line, not a toast. */
+        if (outcome.status === 409) showDraftConflict(/theme settings/i.test(outcome.error) ? { target: "settings" } : { target: "page", page: snap.page })
+        else showNotification(outcome.error, "error")
         setPublishing(false)
         setPublishSlow(false)
         return
@@ -8873,20 +8934,87 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     } else {
       await whenCanvasRests()
       if (!isCurrent()) return
+      /*
+        The agent's operations are replayed into this copy, so this copy is
+        the draft plus them: its next save is written over the agent's write,
+        as before round 81, rather than refused as another tab's.
+      */
+      if (events.length > 0) {
+        draftVersions.current.pages.delete(currentPageRef.current)
+        draftVersions.current.settings = undefined
+      }
       startTransition(() => { landRemote(); applyIncoming(); flush() })
     }
     void refreshSync()
   }
   /** The conflict line's two buttons. */
-  const keepMyVersion = () => setSyncConflict(null)
+  const keepMyVersion = () => {
+    const c = draftConflict.current
+    draftConflict.current = null
+    if (syncConflictRef.current?.kind === "draft" && c) {
+      /* Saved over the version the server has now, and at once: the creator said so (round 81). */
+      keepMine(draftVersions.current, c)
+      void saveDraftLatest.current({ quiet: true, keepMine: true })
+      return
+    }
+    /* GitHub's version is under this edit: the next save is written over it, as before, whatever version this editor held. */
+    draftVersions.current.pages.delete(currentPageRef.current)
+    draftVersions.current.settings = undefined
+    setSyncConflict(null)
+  }
   const takeGitHubVersion = async () => {
+    const fromTab = syncConflictRef.current?.kind === "draft"
+    draftConflict.current = null
+    /*
+      The newer version from another tab or device (round 81): what is on
+      screen now is one Undo step, so the creator's own edit is never more
+      than one press away. GitHub's version clears the history, as before.
+    */
+    if (fromTab) pushUndo()
     setSyncConflict(null)
     setIsDirty(false)
     /* Their pick: the edit here is let go now, not on the next render. */
     isDirtyRef.current = false
-    clearHistory()
+    if (!fromTab) clearHistory()
     await loadData({ quiet: true })
+    if (fromTab) showNotification("Loaded the newer version. Undo brings yours back.")
   }
+  /** A save or a publish refused because another tab or device saved first: the conflict line, and nothing autosaves until a pick. */
+  function showDraftConflict(c: DraftConflict) {
+    draftConflict.current = c
+    if (retryTimer.current) clearTimeout(retryTimer.current)
+    retryTimer.current = null
+    setSaveProblem(null)
+    setSyncConflict((prev) => (prev && prev.kind !== "draft" ? prev : { what: conflictWhat(c), by: "another tab or device", kind: "draft" }))
+  }
+  /*
+    THE EDITOR'S OTHER TABS OF THIS SITE (round 81). A save here is told to
+    them, and a save there is heard here: a page on screen with nothing
+    unsaved is read again quietly; under an unsaved edit the conflict line
+    shows now, before any save is refused; another page's copy is forgotten
+    and read afresh when it is opened.
+  */
+  const peerHeard = useRef<(data: unknown) => void>(() => {})
+  peerHeard.current = (data: unknown) => {
+    const unsaved = isDirtyRef.current || savingRef.current
+    const action = peerAction(data, tabId, draftVersions.current, currentPageRef.current, unsaved)
+    if (action.act === "forget") {
+      forgetPage(action.page)
+      draftVersions.current.pages.delete(action.page)
+    } else if (action.act === "conflict") {
+      showDraftConflict(action.conflict)
+    } else if (action.act === "reload" && !publishingRef.current && !syncConflictRef.current) {
+      void loadData({ quiet: true })
+    }
+  }
+  useEffect(() => {
+    const ch = openDraftChannel(installId, (d) => peerHeard.current(d))
+    draftChannel.current = ch
+    return () => {
+      ch?.close()
+      if (draftChannel.current === ch) draftChannel.current = null
+    }
+  }, [installId])
   /**
    * One button of the sync line, through the requests Website settings ›
    * GitHub already uses (rate limited per site there): Pull, Push, and a

@@ -11,6 +11,7 @@ import { BODY_LIMITS, readEditorBody } from "@/lib/website-builder/request-body"
 import { z } from "zod"
 import type { SectionInstance } from "@/lib/website-builder/types"
 import { inGroup, splitGroups } from "@/lib/storelib-theme/section-groups"
+import { pageVersion, sameJson } from "@/lib/website-builder/draft-version"
 
 type Params = { params: Promise<{ installId: string }> }
 
@@ -122,7 +123,7 @@ export async function PUT(req: Request, { params }: Params) {
   // Get all pages except the current one (current page already has the updated header/footer)
   const { data: pages, error: readErr } = await supabase
     .from("store_theme_pages")
-    .select("id, page_key, sections, draft_sections")
+    .select("id, page_key, updated_at, sections, draft_sections")
     .eq("install_id", installId)
     .neq("page_key", current_page)
 
@@ -144,25 +145,57 @@ export async function PUT(req: Request, { params }: Params) {
       ])
     : own
 
+  type PageRow = { id: string; page_key: string; updated_at?: string; sections: unknown; draft_sections: unknown }
+  type Written = { error: { message?: string } | null; version?: { page_key: string; from: string; to: string } }
+  /*
+    ONE PAGE, READ, MERGED AND WRITTEN ONLY OVER WHAT WAS READ (round 81).
+    This read every page, then wrote each one's header and footer into the
+    body it had read. A save of that page's body from another tab landing in
+    between was written over with the older body. The write is conditional
+    on the updated_at read; when it matches nothing the page is read again
+    and merged again, a few times. A page that already wears exactly this
+    header and footer is not written at all, so it is not "changed" for an
+    editor that has it open.
+  */
+  const writePage = async (first: PageRow): Promise<Written> => {
+    let page: PageRow | null = first
+    for (let attempt = 0; attempt < 3 && page; attempt++) {
+      const existing: SectionInstance[] = (page.draft_sections ?? page.sections ?? []) as SectionInstance[]
+
+      // Replace each page's Header and Footer groups with the shared ones; its own sections stay.
+      const g = splitGroups(existing)
+      const merged = [...(headerGroup ?? g.header), ...g.template, ...(footerGroup ?? g.footer), ...(overlayGroup ?? g.overlay)]
+
+      const update = mode === "publish"
+        ? { sections: sanitizeSections(merged, pageOwn), draft_sections: null }
+        : { draft_sections: merged }
+
+      if (mode === "draft" && sameJson(page.draft_sections, merged)) return { error: null }
+
+      let write = supabase
+        .from("store_theme_pages")
+        .update(update)
+        .eq("id", page.id)
+      if (page.updated_at) write = write.eq("updated_at", page.updated_at)
+      const { data, error } = await write.select("id, page_key, updated_at, sections, draft_sections")
+      if (error) return { error }
+      const row = ((data ?? []) as PageRow[])[0]
+      if (row) return { error: null, version: { page_key: page.page_key, from: pageVersion(page), to: pageVersion(row) } }
+      const { data: again, error: readAgainErr } = await supabase
+        .from("store_theme_pages")
+        .select("id, page_key, updated_at, sections, draft_sections")
+        .eq("id", page.id)
+        .maybeSingle()
+      if (readAgainErr) return { error: readAgainErr }
+      /* Deleted in between: nothing to copy into. */
+      if (!again) return { error: null }
+      page = again as PageRow
+    }
+    return { error: { message: "the page kept changing" } }
+  }
+
   // Run page updates in parallel — they're independent writes.
-  const updates = pages.map(page => {
-    const existing: SectionInstance[] = (page.draft_sections ?? page.sections ?? []) as SectionInstance[]
-
-    // Replace each page's Header and Footer groups with the shared ones; its own sections stay.
-    const g = splitGroups(existing)
-    const merged = [...(headerGroup ?? g.header), ...g.template, ...(footerGroup ?? g.footer), ...(overlayGroup ?? g.overlay)]
-
-    const update = mode === "publish"
-      ? { sections: sanitizeSections(merged, pageOwn), draft_sections: null }
-      : { draft_sections: merged }
-
-    return supabase
-      .from("store_theme_pages")
-      .update(update)
-      .eq("id", page.id)
-  })
-
-  const results = await Promise.all(updates)
+  const results = await Promise.all((pages as PageRow[]).map(writePage))
   const synced = results.filter(r => !r.error).length
   const failed = results.length - synced
 
@@ -182,5 +215,6 @@ export async function PUT(req: Request, { params }: Params) {
     )
   }
 
-  return NextResponse.json({ ok: true, synced })
+  /* Each page written, with its version before and after (round 81): an editor holding `from` for a page takes `to`, since only the header and footer it sent changed. */
+  return NextResponse.json({ ok: true, synced, versions: results.flatMap((r) => (r.version ? [r.version] : [])) })
 }
