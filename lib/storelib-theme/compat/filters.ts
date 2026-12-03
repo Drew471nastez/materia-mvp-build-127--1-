@@ -217,7 +217,8 @@ export function pictureSet(base: string, widths: number[], original = 0): string
   const byWidth = new Map<number, string>()
   for (const w of [...widths].sort((a, b) => a - b)) {
     const u = sized(base, w)
-    if (u === base) continue
+    /* A picture the optimizer cannot size comes back as itself. The file image_url asked for is a candidate like any other (round 81: it was left out, and a 48px thumbnail asked at 160 skipped its own 256 file for the 384). */
+    if (u === base && !fileWidth(u)) continue
     const file = fileWidth(u) || w
     const real = original > 0 ? Math.min(file, original) : file
     if (!byWidth.has(real)) byWidth.set(real, u)
@@ -225,12 +226,54 @@ export function pictureSet(base: string, widths: number[], original = 0): string
   return [...byWidth].sort((a, b) => a[0] - b[0]).map(([w, u]) => `${u} ${w}w`).join(", ")
 }
 
+/** The widths image_tag offers when the theme names none, as Shopify's own list. */
+export const IMAGE_TAG_WIDTHS = [352, 832, 1200, 1600, 2400] as const
+
+/*
+  THE WIDTHS OFFERED FOR THE WIDTH ASKED (round 81). `image_url: width: 160
+  | image_tag: width: 48` is a 48px thumbnail (Materia's phone categories
+  menu), and the srcset offered the whole list up to 2400 whatever was asked:
+  with no sizes the browser takes the window's width, so a phone downloaded
+  the 1200 file for each 48px circle. Shopify never offers more than the
+  width asked. Here a picture asked at a width under a third of the list's
+  largest is offered that width, twice and three times it (a sharp screen),
+  and the list's widths up to three times it; the 2400 a desktop hero takes
+  stays wherever three times the width asked reaches it, so a large picture
+  is offered what it was. An address that names no width (a picture given
+  straight to image_tag) keeps the whole list. Pure.
+*/
+export function defaultWidths(asked: number): number[] {
+  const largest = IMAGE_TAG_WIDTHS[IMAGE_TAG_WIDTHS.length - 1]
+  if (!(asked > 0) || asked * 3 >= largest) return [...IMAGE_TAG_WIDTHS]
+  return [...new Set([asked, asked * 2, asked * 3, ...IMAGE_TAG_WIDTHS.filter((w) => w <= asked * 3)])].sort((a, b) => a - b)
+}
+
+/** At most this wide (CSS pixels) a picture's width attribute is taken for the width it is drawn: an icon, an avatar, a thumbnail. */
+const DRAWN_SMALL = 200
+
+/*
+  THE SIZES OF A SMALL PICTURE THE THEME GAVE NONE (round 81). A theme that
+  asks for a file wider than the box it gives the picture (`image_url:
+  width: 160 | image_tag: width: 48`) says how wide it is drawn: that width
+  is its sizes, so a phone at three times takes the file just past 144
+  pixels and not the one for its whole window. Only a small box (an icon, a
+  thumbnail): a larger one may be stretched by its CSS. 0 when the theme
+  said sizes itself or the width is not such a box.
+*/
+function drawnSize(kwargs: Record<string, unknown>, asked: number): number {
+  if (kwargs.sizes !== undefined && kwargs.sizes !== null && kwargs.sizes !== false) return 0
+  const w = Number(str(kwargs.width ?? ""))
+  if (!Number.isFinite(w) || w <= 0 || w > DRAWN_SMALL || !(asked > w)) return 0
+  return Math.ceil(w)
+}
+
 function imageTag(input: unknown, kwargs: Record<string, unknown>, ctx?: Ctx): string {
   const src = typeof input === "string" ? input : imageSrc(input)
   if (!src) return ""
   const meta = typeof input === "string" ? { alt: ((ctx?.registers.imageAlts as Map<string, string> | undefined)?.get(input)), width: (ctx?.registers.imageWidths as Map<string, number> | undefined)?.get(input) } : imageAttrs(input)
   const widthsRaw = kwargs.widths !== undefined ? str(kwargs.widths) : ""
-  const widths = widthsRaw ? widthsRaw.split(",").map((x) => Math.trunc(Number(x.trim()))).filter((x) => x > 0) : [352, 832, 1200, 1600, 2400]
+  const asked = fileWidth(src)
+  const widths = widthsRaw ? widthsRaw.split(",").map((x) => Math.trunc(Number(x.trim()))).filter((x) => x > 0) : defaultWidths(asked)
   const base = src
   /*
     ONE FILE IS NOT A SET. A picture the optimizer cannot size (a data: or
@@ -250,6 +293,8 @@ function imageTag(input: unknown, kwargs: Record<string, unknown>, ctx?: Ctx): s
   if (w !== undefined && w !== null && str(w) !== "") parts.push(`width="${attr(w)}"`)
   if (h !== undefined && h !== null && str(h) !== "") parts.push(`height="${attr(h)}"`)
   if (kwargs.preload === true) parts.push(`fetchpriority="high"`)
+  const drawn = drawnSize(kwargs, asked)
+  if (srcset.includes(",") && drawn) parts.push(`sizes="${drawn}px"`)
   for (const [k, v] of Object.entries(kwargs)) {
     if (["widths", "preload", "alt", "width", "height", "srcset"].includes(k)) continue
     if (v === null || v === undefined || v === false) continue

@@ -7,6 +7,7 @@
 import { readierFirstLoad } from "../../lib/storelib-theme/compat/first-load"
 import { withAheadPicturesAtLoad } from "../../lib/storelib-theme/compat/ahead-pictures"
 import { withSizedMedia } from "../../lib/storelib-theme/compat/sized-media"
+import { withEagerFirstCards } from "../../lib/storelib-theme/compat/first-cards"
 import { withLcpHint } from "../../lib/storelib-theme/compat/lcp-hint"
 import { calmerScripts, runsThirdPartyScripts } from "../../lib/storelib-theme/compat/script-order"
 import { withDesktopPrerender } from "../../lib/storelib-theme/compat/prerender"
@@ -18,6 +19,7 @@ export function asLiveDocument(html: string, opts: { themeBlocks?: boolean } = {
   let h = readierFirstLoad(html).html
   h = withAheadPicturesAtLoad(h).html
   h = withSizedMedia(h).html
+  h = withEagerFirstCards(h).html
   h = withLcpHint(h).html
   h = calmerScripts(h).html
   const own = !runsThirdPartyScripts(h)

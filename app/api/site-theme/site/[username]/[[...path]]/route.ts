@@ -45,6 +45,7 @@ import { CART_HINT_COOKIE, PERSONAL_PARAM, cartHintCookie, withPersonalFill } fr
 import { heldStrangerPage, strangerKey } from "@/lib/storelib-theme/compat/stranger-hold"
 import { openedAsDocument, readierFirstLoad, sharedAtCdn } from "@/lib/storelib-theme/compat/first-load"
 import { withAheadPicturesAtLoad } from "@/lib/storelib-theme/compat/ahead-pictures"
+import { withEagerFirstCards } from "@/lib/storelib-theme/compat/first-cards"
 import { withLcpHint } from "@/lib/storelib-theme/compat/lcp-hint"
 import { withSizedMedia } from "@/lib/storelib-theme/compat/sized-media"
 import { calmerScripts, runsThirdPartyScripts } from "@/lib/storelib-theme/compat/script-order"
@@ -585,6 +586,8 @@ async function handle(req: Request, { params }: Params): Promise<Response> {
       html = withAheadPicturesAtLoad(html).html
       /* The website's own uploads a theme printed as they are (a 1.9MB hero PNG), sent through the optimizer at the sizes they are drawn, before the first picture is preloaded (lib/storelib-theme/compat/sized-media.ts, round 65). */
       html = withSizedMedia(html).html
+      /* A Materia collection's first cards eager and shown on arrival, so the first one is the picture preloaded next (lib/storelib-theme/compat/first-cards.ts, round 81). */
+      html = withEagerFirstCards(html).html
       /* The first big picture of the page's first sections, asked for from the top of the head (lib/storelib-theme/compat/lcp-hint.ts). */
       html = withLcpHint(html).html
       /*
