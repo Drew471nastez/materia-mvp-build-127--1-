@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { isUuid, keepsProgress } from "@/lib/courses/access"
 import { shouldAutoComplete } from "@/lib/courses/progress"
+import { saveLessonProgress } from "@/lib/courses/progress-write"
 import { PRIVATE, sessionUserId } from "@/lib/courses/route-auth"
 import { lessonContext, outlineOf, readCourseTreeById, syncEnrollment, toProgress } from "@/lib/courses/server"
 import { signedOutOrRetry } from "@/lib/auth/route-user"
@@ -67,9 +68,8 @@ export async function POST(request: Request) {
     if (complete === true && !existing?.completedAt) Object.assign(row, { completed: true, completed_at: now })
     if (complete === false) Object.assign(row, { completed: false, completed_at: null })
 
-    const write = existingRow
-      ? await admin.from("course_progress").update(row).eq("id", (existingRow as { id: string }).id)
-      : await admin.from("course_progress").insert({ buyer_id: userId, lesson_id: lessonId, ...row })
+    /* Two first beacons at once: the second finds the row the first wrote and updates it (lib/courses/progress-write). */
+    const write = await saveLessonProgress(admin, { userId, lessonId, existingId: existingRow ? (existingRow as { id: string }).id : null, row })
     if (write.error) {
       console.error("[courses/progress] write failed:", write.error.code || "unknown")
       return NextResponse.json({ error: "Your place was not saved. It will try again." }, { status: 500, headers: PRIVATE })

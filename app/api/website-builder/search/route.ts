@@ -89,10 +89,12 @@ export async function GET(req: NextRequest) {
   /* A person typing asks a few times a word; a script walking every shop asks hundreds (lib/api/rate-limit siteSearch, counted in memory first). */
   const limited = await rateLimit({ bucket: "site-search", subjects: [addressSubject(req)], windows: LIMITS.siteSearch, memoryFirst: true, message: "That is a lot of searches at once. Try again in a moment." })
   if (limited) return limited
-  const everything = req.nextUrl.searchParams.get("kinds") === "all"
-  let creatorId = (req.nextUrl.searchParams.get("creator") ?? "").trim()
-  const installId = (req.nextUrl.searchParams.get("install") ?? "").trim()
-  const q = (req.nextUrl.searchParams.get("q") ?? "").slice(0, MAX_QUERY).trim()
+  /* Read from the address itself, so the route answers a plain Request too (tests/_journey). */
+  const asked = new URL(req.url).searchParams
+  const everything = asked.get("kinds") === "all"
+  let creatorId = (asked.get("creator") ?? "").trim()
+  const installId = (asked.get("install") ?? "").trim()
+  const q = (asked.get("q") ?? "").slice(0, MAX_QUERY).trim()
 
   const admin = createAdminClient()
 
@@ -119,11 +121,23 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ items: [], total: 0 }, { headers: { "Cache-Control": "public, max-age=30" } })
   }
 
+  /*
+    THE WHOLE SHOP, NARROWED BY THE DATABASE (round 81). This read the first
+    200 published products in no order and matched the words among those, so
+    in a bigger shop a product past them was never found. The words now go to
+    the query (title, description or category, without case), newest first,
+    and the exact match below still decides. The characters PostgREST's `or`
+    reads as syntax, and LIKE's own, stand as a one character wildcard: the
+    database answers a little more, never less.
+  */
+  const like = `%${q.replace(/[,()"\\%*]/g, "_")}%`
   const { data, error } = await admin
     .from("products")
     .select("id, title, slug, price_cents, compare_at_cents, thumbnail_url, status, description, category")
     .eq("creator_id", creatorId)
     .eq("status", "published")
+    .or(`title.ilike.${like},description.ilike.${like},category.ilike.${like}`)
+    .order("created_at", { ascending: false })
     .limit(200)
 
   if (error) {

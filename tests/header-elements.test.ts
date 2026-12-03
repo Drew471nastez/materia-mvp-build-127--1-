@@ -111,7 +111,8 @@ function main() {
     /max-w-\[720px\] items-center gap-2/.test(header))
   check("published it asks by creator, in the editor by install, and with neither it says nothing",
     /creatorId \? `creator=/.test(header) && /installId \? `install=/.test(header) && /if \(!askAs \|\| !term\)/.test(header) &&
-      /searchParams\.get\("install"\)/.test(read("app/api/website-builder/search/route.ts")))
+      /asked\.get\("install"\)/.test(read("app/api/website-builder/search/route.ts")))
+  /* Changed on purpose (round 81): the route reads its query from `new URL(req.url).searchParams` as `asked`, so the journey harness's plain Request drives it (tests/buyer-small-r81.test.ts). */
 
   console.log("\n  padding is pixels, one number per device")
 

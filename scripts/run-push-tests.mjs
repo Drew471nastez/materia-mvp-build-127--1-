@@ -1570,6 +1570,8 @@ const SUITES = [
   "tests/storefront-headless-n2.test.ts",
   /* Round P (P4): the chrome kit (lib/storelib-ai/library/examples/chrome, chrome-kit.ts): six headers, three menu drawers, three carts, two search windows, the switches and six footers through validateFile, the render check and the anti-slop engine; the own menu drawer hook (data-storelib-menu-panel); chromeKitForPrompt in a new site's brief; in Chromium six composed pages with no sideways scroll at 390 and 1440, drawers, cart and search opened, kept and shut by keyboard, live results, an upsell add, a mega panel. */
   "tests/chrome-kit-p4.test.ts",
+  /* Round 81: a live site's cart keeps its discount code and note through a page load, a discount link's code waits for the first line, the /cart page holds a code the basket does not reach yet, and a finished cart forgets both. Real Chromium, the real provider. */
+  "tests/site-cart-extras-r81.test.ts",
   /* Round Q (Q1): the chrome platform. Currency labels by currency (never a market's name), once each, languages in their own words, a dropdown switch with no script; a header's box sticks when it asks (data-storelib-sticky) with the scroll's state written on it; a menu drawer never empty (the site's menu or pages drawn in), the page still under it; the dark band's buttons in the site's own colours, no indigo fallback on a free site; icons by name; every field with a label and a placeholder. Real Chromium. */
   "tests/chrome-platform-q1.test.ts",
   /* A cart, search window or menu drawer of the site's own (sections/own-panel-layer.ts): not drawn while shut, before any script too; open, a fixed one covers the screen exactly from inside a blurred, hide-on-the-way-down header, under old WebKit's containment, without the top layer and in the builder's canvas; the page behind holds still; nothing left behind when it shuts. Real Chromium. */
@@ -1894,6 +1896,8 @@ const STRICT_SUITES = [
   "tests/e2e-translations-cron.test.ts",
   /* A euro store moves to lei: what converts and what stays (plans, offers, smart collections, part 258), More currencies from the new base, caches expired, orders and totals never relabelled or added across currencies (tests/_journey) */
   "tests/store-currency-change.test.ts",
+  /* Round 81: a website's header search finds a product anywhere in the shop, not among the first 200; the library lists exactly the files the download door hands over, by the buyer's real entitlements; two first beacons for a lesson both keep the place, never a 500 (tests/_journey) */
+  "tests/buyer-small-r81.test.ts",
   /* One lei store with the marketplace in dollars for it alone: website, shared link and Explore purchases, stale and missing rates, a refund, emails, ledger, chart and Payouts (tests/_journey) */
   "tests/e2e-marketplace-usd.test.ts",
   /* Round AO: the price audit and restore scripts, as separate processes over HTTP against the journey database (tests/_journey) */
