@@ -48,6 +48,8 @@ console.log("\nThe upload sends the resolved type, not the blank one")
   check("the stored name's extension comes from the resolved type", /const type = videoTypeOf\(file\)!/.test(body) && /VIDEO_TYPES\[type\]/.test(body))
   check("the video is put with that type", /putObject\(VIDEO_BUCKET, finalPath, file, type, onProgress\)/.test(body))
   check("no file.type left in the upload", !/file\.type/.test(body))
+  const picker = stripComments(readFileSync("components/website-builder/editor/controls/video-picker-control.tsx", "utf8"))
+  check("the website video setting reads the type the same way", /if \(!videoTypeOf\(file\)\)/.test(picker) && !/VIDEO_TYPES\[file\.type\]/.test(picker))
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)

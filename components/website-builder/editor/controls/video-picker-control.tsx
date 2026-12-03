@@ -26,7 +26,7 @@ import { toast } from "sonner"
 import { parseVideoUrl } from "@/lib/storelib-theme/values"
 import { useEchoedValue } from "@/components/website-builder/echo-field"
 import { FilesLibraryChooser, prefetchLibrary } from "@/components/files/files-library"
-import { MAX_VIDEO_BYTES as SHARED_MAX_VIDEO_BYTES, MAX_VIDEO_TEXT } from "@/lib/media/video"
+import { MAX_VIDEO_BYTES as SHARED_MAX_VIDEO_BYTES, MAX_VIDEO_TEXT, videoTypeOf } from "@/lib/media/video"
 import { uploadVideo } from "@/lib/files/upload-video"
 import { ResponsiveActionMenu } from "@/components/ui/responsive-action-menu"
 import { INPUT, NOTE, PROBLEM } from "./styles"
@@ -62,8 +62,8 @@ export function VideoPickerControl({ value, onChange, label }: { value: string; 
   const player = text && !playable ? parseVideoUrl(text) : null
 
   const upload = async (file: File) => {
-    const ext = VIDEO_TYPES[file.type]
-    if (!ext) {
+    /* A blank declared type is read from the name, as every video upload reads it (lib/media/video videoTypeOf). */
+    if (!videoTypeOf(file)) {
       toast.error(tt("Choose an MP4, WebM or MOV video"))
       return
     }
