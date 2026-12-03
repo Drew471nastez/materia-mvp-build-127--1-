@@ -296,6 +296,8 @@ export async function notice(admin: Db, row: MembershipRow, name: MembershipEven
   const creatorName = await creatorNameOf(admin, row.creator_id).catch(() => null)
   /* Whose name, picture and words the email carries; Storelib's when none can be read. */
   const voice = await membershipVoice(admin, row, name).catch(() => ({}) as Record<string, unknown>)
+  /* The store's own words for a renewal say "renewed": a first payment's receipt keeps Storelib's, which say first payment (round 80). */
+  if (extra.firstPayment === true) for (const k of Object.keys(voice)) if (k.startsWith("tpl")) delete voice[k]
   await emit({
     name,
     key,
@@ -391,7 +393,13 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
     },
     { onConflict: "stripe_invoice_id" },
   )
-  const { data: kept } = await admin.from("membership_invoices").select("order_id").eq("stripe_invoice_id", invoice.id).maybeSingle()
+  /*
+    This membership's invoices in one read (the one read this always made, now by membership rather than by invoice):
+    this invoice's own row, and whether an earlier one was paid. A membership is one subscription, a dozen rows a year.
+  */
+  const { data: invoiceRows } = await admin.from("membership_invoices").select("stripe_invoice_id, order_id, status, amount_cents").eq("membership_id", row.id)
+  const known = (Array.isArray(invoiceRows) ? invoiceRows : []) as { stripe_invoice_id: string; order_id: string | null; status: string | null; amount_cents: number | null }[]
+  const kept = known.find((r) => r.stripe_invoice_id === invoice.id) ?? null
   const total = invoice.amount_paid ?? 0
   /* Written before: its sale on the seller's balance, if the delivery that wrote it could not put it there (round 80, saleOnLedger). */
   if (kept?.order_id) {
@@ -462,7 +470,13 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
   }
   const creatorId = row.creator_id
   const productId = row.product_id
-  const firstPayment = invoice.billing_reason === "subscription_create" || invoice.billing_reason === "subscription_update"
+  /*
+    THE FIRST PURCHASE IS THE FIRST PAID INVOICE, WHATEVER STRIPE CALLS IT (round 80). It was read from billing_reason
+    alone: a plan change (subscription_update) counted as a new purchase (a sale counted, order.created, a review ask),
+    and the first payment after a free trial (subscription_cycle) counted as a renewal: no sale counted, and the member
+    was told their membership "renewed" when they had just paid for the first time.
+  */
+  const firstPayment = isFirstPaidInvoice(invoice.id, known)
   /* The invoice's tax on its order, as the other checkouts keep theirs, for the order page, the receipt and Settings › Taxes (lib/tax/membership.ts). Each its own write, so an older database loses only these. */
   await step("tax", async () => {
     const { membershipOrderTax } = await import("@/lib/tax/membership")
@@ -535,10 +549,16 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
     })
   }
   if (invoice.billing_reason === "subscription_cycle") {
-    await step("renewal receipt", () => notice(admin, row!, "membership.renewed", `membership:${row!.id}:renewed:${invoice.id}`, { amountCents: total, invoiceId: invoice.id, cardLast4: facts?.cardLast4 ?? row!.card_last4 }))
+    /* After a trial the first cycle is the first payment: its receipt says so (firstPayment), never "renewed". */
+    await step("renewal receipt", () => notice(admin, row!, "membership.renewed", `membership:${row!.id}:renewed:${invoice.id}`, { amountCents: total, invoiceId: invoice.id, cardLast4: facts?.cardLast4 ?? row!.card_last4, ...(firstPayment ? { firstPayment: true } : {}) }))
   }
   if (ledgerError) throw new Error(`membership sale not on the ledger for order ${orderId}: ${ledgerError instanceof Error ? ledgerError.message : String(ledgerError)}`)
   return { orderId }
+}
+
+/** Whether this invoice is the membership's first paid one: no other invoice of it was paid for more than nothing. */
+export function isFirstPaidInvoice(invoiceId: string, rows: { stripe_invoice_id: string; status: string | null; amount_cents: number | null }[]): boolean {
+  return !rows.some((r) => r.stripe_invoice_id !== invoiceId && r.status === "paid" && (Number(r.amount_cents) || 0) > 0)
 }
 
 /**
