@@ -28,6 +28,7 @@ import { stripe } from "@/lib/stripe"
 import { emit } from "@/lib/notify/outbox"
 import { raiseSaleEvents } from "@/lib/orders/sale-events"
 import { paymentFacts, recordCustomer, recordSale } from "@/lib/checkout/fulfil-payment"
+import { beginFollowups, resumeFollowups, sent, type Followups } from "@/lib/checkout/followups"
 import { fieldsFromSubscription, graceEndsAt, grantsAccess, isMembershipSubscription, transitions, type Transition } from "./state"
 import { MEMBERSHIP_COLUMNS, receiptTokenFor, siteUrl, type Db, type MembershipRow } from "./server"
 import { communityAccessAfterMembership } from "@/lib/communities/server/payment-hooks"
@@ -290,15 +291,15 @@ export async function membershipVoice(admin: Db, row: MembershipRow, name: Membe
   }
 }
 
-/** One event for the member (lib/notify/workflows/memberships.ts). Never throws. */
-export async function notice(admin: Db, row: MembershipRow, name: MembershipEvent, key: string, extra: Record<string, unknown> = {}): Promise<void> {
-  if (!row.buyer_email || row.buyer_email.endsWith("@storelib.invalid")) return
+/** One event for the member (lib/notify/workflows/memberships.ts). Never throws. Answers whether it was recorded (null: nobody to tell). */
+export async function notice(admin: Db, row: MembershipRow, name: MembershipEvent, key: string, extra: Record<string, unknown> = {}): Promise<{ ok: boolean } | null> {
+  if (!row.buyer_email || row.buyer_email.endsWith("@storelib.invalid")) return null
   const creatorName = await creatorNameOf(admin, row.creator_id).catch(() => null)
   /* Whose name, picture and words the email carries; Storelib's when none can be read. */
   const voice = await membershipVoice(admin, row, name).catch(() => ({}) as Record<string, unknown>)
   /* The store's own words for a renewal say "renewed": a first payment's receipt keeps Storelib's, which say first payment (round 80). */
   if (extra.firstPayment === true) for (const k of Object.keys(voice)) if (k.startsWith("tpl")) delete voice[k]
-  await emit({
+  return emit({
     name,
     key,
     userId: null,
@@ -369,7 +370,7 @@ async function paymentIntentOf(invoice: Stripe.Invoice): Promise<Stripe.PaymentI
  * (./server receiptTokenFor) and orders hold it unique, so two deliveries at
  * once make one order.
  */
-export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts: { baseUrl?: string } = {}): Promise<{ orderId: string | null }> {
+export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts: { baseUrl?: string; saleDeps?: MembershipSaleDeps } = {}): Promise<{ orderId: string | null }> {
   const subId = subscriptionIdOf(invoice)
   if (!subId) return { orderId: null }
   let row = await rowFor(admin, subId)
@@ -404,6 +405,8 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
   /* Written before: its sale on the seller's balance, if the delivery that wrote it could not put it there (round 80, saleOnLedger). */
   if (kept?.order_id) {
     if (total > 0 && row.creator_id) await saleOnLedger(admin, invoice, { creatorId: row.creator_id, orderId: kept.order_id as string, total })
+    /* And whatever the delivery that wrote it did not live to send (round 81, resumeMembershipSale). */
+    await resumeMembershipSale(admin, { invoiceId: invoice.id, orderId: kept.order_id as string, invoice, row, baseUrl: opts.baseUrl, deps: opts.saleDeps })
     return { orderId: kept.order_id as string }
   }
   if (total <= 0 || !row.product_id || !row.creator_id) return { orderId: null }
@@ -454,22 +457,26 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
     if (!raced?.id) throw new Error(`membership order: ${error?.code ?? ""} ${error?.message ?? ""}`)
     orderId = raced.id
   }
+  /*
+    WHAT THE SALE SENDS IS JOURNALLED BEFORE ANYTHING ELSE (round 81). The seller's sale email, the push and the
+    member's receipt ran after the order was written, by this delivery only: one that died in between (a timeout, a
+    deploy) left an order whose redeliveries found it and returned, and nothing was ever sent. Now they are steps in
+    lib/checkout/followups.ts under the kind "membership" and the invoice id, begun the moment the order exists, so a
+    redelivery that finds the order, or the ten minute sweep, sends what is missing, and a step that ran is never run
+    again.
+  */
+  const f = created && orderId ? await beginFollowups(admin, orderId, { kind: "membership", ref: invoice.id, log: "memberships" }) : null
   await admin.from("membership_invoices").update({ order_id: orderId }).eq("stripe_invoice_id", invoice.id)
-  if (!created || !orderId) {
-    /* Another delivery wrote this order (invoice.paid and invoice.payment_succeeded come together), or one that died before its link above: the sale on the balance either way (round 80). */
-    if (orderId) await saleOnLedger(admin, invoice, { creatorId: row.creator_id, orderId, total })
+  if (!f || !orderId) {
+    /* Another delivery wrote this order (invoice.paid and invoice.payment_succeeded come together), or one that died before its link above: the sale on the balance either way (round 80), and what that one did not send (round 81). */
+    if (orderId) {
+      await saleOnLedger(admin, invoice, { creatorId: row.creator_id, orderId, total })
+      await resumeMembershipSale(admin, { invoiceId: invoice.id, orderId, invoice, row, baseUrl: opts.baseUrl, deps: opts.saleDeps })
+    }
     return { orderId }
   }
 
-  const step = async (what: string, fn: () => Promise<unknown>) => {
-    try {
-      await fn()
-    } catch (e) {
-      console.error(`[memberships] ${what} failed for order ${orderId}:`, e instanceof Error ? e.message : e)
-    }
-  }
   const creatorId = row.creator_id
-  const productId = row.product_id
   /*
     THE FIRST PURCHASE IS THE FIRST PAID INVOICE, WHATEVER STRIPE CALLS IT (round 80). It was read from billing_reason
     alone: a plan change (subscription_update) counted as a new purchase (a sale counted, order.created, a review ask),
@@ -477,17 +484,6 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
     was told their membership "renewed" when they had just paid for the first time.
   */
   const firstPayment = isFirstPaidInvoice(invoice.id, known)
-  /* The invoice's tax on its order, as the other checkouts keep theirs, for the order page, the receipt and Settings › Taxes (lib/tax/membership.ts). Each its own write, so an older database loses only these. */
-  await step("tax", async () => {
-    const { membershipOrderTax } = await import("@/lib/tax/membership")
-    const tax = await membershipOrderTax(invoice)
-    if (!tax) return
-    const { error: taxError } = await admin.from("orders").update({ tax_cents: Math.min(tax.taxCents, total), tax_country: tax.country }).eq("id", orderId)
-    if (taxError) throw new Error(taxError.message)
-    if (tax.included) await admin.from("orders").update({ tax_included: true }).eq("id", orderId)
-    await admin.from("orders").update({ tax_label: tax.label.slice(0, 80) }).eq("id", orderId)
-  })
-  await step("customer", () => recordCustomer(admin, { creatorId, email: row!.buyer_email, first: first || undefined, last: rest.join(" ") || undefined, total }))
   /* In the invoice's currency, turned into the wallet's (lib/payments/ledger-currency): without it a 100 lei or ¥1000 renewal was added to the balance as $100 or $10, and its refund (charged currency, converted) came off at a different figure. */
   /*
     THE SALE ON THE SELLER'S BALANCE IS NOT A STEP THAT MAY QUIETLY FAIL (round 80). It was caught and logged like the
@@ -498,62 +494,209 @@ export async function recordPaidInvoice(admin: Db, invoice: Stripe.Invoice, opts
   */
   let ledgerError: unknown = null
   try {
-    await recordSale(admin, { creatorId, orderId: orderId!, total, fee: feeCents, destinationPaymentId: facts?.destinationPaymentId ?? null, currency: invoice.currency })
+    await recordSale(admin, { creatorId, orderId, total, fee: feeCents, destinationPaymentId: facts?.destinationPaymentId ?? null, currency: invoice.currency })
   } catch (e) {
     ledgerError = e
     console.error(`[memberships] ledger failed for order ${orderId}:`, e instanceof Error ? e.message : e)
   }
+  await membershipSaleFollowUps(
+    admin,
+    f,
+    row,
+    {
+      orderId,
+      invoiceId: invoice.id,
+      invoice,
+      billingReason: invoice.billing_reason ?? null,
+      firstPayment,
+      total,
+      feeCents,
+      currency: invoice.currency ?? null,
+      cardLast4: facts?.cardLast4 ?? row.card_last4 ?? null,
+      first: first || "",
+      last: rest.join(" "),
+    },
+    { baseUrl: opts.baseUrl, deps: opts.saleDeps },
+  )
+  await f.finish()
+  if (ledgerError) throw new Error(`membership sale not on the ledger for order ${orderId}: ${ledgerError instanceof Error ? ledgerError.message : String(ledgerError)}`)
+  return { orderId }
+}
+
+/* ── A sale's follow-ups, run once even after a crash (round 81) ────────── */
+
+/** What a membership sale's follow-ups need. Every field is on the order, the membership or its invoice rows, so the sweep reads them again without the event. */
+interface MembershipSale {
+  orderId: string
+  invoiceId: string
+  /** The event's invoice when there is one; the sweep reads it from Stripe only while the tax step is still to do. */
+  invoice: Stripe.Invoice | null
+  billingReason: string | null
+  firstPayment: boolean
+  total: number
+  feeCents: number
+  currency: string | null
+  cardLast4: string | null
+  first: string
+  last: string
+}
+
+/** The senders, replaceable in tests. The journal decides whether each is asked; none is asked twice for a step it recorded. */
+export interface MembershipSaleDeps {
+  sellerEmail(
+    admin: Db,
+    p: { orderId: string; creatorId: string; productTitle: string; buyerFirstName: string; buyerLastName: string; buyerEmail: string; amountCents: number; feeCents: number; baseUrl: string; variantName: string },
+  ): Promise<{ success: boolean; error?: string }>
+  saleEvents(admin: Db, n: Parameters<typeof raiseSaleEvents>[1]): Promise<void>
+  push(admin: Db, creatorId: string, p: { orderId: string; productId: string; productTitle: string; amountCents: number; lineCount: number; currency: string | null }): Promise<unknown>
+  receipt(admin: Db, row: MembershipRow, key: string, extra: Record<string, unknown>): Promise<{ ok: boolean } | null>
+}
+
+const defaultSaleDeps: MembershipSaleDeps = {
+  async sellerEmail(admin, p) {
+    const { resolveSellerEmail, sendSellerNotificationEmail } = await import("@/lib/email")
+    const sellerEmail = await resolveSellerEmail(admin, p.creatorId)
+    return sendSellerNotificationEmail(admin, { ...p, sellerEmail })
+  },
+  saleEvents: (admin, n) => raiseSaleEvents(admin, n),
+  async push(admin, creatorId, p) {
+    const { pushPurchase } = await import("@/lib/orders/sale-events")
+    return pushPurchase(admin, creatorId, p)
+  },
+  receipt: (admin, row, key, extra) => notice(admin, row, "membership.renewed", key, extra),
+}
+
+/**
+ * Everything a paid membership invoice's order is followed by, each a journal step (lib/checkout/followups.ts).
+ * Idempotent ones (the tax on the order, the bell's keyed events, the member's keyed receipt) run until done. The
+ * ones that must never run twice (the customer's totals, the sales count, the seller's email, the push) are claimed
+ * first and never run again once claimed. An email the service refused fails its step (sent), so a retry sends it.
+ */
+async function membershipSaleFollowUps(admin: Db, f: Followups, row: MembershipRow, sale: MembershipSale, opts: { baseUrl?: string; deps?: MembershipSaleDeps }): Promise<void> {
+  const deps = opts.deps ?? defaultSaleDeps
+  const creatorId = row.creator_id
+  const productId = row.product_id
+  if (!creatorId || !productId) return
+  const { orderId, total, feeCents, firstPayment } = sale
+  /* The invoice's tax on its order, as the other checkouts keep theirs, for the order page, the receipt and Settings › Taxes (lib/tax/membership.ts). Each its own write, so an older database loses only these. */
+  await f.idempotent("tax", async () => {
+    const invoice = sale.invoice ?? (await stripe.invoices.retrieve(sale.invoiceId))
+    const { membershipOrderTax } = await import("@/lib/tax/membership")
+    const tax = await membershipOrderTax(invoice)
+    if (!tax) return
+    const { error: taxError } = await admin.from("orders").update({ tax_cents: Math.min(tax.taxCents, total), tax_country: tax.country }).eq("id", orderId)
+    if (taxError) throw new Error(taxError.message)
+    if (tax.included) await admin.from("orders").update({ tax_included: true }).eq("id", orderId)
+    await admin.from("orders").update({ tax_label: tax.label.slice(0, 80) }).eq("id", orderId)
+  })
+  await f.once("customer", () => recordCustomer(admin, { creatorId, email: row.buyer_email, first: sale.first || undefined, last: sale.last || undefined, total }))
   if (firstPayment) {
-    await step("sales count", async () => {
+    await f.once("sales count", async () => {
       await admin.rpc("increment_product_sales", { p_product_id: productId })
       await admin.from("analytics_events").insert({ creator_id: creatorId, product_id: productId, event_type: "purchase" })
     })
   }
   /* The seller's sale email, once per order (email_logs), under their own "Sales by email" setting. */
-  await step("sale email", async () => {
-    const { resolveSellerEmail, sendSellerNotificationEmail } = await import("@/lib/email")
-    const sellerEmail = await resolveSellerEmail(admin, creatorId)
-    await sendSellerNotificationEmail(admin, {
-      orderId: orderId!,
-      creatorId,
-      sellerEmail,
-      productTitle: row!.title || "Membership",
-      buyerFirstName: first || "",
-      buyerLastName: rest.join(" "),
-      buyerEmail: row!.buyer_email,
-      amountCents: total,
-      feeCents,
-      baseUrl: opts.baseUrl || siteUrl(""),
-      variantName: row!.billing_interval === "year" ? "Yearly" : "Monthly",
-    })
-  })
+  await f.once("sale email", async () =>
+    sent(
+      await deps.sellerEmail(admin, {
+        orderId,
+        creatorId,
+        productTitle: row.title || "Membership",
+        buyerFirstName: sale.first,
+        buyerLastName: sale.last,
+        buyerEmail: row.buyer_email,
+        amountCents: total,
+        feeCents,
+        baseUrl: opts.baseUrl || siteUrl(""),
+        variantName: row.billing_interval === "year" ? "Yearly" : "Monthly",
+      }),
+      "the seller's sale email",
+    ),
+  )
   /*
     The bell. The first payment is a purchase (order.created, and the one review ask a purchase gets); a renewal is a
-    sale line only, so a member is not asked for a review every month.
+    sale line only, so a member is not asked for a review every month. Keyed per order, and its push goes only with a
+    fresh order.created, so a second run sends nothing twice.
   */
-  await step("notify", () =>
-    raiseSaleEvents(admin, {
+  await f.idempotent("notify", () =>
+    deps.saleEvents(admin, {
       creatorId,
-      purchase: firstPayment ? { orderId: orderId!, amountCents: total, lineCount: 1 } : null,
-      lines: [{ orderId: orderId!, productId, productTitle: row!.title, amountCents: total, feeCents }],
-      currency: invoice.currency,
-      buyerEmail: row!.buyer_email,
-      correlationId: invoice.id,
+      purchase: firstPayment ? { orderId, amountCents: total, lineCount: 1 } : null,
+      lines: [{ orderId, productId, productTitle: row.title, amountCents: total, feeCents }],
+      currency: sale.currency,
+      buyerEmail: row.buyer_email,
+      correlationId: sale.invoiceId,
     }),
   )
   /* The first payment is pushed by raiseSaleEvents as a purchase; a renewal, which is not one, is pushed here. */
   if (!firstPayment) {
-    await step("push", async () => {
-      const { pushPurchase } = await import("@/lib/orders/sale-events")
-      await pushPurchase(admin, creatorId, { orderId: orderId!, productId, productTitle: row!.title || "Membership", amountCents: total, lineCount: 1, currency: invoice.currency ?? null })
+    await f.once("push", () => deps.push(admin, creatorId, { orderId, productId, productTitle: row.title || "Membership", amountCents: total, lineCount: 1, currency: sale.currency }))
+  }
+  if (sale.billingReason === "subscription_cycle") {
+    /* After a trial the first cycle is the first payment: its receipt says so (firstPayment), never "renewed". Keyed by the invoice, so a second run records nothing new. */
+    await f.idempotent("renewal receipt", async () => {
+      const told = await deps.receipt(admin, row, `membership:${row.id}:renewed:${sale.invoiceId}`, { amountCents: total, invoiceId: sale.invoiceId, cardLast4: sale.cardLast4, ...(firstPayment ? { firstPayment: true } : {}) })
+      if (told && !told.ok) throw new Error("the member's receipt was not recorded")
     })
   }
-  if (invoice.billing_reason === "subscription_cycle") {
-    /* After a trial the first cycle is the first payment: its receipt says so (firstPayment), never "renewed". */
-    await step("renewal receipt", () => notice(admin, row!, "membership.renewed", `membership:${row!.id}:renewed:${invoice.id}`, { amountCents: total, invoiceId: invoice.id, cardLast4: facts?.cardLast4 ?? row!.card_last4, ...(firstPayment ? { firstPayment: true } : {}) }))
+}
+
+/**
+ * A MEMBERSHIP SALE WHOSE FOLLOW-UPS DID NOT FINISH, FINISHED (round 81). Called by a redelivery that finds the
+ * order (with the event's invoice and the membership row) and by the ten minute sweep (lib/checkout/followups-sweep.ts,
+ * kind "membership", with only the invoice id and the order). Everything else is read again from the order, the
+ * membership and its invoice rows. Does nothing when the journal says there is nothing to do: its table not there
+ * yet, an order from before it, every step done, or the first run still inside IN_FLIGHT_MS. ok is false while a
+ * step is undone.
+ */
+export async function resumeMembershipSale(
+  admin: Db,
+  s: { invoiceId: string; orderId: string; invoice?: Stripe.Invoice | null; row?: MembershipRow | null; baseUrl?: string; deps?: MembershipSaleDeps; now?: () => number },
+): Promise<{ ok: boolean }> {
+  const f = await resumeFollowups(admin, s.orderId, { log: "memberships" }, s.now)
+  if (!f) return { ok: true }
+  const { data: rows } = await admin.from("membership_invoices").select("stripe_invoice_id, membership_id, order_id, billing_reason, paid_at").eq("stripe_invoice_id", s.invoiceId).limit(1)
+  const mine = (Array.isArray(rows) ? rows[0] : null) as { membership_id?: string | null; order_id?: string | null; billing_reason?: string | null; paid_at?: string | null } | null
+  let row = s.row ?? null
+  if (!row && mine?.membership_id) {
+    const { data } = await admin.from("memberships").select(MEMBERSHIP_COLUMNS).eq("id", mine.membership_id).maybeSingle()
+    row = (data as MembershipRow | null) ?? null
   }
-  if (ledgerError) throw new Error(`membership sale not on the ledger for order ${orderId}: ${ledgerError instanceof Error ? ledgerError.message : String(ledgerError)}`)
-  return { orderId }
+  const { data: order } = await admin.from("orders").select("id, amount_cents, fee_cents, currency, card_last4, buyer_first_name, buyer_last_name").eq("id", s.orderId).maybeSingle()
+  /* The invoice's order is this order, or the journal and the rows disagree and nothing is sent on a guess. */
+  if (!row || !order?.id || (mine?.order_id && mine.order_id !== s.orderId)) {
+    console.error(`[memberships] follow-ups for order ${s.orderId} (invoice ${s.invoiceId}) could not be read again`)
+    return { ok: false }
+  }
+  const { data: all } = await admin.from("membership_invoices").select("stripe_invoice_id, status, amount_cents, paid_at").eq("membership_id", row.id)
+  /* Whether it was the first payment as it stood when it was paid: an invoice paid after it does not change that. */
+  const paidAt = Date.parse(mine?.paid_at ?? "")
+  const before = ((Array.isArray(all) ? all : []) as { stripe_invoice_id: string; status: string | null; amount_cents: number | null; paid_at?: string | null }[]).filter((r) => {
+    const at = Date.parse(r.paid_at ?? "")
+    return !(Number.isFinite(paidAt) && Number.isFinite(at) && at > paidAt)
+  })
+  await membershipSaleFollowUps(
+    admin,
+    f,
+    row,
+    {
+      orderId: s.orderId,
+      invoiceId: s.invoiceId,
+      invoice: s.invoice ?? null,
+      billingReason: s.invoice?.billing_reason ?? mine?.billing_reason ?? null,
+      firstPayment: isFirstPaidInvoice(s.invoiceId, before),
+      total: Number(order.amount_cents) || 0,
+      feeCents: Number(order.fee_cents) || 0,
+      currency: (order.currency as string | null) ?? s.invoice?.currency ?? null,
+      cardLast4: (order.card_last4 as string | null) ?? row.card_last4 ?? null,
+      first: (order.buyer_first_name as string | null) ?? "",
+      last: (order.buyer_last_name as string | null) ?? "",
+    },
+    { baseUrl: s.baseUrl, deps: s.deps },
+  )
+  await f.finish()
+  return { ok: f.failed.length === 0 }
 }
 
 /** Whether this invoice is the membership's first paid one: no other invoice of it was paid for more than nothing. */

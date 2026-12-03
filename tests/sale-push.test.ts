@@ -58,7 +58,7 @@ for (const f of CALLERS) {
   check(`${f} sends no sale push of its own`, !/notifySale/.test(src))
 }
 const membership = readCode("lib/memberships/sync.ts")
-check("a membership's first payment is a purchase, and only a renewal pushes from the membership itself", /purchase: firstPayment \?/.test(membership) && /if \(!firstPayment\) \{\s*await step\("push"/.test(membership) && !/notifySale/.test(membership))
+check("a membership's first payment is a purchase, and only a renewal pushes from the membership itself", /purchase: firstPayment \?/.test(membership) && /* Changed on purpose (round 81): the push is a journalled once-step, so a crashed delivery's retry sends it, once. */ /if \(!firstPayment\) \{\s*await f\.once\("push"/.test(membership) && !/notifySale/.test(membership))
 
 console.log("\nEvery channel, in its own currency")
 check("a physical order names its currency", /currency: co\.currency \?\? null,\s*buyerEmail: co\.buyer_email/.test(readCode("lib/physical/checkout-server.ts")))

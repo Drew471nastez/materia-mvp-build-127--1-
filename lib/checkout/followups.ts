@@ -51,8 +51,12 @@ export function sent<T extends { success: boolean; error?: string }>(result: T, 
   return result
 }
 
-/** What each checkout type is, so the sweep knows how to read its payment again. */
-export type FollowupKind = "payment" | "cart_session" | "cart_payment" | "physical" | "cart_free"
+/**
+ * What each checkout type is, so the sweep knows how to read its payment again. "membership" (round 81) is a paid
+ * membership invoice's order, its ref the Stripe invoice id: lib/memberships/sync.ts resumeMembershipSale reads the
+ * rest from the order, the membership and its invoice rows. kind is free text in order_followups, so no new SQL.
+ */
+export type FollowupKind = "payment" | "cart_session" | "cart_payment" | "physical" | "cart_free" | "membership"
 
 /** A first writer is still running inside this window; a retry leaves it be. */
 export const IN_FLIGHT_MS = 3 * 60_000
@@ -207,7 +211,7 @@ export async function unfinishedFollowups(db: Db, limit = 10, now = Date.now): P
     .limit(limit)
   if (error) return []
   return ((data ?? []) as Row[])
-    .filter((r) => typeof r.ref === "string" && r.ref && (r.kind === "payment" || r.kind === "cart_session" || r.kind === "cart_payment" || r.kind === "physical"))
+    .filter((r) => typeof r.ref === "string" && r.ref && (r.kind === "payment" || r.kind === "cart_session" || r.kind === "cart_payment" || r.kind === "physical" || r.kind === "membership"))
     .map((r) => ({ orderId: r.order_id, kind: r.kind as FollowupKind, ref: r.ref as string }))
 }
 

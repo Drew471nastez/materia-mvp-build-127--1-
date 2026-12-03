@@ -34,6 +34,10 @@ export async function runFollowupSweep(db: Db, opts: { baseUrl: string; budgetMs
       } else if (d.kind === "physical") {
         const { resumePhysicalCheckout } = await import("@/lib/physical/checkout-server")
         ok = (await resumePhysicalCheckout(db as never, d.ref, d.orderId, opts.baseUrl))?.ok ?? false
+      } else if (d.kind === "membership") {
+        /* A membership invoice's order (round 81): read again from its rows, not from the event. */
+        const { resumeMembershipSale } = await import("@/lib/memberships/sync")
+        ok = (await resumeMembershipSale(db as never, { invoiceId: d.ref, orderId: d.orderId, baseUrl: opts.baseUrl })).ok
       }
       if (ok) out.resumed++
       else out.failed++
