@@ -3,6 +3,7 @@
 import { announceChange } from "@/lib/seo/announce-client"
 import { teamSignedUpload } from "@/lib/team/upload-fallback"
 import { forgetProduct } from "@/lib/products/forget-client"
+import { revalidateSavedProduct, type SavedProductRow } from "@/lib/products/revalidate-saved"
 import { deleteProduct, deleteQuestion, leaveNotice, previewProductDelete, rememberCreated, rememberDeleted, rememberStatus } from "@/lib/products/delete-client"
 import React, { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect, memo, startTransition } from "react"
 import { useRouter } from "next/navigation"
@@ -972,6 +973,14 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
     const supabase = createClient()
     /* Said once the save is done, when the sales limit could not be kept. */
     let salesLimitNote: string | null = null
+    /*
+      THE ROW, ONCE IT IS WRITTEN (round 80). A part saved after it (variants,
+      sales channels, file names) can still fail and throw; the live page is
+      then refreshed all the same, because the row it shows has changed. The
+      editor keeps its unsaved state, so Save sends the part that failed again.
+    */
+    let rowSaved: SavedProductRow | null = null
+    const handleNow = creator?.username || creator?.slug || null
 
     try {
       /** One suffix scheme, used by both checks below. */
@@ -1115,6 +1124,7 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
         if (!updatedProduct) {
           throw new Error(tt("Product update failed - no data returned. Check RLS policies."))
         }
+        rowSaved = { productId, slug: finalSlug, handle: handleNow }
 
         /* The address it was saved at, with any suffix a clash gave it. */
         if (finalSlug !== slug) setSlug(finalSlug)
@@ -1156,6 +1166,7 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
 
         setProductId(product.id)
         finalProductId = product.id
+        rowSaved = { productId: product.id, slug: product.slug || finalSlug, handle: handleNow }
         // Update slug state to match what was actually saved (in case of duplicate handling)
         if (product.slug && product.slug !== slug) {
           setSlug(product.slug)
@@ -1272,6 +1283,8 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
       return { productId: finalProductId, slug: finalSlug }
     } catch (err: any) {
       console.error("Error saving product:", err)
+      /* The row is saved and a later part is not: the live page still drops its old copy of the row. */
+      if (rowSaved) await revalidateSavedProduct(rowSaved)
       // Check for common database errors and provide helpful messages
       const errorMessage = err.message || tt("Unknown error")
 
@@ -1295,7 +1308,7 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
     } finally {
       setIsSaving(false)
     }
-  }, [creatorId, productId, slug, productType, title, description, price, compareAtPrice, mediaItems, showSalesBadge, refundPolicyEnabled, refundPolicyType, seoTitle, seoDescription, callToAction, variants, whatsIncluded, faqs, selectedCategory, payWhatYouWant, pwywMinPrice, pwywSuggestedPrice, digitalFiles, limitSalesEnabled, salesLimit, showToast, loadedCurrency])
+  }, [creatorId, productId, slug, productType, title, description, price, compareAtPrice, mediaItems, showSalesBadge, refundPolicyEnabled, refundPolicyType, seoTitle, seoDescription, callToAction, variants, whatsIncluded, faqs, selectedCategory, payWhatYouWant, pwywMinPrice, pwywSuggestedPrice, digitalFiles, limitSalesEnabled, salesLimit, showToast, loadedCurrency, creator])
 
   // Process image to fit 1280x720 canvas (for non-widescreen images)
   const processImageToWidescreen = async (file: File): Promise<{ processedFile: File; wasProcessed: boolean; originalRatio: string }> => {
@@ -1996,27 +2009,8 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
       setSavedThisVisit(true)
       flashSaved()
 
-      // Revalidate the live product page so changes appear immediately
-      // Use the actual saved slug in case it was modified due to duplicates
-      try {
-        await fetch("/api/revalidate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          /* The handle too: the product has two addresses and each holds its
-             own cache, so revalidating `/p/<slug>` alone left
-             `/<handle>/<slug>` — the one every link uses — stale. */
-          body: JSON.stringify({
-            slug: savedSlug,
-            type: "product",
-            handle: creator?.username || creator?.slug || undefined,
-            /* The id too: the variants, files and reviews are cached under
-               it, and the slug alone does not reach them. */
-            productId: savedProductId,
-          }),
-        })
-      } catch (revalidateErr) {
-        console.log("Revalidation skipped:", revalidateErr)
-      }
+      /* The live product page drops its cached copy: both addresses (the handle's and /p/), and the id's variants, files and reviews (lib/products/revalidate-saved). */
+      await revalidateSavedProduct({ productId: savedProductId, slug: savedSlug, handle: creator?.username || creator?.slug || null })
 
       // Ensure the store builder shop page is published so the product
       // appears on the creator's live store, even if they've never opened
