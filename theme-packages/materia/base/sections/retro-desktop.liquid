@@ -141,21 +141,21 @@ Retro desktop: the computer the whole website sits on. Placed in the
     main#MainContent { padding: 6px 6px 0; }
     main#MainContent > .shopify-section:not([class*="retro-"]) { margin-bottom: 16px; padding-top: 30px; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff, 4px 4px 0 rgba(0,0,0,.18); }
   }
-  /* Buttons, fields and choices across the theme, in the same grey. */
-  main#MainContent .btn, main#MainContent .button, main#MainContent button.btn-primary, main#MainContent .btn-primary, main#MainContent .btn-secondary, main#MainContent .shopify-payment-button__button, main#MainContent [type="submit"]:not(.r98-btn):not(.r98-ctl) {
+  /* Buttons, fields and choices across the theme, in the same grey. The sticky Add to cart bar is moved to <body> by its script (main-product.js), so the button rules reach it there too (round 81). */
+  :is(main#MainContent, body > sticky-add-cart) .btn, :is(main#MainContent, body > sticky-add-cart) .button, :is(main#MainContent, body > sticky-add-cart) button.btn-primary, :is(main#MainContent, body > sticky-add-cart) .btn-primary, :is(main#MainContent, body > sticky-add-cart) .btn-secondary, :is(main#MainContent, body > sticky-add-cart) .shopify-payment-button__button, :is(main#MainContent, body > sticky-add-cart) [type="submit"]:not(.r98-btn):not(.r98-ctl) {
     border-radius: 0 !important; font-family: 'Pixelify Sans', ui-monospace, monospace !important; letter-spacing: 0 !important; text-transform: none !important;
   }
   main#MainContent :is(h1, h2, h3, .h1, .h2, .h3, .product__title, .heading-style) { font-family: 'Pixelify Sans', ui-monospace, monospace !important; letter-spacing: 0 !important; }
   /* The theme's buttons take their paint from --mb-* tokens (theme-button-contract.css): given here, they are grey and bevelled. */
-  main#MainContent :is(.btn, .btn-primary, .btn-secondary, .btn-outline, .product-form__submit, .shopify-payment-button__button, [data-theme-button], [data-sl-button]):not(.r98-btn):not(.r98-ctl) {
+  :is(main#MainContent, body > sticky-add-cart) :is(.btn, .btn-primary, .btn-secondary, .btn-outline, .product-form__submit, .shopify-payment-button__button, [data-theme-button], [data-sl-button]):not(.r98-btn):not(.r98-ctl) {
     --mb-bg: #c0c0c0; --mb-rest: #c0c0c0; --mb-ink: #000; --mb-line: transparent; --mb-text: #000; --mb-border: transparent; --mb-border-width: 0px; --mb-radius: 0px; --mb-hover-bg: #cacaca; --mb-hover-text: #000; --mb-hover-border: transparent;
     --mb-font: 'Pixelify Sans', ui-monospace, monospace; --btn-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
     background: #c0c0c0; color: #000; border: 0; border-radius: 0; box-shadow: var(--btn-shadow); min-height: 44px;
   }
-  main#MainContent :is(.btn, .btn-primary, .btn-secondary, .btn-outline, .product-form__submit, .shopify-payment-button__button, [data-theme-button], [data-sl-button]):not(.r98-btn):not(.r98-ctl):active {
+  :is(main#MainContent, body > sticky-add-cart) :is(.btn, .btn-primary, .btn-secondary, .btn-outline, .product-form__submit, .shopify-payment-button__button, [data-theme-button], [data-sl-button]):not(.r98-btn):not(.r98-ctl):active {
     --btn-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf;
   }
-  main#MainContent :is(.product-form__submit, .btn-checkout, [name="checkout"]):not(.shopify-payment-button__button) { outline: 1px solid #000; outline-offset: 0; }
+  :is(main#MainContent, body > sticky-add-cart) :is(.product-form__submit, .btn-checkout, [name="checkout"]):not(.shopify-payment-button__button) { outline: 1px solid #000; outline-offset: 0; }
   main#MainContent .quantity { border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a; }
   main#MainContent .quantity__button { background: #c0c0c0 !important; border-radius: 0 !important; margin: 2px; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
   main#MainContent .product__item-option { border-radius: 0 !important; border: 0 !important; background: #c0c0c0 !important; color: #000 !important; font-family: 'Pixelify Sans', ui-monospace, monospace;
