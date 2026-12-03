@@ -6,6 +6,7 @@
  *     TEMPLATES=merch,clothing   PATHS=/,product,/collections/all
  *     RUNS=3 RTT=150 KBPS=1600 CPU=4 BIG=n   as scripts/check-live-cold-r80.mjs
  *     TASKS=1                also list the long tasks of the first run, with the script each ran
+ *     TRACE=1                and the style and layout each script line forced (x how often), from the timeline
  *
  * scripts/check-live-cold-r80.mjs measured a change in the live route's last
  * steps. Round 81's changes are in the engine (image_tag, a collection's
@@ -93,6 +94,31 @@ function blame(profile) {
   }
   return tasks.filter((x) => x.d > 50).map((x) => `  task +${Math.round(x.s)} ${Math.round(x.d)}ms: ` + [...x.by].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ${Math.round(v)}`).join(" | "))
 }
+/*
+  TRACE=1: the style and layout a script forced (a read of the layout after
+  a change), summed by the script line that asked, and the time each script
+  ran, from Chromium's own timeline of the first run.
+*/
+function forced(events) {
+  const by = new Map(), run = new Map(), times = new Map()
+  const where = (f) => f ? `${String(f.url).replace(/^https?:\/\/[^/]+/, "").slice(-44)}:${f.functionName || "(anon)"}:${f.lineNumber + 1}` : "?"
+  for (const e of events) {
+    if (e.ph !== "X" || !e.dur) continue
+    if (e.name === "Layout" || e.name === "UpdateLayoutTree") {
+      const stack = e.args?.beginData?.stackTrace
+      if (!stack?.length) continue
+      const k = `${e.name === "Layout" ? "layout" : "style"} ${where(stack[0])}`
+      by.set(k, (by.get(k) ?? 0) + e.dur / 1000); times.set(k, (times.get(k) ?? 0) + 1)
+    }
+    if (e.name === "EvaluateScript" || e.name === "FunctionCall") {
+      const d = e.args?.data ?? {}
+      const k = `${String(d.url ?? "").replace(/^https?:\/\/[^/]+/, "").slice(-44)}${e.name === "FunctionCall" ? ":" + (d.functionName || "(anon)") + ":" + ((d.lineNumber ?? 0) + 1) : " (whole file)"}`
+      run.set(k, (run.get(k) ?? 0) + e.dur / 1000)
+    }
+  }
+  const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `    ${Math.round(v)}ms${times.has(k) ? " x" + times.get(k) : ""} ${k}`)
+  return ["  forced style and layout, by the line that asked:", ...top(by, 14), "  script time, by file or callback:", ...top(run, 14)]
+}
 for (const T of TEMPLATES) {
   const sites = {}
   for (const V of ["was", "now"]) {
@@ -131,9 +157,12 @@ for (const T of TEMPLATES) {
         await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU })
         const prof = process.env.TASKS && all[V].length === 0
         if (prof) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 200 }); await cdp.send("Profiler.start") }
+        const trace = process.env.TRACE && all[V].length === 0
+        if (trace) await page.tracing.start({ categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-devtools.timeline.stack"] })
         await page.goto(sites[V].front + pathOf(V), { waitUntil: "load", timeout: 120000 }); await sleep(2500)
         const r = await page.evaluate(READ)
         if (prof) r.tasks = blame((await cdp.send("Profiler.stop")).profile)
+        if (trace) r.tasks = [...(r.tasks ?? []), ...forced(JSON.parse(Buffer.from(await page.tracing.stop()).toString("utf8")).traceEvents)]
         all[V].push(r); await ctx.close()
       }
       for (const V of ["was", "now"]) {

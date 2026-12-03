@@ -110,7 +110,7 @@ async function main() {
   {
     const probe = read("scripts/check-live-cold-r81.mjs")
     check("the browser probe draws the site from two checkouts side by side, alternated, through the live route's steps", /WAS_DIR/.test(probe) && /live-pipeline\.ts/.test(probe) && /brotliCompressSync/.test(probe) && ["fcp", "lcp", "tbt", "blocking"].every((k) => probe.includes(`"${k}"`)))
-    check("  and can say which scripts made each long task", /Profiler\.start/.test(probe) && /function blame\(/.test(probe))
+    check("  and can say which scripts made each long task, and which line forced the style and layout it waited for", /Profiler\.start/.test(probe) && /function blame\(/.test(probe) && /function forced\(/.test(probe) && /UpdateLayoutTree/.test(probe))
     check("the picture probe compares the file taken with the pixels drawn, on a phone and two desktops", /currentSrc/.test(read("scripts/check-image-tag-r81.mjs")) && /softer/.test(read("scripts/check-image-tag-r81.mjs")))
   }
 
