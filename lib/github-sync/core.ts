@@ -491,7 +491,6 @@ Storelib site. The short version:
 - Menus, sheets and dialogs open with HTML (\`popover\`, \`<details>\`), work
   at 375px wide with 44px targets, and stop moving under reduced motion.
 - Keep every setting id in a file you change, so the creator's content stays.
-- No generic AI styling and no AI-sounding copy.
 
 The full rulebook at the end of this file says built-in sections are
 read-only. That is for agents connected over MCP; in this repository editing

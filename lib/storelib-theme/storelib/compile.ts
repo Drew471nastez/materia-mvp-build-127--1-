@@ -72,7 +72,8 @@ export interface CompileOptions {
  * now. That is a section with nothing typed into it yet, which is the normal
  * state of a section somebody just added.
  */
-const CONTEXT_ROOTS = new Set(["settings", "blocks", "products", "theme", "scheme", "page", "section", "forloop", "shop", "routes", "customer", "wishlist", "creator", "product", "collections", "collection", "request", "reviews", "words", "blog", "article"])
+/** Exported so the reference a connected agent reads lists exactly the names the compiler takes (lib/agent-access/reference.ts). */
+export const CONTEXT_ROOTS: ReadonlySet<string> = new Set(["settings", "blocks", "products", "theme", "scheme", "page", "section", "forloop", "shop", "routes", "customer", "wishlist", "creator", "product", "collections", "collection", "request", "reviews", "words", "blog", "article"])
 const SECTION_KEYS = new Set(["id", "type", "settings", "blocks"])
 
 function checkReferences(

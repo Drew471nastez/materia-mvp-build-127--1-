@@ -44,6 +44,7 @@ import { tabSwitchUpgrade } from "@/lib/website-builder/section-anchors"
 import { LIMITS, MAX_BLOCK_DEPTH } from "@/lib/storelib-theme/types"
 import { platformValueFields } from "@/lib/storelib-theme/platform-settings"
 import { themeSettingsGroupsFor } from "@/lib/storelib-theme/theme-config"
+import { nearest } from "./catalogue"
 
 /** What an agent sends: an operation with settings as objects, ids its own. */
 export type PageOpInput =
@@ -117,7 +118,10 @@ export function checkOp(
   switch (kind) {
     case "add_section": {
       const type = str(input.section_type)
-      if (!schemaOf(schemas, type)) return { error: `There is no section type "${type}". storelib_search_components lists them.` }
+      if (!schemaOf(schemas, type)) {
+        const near = nearest(type, Object.keys(schemas))
+        return { error: `There is no section type "${type}" on this site.${near.length ? ` Close names: ${near.join(", ")}.` : ""} storelib_list_section_types lists them; a new type is a file first (storelib_create_section).` }
+      }
       if (type === "header" || type === "footer") return { error: `A page already has its ${type}; it is shared by every page.` }
       if (state.sections.length >= LIMITS.sectionsPerTemplate) {
         return { error: `A page holds ${LIMITS.sectionsPerTemplate} sections and this one is full.` }
@@ -295,7 +299,7 @@ export function checkOps(
   schemas: SchemaMap,
   mint: (prefix: string) => string = mintId,
 ): OpsCheck {
-  if (!Array.isArray(inputs) || inputs.length === 0) return { ok: false, error: "ops is a non-empty list of operations.", at: -1 }
+  if (!Array.isArray(inputs) || inputs.length === 0) return { ok: false, error: 'ops is a non-empty list of operations, such as [{ "op": "update_section", "section_id": "...", "settings": { "heading": "..." } }]. Nothing was changed.', at: -1 }
   if (inputs.length > MAX_OPS_PER_BATCH) {
     return { ok: false, error: `At most ${MAX_OPS_PER_BATCH} operations at once. Split the change.`, at: -1 }
   }
