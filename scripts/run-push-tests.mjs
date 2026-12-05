@@ -1415,6 +1415,8 @@ const SUITES = [
   "tests/global-r72.test.ts",
   /* Round 74: Materia's Theme settings in the owner's edited export's 24 groups, in its order with its settings in its order (Starter content first; Search, Store Information, Browser tab out of General), every one of the 597 ids and its default kept, the builder's list made from the file as it is. Pages the same byte for byte: scripts/check-theme-settings-structure-r74.ts. */
   "tests/theme-settings-structure-r74.test.ts",
+  /* Round 82: Starter content is its own Theme settings row, above General, on every theme that has starter content, a website made before round 72 included (its file keeps the demo pictures switch in General); the editor gathers it, no id or value changes, no empty row. Browser half: scripts/check-theme-settings-starter-r82.mjs. */
+  "tests/theme-settings-starter-r82.test.ts",
   /* Round 79: the owner's new Materia export, blocks and templates. Storelib keeps its block files (the export moved each block's markup to a snippet and dropped Add block's preview and the product fallback) and takes the owner's settings; Benefit bullets, Delivery timeline and Social proof badge are new; the static Product details block stays in the templates; no invented counts. Browser half: scripts/check-blocks-r79.mjs. */
   "tests/materia-export-r79-blocks.test.ts",
   /* Round 27: the cover's browser traced into the folded /api/website-builder entry and Add (matched with Next's own picomatch), no browser remembered with the template's picture instead and the page backing off, and one press of Add one website (a press key: replayed, waited for, the older kept) */

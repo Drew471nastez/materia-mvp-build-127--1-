@@ -12514,6 +12514,7 @@ const words: Record<string, string> = {
  "theme::Velvet": "Velluto",
  "theme::Basalt": "Basalto",
  "Latest video": "Ultimo video",
+ "Starter content": "Contenuti iniziali",
  "Starter guide": "Guida per iniziare",
  "One to one session": "Sessione individuale",
  "New work and news, now and then.": "Nuovi lavori e novità, ogni tanto.",

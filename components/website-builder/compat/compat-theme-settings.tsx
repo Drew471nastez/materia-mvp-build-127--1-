@@ -15,7 +15,7 @@ import { ChevronDown, ChevronRight } from "lucide-react"
 import { loadCompatFiles } from "./compat-files"
 import { visibleFields } from "@/lib/storelib-theme/visible-if"
 import type { SchemaField } from "@/lib/website-builder/types"
-import { compatThemeGroups, type PanelGroup } from "@/lib/storelib-theme/platform-settings"
+import { STARTER_GROUP, compatThemeGroups, type PanelGroup } from "@/lib/storelib-theme/platform-settings"
 import { tt } from "@/lib/i18n/text"
 import { groupSchemeFields, type SchemeCategory } from "@/lib/storelib-theme/scheme-categories"
 
@@ -81,6 +81,9 @@ interface Group {
 
 /** The theme's groups and Storelib's after them, as the repository's config/storelib_settings_schema.json describes them. */
 const themeGroups = (parsed: Group[]): Group[] => compatThemeGroups(parsed as PanelGroup[]) as Group[]
+
+/** A group's name as the list shows it: Starter content, which the editor names itself, in the creator's language; a theme's own as the theme wrote it. */
+const groupLabel = (name: string) => (name === STARTER_GROUP ? tt("Starter content") : name)
 
 /** The panel's own file, made from the theme's settings_schema.json at import and again whenever that changes. */
 const PANEL_FILE = "shopify/config/settings_panel.json"
@@ -195,7 +198,7 @@ export function CompatThemeSettings({
   if (group) {
     return (
       <div className="flex h-full flex-col" data-compat-theme-group={group.name}>
-        {back(group.name, () => onOpen(null))}
+        {back(groupLabel(group.name), () => onOpen(null))}
         <div data-sheet-scroll className="wb-slim-scroll flex-1 space-y-4 overflow-y-auto px-3.5 py-3.5">
           {(() => {
             const fields = visibleFields(group.settings, values)
@@ -290,7 +293,7 @@ export function CompatThemeSettings({
               onClick={() => onOpen(g.name)}
               className="group/row mb-0.5 flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[13.5px] font-medium text-foreground transition-colors duration-100 hover:bg-muted/60 active:bg-muted max-sm:h-12 max-sm:text-[15px]"
             >
-              <span className="min-w-0 flex-1 truncate">{g.name}</span>
+              <span className="min-w-0 flex-1 truncate">{groupLabel(g.name)}</span>
               <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform duration-150 group-hover/row:translate-x-0.5 group-hover/row:text-foreground" />
             </button>
           ))

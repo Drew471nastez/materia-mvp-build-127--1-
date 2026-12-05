@@ -153,9 +153,60 @@ export function placementNotes(beforeText: string | null | undefined, afterText:
   return notes
 }
 
-/** The groups Theme settings lists for an imported theme: the theme's own panel, then what is left of Storelib's. */
+/*
+  STARTER CONTENT, ITS OWN GROUP AND THE FIRST ONE (round 82). The owner:
+  starter content is a tab of its own, above General. Materia's file has
+  had that group first since round 74, but a website made before then
+  keeps the settings_schema.json it was made with, where the demo pictures
+  switch sits in General under a "Starter content" heading. The list is
+  drawn from whatever file the website has, so the move is made here, in
+  what the editor shows: the switch keeps its id and its value, the page
+  reads it as before, and no file is written. A theme with no starter
+  content gets no group.
+*/
+/** The group's name, and the key the editor opens it by. Shown in the creator's language (compat-theme-settings.tsx). */
+export const STARTER_GROUP = "Starter content"
+/** Starter content wherever a theme files it: Storelib's demo pictures switch, and the owner's export's own name for it. */
+const STARTER_IDS = new Set(["show_demo_pictures", "enable_demo_images"])
+const isStarterName = (s: unknown) => typeof s === "string" && s.trim().toLowerCase() === STARTER_GROUP.toLowerCase()
+
+/** The groups with every starter content setting gathered into one group, listed first. Without one when there is none. */
+export function starterContentFirst(groups: PanelGroup[]): PanelGroup[] {
+  const starter: SchemaField[] = []
+  const rest: PanelGroup[] = []
+  for (const g of groups) {
+    if (isStarterName(g.name)) {
+      starter.push(...g.settings)
+      continue
+    }
+    const kept: SchemaField[] = []
+    let underStarterHeading = false
+    let moved = false
+    g.settings.forEach((f, i) => {
+      if (f.type === "header") {
+        underStarterHeading = isStarterName((f as { label?: unknown }).label) || isStarterName((f as { content?: unknown }).content)
+        if (underStarterHeading) moved = true
+        else kept.push(f)
+        return
+      }
+      if (!underStarterHeading && !STARTER_IDS.has(f.id)) return void kept.push(f)
+      moved = true
+      starter.push(f)
+      /* A heading of the theme's own left with nothing under it goes with what it headed. */
+      const next = g.settings[i + 1]
+      const last = kept[kept.length - 1]
+      if (!underStarterHeading && last?.type === "header" && (!next || next.type === "header")) kept.pop()
+    })
+    if (!moved) rest.push(g)
+    else if (kept.some((f) => !PRESENTATIONAL.has(f.type))) rest.push({ ...g, settings: kept })
+  }
+  /* An empty Starter content group a theme declares is not listed: no empty tab. */
+  return starter.some((f) => !PRESENTATIONAL.has(f.type)) ? [{ name: STARTER_GROUP, settings: starter }, ...rest] : rest
+}
+
+/** The groups Theme settings lists for an imported theme: Starter content first, the theme's own panel, then what is left of Storelib's. */
 export function compatThemeGroups(panel: PanelGroup[]): PanelGroup[] {
-  const own = Array.isArray(panel) ? panel : []
+  const own = starterContentFirst(Array.isArray(panel) ? panel : [])
   const mine = compatPlatformGroup(declaredIds(own))
   return mine ? [...own, mine] : own
 }
