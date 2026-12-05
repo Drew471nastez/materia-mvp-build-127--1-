@@ -529,10 +529,15 @@ media-gallery .mt-media-loading {
    Until then it is drawn at the size Swiper will give it: 5 thumbnails a row
    on a phone, 6 from 768px (a vertical strip on the left keeps its own
    column), 10px apart. It used to have no height on a computer and grew
-   90px when built, so the page moved and the strip was laid out twice. */
+   90px when built, so the page moved and the strip was laid out twice.
+   Round 82: no gap of its own as well. base.css gives every slider not yet
+   built the section's column gap (30px), and with the 10px below the
+   thumbnails stood 40px apart, then closed up to 10px when built: every
+   thumbnail but the first jumped left (scripts/check-first-paint-r82.mjs). */
 slide-with-thumbs .thumbnail-slide.swiper:not(.swiper-initialized) > .swiper-wrapper {
   display: flex;
   overflow: hidden;
+  gap: 0;
 }
 slide-with-thumbs .thumbnail-slide.swiper:not(.swiper-initialized) > .swiper-wrapper > .swiper-slide {
   flex: 0 0 auto;

@@ -70,6 +70,19 @@
 }
 :is(#materia-header, .shopify-section.section-header:has(> header.header[data-reset-spacing])) { margin-bottom: 0 !important; margin-top: 0 !important; }
 :is(#materia-header, .shopify-section.section-header:has(> header.header[data-reset-spacing])) + .shopify-section { margin-top: 0 !important; }
+/* Round 82: a transparent header lies over the first section from the first
+   paint. The section's own pull up (sections/header.liquid, #shopify-section-ID)
+   lost to the reset above, whose :is(#materia-header, ...) weighs more than one
+   id, so the page sat a header lower until the sticky controller wrote the
+   margin inline, then moved up 56px or 64px after load
+   (scripts/check-first-paint-r82.mjs). The same classes the controller reads:
+   .transparent from 1025px, .transparent-mobile below. */
+@media (min-width: 1025px) {
+  :is(#materia-header, .shopify-section.section-header):has(> header.header.transparent) { margin-bottom: calc(-1 * var(--header-bar-height, 64px)) !important; }
+}
+@media (max-width: 1024.98px) {
+  :is(#materia-header, .shopify-section.section-header):has(> header.header.transparent-mobile) { margin-bottom: calc(-1 * var(--header-bar-height, 56px)) !important; }
+}
 
 /* Image card label: Button (the mega menu card's link). The transparent
    header's pull-up stays inline in the section, between these two groups. */
