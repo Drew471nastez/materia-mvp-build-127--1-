@@ -503,7 +503,7 @@ same way.
 
 1. **Inspect.** Read the section files here and the site at
    https://mcp.storelib.com if you are connected to it (storelib_read_project,
-   storelib_search_components). If a section already does the job, use it.
+   storelib_list_section_types). If a section already does the job, use it.
    Over MCP, storelib_memory_read says what the creator asked to be
    remembered (brand voice, likes, things to avoid); follow it, and keep
    anything new they tell you with storelib_memory_remember.
@@ -564,7 +564,7 @@ https://storelib.com/developers/selling.
 If a fact that changes the result is not in this repository or on the site
 (which product to feature, which page, brand colours the site does not have,
 a business fact), ask the person you are working with one short question
-with a few options, and wait. Never ask what the files or storelib_site can
+with a few options, and wait. Never ask what the files or storelib_read_data can
 tell you.
 
 ## The Storelib agent rules, in full (version ${RULEBOOK_VERSION})

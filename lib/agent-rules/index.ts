@@ -307,16 +307,37 @@ export function workflowText(): string {
 }
 
 /**
+ * The rules were written with the tool names of the first MCP surface. Each
+ * job now has one tool (lib/agent-access/mcp.ts), so an outside agent reads
+ * the rules with the names it is actually shown. The old names still answer.
+ */
+const OUTSIDE_TOOL_NAMES: Record<string, string> = {
+  storelib_site: "storelib_read_data",
+  storelib_read_selected_section: "storelib_read_section",
+  storelib_skills: "storelib_reference",
+  storelib_search_components: "storelib_list_section_types",
+  storelib_create_safe_patch: "storelib_edit_page",
+  storelib_update_styles: "storelib_update_settings",
+  storelib_write_section: "storelib_edit_section",
+}
+
+function forOutside(text: string): string {
+  return text.replace(/storelib_[a-z_]+/g, (tool) => OUTSIDE_TOOL_NAMES[tool] ?? tool)
+}
+
+/**
  * Everything, for the storelib_rules tool, the MCP prompt and resource, and
  * the repository's AGENTS.md.
  */
 export function agentRulesText(): string {
-  return [
-    "# Storelib agent rules",
-    `Version ${RULEBOOK_VERSION}. These apply to every agent working on a Storelib website: Storelib AI, Claude Code, Codex, and anything pushing to a linked repository.`,
-    workflowText(),
-    ...ruleGroupsFor("outside").map((g) => [`## ${g.title}`, ...g.rules.map((r) => `- ${r}`)].join("\n")),
-  ].join("\n\n")
+  return forOutside(
+    [
+      "# Storelib agent rules",
+      `Version ${RULEBOOK_VERSION}. These apply to every agent working on a Storelib website: Storelib AI, Claude Code, Codex, and anything pushing to a linked repository.`,
+      workflowText(),
+      ...ruleGroupsFor("outside").map((g) => [`## ${g.title}`, ...g.rules.map((r) => `- ${r}`)].join("\n")),
+    ].join("\n\n"),
+  )
 }
 
 /**
@@ -325,9 +346,11 @@ export function agentRulesText(): string {
  */
 export function ruleGroupsMarkdown(level = 3): string {
   const hashes = "#".repeat(level)
-  return ruleGroupsFor("outside")
-    .map((g) => [`${hashes} ${g.title}`, "", ...g.rules.map((r) => `- ${r}`)].join("\n"))
-    .join("\n\n")
+  return forOutside(
+    ruleGroupsFor("outside")
+      .map((g) => [`${hashes} ${g.title}`, "", ...g.rules.map((r) => `- ${r}`)].join("\n"))
+      .join("\n\n"),
+  )
 }
 
 /**

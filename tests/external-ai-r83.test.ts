@@ -66,7 +66,7 @@ const CREATOR = "11111111-1111-4111-8111-111111111111"
 const INSTALL = "22222222-2222-4222-8222-222222222222"
 const OTHER_INSTALL = "33333333-3333-4333-8333-333333333333"
 
-const SECTION = (heading = "Why people stay") => `<template>
+const SECTION = (heading = "Why people stay", type = "why_stay") => `<template>
 <section class="why" data-scheme="{{ settings.color_scheme }}">
   <h2 class="why__title">{{ settings.heading }}</h2>
   {% if settings.button_label != "" %}
@@ -80,6 +80,7 @@ const SECTION = (heading = "Why people stay") => `<template>
 </style>
 <schema>
 {
+  "type": "${type}",
   "name": "Why people stay",
   "settings": [
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "white" },
@@ -317,9 +318,9 @@ async function main() {
   check("a section scope with no section says where the id comes from", noScope.isError && /needs section_id, from storelib_read_page/.test(noScope.text), noScope.text)
   const noBase = await call("storelib_edit_section", { path: "sections/why_stay.storelib", source: SECTION("Another heading") })
   check("a change without base_updated_at is told the value to send", noBase.isError && /Send base_updated_at "\d{4}-/.test(noBase.text) && /Nothing was saved/.test(noBase.text), noBase.text)
-  const broken = await call("storelib_create_section", { path: "sections/broken_one.storelib", source: SECTION().replace("{{ settings.heading }}", "{{ settings.missing_one }}") })
+  const broken = await call("storelib_create_section", { path: "sections/broken_one.storelib", source: SECTION(undefined, "broken_one").replace("{{ settings.heading }}", "{{ settings.missing_one }}") })
   check("a file that does not compile is refused with the line, and nothing is saved", broken.isError && /did not compile, so nothing was saved/.test(broken.text) && /broken_one\.storelib:\d+/.test(broken.text) && !files().some((f) => f.path === "sections/broken_one.storelib"), broken.text.slice(0, 400))
-  const typed = await call("storelib_create_section", { path: "sections/typed_link.storelib", source: SECTION().replace(`href="{{ settings.button_url | default: '#' | url }}"`, 'href="https://example.com/sale"') })
+  const typed = await call("storelib_create_section", { path: "sections/typed_link.storelib", source: SECTION(undefined, "typed_link").replace(`href="{{ settings.button_url | default: '#' | url }}"`, 'href="https://example.com/sale"') })
   check("a link typed into the markup is refused with its fix (a correctness check, kept)", typed.isError && /typed into the markup/.test(typed.text) && /url setting/.test(typed.text) && !files().some((f) => f.path === "sections/typed_link.storelib"), typed.text.slice(0, 400))
   const dup = await call("storelib_create_section", { path: "sections/why_stay.storelib", source: SECTION() })
   check("creating a file that exists points at the tools that change it", dup.isError && /already exists/.test(dup.text) && /storelib_patch_section/.test(dup.text), dup.text)
@@ -327,7 +328,7 @@ async function main() {
   check("an unknown tool names the closest and lists the tools", unknownTool.protocolError && /Did you mean storelib_read_section/.test(unknownTool.text) && /The tools are: storelib_read_project/.test(unknownTool.text), unknownTool.text.slice(0, 300))
   const badTopic = checkArguments(TOOLS.find((t) => t.name === "storelib_reference")!, { topics: ["products"] })
   check("an unknown reference topic lists the topics", badTopic.ok === false && /must be one of: /.test(badTopic.error) && /store-binding/.test(badTopic.error))
-  check("a number sent as text is read as the number", (checkArguments(PROJECT_TOOLS.find((t) => t.name === "storelib_read_page")!, { limit: "5" }) as { args: { limit: number } }).args.limit === 5)
+  check("a number sent as text is read as the number", (checkArguments(PROJECT_TOOLS.find((t) => t.name === "storelib_read_page")!, { limit: "5" }) as unknown as { args: { limit: number } }).args.limit === 5)
   check("a name is matched to its nearest", nearest("testimonial", ["faq", "testimonials", "hero"])[0] === "testimonials")
 
   console.log("\nProtected files, other folders and scopes still refuse")
@@ -366,13 +367,14 @@ async function main() {
   check("and the rate limit and the key's scopes are where they were", /bucket: "agent"/.test(read("lib/agent-access/tokens.ts")) && /canWrite: scopesCanWrite\(row\.scopes\)/.test(read("lib/agent-access/tokens.ts")) && /const readOnly = who\.canWrite === false/.test(read("lib/agent-access/bind.ts")))
 
   console.log("\nNo design steering on this surface")
+  const oldSkills = (await call("storelib_skills", { task: "redesign the whole site so it looks premium" })).text
   const everything = [
     instructions,
     overviewText(),
     ...listed.map((t) => t.description),
     ...referenceTopics().map((t) => t.text()),
     (await call("storelib_rules")).text,
-    (await call("storelib_skills", { task: "redesign the whole site so it looks premium" })).text,
+    oldSkills,
     (await rpc("prompts/get", { name: "storelib-task", arguments: { task: "make a landing page" } }))?.result?.messages?.[0]?.content?.text ?? "",
     (await rpc("resources/read", { uri: "storelib://rules" }))?.result?.contents?.[0]?.text ?? "",
     agentsGuide({ siteName: "Astrid", branch: "main", root: "" }),
@@ -381,7 +383,7 @@ async function main() {
   check("no banned look, taste verdict or reference to copy anywhere a connected model reads", !hit, hit)
   check("the rules an outside agent reads have no design, copy style or redesign group", !/## UI and design|## Copy\n|## Small change or new direction/.test(agentRulesText()) && /## Real facts/.test(agentRulesText()))
   check("Storelib AI in the builder keeps its own (another worker's surface)", /UI AND DESIGN:/.test(builderAgentRules()) && /COPY:/.test(builderAgentRules()))
-  check("the old skills tool answers with the reference, never a design brief", /replaced by storelib_reference/.test(everything[5]) && !/Skills for this task/.test(everything[5]))
+  check("the old skills tool answers with the reference, never a design brief", /replaced by storelib_reference/.test(oldSkills) && !/Skills for this task/.test(oldSkills))
   check("the docs' rules page has no list of banned looks or words", !STEERING.test(pageText("rules")) && !/Never write `unlock`/.test(pageText("rules")))
   /* Look advice from the shared checkers is not shown; what breaks a page still is. */
   const plain = SECTION().replace("background: var(--scheme-background); color: var(--scheme-text);", "background: #123456; color: #fefefe; font-family: Georgia, serif;")

@@ -196,7 +196,7 @@ export const TOOLS: readonly Tool[] = [
     name: "storelib_list_files",
     title: "List theme files",
     description:
-      "The theme's files, a page at a time: path, origin (\"yours\" for a file the owner or an agent saved, \"theme\" for a shipped one), whether you may write it, and whether it has unpublished changes. Use `origin` \"yours\" to see only this site's own files, and `folder` to see one folder. For what section types exist and what they take, storelib_list_section_types is the better read.",
+      "Returns the theme's files as JSON, a page at a time: path, origin (\"yours\" for a file the owner or an agent saved, \"theme\" for a shipped one), whether you may write it, and whether it has unpublished changes. Use `origin` \"yours\" to see only this site's own files, and `folder` to see one folder. For what section types exist and what they take, storelib_list_section_types is the better read.",
     inputSchema: {
       type: "object",
       properties: {
@@ -213,7 +213,7 @@ export const TOOLS: readonly Tool[] = [
     name: "storelib_read_file",
     title: "Read a theme file",
     description:
-      "One file's source: the saved draft where there is one, else the shipped version. The first line gives its origin, line count and updated_at; send that updated_at back as base_updated_at when you change the file. Reading a built-in section close to what you need is a good way to learn the format. `from_line` and `to_line` read part of a long file.",
+      "Returns one file's source as text: the saved draft where there is one, else the shipped version. The first line gives its origin, line count and updated_at; send that updated_at back as base_updated_at when you change the file. Reading a built-in section close to what you need is a good way to learn the format. `from_line` and `to_line` read part of a long file.",
     inputSchema: {
       type: "object",
       properties: {
@@ -652,8 +652,8 @@ function checkValue(value: unknown, schema: Schema, at: string): { value?: unkno
     if (schema.maxItems && value.length > schema.maxItems) return { error: `"${at}" has ${value.length} items; it takes at most ${schema.maxItems}. Split it across calls.` }
     const out: unknown[] = []
     for (let i = 0; i < value.length; i++) {
-      const r = schema.items ? checkValue(value[i], schema.items, `${at}[${i}]`) : { value: value[i] }
-      if (r.error) return r
+      const r: { value?: unknown; error?: string } = schema.items ? checkValue(value[i], schema.items, `${at}[${i}]`) : { value: value[i] }
+      if (r.error !== undefined) return { error: r.error }
       out.push(r.value)
     }
     return { value: out }

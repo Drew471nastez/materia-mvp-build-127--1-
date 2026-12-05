@@ -290,7 +290,7 @@ A website has a cart. The header's bag opens it, the product page's **Add to car
 
 - **Website Settings › Commerce** shows how many products the website can show, what checkout takes and where payouts go.
 - **Website Settings › Policies** has the refund, privacy and terms pages every website links to from its footer.
-- A connected agent reads the site's products, with their ids, buy links and options, from `storelib_site`. See [Building with AI agents](/developers/ai).
+- A connected agent reads the site's products, with their ids, buy links and options, from `storelib_read_data`. See [Building with AI agents](/developers/ai).
 
 ## A product page done properly
 

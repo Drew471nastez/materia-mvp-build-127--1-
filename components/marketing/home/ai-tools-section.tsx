@@ -14,7 +14,7 @@
  * settings › Connections (lib/agent-access/setup-commands, mcp.storelib.com).
  * The terminal calls the real tools by their real names (lib/agent-access/mcp:
  * storelib_read_project, storelib_create_page, storelib_create_section,
- * storelib_create_safe_patch, storelib_update_styles, storelib_run_tests,
+ * storelib_edit_page, storelib_update_settings, storelib_run_tests,
  * storelib_run_preview), and it ends where a connection ends: every change is
  * a draft, and the creator publishes (an agent cannot). The button goes to
  * the page that explains it, /developers/ai, at "Connect an agent directly".
@@ -143,9 +143,9 @@ export const AI_TOOLS_SCRIPT: readonly Line[] = [
   { kind: "ok", text: "/home, with header and footer", at: 4.5 },
   { kind: "call", text: "storelib_create_section(hero)", at: 5.2 },
   { kind: "ok", text: "checked and saved as a draft", at: 5.7 },
-  { kind: "call", text: "storelib_create_safe_patch(3 ops)", at: 6.4 },
+  { kind: "call", text: "storelib_edit_page(3 ops)", at: 6.4 },
   { kind: "ok", text: "products, story, newsletter", at: 6.9 },
-  { kind: "call", text: "storelib_update_styles(theme)", at: 7.6, phone: false },
+  { kind: "call", text: "storelib_update_settings(theme)", at: 7.6, phone: false },
   { kind: "ok", text: "cream background, ink buttons", at: 8.1, phone: false },
   { kind: "call", text: "storelib_run_tests(home)", at: 8.8 },
   { kind: "ok", text: "contrast and limits pass", at: 9.3 },

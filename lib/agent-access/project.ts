@@ -342,7 +342,7 @@ export async function sectionTypes(db: Db, who: AgentIdentity, args: Record<stri
       offset: typeof args.offset === "number" ? args.offset : undefined,
       limit: typeof args.limit === "number" ? args.limit : undefined,
     },
-    { categories: SECTION_CATEGORIES, custom, addable: new Set([...ADDABLE_SECTIONS, ...custom]), purpose: purposeOfType },
+    { categories: SECTION_CATEGORIES, custom, purpose: purposeOfType },
   )
   if (typeof args.category === "string" && args.category && list.total === 0 && !(args.category in list.categories)) {
     return bad(`There is no category "${args.category}". The categories are: ${Object.keys(list.categories).sort().join(", ")}.`, 404)
@@ -357,7 +357,7 @@ export async function sectionType(db: Db, who: AgentIdentity, args: Record<strin
   const view =
     args.kind === "block"
       ? describeBlockType(schemas, type)
-      : describeSectionType(schemas, type, { categories: SECTION_CATEGORIES, custom, addable: new Set([...ADDABLE_SECTIONS, ...custom]), purpose: purposeOfType, writable: (path) => agentMayWrite(path).ok })
+      : describeSectionType(schemas, type, { categories: SECTION_CATEGORIES, custom, purpose: purposeOfType, writable: (path) => agentMayWrite(path).ok })
   if (view.ok === false) return bad(view.error, 404)
   return { ok: true, value: json(view.value) }
 }
@@ -734,6 +734,10 @@ export async function patchSection(
   const existing = await readFile(db, who.installId, path)
   if (existing.ok === false) return bad(`There is no ${path} to change. Make it with storelib_create_section, or check the name with storelib_list_files.`, 404)
   const applied = applySourceEdits(existing.value.source, args.edits)
+  /* Edits that leave the file as it was are not a mistake to correct; they are a write that did nothing, and it is said so. */
+  if (applied.ok === false && /change nothing/i.test(applied.error)) {
+    return { ok: true, value: json({ changed: false, path, updated_at: existing.value.updated_at ?? null, message: "Nothing changed: every replace is the text its find already was. Nothing was saved." }) }
+  }
   if (applied.ok === false) return bad(`${applied.error.replace(/write_section_code/g, "storelib_edit_section")} Nothing was saved. Copy each find from storelib_read_file exactly, with enough of the line around it to be in the file once.`, 400)
   const saved = await editSection(db, who, { path, source: applied.source, base_updated_at: args.base_updated_at }, mirror)
   if (saved.ok === false) return saved

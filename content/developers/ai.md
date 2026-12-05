@@ -35,7 +35,7 @@ These are the mistakes that produce a file which looks right and is not. Check e
 
 A section written without knowing the site is a section from another website: the wrong colours, an invented product, a headline for a business nobody runs. Before writing, find out:
 
-- **What it sells.** The published products, with their real titles and prices. Never invent a product, a price or a review. A connected agent reads them with `storelib_site`; the builder's AI is given them.
+- **What it sells.** The published products, with their real titles and prices. Never invent a product, a price or a review. A connected agent reads them with `storelib_read_data`; the builder's AI is given them.
 - **What it is called and what it says about itself.** The brand name, tagline, site title and description. Write copy in the same voice and the site's language.
 - **How it looks.** Colour schemes and fonts are there to follow, and a section may set its own. A colour setting lets the creator overwrite one.
 - **What is already on the page.** The sections each page has, so a new one does not repeat the one above it.
@@ -127,7 +127,7 @@ sandbox against a copy of its own markup: prefer HTML and CSS.
 | | Through GitHub | Direct connection |
 | --- | --- | --- |
 | What it is | The site's whole theme lives in a repository you own: settings, pages, header and footer, sections and blocks. | A token that lets an agent on your computer read and save the site's sections. |
-| How a change arrives | The agent pushes to the branch. Storelib checks every changed file the way the builder does and saves it as a draft. | The agent calls `storelib_write_section`. |
+| How a change arrives | The agent pushes to the branch. Storelib checks every changed file the way the builder does and saves it as a draft. | The agent calls a tool, such as `storelib_update_settings` or `storelib_create_section`. |
 | Best for | Claude Code or Codex working in a repository, a team, a history of every change. | One person and one agent, nothing to set up on GitHub. |
 | What you see | The change in the builder within seconds, and a Storelib check on the commit. | The change in the builder within seconds. |
 
@@ -188,33 +188,71 @@ bearer_token_env_var = "STORELIB_TOKEN"
 
 ### What arrives with the connection
 
-When Claude Code or Codex connects, the server's instructions put the [agent rules](/developers/rules) in the model's context: the workflow (inspect, plan, implement, test, repair) and the edges of what it may change. Nobody has to paste them. The same rules are the `storelib-rules` prompt, the `storelib://rules` resource and the `storelib_rules` tool, and Storelib AI in the builder works by them too.
+When Claude Code or Codex connects, the server's instructions go into the model's context, and nobody has to paste them. They are short, about 2,000 characters, and say what Storelib is, what a site is made of (a theme, pages, sections, settings, blocks, section files), that products, menus and the rest are live data to read and never to type, the order of work, and how a write answers. Any notes kept in AI Memory for the site follow.
 
-For the task itself, `storelib_skills` with the task in the agent's own words returns only the skills it needs: the steps, the tools, the part of the framework involved, what goes wrong, and the checks that say it is done. The `storelib-task` prompt gives the rules and those skills together.
+They say nothing about how the site should look. Design, layout and wording are the agent's own call, and the checks are about whether a section works: it compiles, its settings are real, its links and products are wired to the site.
+
+The same text with the list of reference topics is the `storelib-rules` prompt and the `storelib://overview` resource. The `storelib-task` prompt puts a task under it. Each reference topic is also a resource, `storelib://reference/<topic>`.
 
 ### The tools
 
+Reading the site:
+
+| Tool | What it answers |
+| --- | --- |
+| `storelib_read_project` | Start here. The site's name and address, the theme and its format, every page with its section types in order, how many products are published, the owner's own section types, and what is open in the builder. |
+| `storelib_read_page` | One page's sections top to bottom with their ids. An outline by default; `detail: "full"` adds every setting, a few sections per call. |
+| `storelib_read_section` | One section whole: every control with its type, choices, default and value now, its blocks with their ids, and whether its file can be changed. Without `section_id`, the section selected in the builder. |
+| `storelib_read_data` | The site's dynamic data and the template lines that read it. `kind` is `products`, `collections`, `menus`, `pages`, `blog`, `color_schemes` or `theme_settings`. Lists are paged. |
+
+Reading the platform:
+
+| Tool | What it answers |
+| --- | --- |
+| `storelib_list_section_types` | Every section type the site can use, built in and the owner's own, paged, with a `query` for what you need ("pricing", "testimonials slider"). |
+| `storelib_read_section_type` | One section type's whole schema: settings, blocks, presets, and the operation that adds it. With `kind: "block"`, a theme block. |
+| `storelib_reference` | Platform knowledge by topic, written from the engine's own lists: the section file format, every name a template can read, the setting types, the storefront hooks, colour schemes, page operations, the Liquid objects of an imported theme, limits. No arguments lists the topics. |
+| `storelib_guide` | These docs. No arguments lists the pages; `page` returns one, or its outline when it is long; `page` and `heading` return one part. |
+| `storelib_list_files`, `storelib_read_file` | The theme's files, paged, and one file's source. The first line of a file gives its `updated_at`. |
+
+Changing the site, always as a draft:
+
 | Tool | What it does |
 | --- | --- |
-| `storelib_rules` | The agent rules, then [Rules before you ship](/developers/rules) in full. |
-| `storelib_skills` | The skills for a task: pass `task` in plain words, or `id` for one. |
-| `storelib_read_project` | The site brief, every page, the creator's own section types, and what is open in the builder. |
-| `storelib_read_page` | One page's sections in order, with ids, settings and blocks. Defaults to the page open in the builder. |
-| `storelib_read_selected_section` | The section selected in the builder, or one by id: every control it has, its values and blocks, and whether its file can be changed. |
-| `storelib_search_components` | The sections this site can use, built in and the creator's own, ranked for what you are looking for. |
-| `storelib_create_section` | Saves a new section file and, with `page`, places it there. Refused with what to fix unless it compiles and passes the quality checks. |
-| `storelib_edit_section` | Saves a change to a section file the creator has, with `base_updated_at`. The previous version is kept. |
-| `storelib_patch_section` | The same, as find-and-replace `edits` instead of the whole file. Each `find` is in the file exactly once. Checked and saved exactly as `storelib_edit_section`, for a fraction of the tokens. |
-| `storelib_update_styles` | Settings on a section, a block or the theme: colour scheme, button colours and hover, spacing, alignment, type. Checked against what the section declares. |
-| `storelib_create_page` | A new page with the site's header and footer and the sections listed. |
-| `storelib_create_safe_patch` | Several page operations as one change. All are checked first; if one is refused, nothing is written. A restore point is taken before it is applied. |
-| `storelib_run_tests` | Compile and quality for a file; section types, settings, contrast and limits for a page. |
-| `storelib_run_preview` | A link to the page as the drafts make it, the builder link, and the page checks. |
-| `storelib_guide`, `storelib_site`, `storelib_list_files`, `storelib_read_file`, `storelib_compile`, `storelib_write_section` | The framework, the site brief, and the section files, as before. |
+| `storelib_update_settings` | Sets values on a section, a block or Theme settings. The tool for most edits. Each id and value is checked against what is declared, and a refusal lists what it does take. |
+| `storelib_edit_page` | Several page operations as one change: add, move, remove, rename, hide or update sections and blocks. All are checked first; if one is refused, nothing is written. |
+| `storelib_create_page` | A new page with the site's header and footer and the section types listed. |
+| `storelib_compile` | Compiles a section file and saves nothing. Errors come back as `file:line message`. |
+| `storelib_create_section` | Saves a new section type or theme block and, with `page`, places it. Refused with each problem and its fix unless it compiles and is wired to the site. |
+| `storelib_patch_section` | Changes part of a file with find-and-replace `edits`. Each `find` is in the file exactly once. |
+| `storelib_edit_section` | Replaces a whole file of your own, with `base_updated_at`. The previous version is kept. |
 
-The loop that works: read the project and the selected section, get the skills for the task, change settings where a setting does it and write a file only where it does not, patch the lines that change rather than resending a file, run the tests, and preview. When changing a file that exists, pass the `updated_at` you read as `base_updated_at`, and a save made elsewhere in the meantime is refused rather than overwritten.
+Checking the result:
 
-When a fact that changes the result is missing and no tool has it (which product to feature, which page, brand colours the site does not have, a business fact), ask the person you are working with one short question with a few options, and wait. Never ask what `storelib_site` or the page can tell you. `storelib_site` lists the published products with every field of the [product data](/developers/selling#products-reach-a-section-as-products), including each one's `checkout_url` and options.
+| Tool | What it answers |
+| --- | --- |
+| `storelib_run_tests` | For a file, compile and wiring, and a render of the section. For a page, every section drawn on the server with the draft's values and the store's products: the first words each shows, its links and images, and anything that came out empty or broken. |
+| `storelib_run_preview` | A link to the page as the drafts make it, the builder link, and the same render. |
+
+AI Memory, the owner's notes for the site:
+
+| Tool | What it does |
+| --- | --- |
+| `storelib_memory_read` | The notes, each with an id. |
+| `storelib_memory_remember` | Keeps one short note the owner said or confirmed. |
+| `storelib_memory_forget` | Deletes a note by id when the owner asks. |
+
+Every write answers in JSON with `changed`. When it is `true` the answer lists what was added, removed and changed, with the ids of anything new and the new `updated_at` of a file. When it is `false` nothing was saved, no restore point was taken, and the answer says so in words; an agent should never report that change as made.
+
+A refusal says what to send instead. A misspelt argument names the right one, a value outside its set lists the set, an unknown page or section type lists the close names, and a file that does not compile comes back with its lines.
+
+Arguments are checked against the schema each tool shows, and an argument a tool does not take is refused, not ignored.
+
+The order that works: `storelib_read_project`, then the page and the data the task touches; change settings where a setting does it and write a file only where it does not; patch the lines that change instead of resending a file; `storelib_run_tests`; then say what changed. When changing a file that exists, pass the `updated_at` you read as `base_updated_at`, and a save made elsewhere in the meantime is refused, not overwritten.
+
+When a fact that changes the result is missing and no tool has it (which product to feature, which page, a business fact), ask the person you are working with one short question with a few options, and wait. Never ask what `storelib_read_data` or the page can tell you. `storelib_read_data` with `kind: "products"` lists the published products with every field of the [product data](/developers/selling#products-reach-a-section-as-products), including each one's `checkout_url` and options.
+
+Tools from before this list still answer under their old names: `storelib_rules`, `storelib_site`, `storelib_write_section`, `storelib_read_selected_section`, `storelib_search_components`, `storelib_update_styles`, `storelib_create_safe_patch`. `storelib_skills` now points at `storelib_reference`. They are not listed to a connected agent.
 
 ### What a connection can and cannot do
 
@@ -232,7 +270,7 @@ Every request carries `Authorization: Bearer slb_...`.
 
 | Request | Does |
 | --- | --- |
-| `GET /api/agent/v1/site` | What the website is, as `storelib_site` answers it. |
+| `GET /api/agent/v1/site` | What the website is: its name, pages, look and published products. |
 | `GET /api/agent/v1/files` | Lists the theme's files. |
 | `GET /api/agent/v1/files?path=sections/x.storelib` | Reads one. |
 | `POST /api/agent/v1/compile` with `{ "path", "source" }` | Compiles without saving. `422` with `errors` when it does not compile. |
