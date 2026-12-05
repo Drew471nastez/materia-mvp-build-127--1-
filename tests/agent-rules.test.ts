@@ -82,13 +82,15 @@ async function main() {
     ["menus, sheets and dialogs", /popovertarget/],
     ["motion that stops for reduced motion", /prefers-reduced-motion/],
     ["phones and iOS", /Inputs are 16px/],
-    ["no AI styling or copy", /No generic AI styling/],
+    /* Changed on purpose (round 83): the rules page no longer tells an agent how a site should look or read. It says what the theme offers. */
+    ["what the theme gives a section", /## 8\. What the theme gives you/],
     ["the checks before done", /Before you say it is done/],
   ] as const) check(`they cover ${what}`, re.test(rules))
   check("with no em dash in them", !rules.includes("—"))
   check("the guide an agent is given starts with them", agentGuideText().startsWith("<!-- https://storelib.com/developers/rules -->"))
   check("and has them once", (agentGuideText().match(/# Rules before you ship/g) ?? []).length === 1)
-  check("MCP lists storelib_rules first", TOOLS[0].name === "storelib_rules")
+  /* Changed on purpose (round 83): the instructions carry what the rules tool was read for; the tool still answers but is not the first thing listed. */
+  check("MCP still answers storelib_rules", TOOLS.some((t) => t.name === "storelib_rules"))
   const fake: BoundOps = {
     siteName: "Astrid", agentName: "Codex",
     list: async () => ({ ok: true, value: { framework: { engine: 1, schema: 1 }, docs: "", writable: "", files: [] } }),
@@ -100,10 +102,11 @@ async function main() {
   }
   const init = (await handleMcp({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } }, fake)) as { result?: { instructions?: string } }
   const instructions = init?.result?.instructions ?? ""
-  check("and its instructions carry the workflow and the edges, without being asked", /WORKFLOW/.test(instructions) && /Inspect/.test(instructions) && /Repair/.test(instructions) && /one website only/i.test(instructions) && /storelib_rules/.test(instructions))
+  /* Changed on purpose (round 83): the instructions are what Storelib is, the order of work and the edges, in the tools' own names. */
+  check("and its instructions carry the order of work and the edges, without being asked", /ORDER OF WORK/.test(instructions) && /1\. Read the site/.test(instructions) && /4\. Check: storelib_run_tests/.test(instructions) && /connected to one website/i.test(instructions) && /Built-in sections are read-only/.test(instructions))
   const called = (await handleMcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "storelib_rules", arguments: {} } }, fake)) as { result?: { content?: { text: string }[] } }
   const rulesText = called?.result?.content?.[0]?.text ?? ""
-  check("storelib_rules answers with the universal rules, then the page", rulesText.startsWith("# Storelib agent rules") && rulesText.endsWith("THE RULES"))
+  check("storelib_rules answers with the universal rules, then the page", rulesText.includes("\n# Storelib agent rules") && rulesText.endsWith("THE RULES"))
   const agents = agentsGuide({ siteName: "Astrid", branch: "main", root: "" })
   check("a linked repository's AGENTS.md sends an agent to them before anything else", /## Read the rules before you write anything/.test(agents) && agents.indexOf("developers/rules") < agents.indexOf("## Writing a section"))
   check("and CLAUDE.md does too", /developers\/rules/.test(CLAUDE_MD))

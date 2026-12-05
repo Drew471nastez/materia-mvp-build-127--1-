@@ -567,7 +567,8 @@ async function main() {
       guide: () => "GUIDE",
     }
     const init = (await handleMcp({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }, fake)) as { result?: { instructions?: string } }
-    check("the rules arrive on connect, with the questions policy and the version", /ASK, DON'T GUESS/.test(init.result?.instructions ?? "") && (init.result?.instructions ?? "").includes(RULEBOOK_VERSION))
+    /* Changed on purpose (round 83): the instructions are a short account of the platform; the versioned rulebook is storelib_rules and the storelib://rules resource. */
+    check("the questions policy arrives on connect, and the versioned rules are one call away", /ask one short question\. Never invent it/.test(init.result?.instructions ?? "") && agentRulesText().includes(RULEBOOK_VERSION))
     const agents = agentsGuide({ siteName: "Northlight", branch: "main", root: "" })
     check("a linked repository's AGENTS.md carries the full rulebook", ruleGroupsFor("outside").every((g) => agents.includes(`### ${g.title}`)) && agents.includes(agentRulesText().split("\n").find((l) => /one short question with two to four options/.test(l))!.replace(/^- /, "")))
     check("and the product data API and the way back from checkout", /checkout_url/.test(agents) && /page\.product/.test(agents) && /back to this site/.test(agents))

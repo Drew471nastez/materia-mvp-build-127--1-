@@ -53,6 +53,7 @@ export function serverInstructions(ctx: { siteName: string; agentName: string })
       "HOW THE TOOLS ANSWER",
       "- A write returns \"changed\": true with the new state, or \"changed\": false when nothing differed. Never report a change that came back false.",
       "- An error says what was wrong and what to send instead.",
+      "- A fact no tool has: ask one short question. Never invent it.",
       "- Built-in sections are read-only: write your own beside one. Orders, buyers and the account are out of reach.",
     ].join("\n"),
     "Design, layout and wording are your call.",

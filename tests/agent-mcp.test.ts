@@ -175,9 +175,11 @@ async function main() {
   const init = await rpc("initialize", { protocolVersion: "2025-06-18" })
   check("initialize offers tools, prompts and resources", !!init.result?.capabilities?.tools && !!init.result?.capabilities?.prompts && !!init.result?.capabilities?.resources)
   const names = ((await rpc("tools/list")).result?.tools ?? []).map((x: { name: string }) => x.name)
-  const diagram = ["storelib_read_project", "storelib_read_page", "storelib_read_selected_section", "storelib_search_components", "storelib_create_section", "storelib_edit_section", "storelib_update_styles", "storelib_create_page", "storelib_run_preview", "storelib_run_tests", "storelib_create_safe_patch"]
+  /* Changed on purpose (round 83): one listed tool per job. read_section, list_section_types, update_settings and edit_page are the listed names; the old ones still answer but are not listed (tests/external-ai-r83.test.ts). */
+  const diagram = ["storelib_read_project", "storelib_read_page", "storelib_read_section", "storelib_create_section", "storelib_edit_section", "storelib_update_settings", "storelib_create_page", "storelib_run_preview", "storelib_run_tests", "storelib_edit_page"]
   check("every tool on the diagram is listed", diagram.every((d) => names.includes(d)), diagram.filter((d) => !names.includes(d)).join(","))
-  check("and the file tools are still there", ["storelib_rules", "storelib_guide", "storelib_site", "storelib_write_section"].every((d) => names.includes(d)))
+  check("and the file tools are still there", ["storelib_guide", "storelib_list_files", "storelib_read_file", "storelib_compile"].every((d) => names.includes(d)))
+  check("the old names are not listed twice over, and still answer", !["storelib_rules", "storelib_site", "storelib_write_section", "storelib_update_styles", "storelib_create_safe_patch"].some((d) => names.includes(d)) && [...TOOLS, ...PROJECT_TOOLS].filter((t) => (t as { hidden?: boolean }).hidden).length >= 5)
   check("tool names are unique", new Set(names).size === names.length)
   const noArgNamesASite = [...TOOLS, ...PROJECT_TOOLS].every((tool) => !Object.keys((tool.inputSchema as { properties?: object }).properties ?? {}).some((k) => /install|creator|site_id|user|token/i.test(k)))
   check("no tool takes an argument that names a site, a creator or a token", noArgNamesASite)
@@ -186,18 +188,21 @@ async function main() {
   const refusedCall = await rpc("tools/call", { name: "storelib_run_preview", arguments: {} })
   check("a refusal comes back as a tool error the agent can read", refusedCall.result?.isError === true && /not switched on yet/.test(refusedCall.result?.content?.[0]?.text ?? ""))
   const skillsCall = await call("storelib_skills", { task: "add a newsletter sign up" })
-  check("storelib_skills with a task returns that task's skills", /forms/.test(skillsCall ?? "") && /Steps:/.test(skillsCall ?? ""))
-  check("storelib_skills with an unknown id says so and lists them", /There is no skill/.test((await call("storelib_skills", { id: "nope" })) ?? ""))
+  /* Changed on purpose (round 83): the skills were task briefs with design direction in them. The old name now sends the agent to storelib_reference, which is platform facts by topic. */
+  check("storelib_skills points at the reference", /replaced by storelib_reference/.test(skillsCall ?? "") && !/Steps:/.test(skillsCall ?? ""))
+  check("storelib_reference answers a topic with platform facts", /data-storelib-form/.test((await call("storelib_reference", { topics: ["forms"] })) ?? ""))
   const prompts = (await rpc("prompts/list")).result?.prompts?.map((p: { name: string }) => p.name) ?? []
   check("the rules and a task prompt are offered as prompts", prompts.includes("storelib-rules") && prompts.includes("storelib-task"))
   const taskPrompt = (await rpc("prompts/get", { name: "storelib-task", arguments: { task: "make the hero darker" } })).result?.messages?.[0]?.content?.text ?? ""
-  check("the task prompt carries the rules, the skills and the task", /# Storelib agent rules/.test(taskPrompt) && /Skills for this task/.test(taskPrompt) && /TASK\nmake the hero darker/.test(taskPrompt))
+  /* Changed on purpose (round 83): the task prompt is what Storelib is, the order of work and the task. No skills brief. */
+  check("the task prompt carries what Storelib is and the task", /Storelib is a hosted website and store builder/.test(taskPrompt) && !/Skills for this task/.test(taskPrompt) && /TASK\nmake the hero darker/.test(taskPrompt), taskPrompt.slice(0, 200))
   const res = (await rpc("resources/read", { uri: "storelib://rules" })).result?.contents?.[0]?.text ?? ""
-  check("the rules are a resource", res.startsWith("# Storelib agent rules"))
+  /* Changed on purpose (round 83): the overview of the platform comes first, then the rules. */
+  check("the rules are a resource", res.includes("# Storelib agent rules") && res.includes("THE RULES"))
   check("an unknown resource is an error", !!(await rpc("resources/read", { uri: "file:///etc/passwd" })).error)
   const noProject = { ...fake, project: undefined }
   const legacy = ((await handleMcp({ jsonrpc: "2.0", id: 1, method: "tools/list" }, noProject)) as { result?: { tools: { name: string }[] } }).result?.tools.map((x) => x.name) ?? []
-  check("a connection without the project tools does not list them", !legacy.includes("storelib_create_page") && legacy.includes("storelib_skills"))
+  check("a connection without the project tools does not list them", !legacy.includes("storelib_create_page") && legacy.includes("storelib_reference") && legacy.includes("storelib_read_file"))
 
   console.log("\nThe project tools stay on the connection's site")
   const projectSrc = read("lib/agent-access/project.ts")
