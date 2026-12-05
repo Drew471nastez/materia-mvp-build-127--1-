@@ -68,7 +68,10 @@ Retro desktop: a window with a title bar, minimise, maximise and close,
   .r98-menubar span { padding: 1px 7px; }
   .r98-menubar span::first-letter { text-decoration: underline; }
   .r98-wbody.has-pic { grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 750px) { #shopify-section-{{ sid }} .r98-wbody.has-pic { grid-template-columns: minmax(0, {{ st.image_share | default: 50 }}fr) minmax(0, {{ 100 | minus: st.image_share | default: 50 }}fr); } .r98-wbody.pic-right .r98-wpic { order: 2; } }
+  @media (min-width: 750px) { #shopify-section-{{ sid }} .r98-wbody.has-pic { grid-template-columns: minmax(0, {{ st.image_share | default: 50 }}fr) minmax(0, {{ 100 | minus: st.image_share | default: 50 }}fr); } .r98-wbody.pic-right .r98-wpic { order: 2; }
+    {%- comment -%} Round 82: the picture on the right has its own cell, not only an order: it comes first in the markup, and while
+       the page was still arriving it stood in the text's column, then crossed over (Retro merch at 1280, CLS 0.24). {%- endcomment %}
+    .r98-wbody.has-pic.pic-right > .r98-wpic { grid-row: 1; grid-column: 2; } .r98-wbody.has-pic.pic-right > .r98-wtext { grid-row: 1; grid-column: 1; } }
   #shopify-section-{{ sid }} .r98-wpic { position: relative; margin: 8px; overflow: hidden; background: #fff; aspect-ratio: {{ st.image_ratio | default: '1 / 1' }}; }
   .r98-wpic img, .r98-wpic svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .r98-wtext { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px 22px 24px; }

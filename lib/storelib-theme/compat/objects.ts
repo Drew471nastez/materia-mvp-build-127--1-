@@ -131,10 +131,30 @@ function sameImage(a: string, b: string): boolean {
   return key(a) === key(b)
 }
 
+/*
+  A PICTURE'S STORED SIZE (round 82). A product's photos became image
+  objects 1600 by 1600 whatever their shape, so a theme that writes width and
+  height from them (Materia's responsive-image in the cart and the gallery)
+  drew a 4:5 photo square until the file arrived and then grew it
+  (scripts/check-first-paint-r82.mjs: the cart rows on Merch and Clothing).
+  `image_sizes` on the product's settings, by address, is its real width and
+  height where the engine knows them: the sample shops read them from the
+  files. A product row holds only its addresses (thumbnail_url,
+  gallery_urls), so a live product's photos have none and keep the old
+  1600 by 1600, which every theme can do sums with.
+*/
+function storedSize(sizes: unknown, src: string): { width: number; height: number } | null {
+  if (!sizes || typeof sizes !== "object") return null
+  const own = (sizes as Record<string, unknown>)[src]
+  if (!own || typeof own !== "object") return null
+  const { width, height } = own as { width?: unknown; height?: unknown }
+  return typeof width === "number" && typeof height === "number" && width > 0 && height > 0 ? { width, height } : null
+}
+
 /** Every picture (and uploaded video) of a product, as `product.media`. */
-function mediaList(images: string[], alt: string): O[] {
+function mediaList(images: string[], alt: string, sizes?: unknown): O[] {
   const firstPhoto = images.find((u) => u && !isVideoUrl(u)) ?? ""
-  return images.filter(Boolean).map((src, i) => (isVideoUrl(src) ? videoMedia(src, alt, i + 1, firstPhoto) : (imageObject(src, alt, { position: i + 1, id: 1000 + i }) as O)))
+  return images.filter(Boolean).map((src, i) => (isVideoUrl(src) ? videoMedia(src, alt, i + 1, firstPhoto) : (imageObject(src, alt, { position: i + 1, id: 1000 + i, ...(storedSize(sizes, src) ?? {}) }) as O)))
 }
 
 // ── Products ─────────────────────────────────────────────────────────────────
@@ -256,7 +276,7 @@ export function productObject(card: CardLike, extra: { descriptionHtml?: string;
     const src = typeof v.image === "string" ? v.image : ""
     if (src && !ordered.some((u) => sameImage(u, src))) ordered.push(src)
   }
-  const media = mediaList(ordered, title)
+  const media = mediaList(ordered, title, s.image_sizes)
   const pictures = media.filter((m) => m.media_type === "image")
   const mediaFor = (src: unknown): O | null => (typeof src === "string" && src ? media.find((m) => sameImage(String(m.src), src)) ?? null : null)
   const price = priceCents(s.price)

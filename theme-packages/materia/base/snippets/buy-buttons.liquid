@@ -350,8 +350,9 @@
                  else the platform's unbranded "Buy it now". {%- endcomment -%}
               {%- comment -%} Storelib (round 80): the unbranded Buy it now with its button contract from the start (sl_hover, sl_buy_look above). {%- endcomment -%}
               {%- capture pb_attrs %} data-storelib-buy-now data-theme-button="secondary" data-sl-button="" data-button-hover="{{ sl_hover | escape }}" data-button-appearance="{{ sl_buy_look | escape }}">{% endcapture -%}
+              {%- comment -%} Storelib (round 82): the label main-product.js (renameBuyNow) gives it, printed, so it does not change from Buy it now to Buy Now once the script runs. {%- endcomment -%}
               <div class="btn-checkout-dynamic btn-checkout-express w-full"{% if pt_terms %} id="{{ pt_id }}-buy" data-requires-terms="product" aria-disabled="true"{% endif %}>
-                {{ form | payment_button | replace: ' data-storelib-buy-now>', pb_attrs }}
+                {{ form | payment_button | replace: ' data-storelib-buy-now>', pb_attrs | replace: '>Buy it now</button>', '>Buy Now</button>' }}
               </div>
             {%- elsif show_dynamic_checkout -%}
               {%- comment -%} the platform: Buy now is handled by product-offers.js (add, then checkout). {%- endcomment -%}

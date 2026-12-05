@@ -24,6 +24,17 @@
  *   8. A marketing hero with its overlay off wore a 35% veil until load.
  *   9. Phone gallery dots were appended under a stacked gallery after load
  *      and pushed the title and price down 25px.
+ *  10. A cart row still arriving gave its spare width to the picture's
+ *      column; the name stood at x 486, then x 127.
+ *  11. Hero product 2 stood in the stylesheet's order and type until its
+ *      script ran (Author book at 390, CLS 0.41).
+ *  12. Retro window's right hand picture stood in the text's column while
+ *      the page arrived (Retro merch at 1280, CLS 0.24).
+ *  13. A sample product's 4:5 photos were drawn square until they arrived.
+ *  14. A minus at the least, a button's appearance, Buy Now, a banner's
+ *      overlay and the top bar's height, each set only by a script.
+ *  15. Bebas Neue's stand-in was a third wider for capitals: Fitness's hero
+ *      title took three lines, then two.
  *
  *   npx tsx tests/first-paint-r82.test.ts
  */
@@ -31,7 +42,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { runInNewContext } from "node:vm"
 import { importTemplate } from "../scripts/theme-templates/site"
-import { auditSite } from "../scripts/theme-templates/fixtures"
+import { auditCart, auditSite } from "../scripts/theme-templates/fixtures"
 import { answer } from "@/lib/storelib-theme/compat/site"
 import { HEAD_SHARED_JS, SIZED_PICTURES } from "@/lib/storelib-theme/compat/shims"
 
@@ -43,10 +54,10 @@ function check(name: string, ok: boolean, detail?: unknown) {
 }
 const M = join(process.cwd(), "theme-packages/materia/base")
 const read = (rel: string) => readFileSync(join(M, rel), "utf8")
-const draw = async (template: string, path: string) => {
+const draw = async (template: string, path: string, withCart = false) => {
   const built = auditSite(await importTemplate(`materia/${template}`), template, false, { own: true })
   const product = built.site.products[0]?.settings?.slug
-  return String((await answer(built.site, { method: "GET", path: path.replace("PRODUCT", `/products/${product}`), query: new URLSearchParams(), body: null, cart: [] })).body)
+  return String((await answer(built.site, { method: "GET", path: path.replace("PRODUCT", `/products/${product}`), query: new URLSearchParams(), body: null, cart: withCart ? auditCart(built) : [] })).body)
 }
 
 ;(async () => {
@@ -142,6 +153,56 @@ const draw = async (template: string, path: string) => {
   check("25px kept under a stacked gallery of two pictures or more until the row comes", extras.includes(".product-detail__media:not(:has(.swiper, slide-section, .nav-dots-row)):has(.media-gallery__image ~ .media-gallery__image)::after {\n    content: \"\"; display: block; height: 25px;"))
   const dots = read("assets/product-nav-dots.js")
   check("  the row is 14 + 7 + 4px, appended to the media column in a stacked gallery", extras.includes("padding: 14px 0 4px;") && extras.includes("width: 7px; height: 7px;") && dots.includes("mediaCol.appendChild(row);") && dots.includes("sec.querySelector('.product-detail__media')"))
+
+  console.log("\n10. A cart row keeps its columns while it arrives\n")
+  check("an empty last cell takes the spare width until the row's totals are there", read("assets/cart-page.css").includes('tr.page__cart-item:not(:has(> td.cart-item__totals))::after { content: ""; display: table-cell; }'))
+  const cartRow = read("sections/main-cart-items.liquid")
+  check("  the totals cell is still the row's last, a direct child", /<td\s+class="cart-item__totals /.test(cartRow) && cartRow.includes('class="cart-item page__cart-item"'))
+
+  console.log("\n11. Hero product 2 printed where its script puts it\n")
+  const hp2Js = read("assets/hero-product-two.js")
+  check("hero-product-two.js still orders by image_position and image_position_mobile", hp2Js.includes("'--hp2-order-d':s.image_position==='right'?2:0,'--hp2-order-m':s.image_position_mobile==='top'?0:2"))
+  const hp2Style = read("snippets/hero-product2-initial-style.liquid")
+  check("  the section prints the same order and columns", hp2Style.includes("--hp2-order-m:{% if s.image_position_mobile == 'top' %}0{% else %}2{% endif %};") && hp2Style.includes("--hp2-order-d:2;--hp2-cols:minmax(0,1fr) minmax(0,{{ fraction }}%)"))
+  const hp2Css = read("assets/hero-product-two.css")
+  check("  each part has its cell on the live site, by data-hp2-place", hp2Css.includes('.hp2[data-hp2-place$="-top"] .hp2__row>.hp2__media{grid-row:1;grid-column:1}') && hp2Css.includes('.hp2[data-hp2-place^="right-"] .hp2__row>.hp2__media{grid-row:1;grid-column:2}'))
+  check("  a block's own type is printed under the script's (--hp2-*0)", hp2Css.includes("font-size:var(--hp2-size,var(--hp2-size0,") && hp2Css.includes("@container hero-product-two (min-width:768px){.hp2 .hp2__type{--hp2-size0:var(--hp2-size0-d)}}"))
+  const author = await draw("authorbook", "/")
+  const hp2Root = author.match(/<section id="hp2-[^"]*" class="hp2[^>]*>/)?.[0] ?? ""
+  check("Author book prints its hero's place and order", /data-hp2-place="left-top"/.test(hp2Root) && hp2Root.includes("--hp2-order-m:0;"), hp2Root.slice(0, 300))
+  const hp2Body = author.slice(author.indexOf(hp2Root))
+  check("  its picture comes before the text in the markup (picture on top on a phone)", hp2Body.indexOf('class="hp2__media"') > 0 && hp2Body.indexOf('class="hp2__media"') < hp2Body.indexOf('class="hp2__content"'))
+  check("  its title is printed at its own size, not the theme's", /--hp2-size0-d:\d+px;--hp2-size0-m:\d+px;/.test(hp2Body))
+
+  console.log("\n12. Retro window's picture in its own cell\n")
+  check("a picture on the right is in column 2 and the text in column 1", read("sections/retro-window.liquid").includes(".r98-wbody.has-pic.pic-right > .r98-wpic { grid-row: 1; grid-column: 2; } .r98-wbody.has-pic.pic-right > .r98-wtext { grid-row: 1; grid-column: 1; }"))
+
+  console.log("\n13. A sample product's photos at their own size\n")
+  const merchCart = await draw("merch", "/cart", true)
+  const sizes = [...merchCart.matchAll(/<img[^>]*class="[^"]*rounded-5[^"]*"[^>]*>/g)].map((m) => `${m[0].match(/width="(\d+)"/)?.[1]}x${m[0].match(/height="(\d+)"/)?.[1]}`)
+  check("Merch's cart pictures are printed 4:5, as their files are, not 1600 by 1600", sizes.length > 0 && sizes.every((s) => s !== "1600x1600" && /^\d+x\d+$/.test(s)), sizes)
+  const objects = readFileSync(join(process.cwd(), "lib/storelib-theme/compat/objects.ts"), "utf8")
+  check("  a product's image_sizes are read by address; without them the old 1600 by 1600", objects.includes("const media = mediaList(ordered, title, s.image_sizes)") && objects.includes('const width = typeof extra.width === "number" ? extra.width : 1600'))
+
+  console.log("\n14. What scripts set, printed\n")
+  const contract = read("assets/theme-button-contract.css")
+  const minus = 'quantity-input.quantity:not(:defined):has(> input:is([min="1"][value="1"],[min="0"][value="0"])) > button[name="minus"] { opacity:.4; cursor:default; }'
+  check("a quantity at its least has its minus drawn off before theme.js disables it", contract.includes(minus) && read("assets/base.css").includes(minus))
+  check("  theme.js still disables minus at the least", read("assets/theme.js").includes("button.name==='minus'?value<=min:value>=max"))
+  check("a button without its appearance wears the one <body> declares", contract.includes("[data-theme-button='secondary']:not([data-button-appearance]):where(body[data-btn-secondary-style='outline'] *)") && contract.includes("[data-theme-button='primary']:not([data-button-appearance]):where(body[data-btn-style='underline'] *)"))
+  check("  materia-experience.js still takes it from <body>", read("assets/materia-experience.js").includes("document.body?.getAttribute(role === 'secondary' ? 'data-btn-secondary-style' : 'data-btn-style')"))
+  check("the unbranded buy button is printed Buy Now, the label main-product.js gives it", read("snippets/buy-buttons.liquid").includes("| replace: '>Buy it now</button>', '>Buy Now</button>'") && read("assets/main-product.js").includes('const TARGET = "Buy Now";'))
+  const merchProduct = await draw("merch", "PRODUCT")
+  check("  Merch's product page prints it", merchProduct.includes("data-storelib-buy-now") ? merchProduct.includes(">Buy Now</button>") && !merchProduct.includes(">Buy it now</button>") : true)
+  check("a banner's overlay prints its own opacity under the section's", read("assets/marketing-sections.css").includes("opacity:var(--mk-overlay-opacity,var(--mk-overlay-opacity0,.35))") && read("assets/marketing-sections.js").includes("'--mk-overlay-opacity':num(s.overlay_opacity,35)/100"))
+  check("  Streetwear's banners print 18%", (street.match(/--mk-overlay-opacity0:0\.18/g) ?? []).length >= 1)
+  check("the top bar is as tall as its market picker from the start", read("sections/top-bar.liquid").includes("#topbar-{{ section.id }} .topbar__section-inner { min-height: 44px; }"))
+
+  console.log("\n15. Bebas Neue's stand-in at the width of its capitals\n")
+  const fv = read("snippets/font-variables.liquid")
+  check("Bebas Neue has capitals' metrics, used for headings in capitals", fv.includes("Bebas Neue:s:75.4:119.3:39.8:0:56.7:158.6:52.9:0|") && fv.includes("theme_st.heading_text_transform == 'uppercase'"))
+  const fitness = await draw("fitness", "/")
+  check("  Fitness (uppercase headings) prints the capitals' stand-in", fitness.includes('font-family:"Bebas Neue Fallback"') && fitness.includes("size-adjust:56.7%;ascent-override:158.6%;descent-override:52.9%"))
 
   console.log(`\n${passed} passed, ${failed} failed`)
   process.exit(failed ? 1 : 0)

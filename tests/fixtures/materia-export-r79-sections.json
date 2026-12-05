@@ -2393,6 +2393,24 @@
      "    v('gdeg', str(s.gradient_degrees, '180deg'));\n    for (const k of ['l1', 'l2', 'l3']) v(k, pick(o, s.timer_color, 'var(--color-text)'));\n    v('img-bg', 'transparent'); v('img-fit', str(s.section_background_size, 'cover')); v('bright', num(s.background_image_brightness, 100) + '%');\n    v('pt-d', px(s.section_padding_top)); v('pb-d', px(s.section_padding_bottom)); v('px-d', px(s.section_padding_left_right));\n"
     ]
    ]
+  },
+  "sections/promo-banner-2.liquid": {
+   "why": "round 82: the overlay's opacity (and its own colour) printed on it, so a banner is not drawn under a 35% veil until marketing-sections.js sets the section's",
+   "hunks": [
+    [
+     "<span class=\"mk-overlay\" aria-hidden=\"true\" style=\"--mk-overlay-opacity0:{{ s.overlay_opacity | default: 35 | divided_by: 100.0 }}{% if s.enable_custom_style == true and s.overlay_color != blank and s.overlay_color.alpha != 0 %};--mk-overlay0:{{ s.overlay_color }}{% endif %}\">",
+     "<span class=\"mk-overlay\" aria-hidden=\"true\">"
+    ]
+   ]
+  },
+  "sections/promo-banner-4.liquid": {
+   "why": "round 82: the overlay's opacity (and its own colour) printed on it, so a banner is not drawn under a 35% veil until marketing-sections.js sets the section's",
+   "hunks": [
+    [
+     "<span class=\"mk-overlay\" aria-hidden=\"true\" style=\"--mk-overlay-opacity0:{{ s.overlay_opacity | default: 35 | divided_by: 100.0 }}{% if s.enable_custom_style == true and s.overlay_color != blank and s.overlay_color.alpha != 0 %};--mk-overlay0:{{ s.overlay_color }}{% endif %}\">",
+     "<span class=\"mk-overlay\" aria-hidden=\"true\">"
+    ]
+   ]
   }
  }
 }

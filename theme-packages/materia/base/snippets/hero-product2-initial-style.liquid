@@ -1,0 +1,25 @@
+{% doc %}
+  Initial CSS custom properties of Hero Product 2: the values hero-product-two.js
+  sets from the section's settings, printed with the section so it is drawn
+  in them from the first paint (round 82). The fonts and the alignment are
+  left to the script.
+
+  @param {section} section - The section being rendered
+
+  @example
+  {% render 'hero-product2-initial-style', section: section %}
+{% enddoc -%}
+{%- assign s = section.settings -%}
+{%- assign custom = false -%}{%- if s.enable_custom_style == true -%}{%- assign custom = true -%}{%- endif -%}
+{%- assign fraction = s.media_width | default: 45 | at_least: 25 | at_most: 70 -%}
+{%- if custom and s.body_bg_color != blank and s.body_bg_color.alpha != 0 -%}--hp2-bg:{{ s.body_bg_color }};{%- endif -%}
+{%- if custom and s.media_bg_color != blank and s.media_bg_color.alpha != 0 -%}--hp2-media-bg:{{ s.media_bg_color }};{%- endif -%}
+{%- if custom -%}--hp2-radius-d:{{ s.media_radius | default: 20 }}px;--hp2-radius-m:{{ s.media_radius_mobile | default: 10 }}px;{%- else -%}--hp2-radius-d:var(--rounded-radius,0px);--hp2-radius-m:var(--rounded-radius,0px);{%- endif -%}
+{%- if s.image_position == 'right' -%}--hp2-order-d:2;--hp2-cols:minmax(0,1fr) minmax(0,{{ fraction }}%);{%- else -%}--hp2-order-d:0;--hp2-cols:minmax(0,{{ fraction }}%) minmax(0,1fr);{%- endif -%}
+--hp2-order-m:{% if s.image_position_mobile == 'top' %}0{% else %}2{% endif %};
+--hp2-max:{% case s.section_width %}{% when 'container' %}calc(var(--page-width,1300px) + 3rem){% when 'fluid_container' %}calc(var(--fluid-container-width,1500px) + 3rem){% when 'stretch_width' %}calc(100% - 32px){% else %}none{% endcase %};
+--hp2-fit:{% if s.media_fit == 'contain' %}contain{% else %}cover{% endif %};--hp2-x:{{ s.media_position_x | default: 50 }}%;--hp2-y:{{ s.media_position_y | default: 50 }}%;
+--hp2-pt-d:{{ s.padding_top | default: 78 }}px;--hp2-pb-d:{{ s.padding_bottom | default: 78 }}px;--hp2-px-d:{{ s.section_padding_x | default: 20 }}px;
+--hp2-pt-m:{{ s.padding_top_mobile | default: 30 }}px;--hp2-pb-m:{{ s.padding_bottom_mobile | default: 30 }}px;--hp2-px-m:{{ s.section_padding_x_mobile | default: 20 }}px;
+--hp2-gap-d:{{ s.section_gap | default: 41 }}px;--hp2-gap-m:{{ s.section_gap_mobile | default: 35 }}px;
+--hp2-height-d:{{ s.media_height | default: 550 }}px;--hp2-height-m:{{ s.media_height_mobile | default: 400 }}px;--hp2-content-gap:{{ s.content_gap | default: 24 }}px;
