@@ -2,5 +2,23 @@
   "export": "Materia export of round 79: the files no round 79 suite pinned, found by round 80 (tests/materia-export-r80-audit.test.ts)",
   "files": {
     "assets/section-ribbons-3d.css": "6059d8f2e95d149e5ecec73cdcb91b6d23a7142333d907568180660d74f70b0a"
+  },
+  "storelib_note": "Storelib's own changes to owner files outside the export's pinned lanes: the round, why, and the file's hash as changed (tests/live-navigation-r82b.test.ts). A later change updates its entry.",
+  "storelib": {
+    "assets/utils.js": {
+      "round": "r82",
+      "why": "the cart page brought back by Back with another cart puts its cart section in place (/cart?sections=) instead of loading itself again; it still reloads when the section cannot be had",
+      "sha256": "4bf9cfba2bb93ef7d9b54b5e2e9d7a23ec2bfa9ed391358e4a3a484826d2c23d"
+    },
+    "snippets/speed-optimization.liquid": {
+      "round": "r82",
+      "why": "the page change's picture hold finds the first screen's pictures with an IntersectionObserver instead of measuring each one (a forced layout of the whole page), watches only pictures not yet in (40 at most), and holds nothing on a page brought back whole by Back or Forward",
+      "sha256": "04b5d74f2aef8d78fc0131b4a8af53b70282b882eca43e4f843e63d17550157b"
+    },
+    "snippets/header-sticky-controller.liquid": {
+      "round": "r82",
+      "why": "on a page Back or Forward loads again, the browser putting it back at its scroll settles the sticky bar instead of hiding it, until the shopper touches, wheels or types; and it reads no width before the page is measured (fewer forced restyles on load)",
+      "sha256": "5f9428bb131d2085568dab0e898b3e485851f6f0527bc39e58f03e2cc74bd81d"
+    }
   }
 }

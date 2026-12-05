@@ -113,6 +113,15 @@
     const findHeader = () => document.querySelector('header.header[data-sticky]');
     {%- comment %}The show slide's length, the same as header-sticky.css.{% endcomment %}
     const SHOW_MS = 380;
+    {%- comment %}Round 82: a page Back or Forward loads again (one the browser did not
+       keep whole) starts at the top and is then put back where it was left.
+       That jump is the browser's, not the shopper's, and it hid the bar as it
+       arrived (13 of 37 templates on a phone, scripts/check-live-navigation-sweep-r82.mjs).
+       Until the shopper touches, wheels or types, a scroll on such a page
+       settles the bar instead of hiding it.{% endcomment %}
+    let restoring = false;
+    try { restoring = performance.getEntriesByType('navigation')[0]?.type === 'back_forward' && history.scrollRestoration !== 'manual'; } catch (_) {}
+    if (restoring) ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(n => addEventListener(n, () => { restoring = false; }, {once: true, capture: true, passive: true}));
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const currentY = el => { const t = getComputedStyle(el).transform; return t && t !== 'none' ? new DOMMatrixReadOnly(t).m42 : 0; };
     const setVar = (el, name, value) => { if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value); };
@@ -211,7 +220,7 @@
          reading it restyled the page still arriving, as the scroll did.{% endcomment %}
       const now = performance.now();
       if (measured && s.vw !== innerWidth) { if (s.vw != null) s.settleUntil = now + 500; s.vw = innerWidth; }
-      const settling = now < (s.settleUntil || 0);
+      const settling = restoring || now < (s.settleUntil || 0);
       {
         if (mode === 'on-scroll-up') {
           {%- comment %}Hides once its place has scrolled away, on a real change of

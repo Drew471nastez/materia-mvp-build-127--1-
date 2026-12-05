@@ -316,10 +316,42 @@ if (!Object.hasOwn) {
     if (!(typeof window.materiaPatchDrawerCart === "function" && window.materiaPatchDrawerCart(target, fresh))) target.innerHTML = fresh.innerHTML;
     try { if (box && typeof box.cartAction === "function") box.cartAction(); } catch (_) {}
   };
+  /* The cart page's lines, totals and checkout come from the server. Brought
+     back by Back with another cart, the page loaded itself again (a second
+     document, its scroll and pictures from the top). Now its cart section is
+     asked for alone and put in place, as the theme does after a quantity
+     change; only when that fails is the page loaded again. (round 82) */
+  const cartPage = async () => {
+    const main = document.getElementById("main-cart-items");
+    const section = main && main.dataset.id;
+    if (!section) return false;
+    const response = await window.fetch(cartBase() + "?sections=" + encodeURIComponent(section), { credentials: "same-origin", headers: { Accept: "application/json" } });
+    if (!response.ok) return false;
+    const sections = await response.json();
+    const doc = sections && sections[section] ? new DOMParser().parseFromString(sections[section], "text/html") : null;
+    const fresh = doc && doc.getElementById("main-cart-items");
+    if (!fresh) return false;
+    main.className = fresh.className;
+    main.innerHTML = fresh.innerHTML;
+    const have = new Set([...document.scripts].map(s => s.src).filter(Boolean));
+    fresh.querySelectorAll("script[src]").forEach(old => {
+      const src = new URL(old.getAttribute("src"), location.href).href;
+      if (have.has(src)) return;
+      have.add(src);
+      const tag = document.createElement("script");
+      tag.src = src;
+      document.head.appendChild(tag);
+    });
+    try { window.BlsLazyloadImg?.init?.(); } catch (_) {}
+    return true;
+  };
   const paint = async cart => {
     pageCount = Number(cart.item_count); pageAt = now();
-    // The cart page's lines, totals and checkout come from the server: draw it again.
-    if (document.getElementById("main-cart-items")) { location.reload(); return; }
+    if (document.getElementById("main-cart-items")) {
+      let done = false;
+      try { done = await cartPage(); } catch (_) {}
+      if (!done) { location.reload(); return; }
+    }
     counts(pageCount);
     try { document.querySelector("header-total-price")?.updateTotal?.(cart); } catch (_) {}
     try { document.querySelector("free-ship-progress-bar")?.init?.(cart.total_price); } catch (_) {}
