@@ -58,6 +58,18 @@
   endif
 -%}
 <div class="product-quickview__content hidden" data-qv-root>
+  {%- comment -%}
+    Phones: the Add to cart bar is pinned to the bottom of the sheet's scroll area; the scroll no
+    longer bounces at its ends, so the bar stays perfectly still. Larger screens: the details
+    column scrolls without a visible scrollbar, like the cart drawer.
+  {%- endcomment -%}
+  <style>
+    @media (max-width: 767.98px) { .tingle-modal.quickview .qv { overscroll-behavior-y: none; } }
+    @media (min-width: 768px) {
+      .tingle-modal.quickview .qv__info { overscroll-behavior-y: none; scrollbar-width: none; }
+      .tingle-modal.quickview .qv__info::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    }
+  </style>
   <div class="qv qv--fit-{{ qv_fit }} color-{{ qv_scheme }}" data-qv data-scheme="color-{{ qv_scheme }}" data-product-url="{{ product.url }}">
     {%- liquid
       assign qv_ratio = qv_media.first.preview_image.aspect_ratio | default: qv_media.first.aspect_ratio | default: 1
@@ -126,15 +138,22 @@
               endfor
             endif
             assign qv_opt_key = 'option' | append: option.position
+            comment
+              Compared as text: an option value is a drop and the selected one may be
+              text or nothing yet, so the chosen variant's own value is the fallback.
+            endcomment
+            assign qv_opt_i = option.position | minus: 1
+            assign qv_sel_name = option.selected_value | default: qv_variant.options[qv_opt_i] | append: ''
           -%}
           <fieldset class="qv__option{% if qv_is_color %} qv__option--color{% endif %}" data-qv-option="{{ forloop.index0 }}">
-            <legend>{{ option.name | escape }}: <span data-qv-selected>{{ option.selected_value | escape }}</span></legend>
+            <legend>{{ option.name | escape }}: <span data-qv-selected>{{ qv_sel_name | escape }}</span></legend>
             <div class="qv__values">
               {%- for value in option.values -%}
+                {%- assign qv_val_name = value.name | default: value | append: '' -%}
                 {%- if qv_is_color -%}
                   {%- liquid
                     assign qv_img = ''
-                    assign qv_vs = product.variants | where: qv_opt_key, value
+                    assign qv_vs = product.variants | where: qv_opt_key, qv_val_name
                     for qv_v in qv_vs
                       if qv_v.featured_image
                         assign qv_img = qv_v.featured_image | image_url: width: 120
@@ -150,14 +169,14 @@
                       assign qv_sw = ''
                     endif
                   -%}
-                  <button type="button" class="qv__value qv__swatch product__color-swatches--js {{ st.swatch_item_type }}" data-value="{{ value | escape }}" aria-pressed="{% if value == option.selected_value %}true{% else %}false{% endif %}" aria-label="{{ value | escape }}" title="{{ value | escape }}"
+                  <button type="button" class="qv__value qv__swatch product__color-swatches--js {{ st.swatch_item_type }}" data-value="{{ value | escape }}" aria-pressed="{% if qv_val_name == qv_sel_name %}true{% else %}false{% endif %}" aria-label="{{ value | escape }}" title="{{ value | escape }}"
                     data-color="{{ value | downcase | replace: ' ', '-' | replace: '"', "'" }}"
                     data-custom-value="custom__color-swatches--{{ value | downcase | replace: ' ', '-' | replace: '"', "'" }}"
                     data-swatch-type="{{ st.swatch_item_type }}"
                     {% if qv_img != blank %}data-image="{{ qv_img }}"{% endif %}
                     data-option-swatch-value="{{ qv_sw }}"></button>
                 {%- else -%}
-                  <button type="button" class="qv__value" data-value="{{ value | escape }}" aria-pressed="{% if value == option.selected_value %}true{% else %}false{% endif %}">{{ value | escape }}</button>
+                  <button type="button" class="qv__value" data-value="{{ value | escape }}" aria-pressed="{% if qv_val_name == qv_sel_name %}true{% else %}false{% endif %}">{{ value | escape }}</button>
                 {%- endif -%}
               {%- endfor -%}
             </div>
@@ -435,6 +454,13 @@
           g.querySelectorAll('.qv__value').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
           update(true);
         });
+      });
+      {%- comment -%} A group with nothing pressed takes the starting variant's value, so the dialog never opens on "Unavailable". {%- endcomment %}
+      var start = variants.find(function (x) { return String(x.id) === String((root.querySelector('[data-qv-id]') || {}).value); }) || variants.find(function (x) { return x.available; }) || variants[0];
+      if (start) groups.forEach(function (g, gi) {
+        if (g.querySelector('[aria-pressed="true"]')) return;
+        var want = start.options[gi];
+        g.querySelectorAll('.qv__value').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.value === want)); });
       });
       if (groups.length) update(false);
     })(0);

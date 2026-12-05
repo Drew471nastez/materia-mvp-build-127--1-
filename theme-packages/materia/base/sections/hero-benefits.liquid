@@ -757,12 +757,12 @@
 
       {% if hb_show_media %}
       <div class="hb__media"{% if hb_image != nil %} data-hb-image-block="{{ hb_image.id }}" data-hb-content-settings="{{ hb_image.settings | json | escape }}" {{ hb_image.shopify_attributes }}{% endif %}>
+        {%- comment -%} Both pictures are in the page and CSS shows one; the hidden one is sized 1px so it only fetches the smallest file. {%- endcomment -%}
         {%- if image_desktop != blank -%}
           <img
             class="hb__media-desktop"
             src="{% render 'offer-image-url', image: image_desktop, escaped: true %}"
-            srcset="{% render 'offer-image-url', image: image_desktop, escaped: true %} 600w, {% render 'offer-image-url', image: image_desktop, escaped: true %} 900w, {% render 'offer-image-url', image: image_desktop, escaped: true %} 1200w, {% render 'offer-image-url', image: image_desktop, escaped: true %} 1600w"
-            sizes="(min-width: 1024px) 40vw, 100vw"
+            {%- render 'image-srcset', image: image_desktop, sizes: '(min-width: 1024px) 40vw, 1px', widths: '480,750,1080,1440' %}
             alt="{{ hb_image.settings.alt | default: image_desktop.alt | escape }}"
             width="{{ image_desktop.width | default: 1400 }}"
             height="{{ image_desktop.height | default: 1000 }}"
@@ -772,8 +772,7 @@
           <img
             class="hb__media-mobile"
             src="{% render 'offer-image-url', image: mobile_image, escaped: true %}"
-            srcset="{% render 'offer-image-url', image: mobile_image, escaped: true %} 480w, {% render 'offer-image-url', image: mobile_image, escaped: true %} 720w, {% render 'offer-image-url', image: mobile_image, escaped: true %} 1024w"
-            sizes="100vw"
+            {%- render 'image-srcset', image: mobile_image, sizes: '(min-width: 1024px) 1px, 100vw', widths: '480,750,1080' %}
             alt="{{ hb_image.settings.alt | default: mobile_image.alt | escape }}"
             width="{{ mobile_image.width | default: 1400 }}"
             height="{{ mobile_image.height | default: 1000 }}"

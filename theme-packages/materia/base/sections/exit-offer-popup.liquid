@@ -203,7 +203,7 @@
                   assign href = routes.root_url | append: '/' | replace: '//', '/' | append: 'discount/' | append: code_enc | append: '?redirect=' | append: to_path
                 endif
               -%}
-              <a class="btn {% if b.style == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %} eo__btn" data-theme-button="{{ b.style | default: 'primary' }}" href="{{ href }}" {{ block.shopify_attributes }}>{{ b.label | escape }}</a>
+              <div class="eo__cta"><a class="btn {% if b.style == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %} eo__btn" data-theme-button="{{ b.style | default: 'primary' }}" href="{{ href }}" {{ block.shopify_attributes }}>{{ b.label | escape }}</a></div>
             {%- endif -%}
           {%- when 'dismiss' -%}
             {%- if b.label != blank -%}<button type="button" class="eo__dismiss" data-popup-close {{ block.shopify_attributes }}>{{ b.label | escape }}</button>{%- endif -%}

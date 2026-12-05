@@ -54,7 +54,7 @@
         {%- endcase -%}
       {%- endfor -%}
     </div>
-    <ul class="btab__list" role="list">
+    <ul class="btab__list" role="list" data-cols-m="{% if st.cols_mobile == '2' %}2{% else %}1{% endif %}">
       {%- for block in section.blocks -%}
         {%- if block.type == 'tab' -%}
           {%- assign bs = block.settings -%}
