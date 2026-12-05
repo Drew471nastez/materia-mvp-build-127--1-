@@ -59,7 +59,7 @@ import { canvasAccountPage, cartLines, CANVAS_ACCOUNT_PATHS, isWishlistPath, the
 import type { CartOffers } from "@/lib/storelib-theme/compat/objects"
 import { assetAddresses, compatOf, compatValues, templateOfPage } from "@/lib/storelib-theme/compat/install"
 import { overrideCss } from "@/lib/storelib-theme/compat/overrides"
-import { drawLayoutStyles, drawPage, drawSection, pageContextFor, sectionIndexIn, themeOfInstall, type StoredSection } from "@/lib/storelib-theme/compat/page"
+import { drawLayoutStyles, drawPage, drawPageInTasks, drawSection, type DrawnPage, type DrawOptions, pageContextFor, sectionIndexIn, themeOfInstall, type StoredSection } from "@/lib/storelib-theme/compat/page"
 import { compatMarkupOf, isCompatSource, type CompatPage, type CompatTheme } from "@/lib/storelib-theme/compat/theme"
 import { layoutPathIn, onlyInCss, probeValues, sameButStyles, settingAt, settingUses, styleEdits, type SettingUses } from "@/lib/storelib-theme/compat/theme-css"
 import { cutBetween, editBetween, fillTemplate, learning, oneChange, placeEdits, placesOf, templateCut, withLeaf, type LeafPath, type LiveTemplate, type Place } from "@/lib/storelib-theme/compat/live-draw"
@@ -886,9 +886,8 @@ export function CompatCanvas(props: CompatCanvasProps) {
     const site: SiteData = { creatorId: "", theme: compatTheme!, pages: canvasPages(compatTheme!, pageKey, sectionsRef.current), products, pickable: catalog, collections, menus, shop: pageRef.current.shop, host: "", ...canonicalOf(props.siteUrl), designMode: true, themeDesignMode: false, i18n }
     return blog ? { ...site, blog } : site
   }
-  /* `ahead`: a page drawn out of sight (KEPT PAGES): its own page, at its top, never an account page. */
-  const draw = (list: StoredSection[], ahead?: CompatPage) => {
-    const drawnPage = ahead ?? page
+  /* What the canvas adds to a page it draws: its scroll put back, the site's address, the bridge. */
+  const drawExtra = (ahead?: CompatPage): Pick<DrawOptions, "extraHead" | "extraBodyEnd"> => {
     const restore = `<script data-sl-own>(function(){var y=${ahead ? 0 : Math.round(scrollY.current)};if(y>0)addEventListener("load",function(){scrollTo(0,y)})})();</script>`
     let site = ""
     try {
@@ -896,9 +895,14 @@ export function CompatCanvas(props: CompatCanvasProps) {
     } catch {
       site = ""
     }
-    const extra = { extraHead: "<style data-storelib-gutter>html{scrollbar-gutter:stable}</style>", extraBodyEnd: `<script>window.__slSite=${JSON.stringify(site).replace(/</g, "\\u003c")};window.__slInspect=${inspecting.current ? "true" : "false"};${CANVAS_BRIDGE}</script>${restore}` }
+    return { extraHead: "<style data-storelib-gutter>html{scrollbar-gutter:stable}</style>", extraBodyEnd: `<script>window.__slSite=${JSON.stringify(site).replace(/</g, "\\u003c")};window.__slInspect=${inspecting.current ? "true" : "false"};${CANVAS_BRIDGE}</script>${restore}` }
+  }
+  /* `ahead`: a page drawn out of sight (KEPT PAGES): its own page, at its top, never an account page. `done`: the page already drawn with drawExtra() as it is now (prepareDraw). */
+  const draw = (list: StoredSection[], ahead?: CompatPage, done?: DrawnPage) => {
+    const drawnPage = ahead ?? page
+    const extra = drawExtra(ahead)
     const account = !ahead && accountPath ? canvasAccountPage(canvasSite(), accountPath, extra) : null
-    const drawn = account ?? drawPage(compatTheme!, drawnPage, list, { scripts: true, ...extra })
+    const drawn = account ?? done ?? drawPage(compatTheme!, drawnPage, list, { scripts: true, ...extra })
     /* A section that left a <template> or a <textarea> open is closed where it ends (lib/storelib-theme/compat/seal.ts), and said, so it is found from the log rather than from a blank footer. */
     if (!account) reportSealed("compat-canvas", (drawn as { errors?: Record<string, string[]> }).errors)
     /* Before anything of the theme's: its scripts read storage on their first line, and may ask for the cart as they start. CANVAS_SHOWN says when the page has painted its first screen. */
@@ -1032,11 +1036,32 @@ export function CompatCanvas(props: CompatCanvasProps) {
   const prepared = useRef<{ list: StoredSection[]; theme: unknown; page: CompatPage; inspect: boolean; html: string; shape: DocShape | null } | null>(null)
   const prepareDraw = async (gone: () => boolean) => {
     prepared.current = null
+    /*
+      Round 82: a task of its own, then the template's sections a stretch
+      at a time (drawPageInTasks). It ran on in the task of the commit that
+      asked for it (whenCanvasRests answers at once while nothing scrolls),
+      and the whole page in one go: on the Materia clothing home page that
+      was one task of about 2 s at open (scripts/check-editor-stress-r82.mjs
+      PROFILE=1). Any change meanwhile (the sections, the theme, the page,
+      the scroll the page is drawn to) and the stretches stop: the draw that
+      follows is made the way it always was, in one go, from what is there.
+    */
+    await nextTask()
+    await whenCanvasRests()
+    if (gone()) return
     if (!compatTheme || accountPath || (props.filesVersion ?? 0) !== loadedVersion.current) return
     const list = sectionsRef.current
+    const extra = drawExtra()
+    const same = () => !gone() && sectionsRef.current === list && JSON.stringify(drawExtra()) === JSON.stringify(extra)
     let html: string
     try {
-      html = draw(list)
+      const done = await drawPageInTasks(compatTheme, page, list, { scripts: true, ...extra }, async () => {
+        await nextTask()
+        await whenCanvasRests()
+        return same()
+      })
+      if (!done || !same()) return
+      html = draw(list, undefined, done)
     } catch {
       return
     }

@@ -121,14 +121,32 @@ export function pageContextFor(theme: CompatTheme, page: CompatPage, sections: r
   return theme.pageContext({ ...page, groups: { header: parts.header.map(instanceOf), footer: parts.footer.map(instanceOf), overlay: parts.overlay.map(instanceOf) } })
 }
 
-/** The whole document. */
-export function drawPage(theme: CompatTheme, page: CompatPage, sections: readonly StoredSection[], opts: DrawOptions): DrawnPage {
+/**
+ * A page being drawn (round 82): what drawPage does, kept so its template
+ * sections can be drawn one stretch at a time (drawPageInTasks). `drawn`
+ * fills in the order of `pending`, with the same context and the same
+ * index each would have had in one pass.
+ */
+interface PageDraw {
+  theme: CompatTheme
+  page: CompatPage
+  opts: DrawOptions
+  ctx: Ctx
+  reads: ReturnType<typeof trackPersonalReads>
+  errors: Record<string, string[]>
+  /** The content when it is not the template's sections one by one (a Liquid template, opts.content). */
+  content: string | null
+  pending: StoredSection[]
+  drawn: string[]
+}
+
+function startDraw(theme: CompatTheme, page: CompatPage, sections: readonly StoredSection[], opts: DrawOptions): PageDraw {
   const ctx = pageContextFor(theme, page, sections)
   const reads = trackPersonalReads(ctx.registers)
-  const personal = () => ({ sections: [...reads.sections], layout: reads.layout })
   const errors: Record<string, string[]> = {}
   const parts = pageParts(sections)
-  let content = ""
+  let content: string | null = null
+  let pending: StoredSection[] = []
   const liquidTemplate = theme.files[`templates/${page.suffix ? `${page.template}.${page.suffix}` : page.template}.liquid`] ?? (page.suffix ? undefined : theme.files[`templates/${page.template}.liquid`])
   if (opts.content !== undefined) {
     content = opts.content
@@ -151,15 +169,63 @@ export function drawPage(theme: CompatTheme, page: CompatPage, sections: readonl
       errors.template = [(e as Error).message]
     }
   } else {
-    content = parts.template
-      .filter((s) => !s.hidden)
-      .map((s, i) => {
-        const r = theme.renderSection(ctx, instanceOf(s), i)
-        if (r.errors.length) errors[s.id] = r.errors
-        return r.html
-      })
-      .join("")
+    pending = parts.template.filter((s) => !s.hidden)
   }
+  return { theme, page, opts, ctx, reads, errors, content, pending, drawn: [] }
+}
+
+/** The next template section drawn; false when none is left. */
+function drawNext(d: PageDraw): boolean {
+  const i = d.drawn.length
+  const s = d.pending[i]
+  if (!s) return false
+  const r = d.theme.renderSection(d.ctx, instanceOf(s), i)
+  if (r.errors.length) d.errors[s.id] = r.errors
+  d.drawn.push(r.html)
+  return true
+}
+
+/** The whole document. */
+export function drawPage(theme: CompatTheme, page: CompatPage, sections: readonly StoredSection[], opts: DrawOptions): DrawnPage {
+  const d = startDraw(theme, page, sections, opts)
+  while (drawNext(d));
+  return finishDraw(d)
+}
+
+/**
+ * ===========================================================================
+ *  THE SAME DOCUMENT, DRAWN IN STRETCHES (round 82)
+ * ===========================================================================
+ * The canvas's first draw of a page was one task: on the Materia clothing
+ * home page 1.2 s, beside the commit it followed (scripts/check-editor-
+ * stress-r82.mjs PROFILE=1). Here the template's sections are drawn a
+ * stretch of `sliceMs` at a time, and `between` runs after each stretch:
+ * it waits (the next task, a scroll at rest) and says whether to go on.
+ * Null when it said stop. The document is the one drawPage draws: the
+ * same steps with the same context, in the same order.
+ */
+export async function drawPageInTasks(
+  theme: CompatTheme,
+  page: CompatPage,
+  sections: readonly StoredSection[],
+  opts: DrawOptions,
+  between: () => Promise<boolean>,
+  sliceMs = 40,
+): Promise<DrawnPage | null> {
+  const d = startDraw(theme, page, sections, opts)
+  if (!(await between())) return null
+  while (d.drawn.length < d.pending.length) {
+    const from = performance.now()
+    while (drawNext(d) && performance.now() - from < sliceMs);
+    if (!(await between())) return null
+  }
+  return finishDraw(d)
+}
+
+function finishDraw(d: PageDraw): DrawnPage {
+  const { theme, page, opts, ctx, reads, errors } = d
+  const personal = () => ({ sections: [...reads.sections], layout: reads.layout })
+  let content = d.content ?? d.drawn.join("")
   /* Each section is closed off where it ends (./seal.ts); the content as a whole too, a Liquid template's or a page's own, so what the layout prints after it (the footer group, the builder's bridge) stays in the page. */
   const sealed = sealMarkup(content)
   if (sealed.closed.length) {
