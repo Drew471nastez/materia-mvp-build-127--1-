@@ -52,7 +52,7 @@ From the code editor, Ask AI, a connected agent or a GitHub push:
 
 Written by Ask AI, a connected agent or a GitHub push, a section file must also pass the **quality and integration checks**: it takes its colours from the colour scheme, its type from the theme's text styles, its buttons from the scheme's button colours, its spacing from `padding_top` and `padding_bottom` settings, and its words, pictures and links from settings or blocks; it works at phone width with container queries; it stops moving for a visitor who asked for less motion. The code editor does not hold a person to those. See [Rules before you ship](/developers/rules#native-not-pasted-in).
 
-A section's type is its file name. Ask AI and the agent tools `storelib_create_section` and `storelib_edit_section` also refuse a file whose schema says a different `type`. `storelib_write_section`, the HTTP API and a GitHub push save such a file under its file name without the quality and integration checks, so keep the two the same.
+A section's type is its file name. Ask AI and the agent tools `storelib_create_section` and `storelib_edit_section` also refuse a file whose schema says a different `type`. The HTTP API and a GitHub push save such a file under its file name without the quality and integration checks, so keep the two the same.
 
 ### When a page is saved
 
@@ -65,7 +65,7 @@ That is all. A page save does not check that each section's type exists, or that
 
 ### When an agent changes a page
 
-The page tools a connected agent uses (`storelib_update_styles`, `storelib_create_page`, `storelib_create_safe_patch`) refuse a setting its section does not declare, a value its control cannot take, a block type the section does not accept, more blocks than its `max_blocks`, and more than 60 sections on a page. A safe patch applies all of its changes or none. Ask AI reads its own changes back before it finishes, for text that cannot be read against its background, a heading left empty, a preset's demo copy left in place and the same item written twice.
+The page tools a connected agent uses (`storelib_update_settings`, `storelib_create_page`, `storelib_edit_page`) refuse a setting its section does not declare, a value its control cannot take, a block type the section does not accept, more blocks than its `max_blocks`, and more than 60 sections on a page. `storelib_edit_page` applies all of its operations or none. Ask AI reads its own changes back before it finishes, for text that cannot be read against its background, a heading left empty, a preset's demo copy left in place and the same item written twice.
 
 `storelib_run_tests` runs the checks on demand and reports each one: `compile` and `quality` for a file, and `page-types`, `page-settings`, `contrast` and `limits` for a page. Contrast is 4.5 to 1 or better for text against its background.
 

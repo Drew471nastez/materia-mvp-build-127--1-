@@ -282,11 +282,12 @@ async function main() {
   {
     const names = new Set<string>([...TOOLS, ...PROJECT_TOOLS, ...MEMORY_TOOLS].map((t) => t.name))
     const has = (...n: string[]) => n.every((x) => names.has(x))
-    check("pages: read one, read the list, make one, change one", has("storelib_read_project", "storelib_read_page", "storelib_create_page", "storelib_create_safe_patch") && PAGE_OP_NAMES.includes("add_section" as never))
+    check("pages: read one, read the list, make one, change one", has("storelib_read_project", "storelib_read_page", "storelib_create_page", "storelib_edit_page") && PAGE_OP_NAMES.includes("add_section" as never))
     check("sections: list, read, compile, write", has("storelib_list_files", "storelib_read_file", "storelib_compile", "storelib_write_section", "storelib_create_section", "storelib_edit_section"))
     check("blocks: added, moved and changed on a page, inside a group too", ["add_block", "update_block", "move_block", "remove_block"].every((o) => PAGE_OP_NAMES.includes(o as never)))
-    const styles = PROJECT_TOOLS.find((t) => t.name === "storelib_update_styles")!.description
-    check("theme settings, Storelib's own, menus and colour schemes: update_styles says it takes them", /theme's settings/.test(styles) && /storelib_\*/.test(styles) && /menus/.test(styles) && /colour schemes/.test(styles))
+    /* Changed on purpose (round 83): the settings tool is storelib_update_settings; the old name answers but its description is not what a model is shown. */
+    const styles = PROJECT_TOOLS.find((t) => t.name === "storelib_update_settings")!.description
+    check("theme settings, Storelib's own, menus and colour schemes: update_settings says it takes them", /Theme settings/.test(styles) && /storelib_\*/.test(styles) && /menus/.test(styles) && /colour schemes/.test(styles))
     const project = PROJECT_TOOLS.find((t) => t.name === "storelib_read_project")!.description
     check("  and read_project says where each part of Theme settings is", /Theme settings/.test(project) && /theme blocks/.test(project))
   }

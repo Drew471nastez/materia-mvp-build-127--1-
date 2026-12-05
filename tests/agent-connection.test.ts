@@ -153,8 +153,9 @@ async function main() {
     (newer as { result?: { protocolVersion?: string } })?.result?.protocolVersion === PROTOCOL_VERSIONS[0])
   check("it says it has tools, prompts and resources, and who it is", JSON.stringify(initResult.capabilities) === JSON.stringify({ tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false } })
     && (initResult.serverInfo as { name?: string })?.name === "storelib")
+  /* Changed on purpose (round 83): the instructions say what Storelib is and name the first read, storelib_read_project, in place of pointing at storelib_rules. */
   check("and tells the agent where it is and what to read first",
-    /Astrid Studio/.test(String(initResult.instructions)) && /storelib_rules/.test(String(initResult.instructions)))
+    /Astrid Studio/.test(String(initResult.instructions)) && /1\. Read the site: storelib_read_project/.test(String(initResult.instructions)))
   check("a notification gets no answer at all",
     (await handleMcp({ jsonrpc: "2.0", method: "notifications/initialized" }, fake)) === null)
   check("ping is answered", JSON.stringify((await handleMcp({ jsonrpc: "2.0", id: 3, method: "ping" }, fake)) as object).includes('"result":{}'))
@@ -164,14 +165,16 @@ async function main() {
 
   const list = await handleMcp({ jsonrpc: "2.0", id: 6, method: "tools/list" }, fake)
   const names = ((list as { result?: { tools?: { name: string }[] } })?.result?.tools ?? []).map((t) => t.name)
-  check("it offers the seven file tools, the rules first, then the skills; the project tools only when bound", JSON.stringify(names) === JSON.stringify(["storelib_rules", "storelib_guide", "storelib_site", "storelib_list_files", "storelib_read_file", "storelib_compile", "storelib_write_section", "storelib_skills"]))
+  /* Changed on purpose (round 83): one listed tool per job. The rules, site brief, write and skills names still answer and are not listed. */
+  check("it offers the reference, the docs and the file tools; the project tools only when bound", JSON.stringify(names) === JSON.stringify(["storelib_reference", "storelib_guide", "storelib_list_files", "storelib_read_file", "storelib_compile"]), names.join(","))
   check("each with a JSON schema that allows nothing extra",
     TOOLS.every((t) => t.inputSchema.type === "object" && t.inputSchema.additionalProperties === false))
   check("and nothing named delete, publish or rename", !names.some((n) => /delete|publish|rename|remove/.test(n)))
 
   const call = (name: string, args: Record<string, unknown> = {}) =>
     handleMcp({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name, arguments: args } }, fake)
-  check("the guide is the framework's own text", textOf(await call("storelib_guide")) === "THE GUIDE")
+  /* Changed on purpose (round 83): with no page the guide is the list of pages, not every page at once (that was about 400 KB in one answer). */
+  check("the guide with no page is the list of docs pages", /- schema: /.test(textOf(await call("storelib_guide"))) && textOf(await call("storelib_guide")).length < 4_000)
   check("the site is described, so a section fits it", /"Astrid"/.test(textOf(await call("storelib_site"))) && calls.includes("site"))
   check("and the agent is told to read the project first", /storelib_read_project/.test(String(initResult.instructions)))
 

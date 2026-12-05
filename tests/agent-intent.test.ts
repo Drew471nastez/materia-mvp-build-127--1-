@@ -584,7 +584,8 @@ async function main() {
   // ═══════════════════════════════════════════════════════════════════════
   {
     const outside = agentRulesText()
-    check("MCP and GitHub agents are told to decide small change or new direction", /Small change or new direction/.test(outside) && /would a designer hired for this brief choose/.test(outside))
+    /* Changed on purpose (round 83): outside agents are not given design direction; how far a change goes is theirs to judge. The builder keeps the group (next check). */
+    check("MCP and GitHub agents are not told how to design: no small change or new direction group", !/Small change or new direction/.test(outside) && !/would a designer hired for this brief choose/.test(outside))
     check("and so is Storelib AI, in its own prompt", /SMALL CHANGE OR NEW DIRECTION:/.test(builderAgentRules()))
     check("a redesign request selects the redesign skill", selectSkills("make this whole website look like a real premium fashion brand")[0]?.id === "redesign-site")
   }

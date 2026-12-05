@@ -276,7 +276,7 @@ async function main() {
     check("  a site that is not Materia gets nothing (its turn stays the size it was)", materiaEditContext({ sources: { "sections/hero_centered.storelib": "<template></template>" }, sections: sections as never, addable: ["hero_centered"], broad: true }) === "")
 
     /* MCP and every outside agent. */
-    check("MCP's rulebook tells outside agents to build on Materia's sections and never invent types", /runs on the Materia theme/.test(agentRulesText()) && /storelib_search_components finds them by what they do/.test(agentRulesText()))
+    check("MCP's rulebook tells outside agents to build on Materia's sections and never invent types", /runs on the Materia theme/.test(agentRulesText()) && /storelib_list_section_types finds them by what they do/.test(agentRulesText())) /* Changed on purpose (round 83): outside agents read the rules with the listed tool names. */
     check("  the builder's cached rules do not grow for every site (it is told in the run, on a Materia site)", !/runs on the Materia theme/.test(builderAgentRules()))
     const schemas = { quotebanner: { type: "quotebanner", name: "Quote Banner", fields: [], blocks: [] } } as never
     const found = searchComponents(schemas, "reviews", { purpose: purposeOfType })

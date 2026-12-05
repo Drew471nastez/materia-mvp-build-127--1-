@@ -12,6 +12,17 @@ A file written for a newer version is **refused, not misread**: a schema declari
 
 Every change since 1.0 has been additive. Nothing a section could do on 11 September 2026 has stopped working since, which is why every version above is still 1.
 
+## 5 December 2026
+
+**Changed**
+
+- The tools a connected agent is given ([Building with AI agents](/developers/ai#the-tools)). One tool per job, read tools first: `storelib_read_project`, `storelib_read_page`, `storelib_read_section`, `storelib_read_data` (products, collections, menus, pages, blog, colour schemes, theme settings), `storelib_list_section_types`, `storelib_read_section_type` and `storelib_reference`. `storelib_update_settings` and `storelib_edit_page` replace `storelib_update_styles` and `storelib_create_safe_patch`; the old names still answer.
+- Every write answers in JSON with `changed`, and says so when nothing changed. A write that changes nothing takes no restore point and saves no version.
+- Arguments are checked against each tool's schema. An argument a tool does not take is refused with the one it does.
+- `storelib_guide` with no arguments lists the pages; it used to return every page at once.
+- `storelib_run_tests` draws the page on the server and reads back what each section shows.
+- The server's instructions and rules no longer tell a connected agent how a site should look or read. The checks that a section compiles, is editable and is wired to the site are unchanged.
+
 ## 25 October 2026
 
 **Added**

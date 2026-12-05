@@ -103,6 +103,8 @@ export const AGENT_RULE_GROUPS: RuleGroup[] = [
   {
     id: "scope",
     title: "Small change or new direction",
+    /* Round 83: how far a redesign goes and what a designer would choose is the builder assistant's brief. An outside agent uses its own judgement. */
+    surfaces: ["builder"],
     rules: [
       "First decide the kind of request: a local, content, style or behaviour change; one section or one page rethought; a new direction for the whole site; or a new site from a brief. The label is yours, never the creator's.",
       "A small change (make that button bigger, change this heading, the previous one was better) changes what it is about, after reading it, and leaves every unrelated section exactly as it was.",
@@ -182,6 +184,8 @@ export const AGENT_RULE_GROUPS: RuleGroup[] = [
   {
     id: "design",
     title: "UI and design",
+    /* Round 83: no design rules for an agent connected from outside (MCP, a linked repository). It decides how a section looks. */
+    surfaces: ["builder"],
     rules: [
       "Colours may follow the scheme (var(--scheme-*)) and may be color settings the creator overwrites. Type, buttons, spacing, motion and logo size are the section's design.",
       "No generic SaaS look: no gradients unless the creator asks or the site already has them, no glassmorphism, bento grids, rows of identical cards, giant empty heroes, heavy rounding, random pills, an icon beside every label or cards inside cards.",
@@ -190,8 +194,18 @@ export const AGENT_RULE_GROUPS: RuleGroup[] = [
     ],
   },
   {
+    id: "facts",
+    title: "Real facts",
+    /* Round 83: what an outside agent keeps of Copy. Honesty about the store is correctness; wording is its own judgement. */
+    surfaces: ["outside"],
+    rules: [
+      "Write about this creator and what they really sell, with names, prices and facts from the store and the page. Never invent a product, price, discount, review, testimonial, statistic, logo or customer count.",
+    ],
+  },
+  {
     id: "copy",
     title: "Copy",
+    surfaces: ["builder"],
     rules: [
       "Write about this creator and what they really sell, in the site's own voice, with names, prices and facts from the store and the page. Never invent a product, price, discount, review, testimonial, statistic, logo or customer count.",
       "Plain and specific: say what the thing is and what happens. Headings in a few words, buttons that name the action (Buy the preset pack, not Learn more), no filler and no sentence explaining what a card already shows.",
@@ -293,16 +307,37 @@ export function workflowText(): string {
 }
 
 /**
+ * The rules were written with the tool names of the first MCP surface. Each
+ * job now has one tool (lib/agent-access/mcp.ts), so an outside agent reads
+ * the rules with the names it is actually shown. The old names still answer.
+ */
+const OUTSIDE_TOOL_NAMES: Record<string, string> = {
+  storelib_site: "storelib_read_data",
+  storelib_read_selected_section: "storelib_read_section",
+  storelib_skills: "storelib_reference",
+  storelib_search_components: "storelib_list_section_types",
+  storelib_create_safe_patch: "storelib_edit_page",
+  storelib_update_styles: "storelib_update_settings",
+  storelib_write_section: "storelib_edit_section",
+}
+
+function forOutside(text: string): string {
+  return text.replace(/storelib_[a-z_]+/g, (tool) => OUTSIDE_TOOL_NAMES[tool] ?? tool)
+}
+
+/**
  * Everything, for the storelib_rules tool, the MCP prompt and resource, and
  * the repository's AGENTS.md.
  */
 export function agentRulesText(): string {
-  return [
-    "# Storelib agent rules",
-    `Version ${RULEBOOK_VERSION}. These apply to every agent working on a Storelib website: Storelib AI, Claude Code, Codex, and anything pushing to a linked repository.`,
-    workflowText(),
-    ...ruleGroupsFor("outside").map((g) => [`## ${g.title}`, ...g.rules.map((r) => `- ${r}`)].join("\n")),
-  ].join("\n\n")
+  return forOutside(
+    [
+      "# Storelib agent rules",
+      `Version ${RULEBOOK_VERSION}. These apply to every agent working on a Storelib website: Storelib AI, Claude Code, Codex, and anything pushing to a linked repository.`,
+      workflowText(),
+      ...ruleGroupsFor("outside").map((g) => [`## ${g.title}`, ...g.rules.map((r) => `- ${r}`)].join("\n")),
+    ].join("\n\n"),
+  )
 }
 
 /**
@@ -311,9 +346,11 @@ export function agentRulesText(): string {
  */
 export function ruleGroupsMarkdown(level = 3): string {
   const hashes = "#".repeat(level)
-  return ruleGroupsFor("outside")
-    .map((g) => [`${hashes} ${g.title}`, "", ...g.rules.map((r) => `- ${r}`)].join("\n"))
-    .join("\n\n")
+  return forOutside(
+    ruleGroupsFor("outside")
+      .map((g) => [`${hashes} ${g.title}`, "", ...g.rules.map((r) => `- ${r}`)].join("\n"))
+      .join("\n\n"),
+  )
 }
 
 /**
@@ -332,7 +369,7 @@ export function agentRulesBrief(ctx: { siteName: string; agentName: string }): s
       "4. Test. storelib_run_tests, then storelib_run_preview at phone and desktop width.",
       "5. Repair. Fix what a test names; after three rounds, stop and say what is wrong.",
     ].join("\n"),
-    "EDGES: one website only. Write sections/<type>.storelib, never a built-in one. Never publish, delete, or ask for orders, buyers, keys or secrets. No generic AI styling or copy. Buy buttons use a product's checkout_url.",
+    "EDGES: one website only. Write sections/<type>.storelib, never a built-in one. Never publish, delete, or ask for orders, buyers, keys or secrets. Buy buttons use a product's checkout_url.",
     "HEADER AND FOOTER: design them however the page needs, including a new section with \"kind\": \"header\" or \"kind\": \"footer\". Keep Storelib's live values: link_list menus and sub links, theme.logo (size overridable), data-storelib-cart, data-storelib-search, data-storelib-menu, routes.account_url, product checkout_url. Pictures are image_picker settings. Colours can be overwritten.",
     "ASK, DON'T GUESS: when a missing fact changes the result and no tool has it, ask your user one short question with options.",
     "Call storelib_rules for the full rules and storelib_skills with the task in your own words.",

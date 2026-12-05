@@ -13,7 +13,7 @@ Read this before you write or change any code on a Storelib site. It applies to 
 
 ## 2. Know the framework first
 
-- Read [Building with AI agents](/developers/ai) and the full reference at [/llms-full.txt](/llms-full.txt). Call `storelib_site` to learn what this website sells, what it is called, and how it looks.
+- Read [Building with AI agents](/developers/ai) and the full reference at [/llms-full.txt](/llms-full.txt). Call `storelib_read_project` to learn what this website is and what is on each page, and `storelib_read_data` for what it sells.
 - A section is one file with four blocks: `<template>`, `<style>`, an optional `<script>`, and `<schema>`. The template language is `{{ }}`, `{% if %}`, `{% for %}` and filters. It is not Vue or JSX.
 - Every value the creator might change is a **setting** in the schema. Every repeated thing is a **block**. A template reads only what its schema declares.
 - Compile before you save (`storelib_compile`). Fix the exact line the compiler names; don't rewrite the file.
@@ -53,7 +53,7 @@ When you are given a screenshot or a URL to copy:
 2. **Look for a built-in section first.** If the site already has a section that does the job (a hero, an FAQ, product cards), its settings are the change, not a new file.
 3. **Give each new section a full schema.** Every heading, paragraph, image, button and link from section 3 above, with defaults taken from the screenshot so it looks right the moment it is added.
 4. **Design the header and footer however the screenshot shows them.** Layout, icons, buttons, type and motion are the section's. Keep the live values: the menu from a `link_list`, the logo from `theme.logo`, and the cart, search and account hooks. See [Changing the header](#changing-the-header).
-5. **Use the site's own words and products**, from `storelib_site`. Never invent a product, a price, a review or a statistic.
+5. **Use the site's own words and products**, from `storelib_read_data`. Never invent a product, a price, a review or a statistic.
 
 ## 5. Menus, dropdowns, modals and bottom sheets
 
@@ -80,15 +80,13 @@ Motion is the section's own. Write the animation the design needs. `@media (pref
 - **Images** carry `width`, `height` or an `aspect-ratio`, so nothing jumps as they load. Use `loading="lazy"` except in the first screen.
 - **No hover-only features.** A phone has no hover, so anything that only appears on hover is missing there.
 
-## 8. What good looks like
+## 8. What the theme gives you
 
-Storelib sites should look like they were made by a person with taste, not produced by a generator.
+How a section looks and what it says are the designer's decision, whether that is a person or an agent. Storelib checks that a section works, not how it looks.
 
-- **Start from what the visitor needs.** Remove before you add: every badge, icon, divider and line of copy has to earn its place.
-- **No generic AI styling.** No purple gradients, glassmorphism, bento grids of identical cards, giant empty heroes, pills everywhere, an icon beside every label, or cards inside cards.
-- **Specific, plain copy.** Say what the thing is and what happens. Never write `unlock`, `elevate`, `seamless`, `powerful`, `effortlessly`, `supercharge` or `transform`, and don't use em dashes.
 - **The theme is there when you want it.** Its type styles (`var(--type-h2-size)`, `var(--theme-font-heading)`), its radii (`var(--theme-button-radius)`), its page width (`var(--theme-page-width)`) and its colour schemes. A section may also bring its own, and a colour setting lets the creator overwrite one.
-- **Real content, real states.** Empty states appear only in the builder (`{% if page.in_editor %}`), and the live site shows nothing rather than a placeholder.
+- **Real content.** Product names, prices, reviews and numbers come from the site, never from the agent.
+- **Real states.** Empty states appear only in the builder (`{% if page.in_editor %}`), and the live site shows nothing rather than a placeholder.
 
 ## 9. Before you say it is done
 

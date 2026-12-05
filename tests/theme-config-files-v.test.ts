@@ -279,7 +279,8 @@ async function main() {
     const refused = await writeSection(db as never, who, THEME_SCHEMA_FILE, '[{"name":"X","settings":[{"type":"nope","id":"n","label":"N"}]}]')
     check("a schema that does not read is refused with its errors", refused.ok === false && /nope\\?" is not a setting type/.test(JSON.stringify(refused)), refused)
     const mcp = read("lib/agent-access/mcp.ts")
-    check("the tools say where theme settings live", /config\/settings_schema\.json says what they are/.test(mcp) && /config\/settings_data\.json \(their values/.test(mcp))
+    /* Changed on purpose (round 83): the tool descriptions were rewritten; the same two facts are on storelib_edit_section. */
+    check("the tools say where theme settings live", /config\/settings_schema\.json declares Theme settings/.test(mcp) && /config\/settings_data\.json holds their values/.test(mcp))
   }
 
   console.log("\nEvery door: Storelib AI")

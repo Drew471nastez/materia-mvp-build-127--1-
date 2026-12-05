@@ -13,18 +13,21 @@ import {
   applyPatch,
   createPage,
   createSection,
-  describePatch,
   editSection,
   patchSection,
+  patchView,
   findComponents,
   readPage,
   readProject,
   readSelectedSection,
   runPreview,
   runTests,
+  sectionType,
+  sectionTypes,
   updateStyles,
   type PatchResult,
 } from "./project"
+import { readData } from "./data"
 import type { OpResult } from "./operations"
 import type { BoundOps } from "./mcp"
 import type { MemoryDb } from "@/lib/ai-memory/store"
@@ -67,7 +70,7 @@ export async function bindOps(who: AgentIdentity): Promise<BoundOps> {
     site: () => siteBrief(db, who),
     project: {
       readProject: () => readProject(db, who),
-      readPage: (a) => readPage(db, who, a.page),
+      readPage: (a) => readPage(db, who, a),
       readSelectedSection: (a) => readSelectedSection(db, who, a),
       searchComponents: (a) => findComponents(db, who, a.query, a.limit),
       createSection: (a) => (readOnly ? refuse() : createSection(db, who, a, mirror)),
@@ -78,6 +81,12 @@ export async function bindOps(who: AgentIdentity): Promise<BoundOps> {
       createSafePatch: async (a) => (readOnly ? refuse() : asText(await applyPatch(db, who, { page: a.page, ops: a.ops, label: a.label }))),
       runTests: (a) => runTests(db, who, a),
       runPreview: (a) => runPreview(db, who, a),
+      listSectionTypes: (a) => sectionTypes(db, who, a),
+      readSectionType: (a) => sectionType(db, who, a),
+      readData: async (a) => {
+        const r = await readData(db, who, a)
+        return r.ok === true ? { ok: true, value: JSON.stringify(r.value) } : r
+      },
     },
     memory: memoryOps(db as unknown as MemoryDb, who),
   }
@@ -85,6 +94,6 @@ export async function bindOps(who: AgentIdentity): Promise<BoundOps> {
     after(() => mirrorToGitHub(who.installId, { kind: "save", path, content }))
   }
   function asText(r: OpResult<PatchResult>): OpResult<string> {
-    return r.ok === true ? { ok: true, value: describePatch(r.value, who) } : r
+    return r.ok === true ? { ok: true, value: JSON.stringify(patchView(r.value, who)) } : r
   }
 }
