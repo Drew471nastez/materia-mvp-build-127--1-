@@ -213,7 +213,7 @@ function importedTheme() {
   check("  changes the head's meta and links in place, a stylesheet's link let go of once the new one has loaded", /if \(m\.headNodes\) \{/.test(bridge) && /y\.addEventListener\("load", gone, \{ once: true \}\);[\s\S]{0,120}x\.after\(y\);/.test(bridge))
   check("  and the layout's own body styles, marked as drawn before the theme's scripts run", /x\.__slDrawn = true/.test(bridge) && /if \(m\.bodyStyles\) \{/.test(bridge))
   const canvas = read("components/website-builder/compat/compat-canvas.tsx")
-  check("every drawing of the page is marked", /return markDrawnStyles\(canvasInsets\(drawn\.html\)/.test(canvas))
+  check("every drawing of the page is marked", /* Changed on purpose (round 82): the page goes through deferredOnce first, so a deferred file two copies of a section write runs once. */ /return markDrawnStyles\(canvasInsets\(deferredOnce\(drawn\.html\)\.html\)/.test(canvas))
   check("a page drawn from changed files is the same page: kept where it was scrolled, brought forward as a cut", /const pageIdFor = /.test(canvas) && /front\(\)!\.key\.split\("\|"\)\[0\] !== pageIdFor\(pageKey, productId, accountPath\)\) scrollY\.current = 0/.test(canvas) && /const same = slot\.key\.split\("\|"\)\[0\] === slotsRef\.current\[0\]\?\.key\.split\("\|"\)\[0\]/.test(canvas))
 
   console.log("\nHOVER AND FOCUS, LIVE")

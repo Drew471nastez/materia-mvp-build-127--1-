@@ -58,8 +58,9 @@ console.log("\nA page read back whole keeps the sections that did not change")
 console.log("\nThe editor reads a push back through that")
 {
   const editor = read("app/(storelib)/website-builder/editor/[installId]/page.tsx")
-  const quiet = editor.slice(editor.indexOf("if (quiet) {\n      startTransition(() => {"), editor.indexOf("} catch (err) {\n      console.error(\"[editor] loadData failed:\""))
-  check("a quiet read lays the sections and the settings over what is on screen", /setSections\(\(prev\) => shareUnchanged\(prev, loaded\)\)/.test(quiet) && /setSettingsDraft\(\(prev\) => shareSettings\(prev, loadedSettings\)\)/.test(quiet))
+  /* Changed on purpose (round 82): the quiet apply starts by holding the read's versions (holdRead), then its transition. */
+  const quiet = editor.slice(editor.indexOf("const read = holdRead(currentPage"), editor.indexOf("} catch (err) {\n      console.error(\"[editor] loadData failed:\""))
+  check("a quiet read lays the sections and the settings over what is on screen", /* Changed on purpose (round 82): laid down through the read's hold, so its versions are taken with it. */ /setSections\(\(prev\) => \{ const next = shareUnchanged\(prev, loaded\)/.test(quiet) && /setSettingsDraft\(\(prev\) => \{ const next = shareSettings\(prev, loadedSettings\)/.test(quiet))
 }
 
 async function lines() {
