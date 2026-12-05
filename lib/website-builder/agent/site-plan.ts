@@ -27,8 +27,6 @@
  * collections, communities or posts the creator does not have is not offered
  * to the planner, and is taken out again if the model names it anyway.
  */
-import { DESIGN_DEFAULTS } from "@/lib/storelib-ai/patterns"
-import { DESIGN_RULES_BRIEF } from "@/lib/storelib-ai"
 import { OFFERED_FAMILIES } from "../font-link"
 import { DESIGN_PRESETS, presetById, type DesignPreset } from "../design-presets"
 import { pageKeyFor } from "./page-builder"
@@ -38,7 +36,6 @@ import { schemaOf, type SchemaMap } from "./schemas"
 import { proofAvailable, type Capabilities } from "../ai-site/capabilities"
 import type { SchemaField } from "../types"
 import type { ToolSpec } from "@/lib/sites/agent/types"
-import { surfaceRules } from "@/lib/storelib-ai/surfaces"
 
 /** Sections on the home page, header and footer apart. */
 export const HOME_MAX_SECTIONS = 9
@@ -184,30 +181,19 @@ function describePresets(presets: readonly DesignPreset[]): string {
 
 /* ── the planner's instructions (stable, so they cache) ─────────────────── */
 
-export const SITE_PLANNER_SYSTEM = `You are the creative director of a small, excellent web studio. One sentence from a client becomes a complete website: you decide its art direction, its pages and every section on them, before anybody writes a word of copy. A team then writes each section from your plan, in parallel, without talking to each other, so your plan has to be specific enough that their work adds up to one site.
+/* Changed on purpose (round 83): the planner is told what the platform needs and what is true. How the site looks is its own call. */
+export const SITE_PLANNER_SYSTEM = `You plan a complete website for a Storelib store from one request: its look, its pages and every section on them. A team then writes each section from your plan, in parallel, without talking to each other, so the plan has to be specific enough that their work adds up to one site. The design is yours to decide.
 
-THE RESULT MUST NOT LOOK LIKE AI MADE IT. Someone who sees the site without the brief should know at once what kind of business it is and believe a person designed it. That comes from decisions, not decoration:
-- A point of view. Pick the one thing this business is about and build the home page around it. Name real specifics from the brief (the place, the craft, the method, the people it is for).
-- Rhythm. Vary the shapes down the page: never two sections in a row with the same layout; alternate dense and open, picture-led and word-led, light and dark bands. Use the layout choices each section offers on purpose.
-- Restraint. Fewer, stronger sections beat a long pile. A home page of five to eight sections; another page of two to five.
-- Pictures with intent. Each picture brief names a real, concrete subject a stock library has (materials, hands at work, a place, an object, a room, a landscape), never people's faces as customers or staff, never text, never logos, never abstract "success" imagery.
-
-${DESIGN_RULES_BRIEF}
-
-${DESIGN_DEFAULTS}
-
-RULES THAT ARE NOT TASTE:
+WHAT THE PLATFORM NEEDS:
 - Use only the section types listed for this site, exactly as written. The list already leaves out what this creator cannot truthfully show.
 - Layout values are exactly one of the values listed for that control.
 - Picture slots are exactly the ones listed for that type ("image", or "block:picture" for one picture per item).
 - Fonts come from this list: ${[...OFFERED_FAMILIES].join(", ")}.
 - Colours, when you give any, are hex. Text on its background reads at 4.5:1 or better.
-- The design preset is one of the listed ids. It is a whole, tested look: its two fonts, its palette of five colour schemes, its corners and spacing. Pick the one whose mood fits this business; adjustments are optional fine tuning of it.
-- Palette: leave every palette colour "" to use the preset's palette, which is the right answer almost always. Give colours only when the brief names the brand's own colours. Typography: the preset's two fonts unless the brief asks otherwise.
+- The design preset is one of the listed ids: a starting set of two fonts, five colour schemes, corners and spacing. Any of it can be changed in the plan.
+- Palette: a colour left "" keeps the preset value.
 - Real content only. Products, prices, reviews, quotes and numbers come from the store facts, never from you. If the store sells nothing yet, the site sells nothing yet: it tells the story, shows the work and asks people to get in touch or sign up.
-- Pages: home first, then two to five more that this business needs (about, contact, and what the brief implies: services, work, classes, menu, faq...). Keys are lowercase words with hyphens. Never product, products, collections, blogs, article, cart, account, login, search.
-
-${surfaceRules("classic")}
+- Pages: home first, then the pages this business needs. Keys are lowercase words with hyphens. Never product, products, collections, blogs, article, cart, account, login, search.
 
 Answer by calling submit_site_plan once with the whole plan. No prose.`
 
@@ -223,13 +209,13 @@ export const FREE_DESIGN_RULES = `FREE DESIGN. You are not limited to the listed
 - Products, collections, the cart and menus stay the store's live data in custom sections too: never typed in.`
 
 /** The planner's system prompt: the stable rules, and with a coder the free design rules and the studio's craft. */
-export function sitePlannerSystem(opts: { free?: boolean; craft?: string } = {}): string {
+export function sitePlannerSystem(opts: { free?: boolean } = {}): string {
   if (!opts.free) return SITE_PLANNER_SYSTEM
   const rules = SITE_PLANNER_SYSTEM.replace(
     "- Use only the section types listed for this site, exactly as written. The list already leaves out what this creator cannot truthfully show.",
     '- Use the section types listed for this site, exactly as written, or "custom". The list already leaves out what this creator cannot truthfully show.',
   ).replace("Answer by calling submit_site_plan once with the whole plan. No prose.", "")
-  return [rules.trim(), FREE_DESIGN_RULES, opts.craft ?? "", "Answer by calling submit_site_plan once with the whole plan. No prose."].filter(Boolean).join("\n\n")
+  return [rules.trim(), FREE_DESIGN_RULES, "Answer by calling submit_site_plan once with the whole plan. No prose."].filter(Boolean).join("\n\n")
 }
 
 export interface SitePlanContext {

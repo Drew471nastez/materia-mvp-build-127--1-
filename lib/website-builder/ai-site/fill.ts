@@ -30,7 +30,6 @@ import type { SitePlan, SitePlanSection } from "../agent/site-plan"
 import { realNumbers, type Capabilities } from "./capabilities"
 import { addSpend, callOnce, NO_SPEND, type Models, type Spend } from "./models"
 import type { SchemaField, SectionInstance } from "../types"
-import { surfaceRules } from "@/lib/storelib-ai/surfaces"
 
 /** Items one section is given at most, whatever its schema allows: a page, not a catalogue. */
 export const MAX_ITEMS = 8
@@ -97,14 +96,12 @@ export interface FillContext {
 
 /* ── the shared, cached prefix ─────────────────────────────────────────── */
 
-const FILL_RULES = `You write the words for one section of a new website. A designer already decided what the section is for and how it looks; a team writes the other sections at the same time from the same brief, so stay inside your section and in the brand's voice.
+/* Changed on purpose (round 83): no house style for the words. What stays is truth and the answer format. */
+const FILL_RULES = `You write the words for one section of a new website. The plan already says what the section is for; a team writes the other sections at the same time from the same brief, so stay inside your section and in the brand's voice.
 
-HOW THE WORDS SHOULD READ
-- Specific to this business: its craft, its place, its people, what it actually sells. A sentence that would fit any business is wrong.
-- Short. Headings are 2 to 8 words, said like a person would say them. Supporting lines one or two sentences. Body copy in short paragraphs.
-- Plain verbs, concrete nouns. No hype: never "unlock", "elevate", "seamless", "transform", "powerful", "effortless", "next level", "game changer", "cutting edge". No em dashes; use a comma or a full stop.
-- Buttons say what happens ("Book a lesson", "See the bowls"), never "Learn more" or "Click here".
-- The language of the brief.
+THE WORDS
+- Written for this business from the brief and the store facts, in the language of the brief.
+- Final copy a visitor reads. No placeholder, no note to the owner.
 
 NEVER INVENT
 - No product, price, discount, review, testimonial, quote, customer, person's name, award, press mention or statistic. Products, prices and quotes are filled in from the store by the builder; the fields for them are not yours.
@@ -121,8 +118,6 @@ export function fillSystem(ctx: FillContext): string {
   const pages = s.pages.map((p) => `  ${p.key === "home" ? "/" : `/${p.key}`}: ${p.title}. ${p.purpose}`).join("\n")
   return [
     FILL_RULES,
-    /* Round O: the design rules every Storelib AI carries (lib/storelib-ai/surfaces.ts), the copy side of them here. */
-    surfaceRules("classic"),
     `THE BRIEF\n${ctx.prompt.trim()}`,
     `THE BRAND: ${s.brand.name || "(unnamed: do not invent a name; write around it)"}${s.brand.tagline ? `, "${s.brand.tagline}"` : ""}
 Voice: ${s.voice.tone}${s.voice.use.length ? `. Words that fit: ${s.voice.use.join(", ")}` : ""}${s.voice.avoid.length ? `. Never: ${s.voice.avoid.join(", ")}` : ""}

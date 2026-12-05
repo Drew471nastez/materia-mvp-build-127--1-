@@ -14,7 +14,7 @@
  *            a header or footer says its kind and reads the site's menu;
  *            picture defaults empty or https; a richtext setting printed
  *            with | raw (else its tags show as text); every text default is final
- *            copy (no placeholder, no banned word, no em dash)
+ *            copy (no placeholder slot)
  *
  * Each engine adds its own checks around these (the compiler, the path rule,
  * the agent's import and binding checks), but these are the same words in
@@ -24,11 +24,11 @@
  */
 import type { SectionSchema } from "../types"
 import { declaredChromeKind } from "../agent/operations"
-import { placeholderIn, slopIn } from "./craft"
+import { placeholderIn } from "./craft"
 
 export interface GateProblem {
   /** A stable name for the rule, for the agent's issue codes and tests. */
-  code: "secret" | "remote_script" | "typed_picture" | "endless_motion" | "escaped_richtext" | "no_settings" | "chrome_kind" | "chrome_menu" | "picture_default" | "placeholder" | "banned_copy"
+  code: "secret" | "remote_script" | "typed_picture" | "endless_motion" | "escaped_richtext" | "no_settings" | "chrome_kind" | "chrome_menu" | "picture_default" | "placeholder"
   message: string
 }
 
@@ -127,7 +127,6 @@ export function schemaProblem(schema: SectionSchema, opts: { role: GateRole; men
   const words = schemaTexts(schema).join("\n")
   const hold = placeholderIn(words)
   if (hold) return { code: "placeholder", message: `A default still says "${hold}". Write the final words for this site.` }
-  const slop = slopIn(words)
-  if (slop) return { code: "banned_copy", message: `A default uses "${slop}". Say what happens in plain words.` }
+  /* Changed on purpose (round 83): no list of words a site may not say. The words are the model's and the creator's. */
   return null
 }

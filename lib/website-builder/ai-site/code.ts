@@ -51,7 +51,6 @@ import { pagePath } from "../site-pages"
 import type { SectionInstance, SectionSchema } from "../types"
 import type { Menu } from "@/lib/storelib-theme/values"
 import { ANY_PAGE, type PageOp, type PlacedSection, type SiteState } from "./apply"
-import { STUDIO_CRAFT } from "./craft"
 import { schemaProblem, sourceProblem } from "./gate"
 import type { ModelRef } from "./models"
 
@@ -189,7 +188,6 @@ export function codePrompt(task: CodeTask, ctx: CodeContext, extra = ""): string
         sites showed that effect copied into sections nobody asked it of.
       */
       `MOTION ONLY WHERE IT HELPS: the worked example's looping sweep and glow are for a request that asks for one. A site section enters once at most (a short fade or rise), never loops for decoration, and has no sheen, shine or glow unless the brief names it. Anything that moves stops under prefers-reduced-motion.`,    ].join("\n"),
-    STUDIO_CRAFT,
     extra ? `THE LAST FILE FOR THIS PART WAS REFUSED; fix exactly this:\n${extra}` : "",
   ]
     .filter(Boolean)

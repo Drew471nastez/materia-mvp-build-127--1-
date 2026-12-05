@@ -62,6 +62,11 @@ export function runtimeCapabilities(input: CapabilityInput): RuntimeCapabilities
     checkout_url: p.settings.checkout_url ?? "",
     available: p.settings.available !== false,
     variants: (p.settings.variants ?? []).slice(0, L.variants).map((v) => ({ id: v.id, name: clip(v.name, 80), price: clip(v.price, 30), checkout_url: v.checkout_url ?? "" })),
+    /* Round 83: what the product looks like and says, so the site is planned from the real thing. Public shop data only. */
+    ...(typeof p.settings.image === "string" && /^(https:\/\/|\/(?!\/))/.test(p.settings.image) ? { image: p.settings.image.slice(0, 400) } : {}),
+    ...(p.settings.description_html ? { description: clip(String(p.settings.description_html).replace(/<[^>]*>/g, " "), 200) } : {}),
+    ...(p.settings.category ? { category: clip(p.settings.category, 60) } : {}),
+    ...(p.settings.slug ? { slug: clip(p.settings.slug, 120) } : {}),
   }))
   const collections = Object.values(input.collections ?? {})
     .slice(0, L.collections)
