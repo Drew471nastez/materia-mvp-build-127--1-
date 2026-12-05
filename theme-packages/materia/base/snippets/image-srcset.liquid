@@ -1,0 +1,36 @@
+{% doc %}
+  Prints srcset and sizes attributes for a platform image, so phones download a small file and
+  large screens a sharp one. Prints nothing for a plain URL string (it has only one size), so
+  the img keeps its src alone. Widths never go past the upload's own width.
+
+  @param {image} image - Image (or media with a preview image)
+  @param {string} sizes - The sizes attribute, e.g. '100vw' or '(min-width: 990px) 50vw, 100vw'
+  @param {string} [widths] - Comma separated widths (default '480,750,1080,1440,1920')
+
+  @example
+  <img src="..."{% render 'image-srcset', image: photo, sizes: '100vw' %}>
+{% enddoc -%}
+{%- liquid
+  assign pic = image
+  if image.preview_image != blank
+    assign pic = image.preview_image
+  endif
+  assign out = ''
+  assign list = '' | split: ','
+  if pic.id != blank or pic.width != blank
+    assign list = widths | default: '480,750,1080,1440,1920' | split: ','
+  endif
+  assign max_w = pic.width | default: 1920
+  for w in list
+    assign wn = w | strip | plus: 0
+    if wn > max_w
+      continue
+    endif
+    assign u = pic | image_url: width: wn
+    if out != blank
+      assign out = out | append: ', '
+    endif
+    assign out = out | append: u | append: ' ' | append: wn | append: 'w'
+  endfor
+-%}
+{%- if out != blank %} srcset="{{ out | escape }}" sizes="{{ sizes | default: '100vw' | escape }}"{% endif -%}

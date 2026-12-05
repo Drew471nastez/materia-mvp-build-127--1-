@@ -1,0 +1,19 @@
+{
+ "export": "Materia export of round 83 (blocks, templates)",
+ "supersedes": [
+  "blocks/story_videos.liquid"
+ ],
+ "schemas": {
+  "blocks/story_videos.liquid": "1e59db491b5a90fdfb61d6e1823792bb192961817e8f11d902757e9fbf9ec6db"
+ },
+ "files": {
+  "blocks/story_videos.liquid": "340c5e471748da3a9242be2296b90c1677bf48f6c91364c79533d73f2fece426"
+ },
+ "copy": {},
+ "kept": {
+  "blocks/story_videos.liquid": "Storelib's block file stays (round 79: the export's moved its markup to snippets/pib-b-story_videos and dropped the product, the Add block preview and the sample); no Shopify in prose"
+ },
+ "templates": {
+  "templates/index.json": "left out: the owner's demo home (the base has none since round 72). The export took the Pricing cards section off it"
+ }
+}

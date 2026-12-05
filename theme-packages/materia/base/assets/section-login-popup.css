@@ -10,3 +10,20 @@
 #login-popup .ap__field input, #login-popup .ap__btn { width: 100%; }
 #login-popup .ap__msg { margin: 0; text-align: start; }
 #login-popup .ap-popup__forgot { align-self: flex-start; min-height: 0; padding: 0; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; color: var(--ap-h-c, var(--color-heading)); text-decoration: underline; text-underline-offset: 3px; }
+/* The sign-in window scrolls inside itself only when it has to, with no visible bar and no bounce,
+   and on short screens (laptops, landscape phones, zoomed pages) it tightens first so Sign in stays in view. */
+.login-popup-modal .tingle-modal-box__content { scroll-snap-type: none; overscroll-behavior: contain; scrollbar-width: none; max-height: min(88vh, calc(100dvh - 24px)); }
+.login-popup-modal .tingle-modal-box__content::-webkit-scrollbar { display: none; width: 0; height: 0; }
+@media (max-height: 640px) {
+  #login-popup { --ap-pt: 10px !important; --ap-pb: 10px !important; --ap-pt-m: 8px !important; --ap-pb-m: 8px !important; }
+  #login-popup .ap__h { margin-bottom: 4px; }
+  #login-popup .ap__form { gap: 8px; margin-top: 10px; }
+  #login-popup .ap__field { gap: 4px; }
+}
+@media (max-height: 520px) {
+  #login-popup .ap__t { display: none; }
+  #login-popup .ap__h { font-size: min(1.5em, 24px); }
+  #login-popup .ap__form { margin-top: 8px; }
+  #login-popup .ap__field input { min-height: 40px; height: 40px; }
+  #login-popup .ap__btn { min-height: 42px; }
+}

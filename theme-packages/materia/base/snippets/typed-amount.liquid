@@ -1,0 +1,40 @@
+{%- doc -%}
+  Reads an amount a merchant typed in a text setting ("75", "1,000", "49,90",
+  "1.234,50", "$150", "150 €") and prints it as a plain number (75, 1000, 49.90,
+  1234.50, 150) that times: can use. A comma followed by exactly three digits is a
+  thousands separator; otherwise it is the decimal mark. Prints 0 when there is no number.
+
+  @param {string} value - The typed amount
+
+  @example
+  {%- capture fs_amount -%}{% render 'typed-amount', value: settings.free_shipping_minimum %}{%- endcapture -%}
+{%- enddoc -%}
+{%- liquid
+  assign ta = value | append: '' | strip | remove: ' ' | remove: ' ' | remove: "'" | remove: 'R$' | remove: '$' | remove: '€' | remove: '£' | remove: '¥' | remove: '₹' | remove: '₺' | remove: '₽' | remove: '₩' | remove: 'kr' | remove: 'zł' | remove: 'CHF' | remove: 'Fr.'
+  if ta contains ','
+    assign ta_parts = ta | split: ','
+    assign ta_last = ta_parts | last
+    if ta contains '.'
+      if ta_last contains '.'
+        comment
+          1,234.50: the comma groups thousands.
+        endcomment
+        assign ta = ta | remove: ','
+      else
+        comment
+          1.234,50: the dot groups thousands, the comma is the decimal mark.
+        endcomment
+        assign ta = ta | remove: '.' | replace: ',', '.'
+      endif
+    elsif ta_parts.size > 2 or ta_last.size == 3
+      assign ta = ta | remove: ','
+    else
+      assign ta = ta | replace: ',', '.'
+    endif
+  endif
+  assign ta_num = ta | times: 1.0
+  if ta_num < 0
+    assign ta_num = 0
+  endif
+  echo ta_num
+-%}

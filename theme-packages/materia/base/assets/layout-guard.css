@@ -20,6 +20,20 @@ lite-youtube, model-viewer, .shopify-installments {
    The old compensation (body padding, header margin) is switched off. */
 html { scrollbar-gutter: stable; --mat-sbw: 0px !important; }
 body { padding-right: 0 !important; }
+/* While a drawer, menu, search, quick view or popup holds the page (html.mt-held, set by
+   scroll-hold.js), the page keeps its scrollbar: the old overflow:hidden locks are neutralised here
+   and the script cancels wheel, touch and keys instead, so nothing flickers or shifts. */
+html.mt-held, html.mt-held body { overflow-y: visible !important; overflow-x: clip !important; padding-right: 0 !important; }
+html.mt-held body.tingle-enabled { position: static !important; }
+/* A form on its way (account-form-guard.js, contact-form-guard.js) shows its button as busy. */
+form [type="submit"][aria-busy="true"] { cursor: progress; opacity: .7; }
+/* Phones turned sideways (about 340px tall): the header and the bottom bar already take a third of
+   the screen, so the recent-sales popup and the WhatsApp "Need help?" label step aside and leave the
+   product and its buy button visible. The WhatsApp button itself stays. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .fake-order[id^="bls__fake-order"] { display: none !important; }
+  .wac .wac__label { display: none !important; }
+}
 /* Buttons press and release smoothly; a loading button keeps its size and
    swaps its label for the spinner with a fade instead of snapping. */
 /* Every theme button eases its colours with Theme settings > Buttons

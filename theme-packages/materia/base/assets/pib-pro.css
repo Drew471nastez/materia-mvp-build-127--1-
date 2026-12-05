@@ -348,12 +348,16 @@ a.pp-trust:hover .pp-trust__label { text-decoration: underline; text-underline-o
 .pp-stories.is-seen .pp-stories__btn.is-seen .pp-stories__ring { background: color-mix(in srgb, var(--pp-text) 22%, transparent); }
 
 .pp-sv { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; --sv-w: min(420px, 100vw, calc(100dvh * 9 / 16)); }
-/* The backdrop is its own layer: the viewer's content never fades in behind it. Default: no darkening. */
-.pp-sv::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .22s ease; pointer-events: none; }
+/* The backdrop is its own layer under the viewer and fades on the same 220ms clock as the stage and
+   arrows, so page, dim and story move as one. "none" is the soft dim (the saved default), "dark" is
+   deeper, "blur" softens the page as well. The page keeps its scrollbar: scrolling is held by the
+   viewer itself (see pib-pro.js), so nothing appears, disappears or shifts at the edge. */
+.pp-sv { overscroll-behavior: contain; }
+.pp-sv::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .22s ease; pointer-events: none; background: rgba(12, 12, 14, .62); }
 .pp-sv[data-backdrop="dark"]::before { background: rgba(8, 8, 10, .86); }
-.pp-sv[data-backdrop="blur"]::before { background: rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.pp-sv[data-backdrop="blur"]::before { background: rgba(12, 12, 14, .42); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .pp-sv.is-open::before { opacity: var(--sv-dim, 1); }
-.pp-sv[data-backdrop="none"] .pp-sv__stage { box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .06); }
+.pp-sv .pp-sv__stage { box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .55); }
 .pp-sv__base { position: absolute; inset: 0; }
 .pp-sv__media > .pp-sv__base:is(img, svg) { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pp-sv__media > svg.pp-sv__base { background: #e9e9ec; }
@@ -389,7 +393,6 @@ a.pp-trust:hover .pp-trust__label { text-decoration: underline; text-underline-o
 .pp-sv__stage, .pp-sv__arrow { opacity: 0; scale: .98; transition: opacity .22s ease, scale .22s cubic-bezier(.2, .8, .2, 1), background-color .2s ease; }
 .pp-sv.is-open .pp-sv__stage, .pp-sv.is-open .pp-sv__arrow { opacity: 1; scale: 1; }
 .pp-sv.is-paused .pp-sv__bars, .pp-sv.is-paused .pp-sv__top, .pp-sv.is-paused .pp-sv__foot { opacity: 0; transition: opacity .2s ease; }
-html.pp-sv-lock, html.pp-sv-lock body { overflow: hidden !important; }
 @media (max-width: 560px) {
   .pp-sv__stage { width: 100vw; height: 100dvh; border-radius: 0; }
   .pp-sv__arrow { display: none; }

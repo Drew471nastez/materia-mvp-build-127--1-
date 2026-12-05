@@ -195,7 +195,8 @@ const draw = async (template: string, path: string, withCart = false) => {
   const merchProduct = await draw("merch", "PRODUCT")
   check("  Merch's product page prints it", merchProduct.includes("data-storelib-buy-now") ? merchProduct.includes(">Buy Now</button>") && !merchProduct.includes(">Buy it now</button>") : true)
   check("a banner's overlay prints its own opacity under the section's", read("assets/marketing-sections.css").includes("opacity:var(--mk-overlay-opacity,var(--mk-overlay-opacity0,.35))") && read("assets/marketing-sections.js").includes("'--mk-overlay-opacity':num(s.overlay_opacity,35)/100"))
-  check("  Streetwear's banners print 18%", (street.match(/--mk-overlay-opacity0:0\.18/g) ?? []).length >= 1)
+  /* Changed on purpose (round 83): the owner's export prints a banner's settings before first paint itself (snippets/mk-initial-style, on the section until marketing-sections.js marks it painted), so Promo banner 2 and 4 are the export's files again and round 82's --mk-overlay-opacity0 on the overlay is gone. The 18% is now read where the owner prints it. */
+  check("  Streetwear's banners print 18%", (street.match(/--mk-overlay-opacity:0\.18!important/g) ?? []).length >= 1)
   check("the top bar is as tall as its market picker from the start", read("sections/top-bar.liquid").includes("#topbar-{{ section.id }} .topbar__section-inner { min-height: 44px; }"))
 
   console.log("\n15. Bebas Neue's stand-in at the width of its capitals\n")

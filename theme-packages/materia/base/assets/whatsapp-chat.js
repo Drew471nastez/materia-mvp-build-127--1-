@@ -101,8 +101,10 @@
   const BARS = 'sticky-add-cart.show-sticky-cart, mobile-navigation-bar, .mobile-navigation-bar, cookie-consent[data-open] [data-consent-panel]';
   const SIDE_BUTTONS = '.buttontoppro .is-visible, back-to-top.is-visible, back-to-top[data-visible]';
   let frame = 0;
+  let chase = 0;
   function measure() {
     frame = 0;
+    let moving = false;
     const h = innerHeight;
     roots().forEach((root) => {
       const btn = root.querySelector('[data-wac-btn]');
@@ -142,17 +144,30 @@
       const now = root.style.getPropertyValue('--wac-lift');
       const next = lift ? lift + 'px' : '';
       if (now !== next) { if (next) root.style.setProperty('--wac-lift', next); else root.style.removeProperty('--wac-lift'); }
+      // Something under the button is still sliding (a toast coming in or
+      // lifting over Back to top): follow it frame by frame until it settles.
+      if (root._wacNeed !== need) { root._wacNeed = need; moving = true; }
     });
+    if (moving && ++chase < 90) queue(); else chase = 0;
   }
   function queue() { if (!frame) frame = requestAnimationFrame(measure); }
   let settle = 0;
   window.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(queue, 140); }, { passive: true });
   window.addEventListener('resize', queue, { passive: true });
-  document.addEventListener('materia:bottom-inset', queue);
+  document.addEventListener('materia:bottom-inset', queueSoon);
+  document.addEventListener('materia:float-moved', queueSoon);
   document.addEventListener('materia:consent', () => setTimeout(queue, 450));
+  // A toast or bar that changes state then slides into place: measure again once it has moved, or the
+  // button keeps the old height and sits on the recent-sales toast for about a second.
+  let later = 0;
+  function queueSoon() { queue(); clearTimeout(later); later = setTimeout(queue, 520); }
   try {
-    new MutationObserver(queue).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-open', 'hidden', 'data-visible', 'data-fo-state'] });
+    new MutationObserver(queueSoon).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-open', 'hidden', 'data-visible', 'data-fo-state'] });
   } catch (e) {}
+  document.addEventListener('transitionend', (e) => {
+    const t = e.target;
+    if (t && t.closest && t.closest('[data-fo-state], mobile-navigation-bar, [class*="btt-back"]')) queue();
+  }, true);
 
   // ---- clicks (delegated, so redrawn sections in the editor keep working) ----
   document.addEventListener('click', (e) => {

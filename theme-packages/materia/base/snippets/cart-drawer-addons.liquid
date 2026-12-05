@@ -72,7 +72,10 @@
       assign gift_pct = -1
       if gift_on
         assign gift_title = s.cd_gift_product.title | escape
-        assign gift_threshold = s.cd_gift_threshold | remove: ',' | strip | times: 100 | round
+        capture gift_typed
+          render 'typed-amount', value: s.cd_gift_threshold
+        endcapture
+        assign gift_threshold = gift_typed | times: 100 | round
         if gift_threshold < 1
           assign gift_threshold = 1
         endif
@@ -84,6 +87,8 @@
             assign gift_eligible = gift_eligible | minus: line.final_line_price
           endif
         endfor
+        assign gift_tpl_attr = s.cd_gift_progress_text | default: '{amount}' | replace: '{gift}', gift_title
+        assign gift_done_attr = s.cd_gift_done_text | default: '{gift}' | replace: '{gift}', gift_title
         if gift_in_cart or gift_eligible >= gift_threshold
           assign announce_html = s.cd_gift_done_text | default: '{gift}' | replace: '{gift}', gift_title
           assign gift_pct = 100
@@ -100,6 +105,11 @@
     -%}
     {%- if announce_html != blank -%}
     <div class="cda-announce{{ anim_class }}{% if gift_on %} cda-announce--gift{% endif %}"
+         {%- if gift_on and gift_in_cart == false %}
+         data-gift-threshold="{{ gift_threshold }}" data-gift-eligible="{{ gift_eligible }}" data-gift-sample="{{ 123456 | money | escape }}"
+         data-gift-tpl="{{ gift_tpl_attr | escape }}"
+         data-gift-done="{{ gift_done_attr | escape }}"
+         {%- endif %}
          style="--cda-announce-bg: {{ s.cd_announce_bg | default: '#0F172A' }};
                 --cda-announce-color: {{ s.cd_announce_text_color | default: '#FFFFFF' }};
                 {% if gift_pct >= 0 %}--cda-gift-p: {{ gift_pct | at_most: 100 | divided_by: 100.0 }};{% endif %}
@@ -358,7 +368,10 @@
         Free shipping minimum. A fixed rate here would contradict it ("You've got free shipping!" next to
         "$8.00"), so past that amount the row says Free too.
       endcomment
-      assign eta_bar_min = settings.free_shipping_minimum | times: 100 | default: 0
+      capture eta_typed
+        render 'typed-amount', value: settings.free_shipping_minimum
+      endcapture
+      assign eta_bar_min = eta_typed | times: 100 | default: 0
       if settings.show_on_minicart_cart_page and eta_bar_min > 0 and cart.total_price >= eta_bar_min
         assign is_free = true
       endif

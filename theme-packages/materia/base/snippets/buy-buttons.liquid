@@ -251,6 +251,13 @@
               section: section
             -%}
           {%- endif -%}
+          {%- if product.selling_plan_groups.size > 0 -%}
+            {%- if type == 'sticky' -%}
+              {%- render 'selling-plan-picker', product: product, variant: variant, section_id: section_id, mirror: true -%}
+            {%- else -%}
+              {%- render 'selling-plan-picker', product: product, variant: variant, section_id: section_id -%}
+            {%- endif -%}
+          {%- endif -%}
           <div class="product-form__buttons btn-large flex flex-wrap gap-10">
             {%- comment -%} product__submit-form-cart--wl-icon: the heart icon sits in this row (styled in product-page-ui.css without a :has()). {%- endcomment -%}
             <div class="product__submit-form-cart{% if wl_display == 'icon' %} product__submit-form-cart--wl-icon{% endif %} flex flex-wrap gap-10 gap-lg-20 align-center grow-1">

@@ -1228,23 +1228,26 @@ footer .localization-flags{
   visibility: visible;
 }
 body.loading::after {
+  /* Filter / sort progress: pinned to the top of the screen (it used to sit at the top of the
+     page, out of sight once scrolled) and drawn with transform so it never re-lays out the page. */
   background: var(--color-primary);
   content: '';
   height: 3px;
   left: 0;
+  right: 0;
   opacity: 1;
-  position: absolute;
+  position: fixed;
   top: 0;
-  width: 100%;
+  z-index: 1001;
+  pointer-events: none;
   transform: scaleX(0);
   transform-origin: 0 50%;
-  z-index: 13;
   animation: al-loading 1s cubic-bezier(0.43, 0.27, 0.36, 0.83) forwards;
   transition: opacity 0.35s linear 0.35s;
 }
 body.loading.finish::after {
-  animation: al-loading-finish 0.3s cubic-bezier(0.43, 0.27, 0.36, 0.83)
-    forwards;
+  animation: al-loading-finish 0.3s cubic-bezier(0.43, 0.27, 0.36, 0.83) forwards;
+  opacity: 0;
 }
 .jdgm-review-widget .jdgm-paginate .jdgm-paginate__page{
   height: 4.4rem;

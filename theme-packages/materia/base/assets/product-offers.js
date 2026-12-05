@@ -173,6 +173,7 @@
       const props = {};
       Object.entries(item.properties || {}).forEach(([k, v]) => { if (v !== '' && v != null && !(typeof File !== 'undefined' && v instanceof File)) props[k] = String(v); });
       if (Object.keys(props).length) line.properties = props;
+      if (item.selling_plan) line.selling_plan = String(item.selling_plan);
       return line;
     });
   }
@@ -186,6 +187,7 @@
     form.append('id', String(item.id));
     form.append('quantity', String(Math.max(1, parseInt(item.quantity, 10) || 1)));
     Object.entries(item.properties || {}).forEach(([k, v]) => { if (v !== '' && v != null) form.append(`properties[${k}]`, v); });
+    if (item.selling_plan) form.append('selling_plan', String(item.selling_plan));
     if (ids.length) { form.append('sections', ids.join(',')); form.append('sections_url', window.location.pathname); }
     const response = await fetch(addUrl(), {method: 'POST', body: form, credentials: 'same-origin', headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'}}).catch(error => { throw offline(error); });
     let data = null;
@@ -376,6 +378,8 @@
         const ids = new Set((mainIds && mainIds.length ? mainIds : [items[0]?.id]).map(String));
         const own = items.find(item => ids.has(String(item.id)));
         if (own) own.properties = {...await personalization(this.form()),...own.properties};
+        // The subscription picked in the product form travels with the product's own line.
+        if (own && this.form()) { try { const plan = new FormData(this.form()).get('selling_plan'); if (plan) own.selling_plan = plan; } catch (_) {} }
         const result = await addLines(items, {discountCode,open:this.dataset.openDrawer!=='false', source: this.localName});
         if ((this.selectionVersion || 0) === version) {
           this._addedItems = items.map(item => ({id:String(item.id),quantity:item.quantity}));

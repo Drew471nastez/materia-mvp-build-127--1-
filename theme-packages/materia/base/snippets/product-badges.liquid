@@ -174,6 +174,28 @@
     if type != 'price_badges'
       assign price = card_product.price
       assign compare_at_price = card_product.compare_at_price
+      comment
+        The card's saving belongs to one variant: the one the card prices (cheapest, in stock
+        first) when it is on sale, else the first in-stock variant that is. Mixing the lowest
+        price of one variant with the lowest compare-at of another showed savings that don't exist.
+      endcomment
+      if card_product.variants.size > 1
+        assign pb_ref = card_product.variants | where: 'available' | sort: 'price' | first
+        if pb_ref == blank
+          assign pb_ref = card_product.variants | sort: 'price' | first
+        endif
+        assign price = pb_ref.price
+        assign compare_at_price = pb_ref.compare_at_price
+        unless compare_at_price > price
+          for pb_v in card_product.variants
+            if pb_v.available and pb_v.compare_at_price > pb_v.price
+              assign price = pb_v.price
+              assign compare_at_price = pb_v.compare_at_price
+              break
+            endif
+          endfor
+        endunless
+      endif
       if card_product.available == false
         assign sold_out = true
         assign pre_order = false
@@ -249,6 +271,7 @@
       data-show-sold-out="{{ show_sold_out }}"
       data-show-preorder="{{ show_pre_order }}"
       data-sale-badge-type="{{ sale_badge_type }}"
+      data-sale-label="{%- if settings.sale_label != blank -%}{{ settings.sale_label | escape }}{%- else -%}{{ 'products.product.label.sale_label' | t | escape }}{%- endif -%}"
     >
       {%- if sale and show_sale -%}
         <div

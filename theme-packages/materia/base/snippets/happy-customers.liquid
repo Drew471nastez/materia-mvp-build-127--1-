@@ -64,7 +64,7 @@
     box-shadow: 0 0 0 1px rgba(0,0,0,0.05);
   }
   #{{ block_id }} .hc-avatar + .hc-avatar {
-    margin-left: calc(-1 * {{ avatar_size }}px * {{ overlap }} / 100);
+    margin-inline-start: calc(-1 * {{ avatar_size }}px * {{ overlap }} / 100);
   }
   #{{ block_id }} .hc-avatar img {
     width: 100%;
@@ -127,11 +127,11 @@
   #{{ block_id }} .hc-star svg { width: 100%; height: 100%; display: block; }
   #{{ block_id }} .hc-rating-text {
     font-size: {{ font_size_m | minus: 2 }}px;
-    margin-left: 6px;
+    margin-inline-start: 6px;
     font-weight: 600;
     {% if text_color != blank %}color: {{ text_color }};{% endif %}
   }
-  #{{ block_id }} .hc-rating-text--alone { margin-left: 0; }
+  #{{ block_id }} .hc-rating-text--alone { margin-inline-start: 0; }
   @media (min-width: 750px) {
     #{{ block_id }} .hc-rating-text { font-size: {{ font_size_d | minus: 2 }}px; }
   }
@@ -180,8 +180,8 @@
       {%- comment -%} The rating words show beside the stars, or alone when there are no stars to show. {%- endcomment -%}
       {%- if hc_show_stars or hc_show_text -%}
         {%- comment -%} Stars alone are one image with their rating as its name; beside the rating words the rating is read as hidden text, so the words are read too. {%- endcomment -%}
-        <span class="hc-stars"{% if hc_show_stars and hc_show_text == false %} role="img" aria-label="{{ filled_count }} out of {{ total_stars }} stars"{% endif %}>
-          {%- if hc_show_stars and hc_show_text -%}<span class="visually-hidden">{{ filled_count }} out of {{ total_stars }} stars</span>{%- endif -%}
+        <span class="hc-stars"{% if hc_show_stars and hc_show_text == false %} role="img" aria-label="{{ 'accessibility.ui.rating_out_of' | t: rating: filled_count, total: total_stars }}"{% endif %}>
+          {%- if hc_show_stars and hc_show_text -%}<span class="visually-hidden">{{ 'accessibility.ui.rating_out_of' | t: rating: filled_count, total: total_stars }}</span>{%- endif -%}
           {%- if hc_show_stars -%}{%- for n in (1..total_stars) -%}
             {%- assign idx = forloop.index -%}
             {%- assign cls = '' -%}

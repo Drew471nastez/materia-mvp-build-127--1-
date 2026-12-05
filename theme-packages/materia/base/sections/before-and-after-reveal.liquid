@@ -185,11 +185,11 @@
     border: {{ tb.avatar_border_width | default: 2 }}px solid {% if tb.enable_custom_style %}{% render 'scheme-color', color: tb.avatar_border_color, fallback: 'var(--color-background)' %}{% else %}var(--color-background){% endif %};
     background: {% if tb.enable_custom_style %}{% render 'scheme-color', color: tb.avatar_placeholder_bg, fallback: 'var(--color-border)' %}{% else %}var(--color-border){% endif %};
     overflow: hidden;
-    margin-left: -{{ tb.avatar_overlap | default: 18 }}px;
+    margin-inline-start: -{{ tb.avatar_overlap | default: 18 }}px;
     background-size: cover;
     background-position: center;
   }
-  #shopify-section-{{ sid }} .bar__av:last-child { margin-left: 0; }
+  #shopify-section-{{ sid }} .bar__av:last-child { margin-inline-start: 0; }
   #shopify-section-{{ sid }} .bar__av img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   /* Images row — uses CSS Grid where the arrow occupies the same center

@@ -1230,3 +1230,18 @@ button.nav-toggle {
   .navigation:not(.mobile) .horizontal-list > li > menu-item open-children-toggle { flex: none; }
   .navigation:not(.mobile) .horizontal-list > li > menu-item open-children-toggle > svg.icon-down { max-width: none; flex: none; }
 }
+
+/* Mobile menu panel: one scroll area, no thick scrollbars.
+   The link list used to be its own scroller (max-height 100% of the panel) sitting under the
+   title, so on short or zoomed screens the panel and the list both scrolled and the last links
+   needed both. The panel content is now the only scroller for the top level, each slide-in
+   submenu scrolls on its own, and none of them shows a scrollbar or bounces (the sticky
+   back bar of a submenu no longer jiggles with the bounce). */
+@media screen and (max-width: 1024.98px) {
+  .navigation.mobile .navigation__menu-content-mobile > .horizontal-list { max-height: none; overflow: visible; }
+  .navigation.mobile :is(.navigation__menu-content-mobile, .submenu, .sub-children-menu, .subchildmenu, .sub-children-menu ul) {
+    overscroll-behavior: none;
+    scrollbar-width: none;
+  }
+  .navigation.mobile :is(.navigation__menu-content-mobile, .submenu, .sub-children-menu, .subchildmenu, .sub-children-menu ul)::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}

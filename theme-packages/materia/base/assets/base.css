@@ -3531,6 +3531,8 @@ cookie-bar.cookie-bar[data-cookie-style="glass"] {
 .bls-image-js .bls-loading-image{
    opacity: 0.01;
 }
+:where(.bls-image-js img.bls-loaded-image) { transition: opacity .3s ease; }
+@media (prefers-reduced-motion: reduce) { :where(.bls-image-js img.bls-loaded-image) { transition: none; } }
 .bls-image-js .bls-loading-image ~ .loading_image {
   display: flex !important;
   justify-content: center;
@@ -7286,19 +7288,20 @@ body.loading::after {
   content: '';
   height: 3px;
   left: 0;
+  right: 0;
   opacity: 1;
-  position: absolute;
+  position: fixed;
   top: 0;
-  width: 100%;
+  z-index: 1001;
+  pointer-events: none;
   transform: scaleX(0);
   transform-origin: 0 50%;
-  z-index: 13;
   animation: al-loading 1s cubic-bezier(0.43, 0.27, 0.36, 0.83) forwards;
   transition: opacity 0.35s linear 0.35s;
 }
 body.loading.finish::after {
-  animation: al-loading-finish 0.3s cubic-bezier(0.43, 0.27, 0.36, 0.83)
-    forwards;
+  animation: al-loading-finish 0.3s cubic-bezier(0.43, 0.27, 0.36, 0.83) forwards;
+  opacity: 0;
 }
 .jdgm-review-widget .jdgm-paginate .jdgm-paginate__page{
   height: 4.4rem;
@@ -9181,6 +9184,13 @@ lite-youtube, model-viewer, .shopify-installments {
 :where([style*='--aspect-ratio'] > img:first-child, [style*='--aspect-ratio'] > img.secondary-image, [style*='--aspect-ratio'] > picture > img, [style*='--aspect-ratio'] motion-element img) { height: 100%; }
 html { scrollbar-gutter: stable; --mat-sbw: 0px !important; }
 body { padding-right: 0 !important; }
+html.mt-held, html.mt-held body { overflow-y: visible !important; overflow-x: clip !important; padding-right: 0 !important; }
+html.mt-held body.tingle-enabled { position: static !important; }
+form [type="submit"][aria-busy="true"] { cursor: progress; opacity: .7; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .fake-order[id^="bls__fake-order"] { display: none !important; }
+  .wac .wac__label { display: none !important; }
+}
 body :where(.btn, .btn-primary, .btn-outline, .btn-white, .btn-secondary, [data-sl-button], .btn-link, .btn-checkout, .shopify-payment-button__button--unbranded, .shopify-payment-button__more-options, .shopify-challenge__button, .dmp_discount-form button) {
   transition-property: background-color, color, border-color, box-shadow, opacity, transform, filter, text-decoration-color, visibility;
   transition-duration: var(--btn-anim-duration, 300ms);

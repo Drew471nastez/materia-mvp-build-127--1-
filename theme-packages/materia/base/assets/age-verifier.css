@@ -48,3 +48,7 @@ html.av-locked, html.av-locked body { overflow: hidden !important; }
   .av[data-custom] .av__title { font-size: var(--av-h-m); }
 }
 @media (prefers-reduced-motion: reduce) { .av [data-av-denied]:not([hidden]) { animation: none; } }
+
+/* The card only scrolls on very short screens; when it does, no thick bar and no bounce. */
+.av__card { scrollbar-width: none; overscroll-behavior: none; }
+.av__card::-webkit-scrollbar { display: none; width: 0; height: 0; }

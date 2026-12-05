@@ -50,7 +50,7 @@
         if (state.imageRaw.get(id) !== el.dataset.hpsImageSettings) { state.imageRaw.set(id, el.dataset.hpsImageSettings); state.images.set(id, parse(el.dataset.hpsImageSettings)); }
         const b = state.images.get(id) || {}, image = el.querySelector('img'), picture = el.querySelector('picture');
         const src = url(desktop ? b.image : b.image_mobile || b.image) || url(b.image) || url(b.image_mobile) || image.dataset.hpsPlaceholder;
-        if (src && image.getAttribute('src') !== src) image.src = src;
+        if (src && image.getAttribute('src') !== src) { image.removeAttribute('srcset'); image.src = src; }
         attribute(image, 'data-hps-empty', String(src === image.dataset.hpsPlaceholder));
         attribute(image, 'alt', b.image_alt || (typeof b.image === 'object' ? b.image?.alt : '') || '');
         let source = picture.querySelector('source'); if (!source) { source = document.createElement('source'); picture.prepend(source); }

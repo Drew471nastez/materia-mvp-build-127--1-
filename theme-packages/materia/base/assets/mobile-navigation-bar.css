@@ -125,6 +125,8 @@ mobile-navigation-bar:is(#_, *) :is(a, button, [role='button'], summary):focus-v
   --cb-fill: var(--count-bubble-bg, var(--mnb-active));
   --cb-text: var(--count-bubble-color);
   background: var(--cb-fill);
+  /* The bubble is filled with the bar's active colour, so its number takes the bar's own
+     background: white on light bars, dark on dark bars, never the same as the fill. */
   color: var(--count-bubble-color, var(--mnb-bg, #ffffff));
 }
 .mobile-navigation-bar .wishlist-count {

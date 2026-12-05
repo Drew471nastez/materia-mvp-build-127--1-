@@ -118,3 +118,12 @@
 .LoudzValueIconsBar.LoudzValueIconsBar .LoudzValueIconsBarBlock__Icon svg.mt-line-icon *{fill:none !important;stroke:currentColor}
 .LoudzValueIconsBar.LoudzValueIconsBar .LoudzValueIconsBarBlock__Icon svg.mt-line-icon{overflow:visible}
 .LoudzValueIconsBar.LoudzValueIconsBar .LoudzValueIconsBarBlock__Icon svg.mt-line-icon *{vector-effect:non-scaling-stroke}
+/* 992–1099px (small laptops, iPad landscape): items used to wrap with one left alone on a second row
+   ("Real support" under three others). The desktop per-row count now applies here too, sized to content. */
+@media (min-width: 992px) and (max-width: 1099.98px) {
+  .LoudzValueIconsBar.LoudzValueIconsBar .LoudzValueIconsBarList:not(.LoudzValueIconsBarList--mobileLayout-slider) {
+    display: grid; grid-template-columns: repeat(var(--section-icons-per-row-desktop, 4), minmax(0, max-content));
+    justify-content: center; column-gap: max(24px, var(--horizontal-gap-desktop, 24px)); width: 100%;
+  }
+  .LoudzValueIconsBar.LoudzValueIconsBar .LoudzValueIconsBarList:not(.LoudzValueIconsBarList--mobileLayout-slider) .LoudzValueIconsBarBlock { max-width: none; }
+}

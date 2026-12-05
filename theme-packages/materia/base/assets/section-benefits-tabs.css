@@ -24,6 +24,12 @@
 :is(#_, .btab) .btab__panel > div { overflow: hidden; min-height: 0; }
 :is(#_, .btab) .btab__desc { padding: 0 var(--btab-pad) var(--btab-pad); margin: 0; line-height: 1.55; font-size: var(--btab-desc-size); color: var(--btab-desc); }
 :is(#_, .btab) .btab__cta-wrap { margin-top: var(--btab-to-cta); text-align: center; }
+/* Phones, two per row: the icon and +/- share the top line and the title gets the full card width below,
+   so titles never break mid-word in a narrow card. */
+@media (max-width: 767.98px) {
+  :is(#_, .btab) .btab__list[data-cols-m='2'] .btab__item summary { flex-wrap: wrap; justify-content: space-between; row-gap: 10px; }
+  :is(#_, .btab) .btab__list[data-cols-m='2'] .btab__title { order: 3; flex: 1 0 100%; overflow-wrap: normal; hyphens: auto; }
+}
 @media (min-width: 768px) {
     :is(#_, .btab) .btab__heading { font-size: var(--btab-h-d); }
     :is(#_, .btab) .btab__sub { font-size: var(--btab-s-d); }

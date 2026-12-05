@@ -1173,6 +1173,32 @@ document.addEventListener("shopify:block:select", (event) => {
     }
   }, 60);
 });
+// Builder: picking a collapsible block (collapsible row, FAQ, size table, info box, trust
+// panel...) opens it, so the text being edited is on screen; deselecting closes it again
+// unless the merchant opened it by hand meanwhile. Only a block's own first disclosure.
+document.addEventListener("shopify:block:select", (event) => {
+  const el = event.target;
+  if (!el || !el.querySelector) return;
+  const d = el.matches("details") ? el : el.querySelector("details");
+  if (!d || d.open || d.closest("[data-mt-editor-keep]")) return;
+  const summary = d.querySelector(":scope > summary");
+  // Through the summary, so an animated accordion opens the way a click opens it.
+  if (summary) summary.click();
+  else d.open = true;
+  d.dataset.mtEditorOpened = "";
+});
+document.addEventListener("shopify:block:deselect", (event) => {
+  const el = event.target;
+  if (!el || !el.querySelectorAll) return;
+  const list = el.matches("details[data-mt-editor-opened]") ? [el] : el.querySelectorAll("details[data-mt-editor-opened]");
+  list.forEach((d) => {
+    delete d.dataset.mtEditorOpened;
+    if (!d.open) return;
+    const summary = d.querySelector(":scope > summary");
+    if (summary) summary.click();
+    else d.open = false;
+  });
+});
 document.addEventListener("storelib:section-load", (event) => {
   const root = event.target;
   if (!root || root.nodeType !== 1) return;

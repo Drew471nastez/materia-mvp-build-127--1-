@@ -55,6 +55,9 @@ const LANE_ASSETS = [
   "compact-select.css", "delivery-timeline.js", "hero-extras.css", "hero-extras.js", "placeholders.css", "pricing-cards.js",
   "product-extra-blocks.css", "store-logo.js",
 ]
+/* Changed on purpose (round 83): the owner's next export (tests/materia-export-r83-global.test.ts, its fixture) took out or rewrote some of the lines this one added. A line that export removed is not looked for here. */
+const r83 = JSON.parse(readFileSync(join(process.cwd(), "tests/fixtures/materia-export-r83-global.json"), "utf8")) as { removed: Record<string, string[]> }
+const takenOutSince = (f: string, line: string) => (r83.removed[f] ?? []).includes(line)
 const inLane = (p: string) => /^(layout|config|locales|snippets)\//.test(p) || (p.startsWith("assets/") && LANE_ASSETS.includes(p.slice(7)))
 
 /** Lines the owner added that are here as Storelib had them, and why. */
@@ -99,7 +102,7 @@ const walk = (root: string, rel = ""): string[] =>
     for (const f of changed) {
       const was = new Set(before(f).split("\n").map((l) => l.trim()))
       const here = new Set(ours(f).split("\n").map((l) => l.trim()))
-      const lacking = theirs(f).split("\n").map((l) => l.trim()).filter((l) => l && !was.has(l) && !here.has(l)
+      const lacking = theirs(f).split("\n").map((l) => l.trim()).filter((l) => l && !was.has(l) && !here.has(l) && !takenOutSince(f, l)
         && !KEPT_OURS.some((k) => k.file === f && k.line === l) && !REWORDED.some((r) => r.file === f && r.line.trim() === l))
       check(`${f}: every line the owner added is here`, lacking.length === 0, lacking.slice(0, 3))
     }
@@ -163,7 +166,7 @@ const walk = (root: string, rel = ""): string[] =>
     const staleBlocks = blockFiles.filter((f) => { const t = ours(`blocks/${f}`); return inlineBranch(t, f.slice(0, -7), branches) !== t })
     check("every block that inlines a branch inlines pib-one's (round 75 x2)", blockFiles.length > 60 && staleBlocks.length === 0, staleBlocks)
 
-    check("cart-drawer-addons: the export's free shipping row and accent, the platform's name out of the comment", ours("snippets/cart-drawer-addons.liquid").includes("assign eta_bar_min = settings.free_shipping_minimum") && ours("snippets/cart-drawer-addons.liquid").includes("asks the platform for the real rates"))
+    check("cart-drawer-addons: the export's free shipping row and accent, the platform's name out of the comment", /* Changed on purpose (round 83): the amount is read through typed-amount now. */ ours("snippets/cart-drawer-addons.liquid").includes("assign eta_bar_min = eta_typed | times: 100 | default: 0") && ours("snippets/cart-drawer-addons.liquid").includes("asks the platform for the real rates"))
     const settingsSnippet = ours("snippets/materia-settings.liquid")
     check("materia-settings links placeholders.css and compact-select.css, and both files are here", settingsSnippet.includes("{{ 'placeholders.css' | asset_url | stylesheet_tag }}") && settingsSnippet.includes("{{ 'compact-select.css' | asset_url | stylesheet_tag }}") && existsSync(join(M, "assets/placeholders.css")) && existsSync(join(M, "assets/compact-select.css")))
     check("no new file of this lane names the platform in prose", ["assets/placeholders.css", "assets/compact-select.css", "snippets/store-logo.liquid", "snippets/panel-ink.liquid"].every((f) => !/Shopify(?!_| ?:|\.)/.test(ours(f).replace(/shopify[\w:-]*/g, ""))))

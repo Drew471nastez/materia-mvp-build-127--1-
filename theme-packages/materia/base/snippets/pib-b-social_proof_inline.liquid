@@ -117,7 +117,7 @@
 }
 
 #SP-{{ block.id }} .sp-avatar + .sp-avatar {
-  margin-left: calc(-1 * ({{ s.avatar_overlap | default: 55 }} / 100) * {{ s.avatar_size | default: 22 }}px);
+  margin-inline-start: calc(-1 * ({{ s.avatar_overlap | default: 55 }} / 100) * {{ s.avatar_size | default: 22 }}px);
 }
 
 #SP-{{ block.id }} .sp-text {
@@ -134,10 +134,10 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  margin-left: 0 !important;
+  margin-inline-start: 0 !important;
 }
 #SP-{{ block.id }} .sp-text + .sp-stars {
-  margin-left: calc({{ s.gap_text_stars | default: 4 }}px - {{ s.gap_avatars_text | default: 8 }}px) !important;
+  margin-inline-start: calc({{ s.gap_text_stars | default: 4 }}px - {{ s.gap_avatars_text | default: 8 }}px) !important;
 }
 
 #SP-{{ block.id }} .sp-star {

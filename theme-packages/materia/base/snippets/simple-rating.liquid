@@ -88,7 +88,7 @@
 {%- if request.design_mode and sr_text == blank -%}{%- assign sr_text = 'Rated 4.5 by 2,000+ customers' -%}{%- endif -%}
 <div id="{{ block_id }}" class="simple-rating-block"{% if sr_text == blank %}{% unless filled > 0 or request.design_mode or page.in_editor %} hidden{% endunless %}{% endif %} {{ block.shopify_attributes }}>
   <div class="sr-row">
-    <span class="sr-stars" role="img"{% unless filled > 0 %} hidden{% endunless %} aria-label="{{ filled }} out of {{ total }} stars">
+    <span class="sr-stars" role="img"{% unless filled > 0 %} hidden{% endunless %} aria-label="{{ 'accessibility.ui.rating_out_of' | t: rating: filled, total: total }}">
       {%- assign half_idx = full_count | plus: 1 -%}
       {%- for n in (1..total) -%}
         {%- assign idx = forloop.index -%}

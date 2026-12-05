@@ -11,16 +11,38 @@
 {%- assign s = block.settings -%}
 {%- assign aid = section.id | append: '-' | append: block.id -%}
 {%- assign qid = 'QuestionForm-' | append: aid -%}
+{%- comment -%}
+  Question dialog: the title bar and the Send button stay put, only the fields between
+  them scroll (no visible scrollbar), so Send is always on screen on short or zoomed screens.
+{%- endcomment -%}
+<style>
+  .mt-product-dialog--form:popover-open { display: flex; flex-direction: column; overflow: hidden; }
+  .mt-product-dialog--form > header { flex: none; }
+  .mt-product-dialog--form > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0; }
+  .mt-product-dialog--form .mt-product-dialog__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; margin-inline: -4px; padding-inline: 4px; }
+  .mt-product-dialog--form .mt-product-dialog__body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .mt-product-dialog--form .mt-product-dialog__body > p:first-child { margin-top: 0; }
+  .mt-product-dialog--form .mt-product-dialog__body > textarea { margin-bottom: 4px; }
+  .mt-product-dialog--form > form > [type=submit] { flex: none; margin-top: 14px; }
+  .mt-product-dialog--form > form > [data-inline-result] { flex: none; }
+  @media (max-height: 620px) {
+    .mt-product-dialog--form { padding-block: 16px; }
+    .mt-product-dialog--form > header { margin-bottom: 8px; }
+    .mt-product-dialog--form .mt-product-dialog__body :is(input:not([type=hidden]), textarea) { margin-bottom: 10px; }
+    .mt-product-dialog--form .mt-product-dialog__body textarea { height: 5.5em; }
+  }
+</style>
 <div class="product-addons mt-product-actions" {{ block.shopify_attributes }}>
   {%- if s.show_ask_question -%}
     {%- if s.ask_question_mode == 'page' -%}
       <a href="{{ s.ask_question_page.url | default: '/pages/contact' }}" class="mt-product-actions__link">{% assign _mt_t1 = 'accessibility.have_questions' | t %}{{ s.ask_question_label | default: _mt_t1 | escape }}</a>
     {%- else -%}
       <button type="button" class="mt-product-actions__link" popovertarget="Question-{{ aid }}">{% assign _mt_t2 = 'accessibility.have_questions' | t %}{{ s.ask_question_label | default: _mt_t2 | escape }}</button>
-      <div id="Question-{{ aid }}" class="mt-product-dialog" popover role="dialog" aria-modal="true" aria-labelledby="QuestionTitle-{{ aid }}">
+      <div id="Question-{{ aid }}" class="mt-product-dialog mt-product-dialog--form" popover role="dialog" aria-modal="true" aria-labelledby="QuestionTitle-{{ aid }}">
         <header><h2 id="QuestionTitle-{{ aid }}">{% assign _mt_t3 = 'accessibility.have_questions' | t %}{{ s.ask_question_label | default: _mt_t3 | escape }}</h2><button type="button" popovertarget="Question-{{ aid }}" popovertargetaction="hide" aria-label="{{ 'accessibility.close' | t }}">×</button></header>
-        <p>{{ product.title | escape }}</p>
         {%- form 'contact', id: qid, data-storelib-form: 'contact', data-mt-inline-contact: 'true' -%}
+          <div class="mt-product-dialog__body">
+          <p>{{ product.title | escape }}</p>
           <span hidden data-mt-words data-success-message="{{ 'templates.contact.form.post_success' | t | escape }}"></span>
           <input type="hidden" name="contact[product]" value="{{ product.title | escape }}">
           <input type="hidden" name="contact[product_url]" value="{{ product.url | escape }}">
@@ -32,6 +54,7 @@
           <textarea id="QuestionBody-{{ aid }}" name="contact[body]" rows="4" required placeholder="{% assign _mt_t5 = 'general.ui.what_to_know' | t %}{{ s.question_placeholder | default: _mt_t5 | escape }}"></textarea>
           {%- if form.posted_successfully? -%}<p role="status">{{ 'templates.contact.form.post_success' | t }}</p>{%- endif -%}
           {%- if form.errors -%}<div role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+          </div>
           <button class="btn-primary" type="submit"><span class="hidden-on-load" data-inline-label>{{ 'templates.contact.form.send_contact' | t }}</span><span class="icon-load" aria-hidden="true"></span></button>
         {%- endform -%}
       </div>

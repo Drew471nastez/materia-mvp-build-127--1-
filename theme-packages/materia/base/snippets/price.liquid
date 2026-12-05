@@ -32,6 +32,18 @@
   if target == product and product.price_min != blank
     assign price = product.price_min
   endif
+  comment
+    A card strikes through only the compare-at price of the variant it prices (the cheapest,
+    in stock first). product.compare_at_price is the lowest compare-at of any variant, which can
+    belong to another variant and show a saving that isn't there.
+  endcomment
+  if target == product and product.variants.size > 1
+    assign pr_ref = product.variants | where: 'available' | sort: 'price' | first
+    if pr_ref == blank
+      assign pr_ref = product.variants | sort: 'price' | first
+    endif
+    assign compare_at_price = pr_ref.compare_at_price
+  endif
 
   assign money_price = price | money
   if theme_st.show_currency_code
@@ -51,7 +63,7 @@
   endif
 -%}
 
-<div class="card-product-price {{ class }} flex align-center flex-wrap gap-5 relative">
+<div class="card-product-price {{ class }} flex align-center flex-wrap gap-5 relative" data-label-sale="{{ 'products.product.price.sale_price' | t | escape }}" data-label-regular="{{ 'products.product.price.regular_price' | t | escape }}">
   {%- if compare_at_price > price -%}
     <div class="price-regular primary-color">
       <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>

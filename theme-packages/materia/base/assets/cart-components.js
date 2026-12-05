@@ -656,6 +656,8 @@ class CartNotification extends HTMLElement {
   addGiftwrapClick(event) {
     event.preventDefault();
     const target = event.currentTarget;
+    // One request per tap: a second tap while it is adding would wrap twice.
+    if (target.classList.contains("loading") || target.getAttribute("aria-busy") === "true") return;
     const variant_id = target.getAttribute("data-variant-id");
     const config = fetchConfig("json");
     config.body = JSON.stringify({
@@ -665,37 +667,18 @@ class CartNotification extends HTMLElement {
       sections_url: window.location.pathname,
     });
     target.classList.add("loading");
+    target.setAttribute("aria-busy", "true");
+    const fail = (message) => {
+      const text = message || window.cartStrings?.error;
+      if (text && typeof showToast === "function") showToast(window.materiaEscapeText ? window.materiaEscapeText(text) : text, 3000, "modal-error");
+    };
     fetch(`${routes?.cart_add_url}`, config)
-      .then((response) => {
-        return response.text();
-      })
-      .then((state) => {
-        const parsedState = JSON.parse(state);
-        fetch(((window.Shopify && Shopify.routes && Shopify.routes.root) || "/") + "cart.json")
-          .then((res) => res.json())
-          .then((cart) => {
-            if (cart.item_count != undefined) {
-              document.querySelectorAll(".cart-count").forEach((el) => {
-                if (el.classList.contains("cart-count-drawer")) {
-                  el.innerHTML = `(${cart.item_count})`;
-                } else {
-                  el.innerHTML = cart.item_count > 100 ? "~" : cart.item_count;
-                }
-              });
-              if (document.querySelector("header-total-price")) {
-                document.querySelector("header-total-price").updateTotal(cart);
-              }
-              const cart_free_ship = document.querySelector(
-                "free-ship-progress-bar"
-              );
-              if (cart_free_ship) {
-                cart_free_ship.init(cart.total_price);
-              }
-            }
-          })
-          .catch((error) => {
-            throw error;
-          });
+      .then((response) => response.text().then((text) => {
+        let parsedState = null;
+        try { parsedState = JSON.parse(text); } catch (_) {}
+        // A refused add (gift wrap sold out, limit reached) answers with a status, not a cart.
+        const failure = typeof window.materiaCartFailure === "function" ? window.materiaCartFailure(response.status, parsedState) : (response.ok && parsedState ? null : String((parsedState && (parsedState.description || parsedState.message)) || ""));
+        if (failure !== null) { fail(failure); return; }
         this.getSectionsToRender().forEach((section) => {
           const elementToReplace = document.getElementById(section.id);
           if (!elementToReplace) return;
@@ -707,16 +690,24 @@ class CartNotification extends HTMLElement {
           if (!materiaPatchDrawerCart(elementToReplace, minicartForm)) elementToReplace.innerHTML = minicartForm.innerHTML;
         });
         this.cartAction();
-        /* Cart drawer addons: re-tick urgency timer immediately so the
-           freshly injected DOM doesn't wait up to 1s before showing time. */
-        if (typeof window.cdaTick === "function") window.cdaTick();
-      })
-      .catch((e) => {
-        throw e;
-      })
+        return fetch(((window.Shopify && Shopify.routes && Shopify.routes.root) || "/") + "cart.js", {headers: {Accept: "application/json"}, cache: "no-store"})
+          .then((res) => res.json())
+          .then((cart) => {
+            if (cart.item_count == undefined) return;
+            document.querySelectorAll(".cart-count").forEach((el) => {
+              el.innerHTML = el.classList.contains("cart-count-drawer") ? `(${cart.item_count})` : (cart.item_count > 100 ? "~" : cart.item_count);
+            });
+            document.querySelector("header-total-price")?.updateTotal?.(cart);
+            document.querySelector("free-ship-progress-bar")?.init?.(cart.total_price);
+            document.dispatchEvent(new CustomEvent("cart:updated", {detail: {source: "gift-wrap", cart}}));
+          })
+          .catch(() => {});
+      }))
+      .catch(() => fail())
       .finally(() => {
-        BlsLazyloadImg.init();
-        document.querySelector(".add-giftwrap").classList.remove("loading");
+        try { window.BlsLazyloadImg?.init?.(); } catch (_) {}
+        target.classList.remove("loading");
+        target.removeAttribute("aria-busy");
         if (typeof window.cdaTick === "function") window.cdaTick();
       });
   }

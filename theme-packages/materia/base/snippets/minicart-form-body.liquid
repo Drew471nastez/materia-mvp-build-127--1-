@@ -238,21 +238,24 @@
         {%- endif -%}
       {% endif %}
     {% endif %}
-    {%- comment -%}
-      Last in the scroll area and pushed to its bottom: directly above the
-      subtotal when the cart is short, scrolling with the items when it is long.
-    {%- endcomment -%}
-    {%- if drawer_parts and action_after_add_cart == 'open_drawer' -%}
-      {%- render 'cart-addons', part: 'row' -%}
-    {%- endif -%}
   </div>
+  {%- comment -%}
+    The tools row (note, estimate, coupon) sits between the scrolling list and the
+    footer, outside the scroll area, so it never moves while the items scroll.
+  {%- endcomment -%}
+  {%- if drawer_parts and action_after_add_cart == 'open_drawer' -%}
+    {%- render 'cart-addons', part: 'row' -%}
+  {%- endif -%}
   {% if drawer_parts %}
     <div class="cart-footer{% if action_after_add_cart == 'show_popup' %} mt-30{% endif %}">
       {%- comment -%} Cart drawer addons rendered ABOVE the gray totals container {%- endcomment -%}
       {%- if settings.cd_gift_enable and settings.cd_gift_product != blank -%}
         {%- liquid
           assign gift_v = settings.cd_gift_product.selected_or_first_available_variant
-          assign gift_cents = settings.cd_gift_threshold | remove: ',' | strip | times: 100 | round
+          capture gift_typed
+            render 'typed-amount', value: settings.cd_gift_threshold
+          endcapture
+          assign gift_cents = gift_typed | times: 100 | round
         -%}
         <script type="application/json" data-cd-gift>{"variant": {{ gift_v.id | json }}, "available": {{ gift_v.available | json }}, "threshold": {{ gift_cents | json }}}</script>
       {%- endif -%}

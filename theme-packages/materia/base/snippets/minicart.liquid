@@ -85,7 +85,10 @@
   if theme_st.minicart_type == 'show_inside' or theme_st.minicart_type == 'show_both'
     assign minicart_type = 'show_inside'
   endif
-  assign shipping_rate = theme_st.free_shipping_minimum | times: 1 | default: 0
+  capture shipping_rate
+    render 'typed-amount', value: theme_st.free_shipping_minimum
+  endcapture
+  assign shipping_rate = shipping_rate | times: 1 | default: 0
   assign shipping_rate_cents = shipping_rate | times: 100
   assign shipping_rate_price = shipping_rate_cents | money
   if show_currency_code

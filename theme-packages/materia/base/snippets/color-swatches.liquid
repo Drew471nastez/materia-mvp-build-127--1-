@@ -138,15 +138,19 @@
             data-swatch-type="{{ swatch_item_type }}"
             data-position="{{ option.position }}"
             {% if img != blank %}
-              data-image="{{ img | image_url: width: 50 }}"
+              data-image="{{ img | image_url: width: 120 }}"
             {% endif %}
             data-option-swatch-value="{{ swatch_value }}"
+            role="button"
+            tabindex="0"
+            aria-label="{{ option.name | escape }}: {{ value | escape }}"
+            aria-pressed="{% if active == 'active' %}true{% else %}false{% endif %}"
           >
-            <span class="tooltip-content invisible rounded-3 absolute pointer-none">{{ value }}</span>
+            <span class="tooltip-content invisible rounded-3 absolute pointer-none" aria-hidden="true">{{ value }}</span>
           </div>
         {%- endfor -%}
         {% if limit_color != "default" and color_left > 0 and is_compare != true  %}
-          <span class="show_color_swatch pointer"> + {{ color_left }} </span>
+          <span class="show_color_swatch pointer" role="button" tabindex="0"> + {{ color_left }} </span>
         {% endif %}
       {%- endif -%}
     {%- endfor -%}

@@ -78,7 +78,8 @@ const absent = scope.filter((rel) => !existsSync(join(BASE, rel)))
 check("all of them are in Storelib's copy", absent.length === 0, absent)
 
 /* Round 79: a file a newer export changed again is pinned by that export's suite (tests/materia-export-r79-*.test.ts and its fixture), not here. */
-const newer = new Set(readdirSync(join(process.cwd(), "tests", "fixtures")).filter((f) => /^materia-export-r79-.*\.json$/.test(f)).flatMap((f) => Object.keys((JSON.parse(readFileSync(join(process.cwd(), "tests", "fixtures", f), "utf8")) as { files: Record<string, string> }).files)))
+/* Changed on purpose (round 83): the same for round 83's export (tests/materia-export-r83-*.test.ts). */
+const newer = new Set(readdirSync(join(process.cwd(), "tests", "fixtures")).filter((f) => /^materia-export-r(?:79|83)-.*\.json$/.test(f)).flatMap((f) => Object.keys((JSON.parse(readFileSync(join(process.cwd(), "tests", "fixtures", f), "utf8")) as { files?: Record<string, string> }).files ?? {})))
 console.log("\nThe same as the export, or the export plus the adaptations listed\n")
 const same: string[] = []
 const differ: string[] = []
@@ -91,7 +92,7 @@ for (const rel of scope) {
   if ("missing" in back) { check(`${rel}: ${fixture.adapted[rel].why}`, false, { lost: back.missing }); continue }
   check(`${rel}: ${fixture.adapted[rel].why}`, sha(back.text) === fixture.files[rel], "with Storelib's texts put back, the file is not the export")
 }
-check(`${same.length} files are the export as it is${newer.size ? ` (${scope.filter((r) => newer.has(r)).length} pinned by round 79's export instead)` : ""}`, differ.length === 0, differ)
+check(`${same.length} files are the export as it is${newer.size ? ` (${scope.filter((r) => newer.has(r)).length} pinned by a later export instead)` : ""}`, differ.length === 0, differ)
 check("every adaptation says why", Object.values(fixture.adapted).every((a) => a.why && a.why !== "?" && a.hunks.length > 0))
 
 console.log("\nWhat the owner changed, by name\n")

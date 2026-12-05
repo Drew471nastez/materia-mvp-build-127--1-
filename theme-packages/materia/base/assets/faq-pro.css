@@ -54,6 +54,11 @@
 @media (min-width: 768px) {
   :is(#_, .faq7) .faq7__heading { font-size: var(--fb-fs-d, var(--faq7-h-d)); }
 }
+/* Tablets and small laptops: the heading grows from its mobile size at 768px to its desktop size at
+   1200px, so a large desktop heading doesn't fill a narrow column three words a line. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  :is(#_, .faq7) .faq7__heading { font-size: var(--fb-fs-d, min(var(--faq7-h-d), max(var(--faq7-h-m), calc(var(--faq7-h-m) + (100vw - 768px) * var(--faq7-h-k, 1))))); }
+}
 :is(#_, .faq7) .faq7__subheading {
   margin: var(--faq7-gap-sub) 0 0;
   font-family: var(--fb-ff, var(--faq7-bf, inherit));

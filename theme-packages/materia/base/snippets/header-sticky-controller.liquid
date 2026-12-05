@@ -224,7 +224,8 @@
       {
         if (mode === 'on-scroll-up') {
           {%- comment %}Hides once its place has scrolled away, on a real change of
-             direction (12px down hides, 8px up shows). The pill floats over the
+             direction (8px down hides, a clear 18px up shows: the export's
+             round 83 travel, so trackpad and momentum jitter never bobs it). The pill floats over the
              page below its own zero tall place, so its own offset counts.{% endcomment %}
           const delta = y - s.lastY;
           const dir = delta > 0 ? 1 : delta < 0 ? -1 : s.dir;
@@ -237,8 +238,8 @@
           if (s.reveal) { s.reveal = false; s.hidden = false; s.turnY = y; }
           if (settling) { s.dir = 0; s.turnY = y; if (!away || y <= 0) s.hidden = false; }
           else if (!away || held || y <= 0) s.hidden = false;
-          else if (dir > 0 && y - s.turnY > 12) s.hidden = true;
-          else if (dir < 0 && s.turnY - y > 8) s.hidden = false;
+          else if (dir > 0 && y - s.turnY > 8) s.hidden = true;
+          else if (dir < 0 && s.turnY - y > 18) s.hidden = false;
         } else {
           s.hidden = false;
         }

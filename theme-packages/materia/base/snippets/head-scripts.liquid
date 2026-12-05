@@ -9,6 +9,8 @@
     <script src="{{ 'motion.min.js' | asset_url }}" type="module" defer="defer" fetchpriority="low"></script>
     <script src="{{ 'utils.js' | asset_url }}" defer="defer" data-cart-count="{{ cart.item_count | default: 0 }}"></script>
     <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'scroll-hold.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'account-form-guard.js' | asset_url }}" defer="defer"></script>
     {%- unless request.visual_preview_mode -%}
     <script src="{{ 'cart-drawer-safety.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'section-links.js' | asset_url }}" defer="defer"></script>

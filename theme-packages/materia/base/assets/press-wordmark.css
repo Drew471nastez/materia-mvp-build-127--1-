@@ -14,6 +14,8 @@
   transition: color .25s ease, opacity .25s ease;
 }
 .pwm > span { display: inline-block; }
+/* A long name ("The New York Times") at a tall logo height wraps onto two lines instead of running out of its slot. */
+.pwm > span { white-space: normal; text-wrap: balance; line-height: 1.05; }
 .pwm small { display: block; font-size: .42em; letter-spacing: .02em; line-height: 1; margin-bottom: .08em; }
 .pwm--nyt { font-family: var(--pwm-black); font-weight: 400; font-size: calc(var(--h) * .9); letter-spacing: -.01em; }
 .pwm--forbes { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: calc(var(--h) * 1.18); letter-spacing: -.035em; }

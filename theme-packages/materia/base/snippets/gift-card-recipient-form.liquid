@@ -19,6 +19,8 @@
     class="recipient-form mb-20"
     data-section-id="{{ section.id }}"
     data-product-variant-id="{{ product.selected_or_first_available_variant.id }}"
+    data-expanded="{{ 'recipient.form.expanded' | t | escape }}"
+    data-collapsed="{{ 'recipient.form.collapsed' | t | escape }}"
   >
     <div class="checkbox-group mb-20 lh-1 relative " style="width: fit-content;">
       <input

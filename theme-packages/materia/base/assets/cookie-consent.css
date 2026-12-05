@@ -296,3 +296,19 @@ cookie-consent:is([data-position='bottom_left'], [data-position='bottom_right'],
 }
 /* Emphasis in the message follows the banner's own text colour (Dark, Frosted glass, custom colours) */
 .cookie-consent__message :is(strong, b, em, i, span) { color: inherit; }
+/* Phones: the banner is a column. With Preferences open it used to wrap into a second column
+   (the buttons slid off the right edge on short screens). Now the column never wraps: the message
+   and choices scroll inside, with no visible bar, and the buttons stay pinned at the bottom. */
+@media (max-width: 639.98px) {
+  cookie-consent .cookie-consent__panel,
+  cookie-consent[data-view='prefs'] .cookie-consent__panel { flex-wrap: nowrap; overflow: hidden; }
+  cookie-consent .cookie-consent__copy { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  cookie-consent .cookie-consent__copy::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  cookie-consent .cookie-consent__actions { flex: 0 0 auto; }
+}
+/* Short screens wider than a phone: the same, so Save and Allow never leave the screen. */
+@media (min-width: 640px) and (max-height: 620px) {
+  cookie-consent[data-view='prefs'] .cookie-consent__panel { overflow: hidden; align-content: flex-start; }
+  cookie-consent[data-view='prefs'] .cookie-consent__copy { max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  cookie-consent[data-view='prefs'] .cookie-consent__copy::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}
