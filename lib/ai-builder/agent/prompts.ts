@@ -34,6 +34,7 @@ import { storelibKnowledge } from "@/lib/storelib-ai/knowledge"
 import type { AgentJobInput, StoredFile, StoredPage } from "./ports"
 import { startContext } from "@/lib/website-builder/ai-site/start-options"
 import { PAGES_AND_TEMPLATES } from "./site-plan"
+import { editDesignContext } from "@/lib/storelib-ai/surfaces"
 
 /** What the checks hold a component file to. Each line is a rule the engine enforces in code, said once so it is planned for. */
 export const COMPONENT_CHECKS = `WHAT A COMPONENT FILE IS CHECKED FOR (a file that fails is not saved; the answer says what to fix)
@@ -229,6 +230,8 @@ export function briefMessage(input: BriefInput): string {
     siteNowBrief(input.pages),
     input.menus ?? "",
     own.length ? `COMPONENT FILES OF YOURS ALREADY HERE: ${own.join(", ")}` : "",
+    /* An existing site's own DESIGN.md (the creator can edit it) and the rule that a change keeps the rest of the site as it is. Theirs, not ours. */
+    scoped ? editDesignContext(input.files) : "",
     input.theme ?? "",
     input.pictures ?? "",
     start,

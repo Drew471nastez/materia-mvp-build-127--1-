@@ -49,7 +49,6 @@ import { NOVELTY_THRESHOLD, fingerprintSimilarity, noveltyIssues, readFingerprin
 import { sectionSlopFindings } from "@/lib/website-builder/agent/slop-gate"
 import { checkSectionSource } from "@/lib/website-builder/agent/compile-feedback"
 import { allExamples, exampleById, knowledgeById, type VisualConcept } from "@/lib/storelib-ai/library"
-import { librarySlop } from "@/lib/ai-builder/agent/knowledge"
 
 let passed = 0
 let failed = 0
@@ -277,8 +276,7 @@ async function main() {
     const page = evaluateSlop({ brief: TRAINER_BRIEF, rendered: [TRAINER_RENDERED] })
     check("the rendered page alone is refused too (combination and instructions)", has(page, "cliche-combo", "error") && has(page, "placeholder-copy", "error"), rules(page))
     check("the model's concept cannot allow it (allow is not the creator's words)", has(evaluateSlop({ brief: TRAINER_BRIEF, sources: [TRAINER_HERO] }, { ...TRAINER_CONCEPT, allow: ["centered-hero"] }), "cliche-combo", "error"))
-    const real = await librarySlop({ files: [{ path: TRAINER_HERO.path, text: TRAINER_HERO.content }], concept: TRAINER_CONCEPT, capabilities: null, brief: TRAINER_BRIEF, rendered: [TRAINER_RENDERED], settings: { font_heading: "Instrument Serif", background_color: "#f5efe6", primary_color: "#b4532a" } })
-    check("the agent's verify evaluator (librarySlop) refuses it with the brief, tokens and rendered page", real.some((i) => i.code === "slop.cliche-combo" && i.severity === "error") && real.some((i) => i.code === "slop.placeholder-copy" && i.severity === "error"), real.map((i) => i.code))
+    /* Changed on purpose (round 83): the agent's verify no longer runs this evaluator (librarySlop is gone). lib/ai-builder/slop.ts itself is still tested above. */
     check("the section gate refuses the hero file on its own (facts: instructions to the creator)", sectionSlopFindings(TRAINER_HERO.path, TRAINER_HERO.content, null, { brief: TRAINER_BRIEF }).some((f) => f.id === "slop-placeholder-copy"))
 
     const journal = evaluateSlop({ brief: JOURNAL_BRIEF, sources: [JOURNAL] }, { ...TRAINER_CONCEPT, name: "Edge of the Map", typeSystem: { display: "Instrument Serif", body: "Source Serif 4", mono: "IBM Plex Mono", scaleRatio: 1.5, rule: "italic display" }, palette: { ...TRAINER_CONCEPT.palette, background: "#f6f0e6", accent: "#a8431f" } })
@@ -312,13 +310,14 @@ async function main() {
     const ok = checkSectionSource({ path: "sections/ai_marquee.storelib", type: "ai_marquee", source: base, strict: true, brief: "" })
     check("the clean example passes the strict gate", ok.ok === true, ok)
     const refused = checkSectionSource({ path: "sections/ai_marquee.storelib", type: "ai_marquee", source: told, strict: true, brief: "" })
-    check("an instruction to the creator in visible text refuses the save", refused.ok === false && /Anti-slop \(placeholder-copy\)/.test(refused.ok === false ? refused.feedback : ""), refused)
+    check("an instruction to the creator in visible text refuses the save", refused.ok === false && /Not true or not finished \(placeholder-copy\)/.test(refused.ok === false ? refused.feedback : ""), refused)
     const lenient = checkSectionSource({ path: "sections/ai_marquee.storelib", type: "ai_marquee", source: told, strict: true, lenient: true, brief: "" })
     check("still refused on a lenient pass: it is a fact, not a taste", lenient.ok === false && lenient.ok === false && lenient.reason === "structure", lenient)
     const already = checkSectionSource({ path: "sections/ai_marquee.storelib", type: "ai_marquee", source: told.replace("Add lines", "Add more lines"), before: told, strict: true, brief: "" })
     check("an edit is held only to what it brought (the file already had it)", already.ok === true, already)
     const indigoFile = base.replace("</style>", ".mq__item { color: #4f46e5; }\n</style>")
-    check("a default indigo refuses the save", checkSectionSource({ path: "sections/ai_marquee.storelib", type: "ai_marquee", source: indigoFile, strict: true, brief: "" }).ok === false)
+    /* Changed on purpose (round 83): a look is never refused. The indigo default, the trust gradient, emoji icons and the left-border card are let through on every pass (slop-gate.ts DEFAULTS is empty). */
+    check("a default indigo is saved", checkSectionSource({ path: "sections/ai_marquee.storelib", type: "ai_marquee", source: indigoFile, strict: true, brief: "" }).ok === true)
     check("unless the creator asked for purple", checkSectionSource({ path: "sections/ai_marquee.storelib", type: "ai_marquee", source: indigoFile, strict: true, brief: "make the words purple" }).ok === true)
     check("a default indigo is let through on a lenient pass (a taste, not a fact)", checkSectionSource({ path: "sections/ai_marquee.storelib", type: "ai_marquee", source: indigoFile, strict: true, lenient: true, brief: "" }).ok === true)
     check("not strict (Storelib's own files): no anti-slop gate", checkSectionSource({ path: "sections/ai_marquee.storelib", type: "ai_marquee", source: indigoFile, strict: false, brief: "" }).ok === true)
