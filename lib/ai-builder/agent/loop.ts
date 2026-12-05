@@ -19,10 +19,10 @@
  * files and pages are in the database, the checkpoint carries the concept,
  * the plan, the ids, the repair counts and a digest of the conversation.
  *
- * PHASES (AgentPhase): brief (deterministic: what is real, what exists, the
- * knowledge for this job) → plan (the concept, on the strong model) → build
- * (the tool loop) → verify (finish: every check, anti slop) → repair (only
- * the failing files, bounded) → finish.
+ * PHASES (AgentPhase): brief (deterministic: the store's real data and
+ * the site as it is) → plan (the model's own plan, on the strong model) →
+ * build (the tool loop) → verify (finish: every correctness check) → repair
+ * (only what failed, bounded) → finish.
  *
  * MONEY: before every call the worst case of that call (its input as sent
  * plus maxOutputTokensPerCall, at the model's price, or Opus's when the model

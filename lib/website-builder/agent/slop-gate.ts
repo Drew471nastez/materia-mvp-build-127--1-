@@ -27,7 +27,8 @@ import { evaluateSlop, type SlopFinding } from "@/lib/ai-builder/slop"
 import type { QualityFinding } from "@/lib/storelib-ai/quality"
 
 const FACTS = new Set<SlopFinding["rule"]>(["placeholder-copy", "fake-proof"])
-const DEFAULTS = new Set<SlopFinding["rule"]>(["indigo-accent", "trust-gradient", "emoji-icons", "left-border-card"])
+/* Changed on purpose (round 83): the look defaults (indigo-accent, trust-gradient, emoji-icons, left-border-card) are no longer held. The design is the model's; only invented facts and filler are refused. */
+const DEFAULTS = new Set<SlopFinding["rule"]>([])
 
 /** What the creator's words supply as facts: numbers they typed, and quotes, reviews or logos they mention. */
 export function factsFromBrief(brief: string | undefined): { numbers: string[]; quotes: boolean; reviews: boolean; logos: boolean } | undefined {
@@ -59,5 +60,5 @@ export function sectionSlopFindings(path: string, source: string, before: string
   const had = new Set(before ? p0(path, before, opts.brief).map((f) => f.rule) : [])
   return found
     .filter((f) => !had.has(f.rule))
-    .map((f) => ({ id: `slop-${f.rule}`, severity: "error" as const, message: `Anti-slop (${f.rule}): ${f.message} ${f.fix}` }))
+    .map((f) => ({ id: `slop-${f.rule}`, severity: "error" as const, message: `Not true or not finished (${f.rule}): ${f.message} ${f.fix}` }))
 }

@@ -21,12 +21,10 @@
  *                      copied into a placement that sends no blocks
  *   presetBlockIssues  a section file whose block types have no filled
  *                      preset items is refused at write time
- *   blockIssues        a placed section with too few real items of a type it
- *                      declares (min_blocks per type, default 1; a repeating
- *                      list such as an FAQ, a programme or a team 3, unless
- *                      the store's real data has fewer), or items that are
+ *   blockIssues        a placed section whose only item type has no real item
+ *                      (or fewer than its min_blocks), or items that are
  *                      placeholders, empty, or copies of one another
- *   imageSlotIssues    an image setting with no picture: an error when the
+ *   imageSlotIssues    an image setting with no picture: a warning when the
  *                      job can make or find pictures; otherwise a warning to
  *                      switch the section to its text-forward layout (the
  *                      render check refuses an empty frame either way)
@@ -142,12 +140,6 @@ function blockWords(block: { settings?: Record<string, unknown> }, fields: RawSe
 
 /* ── how many items a block type needs ────────────────────────────────── */
 
-/**
- * A repeating list: an FAQ, a programme, a team, steps, plans, services, a gallery. One item of these is not a
- * list (Andrew's "Who it is for and not for" with one block). Read from the block type, its name, and the
- * section's name (not its type: "ai_coach_facts" is a coach's site, not a list of coaches).
- */
-const REPEATING = /\b(?:faq|faqs|question|questions|qa|program|programme|programs|programmes|class|classes|team|member|members|staff|coach|coaches|trainer|step|steps|process|plan|plans|tier|tiers|pricing|price|service|services|feature|features|benefit|benefits|gallery|project|projects|work|works|course|courses|module|modules|lesson|lessons|treatment|treatments|schedule|session|sessions|value|values|principle|principles|reason|reasons|for|not|who|offer|offers|menu|dish|dishes|room|rooms|location|locations|event|events|testimonial|testimonials|review|reviews|quote|quotes)\b/i
 
 function words(...xs: (string | undefined)[]): string {
   return xs.filter(Boolean).join(" ").replace(/^ai_/, "").replace(/[_-]+/g, " ")
@@ -188,12 +180,14 @@ export function blockRules(schema: RawSchema, caps: RuntimeCapabilities | null):
     if (typeof b.min_blocks === "number" && Number.isFinite(b.min_blocks)) {
       min = Math.max(0, Math.floor(b.min_blocks))
       why = `its schema says min_blocks ${min}`
-    } else if (!chrome && (REPEATING.test(words(b.type, b.name)) || (own.length === 1 && REPEATING.test(words(schema.name))))) {
-      min = 3
-      why = "it is a repeating list (one or two items are not a list)"
+    } else if (chrome || own.length > 1) {
+      /* Changed on purpose (round 83): navigation items, and one of several item types, may be left out; which to use is the design's. */
+      min = 0
+      why = ""
     } else {
+      /* Changed on purpose (round 83): no "a list has three items" rule. One real item, so the section does not draw a heading over nothing. */
       min = 1
-      why = "every item type a section declares is used"
+      why = "a section whose only content is its items draws nothing without one"
     }
     if (typeof b.limit === "number" && b.limit > 0 && b.limit < min) min = b.limit
     const real = realCount(fields, b.type, caps)
@@ -373,7 +367,7 @@ export function emptyImageSlots(input: { pages: PlacedPage[]; sources: Record<st
 
 /**
  * FINISH: pictures where the design has them. With a picture source (generate_image, find_photo, the creator's
- * media or products) an empty slot is an error (image.slot_empty). Without one, the section must read without
+ * media or products) an empty slot is a warning (image.slot_empty; changed on purpose in round 83, it was an error). Without one, the section must read without
  * its picture: a warning (image.text_forward) naming the slots, and the render check refuses a drawn empty frame.
  */
 export function imageSlotIssues(input: { pages: PlacedPage[]; sources: Record<string, string>; only?: Set<string>; skip?: (slot: ImageSlot) => boolean; picturesAvailable: boolean }): ValidationIssue[] {
@@ -386,9 +380,9 @@ export function imageSlotIssues(input: { pages: PlacedPage[]; sources: Record<st
     const names = [...new Set(list.map((l) => (l.at === "section" ? l.setting : `${l.setting} (item ${l.at})`)))].slice(0, 6).join(", ")
     const where = { path: `sections/${first.type}.storelib`, sectionId: first.sectionId }
     if (input.picturesAvailable) {
-      out.push({ severity: "error", code: "image.slot_empty", message: `${first.page} › ${first.type} [${first.sectionId}] has no picture in ${names}. Fill every picture the design has: generate_image or find_photo (or the creator's own media and product pictures), then set the setting to it. If the design should not have this picture, take the image setting out of the schema.`, ...where })
+      out.push({ severity: "warning", code: "image.slot_empty", message: `${first.page} › ${first.type} [${first.sectionId}] has no picture in ${names}. An empty picture draws nothing or an empty frame, whichever the template does. Fill it (generate_image, find_photo, a product picture) or leave it for the creator if the section reads complete without it.`, ...where })
     } else {
-      out.push({ severity: "warning", code: "image.text_forward", message: `${first.page} › ${first.type} [${first.sectionId}] has no picture in ${names}, and this job has no way to make or find one. Make the section text-forward: draw nothing for the empty picture ({% if settings.x %}), let the words carry the layout (a text layout setting, type as image), so a visitor never sees an empty frame. The creator can add a picture later in the sidebar.`, ...where })
+      out.push({ severity: "warning", code: "image.text_forward", message: `${first.page} › ${first.type} [${first.sectionId}] has no picture in ${names}, and this job has no way to make or find one. Draw nothing for an empty picture ({% if settings.x %}), so a visitor never sees an empty frame. The creator can add a picture later in the sidebar.`, ...where })
     }
   }
   return out

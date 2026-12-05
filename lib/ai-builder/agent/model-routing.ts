@@ -10,8 +10,10 @@
  *
  *   plan     claude-opus-5-5, medium   the concept and the site plan
  *   build    claude-opus-5-5, high     writing and placing the components
- *   verify / repair / finish
- *            claude-sonnet-5-5, medium the targeted fixes finish lists
+ *   verify / repair
+ *            the build model, same effort: the fixes the checks ask for
+ *            (round 83; before, these went to the smaller loop model)
+ *   finish   the loop model
  *
  * Why by phase: prompt caches are per model, so a model switch makes the next
  * call pay its whole conversation uncached. Alternating per turn (opus for a
@@ -38,6 +40,8 @@ export type CallRole = "plan" | "write" | "loop"
 export function roleKind(phase: AgentPhase): CallRole {
   if (phase === "plan" || phase === "brief") return "plan"
   if (phase === "build") return "write"
+  /* Changed on purpose (round 83): fixing what the checks found is the hardest reading in a job, and it stays on the model that wrote the site, so its conversation cache is read too. */
+  if (phase === "verify" || phase === "repair") return "write"
   return "loop"
 }
 
@@ -65,7 +69,7 @@ export interface PhaseProfile {
 export const TYPICAL_SITE: Record<"plan" | "build" | "repair", PhaseProfile> = {
   plan: { role: "plan", calls: 3, inputTokens: 24_000, cachedShare: 0.4, outputTokens: 6_000 },
   build: { role: "write", calls: 80, inputTokens: 55_000, cachedShare: 0.85, outputTokens: 3_200 },
-  repair: { role: "loop", calls: 25, inputTokens: 70_000, cachedShare: 0.85, outputTokens: 1_500 },
+  repair: { role: "write", calls: 25, inputTokens: 70_000, cachedShare: 0.85, outputTokens: 1_500 },
 }
 
 /** Output (thinking included) relative to effort medium: an assumption for planning, not a measurement. */
