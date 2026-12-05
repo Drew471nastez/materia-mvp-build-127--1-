@@ -194,7 +194,16 @@ function storeServer(themeFor) {
 
 /* ── what the page keeps about itself ─────────────────────────────────── */
 const INSTRUMENT = () => {
-  if (window.top !== window) return
+  /* WATCH_SCRIPT=<part of an address>: in the canvas frames, each script with that address put in the page, and from where. */
+  if (window.top !== window) {
+    const want = window.__r82watch
+    if (!want) return
+    const say = (how, n) => { if (n && n.nodeType === 1 && n.tagName === "SCRIPT" && (n.getAttribute("src") ?? "").includes(want)) console.log(`R82SCRIPT ${how} ${location.href.slice(0, 30)} ${document.body?.className ?? ""} ${n.src.slice(-80)} ${new Error().stack.split("\n").slice(2, 7).join(" <- ").replace(/https?:[^ )]*\//g, "")}`) }
+    for (const k of ["appendChild", "insertBefore", "replaceChild"]) { const f = Node.prototype[k]; Node.prototype[k] = function (n) { say(k, n); return f.apply(this, arguments) } }
+    for (const k of ["replaceWith", "after", "before", "append", "prepend"]) { const f = Element.prototype[k]; Element.prototype[k] = function (...ns) { for (const n of ns) say(k, n); return f.apply(this, ns) } }
+    document.addEventListener("DOMContentLoaded", () => { for (const n of document.querySelectorAll("script[src]")) say("parsed", n) })
+    return
+  }
   const w = window
   w.__r82 = { action: "open", long: [], errors: [] }
   try {
@@ -221,6 +230,7 @@ async function run(browser, host, base, template, width) {
   await page.setViewport({ width, height, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone })
   const native = template === "native"
   if (!native) await page.evaluateOnNewDocument(() => { try { localStorage.setItem("wb-compat:probe-install", "1") } catch { /* none */ } })
+  if (process.env.WATCH_SCRIPT) await page.evaluateOnNewDocument((w) => { window.__r82watch = w }, process.env.WATCH_SCRIPT)
   await page.evaluateOnNewDocument(INSTRUMENT)
   const cdp = await page.createCDPSession()
   await cdp.send("Runtime.enable")
@@ -229,6 +239,7 @@ async function run(browser, host, base, template, width) {
   let expect409 = false
   /* Console errors from the editor and its canvas frames. */
   page.on("console", (m) => {
+    if (m.text().startsWith("R82SCRIPT")) { console.log(`      [${action}] ${m.text().slice(0, 600)}`); return }
     if (m.type() !== "error") return
     const t = m.text()
     /* The browser's own line for an answer we already count as a request. */
@@ -248,6 +259,8 @@ async function run(browser, host, base, template, width) {
   page.on("requestfailed", (r) => {
     const u = r.url().replace(base, "")
     if (/net::ERR_ABORTED/.test(r.failure()?.errorText ?? "")) return
+    /* Another host (a map or a video a section embeds): this machine has no way out, which says nothing of the editor. */
+    if (!r.url().startsWith(base) && !r.url().startsWith("data:")) return
     problem("request", action, `failed ${r.failure()?.errorText} ${u.slice(0, 120)}`)
   })
 
@@ -363,11 +376,12 @@ async function run(browser, host, base, template, width) {
     return ok && now === key
   }
   /* ── the actions ────────────────────────────────────────────────────── */
-  const pages = Object.keys(host.store.pages).filter((k) => !/^(search|cart|password|404|gift_card|customers)/.test(k)).slice(0, 4)
+  const pages = process.env.PAGES ? process.env.PAGES.split(",") : Object.keys(host.store.pages).filter((k) => !/^(search|cart|password|404|gift_card|customers)/.test(k)).slice(0, 4)
   let currentPage = "home"
   const A = {
     async switchPage() {
       const key = pick(pages.filter((k) => k !== currentPage)) ?? "home"
+      if (process.env.DEBUG) console.log(`    ${action}: to ${key} from ${currentPage}`)
       return goTo(key)
     },
     async addSection() {
@@ -544,6 +558,7 @@ async function run(browser, host, base, template, width) {
     const frames = film
     film = []
     R.actions++
+    if (process.env.DEBUG) console.log(`    ${action} ${ok ? "done" : "not done"}`)
     R.byKind[name] = (R.byKind[name] ?? 0) + (ok ? 1 : 0)
     /* Flat frames: only while the canvas was uncovered before and after (a sheet over it is not a flash). */
     const after = await canvasBox()

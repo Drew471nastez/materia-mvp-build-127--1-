@@ -44,6 +44,7 @@ import { CANVAS_PRESS_EVENT, PREVIEW_ORDER_EVENT, type PreviewOrder } from "@/li
 import { HOLD_VIEW_EVENT } from "@/lib/website-builder/canvas-switch"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { CANVAS_BRIDGE, CANVAS_HEAD } from "@/lib/storelib-theme/compat/canvas-bridge"
+import { deferredOnce } from "@/lib/storelib-theme/compat/script-order"
 import { ownSitePath } from "@/lib/website-builder/canvas-links"
 import { useCanvasReviews } from "@/components/website-builder/use-canvas-reviews"
 import { useCanvasBlog } from "./use-canvas-blog"
@@ -904,7 +905,8 @@ export function CompatCanvas(props: CompatCanvasProps) {
     const seed = `<script>window.__slPath=${JSON.stringify(account?.path ?? drawnPage.path).replace(/</g, "\\u003c")};window.__slSeed=${JSON.stringify(canvasStorage.get(installId) ?? {}).replace(/</g, "\\u003c")};</script>`
     /* No safe-area inset in the canvas: it reaches no edge of the phone (canvas-network.ts, canvasInsets). */
     /* CANVAS_SHEET_GUARD first of all (lib/storelib-theme/compat/sheet-guard.ts): a stylesheet of the theme's that does not answer holds the bridge at the end of the page for SHEET_WAIT_MS at most, never for good. */
-    return markDrawnStyles(canvasInsets(drawn.html).replace(/<head\b[^>]*>/i, (m) => `${m}${CANVAS_SHEET_GUARD}${seed}${CANVAS_HEAD}${CANVAS_SHOWN}`))
+    /* A deferred file a section writes, once however many copies of the section the page holds, as the live site runs it (round 82, script-order.ts deferredOnce). */
+    return markDrawnStyles(canvasInsets(deferredOnce(drawn.html).html).replace(/<head\b[^>]*>/i, (m) => `${m}${CANVAS_SHEET_GUARD}${seed}${CANVAS_HEAD}${CANVAS_SHOWN}`))
   }
 
   /*

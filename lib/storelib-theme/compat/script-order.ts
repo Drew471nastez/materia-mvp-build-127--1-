@@ -301,16 +301,7 @@ export function calmerScripts(html: string): ScriptPlan {
   }
 
   /* A later copy of a deferred script: the same opening tag, nothing between its tags. Not when the theme keeps its scripts as written. */
-  const dropAt = new Set<number>()
-  if (why !== "flag" && !themeKeepsScripts(html)) {
-    const seen = new Set<string>()
-    scripts.forEach((s, i) => {
-      if (kinds[i] !== "deferred" || /\S/.test(s.text) || OWN_STANDALONE.test(s.raw)) return
-      const key = sameTag(s.raw)
-      if (seen.has(key)) dropAt.add(i)
-      else seen.add(key)
-    })
-  }
+  const dropAt = why !== "flag" && !themeKeepsScripts(html) ? laterCopies(scripts, kinds) : new Set<number>()
 
   const out: string[] = []
   let copied = 0
@@ -349,6 +340,50 @@ export function calmerScripts(html: string): ScriptPlan {
     result = `${result.slice(0, at)}<script data-storelib-later>${LATER_STARTER}</script>${result.slice(at)}`
   }
   return { html: result, deferred, queued, later: laterAt.size, dropped: dropAt.size, asWritten: why }
+}
+
+/** Which scripts are a later copy of a deferred one: the same opening tag, nothing between its tags (rule 3). */
+function laterCopies(scripts: Found[], kinds: Kind[]): Set<number> {
+  const dropAt = new Set<number>()
+  const seen = new Set<string>()
+  scripts.forEach((s, i) => {
+    if (kinds[i] !== "deferred" || /\S/.test(s.text) || OWN_STANDALONE.test(s.raw)) return
+    const key = sameTag(s.raw)
+    if (seen.has(key)) dropAt.add(i)
+    else seen.add(key)
+  })
+  return dropAt
+}
+
+/**
+ * ===========================================================================
+ *  THE SAME DEFERRED FILE ONCE, IN THE BUILDER'S CANVAS TOO (round 82)
+ * ===========================================================================
+ * Rule 3 alone, for a page the canvas draws whole. The round 82 stress run
+ * (scripts/check-editor-stress-r82.mjs, Materia posters): Main article
+ * duplicated on the article page, and the page opened again. Its section
+ * writes `<script src="blog.js" defer>`, so the page held it twice, the
+ * browser ran both, and the second threw "Identifier 'SocialShare' has
+ * already been declared" (a class at the top of the file). The live site
+ * never ran it twice: its route drops the later copy (calmerScripts). A
+ * section changed in place in the canvas never did either (canvas-bridge.ts
+ * runScripts runs an address once). Only the page drawn whole did, so it is
+ * given the same rule. Nothing else about the scripts changes, and a theme
+ * that keeps its scripts as written keeps them.
+ */
+export function deferredOnce(html: string): { html: string; dropped: number } {
+  if (themeKeepsScripts(html)) return { html, dropped: 0 }
+  const { scripts } = scriptsOf(html)
+  const dropAt = laterCopies(scripts, scripts.map(kindOf))
+  if (!dropAt.size) return { html, dropped: 0 }
+  let out = ""
+  let copied = 0
+  scripts.forEach((s, i) => {
+    if (!dropAt.has(i)) return
+    out += html.slice(copied, s.start)
+    copied = s.end
+  })
+  return { html: out + html.slice(copied), dropped: dropAt.size }
 }
 
 /** An opening script tag compared as the browser reads it: spacing and `defer="defer"` against `defer` aside. */

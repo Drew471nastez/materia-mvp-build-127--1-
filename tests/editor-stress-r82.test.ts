@@ -16,10 +16,19 @@
  *    (3 kept both, 3 said "Another tab or device changed this page").
  *    The version is now held until what it is the version of is on screen
  *    (lib/website-builder/draft-versions-client.ts holdRead).
+ *
+ * 2. A theme script run twice in the canvas. Main article duplicated on the
+ *    Materia posters article page, and the page drawn again: its section's
+ *    `<script src="blog.js" defer>` was in the page twice and the second run
+ *    threw "Identifier 'SocialShare' has already been declared" (SEED=1
+ *    TEMPLATES=posters WIDTHS=1280, action 42, every run before; none after).
+ *    The live site already dropped the later copy; the canvas now does too
+ *    (lib/storelib-theme/compat/script-order.ts deferredOnce).
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import * as client from "@/lib/website-builder/draft-versions-client"
+import * as scriptOrder from "@/lib/storelib-theme/compat/script-order"
 
 let passed = 0
 let failed = 0
@@ -95,9 +104,32 @@ function wiring() {
   check("another tab's save read under an edit says so as another tab's, not GitHub's", /if \(opts\.peer\) \{\s*\n\s*draftConflict\.current = \{ target: "page", page: currentPage, version: pageRead\?\.version \}/.test(load) && /loadData\(\{ quiet: true, peer: true \}\)/.test(page))
 }
 
+function deferredOnceInCanvas() {
+  out("\n3. A deferred file two copies of a section write runs once in the canvas")
+  const once = (scriptOrder as unknown as { deferredOnce?: (html: string) => { html: string; dropped: number } }).deferredOnce
+  check("script-order has the canvas's half of rule 3 (deferredOnce)", typeof once === "function")
+  if (!once) return
+  const section = (id: string) => `<div id="shopify-section-${id}" class="shopify-section"><script src="/api/site-theme/assets/i/edit/blog.js?v=1" defer="defer"></script><social-share></social-share></div>`
+  const page = `<!doctype html><html><head><script src="/assets/theme.js" defer></script></head><body>${section("main")}${section("main-copy")}<script src="/api/site-theme/assets/i/edit/sticky.js" data-sid="a" defer></script><script src="/api/site-theme/assets/i/edit/sticky.js" data-sid="b" defer></script><script>window.x = 1</script><script>window.x = 1</script></body></html>`
+  const r = once(page)
+  check("the second copy of blog.js is dropped, the first kept where it was", r.dropped === 1 && (r.html.match(/blog\.js/g) ?? []).length === 1 && r.html.indexOf("blog.js") < r.html.indexOf("main-copy"), r.html)
+  check("a section's own file (data-sid) runs for each copy, and inline scripts are left", (r.html.match(/sticky\.js/g) ?? []).length === 2 && (r.html.match(/window\.x = 1/g) ?? []).length === 2)
+  const tag = '<script src="/api/site-theme/assets/i/edit/blog.js?v=1" defer="defer"></script>'
+  const second = page.indexOf(tag, page.indexOf(tag) + 1)
+  check("nothing else in the page changes", r.html === page.slice(0, second) + page.slice(second + tag.length))
+  const kept = `<html data-storelib-scripts="as-written"><head></head><body>${section("a")}${section("b")}</body></html>`
+  check("a theme that keeps its scripts as written keeps both", once(kept).dropped === 0)
+  const canvas = readFileSync(join(root, "components/website-builder/compat/compat-canvas.tsx"), "utf8")
+  check("the canvas draws its page through it", /canvasInsets\(deferredOnce\(drawn\.html\)\.html\)/.test(canvas))
+  /* The live route keeps the same rule (calmerScripts drops later copies). */
+  const live = scriptOrder.calmerScripts(page)
+  check("the live site's rule is unchanged: the later copy is dropped there too", live.dropped === 1)
+}
+
 function main() {
   heldVersions()
   wiring()
+  deferredOnceInCanvas()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))
