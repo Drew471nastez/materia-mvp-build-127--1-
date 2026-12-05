@@ -21,6 +21,13 @@
  *   THE ANSWER     what it said it did, then how much changed, with Undo,
  *                  Copy and Report beside it.
  *
+ * ROUND 83: the thread no longer draws THE LINE and THE STEPS from here. A
+ * run is one list of steps (components/website-builder/run-steps.tsx,
+ * RunSteps), whose row in hand is the live line. ActivityLine and
+ * StepsTimeline are kept for scripts/check-ask-states.mjs, which still
+ * measures them and the canvas sheen; the list the product draws is measured
+ * by scripts/check-ask-states-r83.mjs.
+ *
  * The words come from lib/website-builder/ask-activity.ts, which reads the
  * stream. This file only draws them. CSS: `.ask-line` and `.ask-shine` in
  * app/globals.css, transform and opacity only.
