@@ -191,13 +191,19 @@
     their way are waited for, 450ms at most, with the page being left held
     on screen; then the change plays and they are there. Only when a view
     transition runs (a link followed on this site); a tap ends it at once.
+    Round 82: which pictures are in the first screen is read by an
+    IntersectionObserver, in the frame the browser draws anyway, not by
+    measuring each picture as the page starts (that made the browser lay the
+    whole page out then: up to 1.4s on a slowed phone). Only pictures not yet
+    in are watched, 40 at most. A page brought back by Back or Forward is
+    already whole: nothing is held or measured.
   {%- endcomment -%}
   <script>
     (function () {
-      var root = document.documentElement;
+      var root = document.documentElement, shows = 0;
       addEventListener('pagereveal', function (e) {
-        var t = e.viewTransition;
-        if (!t) return;
+        var t = e.viewTransition, first = !shows++;
+        if (!t || !first) return;
         root.setAttribute('data-mt-wait-pictures', '');
         var done = false;
         function go() { if (done) return; done = true; root.removeAttribute('data-mt-wait-pictures'); }
@@ -205,16 +211,27 @@
         t.finished.then(go, go);
         ['pointerdown', 'keydown'].forEach(function (n) { document.addEventListener(n, go, { once: true, capture: true }); });
         function wait() {
-          var fold = innerHeight, list = document.querySelectorAll('img'), waiting = [];
-          for (var i = 0; i < list.length && waiting.length < 12; i++) {
-            var img = list[i];
-            if (img.complete && img.naturalWidth > 0) continue;
-            var r = img.getBoundingClientRect();
-            if (r.width > 0 && r.top < fold && r.bottom > 0) waiting.push(img);
+          if (done) return;
+          if (!window.IntersectionObserver) return go();
+          var list = document.images, coming = [];
+          for (var i = 0; i < list.length && coming.length < 40; i++) {
+            if (!(list[i].complete && list[i].naturalWidth > 0)) coming.push(list[i]);
           }
-          if (!waiting.length) return go();
-          var left = waiting.length;
-          waiting.forEach(function (img) { var one = function () { if (--left <= 0) requestAnimationFrame(go); }; img.addEventListener('load', one, { once: true }); img.addEventListener('error', one, { once: true }); });
+          if (!coming.length) return go();
+          var left = 0;
+          function one() { if (--left <= 0) requestAnimationFrame(go); }
+          var seen = new IntersectionObserver(function (entries) {
+            seen.disconnect();
+            entries.forEach(function (en) {
+              var img = en.target;
+              if (!en.isIntersecting || (img.complete && img.naturalWidth > 0)) return;
+              left++;
+              img.addEventListener('load', one, { once: true });
+              img.addEventListener('error', one, { once: true });
+            });
+            if (!left) go();
+          });
+          coming.forEach(function (img) { seen.observe(img); });
           setTimeout(go, 450);
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(wait, 0); }, { once: true });
