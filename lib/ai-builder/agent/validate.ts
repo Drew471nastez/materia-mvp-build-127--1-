@@ -256,8 +256,14 @@ export function schemaInfo(type: string, sources: Record<string, string>): Schem
     if (compiled.ok === false) return null
     const s = compiled.value.schema as unknown as { settings?: { id: string; type: string }[]; blocks?: { type: string; settings?: { id: string; type: string }[] }[]; kind?: string; enabled_on?: { groups?: string[] } }
     const blocks: SchemaInfo["blocks"] = {}
-    for (const b of s.blocks ?? []) blocks[b.type] = (b.settings ?? []).filter((x) => x?.id)
-    return { settings: (s.settings ?? []).filter((x) => x?.id), blocks, kind: s.kind, groups: s.enabled_on?.groups }
+    const plain = (list: { id: string; type: string; options?: unknown }[] | undefined): SchemaField[] =>
+      (list ?? []).filter((x) => x?.id).map((x) => {
+        /* A choice's options are { value, label } in a component's schema: only the values are what a setting takes. */
+        const options = Array.isArray(x.options) ? (x.options as unknown[]).map((o) => (o && typeof o === "object" ? String((o as { value?: unknown }).value ?? "") : String(o ?? ""))).filter(Boolean) : []
+        return { ...x, ...(options.length ? { options } : { options: undefined }) } as SchemaField
+      })
+    for (const b of s.blocks ?? []) blocks[b.type] = plain(b.settings)
+    return { settings: plain(s.settings), blocks, kind: s.kind, groups: s.enabled_on?.groups }
   }
   if (isAiComponentType(type)) return null
   const legacy = (SECTION_SCHEMAS as Record<string, { fields?: { id: string; type: string }[]; blocks?: { type: string; fields?: { id: string; type: string }[] }[] }>)[type]
