@@ -61,18 +61,27 @@
       from the free gift settings. Positions are shares of the largest amount.
     endcomment
     assign t1 = threshold | times: 1.0
-    assign t2 = settings.fsb_tier2_amount | strip | times: 1.0
+    capture t2
+      render 'typed-amount', value: settings.fsb_tier2_amount
+    endcapture
+    assign t2 = t2 | times: 1.0
     assign t3 = 0
     assign t3_label = settings.fsb_tier3_label
     if settings.fsb_tier3_source == 'gift'
       if settings.cd_gift_enable and settings.cd_gift_product != blank
-        assign t3 = settings.cd_gift_threshold | strip | times: 1.0
+        capture t3
+          render 'typed-amount', value: settings.cd_gift_threshold
+        endcapture
+        assign t3 = t3 | times: 1.0
         if t3_label == blank
           assign t3_label = settings.cd_gift_product.title
         endif
       endif
     elsif settings.fsb_tier3_source == 'own'
-      assign t3 = settings.fsb_tier3_amount | strip | times: 1.0
+      capture t3
+        render 'typed-amount', value: settings.fsb_tier3_amount
+      endcapture
+      assign t3 = t3 | times: 1.0
     endif
     assign order_units = order | divided_by: 100.0
     comment

@@ -25,7 +25,6 @@ if (!customElements.get('recipient-form')) {
           
           this.addEventListener('change', this.onChange.bind(this));
           this.onChange();
-          this.hideForm();
           let cart_recommend = document.querySelector(".cart-recommend.cart-recommend-custom")
           if(cart_recommend){
             cart_recommend.classList.add('gift_card_product')
@@ -36,18 +35,23 @@ if (!customElements.get('recipient-form')) {
         variantChangeUnsubscriber = undefined;
         cartErrorUnsubscriber = undefined;
   
-        hideForm(){
-          this.checkboxGroup.addEventListener('click', e => {
-            const target = e.currentTarget;
-            const parent = target.parentElement;
-            const formField = parent.querySelector('.recipient-fields');
-            slideAnime({
-              target: formField,
-              animeType: "slideToggle",
-            });
-          })
+        // The fields open and close with the checkbox itself (also on keyboard, a restored
+        // back-navigation state and a reset after adding to cart), never on a raw click count.
+        showFields(open) {
+          const fields = this.querySelector('.recipient-fields');
+          if (!fields) return;
+          const shown = fields.style.display !== 'none';
+          if (open === shown) return;
+          if (typeof slideAnime === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            slideAnime({ target: fields, animeType: open ? 'slideDown' : 'slideUp', ownAnimate: true });
+          } else {
+            fields.style.display = open ? '' : 'none';
+          }
+          if (this.recipientFieldsLiveRegion) {
+            this.recipientFieldsLiveRegion.innerText = (open ? this.dataset.expanded : this.dataset.collapsed) || '';
+          }
         }
-  
+
         connectedCallback() {
           this.cartUpdateUnsubscriber = subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
             if (event.source === 'product-form' && event.productVariantId.toString() === this.currentProductVariantId) {
@@ -85,12 +89,14 @@ if (!customElements.get('recipient-form')) {
         onChange() {
           if (this.checkboxInput.checked) {
             this.enableInputFields();
-
           } else {
+            // Off: the recipient fields are not sent, so a normal gift card purchase carries no
+            // empty recipient details or hidden offset property.
             this.clearInputFields();
+            this.disableInputFields();
             this.clearErrorMessage();
-
           }
+          this.showFields(this.checkboxInput.checked);
         }
   
         inputFields() {
@@ -102,11 +108,15 @@ if (!customElements.get('recipient-form')) {
         }
   
         clearInputFields() {
-          this.inputFields().forEach((field) => (field.value = ''));
+          this.inputFields().forEach((field) => { if (field) field.value = ''; });
         }
   
         enableInputFields() {
-          this.disableableFields().forEach((field) => (field.disabled = false));
+          this.disableableFields().forEach((field) => { if (field) field.disabled = false; });
+        }
+
+        disableInputFields() {
+          this.disableableFields().forEach((field) => { if (field) field.disabled = true; });
         }
   
 
@@ -170,13 +180,7 @@ if (!customElements.get('recipient-form')) {
         resetRecipientForm() {
           if (this.checkboxInput.checked) {
             this.checkboxInput.checked = false;
-            this.clearInputFields();
-            this.clearErrorMessage();
-            const formField = document.querySelector('.recipient-fields');
-            slideAnime({
-              target: formField,
-              animeType: "slideToggle",
-            });
+            this.onChange();
           }
         }
       }

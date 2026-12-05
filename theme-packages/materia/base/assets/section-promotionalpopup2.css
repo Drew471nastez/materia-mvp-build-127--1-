@@ -250,3 +250,11 @@
 .loudz-newsletter-4 .loudz__popup::-webkit-scrollbar-thumb:hover {
     background: rgba(0, 0, 0, 0.3);
 }
+
+/* Short screens: the card holds still (no thick bar, close stays put). The picture gives up its height
+   first, down to a slim strip, and only then does the text area scroll, without a visible bar. */
+.loudz-newsletter-4 .loudz__content-box { overflow: hidden; }
+.loudz-newsletter-4 .loudz__image-wrapper { height: auto; flex: 0 1000 220px; min-height: 72px; }
+.loudz-newsletter-4 .loudz__image-wrapper img { height: 100%; }
+.loudz-newsletter-4 .loudz__content-inner { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.loudz-newsletter-4 .loudz__content-inner::-webkit-scrollbar { display: none; width: 0; height: 0; }

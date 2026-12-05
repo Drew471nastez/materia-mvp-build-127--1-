@@ -112,6 +112,10 @@
   transition: transform .2s ease, filter .2s ease, background-color .2s ease;
 }
 .pc[data-style="clean"] .pc-btn { border-radius: 14px; min-height: 54px; font-size: 17px; }
+/* The "Colour scheme" look follows Theme settings > Buttons: corner radius, font, weight, size, case and spacing. */
+.pc[data-style="scheme"] :is(.pc-btn, .pc__tab) { border-radius: var(--btn-radius, 999px); font-family: var(--btn-font, inherit); font-weight: var(--btn-font-weight, 700); text-transform: var(--btn-text-transform, none); letter-spacing: var(--btn-letter-spacing, normal); }
+.pc[data-style="scheme"] .pc-btn { font-size: var(--btn-font-size, 15px); }
+.pc[data-style="scheme"] .pc__toggle { border-radius: calc(var(--btn-radius, 999px) + 4px); }
 .pc[data-style="outline"] .pc-btn { border-color: currentColor; }
 .pc-card--hl .pc-btn { background: linear-gradient(90deg, var(--pc-btn-hl), var(--pc-btn-hl-2)); color: var(--pc-btn-hl-ink); border-color: transparent; }
 .pc[data-style="outline"] .pc-card--hl .pc-btn { color: #fff; }

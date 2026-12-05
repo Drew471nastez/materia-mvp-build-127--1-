@@ -1,0 +1,33 @@
+{% doc %}
+  A colour setting, or the fallback when the setting is empty or fully transparent.
+  Same rule as the colour helper in hero-image-one.js.
+
+  @param {color} v - Colour setting value
+  @param {string} f - Fallback CSS value
+
+  @example
+  {% render 'mk-color', v: section.settings.text_color, f: 'var(--color-text)' %}
+{% enddoc -%}
+{%- liquid
+  assign raw = v | append: '' | strip
+  assign ok = true
+  if raw == blank or raw == 'transparent'
+    assign ok = false
+  endif
+  if v.alpha == 0 and v.alpha != nil
+    assign ok = false
+  endif
+  assign tail = raw | slice: -2, 2
+  assign len = raw | size
+  if len == 9 and tail == '00'
+    assign ok = false
+  endif
+  if raw contains 'rgba(' and raw contains ', 0)'
+    assign ok = false
+  endif
+  if ok
+    echo raw
+  else
+    echo f
+  endif
+-%}

@@ -248,3 +248,9 @@ a.cc-box { transition: transform .3s ease; } a.cc-box:hover { transform: transla
 .cc-box__title { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--color-heading); }
 .cc-box .cc-rte { font-size: 15px; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .cc-card__media > :is(img, svg), a.cc-media > img, a.cc-box { transition: none; } }
+/* Tablets (768–1023px): a 4-across carousel made 180px cards with text a word or two per line.
+   Tablets show at most 2.5 cards (the half card says there's more); 1024px and up keep the setting. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mt-rail[data-d='carousel'] { --rail-cols: min(var(--rail-cols-d, 4), 2); }
+  .mt-rail[data-d='carousel'] .mt-rail__track > * { flex-basis: calc((100% - var(--rail-gap) * (var(--rail-cols) - 1)) / (var(--rail-cols) + min(.5, max(0, (var(--rail-cols-d, 4) - 2) * .5)))); }
+}

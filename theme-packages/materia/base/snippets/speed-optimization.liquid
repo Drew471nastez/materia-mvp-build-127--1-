@@ -145,44 +145,41 @@
     if pt_ms < 120
       assign pt_ms = 120
     endif
-    assign pt_out = pt_ms | divided_by: 2
-    assign pt_gap = pt_ms | divided_by: 3
   -%}
+  {%- comment -%}
+    Page change. The old page stays fully painted underneath and the new one fades in over it,
+    so there is never a frame of bare background between two pages (the old fade-out-then-in
+    washed every page to white for a moment: a flash on each click) and parts that are the same
+    on both pages (header, announcement bar, footer) simply stay as they are. The new page is
+    only shown once its main content has arrived (a render-blocking "expect" on the end of
+    <main>, added only when coming from another page of the store), so a half-loaded page
+    never fades in and then fills up. Rise adds a slight lift. None swaps at once. Off for
+    visitors who ask for less motion, and where the browser has no page transitions (the page
+    simply changes, as before).
+  {%- endcomment -%}
   <style id="speed-page-landing">
-    /* The old page stays painted until the new one is ready (Storelib holds it), then a short
-       fade-through: the old page fades away first and the new one comes in as it goes, so the
-       two pages are never seen on top of each other (which read as the page loading twice) and
-       there is never a frame of bare background. The header stays where it is. Page change:
-       None is an instant swap. Off for visitors who ask for less motion. */
-    html:root::view-transition { background: var(--color-background, Canvas); }
-    html:root::view-transition-group(root) { animation: none; mix-blend-mode: normal; }
-    {%- if pt_style == 'none' %}
-    html:root::view-transition-old(root),
-    html:root::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-    html:root::view-transition-old(root) { opacity: 1; }
-    {%- else %}
-    @keyframes mt-page-out { to { opacity: 0; } }
-    @keyframes mt-page-in { from { opacity: 0;{% if pt_style == 'rise' %} transform: translate3d(0, 10px, 0);{% endif %} } }
+    {%- if pt_style != 'none' %}
     @media (prefers-reduced-motion: no-preference) {
-      html:root::view-transition-old(root) { mix-blend-mode: normal; animation: mt-page-out {{ pt_out }}ms cubic-bezier(0.4, 0, 1, 1) both; }
-      html:root::view-transition-new(root) { mix-blend-mode: normal; animation: mt-page-in {{ pt_ms }}ms cubic-bezier(0.2, 0.7, 0.2, 1) {{ pt_gap }}ms both; }
-      /* The header is the same on every page: it stays put instead of fading with the page. */
-      html:active-view-transition .shopify-section.section-header { view-transition-name: mt-site-header; }
-      html:root::view-transition-group(mt-site-header),
-      html:root::view-transition-old(mt-site-header),
-      html:root::view-transition-new(mt-site-header) { animation: none; mix-blend-mode: normal; }
-      html:root::view-transition-old(mt-site-header) { display: none; }
+      @view-transition { navigation: auto; }
+      html:root::view-transition { background: var(--color-background, Canvas); }
+      html:root::view-transition-group(root) { animation: none; }
+      html:root::view-transition-image-pair(root) { isolation: auto; }
+      html:root::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
+      html:root::view-transition-new(root) { mix-blend-mode: normal; animation: mt-page-in {{ pt_ms }}ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      html:root::view-transition-old(root),
-      html:root::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-    }
+    @keyframes mt-page-in { from { opacity: 0;{% if pt_style == 'rise' %} transform: translate3d(0, 8px, 0);{% endif %} } }
     {%- endif %}
     /* Held, the page being left still on screen, while the arriving page's first pictures come in (below). */
     html[data-mt-wait-pictures]::view-transition-group(*),
     html[data-mt-wait-pictures]::view-transition-old(*),
     html[data-mt-wait-pictures]::view-transition-new(*) { animation-play-state: paused !important; }
   </style>
+  {%- comment -%}
+    Storelib: the arriving page is already held until it has been read to its end, by the
+    platform's own render blocker (it lets go a short while after the first byte, and is off in
+    an app's web view and on a slow phone). The export's second blocker on #mt-page-ready has no
+    time limit, so it is left out here; the mark itself stays at the end of <main>.
+  {%- endcomment -%}
   {%- comment -%}
     THE NEXT PAGE COMES IN WITH ITS PICTURES. The page change showed the
     arriving page as soon as it was read, and its first pictures came in

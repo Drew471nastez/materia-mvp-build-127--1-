@@ -164,7 +164,10 @@
     assign free_shipping = false
   endif
   assign show_currency_code = theme_st.show_currency_code
-  assign shipping_rate = theme_st.cart_page_free_shipping_minimum | times: 1 | default: 0
+  capture shipping_rate
+    render 'typed-amount', value: theme_st.cart_page_free_shipping_minimum
+  endcapture
+  assign shipping_rate = shipping_rate | times: 1 | default: 0
   assign shipping_rate_cents = shipping_rate | times: 100
   assign shipping_rate_price = shipping_rate_cents | money
   assign enable_gift_wrap = theme_st.cart_page_enable_gift_wrap
@@ -619,6 +622,8 @@
                                   data-value="{{ item.quantity }}"
                                   data-index="{{ item.index | plus: 1 }}"
                                   min="0"
+                                  {% if item.variant.quantity_rule.increment > 1 %}step="{{ item.variant.quantity_rule.increment }}"{% endif %}
+                                  {% if item.variant.quantity_rule.max != null %}max="{{ item.variant.quantity_rule.max }}"{% endif %}
                                   style="--input-padding: 0;--inputs-border-width: 0;--input-height: 43px;--custom-width: 3.8rem;--input-border-radius: 0;--input-bg: transparent"
                                 >
                                 <button
@@ -704,11 +709,14 @@
             {% if enable_gift_wrap and choose_gift_wrap_product.variants.size == 1 %}
               {% liquid
                 assign index_item = 0
+                comment
+                  The gift wrap's own cart line (1-based), so unticking removes the wrap
+                  and never the line that happens to be first.
+                endcomment
                 if gift_wrap != blank
                   for item in cart.items
-                    assign product_id = item.product.selected_or_first_available_variant.id
-                    if choose_gift_wrap_product.selected_or_first_available_variant.id == product_id
-                      assign index_item = item.index | plus: 1
+                    if item.variant_id == choose_gift_wrap_product.selected_or_first_available_variant.id
+                      assign index_item = forloop.index
                     endif
                   endfor
                 endif

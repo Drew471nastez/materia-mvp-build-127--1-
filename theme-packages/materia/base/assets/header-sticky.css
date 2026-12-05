@@ -24,6 +24,7 @@
   padding: 0;
   white-space: nowrap;
   text-decoration: none; /* no default <a> underline on the account link */
+  font: inherit; /* a <button> (search) takes the same label font as the <a> actions beside it */
 }
 :is(#materia-header, .shopify-section.section-header) .header-action-text {
   position: relative;
@@ -228,3 +229,8 @@ html[data-header-hidden] :is(.facets-toolbar, .zoom-external-area, media-gallery
   --sticky-top: var(--header-stack-top, 0px);
   --product-sticky-top: var(--header-stack-top, 0px);
 }
+
+/* In-page jumps (#reviews, a section link, the skip link, keyboard focus) stop below the
+   pinned header instead of under it. Only for a header that always stays: one that shows on
+   scroll up slides away while the page scrolls down to the target. */
+html:has([data-storelib-sticky="always"]) { scroll-padding-top: calc(var(--header-offset, 0px) + 12px); }

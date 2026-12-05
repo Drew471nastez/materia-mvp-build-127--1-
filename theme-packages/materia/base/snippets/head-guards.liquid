@@ -128,20 +128,7 @@ document.addEventListener('DOMContentLoaded',function(){var l=document.querySele
       {%- endif %}
     </script>
     {%- comment -%}
-      Moving between pages: the browser cross-fades the old page into the new
-      one (cross-document view transitions), so there is never a blank or white
-      frame between pages. The header and announcement bars hold still. Off for
-      reduced motion; browsers without support simply change page as before.
+      Moving between pages (cross-document view transitions) is set up in one place only:
+      snippets/speed-optimization.liquid, under Theme settings > Page change. A second copy here
+      used to switch it on even with Page change set to None, and fought the first one.
     {%- endcomment -%}
-    <style>
-      @media (prefers-reduced-motion: no-preference) {
-        @view-transition { navigation: auto; }
-        ::view-transition-group(root) { animation-duration: .32s; }
-        ::view-transition-old(root) { animation: mtPageOut .2s cubic-bezier(.4, 0, 1, 1) both; }
-        ::view-transition-new(root) { animation: mtPageIn .32s cubic-bezier(.22, .61, .36, 1) both; }
-        header.header[data-sticky] { view-transition-name: mt-header; }
-        ::view-transition-group(mt-header), ::view-transition-old(mt-header), ::view-transition-new(mt-header) { animation: none; }
-      }
-      @keyframes mtPageOut { to { opacity: 0; } }
-      @keyframes mtPageIn { from { opacity: 0; } }
-    </style>

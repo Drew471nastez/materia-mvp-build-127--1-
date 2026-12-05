@@ -603,6 +603,8 @@ function HoverIntent(exitTime, elements, userConfig) {
       elem.isActive = false;
       elem.addEventListener("mousemove", mouseTrack);
       elem.addEventListener("mouseenter", function (ev) {
+        // A tap sends compatibility mouse events; touch opens dropdowns by tap instead (MateriaMenu).
+        if (window.MateriaLastPointer === "touch" || window.MateriaLastPointer === "pen") return;
         prevX = ev.pageX;
         prevY = ev.pageY;
         if (elem.isActive) {
@@ -616,6 +618,7 @@ function HoverIntent(exitTime, elements, userConfig) {
       });
       elem.addEventListener("mouseleave", function (ev) {
         clearTimeout(pollTimer);
+        if (window.MateriaLastPointer === "touch" || window.MateriaLastPointer === "pen") return;
         if (!elem.isActive) return;
         exitTimer = setTimeout(function () {
           config.onExit(elem);
@@ -872,6 +875,29 @@ function HoverIntent(exitTime, elements, userConfig) {
     item._mmEscaped = false;
     if (!item.classList.contains("visible")) { event.preventDefault(); desktopEnter(item); }
   });
+  // Touch on the desktop menu (iPad landscape, touch laptops): there is no hover, so a tap on a top
+  // link that has a dropdown opens the dropdown first; a second tap follows the link. A tap anywhere
+  // else closes an open dropdown.
+  window.MateriaLastPointer = "mouse";
+  const notePointer = (event) => { if (event.pointerType) window.MateriaLastPointer = event.pointerType; };
+  document.addEventListener("pointerdown", notePointer, true);
+  document.addEventListener("pointermove", notePointer, { capture: true, passive: true });
+  document.addEventListener("click", (event) => {
+    const lastPointer = window.MateriaLastPointer;
+    if (lastPointer !== "touch" && lastPointer !== "pen") return;
+    if (phone.matches) return;
+    const link = event.target.closest?.(".navigation.horizontal:not(.mobile) li.menu-parent > menu-item > a");
+    const item = link && link.closest("li.menu-parent");
+    if (item && !item.classList.contains("visible")) {
+      event.preventDefault();
+      event.stopPropagation();
+      desktopEnter(item);
+      return;
+    }
+    if (!event.target.closest?.(".navigation.horizontal:not(.mobile) li.menu-parent")) {
+      document.querySelectorAll(".navigation.horizontal:not(.mobile) li.menu-parent.visible").forEach(desktopExit);
+    }
+  }, true);
 
   function resetAll() {
     if (isOpen() || document.querySelector(".nav-toggle.open")) close(true);
@@ -4403,9 +4429,11 @@ class VariantRadiosBundle extends SwatchInit {
       this.currentVariant.price,
       cartStrings?.money_format
     );
-    const typePercent = productTarget.querySelector(
-      ".product__badges-type-percent"
-    );
+    // The badge type comes from the badge stack's own setting, so it still
+    // holds after a non-sale colour removed the sale badge.
+    const typePercent =
+      productTarget.querySelector(".product__badges")?.dataset.saleBadgeType === "percent" ||
+      productTarget.querySelector(".product__badges-type-percent");
     productTarget.querySelector(".price-regular .price").innerHTML =
       price_format;
     const price = productTarget.querySelector(".price");
@@ -4550,9 +4578,17 @@ class VariantRadiosBundle extends SwatchInit {
           );
           elementsale.style.setProperty("--badges-color", saleColor);
           elementsale.style.setProperty("--badges-bg", saleBg);
-          elementsale.innerHTML = `${
-            window.variantStrings.save ? window.variantStrings.save : "Save"
-          } ${prd}`;
+          // Same look and wording as the badge the page drew (Theme settings > Sale badge).
+          const badgeType = label.dataset.saleBadgeType;
+          if (badgeType === "percent") {
+            elementsale.classList.add("product__badges-type-percent");
+            elementsale.textContent = "-" + Math.round(percent) + "%";
+          } else if (badgeType === "price") {
+            elementsale.classList.add("product__badges-type-price");
+            elementsale.textContent = `${window.variantStrings.save ? window.variantStrings.save : "Save"} ${prd}`;
+          } else {
+            elementsale.textContent = label.dataset.saleLabel || "Sale";
+          }
           if (dsoldout) {
             label.insertBefore(elementsale, dsoldout);
           } else if (dpreorder) {
@@ -4566,7 +4602,7 @@ class VariantRadiosBundle extends SwatchInit {
               window.variantStrings.save ? window.variantStrings.save : "Save"
             } ${prd}`;
           } else if (typePercent) {
-            dsale.innerHTML = -percent.toFixed(0) + "%";
+            dsale.textContent = "-" + Math.round(percent) + "%";
           }
         }
       } else {
@@ -7494,7 +7530,7 @@ class SwatchFunctions extends SwatchInit {
               window.variantStrings.save ? window.variantStrings.save : "Save"
             } ${prd}`;
           } else if (saleBadgeType === "percent") {
-            dsale.innerHTML = -percent.toFixed(0) + "%";
+            dsale.textContent = "-" + Math.round(percent) + "%";
           } else {
             dsale.innerHTML = `${
               window.variantStrings.sale ? window.variantStrings.sale : "Sale"
@@ -7930,6 +7966,17 @@ class VariantRadios extends SwatchFunctions {
       this.variantHover(btn);
       btn.addEventListener("click", this.onVariantChange.bind(this), false);
     });
+    // Card swatches are role="button": Enter and Space pick them like a click.
+    if (!this._keyPick) {
+      this._keyPick = (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const el = e.target.closest?.(".product__color-swatches--js, .show_color_swatch");
+        if (!el || !this.contains(el)) return;
+        e.preventDefault();
+        el.click();
+      };
+      this.addEventListener("keydown", this._keyPick);
+    }
   }
 
   variantHover(e) {
@@ -7972,8 +8019,10 @@ class VariantRadios extends SwatchFunctions {
         );
       activeSwatches.forEach((el) => {
         el.classList.remove("active");
+        if (el.hasAttribute("aria-pressed")) el.setAttribute("aria-pressed", "false");
       });
       target.classList.toggle("active");
+      if (target.hasAttribute("aria-pressed")) target.setAttribute("aria-pressed", "true");
       this.groupFunctionsInit(this.getVariantData());
       if (this.currentVariant) {
         this.groupFunctionsAvailable(variantQtyData);
@@ -7997,8 +8046,10 @@ class VariantRadios extends SwatchFunctions {
     this.productTarget
       .querySelectorAll('form[data-type="add-to-cart-form"] [name="id"]')
       .forEach((input) => { input.value = v.id; });
+    // Only a real add-to-cart button follows stock: the "Select options"
+    // opener (button-quickview) stays usable so another colour can be picked.
     this.productTarget
-      .querySelectorAll(".product-item__button-submit")
+      .querySelectorAll("button.product-item__button-submit")
       .forEach((button) => {
         button.disabled = !v.available;
         if (v.available) button.removeAttribute("aria-disabled");
@@ -8071,6 +8122,21 @@ class VariantRadios extends SwatchFunctions {
         }
       }
       const cpp = bls__price.querySelector(".compare-price");
+      // Screen readers hear "Sale price" / "Regular price" for what is shown now.
+      const onSale = !!(compare_at_price && compare_at_price > price);
+      const firstLabel = bls__price.querySelector(".price-regular .visually-hidden");
+      const { labelSale, labelRegular } = bls__price.dataset;
+      if (firstLabel && labelSale && labelRegular) firstLabel.textContent = onSale ? labelSale : labelRegular;
+      if (cpp && labelRegular) {
+        let hidden = cpp.parentElement.querySelector(":scope > .visually-hidden");
+        if (!hidden) {
+          hidden = document.createElement("span");
+          hidden.className = "visually-hidden";
+          hidden.textContent = labelRegular;
+          cpp.parentElement.insertBefore(hidden, cpp);
+        }
+        hidden.hidden = !onSale;
+      }
       if (cpp) {
         if (compare_at_price && compare_at_price > price) {
           const compare_format = Shopify.formatMoney(
@@ -8125,9 +8191,11 @@ class VariantRadios extends SwatchFunctions {
     const productBadgesScrolling = productTarget.querySelector(
       ".product__badges-sale-scrolling"
     );
-    const typePercent = productTarget.querySelector(
-      ".product__badges-type-percent"
-    );
+    // The badge type comes from the badge stack's own setting, so it still
+    // holds after a non-sale colour removed the sale badge.
+    const typePercent =
+      productTarget.querySelector(".product__badges")?.dataset.saleBadgeType === "percent" ||
+      productTarget.querySelector(".product__badges-type-percent");
     const vqd = variantQtyData.reduce((acc, item) => {
       const existingItem = acc.find((i) => i.option === item.option);
       if (existingItem) {
@@ -8265,10 +8333,27 @@ class VariantRadios extends SwatchFunctions {
     }
     const img = this.productTarget.querySelector(".product__media img");
     const preview = variantMedia.preview_image;
-    if (img && preview && preview.src) await materiaSwapCardImage(img, preview.src);
+    if (img && preview && preview.src) await materiaSwapCardImage(img, materiaCardImageSize(preview.src, img));
   }
 }
 customElements.define("variant-radios", VariantRadios);
+
+/* A variant's picture from the product JSON is the full-size original (often
+   2000-4000px). A card asks the image CDN for the width it shows at, times
+   the screen's density, in steps so the browser can reuse it. */
+function materiaCardImageSize(src, img) {
+  try {
+    const u = new URL(src, location.href);
+    if (!/\/cdn\/shop\/|cdn\.shopify\.com/.test(u.href)) return src;
+    const shown = (img && (img.clientWidth || img.parentElement?.clientWidth)) || 400;
+    const want = Math.ceil(shown * Math.min(window.devicePixelRatio || 1, 3));
+    const steps = [360, 540, 720, 900, 1080, 1296, 1512, 1728, 2048];
+    u.searchParams.set("width", String(steps.find((w) => w >= want) || 2048));
+    return u.href;
+  } catch (e) {
+    return src;
+  }
+}
 
 class VariantRadiosDetail extends SwatchFunctions {
   constructor() {

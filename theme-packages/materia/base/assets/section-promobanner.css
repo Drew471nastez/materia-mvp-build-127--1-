@@ -146,3 +146,30 @@
       :is(.sx-promobanner, #sx-promobanner) :is(.pbp-overlay, .pbp-card, .pbp-close, .pbp-code, .pbp-copy, .pbp-btn, .pbp-nl-email, .pbp-nl-submit) { transition: none !important; }
       :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-card { transform: translate(-50%, -50%) !important; }
     }
+
+/* As a popup on short screens: the card itself never scrolls (no thick bar, close stays put). The grid is
+   squeezed to the card, the picture gives up height first, and only the text column scrolls if it still must. */
+:is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-card { display: flex; flex-direction: column; overflow: hidden; }
+:is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-grid { flex: 0 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+:is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-image { min-height: 0; }
+:is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-text { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; justify-content: safe center; }
+:is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-text::-webkit-scrollbar { display: none; width: 0; height: 0; }
+@media (max-height: 560px) {
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup:not([data-pbp-cimg-d]) .pbp-img-el { min-height: 0; }
+}
+@media (max-width: 749px) {
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-grid { grid-template-rows: minmax(0, 1fr) auto; }
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup[data-pbp-mobile-image="above"] .pbp-grid { grid-template-rows: auto minmax(0, 1fr); }
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-text { justify-content: flex-start; }
+}
+@media (max-width: 749px) and (max-height: 700px) and (orientation: portrait) {
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup:not([data-pbp-cimg-m]) .pbp-img-el { min-height: 0; height: 18vh; height: 18dvh; max-height: none; }
+}
+@media (max-width: 749px) and (max-height: 600px) and (orientation: landscape) {
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-card { width: calc(100vw - 24px); }
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-grid,
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-grid.image-left { grid-template-columns: .9fr 1.1fr; grid-template-rows: minmax(0, 1fr); }
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-grid .pbp-image { order: 1; }
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup .pbp-grid .pbp-text { order: 2; justify-content: safe center; }
+  :is(.sx-promobanner, #sx-promobanner) .promo-banner-pro--as-popup:not([data-pbp-cimg-m]) .pbp-img-el { min-height: 0; max-height: none; height: 100%; }
+}

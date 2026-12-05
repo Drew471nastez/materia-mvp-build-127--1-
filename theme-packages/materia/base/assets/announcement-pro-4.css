@@ -34,6 +34,10 @@
 /* Outline, underline and text buttons take the bar's text colour unless customised. */
 .abp4__btn[data-theme-button]:is([data-button-appearance='outline'],[data-button-appearance='underline'],[data-button-appearance='ghost']):not([data-bar-custom]){--mb-text:currentColor;--mb-border:currentColor;color:var(--ab-text,inherit)}
 .abp4__btn[data-theme-button][data-button-appearance='ghost']{text-decoration:underline;text-underline-offset:3px}
+/* Soft on a bar: a light tint of the bar's own text colour, so the label never sits dark on a dark bar. */
+.abp4__btn[data-theme-button][data-button-appearance='soft']:not([data-bar-custom]){--mb-text:currentColor;--mb-bg:currentColor;--mb-border:transparent;color:var(--ab-text,inherit)}
+/* Soft with the block's own colours: the tint and the label both come from the button colour (a white button on a dark bar reads as white text on a faint white tint). */
+.abp4__btn[data-theme-button][data-button-appearance='soft'][data-bar-custom]{--mb-ink:var(--mb-bg)}
 @media (prefers-reduced-motion:reduce){.abp4__digit{transition:none}}
 /* Theme-shaped buttons are sized for a slim bar (Theme settings > Buttons still sets the shape and colours). */
 .abp4__btn--block[data-theme-button]:not([data-own-shape]){--mb-padding-y:min(var(--btn-padding-y,14px),9px);--mb-padding-x:min(var(--btn-padding-x,26px),20px);--mb-font-size:min(var(--btn-font-size,14px),13px);line-height:1.2}

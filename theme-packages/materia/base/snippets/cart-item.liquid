@@ -129,6 +129,8 @@
                 value="{{- item.quantity -}}"
                 data-value="{{- item.quantity -}}"
                 min="0"
+                {% if item.variant.quantity_rule.increment > 1 %}step="{{ item.variant.quantity_rule.increment }}"{% endif %}
+                {% if item.variant.quantity_rule.max != null %}max="{{ item.variant.quantity_rule.max }}"{% endif %}
                 style="--input-padding: 0;--inputs-border-width: 0;--input-height: 33px;--custom-width: 3.8rem;--input-border-radius: 0;--input-bg: transparent"
               >
               <button

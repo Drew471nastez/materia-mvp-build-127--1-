@@ -255,3 +255,20 @@
 .wac > .wac__note { position: absolute; bottom: calc(100% + 10px); right: 0; width: 280px; box-shadow: 0 6px 18px -8px rgb(0 0 0 / .3); }
 .wac[data-side='left'] > .wac__note { right: auto; left: 0; }
 .wac__card .wac__note { margin: 0 12px 12px; }
+
+/* An open chat card sits above the header and the bars, and never runs off the top of a short
+   screen (a phone turned sideways): it is capped to the room above the button and scrolls inside. */
+.wac[data-open] { z-index: 1000; }
+.wac__card {
+  max-height: calc(100dvh - var(--wac-y, 24px) - var(--wac-s) - 14px - 12px - env(safe-area-inset-bottom, 0px) - var(--wac-lift));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 749px) {
+  .wac__card { max-height: calc(100dvh - var(--wac-y-m, 16px) - var(--wac-s) - 14px - 12px - env(safe-area-inset-bottom, 0px) - var(--wac-lift)); }
+}
+/* Sideways phones: the card opens beside the button, where there is more height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wac__card { bottom: 0; right: calc(100% + 12px); transform-origin: 100% 100%; max-height: calc(100dvh - var(--wac-y-m, 16px) - 12px - env(safe-area-inset-bottom, 0px) - var(--wac-lift)); }
+  .wac[data-side='left'] .wac__card { right: auto; left: calc(100% + 12px); }
+}

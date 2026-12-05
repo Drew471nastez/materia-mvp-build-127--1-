@@ -76,6 +76,7 @@
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
       {%- render 'product-size-chart-data', product: product -%}
       {{ content_for_layout }}
+      <span id="mt-page-ready" hidden></span>
     </main>
     {%- if settings.section_gap_desktop > 0 or settings.section_gap_mobile > 0 -%}
       {%- comment -%} Layout and spacing > Space between sections: a section that takes no room (a popup, a script) takes no space between the others either. Read before the first paint. {%- endcomment -%}

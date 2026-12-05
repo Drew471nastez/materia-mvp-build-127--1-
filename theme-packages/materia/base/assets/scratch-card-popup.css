@@ -136,3 +136,26 @@
   .scp__eyebrow { font-size: .72em; }
   .scp__consent { font-size: .76em; }
 }
+/* Short laptop and landscape screens (wider than a phone): the card stays whole on screen.
+   Tighter rhythm first, then the picture steps aside and the scratch area gets flatter. */
+@media (min-width: 641px) and (max-height: 700px) {
+  .scp { padding: 16px; }
+  .scp__card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+  .scp__body { padding: 38px 40px 26px; }
+  .scp__eyebrow { margin-bottom: 8px; }
+  .scp__sub { margin-top: 8px; line-height: 1.4; }
+  .scp__card-area { aspect-ratio: 5 / 2; margin-top: 18px; }
+  .scp__media img { max-height: 22vh; max-height: 22dvh; }
+  .scp__hint { margin-top: 10px; }
+  .scp__step { margin-top: 14px; }
+}
+@media (min-width: 641px) and (max-height: 520px) {
+  .scp__media { display: none; }
+  .scp__body { padding: 28px 36px 18px; }
+  .scp .scp__title { font-size: calc(calc(var(--heading-font-scale, 1) * var(--size, 3rem)) * .7); }
+  .scp[data-custom] .scp__title { font-size: calc(var(--scp-h-d) * .7); }
+  .scp__card-area { aspect-ratio: 3 / 1; margin-top: 12px; }
+  .scp .scp__prize-text { font-size: calc(var(--heading-font-scale, 1) * 3rem); }
+  .scp__eyebrow { font-size: .72em; margin-bottom: 6px; }
+  .scp__consent { font-size: .8em; margin-top: 8px; }
+}

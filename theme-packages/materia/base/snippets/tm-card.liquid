@@ -20,7 +20,7 @@
     <span class="tm-card__quote-mark" aria-hidden="true">“</span>
   {%- endif -%}
   {%- if show_rating and b.rating > 0 -%}
-    <div class="tm-card__rating" role="img" aria-label="Rated {{ b.rating }} out of 5" data-tm-stars>
+    <div class="tm-card__rating" role="img" aria-label="{{ 'accessibility.ui.rating_out_of' | t: rating: b.rating, total: 5 }}" data-tm-stars>
       {%- for i in (1..5) -%}
         {%- assign tm_part = b.rating | minus: i | plus: 1 | at_least: 0 | at_most: 1 | times: 100 | round -%}
         {%- if i <= b.rating -%}

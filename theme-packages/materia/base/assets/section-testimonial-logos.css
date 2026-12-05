@@ -24,6 +24,12 @@
 :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo[aria-selected='true'] { opacity: 1; filter: none; }
 :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 4px; border-radius: 4px; }
 :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo > :is(img, svg) { display: block; height: var(--tlg-lh); width: auto; max-width: 180px; object-fit: contain; }
+:is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo { max-width: 100%; }
+/* Phones: a tall logo height setting would push wide wordmarks past the screen edge. */
+@media (max-width: 749.98px) {
+  :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo > :is(img, svg) { height: min(var(--tlg-lh), 36px); }
+  :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__logo .pwm { --pwm-h: calc(min(var(--tlg-lh, 28px), 36px) * .9); max-width: 100%; }
+}
 @media (min-width: 750px) {
     :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg__body { gap: 38px; }
     :is(.sx-testimonial-logos, #sx-testimonial-logos) .tlg[data-mark='true'] .tlg__quotewrap::before { font-size: 120px; top: -48px; left: -10px; }

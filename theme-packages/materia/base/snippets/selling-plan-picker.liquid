@@ -1,0 +1,86 @@
+{%- doc -%}
+  Materia Themes. Purchase options (subscriptions) inside a product form: one-time purchase and
+  each selling plan, with the price the chosen variant costs on that plan. Sends selling_plan with
+  the form. A product that can only be bought on a plan has no one-time option and starts on its
+  first plan. The sticky bar's form gets a hidden copy that follows the choice (mirror: true).
+  Prices follow the variant picker (variant:change).
+
+  @param {product} product - The product
+  @param {object} variant - The variant the form starts on
+  @param {string} section_id - The section id (links the sticky copy to the main picker)
+  @param {boolean} [mirror] - Hidden input only, for the sticky bar
+
+  @example
+  {% render 'selling-plan-picker', product: product, variant: variant, section_id: section.id %}
+{%- enddoc -%}
+{%- if product.selling_plan_groups.size > 0 -%}
+  {%- liquid
+    assign sp_selected = variant.selected_selling_plan_allocation.selling_plan.id
+    if product.requires_selling_plan and sp_selected == blank
+      assign sp_selected = product.selling_plan_groups.first.selling_plans.first.id
+    endif
+  -%}
+  {%- if mirror -%}
+    <input type="hidden" name="selling_plan" value="{{ sp_selected }}" data-sp-mirror="{{ section_id }}">
+  {%- else -%}
+    <fieldset class="sp-picker" data-sp-picker="{{ section_id }}">
+      <legend class="sp-picker__legend">{{ 'products.product.purchase_options' | t }}</legend>
+      {%- unless product.requires_selling_plan -%}
+        <label class="sp-picker__option">
+          <input type="radio" name="selling_plan" value=""{% if sp_selected == blank %} checked{% endif %}>
+          <span class="sp-picker__name">{{ 'products.product.one_time_purchase' | t }}</span>
+          <span class="sp-picker__price" data-sp-price="">{{ variant.price | money }}</span>
+        </label>
+      {%- endunless -%}
+      {%- for group in product.selling_plan_groups -%}
+        {%- for plan in group.selling_plans -%}
+          {%- assign sp_alloc = nil -%}
+          {%- for a in variant.selling_plan_allocations -%}{%- if a.selling_plan.id == plan.id -%}{%- assign sp_alloc = a -%}{%- endif -%}{%- endfor -%}
+          <label class="sp-picker__option">
+            <input type="radio" name="selling_plan" value="{{ plan.id }}"{% if plan.id == sp_selected %} checked{% endif %}>
+            <span class="sp-picker__name">{% if product.selling_plan_groups.size > 1 %}{{ group.name | escape }} · {% endif %}{{ plan.name | escape }}</span>
+            <span class="sp-picker__price" data-sp-price="{{ plan.id }}">{%- if sp_alloc -%}{{ sp_alloc.price | money }}{%- endif -%}</span>
+          </label>
+        {%- endfor -%}
+      {%- endfor -%}
+    </fieldset>
+      <style>
+        .sp-picker { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; display: grid; gap: 8px; }
+        .sp-picker__legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 0.95em; color: var(--color-heading); }
+        .sp-picker__option { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid rgba(var(--color-foreground-rgb, 0, 0, 0), .15); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: var(--input-radius, 8px); cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease; }
+        .sp-picker__option:has(input:checked) { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+        .sp-picker__option input { margin: 0; flex: 0 0 auto; accent-color: currentColor; width: 18px; height: 18px; }
+        .sp-picker__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+        .sp-picker__price { flex: 0 0 auto; font-weight: 600; }
+        .sp-picker__price:empty { display: none; }
+        @media (prefers-reduced-motion: reduce) { .sp-picker__option { transition: none; } }
+      </style>
+      <script>
+        (() => {
+          if (window.MateriaSellingPlans) return; window.MateriaSellingPlans = true;
+          const fmt = (cents) => {
+            const f = (window.cartStrings && window.cartStrings.money_format) || (window.themeGlobalVariables && window.themeGlobalVariables.settings && window.themeGlobalVariables.settings.money_format);
+            try { if (f && window.Shopify && typeof Shopify.formatMoney === 'function') { const v = Shopify.formatMoney(cents, f); if (v && !/NaN|undefined/.test(v)) return v; } } catch (e) {}
+            return null;
+          };
+          document.addEventListener('change', (e) => {
+            const input = e.target;
+            if (!input.matches || !input.matches('[data-sp-picker] input[name="selling_plan"]')) return;
+            const id = input.closest('[data-sp-picker]').getAttribute('data-sp-picker');
+            document.querySelectorAll('[data-sp-mirror="' + CSS.escape(id) + '"]').forEach((m) => { m.value = input.value; });
+          });
+          document.addEventListener('variant:change', (e) => {
+            const d = (e && e.detail) || {}; const v = d.variant; if (!v || d.sectionId == null) return;
+            document.querySelectorAll('[data-sp-picker="' + CSS.escape(String(d.sectionId)) + '"]').forEach((picker) => {
+              const one = picker.querySelector('[data-sp-price=""]');
+              const p = fmt(v.price); if (one && p) one.textContent = p;
+              (v.selling_plan_allocations || []).forEach((a) => {
+                const el = picker.querySelector('[data-sp-price="' + a.selling_plan_id + '"]');
+                const t = fmt(a.price); if (el && t) el.textContent = t;
+              });
+            });
+          });
+        })();
+      </script>
+  {%- endif -%}
+{%- endif -%}

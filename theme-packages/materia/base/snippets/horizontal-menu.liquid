@@ -249,6 +249,8 @@
             -%}
             {%- case last_block.type -%}
               {%- when 'menu_promotion' -%}
+                {%- comment -%} In the editor an empty block still opens its dropdown, with sample cards, so adding it shows something. {%- endcomment -%}
+                {%- if request.design_mode -%}{%- assign has_content = true -%}{%- endif -%}
                 {%- for i in (1..2) -%}
                   {%- capture promotion -%}promotion_image_{{ i }}{%- endcapture -%}
                   {%- liquid
@@ -259,7 +261,7 @@
                 {%- endfor -%}
               {%- when 'menu_collection' -%}
                 {%- liquid
-                  if block_st.collection_list != blank
+                  if block_st.collection_list != blank or request.design_mode
                     assign has_content = true
                   endif
                 -%}
@@ -296,6 +298,7 @@
                   endif
                 -%}
               {%- else -%}
+                {%- if request.design_mode -%}{%- assign has_content = true -%}{%- endif -%}
                 {%- for i in (1..3) -%}
                   {%- capture product -%}product_{{ i }}{%- endcapture -%}
                   {%- liquid
@@ -452,6 +455,24 @@
                                 {%- endfor -%}
                               </div>
                             </div>
+                          {%- elsif request.design_mode -%}
+                            <div class="col-mega">
+                              <div class="grid grid-cols gap-20 px-30 px-1025-0" style="--col-number: 2">
+                                {%- for i in (1..2) -%}
+                                  {%- assign tk = 'promotion_label_' | append: i -%}
+                                  <div class="collection-items align-self-start menu-collection menu-card relative">
+                                    <div class="banner__media collection-media p-0 block rounded" style="--aspect-ratio: 0.8">
+                                      {%- render 'placeholder-render', type: 'lifestyle', index: i -%}
+                                    </div>
+                                    {%- if block_st[tk] != blank -%}
+                                      <div class="collection-info absolute bottom-25 inset-x-0 text-center" aria-hidden="true">
+                                        <span class="{{ mega_label_cls }}" data-mega-card-label style="--btn-color: var(--color-heading);">{{- block_st[tk] | escape -}}</span>
+                                      </div>
+                                    {%- endif -%}
+                                  </div>
+                                {%- endfor -%}
+                              </div>
+                            </div>
                           {%- endif -%}
                         </div>
                       {%- when 'menu_collection' -%}
@@ -520,6 +541,18 @@
                                     {%- endif -%}
                                   {%- endfor -%}
                                 {%- endif -%}
+                              </div>
+                            </div>
+                          {%- elsif request.design_mode -%}
+                            <div class="col-mega">
+                              <div class="grid grid-cols gap-20 px-30 px-1025-0" style="--col-number: 3; --col-desktop: {{ mcl_max | at_most: 3 }};">
+                                {%- for i in (1..3) -%}
+                                  <div class="collection-items align-self-start menu-collection rounded overflow-hidden relative">
+                                    <div class="banner__media collection-media p-0 block rounded" style="--aspect-ratio: {{ mcl_ratio | default: 0.8 }}">
+                                      {%- render 'placeholder-render', type: 'collection', index: i -%}
+                                    </div>
+                                  </div>
+                                {%- endfor -%}
                               </div>
                             </div>
                           {%- endif -%}
@@ -632,6 +665,19 @@
                                       template_enable_product_badges: true
                                     %}
                                   {%- endif -%}
+                                {%- endfor -%}
+                              </div>
+                            </div>
+                          {%- elsif request.design_mode -%}
+                            <div class="col-mega">
+                              <div class="grid grid-cols gap-20 px-30 px-1025-0" style="--col-number: 3">
+                                {%- for i in (1..3) -%}
+                                  <div class="product-item">
+                                    <div class="rounded overflow-hidden" style="aspect-ratio: 3 / 4">
+                                      {%- render 'placeholder-render', type: 'product', index: i, class: 'w-full h-full object-fit-cover' -%}
+                                    </div>
+                                    <p class="mt-10 mb-0 heading-color">{{ 'products.product.product_title' | t }}</p>
+                                  </div>
                                 {%- endfor -%}
                               </div>
                             </div>

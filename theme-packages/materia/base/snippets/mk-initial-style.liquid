@@ -1,0 +1,366 @@
+{% doc %}
+  First-paint styles of the marketing sections (Promo banner 2, Promo banner 4, Promotion banner pro 2,
+  Hero Pro 1). marketing-sections.js used to be the only place these settings were applied, so the
+  page showed default spacing, colours and alignment until it ran, then jumped. This prints the same
+  values in CSS. The rules stop applying once the script marks the section data-mk-painted, so live
+  editor changes from the script are never fought by stale CSS.
+
+  @param {section} section - The section being rendered
+  @param {string} kind - 'background', 'card', 'strip' or 'pro'
+
+  @example
+  {% render 'mk-initial-style', section: section, kind: 'card' %}
+{% enddoc -%}
+{%- liquid
+  assign s = section.settings
+  assign own = false
+  if s.enable_custom_style == true
+    assign own = true
+  endif
+  assign fonts = false
+  if s.enable_custom_fonts == true
+    assign fonts = true
+  endif
+  assign bgb = section.blocks | where: 'type', 'background' | first
+  assign bg = bgb.settings
+  assign root_sel = '#mk-' | append: section.id | append: ':not([data-mk-painted])'
+  assign wrap_sel = '#shopify-section-' | append: section.id | append: ':not(:has([data-mk-painted]))'
+
+  case kind
+    when 'pro'
+      assign a_d = s.elements_alignment_desktop
+      assign a_m = s.elements_alignment_mobile
+    when 'background'
+      assign a_d = s.content_alignment_h
+      assign a_m = s.content_alignment_h
+    when 'strip'
+      assign a_d = s.alignment
+      assign a_m = s.alignment
+    else
+      assign a_d = s.text_align
+      assign a_m = s.text_align
+  endcase
+  if s.content_alignment_mobile == 'left' or s.content_alignment_mobile == 'center' or s.content_alignment_mobile == 'right'
+    assign a_m = s.content_alignment_mobile
+  endif
+  case a_d
+    when 'flex-start'
+      assign ta_d = 'left'
+    when 'flex-end'
+      assign ta_d = 'right'
+    when blank
+      assign ta_d = 'left'
+    else
+      assign ta_d = a_d
+  endcase
+  case a_m
+    when 'flex-start'
+      assign ta_m = 'left'
+    when 'flex-end'
+      assign ta_m = 'right'
+    when blank
+      assign ta_m = 'left'
+    else
+      assign ta_m = a_m
+  endcase
+  case ta_d
+    when 'left'
+      assign al_d = 'flex-start'
+    when 'right'
+      assign al_d = 'flex-end'
+    else
+      assign al_d = ta_d
+  endcase
+  case ta_m
+    when 'left'
+      assign al_m = 'flex-start'
+    when 'right'
+      assign al_m = 'flex-end'
+    else
+      assign al_m = ta_m
+  endcase
+  case kind
+    when 'background'
+      assign vert = s.content_alignment_v
+    when 'card'
+      assign vert = s.vertical_alignment
+    else
+      assign vert = 'center'
+  endcase
+  case vert
+    when 'top', 'left'
+      assign vert = 'flex-start'
+    when 'bottom', 'right'
+      assign vert = 'flex-end'
+    when blank
+      assign vert = 'center'
+  endcase
+
+  assign color_mode = false
+  if kind == 'pro'
+    if bg.enable_background_color == true
+      assign color_mode = true
+    endif
+  elsif s.use_solid_bg == true
+    assign color_mode = true
+  endif
+  assign media_hidden = color_mode
+  if kind == 'strip'
+    assign media_hidden = true
+  endif
+
+  assign scale = ' * var(--sl-space-scale,1))'
+  assign c_sec = s.section_bg | default: s.bg_color | default: s.solid_bg
+  assign c_card = s.card_bg | default: s.solid_bg | default: s.bg_color | default: s.section_bg
+-%}
+<style>
+{{ root_sel }}{
+{%- if own -%}
+--mk-bg:{% render 'mk-color', v: c_sec, f: 'var(--color-background)' %}!important;
+--mk-text:{% render 'mk-color', v: s.text_color, f: 'var(--color-text)' %}!important;
+--mk-panel:{% render 'mk-color', v: c_card, f: 'var(--color-background)' %}!important;
+--mk-image-bg:{% render 'mk-color', v: s.image_bg, f: 'var(--color-background)' %}!important;
+--mk-overlay:{% render 'mk-color', v: s.overlay_color, f: 'var(--color-background)' %}!important;
+--mk-radius:{{ s.card_radius | default: 0 }}px!important;
+--mk-card-border-width:{{ s.card_border_width | default: 0 }}px!important;
+--mk-card-border:{% render 'mk-color', v: s.card_border_color, f: 'var(--color-border)' %}!important;
+--mk-card-shadow:{% if s.card_style == 'shadow' %}0 8px 24px #0002{% else %}none{% endif %}!important;
+--mk-card-blur:{% if s.card_style == 'glass' %}blur(8px){% else %}none{% endif %}!important;
+{%- else -%}
+--mk-bg:var(--color-background)!important;--mk-text:var(--color-text)!important;--mk-panel:var(--color-background)!important;--mk-image-bg:var(--color-background)!important;--mk-overlay:var(--color-background)!important;--mk-radius:var(--rounded-radius,0px)!important;--mk-card-border-width:0px!important;--mk-card-border:var(--color-border)!important;--mk-card-shadow:none!important;--mk-card-blur:none!important;
+{%- endif -%}
+{%- if fonts and s.heading_font.family -%}--mk-heading-font:{{ s.heading_font.family }},{{ s.heading_font.fallback_families }}!important;{%- else -%}--mk-heading-font:var(--heading-font)!important;{%- endif -%}
+{%- if fonts and s.body_font.family -%}--mk-body-font:{{ s.body_font.family }},{{ s.body_font.fallback_families }}!important;{%- else -%}--mk-body-font:var(--body-font)!important;{%- endif -%}
+--mk-max:{% case s.section_width %}{% when 'container' %}calc(var(--page-width,1300px) + 3rem){% when 'fluid_container' %}calc(var(--fluid-container-width,1500px) + 3rem){% when 'stretch_width' %}calc(100% - 32px){% else %}none{% endcase %}!important;
+--mk-vertical:{{ vert }}!important;
+{%- if kind == 'pro' -%}--mk-content-width:{% if s.desktop_width == 0 %}none{% else %}{{ s.desktop_width | default: 720 }}px{% endif %}!important;{%- else -%}--mk-content-width:{{ s.content_max_width | default: 720 }}px!important;{%- endif -%}
+--mk-content-gap:calc({{ s.content_gap | default: 16 }}px{{ scale }}!important;
+--mk-height-d:{{ s.min_height_desktop | default: 280 }}px!important;--mk-height-m:{{ s.min_height_mobile | default: 360 }}px!important;
+--mk-height-vh-d:{{ s.background_height_desktop | default: 70 }}!important;--mk-height-vh-m:{{ s.background_height_mobile | default: 55 }}!important;
+--mk-x:{{ s.image_position_x | default: 50 }}%!important;--mk-y:{{ s.image_position_y | default: 50 }}%!important;
+--mk-fit:{% if s.image_fit == 'fit' or s.image_fit == 'contain' %}contain{% else %}cover{% endif %}!important;
+--mk-brightness:{% if kind == 'pro' %}{{ bg.background_brightness | default: 0.5 }}{% else %}{{ s.background_brightness | default: 100 | divided_by: 100.0 }}{% endif %}!important;
+--mk-video-brightness:{{ bg.video_brightness | default: 1 }}!important;
+--mk-overlay-opacity:{{ s.overlay_opacity | default: 35 | divided_by: 100.0 }}!important;
+--mk-card-gap:calc({{ s.card_gap | default: 24 }}px{{ scale }}!important;--mk-card-pad:calc({{ s.card_padding | default: 32 }}px{{ scale }}!important;
+--mk-aspect:{% case s.image_aspect_ratio %}{% when 'square' %}1{% when '16-9' %}16/9{% when '9-16' %}9/16{% else %}4/3{% endcase %}!important;
+--mk-media-order-d:{% if s.layout == 'reverse' %}2{% else %}0{% endif %}!important;--mk-media-order-m:{% if s.mobile_image_first == false %}2{% else %}0{% endif %}!important;
+--mk-strip-y:calc({{ s.padding_y | default: 14 }}px{{ scale }}!important;--mk-strip-x-d:calc({{ s.padding_x_desktop | default: 32 }}px{{ scale }}!important;--mk-strip-x-m:calc({{ s.padding_x_mobile | default: 16 }}px{{ scale }}!important;--mk-strip-gap:calc({{ s.gap | default: 14 }}px{{ scale }}!important;
+{%- if kind == 'card' -%}
+--mk-pt-d:{{ s.padding_top_desktop | default: 80 }}px!important;--mk-pb-d:{{ s.padding_bottom_desktop | default: 80 }}px!important;--mk-pt-m:{{ s.padding_top_mobile | default: 40 }}px!important;--mk-pb-m:{{ s.padding_bottom_mobile | default: 40 }}px!important;
+{%- else -%}
+--mk-pt-d:0px!important;--mk-pb-d:0px!important;--mk-pt-m:0px!important;--mk-pb-m:0px!important;
+{%- endif -%}
+{%- if kind == 'pro' -%}
+--mk-content-pt-d:calc({{ s.padding_top | default: 30 }}px{{ scale }}!important;--mk-content-pb-d:calc({{ s.padding_bottom | default: 20 }}px{{ scale }}!important;--mk-content-pt-m:calc({{ s.padding_top_mobile | default: 30 }}px{{ scale }}!important;--mk-content-pb-m:calc({{ s.padding_bottom_mobile | default: 20 }}px{{ scale }}!important;
+--mk-content-pl-d:calc({{ s.hero_content_padding_left_desktop | default: 40 }}px{{ scale }}!important;--mk-content-pr-d:calc({{ s.hero_content_padding_right_desktop | default: 40 }}px{{ scale }}!important;--mk-content-pl-m:calc({{ s.hero_content_padding_left_mobile | default: 40 }}px{{ scale }}!important;--mk-content-pr-m:calc({{ s.hero_content_padding_right_mobile | default: 40 }}px{{ scale }}!important;
+{%- else -%}
+--mk-content-pt-d:calc({{ s.padding_top_desktop | default: 64 }}px{{ scale }}!important;--mk-content-pb-d:calc({{ s.padding_bottom_desktop | default: 64 }}px{{ scale }}!important;--mk-content-pt-m:calc({{ s.padding_top_mobile | default: 64 }}px{{ scale }}!important;--mk-content-pb-m:calc({{ s.padding_bottom_mobile | default: 64 }}px{{ scale }}!important;
+{%- endif -%}
+--mk-content-px-d:calc({{ s.side_padding_desktop | default: 24 }}px{{ scale }}!important;--mk-content-px-m:calc({{ s.side_padding_mobile | default: 24 }}px{{ scale }}!important;
+--mk-align:{{ al_m }}!important;--mk-ta:{{ ta_m }}!important;
+{%- if own and kind == 'strip' -%}
+{%- assign grad = s.bg_gradient | append: '' -%}
+--mk-panel:{% if grad != blank and grad contains 'gradient' %}{{ grad }}{% else %}{% render 'mk-color', v: s.bg_color, f: 'var(--color-background)' %}{% endif %}!important;
+{%- endif -%}
+{%- if color_mode and kind == 'pro' -%}
+--mk-panel:{% if bg.enable_custom_style == true %}{% assign g1 = bg.background_color_gradient_1 | append: '' %}{% if bg.enable_background_color_gradient == true and g1 != blank %}linear-gradient({{ bg.background_color_gradient_degrees | default: '90deg' }},{{ bg.background_color_gradient_1 }}{% if bg.background_color_gradient_2 != blank %},{{ bg.background_color_gradient_2 }}{% endif %}{% if bg.background_color_gradient_3 != blank %},{{ bg.background_color_gradient_3 }}{% endif %}){% else %}{% render 'mk-color', v: bg.background_color, f: 'var(--mk-bg,var(--color-background))' %}{% endif %}{% else %}var(--mk-bg,var(--color-background)){% endif %}!important;
+{%- endif -%}
+}
+@media (min-width:768px){ {{ root_sel }}{--mk-align:{{ al_d }}!important;--mk-ta:{{ ta_d }}!important} }
+{%- if media_hidden %}{{ root_sel }} .mk-media{display:none}{% endif %}
+{%- if s.enable_overlay != true or media_hidden %}{{ root_sel }} .mk-overlay{display:none}{% endif %}
+
+{{ wrap_sel }}{
+{%- if s.reset_spacing == true -%}padding-top:0px!important;padding-bottom:0px!important;{%- endif -%}
+{%- if kind == 'strip' -%}{%- assign z = s.z_index | default: 5 | at_least: 0 | at_most: 10 -%}z-index:{{ z }}!important;{% if s.sticky == true %}position:sticky!important;top:var(--header-height,0px)!important;{% endif %}{%- endif -%}
+}
+@media (max-width:767.98px){ {{ wrap_sel }}{
+{%- if s.section_margin_top_mobile != 0 and s.section_margin_top_mobile != blank or s.reset_spacing == true -%}margin-top:{{ s.section_margin_top_mobile | default: 0 }}px!important;{%- endif -%}
+{%- if s.section_margin_bottom_mobile != 0 and s.section_margin_bottom_mobile != blank or s.reset_spacing == true -%}margin-bottom:{{ s.section_margin_bottom_mobile | default: 0 }}px!important;{%- endif -%}
+} }
+@media (min-width:768px){ {{ wrap_sel }}{
+{%- if s.section_margin_top_desktop != 0 and s.section_margin_top_desktop != blank or s.reset_spacing == true -%}margin-top:{{ s.section_margin_top_desktop | default: 0 }}px!important;{%- endif -%}
+{%- if s.section_margin_bottom_desktop != 0 and s.section_margin_bottom_desktop != blank or s.reset_spacing == true -%}margin-bottom:{{ s.section_margin_bottom_desktop | default: 0 }}px!important;{%- endif -%}
+} }
+{%- if s.display_section_on == 'desktop_only' %}@media (max-width:767.98px){ {{ root_sel }} .mk-inner{display:none} {{ wrap_sel }}{margin-top:0px!important;margin-bottom:0px!important} }{% endif %}
+{%- if s.display_section_on == 'mobile_only' %}@media (min-width:768px){ {{ root_sel }} .mk-inner{display:none} {{ wrap_sel }}{margin-top:0px!important;margin-bottom:0px!important} }{% endif %}
+{%- for block in section.blocks -%}
+{%- liquid
+  assign b = block.settings
+  assign type = block.type
+  if type == 'background'
+    continue
+  endif
+  assign custom = false
+  if b.enable_custom_style == true
+    assign custom = true
+  endif
+  assign heading = false
+  if type == 'heading'
+    assign heading = true
+  endif
+  assign block_sel = root_sel | append: ' [data-mk-block="' | append: block.id | append: '"]'
+  if kind == 'pro'
+    case type
+      when 'top_text'
+        assign size_d = b.top_text_size_desktop
+        assign size_m = b.top_text_size_mobile
+        assign ink = b.top_text_color
+      when 'heading'
+        assign size_d = b.title_size_desktop
+        assign size_m = b.title_size_mobile
+        assign ink = b.title_text_color
+      when 'subheading'
+        assign size_d = b.subheading_text_size_desktop
+        assign size_m = b.subheading_text_size_mobile
+        assign ink = b.subheading_text_color
+      when 'badge'
+        assign size_d = b.badge_font_size
+        assign size_m = b.badge_font_size
+        assign ink = b.badge_text_color
+      when 'referral_kicker'
+        assign size_d = b.referral_text_size_desktop
+        assign size_m = b.referral_text_size_mobile
+        assign ink = b.referral_text_color
+      when 'text_under_button'
+        assign size_d = b.text_under_button_font_size
+        assign size_m = b.text_under_button_font_size
+        assign ink = b.text_under_button_color
+      else
+        assign size_d = nil
+        assign size_m = nil
+        assign ink = nil
+    endcase
+    if heading
+      assign line_d = b.title_line_height_desktop
+      assign line_m = b.title_line_height_mobile
+      if b.title_font_weight == 'custom'
+        assign weight = b.title_font_weight_input | default: 600 | at_least: 100 | at_most: 900
+      else
+        assign weight = b.title_font_weight
+      endif
+    elsif type == 'subheading'
+      assign line_d = b.subheading_line_height_desktop
+      assign line_m = b.subheading_line_height_mobile
+      assign weight = b.subheading_font_weight
+    else
+      assign line_d = b.line_height
+      assign line_m = b.line_height
+      case type
+        when 'referral_kicker'
+          assign weight = b.referral_text_font_weight
+        when 'text_under_button'
+          assign weight = b.text_under_button_font_weight
+        else
+          assign weight = b.weight | default: b.font_weight
+      endcase
+    endif
+  else
+    assign size_d = b.size_desktop | default: b.size
+    assign size_m = b.size_mobile | default: b.size
+    assign ink = b.color
+    assign line_d = b.line_height
+    assign line_m = b.line_height
+    assign weight = b.weight | default: b.font_weight
+  endif
+  assign weight_s = weight | append: ''
+-%}
+{{ block_sel }}{
+{%- if custom and heading and b.enable_title_custom_font == true and b.custom_title_font.family -%}--mk-font:{{ b.custom_title_font.family }},{{ b.custom_title_font.fallback_families }}!important;
+{%- elsif custom and b.font_source == 'heading' -%}--mk-font:var(--mk-heading-font)!important;
+{%- elsif custom and b.font_source == 'body' -%}--mk-font:var(--mk-body-font)!important;
+{%- elsif heading -%}--mk-font:var(--mk-heading-font)!important;
+{%- else -%}--mk-font:var(--mk-body-font)!important;{%- endif -%}
+{%- if custom -%}--mk-size:{{ size_m | default: 16 }}px!important;
+{%- elsif heading -%}--mk-size:{% if kind == 'pro' %}var(--h1-size,48px){% elsif kind == 'strip' %}var(--body-font-size,16px){% else %}var(--h2-size,32px){% endif %}!important;
+{%- else -%}--mk-size:var(--body-font-size,16px)!important;{%- endif -%}
+{%- if custom and weight_s != blank and weight_s != 'inherit' and weight_s != 'theme' -%}--mk-weight:{{ weight_s }}!important;
+{%- elsif heading -%}--mk-weight:var(--heading-weight,600)!important;
+{%- else -%}--mk-weight:var(--body-weight,400)!important;{%- endif -%}
+{%- if heading -%}{%- assign inkf = 'var(--color-heading)' -%}{%- else -%}{%- assign inkf = 'var(--mk-text)' -%}{%- endif -%}
+{%- if custom -%}--mk-ink:{% render 'mk-color', v: ink, f: inkf %}!important;{%- else -%}--mk-ink:{{ inkf }}!important;{%- endif -%}
+{%- if custom -%}--mk-line:{{ line_m | default: 1.5 }}!important;
+{%- elsif heading -%}--mk-line:var(--heading-line-height,1.2)!important;
+{%- else -%}--mk-line:var(--body-line-height,1.5)!important;{%- endif -%}
+{%- if custom and b.text_case != blank and b.text_case != 'theme' -%}--mk-case:{{ b.text_case }}!important;
+{%- elsif custom and b.uppercase == true -%}--mk-case:uppercase!important;
+{%- elsif heading -%}--mk-case:var(--heading-text-transform,none)!important;
+{%- else -%}--mk-case:none!important;{%- endif -%}
+{%- if custom -%}--mk-letter:{{ b.letter_spacing | default: 0 }}px!important;
+{%- elsif heading -%}--mk-letter:var(--heading-letter-spacing,normal)!important;
+{%- else -%}--mk-letter:normal!important;{%- endif -%}
+{%- if custom -%}{%- if heading -%}{%- assign acc = b.special_word_color -%}{%- else -%}{%- assign acc = b.referral_accent_color -%}{%- endif -%}--mk-accent:{% render 'mk-color', v: acc, f: 'var(--mk-ink)' %}!important;{%- else -%}--mk-accent:var(--mk-ink)!important;{%- endif -%}
+{%- if type == 'tag' or type == 'badge' -%}
+{%- if custom -%}{%- if kind == 'pro' -%}{%- assign bb = b.badge_background_color -%}{%- else -%}{%- assign bb = b.bg -%}{%- endif -%}--mk-badge-bg:{% render 'mk-color', v: bb, f: 'var(--color-background)' %}!important;{%- else -%}--mk-badge-bg:color-mix(in srgb,var(--color-heading) 8%,var(--color-background))!important;{%- endif -%}
+{%- endif -%}
+{%- if type == 'buttons' -%}margin-top:{{ b.gap_top | default: 0 }}px!important;{%- endif -%}
+}
+{%- if kind == 'pro' and type == 'referral_kicker' %}
+{{ block_sel }}{--mk-ref-gap:{{ b.referral_inline_gap_mobile | default: 12 }}px!important;--mk-avatar:{{ b.ref_avatar_size_mobile | default: 36 }}px!important;--mk-overlap:-{{ b.ref_avatar_overlap_mobile | default: 10 }}px!important;--mk-avatar-border:{{ b.ref_avatar_border_thickness | default: 2 }}px!important;--mk-avatar-color:{% if custom %}{% render 'mk-color', v: b.ref_avatar_border_color, f: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}!important;--hi1-star:{{ b.ref_star_size_mobile | default: 18 }}px!important;--hi1-filled:{% if custom %}{% render 'mk-color', v: b.ref_star_filled_color, f: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}!important;--hi1-empty:{% if custom %}{% render 'mk-color', v: b.ref_star_unfilled_color, f: 'var(--color-border)' %}{% else %}var(--color-border){% endif %}!important}
+@media (min-width:768px){ {{ block_sel }}{--mk-ref-gap:{{ b.referral_inline_gap_desktop | default: 12 }}px!important;--mk-avatar:{{ b.ref_avatar_size_desktop | default: 36 }}px!important;--mk-overlap:-{{ b.ref_avatar_overlap_desktop | default: 10 }}px!important;--hi1-star:{{ b.ref_star_size_desktop | default: 18 }}px!important} }
+{%- if b.referral_stars_position == 'right' %}{{ block_sel }} .mk-ref-stars{order:2}{% endif %}
+{%- endif -%}
+{%- if custom %}
+@media (min-width:768px){ {{ block_sel }}{--mk-size:{{ size_d | default: 16 }}px!important;--mk-line:{{ line_d | default: 1.5 }}!important} }
+{%- endif -%}
+{%- if kind != 'pro' and type == 'buttons' or type == 'button' -%}
+{%- assign geometry = false -%}{%- if custom and b.use_theme_button != true -%}{%- assign geometry = true -%}{%- endif -%}
+{%- assign roles = 'primary,secondary' | split: ',' -%}
+{%- for role in roles -%}
+{%- liquid
+  if type == 'buttons'
+    assign k = role | append: '_bg'
+    assign c_bg = b[k]
+    assign k = role | append: '_text'
+    assign c_tx = b[k]
+    assign k = role | append: '_border_color'
+    assign c_bd = b[k]
+    assign k = role | append: '_hover_bg'
+    assign c_hbg = b[k]
+    assign k = role | append: '_hover_text'
+    assign c_htx = b[k]
+    assign k = role | append: '_hover_border'
+    assign c_hbd = b[k]
+    assign k = role | append: '_border_width'
+    assign bw = b[k] | default: 0
+    assign rad = b.btn_radius | default: 6
+    assign fsz = b.btn_size | default: 16
+    assign px = b.btn_pad_x | default: 24
+    assign py = b.btn_pad_y | default: 14
+  else
+    if role == 'secondary'
+      continue
+    endif
+    assign c_bg = b.bg
+    assign c_tx = b.text_color
+    assign c_bd = nil
+    assign c_hbg = b.bg_hover
+    assign c_htx = b.text_color_hover
+    assign c_hbd = nil
+    assign bw = 0
+    assign rad = b.radius | default: 6
+    assign fsz = b.size | default: 16
+    assign px = b.pad_x | default: 24
+    assign py = b.pad_y | default: 14
+  endif
+-%}
+{{ block_sel }} .mk-button[data-mk-role="{{ role }}"]{
+{%- if custom -%}
+{%- capture cv %}{% render 'mk-color', v: c_bg, f: '' %}{% endcapture %}{% if cv != blank %}--mb-bg:{{ cv }}!important;{% endif %}
+{%- capture cv %}{% render 'mk-color', v: c_tx, f: '' %}{% endcapture %}{% if cv != blank %}--mb-text:{{ cv }}!important;{% endif %}
+{%- capture cv %}{% render 'mk-color', v: c_bd, f: '' %}{% endcapture %}{% if cv != blank %}--mb-border:{{ cv }}!important;{% endif %}
+{%- capture cv %}{% render 'mk-color', v: c_hbg, f: '' %}{% endcapture %}{% if cv != blank %}--mb-hover-bg:{{ cv }}!important;{% endif %}
+{%- capture cv %}{% render 'mk-color', v: c_htx, f: '' %}{% endcapture %}{% if cv != blank %}--mb-hover-text:{{ cv }}!important;{% endif %}
+{%- capture cv %}{% render 'mk-color', v: c_hbd, f: '' %}{% endcapture %}{% if cv != blank %}--mb-hover-border:{{ cv }}!important;{% endif %}
+{%- endif -%}
+{%- if geometry -%}--mb-radius:{{ rad }}px!important;--mb-font-size:{{ fsz }}px!important;--mb-padding-x:{{ px }}px!important;--mb-padding-y:{{ py }}px!important;--mb-weight:var(--btn-font-weight,500)!important;font-size:{{ fsz }}px!important;font-weight:var(--btn-font-weight,500)!important;border-radius:{{ rad }}px!important;border-width:{{ bw }}px!important;padding:{{ py }}px {{ px }}px!important;{%- endif -%}
+{%- if fonts -%}--btn-font:{% if settings.button_font == 'heading_font' %}var(--mk-heading-font){% else %}var(--mk-body-font){% endif %}!important;{%- endif -%}
+}
+{%- endfor -%}
+{%- endif -%}
+{%- if type == 'icon' -%}
+{{ block_sel }} [data-mk-strip-icon]{--mk-icon-size:{{ b.size | default: 20 }}px!important;--mk-icon-color:{% if custom %}{% render 'mk-color', v: b.color, f: 'var(--color-heading)' %}{% else %}var(--color-heading){% endif %}!important}
+{%- endif -%}
+{%- endfor %}
+</style>

@@ -3613,6 +3613,10 @@ cookie-bar.cookie-bar[data-cookie-style="glass"] {
 .bls-image-js .bls-loading-image{
    opacity: 0.01;
 }
+/* A picture that was waiting to load fades in instead of popping from blank. Zero specificity,
+   so any component that sets its own transition (hover zoom, image swap) keeps it. */
+:where(.bls-image-js img.bls-loaded-image) { transition: opacity .3s ease; }
+@media (prefers-reduced-motion: reduce) { :where(.bls-image-js img.bls-loaded-image) { transition: none; } }
 .bls-image-js .bls-loading-image ~ .loading_image {
   display: flex !important;
   justify-content: center;

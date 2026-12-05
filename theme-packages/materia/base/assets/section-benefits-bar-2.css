@@ -21,6 +21,10 @@
     :is(#_, .bb2[data-dividers="true"]) .bb2__item:not(:last-child)::after { content: ''; position: absolute; right: 0; top: 12%; bottom: 12%; width: 1px; background-color: var(--bb2-line); }
   }
 @media (max-width: 767px) {
+    /* Side-by-side icon and text doesn't fit two to a row on a phone: stack them there. */
+    :is(#_, .bb2[data-layout="horizontal"]:is([data-cols-m="2"], [data-carousel="true"])) .bb2__item { flex-direction: column; align-items: center; text-align: center; }
+    :is(#_, .bb2[data-layout="horizontal"][data-align="left"]:is([data-cols-m="2"], [data-carousel="true"])) .bb2__item { align-items: flex-start; text-align: left; }
+    :is(#_, .bb2[data-layout="horizontal"][data-align="right"]:is([data-cols-m="2"], [data-carousel="true"])) .bb2__item { align-items: flex-end; text-align: right; }
     :is(#_, .bb2[data-carousel="true"]) .bb2__grid { display: flex; flex-wrap: nowrap; gap: var(--bb2-cgap-m); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding-bottom: 2px; }
     :is(#_, .bb2[data-carousel="true"]) .bb2__grid::-webkit-scrollbar { display: none; }
     :is(#_, .bb2[data-carousel="true"]) .bb2__item { scroll-snap-align: start; flex: 0 0 calc((100% - var(--bb2-cgap-m) * (var(--bb2-ipv) - 1)) / var(--bb2-ipv)); }

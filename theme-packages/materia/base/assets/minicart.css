@@ -170,26 +170,8 @@
 #minicart_wrapper.open_drawer .cart-addons:not(:has(> div)) { display: none; }
 #minicart_wrapper.open_drawer .mini_cart_addon_btn.show-overlay { min-height: 44px; padding-inline: 16px; }
 
-/* On short screens, use one scroll area for the complete cart instead of
-   squeezing the product list or adding a second scrollbar to the totals. */
-@media (max-height: 600px) {
-  #minicart_wrapper.open_drawer #minicart-form {
-    display: block;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
-  #minicart_wrapper.open_drawer .minicart-scroll,
-  #minicart_wrapper.open_drawer #minicart-form > .custom-scrollbar {
-    overflow: visible;
-    scrollbar-gutter: auto;
-  }
-  #minicart_wrapper.open_drawer .cart__addon-content {
-    position: fixed;
-    inset-inline: 0;
-    bottom: 0;
-    max-height: calc(100dvh - 56px);
-  }
-}
+/* Bottom sheets are framed by the drawer panel, never by the scroll area (see cart-drawer.css). */
+#minicart_wrapper.open_drawer #minicart-form { position: static; }
 
 .cart_shipping--modern {
   --track-h: 6px;
@@ -1941,3 +1923,96 @@ cart-items.cart-refreshing::after {
 #minicart_wrapper .cart-recommend { transition: none !important; }
 #minicart_wrapper .drawer-bottom > .btn-checkout:only-of-type,
 #minicart_wrapper .drawer-bottom > .viewcart:only-of-type { grid-column: 1 / -1 !important; }
+
+/* == cart drawer: pinned header and footer at every height ==
+   The drawer panel never scrolls. The header and shipping bar stay at the top, the totals,
+   terms, Checkout and the tools row stay at the bottom, and only the items between them scroll
+   (reservation timer, gift message, lines, "You may also like"). On short screens or a zoomed
+   page the footer compacts step by step instead of pushing Checkout below the fold. */
+#minicart_wrapper.open_drawer #minicart-form { display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0; overflow: hidden; }
+#minicart_wrapper.open_drawer #minicart-form > .cart-countdown-time { flex: 0 0 auto; }
+#minicart_wrapper.open_drawer .minicart-scroll,
+#minicart_wrapper.open_drawer #minicart-form > .custom-scrollbar {
+  flex: 1 1 0%; min-height: 0;
+  overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; scrollbar-gutter: auto;
+}
+#minicart_wrapper.open_drawer .minicart-scroll::-webkit-scrollbar,
+#minicart_wrapper.open_drawer #minicart-form > .custom-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+#minicart_wrapper.open_drawer .minicart-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#minicart_wrapper.open_drawer .cart-footer { flex: 0 0 auto; }
+#minicart_wrapper.open_drawer .minicart__wrapper #minicart-form > .cart-addons { position: relative; flex: 0 0 auto; z-index: 3; margin-top: 0 !important; }
+#minicart_wrapper.open_drawer #minicart-form { timeline-scope: --mt-cart-list; }
+/* Soft edges show there is more to scroll: a shade under the top edge once the list has moved,
+   and over the tools row until its end. Only where the browser drives it from the scroll itself;
+   a list that fits shows neither. */
+@supports (animation-timeline: scroll()) {
+  #minicart_wrapper.open_drawer .minicart-scroll { scroll-timeline: --mt-cart-list block; }
+  #minicart_wrapper.open_drawer .minicart-scroll::before {
+    content: ""; display: block; position: sticky; top: 0; z-index: 4; flex: 0 0 0px; height: 0;
+    box-shadow: 0 0 10px 6px rgb(0 0 0 / .22); clip-path: inset(0 0 -24px 0); opacity: 0; pointer-events: none;
+    animation: mt-cart-top-edge linear both; animation-timeline: --mt-cart-list;
+  }
+  #minicart_wrapper.open_drawer .minicart__wrapper #minicart-form > .cart-addons {
+    animation: mt-cart-bottom-edge linear both; animation-timeline: --mt-cart-list;
+  }
+}
+@keyframes mt-cart-top-edge { 0% { opacity: 0; } 4%, 100% { opacity: 1; } }
+@keyframes mt-cart-bottom-edge { 0%, 96% { box-shadow: 0 -10px 14px -10px rgb(0 0 0 / .3); } 100% { box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #minicart_wrapper.open_drawer .minicart-scroll { scroll-behavior: auto; }
+}
+/* Step 1, up to 820px tall: tighter spacing, trust badges on one short line. */
+@media (max-height: 820px) {
+  #minicart_wrapper.open_drawer .fsb { padding-block: 10px 10px; }
+  #minicart_wrapper.open_drawer .cart_shipping { padding-block: 8px; }
+  #minicart_wrapper.open_drawer .cart-countdown-time countdown-timer { padding-block: 6px; }
+  #minicart_wrapper.open_drawer .cart-drawer-addons-row { padding-top: 6px; }
+  #minicart_wrapper.open_drawer .cart-drawer-addons-row .cda-slot > * + * { margin-top: 6px !important; }
+  #minicart_wrapper.open_drawer .cda-trust { gap: 8px; }
+  #minicart_wrapper.open_drawer .cda-trust__item { flex-direction: row; justify-content: center; align-items: center; gap: 4px; font-size: 11px; }
+  #minicart_wrapper.open_drawer .cda-trust__item svg { width: 14px; height: 14px; flex: 0 0 auto; }
+  #minicart_wrapper.open_drawer .cda-trust__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #minicart_wrapper.open_drawer .cda-savings { padding: 6px 12px; font-size: 12px; }
+  #minicart_wrapper.open_drawer .drawer-bottom { padding-top: 6px; gap: 6px; }
+  #minicart_wrapper.open_drawer .cart-terms--drawer { margin: 0; padding-top: 0; }
+  #minicart_wrapper.open_drawer .cart-terms__field { min-height: 36px; }
+  #minicart_wrapper.open_drawer .drawer-bottom :is(.viewcart, .btn-checkout) { min-height: 44px; padding-block: 10px; }
+  #minicart_wrapper.open_drawer .cda-payments,
+  #minicart_wrapper.open_drawer .cart-payment-badges { margin-top: 2px; }
+}
+/* Step 2, up to 720px: trust badges and delivery time step aside, the savings note is one small
+   line, the tools row is icon and short label. */
+@media (max-height: 720px) {
+  #minicart_wrapper.open_drawer .fsb { padding-block: 8px 8px; }
+  #minicart_wrapper.open_drawer .fsb__msg { font-size: 12px; }
+  #minicart_wrapper.open_drawer :is(.cda-trust, .cda-eta) { display: none !important; }
+  #minicart_wrapper.open_drawer .cda-savings { padding: 4px 10px; border-radius: 8px; font-size: 12px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #minicart_wrapper .cart-tool-label__long { display: none; }
+  #minicart_wrapper .cart-tool-label__short { display: inline; }
+  #minicart_wrapper.open_drawer .minicart__wrapper .cart-addons .mini_cart_addon_btn { min-height: 40px !important; }
+  #minicart_wrapper.open_drawer .cda-payments svg,
+  #minicart_wrapper.open_drawer .cart-payment-badges .pb-svg { width: 30px; height: auto; }
+}
+/* Step 3, up to 600px: payment icons and the savings note step aside, terms on one line. */
+@media (max-height: 600px) {
+  #minicart_wrapper.open_drawer .minicart__header { min-height: 48px; padding-block: 2px; }
+  #minicart_wrapper.open_drawer .fsb { padding-block: 6px 6px; }
+  #minicart_wrapper.open_drawer :is(.cda-savings, .cda-payments, .cart-payment-badges) { display: none !important; }
+  #minicart_wrapper.open_drawer .cart-drawer-addons-row:not(:has(.cda-slot > :not(.cda-trust, .cda-eta, .cda-savings, .cda-payments))) { display: none; }
+  #minicart_wrapper.open_drawer .cart-terms__text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #minicart_wrapper.open_drawer .cart-terms__field { min-height: 32px; }
+  #minicart_wrapper.open_drawer .drawer-bottom { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+}
+/* Step 4, up to 480px: subtotal, terms and Checkout; the tools row shows icons only. */
+@media (max-height: 480px) {
+  #minicart_wrapper.open_drawer .cart-drawer-addons-row,
+  #minicart_wrapper.open_drawer .drawer-bottom :is(.cda-express, .additional-checkout-buttons, .viewcart, .materia-continue-shopping) { display: none !important; }
+  #minicart_wrapper.open_drawer .drawer-bottom > .btn-checkout { grid-column: 1 / -1; }
+  #minicart_wrapper.open_drawer .fsb__msg { display: none; }
+  #minicart_wrapper.open_drawer .minicart__wrapper .cart-addons :is(.cart-tool-label, .cart-shipping-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #minicart_wrapper.open_drawer .minicart__wrapper .cart-addons .mini_cart_addon_btn { min-height: 36px !important; }
+}
+/* == end cart drawer: pinned header and footer == */

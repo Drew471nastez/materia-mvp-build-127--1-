@@ -86,7 +86,7 @@
       const done = copy.querySelector('.mtb-share__done');
       const say = (t) => { if (done) { done.textContent = t; setTimeout(() => { done.textContent = ''; }, 1800); } };
       const url = copy.dataset.mtbCopy || location.href;
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => say('Copied'), () => say(url));
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => say(copy.dataset.mtbCopied || 'Copied'), () => say(url));
       else say(url);
     }
   });

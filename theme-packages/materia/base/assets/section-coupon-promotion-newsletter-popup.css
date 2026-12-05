@@ -176,3 +176,28 @@
     transition: opacity .2s ease;
   }
 .cpnb-dismiss-sx:hover { opacity: 1; }
+
+/* Short screens: the card itself never scrolls, so the close button stays put and there is no thick bar.
+   The grid is squeezed to the card, the visual gives up height first, and only the text column scrolls if it still must. */
+.cpnb-card-sx { display: flex; flex-direction: column; overflow: hidden; }
+.cpnb-grid-sx { flex: 0 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.cpnb-text-sx { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; justify-content: safe center; }
+.cpnb-text-sx::-webkit-scrollbar { display: none; width: 0; height: 0; }
+@media (max-width: 749px) {
+    .cpnb-sx[data-cpnb-side] .cpnb-grid-sx { grid-template-rows: auto minmax(0, 1fr); }
+    .cpnb-text-sx { justify-content: flex-start; }
+    .cpnb-sx[data-cpnb-mobile-image="hidden"][data-cpnb-side] .cpnb-grid-sx { grid-template-rows: minmax(0, 1fr); }
+    .cpnb-sx[data-cpnb-mobile-image="below"][data-cpnb-side] .cpnb-grid-sx { grid-template-rows: minmax(0, 1fr) auto; }
+  }
+@media (max-width: 749px) and (max-height: 700px) and (orientation: portrait) {
+    .cpnb-sx[data-cpnb-side] .cpnb-image-sx { aspect-ratio: auto; height: min(calc((100vw - 24px) * .625), 26vh); height: min(calc((100vw - 24px) * .625), 26dvh); }
+    .cpnb-image-sx .cpnb-placeholder { min-height: 0; }
+  }
+@media (max-width: 749px) and (max-height: 600px) and (orientation: landscape) {
+    .cpnb-card-sx { width: min(calc(100vw - 24px), var(--cpnb-w, 900px)); }
+    .cpnb-sx[data-cpnb-side] .cpnb-grid-sx { grid-template-columns: .9fr 1.1fr; grid-template-rows: minmax(0, 1fr); }
+    .cpnb-text-sx { justify-content: safe center; padding: 18px 22px; }
+    .cpnb-sx[data-cpnb-mobile-image="hidden"][data-cpnb-side] .cpnb-grid-sx { grid-template-columns: 1fr; }
+    .cpnb-sx[data-cpnb-side] .cpnb-image-sx { aspect-ratio: auto; height: auto; max-height: none; }
+    .cpnb-image-sx .cpnb-placeholder { min-height: 0; }
+  }

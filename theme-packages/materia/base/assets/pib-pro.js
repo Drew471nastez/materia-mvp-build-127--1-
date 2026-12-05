@@ -178,6 +178,11 @@
     $('.pp-sv__arrow--next').addEventListener('click', () => go(V.i + 1));
     $('.pp-sv__sound').addEventListener('click', toggleSound);
     el.addEventListener('click', (e) => { if (e.target === el) close(); });
+    // Hold the page still without hiding its scrollbar: wheel and touch scrolling over the viewer go
+    // nowhere (it has nothing to scroll), and so does the rubber band on iOS.
+    const hold = (e) => { if (e.cancelable) e.preventDefault(); };
+    el.addEventListener('wheel', hold, { passive: false });
+    el.addEventListener('touchmove', hold, { passive: false });
     document.addEventListener('keydown', onKey, true);
     bindGestures();
     go(index, true);
@@ -256,8 +261,9 @@
   function onKey(e) {
     if (!V) return;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
-    else if (e.key === 'ArrowRight') go(V.i + 1);
-    else if (e.key === 'ArrowLeft') go(V.i - 1);
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(V.i + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(V.i - 1); }
+    else if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key) || (e.key === ' ' && !(e.target.closest && e.target.closest('button, a')))) e.preventDefault();
     else if (e.key === 'Tab') {
       const f = [...V.el.querySelectorAll('button, a[href]')].filter((n) => n.offsetParent !== null);
       if (!f.length) return;

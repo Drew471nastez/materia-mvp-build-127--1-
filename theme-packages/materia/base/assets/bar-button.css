@@ -28,6 +28,13 @@
   --mb-border: currentColor;
   color: inherit;
 }
+.bar-btn[data-theme-button][data-button-appearance='soft']:not([data-bar-custom]) {
+  --mb-text: currentColor;
+  --mb-bg: currentColor;
+  --mb-border: transparent;
+  color: inherit;
+}
+.bar-btn[data-theme-button][data-button-appearance='soft'][data-bar-custom] { --mb-ink: var(--mb-bg); }
 .bar-btn[hidden] { display: none !important; }
 @media (max-width: 767px) {
   .bar-btn[data-theme-button] { --mb-padding-x: min(var(--btn-padding-x, 26px), 14px); --mb-font-size: min(var(--btn-font-size, 14px), 12px); min-height: 30px; }

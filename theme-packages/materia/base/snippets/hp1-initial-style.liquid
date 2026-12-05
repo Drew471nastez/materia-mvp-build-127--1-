@@ -1,0 +1,191 @@
+{% doc %}
+  First-paint styles of Hero product 1. hero-product-three.js and hero-product-one.js used to be the only
+  place its spacing, columns, colours and media height were applied, so the section rendered with
+  default spacing and jumped once they ran. This prints the same values in CSS (desktop from 900px,
+  the scripts' breakpoint). Desktop top/bottom padding prints 0 like hero-product-one.js does today
+  (it maps those two settings to 0), so nothing moves. The rules stop applying once the script marks the section
+  data-hp3-painted, so live editor changes are never fought by stale CSS.
+
+  @param {section} section - The section being rendered
+
+  @example
+  {% render 'hp1-initial-style', section: section %}
+{% enddoc -%}
+{%- liquid
+  assign s = section.settings
+  assign custom = false
+  if s.enable_custom_style == true
+    assign custom = true
+  endif
+  assign fonts = false
+  if s.enable_custom_fonts == true
+    assign fonts = true
+  endif
+  assign root_sel = '#hp3-' | append: section.id | append: ':not([data-hp3-painted])'
+  assign wrap_sel = '#shopify-section-' | append: section.id | append: ':not(:has([data-hp3-painted]))'
+  assign pos = s.image_position | default: 'right'
+  assign pos_m = s.image_position_mobile | default: 'top'
+  case s.content_align_desktop
+    when 'center'
+      assign al_d = 'center'
+    when 'right', 'flex-end'
+      assign al_d = 'flex-end'
+    else
+      assign al_d = 'flex-start'
+  endcase
+  case s.content_align_mobile
+    when 'center'
+      assign al_m = 'center'
+    when 'right', 'flex-end'
+      assign al_m = 'flex-end'
+    else
+      assign al_m = 'flex-start'
+  endcase
+  assign shape = false
+  if s.divider_bottom_style != blank and s.divider_bottom_style != 'none'
+    assign shape = true
+  endif
+  assign top_shape = false
+  if s.divider_top_style != blank and s.divider_top_style != 'none'
+    assign top_shape = true
+  endif
+-%}
+<style>
+{{ root_sel }}{
+--hp3-bg:{% if custom %}{% render 'mk-color', v: s.background_color, f: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}!important;
+--hp3-text:{% if custom %}{% render 'mk-color', v: s.text_color, f: 'var(--color-text)' %}{% else %}var(--color-text){% endif %}!important;
+--hp3-muted:{% if custom %}{% render 'mk-color', v: s.muted_color, f: 'var(--hp3-text)' %}{% else %}var(--hp3-text){% endif %}!important;
+{%- if fonts and s.heading_font.family -%}--hp3-heading-font:{{ s.heading_font.family }},{{ s.heading_font.fallback_families }}!important;{%- else -%}--hp3-heading-font:var(--heading-font)!important;{%- endif -%}
+{%- if fonts and s.body_font.family -%}--hp3-body-font:{{ s.body_font.family }},{{ s.body_font.fallback_families }}!important;{%- else -%}--hp3-body-font:var(--body-font)!important;{%- endif -%}
+--hp3-max:{% if s.full_width == true %}none{% else %}{{ s.content_width | default: 136 }}rem{% endif %}!important;
+--hp3-cols-layout:minmax(0,50fr) minmax(0,50fr)!important;
+--hp3-image-order-d:{% if pos == 'left' %}0{% else %}2{% endif %}!important;--hp3-image-order-m:{% if pos_m == 'bottom' %}2{% else %}0{% endif %}!important;
+--hp3-align-d:{{ al_d }}!important;--hp3-align-m:{{ al_m }}!important;
+--hp3-ta-d:{{ s.content_align_desktop | default: 'left' }}!important;--hp3-ta-m:{{ s.content_align_mobile | default: 'left' }}!important;
+--hp3-image-radius:{% if custom %}{{ s.image_radius | default: 16 }}px{% else %}var(--rounded-radius,0px){% endif %}!important;
+--hp3-fit:{% if s.image_fit == 'contain' %}contain{% else %}cover{% endif %}!important;
+--hp3-shape-d:{% if shape %}{{ s.divider_bottom_height_desktop | default: 0 }}px{% else %}0px{% endif %}!important;--hp3-shape-m:{% if shape %}{{ s.divider_bottom_height_mobile | default: 0 }}px{% else %}0px{% endif %}!important;
+--hp3-shape-color:{% if custom %}{% render 'mk-color', v: s.divider_bottom_color, f: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}!important;
+--hp3-shape-flip:{% if s.divider_bottom_flip == true %}scaleX(-1) {% endif %}{% if s.divider_bottom_rotate == true %}rotate(180deg){% else %}rotate(0deg){% endif %}!important;
+--hp3-top-shape-m:{% if top_shape %}{{ s.divider_top_height_mobile | default: 40 }}px{% else %}0px{% endif %}!important;--hp3-top-shape-d:{% if top_shape %}{{ s.divider_top_height_desktop | default: 60 }}px{% else %}0px{% endif %}!important;
+--hp3-top-shape-color:{% if custom %}{% render 'mk-color', v: s.divider_top_color, f: 'var(--color-background)' %}{% else %}var(--color-background){% endif %}!important;
+--hp3-top-shape-flip:{% if s.divider_top_flip == true %}scaleX(-1) {% endif %}{% if s.divider_top_rotate == true %}rotate(360deg){% else %}rotate(180deg){% endif %}!important;
+--hp3-top-line:{% if s.show_top_divider == true %}{{ s.top_divider_thickness | default: 1 }}px{% else %}0px{% endif %}!important;--hp3-bottom-line:{% if s.show_bottom_divider == true %}{{ s.bottom_divider_thickness | default: 1 }}px{% else %}0px{% endif %}!important;
+--hp3-top-color:{% if custom %}{% render 'mk-color', v: s.top_divider_color, f: 'var(--color-border)' %}{% else %}var(--color-border){% endif %}!important;
+--hp3-bottom-color:{% if custom %}{% render 'mk-color', v: s.bottom_divider_color, f: 'var(--color-border)' %}{% else %}var(--color-border){% endif %}!important;
+--hp3-pt-d:0px!important;--hp3-pb-d:0px!important;--hp3-pl-d:0px!important;--hp3-pr-d:0px!important;--hp3-pt-m:0px!important;--hp3-pb-m:0px!important;--hp3-pl-m:0px!important;--hp3-pr-m:0px!important;
+--hp3-height-d:{{ s.media_height_desktop | default: 0 }}px!important;--hp3-height-m:{{ s.media_height_mobile | default: 0 }}px!important;
+--hp3-gap-d:0px!important;--hp3-gap-m:{{ s.mobile_media_content_gap | default: 0 }}px!important;
+--hp1-content-max:{{ s.content_max_width | default: 500 }}px!important;--hp1-block-gap:{{ s.block_spacing | default: 20 }}px!important;
+--hp1-pl:{{ s.content_padding_left_mobile | default: 0 }}px!important;--hp1-pr:{{ s.content_padding_right_mobile | default: 0 }}px!important;
+--hp1-pt:{{ s.mobile_padding_top | default: 30 }}px!important;--hp1-pb:{{ s.mobile_padding_bottom | default: 30 }}px!important;
+}
+@media (min-width:900px){ {{ root_sel }}{--hp1-pl:{{ s.content_padding_left_desktop | default: 0 }}px!important;--hp1-pr:{{ s.content_padding_right_desktop | default: 0 }}px!important;--hp1-pt:0px!important;--hp1-pb:0px!important} }
+{{ wrap_sel }}{
+{%- if s.reset_spacing == true -%}padding-top:0px!important;padding-bottom:0px!important;{%- endif -%}
+}
+@media (max-width:899.98px){ {{ wrap_sel }}{
+{%- if s.section_margin_top_mobile != 0 and s.section_margin_top_mobile != blank or s.reset_spacing == true -%}margin-top:{{ s.section_margin_top_mobile | default: 0 }}px!important;{%- endif -%}
+{%- if s.section_margin_bottom_mobile != 0 and s.section_margin_bottom_mobile != blank or s.reset_spacing == true -%}margin-bottom:{{ s.section_margin_bottom_mobile | default: 0 }}px!important;{%- endif -%}
+} }
+@media (min-width:900px){ {{ wrap_sel }}{
+{%- if s.section_margin_top_desktop != 0 and s.section_margin_top_desktop != blank or s.reset_spacing == true -%}margin-top:{{ s.section_margin_top_desktop | default: 0 }}px!important;{%- endif -%}
+{%- if s.section_margin_bottom_desktop != 0 and s.section_margin_bottom_desktop != blank or s.reset_spacing == true -%}margin-bottom:{{ s.section_margin_bottom_desktop | default: 0 }}px!important;{%- endif -%}
+} }
+{%- unless shape %}{{ root_sel }} [data-hp3-shape]{display:none}{% endunless -%}
+{%- unless top_shape %}{{ root_sel }} [data-hp3-top-shape]{display:none}{% endunless -%}
+{%- for block in section.blocks -%}
+{%- liquid
+  assign t = block.type
+  assign b = block.settings
+  if t contains 'hx_' or t == 'image' or t == 'liquid'
+    continue
+  endif
+  assign own = false
+  if t == 'benefits_pills'
+    if b.custom_style == true
+      assign own = true
+    endif
+  elsif b.enable_custom_style == true
+    assign own = true
+  endif
+  assign heading = false
+  if t == 'heading'
+    assign heading = true
+  endif
+  assign size_d = b.font_size_desktop | default: b.font_size
+  assign size_m = b.font_size_mobile | default: b.font_size
+  if t == 'rating'
+    assign size_d = b.text_size_desktop | default: b.font_size
+    assign size_m = b.text_size_mobile | default: b.font_size
+  endif
+  assign weight = b.font_weight
+  if heading and b.enable_custom_font_weight != true
+    assign weight = 'theme'
+  endif
+  assign ink = b.color | default: b.text_color | default: b.referral_text_color
+  if t == 'heading' or t == 'paragraph' or t == 'benefit'
+    assign ink = b.font_color
+  elsif t == 'button'
+    assign ink = b.button_text_color
+  endif
+  assign line_d = b.line_height_desktop | default: b.line_height
+  assign line_m = b.line_height_mobile | default: b.line_height
+  if t == 'paragraph' or t == 'rating' or t == 'benefit'
+    assign line_d = b.line_height_desktop
+    assign line_m = b.line_height_mobile
+  endif
+  if heading
+    assign inkf = 'var(--color-heading)'
+  elsif t == 'paragraph'
+    assign inkf = 'var(--hp3-muted)'
+  else
+    assign inkf = 'var(--hp3-text)'
+  endif
+  assign block_sel = root_sel | append: ' [data-hp3-block="' | append: block.id | append: '"]'
+  assign ta_m = s.content_align_mobile | default: 'left'
+  assign ta_d = s.content_align_desktop | default: 'left'
+  if b.enable_custom_alignment == true and b.alignment == 'left' or b.enable_custom_alignment == true and b.alignment == 'center' or b.enable_custom_alignment == true and b.alignment == 'right'
+    assign ta_m = b.alignment
+    assign ta_d = b.alignment
+  endif
+  assign la_d = al_d
+  assign la_m = al_m
+  if b.enable_custom_alignment == true and b.alignment != blank
+    case b.alignment
+      when 'center'
+        assign la_d = 'center'
+      when 'right', 'flex-end'
+        assign la_d = 'flex-end'
+      else
+        assign la_d = 'flex-start'
+    endcase
+    assign la_m = la_d
+  endif
+-%}
+{{ block_sel }}{
+{%- if own -%}
+{%- if heading and b.enable_custom_font == true and b.custom_font_name != blank -%}--hp3-font:{{ b.custom_font_name.family | default: b.custom_font_name }}!important;{%- elsif b.font_source == 'heading' -%}--hp3-font:var(--hp3-heading-font)!important;{%- else -%}--hp3-font:var(--hp3-body-font)!important;{%- endif -%}
+--hp3-size:{{ size_m | default: 16 }}px!important;
+{%- assign ws = weight | append: '' -%}{%- if ws != blank and ws != 'theme' -%}--hp3-weight:{{ ws }}!important;{%- elsif heading -%}--hp3-weight:var(--heading-weight,600)!important;{%- else -%}--hp3-weight:var(--body-weight,400)!important;{%- endif -%}
+--hp3-line:{{ line_m | default: 1.5 }}!important;
+--hp3-ink:{% render 'mk-color', v: ink, f: inkf %}!important;
+--hp3-letter:{{ b.letter_spacing | default: 0 }}px!important;
+--hp3-case:{% if b.text_case != blank and b.text_case != 'theme' %}{{ b.text_case }}{% elsif heading %}var(--heading-text-transform,none){% else %}none{% endif %}!important;
+{%- else -%}
+--hp3-font:{% if heading %}var(--hp3-heading-font){% else %}var(--hp3-body-font){% endif %}!important;
+--hp3-size:{% if heading %}var(--h1-size,48px){% else %}var(--body-font-size,16px){% endif %}!important;
+--hp3-weight:{% if heading %}var(--heading-weight,600){% else %}var(--body-weight,400){% endif %}!important;
+--hp3-line:{% if heading %}var(--heading-line-height,1.2){% else %}var(--body-line-height,1.5){% endif %}!important;
+--hp3-ink:{{ inkf }}!important;
+--hp3-letter:{% if heading %}var(--heading-letter-spacing,normal){% else %}normal{% endif %}!important;
+--hp3-case:{% if heading %}var(--heading-text-transform,none){% else %}none{% endif %}!important;
+{%- endif -%}
+--hp3-local-align:{{ la_m }}!important;
+margin-top:{{ b.margin_top | default: 0 }}px!important;margin-bottom:{{ b.margin_bottom | default: 0 }}px!important;
+max-width:min(100%, {{ s.content_max_width | default: 500 }}px)!important;
+text-align:{{ ta_m }}!important;
+}
+@media (min-width:900px){ {{ block_sel }}{--hp3-local-align:{{ la_d }}!important;text-align:{{ ta_d }}!important;{% if own %}--hp3-size:{{ size_d | default: 16 }}px!important;--hp3-line:{{ line_d | default: 1.5 }}!important;{% endif %}} }
+{%- endfor %}
+</style>

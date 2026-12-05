@@ -9,6 +9,8 @@ if (!customElements.get('product-model')) {
 
       loadContent() {
         super.loadContent();
+        /* Dragging a loaded model turns it; without this the gallery slider takes the same drag and swipes the model away. */
+        this.classList.add('swiper-no-swiping');
 
         Shopify.loadFeatures([
           {

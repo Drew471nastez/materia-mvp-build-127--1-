@@ -274,7 +274,10 @@
     {%- endcomment -%}
     {%- liquid
       assign sf_subtotal = cart.total_price | default: 0
-      assign sf_min = theme_st.free_shipping_minimum | times: 100 | default: 0
+      capture sf_typed
+        render 'typed-amount', value: theme_st.free_shipping_minimum
+      endcapture
+      assign sf_min = sf_typed | times: 100 | default: 0
       assign sf_has_min = false
       if theme_st.show_on_minicart_cart_page and sf_min > 0
         assign sf_has_min = true

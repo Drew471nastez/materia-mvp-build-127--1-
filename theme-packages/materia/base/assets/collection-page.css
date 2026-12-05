@@ -2263,3 +2263,24 @@ html[data-facets-cols-desktop='5'] .facets-grid { --cols-desktop: 5 !important; 
   .facets-panel--horizontal .facets-group__content { z-index: 31; }
   .facets-panel--horizontal .facets-group[open] { z-index: 32; }
 }
+
+/* Filter drawer and long value lists: no visible scrollbar (the cart drawer's look) and no
+   bounce at the ends. A long value list fades out at its bottom edge while there is more
+   to scroll, so it still reads as scrollable without a scrollbar. */
+.facets-panel__body,
+.facets-values--scroll { scrollbar-width: none; overscroll-behavior: contain; }
+.facets-panel__body::-webkit-scrollbar,
+.facets-values--scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+@supports (animation-timeline: scroll()) {
+  .facets-values--scroll {
+    animation: mt-facets-more linear both;
+    animation-timeline: scroll(self block);
+  }
+}
+@keyframes mt-facets-more {
+  0%, 92% { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+  100% { -webkit-mask-image: none; mask-image: none; }
+}
+/* On short or zoomed screens a long value list never grows taller than about half the screen,
+   so it can't fill the whole drawer and trap the scroll. */
+.facets-values--scroll { max-height: min(calc(var(--facets-rows, 8) * 44px + 22px), 45vh); max-height: min(calc(var(--facets-rows, 8) * 44px + 22px), 45dvh); }

@@ -147,11 +147,14 @@
     >
   {% endif %}
   {% comment %} Case product has more than one media {% endcomment %}
+  {%- comment -%} One picture: no thumbnail strip, no dots, and a grid gives it the full width. {%- endcomment -%}
+  {%- assign mg_single = false -%}
+  {%- if images.size <= 1 -%}{%- assign mg_single = true -%}{%- endif -%}
   {% case layout %}
     {% when 'thumbnail' %}
       {% comment %} Case carousel layout {% endcomment %}
       <slide-with-thumbs
-        class="block relative {% if desktop_layout == 'thumbnail_left' %}justify-content-right {{ desktop_layout }} flex-md gap-10 overflow-hidden{% endif %}"
+        class="block relative {% if desktop_layout == 'thumbnail_left' and mg_single == false %}justify-content-right {{ desktop_layout }} flex-md gap-10 overflow-hidden{% endif %}"
         data-section-id="{{ section.id }}"
         data-effect="slide"
         data-speed="500"
@@ -202,7 +205,8 @@
         </div>
         {%- if mst_block -%}{{- mst_html -}}</div>{%- endif -%}
         {% comment %} {%- render 'swiper-navigation' -%} {% endcomment %}
-        {% if images.size > 1 and desktop_layout == 'thumbnail_left' or images.size > 1 and desktop_layout == 'thumbnail_bottom' %}
+        {% if mg_single %}
+        {% elsif desktop_layout == 'thumbnail_left' or desktop_layout == 'thumbnail_bottom' %}
           <div class="media-thumb-swiper{% if desktop_layout == 'thumbnail_left' %} mt-10{% endif %}{% if mobile_options == 'hidden_thumbnail' %} thumbnail-slide__mobile--hidden{% endif %}">
             <div
               class="thumbnail-slide swiper{% if desktop_layout == 'thumbnail_bottom' %} mt-10 thumb-bottom{% endif %}"
@@ -245,7 +249,7 @@
       <div
         id="GalleryViewer-{{ section.id }}"
         class="grid grid-cols gap grid_scroll"
-        style="{%- comment -%} One picture in Grid, two columns fills the column instead of sitting in its left half (round 28, Redline). {%- endcomment -%}{%- if desktop_layout == 'grid_1_column' or images.size == 1 -%}--col-number: {{ mg_per_view }};--col-desktop: 1;--col-tablet: 1;--col-gap: 10px;{%- else -%}--col-number: {{ mg_per_view }};--col-tablet: 2;--col-desktop: 2;--col-gap: 10px;{%- endif -%}"
+        style="{%- comment -%} One picture in Grid, two columns fills the column instead of sitting in its left half (round 28, Redline). {%- endcomment -%}{%- if desktop_layout == 'grid_1_column' or mg_single -%}--col-number: {{ mg_per_view }};--col-desktop: 1;--col-tablet: 1;--col-gap: 10px;{%- else -%}--col-number: {{ mg_per_view }};--col-tablet: 2;--col-desktop: 2;--col-gap: 10px;{%- endif -%}"
       >
         {% render 'product-media-layout',
           product: product,

@@ -211,3 +211,29 @@
   .eo--fullscreen .eo__body { justify-content: center; justify-content: safe center; }
   .eo--fullscreen .eo__close { top: max(12px, env(safe-area-inset-top)); }
 }
+
+/* The button block sits in .eo__cta, which takes no box of its own (display: contents) except in the drawer below. */
+.eo__cta { display: contents; }
+
+/* Drawer: the main button stays in reach. On short screens the picture gives up height first, and the
+   last primary button sticks to the bottom of the scrolling content (on a solid band) until you reach it.
+   The wrapper sticks, because the shared button contract locks the button itself to position: relative.
+   overscroll-behavior: none stops the bounce that made a sticky button jiggle. */
+@media (min-width: 641px) {
+  .eo--d-drawer_right .eo__body, .eo--d-drawer_left .eo__body { overscroll-behavior: none; }
+  .eo--d-drawer_right .eo__cta, .eo--d-drawer_left .eo__cta { display: block; width: 100%; flex: none; }
+  .eo--d-drawer_right:not(.eo--img-background) .eo__cta:has(> [data-theme-button="primary"]):not(:has(~ .eo__cta > [data-theme-button="primary"])),
+  .eo--d-drawer_left:not(.eo--img-background) .eo__cta:has(> [data-theme-button="primary"]):not(:has(~ .eo__cta > [data-theme-button="primary"])) {
+    position: sticky; bottom: -32px; z-index: 2; /* -32px = the drawer body's bottom padding, so the band meets the screen edge */
+    margin-block: -12px; padding-block: 12px 16px;
+    background: var(--eo-bg, var(--color-background, #fff));
+  }
+}
+@media (min-width: 641px) and (max-height: 760px) {
+  .eo--d-drawer_right:not(.eo--img-background) .eo__media, .eo--d-drawer_left:not(.eo--img-background) .eo__media { aspect-ratio: auto; height: 24vh; height: 24dvh; }
+  .eo--d-drawer_right .eo__media + .eo__body, .eo--d-drawer_left .eo__media + .eo__body { padding-top: 22px; }
+}
+@media (min-width: 641px) and (max-height: 520px) {
+  .eo--d-drawer_right:not(.eo--img-background) .eo__media, .eo--d-drawer_left:not(.eo--img-background) .eo__media { height: 16vh; height: 16dvh; }
+  .eo--d-drawer_right .eo__body, .eo--d-drawer_left .eo__body { gap: 10px; }
+}

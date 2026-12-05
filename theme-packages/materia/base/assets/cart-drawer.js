@@ -918,9 +918,44 @@ try {
       try { window.Shopify?.PaymentButton?.init?.(); } catch (_) {}
     }
 
+    /* ---------- Free gift message in the visitor's currency ----------
+       Liquid knows the gift amount only in the store's currency; with another
+       market currency the message and the fill are redrawn at the live rate, the
+       same rate the automatic gift uses, so "Spend X more" matches when it lands. */
+    function giftAnnounce() {
+      const rate = Number(window.Shopify?.currency?.rate) || 1;
+      document.querySelectorAll('.cda-announce[data-gift-threshold]').forEach(el => {
+        const store = Number(el.dataset.giftThreshold) || 0, eligible = Number(el.dataset.giftEligible) || 0;
+        if (!store) return;
+        const threshold = Math.max(1, Math.round(store * rate));
+        const key = threshold + ':' + eligible;
+        if (el.dataset.giftSynced === key) return;
+        el.dataset.giftSynced = key;
+        if (rate === 1) return;
+        const text = el.querySelector('.cda-announce__text');
+        const esc = v => { const d = document.createElement('div'); d.textContent = String(v ?? ''); return d.innerHTML; };
+        let html, pct;
+        if (eligible >= threshold) { html = el.dataset.giftDone || ''; pct = 1; }
+        else {
+          // The server printed 1234.56 in the store's money format: reuse its symbol and separators.
+          const cents = threshold - eligible, sample = el.dataset.giftSample || '', m = sample.match(/1(\D?)234(\D)56/);
+          const [whole, frac] = (cents / 100).toFixed(2).split('.');
+          const n = !m && sample.match(/1(\D?)23[45](?!\d)/); // formats without decimals (JPY, KRW)
+          const money = m ? sample.replace(m[0], whole.replace(/\B(?=(\d{3})+(?!\d))/g, m[1]) + m[2] + frac)
+            : n ? sample.replace(n[0], String(Math.round(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, n[1]))
+            : (cents / 100).toFixed(2);
+          html = (el.dataset.giftTpl || '{amount}').replace('{amount}', '<strong class="cda-announce__amount">' + esc(money) + '</strong>');
+          pct = Math.max(0, Math.min(1, eligible / threshold));
+        }
+        if (text && text.innerHTML !== html) text.innerHTML = html;
+        el.style.setProperty('--cda-gift-p', String(pct));
+      });
+    }
+
     window.cdaAfterRender = () => {
       document.querySelectorAll('[data-cd-eta-live]:not([data-eta-done])').forEach(etaRun);
       expressInit();
+      giftAnnounce();
     };
     // The first express buttons were started by the platform with the page.
     document.querySelectorAll('[data-cda-express]').forEach(el => el.setAttribute('data-cda-init', ''));

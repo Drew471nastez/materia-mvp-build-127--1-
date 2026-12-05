@@ -536,6 +536,10 @@ html.nav-open :is(#materia-header, .shopify-section.section-header) header-inner
   :is(#materia-header, .shopify-section.section-header) .header[data-actions-text] .header__action :is(.h-count, .cart-count, .wishlist-count, .count-bubble, .cart-count-bubble) :is([class*="bubble"], [class*="count"], [class*="number"], [class*="qty"], [class*="badge"]) {
     margin: 0 !important;
   }
+  /* Cart (2): the brackets are text around the count, so the count takes no extra gap ("Cart ( 2)"). */
+  :is(#materia-header, .shopify-section.section-header) .header[data-actions-text] .header__action .header-action-text.header-action-text > .cart-count.cart-count.cart-count {
+    margin: 0 !important;
+  }
   :is(#materia-header, .shopify-section.section-header) .header[data-actions-text] .header__action .header__wishlist :is([class*="bubble"], [class*="count"], [class*="number"], [class*="qty"], [class*="badge"]):not(:has(:is([class*="bubble"], [class*="count"], [class*="number"], [class*="qty"], [class*="badge"])))::before,
   :is(#materia-header, .shopify-section.section-header) .header[data-actions-text] .header__action .header__wishlist :is([class*="bubble"], [class*="count"], [class*="number"], [class*="qty"], [class*="badge"]):not(:has(:is([class*="bubble"], [class*="count"], [class*="number"], [class*="qty"], [class*="badge"])))::after {
     display: inline !important;

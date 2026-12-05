@@ -211,7 +211,11 @@
       if (b.top < base) need = Math.max(need, base - b.top + 10);
     }
     need = Math.round(need);
-    if (need !== Math.round(lift)) { if (need) root.style.setProperty('--fo-lift', need + 'px'); else root.style.removeProperty('--fo-lift'); }
+    if (need !== Math.round(lift)) {
+      if (need) root.style.setProperty('--fo-lift', need + 'px'); else root.style.removeProperty('--fo-lift');
+      // Other floating buttons (WhatsApp) stack above this card: tell them it moved.
+      document.dispatchEvent(new CustomEvent('materia:float-moved'));
+    }
   }
   function foFill(st, it, user) {
     const root = st.root, title = root.querySelector('[data-title-fake]'), img = root.querySelector('[data-img]'), ph = root.querySelector('[data-fo-ph]');

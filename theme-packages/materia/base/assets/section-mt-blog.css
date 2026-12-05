@@ -126,8 +126,9 @@ a.mtb-pagination__item:hover { border-color: var(--color-heading); }
 details.mtb-widget > .mtb-widget__body { margin-top: 22px; }
 .mtb-cats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .mtb-cats li { line-height: 1.5; margin: 0; }
-.mtb-cats a { color: var(--color-text); font-size: 16px; line-height: 1.5; transition: color .25s ease, padding .3s var(--mtb-ease); }
-.mtb-cats a:hover { color: var(--color-heading); padding-left: 4px; }
+.mtb-cats a { display: inline-block; color: var(--color-text); font-size: 16px; line-height: 1.5; transition: color .25s ease, transform .3s var(--mtb-ease); }
+.mtb-cats a:hover { color: var(--color-heading); transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) { .mtb-cats a:hover { transform: none; } }
 .mtb-cats a.is-active { color: var(--color-heading); font-weight: var(--subheading-weight, 500); }
 .mtb-popular { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
 .mtb-mini { display: flex; align-items: center; gap: 16px; }
