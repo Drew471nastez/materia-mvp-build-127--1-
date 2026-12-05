@@ -39,6 +39,7 @@ import { renderCheckPage } from "./render-check"
 import { addUnique, type LoopCheckpoint } from "./state"
 import { tokensToThemeSettings } from "./tokens"
 import { designSettingsWrite } from "../site-settings"
+import { DESIGN_CONTRACT_SETTING, DESIGN_MD_PATH, designMdFromSettings, protectOverrides, readContractMeta, recordAiTokens } from "../design-contract"
 import { brokenRoute, schemaInfo, siteRoutes, typeOfPath, unknownBindingIds, validateFile, validateSite, errorsOf } from "./validate"
 import { describeSitePlan, isTemplateKey, readSitePlan, templatesFor } from "./site-plan"
 import { isMateriaInstall, themeValues } from "./materia"
@@ -879,8 +880,9 @@ export function createToolSet(ctx: ToolContext): ToolSet {
 
     /*
       THE SITE'S SHARED SETTINGS. Changed on purpose (round 83):
-        - gone: the refusal of a heading font from a list of "overused" faces, the creator-override guard keyed to a
-          design contract, and the DESIGN.md contract written from the tokens. A font is the model's choice.
+        - gone: the refusal of a heading font from a list of "overused" faces, and the DESIGN.md contract written
+          from a validated concept. A font is the model's choice. Kept: what the creator changed in Theme settings
+          stays theirs (protectOverrides), and a DESIGN.md a site already has follows the settings.
         - new, `theme`: a site built on a Storelib template keeps its look in the theme's own settings (fonts,
           colour schemes, buttons, spacing), which no tool could reach, so such a site kept the template's look
           whatever the model decided. Only ids the theme has, each value the kind it holds now.
@@ -900,6 +902,12 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       const themeNow = themeValues(current)
       const hasTokens = !!tokens && typeof tokens === "object" && Object.keys(tokens).length > 0
       if (!hasTokens) tokens = {} as typeof tokens
+      /* Tokens the creator changed since the AI last set them are theirs: kept unless the request asks for that kind of change. Their edit wins. */
+      const guarded = hasTokens ? protectOverrides(tokens as never, current, job.prompt) : { tokens, kept: [] as string[] }
+      if (guarded.kept.length) {
+        tokens = guarded.tokens as typeof tokens
+        issues.push({ severity: "warning", code: "token.user_override", message: `Kept what the creator set in Theme settings: ${guarded.kept.join(", ")}. Change these only when the request asks for it.` })
+      }
       if (hasTokens || settings !== undefined) {
         const mapped = (deps.tokensToSettings ?? tokensToThemeSettings)(tokens ?? {}, current)
         /* The site's own Theme settings (round N, N5, lib/ai-builder/site-settings.ts), read against the tokens this call sets. */
@@ -923,7 +931,18 @@ export function createToolSet(ctx: ToolContext): ToolSet {
         if (r.settingsMenus) write.menus = r.settingsMenus
         changed.push(...r.changed.map((h) => `menu.${h}`))
       }
-      if (Object.keys(write).length && changed.length) await store.writeSettings(write)
+      if (Object.keys(write).length && changed.length) {
+        /* The contract's metadata records what the AI set, so a later change by the creator reads as theirs; a DESIGN.md the site already has follows the new settings. */
+        const after = { ...current, ...write }
+        await store.writeSettings({ ...write, [DESIGN_CONTRACT_SETTING]: recordAiTokens(after, readContractMeta(current)) })
+        try {
+          const file = await store.readFile(DESIGN_MD_PATH)
+          const next = file ? designMdFromSettings(file.text, after) : null
+          if (file && next !== null && next !== file.text) await store.writeFile(DESIGN_MD_PATH, next, { expectedVersion: versionOf(file.text), author: "ai", jobId: job.jobId })
+        } catch {
+          /* the file follows on the next settings save */
+        }
+      }
       if (changed.length) ctx.emit({ kind: "tokens", changed })
       /* Nothing set is not ok, whatever the reason (round M): every value refused, or nothing sent. */
       if (!changed.length) return { ok: false, changed: [], issues: issues.length ? issues.map((i) => ({ ...i, severity: "error" as const })) : [{ severity: "error", code: "token.none", message: "Nothing was set. Send tokens (colors, fonts, radius, spacing, motion, typeScale, shadow, custom), settings, theme (a template site's own theme settings) or menus." }] }
