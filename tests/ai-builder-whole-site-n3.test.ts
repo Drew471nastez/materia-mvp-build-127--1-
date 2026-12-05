@@ -31,7 +31,10 @@ import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { AGENT_SYSTEM } from "@/lib/ai-builder/agent/prompts"
 import { TOOL_SPECS } from "@/lib/ai-builder/agent/tool-specs"
-import { completenessIssues, readSitePlan, templatesFor, MIN_HOME_SECTIONS, MIN_PAGE_SECTIONS, PAGES_AND_TEMPLATES, chromeLinks } from "@/lib/ai-builder/agent/site-plan"
+import { completenessIssues, readSitePlan, templatesFor, PAGES_AND_TEMPLATES, chromeLinks } from "@/lib/ai-builder/agent/site-plan"
+/* Changed on purpose (round 83): the engine holds no section counts any more; these are only the sizes this suite's scripted site happens to have. */
+const MIN_HOME_SECTIONS = 10
+const MIN_PAGE_SECTIONS = 6
 import { renderCheck } from "@/lib/ai-builder/render-check"
 import { renderStorelibSection } from "@/lib/website-builder/storelib-runtime"
 import { startRows } from "@/lib/website-builder/create-website"
@@ -117,17 +120,11 @@ async function main() {
     check("a whole plan is accepted", ok.ok === true, ok)
     const no = readSitePlan([{ key: "home", sections: ["a", "b"] }, { key: "about", sections: ["x"] }], CAPS)
     const missing = no.ok === false ? no.missing.join("\n") : ""
-    check("  short home refused with the number", /home: 2 sections planned; a home page has at least 10/.test(missing), missing)
-    check("  every missing template named, product and collection required while the store sells", /product \(Product page/.test(missing) && /collection \(Collection page/.test(missing) && /search \(Search results/.test(missing) && /404/.test(missing) && /cart/.test(missing), missing)
-    check("  a page under six sections with no reason refused", /about: 1 section planned; a page has at least 6/.test(missing), missing)
+    /* Changed on purpose (round 83): a plan is read, never judged. No section counts, no required templates: the model decides what the site needs. */
+    check("  a short plan is read as given", no.ok === true, missing)
+    check("  a plan without home cannot be read", readSitePlan([{ key: "about", sections: ["x"] }], CAPS).ok === false)
     const withReason = sitePlan(["about"]).map((p) => (p.key === "about" ? { key: "about", sections: ["story"], reason: "A short page: the story is all it needs." } : p))
     check("  a page with fewer and a reason is accepted", readSitePlan(withReason, CAPS).ok === true)
-    const productReason = sitePlan([]).map((p) => (p.key === "product" ? { key: "product", sections: [], reason: "The platform's layout will do for now." } : p))
-    check("  the product template cannot be skipped with a reason while the store sells", readSitePlan(productReason, CAPS).ok === false)
-    const noShop = { ...CAPS, products: [] }
-    const shopReason = sitePlan([]).map((p) => (p.key === "products" ? { key: "products", sections: [], reason: "The platform's grid will do for now." } : p))
-    check("  nor the shop while the store sells (the platform's grid is not the site's design)", readSitePlan(shopReason, CAPS).ok === false)
-    check("  a store that sells nothing may skip it with a reason", readSitePlan(productReason, noShop).ok === true)
     check("  the blog's templates only when there is a blog", !templatesFor(CAPS).some((t) => t.key === "blogs") && templatesFor({ ...CAPS, blog: { posts: 3 } }).some((t) => t.key === "article"))
     check("  a template key cannot be misspelled", readSitePlan([...sitePlan([]), { key: "Prod uct", sections: ["x"] }], CAPS).ok === false)
   }
@@ -175,21 +172,21 @@ async function main() {
   const tools = toolResults(r.events)
   check("the concept alone is accepted, the write after it waits for the plan", tools[0]?.tool === "report_progress" && tools[0].ok && tools[1]?.tool === "write_file" && tools[1].ok === false, tools.slice(0, 2))
   const refusal = lastOutput(requests[1], "plan.site_missing")
-  check("  and says so: the site plan comes first", /Hand in the site plan first/.test(refusal), refusal.slice(0, 300))
-  check("a thin plan is refused (ok: false) and the summary says the plan needs another pass", tools[2]?.tool === "report_progress" && tools[2].ok === false && /site plan needs another pass/.test(tools[2].summary), tools[2])
+  check("  and says so: the site plan comes first", /a new website starts with your plan/.test(refusal), refusal.slice(0, 300))
+  /* Changed on purpose (round 83): a short plan is the model's to make. */
+  check("a short plan is accepted as given", tools[2]?.tool === "report_progress" && tools[2].ok === true, tools[2])
   const listed = lastOutput(requests[2], "\"template\":true")
   check("list_pages lists the templates before they are stored, with where and what they read", ["product", "collection", "products", "search", "cart", "404", "contact"].every((k) => listed.includes(`"key":"${k}"`)) && /"stored":false/.test(listed) && /page\.product\.settings\.variants/.test(listed), listed.slice(0, 600))
   const reports = tools.filter((t) => t.tool === "report_progress")
   check("the whole plan is accepted", reports.length === 3 && reports[2].ok, reports)
-  check("  and its note lists the plan back", /Site plan accepted:\\nhome: ai_coach_hero/.test(lastOutput(requests[3], "Site plan accepted")) && /You can write now/.test(lastOutput(requests[3], "Site plan accepted")))
+  check("  and its note lists the plan back", /Your plan is kept:\\nhome: ai_coach_hero/.test(lastOutput(requests[3], "Your plan is kept")) && /open to change/.test(lastOutput(requests[3], "Your plan is kept")), lastOutput(requests[3], "Your plan is kept").slice(0, 400))
   check("add_page refuses a template and says how to design it", tools.some((t) => t.tool === "add_page" && t.ok === false && /page product/.test(t.summary)) && lastOutput(requests[5], "is a template").includes("set_page_sections page \\\"product\\\""), lastOutput(requests[5], "template"))
   const firstFinish = lastOutput(requests[7], "Not finished")
   check("finish refused the thin site", /Not finished/.test(firstFinish), firstFinish.slice(0, 400))
-  check("  home: how many of its own, how many it needs", new RegExp(`home has 2 sections of your own; it needs at least ${MIN_HOME_SECTIONS}`).test(firstFinish), firstFinish)
-  check("  each page under six", new RegExp(`programs has 1 section of your own; a page needs at least ${MIN_PAGE_SECTIONS}`).test(firstFinish) && /about has 1 section/.test(firstFinish))
-  check("  the product and collection templates, with what to draw", /The product page \(\/products\/<slug>\) is not designed/.test(firstFinish) && /data-storelib-add-to-cart=\\"\{\{ product\.id \}\}\\"/.test(firstFinish) && /The collection page \(\/collections\/<handle>\) is not designed/.test(firstFinish))
-  check("  and the shop and search results, which list the store too", /The shop \(\/products\) is not designed/.test(firstFinish) && /The search results page \(\/search\) is not designed/.test(firstFinish) && /page\.query/.test(firstFinish), firstFinish)
-  check("  its own footer (free mode)", /The site has no footer of its own/.test(firstFinish))
+  /* Changed on purpose (round 83): finish holds the site to its own plan, not to a size or to templates it must design. */
+  check("  the templates its plan gave sections to, still empty", /Your plan gives the product template sections, but nothing is placed on it/.test(firstFinish) && /Your plan gives the collection template sections/.test(firstFinish))
+  check("  and the shop and search results it planned", /Your plan gives the products template sections/.test(firstFinish) && /Your plan gives the search template sections/.test(firstFinish), firstFinish)
+  check("  its own footer (free mode)", /A blank site draws no built-in footer/.test(firstFinish))
   check("  and the repair phase began", r.events.some((e) => e.kind === "phase" && e.phase === "repair"))
   check("after the repair the job completes", r.status === "complete", { status: r.status, summary: r.summary, failing: r.checkpoint.final })
   const pages = store.project.pages
@@ -265,11 +262,9 @@ async function main() {
     check("links: the header's menu (by its setting's default), the footer's url setting", links.has("/programs") && links.has("/about") && links.has("/"), [...links])
     const issues = completenessIssues({ pages: [{ key: "home", sections: [header] }, { key: "classes", sections: [] }], sources: src, settings: { menus: {} }, caps: CAPS, mode: "blank", plan: null })
     const codes = issues.map((i) => i.code)
-    check("a page nobody links to, no footer of its own, no plan: each named", codes.includes("site.unreachable") && codes.includes("site.footer_own") && codes.includes("site.plan_missing") && !codes.includes("site.header_own"), codes)
+    check("a page nobody links to, no footer of its own: each named", codes.includes("site.unreachable") && codes.includes("site.footer_own") && !codes.includes("site.header_own"), codes)
     const themeMode = completenessIssues({ pages: [{ key: "home", sections: [] }], sources: {}, settings: {}, caps: CAPS, mode: "theme", plan: null })
     check("  inside a theme the frame is not required to be the AI's", !themeMode.some((i) => i.code === "site.header_own" || i.code === "site.footer_own"))
-    const ten = Array.from({ length: 10 }, (_, i) => ({ id: `s${i}`, name: "x", type: i < 5 ? "ai_a" : "ai_b", settings: {}, blocks: [] }))
-    check("  ten copies of two components is not a home page", completenessIssues({ pages: [{ key: "home", sections: ten }], sources: {}, settings: {}, caps: { ...CAPS, products: [] }, mode: "theme", plan: null }).some((i) => i.code === "site.home_variety"))
 
     const { shopSections, searchSections } = await import("@/lib/website-builder/shop-page")
     const aiHome: SectionInstance[] = [{ id: "h", name: "x", type: "ai_coach_header", group: "header", settings: { color_scheme: "site_inverse" }, blocks: [] }]

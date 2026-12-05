@@ -23,7 +23,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { startEngine } from "@/lib/website-builder/ai-site/start"
 import { acceptCoded } from "@/lib/website-builder/ai-site/code"
-import { STUDIO_CRAFT, placeholderIn } from "@/lib/website-builder/ai-site/craft"
+import { placeholderIn } from "@/lib/website-builder/ai-site/craft"
 import { schemaProblem, sourceProblem } from "@/lib/website-builder/ai-site/gate"
 import { validateFile } from "@/lib/ai-builder/agent/validate"
 import { AGENT_SYSTEM, briefMessage } from "@/lib/ai-builder/agent/prompts"
@@ -125,7 +125,8 @@ section("One gate for both engines")
 
 section("The agent is told what the classic job is told")
 {
-  check("STUDIO_CRAFT is in the agent's system prompt, whole", AGENT_SYSTEM.includes(STUDIO_CRAFT))
+  /* Changed on purpose (round 83): the studio's design rules are no longer in any prompt. */
+  check("no studio design rules in the agent's system prompt", !/HOW THIS STUDIO DESIGNS/.test(AGENT_SYSTEM) && /THE DESIGN IS YOURS/.test(AGENT_SYSTEM))
   check("it writes its own header and footer in place of the theme's", /write its header and footer as your own components/.test(AGENT_SYSTEM) &&/in place of any theme header or footer/.test(AGENT_SYSTEM))
   check("it is told a section with no settings is refused", /refuses a section with no settings/.test(AGENT_SYSTEM))
   check("it is no longer told to leave a slot for the creator", !/\("Your class times go here"\), never invented facts/.test(AGENT_SYSTEM) && /Never a slot/.test(AGENT_SYSTEM))
