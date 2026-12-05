@@ -300,8 +300,9 @@ async function run(browser, host, base, template, width) {
     let text = ""
     const h = await page.$("iframe[data-compat-frame='front']")
     const f = h ? await h.contentFrame() : null
-    if (f) text = await f.evaluate(() => document.body?.innerText ?? "").catch(() => "")
-    else text = await page.evaluate(() => [...document.querySelectorAll("[data-section]")].map((s) => s.innerText).join("\n"))
+    /* textContent, not innerText: a section the canvas rests far off screen (canvas-bridge data-sl-far) is still the page. */
+    if (f) text = await f.evaluate(() => document.body?.textContent ?? "").catch(() => "")
+    else text = await page.evaluate(() => [...document.querySelectorAll("[data-section]")].map((s) => s.textContent).join("\n"))
     const body = await templateRows()
     return { list, body, marks: (text.match(/R82-[a-z0-9]+/g) ?? []).sort() }
   }
@@ -319,7 +320,7 @@ async function run(browser, host, base, template, width) {
   const openList = async () => {
     await back()
     if (await page.evaluate(() => [...document.querySelectorAll("[data-section-row]")].some((r) => r.getBoundingClientRect().height > 0))) return true
-    await page.evaluate(() => { const b = document.querySelector("[data-wb-sidebar-tabs] button, [aria-label='Sections'], [data-open-sections]"); b?.click() })
+    await page.evaluate(() => { const t = [...document.querySelectorAll("[role=tab]")].find((e) => (e.textContent ?? "").trim() === "Sections"); t?.click() })
     await sleep(500)
     return page.evaluate(() => [...document.querySelectorAll("[data-section-row]")].some((r) => r.getBoundingClientRect().height > 0))
   }
@@ -378,6 +379,8 @@ async function run(browser, host, base, template, width) {
   /* ── the actions ────────────────────────────────────────────────────── */
   const pages = process.env.PAGES ? process.env.PAGES.split(",") : Object.keys(host.store.pages).filter((k) => !/^(search|cart|password|404|gift_card|customers)/.test(k)).slice(0, 4)
   let currentPage = "home"
+  /** Each text typed: the page, the section and the field it went into. */
+  const typed = new Map()
   const A = {
     async switchPage() {
       const key = pick(pages.filter((k) => k !== currentPage)) ?? "home"
@@ -472,6 +475,7 @@ async function run(browser, host, base, template, width) {
       const field = await page.evaluateHandle(() => [...document.querySelectorAll("[data-wb-section-panel] input[type='text'], [data-wb-section-panel] textarea, [data-setting-field] input[type='text'], [data-setting-field] textarea")].find((e) => e.getBoundingClientRect().height > 0 && !e.disabled && !e.readOnly) ?? null)
       if (!field.asElement()) { await back(); return false }
       const mark = `R82-${Math.random().toString(36).slice(2, 8)}`
+      typed.set(mark, `${currentPage}/${id}/${await field.asElement().evaluate((e) => e.closest("[data-setting-field]")?.getAttribute("data-setting-field") ?? e.getAttribute("aria-label") ?? e.name ?? e.tagName)}`)
       await typeInto(field.asElement(), `Edit ${mark}`)
       await sleep(200)
       await back()
@@ -487,7 +491,7 @@ async function run(browser, host, base, template, width) {
       await sleep(400)
       let done = false
       for (let i = 0; i < 2; i++) {
-        const chip = await page.evaluate((n) => { const all = [...document.querySelectorAll("[data-color-field]")]; const c = all[Math.floor(n * Math.min(all.length, 6))]; c?.scrollIntoView({ block: "center" }); c?.click(); return !!c }, random())
+        const chip = await page.evaluate((n) => { const all = [...document.querySelectorAll("[data-color-field], button[aria-label=\"Pick color\"]")].filter((e) => e.getBoundingClientRect().height > 0); const c = all[Math.floor(n * Math.min(all.length, 6))]; c?.scrollIntoView({ block: "center" }); c?.click(); return !!c }, random())
         if (!chip) break
         await sleep(250)
         const hex = await page.evaluateHandle(() => [...document.querySelectorAll("input")].find((i) => i.getBoundingClientRect().height > 0 && (i.placeholder === "#FFFFFF" || /hex/i.test(i.getAttribute("aria-label") ?? ""))) ?? null)
@@ -701,6 +705,7 @@ async function run(browser, host, base, template, width) {
       console.log("frame:", ff ? JSON.stringify(await ff.evaluate(() => ({ n: document.querySelectorAll(".shopify-section").length, text: document.body?.innerText.length, h: document.documentElement.scrollHeight, bodyCls: document.body?.className, op: getComputedStyle(document.body).opacity, vis: getComputedStyle(document.body).visibility, html: document.documentElement.outerHTML.length, links: [...document.querySelectorAll("link[rel=stylesheet]")].filter((l) => !l.sheet).length, attr: [...document.documentElement.attributes].map((a) => a.name + "=" + a.value.slice(0, 40)).join(" ") }))) : "none")
       console.log("canvas:", JSON.stringify(await page.evaluate(() => { const c = document.querySelector("[data-compat-canvas]"); const r = c?.getBoundingClientRect(); const fr = [...document.querySelectorAll("iframe[data-compat-frame]")].map((f) => { const b = f.getBoundingClientRect(); const cs = getComputedStyle(f); return { k: f.getAttribute("data-compat-frame"), x: b.left, y: b.top, w: b.width, h: b.height, op: cs.opacity, vis: cs.visibility, body: (() => { try { return f.contentDocument?.body?.innerText.length } catch { return "x" } })() } }); const hit = document.elementFromPoint(195, 300); return { r, fr, hit: hit?.tagName + "." + String(hit?.className).slice(0, 60) } })))
     }
+    if (process.env.DUMP === "theme") { await tab("Theme"); await sleep(600); await page.evaluate(() => { const g = [...document.querySelectorAll("[data-theme-group-row]")].find((e) => /colou?r/i.test(e.textContent ?? "")); g?.click() }); await sleep(800) }
     if (process.env.DUMP) console.log(await page.evaluate(() => [...document.querySelectorAll("button,[role=button],[role=tab]")].filter((b) => b.getBoundingClientRect().height > 0).map((b) => `${b.getAttribute("aria-label") ?? (b.textContent ?? "").trim().slice(0, 24)}${[...b.attributes].filter((a) => a.name.startsWith("data-")).map((a) => ` [${a.name}]`).join("")}`).join("\n")))
     R.heap.push(await heap())
     const history = []
@@ -717,7 +722,9 @@ async function run(browser, host, base, template, width) {
       await stuck(action)
       if (n % 25 === 24) R.heap.push(await heap())
       /* Every 40 actions: saved, read back, reloaded. */
-      if (n % 40 === 39 || n === ACTIONS - 1) {
+      /* RELOAD_EVERY=0: never in between (a heap over the whole run, one page held open). */
+      const every = Number(process.env.RELOAD_EVERY ?? 40)
+      if ((every && n % every === every - 1) || n === ACTIONS - 1) {
         action = `reload#${n}`
         /* The editor opens on home after a reload (the probe's address carries no page): read home. */
         if (!(await goTo("home"))) problem("stuck", action, `the page list never marked Home open (it marks ${currentPage})`)
@@ -736,7 +743,11 @@ async function run(browser, host, base, template, width) {
         const again = await state()
         if (JSON.stringify(again.list) !== JSON.stringify(shown.list)) problem("lost", action, `after the reload the list differs: ${shown.list.length} -> ${again.list.length}; gone ${shown.list.filter((x) => !again.list.includes(x)).slice(0, 4).join(",")}; new ${again.list.filter((x) => !shown.list.includes(x)).slice(0, 4).join(",")}`)
         const lostMarks = shown.marks.filter((m) => !again.marks.includes(m))
-        if (lostMarks.length) problem("lost", action, `texts typed and saved gone after the reload: ${lostMarks.slice(0, 4).join(",")}`)
+        if (lostMarks.length) {
+          /* Where the server has it, if anywhere: another page, the settings, or nowhere. */
+          const where = lostMarks.map((m) => `${m} in ${[...Object.entries(host.store.pages).filter(([, row]) => JSON.stringify(row).includes(m)).map(([k]) => k), ...(JSON.stringify(host.store.settings).includes(m) ? ["settings"] : [])].join("+") || "nothing saved"} (typed in ${typed.get(m) ?? "?"})`)
+          problem("lost", action, `texts typed and saved gone after the reload: ${where.slice(0, 4).join(", ")}`)
+        }
       }
     }
     R.heap.push(await heap())
