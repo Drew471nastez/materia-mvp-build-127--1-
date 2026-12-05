@@ -231,11 +231,12 @@ async function main() {
   check("one market only: no switches suggested", chooseChrome({ text: "a pottery studio" }).locale === null)
   check("deterministic", JSON.stringify(chooseChrome({ text: "studio portfolio" })) === JSON.stringify(chooseChrome({ text: "studio portfolio" })))
   const job = { jobId: "j", installId: "i", creatorId: "c1", prompt: "A personal trainer in Leeds, strength coaching and booking", mode: "blank", options: { generation: "blank", category: "fitness_coach" } }
-  const brief = briefMessage({ job: job as never, caps: null, pages: [{ key: "home", sections: [] }], files: [], knowledge: [] })
+  const brief = briefMessage({ job: job as never, caps: null, pages: [{ key: "home", sections: [] }], files: [] })
   /* Changed on purpose (round BB): the header, drawer, cart and search come from the owner's AI source bank, never a stock kit. */
-  check("a new site's brief no longer carries the chrome kit", !brief.includes("CHROME KIT") && !brief.includes("ai_chrome_header_overlay") && /as the owner's library does/.test(readFileSync("lib/ai-builder/agent/prompts.ts", "utf8")))
-  check("  and still ends on the order of work", /render_check on every page, finish\.$/.test(brief))
-  const edit = briefMessage({ job: { ...job, edit: { scope: "x" } } as never, caps: null, pages: [{ key: "home", sections: [] }], files: [], knowledge: [] })
+  /* Changed on purpose (round 83): nor does the prompt tell the model to build the frame as a library does. */
+  check("a new site's brief carries no chrome kit", !brief.includes("CHROME KIT") && !brief.includes("ai_chrome_header_overlay") && !/owner.s library/.test(readFileSync("lib/ai-builder/agent/prompts.ts", "utf8")))
+  check("  and ends on the order of work", /then build all of it\.$/.test(brief))
+  const edit = briefMessage({ job: { ...job, edit: { scope: "x" } } as never, caps: null, pages: [{ key: "home", sections: [] }], files: [] })
   check("an edit's brief does not (the site's own chrome stays)", !edit.includes("CHROME KIT"))
 
   section("5. In a real browser")

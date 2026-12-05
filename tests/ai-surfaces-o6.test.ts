@@ -178,13 +178,13 @@ section("4. Edits get the site's DESIGN.md and keep the brand")
   const files = [{ path: "DESIGN.md", text: DESIGN_MD, updatedAt: null }, { path: "sections/ai_hero.storelib", text: "<template></template>", updatedAt: null }]
   const pages = [{ key: "home", sections: [] }]
   for (const [name, over] of [["edit mode", { edit: true }], ["a redesign of changes", { redesign: "changes" as const }]] as const) {
-    const brief = briefMessage({ job: job(over as Partial<AgentJobInput>), caps: CAPS, pages, files, knowledge: [] })
+    const brief = briefMessage({ job: job(over as Partial<AgentJobInput>), caps: CAPS, pages, files })
     check(`the website agent in ${name} gets the contract and the keep-the-brand rule`, brief.includes(DESIGN_MD.trim()) && brief.includes(KEEP_BRAND_TOKENS) && !/ART DIRECTION/.test(brief))
   }
-  const blind = briefMessage({ job: job({ edit: true }), caps: CAPS, pages, files: files.slice(1), knowledge: [] })
+  const blind = briefMessage({ job: job({ edit: true }), caps: CAPS, pages, files: files.slice(1) })
   check("without a DESIGN.md an edit still keeps the brand", blind.includes(KEEP_BRAND_TOKENS) && !/DESIGN CONTRACT/.test(blind))
   check("the rule is spec I.5: change only what is named, tokens kept unless asked", /"change only the pricing section" changes that section and nothing else/.test(KEEP_BRAND_TOKENS) && /fonts, colours and colour schemes/.test(KEEP_BRAND_TOKENS) && /unless the request asks to change them/.test(KEEP_BRAND_TOKENS))
-  const fresh = briefMessage({ job: job(), caps: CAPS, pages, files, knowledge: [] })
+  const fresh = briefMessage({ job: job(), caps: CAPS, pages, files })
   check("a new website is not told to keep a brand it does not have", !fresh.includes(KEEP_BRAND_TOKENS))
 
   check("the Ask for a change agent's first turn has the contract", (surfaces["Ask for a change agent (first turn)"]?.prompt ?? "").includes("Signal red only on the booking button"))
@@ -212,13 +212,13 @@ section("5. No surface carries the old editorial serif steering")
 {
   for (const [name, s] of Object.entries(surfaces)) check(`${name}: no "editorial serif" default`, steered(s.prompt).length === 0, steered(s.prompt))
   check("the agent's type rule is fit the business, from the direction", AGENT_SYSTEM.includes(TYPE_FROM_DIRECTION) && /Fit the business, from the direction/.test(TYPE_FROM_DIRECTION))
-  const brief = briefMessage({ job: job(), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [], knowledge: [], directions: [] })
+  const brief = briefMessage({ job: job(), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [] })
   check("a brief without directions has no type list (unchanged)", !/TYPE SYSTEMS THAT FIT/.test(brief))
   const { suggestDirections } = await import("@/lib/storelib-ai/library/concept")
-  const withTypes = briefMessage({ job: job(), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [], knowledge: [], directions: suggestDirections("fitness coach", { seed: "creator-1" }) })
+  const withTypes = briefMessage({ job: job(), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [] })
   const types = withTypes.split("TYPE SYSTEMS THAT FIT")[1]?.split("\n\n")[0] ?? ""
   check("a personal trainer is offered three type systems, none the italic serif", (types.match(/^\* /gm) ?? []).length === 3 && !/Instrument Serif \d+ italic/.test(types), types)
-  const asked = briefMessage({ job: job({ prompt: "An editorial, literary site for my writing coaching" }), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [], knowledge: [], directions: suggestDirections("coaching", { seed: "creator-1" }) })
+  const asked = briefMessage({ job: job({ prompt: "An editorial, literary site for my writing coaching" }), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [] })
   check("someone who asks for editorial can still get it", /TYPE SYSTEMS THAT FIT/.test(asked))
   const trainerBrief = briefFrom("Personal trainer, book a consultation", { category: "fitness_coach" }, CAPS)
   const said = directionForPrompt(trainerBrief, chooseDirection(trainerBrief, []))

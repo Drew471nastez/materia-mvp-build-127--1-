@@ -264,18 +264,13 @@ async function main() {
   {
     const sys = AGENT_SYSTEM
     /* Changed on purpose (round 26): the owner now wants the agent to build the way the templates are built, on Materia's sections with a slight custom edge, never a generic theme's defaults (lib/storelib-ai/materia). */
-    check("a senior designer-developer building like the templates, on Materia, never a generic theme's defaults", /senior designer-developer/.test(sys) && /Materia theme's sections and blocks/.test(sys) && /Never a generic theme's defaults/.test(sys))
-    check("its own header, footer, cart drawer, search and switches with the shared hooks", ["data-storelib-cart-panel", "data-storelib-search-panel", "data-storelib-search-result", "data-storelib-locale-list", "data-storelib-currency-list", "data-storelib-locale-current"].every((h) => sys.includes(h)) && sys.includes(HEADLESS_HOOK_GUIDE) && /NO built-in header, footer/.test(sys))
-    check("10 or more sections on home, every page complete", /10 or more sections/.test(sys) && /No page is a single heading/.test(sys))
-    check("no default display face, a clamp scale and tracking", /never the display face unless the creator named one/.test(sys) && /clamp\(\) on every heading/.test(sys) && /tracking/.test(sys))
-    check("no template layouts and restrained interactions, CSS first, sandbox limits", /centred hero over a row of three cards/.test(sys) && /two or three kinds per site/.test(sys) && /animation-timeline: view\(\)/.test(sys) && /cannot measure the page/.test(sys))
-    const ids = [...sys.matchAll(/\bai_[a-z_]+\b/g)].map((m) => m[0]).filter((id) => !/^ai_(?:slug)$/.test(id))
-    check("every example the prompt names exists", ids.length >= 14 && ids.every((id) => !!exampleById(id)), ids.filter((id) => !exampleById(id)))
-    check("rounds L and M rules kept: concept refusal, real data, links, mobile first, no em dash", /refused concept comes back ok: false/.test(sys) && /ONLY ids from list_capabilities/.test(sys) && /Never href="#"/.test(sys) && /design at 375px wide/.test(sys) && /No em dashes/.test(sys) && !/—/.test(sys))
-    const brief = briefMessage({ job: { jobId: "j", installId: "i", creatorId: "c1", prompt: "A ceramics studio selling small batches of mugs", mode: "blank", options: { generation: "blank", category: "fitness_coach" } } as never, caps: null, pages: [{ key: "home", sections: [] }], files: [], knowledge: [], directions: suggestDirections("ceramics", { seed: "c1" }) })
-    check("the brief carries type systems that fit, and directions with layout moves", /TYPE SYSTEMS THAT FIT/.test(brief) && /layout: /.test(brief) && (brief.match(/^\* /gm) ?? []).length === 3)
-    check("a blank site is told to write its own header and footer with cart, search and switches", /the site's own header and footer included/.test(brief))
-    check("the brief still ends on the order of work", /render_check on every page, finish\.$/.test(brief))
+    /* Changed on purpose (round 83): the prompt no longer casts the model as a designer working like the templates, sets a section count, type rules, layout rules or names examples to copy. It says how Storelib works. */
+    check("no design steering: the design is the model's own", /THE DESIGN IS YOURS/.test(sys) && !/senior designer-developer/.test(sys) && !/10 or more sections/.test(sys) && !/never the display face/.test(sys))
+    check("its own header, footer, cart drawer, search and switches with the shared hooks", ["data-storelib-cart-panel", "data-storelib-search-panel", "data-storelib-search-result", "data-storelib-locale-list", "data-storelib-currency-list", "data-storelib-locale-current"].every((h) => sys.includes(h)) && sys.includes(HEADLESS_HOOK_GUIDE) && /draws no built-in header, footer/.test(sys))
+    check("platform rules kept: real data, links that go somewhere, no placeholder", /Their value is an id from the store.s data/.test(sys) && /Never href="#"/.test(sys) && /No placeholder text/.test(sys))
+    const brief = briefMessage({ job: { jobId: "j", installId: "i", creatorId: "c1", prompt: "A ceramics studio selling small batches of mugs", mode: "blank", options: { generation: "blank", category: "fitness_coach" } } as never, caps: null, pages: [{ key: "home", sections: [] }], files: [] })
+    check("a blank site is told to write its own header and footer with cart, search and switches", /the header and footer included/.test(brief))
+    check("the brief ends on the order of work: read, plan, build", /then hand in your plan .* then build all of it\.$/.test(brief))
   }
 
   console.log("\n6. the render check knows the cart line's own buttons")

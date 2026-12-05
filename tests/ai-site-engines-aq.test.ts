@@ -129,7 +129,7 @@ section("The agent is told what the classic job is told")
   check("it writes its own header and footer in place of the theme's", /write its header and footer as your own components/.test(AGENT_SYSTEM) &&/in place of any theme header or footer/.test(AGENT_SYSTEM))
   check("it is told a section with no settings is refused", /refuses a section with no settings/.test(AGENT_SYSTEM))
   check("it is no longer told to leave a slot for the creator", !/\("Your class times go here"\), never invented facts/.test(AGENT_SYSTEM) && /Never a slot/.test(AGENT_SYSTEM))
-  const brief = briefMessage({ job: { jobId: "j", creatorId: "c", installId: "i", prompt: "A fitness coach", mode: "theme", budget: {} as never, startedAt: 0, spentUsd: 0, lastEventSeq: 0 }, caps: null, pages: [], files: [], knowledge: [] })
+  const brief = briefMessage({ job: { jobId: "j", creatorId: "c", installId: "i", prompt: "A fitness coach", mode: "theme", budget: {} as never, startedAt: 0, spentUsd: 0, lastEventSeq: 0 }, caps: null, pages: [], files: [] })
   check("inside a theme too, the new website's frame is its own", /Write the site's own header and footer and put them in place of the theme's/.test(brief))
 }
 
