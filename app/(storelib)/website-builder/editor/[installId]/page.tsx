@@ -9,7 +9,7 @@ import { SyncNotice, useSyncStatus, type AgentNote, type SyncConflict } from "@/
 import type { ReportFile, SyncAction } from "@/lib/github-sync/editor-status"
 import { isGitHubName } from "@/lib/agent-access/connection-mark"
 import { putJsonWithRetry } from "@/lib/website-builder/save-request"
-import { adoptSynced, conflictOf, conflictWhat, keepMine, newDraftVersions, openDraftChannel, peerAction, type DraftConflict } from "@/lib/website-builder/draft-versions-client"
+import { adoptSynced, conflictOf, conflictWhat, holdRead, keepMine, laidDown, newDraftVersions, openDraftChannel, peerAction, settleRead, type DraftConflict, type HeldRead } from "@/lib/website-builder/draft-versions-client"
 import { fetchSignedIn } from "@/lib/website-builder/session-keep"
 import { createSaveQueue, retryDelayMs } from "@/lib/website-builder/save-queue"
 import { useEffect, useState, useLayoutEffect, useCallback, useDeferredValue, useMemo, useRef, use, memo, startTransition, type ReactNode } from "react"
@@ -3591,6 +3591,12 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     line above (kind "draft"): nothing autosaves until the creator picks.
   */
   const draftVersions = useRef(newDraftVersions())
+  /* A quiet read's versions, until what it read is on screen (round 82): settled after each render below. */
+  const heldRead = useRef<HeldRead | null>(null)
+  useLayoutEffect(() => {
+    const held = heldRead.current
+    if (held && settleRead(draftVersions.current, held, { sections, settings: settingsDraft })) heldRead.current = null
+  }, [sections, settingsDraft])
   /** The refusal the conflict line is about: what "Keep mine" saves over. */
   const draftConflict = useRef<DraftConflict | null>(null)
   /** This tab, to the editor's other tabs of the same site (BroadcastChannel). */
@@ -4767,7 +4773,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
 
   /** Which pages the server answered with sections it built rather than stored (fetchPageSections). */
   const generatedPages = useRef(new Set<string>())
-  const fetchPageSections = useCallback(async (page: PageKey): Promise<SectionInstance[]> => {
+  /* `held`: a quiet read's version is kept there, not taken, until its sections are on screen (round 82, draft-versions-client.ts holdRead). */
+  const fetchPageSections = useCallback(async (page: PageKey, held?: { version?: string }): Promise<SectionInstance[]> => {
     /* Asked again quietly first (readSections): a server that blinked is not a page that could not be opened. */
     const res = await readSections(`/api/website-builder/themes/${installId}/sections?page=${page}`)
     /* A server error is not an empty page: drawn as one, the next autosave would have written it over the real one. */
@@ -4777,7 +4784,10 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     // The server's own answer to "is the draft ahead of live". See `unpublished`.
     if (data.has_draft) setUnpublished(true)
     /* The version a save of this page is made from (round 81). */
-    if (typeof data.version === "string") draftVersions.current.pages.set(page, data.version)
+    if (typeof data.version === "string") {
+      if (held) held.version = data.version
+      else draftVersions.current.pages.set(page, data.version)
+    }
     /* Built from home and the settings, not stored: kept for a moment only (pageCache, below). */
     if (data.generated === true) generatedPages.current.add(page)
     else generatedPages.current.delete(page)
@@ -4996,7 +5006,8 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     take it in place, the open section stays open, and a read that fails
     leaves the editor as it was rather than covering it with Try again.
   */
-  const loadData = useCallback(async (opts: { quiet?: boolean } = {}) => {
+  /* `peer`: read again because another tab of this site saved (peerHeard, round 81). */
+  const loadData = useCallback(async (opts: { quiet?: boolean; peer?: boolean } = {}) => {
     const quiet = opts.quiet === true
     /*
       THE NEWEST OPEN WINS (round 51). Try again, an automatic retry and the
@@ -5020,8 +5031,12 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       other, so both are asked for now. Caught here and read below, so an
       install that fails leaves nothing unhandled.
     */
+    /* A quiet read's versions wait for what it read to be on screen (heldRead, below). */
+    const pageRead: { version?: string } | undefined = quiet ? {} : undefined
+    let settingsRead: { version: string | undefined } | undefined
+    if (!quiet) heldRead.current = null
     const sectionsAsked = Promise.all([
-      fetchPageSections(currentPage),
+      fetchPageSections(currentPage, pageRead),
       currentPage !== "home" ? fetchHomeHeaderFooter() : Promise.resolve<Chrome>({}),
     ]).then((v) => ({ ok: true as const, v }), (e: unknown) => ({ ok: false as const, e }))
     try {
@@ -5086,7 +5101,9 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     const settings = inst.settings
     const loadedSettings = settings?.draft_settings ?? settings?.settings ?? {}
     /* The version a save of the settings is made from (round 81); an older server sends none and is saved as before. */
-    draftVersions.current.settings = typeof data.settingsVersion === "string" ? data.settingsVersion : undefined
+    const settingsVersionRead = typeof data.settingsVersion === "string" ? data.settingsVersion : undefined
+    if (quiet) settingsRead = { version: settingsVersionRead }
+    else draftVersions.current.settings = settingsVersionRead
     if (compatOf(loadedSettings)) {
       importedTheme.current = true
       /* An imported theme's canvas code is asked for now; its files once this read has answered (round 65, warmCompatCode). */
@@ -5186,16 +5203,26 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     // Its shared files still land, but its old sections must not replace that page.
     if (quiet && currentPage !== currentPageRef.current) { alongside?.(); return }
     if (quiet && (isDirtyRef.current || savingRef.current)) {
-      setSyncConflict((c) => c ?? { what: "this page", by: "GitHub" })
+      /*
+        Another tab's save, read under an edit made while the read was on its way (round 82): the same choice its
+        conflict line offers (keep mine, or theirs), said as another tab's, with the version Keep mine saves over.
+      */
+      if (opts.peer) {
+        draftConflict.current = { target: "page", page: currentPage, version: pageRead?.version }
+        setSyncConflict((c) => c ?? { what: "this page", by: "another tab or device", kind: "draft" })
+      } else setSyncConflict((c) => c ?? { what: "this page", by: "GitHub" })
       if (alongside) startTransition(alongside)
       return
     }
     /* One render, and a low priority one: the page stays usable while it takes the draft. */
     if (quiet) {
+      /* Taken when what this read laid down is what is on screen, and not if an edit drawn from the older copy got there first (round 82). */
+      const read = holdRead(currentPage, pageRead?.version, settingsRead)
+      heldRead.current = read
       startTransition(() => {
         /* Laid over what is on screen: only the sections and values that differ are new objects, so only they draw again (incoming-diff.ts). */
-        setSettingsDraft((prev) => shareSettings(prev, loadedSettings))
-        setSections((prev) => shareUnchanged(prev, loaded))
+        setSettingsDraft((prev) => { const next = shareSettings(prev, loadedSettings); laidDown(draftVersions.current, read, "settings", prev, next); return next })
+        setSections((prev) => { const next = shareUnchanged(prev, loaded); laidDown(draftVersions.current, read, "sections", prev, next); return next })
         alongside?.()
       })
     } else {
@@ -9004,7 +9031,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     } else if (action.act === "conflict") {
       showDraftConflict(action.conflict)
     } else if (action.act === "reload" && !publishingRef.current && !syncConflictRef.current) {
-      void loadData({ quiet: true })
+      void loadData({ quiet: true, peer: true })
     }
   }
   useEffect(() => {

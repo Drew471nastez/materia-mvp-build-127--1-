@@ -149,6 +149,15 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     if (bad.delay) await new Promise((r) => setTimeout(r, bad.delay))
     if (bad.status) return new Response(JSON.stringify(bad.body ?? { error: "Something went wrong" }), { status: bad.status, headers: { "content-type": "application/json" } })
   }
+  /*
+    PROBE_STORE (round 82, scripts/check-editor-stress-r82.mjs): the install, its pages' sections, its settings and
+    Publish answered by a store the probe keeps on its own server, with the routes' versions and 409s, so a save is
+    really kept across a reload and two tabs really share one draft.
+  */
+  const store = (window as unknown as { PROBE_STORE?: string }).PROBE_STORE
+  if (store && /\/api\/website-builder\/themes\/probe-install(\/(sections|settings|publish)(\/|\?|$)|$|\?)/.test(url)) {
+    return realFetch(`${store}${url}`, { method: init?.method, headers: init?.headers, body: init?.body, signal: init?.signal, cache: "no-store" })
+  }
   /* PROBE_API_DELAY_MS: every route answers after this long, a signed-in round trip (scripts/check-editor-inspector.ts times the opening with it). */
   const apiDelay = (window as unknown as { PROBE_API_DELAY_MS?: number }).PROBE_API_DELAY_MS
   if (apiDelay) await new Promise((r) => setTimeout(r, apiDelay))
