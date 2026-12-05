@@ -24,11 +24,34 @@
  *    TEMPLATES=posters WIDTHS=1280, action 42, every run before; none after).
  *    The live site already dropped the later copy; the canvas now does too
  *    (lib/storelib-theme/compat/script-order.ts deferredOnce).
+ *
+ * 3. The longest task at open. The canvas's first draw of the page ran on
+ *    in the task of the React commit that asked for it, and drew the whole
+ *    page in one go: on the Materia clothing home page one task of about
+ *    2 s (PROFILE=1: 1.2 s of Liquid, 0.6 s of the commit). The draw now
+ *    starts in a task of its own and draws the template's sections a
+ *    stretch at a time (lib/storelib-theme/compat/page.ts drawPageInTasks),
+ *    into the very document drawPage draws.
+ *
+ * 4. The one thing the heap kept growing by. Over 200 actions in one sitting
+ *    (HEAPSNAP=25,200) the heap went 88 -> 178 MB and back to 96 after a
+ *    reload. Most of it is bounded on purpose: the pages kept loaded
+ *    (KEEP_PAGES) and the undo history (30 steps, held by reference). One
+ *    was not: Add section's layout around the cards, kept per theme and per
+ *    page object, and every opening of the library made a page object of
+ *    its own. 3 layouts at 25 actions, 16 at 200, about 0.5 MB each, and the
+ *    layout drawn again on every opening. One page now, and 4 kept at most
+ *    (components/website-builder/compat/compat-section-preview.tsx).
  */
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import * as client from "@/lib/website-builder/draft-versions-client"
 import * as scriptOrder from "@/lib/storelib-theme/compat/script-order"
+import * as compatPage from "@/lib/storelib-theme/compat/page"
+import type { CompatPage } from "@/lib/storelib-theme/compat/theme"
+import { composeTemplateFiles } from "@/lib/themes/template-packages"
+import { convertTemplateFiles } from "@/lib/themes/template-install"
+import * as preview from "@/components/website-builder/compat/compat-section-preview"
 
 let passed = 0
 let failed = 0
@@ -126,10 +149,62 @@ function deferredOnceInCanvas() {
   check("the live site's rule is unchanged: the later copy is dropped there too", live.dropped === 1)
 }
 
-function main() {
+async function drawnInStretches() {
+  out("\n4. The canvas's first draw: a task of its own, the sections a stretch at a time, the same document")
+  type InTasks = (theme: unknown, page: CompatPage, sections: unknown, opts: { scripts: boolean; extraHead?: string; extraBodyEnd?: string }, between: () => Promise<boolean>, sliceMs?: number) => Promise<{ html: string; errors: Record<string, string[]> } | null>
+  const inTasks = (compatPage as unknown as { drawPageInTasks?: InTasks }).drawPageInTasks
+  check("page.ts draws a page in stretches (drawPageInTasks)", typeof inTasks === "function")
+  if (!inTasks) return
+  const r = await convertTemplateFiles(composeTemplateFiles("materia/clothing"), "materia/clothing")
+  if (!r) { check("the clothing template converts", false); return }
+  const files = r.theme.files as Record<string, string>
+  const theme = compatPage.themeOfInstall(files, r.theme.settings, { assetUrl: (n) => `/a/${n}`, assetText: (n) => files[`shopify/assets/${n}`] ?? null })
+  const sections = r.theme.pages.find((p: { page_key: string }) => p.page_key === "home")!.sections as compatPage.StoredSection[]
+  const page = { template: "index", path: "/", designMode: true, themeDesignMode: false, products: [], collections: [], menus: {}, shop: { name: "Clothing" } } as unknown as CompatPage
+  const opts = { scripts: true, extraHead: "<style data-x></style>", extraBodyEnd: "<script>window.x=1</script>" }
+  const once = compatPage.drawPage(theme, page, sections, opts)
+  let calls = 0
+  const split = await inTasks(theme, page, sections, opts, async () => { calls++; await new Promise((res) => setTimeout(res, 0)); return true }, 0)
+  const shown = sections.filter((s) => !s.group && !s.hidden).length
+  check(`the same document as one pass (${once.html.length} chars) and the same errors`, !!split && split.html === once.html && JSON.stringify(split.errors) === JSON.stringify(once.errors), split ? { at: [...split.html].findIndex((c, i) => c !== once.html[i]) } : null)
+  check(`a stretch per section at sliceMs 0: ${shown} sections, ${calls} waits`, calls === shown + 1, { calls, shown })
+  let n = 0
+  const stopped = await inTasks(theme, page, sections, opts, async () => ++n < 3, 0)
+  check("told to stop, it stops and draws nothing", stopped === null && n === 3)
+  const canvas = readFileSync(join(root, "components/website-builder/compat/compat-canvas.tsx"), "utf8")
+  const prep = canvas.slice(canvas.indexOf("const prepareDraw = async"), canvas.indexOf("/** The page drawn ahead for these sections"))
+  check("prepareDraw starts in a task of its own", /prepared\.current = null[\s\S]{0,1200}?await nextTask\(\)\s*\n\s*await whenCanvasRests\(\)\s*\n\s*if \(gone\(\)\) return/.test(prep))
+  check("and draws the page in stretches, stopping on any change, then uses it", /drawPageInTasks\(compatTheme, page, list, \{ scripts: true, \.\.\.extra \}/.test(prep) && /return same\(\)/.test(prep) && /html = draw\(list, undefined, done\)/.test(prep))
+}
+
+async function libraryLayouts() {
+  out("\n5. Add section's layout: one page for every opening, a few kept per theme")
+  const p = preview as unknown as { sharedLibraryPage?: () => CompatPage; shellsHeld?: (t: unknown) => number }
+  check("the library has one page (sharedLibraryPage) and says what it keeps (shellsHeld)", typeof p.sharedLibraryPage === "function" && typeof p.shellsHeld === "function")
+  if (!p.sharedLibraryPage || !p.shellsHeld) return
+  check("the same page object every time", p.sharedLibraryPage() === p.sharedLibraryPage())
+  const src = readFileSync(join(root, "components/website-builder/compat/compat-section-preview.tsx"), "utf8")
+  check("the provider draws on it", /useMemo<CompatPage>\(\(\) => sharedLibraryPage\(\), \[\]\)/.test(src))
+  const r = await convertTemplateFiles(composeTemplateFiles("materia/merch"), "materia/merch")
+  if (!r) { check("the merch template converts", false); return }
+  const files = r.theme.files as Record<string, string>
+  const theme = compatPage.themeOfInstall(files, r.theme.settings, preview.libraryThemeOptions("probe", files, () => "probe"))
+  const schema = theme.schemaOf("sections", "merch-hero") as never
+  const section = preview.previewSectionFor("merch-hero", 0, schema)
+  const one = preview.previewDocument(theme, p.sharedLibraryPage(), section)
+  for (let i = 0; i < 12; i++) preview.previewDocument(theme, p.sharedLibraryPage(), section)
+  check("twelve openings on the shared page: one layout kept", p.shellsHeld(theme) === 1, p.shellsHeld(theme))
+  for (let i = 0; i < 12; i++) preview.previewDocument(theme, { ...preview.libraryPage() }, section)
+  check("twelve other page objects: no more than 4 kept", p.shellsHeld(theme) <= 4, p.shellsHeld(theme))
+  check("and a card's document is the same as before", preview.previewDocument(theme, p.sharedLibraryPage(), section) === one)
+}
+
+async function main() {
   heldVersions()
   wiring()
   deferredOnceInCanvas()
+  await drawnInStretches()
+  await libraryLayouts()
   out(`\n${passed} passed, ${failed} failed`)
   if (failed) {
     out(failures.map((f) => `  - ${f}`).join("\n"))
@@ -138,4 +213,4 @@ function main() {
   process.exit(0)
 }
 
-main()
+void main()

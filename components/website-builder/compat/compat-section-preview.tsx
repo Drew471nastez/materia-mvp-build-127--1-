@@ -178,7 +178,7 @@ export function CompatPreviewProvider({
     }
   }, [files, rows, sources, settings, installId])
 
-  const page = useMemo<CompatPage>(() => libraryPage(), [])
+  const page = useMemo<CompatPage>(() => sharedLibraryPage(), [])
 
   /* The version of the theme a card's height belongs to: its files and its settings. */
   const heightsId = useMemo(() => `${installId}:${rows ? filesTag(rows, settings) : "none"}`, [installId, rows, settings])
@@ -208,6 +208,21 @@ export function libraryPage(): CompatPage {
     /* No header and no footer around a preview: only the section asked for. */
     groups: { header: [], footer: [] },
   }
+}
+
+/*
+ * ONE LIBRARY PAGE FOR EVERY OPENING (round 82). The layout drawn around the
+ * cards is kept per theme and per page object (previewShell), and every
+ * opening of Add section or Add block made a page object of its own: the
+ * layout was drawn again each time (fullPreview, about 200 ms of one task on
+ * Materia merch, scripts/check-editor-stress-r82.mjs PROFILE=1) and kept
+ * beside the ones before it, about 0.5 MB each, for as long as the theme
+ * stood: 3 at 25 actions, 16 at 200 in one sitting (HEAPSNAP=25,200). The
+ * page is the same every time (libraryPage takes nothing), so it is made once.
+ */
+let libraryPageOnce: CompatPage | null = null
+export function sharedLibraryPage(): CompatPage {
+  return (libraryPageOnce ??= libraryPage())
 }
 
 /** The addresses a card's theme draws its files and pictures from. Exported so the audit (scripts/check-library-thumbs-r69.ts) makes the theme the cards do. */
@@ -271,6 +286,13 @@ function canSample(type: string, presetIndex: number, schema: SectionSchema): bo
  */
 const PREVIEW_SLOT = "<!--storelib-preview-section-->"
 const shells = new WeakMap<CompatTheme, Map<CompatPage, string>>()
+/** The layouts kept for one theme (round 82): the pages last drawn on; an older one is drawn again if it is ever asked for. */
+const SHELLS_PER_THEME = 4
+
+/** How many layouts are kept for a theme. For the suite. */
+export function shellsHeld(theme: CompatTheme): number {
+  return shells.get(theme)?.size ?? 0
+}
 
 function previewShell(theme: CompatTheme, page: CompatPage): string {
   let byPage = shells.get(theme)
@@ -291,6 +313,7 @@ function previewShell(theme: CompatTheme, page: CompatPage): string {
     shell = `${shell.slice(0, body.index)}${body[0]}${mainOpen}${PREVIEW_SLOT}</main></body></html>`
   }
   byPage.set(page, shell)
+  while (byPage.size > SHELLS_PER_THEME) byPage.delete(byPage.keys().next().value!)
   return shell
 }
 

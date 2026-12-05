@@ -208,7 +208,7 @@ const INSTRUMENT = () => {
   w.__r82 = { action: "open", long: [], errors: [] }
   try {
     new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) if (e.duration > 200) w.__r82.long.push({ action: w.__r82.action, ms: Math.round(e.duration) })
+      for (const e of list.getEntries()) if (e.duration > 200) w.__r82.long.push({ action: w.__r82.action, ms: Math.round(e.duration), at: Math.round(e.startTime) })
     }).observe({ type: "longtask", buffered: true })
   } catch { /* none */ }
   addEventListener("error", (e) => w.__r82.errors.push({ action: w.__r82.action, what: `uncaught: ${String(e.message ?? e.error).slice(0, 200)}` }))
@@ -294,8 +294,31 @@ async function run(browser, host, base, template, width) {
   }
   const rows = () => page.evaluate(() => [...document.querySelectorAll("[data-section-row]")].map((e) => e.getAttribute("data-section-row")))
   /** What the person sees of the page: the list and every text in the canvas (the frame's body, or the native canvas). */
+  /*
+    The canvas at rest before it is read: no page behind it or leaving, and
+    the front document loaded whole. A 2.7 MB page read while it was still
+    parsing has its last sections missing, which read as a lost edit
+    (finding 6 of round 82, once in four 200-action runs on a shared machine).
+  */
+  const canvasSettled = async (ms = 15_000) => {
+    const until = Date.now() + ms
+    while (Date.now() < until) {
+      const busy = await page.evaluate(() => !!document.querySelector("iframe[data-compat-frame='behind'], iframe[data-compat-frame='leaving']")).catch(() => true)
+      const h = await page.$("iframe[data-compat-frame='front']")
+      const f = h ? await h.contentFrame() : null
+      const done = f ? await f.evaluate(() => document.readyState === "complete").catch(() => false) : !h
+      if (!busy && done) {
+        const waited = ms - (until - Date.now())
+        if (waited > 250) { R.unsettledReads = (R.unsettledReads ?? 0) + 1; if (process.env.DEBUG) console.log(`      (${action}: the canvas came to rest ${waited} ms after it was first read)`) }
+        return true
+      }
+      await sleep(200)
+    }
+    return false
+  }
   const state = async () => {
     await openList()
+    if (!(await canvasSettled())) problem("stuck", action, "the canvas never came to rest (a page behind or still loading after 15 s)")
     const list = await rows()
     let text = ""
     const h = await page.$("iframe[data-compat-frame='front']")
@@ -547,6 +570,18 @@ async function run(browser, host, base, template, width) {
     return h ? Math.round(h.usedSize / 1e5) / 10 : null
   }
 
+  /** A heap snapshot of the editor's renderer, written to OUT (HEAPSNAP=25,200). */
+  const snapshot = async (name) => {
+    await cdp.send("HeapProfiler.collectGarbage").catch(() => {})
+    const { createWriteStream } = await import("node:fs")
+    const w = createWriteStream(join(OUT, name))
+    const onChunk = (e) => w.write(e.chunk)
+    cdp.on("HeapProfiler.addHeapSnapshotChunk", onChunk)
+    await cdp.send("HeapProfiler.takeHeapSnapshot", { reportProgress: false, captureNumericValue: false })
+    cdp.off("HeapProfiler.addHeapSnapshotChunk", onChunk)
+    await new Promise((r) => w.end(r))
+  }
+
   /** One action, watched: flat frames of the canvas while it runs, and what is left spinning after it. */
   const act = async (name, fn) => {
     action = `${name}#${R.actions}`
@@ -693,9 +728,27 @@ async function run(browser, host, base, template, width) {
     await ctx.close().catch(() => {})
     return R
   }
+  /** PROFILE=1: a CPU profile of the editor's renderer around the open and the publish, written to OUT. */
+  const profiling = async (name, fn) => {
+    if (!process.env.PROFILE || !OUT) return fn()
+    await cdp.send("Profiler.enable").catch(() => {})
+    await cdp.send("Profiler.setSamplingInterval", { interval: 200 }).catch(() => {})
+    await cdp.send("Profiler.start")
+    /* A mark both clocks see: a function of its own name busy for 8 ms, and the page's time when it started. */
+    const sync = await page.evaluate(() => { const r82SyncMark = () => { const t0 = performance.now(); while (performance.now() - t0 < 8); return t0 }; return r82SyncMark() }).catch(() => null)
+    try { return await fn() } finally {
+      await sleep(3000)
+      const sync2 = await page.evaluate(() => { const r82SyncMark = () => { const t0 = performance.now(); while (performance.now() - t0 < 8); return t0 }; return r82SyncMark() }).catch(() => null)
+      const long = await page.evaluate(() => window.__r82?.long ?? []).catch(() => [])
+      const { profile } = await cdp.send("Profiler.stop")
+      profile.r82 = { sync: [sync, sync2], long }
+      const { writeFileSync } = await import("node:fs")
+      writeFileSync(join(OUT, `${template}-${width}-${name}.cpuprofile`), JSON.stringify(profile))
+    }
+  }
   try {
     action = "open"
-    await openEditor()
+    await profiling("open", openEditor)
     if (OUT) await page.screenshot({ path: join(OUT, `${template}-${width}-open.png`) })
     if (process.env.DUMP) {
       await sleep(8000)
@@ -717,10 +770,12 @@ async function run(browser, host, base, template, width) {
         await sleep(600)
         const now = await state()
         if (JSON.stringify(now) !== JSON.stringify(before)) problem("undo", action, `undo then redo of the same count changed the page: list ${before.list.length} -> ${now.list.length}${JSON.stringify(now.list) !== JSON.stringify(before.list) ? " (order or sections)" : ""}${JSON.stringify(now.marks) !== JSON.stringify(before.marks) ? `, texts ${before.marks.length} -> ${now.marks.length}` : ""}`)
+        if (JSON.stringify(now) !== JSON.stringify(before) && process.env.DEBUG) console.log("    undo detail:", JSON.stringify({ gone: before.marks.filter((m) => !now.marks.includes(m)).map((m) => [m, typed.get(m)]), came: now.marks.filter((m) => !before.marks.includes(m)).map((m) => [m, typed.get(m)]), listGone: before.list.filter((x) => !now.list.includes(x)), listNew: now.list.filter((x) => !before.list.includes(x)) }))
       }
       if (["addSection", "removeSection", "duplicateSection", "moveSection"].includes(name) && ok) history.push(name)
       await stuck(action)
       if (n % 25 === 24) R.heap.push(await heap())
+      if (OUT && (process.env.HEAPSNAP ?? "").split(",").map(Number).includes(n + 1)) await snapshot(`${template}-${width}-heap-${n + 1}.heapsnapshot`)
       /* Every 40 actions: saved, read back, reloaded. */
       /* RELOAD_EVERY=0: never in between (a heap over the whole run, one page held open). */
       const every = Number(process.env.RELOAD_EVERY ?? 40)
@@ -747,6 +802,19 @@ async function run(browser, host, base, template, width) {
           /* Where the server has it, if anywhere: another page, the settings, or nowhere. */
           const where = lostMarks.map((m) => `${m} in ${[...Object.entries(host.store.pages).filter(([, row]) => JSON.stringify(row).includes(m)).map(([k]) => k), ...(JSON.stringify(host.store.settings).includes(m) ? ["settings"] : [])].join("+") || "nothing saved"} (typed in ${typed.get(m) ?? "?"})`)
           problem("lost", action, `texts typed and saved gone after the reload: ${where.slice(0, 4).join(", ")}`)
+          if (process.env.DEBUG) {
+            for (const m of lostMarks) {
+              const rows = draftOf(host.store.pages[currentPage])
+              const hit = rows.filter((x) => JSON.stringify(x).includes(m)).map((x) => ({ id: x.id, type: x.type, group: x.group, disabled: x.disabled ?? x.settings?.disabled, at: rows.indexOf(x), inList: again.list.includes(x.id), json: JSON.stringify(x).slice(0, 600) }))
+              const h = await page.$("iframe[data-compat-frame='front']")
+              const f = h ? await h.contentFrame() : null
+              const ids = hit.map((x) => x.id)
+              const canvas = f ? await f.evaluate((ids, m) => ({ ids: ids.map((id) => { const el = document.getElementById(`shopify-section-${id}`) ?? document.querySelector(`[data-section-id="${id}"]`); return { id, there: !!el, text: el ? (el.textContent ?? "").replace(/\s+/g, " ").slice(0, 200) : null } }), has: (document.body?.textContent ?? "").includes(m) }), ids, m).catch((e) => String(e)) : "no frame"
+              await sleep(6000)
+              const later = f ? await f.evaluate((m) => (document.body?.textContent ?? "").includes(m), m).catch(() => "x") : "no frame"
+              console.log("    lost detail:", m, JSON.stringify({ hit, canvas, after6s: later }))
+            }
+          }
         }
       }
     }
@@ -754,13 +822,13 @@ async function run(browser, host, base, template, width) {
 
     /* Publish, from the panel. */
     action = "publish"
-    await act("publish", async () => {
+    await profiling("publish", () => act("publish", async () => {
       await waitSaved()
       const opened = await page.evaluate(() => { const b = document.querySelector("[data-editor-first-publish]") ?? [...document.querySelectorAll("button")].find((x) => /^Publish$/.test((x.getAttribute("aria-label") ?? x.textContent ?? "").trim())); b?.click(); return !!b })
       if (!opened) return false
       await sleep(600)
       return page.evaluate(() => { const b = [...document.querySelectorAll("[role=dialog] button, [data-publish-panel] button")].find((x) => /^(Publish|Go live|Publish now|Publish website)/.test((x.textContent ?? "").trim()) && !x.disabled); b?.click(); return !!b })
-    })
+    }))
     await stuck("publish")
     await sleep(1500)
     if (host.store.status !== "published") problem("lost", "publish", "Publish pressed and the store is not live")
@@ -845,6 +913,7 @@ try {
       const by = {}
       for (const p of r.problems) by[p.kind] = (by[p.kind] ?? 0) + 1
       const heapLine = r.heap.filter((x) => x !== null).join(" -> ")
+      if (r.unsettledReads) console.log(`      reads that waited for the canvas to come to rest: ${r.unsettledReads}`)
       console.log(`${t.padEnd(9)} ${String(width).padStart(4)}  ${r.actions} actions in ${Math.round(r.ms / 1000)}s  ${Object.entries(by).map(([k, n]) => `${k} ${n}`).join(", ") || "no problems"}  heap MB ${heapLine}`)
       console.log(`      done: ${Object.entries(r.byKind).map(([k, n]) => `${k} ${n}`).join(", ")}`)
       if (OUT) writeFileSync(join(OUT, "report.json"), JSON.stringify(results, null, 1))
