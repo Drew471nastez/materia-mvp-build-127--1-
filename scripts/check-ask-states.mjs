@@ -25,6 +25,11 @@
  *   REDUCED   the same under prefers-reduced-motion: no animation runs, the
  *             sheen is a still tint.
  *
+ * ROUND 83: the thread now draws a run as RunSteps, measured by
+ * scripts/check-ask-states-r83.mjs. The STEPS part here measures the older
+ * StepsTimeline, which the chat no longer mounts; SHEEN, SETTLE and REDUCED
+ * are still what the canvas draws.
+ *
  *   node scripts/check-ask-states.mjs        (PROBE_CSS=source without a build)
  *
  * Exits 1 when a number is out of bounds, and says which.

@@ -85,14 +85,15 @@ import {
 import { ImageViewer, type ViewableImage } from "@/components/website-builder/image-viewer"
 import { StorelibLogo } from "@/components/brand/storelib-logo"
 import {
-  ActivityLine,
   AnswerMeta,
+  CodePreview,
   PromptCopy,
   ReportForm,
-  StepsTimeline,
   stepsLabel,
   type ReportState,
 } from "@/components/website-builder/ask-activity"
+import { ChangedSections, RunSteps } from "@/components/website-builder/run-steps"
+import { stepsRun } from "@/lib/website-builder/run-steps"
 import { AskHistory, type DeletedTarget, type HistoryTarget } from "@/components/website-builder/ask-history"
 import { ModelPicker } from "@/components/website-builder/ask-model-picker"
 import { DEFAULT_ENGINE, ENGINE_KEY, PICKER_ENGINES, engineFromSaved, engineOf, type EngineId } from "@/lib/website-builder/ask-engines"
@@ -112,13 +113,12 @@ import {
 import {
   EMPTY_ACTIVITY,
   activityLine,
+  changeCount,
   changeSummary,
   detailToShow,
-  finishedSteps,
   READING_MS,
   reduceActivity,
   settleActivity,
-  timelineRows,
   type Activity,
 } from "@/lib/website-builder/ask-activity"
 import { attachProblem, fileKey, kindOf, newFiles, pastedFiles, pictureFingerprint, stillsRoom } from "@/lib/website-builder/ask-attach"
@@ -329,6 +329,8 @@ const ExchangeItem = React.memo(function ExchangeItem({
   onImage,
   onUpload,
   onForget,
+  findSection,
+  onShowSection,
 }: {
   exchange: Exchange
   /** The message after this one, which is the answer when this run asked a question. */
@@ -353,8 +355,13 @@ const ExchangeItem = React.memo(function ExchangeItem({
   onUpload: (file: File) => Promise<string>
   /** Undo on a "Remembered: ..." line: the note is deleted from AI Memory. */
   onForget: (exchange: Exchange, id: string) => void
+  /** Round 83: a changed section's name as the id it has on the page now, or null when the page no longer has it. */
+  findSection?: (name: string) => string | null
+  /** Brings a changed section into view on the canvas. */
+  onShowSection?: (id: string) => void
 }) {
-  const [stepsOpen, setStepsOpen] = React.useState(false)
+  /* Whether the steps are open once the run is over: folded after a run that finished, left open after one that did not. */
+  const [stepsChosen, setStepsOpen] = React.useState<boolean | null>(null)
   const [report, setReport] = React.useState<ReportState>({ stage: "closed" })
   /** The flag the report popover opens from. */
   const reportAnchor = React.useRef<HTMLButtonElement>(null)
@@ -362,27 +369,43 @@ const ExchangeItem = React.memo(function ExchangeItem({
   /* The run stopped to ask: the question stands where its answer would, and the closing message that repeats it is not drawn. */
   const question = activity.question
 
-  /* Before the run says anything: "Reading the page", then "Planning the change" once READING_MS has passed. */
-  const [, setTick] = React.useState(0)
-  const quiet = exchange.running && activity.last === "none"
-  React.useEffect(() => {
-    if (!quiet || exchange.startedAt === undefined) return
-    const left = READING_MS - (performance.now() - exchange.startedAt)
-    if (left <= 0) return
-    const later = window.setTimeout(() => setTick((n) => n + 1), left + 20)
-    return () => window.clearTimeout(later)
-  }, [quiet, exchange.startedAt])
-
-  const elapsed = exchange.startedAt === undefined ? READING_MS : performance.now() - exchange.startedAt
-  const finished = finishedSteps(activity)
-  /* One list for the whole run: open while it works, folded under "N steps" after (StepsTimeline). */
-  const rows = React.useMemo(() => timelineRows(activity), [activity])
-  /* "Changed Hero and FAQ" when the run named them, "2 sections changed" when it did not. */
-  const count = changeSummary(activity)
+  /*
+    ROUND 83: ONE LIST OF STEPS FOR THE WHOLE RUN (lib/website-builder/run-steps.ts, drawn by RunSteps). It is there
+    from the moment the message is sent, with the row the run opens on, and the same rows stay as the run speaks:
+    the one line with a band of light that used to sit over it said the same step twice and left a gap when it went.
+  */
+  const run = activity.run
+  const ran = stepsRun(run)
+  /* How it ended, when it did not simply finish: said in the summary, and the steps stay open under it. */
+  const ending = exchange.running ? "working" : run.status
+  const unfinished = ending === "failed" || ending === "stopped" || ending === "unknown"
+  const stepsOpen = stepsChosen ?? unfinished
   /* The run's own sentence of what changed, where the answer above does not already say it. */
   const detail = !exchange.running && !question ? detailToShow(exchange.reply, activity.done) : null
   const sending = exchange.running && !exchange.sent
-  const hasWork = !!activity.plan || finished.length > 0 || activity.code.length > 0
+  const hasWork = ran > 0 || activity.code.length > 0
+  /*
+    WHAT CHANGED. By name, each name a way to its section, when the run said which ("Changed Hero and FAQ"); counted
+    when it did not ("2 sections changed"); and said plainly when nothing did, or when the run ended in a way this
+    chat has not heard of, which is never drawn as done.
+  */
+  const names = activity.done?.sections ?? []
+  const files = activity.code.length
+  const count: React.ReactNode =
+    ending === "no_change" ? (
+      <span data-ask-no-change="">{tt("Nothing was changed.")}</span>
+    ) : ending === "unknown" ? (
+      <span data-ask-ended="">{tt("This run ended without saying how. Check the page before you go on.")}</span>
+    ) : names.length > 0 && findSection && onShowSection ? (
+      <ChangedSections
+        names={activity.theme ? [...names, tt("the site's settings")] : names}
+        find={findSection}
+        onShow={onShowSection}
+        extra={files > 0 ? tt("{count, plural, one {# section file rewritten} other {# section files rewritten}}", { count: files }) : null}
+      />
+    ) : (
+      (changeSummary(activity) ?? (ending === "stopped" ? changeCount(activity) : null))
+    )
 
   /*
     THE PICTURES, AS PICTURES. The ones in hand are thumbnails that open in
@@ -408,7 +431,7 @@ const ExchangeItem = React.memo(function ExchangeItem({
   const words = phone ? "text-[15px] font-[450]" : "text-[13.5px]"
 
   return (
-    <li data-ask-exchange={exchange.running ? "running" : exchange.error ? "failed" : "done"} className={cn("space-y-2.5", arrive)}>
+    <li data-ask-exchange={exchange.running ? "running" : exchange.error ? "failed" : ending === "stopped" ? "stopped" : "done"} className={cn("space-y-2.5", arrive)}>
       {(pictures.length > 0 || gone > 0) && (
         <div data-ask-sent-images="" className="flex flex-wrap justify-end gap-1.5">
           {pictures.map((image, index) => (
@@ -479,9 +502,24 @@ const ExchangeItem = React.memo(function ExchangeItem({
           {activity.subject}
         </p>
       )}
-      {exchange.running && (
-        <div className="min-w-0">
-          <ActivityLine label={sending && exchange.images?.length ? tt("Sending your pictures") : activityLine(activity, elapsed)} />
+      {/*
+        THE STEPS, in one place for the whole run: open while it works, and folded away when it finishes, the same
+        list closing and never one removed and another drawn. Over the answer, where the work came before it.
+      */}
+      {(exchange.running || hasWork) && (
+        <div data-ask-steps-fold="" data-open={exchange.running || stepsOpen ? "" : undefined} className="ask-steps-fold" aria-hidden={!(exchange.running || stepsOpen)} inert={!(exchange.running || stepsOpen)}>
+          <div className="min-h-0 overflow-hidden">
+            <RunSteps list={run} live={exchange.running} phone={phone} opening={sending && exchange.images?.length ? tt("Sending your pictures") : undefined} />
+            {activity.code.length > 0 && (
+              <ul data-ask-code-rows="" className="ask-code-rows">
+                {activity.code.map((file) => (
+                  <li key={file.path} data-ask-code-row="" className="ask-code">
+                    <CodePreview file={file} onOpenCode={onOpenCode} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       )}
 
@@ -567,13 +605,6 @@ const ExchangeItem = React.memo(function ExchangeItem({
       )}
 
       {/*
-        THE STEPS, open while it works and folded away when it is done, in
-        one place for the whole run so the fold is the same list closing,
-        never a list removed and another drawn.
-      */}
-      <StepsTimeline rows={rows} open={exchange.running || (stepsOpen && hasWork)} onOpenCode={onOpenCode} />
-
-      {/*
         ROUND 69: THE CHANGE IS ON THE CANVAS AS A DRAFT, AND IT IS THEIRS TO KEEP. Keep in the builder's own near
         black, Discard beside it, which takes back the whole run: its settings, its blocks, a section it placed and the
         code it wrote. Nothing is live until Publish either way.
@@ -603,9 +634,9 @@ const ExchangeItem = React.memo(function ExchangeItem({
         <div className="min-w-0">
           <AnswerMeta
             count={count}
-            steps={stepsLabel(finished.length, !!activity.plan || activity.code.length > 0)}
+            steps={stepsLabel(ran, activity.code.length > 0)}
             stepsOpen={stepsOpen}
-            onToggleSteps={() => setStepsOpen((open) => !open)}
+            onToggleSteps={() => setStepsOpen(!stepsOpen)}
             undo={exchange.undone ? "done" : canUndo && (exchange.kept || !onKeep) ? "available" : null}
             onUndo={() => onUndo(exchange)}
             copyText={(exchange.reply ? tidyReply(exchange.reply).map((p) => (p.kind === "li" ? `• ${p.text}` : p.text)).join("\n") : null) ?? detail ?? question?.question ?? ""}
@@ -1067,6 +1098,13 @@ function ThemeChatPanel({
   const blockId = selectedBlock ? selectedBlockId : undefined
   const blockType = selectedBlock?.type
   const live = React.useRef({ sections, settings, page, selectedSectionId, blockId, blockType, locked, engine: chosenEngine, conversation, exchanges: 0, aim })
+  /* Round 83: a section the run says it changed, found on the page as it is now, and brought into view when its name is pressed. */
+  const findSection = React.useCallback((name: string): string | null => {
+    const want = name.trim().toLowerCase()
+    const found = live.current.sections.find((s) => s.id === name || scopeName(s as never, null).trim().toLowerCase() === want)
+    return found ? found.id : null
+  }, [])
+  const showSection = React.useCallback((id: string) => onRunFinished?.([id]), [onRunFinished])
   live.current = { sections, settings, page, selectedSectionId, blockId, blockType, locked, engine: chosenEngine, conversation, exchanges: exchanges.length, aim }
 
   /**
@@ -1750,7 +1788,7 @@ function ThemeChatPanel({
                 patch((e) => ({
                   ...e,
                   running: false,
-                  activity: settleActivity(e.activity),
+                  activity: settleActivity(e.activity, false, { stopped: true }),
                   reply: tt("Stopped, you moved to another page. Nothing was applied there."),
                 }))
                 return
@@ -1836,6 +1874,11 @@ function ThemeChatPanel({
               } else if (type === "outcome") {
                 /* Partly done (checks still failing) is said under the reply; a stop the creator made is not an error. */
                 if (event.outcome === "partial") patch((e) => ({ ...e, partial: true }))
+                /* Round 83: whatever it says (partial, stopped, nothing changed, a word added later) is how the list of steps ends. */
+                patch((e) => {
+                  const next = reduceActivity(e.activity, event)
+                  return next === e.activity ? e : { ...e, activity: next }
+                })
                 return
               } else if (type === "message") {
                 const reply = typeof event.text === "string" ? event.text : ""
@@ -1848,7 +1891,7 @@ function ThemeChatPanel({
                 return
               } else if (type === "error") {
                 const message = typeof event.message === "string" ? event.message : tt("The edit failed.")
-                patch((e) => ({ ...e, running: false, error: message, activity: settleActivity(e.activity, true) }))
+                patch((e) => ({ ...e, running: false, error: message, activity: settleActivity(e.activity, true, { reason: plainChatError(message) }) }))
                 if (!finished) playAskSound("error")
                 finished = true
                 return
@@ -1882,7 +1925,7 @@ function ThemeChatPanel({
         patch((e) => ({
           ...e,
           running: false,
-          activity: settleActivity(e.activity, !stopped),
+          activity: settleActivity(e.activity, !stopped, { stopped }),
           /**
            * A stop is the person deciding, not a fault, and changes already
            * applied are NOT rolled back: they are on screen and Undo takes
@@ -3232,6 +3275,8 @@ function ThemeChatPanel({
                     onImage={putImage}
                     onUpload={uploadAskImage}
                     onForget={forgetNote}
+                    findSection={findSection}
+                    onShowSection={showSection}
                   />
                 ))}
                 {queued && (

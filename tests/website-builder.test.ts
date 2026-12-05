@@ -1408,7 +1408,8 @@ section("A form that says it worked, did")
   const writeOne = chat.slice(chat.indexOf("const writeOne = React.useCallback("), chat.indexOf("const dispatch = React.useCallback("))
   check("what the writer produced is reported there too", /written: \{ path: done\.written\.path, name: done\.written\.name \}/.test(writeOne) && /exchange\.written && onOpenCode/.test(chat))
   check("so are its errors", /error: done\?\.error,/.test(writeOne) && /\{exchange\.error && \(/.test(chat))
-  check("and so is the fact that it is working, on the same live line a run uses", /const next = reduceActivity\(e\.activity, line\)/.test(writeOne) && /<ActivityLine label=\{sending && exchange\.images\?\.length \? "Sending your pictures" : activityLine\(activity, elapsed\)\} \/>/.test(chat))
+  /* Changed on purpose (round 83): the one line over the steps is gone; the writer's lines feed the same list of steps a run draws (RunSteps), whose opening row says the pictures are being sent. */
+  check("and so is the fact that it is working, in the same list of steps a run uses", /const next = reduceActivity\(e\.activity, line\)/.test(writeOne) && /<RunSteps list=\{run\} live=\{exchange\.running\} phone=\{phone\} opening=\{sending && exchange\.images\?\.length \? [^:]*Sending your pictures[^:]* : undefined\} \/>/.test(chat))
   check("and so is an answer, when it answered instead of writing", /reply: done\?\.reply,/.test(writeOne) && /if \(kept \|\| answered\) playAskSound\("done"\)/.test(writeOne))
   /* "Line 331: <schema> is never closed" is the compiler talking to a
      developer. The chat says what a creator can do, and offers to do it. */

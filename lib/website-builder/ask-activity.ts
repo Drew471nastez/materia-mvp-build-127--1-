@@ -41,6 +41,10 @@
  */
 
 import type { ImageTarget } from "@/lib/sites/agent/questions"
+import { EMPTY_RUN, askRunEvents, openRun, reduceRun, reduceRunAll, type RunList } from "./run-steps"
+
+/** The row a run opens with, before the server has said anything: what it does first. */
+export const OPENING_LABEL = "Reading the page"
 
 export interface ActivityStep {
   id: string
@@ -111,6 +115,14 @@ export interface Activity {
    * said: a note that arrives after a step is newer than that step.
    */
   last: "none" | "plan" | "note" | "step" | "change" | "code" | "headline" | "done" | "question"
+  /**
+   * Round 83: THE LIST THE CHAT DRAWS. One ordered list of steps with stable
+   * keys, read from the same lines by ./run-steps.ts. Everything above is
+   * what the run changed and said; this is what it is doing.
+   */
+  run: RunList
+  /** It set out to change something (a writing or saving headline, or a step that failed): a run like that with nothing changed says so. */
+  tried: boolean
 }
 
 export const EMPTY_ACTIVITY: Activity = {
@@ -120,6 +132,8 @@ export const EMPTY_ACTIVITY: Activity = {
   theme: false,
   code: [],
   last: "none",
+  run: EMPTY_RUN,
+  tried: false,
 }
 
 /** Lines the chat handles itself: never steps, whatever they carry. */
@@ -201,6 +215,20 @@ function readTarget(value: unknown): { target?: ImageTarget } {
  * skip the render.
  */
 export function reduceActivity(activity: Activity, event: Record<string, unknown>): Activity {
+  const facts = reduceFacts(activity, event)
+  /* The list of steps, from the same line. Its first event finds the opening row already there, so that row is never swapped for another. */
+  const events = askRunEvents(event, facts.run)
+  let run = events.length ? reduceRunAll(facts.run.steps.length || facts.run.status !== "working" ? facts.run : openRun(OPENING_LABEL), events) : facts.run
+  /* It stopped to ask: nothing it started is still going. */
+  if (facts.question && facts.question !== activity.question) run = reduceRun(run.steps.length ? run : openRun(OPENING_LABEL), { type: "end", status: "done" })
+  /* Only a line that said something: a headline with no words changes nothing. */
+  const said = facts !== activity || run !== facts.run
+  const tried = facts.tried || (said && ((event.type === "progress" && (event.phase === "writing" || event.phase === "saving")) || (event.type === "step" && event.state === "failed")))
+  return run === facts.run && tried === facts.tried ? facts : { ...facts, run, tried }
+}
+
+/** What the run changed and said (everything in Activity but the list of steps). */
+function reduceFacts(activity: Activity, event: Record<string, unknown>): Activity {
   const type = typeof event.type === "string" ? event.type : ""
   if (!type || NOT_ACTIVITY.has(type)) return activity
 
@@ -341,12 +369,33 @@ export function activityLine(activity: Activity, elapsedMs: number): string {
  * The run is over: nothing is still running. A step the server never closed
  * is settled with the run, failed when the run failed.
  */
-export function settleActivity(activity: Activity, failed = false): Activity {
-  if (!activity.steps.some((s) => s.state === "running")) return activity
+export function settleActivity(activity: Activity, failed = false, how: { stopped?: boolean; reason?: string; status?: unknown } = {}): Activity {
+  const run = endRunOf(activity, failed, how)
+  if (run === activity.run && !activity.steps.some((s) => s.state === "running")) return activity
   return {
     ...activity,
+    run,
     steps: activity.steps.map((s) => (s.state === "running" ? { ...s, state: failed ? ("failed" as const) : ("done" as const) } : s)),
   }
+}
+
+/** Whether anything landed: a change, a section touched, the site's settings, a file written. */
+export function changedAnything(activity: Pick<Activity, "sections" | "theme" | "changes" | "code">): boolean {
+  return activity.changes.length > 0 || activity.sections.length > 0 || activity.theme || activity.code.length > 0
+}
+
+/**
+ * The list of steps, ended. `stopped` is the creator's own Stop; `status`
+ * is whatever final status a server sent, read by lib/website-builder/
+ * run-words.ts endStatus, so one this has never heard of ends the list as
+ * "unknown" rather than as done. A run that set out to change something and
+ * changed nothing ends as "no_change".
+ */
+function endRunOf(activity: Activity, failed: boolean, how: { stopped?: boolean; reason?: string; status?: unknown }): RunList {
+  if (activity.run.status !== "working") return activity.run
+  const nothing = !changedAnything(activity) && !activity.question && activity.tried
+  const status = how.status !== undefined ? how.status : how.stopped ? "stopped" : failed ? "failed" : nothing ? "no_change" : "done"
+  return reduceRun(activity.run.steps.length ? activity.run : openRun(OPENING_LABEL), { type: "end", status, ...(how.reason ? { reason: how.reason } : {}) })
 }
 
 /** A run read back from the history: its changes, counted the same way as a live one. */

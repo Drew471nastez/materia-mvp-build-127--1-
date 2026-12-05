@@ -13849,7 +13849,16 @@ const words: Record<string, string> = {
  "below {name}": "unter {name}",
  "at the end of the page": "am Ende der Seite",
  "at the top of the page": "oben auf der Seite",
- "Describe the new section": "Beschreiben Sie den neuen Abschnitt"
+ "Describe the new section": "Beschreiben Sie den neuen Abschnitt",
+ "stopped": "gestoppt",
+ "not started": "nicht begonnen",
+ "Reading the page": "Seite wird gelesen",
+ "the site's settings": "die Einstellungen der Website",
+ "Building ended": "Erstellung beendet",
+ "Something went wrong on this step": "Bei diesem Schritt ist etwas schiefgegangen",
+ "It ended without saying how. What it made is saved as a draft.": "Sie endete ohne Angabe, wie. Was erstellt wurde, ist als Entwurf gespeichert.",
+ "This run ended without saying how. Check the page before you go on.": "Dieser Durchlauf endete ohne Angabe, wie. Prüfe die Seite, bevor du weitermachst.",
+ "{count, plural, one {# section file rewritten} other {# section files rewritten}}": "{count, plural, one {# Abschnittsdatei neu geschrieben} other {# Abschnittsdateien neu geschrieben}}"
 }
 
 export default words

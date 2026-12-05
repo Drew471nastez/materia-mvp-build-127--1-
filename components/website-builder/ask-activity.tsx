@@ -21,6 +21,13 @@
  *   THE ANSWER     what it said it did, then how much changed, with Undo,
  *                  Copy and Report beside it.
  *
+ * ROUND 83: the thread no longer draws THE LINE and THE STEPS from here. A
+ * run is one list of steps (components/website-builder/run-steps.tsx,
+ * RunSteps), whose row in hand is the live line. ActivityLine and
+ * StepsTimeline are kept for scripts/check-ask-states.mjs, which still
+ * measures them and the canvas sheen; the list the product draws is measured
+ * by scripts/check-ask-states-r83.mjs.
+ *
  * The words come from lib/website-builder/ask-activity.ts, which reads the
  * stream. This file only draws them. CSS: `.ask-line` and `.ask-shine` in
  * app/globals.css, transform and opacity only.
@@ -349,8 +356,8 @@ export function AnswerMeta({
   phone,
   reportRef,
 }: {
-  /** "1 section changed", or null when nothing did. */
-  count: string | null
+  /** "1 section changed", the sections by name, or null when there is nothing to say. */
+  count: React.ReactNode
   /** The toggle for what it did on the way ("4 steps"), or null for none. */
   steps: string | null
   stepsOpen: boolean
