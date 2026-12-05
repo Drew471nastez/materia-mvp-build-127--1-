@@ -62,7 +62,7 @@ console.log("\nA section added goes beside the page's own sections, never beside
 
 console.log("\nA change of width is not a scroll (header-sticky-controller.liquid)\n")
 {
-  check("the width is read, not the height (a phone's address bar is still a scroll)", /if \(s\.vw !== innerWidth\) \{ if \(s\.vw != null\) s\.settleUntil = now \+ 500; s\.vw = innerWidth; \}/.test(controller))
+  check("the width is read, not the height (a phone's address bar is still a scroll)", /* Changed on purpose (round 82): the width is not read before the page is measured, so the read forces no restyle while the page arrives. */ /if \(measured && s\.vw !== innerWidth\) \{ if \(s\.vw != null\) s\.settleUntil = now \+ 500; s\.vw = innerWidth; \}/.test(controller))
   check("while it settles the bar keeps its state, and the turn starts where the page is", /if \(settling\) \{ s\.dir = 0; s\.turnY = y; if \(!away \|\| y <= 0\) s\.hidden = false; \}/.test(controller))
   check("a section drawn again settles too", /state\.settleUntil = performance\.now\(\) \+ 500;/.test(controller))
   check("the canvas holds an installed theme's bar shown through a switch", /var holdBars = function \(on\)/.test(CANVAS_BRIDGE) && /holdBars\(!!on\);/.test(CANVAS_BRIDGE) && /data-sl-bar-held/.test(CANVAS_BRIDGE))
