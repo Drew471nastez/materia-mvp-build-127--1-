@@ -21,6 +21,8 @@
  *   filled    the same with every empty picture, product and collection setting
  *             given one of the shop's, and one block of each kind it declares
  *
+ *   stored    Main product only: the template's own product page, as a store has it
+ *
  * where a store's page has it (product, 404, the overlays) or on home. The
  * quick view is opened from a product card. Read in each:
  *
@@ -29,7 +31,8 @@
  *   missing  a theme file that answered 404
  *   wide     the page wider than the window, and the widest thing in the section
  *   shift    layout shifts after the load event with nothing touched, and the
- *            ones that moved something of this section
+ *            ones that moved something of this section (a finding); the page's
+ *            whole score and what each larger shift moved are printed beside it
  *   empty    the section drawn 0px tall, or with no words and no picture
  *            (popups left out: closed is how they start)
  *   faint    words drawn in nearly the colour painted under them
@@ -120,10 +123,12 @@ async function startSite(before) {
   }
   if (!shop.pictures.length) shop.pictures = built.site.products.flatMap((p) => p.settings.images ?? []).slice(0, 8)
   const productPath = `/products/${product.settings.slug}`
-  const place = (type, filled) => {
+  const place = (type, state) => {
+    const filled = state === "filled"
     if (imported.files[`sections/${type}.storelib`] === undefined) return null
     built.site.pages = JSON.parse(JSON.stringify(original))
     const pages = built.site.pages
+    if (state === "stored") { const s = pages.product?.find((x) => /^main-product/.test(x.type)); return s ? { path: productPath, id: s.id } : null }
     if (type === "product-quickview") return { path: "/collections/all", id: "product-quickview", quick: true }
     const section = sectionAsAdded(imported, type, "r83_section").section
     if (filled) fill(section, type, shop)
@@ -175,6 +180,7 @@ function read(sid, popup) {
     lateShift: Math.round(late.reduce((a, s) => a + s.v, 0) * 10000) / 10000,
     ownShift: Math.round(mine.reduce((a, s) => a + s.v, 0) * 10000) / 10000,
     ownShiftAt: mine.slice(0, 3).map((s) => s.nodes.slice(0, 2).map(label).join(" ")),
+    shiftAt: window.__r83.shifts.filter((s) => s.v > 0.005).slice(0, 4).map((s) => Math.round(s.v * 10000) / 10000 + " at " + Math.round(s.t) + "ms " + (sec && s.nodes.some((n) => sec.contains(n)) ? "in the section: " : "outside it: ") + s.nodes.slice(0, 2).map(label).join(" ")),
     height: 0, words: 0, pictures: 0, past: [], faint: [],
   }
   if (!sec) return out
@@ -248,8 +254,8 @@ async function sweep(mode) {
   const res = {}
   try {
     for (const type of types) {
-      for (const state of type === "product-quickview" ? ["defaults"] : ["defaults", "filled"]) {
-        const at = site.place(type, state === "filled")
+      for (const state of type === "product-quickview" ? ["defaults"] : type === "main-product" ? ["defaults", "filled", "stored"] : ["defaults", "filled"]) {
+        const at = site.place(type, state)
         if (!at) { res[`${type} ${state}`] = null; continue }
         for (const width of WIDTHS) {
           const key = `${type} ${state} ${width}`
@@ -335,7 +341,7 @@ for (const [key, r] of Object.entries(after)) {
     console.log(`  ${isNew ? "FAIL" : "old "}  ${key.padEnd(44)} ${k.split(" ")[0].padEnd(8)} ${String(detail || k).slice(0, 260)}`)
   }
 }
-for (const [key, r] of Object.entries(after)) if (r && !r.failed) console.log(`  read  ${key.padEnd(44)} ${String(r.height).padStart(5)}px  words ${String(r.words).padStart(5)}  pictures ${String(r.pictures).padStart(3)}  cls ${r.cls}  after load ${r.lateShift}  own ${r.ownShift}${r.quick ? "  quick " + JSON.stringify(r.quick) : ""}`)
+for (const [key, r] of Object.entries(after)) if (r && !r.failed) console.log(`  read  ${key.padEnd(44)} ${String(r.height).padStart(5)}px  words ${String(r.words).padStart(5)}  pictures ${String(r.pictures).padStart(3)}  cls ${r.cls}  after load ${r.lateShift}  own ${r.ownShift}${r.shiftAt.length ? "  [" + r.shiftAt.join("; ") + "]" : ""}${r.quick ? "  quick " + JSON.stringify(r.quick) : ""}`)
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify({ before, after }, null, 1))
 console.log(`\n${types.length} sections, ${totals.drawn} drawings at ${WIDTHS.join(" and ")}: ${totals.after} findings in this checkout, ${BEFORE ? `${totals.before} in ${BEFORE}` : "no before"}, ${fresh} new`)
 process.exit(fresh ? 1 : 0)
