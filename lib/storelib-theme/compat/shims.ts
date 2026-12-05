@@ -446,11 +446,29 @@ const VIEW_TRANSITION = `if(!EDITING){var vt=document.createElement("style");vt.
 const HELPERS = `S.formatMoney=S.formatMoney||function(c,f){if(typeof c==="string")c=c.replace(".","");c=Number(c)||0;f=f||"\${{amount}}";var d=function(n,p,t,s){n=(n/100).toFixed(p);var x=n.split("."),i=x[0].replace(/(\\d)(?=(\\d\\d\\d)+(?!\\d))/g,"$1"+t);return i+(x[1]?s+x[1]:"")};return f.replace(/\\{\\{\\s*(\\w+)\\s*\\}\\}/,function(m,k){switch(k){case"amount":return d(c,2,",",".");case"amount_no_decimals":return d(c,0,",",".");case"amount_with_comma_separator":return d(c,2,".",",");case"amount_no_decimals_with_comma_separator":return d(c,0,".",",");case"amount_with_apostrophe_separator":return d(c,2,"'",".");case"amount_with_space_separator":return d(c,2," ",",");case"amount_no_decimals_with_space_separator":return d(c,0," ",",");case"amount_with_period_and_space_separator":return d(c,2," ",".");default:return d(c,2,",",".")}})};S.resizeImage=S.resizeImage||function(src){return src};document.addEventListener("error",function(e){var im=e.target;if(!im||im.tagName!=="IMG"||im.getAttribute("data-sl-sized"))return;var core="_(?:[0-9]+x[0-9]*|[0-9]*x[0-9]+|pico|icon|thumb|small|compact|medium|large|grande|original|master)(?:@2x)?(?:_crop_[a-z]+)?([.](?:jpe?g|png|gif|webp|avif))";var one=new RegExp(core+"(?=[?#]|$)","i");var src=im.getAttribute("src")||"";if(!one.test(src))return;im.setAttribute("data-sl-sized","");var set=im.getAttribute("srcset");if(set)im.setAttribute("srcset",set.replace(new RegExp(core+"(?=[?# ,]|$)","gi"),"$1"));im.setAttribute("src",src.replace(one,"$1"))},true);`
 
 /*
+  A PICTURE ALREADY SHOWN SIZED STAYS SIZED (round 82). Storelib sends a
+  picture through the image optimizer (/_next/image?url=<the file>&w=...,
+  with a srcset: filters.ts image_url, ./sized-media.ts), and a theme's
+  section script that paints the section from its settings once the page has
+  loaded (Materia's hero-image-one.js, hero-benefits.js, marketing-sections.js
+  and some thirty more) compares the picture's address with the file in the
+  settings, finds them different, and sets the file itself: the original,
+  several times the bytes, downloaded again after the page had loaded, and on
+  some sections its srcset taken away first. Measured with
+  scripts/check-first-paint-r82.mjs on the heroes of Fitness, Landing page,
+  eBooks, Streetwear and Sample packs. Setting a picture's address (an img's
+  src, a phone <source>'s srcset) to the very file it already shows through
+  the optimizer is now left as it is; any other address is set as asked. Not in the editor, where the scripts paint
+  what is being changed.
+*/
+export const SIZED_PICTURES = `if(!EDITING){(function(){var same=function(el,n,v){var a=el.getAttribute(n);if(!a||a.indexOf("/_next/image?")<0)return false;try{var want=new URL(String(v).trim(),location.href).href;return a.split(",").some(function(c){var s=c.trim().split(/\\s+/)[0];if(s.indexOf("/_next/image?")<0)return false;var u=new URL(s,location.href).searchParams.get("url");return !!u&&new URL(u,location.href).href===want})}catch(e){return false}};var guard=function(C,n){var P=C&&C.prototype,D=P&&Object.getOwnPropertyDescriptor(P,n);if(!D||!D.set||!D.get)return;Object.defineProperty(P,n,{configurable:true,enumerable:D.enumerable,get:D.get,set:function(v){if(same(this,n,v))return;D.set.call(this,v)}})};guard(window.HTMLImageElement,"src");guard(window.HTMLSourceElement,"srcset")})()}`
+
+/*
   WHAT THE HEAD SCRIPT DOES, THE SAME ON EVERY PAGE. Everything after the
   page's own values (the shop, S, EDITING, SID, CART_AT_DRAW). A live page
   sends it as a cached file (./shared-head.ts, round 76), the values inline.
 */
-export const HEAD_SHARED_JS = `${CUSTOMER_PRIVACY}${HELPERS}${BUY_NOW}${PLAN_GO}${TERMS}${WISHLIST}${ACCOUNT_BUTTON}${FORMS}${PREFETCH}${BACK_FORWARD}${VIEW_TRANSITION}`
+export const HEAD_SHARED_JS = `${CUSTOMER_PRIVACY}${HELPERS}${SIZED_PICTURES}${BUY_NOW}${PLAN_GO}${TERMS}${WISHLIST}${ACCOUNT_BUTTON}${FORMS}${PREFETCH}${BACK_FORWARD}${VIEW_TRANSITION}`
 
 export function shopifyBootstrap(i: BootstrapInput): string {
   const data = {

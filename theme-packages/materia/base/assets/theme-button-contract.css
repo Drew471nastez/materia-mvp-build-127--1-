@@ -224,6 +224,13 @@
   padding:0 4px!important; margin:0!important; border:0!important; background:transparent!important; color:inherit!important;
   font:inherit!important; font-variant-numeric:tabular-nums; text-align:center; appearance:textfield; box-shadow:none!important;
 }
+/* Round 82: a quantity-input's number is drawn before theme.js (QuantityInput
+   validateQtyRules) sets --quantity-digits at the width it then sets for a one
+   or two digit quantity, 2ch, its least. At 3ch the field narrowed by a
+   character when the script ran and every cart row and product quantity
+   moved 9px after load (scripts/check-first-paint-r82.mjs). A bundle's
+   quantity is never set by a script and keeps 3ch. */
+quantity-input.quantity > input { width:calc(var(--quantity-digits,2ch) + 16px)!important; }
 :is(quantity-input,quantity-input-bundle).quantity > input::-webkit-inner-spin-button,:is(quantity-input,quantity-input-bundle).quantity > input::-webkit-outer-spin-button { appearance:none; margin:0; }
 :is(quantity-input,quantity-input-bundle).quantity > button:disabled { opacity:.4; cursor:default; }
 :is(quantity-input,quantity-input-bundle).quantity > button svg [fill]:not([fill="none"]) { fill:currentColor; }

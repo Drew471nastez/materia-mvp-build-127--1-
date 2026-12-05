@@ -8380,6 +8380,7 @@ textarea::placeholder {
   padding:0 4px!important; margin:0!important; border:0!important; background:transparent!important; color:inherit!important;
   font:inherit!important; font-variant-numeric:tabular-nums; text-align:center; appearance:textfield; box-shadow:none!important;
 }
+quantity-input.quantity > input { width:calc(var(--quantity-digits,2ch) + 16px)!important; }
 :is(quantity-input,quantity-input-bundle).quantity > input::-webkit-inner-spin-button,:is(quantity-input,quantity-input-bundle).quantity > input::-webkit-outer-spin-button { appearance:none; margin:0; }
 :is(quantity-input,quantity-input-bundle).quantity > button:disabled { opacity:.4; cursor:default; }
 :is(quantity-input,quantity-input-bundle).quantity > button svg [fill]:not([fill="none"]) { fill:currentColor; }

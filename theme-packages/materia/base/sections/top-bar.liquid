@@ -201,6 +201,49 @@
     {%- if custom_arrow != blank -%}
       #topbar-{{ section.id }} .topbar-slider-arrow { color: {{ custom_arrow }} !important; }
     {%- endif -%}
+    {%- comment -%}
+      Round 82: the colours announcement-three-colors.js paints, from the first
+      paint. The script sets them inline on DOMContentLoaded (the bar, its
+      text, links and arrows, its border; a Message with its own colour keeps
+      it), and until then the bar was drawn in the theme's muted text colour:
+      grey words that turned white a few seconds in, on every page
+      (scripts/check-first-paint-r82.mjs). Same values, read the way the
+      script reads them (Custom colours on, the colour set and not
+      transparent, else the scheme's); the script still runs and changes
+      nothing.
+    {%- endcomment -%}
+    {%- liquid
+      assign a3_custom = false
+      if section_st.enable_custom_colors == true
+        assign a3_custom = true
+      endif
+      assign a3_bg = 'var(--color-background)'
+      assign a3_text = 'var(--color-text)'
+      assign a3_link = 'var(--color-link,var(--color-heading))'
+      assign a3_border = 'var(--color-border)'
+      if a3_custom
+        if section_st.custom_bg_color != blank and section_st.custom_bg_color.alpha != 0
+          assign a3_bg = section_st.custom_bg_color
+        endif
+        if section_st.custom_text_color != blank and section_st.custom_text_color.alpha != 0
+          assign a3_text = section_st.custom_text_color
+        endif
+        if section_st.custom_link_color != blank and section_st.custom_link_color.alpha != 0
+          assign a3_link = section_st.custom_link_color
+        endif
+        if section_st.border_color != blank and section_st.border_color.alpha != 0
+          assign a3_border = section_st.border_color
+        endif
+      endif
+      assign a3_arrow = a3_text
+      if a3_custom and section_st.custom_arrow_color != blank and section_st.custom_arrow_color.alpha != 0
+        assign a3_arrow = section_st.custom_arrow_color
+      endif
+    -%}
+    #topbar-{{ section.id }} { background: {{ a3_bg }} !important; color: {{ a3_text }} !important; border-color: {{ a3_border }} !important; }
+    #topbar-{{ section.id }} :is(.topbar__section-inner, .topbar-message, .topbar-text, .topbar-text-cell):not([data-tb-own-color], [data-tb-own-color] *) { color: {{ a3_text }} !important; }
+    #topbar-{{ section.id }} a:not([data-tb-own-color], [data-tb-own-color] *) { color: {{ a3_link }} !important; }
+    #topbar-{{ section.id }} .topbar-slider-arrow { color: {{ a3_arrow }} !important; }
 
 
     /* Custom desktop horizontal offset: shifts the messages left or right

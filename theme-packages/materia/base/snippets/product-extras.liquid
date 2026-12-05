@@ -45,6 +45,13 @@
   :is(#MainProduct-{{ section_id }}, #shopify-section-{{ section_id }}) .nav-dots-row .nav-dot.is-active {
     width: 22px; opacity: 1;
   }
+  /* Round 82: the row's 25px (14 + 7 + 4) are kept under a stacked gallery of
+     two pictures or more until product-nav-dots.js appends the row there, so
+     the title and price below no longer drop 25px after load
+     (scripts/check-first-paint-r82.mjs). */
+  :is(#MainProduct-{{ section_id }}, #shopify-section-{{ section_id }}) .product-detail__media:not(:has(.swiper, slide-section, .nav-dots-row)):has(.media-gallery__image ~ .media-gallery__image)::after {
+    content: ""; display: block; height: 25px;
+  }
 }
 @media (min-width: 750px) {
   :is(#MainProduct-{{ section_id }}, #shopify-section-{{ section_id }}) .nav-dots-row { display: none !important; }
