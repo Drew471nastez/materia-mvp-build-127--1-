@@ -184,13 +184,16 @@
       }
       {%- comment %}Never feed the scroll-dependent pill offset into page/hero heights.{% endcomment %}
       setVar(html,'--height-bar',stickyHeight+'px');
-      {%- comment %}Reads. The marker's place is cached, so a scroll does not lay the page out.{% endcomment %}
-      if (scrollY > maxScroll) maxScroll = Math.max(0, html.scrollHeight - innerHeight);
+      {%- comment %}Reads. The marker's place is cached, so a scroll does not lay the page out.
+         Round 82: before the page is scrolled or loaded it is at the top, so
+         neither the scroll, the marker nor the width is read: on a phone each read
+         restyled the page still arriving (100ms a time, three times).{% endcomment %}
+      if (measured && scrollY > maxScroll) maxScroll = Math.max(0, html.scrollHeight - innerHeight);
       const y = measured ? Math.min(Math.max(0, scrollY), maxScroll) : 0;
       {%- comment %}At the top of the page nothing needs the layout: it is not read.{% endcomment %}
       if (!s.height && y > 0) s.height = Math.round(header.getBoundingClientRect().height);
       const height = s.height;
-      if (s.stackTop !== top || s.markerDoc == null) {
+      if (measured && (s.stackTop !== top || s.markerDoc == null)) {
         s.stackTop = top;
         if (s.marker.isConnected) s.markerDoc = s.marker.getBoundingClientRect().top + scrollY;
       }
@@ -203,9 +206,11 @@
       {%- comment %}The page changed width (the builder's phone, desktop and full screen,
          a turned phone) or was drawn again: the scroll that moves with it is
          the page's, not the shopper's, and never hides or shows the bar. A
-         height change alone (a phone's address bar) is still a scroll.{% endcomment %}
+         height change alone (a phone's address bar) is still a scroll. Its
+         width is not read before the page is measured either (round 82):
+         reading it restyled the page still arriving, as the scroll did.{% endcomment %}
       const now = performance.now();
-      if (s.vw !== innerWidth) { if (s.vw != null) s.settleUntil = now + 500; s.vw = innerWidth; }
+      if (measured && s.vw !== innerWidth) { if (s.vw != null) s.settleUntil = now + 500; s.vw = innerWidth; }
       const settling = now < (s.settleUntil || 0);
       {
         if (mode === 'on-scroll-up') {

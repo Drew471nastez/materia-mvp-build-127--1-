@@ -165,7 +165,8 @@ async function draw(patch: Record<string, unknown>, path = "/") {
 console.log("\nRound 69's sticky fixes are kept\n")
 {
   const controller = code(M + "snippets/header-sticky-controller.liquid")
-  check("a change of width settles for 500ms and never hides the bar", /if \(s\.vw !== innerWidth\) \{ if \(s\.vw != null\) s\.settleUntil = now \+ 500; s\.vw = innerWidth; \}/.test(controller))
+  /* Changed on purpose (round 82): the width is read only once the page is measured (scrolled or loaded), so reading it no longer restyles a page still arriving; the settle is the same. */
+  check("a change of width settles for 500ms and never hides the bar", /if \(measured && s\.vw !== innerWidth\) \{ if \(s\.vw != null\) s\.settleUntil = now \+ 500; s\.vw = innerWidth; \}/.test(controller))
   check("the pill on phones sticks for the pill style too", controller.includes("{%- if pill_mobile or pgs.header_pill_mobile %}") && header.includes("{% render 'header-sticky-controller', pgs: pgs, pill_mobile: pill_on_mobile %}"))
   check("installed themes keep the phone pill fix in the head (PILL_PHONE_STICKY_CSS)", THEME_MOTION_FIX_HEAD.includes("data-sl-pill-sticky"))
   const layout = code(M + "assets/header-layout.css")

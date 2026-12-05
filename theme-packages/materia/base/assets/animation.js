@@ -165,15 +165,15 @@ function clipped(el) {
   }
   return false;
 }
-function markZoom(el, skip) {
-  if (document.body?.dataset.zoomImage !== 'true') return;
+// The pictures of el that zoom, read only (applyParts marks them).
+function zoomsOf(el, skip) {
+  if (document.body?.dataset.zoomImage !== 'true') return [];
   const list = el.tagName === 'IMG' ? [el] : [...el.querySelectorAll('img')].slice(0, 8);
-  list.forEach(img => {
-    if (skip && skip(img)) return;
-    if (img.classList.contains('secondary-image') || img.style.transform) return;
+  return list.filter(img => {
+    if (skip && skip(img)) return false;
+    if (img.classList.contains('secondary-image') || img.style.transform) return false;
     const r = img.getBoundingClientRect();
-    if (r.width < 120 || r.height < 90 || !clipped(img)) return;
-    img.setAttribute('data-reveal-zoom', '');
+    return !(r.width < 120 || r.height < 90 || !clipped(img));
   });
 }
 
@@ -181,6 +181,15 @@ function markZoom(el, skip) {
 // pictures, the outermost of each, at most MAX_PARTS. Layout is clean here (the
 // observer reports after layout), so reading boxes costs nothing extra.
 function markParts(section, type) {
+  const plan = pickParts(section, type);
+  if (!plan) return false;
+  applyParts(section, plan);
+  return true;
+}
+// Round 82: markParts in two halves, so a batch of sections is read before
+// any is written (armReveal). pickParts only reads: the parts, what each is,
+// the pictures that zoom. applyParts only writes.
+function pickParts(section, type) {
   const picked = [];
   const width = window.innerWidth;
   const box = section.getBoundingClientRect();
@@ -196,19 +205,26 @@ function markParts(section, type) {
     if (backdropOf(section, el, box)) continue;
     picked.push(el);
   }
-  if (picked.length < 2) return false;
+  if (picked.length < 2) return null;
+  const kinds = picked.map(el => {
+    if ((type === 'mask_reveal' || type === 'editorial') && el.matches(MEDIA_PART)) return 'media';
+    if (type === 'split_text' && el.matches(HEADING_PART) && splittable(el)) return 'words';
+    return 'text';
+  });
+  const media = picked.filter((el, i) => kinds[i] === 'media');
+  // A picture in a card of the section never zooms: the card rises (round 68).
+  const zooms = zoomsOf(section, img => img.closest(SCROLL_ANIMATION_TRIGGER_CLASSNAME) !== section || media.some(part => part.contains(img)));
+  return {picked, kinds, zooms};
+}
+function applyParts(section, {picked, kinds, zooms}) {
   picked.forEach((el, i) => {
-    let kind = 'text';
-    if ((type === 'mask_reveal' || type === 'editorial') && el.matches(MEDIA_PART)) kind = 'media';
-    else if (type === 'split_text' && el.matches(HEADING_PART) && splittable(el)) { kind = 'words'; splitWords(el); }
-    el.setAttribute('data-reveal-part', kind);
+    if (kinds[i] === 'words') splitWords(el);
+    el.setAttribute('data-reveal-part', kinds[i]);
     el.style.setProperty('--part', String(i));
   });
   section.classList.add('reveal-parts');
   section.__mtParts = picked;
-  // A picture in a card of the section never zooms: the card rises (round 68).
-  markZoom(section, img => img.closest(SCROLL_ANIMATION_TRIGGER_CLASSNAME) !== section || ((type === 'mask_reveal' || type === 'editorial') && !!img.closest('[data-reveal-part="media"]')));
-  return true;
+  zooms.forEach(img => img.setAttribute('data-reveal-zoom', ''));
 }
 // A press inside a section still revealing finishes its reveal at once: what
 // is grabbed or tapped is where it is drawn, never held by the reveal (round 68).
@@ -231,8 +247,9 @@ function clearParts(el) {
 // the pictures that zoom are marked now, once.
 // A section never moves as one (round 68): its parts arrive, whatever the
 // type, or, with fewer than two parts, nothing waits and it simply shows.
-function arm(el) {
-  if (el.classList.contains('shopify-section')) {
+function arm(el, plan) {
+  if (plan) applyParts(el, plan);
+  else if (el.classList.contains('shopify-section')) {
     if (el.matches(FOOTER) || !markParts(el, typeOf(el))) return false;
   } else {
     // A motion element that gave way to this reveal pinned itself visible.
@@ -257,18 +274,32 @@ const msOf = value => value.trim().endsWith('ms') ? parseFloat(value) : parseFlo
 // Content in the first screen (or above it) shows at once; only what is below
 // the fold is armed and waits to reveal on scroll (its next report).
 const revealArming = new WeakSet();
-function inFirstScreen(entry) {
-  return entry.boundingClientRect.top < window.innerHeight;
+function inFirstScreen(entry, fold) {
+  return entry.boundingClientRect.top < fold;
 }
+// Round 82: the whole batch read first, then written. The screen's height is
+// read once and every section's parts are picked before any is marked: read
+// after a mark, each restyled the page still arriving (17 times on a phone's
+// first load, 150ms in all on a slowed one).
 function armReveal(entries) {
-  return entries.filter(entry => {
+  const fold = window.innerHeight;
+  const plans = entries.map(entry => {
     const el = entry.target;
-    if (!revealArming.has(el)) return true;
+    if (!revealArming.has(el)) return 'keep';
     revealArming.delete(el);
-    if (!el.isConnected || el.hasAttribute(SCROLL_ANIMATION_DONE_ATTR)) { revealObserver.unobserve(el); return false; }
+    if (!el.isConnected || el.hasAttribute(SCROLL_ANIMATION_DONE_ATTR)) return 'drop';
     // In view now, or already scrolled past: shown at once. Further down: armed for its reveal.
     // Nothing to see (a section of styles only, an empty one): never waits.
-    if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0 || entry.boundingClientRect.height < 2 || inFirstScreen(entry) || !arm(el)) { revealObserver.unobserve(el); markDone(el); return false; }
+    if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0 || entry.boundingClientRect.height < 2 || inFirstScreen(entry, fold)) return 'done';
+    if (!el.classList.contains('shopify-section')) return 'arm';
+    return (!el.matches(FOOTER) && pickParts(el, typeOf(el))) || 'done';
+  });
+  return entries.filter((entry, i) => {
+    const el = entry.target, plan = plans[i];
+    if (plan === 'keep') return true;
+    if (plan === 'drop') { revealObserver.unobserve(el); return false; }
+    if (plan === 'done') { revealObserver.unobserve(el); markDone(el); return false; }
+    arm(el, plan === 'arm' ? null : plan);
     return entry.isIntersecting;
   });
 }

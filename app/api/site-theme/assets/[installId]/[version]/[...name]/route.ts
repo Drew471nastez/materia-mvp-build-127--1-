@@ -81,6 +81,15 @@ const cors = {
   "Content-Security-Policy": "default-src 'none'; img-src * data:; style-src 'unsafe-inline'; font-src * data:; sandbox",
 }
 
+/*
+  KEPT AT THE CDN TOO (round 82), said the way the shared files say it
+  (app/api/site-theme/shared): a published file's answer at its content
+  address, a year, `immutable`; another hash's, its minute. Vercel's CDN
+  reads Vercel-CDN-Cache-Control and never passes it on. A draft's answer
+  ("private") never names it, so it is never kept there.
+*/
+const atCdn = (control: string): Record<string, string> => (/^public,/.test(control) ? { "Vercel-CDN-Cache-Control": control } : {})
+
 export async function GET(_req: Request, { params }: Params) {
   const { installId, version, name: parts } = await params
   const name = decodeURIComponent(parts.join("/"))
@@ -123,7 +132,7 @@ export async function GET(_req: Request, { params }: Params) {
   const cacheFor = (current: string | null) => (isContentVersion(version) && current !== version ? "public, max-age=60" : cache)
   /* Answered at this content address on this server before: the same bytes, no read (asset-serve.ts keeps only an exact hash match). */
   const hit = asked.draft ? null : keptAnswer(installId, version, name)
-  if (hit) return new NextResponse(typeof hit.body === "string" ? hit.body : new Blob([hit.body as BlobPart]), { headers: { ...cors, "Content-Type": hit.type, "Cache-Control": hit.cache, "X-Storelib-Asset": "kept" } })
+  if (hit) return new NextResponse(typeof hit.body === "string" ? hit.body : new Blob([hit.body as BlobPart]), { headers: { ...cors, "Content-Type": hit.type, "Cache-Control": hit.cache, ...atCdn(hit.cache), "X-Storelib-Asset": "kept" } })
   const admin = createAdminClient()
   /* Round 27: with the reference column when a website's unchanged files may be kept once (lib/website-builder/theme-file-refs.ts); today's columns otherwise. */
   const cols = withRefColumn(draft ? "path, content, draft_content" : "path, content", await refsOn())
@@ -144,7 +153,7 @@ export async function GET(_req: Request, { params }: Params) {
     const body = bytes ?? (/^text\/css/.test(type) ? fixThemeCss(text) : /javascript/.test(type) ? fixThemeJs(name, text) : text)
     const control = cacheFor(plainAssetVersion(text))
     if (!asked.draft) keepAnswer(installId, version, name, plainAssetVersion(text), { body, type, cache: control }, isContentVersion)
-    return new NextResponse(typeof body === "string" ? body : new Blob([body as BlobPart]), { headers: { ...cors, "Content-Type": type, "Cache-Control": control } })
+    return new NextResponse(typeof body === "string" ? body : new Blob([body as BlobPart]), { headers: { ...cors, "Content-Type": type, "Cache-Control": control, ...atCdn(control) } })
   }
   if (!rows.some((r) => r.path.endsWith(".liquid"))) return new NextResponse("Not found", { status: 404, headers: cors })
   /* A `.css.liquid` asset is drawn with the theme's settings, which needs the theme. */
@@ -172,5 +181,5 @@ export async function GET(_req: Request, { params }: Params) {
   const current = isContentVersion(version) ? assetVersion(files, name, settings) : null
   const control = cacheFor(current)
   if (!asked.draft && typeof out.body === "string") keepAnswer(installId, version, name, current, { body: out.body, type: out.type, cache: control }, isContentVersion)
-  return new NextResponse(typeof out.body === "string" ? out.body : new Blob([out.body as BlobPart]), { headers: { ...cors, "Content-Type": out.type, "Cache-Control": control } })
+  return new NextResponse(typeof out.body === "string" ? out.body : new Blob([out.body as BlobPart]), { headers: { ...cors, "Content-Type": out.type, "Cache-Control": control, ...atCdn(control) } })
 }
