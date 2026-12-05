@@ -199,8 +199,8 @@ async function main() {
   const toolEvents = r1.events.filter((e): e is Extract<AgentEvent, { kind: "tool" }> => e.kind === "tool")
   check("a write before the concept was refused and nothing was saved then", toolEvents[0]?.tool === "write_file" && toolEvents[0].ok === false && store.versions.filter((v) => v.path !== "DESIGN.md")[0]?.path === "sections/ai_coach_header.storelib")
   /* Changed on purpose (round O, O2): the accepted concept is written as the site's DESIGN.md first, so the first component file is the first version after it. */
-  /* Changed on purpose (round 83): no concept is validated, so none is written out as a DESIGN.md contract for the site. The first version is the first component. */
-  check("no design contract file is written for the site", !("DESIGN.md" in store.project.files) && store.versions[0]?.path === "sections/ai_coach_header.storelib")
+  /* Changed on purpose (round 83): no concept is validated and no written rules are kept. DESIGN.md is a record of the values the model set (front matter only), written when it sets them. */
+  check("DESIGN.md holds the values that were set and no written rules", !/^## /m.test(String(store.project.files["DESIGN.md"] ?? "")) && store.versions.filter((v) => v.path !== "DESIGN.md")[0]?.path === "sections/ai_coach_header.storelib", String(store.project.files["DESIGN.md"] ?? "").slice(0, 300))
   const own = Object.keys(files(store)).filter((p) => /^sections\/ai_/.test(p))
   /* Changed on purpose (round N, N3): a whole site, ten of its own on home and the product and collection templates. */
   check("fifteen original component files: the five, eight more for a home of ten, the product and collection templates", own.length === 15, own)
