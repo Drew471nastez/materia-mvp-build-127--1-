@@ -21,7 +21,7 @@
  *                        builtin   Storelib's shipped file. Read only; a
  *                                  change that needs code is made on an
  *                                  editable copy, which the assistant
- *                                  offers first.
+ *                                  makes without asking (round 83).
  *                        product   drawn by the product itself, no file at
  *                                  all: its settings are the whole of it.
  *                        chrome    the header or footer. Settings only,
@@ -86,7 +86,7 @@ export function describeSelectedCode(selected: SelectedSectionContext): string {
     case "own":
       return `ITS CODE is ${selected.file}, a file the creator owns. A change no setting covers is made there: read_section_code "${selected.type}", then edit_section_code. Change THIS section; do not add a new one.`
     case "builtin":
-      return `ITS CODE is ${selected.file}, Storelib's built in file, which you can read and cannot change. Use its settings and blocks first. If the change truly needs code, call ask_creator once: offer "Make an editable copy" (you then call copy_section_to_code on [${selected.id}] and edit the copy) and "Keep it as it is". Never add a new section instead.`
+      return `ITS CODE is ${selected.file}, Storelib's built in file, which you can read and cannot change. Use its settings and blocks where they cover the change. Where they do not (markup, layout, CSS, motion), call copy_section_to_code on [${selected.id}] without asking, then make the change in the copy with edit_section_code: the copy keeps every setting and block, and Undo puts the original back. Never add a new section instead.`
     case "chrome":
       return `It is the site's ${selected.type}. Change it through its settings and blocks only; it is never copied or rewritten.`
     default:

@@ -114,6 +114,11 @@ export function checkSectionSource(input: {
    * they may ask for (purple, emoji, the editorial serif) when these words ask for it.
    */
   brief?: string
+  /**
+   * Round 83: false for a change the creator asked for in the editor (Ask Storelib's edit and create): the
+   * anti-slop rules are about taste, and a taste rule does not refuse or undo what somebody asked for.
+   */
+  slop?: boolean
 }): SourceCheck {
   /* An imported theme's file is the theme's own template language, not Storelib's: read by the theme engine's parser instead. */
   if (isCompatSource(input.source)) return checkCompatSource(input.path, input.source)
@@ -140,7 +145,7 @@ export function checkSectionSource(input: {
     const had = new Set(input.before ? findingsOf(input.before).map((f) => f.id) : [])
     const introduced = findingsOf(input.source).filter((f) => !had.has(f.id))
     /* Round O: the anti-slop P0 rules an agent's section answers for on its own (./slop-gate.ts). */
-    if (input.strict === true) introduced.push(...sectionSlopFindings(input.path, input.source, input.before ?? null, { brief: input.brief, lenient: input.lenient }))
+    if (input.strict === true && input.slop !== false) introduced.push(...sectionSlopFindings(input.path, input.source, input.before ?? null, { brief: input.brief, lenient: input.lenient }))
     if (introduced.length) {
       return {
         ok: false,

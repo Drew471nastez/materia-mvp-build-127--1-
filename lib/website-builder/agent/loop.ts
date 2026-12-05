@@ -94,6 +94,7 @@ import { CREATIVE_BRIEF, DESIGN_RUBRIC, IMAGE_FIDELITY_RULES, editingSubject, ne
 import { MENU_TOOLS, describeMenus, editMenu } from "./menu-edits"
 import { intentGuidance, type Intent } from "./intent"
 import { followUpTarget } from "./follow-up"
+import { DECIDE_AND_ACT, actNote, asksForChange, describeDiff, diffDraft, isVagueAsk, nothingChanged, refusalKind, type Refusal, type RefusalKind } from "./act"
 import { changeHeadline, describeTarget, targetGuidance, type TargetDecision } from "./targeting"
 import { CHECKPOINT_MAX_SOURCE, RunClock, TIME_UP_NOTE, WRITE_NOW_NOTE, describeCheckpoint, guardCall, type ClockLimits, type RunCheckpoint } from "./run-clock"
 import { themeBrief, themeBriefStats } from "./theme-brief"
@@ -285,6 +286,13 @@ export interface ThemeAgentResult {
   partial?: boolean
   /** The reply's first line, from what was changed: "Edited: Hero", "Added: Testimonials, after Hero" (./targeting.ts). */
   headline?: string
+  /**
+   * WHAT ACTUALLY CHANGED, read off the draft before and after (./act.ts):
+   * "Hero: heading, button label and padding top." Empty when nothing did.
+   */
+  changed?: string
+  /** Asked for a change, and the draft is exactly as it was: a failure, said in `error` (./act.ts). */
+  noChange?: boolean
   /** A part the clock stopped before it kept anything: what the next part starts from (./run-clock.ts). */
   checkpoint?: RunCheckpoint | null
 }
@@ -609,7 +617,7 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
           {
             name: "copy_section_to_code",
             description:
-              "Give ONE section on the page an editable copy of Storelib's built in code: the same file under a new type and name in the creator's theme, and that section switched to it with every setting and block it had. Only after the creator agreed to it (ask_creator), and only for a built in section whose change truly needs code. Then edit the copy with edit_section_code. Never the header or the footer.",
+              "Give ONE section on the page an editable copy of Storelib's built in code: the same file under a new type and name in the creator's theme, and that section switched to it with every setting and block it had. For a built in section whose change needs code (markup, layout, CSS, motion: anything its settings and blocks do not do). No need to ask first: the copy keeps everything and Undo puts the original back. Then edit the copy with edit_section_code, and say in your reply that it is now an editable copy. Never the header or the footer.",
             parameters: {
               type: "object" as const,
               properties: {
@@ -1092,6 +1100,15 @@ export interface ThemeAgentInput {
    * turns gets exactly those turns.
    */
   selfCheck?: boolean | "auto"
+  /**
+   * A REQUEST FOR A CHANGE MUST CHANGE SOMETHING (./act.ts, round 83). The
+   * draft is compared before and after; a run that closes with nothing
+   * different is sent back once with a direct instruction, and if there is
+   * still no difference it ends as a failure that says why, never as "Done".
+   * "auto" decides from the words (a question is still answered in words);
+   * absent is off, so a caller that scripts a run's turns gets those turns.
+   */
+  mustAct?: boolean | "auto"
   /** Ids for new sections. Injected so a test gets stable ones. */
   newId?: (type: string) => string
   /**
@@ -1247,6 +1264,13 @@ export async function* themeAgent(
   /** Which blocks the run wrote words into, per section, for the copy check. */
   const blockWrites = new Map<string, Set<string>>()
   let reviews = 0
+  /** The run was sent back because it closed with the draft unchanged (./act.ts): once. */
+  let actPushes = 0
+  /** The last write a tool refused, for that push and for the reply when nothing changed. */
+  let lastRefusal: Refusal | null = null
+  const refusedWrite = (tool: string, output: string, kind?: RefusalKind) => {
+    lastRefusal = { tool, kind: kind ?? refusalKind(output), detail: output.replace(/\s+/g, " ").trim().slice(0, 400) }
+  }
 
   /** Where the run is, said once per stage: see ./progress. */
   const trail = new ProgressTrail()
@@ -1302,6 +1326,29 @@ export async function* themeAgent(
   const remembered: string[] = []
   /* Other pages written as drafts in this run (build_page): work, like an operation on the open page. */
   const pagesWritten: { key: string; title: string; created: boolean }[] = []
+  /*
+    ASKED TO CHANGE SOMETHING (./act.ts, round 83): the draft is compared before and after, and a run that closes with
+    nothing different is not a finished one. Files are compared from what each said the first time this run wrote it.
+  */
+  const mustAct = input.mustAct === true || (input.mustAct === "auto" && asksForChange(prompt, intent, { images: images.length, aim: input.selectionAim?.kind ?? null }))
+  const vague = mustAct && isVagueAsk(prompt)
+  const fileStart = new Map<string, string | null>()
+  const startOf = (path: string, before: string | null) => {
+    if (!fileStart.has(path)) fileStart.set(path, before)
+  }
+  /* The theme's settings schema is kept by the caller, outside the page: a write of it is a change. */
+  let settingsSchemaWritten = false
+  const labelOfSection = (x: { type: string; name?: string | null; label?: string | null }) => (x.label ?? "").trim() || (x.name ?? "").trim() || typeName(schemas, x.type)
+  const draftDiff = () => {
+    const sourcesBefore: Record<string, string> = {}
+    const sourcesAfter: Record<string, string> = {}
+    for (const [path, before] of fileStart) {
+      if (before !== null) sourcesBefore[path] = before
+      if (sourcesNow[path] !== undefined) sourcesAfter[path] = sourcesNow[path]
+    }
+    return diffDraft({ before: input.state, after: state, sourcesBefore, sourcesAfter, name: labelOfSection, ignore: [BRIEF_KEY] })
+  }
+  const draftChanged = () => settingsSchemaWritten || pagesWritten.length > 0 || draftDiff().any
   const everywhere = !!input.memory && Array.isArray(input.accountMemory)
   /* AI Memory kept per website, and forgetting (lib/ai-memory): the caller writes both. */
   const rememberedSite: string[] = []
@@ -1695,6 +1742,8 @@ export async function* themeAgent(
         fallbackKnowledge,
         /* Right beside the request: what kind of request it is, and the plan it is built to. */
         intent ? intentGuidance(intent) : "",
+        /* "Make this better": the model decides what and does it, and is never held back by a rule about taste (./act.ts). */
+        vague ? DECIDE_AND_ACT : "",
         /* WHICH SECTION, OR WHAT TO ADD WHERE, decided before the run (./targeting.ts), with the section read for it. */
         input.target && !locked && !input.codeFocus
           ? targetGuidance(input.target, {
@@ -2005,6 +2054,39 @@ export async function* themeAgent(
           continue
         }
 
+        /**
+         * =====================================================================
+         *  AND A REQUEST FOR A CHANGE DOES NOT END WITH NOTHING CHANGED
+         * =====================================================================
+         * "I told it 'make this section better' and it did nothing." The
+         * model had answered in words and called no tool, or its one edit
+         * was refused and it closed anyway, and a reply with no tool call
+         * was the end of the run whatever the page looked like. The draft is
+         * compared with the one the request arrived with (./act.ts). The
+         * same: the model is told so once, with what it said and what
+         * refused it, and has to act. Still the same after that: the end of
+         * the run says so (below), in words, never "Done".
+         */
+        if (mustAct && !asked && actPushes < 1 && attempt < maxTurns && !signal?.aborted && !(clock && !clock.roomForTurn()) && !draftChanged()) {
+          actPushes++
+          trace("no-diff", { n: attempt, said: turn.text.trim().slice(0, 200), refused: lastRefusal ? `${(lastRefusal as Refusal).tool}: ${(lastRefusal as Refusal).kind}` : null })
+          yield { type: "thinking", text: "Nothing has changed yet, so I am making the change now." }
+          const said = trail.next(progress("writing", "Making the change"))
+          if (said) yield said
+          const targetSection = selected ?? (input.target?.action === "edit" && input.target.sections.length === 1 ? state.sections.find((x) => x.id === input.target!.sections[0].id) : undefined)
+          turns.push({
+            role: "user",
+            content: actNote({
+              said: turn.text,
+              target: targetSection ? `${labelOfSection(targetSection)} [${targetSection.id}]` : null,
+              refusal: lastRefusal,
+              vague,
+              canCode: !!input.code,
+            }),
+          })
+          continue
+        }
+
         message = turn.text.trim()
         status = "succeeded"
         error = null
@@ -2036,6 +2118,28 @@ export async function* themeAgent(
         if (readable !== null && readable !== call.argumentsJson) {
           trace("args-repaired", { tool: call.name })
           call.argumentsJson = readable
+        }
+        /*
+          WHERE A NEW SECTION LANDS (round 83). The box's word first ("New section below Hero" is an index the creator
+          agreed to by pressing Enter); then the index the model sent; and when it sent none, or the end, the place the
+          target decision read from the words, or just below the section that is open. The first section a run adds:
+          the ones after it follow the model's own order.
+        */
+        if ((call.name === "add_section" || call.name === "create_section") && added.size === 0 && !locked) {
+          try {
+            const args = JSON.parse(call.argumentsJson || "{}") as Record<string, unknown>
+            const sent = typeof args.index === "number" && args.index >= 0 ? args.index : undefined
+            const boxed = selectionRead?.reason === "the box said so" ? selectionRead.index : !selected && input.selectionAim?.kind === "new" && input.selectionAim.index != null ? input.selectionAim.index : undefined
+            const openAt = selected ? state.sections.findIndex((x) => x.id === selected.id) : -1
+            const read = input.target?.action === "add" && input.target.placement?.index != null ? input.target.placement.index : openAt >= 0 && !isChromeSection(selected!) ? openAt + 1 : undefined
+            const index = boxed ?? sent ?? read
+            if (index !== undefined && index !== sent) {
+              call.argumentsJson = JSON.stringify({ ...args, index })
+              trace("placed", { tool: call.name, index, by: boxed !== undefined ? "box" : "default" })
+            }
+          } catch {
+            /* the tool says what is wrong with its arguments */
+          }
         }
         /* A part finished: ticked, and the next one becomes the step in hand. No step of its own. */
         if (call.name === "task_done" && tasks.length) {
@@ -2086,6 +2190,24 @@ export async function* themeAgent(
          * the model as a result it acts on; a question goes to the creator.
          */
         if (call.name === "ask_creator") {
+          /*
+            NOT FOR SOMETHING THIS SIMPLE (./act.ts, round 83). "Make this better" was answered with a question about
+            what better means, and a change to a built in section's code with "Make an editable copy?". The first is the
+            model's to decide; the second is a copy that keeps every setting and that Undo takes back.
+          */
+          const copyAsk = /editable copy/i.test(call.argumentsJson)
+          const pictureAsk = /"imageSetting"\s*:\s*"[^"]+"/.test(call.argumentsJson)
+          if (mustAct && !pictureAsk && (vague || copyAsk)) {
+            results.push({
+              id: call.id,
+              output: copyAsk
+                ? "No need to ask. Call copy_section_to_code on the section now, then make the change in the copy with edit_section_code. Say in your reply that it is now an editable copy."
+                : "Do not ask about this: the creator left it to you. Decide what would most improve it, make those changes now with the edit tools, and say in your reply what you chose.",
+            })
+            trace("ask-refused", { why: copyAsk ? "copy" : "vague" })
+            yield { type: "step", id: call.id, label: stepLabel, state: "failed" }
+            continue
+          }
           const read = readAsk(call.argumentsJson, call.id, {
             products: store ? store.publishedProducts : null,
             previousQuestion: lastQuestion(history),
@@ -2269,6 +2391,7 @@ export async function* themeAgent(
             forget("read_section:")
             yield { type: "op", op: set.op, label }
           }
+          if (!set.op) refusedWrite(call.name, set.output)
           trace("tool", { name: call.name, ok: !!set.op })
           yield { type: "step", id: call.id, label: stepLabel, state: set.op ? "done" : "failed" }
           continue
@@ -2399,10 +2522,12 @@ export async function* themeAgent(
             const why = applied.ok === false ? applied.error : kept && kept.ok === false ? kept.error : "It could not be kept."
             const near = applied.ok === false && applied.near ? `\n\nThe closest lines in the settings schema as it is now:\n${applied.near}` : ""
             results.push({ id: call.id, output: `Nothing was saved. ${why}${near}` })
+            refusedWrite(call.name, why, applied.ok === false ? "patch" : "save")
             yield { type: "step", id: call.id, label: stepLabel, state: "failed" }
             continue
           }
           wroteCode = true
+          settingsSchemaWritten = true
           done.push("Changed the theme settings")
           const unshown = kept.notes?.length ? ` The builder cannot show all of it:\n${kept.notes.slice(0, 6).map((n) => `- ${n}`).join("\n")}` : ""
           const groupsAfter = themeGroupsNow()
@@ -2470,10 +2595,12 @@ export async function* themeAgent(
                 noteDraft(`sections/${codeType}.storelib`, draft, firstFinding(created.output))
               }
               results.push({ id: call.id, output: created.output })
+              refusedWrite(call.name, firstFinding(created.output), created.reason === "compile" || created.reason === "render" ? "compile" : created.reason === "args" ? "other" : "checks")
               trace("repair", { tool: call.name, type: codeType, reason: created.reason, feedback: created.output.slice(0, 400) })
               yield { type: "step", id: call.id, label: stepLabel, state: "failed" }
               continue
             }
+            startOf(created.path, null)
             sourcesNow[created.path] = created.source
             schemas = schemaMapFor(sourcesNow)
             rewrittenTypes.add(codeType)
@@ -2482,7 +2609,7 @@ export async function* themeAgent(
             yield { type: "code", path: created.path, source: created.source }
             refusedCode.delete(created.path)
             if ((codeRefusals.get(codeType) ?? 0) >= QUALITY_REFUSALS) {
-              const strictly = checkSectionSource({ path: created.path, type: codeType, source: created.source, before: null, strict: true, brief: prompt })
+              const strictly = checkSectionSource({ path: created.path, type: codeType, source: created.source, before: null, strict: true, slop: false })
               if (strictly.ok === false) stillWrong.set(created.path, `${created.path}: ${firstFinding(strictly.feedback)}`)
             }
             const label = `Added ${typeName(schemas, codeType)}`
@@ -2519,7 +2646,9 @@ export async function* themeAgent(
               },
             })
             results.push({ id: call.id, output: copied.output })
+            if (!copied.op) refusedWrite(call.name, copied.output)
             if (copied.op && copied.code) {
+              startOf(copied.code.path, null)
               /* The file first, so the canvas can draw the new type the moment the section switches to it. */
               yield { type: "code", path: copied.code.path, source: copied.code.source }
               const label = labelFor(copied.op, state, schemas)
@@ -2548,12 +2677,14 @@ export async function* themeAgent(
           const lockedType = locked ? state.sections.find((x) => x.id === locked)?.type : undefined
           if (locked && codeType !== lockedType) {
             results.push({ id: call.id, output: scopedOut(`changing ${path}`, `Only the open section may change in this edit, and ${path} is another section's file. Nothing was saved. Change the open section's own code (${lockedType ? `sections/${lockedType}.storelib` : "its file"}) or its settings.`) })
+            refusedWrite(call.name, "another section's file", "locked")
             yield { type: "step", id: call.id, label: stepLabel, state: "failed", ...on }
             continue
           }
           const prepared = prepareCodeWrite(call.name, call.argumentsJson, code, originOf)
           if (prepared.ok === false) {
             results.push({ id: call.id, output: prepared.output })
+            refusedWrite(call.name, prepared.output)
             yield { type: "step", id: call.id, label: stepLabel, state: "failed", ...on }
             continue
           }
@@ -2576,7 +2707,8 @@ export async function* themeAgent(
             theme: state.settings,
             sources: sourcesNow,
             strict: true,
-            brief: prompt,
+            /* Round 83: no taste rule refuses an edit the creator asked for; the facts (compile, schema, draw) still do. */
+            slop: false,
             /* Sent back twice over quality already: the third goes through with the finding reported. */
             lenient: qualitySent >= QUALITY_REFUSALS,
           })
@@ -2584,6 +2716,7 @@ export async function* themeAgent(
             if (checked.reason === "quality") codeRefusals.set(codeType, qualitySent + 1)
             else codeFailures.set(codeType, failures + 1)
             refusedCode.set(path, firstFinding(checked.feedback))
+            refusedWrite(call.name, firstFinding(checked.feedback), checked.reason === "compile" || checked.reason === "render" ? "compile" : "checks")
             noteDraft(path, prepared.source, firstFinding(checked.feedback))
             trace("repair", { tool: call.name, type: codeType, reason: checked.reason, feedback: checked.feedback.slice(0, 400) })
             const spent = checked.reason !== "quality" && failures + 1 >= MAX_CODE_ATTEMPTS
@@ -2602,6 +2735,7 @@ export async function* themeAgent(
           const kept = await code.write(codeType, prepared.source)
           if (kept.ok === false) {
             results.push({ id: call.id, output: `That change was refused and NOTHING was saved: ${kept.error}` })
+            refusedWrite(call.name, kept.error, "save")
             yield { type: "step", id: call.id, label: stepLabel, state: "failed", ...on }
             continue
           }
@@ -2621,12 +2755,13 @@ export async function* themeAgent(
             output: `${path} ${imported ? "reads" : "compiled"} and is kept. It is saved when this edit finishes, and the canvas draws it now.${imported && keptSource !== prepared.source ? " Its builder settings were made again from the theme's schema under \"shopify\"." : ""}${unshown}${advice.length ? ` Still worth doing in this file:\n${describeQuality(advice)}\n` : " "}If the change was meant to be visible, say what you changed in one sentence when you finish.`,
           })
           refusedCode.delete(path)
+          startOf(path, prepared.before)
           /*
             Let through after QUALITY_REFUSALS sends back: kept (a working file is not thrown away), and what is
             still wrong with it is said in the reply, never hidden behind a success.
           */
           if (!imported && qualitySent >= QUALITY_REFUSALS) {
-            const strictly = checkSectionSource({ path, type: codeType, source: prepared.source, before: prepared.before, strict: true, brief: prompt })
+            const strictly = checkSectionSource({ path, type: codeType, source: prepared.source, before: prepared.before, strict: true, slop: false })
             if (strictly.ok === false) stillWrong.set(path, `${path}: ${firstFinding(strictly.feedback)}`)
             else stillWrong.delete(path)
           } else stillWrong.delete(path)
@@ -2711,6 +2846,7 @@ export async function* themeAgent(
          * about the one thing it exists to report.
          */
         const changedNothing = !op && WRITE_TOOLS.has(call.name)
+        if (changedNothing) refusedWrite(call.name, output)
         yield {
           type: "step",
           id: call.id,
@@ -2881,6 +3017,29 @@ export async function* themeAgent(
       error = `Nothing was saved. ${[...refusedCode.keys()].map((p) => fileLabel(p.replace(/^sections\/|\.storelib$/g, ""))).join(" and ")} did not pass ${refusedCode.size > 1 ? "their" : "its"} checks: ${[...refusedCode.values()][0]}`
     }
   }
+  /**
+   * =========================================================================
+   *  THE DRAFT IS EXACTLY AS IT WAS: THAT IS NOT "DONE" (./act.ts, round 83)
+   * =========================================================================
+   * Read off the draft itself, not off how many operations ran: an
+   * update_section that set the values the section already had is an
+   * operation and no change. A request for a change that leaves the
+   * sections, the theme settings and every file as they were ends as a
+   * failure with one or two sentences saying what happened: what refused the
+   * edit, or that the model described a change and did not make it. Its own
+   * closing sentence is not passed on when that sentence claims the work.
+   * Not for a run a ceiling or the creator stopped, which says so already.
+   */
+  const diff = draftDiff()
+  const changedAnything = settingsSchemaWritten || pagesWritten.length > 0 || diff.any
+  let noChange = false
+  if (mustAct && status === "succeeded" && !asked && !stopped && !changedAnything) {
+    noChange = true
+    status = "failed"
+    error = nothingChanged({ said: message, refusal: lastRefusal, pushed: actPushes > 0 })
+    trace("no-change", { pushed: actPushes, ops: ops.length, refused: lastRefusal ? `${(lastRefusal as Refusal).tool}: ${(lastRefusal as Refusal).kind}` : null, said: message.slice(0, 200) })
+    message = ""
+  }
   /* Pages built this run that still have findings: reported like the open page's, never hidden (item: build_page review). */
   for (const [key, left] of pageFindings) {
     trace("page-unresolved", { key, findings: left.length })
@@ -2980,14 +3139,27 @@ export async function* themeAgent(
           before: input.state.sections as never,
           after: state.sections as never,
           added: [...added],
-          touched: [...touched],
+          /* With the draft compared (mustAct), only the sections that really differ: a write of the same values edited nothing. */
+          touched: mustAct ? [...touched].filter((id) => diff.changed.some((c) => c.id === id)) : [...touched],
           removed: ops.filter((op): op is Extract<ThemeOp, { kind: "remove_section" }> => op.kind === "remove_section").map((op) => op.id),
           name: nameOfSection as never,
           decision: input.target ?? null,
         })
       : ""
+  /* What changed, in the sidebar's own words for each setting, from the draft before and after (./act.ts). */
+  const changedLine =
+    status === "succeeded" && !asked && diff.any
+      ? describeDiff(diff, {
+          label: (sectionId, settingId) => {
+            const found = state.sections.find((x) => x.id === sectionId)
+            return found ? fieldsFor(found.type, schemas).find((f) => f.id === settingId)?.label : null
+          },
+        })
+      : ""
+  /* A guess at which section was meant is still said as one (./targeting.ts changeHeadline). */
+  const changed = changedLine && /best reading of the request/.test(headline) ? `${changedLine} That was my best reading of the request; Undo puts it back.` : changedLine
 
-  return { status, partial, message, error, usage, ops, wroteCode, asked, intent, plan, unresolved, visual, remembered, rememberedSite, forgotten, pages: pagesWritten, stopped, ...(headline ? { headline } : {}), checkpoint }
+  return { status, partial, message, error, usage, ops, wroteCode, asked, intent, plan, unresolved, visual, remembered, rememberedSite, forgotten, pages: pagesWritten, stopped, ...(headline ? { headline } : {}), ...(changed ? { changed } : {}), ...(noChange ? { noChange } : {}), checkpoint }
 }
 
 /**
@@ -3327,6 +3499,8 @@ export function stepTargets(name: string, argumentsJson: string, state: ThemeSta
   return []
 }
 
+const isChromeSection = (s: { type: string; group?: string }) => s.type === "header" || s.type === "footer" || !!s.group
+
 /** read_section_code: the creator's file, or Storelib's own, which is read and never written. */
 function readCode(
   sectionType: string,
@@ -3344,7 +3518,7 @@ function readCode(
   if (originOf(sectionType) === "builtin") {
     return {
       ok: true,
-      output: `sections/${sectionType}.storelib is Storelib's built in file. You can read it and you cannot change it. To change its code the creator first agrees to an editable copy (ask_creator), then copy_section_to_code on the section, then you edit the copy.\n\n${source}`,
+      output: `sections/${sectionType}.storelib is Storelib's built in file. You can read it and you cannot change it. To change its code, call copy_section_to_code on the section (no need to ask), then edit the copy with edit_section_code.\n\n${source}`,
     }
   }
   return { ok: true, output: `The whole of sections/${sectionType}.storelib:\n\n${source}` }
@@ -3373,7 +3547,7 @@ function prepareCodeWrite(
   if (origin === "builtin") {
     return {
       ok: false,
-      output: `Nothing was saved. sections/${sectionType}.storelib is Storelib's built in file and is never changed. If the creator has agreed to an editable copy, call copy_section_to_code on the section and edit the copy; otherwise make the change with its settings.`,
+      output: `Nothing was saved. sections/${sectionType}.storelib is Storelib's built in file and is never changed. Call copy_section_to_code on the section (no need to ask) and make this change in the copy, or make it with the section's settings when they cover it.`,
     }
   }
   const before = code.read(sectionType)
@@ -3533,7 +3707,7 @@ async function createSection(
   /* An imported theme hosts a Storelib section, without a script (./imported-write.ts): said before the compiler reads it as anything else. */
   const importedProblem = isImportedTheme(ctx.sources) ? importedSourceProblem(source) : null
   if (importedProblem) return { ok: false, reason: "compile", output: `${importedProblem}\n\nNothing was saved.` }
-  const first = checkSectionSource({ path, type, source, before: null, instances: [], theme: ctx.state.settings, sources: ctx.sources, strict: true, lenient: ctx.lenient })
+  const first = checkSectionSource({ path, type, source, before: null, instances: [], theme: ctx.state.settings, sources: ctx.sources, strict: true, lenient: ctx.lenient, slop: false })
   if (first.ok === false) return { ok: false, reason: first.reason, output: `${first.feedback}\n\nNothing was saved. Fix exactly that and send create_section again.` }
 
   const tentative = schemaMapFor({ ...ctx.sources, [path]: source })

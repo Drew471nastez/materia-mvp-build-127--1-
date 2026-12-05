@@ -66,6 +66,7 @@ import { CodeJournal } from "@/lib/website-builder/agent/code-journal"
 import { resolveSelectedSection, SECTION_TYPE, type SectionOrigin } from "@/lib/website-builder/agent/selected-section"
 import { DEFAULT_THEME_SOURCES } from "@/themes/default/sources.generated"
 import { classifyIntent } from "@/lib/website-builder/agent/intent"
+import { asksForChange } from "@/lib/website-builder/agent/act"
 import { importedSectionWrite } from "@/lib/website-builder/agent/imported-write"
 import { AGENT_LIMITS, loopDeadlineMs } from "@/lib/website-builder/agent/limits"
 import { readStoreFacts } from "@/lib/website-builder/agent/store-facts-server"
@@ -823,6 +824,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
           ...(body.aim ? { selectionAim: { kind: body.aim.kind, index: body.aim.index } } : {}),
           /* Read its work back against the request once before finishing, for anything built, coded or from a picture. */
           selfCheck: "auto",
+          /*
+            Round 83: asked for a change, the draft has to differ when the run ends, or the run says why not
+            (lib/website-builder/agent/act.ts). A part that carries on a longer task answers for the task's own words
+            when it starts from a checkpoint, and is not held to it when the earlier parts already did the work.
+          */
+          mustAct: resume ? asksForChange(asked, intent, { images: images.length, aim: body.aim?.kind ?? null }) : /^continue where you stopped\b/i.test(body.prompt.trim()) ? false : "auto",
           /* The agentic layer: what kind of request, a plan for a big one, the site's memory, the whole page checked, and a look at it in a browser. */
           intent,
           plan: true,
@@ -1013,8 +1020,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
           result.error = codeLostSlow ? SLOW_SAVE_MESSAGE : "The section's code could not be saved, so it is back to how it was. Try again."
           result.message = ""
         }
-        /* The reply's first line says what was changed: "Edited: Hero", "Added: Testimonials, after Hero". */
-        const reply = (text: string) => (result.headline ? `${result.headline}\n${text}` : text)
+        /*
+          The reply's first line says what was changed, read off the draft before and after (round 83,
+          lib/website-builder/agent/act.ts): "Hero: heading, button label and padding top.", "Added Testimonials after
+          Hero." Where that is not known, the older "Edited: Hero".
+        */
+        const reply = (text: string) => [result.changed || result.headline, text].filter(Boolean).join("\n")
         if (result.status === "failed" && deadline.aborted && !request.signal.aborted && !codeLost) {
           /*
             THE BACKSTOP, NOT AN ERROR. The loop's own clock stops it first (deadlineAt); if the platform's signal got
@@ -1041,7 +1052,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
           if (result.partial && !codeLost) send({ type: "outcome", outcome: "partial", unresolved: (result.unresolved ?? []).slice(0, 3).map((u) => u.slice(0, 200)) })
           /* Stopped by the person: what was kept stays, and the chat shows a stop, not an error. */
           if (result.stopped === "cancelled") send({ type: "outcome", outcome: "stopped" })
-          result.message = (result.message || "Done.") + (outOfTime ? " Carrying on with the rest." : "")
+          /* Never a bare "Done." in front of nothing: with no closing sentence, the line of what changed is the reply. */
+          result.message = (result.message || (result.changed ? "" : "Done.")) + (outOfTime ? " Carrying on with the rest." : "")
           send({ type: "message", text: reply(result.message) })
         }
 
@@ -1072,7 +1084,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
         await completeThemeExchange({
           installId,
           pageKey: body.page,
-          reply: result.status === "failed" ? result.message : reply(result.message || "Done."),
+          reply: result.status === "failed" ? result.message : reply(result.message || (result.changed ? "" : "Done.")),
           ops: result.ops,
           error: result.status === "failed" ? result.error : null,
           conversationId,

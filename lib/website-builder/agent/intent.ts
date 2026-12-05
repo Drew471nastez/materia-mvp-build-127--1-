@@ -301,8 +301,12 @@ export function classifyIntent(prompt: string, ctx: IntentContext = {}): Intent 
     return result(ctx.selected ? "SECTION_REDESIGN" : "LOCAL_EDIT", "section")
   }
 
-  /* A question or a greeting, with nothing to do in it. */
-  if ((QUESTION_START.test(text) && /\?\s*$/.test(text) && !/^(can|could) you\b.*\b(make|change|add|build|create|redesign)\b/i.test(text)) || (/^(hi|hello|hey|thanks|thank you)\b/i.test(text) && !IMPERATIVE.test(text))) {
+  /*
+    A question or a greeting, with nothing to do in it. Round 83: "can you improve this?", "could you fix the heading?"
+    and "will you tidy this up?" are requests said politely; they were read as questions, answered in words, and
+    nothing on the page changed.
+  */
+  if ((QUESTION_START.test(text) && /\?\s*$/.test(text) && !/^(can|could|would|will) you\b.*\b(make|change|add|build|create|redesign|improve|fix|update|remove|delete|hide|move|rewrite|replace|polish|redo|rebuild|tidy|shorten|swap|restyle|upgrade|enhance|centre|center)\b/i.test(text)) || (/^(hi|hello|hey|thanks|thank you)\b/i.test(text) && !IMPERATIVE.test(text))) {
     reasons.push("a question")
     return result("QUESTION", "element")
   }

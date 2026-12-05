@@ -272,7 +272,7 @@ export function importedThemeNote(settings?: Record<string, unknown> | null): st
   return lines.filter(Boolean).join("\n")
 }
 
-function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; theme?: ThemeBriefInput; importedTheme?: boolean; prompt?: string }): Gate {
+function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; theme?: ThemeBriefInput; importedTheme?: boolean; prompt?: string; userAsked?: boolean; lastTry?: boolean }): Gate {
   /**
    * The type comes from the file's own schema, and the file name follows it
    * rather than the other way round: the compiler insists the two agree, so
@@ -308,7 +308,12 @@ function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; 
    * breaks the moment somebody adds it twice, or animates at somebody who
    * asked for no animation. See lib/storelib-ai/quality.ts.
    */
-  const checked = validateSection(text, { path, expectType: type, strict: true })
+  /*
+    Round 83: a section the creator asked for in the editor is not lost to a house rule. Its last try is held to what
+    is a fact about the file (it compiles, no id or script that breaks a second copy, it draws), not to the
+    integration rules, which the first tries were already sent back over.
+  */
+  const checked = validateSection(text, { path, expectType: type, strict: !(opts.userAsked && opts.lastTry) })
   if (checked.ok === false) {
     return {
       ok: false,
@@ -325,7 +330,8 @@ function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; 
     purple to blue gradient, no emoji icons, no rounded card with a coloured left border. A look the
     creator asked for in their own words is allowed.
   */
-  const slop = sectionSlopFindings(path, text, null, { brief: opts.prompt ?? "" })
+  /* Round 83: never for a section the creator asked for in the editor. A taste rule does not refuse what they asked to be made. */
+  const slop = opts.userAsked ? [] : sectionSlopFindings(path, text, null, { brief: opts.prompt ?? "" })
   if (slop.length) {
     return {
       ok: false,
@@ -422,6 +428,12 @@ export async function writeSection(opts: {
    * tokens unless asked (spec I.5). Left out by the classic job's coder, which writes a new site to its own plan.
    */
   designContract?: { path: string; text: string } | null
+  /**
+   * Round 83: THE CREATOR ASKED FOR THIS SECTION in the editor (Ask Storelib, a new section). The anti-slop rules do
+   * not refuse it, and its last try is held to compiling, the quality facts and drawing. Left out by the site
+   * generator, which keeps every gate it had.
+   */
+  userAsked?: boolean
 }): Promise<WriteResult> {
   const system = writeSectionSystem()
   const images = opts.images ?? []
@@ -570,7 +582,7 @@ export async function writeSection(opts: {
       continue
     }
 
-    const passed = gate(text, opts)
+    const passed = gate(text, last ? { ...opts, lastTry: true } : opts)
     if (passed.ok === false) {
       step(checkId, "Checking it compiles and draws", "failed")
       lastFailure = { ...passed.final, source: text }

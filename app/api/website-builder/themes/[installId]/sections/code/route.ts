@@ -234,6 +234,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
       takenTypes,
       takenNames,
       importedTheme,
+      /* Round 83: asked for by the creator, so no taste rule refuses it (lib/website-builder/agent/write-section.ts). */
+      userAsked: true,
       /* Round O: the site's DESIGN.md and the keep-the-brand rule (lib/storelib-ai/surfaces.ts). */
       designContract,
       theme: {
