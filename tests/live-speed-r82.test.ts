@@ -11,7 +11,8 @@
  *            restyled the page still arriving, about 100ms a time on the
  *            slowed phone, three times. At the top of a page still loading
  *            neither is needed (the scroll is 0), so they are read once the
- *            page has been scrolled or has loaded.
+ *            page has been scrolled or has loaded; so is the window's width
+ *            (the next read in line, which forced the same restyle).
  *   REVEAL   animation.js armed each section of a first report one by one,
  *            reading the screen's height and the section's parts after the
  *            previous one was marked: 17 restyles and 7 layouts on merch's
@@ -47,6 +48,7 @@ async function main() {
   const sticky = read("theme-packages/materia/base/snippets/header-sticky-controller.liquid")
   check("the scroll is read only once measured", sticky.includes("if (measured && scrollY > maxScroll) maxScroll = Math.max(0, html.scrollHeight - innerHeight);") && sticky.includes("const y = measured ? Math.min(Math.max(0, scrollY), maxScroll) : 0;"))
   check("the marker's place is read only once measured", sticky.includes("if (measured && (s.stackTop !== top || s.markerDoc == null)) {"))
+  check("the width is read only once measured (reading it restyled the page as the scroll did)", sticky.includes("if (measured && s.vw !== innerWidth) { if (s.vw != null) s.settleUntil = now + 500; s.vw = innerWidth; }"))
   check("the page is measured on its first scroll and at load, as before", sticky.includes("addEventListener('scroll', seen, {passive: true, once: true});") && sticky.includes("addEventListener('load', () => { seen(); schedule(); }, {once: true});"))
 
   console.log("reveal: a batch of first reports read, then written")
@@ -68,7 +70,7 @@ async function main() {
   const out = await answer(built.site, { method: "GET", path: "/", query: new URLSearchParams(), body: null, cart: [] })
   const drawn = String(out.body)
   const block = [...movableBlocks(drawn)].find((b) => b.body.includes("window.StorelibHeaderSticky"))
-  check("the drawn controller reads nothing before it is measured", !!block && block.body.includes("if (measured && scrollY > maxScroll)") && !block.body.includes("Round 82"), block?.body.slice(0, 200))
+  check("the drawn controller reads nothing before it is measured", !!block && block.body.includes("if (measured && scrollY > maxScroll)") && block.body.includes("if (measured && s.vw !== innerWidth)") && !block.body.includes("round 82"), block?.body.slice(0, 200))
   check("its bytes are on the theme block list", !!block && listedBlock("js", block.body) !== null)
   const live = asLiveDocument(drawn)
   check("so the live page carries it as a cached file, not inline", !live.includes("if (measured && scrollY > maxScroll)"))
