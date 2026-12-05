@@ -53,7 +53,9 @@ const haveExport = existsSync(join(EXPORT, "layout/theme.liquid")) && existsSync
    a new file may be as the newer export has it. */
 const NEWER = "/home/user/materia-new3"
 const newer = (p: string) => (existsSync(join(NEWER, p)) ? readFileSync(join(NEWER, p), "utf8") : null)
-const keptByNewer = (p: string, line: string) => { const n = newer(p); return n === null || n.split("\n").some((l) => l.trim() === line) }
+/* Changed on purpose (round 83): and the export after that one (tests/materia-export-r83-global.test.ts, its fixture) changed the layout, head-guards and head-scripts again and took out more of this round's lines. Those files are pinned there, and a line it removed is not looked for. */
+const r83 = JSON.parse(readFileSync(join(process.cwd(), "tests/fixtures/materia-export-r83-global.json"), "utf8")) as { files: Record<string, string>; removed: Record<string, string[]> }
+const keptByNewer = (p: string, line: string) => { const n = newer(p); return (n === null || n.split("\n").some((l) => l.trim() === line)) && !(r83.removed[p] ?? []).includes(line) }
 
 /**
  * Every way our layout and its new snippets differ from the export's.
@@ -126,6 +128,7 @@ const IDENTIFIERS = /shopify:\/\/[^\s"'<]*|#?shopify-section[\w-]*|shopify-(?:de
   if (!haveExport) console.log("  (the export is not on this machine: skipped)")
   else {
     for (const file of layoutFiles) {
+      if (r83.files[file]) { check(`${file}: pinned by round 83's export instead`, existsSync(join(M, file))); continue }
       let text = theirs(file)
       const mine = ADAPTATIONS.filter((a) => a.file === file)
       const missing = mine.filter((a) => text.split(a.export).length !== 2)
