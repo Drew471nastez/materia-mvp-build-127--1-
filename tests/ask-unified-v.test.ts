@@ -306,7 +306,7 @@ async function main() {
     check("with a block selected it says which, inside which section", scopeName(hero, "b1") === "Rich text in Hero" && scopeName(hero, "b1/b2") === "Button in Hero" && scopeName(hero, null) === "Hero" && scopeName(hero, "gone") === "Hero")
     check("a block is found by its path key", blockAtKey(hero.blocks, "b1/b2")?.type === "button" && blockAtKey(hero.blocks, "b2") === null)
     check("no mode switch is left in the chat or its parts", !/ModeSwitch|data-ask-modes|"Code section"|"Change page"/.test(chat + read("components/website-builder/ask-parts.tsx")))
-    check("attachments, voice, the model menu, sounds, the steps and run recovery are all still there", /PictureTray/.test(chat) && /useVoiceInput/.test(chat) && /<ModelPicker/.test(chat) && /playAskSound/.test(chat) && /StepsTimeline/.test(chat) && /CONTINUE_PROMPT/.test(chat))
+    check("attachments, voice, the model menu, sounds, the steps and run recovery are all still there", /PictureTray/.test(chat) && /useVoiceInput/.test(chat) && /<ModelPicker/.test(chat) && /playAskSound/.test(chat) && /* Changed on purpose (round 83): the steps are drawn by RunSteps, one list for the whole run. */ /<RunSteps /.test(chat) && /CONTINUE_PROMPT/.test(chat))
   }
 
   // ═════════════════════════════════════════════════════════════════════════

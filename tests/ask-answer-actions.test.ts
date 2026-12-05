@@ -182,10 +182,13 @@ async function main() {
     check("and it folds into a count of steps and a summary by name", finishedSteps(settled).length === 5 && changeSummary(settled) === "Changed Testimonials", `${finishedSteps(settled).length} ${changeSummary(settled)}`)
     check(
       "the steps are open while it works and folded once it is done, until asked for",
-      /const \[stepsOpen, setStepsOpen\] = React\.useState\(false\)/.test(panel) &&
-        /<StepsTimeline rows=\{rows\} open=\{exchange\.running \|\| \(stepsOpen && hasWork\)\}/.test(panel),
+      /* Changed on purpose (round 83): one list (RunSteps) in the same fold; folded after a run that finished, left open after one that failed or was stopped. */
+      /const stepsOpen = stepsChosen \?\? unfinished/.test(panel) &&
+        /data-ask-steps-fold="" data-open=\{exchange\.running \|\| stepsOpen \? "" : undefined\}/.test(panel) &&
+        /<RunSteps list=\{run\} live=\{exchange\.running\}/.test(panel),
     )
-    check("while it runs the line is drawn, then under the answer the count, Undo, Copy and Report", /\{exchange\.running && \(\s*\n\s*<div className="min-w-0">\s*\n\s*<ActivityLine/.test(panel) && /\{!exchange\.running && \(exchange\.reply \|\| exchange\.error \|\| count \|\| hasWork \|\| question\) && \(/.test(panel))
+    /* Changed on purpose (round 83): no second line over the steps; the row in hand is the live line. */
+    check("while it runs the steps are drawn, then under the answer the count, Undo, Copy and Report", /\{\(exchange\.running \|\| hasWork\) && \(\s*\n\s*<div data-ask-steps-fold=""/.test(panel) && !/<ActivityLine/.test(panel) && /\{!exchange\.running && \(exchange\.reply \|\| exchange\.error \|\| count \|\| hasWork \|\| question\) && \(/.test(panel))
     check("a line saying the chat could not be kept is not a step", reduceActivity(EMPTY_ACTIVITY, { type: "unsaved", what: "chat", reason: "not_set_up" }) === EMPTY_ACTIVITY)
   }
 
@@ -207,7 +210,8 @@ async function main() {
       "one sound per run: the chord for an answer, the rising sixth for the question it stopped on, the low pair for an error",
       (panel.match(/if \(!finished\) playAskSound\("done"\)/g) ?? []).length === 1 &&
         /if \(!finished\) playAskSound\("question"\)/.test(panel) &&
-        /error: message, activity: settleActivity\(e\.activity, true\) \}\)\)\s*\n\s*if \(!finished\) playAskSound\("error"\)\s*\n\s*finished = true/.test(panel),
+        /* Changed on purpose (round 83): the failed step is given the reason, in plain words. */
+        /error: message, activity: settleActivity\(e\.activity, true, \{ reason: plainChatError\(message\) \}\) \}\)\)\s*\n\s*if \(!finished\) playAskSound\("error"\)\s*\n\s*finished = true/.test(panel),
     )
     check(
       "a route that refused or a lost connection is an error too; a stop the person chose is silent",

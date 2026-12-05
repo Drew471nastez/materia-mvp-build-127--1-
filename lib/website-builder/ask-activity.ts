@@ -221,7 +221,9 @@ export function reduceActivity(activity: Activity, event: Record<string, unknown
   let run = events.length ? reduceRunAll(facts.run.steps.length || facts.run.status !== "working" ? facts.run : openRun(OPENING_LABEL), events) : facts.run
   /* It stopped to ask: nothing it started is still going. */
   if (facts.question && facts.question !== activity.question) run = reduceRun(run.steps.length ? run : openRun(OPENING_LABEL), { type: "end", status: "done" })
-  const tried = facts.tried || (event.type === "progress" && (event.phase === "writing" || event.phase === "saving")) || (event.type === "step" && event.state === "failed")
+  /* Only a line that said something: a headline with no words changes nothing. */
+  const said = facts !== activity || run !== facts.run
+  const tried = facts.tried || (said && ((event.type === "progress" && (event.phase === "writing" || event.phase === "saving")) || (event.type === "step" && event.state === "failed")))
   return run === facts.run && tried === facts.tried ? facts : { ...facts, run, tried }
 }
 
