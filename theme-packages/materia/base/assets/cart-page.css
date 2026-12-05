@@ -284,3 +284,12 @@ body:has(cart-items.is-empty) .page-title {
   .template-cart .main-cart > .cart-right { order: 1; }
   .template-cart .main-cart > .cart-left > .sticky-1025 > :is(minicart-recommendations, .cart-recommend) { order: 2; }
 }
+
+/* Round 82: a cart row still arriving keeps its columns. The quantity and
+   total cells are the table's only columns without a width, so while a row
+   was drawn without them (the page still coming in) the picture's column took
+   the spare width and the name stood at x 486, then moved to x 127 when the
+   row was whole (scripts/check-first-paint-r82.mjs, 14 to 16 carts at 1280).
+   Until the row's last cell is there an empty cell at its end takes that
+   width instead; nothing in the row is hidden. */
+tr.page__cart-item:not(:has(> td.cart-item__totals))::after { content: ""; display: table-cell; }

@@ -369,6 +369,10 @@
       #topbar-{{ section.id }} .topbar__side--end { grid-column: 3; justify-content: flex-end; }
       #topbar-{{ section.id }} .topbar__section-inner > .text-slide { grid-column: 2; width: min(760px, 100%); }
       #topbar-{{ section.id }} .topbar__section-inner > .text-slide.topbar-has-arrows { width: min(690px, 100%); }
+      {%- comment -%} Round 82: the market and language picker (44px tall) is last in the bar, so the row was drawn 30px tall and grew when it arrived, moving the message down 7px. The row is that tall from the start. {%- endcomment -%}
+      {%- for tb_b in section.blocks -%}{%- if tb_b.type == 'cur_lang' and tb_b.settings.show_currency or tb_b.type == 'cur_lang' and tb_b.settings.show_language -%}
+      #topbar-{{ section.id }} .topbar__section-inner { min-height: 44px; }
+      {%- break -%}{%- endif -%}{%- endfor %}
     }
     @media (max-width: 767px) {
       #topbar-{{ section.id }} .text-slide.topbar-has-arrows:not(.topbar-mobile-arrows) { grid-template-columns: minmax(0, 1fr); }

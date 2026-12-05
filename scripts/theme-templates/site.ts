@@ -150,6 +150,20 @@ export interface BuiltSite {
   imported: ImportedTemplate
 }
 
+/** A sample product photo's width and height, from its file: one of the template's media or scripts/theme-templates/products/<template>/. */
+function productFileSize(imported: ImportedTemplate, src: string): { width: number; height: number } | null {
+  const name = decodeURIComponent(src.match(/^\/__(?:media|product)\/([^?#]+)/)?.[1] ?? "")
+  if (!name) return null
+  const held = imported.media.get(name)
+  if (held) return imageSizeOf(held)
+  const safe = name.replace(/[^A-Za-z0-9._-]/g, "")
+  const id = imported.id.split("/").pop() ?? ""
+  for (const file of [join("scripts", "theme-templates", "products", id, safe), join(templateDirs(imported.id).overlay, "assets", safe)]) {
+    if (existsSync(file)) return imageSizeOf(new Uint8Array(readFileSync(file)))
+  }
+  return null
+}
+
 /** `products: []` is a store that has made none yet. */
 export function siteFor(imported: ImportedTemplate, shop: { name: string; products: SampleProduct[] }): BuiltSite {
   const { files } = imported
@@ -165,6 +179,15 @@ export function siteFor(imported: ImportedTemplate, shop: { name: string; produc
   /* A sample shop that sells in its own currency (SAMPLE_SHOPS[template].currency) draws its prices with that symbol. */
   const cur = SAMPLE_SHOPS[imported.id.split("/").pop() ?? ""]?.currency
   const products = shop.products.map((p, i) => card(p, i, (name) => media[name] ?? `/__product/${encodeURIComponent(name)}`, cur?.code ?? "USD"))
+  /* Each photo's real size, read from its file, as a product's image_sizes (round 82: a 4:5 photo was drawn square until it arrived). */
+  for (const p of products) {
+    const sizes: Record<string, { width: number; height: number }> = {}
+    for (const src of [...p.settings.images, ...p.settings.variants.map((v) => v.image)]) {
+      const size = src ? productFileSize(imported, src) : null
+      if (size) sizes[src] = size
+    }
+    ;(p.settings as Record<string, unknown>).image_sizes = sizes
+  }
   const collections = products.length ? [{ id: "c-all", title: "All products", handle: "frontpage", description: "", image: "", url: "/collections/frontpage", products, products_count: products.length }] : []
   const site: SiteData = {
     creatorId: "c",

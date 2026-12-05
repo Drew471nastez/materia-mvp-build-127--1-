@@ -3,8 +3,8 @@
 .hp2__row{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--hp2-gap-m,35px)*var(--sl-space-scale,1));align-items:center;min-width:0}.hp2__media{min-width:0;order:var(--hp2-order-m,2);height:var(--hp2-height-m,400px);position:relative;overflow:hidden;border-radius:var(--hp2-radius-m,var(--rounded-radius,0px));background:var(--hp2-media-bg,var(--color-background))}
 .hp2__media picture{display:block;width:100%;height:100%}.hp2__media :is(img,video){display:block;width:100%;height:100%;object-fit:var(--hp2-fit,cover);object-position:var(--hp2-x,50%) var(--hp2-y,50%)}
 .hp2__content{display:flex;flex-direction:column;min-width:0;order:1;gap:calc(var(--hp2-content-gap,24px)*var(--sl-space-scale,1))}.hp2__block{min-width:0;max-width:100%;text-align:var(--hp2-align,left);color:var(--hp2-ink,var(--color-text));font-family:var(--hp2-font,var(--hp2-body-font,var(--body-font)))}
-.hp2 .hp2__type,.hp2 .hp2__type :is(p,span,strong,em,a,li){font-family:var(--hp2-font,var(--hp2-body-font,var(--body-font)))!important;font-size:var(--hp2-size,var(--body-font-size,16px))!important;line-height:var(--hp2-line,var(--body-line-height,1.5))!important;letter-spacing:var(--hp2-letter,normal)!important;text-transform:var(--hp2-case,none)!important;color:var(--hp2-ink,var(--color-text));overflow-wrap:anywhere}
-.hp2 .hp2__type{margin:0;font-weight:var(--hp2-weight,var(--body-weight,400))!important}.hp2 .hp2__type :is(strong,b){font-weight:bolder}.hp2__paragraph>*{margin:0}.hp2__paragraph>*+*{margin-top:.65em}
+.hp2 .hp2__type,.hp2 .hp2__type :is(p,span,strong,em,a,li){font-family:var(--hp2-font,var(--hp2-font0,var(--hp2-body-font,var(--body-font))))!important;font-size:var(--hp2-size,var(--hp2-size0,var(--body-font-size,16px)))!important;line-height:var(--hp2-line,var(--hp2-line0,var(--body-line-height,1.5)))!important;letter-spacing:var(--hp2-letter,var(--hp2-letter0,normal))!important;text-transform:var(--hp2-case,var(--hp2-case0,none))!important;color:var(--hp2-ink,var(--hp2-ink0,var(--color-text)));overflow-wrap:anywhere}
+.hp2 .hp2__type{margin:0;font-weight:var(--hp2-weight,var(--hp2-weight0,var(--body-weight,400)))!important}.hp2 .hp2__type :is(strong,b){font-weight:bolder}.hp2__paragraph>*{margin:0}.hp2__paragraph>*+*{margin-top:.65em}
 .hp2__button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.hp2__block[data-hp2-full="true"] .hp2__button{width:100%}
 .hp2__benefits{display:flex;flex-direction:column;align-items:var(--hp2-benefits-align,flex-start);gap:var(--hp2-benefits-gap,8px)}.hp2__benefit{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}.hp2__icon{display:flex;align-items:center;justify-content:center;flex:none;color:var(--hp2-icon,var(--color-heading));width:var(--hp2-svg-size,20px);height:var(--hp2-svg-size,20px)}.hp2__icon[data-image="true"]{width:var(--hp2-image-size,20px);height:var(--hp2-image-size,20px)}.hp2__icon :is(svg,img){display:block;width:100%;height:100%;object-fit:cover}.hp2__icon img{border-radius:50%}
 .hp2 :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:3px}
@@ -24,3 +24,20 @@
 .hp2__media[data-hp2-book] .hp2__book-floor{left:-30%;top:calc(50% - var(--hp2-bw)*.55);width:160%;height:calc(var(--hp2-bw)*1.1);transform:rotateX(90deg) translateZ(calc(var(--hp2-bh)/-2));background:radial-gradient(40% 12% at 52% 50%,rgba(0,0,0,.6),transparent),radial-gradient(46% 34% at 62% 36%,rgba(0,0,0,.45),transparent 72%),radial-gradient(60% 50% at 50% 46%,rgba(255,255,255,var(--hp2-floor-light,.035)),transparent 75%);filter:blur(calc(var(--hp2-bw)*.03))}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.hp2__media[data-hp2-book]:hover .hp2__book-body{transform:rotateX(-6deg) rotateY(calc(var(--hp2-turn) - 8deg))}}
 @media(prefers-reduced-motion:reduce){.hp2,.hp2 *{animation:none!important;transition:none!important}}
+/* Round 82: on the live site each part has its cell, not only an order
+   (data-hp2-place, printed with the section from the same settings the
+   script reads), so a page still arriving draws the part it has in its own
+   place. The markup also comes in a phone's order. */
+.hp2[data-hp2-place$="-bottom"] .hp2__row>.hp2__content{grid-row:1;grid-column:1}
+.hp2[data-hp2-place$="-bottom"] .hp2__row>.hp2__media{grid-row:2;grid-column:1}
+.hp2[data-hp2-place$="-top"] .hp2__row>.hp2__media{grid-row:1;grid-column:1}
+.hp2[data-hp2-place$="-top"] .hp2__row>.hp2__content{grid-row:2;grid-column:1}
+@container hero-product-two (min-width:768px){
+.hp2[data-hp2-place^="left-"] .hp2__row>.hp2__media{grid-row:1;grid-column:1}
+.hp2[data-hp2-place^="left-"] .hp2__row>.hp2__content{grid-row:1;grid-column:2}
+.hp2[data-hp2-place^="right-"] .hp2__row>.hp2__content{grid-row:1;grid-column:1}
+.hp2[data-hp2-place^="right-"] .hp2__row>.hp2__media{grid-row:1;grid-column:2}
+}
+/* Round 82: the type hero-product-two.js gives a block, printed by the section as --hp2-*0 on its text: a heading in the heading colour, a block with its own style at its size for the width (the script reads the section at 768px, as this container query does). */
+.hp2 .hp2__heading{--hp2-ink0:var(--color-heading)}.hp2 .hp2__type{--hp2-size0:var(--hp2-size0-m)}
+@container hero-product-two (min-width:768px){.hp2 .hp2__type{--hp2-size0:var(--hp2-size0-d)}}
