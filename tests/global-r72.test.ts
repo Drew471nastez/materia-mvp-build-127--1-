@@ -158,7 +158,7 @@ void (async () => {
     check("popups: round 68's hand over between shades, with the export's slide part", /function takeOver\(old, c, next\)/.test(pop) && /function slidePart\(entry\)/.test(pop) && /function finishOut\(entry, anims, els, m, done\)/.test(pop) && !/runOut/.test(pop))
     check("popups: the bottom inset is written on the few elements that read it", /var INSET_USERS = /.test(pop))
     const speed = code(M + "snippets/speed-optimization.liquid")
-    check("speed: the export's fade through, round 71's fallback, pictures waited for and fetched ahead", /fade-through/.test(speed) && /id="speed-page-fallback"/.test(speed) && /html\[data-mt-wait-pictures\]::view-transition-group\(\*\)/.test(speed) && /Pictures ahead of the scroll/.test(speed))
+    check("speed: the export's fade through, round 71's fallback, pictures waited for and fetched ahead", /* Changed on purpose (round 83): the export's page change is now the new page fading in over the old one. */ /The old page stays fully painted underneath/.test(speed) && /id="speed-page-fallback"/.test(speed) && /html\[data-mt-wait-pictures\]::view-transition-group\(\*\)/.test(speed) && /Pictures ahead of the scroll/.test(speed))
     const media = code(M + "assets/smooth-media-load.js")
     check("the picture fade: once a page, never in the quick view, never on a redrawn section", /if \(window\.__mtMediaLoad\) return;/.test(media) && /\[data-mt-instant\]/.test(media) && /\[data-mt-redrawn\]/.test(media))
     const ph = code(M + "snippets/placeholder-image.liquid")

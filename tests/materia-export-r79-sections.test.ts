@@ -27,7 +27,7 @@
  *
  *   npx tsx tests/materia-export-r79-sections.test.ts
  */
-import { readFileSync, existsSync } from "node:fs"
+import { readFileSync, existsSync, readdirSync } from "node:fs"
 import { createHash } from "node:crypto"
 import { join } from "node:path"
 
@@ -76,15 +76,17 @@ check("all of them are in Storelib's copy", absent.length === 0, absent)
 console.log("\nThe same as the export, or the export plus the adaptations listed\n")
 const same: string[] = []
 const differ: string[] = []
+/* Changed on purpose (round 83): a file the owner's next export changed again is pinned by that export's suites (tests/materia-export-r83-*.test.ts and their fixtures), not by this round's copy. */
+const newer = new Set(readdirSync(join(process.cwd(), "tests", "fixtures")).filter((f) => /^materia-export-r83-.*\.json$/.test(f)).flatMap((f) => Object.keys((JSON.parse(readFileSync(join(process.cwd(), "tests", "fixtures", f), "utf8")) as { files?: Record<string, string> }).files ?? {})))
 for (const rel of scope) {
-  if (absent.includes(rel)) continue
+  if (absent.includes(rel) || newer.has(rel) || newer.has(where(rel))) continue
   const text = read(where(rel))
   if (!fixture.adapted[rel]) { (sha(text) === fixture.files[rel] ? same : differ).push(rel); continue }
   const back = asExported(rel, text)
   if ("missing" in back) { check(`${rel}: ${fixture.adapted[rel].why}`, false, { lost: back.missing }); continue }
   check(`${rel}: ${fixture.adapted[rel].why}`, sha(back.text) === fixture.files[rel], "with Storelib's texts put back, the file is not the export")
 }
-check(`${same.length} files are the export as it is`, differ.length === 0, differ)
+check(`${same.length} files are the export as it is${newer.size ? ` (${scope.filter((r) => newer.has(r) || newer.has(where(r))).length} pinned by round 83's export instead)` : ""}`, differ.length === 0, differ)
 check("every adaptation says why", Object.values(fixture.adapted).every((a) => a.why && a.why !== "?" && a.hunks.length > 0))
 
 console.log("\nNew sections, in Add section\n")

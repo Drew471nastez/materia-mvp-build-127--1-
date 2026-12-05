@@ -1,6 +1,6 @@
 /* Materia Themes. Account forms (sign in, create account, password reset and recovery, activation,
    addresses) post once: a second click or Enter while the page is on its way is ignored, and the
-   button shows it is busy. Without this a double tap on a slow connection sent two sign-ins (Shopify
+   button shows it is busy. Without this a double tap on a slow connection sent two sign-ins (the platform
    can answer the second with a challenge) or two sign-ups (the second fails with "email taken").
    A form a script sends itself (it cancels the submit) is left alone. */
 (() => {

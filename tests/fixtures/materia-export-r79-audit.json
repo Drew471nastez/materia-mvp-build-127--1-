@@ -12,13 +12,13 @@
     },
     "snippets/speed-optimization.liquid": {
       "round": "r82",
-      "why": "the page change's picture hold finds the first screen's pictures with an IntersectionObserver instead of measuring each one (a forced layout of the whole page), watches only pictures not yet in (40 at most), and holds nothing on a page brought back whole by Back or Forward",
-      "sha256": "04b5d74f2aef8d78fc0131b4a8af53b70282b882eca43e4f843e63d17550157b"
+      "why": "the page change's picture hold finds the first screen's pictures with an IntersectionObserver instead of measuring each one (a forced layout of the whole page), watches only pictures not yet in (40 at most), and holds nothing on a page brought back whole by Back or Forward; round 83: merged with the owner's next export (tests/materia-export-r83-global.test.ts)",
+      "sha256": "fba00aadeb4c24f3b6a81e34f7e68c3ffe9dbd9d87803b128e65088b6c91e7ed"
     },
     "snippets/header-sticky-controller.liquid": {
       "round": "r82",
-      "why": "on a page Back or Forward loads again, the browser putting it back at its scroll settles the sticky bar instead of hiding it, until the shopper touches, wheels or types; and it reads no width before the page is measured (fewer forced restyles on load)",
-      "sha256": "5f9428bb131d2085568dab0e898b3e485851f6f0527bc39e58f03e2cc74bd81d"
+      "why": "on a page Back or Forward loads again, the browser putting it back at its scroll settles the sticky bar instead of hiding it, until the shopper touches, wheels or types; and it reads no width before the page is measured (fewer forced restyles on load); round 83: merged with the owner's next export (tests/materia-export-r83-global.test.ts)",
+      "sha256": "79fc638405d1bf308006fca5342a7c8e7b47f34f4866476bb34514f1dd002de4"
     }
   }
 }
