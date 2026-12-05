@@ -34,24 +34,37 @@
  * page line already says is not said twice.
  */
 import * as React from "react"
-import { Check, ChevronDown, Loader2, RotateCw, Sparkles, Undo2, X } from "lucide-react"
+import { Check, ChevronDown, Loader2, RotateCw, Undo2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
 import type { AgentErrorCode } from "@/lib/ai-builder/agent-step"
 import type { AgentEvent, AgentPhase } from "@/lib/ai-builder/types"
 import { componentName, type AgentJobView, type RecoveryAction } from "@/lib/website-builder/ai-site/agent-progress"
 import { currentStep, toolStep } from "@/lib/website-builder/ai-site/live-build"
+import { RunSteps, useStickToEnd } from "@/components/website-builder/run-steps"
+import { EMPTY_RUN, buildRun, reduceRun, type BuildWords } from "@/lib/website-builder/run-steps"
+import { plainLabel } from "@/lib/website-builder/run-words"
 
-export type AgentPanelState = "waiting" | "working" | "stopping" | "complete" | "partial" | "failed" | "cancelled"
+export type AgentPanelState = "waiting" | "working" | "stopping" | "complete" | "partial" | "failed" | "cancelled" | "ended"
 
+/**
+ * Round 83: a status this card has never heard of is "ended", with its own
+ * words and a way to close the card. It used to fall through as itself: a
+ * card that was neither working nor finished, with no button on it.
+ */
 export function agentPanelState(view: Pick<AgentJobView, "status" | "cancelRequested">): AgentPanelState {
-  switch (view.status) {
+  switch (view.status as string) {
     case "queued":
       return view.cancelRequested ? "stopping" : "waiting"
     case "running":
       return view.cancelRequested ? "stopping" : "working"
+    case "complete":
+    case "partial":
+    case "failed":
+    case "cancelled":
+      return view.status as AgentPanelState
     default:
-      return view.status
+      return "ended"
   }
 }
 
@@ -130,13 +143,18 @@ export function eventLine(e: AgentEvent): { text: string; tone: "phase" | "done"
       return e.errors > 0 ? { text: tt("{count, plural, one {Found # problem} other {Found # problems}}", { count: e.errors }), tone: "problem" } : { text: tt("No errors found"), tone: "done" }
     case "repair":
       return { text: tt("Fixing the {name} section", { name: componentName(e.path) }), tone: "plain" }
-    case "note":
-      return { text: e.text, tone: "muted" }
+    case "note": {
+      /* Round 83: never the server's own identifiers (lib/website-builder/run-words.ts). */
+      const text = plainLabel(e.text)
+      return text ? { text, tone: "muted" } : null
+    }
     case "error": {
       /* The editor's canvas reported it (lib/ai-builder/preview-errors.ts): said by section, not as a script's own words. */
       const from = e as unknown as { source?: string; type?: string }
       if (from.source === "preview") return { text: tt("The {name} section showed an error on the page", { name: componentName(from.type || "section") }), tone: "problem" }
-      return { text: e.message, tone: "problem" }
+      /* Round 83: a stack or a provider's JSON is not a sentence. A plain one is shown; anything else is said generally. */
+      const said = plainLabel(e.message)
+      return { text: said && !/^[\[{<]|Error:|\bat \S+ \(/.test(said) ? said : tt("Something went wrong on this step"), tone: "problem" }
     }
     default:
       return null
@@ -147,8 +165,19 @@ const BUTTON = "inline-flex h-11 items-center justify-center gap-1.5 rounded-[10
 const PRIMARY = `${BUTTON} bg-[#1a1a2e] text-white hover:bg-[#2d2d44]`
 const SECONDARY = `${BUTTON} border border-[#e5e7eb] bg-white text-[#1a1a2e] hover:bg-[#f8f9fa]`
 
-/** The newest lines the list draws. */
-const LINES = 60
+/**
+ * The words the list of steps is given for one event (round 83): a phase is
+ * its step, a tool call is what is in hand, and everything else is the line
+ * eventLine writes, so the words are decided in one place for the card.
+ */
+const sayEvent: BuildWords = (e) => {
+  if (e.kind === "tool") {
+    const step = toolStep(e)
+    return step ? { label: step, problem: e.ok === false } : null
+  }
+  const line = eventLine(e)
+  return line ? { label: line.text, problem: line.tone === "problem" } : null
+}
 
 export function AgentProgressPanel({
   view,
@@ -181,24 +210,20 @@ export function AgentProgressPanel({
   const redesign = view.redesign ?? null
   const undone = redesign?.undo === "done"
   const live = state === "waiting" || state === "working" || state === "stopping"
-  const lines = React.useMemo(() => {
-    const out: { seq: number; text: string; tone: NonNullable<ReturnType<typeof eventLine>>["tone"] }[] = []
-    for (const e of events) {
-      const l = eventLine(e)
-      if (l) out.push({ seq: e.seq, ...l })
-    }
-    return out.slice(-LINES)
-  }, [events])
-
-  /* The list follows the newest line, unless the person scrolled up to read. */
-  const list = React.useRef<HTMLOListElement>(null)
-  const pinned = React.useRef(true)
-  React.useLayoutEffect(() => {
-    const el = list.current
-    if (el && pinned.current) el.scrollTop = el.scrollHeight
-  }, [lines.length, collapsed])
-
   const reason = view.error ? reasonWords(view.error.code) : null
+  /*
+    ROUND 83: THE STEPS (lib/website-builder/run-steps.ts). Each phase is a step with a state of its own; what it
+    made is listed under it. The list is kept and added to, never rebuilt from the newest sixty events, so a row
+    that is on screen is never cut off the top, and events answered twice or out of order add nothing twice.
+    Folding in is idempotent (each event is taken once, by its seq), so doing it while drawing is safe.
+  */
+  const kept = React.useRef(EMPTY_RUN)
+  kept.current = buildRun(kept.current, events, { say: sayEvent, opening: phaseWords(view.phase) })
+  /* The job's status ends the list, and a job that is continued is working again: derived, never kept. */
+  const run = live ? kept.current : reduceRun(kept.current, { type: "end", status: view.status, reason: reason?.title })
+  const hasSteps = run.steps.length > 0
+  /* The list follows its newest row only while the reader is at the end of it. */
+  const stick = useStickToEnd<HTMLDivElement>(!collapsed && hasSteps)
   const actions: RecoveryAction[] = undone ? [] : state === "cancelled" ? (view.continues.used < view.continues.max ? ["continue", "start_over"] : ["start_over"]) : view.error?.actions ?? []
 
   const title = undone
@@ -213,6 +238,8 @@ export function AgentProgressPanel({
         ? tt("Your website is ready, with a few gaps")
         : state === "failed"
           ? reason?.title ?? tt("Building stopped")
+          : state === "ended"
+            ? tt("Building ended")
           : state === "cancelled"
             ? tt("Building cancelled")
             : state === "stopping"
@@ -239,6 +266,8 @@ export function AgentProgressPanel({
           ? reason?.message ?? tt("What was made so far is saved as a draft.")
           : state === "cancelled"
             ? tt("What was made so far is saved as a draft.")
+            : state === "ended"
+              ? tt("It ended without saying how. What it made is saved as a draft.")
             : state === "stopping"
               ? tt("It stops after the step it is on. What it made stays as a draft.")
               : step || counts.length
@@ -254,13 +283,8 @@ export function AgentProgressPanel({
     }
     return null
   }, [events])
-  const icon = live ? (
-    <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
-  ) : state === "failed" || state === "cancelled" ? (
-    <RotateCw className="h-4 w-4" />
-  ) : (
-    <Sparkles className="h-4 w-4" strokeWidth={2.2} />
-  )
+  /* The card's own mark is a row's mark (`.run-mark`): the same five states the steps under it use. */
+  const mark = live ? "working" : state === "failed" ? "failed" : state === "cancelled" || state === "ended" ? "stopped" : "done"
 
   return (
     <section
@@ -272,14 +296,11 @@ export function AgentProgressPanel({
       className="pointer-events-auto flex max-h-[min(52vh,480px)] w-full flex-col overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white text-[#1a1a2e] shadow-[0_8px_30px_rgba(16,24,40,0.12)]"
     >
       <div className={cn("flex items-start gap-3 px-4", collapsed ? "pt-3" : "pt-4")}>
-        <span
-          aria-hidden
-          className={cn(
-            "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-            live ? "bg-[#f3f4f6] text-[#1a1a2e]" : state === "failed" ? "bg-[#fef3f2] text-[#b42318]" : state === "cancelled" ? "bg-[#f3f4f6] text-[#4b5563]" : "bg-[#1a1a2e] text-white",
-          )}
-        >
-          {icon}
+        <span aria-hidden className="run-row mt-[3px] !block shrink-0 [animation:none]" data-state={mark} data-agent-mark="">
+          <span className="run-mark">
+            <span className="run-mark-dot" />
+            <Check className="run-mark-check" strokeWidth={2.5} />
+          </span>
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-semibold leading-snug" data-agent-title="">
@@ -289,7 +310,7 @@ export function AgentProgressPanel({
             {line}
           </p>
         </div>
-        {lines.length > 0 && (
+        {hasSteps && (
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
@@ -318,35 +339,15 @@ export function AgentProgressPanel({
         )}
       </div>
 
-      {lines.length > 0 && !collapsed && (
-        <ol
-          ref={list}
-          onScroll={(e) => {
-            const el = e.currentTarget
-            pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24
-          }}
-          aria-label={tt("What it did")}
+      {hasSteps && !collapsed && (
+        <div
+          ref={stick.ref}
+          onScroll={stick.onScroll}
           data-agent-events=""
-          className="mx-4 mt-3 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain border-t border-[#f3f4f6] pt-2.5 text-[13px] leading-snug [scrollbar-width:thin]"
+          className="mx-4 mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-[#f3f4f6] pt-2 [scrollbar-width:thin]"
         >
-          {lines.map((l, i) => {
-            const newest = live && i === lines.length - 1 && l.tone !== "phase"
-            return (
-              <li key={l.seq} data-tone={l.tone} className={cn("flex min-w-0 items-start gap-2", l.tone === "phase" && i > 0 && "pt-1.5")}>
-                <span aria-hidden className="mt-[3px] flex h-3.5 w-3.5 shrink-0 items-center justify-center">
-                  {l.tone === "done" ? (
-                    <Check className="h-3.5 w-3.5 text-[#1a1a2e]" strokeWidth={2.6} />
-                  ) : newest ? (
-                    <Loader2 className="h-3 w-3 animate-spin text-[#6b7280] motion-reduce:animate-none" />
-                  ) : (
-                    <span className={cn("h-1.5 w-1.5 rounded-full", l.tone === "problem" ? "bg-[#b42318]" : l.tone === "phase" ? "bg-[#1a1a2e]" : "bg-[#d1d5db]")} />
-                  )}
-                </span>
-                <span className={cn("min-w-0 break-words", l.tone === "phase" ? "font-semibold text-[#1a1a2e]" : l.tone === "problem" ? "text-[#b42318]" : l.tone === "muted" ? "text-[#9ca3af]" : "text-[#4b5563]")}>{l.text}</span>
-              </li>
-            )
-          })}
-        </ol>
+          <RunSteps list={run} live={live} liveLog showDetail={false} />
+        </div>
       )}
 
       {reviewShot !== null && !collapsed && (
@@ -399,9 +400,9 @@ export function AgentProgressPanel({
               {actions.includes("continue") ? tt("Continue") : tt("Try again")}
             </button>
           )}
-          {(state === "complete" || state === "partial" || undone) && (
+          {(state === "complete" || state === "partial" || state === "ended" || undone) && (
             <button type="button" className={PRIMARY} onClick={onClose} data-agent-done="">
-              {undone || redesign ? tt("Done") : tt("See your website")}
+              {undone || redesign || state === "ended" ? tt("Done") : tt("See your website")}
             </button>
           )}
         </div>

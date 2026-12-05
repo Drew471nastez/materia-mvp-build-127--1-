@@ -8336,6 +8336,270 @@ html[data-tab-hidden] .ask-step-mark[data-state="running"] .ask-step-dot { anima
   .ask-steps-fold, .ask-step::before { transition: none; }
 }
 
+/* A run's steps (components/website-builder/run-steps.tsx), round 83: the
+   one list Ask Storelib's thread and a site build's card both draw.
+
+   A row is one line: 24px with a mouse, 32px under a finger. It enters by
+   growing from no height (a grid row from 0fr to 1fr) as it fades in, so it
+   pushes nothing but what is under it, and nothing is under it. Its mark
+   holds a dot and a check from the start and cross fades between them, so
+   a row that finishes settles and never blinks. The working dot is the only
+   colour in the list. What a row did opens under it the same way, a grid
+   row from 0fr to 1fr. Thinking is at most three lines, held to the bottom
+   of its box with the top fading out, so more words never make it taller.
+   Everything is still under reduced motion. Numbers measured by
+   scripts/check-ask-states-r83.mjs. */
+@keyframes run-row-in {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+@keyframes run-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes run-breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.78); }
+}
+.run { min-width: 0; }
+.run-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.run-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-width: 0;
+}
+/* Only the newest row grows in. Once another row is under it, it is at its full height at once: a run that
+   says three things in a frame never has a row still growing above one that is already listed. */
+.run-row:last-child { animation: run-row-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+.run-row-in {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* The rail that joins the marks: a piece above this mark and a piece below it. */
+.run-row-in::before,
+.run-row-in::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  width: 1px;
+  background: #e5e7eb;
+}
+.run-row-in::before { top: 0; height: 3px; }
+.run-row-in::after { top: 21px; bottom: 0; }
+.run-row:first-child .run-row-in::before,
+.run-row:last-child .run-row-in::after { display: none; }
+.run-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 24px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  line-height: 20px;
+  color: #6b7280;
+  transition: color 200ms ease-out;
+}
+/* Under a finger a row is 32px: on the phone's sheet (the class), and on any touch screen (the query). */
+.run-line-phone { height: 32px; font-size: 14px; }
+.run-row:has(.run-line-phone) .run-row-in::before { height: 7px; }
+.run-row:has(.run-line-phone) .run-row-in::after { top: 25px; }
+@media (pointer: coarse) {
+  .run-line { height: 32px; }
+  .run-row-in::before { height: 7px; }
+  .run-row-in::after { top: 25px; }
+}
+button.run-line { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.run-line:focus-visible { outline: 2px solid rgba(26, 26, 46, 0.2); outline-offset: 1px; border-radius: 6px; }
+.run-row[data-state="working"] .run-line { color: #1a1a2e; }
+.run-row[data-state="waiting"] .run-line { color: #9ca3af; }
+.run-row[data-state="failed"] .run-line { color: #b45309; }
+.run-mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.run-mark-dot {
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #8b5cf6;
+  transition: opacity 200ms ease-out, transform 200ms ease-out, background-color 200ms ease-out, border-radius 200ms ease-out;
+}
+.run-mark-check {
+  position: absolute;
+  inset: 1.5px;
+  width: 12px;
+  height: 12px;
+  color: #1a1a2e;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 200ms ease-out, transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.run-row[data-state="working"] .run-mark-dot { animation: run-breathe 1.6s ease-in-out infinite; }
+.run-row[data-state="waiting"] .run-mark-dot { width: 7px; height: 7px; background: transparent; border: 1.5px solid #d1d5db; }
+.run-row[data-state="done"] .run-mark-dot { opacity: 0; transform: scale(0.4); }
+.run-row[data-state="done"] .run-mark-check { opacity: 0.5; transform: none; }
+.run-row[data-state="failed"] .run-mark-dot { background: #d97706; }
+.run-row[data-state="stopped"] .run-mark-dot { background: #9ca3af; border-radius: 1.5px; }
+.run-label {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.run-detail {
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #6b7280;
+  animation: run-fade-in 180ms ease-out both;
+}
+.run-count {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #9ca3af;
+}
+.run-count::before { content: "\00d7"; }
+.run-note {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #9ca3af;
+}
+.run-row[data-state="failed"] .run-note,
+[data-run-line="failed"] .run-note { color: rgba(180, 83, 9, 0.8); }
+.run-chevron {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #9ca3af;
+  opacity: 0;
+  transition: opacity 150ms ease-out, transform 200ms ease-out;
+}
+.run-row[data-open] .run-chevron { transform: rotate(90deg); opacity: 1; }
+button.run-line:hover .run-chevron,
+button.run-line:focus-visible .run-chevron { opacity: 1; }
+@media (pointer: coarse) {
+  .run-chevron { opacity: 1; }
+}
+button.run-line:hover .run-label { color: #1a1a2e; }
+.run-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 240ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease-out;
+}
+.run-row[data-open] .run-more { grid-template-rows: 1fr; opacity: 1; }
+.run-more-in {
+  min-height: 0;
+  overflow: hidden;
+  padding-left: 23px;
+}
+.run-lines {
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+}
+.run-lines > li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 20px;
+  color: #6b7280;
+}
+.run-lines > li[data-run-line="working"] { color: #1a1a2e; }
+.run-lines > li[data-run-line="failed"],
+.run-lines > li[data-problem] { color: #b45309; }
+.run-line-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.run-reason {
+  margin: 0;
+  padding: 0 0 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #b45309;
+}
+.run-think {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 240ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms ease-out;
+}
+.run-think[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.run-think-in {
+  min-height: 0;
+  overflow: hidden;
+  padding-left: 23px;
+}
+.run-think p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-height: 57px;
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 19px;
+  color: #6b7280;
+}
+/* Words that are still arriving: held to the bottom of the three lines, the oldest fading out at the top. */
+.run-think p[data-tail] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14px);
+}
+.run-think p > span { animation: run-fade-in 240ms ease-out both; }
+.run-section {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: #1a1a2e;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(26, 26, 46, 0.25);
+  text-underline-offset: 2px;
+}
+.run-section:hover { text-decoration-color: #1a1a2e; }
+.ask-code-rows { margin: 0; padding: 0; list-style: none; }
+html[data-tab-hidden] .run-row[data-state="working"] .run-mark-dot { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .run-row:last-child, .run-detail, .run-think p > span, .run-row[data-state="working"] .run-mark-dot { animation: none; }
+  .run-line, .run-mark-dot, .run-mark-check, .run-chevron, .run-more, .run-think { transition: none; }
+}
+
 /* A picture's box before its pixels have decoded: a neutral grey at the
    picture's own size, with a soft band of light passing over it. The band
    moves on transform, inside the box's clip. */

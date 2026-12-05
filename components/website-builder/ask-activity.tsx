@@ -349,8 +349,8 @@ export function AnswerMeta({
   phone,
   reportRef,
 }: {
-  /** "1 section changed", or null when nothing did. */
-  count: string | null
+  /** "1 section changed", the sections by name, or null when there is nothing to say. */
+  count: React.ReactNode
   /** The toggle for what it did on the way ("4 steps"), or null for none. */
   steps: string | null
   stepsOpen: boolean
