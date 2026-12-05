@@ -8,6 +8,7 @@
  */
 
 import { precheckUpload, storageSafeName, type UploadContext } from "@/lib/security/uploads"
+import { sizedFileName, type PictureSize } from "@/lib/images/size-in-name"
 
 /** Map common extensions to MIME types for validation when Content-Type is missing/wrong. */
 const EXT_TO_MIME: Record<string, string> = {
@@ -168,13 +169,17 @@ export function storageExtension(fileName: string, fallback = "bin"): string {
 /**
  * Generate a unique storage path for a file: the owner's id, a fixed folder,
  * a time and a random key. Nothing from the uploader but a cleaned extension.
+ * A product picture's size, read by the server from its bytes, goes in the
+ * name (lib/images/size-in-name.ts), so the website draws it at its shape.
  */
 export function generateStoragePath(
   creatorId: string,
   fileName: string,
   subfolder: "digital-products" | "product-images" = "digital-products",
+  size?: PictureSize | null,
 ): string {
   const ext = storageExtension(fileName)
   const timestamp = Date.now()
-  return `${creatorId}/${subfolder}/${timestamp}-${randomKey()}.${ext}`
+  const name = `${timestamp}-${randomKey()}.${ext}`
+  return `${creatorId}/${subfolder}/${subfolder === "product-images" ? sizedFileName(name, size) : name}`
 }

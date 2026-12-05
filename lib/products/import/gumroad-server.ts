@@ -221,7 +221,7 @@ async function copyImages(db: Db, creatorId: string, urls: string[], deps: Impor
           failed++
           continue
         }
-        const path = generateStoragePath(creatorId, `image.${picture.ext}`, "product-images")
+        const path = generateStoragePath(creatorId, `image.${picture.ext}`, "product-images", picture.size)
         const { error } = await db.storage.from(PUBLIC_BUCKET).upload(path, picture.bytes, { contentType: picture.mime, cacheControl: "31536000", upsert: false })
         if (error) {
           failed++

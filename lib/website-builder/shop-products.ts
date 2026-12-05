@@ -60,6 +60,7 @@ import type { PersonalizationField } from "@/lib/products/personalization"
 import { personalizationOf } from "@/lib/products/personalization-read"
 import type { SectionInstanceData } from "@/lib/storelib-theme/types"
 import { mediaUrl } from "@/lib/storage/media-url"
+import { sizesOf, type PictureSize } from "@/lib/images/size-in-name"
 import { withoutCommunityProducts } from "@/lib/communities/listing"
 import { uniqueImages } from "@/lib/products/product-page-model"
 import { listedOn } from "@/lib/store/channels"
@@ -127,6 +128,14 @@ export interface ProductCard {
     image: string
     /** Every picture, the main one first. */
     images: string[]
+    /**
+     * Round 82: each picture's width and height, by address, where its stored
+     * name carries them (lib/images/size-in-name.ts): what the theme engine's
+     * image objects are drawn at (lib/storelib-theme/compat/objects.ts).
+     * Made from the addresses each time, so a picture removed or moved
+     * takes its size with it.
+     */
+    image_sizes?: Record<string, PictureSize>
     /** Where the card goes: this product's page on the website. */
     url: string
     slug: string
@@ -312,6 +321,11 @@ export function soldOut(row: { inventory_count?: number | null; track_inventory?
   return typeof row.inventory_count === "number" && row.inventory_count <= 0
 }
 
+/** A card's image_sizes, only when one of its pictures has a size: an empty map is left off the card. */
+function withSizes(sizes: Record<string, PictureSize>): { image_sizes?: Record<string, PictureSize> } {
+  return Object.keys(sizes).length ? { image_sizes: sizes } : {}
+}
+
 /** A row to the card a section draws. Exported so a test can drive it. */
 export function toCard(row: ProductRow, variants: VariantRow[] = [], optionRows: OptionRow[] = [], currency: string = SHOP_CURRENCY): ProductCard {
   const ownVariants=variants.filter(v=>v.product_id===row.id)
@@ -339,6 +353,7 @@ export function toCard(row: ProductRow, variants: VariantRow[] = [], optionRows:
       image: mediaUrl(row.thumbnail_url) ?? images[0] ?? "",
       images,
       ...(mediaWithVideos(row) ? { media: mediaWithVideos(row) } : {}),
+      ...withSizes(sizesOf([mediaUrl(row.thumbnail_url), ...images, ...options.map((o) => o.image)])),
       url: row.slug ? `/products/${row.slug}` : "",
       slug: row.slug ?? "",
       kind: row.type ?? "",

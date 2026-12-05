@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
       if (!picture.ok) {
         return NextResponse.json({ error: picture.error }, { status: picture.status, headers: UPLOAD_HEADERS })
       }
-      const filePath = generateStoragePath(creator.id, `image.${picture.ext}`, "product-images")
+      const filePath = generateStoragePath(creator.id, `image.${picture.ext}`, "product-images", picture.size)
       const { error } = await admin.storage.from(PUBLIC_BUCKET).upload(filePath, picture.bytes, {
         contentType: picture.mime,
         cacheControl: "31536000",

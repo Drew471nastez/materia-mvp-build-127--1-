@@ -108,6 +108,8 @@ import { msg, tt } from "@/lib/i18n/text"
 import { appLocale } from "@/lib/i18n/format"
 import { nudgeNotifications } from "@/lib/notifications/nudge"
 import { hasTransparency, mayBeTransparent } from "@/lib/images/transparency"
+import { sizedFileName } from "@/lib/images/size-in-name"
+import { pictureSizeOfFile } from "@/lib/images/picture-size-client"
 
 /*
   The cards a failed check scrolls to (handleSaveChanges). There is no row of
@@ -1542,7 +1544,8 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
       }
 
       const safeName = fileToUpload.name.replace(/[^a-zA-Z0-9.-]/g, "_")
-      const filePath = `${creatorId}/${productId || "temp"}/${timestamp}_${safeName}`
+      /* Round 82: its width and height in the name it is stored under (lib/images/size-in-name.ts), so the website draws it at its own shape before it arrives. */
+      const filePath = `${creatorId}/${productId || "temp"}/${timestamp}_${sizedFileName(safeName, await pictureSizeOfFile(fileToUpload))}`
 
       const { error: uploadError } = await uploadWithProgress(fileToUpload, filePath, (percent) =>
         setProgress(pending.id, Math.min(percent, 96)),
@@ -1562,7 +1565,7 @@ export function ProductEditor({ creator: loadedCreator, loaded, startAs = "digit
       */
       let original: string | undefined
       if (padded) {
-        const originalPath = `${creatorId}/${productId || "temp"}/${timestamp}_original_${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`
+        const originalPath = `${creatorId}/${productId || "temp"}/${timestamp}_original_${sizedFileName(file.name.replace(/[^a-zA-Z0-9.-]/g, "_"), await pictureSizeOfFile(file))}`
         const { error: originalError } = await uploadWithProgress(file, originalPath, () => {})
         if (!originalError) original = supabase.storage.from("product-images").getPublicUrl(originalPath).data.publicUrl
         else console.warn("The cover as uploaded was not kept:", originalError.message)
