@@ -165,6 +165,21 @@ export const PAGE_HOLD_MS = 900
   A PRESS DURING THE FADE ENDS IT, so a tap is never answered late. Its `ready`
   is handled first (round 71): a skip rejects it, and unheard that was an
   uncaught AbortError in the page's error log.
+
+  A PAGE BROUGHT BACK WHOLE IS SHOWN AT ONCE (round 82). Back and Forward
+  restore the page kept in the back/forward cache, finished, its pictures
+  in. Chromium still runs a view transition for it, and the holds above
+  (and Materia's own picture hold, snippets/speed-optimization.liquid)
+  started on it: the page being left stayed frozen on screen while the page
+  coming back was measured for pictures it already had, up to 1.7s on a
+  slowed phone (scripts/check-live-navigation-sweep-r82.mjs, merch at 390:
+  data-mt-wait-pictures on until 1764ms after Back). A document's
+  first pagereveal is its first showing; any later one is the same page
+  brought back (counted, not read from pageshow, which Chromium does not
+  always fire first). Its transition is skipped and both holds are let go
+  in the same task as the reveal (after the theme's own listener, which is
+  earlier in the head and has set its hold by then), so the page comes back
+  in the next frame as it was left.
 */
 export const NAVIGATION_HEAD_SCRIPT = `(function(){try{
 var ua=navigator.userAgent||"",d=document,root=d.documentElement,head=d.head||root;
@@ -193,6 +208,10 @@ wait=wait.filter(function(m){return !m.complete});
 if(!wait.length||now-read>=${PICTURE_HOLD_MS}){root.removeAttribute(W);return}
 requestAnimationFrame(look)}catch(x){}};
 requestAnimationFrame(look)});
+var shows=0;
+addEventListener("pagereveal",function(e){if(!shows++)return;var t=e.viewTransition;if(!t)return;
+try{[t.ready,t.updateCallbackDone].forEach(function(p){if(p&&p.catch)p.catch(function(){})})}catch(x){}
+try{t.skipTransition()}catch(x){}root.removeAttribute("data-sl-arriving");root.removeAttribute("data-mt-wait-pictures")});
 }catch(e){}})();`
 
 /** As markup, for a page drawn as text (an imported theme's live page): in its <head>. */
