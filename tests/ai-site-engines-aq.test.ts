@@ -86,13 +86,13 @@ section("One gate for both engines")
     { name: "an env read", src: hero.replace(".hx__photo {", "/* process.env.ANTHROPIC_API_KEY */ .hx__photo {"), code: "gate.secret" },
     /* Changed on purpose (round O, O3): the strict anti-slop pass (compile.quality, placeholder copy) names it before the shared gate; refused by both engines either way. */
     { name: "a placeholder slot", src: hero.replace('"default": "Lift with a plan"', '"default": "Your class times go here"'), code: "" },
-    { name: "a banned word", src: hero.replace('"default": "Lift with a plan"', '"default": "Unlock your strength"'), code: "gate.banned_copy" },
     { name: "a richtext setting printed without | raw (its <p> tags shown as text)", src: hero.replace("{{ settings.intro | raw }}", "{{ settings.intro }}"), code: "gate.escaped_richtext" },
     { name: "a loop with no reduced motion rule", src: hero.replace(".hx__photo {", "@keyframes hx-pulse { 50% { opacity: .6; } } .hx__cta { animation: hx-pulse 2s ease-in-out infinite; } .hx__photo {"), code: "gate.endless_motion" },
-    { name: "an em dash", src: hero.replace('"default": "Lift with a plan"', '"default": "Lift \u2014 with a plan"'), code: "gate.banned_copy" },
     /* The compiler refuses this one before the gate in both engines (an image_picker default must be an asset): refused either way. */
     { name: "a picture default that is not https", src: hero.replace('{ "type": "image_picker", "id": "photo", "label": "Photo" }', '{ "type": "image_picker", "id": "photo", "label": "Photo", "default": "gym.jpg" }'), code: "" },
   ]
+  /* Changed on purpose (round 83): a "banned" word and an em dash are the writer's own choice of words now; neither engine refuses them. */
+  for (const [name, src] of [["a once-banned word", hero.replace('"default": "Lift with a plan"', '"default": "Unlock your strength"')], ["an em dash", hero.replace('"default": "Lift with a plan"', '"default": "Lift \u2014 with a plan"')]] as const) check(`${name}: saved by both engines`, classic(src).ok === true && agentIssues(src).filter((i) => i.severity === "error").length === 0, agentIssues(src))
   for (const c of cases) {
     const a = classic(c.src)
     const issues = agentIssues(c.src)
@@ -127,11 +127,10 @@ section("The agent is told what the classic job is told")
 {
   /* Changed on purpose (round 83): the studio's design rules are no longer in any prompt. */
   check("no studio design rules in the agent's system prompt", !/HOW THIS STUDIO DESIGNS/.test(AGENT_SYSTEM) && /THE DESIGN IS YOURS/.test(AGENT_SYSTEM))
-  check("it writes its own header and footer in place of the theme's", /write its header and footer as your own components/.test(AGENT_SYSTEM) &&/in place of any theme header or footer/.test(AGENT_SYSTEM))
-  check("it is told a section with no settings is refused", /refuses a section with no settings/.test(AGENT_SYSTEM))
-  check("it is no longer told to leave a slot for the creator", !/\("Your class times go here"\), never invented facts/.test(AGENT_SYSTEM) && /Never a slot/.test(AGENT_SYSTEM))
-  const brief = briefMessage({ job: { jobId: "j", creatorId: "c", installId: "i", prompt: "A fitness coach", mode: "theme", budget: {} as never, startedAt: 0, spentUsd: 0, lastEventSeq: 0 }, caps: null, pages: [], files: [] })
-  check("inside a theme too, the new website's frame is its own", /Write the site's own header and footer and put them in place of the theme's/.test(brief))
+  /* Changed on purpose (round 83): the prompt says what a blank site draws and what is checked; it no longer tells the model to replace a theme's frame. */
+  check("it is told a blank site's header and footer are its own components", /the site.s own header .* and footer .* are components too/.test(AGENT_SYSTEM))
+  check("it is told a section with no settings is refused", /a section nobody can edit is refused/.test(AGENT_SYSTEM))
+  check("it is told a placeholder is refused, never to leave a slot for the creator", /No placeholder text in any default/.test(AGENT_SYSTEM) && !/Your class times go here/.test(AGENT_SYSTEM))
 }
 
 section("What drawn samples taught the classic code step")
