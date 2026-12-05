@@ -67,7 +67,7 @@ import { CODE_TEMPLATES } from "../lib/themes/marketplace-shared.ts"
 import { answer } from "../lib/storelib-theme/compat/site.ts"
 import { formFields } from "../lib/storelib-theme/compat/form-fields.ts"
 import { compatMenus } from "../lib/storelib-theme/compat/menus.ts"
-import { withPersonalFill } from "../lib/storelib-theme/compat/personal-fill.ts"
+import { cartHintCookie, withPersonalFill } from "../lib/storelib-theme/compat/personal-fill.ts"
 import { readierFirstLoad } from "../lib/storelib-theme/compat/first-load.ts"
 import { withAheadPicturesAtLoad } from "../lib/storelib-theme/compat/ahead-pictures.ts"
 import { withSizedMedia } from "../lib/storelib-theme/compat/sized-media.ts"
@@ -173,7 +173,8 @@ function readStep(since) {
   const nav = performance.getEntriesByType("navigation")[0]
   const scripts = [...document.querySelectorAll("script[src]")].map((s) => s.getAttribute("src"))
   const dead = [...new Set([...document.querySelectorAll(":not(:defined)")].map((e) => e.localName).filter((n) => n.includes("-")))]
-  const sliders = [...document.querySelectorAll(".swiper")].filter((s) => s.getClientRects().length && !s.classList.contains("swiper-initialized")).length
+  /* On screen only: a slider further down starts as it comes near (Materia's lazy-loading-swiper-before). */
+  const sliders = [...document.querySelectorAll(".swiper")].filter((s) => { const r = s.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0 && !s.classList.contains("swiper-initialized") }).length
   return {
     url: location.pathname + location.search,
     type: nav && nav.type,
@@ -188,6 +189,8 @@ function readStep(since) {
     dcl: nav && !R.restored ? Math.round(performance.timeOrigin + nav.domContentLoadedEventEnd) : null,
     delivery: nav ? nav.deliveryType || (nav.transferSize === 0 && nav.decodedBodySize > 0 ? "cache" : "") : null,
     ev: R.ev.slice(-8),
+    /* What the page asked the server for after the press: the cart, a section, the visitor's part. */
+    asked: performance.getEntriesByType("resource").filter((e) => performance.timeOrigin + e.startTime >= since && /fetch|xmlhttprequest/.test(e.initiatorType)).map((e) => { const u = new URL(e.name); return u.pathname + (u.search ? "?" + [...u.searchParams.keys()].join("&") : "") }),
     loaf: R.loaf.filter((x) => x.t >= since - 20).slice(0, 6),
     blocked: R.loaf.filter((x) => x.t >= since - 20).reduce((a, x) => a + x.b, 0),
     cls: Math.round(R.shifts.filter((s) => s.t >= since).reduce((a, s) => a + s.v, 0) * 1000) / 1000,
@@ -303,7 +306,7 @@ async function visible(page, selectors) {
   for (const s of selectors) {
     const all = await page.$$(s)
     for (const h of all) {
-      const ok = await h.evaluate((e) => { const r = e.getBoundingClientRect(); const st = getComputedStyle(e); return r.width > 4 && r.height > 4 && r.right > 0 && r.left < innerWidth && st.visibility !== "hidden" && st.display !== "none" && !e.closest("[hidden], [aria-hidden=true], template, .visually-hidden") }).catch(() => false)
+      const ok = await h.evaluate((e) => { const r = e.getBoundingClientRect(); const st = getComputedStyle(e); return r.width > 4 && r.height > 4 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight + 4000 && st.visibility !== "hidden" && st.display !== "none" && !e.closest("[hidden], [aria-hidden=true], template, .visually-hidden") }).catch(() => false)
       if (ok) return h
     }
   }
@@ -451,7 +454,8 @@ async function journey(browser, base, width, key, product, reset) {
         const close = await visible(page, ["cart-notification [class*=close]", "[class*=minicart] [class*=close]", "[class*=drawer] [class*=close]"])
         if (close) await press(tab, close).catch(() => {})
         else await page.keyboard.press("Escape")
-        await sleep(700)
+        for (let i = 0; i < 30 && (await page.evaluate(() => document.documentElement.classList.contains("open-drawer")).catch(() => false)); i++) await sleep(100)
+        await sleep(300)
         link = await visible(page, ["header a[href='/cart']", "header a[href$='/cart']", "a[href='/cart']", "a[href$='/cart']"])
       }
       if (!link) throw new Error("no link to the cart")
@@ -532,7 +536,8 @@ async function one(t) {
         const ref = req.headers.referer ? new URL(req.headers.referer) : null
         const out = await answer(built.site, { method: "POST", path: url.pathname, query: url.searchParams, body, cart, ajax, referer: ref ? ref.pathname + ref.search : undefined })
         if (out.cart) cart = out.cart
-        res.writeHead(out.status, { ...(out.headers ?? {}), "Content-Type": out.type, "Set-Cookie": "__cart=1; Path=/" })
+        /* The cart's readable count beside it, as the live route writes it: what a shared page's fill asks by. */
+        res.writeHead(out.status, { ...(out.headers ?? {}), "Content-Type": out.type, "Set-Cookie": ["__cart=1; Path=/", cartHintCookie(cart.reduce((n, l) => n + (Number(l.q) || 0), 0), false)] })
         res.end(out.body)
       } catch (e) {
         res.writeHead(500); res.end(String(e))
