@@ -189,7 +189,8 @@ async function main() {
   const afterAi = snap()
   const aiHome = (afterAi.pages.home ?? []) as { id: string; type: string; settings?: Record<string, unknown> }[]
   check("the job ran on the agent engine through L2's runner to complete", ran.status === "complete", { status: ran.status, error: ran.error, run: ran.state?.agent?.errorCode, asked: s.run.asked })
-  check("the brief told the model it is an existing website with changes only, and a backup", JSON.stringify(s.run.requests[0]?.turns ?? []).includes("EXISTING WEBSITE, CHANGES ACROSS THE SITE"))
+  /* Changed on purpose (round 83): the brief names the job in one plain line. */
+  check("the brief told the model it is an existing website with changes only", JSON.stringify(s.run.requests[0]?.turns ?? []).includes("THE JOB: CHANGES TO AN EXISTING WEBSITE"))
   check("theme mode kept the content and bindings: the spotlight by id with its product, the person's file byte for byte", aiHome.some((x) => x.id === spotlightId && x.settings?.button_url === r.productId) && afterAi.files["sections/ai_coach_story.storelib"] === before.files["sections/ai_coach_story.storelib"], aiHome.map((x) => [x.type, x.id, x.settings]))
   check("what was asked was made: the offer band on home, a Pricing page with the AI's panel, two ai_ files", aiHome.some((x) => x.type === "ai_offer_band") && ((afterAi.pages.pricing ?? []) as { type: string }[]).some((x) => x.type === "ai_feature_panel") && "sections/ai_offer_band.storelib" in afterAi.files && "sections/ai_feature_panel.storelib" in afterAi.files, { home: aiHome.map((x) => x.type), pricing: afterAi.pages.pricing, files: Object.keys(afterAi.files), answers: s.run.requests.flatMap((q) => q.turns).filter((t) => (t as { role: string }).role === "tool").flatMap((t) => ((t as { results?: { output: string }[] }).results ?? []).map((x) => x.output.slice(0, 300))) })
   const view = await j.call(`GET /api/website-builder/ai-jobs/${jobId}`, { as: r.person })

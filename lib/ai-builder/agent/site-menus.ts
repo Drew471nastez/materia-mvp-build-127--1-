@@ -65,3 +65,75 @@ export function materiaMenusToStart(stored: Menus | null, pageKeys: readonly str
   if (stored && Object.keys(stored).length) return stored
   return compatMenus(null, pageKeys) as unknown as Menus
 }
+
+/* ── round 83: the menus as the agent reads and writes them ───────────── */
+
+const linkWords = (links: Link[], depth = 0): string =>
+  links
+    .slice(0, 14)
+    .map((l) => `${l.title} → ${l.url}${l.links?.length && depth < 2 ? ` (${linkWords(l.links, depth + 1)})` : ""}`)
+    .join(", ")
+
+/** The menus as text for the brief: each menu by its handle, with every link and where it goes. */
+export function menusText(menus: Menus | null | undefined): string {
+  const list = Object.entries(menus ?? {}).filter(([, m]) => m && Array.isArray(m.links))
+  if (!list.length) return ""
+  return `MENUS (data the header and footer draw; a link_list setting names one by its handle; change one with set_tokens "menus": { "<handle>": [{ "title", "url", "links"? }] })\n${list
+    .slice(0, 8)
+    .map(([handle, m]) => `- ${handle}: ${linkWords(m.links) || "(empty)"}`)
+    .join("\n")}`
+}
+
+const MAX_MENU_LINKS = 60
+
+/**
+ * A menu's links as a model sent them, read into the stored shape, with what is wrong with each. `broken`
+ * answers the address a link goes to when the site does not have it (./validate.ts brokenRoute), else null.
+ */
+export function readMenuLinks(raw: unknown, broken: (url: string) => string | null, where: string): { links: Link[]; problems: string[] } {
+  const problems: string[] = []
+  let count = 0
+  const read = (list: unknown, at: string, depth: number): Link[] => {
+    if (!Array.isArray(list)) {
+      problems.push(`${at}: a list of links, each { "title": "Shop", "url": "/products" }.`)
+      return []
+    }
+    const out: Link[] = []
+    for (const [i, l] of list.entries()) {
+      if (++count > MAX_MENU_LINKS) break
+      const o = l && typeof l === "object" ? (l as Record<string, unknown>) : null
+      const title = typeof o?.title === "string" ? o.title.replace(/\s+/g, " ").trim().slice(0, 80) : ""
+      const url = typeof o?.url === "string" ? o.url.trim().slice(0, 300) : ""
+      if (!title || !url) {
+        problems.push(`${at} #${i + 1}: needs a title and a url.`)
+        continue
+      }
+      if (!/^(\/(?!\/)|https:\/\/|mailto:|tel:|#)/i.test(url)) {
+        problems.push(`${at} "${title}": "${url}" is not an address a menu can hold. Use a path on this site (/, a page, a product or collection address), a full https address, mailto: or tel:.`)
+        continue
+      }
+      const gone = broken(url)
+      if (gone) {
+        problems.push(`${at} "${title}": ${gone} is not an address this site has.`)
+        continue
+      }
+      const sub = o?.links !== undefined && depth < 2 ? read(o.links, `${at} › ${title}`, depth + 1) : []
+      out.push({ title, url, ...(sub.length ? { links: sub } : {}) })
+    }
+    return out
+  }
+  return { links: read(raw, where, 0), problems }
+}
+
+/** Every link in the menus that goes to an address the site does not have: "main-menu › Programs → /collections/programs". */
+export function brokenMenuLinks(menus: Menus | null | undefined, broken: (url: string) => string | null): string[] {
+  const out: string[] = []
+  const walk = (links: Link[], at: string) => {
+    for (const l of links ?? []) {
+      if (typeof l?.url === "string" && broken(l.url)) out.push(`${at} › ${l.title} → ${l.url}`)
+      if (l?.links?.length) walk(l.links, `${at} › ${l.title}`)
+    }
+  }
+  for (const [handle, m] of Object.entries(menus ?? {})) walk(m?.links ?? [], handle)
+  return out
+}

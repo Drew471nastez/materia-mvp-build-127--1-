@@ -33,25 +33,20 @@ import { WRITABLE_PATH, type AgentToolInputs, type AgentToolOutputs, type Placed
 import type { RuntimeCapabilities } from "../runtime-contract"
 import { isAiComponentType, type AgentEvent, type AgentPhase, type ComponentManifest, type DataBindingKind, type FileWriteResult, type ValidationIssue } from "../types"
 import type { AgentDeps, AgentJobInput, StoredPage } from "./ports"
-import { describeConcept, readConcept } from "./concept"
-import { conceptClicheIssues } from "../slop"
-import { libraryKnowledge } from "./knowledge"
+import { readConcept } from "./concept"
+import { platformKnowledge } from "./knowledge"
 import { renderCheckPage } from "./render-check"
 import { addUnique, type LoopCheckpoint } from "./state"
 import { tokensToThemeSettings } from "./tokens"
 import { designSettingsWrite } from "../site-settings"
-import { isSlopDisplayFont } from "@/lib/storelib-ai/library/type-systems"
-import { schemaInfo, siteRoutes, typeOfPath, unknownBindingIds, validateFile, validateSite, errorsOf } from "./validate"
+import { DESIGN_CONTRACT_SETTING, DESIGN_MD_PATH, designMdFromSettings, designMdOfSettings, protectOverrides, readContractMeta, recordAiTokens } from "../design-contract"
+import { brokenRoute, schemaInfo, siteRoutes, typeOfPath, unknownBindingIds, validateFile, validateSite, errorsOf } from "./validate"
 import { describeSitePlan, isTemplateKey, readSitePlan, templatesFor } from "./site-plan"
-import { isMateriaInstall, repairPlanCitations } from "./materia"
-import { materiaMenusToStart, materiaPagePath, pageAddresses, withPageLink, withoutPageLinks, type Menus } from "./site-menus"
+import { isMateriaInstall, themeValues } from "./materia"
+import { materiaMenusToStart, materiaPagePath, pageAddresses, readMenuLinks, withPageLink, withoutPageLinks, type Menus } from "./site-menus"
 import { closestTypes, resolveSectionType } from "@/lib/storelib-ai/materia/validate"
 import { versionOf } from "./version"
-import { conceptDirectionIssues, contractMetaAfter, refineBrief, syncContractFile, writeContract } from "./direction"
-import { protectOverrides } from "../design-contract"
 import { presetParts } from "./content-check"
-import { runListTemplates } from "@/lib/storelib-ai/templates"
-import { artDirection } from "@/lib/storelib-ai/direction/directions"
 import { makingWords } from "@/lib/storelib-ai/images/prompt"
 import { isImageAspect, type ImageAspect, type ImageDirection, type ImageOutcome } from "@/lib/storelib-ai/images/types"
 import type { AgentImageOutput } from "../agent-tools"
@@ -59,6 +54,103 @@ import type { AgentImageOutput } from "../agent-tools"
 /** Whether form bindings are drawn by the editor: what the job says, else whether the control registry has form_picker (L4). */
 export function formPickerOn(deps: Pick<AgentDeps, "features">): boolean {
   return deps.features?.formPicker ?? !!controlFor("form_picker")
+}
+
+/** The ids closest to a wrong one (sharing a word with it), then the rest, at most `max`: what a refusal names so the next call is right. */
+export function nearestIds(wrong: string, ids: readonly string[], max = 14): string[] {
+  const words = wrong.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2)
+  const score = (id: string) => words.filter((w) => id.toLowerCase().includes(w)).length
+  return [...ids].sort((a, b) => score(b) - score(a)).slice(0, max)
+}
+
+/** Every address this site serves: the platform's, its pages (at /pages/<key> too on a template site), and the store's products, collections, communities and forms. */
+export function siteAddresses(pageKeys: readonly string[], caps: RuntimeCapabilities | null, materia: boolean): Set<string> {
+  const routes = siteRoutes([...pageKeys], caps)
+  if (materia) {
+    for (const k of pageKeys) routes.add(materiaPagePath(k))
+    routes.add("/collections/all")
+  }
+  return routes
+}
+
+const isColour = (v: unknown) => typeof v === "string" && /^(#[0-9a-f]{3,8}|rgba?\([^)]{3,40}\)|hsla?\([^)]{3,40}\))$/i.test(v.trim())
+const isFontHandle = (v: unknown) => typeof v === "string" && /^[a-z0-9]+(?:_[a-z0-9]+)*_[ni][1-9]$/.test(v)
+
+/**
+ * A template site's own theme settings, changed (round 83). Pure. Only ids the theme has; each new value the kind
+ * the current one is (a number, a switch, a colour, a font handle, a choice as text), because the theme's renderer
+ * ignores anything else and the change would look saved and do nothing. Every refusal names what is allowed.
+ */
+export function themeWrite(raw: unknown, values: Record<string, unknown> | null): { values?: Record<string, unknown>; changed: string[]; issues: ValidationIssue[] } {
+  const issues: ValidationIssue[] = []
+  const err = (code: string, message: string) => issues.push({ severity: "error", code, message })
+  if (!values) return { changed: [], issues: [{ severity: "error", code: "theme.none", message: "This site does not stand on a template theme, so it has no \"theme\" settings. Set its look with tokens." }] }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { changed: [], issues: [{ severity: "error", code: "theme.shape", message: 'theme is an object of the theme\'s own setting ids: { "btn_radius": 6, "color_schemes": { "default": { "background": "#ffffff" } } }.' }] }
+  const plainIds = Object.keys(values).filter((k) => values[k] === null || typeof values[k] !== "object")
+  const next: Record<string, unknown> = { ...values }
+  const changed: string[] = []
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (k === "color_schemes") {
+      const schemes = values.color_schemes && typeof values.color_schemes === "object" && !Array.isArray(values.color_schemes) ? (values.color_schemes as Record<string, { settings?: Record<string, unknown> }>) : {}
+      if (!v || typeof v !== "object" || Array.isArray(v)) {
+        err("theme.shape", `color_schemes is an object by scheme id. This theme's schemes: ${Object.keys(schemes).join(", ")}.`)
+        continue
+      }
+      const out: Record<string, unknown> = { ...schemes }
+      for (const [id, patch0] of Object.entries(v as Record<string, unknown>)) {
+        const scheme = schemes[id]
+        if (!scheme) {
+          err("theme.scheme", `There is no colour scheme "${id}". This theme's schemes: ${Object.keys(schemes).join(", ")}.`)
+          continue
+        }
+        const patch = patch0 && typeof patch0 === "object" && !Array.isArray(patch0) ? ((patch0 as { settings?: unknown }).settings && typeof (patch0 as { settings?: unknown }).settings === "object" ? ((patch0 as { settings: Record<string, unknown> }).settings) : (patch0 as Record<string, unknown>)) : {}
+        const colours: Record<string, unknown> = { ...(scheme.settings ?? {}) }
+        for (const [ck, cv] of Object.entries(patch)) {
+          if (!(ck in colours)) {
+            err("theme.colour", `Scheme ${id} has no colour "${ck}". Its colours: ${nearestIds(ck, Object.keys(colours), 30).join(", ")}.`)
+            continue
+          }
+          if (!(isColour(cv) || (cv === "" && !isColour(colours[ck])))) {
+            err("theme.colour", `Scheme ${id}: "${ck}" takes a colour such as #1a1a1a or rgba(0,0,0,0), not ${JSON.stringify(cv).slice(0, 40)}.`)
+            continue
+          }
+          if (colours[ck] !== cv) {
+            colours[ck] = cv
+            changed.push(`color_schemes.${id}.${ck}`)
+          }
+        }
+        out[id] = { ...scheme, settings: colours }
+      }
+      next.color_schemes = out
+      continue
+    }
+    if (!plainIds.includes(k)) {
+      err("theme.unknown", `The theme has no setting "${k}". Closest: ${nearestIds(k, plainIds).join(", ")}. list_pages with "theme": true lists every one.`)
+      continue
+    }
+    const cur = values[k]
+    if (cur !== null && cur !== "" && typeof v !== typeof cur) {
+      err("theme.kind", `"${k}" is a ${typeof cur} (now ${JSON.stringify(cur).slice(0, 40)}), so it cannot be ${JSON.stringify(v).slice(0, 40)}.`)
+      continue
+    }
+    if (isColour(cur) && !isColour(v)) {
+      err("theme.kind", `"${k}" is a colour (now ${String(cur)}), so it takes a colour such as #1a1a1a.`)
+      continue
+    }
+    if (isFontHandle(cur) && !isFontHandle(v)) {
+      err("theme.kind", `"${k}" is a font, written as a handle like ${String(cur)}: the family in lowercase with underscores, then _n or _i (normal or italic) and the weight's first digit, e.g. inter_n4, playfair_display_i7.`)
+      continue
+    }
+    if (typeof v === "string" && (v.length > 2_000 || /<\s*(script|iframe|style|link)\b|javascript:|\bon[a-z]+\s*=/i.test(v))) {
+      err("theme.kind", `"${k}" cannot hold a script, a frame, a style tag or more than 2000 characters.`)
+      continue
+    }
+    if (cur !== v) {
+      next[k] = v
+      changed.push(k)
+    }
+  }
+  return changed.length ? { values: next, changed, issues } : { changed, issues }
 }
 
 export const MAX_FILE_BYTES = 64 * 1024
@@ -102,12 +194,14 @@ export interface ToolContext {
 /** Pictures per job when neither the budget nor the environment says. */
 export const DEFAULT_MAX_IMAGES = 16
 
-/** The art direction pictures are made to: the accepted concept, with the chosen direction's imagery brief when the concept has none. */
-export function imageDirectionOf(cp: Pick<LoopCheckpoint, "concept" | "direction">): ImageDirection | undefined {
+/**
+ * What pictures are made to: only what the model itself wrote down as its concept, when it gave one in that shape.
+ * Changed on purpose (round 83): no art direction chosen by the engine is added to a picture's prompt.
+ */
+export function imageDirectionOf(cp: Pick<LoopCheckpoint, "concept">): ImageDirection | undefined {
   const c = cp.concept
-  const d = cp.direction ? artDirection(cp.direction.primary) : undefined
-  const imagery = c?.imagery?.direction || d?.imagery
-  if (!c && !imagery) return undefined
+  const imagery = c?.imagery?.direction
+  if (!c) return undefined
   const palette = c ? [c.palette.background, c.palette.accent, c.palette.text, c.palette.surface].filter((x): x is string => typeof x === "string" && !!x) : []
   return {
     ...(imagery ? { imagery } : {}),
@@ -154,14 +248,15 @@ export function createToolSet(ctx: ToolContext): ToolSet {
     return cp.caps ?? NO_CAPABILITIES
   }
 
-  /* An edit, or a redesign that only makes the changes asked (round M), works on the site as it is: no concept first. */
-  const needsConcept = () => !job.edit && job.redesign !== "changes" && !cp.concept
-  const conceptFirst = "Hand in the visual concept first: report_progress with phase \"plan\" and a concept (name, mood, styles, typeSystem, palette, layout, motion, imagery, signatureMoves). Nothing was changed."
-  /* Round N (N3): a NEW website also hands in its site plan (every page and template with its sections) before it builds. */
+  /*
+    A NEW website is planned before it is changed: the pages it will have and their sections, in the model's own
+    words. Changed on purpose (round 83): no visual concept is required or judged any more, and the plan is only
+    read (./site-plan.ts readSitePlan), never held to a number of sections or a house running order.
+  */
   const needsPlan = () => !job.edit && !job.redesign && !cp.sitePlan
-  const planFirst = "Hand in the site plan first: report_progress with phase \"plan\" and pages, every page and template with its sections ({ key, sections: [one line each], reason? }); list_pages shows the templates. Nothing was changed."
+  const planFirst = "Nothing was changed yet: a new website starts with your plan. Call report_progress with phase \"plan\", \"pages\" (the pages and templates the finished site will have, e.g. [{ \"key\": \"home\", \"sections\": [\"one line per section, in order\"] }, { \"key\": \"about\", \"sections\": [...] }]) and \"tasks\" (your steps). Then send this call again."
   /** Why a write must wait, or null when it may go ahead. */
-  const blocked = (): { code: string; message: string } | null => (needsConcept() ? { code: "plan.concept_missing", message: conceptFirst } : needsPlan() ? { code: "plan.site_missing", message: planFirst } : null)
+  const blocked = (): { code: string; message: string } | null => (needsPlan() ? { code: "plan.site_missing", message: planFirst } : null)
 
   function instancesOf(type: string, pages: StoredPage[]): SectionInstance[] {
     return pages.flatMap((p) => p.sections.filter((s) => s.type === type))
@@ -176,7 +271,6 @@ export function createToolSet(ctx: ToolContext): ToolSet {
   async function picture(kind: "generate" | "find", input: { text: string; aspect?: unknown; purpose?: unknown; alt?: unknown; style?: unknown }): Promise<AgentImageOutput> {
     const service = deps.images
     if (!service) return { ok: false, reason: "No picture service is set up here. Design this spot without a picture (type, colour, shape), never a grey box or placeholder words." }
-    if (needsConcept()) return { ok: false, reason: conceptFirst.replace("Nothing was changed.", "Pictures are made to the concept's art direction.") }
     const st = (cp.images ??= { made: 0, failed: 0, usd: 0, urls: [] })
     const limit = pictureLimit()
     const left = () => Math.max(0, limit - st.made - picturesInFlight)
@@ -287,14 +381,22 @@ export function createToolSet(ctx: ToolContext): ToolSet {
   }
 
   /** Settings kept to the ids the schema has; binding values checked against real data. */
-  function cleanSettings(type: string, given: Record<string, unknown> | undefined, fields: { id: string; type: string }[], c: RuntimeCapabilities, pageKeys: string[], menus: string[], where: string): { settings: Record<string, unknown>; issues: ValidationIssue[] } {
+  function cleanSettings(type: string, given: Record<string, unknown> | undefined, fields: { id: string; type: string; options?: string[] }[], c: RuntimeCapabilities, pageKeys: string[], menus: string[], where: string): { settings: Record<string, unknown>; issues: ValidationIssue[] } {
     const issues: ValidationIssue[] = []
     const settings: Record<string, unknown> = {}
-    const byId = new Map(fields.map((f) => [f.id, f.type]))
+    const byId = new Map(fields.map((f) => [f.id, f]))
     for (const [k, v] of Object.entries(given ?? {})) {
-      const control = byId.get(k)
-      if (!control) {
-        issues.push({ severity: "warning", code: "settings.unknown", message: `${where}: ${type} has no setting "${k}"; it was left out.` })
+      const field = byId.get(k)
+      const control = field?.type
+      if (!field || !control) {
+        /* Round 83: a wrong id names the right ones, so the next call can be correct instead of a guess. */
+        const near = nearestIds(k, fields.map((f) => f.id))
+        issues.push({ severity: "warning", code: "settings.unknown", message: `${where}: ${type} has no setting "${k}", so it was left out.${near.length ? ` Its settings include: ${near.join(", ")}.` : " It has no settings."}` })
+        continue
+      }
+      /* A choice outside the ones the schema offers is ignored by the renderer, so it would look saved and do nothing. */
+      if (field.options?.length && (typeof v === "string" || typeof v === "number") && !field.options.includes(String(v))) {
+        issues.push({ severity: "error", code: "settings.option", message: `${where}: "${k}" cannot be "${String(v).slice(0, 60)}". It takes one of: ${field.options.slice(0, 20).join(", ")}.` })
         continue
       }
       if (control === "form_picker" && !formPickerOn(deps)) {
@@ -526,13 +628,37 @@ export function createToolSet(ctx: ToolContext): ToolSet {
     return { ok: true, ...(warnings.length ? { issues: warnings } : {}) }
   }
 
-  /* Round O (O5): what the plan's home is checked against: the creator's words and the kind of website they picked. */
-  const planBrief = { prompt: job.prompt, category: job.options?.category ?? null }
-
-  /** Every problem with a site plan, as issues (code plan.site_invalid). */
-  function siteIssues(pages: unknown, c: RuntimeCapabilities): ValidationIssue[] {
-    const read = readSitePlan(pages, c, planBrief)
-    return read.ok === true ? [] : read.missing.slice(0, 30).map((m) => ({ severity: "error" as const, code: "plan.site_invalid", message: m.slice(0, 400) }))
+  /** Menus sent by the model, written where the site's header draws them. A menu with any bad link is not written, and says why. */
+  async function menusWrite(raw: unknown, current: Record<string, unknown>): Promise<{ changed: string[]; issues: ValidationIssue[]; settingsMenus?: Menus }> {
+    const issues: ValidationIssue[] = []
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { changed: [], issues: [{ severity: "error", code: "menu.shape", message: 'menus is an object by menu handle: { "main-menu": [{ "title": "Shop", "url": "/products" }] }.' }] }
+    const [pages, c, src] = await Promise.all([store.listPages(), caps(), sources()])
+    const keys = pages.map((p) => p.key)
+    const materia = isMateriaInstall(src)
+    const inStore = materia && !!store.readStoreMenus && !!store.writeStoreMenus
+    const routes = siteAddresses(keys, c, materia)
+    const base: Menus = { ...(inStore ? materiaMenusToStart(await store.readStoreMenus!().catch(() => null), keys) : ((current.menus as Menus) ?? {})) }
+    const changed: string[] = []
+    for (const [handle, links] of Object.entries(raw as Record<string, unknown>)) {
+      if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(handle)) {
+        issues.push({ severity: "error", code: "menu.handle", message: `"${handle}" is not a menu handle. This site's menus: ${Object.keys(base).join(", ") || "main-menu"}.` })
+        continue
+      }
+      const r = readMenuLinks(links, (url) => brokenRoute(url, routes), handle)
+      if (r.problems.length) {
+        issues.push({ severity: "error", code: "menu.link", message: `The menu ${handle} was not changed: ${r.problems.slice(0, 10).join(" ")} Addresses this site has: ${[...routes].filter((x) => !/^\/(account|wishlist)/.test(x)).slice(0, 50).join(", ")}.` })
+        continue
+      }
+      base[handle] = { title: base[handle]?.title ?? (handle === "main-menu" ? "Main menu" : pageTitleFromKey(handle)), links: r.links }
+      changed.push(handle)
+    }
+    if (!changed.length) return { changed, issues }
+    if (inStore) {
+      const ok = await store.writeStoreMenus!(base).catch(() => false)
+      if (!ok) return { changed: [], issues: [...issues, { severity: "error", code: "menu.save", message: "The store's menus could not be saved. Try again." }] }
+      return { changed, issues }
+    }
+    return { changed, issues, settingsMenus: base }
   }
 
   /* ── the tools ─────────────────────────────────────────────────────── */
@@ -596,8 +722,58 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       return { ok: true }
     },
 
-    async list_pages() {
+    async list_pages(input) {
       const [pages, settings, c] = await Promise.all([store.listPages(), store.readSettings(), caps()])
+      const ask = (input ?? {}) as { page?: unknown; theme?: unknown }
+      /*
+        Round 83: THE AGENT CAN SEE WHAT IT IS ABOUT TO CHANGE. Before, a placed section came back as an id and a
+        type: its current words, its items' ids and the settings its schema allows were visible nowhere, so a model
+        adapting a template had to guess setting ids and could not address an item at all. With `page`, one page
+        comes back in full; with `theme`, the theme's own settings on a template site.
+      */
+      if (ask.theme === true) {
+        const values = themeValues(settings)
+        if (!values) return { pages: [], theme: null, note: "This site has no theme settings of that kind. Its look is set with set_tokens tokens." } as never
+        const plain: Record<string, unknown> = {}
+        for (const [k, v] of Object.entries(values)) if (v === null || typeof v !== "object") plain[k] = typeof v === "string" && v.length > 200 ? `${v.slice(0, 200)}…` : v
+        const schemes: Record<string, unknown> = {}
+        const cs = values.color_schemes
+        if (cs && typeof cs === "object" && !Array.isArray(cs)) for (const [id, s] of Object.entries(cs as Record<string, { settings?: unknown }>)) schemes[id] = s?.settings ?? {}
+        return { pages: [], theme: { settings: plain, color_schemes: schemes }, note: "Change these with set_tokens \"theme\": { \"<id>\": value, \"color_schemes\": { \"<scheme id>\": { \"<colour key>\": \"#hex\" } } }. A value keeps the kind it has now (a number stays a number, a colour a colour, a font its handle form)." } as never
+      }
+      if (typeof ask.page === "string" && ask.page) {
+        const key = ask.page.toLowerCase()
+        const p = pages.find((x) => x.key === key)
+        if (!p) return { pages: [], error: `There is no page "${key}". Pages: ${pages.map((x) => x.key).join(", ")}.` } as never
+        const src = await sources()
+        const fieldsText = (fields: { id: string; type: string; options?: string[] }[]) => fields.slice(0, 80).map((f) => (f.options?.length ? `${f.id}=${f.options.slice(0, 12).join("|")}` : `${f.id}:${f.type}`)).join(", ")
+        const clipValues = (values: Record<string, unknown> | undefined) => {
+          const out: Record<string, unknown> = {}
+          for (const [k, v] of Object.entries(values ?? {})) out[k] = typeof v === "string" && v.length > 600 ? `${v.slice(0, 600)}…` : v
+          return out
+        }
+        const list = key === "home" ? p.sections : p.sections.filter((s) => !s.group)
+        const seenTypes = new Set<string>()
+        const sections = list.map((s) => {
+          const info = schemaInfo(s.type, src)
+          const first = !seenTypes.has(s.type)
+          seenTypes.add(s.type)
+          return {
+            id: s.id,
+            type: s.type,
+            ...(s.group ? { group: s.group } : {}),
+            ...(s.hidden ? { hidden: true } : {}),
+            settings: clipValues(s.settings),
+            blocks: (s.blocks ?? []).slice(0, 40).map((b) => ({ id: b.id, type: b.type, settings: clipValues(b.settings) })),
+            /* The schema once per type on the page: what may be set, and what each item type may hold. */
+            ...(info && first ? { can_set: fieldsText(info.settings) || "(no settings)", ...(Object.keys(info.blocks).length ? { block_types: Object.fromEntries(Object.entries(info.blocks).slice(0, 16).map(([t, f]) => [t, fieldsText(f) || "(no settings)"])) } : {}) } : {}),
+          }
+        })
+        const text = JSON.stringify(sections)
+        /* Kept inside what one answer can hold: the longest values shorten first. */
+        const fit = text.length > 60_000 ? sections.map((s) => ({ ...s, settings: Object.fromEntries(Object.entries(s.settings).map(([k, v]) => [k, typeof v === "string" && v.length > 160 ? `${v.slice(0, 160)}…` : v])) })) : sections
+        return { pages: [{ key: p.key, title: pageTitleFromKey(p.key), sections: fit }], ...(key !== "home" && list.length < p.sections.length ? { note: "The header and footer are the site's, shown on home." } : {}) } as never
+      }
       const seo = (settings.page_seo ?? {}) as Record<string, { title?: string }>
       /* The templates too, stored or not (round N): each says where a visitor meets it and what its sections can read. */
       const templates = new Map(templatesFor(c).map((t) => [t.key, t]))
@@ -696,58 +872,97 @@ export function createToolSet(ctx: ToolContext): ToolSet {
         (s, info, c, pageKeys, menus) => {
           const r = cleanSettings(s.type, settings, info.settings, c, pageKeys, menus, `${page} › ${sectionId}`)
           /* Every setting left out (none of them is the section's) is a refusal, not ok with warnings: nothing changed. */
-          if (!Object.keys(r.settings).length) return { issues: [...r.issues, { severity: "error", code: "settings.nothing", message: `${page} › ${sectionId}: nothing was changed. ${s.type}'s settings are: ${info.settings.map((f) => f.id).slice(0, 40).join(", ") || "(none)"}.` }] }
+          if (!Object.keys(r.settings).length) return { issues: [...r.issues, { severity: "error", code: "settings.nothing", message: `${page} › ${sectionId}: nothing was changed, because none of the ids sent is a setting of ${s.type}. Its settings are: ${info.settings.map((f) => (f.options?.length ? `${f.id}=${f.options.slice(0, 8).join("|")}` : `${f.id}:${f.type}`)).slice(0, 60).join(", ") || "(none)"}.${blockId ? "" : ` Words that belong to one of its items are set with blockId (list_pages with "page": "${page}" shows the items and their ids).`}` }] }
           return r
         },
         typeof blockId === "string" && blockId ? blockId : undefined,
       )
     },
 
-    async set_tokens({ tokens, settings }) {
+    /*
+      THE SITE'S SHARED SETTINGS. Changed on purpose (round 83):
+        - gone: the refusal of a heading font from a list of "overused" faces, and the DESIGN.md contract written
+          from a validated concept. A font is the model's choice. Kept: what the creator changed in Theme settings
+          stays theirs (protectOverrides), and a DESIGN.md a site already has follows the settings.
+        - new, `theme`: a site built on a Storelib template keeps its look in the theme's own settings (fonts,
+          colour schemes, buttons, spacing), which no tool could reach, so such a site kept the template's look
+          whatever the model decided. Only ids the theme has, each value the kind it holds now.
+        - new, `menus`: the menus the header and footer draw. A template arrives with sample links (to its sample
+          collections and pages) that nothing could change. Every address is checked against the site's real ones.
+    */
+    async set_tokens(input) {
+      const { settings } = input
+      let { tokens } = input
+      const more = input as { theme?: unknown; menus?: unknown }
       const wait = blocked()
       if (wait) return { ok: false, changed: [], issues: [{ severity: "error", code: wait.code, message: wait.message }] }
       const current = await store.readSettings()
-      /* Round O (O2): tokens the creator changed since the AI last set them are theirs; kept unless the request asks for that kind of change. */
-      const guarded = tokens ? protectOverrides(tokens as never, current, job.prompt) : { tokens, kept: [] as string[] }
-      if (guarded.kept.length) tokens = guarded.tokens as typeof tokens
-      /* Round N: the overused faces are never the headline font unless the concept allows "default-fonts" (the creator named one). */
-      const fontIssues: ValidationIssue[] = []
-      const allowDefaults = ((cp.concept as { allow?: string[] } | undefined)?.allow ?? []).includes("default-fonts")
-      if (tokens?.fonts?.heading && isSlopDisplayFont(String(tokens.fonts.heading)) && !allowDefaults) {
-        fontIssues.push({ severity: "error", code: "token.default_font", message: `"${String(tokens.fonts.heading).slice(0, 60)}" was not set as the heading font: it is the face every generated site uses. Pick a display face with character from the type library (search_knowledge "type library").` })
-        tokens = { ...tokens, fonts: { ...tokens.fonts, heading: undefined } } as unknown as typeof tokens
+      const issues: ValidationIssue[] = []
+      const changed: string[] = []
+      const write: Record<string, unknown> = {}
+      const themeNow = themeValues(current)
+      const hasTokens = !!tokens && typeof tokens === "object" && Object.keys(tokens).length > 0
+      if (!hasTokens) tokens = {} as typeof tokens
+      /* Tokens the creator changed since the AI last set them are theirs: kept unless the request asks for that kind of change. Their edit wins. */
+      const guarded = hasTokens ? protectOverrides(tokens as never, current, job.prompt) : { tokens, kept: [] as string[] }
+      if (guarded.kept.length) {
+        tokens = guarded.tokens as typeof tokens
+        issues.push({ severity: "warning", code: "token.user_override", message: `Kept what the creator set in Theme settings: ${guarded.kept.join(", ")}. Change these only when the request asks for it.` })
       }
-      const mapped0 = (deps.tokensToSettings ?? tokensToThemeSettings)(tokens ?? {}, current)
-      const mapped = { ...mapped0, issues: [...fontIssues, ...mapped0.issues] }
-      /*
-        The site's own Theme settings (round N, N5, lib/ai-builder/site-settings.ts): declared groups,
-        read against the tokens this call sets, so a setting bound to colors.accent reads the new accent.
-      */
-      const declared = settings === undefined ? null : designSettingsWrite(settings, { ...current, ...mapped.settings })
-      const write = { ...mapped.settings, ...(declared?.settings ?? {}) }
-      const changed = Object.keys(write).filter((k) => JSON.stringify(current[k]) !== JSON.stringify(write[k]))
-      const issues = [...mapped.issues, ...(declared?.issues ?? [])]
-      if (guarded.kept.length) issues.push({ severity: "warning", code: "token.user_override", message: `Kept what the creator set in Theme settings: ${guarded.kept.join(", ")}. Change these only when the request asks for it.` })
-      if (changed.length) {
-        /* Round O (O2): the contract's metadata records the AI's values; DESIGN.md follows the new settings. */
+      if (hasTokens || settings !== undefined) {
+        const mapped = (deps.tokensToSettings ?? tokensToThemeSettings)(tokens ?? {}, current)
+        /* The site's own Theme settings (round N, N5, lib/ai-builder/site-settings.ts), read against the tokens this call sets. */
+        const declared = settings === undefined ? null : designSettingsWrite(settings, { ...current, ...mapped.settings })
+        Object.assign(write, mapped.settings, declared?.settings ?? {})
+        issues.push(...mapped.issues, ...(declared?.issues ?? []))
+        changed.push(...Object.keys(write).filter((k) => JSON.stringify(current[k]) !== JSON.stringify(write[k])))
+        if (themeNow && hasTokens && more.theme === undefined) issues.push({ severity: "warning", code: "token.theme_site", message: "This site stands on a Storelib template: its sections read the theme's own settings, not these tokens (tokens reach only your own ai_ components). To change its fonts, colours, buttons or spacing send \"theme\" (list_pages with \"theme\": true shows the ids)." })
+      }
+      if (more.theme !== undefined) {
+        const r = themeWrite(more.theme, themeNow)
+        issues.push(...r.issues)
+        if (r.changed.length && r.values) {
+          write.shopify = r.values
+          changed.push(...r.changed.map((k) => `theme.${k}`))
+        }
+      }
+      if (more.menus !== undefined) {
+        const r = await menusWrite(more.menus, current)
+        issues.push(...r.issues)
+        if (r.settingsMenus) write.menus = r.settingsMenus
+        changed.push(...r.changed.map((h) => `menu.${h}`))
+      }
+      if (Object.keys(write).length && changed.length) {
+        /* The contract's metadata records what the AI set, so a later change by the creator reads as theirs; a DESIGN.md the site already has follows the new settings. */
         const after = { ...current, ...write }
-        await store.writeSettings({ ...write, ...contractMetaAfter(current, after) })
-        await syncContractFile(store, job, after)
+        await store.writeSettings({ ...write, [DESIGN_CONTRACT_SETTING]: recordAiTokens(after, readContractMeta(current)) })
+        try {
+          const file = await store.readFile(DESIGN_MD_PATH)
+          const next = file ? designMdFromSettings(file.text, after) : null
+          if (file && next !== null && next !== file.text) await store.writeFile(DESIGN_MD_PATH, next, { expectedVersion: versionOf(file.text), author: "ai", jobId: job.jobId })
+          /* A site of the AI's own components gets the file the first time its tokens are set: the values only, so Theme settings and the code editor show one thing. */
+          if (!file && hasTokens) await store.writeFile(DESIGN_MD_PATH, designMdOfSettings(after, "Site"), { expectedVersion: null, author: "ai", jobId: job.jobId })
+        } catch {
+          /* the file follows on the next settings save */
+        }
       }
       if (changed.length) ctx.emit({ kind: "tokens", changed })
-      /* Nothing set is not ok, whatever the reason (round M): every value refused, or no tokens sent. */
-      if (!changed.length) return { ok: false, changed: [], issues: issues.length ? issues.map((i) => ({ ...i, severity: "error" as const })) : [{ severity: "error", code: "token.none", message: "No token was set: send colors, fonts, radius, spacing or the other DesignTokens fields, or settings." }] }
+      /* Nothing set is not ok, whatever the reason (round M): every value refused, or nothing sent. */
+      if (!changed.length) return { ok: false, changed: [], issues: issues.length ? issues.map((i) => ({ ...i, severity: "error" as const })) : [{ severity: "error", code: "token.none", message: "Nothing was set. Send tokens (colors, fonts, radius, spacing, motion, typeScale, shadow, custom), settings, theme (a template site's own theme settings) or menus." }] }
       return { ok: true, changed, ...(issues.length ? { issues } : {}) }
     },
 
     async list_capabilities() {
-      const [c, pages, settings] = await Promise.all([caps(), store.listPages(), store.readSettings()])
+      const [c, pages, settings, src] = await Promise.all([caps(), store.listPages(), store.readSettings(), sources()])
       const seo = (settings.page_seo ?? {}) as Record<string, { title?: string }>
-      const menus = Object.entries((settings.menus as Record<string, { title?: string }>) ?? {}).map(([handle, m]) => ({ handle, title: m?.title ?? handle }))
+      const materia = isMateriaInstall(src)
+      /* Round 83: the menus with their links, from where the header really draws them, and each page at its real address. */
+      const drawn = (materia && store.readStoreMenus ? materiaMenusToStart(await store.readStoreMenus().catch(() => null), pages.map((p) => p.key)) : ((settings.menus as Menus) ?? {})) as Menus
+      const menus = Object.entries(drawn ?? {}).map(([handle, m]) => ({ handle, title: m?.title ?? handle, links: m?.links ?? [] }))
       return {
         ...c,
         forms: formPickerOn(deps) ? c.forms : [],
-        pages: pages.map((p) => ({ key: p.key, title: seo[p.key]?.title || pageTitleFromKey(p.key), url: pagePath(p.key) })),
+        pages: pages.map((p) => ({ key: p.key, title: seo[p.key]?.title || pageTitleFromKey(p.key), url: materia && p.key !== "home" && !isTemplateKey(p.key) ? materiaPagePath(p.key) : pagePath(p.key) })),
         menus,
       }
     },
@@ -761,23 +976,28 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       if (!list.length || (single && list.length !== 1)) return { ok: false, issues: [{ severity: "error", code: "binding.ids", message: single ? "Give exactly one id." : "Give at least one id." }] }
       return updateSection(page, sectionId, (s, info, c, pageKeys, menus) => {
         const field = info.settings.find((f) => f.id === prop)
-        if (!field) return { issues: [{ severity: "error", code: "binding.prop", message: `${s.type} has no setting "${prop}".` }] }
-        if (field.type !== control) return { issues: [{ severity: "error", code: "binding.control", message: `"${prop}" is a ${field.type}, not a ${control}. A ${kind} binding needs a ${control} setting.` }] }
+        const same = info.settings.filter((f) => f.type === control).map((f) => f.id)
+        if (!field) return { issues: [{ severity: "error", code: "binding.prop", message: `${s.type} has no setting "${prop}". ${same.length ? `Its ${control} settings: ${same.join(", ")}.` : `It has no ${control} setting, so it cannot be bound to a ${kind}; its settings are ${info.settings.map((f) => `${f.id}:${f.type}`).slice(0, 30).join(", ") || "(none)"}.`}` }] }
+        if (field.type !== control) return { issues: [{ severity: "error", code: "binding.control", message: `"${prop}" is a ${field.type}, not a ${control}. A ${kind} binding needs a ${control} setting${same.length ? `: ${same.join(", ")}` : `, and ${s.type} has none`}.` }] }
         const bad = unknownBindingIds(control, list, c, pageKeys, menus)
-        if (bad.length) return { issues: [{ severity: "error", code: "binding.unknown_id", message: `${bad.join(", ")} ${bad.length === 1 ? "is" : "are"} not in list_capabilities. Never invent an id.` }] }
+        if (bad.length) {
+          const real = kind.startsWith("product") ? c.products.map((p) => `${p.id} (${p.title})`) : kind.startsWith("collection") ? c.collections.map((x) => `${x.id} (${x.title})`) : kind === "community" ? c.communities.map((x) => `${x.id} (${x.name})`) : kind === "form" ? c.forms.map((f) => `${f.id} (${f.title})`) : kind === "page" ? pageKeys : menus
+          return { issues: [{ severity: "error", code: "binding.unknown_id", message: `${bad.join(", ")} ${bad.length === 1 ? "is" : "are"} not in this store. ${real.length ? `The real ones: ${real.slice(0, 30).join(", ")}.` : `The store has no ${kind.replace(/s$/, "")} to bind, so leave this setting empty.`}` }] }
+        }
         return { settings: { [prop]: single ? list[0] : list }, issues: [] }
       }, typeof blockId === "string" && blockId ? blockId : undefined)
     },
 
-    /* Round P (P2a + P5): the starting templates, browsable (lib/storelib-ai/templates/gallery.ts). */
-    async list_templates({ query, limit }) {
-      return runListTemplates({ ...(typeof query === "string" ? { query: query.slice(0, 200) } : {}), ...(typeof limit === "number" ? { limit } : {}) })
+    /* Changed on purpose (round 83): starting templates are a design reference, so the tool is no longer offered (./tool-specs.ts TOOL_LIST) and answers nothing. */
+    async list_templates() {
+      return { ok: false, reason: "There are no starting templates to browse. Build from the request, the store's data and the site as it is." } as never
     },
 
-    async search_knowledge({ query, kinds, limit }) {
-      const search = deps.knowledge ?? libraryKnowledge({ industry: job.options?.category?.replace(/_/g, " "), concept: () => cp.concept, caps: () => cp.caps })
-      const entries = await search({ query: String(query ?? "").slice(0, 300), kinds, limit: Math.min(8, Math.max(1, Number(limit) || 4)) }).catch(() => [])
-      return { entries: entries.map((e) => ({ id: e.id, kind: e.kind, title: e.title, body: e.body.slice(0, 4000), ...(e.examples?.length ? { examples: e.examples.slice(0, 2).map((x) => x.slice(0, 6000)) } : {}) })) }
+    /* Changed on purpose (round 83): how Storelib works (lib/storelib-ai/knowledge.ts), not a design library. */
+    async search_knowledge({ query, limit }) {
+      const search = deps.knowledge ?? platformKnowledge()
+      const entries = await search({ query: String(query ?? "").slice(0, 300), limit: Math.min(8, Math.max(1, Number(limit) || 4)) }).catch(() => [])
+      return { entries: entries.map((e) => ({ id: e.id, kind: e.kind, title: e.title, body: e.body.slice(0, 9_000) })) }
     },
 
     async validate({ path }) {
@@ -791,88 +1011,51 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       return { ok: r.ok, issues: r.issues.slice(0, 30), htmlBytes: r.htmlBytes }
     },
 
-    async report_progress({ phase, label, concept, tasks, pages: given, brief }) {
-      /*
-        Round 26: each planned section names its Materia model as materia:<type> (./materia.ts). A near miss is
-        rewritten here, before the plan is read; an unknown type refuses the plan below with the closest types.
-      */
-      const cited = given !== undefined && !job.edit && !job.redesign ? repairPlanCitations(given) : null
-      const pages = cited ? (cited.pages as typeof given) : given
-      if (Array.isArray(tasks)) cp.openTasks = tasks.filter((t) => typeof t === "string").map((t) => t.slice(0, 160)).slice(0, 20)
+    /*
+      THE PLAN, AND PROGRESS. Changed on purpose (round 83): this used to refuse a plan until a visual concept
+      passed a validator (required fields, a contrast rule, a check against a chosen art direction and a list of
+      cliches), and until home listed ten sections with each one citing a theme section. None of that is judged
+      now. The model's notes on the look are kept as it wrote them (`design`, or an old-style `concept` in any
+      shape), the plan's pages are only read, and the task list is what finish holds the job to.
+    */
+    async report_progress(input) {
+      const { phase, label, tasks, pages } = input
+      const more = input as { design?: unknown; concept?: unknown }
+      const words = String(label ?? "").slice(0, 120)
+      if (Array.isArray(tasks)) cp.openTasks = tasks.filter((t) => typeof t === "string" && t.trim()).map((t) => t.trim().slice(0, 160)).slice(0, 30)
       const notes: string[] = []
-      /* Round O (O2): the plan model's refinements to the creative brief, within its shape. */
-      if (brief !== undefined && cp.brief) cp.brief = refineBrief(cp.brief, brief)
-      if (concept !== undefined) {
-        const read0 = readConcept(concept)
-        /* Round O (O2): an otherwise valid concept is checked against the chosen art direction (a display serif nobody asked for, the editorial-serif AI look, the creator's colours dropped, a named style ignored). */
-        const fit = read0.ok === true ? conceptDirectionIssues(read0.concept, cp) : { errors: [], warnings: [] }
-        const read: ReturnType<typeof readConcept> = read0.ok === true && fit.errors.length ? { ok: false, missing: fit.errors } : read0
-        if (read.ok === true) {
-          cp.concept = read.concept
-          notes.push(`Concept "${read.concept.name}" accepted. Keep to it:
-${describeConcept(read.concept)}${fit.warnings.length ? `
-Notes: ${fit.warnings.join(" ")}` : ""}`)
-          /* Round O (O3): the editorial-serif cliché by the concept's own words, unless the creator asked for that look. Refused at finish if built. */
-          for (const w of conceptClicheIssues(read.concept, job.prompt)) notes.push(`Warning: ${w.message}`)
-          /* The accepted concept becomes the site's design contract, DESIGN.md (a new website or a full redesign). */
-          if (!job.edit && job.redesign !== "changes") {
-            const problem = await writeContract(store, job, cp, read.concept)
-            if (problem) notes.push(problem)
-          }
-        } else {
-          /*
-            A refused concept is a refusal, not a success with a footnote (round M): before, this answered
-            ok: true with a note, so the progress events showed a concept the validator threw out as fine
-            and the model could read "ok" and carry on. Now it is ok: false with every reason as an issue.
-          */
-          const missing = "missing" in read ? read.missing : ["the concept could not be read"]
-          const planMissing = pages !== undefined && !job.edit && !job.redesign ? siteIssues(pages, await caps()) : []
-          if (needsConcept()) ctx.setPhase("plan", String(label ?? "").slice(0, 120))
+      const design = typeof more.design === "string" ? more.design : more.concept === undefined || more.concept === null ? "" : typeof more.concept === "string" ? more.concept : JSON.stringify(more.concept)
+      if (design.trim()) {
+        cp.design = design.trim().slice(0, 4_000)
+        const shaped = readConcept(more.concept)
+        if (shaped.ok === true) cp.concept = shaped.concept
+        notes.push("Your notes on the look are kept, and are shown to you again whenever this job resumes.")
+      }
+      if (pages !== undefined && !job.edit) {
+        const read = readSitePlan(pages, await caps())
+        if (read.ok === false) {
+          if (needsPlan()) ctx.setPhase("plan", words)
           return {
             ok: false,
-            reason: `The visual concept needs another pass. Nothing was accepted${cp.concept ? ` (the concept "${cp.concept.name}" stays)` : " and the write tools stay closed"}. Fix every item below and send the whole concept again with report_progress phase "plan".`,
-            issues: [...missing.slice(0, 20).map((m) => ({ severity: "error" as const, code: "plan.concept_invalid", message: m.slice(0, 400) })), ...planMissing],
+            reason: `The plan's pages could not be read${cp.sitePlan ? " (your earlier plan stays)" : ""}. Fix each item below and send "pages" again with report_progress phase "plan".`,
+            issues: read.missing.slice(0, 30).map((m) => ({ severity: "error" as const, code: "plan.site_invalid", message: m.slice(0, 400) })),
           }
         }
+        cp.sitePlan = read.plan
+        notes.push(`Your plan is kept:\n${describeSitePlan(read.plan)}`)
       }
-      /* Round N (N3): the site plan, every page and template with its sections. A new website's writes wait for it. */
-      if (pages !== undefined && !job.edit && !job.redesign) {
-        const problems = [...siteIssues(pages, await caps()), ...(cited?.issues ?? []).filter((i) => i.severity === "error")]
-        if (problems.length) {
-          if (needsConcept() || needsPlan()) ctx.setPhase("plan", String(label ?? "").slice(0, 120))
-          return {
-            ok: false,
-            reason: `${notes.length ? `${notes[0].split("\n")[0]} ` : ""}The site plan needs another pass${cp.sitePlan ? " (the earlier plan stays)" : ", and the write tools stay closed"}. Fix every item below and send the whole pages list again with report_progress phase "plan".`,
-            issues: problems,
-          }
-        }
-        const read = readSitePlan(pages, await caps(), planBrief)
-        if (read.ok === true) {
-          cp.sitePlan = read.plan
-          const repaired = (cited?.issues ?? []).filter((i) => i.severity === "warning").map((i) => i.message)
-          notes.push(`Site plan accepted:\n${describeSitePlan(read.plan)}${repaired.length ? `\nMateria models read as: ${repaired.slice(0, 6).join("; ")}` : ""}${cited && cited.cited === 0 ? "\nNo section names its Materia model (materia:<type>): build each on the Materia section for its slot, as the reference template does." : ""}`)
-        }
+      if (Array.isArray(tasks)) notes.push(cp.openTasks.length ? `${cp.openTasks.length} step${cp.openTasks.length === 1 ? "" : "s"} open. Send "tasks" again as they are done, with only what is still open.` : "No steps open.")
+      if (needsPlan()) {
+        ctx.setPhase("plan", words)
+        if (phase !== "plan") return { ok: false, reason: planFirst, issues: [{ severity: "error", code: "plan.site_missing", message: planFirst }] }
+        return { ok: true, note: `${notes.length ? `${notes.join("\n\n")}\n\n` : ""}The site can be changed once the plan's "pages" are in: report_progress phase "plan" with pages, e.g. [{ "key": "home", "sections": ["..."] }].` }
       }
-      if (needsConcept() && phase !== "plan") {
-        /* A move past plan without a concept is refused too: the phase stays plan and the model is told why. */
-        ctx.setPhase("plan", String(label ?? "").slice(0, 120))
-        return { ok: false, reason: conceptFirst, issues: [{ severity: "error", code: "plan.concept_missing", message: conceptFirst }] }
+      if (pages !== undefined && !job.edit && phase === "plan") {
+        ctx.setPhase("build", "Building the site")
+        return { ok: true, note: `${notes.join("\n\n")}\n\nThe site is open to change. Build all of the plan.` }
       }
-      if (!needsConcept() && needsPlan() && phase !== "plan") {
-        ctx.setPhase("plan", String(label ?? "").slice(0, 120))
-        return { ok: false, reason: planFirst, issues: [{ severity: "error", code: "plan.site_missing", message: planFirst }] }
-      }
-      const open = !needsConcept() && !needsPlan()
-      if (open && notes.length) {
-        ctx.setPhase("build", `Building ${cp.concept?.name ?? "the site"}`)
-        return { ok: true, note: `${notes.join("\n\n")}\n\nYou can write now.` }
-      }
-      if (notes.length) {
-        ctx.setPhase("plan", String(label ?? "").slice(0, 120))
-        return { ok: true, note: `${notes.join("\n\n")}\n\nThe write tools open once ${needsConcept() ? "the visual concept" : "the site plan"} is in: report_progress phase "plan" with ${needsConcept() ? "a concept" : "pages (every page and template with its sections; list_pages shows the templates)"}.` }
-      }
-      ctx.setPhase(needsConcept() || needsPlan() ? "plan" : phase === "finish" || phase === "verify" ? cp.phase : phase, String(label ?? "").slice(0, 120))
-      return { ok: true, ...(needsConcept() ? { note: "Noted. The write tools open once the visual concept is accepted: report_progress phase \"plan\" with a concept." } : needsPlan() ? { note: `Noted. ${planFirst.replace(" Nothing was changed.", "")}` } : {}) }
+      ctx.setPhase(phase === "finish" || phase === "verify" ? cp.phase : phase, words)
+      return { ok: true, ...(notes.length ? { note: notes.join("\n\n") } : {}) }
     },
 
     finish: (input) => ctx.onFinish(input),

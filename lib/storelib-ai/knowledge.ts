@@ -29,6 +29,9 @@ import { EMBED_ALLOWED, FILTER_NAMES } from "@/lib/storelib-theme/storelib/templ
 import { CAPABILITIES } from "@/lib/storelib-theme/storelib/script"
 import { SCHEME_COLOR_KEYS } from "@/lib/storelib-theme/color-schemes"
 import { TYPE_STYLE_KEYS, FONT_ROLES } from "@/lib/storelib-theme/typography"
+/* Round 83: the storefront hooks and the motion islands, read from their registries for storelibKnowledge below. */
+import { HEADLESS_HOOK_GUIDE, STORELIB_HOOKS } from "@/lib/ai-builder/runtime-contract"
+import { MAX_GL_ISLANDS, MOTION_ISLANDS, MOTION_ISLAND_KINDS, type ParamSpec } from "@/lib/storelib-theme/motion-islands"
 
 export interface Topic {
   id: string
@@ -261,3 +264,205 @@ export const AUTHORING_ESSENTIALS = topicsById([
 
 /** Every topic, for tests and for the one surface that wants the lot. */
 export const ALL_TOPICS: readonly Topic[] = TOPICS
+
+/*
+  ===========================================================================
+   ROUND 83: ONE ACCOUNT OF THE PLATFORM FOR EVERY AI THAT BUILDS A SITE
+  ===========================================================================
+  The owner: the website builder "does not understand how to do things", and
+  it must use "its own judgement, no filter rules of design, no references".
+  So this text says what Storelib IS and how its data is read, and nothing
+  about what a good site looks like. Every list in it is made from the
+  registry the engine itself enforces (controls, filters, script
+  capabilities, scheme colours, font roles, storefront hooks, page templates,
+  motion islands), so it cannot say something the compiler refuses.
+
+  `storelibKnowledge(opts)` is the one entry point: the website agent's
+  system prompt (lib/ai-builder/agent/prompts.ts), its search_knowledge tool
+  and the MCP surface read the same words.
+*/
+
+/** A page template: stored under `key`, drawn by a live route, with what its sections can read besides their settings. */
+export interface PageTemplateInfo {
+  key: string
+  title: string
+  /** Where a visitor meets it. */
+  url: string
+  /** What its sections can read besides their settings. */
+  reads: string
+  /** Whether a blank site that sells has to design it itself: nothing else draws it there. */
+  required: boolean
+}
+
+/** The page templates a website has (lib/ai-builder/agent/site-plan.ts reads this list; the live routes draw them). */
+export const PAGE_TEMPLATES: readonly PageTemplateInfo[] = [
+  { key: "product", title: "Product page", url: "/products/<slug>", required: true, reads: "product.id, product.title, product.price, product.compare_price, product.description_html (| raw), product.images, product.url; page.product.settings.variants (id, name, price, available, checkout_url), page.product.settings.checkout_url, page.product.settings.available. Text settings may default to {{ product.title }}." },
+  { key: "collection", title: "Collection page", url: "/collections/<handle>", required: true, reads: "collection.title, collection.description, collection.image, collection.url; products (this collection's products, each with .id and .settings.title, .settings.price, .settings.url, .settings.image, .settings.checkout_url); page.pagination" },
+  { key: "products", title: "Shop (all products)", url: "/products", required: true, reads: "products (every product, same fields as on the collection page); page.filters, page.pagination" },
+  { key: "search", title: "Search results", url: "/search", required: true, reads: "page.query (what was searched), products (the results)" },
+  { key: "cart", title: "Cart page", url: "/cart", required: false, reads: "your sections are drawn under the cart itself (the lines, totals and checkout are the platform's, in your tokens); use them for reassurance, delivery notes, suggestions" },
+  { key: "404", title: "Page not found", url: "(any missing address)", required: false, reads: "nothing special: say the page is not here and offer a way on" },
+  { key: "contact", title: "Contact", url: "/contact", required: false, reads: "a published form through a form_picker, or links (mailto:, tel:, social)" },
+  { key: "blogs", title: "Blog (list of posts)", url: "/blogs/<handle>", required: false, reads: "blog.title, blog.description, {% for article in blog.articles %} (article.title, .url, .excerpt, .image, .image_alt)" },
+  { key: "article", title: "Blog post", url: "/blogs/<handle>/<post>", required: false, reads: "article.title, article.content | raw, article.image, article.image_alt, article.related, article.previous, article.next, blog.title" },
+]
+
+/** What a creator sells, by the kind a product carries in the store's data (the product editor's kinds, and communities beside them). */
+export const PRODUCT_KINDS: Record<string, string> = {
+  digital: "files a buyer downloads after paying (ebooks, templates, presets, audio, video)",
+  course: "lessons in modules, watched on Storelib after buying",
+  physical: "a thing that ships, with options such as size and colour as variants and stock",
+  community: "a free or paid members' space; a paid one bills monthly or yearly and is how a membership is sold",
+}
+
+/** The setting type that binds each kind of store data. A value is always an id the store really has. */
+export const DATA_BINDINGS: Record<string, string> = {
+  product_picker: "one product",
+  product_list: "several products, in the order chosen",
+  collection_picker: "one collection and its products",
+  collection_list: "several collections",
+  community_picker: "one community",
+  form_picker: "one published form or booking form",
+  page_picker: "one page of the site",
+  link_list: "a menu, by its handle (main-menu, footer)",
+}
+
+export interface StorelibKnowledgeOptions {
+  /**
+   * Which way of building the text is for. "template": a site standing on one of Storelib's templates, whose
+   * sections are placed and filled. "scratch": a site written as its own code components. "both" (default): all of it.
+   */
+  flow?: "template" | "scratch" | "both"
+  /** Leave the file format out, for a reader that never writes a .storelib file. Default true (it is in). */
+  format?: boolean
+  /** Topic ids (ALL_TOPICS) to put in whole. Default: the ones a whole site needs. */
+  topics?: readonly string[]
+  /** The storefront hooks (cart, search, menu, switches, forms), from their registry. Default true. */
+  hooks?: boolean
+  /** The motion islands: "list" (what each is, default), "full" (with markup and params), or false. */
+  motion?: "list" | "full" | false
+}
+
+/** Every storefront hook by name, and how a site's own cart, search, menu and switches are built from them. */
+export function hooksText(): string {
+  return `STOREFRONT HOOKS (attributes on your markup; the page fills them with live data and handles them, with no script of yours)
+All of them: ${Object.values(STORELIB_HOOKS).join(", ")}.
+${HEADLESS_HOOK_GUIDE}`
+}
+
+function motionParam(name: string, p: ParamSpec): string {
+  if (p.kind === "number") return `${name} ${p.min}-${p.max}${p.unit ? ` ${p.unit}` : ""}`
+  if (p.kind === "enum") return `${name} ${p.options.join("|")}`
+  if (p.kind === "bool") return `${name} true|false`
+  if (p.kind === "text") return `${name} text`
+  return `${name} scheme|accent|mono|#hex,#hex`
+}
+
+/** The motion islands the platform runs, from their registry (lib/storelib-theme/motion-islands.ts). */
+export function motionText(detail: "list" | "full" = "list"): string {
+  const lines = MOTION_ISLAND_KINDS.map((k) => {
+    const s = MOTION_ISLANDS[k]
+    return detail === "full"
+      ? `- ${k}: ${s.feel}. Markup: ${s.markup}. Params: ${Object.entries(s.params).map(([n, p]) => motionParam(n, p)).join(", ")}. Reduced motion: ${s.reducedMotion}.`
+      : `- ${k}: ${s.feel}`
+  })
+  return `MOTION ISLANDS (effects the platform runs for a section; available, never required)
+A section's own <script> runs in a sandbox and cannot read the scroll or the pointer or draw WebGL. For those, mark an element data-storelib-motion="<island>" and give its params as data-motion-<param>="{{ settings.motion_<param> }}", from schema settings so the creator can change them. The island's own markup is its still state: real content, complete without JavaScript and under reduced motion. No param is an address. A page runs at most ${MAX_GL_ISLANDS} WebGL islands at once; more stay still.${detail === "list" ? ' search_knowledge "motion islands" gives each one\'s markup and params.' : ""}
+${lines.join("\n")}`
+}
+
+/** The topics a whole website needs in hand, in reading order. The rest are looked up (search_knowledge, knowledgeFor). */
+export const SITE_TOPICS: readonly string[] = ["store-binding", "blocks", "rich-settings", "color-scheme", "theme-globals", "typography", "css-scoping", "responsive", "script", "forms", "embed", "assets", "editor-state", "multi-instance", "accessibility", "blog", "own-cart"]
+
+const WHAT_STORELIB_IS = `WHAT STORELIB IS
+Storelib is where a creator sells and runs their business online: one store with products, and a website that shows them. The people who use it are creators and small businesses: coaches, trainers, teachers, artists, musicians, designers, writers, shops with physical goods, studios, restaurants, local services. Some sell nothing yet and need a site that says who they are and how to reach them.
+- A STORE holds: products (kinds: ${Object.entries(PRODUCT_KINDS).map(([k, v]) => `${k}, ${v}`).join("; ")}), collections (groups of products), communities, published forms and booking forms, a blog, reviews from real buyers, a name, a tagline, a currency, a logo and social links.
+- A WEBSITE is that store's site: pages made of sections in order, a header and footer shown on every page, menus, and Theme settings (colours, fonts, spacing, motion). Everything is saved as a draft until the creator publishes it.
+- Checkout, the cart, prices, stock, tax, delivery, accounts and orders are the platform's. A site never computes or types any of them; it links to them or marks an element with a hook and the platform does the work.`
+
+const HOW_A_SITE_IS_STORED = `HOW A WEBSITE IS STORED
+- A page is a key and an ordered list of placed sections. A placed section is { id, type, settings, blocks, group?, hidden? }. "type" names a section file sections/<type>.storelib. "settings" holds this placement's values by setting id; a setting left out takes the schema's default. "blocks" are its repeating items, each { id, type, settings }, of a block type the section's schema declares.
+- The address of page "home" is /; of a page you add, /<key> (on a site built on a Storelib template, /pages/<key>). A link field takes a path that exists on this site, a product's or collection's address, a full https address, mailto: or tel:.
+- The frame: sections with group "header" or "footer" are site-wide and are stored on home. One header and one footer are drawn.
+- Menus are data, not markup: a header or footer reads a menu through a link_list setting. A page added to the site is added to the main menu.
+- Theme settings are the site's shared values. Sections read them as CSS variables and scheme colours, so one change reaches every section.`
+
+function storeDataText(): string {
+  return `STORE DATA: READ IT, NEVER TYPE IT
+The store's real data is given to you with ids. A product's name, price, picture, stock or reviews are never written by hand into a setting, a default or markup: the page reads them live, so a price change or a sold out product is right everywhere at once.
+- BINDING SETTINGS choose which real thing a section shows: ${Object.entries(DATA_BINDINGS).map(([k, v]) => `${k} (${v})`).join(", ")}. Their value is an id from the store's data; an id that is not there is refused.
+- A PRODUCT, wherever it is read (a product_picker's value, an item of a product_list or of \`products\`): id, title, price and compare_price (already formatted in the store's currency; print them, never do sums), image and images, url (its page on this site), checkout_url (Buy now; empty when it cannot be bought), available, tag ("Sold out" or empty), kind, variants (each id, name, price, available, checkout_url), options (a shipped product's Size, Colour...), fields (its custom fields by name), description_html. In a loop these are on block.settings.<field> with block.id as the product's id; on a product_picker they are settings.<id>.<field>.
+- A COLLECTION: id, title, description, image, url, products, products_count.
+- THE SHOP: \`shop.name\`, shop.tagline, shop.logo, shop.email, shop.socials (each key, label, url). \`products\` is every published product (on a collection page, that collection's; on search, the results).
+- THE CART AND CHECKOUT: routes.cart_url, routes.search_url, routes.account_url (sign in and the customer's account, orders and downloads are the platform's pages). Add to cart, the cart drawer, the cart count, search, wishlist, language and currency are hooks: attributes the page fills and handles.
+- REVIEWS: a product card carries block.rating (value, count) only when the store has published reviews. With none, a site shows no rating, star or testimonial.
+- FORMS: a published form or booking form is drawn by its id; an email box that collects subscribers is a plain form with a hook.
+- THE BLOG: \`blog\` and, on a post's page, \`article\`. Posts are written in the blog manager.
+- LANGUAGES AND MARKETS: the page is served in the visitor's language and currency. Prices arrive already converted and formatted. A language or currency switch is a hook, never a typed list.
+- PICTURES are image_picker settings holding an address in the creator's media (or a product's own picture, read from the product). Print one with | asset behind {% if %}, with width, height and alt.`
+}
+
+function pageTemplatesText(): string {
+  return `PAGE TEMPLATES (pages the platform routes to; each is designed like any page, by key)
+${PAGE_TEMPLATES.map((t) => `- ${t.key} (${t.title}, ${t.url}): ${t.reads}`).join("\n")}
+A template nobody placed sections on still works: the platform draws its plain working layout in the site's colours and fonts.`
+}
+
+const ON_A_TEMPLATE = `A SITE ON A STORELIB TEMPLATE
+- Its sections are the template theme's own files (sections/<type>.storelib, read only). You build by placing them and setting them: which sections on which page in which order, each section's settings, its blocks (items) and their settings, and the theme's own settings (fonts, colour schemes, spacing, buttons).
+- Every section and block has a schema: its setting ids, each with a type and, for a choice, its allowed values. Only those ids exist; a value for another id is refused, and so is a choice that is not offered.
+- The template arrives with sample words, sample pictures and sample menus. They belong to no one. The site is finished when every page a visitor can reach says this business's own words, and pages it does not need are removed.
+- What must stay wired: the header's and footer's menu settings (they point at the store's menus), product and collection settings (they point at real products; left empty a product section shows the store's own products), form settings, and the cart, search and account links the header draws. Change what a section says and how it is laid out; do not replace a live binding with typed text.
+- A section of your own (sections/ai_<slug>.storelib) can stand beside the template's sections on any page, and reads the same theme settings.`
+
+const FROM_SCRATCH = `A SITE WRITTEN AS ITS OWN COMPONENTS
+- Each section is a file you write: sections/ai_<slug>.storelib (or blocks/ai_<slug>.storelib, snippets/ai_<slug>.storelib). The file's <schema> is what the creator edits in the sidebar, so every word a visitor reads is a setting, every picture an image_picker, every link a url setting, every repeating thing a block type. A schema with no settings is refused.
+- The schema's defaults (and its first preset's blocks) are what the section shows when placed, so they are the site's real words.
+- A blank site draws no built-in header, footer, cart drawer, search window or switches: the site's own header (schema "kind": "header", "enabled_on": { "groups": ["header"] }, a link_list setting for the menu) and footer ("kind": "footer") are components too, placed with group "header" / "footer". The cart, search and switches are built from the hooks.
+- Nothing remote: no <script src>, <link>, @import, iframe (except through the embed filter) or https address typed into a file. Fonts come from Theme settings.
+- Read shared values, do not hard code them: scheme colours ({{ scheme.<key> }} on the root as CSS variables), design tokens (var(--t-<name>)), fonts (var(--theme-font-heading), var(--theme-font-body)), page width (var(--theme-page-width)).`
+
+const TRUTH = `WHAT IS TRUE
+- Use the store's real content: its name, its products, its pictures, its pages, the creator's own words in the request.
+- Never invent a fact: no made up review, testimonial, rating, customer or client count, press mention, award, price, discount, opening hours, address, phone number, team member or year in business. A fact you were not given is left out, with the section written so it reads complete without it.
+- Never leave a placeholder (lorem ipsum, "Your text here", a bracketed slot, a note to the owner) where a visitor can read it.`
+
+/**
+ * What Storelib is and how a site reads its data, as one text. Platform knowledge only: it never says what a
+ * good site looks like.
+ */
+export function storelibKnowledge(opts: StorelibKnowledgeOptions = {}): string {
+  const flow = opts.flow ?? "both"
+  const parts: string[] = [WHAT_STORELIB_IS, HOW_A_SITE_IS_STORED, storeDataText(), pageTemplatesText()]
+  if (flow !== "scratch") parts.push(ON_A_TEMPLATE)
+  if (flow !== "template") parts.push(FROM_SCRATCH)
+  if (opts.hooks !== false) parts.push(hooksText())
+  if (opts.format !== false) {
+    parts.push(`THE SECTION FILE FORMAT\n${CORE_FORMAT}`)
+    const topics = topicsById([...(opts.topics ?? SITE_TOPICS)])
+    if (topics) parts.push(topics)
+  }
+  if (opts.motion !== false) parts.push(motionText(opts.motion ?? "list"))
+  parts.push(TRUTH)
+  return parts.join("\n\n")
+}
+
+/** One part of the knowledge by a word in the question, for a lookup tool: the matching topics, most relevant first. */
+export function storelibKnowledgeSearch(query: string, limit = 4): { id: string; title: string; body: string }[] {
+  const q = String(query ?? "").slice(0, 400)
+  const title = (text: string) => text.split(/[.:\n]/)[0].slice(0, 90)
+  const named = TOPICS.filter((t) => q.toLowerCase().includes(t.id) || q.toLowerCase().includes(t.id.replace(/-/g, " ")))
+  const matched = TOPICS.filter((t) => !named.includes(t) && t.triggers.test(q))
+  const out = [...named, ...matched].map((t) => ({ id: t.id, title: title(t.text), body: t.text }))
+  const extra: { id: string; title: string; body: string; when: RegExp }[] = [
+    { id: "store-data", title: "Store data and bindings", body: storeDataText(), when: /data|bind|product|collection|price|variant|review|customer|account|market|language|currency|cart|checkout/i },
+    { id: "page-templates", title: "Page templates", body: pageTemplatesText(), when: /template|product page|collection page|search|404|cart page|blog/i },
+    { id: "template-site", title: "A site on a Storelib template", body: ON_A_TEMPLATE, when: /template|materia|theme|section|block|demo|sample/i },
+    { id: "own-components", title: "A site written as its own components", body: FROM_SCRATCH, when: /component|scratch|blank|header|footer|write|file|schema/i },
+    { id: "motion-islands", title: "Motion islands", body: motionText("full"), when: /motion|island|3d|webgl|scrub|pinned|marquee|parallax|cursor|trail|shader|smooth scroll/i },
+    { id: "hooks", title: "Storefront hooks", body: hooksText(), when: /hook|drawer|data-storelib|switch|locale|currency|sticky|icon|wishlist/i },
+    { id: "storelib", title: "What Storelib is", body: `${WHAT_STORELIB_IS}\n\n${HOW_A_SITE_IS_STORED}`, when: /storelib|store|site|page|menu|creator|what is/i },
+  ]
+  for (const e of extra) if (e.when.test(q)) out.push({ id: e.id, title: e.title, body: e.body })
+  return out.slice(0, Math.max(1, limit))
+}

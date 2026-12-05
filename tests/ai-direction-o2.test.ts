@@ -26,7 +26,6 @@ import { tokensToThemeSettings as agentTokens } from "@/lib/ai-builder/agent/tok
 import { createToolSet } from "@/lib/ai-builder/agent/tools-impl"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { newCheckpoint } from "@/lib/ai-builder/agent/state"
-import { planDirection } from "@/lib/ai-builder/agent/direction"
 import { TOOL_SPECS } from "@/lib/ai-builder/agent/tool-specs"
 import { DEFAULT_JOB_BUDGET, type DesignTokens } from "@/lib/ai-builder/types"
 import type { AgentJobInput } from "@/lib/ai-builder/agent/ports"
@@ -313,25 +312,15 @@ async function main() {
     check("recordAiTokens leaves an override an override", userOverrides({ ...s3, [DESIGN_CONTRACT_SETTING]: recordAiTokens(s3, readContractMeta(s3)) }).includes("colors.accent"))
   }
 
-  console.log("\n9. the agent: the brief block, the concept check and DESIGN.md in the plan")
+  /* Changed on purpose (round 83): the agent is no longer handed an art direction, and no concept is checked against one or written out as a DESIGN.md contract. The direction library above is still in the repository (unused by the website agent). */
+  console.log("\n9. the agent: no direction is imposed, and a look is never refused")
   {
-    const plan = planDirection(jobInput(), { store: { name: "Iron Hours", currency: "GBP", brandImage: null, tagline: null }, products: [], collections: [], communities: [], forms: [{ id: "f1", title: "Book", kind: "booking", booking: true }] as never, pages: [], menus: [], blog: { posts: 0 }, reviews: { count: 0, average: null }, links: { creatorPage: null, social: [] }, features: [] })
-    check("the plan phase gets the brief and the direction", plan.brief.business.name === "Iron Hours" && plan.choice.primary.id === "bold-performance" && /ART DIRECTION/.test(plan.block) && plan.seeds.length === 3)
-    check("report_progress takes the brief's refinements (tool schema)", JSON.stringify(TOOL_SPECS.report_progress.parameters).includes('"brief"'))
     const store = memoryStore({ pages: { home: [] }, settings: {} })
     const cp = newCheckpoint()
-    cp.brief = plan.brief
-    cp.direction = { primary: plan.choice.primary.id, secondary: plan.choice.secondary?.id ?? null, typeSystem: plan.choice.typeSystem.id, seed: plan.choice.seed }
     const tools = createToolSet({ job: jobInput(), deps: { store, models: {} as never, capabilities: async () => null }, cp, emit: () => undefined, onFinish: async () => ({ ok: true }) as never, setPhase: () => undefined })
-    const refused = await tools.report_progress({ phase: "plan", label: "Deciding the look", concept: SLOP_CONCEPT } as never)
-    check("the trainer's slop concept is refused in the plan phase, with the direction's reasons", refused.ok === false && !cp.concept && (refused.issues ?? []).some((i) => /editorial-serif AI look/.test(i.message)), refused)
-    check("and no DESIGN.md is written for a refused concept", !("DESIGN.md" in store.project.files))
-    const good = goodConcept(plan.brief)
-    const ok = await tools.report_progress({ phase: "plan", label: "Deciding the look", concept: { ...good, typeSystem: { ...good.typeSystem, display: plan.choice.fonts.display, body: plan.choice.fonts.body } }, brief: { audience: "office workers in Leeds" } } as never)
-    check("a concept on the direction is accepted", !!cp.concept && cp.brief?.audience === "office workers in Leeds", ok)
-    const md = store.project.files["DESIGN.md"] ?? ""
-    check("and becomes the site's DESIGN.md (author ai), the direction in the contract metadata", /^---\nversion: alpha\nname: Leeds Iron Hours\n/.test(md) && store.versions.some((v) => v.path === "DESIGN.md" && v.author === "ai") && readContractMeta(store.project.settings)?.direction?.primary === "bold-performance", md.slice(0, 200))
-    check("the contract's overview names the audience the plan refined", /for office workers in Leeds/.test(md))
+    const kept = await tools.report_progress({ phase: "plan", label: "Deciding the look", concept: SLOP_CONCEPT } as never)
+    check("a concept the direction check used to refuse is kept as the model's own notes", kept.ok === true && typeof cp.design === "string" && cp.design.length > 0, kept)
+    check("and no DESIGN.md is written", !("DESIGN.md" in store.project.files))
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

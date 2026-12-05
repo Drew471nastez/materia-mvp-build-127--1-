@@ -305,9 +305,9 @@ async function main() {
     }
     const block = motionIslandsForPrompt()
     check("the prompt block names every island, its params, the budget and the still state", MOTION_ISLAND_KINDS.every((k) => block.includes(`- ${k}:`)) && /one showcase per page/.test(block) && /still state/.test(block) && /No param is a URL/.test(block) && !/—/.test(block))
-    const brief = briefMessage({ job: { jobId: "j", installId: "i", creatorId: "c1", prompt: "A launch site for a mechanical watch", mode: "blank", options: { generation: "blank" } } as never, caps: null, pages: [{ key: "home", sections: [] }], files: [], knowledge: [] })
+    const brief = briefMessage({ job: { jobId: "j", installId: "i", creatorId: "c1", prompt: "A launch site for a mechanical watch", mode: "blank", options: { generation: "blank" } } as never, caps: null, pages: [{ key: "home", sections: [] }], files: [] })
     check("the agent is told: the system prompt or the new site's brief carries the block", AGENT_SYSTEM.includes("MOTION ISLANDS") || brief.includes("MOTION ISLANDS"))
-    const edit = briefMessage({ job: { jobId: "j", installId: "i", creatorId: "c1", prompt: "Make the hero calmer", mode: "blank", edit: true } as never, caps: null, pages: [{ key: "home", sections: [] }], files: [], knowledge: [] })
+    const edit = briefMessage({ job: { jobId: "j", installId: "i", creatorId: "c1", prompt: "Make the hero calmer", mode: "blank", edit: true } as never, caps: null, pages: [{ key: "home", sections: [] }], files: [] })
     check("an edit job is not handed the whole block again unless the system prompt has it", AGENT_SYSTEM.includes("MOTION ISLANDS") || !edit.includes("MOTION ISLANDS"))
   }
 

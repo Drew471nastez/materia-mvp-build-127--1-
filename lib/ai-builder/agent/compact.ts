@@ -125,8 +125,10 @@ export function resumeTurns(cp: LoopCheckpoint): AgentTurn[] {
   const brief = cp.turns[0]?.text ?? ""
   if (cp.turns.length <= 1 && !cp.summary) return [{ role: "user", content: brief }]
   const state = [
-    cp.concept ? `CONCEPT (accepted): ${JSON.stringify(cp.concept)}` : "",
-    cp.openTasks.length ? `PLAN: ${cp.openTasks.join(" | ")}` : "",
+    /* Round 83: the plan is carried whole into every resume: the look the model decided, its pages and what is still open. */
+    cp.design ? `THE LOOK YOU DECIDED (your own notes; keep to them):\n${cp.design}` : cp.concept ? `THE LOOK YOU DECIDED: ${JSON.stringify(cp.concept)}` : "",
+    cp.sitePlan ? `YOUR SITE PLAN:\n${cp.sitePlan.pages.map((p) => `${p.key}: ${p.sections.join(" | ") || "(no sections of its own)"}`).join("\n")}` : "",
+    cp.openTasks.length ? `STILL OPEN FROM YOUR PLAN: ${cp.openTasks.join(" | ")}` : cp.sitePlan ? "STILL OPEN FROM YOUR PLAN: nothing listed. Check the site against the plan before finish." : "",
     cp.filesTouched.length ? `FILES YOU WROTE: ${cp.filesTouched.join(", ")} (current text is in the database: read_file before editing)` : "",
     cp.pagesTouched.length ? `PAGES YOU CHANGED: ${cp.pagesTouched.join(", ")}` : "",
     `PHASE: ${cp.phase}, iteration ${cp.iteration}.`,

@@ -279,7 +279,8 @@ async function main() {
   check("the admin routes are behind the admin cookie, every method", (route.match(/export async function (GET|POST|PATCH|DELETE)/g) ?? []).length === 4 && (route.match(/const denied = await requireAdmin\(\)/g) ?? []).length === 4)
   check("the console links to it", readFileSync(join(root, "app/(storelib)/admin/_console/shell.tsx"), "utf8").includes('"/admin/ai-bank"'))
   const server = readFileSync(join(root, "lib/ai-builder/agent/server.ts"), "utf8")
-  check("an AI job reads the bank, and a resumed one its fitted template", /templates: bankTemplateLibrary\(bank/.test(server) && /preloadBankTemplate\(bank/.test(server))
+  /* Changed on purpose (round 83): a job is no longer handed a template from the bank to copy. The bank stays for the admin page. */
+  check("an AI job reads no template from the bank", !/bankTemplateLibrary|preloadBankTemplate/.test(server))
 
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) {

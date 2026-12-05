@@ -44,7 +44,9 @@ import { THEME_SETTINGS_GROUPS } from "@/lib/website-builder/theme-settings-sche
 import { tokensToThemeSettings as fullMapper, themeSettingsToTokens, tokenPatch } from "@/lib/ai-builder/tokens"
 import { tokensToThemeSettings as agentMapper } from "@/lib/ai-builder/agent/tokens"
 import { designPatch, cleanDesignSettings } from "@/lib/ai-builder/site-settings"
-import { readSitePlan, MIN_HOME_SECTIONS } from "@/lib/ai-builder/agent/site-plan"
+import { readSitePlan } from "@/lib/ai-builder/agent/site-plan"
+/* Changed on purpose (round 83): the agent no longer holds a home page to ten sections; the story library keeps its own length. */
+const MIN_HOME_SECTIONS = 10
 import { briefMessage } from "@/lib/ai-builder/agent/prompts"
 import { validateFile } from "@/lib/ai-builder/agent/validate"
 import { renderCheck, esbuildScriptParser } from "@/lib/ai-builder/render-check"
@@ -236,11 +238,12 @@ async function main() {
     check("layoutStoryFor text: the beats, the action, conversion, phone and copy rules, no em dash", /SITE STORY \(Fitness coach/.test(text) && /Primary action: book/.test(text) && /Never href="#"/.test(text) && /360 to 390px/.test(text) && /Unleash your best self/.test(text) && !/—/.test(text))
     check("knowledge: the grammar and stories are entries with every id", !!knowledgeById("layout-grammar") && LAYOUT_COMPOSITIONS.every((c) => knowledgeById("layout-grammar")!.body.includes(`**${c.id}**`)) && SITE_STORIES.every((s) => knowledgeById("layout-site-stories")!.body.includes(`**${s.id}**`)) && !!knowledgeById("layout-art-direction") && !!knowledgeById("layout-conversion-copy"))
     const job = (prompt: string, extra: Record<string, unknown> = {}) => ({ jobId: "j", installId: "i", creatorId: "c", prompt, mode: "blank", options: { generation: "blank" }, ...extra }) as never
-    const brief = briefMessage({ job: job(briefs["fitness-coach"]), caps: null, pages: [{ key: "home", sections: [] }], files: [], knowledge: [] })
+    const brief = briefMessage({ job: job(briefs["fitness-coach"]), caps: null, pages: [{ key: "home", sections: [] }], files: [] })
     /* Changed on purpose (round BB): the structure comes from the owner's AI source bank, so a new brief carries only the motion feel, its moves made as the owner's library makes them (no stock story, no stock primitives). */
-    check("a new website's brief carries its motion feel, not a stock story", !/SITE STORY/.test(brief) && /MOTION \(this site's feel: balanced/.test(brief) && /as the owner's library makes them/.test(brief))
-    check("the brief still ends on the order of work", /render_check on every page, finish\.$/.test(brief))
-    check("an edit job's brief does not", !/SITE STORY/.test(briefMessage({ job: job("make the hero calmer", { edit: true }), caps: null, pages: [], files: [], knowledge: [] })))
+    /* Changed on purpose (round 83): the brief hands the model no motion feel, no story and no library to build like. Motion islands are described in the platform knowledge as available, never required. */
+    check("a new website's brief carries no stock story and no motion direction", !/SITE STORY/.test(brief) && !/MOTION \(this site/.test(brief) && !/owner.s library/.test(brief))
+    check("the brief ends on the order of work: read, plan, build", /then build all of it\.$/.test(brief))
+    check("an edit job's brief does not", !/SITE STORY/.test(briefMessage({ job: job("make the hero calmer", { edit: true }), caps: null, pages: [], files: [] })))
   }
 
   console.log("\n5. the planner refuses the generic skeleton where it does not fit")
@@ -251,16 +254,14 @@ async function main() {
     const generic = ["ai_hero: big promise and a get started button", "ai_features: three feature cards", "ai_benefits: why choose us", "ai_stats: numbers", "ai_logos: trusted by", "ai_testimonials: reviews", "ai_pricing: three plans", "ai_faq: common questions", "ai_newsletter: subscribe", "ai_cta: final call to action"]
     const fitness = { prompt: "I'm a personal trainer in Salford. I coach busy parents to lift.", category: "fitness_coach" }
     const read = readSitePlan(plan(generic), caps, fitness)
-    check("a fitness coach's Hero, Features, Pricing, FAQ, CTA home is refused", read.ok === false)
-    const msg = read.ok === false ? read.missing.join(" | ") : ""
-    check("  with the reason and the coach's story as the way forward", /generic Hero, Features, Pricing, FAQ, CTA skeleton/.test(msg) && /fitness coach/.test(msg) && /the method/.test(msg), msg)
+    /* Changed on purpose (round 83): a plan is read, never judged. A generic home is the model's to avoid by its own judgement, not a refusal. */
+    check("a generic Hero, Features, Pricing, FAQ, CTA plan is read like any other (no skeleton rule)", read.ok === true)
     check("the same plan for a software product is fine", readSitePlan(plan(generic), caps, { prompt: "a SaaS for invoicing freelancers" }).ok === true)
     check("without a brief the check is not run (older callers unchanged)", readSitePlan(plan(generic), caps).ok === true)
     const story = layoutStoryFor(fitness).story.beats.map((b, i) => `ai_s${i}: ${b.beat}`)
     check("the coach's own story is accepted", readSitePlan(plan(story), caps, fitness).ok === true, (readSitePlan(plan(story), caps, fitness) as { missing?: string[] }).missing)
     const mixed = ["ai_hero: who the coaching is for, over a training photo", "ai_coach: meet the coach, a real story", "ai_for: who it is for and not for", "ai_features: what you get", "ai_method: how the twelve weeks work", "ai_marquee: next intake date", "ai_pricing: programmes from the store", "ai_gallery: a training day", "ai_faq: kit and injuries", "ai_cta: book a consultation"]
     check("a plan with a hero, pricing and an FAQ that tells the coach's story is fine", readSitePlan(plan(mixed), caps, fitness).ok === true)
-    check("the agent passes the creator's words and category to the check", /readSitePlan\(pages, c, planBrief\)/.test(readFileSync(join(process.cwd(), "lib/ai-builder/agent/tools-impl.ts"), "utf8")) && /planBrief = \{ prompt: job\.prompt, category: job\.options\?\.category \?\? null \}/.test(readFileSync(join(process.cwd(), "lib/ai-builder/agent/tools-impl.ts"), "utf8")))
   }
 
   console.log("\n6. in Chromium at 390px: reduced motion and the phone")

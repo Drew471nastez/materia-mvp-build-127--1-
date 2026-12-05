@@ -121,7 +121,8 @@ function coachSteps(seen: { bindFrom: string | null }): Step[] {
       seen.bindFrom = id
       return { calls: [["bind_data", { page: "home", sectionId: id ?? "not-seen", prop: "product", kind: "product", ids: [PRODUCT] }]] }
     },
-    { calls: [["validate", {}], ["render_check", { page: "home" }], ["render_check", { page: "programs" }], ["render_check", { page: "about" }]] },
+    /* Changed on purpose (round 83): finish is held while the plan's own steps are open, so the model says they are done, as a real run does. */
+    { calls: [["validate", {}], ["render_check", { page: "home" }], ["render_check", { page: "programs" }], ["render_check", { page: "about" }], ["report_progress", { phase: "verify", label: "Checking", tasks: [] }]] },
     { calls: [["finish", { summary: "A three page site for Iron & Chalk with its own header and footer. Fill in your class times and story." }]] },
   ]
 }

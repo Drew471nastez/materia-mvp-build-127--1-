@@ -33,7 +33,6 @@ import { AGENT_SYSTEM, briefMessage } from "@/lib/ai-builder/agent/prompts"
 import { tokensToThemeSettings } from "@/lib/ai-builder/agent/tokens"
 import { themeVars as themeVarsN5 } from "@/lib/website-builder/theme-css"
 import { validateFile } from "@/lib/ai-builder/agent/validate"
-import { librarySlop } from "@/lib/ai-builder/agent/knowledge"
 import { versionOf } from "@/lib/ai-builder/agent/version"
 import type { AgentDeps, AgentJobInput } from "@/lib/ai-builder/agent/ports"
 import type { ProviderRequest } from "@/lib/sites/agent/types"
@@ -168,31 +167,27 @@ function fitnessSteps(store: ReturnType<typeof memoryStore>): Step[] {
 
 async function main() {
   console.log("\n0. tool specs and pure parts")
-  check("every tool has exactly one spec, named as the contract", AGENT_TOOL_NAMES.every((n) => TOOL_SPECS[n]?.name === n) && TOOL_LIST.length === AGENT_TOOL_NAMES.length)
+  check("every tool has exactly one spec, named as the contract", AGENT_TOOL_NAMES.every((n) => TOOL_SPECS[n]?.name === n) && TOOL_LIST.length === AGENT_TOOL_NAMES.length - 1 && !TOOL_LIST.some((t) => t.name === "list_templates") /* Changed on purpose (round 83): the starting template browser is in the contract but no longer offered. */)
   check("every spec is a closed JSON schema object", TOOL_LIST.every((t) => (t.parameters as { type?: string; additionalProperties?: boolean }).type === "object" && (t.parameters as { additionalProperties?: boolean }).additionalProperties === false))
   check("a concept needs every field (L6 validateConcept)", readConcept({ name: "x" }).ok === false && readConcept(CONCEPT).ok === true, readConcept(CONCEPT))
   const mapped = tokensToThemeSettings({ colors: { background: "#ffffff", surface: "#f0f0f0", text: "#111111", muted: "#555555", accent: "#c2410c", accentText: "#ffffff", border: "#dddddd" }, custom: { ok: "4px", bad: "url(https://x.test/a.png)" } }, {})
   check("tokens become schemes and custom tokens; url() refused", !!(mapped.settings.color_schemes as Record<string, unknown>).site && mapped.settings.default_color_scheme === "site" && (mapped.settings.custom_tokens as Record<string, string>).ok === "4px" && !("bad" in (mapped.settings.custom_tokens as Record<string, string>)) && mapped.issues.some((i) => i.code === "token.value"))
   check("remote script refused by validate", validateFile("sections/ai_x.storelib", HERO.replace(/ai_coach_hero/g, "ai_x").replace("</template>", '<script src="https://evil.test/x.js"></script></template>')).some((i) => i.code === "import.script_src"))
   check("a database capability is refused", validateFile("sections/ai_x.storelib", HERO.replace(/ai_coach_hero/g, "ai_x").replace('"category": "hero",', '"category": "hero", "capabilities": ["database"],')).some((i) => i.code === "script.capability"))
-  const slop = await librarySlop({ files: [{ path: "sections/ai_t.storelib", text: HERO.replace("Lift with a plan", "Unlock your potential with 10,000+ clients") }], concept: null, capabilities: CAPS })
-  check("anti slop (L6): invented metrics and empty words are high", slop.some((i) => i.code.startsWith("slop.") && i.severity === "error"))
   check("the worst case of a call is priced, unpriced models at Opus", worstCaseUsd("claude-sonnet-5-5", 30_000, 24_000) > 0.2 && worstCaseUsd("mystery-model", 30_000, 24_000) >= worstCaseUsd("claude-opus-5-5", 30_000, 24_000))
 
   console.log("\n0b. what the agent is told (round M audit against the spec)")
   {
     const sys = AGENT_SYSTEM
     check("the system prompt is one constant (cacheable): no job, date or store in it", typeof sys === "string" && !/\$\{|Iron & Chalk|prod_8week|2026/.test(sys))
-    check("concept first, and a refused concept is said to come back ok: false", /before any write, call report_progress with phase "plan"/.test(sys) && /refused concept comes back ok: false/.test(sys))
-    check("no defaulting to Foundation or the theme's catalogue", /Foundation\) is not a starting point/.test(sys) && /section catalogue/.test(sys))
-    check("honest copy: no invented reviews, numbers, prices, hours or addresses", /No fake testimonials/.test(sys) && /prices, opening hours or addresses/.test(sys) && /comes from the store or the brief/.test(sys))
-    check("real bindings, and the fields a bound list prints", /ONLY ids from list_capabilities/.test(sys) && /block\.settings\.title/.test(sys) && /block\.id \(for data-storelib-add-to-cart\)/.test(sys))
-    check("editable: every visible word a setting, repeats are blocks, manifest allowed", /Every word a visitor reads is a setting/.test(sys) && /are blocks with their own settings/.test(sys) && /pass a manifest to write_file/.test(sys))
-    check("links: no '#' fallback taught any more; CTAs, nav and commerce need real destinations; anchors to real ids allowed", !/default: '#'/.test(sys) && /Never href="#", href="", javascript:/.test(sys) && /href="#classes" with id="classes"/.test(sys))
-    check("visual diversity and mobile first, with render_check before finish", /do not repeat one section skeleton/.test(sys) && /design at 375px wide/.test(sys) && /render_check every page you made or changed/.test(sys))
-    const brief = (mode: "blank" | "theme") => briefMessage({ job: jobInput({ mode, options: { generation: mode, category: "fitness_coach" } }), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [], knowledge: [] })
-    check("the theme-mode brief does not invite keeping the theme's sections", !/may stay/.test(brief("theme")) && /they are not the design/.test(brief("theme")))
-    check("the first turn names the real products with ids and ends on the order of work", /prod_8week/.test(brief("blank")) && /render_check on every page, finish\.$/.test(brief("blank")))
+    /* Changed on purpose (round 83): the prompt no longer asks for a visual concept, argues against the theme, teaches visual diversity or sets a design width. It says how Storelib works and what is checked. */
+    check("the design is the model's own, and what is checked is said", /THE DESIGN IS YOURS/.test(sys) && /WHAT THE SITE IS CHECKED FOR AT FINISH/.test(sys))
+    check("honest copy: no invented reviews, numbers, prices, hours or addresses", /Never invent a fact/.test(sys) && /price, discount, opening hours, address/.test(sys))
+    check("real bindings, and the fields a bound list prints", /Their value is an id from the store.s data/.test(sys) && /block\.settings\.<field> with block\.id/.test(sys))
+    check("editable: every visible word a setting, repeats are blocks", /every word a visitor reads is a setting/.test(sys) && /every repeating thing a block type/.test(sys))
+    check("links: a link with a job goes somewhere real", /Never href="#", an empty href or javascript:/.test(sys))
+    const brief = (mode: "blank" | "theme") => briefMessage({ job: jobInput({ mode, options: { generation: mode, category: "fitness_coach" } }), caps: CAPS, pages: [{ key: "home", sections: [] }], files: []})
+    check("the first turn opens with the creator's words and names the real products with ids", brief("blank").startsWith("THE REQUEST") && /prod_8week/.test(brief("blank")) && /prod_8week/.test(brief("theme")))
   }
 
   console.log("\n1. a fitness coach website, from blank")
@@ -204,7 +199,8 @@ async function main() {
   const toolEvents = r1.events.filter((e): e is Extract<AgentEvent, { kind: "tool" }> => e.kind === "tool")
   check("a write before the concept was refused and nothing was saved then", toolEvents[0]?.tool === "write_file" && toolEvents[0].ok === false && store.versions.filter((v) => v.path !== "DESIGN.md")[0]?.path === "sections/ai_coach_header.storelib")
   /* Changed on purpose (round O, O2): the accepted concept is written as the site's DESIGN.md first, so the first component file is the first version after it. */
-  check("the accepted concept became the site's DESIGN.md, before any component", store.versions[0]?.path === "DESIGN.md" && /^---\nversion: alpha\n/.test(store.project.files["DESIGN.md"] ?? ""))
+  /* Changed on purpose (round 83): no concept is validated and no written rules are kept. DESIGN.md is a record of the values the model set (front matter only), written when it sets them. */
+  check("DESIGN.md holds the values that were set and no written rules", !/^## /m.test(String(store.project.files["DESIGN.md"] ?? "")) && store.versions.filter((v) => v.path !== "DESIGN.md")[0]?.path === "sections/ai_coach_header.storelib", String(store.project.files["DESIGN.md"] ?? "").slice(0, 300))
   const own = Object.keys(files(store)).filter((p) => /^sections\/ai_/.test(p))
   /* Changed on purpose (round N, N3): a whole site, ten of its own on home and the product and collection templates. */
   check("fifteen original component files: the five, eight more for a home of ten, the product and collection templates", own.length === 15, own)
@@ -229,10 +225,11 @@ async function main() {
   check("no file body in any event", r1.events.every((e) => JSON.stringify(e).length < 2_000))
   check("spend is tracked per call", r1.usage.calls === plan.calls + loop.calls && r1.usage.usd > 0 && r1.events.filter((e) => e.kind === "spend").length === r1.usage.calls && r1.totalUsd === r1.usage.usd)
   check("the checkpoint is within its bound and holds no file body", JSON.stringify(r1.checkpoint).length < MAX_CHECKPOINT_BYTES && !JSON.stringify(r1.checkpoint).includes("<style scoped>"))
-  check("the system prompt and tools are the stable prefix of every call", [...plan.requests, ...loop.requests].every((q) => q.system === plan.requests[0].system && q.tools.length === AGENT_TOOL_NAMES.length /* 17, and round P's generate_image and find_photo */ && q.cacheKey === "ai-builder:install-a"))
+  check("the system prompt and tools are the stable prefix of every call", [...plan.requests, ...loop.requests].every((q) => q.system === plan.requests[0].system && q.tools.length === AGENT_TOOL_NAMES.length - 1 /* Changed on purpose (round 83): list_templates is not offered */ && q.cacheKey === "ai-builder:install-a"))
   const brief = (plan.requests[0].turns[0] as { content: string }).content
   check("the first request carries the brief with the real product id", plan.requests[0].turns[0].role === "user" && /prod_8week/.test(brief))
-  check("the brief has the creator's choices (L1 startContext) and distinct starting directions (L6)", /Start from a blank page/.test(brief) && /STARTING DIRECTIONS/.test(brief) && (brief.match(/^- .+\[/gm) ?? []).length === 3, brief.slice(0, 1200))
+  /* Changed on purpose (round 83): no starting directions are handed to the model. */
+  check("the brief has the creator's choices (L1 startContext) and no starting directions", /Start from a blank page/.test(brief) && !/STARTING DIRECTIONS/.test(brief), brief.slice(0, 1200))
   const again = await runAgentSlice(jobInput(), r1.checkpoint, deps, { deadline: T0 + 10 * 60_000 })
   check("a finished job run again does nothing", again.status === "complete" && again.usage.calls === 0)
 
@@ -423,43 +420,49 @@ async function main() {
 
   console.log("\n5b. a refusal is never ok (round M)")
   {
-    /* Direct: report_progress before and with a bad concept. */
+    /*
+      Changed on purpose (round 83): there is no concept gate any more. A plan is the pages the model means to
+      build, in its own words; notes on the look are kept as written and never judged. What stays true: a refusal
+      is never answered ok.
+    */
     const s = memoryStore({ pages: { home: [] } })
     const cp = newCheckpoint()
     const phases: string[] = []
     const tools = createToolSet({ job: jobInput(), deps: { store: s, models: depsFor(s, []).deps.models, capabilities: async () => CAPS }, cp, emit: () => undefined, onFinish: async () => ({ ok: true }), setPhase: (p) => phases.push(p) })
     const early = await tools.report_progress({ phase: "build", label: "Building" })
-    check("moving past plan with no concept is refused with the reason", early.ok === false && (early.issues ?? [])[0]?.code === "plan.concept_missing" && !phases.includes("build"), { early, phases })
+    check("moving past plan with no plan is refused with the reason", early.ok === false && (early.issues ?? [])[0]?.code === "plan.site_missing" && !phases.includes("build"), { early, phases })
     const label = await tools.report_progress({ phase: "plan", label: "Reading the store" })
-    check("a plan-phase label before the concept is fine (ok, with what comes next)", label.ok === true && /concept/.test(label.note ?? ""))
-    const bad = await tools.report_progress({ phase: "plan", label: "Concept", concept: { name: "Chalk", mood: ["calm"] } })
-    check("a concept validateConcept rejects is ok: false with every reason as an issue", bad.ok === false && /needs another pass/.test(bad.reason ?? "") && (bad.issues ?? []).length >= 3 && (bad.issues ?? []).every((i) => i.severity === "error" && i.code === "plan.concept_invalid") && !cp.concept, bad)
-    const notObj = await tools.report_progress({ phase: "plan", label: "Concept", concept: "bold and modern" })
-    check("a concept that is not an object is refused too", notObj.ok === false && (notObj.issues ?? []).length >= 1)
+    check("a plan-phase label before the plan is fine (ok, with what comes next)", label.ok === true && /pages/.test(label.note ?? ""))
+    const half = await tools.report_progress({ phase: "plan", label: "Look", concept: { name: "Chalk", mood: ["calm"] } } as never)
+    check("notes on the look in any shape are kept, never judged", half.ok === true && /Chalk/.test(cp.design ?? ""), half)
+    const words = await tools.report_progress({ phase: "plan", label: "Look", design: "bold and modern" } as never)
+    check("  plain words too", words.ok === true && cp.design === "bold and modern")
     const stillShut = await tools.write_file({ path: "sections/ai_coach_hero.storelib", content: HERO })
-    check("and the write tools stay shut after a refused concept", stillShut.ok === false && stillShut.issues?.[0]?.code === "plan.concept_missing" && !Object.keys(s.project.files).length)
-    const good = await tools.report_progress({ phase: "plan", label: "Concept", concept: CONCEPT, pages: PLAN })
-    check("the fixed concept is accepted (ok, the build opens)", good.ok === true && !!cp.concept && phases.at(-1) === "build" && /accepted/.test(good.note ?? ""))
-    const worse = await tools.report_progress({ phase: "plan", label: "Concept", concept: { name: "x" } })
-    check("a later bad concept is refused and the accepted one stays", worse.ok === false && cp.concept?.name === CONCEPT.name && /stays/.test(worse.reason ?? ""))
+    check("and the write tools stay shut until the plan's pages are in", stillShut.ok === false && stillShut.issues?.[0]?.code === "plan.site_missing" && !Object.keys(s.project.files).length)
+    const bad = await tools.report_progress({ phase: "plan", label: "Plan", pages: [{ key: "about", sections: ["Story"] }] })
+    check("a plan that cannot be read (no home) is ok: false with each reason as an issue", bad.ok === false && (bad.issues ?? []).length >= 1 && (bad.issues ?? []).every((i) => i.severity === "error" && i.code === "plan.site_invalid") && !cp.sitePlan, bad)
+    const good = await tools.report_progress({ phase: "plan", label: "Plan", pages: PLAN })
+    check("the plan is accepted (ok, the build opens)", good.ok === true && !!cp.sitePlan && phases.at(-1) === "build", good)
+    const worse = await tools.report_progress({ phase: "plan", label: "Plan", pages: [{ key: "about", sections: ["Story"] }] })
+    check("a later unreadable plan is refused and the accepted one stays", worse.ok === false && !!cp.sitePlan && /stays/.test(worse.reason ?? ""), worse)
 
-    /* Through the loop: the model reads ok: false, the progress event says the concept needs another pass. */
+    /* Through the loop: the model reads ok: false, and the progress event is not ok. */
     const s2 = memoryStore({ pages: { home: [] } })
     const seen: string[] = []
     const d = depsFor(s2, [
-      { calls: [["report_progress", { phase: "plan", label: "Concept", concept: { name: "Half a concept" } }]] },
+      { calls: [["report_progress", { phase: "plan", label: "Plan", pages: [{ key: "about", sections: ["Story"] }] }]] },
       (req) => {
         const last = req.turns[req.turns.length - 1]
         const said = last.role === "tool" ? last.results[0].output : ""
         seen.push(said)
-        return { calls: [["report_progress", { phase: "plan", label: "Concept", concept: CONCEPT, pages: PLAN }]] }
+        return { calls: [["report_progress", { phase: "plan", label: "Plan", pages: PLAN }]] }
       },
     ])
     const r = await runAgentSlice(jobInput(), null, d.deps, { deadline: T0 + 10 * 60_000, maxIterations: 2 })
     const toolEvents = r.events.filter((e): e is Extract<AgentEvent, { kind: "tool" }> => e.kind === "tool" && e.tool === "report_progress")
     const told = JSON.parse(seen[0] ?? "{}") as { ok?: boolean; issues?: { code: string }[] }
-    check("the model is answered ok: false with the reasons", told.ok === false && (told.issues ?? []).length >= 3 && told.issues!.every((i) => i.code === "plan.concept_invalid"), seen[0]?.slice(0, 400))
-    check("the progress event for a refused concept is not ok and says it needs another pass", toolEvents[0]?.ok === false && /needs another pass/.test(toolEvents[0].summary) && !/\bok\b/i.test(toolEvents[0].summary), toolEvents[0])
+    check("the model is answered ok: false with the reasons", told.ok === false && (told.issues ?? []).length >= 1 && told.issues!.every((i) => i.code === "plan.site_invalid"), seen[0]?.slice(0, 400))
+    check("the progress event for a refused plan is not ok", toolEvents[0]?.ok === false, toolEvents[0])
     check("the accepted one is an ok event and the build opens", toolEvents[1]?.ok === true && r.phase === "build", { e: toolEvents[1], phase: r.phase })
   }
 

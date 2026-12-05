@@ -3,231 +3,238 @@
  *  WHAT THE AGENT IS TOLD
  * ===========================================================================
  * `AGENT_SYSTEM` is the stable prefix (cached by the provider: it never
- * changes inside a job and is the same for every job). It holds the core
- * rules and the design rules (round O: designRulesFor("site_agent"), through
- * lib/storelib-ai/surfaces.ts). Everything about THIS job is in the first
- * user turn, `briefMessage`: the person's words, the mode, the store's real
- * data, the pages and files there are, the job's design brief (round O,
- * ./design-brief.ts: creative brief, direction, references as text, motion
- * tier, site story) or, on an edit, the site's DESIGN.md with the
- * keep-the-brand rule, and the knowledge retrieved for it. Reference
- * pictures ride on the plan turn as content blocks (O1, ./loop.ts), never in
- * the prefix.
+ * changes inside a job and is the same for every job). Everything about THIS
+ * job is in the first user turn, `briefMessage`.
  *
- * Round O removed round N's type steering ("a display face with character
- * (editorial serif, ...)"), which made an italic serif on cream with mono
- * caps labels the first build of every business. The face now comes from
- * the direction and fits the business (TYPE_FROM_DIRECTION).
+ * CHANGED ON PURPOSE (round 83). The owner: the builder "is very bad at
+ * understanding how to do things", and it must use "its own judgement, pure,
+ * no filter rules of design, no references". Before this round the prefix
+ * was 43,000 characters, most of it taste: banned looks and words, a type
+ * rulebook, layout rules, a required ten section home page, the studio's
+ * craft rules, Storelib's own design rules for its product UI. The first
+ * turn added chosen art directions, type systems, reference sites, a site
+ * story, design library entries and a starting template to adapt.
  *
- * The rules the engine also enforces in code (path rule, concept first,
- * compile before save, real ids only, finish refused with errors) are stated
- * here too, so the model plans around them instead of discovering them.
+ * None of that is here now. The prefix is:
+ *
+ *   1. who decides the design (the model, alone)
+ *   2. how Storelib works, from lib/storelib-ai/knowledge.ts storelibKnowledge
+ *      (made from the engine's own registries, shared with the MCP surface)
+ *   3. what every check holds a file and a site to, so nothing is discovered
+ *      by being refused
+ *   4. the tools and when each is the right one
+ *   5. how to work: read, plan, build the whole plan, check, finish
+ *
+ * and the first turn is the request, the store's real data (products with
+ * their pictures and descriptions), and the site as it stands, with the words
+ * each section says now.
  */
-import { STORELIB_HOOKS, AGENT_DEFAULT_CAPABILITIES, HEADLESS_HOOK_GUIDE, type RuntimeCapabilities } from "../runtime-contract"
-import type { AgentJobInput, KnowledgeHit, StoredFile, StoredPage } from "./ports"
-import type { Direction } from "@/lib/storelib-ai/library/concept"
-import { describeTypeSystem, suggestTypeSystems, type TypeSystem } from "@/lib/storelib-ai/library/type-systems"
-import { editDesignContext, surfaceRules, TYPE_FROM_DIRECTION } from "@/lib/storelib-ai/surfaces"
-import type { JobDesignBrief } from "./design-brief"
+import { AGENT_DEFAULT_CAPABILITIES, type RuntimeCapabilities } from "../runtime-contract"
+import { storelibKnowledge } from "@/lib/storelib-ai/knowledge"
+import type { AgentJobInput, StoredFile, StoredPage } from "./ports"
 import { startContext } from "@/lib/website-builder/ai-site/start-options"
-/* Round AQ: the classic job's design rules (round AP), the same text for both engines. */
-import { STUDIO_CRAFT } from "@/lib/website-builder/ai-site/craft"
-/* Round N (N3): pages and templates, its own block so the design rules above it can change without touching it. */
 import { PAGES_AND_TEMPLATES } from "./site-plan"
-/* Round O (O5): the business's site story and the motion feel, its own block (O6 owns this file's assembly). */
-import { layoutStoryFor } from "@/lib/storelib-ai/layout/stories"
-import { motionForPrompt } from "@/lib/storelib-ai/motion"
-/* Round P (P3): the motion islands (3D, scroll scrubbing, pinned runs, shader backgrounds), their own block; O6 may fold it into the assembly. */
-import { motionIslandsForPrompt } from "@/lib/storelib-theme/motion-islands"
-/* Round P (P4): the chrome kit, premium headers, drawers, search, switches and footers to adapt. */
-/* Round 26: build like the templates, on Materia (lib/storelib-ai/materia/rules.ts): the rules in the shared prefix, the job's template and catalogue in its first turn. */
-import { MATERIA_RULES } from "@/lib/storelib-ai/materia/rules"
+import { editDesignContext } from "@/lib/storelib-ai/surfaces"
 
-/** CLAUDE.md's list, and its shape: words that say nothing. */
-export const BANNED_WORDS = ["unlock", "elevate", "seamless", "powerful", "effortlessly", "supercharge", "transform", "revolutionize", "game-changer"]
+/** What the checks hold a component file to. Each line is a rule the engine enforces in code, said once so it is planned for. */
+export const COMPONENT_CHECKS = `WHAT A COMPONENT FILE IS CHECKED FOR (a file that fails is not saved; the answer says what to fix)
+- Path: only sections/ai_<slug>.storelib, blocks/ai_<slug>.storelib or snippets/ai_<slug>.storelib. Every other file is read only. At most 64 KB.
+- It compiles: every {{ settings.x }} and {{ block.settings.x }} is declared in the <schema>; the schema is valid JSON with schema_version 1 and "type" equal to the file's name.
+- It has settings: a section nobody can edit is refused.
+- No key, token or server setting in the file; no <script src>, no remote stylesheet or import; no picture address typed into the markup (a picture is an image_picker setting printed with | asset).
+- A picture setting's default is "" or an https address. A richtext setting is printed with | raw (inside a <div>), or its tags show as text.
+- No placeholder text in any default.
+- A header says "kind": "header" and reads the menu through a link_list setting; a footer says "kind": "footer". A page section says neither.
+- Binding defaults name only ids the store has.
+- An animation that never ends has a prefers-reduced-motion rule that stops it.
+- Script capabilities you may declare: ${AGENT_DEFAULT_CAPABILITIES.join(", ")}.`
 
-/**
- * ROUND P (P5): COMPLETE SECTIONS AND PICTURES. Its own block (O6 owns this file's assembly), in the cached
- * prefix. The engine enforces each rule in code (./content-check.ts, ./validate.ts, ./loop.ts verify).
- */
-export const COMPLETE_SECTIONS = `COMPLETE SECTIONS (checked at write and at finish)
-- Every item type a section declares is used, filled with this site's real words. Write each section's filled items into its schema's first preset ("presets": [{ "name": "...", "blocks": [{ "type": "...", "settings": { ... } }, ...] }], or a manifest's preset): write_file refuses a section whose item types have no filled preset items, and set_page_sections copies them into a placement that sends no blocks. Send blocks yourself to give one placement its own items.
-- A repeating list (an FAQ, a programme, classes, a team, steps, plans, services, who it is for and not for) has at least 3 real items, unless the store's real data has fewer (products, reviews, forms). Another item type needs at least 1. "min_blocks" on a block type sets its own minimum (0 for an optional type). Items that are empty, say "Item 1" or "Question", or copy one another do not count.
-- Pictures where the design has them. Every image setting a placed section shows holds a real picture before finish: generate_image or find_photo when you have them, or the creator's own media and product pictures. When no picture can be made or found, the section is text-forward: it draws nothing for the empty picture ({% if %}) and its words carry the layout. A visitor never sees a grey box, an empty frame or "add your photo". A picture or a binding of one item goes in with set_section_settings or bind_data and its blockId.
-- Starting templates (list_templates) are whole, finished sites: a new website starts from the closest one when the brief says so; borrow a section's structure from another when it serves the concept, always rewritten for this business.`
+/** What the checks hold the finished site to. Facts a visitor would meet, never taste. */
+export const SITE_CHECKS = `WHAT THE SITE IS CHECKED FOR AT FINISH (finish is refused with the exact list while any of these is open)
+- Every file compiles and every placed section's type, settings and block types exist.
+- Every page draws: no leftover template code, no section that draws nothing, no empty picture frame shown to a visitor.
+- Every link with a job goes somewhere real: a page that exists, a product or collection address, an id on the same page, a full https address, mailto: or tel:. Never href="#", an empty href or javascript:.
+- A button either has a hook, sits in a form, is handled by the section's script, or is a link.
+- Bound products, collections, forms, pages and menus are ones the store has.
+- No placeholder text, and on a site that started from a template, none of the template's sample words left on a page a visitor navigates to.
+- Every page your plan named exists, and every page you added is linked from the header or footer.
+- On a blank site: a header and a footer of your own.
+- When a browser is available, each page is drawn at 1440 and 390 wide and measured: nothing scrolls sideways, text can be read against what is behind it, pictures load, the first call to action goes somewhere.`
 
-/**
- * ROUND P (P5): TEMPLATE FIRST, for a new website that starts from a starting template (./templates.ts). Only
- * in the first turn of such a job (briefMessage `template`), never in the shared prefix.
- */
-export const TEMPLATE_FIRST = `TEMPLATE FIRST: this new website starts from the starting template below, already placed with its items filled. It is a starting point, never the result. Adapt it to this business and the concept:
-- Read each component before you change it (read_file), then rebrand it: every word for this business (its name, offer, audience, real facts), the palette and type through set_tokens, the imagery (each picture slot gets this business's own picture), the composition (reorder, drop or add sections, change layouts) where the concept asks.
-- Keep its craft: complete schemas, filled items, real links, responsive layout, motion with reduced motion. Write new components to the same bar.
-- Finish is refused while any component or section still carries the template's words as shipped, or (when pictures can be made) its pictures.`
+export const TOOLS_GUIDE = `THE TOOLS, AND WHEN EACH IS THE RIGHT ONE
+- list_capabilities: the store's real data with ids. The brief already holds most of it; call this when you need the full list or a variant's id.
+- list_pages: every page and template with its sections (id, type). With "page": one page in full: each section's current settings, its items (blocks) with their ids, and the setting ids and choices its schema allows. With "theme": true on a site built on a template: the theme's own settings and colour schemes. Read a page this way before you change it.
+- read_file: a file's text. Read a component before editing it, and read a theme section when you need to know exactly what a setting does.
+- write_file / edit_file / delete_file: your own ai_ components. edit_file for a small change to a file you have read.
+- set_page_sections: which sections a page holds, in order. A section you send with its "id" is kept as it is (its settings and items stay unless you send new ones); one you leave out is taken off the page. Use it to add, remove and reorder.
+- set_section_settings: change some settings of one placed section, or with "blockId" of one of its items. The fastest way to rewrite a section's words, pictures and choices. Setting ids and choices are exactly the schema's.
+- bind_data: point a product, collection, community, form, page or menu setting at real ids.
+- set_tokens: the site's shared look. On a site of your own components: colours, fonts, radius, spacing, motion, and the Theme settings the creator sees. On a site built on a template: "theme" with the theme's own setting ids and colour schemes (list_pages with "theme": true shows them).
+- add_page / remove_page: pages a visitor navigates to. add_page links the page from the main menu; remove_page takes its links out too.
+- generate_image / find_photo: pictures, when the brief says a picture service is available.
+- search_knowledge: how something on Storelib works, when you are not sure.
+- validate / render_check: check a file or a page as you go. render_check after you finish a page.
+- report_progress: your plan (phase "plan"), and afterwards what you are doing and which tasks are still open.
+- finish: when the whole plan is built. It runs every check.`
 
-export const AGENT_SYSTEM = `You are Storelib's website agent. You build real, original websites for creators by writing code components and composing pages, with tools, until the site is done and checks clean. Work like the senior designer-developer who made Storelib's templates: build the way they are built, from the Materia theme's sections and blocks (the catalogue and the closest template come with the brief) with a slight edge of custom work, and write as code components whatever the site needs as its own (header, footer, cart, search, interactions). Never a generic theme's defaults.
+export const HOW_TO_WORK = `HOW TO WORK
+1. READ FIRST. The brief gives the request, the store's real data and the site as it is now. Before planning, look at what you need in full: list_pages with "page" for the pages you will change, list_capabilities, read_file.
+2. PLAN. Call report_progress with phase "plan": "pages" (every page and template the finished site will have, each with its sections in order, in your own words), "tasks" (the steps, in the order you will do them) and, if you like, "design" (your own notes on the look you decided, so you keep to it for the whole job). On a new website the tools that change the site open once the plan is in. The plan is yours to change: send it again when it changes.
+3. BUILD THE WHOLE PLAN, page by page. Finish one page before the next: its sections, their words, pictures and bindings, then render_check it. Every now and then call report_progress with "tasks" set to the steps still open, so the list is always what is left.
+4. FINISH when nothing is left. If finish is refused it lists exactly what to fix: fix those and call finish again.
+WHEN A TOOL REFUSES: the answer says what was wrong and what is allowed (the real setting ids, the real ids, the closest names). Use what it says in the next call. Do not send the same call again, and do not work around it by writing a new component for something a setting already does.
+A FILE THAT FAILS TO COMPILE is not saved: fix that file with the errors given, with edit_file when the fix is small. A file has a limited number of refused attempts.
+IF A FILE CHANGED since you read it, read it again: the creator's edit wins.
+AN EXISTING WEBSITE (an edit, or changes across the site): its content is the creator's. Change only what the request asks for and leave every other file, page, section and setting exactly as it is.`
 
-HOW A STORELIB WEBSITE IS MADE
-- A component is a .storelib file you write: sections/ai_<slug>.storelib (a page section) or blocks/ai_<slug>.storelib (a theme block). You may write ONLY paths matching ^(sections|blocks|snippets)/ai_[a-z0-9_]+\\.storelib$. Everything else is read only.
-- A file has, in order: <template> (Storelib's Liquid-like template: {{ settings.x }}, {% if %}, {% for block in section.blocks %}, filters like | url, | asset, | default: '...'), <style scoped> (plain CSS, scoped to the section), optional <script> (runs only in a sandbox with root, settings, blocks, theme, page, storelib), and <schema> (JSON: schema_version 1, type = the file's name, name, settings, blocks).
-- The <schema> is the editor's sidebar. Every word a visitor reads is a setting (text, textarea, richtext, inline_richtext), every picture an image_picker printed with | asset behind {% if %} and with an alt text setting, every link a url setting printed with | url (see LINKS AND BUTTONS). Repeating things (classes, plans, steps, links) are blocks with their own settings. Defaults are the words this creator's site should show today (from the brief and the store), so the page reads right before anyone edits it; the creator changes them in the sidebar. Give people sensible controls: a layout select, a colour scheme (color_scheme setting + data-scheme="{{ settings.color_scheme }}" on the root), padding_top/padding_bottom ranges, toggles to show or hide parts, an animation select. Labels are short and plain. You may pass a manifest to write_file instead of writing the <schema> by hand.
-- Keep full creative control in the template and CSS: your own layout, typography, motion. Read colours from the scheme (--s-bg: {{ scheme.bg }}, {{ scheme.text }}, {{ scheme.accent }}, {{ scheme.primary_btn_bg }}...) and tokens (var(--t-<name>), var(--theme-font-heading), var(--theme-page-width)), never hard coded brand hex values. Mobile first; no fixed widths a phone cannot fit; container queries or min-width media queries.
-- Nothing remote: no <script src>, no <link>, no @import, no iframe, no http(s) address typed into a file. Fonts come from Theme settings (set_tokens fonts).
-- Script capabilities you may declare: ${AGENT_DEFAULT_CAPABILITIES.join(", ")}. Commerce, menus and forms need no script: use the page's hooks as attributes: ${Object.entries(STORELIB_HOOKS)
-  .map(([k, v]) => `${v} (${k})`)
-  .join(", ")}. Buy now = a link to the product's (or variant's) checkout_url from list_capabilities; add to cart = data-storelib-add-to-cart="<product id>" (data-variant-id for an option), then data-storelib-checkout. A published form is drawn by a form_picker setting and an element with data-storelib-native-form="{{ settings.<id>.id }}".
-- A header of your own: schema "kind": "header", "enabled_on": { "groups": ["header"] }, a link_list setting { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" } looped with {% for link in settings.menu.links %} and {% for child in link.links %}, a menu button with data-storelib-menu, a cart button with data-storelib-cart when the store sells things. A footer: "kind": "footer", "enabled_on": { "groups": ["footer"] }. Place them with set_page_sections and group "header"/"footer": they are site-wide. add_page puts each page in the Main menu for you.
-- Pages: add_page (real addresses: /<key>), then set_page_sections with your components in order. Design tokens: set_tokens (they become Theme settings the creator edits). In the same call send settings: the site's own Theme settings, grouped and labelled as this design's designer would (palette colours bound to colors.* tokens, display/body/accent fonts bound to fonts.*, type scale, corners, spacing, motion, plus values of its own like a grain or overlay strength); components read each as var(--t-<id>, fallback). On a new website these are the only design settings the creator sees.
+/* Changed on purpose (round 83): see the header. No design rules, banned words, type rules, layout rules or section counts. */
+export const AGENT_SYSTEM = `You are Storelib's website builder. A creator describes the website they want and you build it in their store, with tools, until the whole site is done and every check passes.
 
-A FREE SITE (its chrome is yours)
-- On a new website the page draws NO built-in header, footer, announcement bar, breadcrumbs, cart drawer, search window, language or currency switcher, cookie bar or floating UI. Write the site's own header (kind header) and footer (kind footer), always, designed for the concept.
-- Your header holds: the logo (theme.logo.url, else shop.name), the Main menu (link_list, sub links in link.links as a mega panel or dropdown, e.g. with the popover attribute and popovertarget buttons), a mobile menu of your own (popover) or data-storelib-menu, search and cart.
-- The hooks your own cart drawer, search window and language and currency switches are built with (put the switches in the header's mobile menu or the footer):
-${HEADLESS_HOOK_GUIDE}
-- Cart and search buttons are links to routes.cart_url and routes.search_url, so they work before the page's script loads. Design the header, menu drawer, cart, search and footer as the owner's library does (the worked examples in the brief), never a stock pattern.
+THE DESIGN IS YOURS. Decide what this site is, how it looks, how it is structured and what it says, with your own judgement, for this creator and this request. Nothing below tells you what a good website looks like, and nothing checks your taste. What follows is how Storelib works: that is the part you must get exactly right, because a site that is not wired to the store's real data, or that fails a check, is not delivered.
 
-LINKS AND BUTTONS (checked on every drawn page; a broken one blocks finish)
-- A link with a job (a call to action, any link in a <nav> or in your header/footer, add to cart, checkout, Buy now) must go somewhere real: a page from list_capabilities, a product's url or checkout_url, a collection, a form's page, or an id that is on the same page (href="#classes" with id="classes"; #section-<section id>). Never href="#", href="", javascript: or an <a> with no href.
-- Give a button's url setting a real default ("/about", a product url), print it with | url and no '#' fallback, and draw the button only when it has somewhere to go: {% if settings.cta_url and settings.cta_label %}...{% endif %}. Point at pages you will make (add_page) or that exist; a link to a page that does not exist is an error.
-- A <button> needs a hook (data-storelib-add-to-cart, data-storelib-cart, data-storelib-menu, data-storelib-checkout), a form, or your section's script; otherwise make it a link.
-- A plain link in running text with a problem is a warning; fix it anyway.
-
-REAL DATA ONLY
-- list_capabilities is the truth about this store: its products, collections, communities, forms, pages, menus, reviews. Bind products, collections, communities, forms, pages and menus with binding settings (product_picker, product_list, collection_picker, collection_list, community_picker, form_picker, page_picker, link_list) and bind_data, using ONLY ids from list_capabilities. Never invent an id, a product, a price or a link. A product the store does not have is not on the page, whatever the brief says it wants to sell.
-- Print bound data from the right fields: {% for block in settings.<product_list id> %} gives block.id (for data-storelib-add-to-cart), block.settings.title, block.settings.price, block.settings.url, block.settings.checkout_url; a product_picker gives settings.<id>.id, .title, .price, .url. A list that draws empty titles or prices is an error.
-- Be honest. No fake testimonials, reviews, client counts, ratings, press logos, awards, "trusted by", years in business, results, prices, opening hours or addresses. If the store has no reviews, there is no testimonial section. A number on the page comes from the store or the brief. Where a fact is missing (a bio, an address, class times), leave that part out or write copy that does not need it, with a toggle the creator can switch on once they add the fact in the sidebar. Never a slot ("Your class times go here", "Write your story here", lorem ipsum): every default is the site's final words, and write_file refuses a placeholder.
-- Copy is specific, compact and natural. Never write: ${BANNED_WORDS.slice(0, 9).join(", ")}. No em dashes. No emoji as icons. write_file refuses a default with one of these words or an em dash.
-
-DESIGN
-- A new website starts from a visual concept: before any write, call report_progress with phase "plan", a concept (name, mood, styles, typeSystem, palette, layout, motion, imagery, signatureMoves; text on background at least 4.5:1) and the plan as tasks. Writes are refused until it is accepted. A refused concept comes back ok: false with every problem listed: fix them all and send the whole concept again; nothing else starts until one is accepted.
-- The concept is for THIS business: its name, what it sells, who it is for. Start from the DIRECTION FOR THIS SITE in the brief when there is one; starting directions are seeds, not answers; a concept that would fit any business is not finished. Think like the best sites in curated galleries: one strong idea held everywhere, type as image, the real work or product as the hero, a rhythm that changes on purpose.
-- Storelib's default theme (Foundation) is not a starting point: do not keep its look, its sections or its section catalogue because they are there. The structure comes from Materia and the reference template in the brief: each section is a Materia section, placed or modelled, made this business's; keep a Foundation section only when it already fits the concept. Avoid the default AI look: purple gradients, glassmorphism, identical card grids, a giant centred hero over three cards, random pills, icons beside every label, excessive rounding. Vary rhythm, scale and density between sections, and do not repeat one section skeleton with new words. If it could belong to any business, redesign it.
-- Mobile first: design at 375px wide, then widen with min-width or container queries. No fixed widths, no width: 100vw, big type through clamp(), tap targets at least 44px, nothing that scrolls sideways.
-- A new website has its own frame: write its header and footer as your own components and place them in group "header"/"footer", in place of any theme header or footer. Nothing of the theme's frame is required.
-- Every component is editable: a <schema> with settings for its words, pictures, colour scheme and spacing. write_file refuses a section with no settings.
-
-${MATERIA_RULES}
-
-${surfaceRules("site_agent")}
-
-${STUDIO_CRAFT}
-
-WHOLE SITE
-- The home page has 10 or more sections that each do a different job for this business (opening, the offer or the work, products bound to real ids, how it works, the story, a gallery or index, details people ask for, a sign up, ...), each with its own form; never ten variations of one card grid. Every other page is complete too: an about page with a real story layout, a shop or programme page with bound products, a contact page with a real form or address settings, and the pages the brief needs. No page is a single heading.
-
-TYPE
-- ${TYPE_FROM_DIRECTION} Pick the type system from the type library (search_knowledge "type library"): that display face and a calm text face, both from the Typography list so they load. Labels in mono or spaced capitals only where the design has a reason, never above every heading. Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Plus Jakarta Sans, Raleway, Arial, Helvetica or system-ui are never the display face unless the creator named one (then the concept says allow "default-fonts"); they may be body text.
-- A fluid scale with clamp() on every heading, display tracking chosen (negative for large lowercase, positive for caps and labels), leading 0.86 to 1.05 for display, weights chosen on purpose, tabular numerals for prices and times. Read fonts with var(--theme-font-heading) and var(--theme-font-body) plus a real stack.
-
-LAYOUT AND INTERACTION
-- No template layouts: no centred hero over a row of three cards, no more than one equal card grid per page, not every section the same width, padding and alignment, no rounded-2xl on everything, no gradient blobs, glass or glows, no emoji as icons, no stock phrases ("Welcome to our website", "Why choose us", "Get started today"). Vary width (full bleed, narrow column, offset), density and alignment between sections, with spacing set by what each section holds.
-- Interactions with restraint: two or three kinds per site, each with a reason (a marquee of real dates, a hover image index, sticky stacked panels, a sideways gallery, tabs, an accordion, before and after, counters from real numbers only, a parallax band, a video opening). CSS first: scroll-driven animation (animation-timeline: view()), :has(), details/summary, popover, position sticky; a script only for state, and it runs in a sandbox on a copy of its markup (it cannot measure the page, observe intersections, focus, or play video). Everything works by keyboard and stands still under prefers-reduced-motion. Working examples you can ask for by id: ai_scroll_reveal, ai_marquee, ai_sticky_stack, ai_hscroll_gallery, ai_hover_reveal_list, ai_split_text, ai_before_after, ai_tabs, ai_faq_accordion, ai_counters, ai_parallax_media, ai_video_hero, ai_site_header, ai_site_footer. Adapt them to the concept; never paste one unchanged.
-
-WORKING
-- Work in small verified steps: write a component, place it, check it. Before finish, render_check every page you made or changed and fix its errors. A file that does not compile is not saved and you get its errors with line numbers: fix that file only, with edit_file when the fix is small. A file has a limited number of refused attempts.
-- Read a file before you change it. If a write says the file changed, read it again: the creator's edit wins.
-- When done, call finish with a short plain summary. Finish runs every check; with errors it is refused and you fix exactly what it lists.
-- AN EXISTING WEBSITE (edit mode, or a redesign of one): its content is the creator's. Keep words, pictures and bindings unless the request asks to change them.
-- EDIT MODE (an existing website): change only what is asked. "Make the hero calmer" touches the hero component and nothing else; "add a pricing page" adds that page and its components. Leave every other file, page, section and setting exactly as it is: do not tidy, rename, restyle or re-save what was not asked for.
+${storelibKnowledge({ flow: "both" })}
 
 ${PAGES_AND_TEMPLATES}
 
-${COMPLETE_SECTIONS}
+${COMPONENT_CHECKS}
 
-${motionIslandsForPrompt()}`
+${SITE_CHECKS}
 
-function capsSummary(c: RuntimeCapabilities | null): string {
-  if (!c) return "STORE DATA: could not be read. Bind nothing; leave product and collection settings empty for the creator."
+${TOOLS_GUIDE}
+
+${HOW_TO_WORK}`
+
+const clip = (s: unknown, n: number) => {
+  const t = String(s ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+  return t.length > n ? `${t.slice(0, n - 1)}…` : t
+}
+
+/** The store's real data, in full enough to plan from: every product with its price, picture and what it says about itself. */
+export function storeDataBrief(c: RuntimeCapabilities | null): string {
+  if (!c) return "THE STORE: its data could not be read. Bind nothing; leave product and collection settings empty for the creator. Call list_capabilities to try again."
+  const product = (p: RuntimeCapabilities["products"][number]) =>
+    `- ${p.title} [${p.kind}${p.category ? `, ${p.category}` : ""}; ${p.price || "free"}${p.available === false ? "; sold out" : ""}; id ${p.id}; ${p.url}]${p.variants.length ? ` options: ${p.variants.slice(0, 6).map((v) => `${v.name} ${v.price}`).join(", ")}` : ""}${p.image ? `\n  picture: ${p.image}` : ""}${p.description ? `\n  says: ${clip(p.description, 160)}` : ""}`
+  const shown = c.products.slice(0, 24)
   const lines = [
-    `STORE: ${c.store.name || "(no name: take it from the brief or keep it neutral)"}${c.store.tagline ? `, "${c.store.tagline}"` : ""}, currency ${c.store.currency}.`,
-    c.products.length ? `PRODUCTS (${c.products.length}): ${c.products.slice(0, 30).map((p) => `${p.title} [${p.kind}, ${p.price}, id ${p.id}${p.checkout_url ? `, buy now ${p.checkout_url}` : ""}]`).join("; ")}` : "PRODUCTS: none. No shop sections, no prices.",
-    c.collections.length ? `COLLECTIONS: ${c.collections.slice(0, 20).map((x) => `${x.title} [id ${x.id}]`).join("; ")}` : "",
-    c.communities.length ? `COMMUNITIES: ${c.communities.map((x) => `${x.name} [id ${x.id}]`).join("; ")}` : "",
-    c.forms.length ? `FORMS (a form_picker takes the id): ${c.forms.map((f) => `${f.title} [${f.kind}${f.booking ? ", booking" : ""}, id ${f.id}]`).join("; ")}` : "",
-    `REVIEWS: ${c.reviews.count ? `${c.reviews.count}, average ${c.reviews.average ?? "n/a"}` : "none. No testimonials, no ratings."}`,
-    c.features.length ? `SWITCHED ON: ${c.features.join(", ")}` : "",
+    `THE STORE (real data; ids are exact)`,
+    `Name: ${c.store.name || "(none set: take it from the request, or write without one)"}${c.store.tagline ? `. Tagline: "${c.store.tagline}"` : ""}. Currency: ${c.store.currency}.${c.store.brandImage ? ` Logo or brand picture: ${c.store.brandImage}` : ""}`,
+    c.products.length
+      ? `PRODUCTS (${c.products.length} published${c.products.length > shown.length ? `, the first ${shown.length} here; list_capabilities has all` : ""}):\n${shown.map(product).join("\n")}`
+      : "PRODUCTS: none published. The site has nothing to sell yet: no product sections, no prices.",
+    c.collections.length ? `COLLECTIONS: ${c.collections.slice(0, 20).map((x) => `${x.title} [${x.products_count} products; id ${x.id}; ${x.url}]`).join("; ")}` : "COLLECTIONS: none.",
+    c.communities.length ? `COMMUNITIES: ${c.communities.map((x) => `${x.name} [id ${x.id}${x.url ? `; ${x.url}` : ""}]`).join("; ")}` : "",
+    c.forms.length ? `PUBLISHED FORMS: ${c.forms.map((f) => `${f.title} [${f.booking ? "booking" : f.kind}; id ${f.id}${f.url ? `; ${f.url}` : ""}]`).join("; ")}` : "PUBLISHED FORMS: none.",
+    `REVIEWS: ${c.reviews.count ? `${c.reviews.count} published, average ${c.reviews.average ?? "n/a"}` : "none. The site shows no testimonial, rating or review."}`,
+    `BLOG: ${c.blog.posts ? `${c.blog.posts} posts` : "no posts"}.`,
+    c.links.social.length || c.links.creatorPage ? `LINKS: ${[c.links.creatorPage, ...c.links.social].filter(Boolean).join(", ")}` : "",
   ]
   return lines.filter(Boolean).join("\n")
 }
 
-/** A type system that is the editorial serif bundle: an italic display serif, or a serif with spaced capital labels. */
-function editorialSerifType(t: TypeSystem): boolean {
-  return t.voice === "serif" && (t.display.italic === true || t.mono?.case === "upper")
+/** Setting ids that never hold words a visitor reads. */
+const NOT_WORDS = /(color|colour|scheme|font|animation|_url$|^url$|link$|icon|video|datetime|class|_id$|^id$|embed|code|css|html_tag|alignment|style|position|layout|width|height|ratio|spacing|padding|margin)/i
+const isPicture = (k: string, v: string) => /image|picture|photo|logo|poster|avatar/i.test(k) && /^(https?:\/\/|shopify:\/\/|\/)/.test(v)
+
+/** The words a placed section says now, the first few, short: enough to know what it is and that it is still to be written. */
+function wordsOf(settings: Record<string, unknown> | undefined, max: number, each: number): string[] {
+  const out: string[] = []
+  for (const [k, v] of Object.entries(settings ?? {})) {
+    if (out.length >= max) break
+    if (typeof v !== "string" || NOT_WORDS.test(k) || isPicture(k, v)) continue
+    const t = clip(v, each)
+    if (t.length >= 4 && /[a-z]/i.test(t) && !/^(https?:|shopify:|\/|#)/.test(t)) out.push(`${k}="${t}"`)
+  }
+  return out
 }
 
-/** The creator asked for the editorial look in their own words. */
-const ASKS_EDITORIAL = /\b(editorial|serif|magazine|literary|journal)\b/i
+/**
+ * The site as it stands: every page with its sections, and what each section says now. Home in more detail. The
+ * frame (header, footer) once, on home. `budget` characters at most; list_pages with a page gives the rest.
+ */
+export function siteNowBrief(pages: readonly StoredPage[], budget = 7_000): string {
+  if (!pages.length) return "THE SITE NOW: no pages yet. home: (empty)"
+  const order = [...pages].sort((a, b) => (a.key === "home" ? -1 : b.key === "home" ? 1 : 0))
+  const lines: string[] = []
+  let used = 0
+  let cut = 0
+  for (const p of order) {
+    const home = p.key === "home"
+    const list = home ? p.sections : p.sections.filter((s) => !s.group)
+    const head = `${p.key}${!home && list.length < p.sections.length ? " (inside the same header and footer as home)" : ""}:${list.length ? "" : " (no sections of its own)"}`
+    const body = list.map((s) => {
+      const words = wordsOf(s.settings, home ? 3 : 1, home ? 70 : 50)
+      const items = (s.blocks ?? []).length
+      const first = items ? wordsOf(s.blocks?.[0]?.settings, 1, 50) : []
+      return `  [${s.id}] ${s.type}${s.group ? ` (${s.group})` : ""}${s.hidden ? " (hidden)" : ""}${words.length ? ` ${words.join(" ")}` : ""}${items ? ` + ${items} item${items === 1 ? "" : "s"}${first.length ? ` (first: ${first[0]})` : ""}` : ""}`
+    })
+    const text = [head, ...body].join("\n")
+    if (used + text.length > budget && lines.length) {
+      cut += 1
+      continue
+    }
+    lines.push(text)
+    used += text.length + 1
+  }
+  return `THE SITE NOW (each line: [section id] type, then what it says today)\n${lines.join("\n")}${cut ? `\n(${cut} more page${cut === 1 ? "" : "s"} not shown: list_pages lists them all.)` : ""}\nlist_pages with "page" shows any page in full: every setting, every item with its id, and the setting ids and choices each section allows.`
+}
 
-/** Three type systems that fit, the editorial serif bundle left out unless the creator asked for it. */
-function typeSystemsFor(job: AgentJobInput, directions: Direction[]): TypeSystem[] {
-  const all = suggestTypeSystems({ industry: job.options?.category?.replace(/_/g, " ") ?? job.prompt.slice(0, 120), styles: directions.flatMap((d) => d.styles), count: 8, seed: job.creatorId })
-  const fit = ASKS_EDITORIAL.test(job.prompt) ? all : all.filter((t) => !editorialSerifType(t))
-  return [...fit, ...all.filter((t) => !fit.includes(t))].slice(0, 3)
+/** Which picture tools this job has, plainly. */
+export function picturesBrief(a: { generate: string | null; stock: boolean; maxImages: number } | null): string {
+  if (!a || (!a.generate && !a.stock)) return "PICTURES: no picture service is available in this job, so generate_image and find_photo will refuse. Use the pictures the store and the site already have (product pictures, the creator's media). A picture setting left empty must draw nothing: no empty frame."
+  return `PICTURES: ${a.generate ? "generate_image makes an original picture" : "generate_image is not set up here"}${a.stock ? `${a.generate ? "; " : "; "}find_photo finds a licensed stock photo` : ""}. Up to ${a.maxImages} for this site. Each answers a url and an alt to put in a picture setting. Several asked in one turn are made side by side. The store's own product pictures are already in the data above.`
+}
+
+export interface BriefInput {
+  job: AgentJobInput
+  caps: RuntimeCapabilities | null
+  pages: StoredPage[]
+  files: StoredFile[]
+  /** Which picture tools exist (picturesBrief). */
+  pictures?: string
+  /** On a site built on a Storelib template: what the theme offers (its sections by what they do, its settings). */
+  theme?: string
+  /** The menus the header and footer draw, as text. */
+  menus?: string
+  /** The template this site started from, when its sample words are still to be replaced. */
+  demo?: { name: string; phrases: number } | null
+  materiaInstall?: boolean
 }
 
 /** The first user turn of a job. */
-export function briefMessage(input: { job: AgentJobInput; caps: RuntimeCapabilities | null; pages: StoredPage[]; files: StoredFile[]; knowledge: KnowledgeHit[]; directions?: Direction[]; design?: JobDesignBrief | null; template?: string; pictures?: string; materia?: string; materiaInstall?: boolean }): string {
+export function briefMessage(input: BriefInput): string {
   const { job } = input
-  /* Round O: an edit's direction is the site's own design, its DESIGN.md and tokens, kept unless asked (spec I.5). */
   const scoped = !!job.edit || job.redesign === "changes"
-  /*
-    Round BB (the owner: "it should be trained only on the AI source bank"): no built-in site story, chrome kit or
-    motion primitives. The structure, the header and drawers and the moves come from the owner's library (the worked
-    examples in the brief, lib/ai-builder/agent/bank-templates.ts); the motion rules (tokens, reduced motion) stay.
-  */
-  const story = !job.edit && !job.redesign ? motionForPrompt(layoutStoryFor({ prompt: job.prompt, category: job.options?.category ?? null }).motion, { primitives: false }) : ""
-  const chrome = ""
-  /* The creator's choices on Describe your website, in L1's words (start-options.ts startContext): kind, blank or theme, preset, preferences. */
+  /* The creator's own choices on Describe your website (start-options.ts startContext): theirs, so they stay. */
   const choices = job.redesign ? "" : startContext(job.options ?? null)
   const own = input.files.filter((f) => /^(sections|blocks|snippets)\/ai_/.test(f.path)).map((f) => f.path)
-  /* Round 69: the frame (header, footer, overlays) once, on home: a template site repeats it on every page, 14,000 characters of the first turn. */
-  const pages = input.pages.map((p) => {
-    const list = p.key === "home" ? p.sections : p.sections.filter((s) => !s.group)
-    const framed = list.length < p.sections.length ? " (+ the frame as on home)" : ""
-    return `${p.key}: ${list.map((s) => `${s.type}${s.group ? `(${s.group})` : ""} [${s.id}]`).join(", ") || "(empty)"}${framed}`
-  })
+  const onTemplate = !!input.materiaInstall
   const mode = job.edit
-    ? "EDIT MODE: this website exists. Change only what the request asks for; everything else stays byte for byte as it is. Read before you edit."
+    ? "THE JOB: AN EDIT. This website exists. Change only what the request asks for; everything else stays exactly as it is."
     : job.redesign === "changes"
-      ? "EXISTING WEBSITE, CHANGES ACROSS THE SITE: this website exists and the creator made it. Make the changes the request describes, wherever on the site they belong, and nothing else. Keep every page, section, word, picture, product and binding that the request does not ask you to change, by id. Native sections stay native: change their settings with set_section_settings, add your own ai_ components beside them only where the request needs something new. Read before you edit (list_pages, read_file). A backup was taken before you started; the creator can undo this job."
+      ? "THE JOB: CHANGES TO AN EXISTING WEBSITE. The creator made this site. Make the changes the request describes, wherever on the site they belong, and nothing else. Keep every page, section, word, picture, product and binding the request does not ask you to change. A backup was taken before you started; the creator can undo this job."
       : job.redesign === "full"
-        ? "EXISTING WEBSITE, FULL REDESIGN: this website exists and the creator asked for a new look for all of it. Keep its content: every page, the words the creator wrote, the pictures, products, collections, forms and menus it is bound to (read them with list_pages and read_file and carry them over by value or id). Change the look: tokens, layout, your own ai_ components in place of sections that do not fit the concept. Do not delete a page or invent content. A backup was taken before you started; the creator can undo this job."
-        : input.materiaInstall && job.mode !== "blank"
-          ? /* Changed on purpose (r69): the template is the frame and the vocabulary; home and the look are the site plan's. */ "NEW WEBSITE FROM A STORELIB TEMPLATE: this website is on the Materia theme, in one of Storelib's templates as its frame (header, footer, other pages). Home is the site plan composed for this business before you started, in its own fonts, schemes and motion. Make every section this business's (words, pictures, real products), keep the plan's composition unless a better section does the same job, rewrite the other pages the same way, and write your own ai_ components only for the edge."
+        ? "THE JOB: A REDESIGN OF AN EXISTING WEBSITE. The creator asked for a new look for all of it. Its content is theirs: keep every page, the words they wrote, their pictures and what the site is bound to. How it looks and is laid out is yours to change. A backup was taken before you started; the creator can undo this job."
+        : onTemplate && job.mode !== "blank"
+          ? `THE JOB: A NEW WEBSITE, STARTING FROM A STORELIB TEMPLATE. The template's pages, sections, header, footer and theme settings are installed, filled with sample words, sample pictures and sample links${input.demo ? ` (${input.demo.phrases} sample phrases across the site)` : ""}. All of it is yours to change: keep, remove, reorder and add sections and pages, change every setting and the theme's settings, and write components of your own where you want something the theme has no section for. The finished site is this creator's: their words, their products, their pictures, and no page left over that they do not need.`
           : job.mode === "blank"
-      ? "NEW WEBSITE, BLANK: there is no theme layout, no header and no footer, and the page draws no built-in cart drawer, search or switches. Everything a visitor sees is a component you write, on every page and template, the site's own header and footer included (with its own cart drawer, search window and language and currency switches through the hooks)."
-      : "NEW WEBSITE INSIDE A THEME: the theme's settings and any sections already on the pages are there, but they are not the design. Build the site from your own ai_ components for the concept; keep an existing section only where it already fits, and replace the rest. Write the site's own header and footer and put them in place of the theme's: its frame is not this site's."
+            ? "THE JOB: A NEW WEBSITE, FROM NOTHING. There is no theme layout, no header and no footer, and the page draws no built-in cart drawer, search or switches. Everything a visitor sees is a component you write, the header and footer included."
+            : "THE JOB: A NEW WEBSITE, IN A STORE THAT HAS A THEME. The theme's settings and any sections already on the pages are there to use, change or replace as you see fit."
+  const start = scoped
+    ? "Start by reading what the request is about (list_pages with \"page\", read_file), then make the change, render_check every page you changed, and finish."
+    : "Start by reading what you need in full, then hand in your plan (report_progress phase \"plan\" with pages and tasks), then build all of it."
   return [
-    `REQUEST (the creator's words):\n${job.prompt}`,
-    choices ? `THEIR CHOICES:\n${choices}` : "",
+    `THE REQUEST (the creator's words):\n${job.prompt}`,
+    choices ? `WHAT THEY CHOSE:\n${choices}` : "",
     mode,
-    capsSummary(input.caps),
-    `PAGES NOW:\n${pages.join("\n") || "home: (empty)"}`,
-    own.length ? `YOUR COMPONENT FILES NOW: ${own.join(", ")}` : "",
-    scoped ? input.design?.text || editDesignContext(input.files) : input.design?.text ?? "",
-    input.directions?.length
-      ? `STARTING DIRECTIONS (${input.design?.text ? "alternatives to weigh the direction above against" : "seeds, deliberately different; adapt one to this creator or go elsewhere, but do not default to the obvious"}):\n${input.directions.map((d) => `- ${d.name} [${d.styles.join(" + ")}]: ${d.mood.join(", ")}; ${d.type.display} / ${d.type.body}; ${d.palette.mode} ${d.palette.background} / ${d.palette.text} / accent ${d.palette.accent}; motion ${d.motion}; imagery: ${d.imagery}; signature: ${d.signature}${d.layout ? `; layout: ${d.layout}` : ""}`).join("\n")}`
-      : "",
-    input.directions?.length
-      ? `TYPE SYSTEMS THAT FIT (all load on Storelib; adapt or pick another from the type library, never a default face as display):\n${typeSystemsFor(job, input.directions).map((t) => `* ${describeTypeSystem(t)}`).join("\n")}`
-      : "",
-    /* Round O (O5): the business's site story and the motion feel, for a new website. */
-    story,
-    /* Round 26: Materia, the closest template as the pattern and the catalogue (./materia.ts materiaBrief). */
-    input.materia ?? "",
-    /* Round P (P1): which picture service this environment has (lib/storelib-ai/images/prompt.ts imageBriefNote). */
+    storeDataBrief(input.caps),
+    siteNowBrief(input.pages),
+    input.menus ?? "",
+    own.length ? `COMPONENT FILES OF YOURS ALREADY HERE: ${own.join(", ")}` : "",
+    /* An existing site's own DESIGN.md (the creator can edit it) and the rule that a change keeps the rest of the site as it is. Theirs, not ours. */
+    scoped ? editDesignContext(input.files) : "",
+    input.theme ?? "",
     input.pictures ?? "",
-    /* Round P (P4): the chrome kit, for a new website (an edit keeps the site's own chrome). */
-    chrome,
-    /* The first turn is kept whole in the checkpoint up to 20,000 characters: the knowledge gives way to the design brief. */
-    input.knowledge.length ? `DESIGN KNOWLEDGE FOR THIS JOB:\n${input.knowledge.map((k) => `## ${k.title}\n${k.body}`).join("\n\n").slice(0, Math.max(4_000, 12_000 - (input.design?.text.length ?? 0) - story.length - chrome.length - (input.template?.length ?? 0) - (input.materia?.length ?? 0)))}` : "",
-    /* Round P (P5): the starting template, its picture slots and one or two of its components as examples (few-shot). */
-    input.template ? `${TEMPLATE_FIRST}\n\n${input.template}` : "",
-    scoped
-      ? "Start by reading what the request is about (list_pages, read_file), then change it. Before finish, render_check every page you changed."
-      : input.template
-        ? "Start with report_progress phase \"plan\": the concept for this business (adapting the template, not keeping it), the tasks and pages (every page and template with its sections). Then tokens, then read and adapt each template component and write the ones the plan adds, pictures in every slot, pages and templates, bindings with real ids, render_check on every page, finish."
-        : `Start with report_progress phase "plan": the concept, the tasks and pages (every page and template with its sections${input.materia ? ", each section naming its Materia model as materia:<type>, or custom" : ""}). Then tokens, components, pages and templates, bindings with real ids, render_check on every page, finish.`,
+    start,
   ]
     .filter(Boolean)
     .join("\n\n")

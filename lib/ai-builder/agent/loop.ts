@@ -19,10 +19,10 @@
  * files and pages are in the database, the checkpoint carries the concept,
  * the plan, the ids, the repair counts and a digest of the conversation.
  *
- * PHASES (AgentPhase): brief (deterministic: what is real, what exists, the
- * knowledge for this job) → plan (the concept, on the strong model) → build
- * (the tool loop) → verify (finish: every check, anti slop) → repair (only
- * the failing files, bounded) → finish.
+ * PHASES (AgentPhase): brief (deterministic: the store's real data and
+ * the site as it is) → plan (the model's own plan, on the strong model) →
+ * build (the tool loop) → verify (finish: every correctness check) → repair
+ * (only what failed, bounded) → finish.
  *
  * MONEY: before every call the worst case of that call (its input as sent
  * plus maxOutputTokensPerCall, at the model's price, or Opus's when the model
@@ -34,33 +34,21 @@ import { ZERO_USAGE, type AgentTurn, type ProviderTurn, type ToolResult } from "
 import { costOf, rateFor } from "@/lib/sites/agent/models"
 import { AGENT_TOOL_NAMES, type AgentEvent, type AgentJobStatus, type AgentPhase, type AgentToolName, type BudgetStop, type ValidationIssue } from "../types"
 import type { AgentToolInputs, AgentToolOutputs, ToolSet } from "../agent-tools"
-import type { AgentDeps, AgentJobInput, KnowledgeHit, ModelRole } from "./ports"
-import { AGENT_SYSTEM, briefMessage } from "./prompts"
-import { isMateriaInstall, materiaBrief } from "./materia"
+import type { AgentDeps, AgentJobInput, ModelRole } from "./ports"
+import { AGENT_SYSTEM, briefMessage, picturesBrief } from "./prompts"
+import { isMateriaInstall, themeBrief } from "./materia"
 import { TOOL_LIST } from "./tool-specs"
 import { compactCheckpoint, compactLive, resumeTurns, toCheckpointTurns } from "./compact"
-import { addUnique, newCheckpoint, type CriticState, type LoopCheckpoint } from "./state"
-import { describeConcept } from "./concept"
-import { belowTarget, defectLine, type CriticReport, type Defect } from "../visual-critic/types"
-import { createToolSet, renderPage, validateAll, type EventDraft } from "./tools-impl"
-import { directionsFor, libraryKnowledge, libraryReferences, librarySlop } from "./knowledge"
-import { referencesForPrompt } from "@/lib/storelib-ai/references/prompt"
-import type { AgentImage } from "@/lib/sites/agent/attachments"
-import { contractBlock, planDirection } from "./direction"
-import type { DesignReference } from "@/lib/storelib-ai/references"
-import type { CreativeBrief } from "@/lib/storelib-ai/direction/brief"
-import type { DirectionChoice } from "@/lib/storelib-ai/direction/choose"
-import { errorsOf } from "./validate"
+import { newCheckpoint, type CriticState, type LoopCheckpoint } from "./state"
+import { defectLine, type CriticReport, type Defect, type DefectKind } from "../visual-critic/types"
+import { createToolSet, renderPage, validateAll, siteAddresses, type EventDraft } from "./tools-impl"
+import { brokenRoute, errorsOf } from "./validate"
 import { completenessIssues } from "./site-plan"
-import { MAX_REFERENCES, jobDesignBrief } from "./design-brief"
-import { surfaceRules } from "@/lib/storelib-ai/surfaces"
-import { noveltyIssues, siteFingerprint } from "../novelty"
-import { themeSettingsToTokens } from "../tokens"
 import { roleFor } from "./model-routing"
 import { blockIssues, imageSlotIssues } from "./content-check"
-import { fewShotExamples, templateBlock, templateIssues, templateSlotSkip, templatesOf } from "./templates"
-import { applyBlueprint, blueprintIssues, wantsBlueprint } from "./blueprint"
-import { imageBriefNote, makingWords } from "@/lib/storelib-ai/images/prompt"
+import { demoIssues, demoState } from "./demo-content"
+import { brokenMenuLinks, materiaMenusToStart, menusText, type Menus } from "./site-menus"
+import { makingWords } from "@/lib/storelib-ai/images/prompt"
 import { DEFAULT_MAX_IMAGES } from "./tools-impl"
 
 export interface SliceOptions {
@@ -184,114 +172,45 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
   /* ── brief: deterministic, once ─────────────────────────────────────── */
   if (cp.turns.length === 0) {
     emit({ kind: "phase", phase: "brief", label: "Reading your store" })
-    const [caps, pages, files] = await Promise.all([deps.capabilities().catch(() => null), deps.store.listPages(), deps.store.listFiles()])
+    const [caps, pages, files, settings] = await Promise.all([deps.capabilities().catch(() => null), deps.store.listPages(), deps.store.listFiles(), deps.store.readSettings().catch(() => ({}) as Record<string, unknown>)])
     cp.caps = caps
-    const industry = job.options?.category?.replace(/_/g, " ")
-    const search = deps.knowledge ?? libraryKnowledge({ industry, caps: () => caps })
-    const knowledge = (await search({ query: job.prompt.slice(0, 500), industry, limit: 5 }).catch(() => [])) as KnowledgeHit[]
     const scoped = job.edit || job.redesign === "changes"
     /*
-      Round O (O1 + O2 + O6): creative direction before generation. The visual references for this brief are
-      chosen once (deterministic, O1: built in records and the admin's screenshots) and kept by id; those with a
-      picture are LOOKED AT in the plan phase (withReferenceImages below). A new website (or a full redesign) gets
-      a CreativeBrief and an art direction fitted to the business, chosen with those references (O2), kept in the
-      checkpoint so the concept is checked against the direction the model was shown; O6's jobDesignBrief puts it
-      in the first turn. An edit gets the site's DESIGN.md with the creator's overrides and the keep-the-brand rule.
+      Changed on purpose (round 83). This phase used to choose an art direction, type systems and reference sites,
+      pour in a starting template, compose a home page and set fonts and colour schemes, all before the model had
+      read a word. The owner asked for the model's own judgement, with no design rules and no references. So the
+      first turn is now only what is real: the request, the store's data (every product with its price, picture and
+      description), the site as it stands with what each section says, the menus, and what the theme offers.
+      Nothing is changed in the site before the model decides to change it.
     */
-    let directions: ReturnType<typeof directionsFor> = scoped ? [] : directionsFor(industry ?? job.prompt.slice(0, 80), job.creatorId)
-    let direction: { brief: CreativeBrief; choice: DirectionChoice } | undefined
-    const referenceSource = deps.references ?? libraryReferences
-    const refs: DesignReference[] = scoped ? [] : [...(await referenceSource.search({ query: job.prompt.slice(0, 1_000), industry, limit: 4 }).catch(() => []))]
-    const pictured = refs.filter((r) => r.image).map((r) => r.id).slice(0, 4)
-    const shown = pictured.length ? await referenceSource.images(pictured).catch(() => []) : []
-    cp.references = refs.map((r) => r.id)
-    cp.referenceImages = shown.map((x) => x.id)
-    if (!scoped) {
+    const theme = (() => {
       try {
-        const hints = refs.map((r) => ({ id: r.id, styles: r.styleTags, industries: r.industries }))
-        const plan = planDirection(job, caps, hints)
-        cp.brief = plan.brief
-        cp.direction = { primary: plan.choice.primary.id, secondary: plan.choice.secondary?.id ?? null, typeSystem: plan.choice.typeSystem.id, seed: plan.choice.seed, ...(hints.length ? { refs: hints } : {}) }
-        directions = plan.seeds
-        direction = { brief: plan.brief, choice: plan.choice }
+        return themeBrief({ files, pages, settings, template: job.options?.template ?? null })
       } catch {
-        /* the library's seeds stay; the brief is made in jobDesignBrief */
-      }
-    }
-    const contract = scoped ? await contractBlock(deps.store) : ""
-    const design = await jobDesignBrief({ job, caps, files, references: { list: refs, withImages: cp.referenceImages }, ...(direction ? { direction } : {}), ...(contract ? { contract } : {}) }).catch(() => null)
-    /*
-      TEMPLATE FIRST (round P, P5, ./templates.ts): a NEW website starts from the closest starting template
-      (P2's chooseTemplate + applyTemplate, with the brief and direction just chosen), then the agent adapts it.
-      Its files count as this job's (validated, anti-slopped, reviewed); finish refuses while its copy (and,
-      when pictures can be made, its imagery) is still as shipped. No template, or one that fails to apply:
-      the agent builds from zero as before, and says nothing it did not do.
-    */
-    let templateText = ""
-    let pagesNow = pages
-    let filesNow = files
-    if (!job.edit && !job.redesign && cp.brief) {
-      const lib = templatesOf(deps)
-      const brief = cp.brief
-      const choice = direction?.choice ?? null
-      const chosen = await Promise.resolve(lib.choose(brief, choice)).catch(() => null)
-      let poured: typeof chosen = null
-      if (chosen) {
-        const applied = await lib.apply(deps.store, chosen, brief, { jobId: job.jobId, choice }).catch(() => ({ ok: false, files: [] as string[], pages: [] as string[] }))
-        if (applied.ok) {
-          cp.template = { id: chosen.id, name: chosen.name, files: applied.files, pages: applied.pages }
-          for (const path of applied.files) cp.filesTouched = addUnique(cp.filesTouched, path)
-          for (const key of applied.pages) cp.pagesTouched = addUnique(cp.pagesTouched, key)
-          ;[pagesNow, filesNow] = await Promise.all([deps.store.listPages(), deps.store.listFiles()])
-          templateText = templateBlock(chosen, applied, fewShotExamples(chosen))
-          poured = chosen
-          emit({ kind: "note", text: `Starting from the ${chosen.name} template, to be made your own.` })
-        }
-      }
-      /* Round AZ: worked examples from the owner's library (the AI source bank), with or without a template poured in. */
-      const patterns = lib.patterns ? await lib.patterns(brief, poured).catch(() => "") : ""
-      if (patterns) templateText = [templateText, patterns].filter(Boolean).join("\n\n")
-    } else if (job.redesign && !job.edit && cp.brief) {
-      /* Round BB: a redesign is held to the owner's library too (its worked examples, nothing poured in). */
-      const lib = templatesOf(deps)
-      const patterns = lib.patterns ? await lib.patterns(cp.brief, null).catch(() => "") : ""
-      if (patterns) templateText = patterns
-    }
-        /* Round P (P1): which picture service this environment has, plainly; none means a text-forward design, never a grey box. */
-    const pictures = await (deps.images?.available() ?? Promise.resolve({ generate: null, stock: false })).catch(() => ({ generate: null, stock: false }))
-    const picturesNote = imageBriefNote({ ...pictures, maxImages: deps.images?.maxImages ?? job.budget.maxImages ?? DEFAULT_MAX_IMAGES })
-    /*
-      ROUND 26: BUILD LIKE THE TEMPLATES (./materia.ts). The closest Materia template as the pattern (page set, running
-      order, scheme rhythm, fonts) and the catalogue with its sections in detail; on an edit of a Materia site, its own
-      sections and what it can add. Deterministic, no model call; the rules themselves are in AGENT_SYSTEM.
-    */
-    /*
-      ROUND 69: THE TEMPLATE IS THE FRAME, NEVER THE SITE (./blueprint.ts). A new website on Materia gets a site plan
-      composed from all of Storelib's templates for this business, written before the first turn (from a template:
-      home, fonts, schemes and motion; from scratch: the look only), and the model reads that plan in place of the
-      template's own running order. Nothing poured from the bank: the bank's site is the plan then.
-    */
-    const planMode = cp.template ? null : wantsBlueprint(job, isMateriaInstall(filesNow))
-    const plan = planMode ? await applyBlueprint({ job, store: deps.store, cp, caps, files: filesNow, pages: pagesNow, mode: planMode }).catch(() => null) : null
-    if (plan) {
-      cp.blueprint = plan.state
-      pagesNow = plan.pages
-      if (planMode === "template") {
-        cp.pagesTouched = addUnique(cp.pagesTouched, "home")
-        emit({ kind: "note", text: `Composed a ${plan.blueprint.archetype} site from Storelib's templates: ${plan.blueprint.home.length} sections on home, ${plan.blueprint.type.display} with ${plan.blueprint.type.body}.` })
-      }
-    }
-    const materia = (() => {
-      try {
-        return materiaBrief({ job, files: filesNow, pages: pagesNow, caps, withRules: false, ...(plan ? { plan: { text: plan.text, focus: plan.state.types } } : {}) })
-      } catch {
-        return { text: "", choice: null, install: false }
+        return { text: "", install: false, name: null as string | null }
       }
     })()
-    if (materia.choice) cp.materia = { template: materia.choice.template.template, score: materia.choice.score, matched: materia.choice.matched.slice(0, 12), install: materia.install }
-    cp.turns.push({ role: "user", text: briefMessage({ job, caps, pages: pagesNow, files: filesNow, knowledge, directions, design, pictures: picturesNote, ...(templateText ? { template: templateText } : {}), ...(materia.text ? { materia: materia.text } : {}), materiaInstall: materia.install }) })
+    if (theme.install) cp.materia = { template: job.options?.template ?? "", score: 0, matched: [], install: true }
+    /* A new website from a template: the sample words it arrived with, so finish can say which were never replaced. */
+    if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") cp.demo = demoState(theme.name ?? "template", pages)
+    const menus = await currentMenus(deps, theme.install, settings, pages.map((p) => p.key)).catch(() => null)
+    const pictures = await (deps.images?.available() ?? Promise.resolve({ generate: null, stock: false })).catch(() => ({ generate: null, stock: false }))
+    cp.turns.push({
+      role: "user",
+      text: briefMessage({
+        job,
+        caps,
+        pages,
+        files,
+        pictures: picturesBrief({ ...pictures, maxImages: deps.images?.maxImages ?? job.budget.maxImages ?? DEFAULT_MAX_IMAGES }),
+        ...(theme.text ? { theme: theme.text } : {}),
+        ...(menus ? { menus: menusText(menus) } : {}),
+        demo: cp.demo ? { name: cp.demo.name, phrases: cp.demo.samples.length } : null,
+        materiaInstall: theme.install,
+      }),
+    })
     if (scoped) setPhase("build", "Making your change")
-    else setPhase("plan", "Deciding the look")
+    else setPhase("plan", "Planning your site")
   }
 
   /* ── the tool loop ──────────────────────────────────────────────────── */
@@ -318,18 +237,28 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       done.r = finished("failed", `Nothing was changed.${reason}`, [], undefined, "no_change", true)
       return { ok: false, reason: "The job ends: nothing was changed, and the creator is told so." }
     }
+    /*
+      Round 83: THE PLAN IS CARRIED TO THE END. A model that calls finish with steps of its own plan still open is
+      told which, once: it does them, or says they are done or dropped (report_progress with tasks). Asked once per
+      job, so a model that forgot to tick its list is not held up twice; what is still open then is said in the summary.
+    */
+    if (cp.openTasks.length && !cp.tasksAsked && !job.edit) {
+      cp.tasksAsked = true
+      return { ok: false, reason: `Not finished: your own plan still lists ${cp.openTasks.length} step${cp.openTasks.length === 1 ? "" : "s"} as open:\n${cp.openTasks.map((t, i) => `${i + 1}. ${t}`).join("\n")}\nDo each one that is not done. Then call report_progress with "tasks" set to what is still open ([] when nothing is) and call finish again.` }
+    }
     setPhase("verify", "Checking everything")
     const issues = await verify(job, deps, cp)
     const errors = errorsOf(issues)
     emit({ kind: "validation", errors: errors.length, warnings: issues.length - errors.length })
     if (!errors.length) {
-      /* Round O (O4): every check passes; now the agent LOOKS at what it made (the visual critic) before it may finish. */
-      const look = await designReview()
+      /* Every check passes; now the pages are drawn in a real browser and measured, where one is available. */
+      const look = await browserCheck()
       if (look.block) return { ok: false, reason: look.block }
-      const said = String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."
+      const open = cp.openTasks.length ? ` Not done from the plan: ${cp.openTasks.slice(0, 6).join("; ")}.` : ""
+      const said = `${String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."}${open}`
       if (look.partial) {
         done.r = finished("partial", `${said} ${look.partial}`.trim(), look.failing ?? [], undefined, undefined, true)
-        return { ok: false, reason: "The design review still finds problems that must be fixed, and its rounds are used up. The job ends as partial and says so." }
+        return { ok: false, reason: "The browser check still finds problems that must be fixed, and its rounds are used up. The job ends as partial and says so." }
       }
       done.r = finished("complete", `${said}${criticNote(cp.critic)}`, [], undefined, undefined, true)
       return { ok: true }
@@ -339,7 +268,7 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     if (cp.verifyCycles < job.budget.maxVerifyCycles && repairable) {
       cp.verifyCycles += 1
       setPhase("repair", `Fixing ${failing.length} thing${failing.length === 1 ? "" : "s"}`)
-      return { ok: false, reason: `Not finished: ${errors.length} problem${errors.length === 1 ? "" : "s"} to fix first (round ${cp.verifyCycles} of ${job.budget.maxVerifyCycles}). Fix only these, then call finish again:\n${errors.slice(0, 20).map((e, i) => `${i + 1}. ${e.path ? `${e.path}: ` : e.sectionId ? `[${e.sectionId}] ` : ""}${e.message.slice(0, 600)}`).join("\n")}` }
+      return { ok: false, reason: `Not finished: ${errors.length} problem${errors.length === 1 ? "" : "s"} to fix first (round ${cp.verifyCycles} of ${job.budget.maxVerifyCycles}). Fix only these, then call finish again:\n${errors.slice(0, 20).map((e, i) => `${i + 1}. (${e.code}) ${e.path ? `${e.path}: ` : e.sectionId ? `[${e.sectionId}] ` : ""}${e.message.slice(0, 1_600)}`).join("\n")}${errors.length > 20 ? `\nand ${errors.length - 20} more, shown once these are fixed.` : ""}` }
     }
     const summary = `${String(input.summary ?? "").slice(0, 600)} Not everything passed its checks, so this is a partial website: ${failing.slice(0, 8).join(", ")} still ${failing.length === 1 ? "has a problem" : "have problems"} (${errors.slice(0, 3).map((e) => e.code).join(", ")}). Everything is a draft; nothing is live.`.trim()
     done.r = finished("partial", summary, failing, undefined, undefined, true)
@@ -348,21 +277,23 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
 
   /*
     ═══════════════════════════════════════════════════════════════════════
-     THE DESIGN REVIEW (round O, O4): THE AGENT SEES ITS DRAFT
+     THE BROWSER CHECK: THE PAGES DRAWN AND MEASURED
     ═══════════════════════════════════════════════════════════════════════
-    Spec 8.3. After every other check passes, the pages the job made are drawn in a headless browser with
-    JavaScript OFF (lib/ai-builder/visual-critic), measured, and looked at by a vision model. What comes back:
+    After every other check passes, the pages the job made are drawn in a headless browser at 1440 and 390 wide
+    (lib/ai-builder/visual-critic) and measured.
 
-      hard gates   sideways scrolling at 390, a dead call to action in the first screen, unreadable text:
-                   they block finish like a compile error; still failing after the last round, the job is partial
-      defects      specific (page, section, selector, what, why, fix): ONE targeted repair pass when the
-                   scores are under target or a defect is high or critical
-      the rest     said honestly in the finish summary
+    Changed on purpose (round 83). This used to be a design review: a vision model scored the pages on identity,
+    composition and typography against Storelib's design rules, and a low score sent the agent back to "improve
+    the design". That is a taste critic, and the owner asked for the model's own judgement. What is left is what a
+    browser can measure and a visitor would hit (BROWSER_FACTS): the page scrolls sideways on a phone, text cannot
+    be read against what is behind it, a picture does not load, the first call to action goes nowhere, a section
+    draws empty, placeholder words are shown. Those block finish like a compile error. Nothing else from the
+    report is acted on, and no rules or concept are handed to it.
 
-    Bounded: MAX_CRITIC_ROUNDS reviews per job, each inside the job's spending cap (its worst case is checked
-    before the vision call) and the invocation's time. No browser: "not visually checked", never a pass.
+    Bounded: MAX_CRITIC_ROUNDS checks per job, inside the invocation's time. No browser: "not checked in a
+    browser", never a pass.
   */
-  const designReview = async (): Promise<{ block?: string; partial?: string; failing?: string[] }> => {
+  const browserCheck = async (): Promise<{ block?: string; partial?: string; failing?: string[] }> => {
     if (!deps.visualCritic) return {}
     const st: CriticState = cp.critic ? { ...cp.critic, gates: [...cp.critic.gates], open: [...cp.critic.open] } : { rounds: 0, targeted: false, gates: [], open: [] }
     cp.critic = st
@@ -370,41 +301,36 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     const stored = await deps.store.listPages()
     const pages = pagesToReview(job, cp, stored)
     if (!pages.length) return {}
-    /* No browser here at all: said once, plainly, and the job goes on (no review step is announced for a review that cannot happen). */
+    /* No browser here at all: said once, plainly, and the job goes on. */
     const can = deps.visualCritic.available?.() ?? { ok: true as const }
     if (can.ok === false) {
       st.rounds = MAX_CRITIC_ROUNDS
       st.status = "unverified"
       st.reason = (can as { reason: string }).reason
-      emit({ kind: "note", text: `Not visually checked: ${st.reason}.` })
+      emit({ kind: "note", text: `Not checked in a browser: ${st.reason}.` })
       return {}
     }
     const left = opts.deadline - now() - 5_000
     if (left < CRITIC_MIN_MS) {
       if (!st.deferred) {
         st.deferred = true
-        return { block: "Everything passes its checks. The design review (the pages drawn in a browser and looked at) needs a fresh moment: call finish again now with the same summary, changing nothing." }
+        return { block: "Everything passes its checks. The browser check (the pages drawn at desktop and phone width and measured) needs a fresh moment: call finish again now with the same summary, changing nothing." }
       }
       st.rounds = MAX_CRITIC_ROUNDS
       st.status = "unverified"
       st.reason = "there was no time left to draw the pages"
-      emit({ kind: "note", text: "Not visually checked: there was no time left to draw the pages." })
+      emit({ kind: "note", text: "Not checked in a browser: there was no time left to draw the pages." })
       return {}
     }
     cp.phase = "verify"
-    emit({ kind: "phase", phase: "verify", label: "Reviewing the design" })
+    emit({ kind: "phase", phase: "verify", label: "Checking the pages in a browser" })
     const files = await deps.store.listFiles()
     const sources: Record<string, string> = {}
     for (const f of files) if (f.text.trim()) sources[f.path] = f.text
-    /* Round O (O6): the critic holds the pages to the same design rules the agent was given (compact set), then the site's own DESIGN.md. */
-    const contract = files.find((f) => /(^|\/)DESIGN\.md$/i.test(f.path))?.text
-    const rules = [surfaceRules("other"), contract ? `THE SITE'S DESIGN.md:\n${contract}` : ""].filter(Boolean).join("\n\n")
     let report: CriticReport
     try {
       report = await deps.visualCritic({
         brief: job.prompt,
-        ...(cp.concept ? { concept: safeConcept(cp.concept) } : {}),
-        ...(rules ? { rules } : {}),
         pages,
         project: { pages: stored, settings: await deps.store.readSettings(), sources, capabilities: cp.caps ?? null },
         picturesAvailable: await picturesAvailable(deps),
@@ -412,9 +338,9 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
         timeoutMs: Math.min(CRITIC_MAX_MS, left),
       })
     } catch (thrown) {
-      report = { status: "unverified", reason: `the design review failed (${thrown instanceof Error ? thrown.message.slice(0, 120) : "no answer"})`, pages, defects: [], shots: [], usage: { usd: 0, inputTokens: 0, outputTokens: 0, calls: 0 }, ms: 0 }
+      report = { status: "unverified", reason: `the browser check failed (${thrown instanceof Error ? thrown.message.slice(0, 120) : "no answer"})`, pages, defects: [], shots: [], usage: { usd: 0, inputTokens: 0, outputTokens: 0, calls: 0 }, ms: 0 }
     }
-    /* The review's spend is the job's spend. */
+    /* Anything the check spent is the job's spend. */
     if (report.usage.calls > 0 || report.usage.usd > 0) {
       usage.usd = Math.round((usage.usd + report.usage.usd) * 1e6) / 1e6
       usage.inputTokens += report.usage.inputTokens
@@ -426,40 +352,31 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       emit({ kind: "spend", usd: report.usage.usd, inputTokens: report.usage.inputTokens, outputTokens: report.usage.outputTokens, iteration: cp.iteration })
     }
     st.rounds += 1
-    st.status = report.status
+    st.status = report.status === "reviewed" ? "measured" : report.status
     st.reason = report.reason
-    if (report.scores) {
-      st.scores = report.scores
-      st.weighted = report.weighted
-    }
     if (report.status === "unverified") {
-      /* Nothing was seen, so nothing passed or failed: said, and the job goes on. No second try. */
+      /* Nothing was drawn, so nothing passed or failed: said, and the job goes on. No second try. */
       st.rounds = MAX_CRITIC_ROUNDS
       st.gates = []
       st.open = []
-      emit({ kind: "note", text: `Not visually checked: ${report.reason ?? "no browser was available"}.` })
+      emit({ kind: "note", text: `Not checked in a browser: ${report.reason ?? "no browser was available"}.` })
       return {}
     }
-    const gates = report.defects.filter((d) => d.gate)
-    const serious = report.defects.filter((d) => !d.gate && (d.severity === "critical" || d.severity === "high"))
-    const worth = report.defects.filter((d) => !d.gate && d.severity !== "low")
+    /* Only what the browser measured, and of that only what a visitor would hit. A judgement is never acted on. */
+    const facts = report.defects.filter((d) => d.source === "measure" && BROWSER_FACTS.has(d.kind))
+    const gates = facts.filter((d) => d.gate || d.severity === "critical")
     st.gates = gates.map(defectLine).slice(0, 8)
-    st.open = report.defects.filter((d) => d.severity !== "low").map((d) => plainDefect(d)).slice(0, 6)
-    emit({ kind: "note", text: reviewWords(report, gates.length), ...(report.shotKept ? { shot: true } : {}) })
+    st.open = gates.map((d) => plainDefect(d)).slice(0, 6)
+    emit({ kind: "note", text: reviewWords(report.pages.length, gates.length), ...(report.shotKept ? { shot: true } : {}) })
 
     const last = st.rounds >= MAX_CRITIC_ROUNDS
     if (gates.length && !last) {
-      setPhase("repair", `Fixing ${gates.length} design problem${gates.length === 1 ? "" : "s"}`)
-      return { block: repairList(st.rounds, gates, serious) }
+      setPhase("repair", `Fixing ${gates.length} thing${gates.length === 1 ? "" : "s"} the browser found`)
+      return { block: repairList(st.rounds, gates) }
     }
     if (gates.length && last) {
       const failing = [...new Set(gates.map((d) => (d.sectionType ? `sections/${d.sectionType}.storelib` : `page ${d.page}`)))]
-      return { partial: `The design review still finds ${gates.length} problem${gates.length === 1 ? "" : "s"} that must be fixed: ${gates.slice(0, 3).map(plainDefect).join("; ")}. Everything is a draft; nothing is live.`, failing }
-    }
-    if (!last && !st.targeted && (belowTarget(report.scores) || serious.length > 0) && worth.length > 0) {
-      st.targeted = true
-      setPhase("repair", "Improving the design")
-      return { block: repairList(st.rounds, [], worth.slice(0, 10), report) }
+      return { partial: `Drawn in a browser, ${gates.length} thing${gates.length === 1 ? " is" : "s are"} still broken: ${gates.slice(0, 3).map(plainDefect).join("; ")}. Everything is a draft; nothing is live.`, failing }
     }
     return {}
   }
@@ -474,22 +391,6 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
   const spendLeft = () => Math.max(0, capOf(job, deps) - (job.spentUsd + usage.usd))
   const tools = createToolSet({ job, deps, cp, emit, onFinish, setPhase, spend, spendLeft })
 
-  /*
-    The reference pictures, on the first turn, while the look is being decided (plan). Loaded once per slice,
-    never stored in the checkpoint; all of them or none, so "image 2" in the text is always the second picture.
-  */
-  let refImages: AgentImage[] | null = null
-  const withReferenceImages = async (list: AgentTurn[]): Promise<AgentTurn[]> => {
-    const ids = cp.referenceImages ?? []
-    if (cp.phase !== "plan" || !ids.length || list[0]?.role !== "user") return list
-    if (refImages === null) {
-      const got = await (deps.references ?? libraryReferences).images(ids).catch(() => [])
-      refImages = got.length === ids.length && got.every((g, i) => g.id === ids[i]) ? got.map((g) => g.image) : []
-    }
-    if (!refImages.length) return list
-    const first = list[0]
-    return [{ ...first, images: [...refImages, ...(first.images ?? [])] }, ...list.slice(1)]
-  }
 
   while (!done.r) {
     if (await deps.cancelled?.().catch(() => false)) return stopFor("cancelled")
@@ -503,10 +404,7 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     /* Round P (P5): by phase. Plan on the strong model, the build (the components) on the strong model at effort high, fixes on the loop model (./model-routing.ts). */
     const role: ModelRole = roleFor(cp.phase, deps.models)
     const maxOutputTokens = job.budget.maxOutputTokensPerCall
-    const callTurns = await withReferenceImages(turns)
-    /* A picture is billed by its pixels, about 1,600 tokens at the size references are kept: counted as 6,400 characters. */
-    const imageChars = callTurns === turns ? 0 : (callTurns[0].role === "user" ? (callTurns[0].images?.length ?? 0) : 0) * 6_400
-    const inputChars = AGENT_SYSTEM.length + JSON.stringify(TOOL_LIST).length + JSON.stringify(turns).length + imageChars
+    const inputChars = AGENT_SYSTEM.length + JSON.stringify(TOOL_LIST).length + JSON.stringify(turns).length
     const spent = job.spentUsd + usage.usd
     if (spent >= capOf(job, deps) || spent + worstCaseUsd(role.model, inputChars, maxOutputTokens) > capOf(job, deps)) return stopFor("spend")
 
@@ -515,7 +413,7 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       turn = await role.provider.complete({
         model: role.model,
         system: AGENT_SYSTEM,
-        turns: callTurns,
+        turns,
         tools: TOOL_LIST,
         maxOutputTokens,
         effort: role.effort,
@@ -621,44 +519,34 @@ export function pagesToReview(job: AgentJobInput, cp: LoopCheckpoint, stored: { 
   return order
 }
 
-function safeConcept(concept: unknown): string {
-  try {
-    return describeConcept(concept as Parameters<typeof describeConcept>[0])
-  } catch {
-    return JSON.stringify(concept).slice(0, 2_000)
-  }
-}
-
 /** One defect in the creator's words: where and what. */
 function plainDefect(d: Defect): string {
   return `${d.page}${d.sectionType ? ` (${d.sectionType.replace(/^ai_/, "").replace(/_/g, " ")})` : ""}: ${d.what.replace(/\.$/, "")}`.slice(0, 220)
 }
 
-/** The progress panel's line after a review. Plain, short. */
-function reviewWords(r: CriticReport, gates: number): string {
-  const n = r.defects.filter((d) => d.severity !== "low").length
-  const looked = r.status === "reviewed" ? `Looked at ${r.pages.length === 1 ? "the page" : `${r.pages.length} pages`} on desktop and phone` : `Checked ${r.pages.length === 1 ? "the page" : `${r.pages.length} pages`} in a browser on desktop and phone`
-  const found = n === 0 ? "nothing to fix" : `${n} thing${n === 1 ? "" : "s"} to improve${gates ? `, ${gates} must be fixed` : ""}`
-  return `${looked}: ${found}.${r.status === "measured" && r.reason ? ` No review by eye: ${r.reason}.` : ""}`.slice(0, 300)
+/**
+ * What the browser check may block finish for: things a browser measures and a visitor hits. Changed on purpose
+ * (round 83): not a missing call to action, a heading's wrap, a tap target's size, an empty picture slot or how
+ * many items a list has, which are the design's own business.
+ */
+export const BROWSER_FACTS: ReadonlySet<DefectKind> = new Set<DefectKind>(["overflow", "contrast", "image-broken", "dead-cta", "placeholder-copy", "empty-section"])
+
+/** The progress panel's line after the browser check. Plain, short. */
+function reviewWords(pages: number, gates: number): string {
+  return `Checked ${pages === 1 ? "the page" : `${pages} pages`} in a browser on desktop and phone: ${gates === 0 ? "nothing broken" : `${gates} thing${gates === 1 ? "" : "s"} to fix`}.`
 }
 
 /** What the finish tool tells the agent to fix: specific, numbered, and bounded. */
-function repairList(round: number, gates: Defect[], others: Defect[], report?: CriticReport): string {
-  const lines = [...gates, ...others].slice(0, 14).map((d, i) => `${i + 1}. ${defectLine(d)}${d.sectionType ? ` (file sections/${d.sectionType}.storelib)` : ""}`)
-  const scores = report?.scores ? ` Scores (1 to 5): ${Object.entries(report.scores).map(([k, v]) => `${k} ${v}`).join(", ")}${report.verdict ? `. Verdict: ${report.verdict}` : ""}.` : ""
-  const head = gates.length
-    ? `Not finished: the design review drew the pages in a browser (1440 and 390 wide, scripts off) and found ${gates.length} problem${gates.length === 1 ? "" : "s"} that must be fixed (review ${round} of ${MAX_CRITIC_ROUNDS}).`
-    : `Not finished: the design review drew the pages in a browser (1440 and 390 wide, scripts off) and looked at them (review ${round} of ${MAX_CRITIC_ROUNDS}).${scores} Make one targeted pass on these.`
-  return `${head} Fix only these, with edit_file on the named component or its page's settings (no rewrites of what works), then call finish again:\n${lines.join("\n")}`
+function repairList(round: number, gates: Defect[]): string {
+  const lines = gates.slice(0, 14).map((d, i) => `${i + 1}. ${defectLine(d)}${d.sectionType ? ` (file sections/${d.sectionType}.storelib)` : ""}`)
+  return `Not finished: the pages were drawn in a browser (1440 and 390 wide, scripts off) and ${gates.length} thing${gates.length === 1 ? " is" : "s are"} broken for a visitor (check ${round} of ${MAX_CRITIC_ROUNDS}). Fix only these, in the named component or that section's settings, then call finish again:\n${lines.join("\n")}`
 }
 
-/** What the finish summary says about the review, honestly. */
+/** What the finish summary says about the browser check, honestly. */
 export function criticNote(st: CriticState | undefined): string {
   if (!st || !st.status) return ""
-  if (st.status === "unverified") return ` Not visually checked: ${st.reason ?? "no browser was available"}.`
-  const open = st.open.length ? ` Still worth a look: ${st.open.slice(0, 3).join("; ")}.` : ""
-  if (st.status === "measured") return ` Checked in a browser on desktop and phone; not reviewed by eye (${st.reason ?? "no vision model"}).${open}`
-  return ` Design review: ${st.weighted ?? "?"} of 5.${open}`
+  if (st.status === "unverified") return ` Not checked in a browser: ${st.reason ?? "no browser was available"}.`
+  return " Checked in a browser on desktop and phone."
 }
 
 /** The saved turns after the brief: what the checkpoint had before this slice, then this slice's live turns. */
@@ -715,14 +603,11 @@ function summarise(name: string, args: Record<string, unknown>, output: unknown)
   const o = (output ?? {}) as { ok?: boolean; issues?: ValidationIssue[]; reason?: string }
   const target = typeof args.path === "string" ? args.path : typeof args.page === "string" ? `page ${args.page}` : typeof args.key === "string" ? `page ${args.key}` : typeof args.query === "string" ? `"${args.query.slice(0, 60)}"` : typeof args.label === "string" ? args.label.slice(0, 80) : ""
   const errors = Array.isArray(o.issues) ? o.issues.filter((i) => i.severity === "error").length : 0
-  /* A refused concept says so in words, never as an ok line (round M). */
+  /* A plan that could not be read says so in words, never as an ok line (round M). */
   if (name === "report_progress" && o.ok === false) {
     const has = (code: string) => Array.isArray(o.issues) && o.issues.some((i) => i.code === code)
-    if (has("plan.concept_invalid")) return `The visual concept needs another pass (${errors} thing${errors === 1 ? "" : "s"} to fix)`.slice(0, 200)
-    /* Round N (N3): the site plan, every page and template. */
     if (has("plan.site_invalid")) return `The site plan needs another pass (${errors} thing${errors === 1 ? "" : "s"} to fix)`.slice(0, 200)
-    if (has("plan.site_missing")) return "The site plan comes next: every page and template with its sections"
-    return "The visual concept comes first: nothing else can start without it"
+    return "The site plan comes first: the pages and their sections"
   }
   /* Round P (P1): pictures in plain words, never the prompt: "Made the hero photo". */
   if (name === "generate_image" || name === "find_photo") {
@@ -732,11 +617,22 @@ function summarise(name: string, args: Record<string, unknown>, output: unknown)
   return `${name.replace(/_/g, " ")}${target ? ` ${target}` : ""}${o.ok === false ? (errors ? `: ${errors} error${errors === 1 ? "" : "s"}` : o.reason ? `: ${String(o.reason).slice(0, 60)}` : ": refused") : ""}`.slice(0, 200)
 }
 
+/** The menus the site's header and footer draw: the store's on a template site, the theme's own otherwise. */
+export async function currentMenus(deps: Pick<AgentDeps, "store">, materia: boolean, settings: Record<string, unknown>, pageKeys: readonly string[]): Promise<Menus | null> {
+  if (materia && deps.store.readStoreMenus) return materiaMenusToStart(await deps.store.readStoreMenus(), pageKeys)
+  const own = settings.menus
+  return own && typeof own === "object" && !Array.isArray(own) ? (own as Menus) : null
+}
+
 /**
- * VERIFY: every file the job touched and the site (validateAll), every page
- * it touched drawn (render check + the editor's runtime errors), and the
- * anti slop review of its files. Slop errors are the "high" findings: they
- * block finish like a compile error does.
+ * VERIFY: every file the job touched and the site (validateAll), every page it touched drawn (the render check and
+ * the editor's runtime errors), and the facts of a whole site.
+ *
+ * Changed on purpose (round 83). Gone from here: the anti slop review of the files and the drawn pages (banned
+ * looks, fonts, words and layouts), the novelty comparison with other sites, the required visual concept, the
+ * section counts, the likeness score against the starting template, and "a new website must write a component"
+ * (a site built well from its theme's sections needs none). Everything left is something that is broken or untrue
+ * for a visitor whatever the site looks like.
  */
 export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckpoint): Promise<ValidationIssue[]> {
   const ctx = { job, deps, cp }
@@ -746,86 +642,38 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
   const scoped = job.edit || job.redesign === "changes"
   const pages = scoped ? cp.pagesTouched : stored.map((p) => p.key)
   /* A new website's page that shows nothing of its own is not finished. The theme's template pages (product, search...) are not the agent's to fill. */
-  if (!scoped) for (const p of stored) if ((p.key === "home" || cp.pagesTouched.includes(p.key)) && !p.sections.some((s) => !s.hidden && !s.group && s.type !== "header" && s.type !== "footer")) issues.push({ severity: "error", code: "page.empty", message: `The page ${p.key} has no sections of its own. Place components on it with set_page_sections.` })
-  /* The pages as drawn (not in the editor) go to the anti slop check too: what a visitor reads is what counts (round O). */
-  const rendered: { page: string; html: string; css: string }[] = []
+  if (!scoped) for (const p of stored) if ((p.key === "home" || cp.pagesTouched.includes(p.key)) && !p.sections.some((s) => !s.hidden && !s.group && s.type !== "header" && s.type !== "footer")) issues.push({ severity: "error", code: "page.empty", message: `The page ${p.key} has no sections of its own, so a visitor would see only the header and footer. Place sections on it with set_page_sections${p.key === "home" ? "" : `, or remove it with remove_page`}.` })
   for (const page of pages) {
     const r = await renderPage(ctx, page)
     /* Round P (P5): on a new website or a full redesign a visibly empty section, or an empty picture frame drawn to visitors, blocks finish. */
     issues.push(...r.issues.map((i) => ({ ...i, ...(!scoped && (i.code === "render.empty" || i.code === "render.empty_media") ? { severity: "error" as const } : {}), message: `${page}: ${i.message}` })))
-    if (r.drawn && rendered.length < 12) rendered.push({ page, html: r.drawn.html.slice(0, 400_000), css: r.drawn.css.slice(0, 200_000) })
   }
   const allFiles = await deps.store.listFiles()
-  const files = allFiles.filter((f) => cp.filesTouched.includes(f.path)).map((f) => ({ path: f.path, text: f.text }))
+  const src: Record<string, string> = {}
+  for (const f of allFiles) if (f.text.trim()) src[f.path] = f.text
+  const settings = await deps.store.readSettings()
+  const materia = isMateriaInstall(src)
+  /* The whole site: the pages the plan promised, a frame on a blank site, every page reachable (./site-plan.ts). */
+  if (!job.edit && !job.redesign) issues.push(...completenessIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, mode: job.mode, plan: cp.sitePlan ?? null, materia }))
   /*
-    THE ANTI SLOP GATE (round O, lib/ai-builder/slop.ts): the files this job wrote, the pages as drawn, the creator's own
-    words (only they can ask for the editorial serif or purple look) and, for a new site or a full redesign, the tokens a
-    visitor sees and home's order. P0 findings are errors; past the warning budget, one more error. An edit answers for
-    what it touched only, so the site's own tokens and order (the person's) are not held against it.
-  */
-  const settings = scoped ? undefined : await deps.store.readSettings()
-  const home = stored.find((p) => p.key === "home")
-  /* Round 83: not for Edit with AI on one component (job.edit). A taste rule does not refuse a change the creator asked for. */
-  if (files.length && !job.edit) {
-    issues.push(
-      ...(await (deps.slop ?? librarySlop)({
-        files,
-        concept: cp.concept ?? null,
-        capabilities: cp.caps ?? null,
-        brief: job.prompt,
-        ...(settings ? { settings } : {}),
-        rendered: scoped ? rendered.filter((r) => cp.pagesTouched.includes(r.page)) : rendered,
-        ...(!scoped && home ? { sections: home.sections.filter((s) => !s.hidden && !s.group).map((s) => ({ type: s.type })) } : {}),
-      }).catch(() => [])),
-    )
-  }
-  /*
-    DIVERSITY (spec 8.4): a new site's fingerprint, kept on the checkpoint for later jobs, compared with the platform's
-    recent agent-built sites. A soft penalty: a warning to the agent, never an error, never at the cost of the business fit.
-  */
-  if (!job.edit && job.redesign !== "changes" && home) {
-    const src: Record<string, string> = {}
-    for (const f of allFiles) if (f.path.startsWith("sections/") && f.text.trim()) src[f.path] = f.text
-    const tokens = themeSettingsToTokens(settings ?? (await deps.store.readSettings()))
-    cp.fingerprint = siteFingerprint({ home: home.sections.filter((s) => !s.hidden && !s.group), sources: src, tokens, concept: cp.concept ?? null })
-    const recent = await (deps.recentFingerprints?.().catch(() => []) ?? Promise.resolve([]))
-    issues.push(...noveltyIssues(cp.fingerprint, recent))
-  }
-  if (!scoped && !cp.concept) issues.push({ severity: "error", code: "plan.concept_missing", message: "There is no visual concept. Hand it in with report_progress phase plan." })
-  /*
-    THE WHOLE SITE (round N, N3): a new website is every page and template, not a home page and a page or two:
-    ten of its own sections on home, six on every other page (or the plan's reason), the product and collection
-    templates designed, its own header and footer in free mode, every page reachable from them. Finish lists
-    exactly what is missing; the repair rounds above still bound it, and running out ends the job partial.
-  */
-  if (!job.edit && !job.redesign) {
-    const src: Record<string, string> = {}
-    for (const f of await deps.store.listFiles()) if (f.text.trim()) src[f.path] = f.text
-    issues.push(...completenessIssues({ pages: stored, sources: src, settings: await deps.store.readSettings(), caps: cp.caps ?? null, mode: job.mode, plan: cp.sitePlan ?? null, materia: isMateriaInstall(src) }))
-  }
-  /*
-    COMPLETE SECTIONS AND PICTURES (round P, P5, ./content-check.ts). Every placed ai_ section holds enough real
-    items of each type it declares; every picture slot holds a picture when the job can make or find one (else
-    the section must read text-forward, and a drawn empty frame is refused below); a starting template is never
-    shipped as it came. An edit or a change-only redesign answers for the sections whose files it wrote, on the
-    pages it touched.
+    Items and pictures (./content-check.ts): a placed ai_ section's items are real (not empty, not "Item 1", not
+    copies of one another). An edit or a change-only redesign answers for the sections whose files it wrote.
   */
   {
-    const src: Record<string, string> = {}
-    for (const f of allFiles) if (f.text.trim()) src[f.path] = f.text
     const touchedTypes = new Set(cp.filesTouched.map((p) => /^sections\/(.+)\.storelib$/.exec(p)?.[1]).filter((t): t is string => !!t))
     const placed = scoped ? stored.filter((p) => cp.pagesTouched.includes(p.key)).map((p) => ({ ...p, sections: p.sections.filter((s) => touchedTypes.has(s.type)) })) : stored
-    const pictures = await picturesAvailable(deps)
-    const lib = templatesOf(deps)
-    const template = cp.template ? lib.byId(cp.template.id) : null
     issues.push(...blockIssues({ pages: placed, sources: src, caps: cp.caps ?? null }))
-    issues.push(...imageSlotIssues({ pages: placed, sources: src, picturesAvailable: pictures, ...(template ? { skip: templateSlotSkip(template) } : {}) }))
-    if (template) issues.push(...templateIssues(template, { files: src, pages: stored }, lib, pictures))
+    issues.push(...imageSlotIssues({ pages: placed, sources: src, picturesAvailable: await picturesAvailable(deps) }))
   }
-  /* Round 69: a site made from a Materia template is its own, and says none of the template's sample words (./blueprint.ts). */
-  if (!job.edit && !job.redesign && cp.blueprint) issues.push(...blueprintIssues(cp.blueprint, stored, await deps.store.readSettings()))
-  /* A redesign may be done with the site's own sections and tokens: writing a component is not required of it. */
-  if (!job.edit && !job.redesign && !cp.filesTouched.some((p) => p.startsWith("sections/ai_"))) issues.push({ severity: "error", code: "build.nothing", message: "No component was written. A new website is made of components you write." })
+  /* A site that started from a template says none of the template's sample words (./demo-content.ts). */
+  if (!job.edit && !job.redesign && cp.demo) issues.push(...demoIssues(cp.demo, stored))
+  /* A template site's menus are the store's: a sample link to a collection or page this store does not have goes nowhere. */
+  if (!job.edit && !job.redesign && materia && deps.store.readStoreMenus) {
+    const menus = await currentMenus(deps, true, settings, stored.map((p) => p.key)).catch(() => null)
+    const routes = siteAddresses(stored.map((p) => p.key), cp.caps ?? null, true)
+    const gone = brokenMenuLinks(menus, (url) => brokenRoute(url, routes))
+    if (gone.length) issues.push({ severity: "error", code: "menu.broken_link", message: `${gone.length} menu link${gone.length === 1 ? " goes" : "s go"} to an address this site does not have: ${gone.slice(0, 12).join("; ")}. Send the menu again with set_tokens "menus": { "<handle>": [{ "title", "url" }] }, each url a page that exists (list_pages), a product or collection address from list_capabilities, or /products, /collections, /cart, /search.` })
+  }
   return issues
 }
 

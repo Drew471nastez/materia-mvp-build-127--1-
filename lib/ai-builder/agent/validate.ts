@@ -181,11 +181,56 @@ export function brokenRoute(href: unknown, routes: Set<string>): string | null {
   return routes.has(path) ? null : path
 }
 
+export interface SchemaField {
+  id: string
+  type: string
+  /** A select's or radio's values, when the schema lists them. */
+  options?: string[]
+}
+
 export interface SchemaInfo {
-  settings: { id: string; type: string }[]
-  blocks: Record<string, { id: string; type: string }[]>
+  settings: SchemaField[]
+  blocks: Record<string, SchemaField[]>
   kind?: string
   groups?: string[]
+  /** A section of the site's theme (Materia and the other code templates), in the theme's own Liquid: read only as a file, its settings and blocks set like any other. */
+  theme?: boolean
+}
+
+/**
+ * A theme setting's type as the binding checks know it (round 83). A theme's own schema says "product" and
+ * "collection" where a Storelib section says product_picker and collection_picker. A link_list there names one of
+ * the STORE's menus (an unknown handle draws the main menu), so it is not held to the theme's settings.menus.
+ */
+const THEME_TYPE: Record<string, string> = { product: "product_picker", collection: "collection_picker", link_list: "theme_link_list", page: "theme_page" }
+
+function themeFields(list: unknown): SchemaField[] {
+  if (!Array.isArray(list)) return []
+  const out: SchemaField[] = []
+  for (const f of list as { id?: unknown; type?: unknown; options?: unknown }[]) {
+    if (!f || typeof f.id !== "string" || typeof f.type !== "string") continue
+    const options = Array.isArray(f.options) ? (f.options as { value?: unknown }[]).map((o) => (o && (typeof o.value === "string" || typeof o.value === "number") ? String(o.value) : "")).filter(Boolean) : []
+    out.push({ id: f.id, type: THEME_TYPE[f.type] ?? f.type, ...(options.length ? { options } : {}) })
+  }
+  return out
+}
+
+/* A theme file's schema is read once per text: a Materia site has a few hundred of them and every page check asks. */
+const themeSchemaHeld = new Map<string, { settings: SchemaField[]; blocks: Record<string, SchemaField[]>; groups?: string[] }>()
+
+function themeSchema(text: string) {
+  const held = themeSchemaHeld.get(text)
+  if (held) return held
+  const own = shopifySchemaOf(splitCompatFile(text).schema) as { settings?: unknown; blocks?: unknown; enabled_on?: { groups?: string[] } }
+  const blocks: Record<string, SchemaField[]> = {}
+  for (const b of Array.isArray(own.blocks) ? (own.blocks as { type?: unknown; settings?: unknown }[]) : []) {
+    if (b && typeof b.type === "string" && !b.type.startsWith("@")) blocks[b.type] = themeFields(b.settings)
+  }
+  const groups = own.enabled_on?.groups
+  const out = { settings: themeFields(own.settings), blocks, groups: Array.isArray(groups) ? groups : undefined }
+  if (themeSchemaHeld.size > 1_500) themeSchemaHeld.clear()
+  themeSchemaHeld.set(text, out)
+  return out
 }
 
 /** The setting ids and types of a section type: the install's file, else the theme's. Null when there is no such type. */
@@ -194,21 +239,33 @@ export function schemaInfo(type: string, sources: Record<string, string>): Schem
   const text = sources[path] ?? (isAiComponentType(type) ? undefined : DEFAULT_THEME_SOURCES[path as keyof typeof DEFAULT_THEME_SOURCES])
   if (text && isCompatSource(text)) {
     /*
-      A section of an installed code template (the Storelib Default and the other Materia templates), kept as the
-      theme's own Liquid in compat form. It is the theme's to render, so the type is known; its Shopify settings are
-      not the agent's to check here. Its groups come from the theme's own schema.
+      A section of an installed code template (Materia and the other templates), kept as the theme's own Liquid in
+      compat form. Changed on purpose (round 83): its settings and blocks are read from its own schema. Before, this
+      answered "no settings, no blocks", so set_section_settings on any Materia section was refused with "its
+      settings are: (none)", and a site made from a template kept every demo word it came with.
     */
-    const own = shopifySchemaOf(splitCompatFile(text).schema) as { enabled_on?: { groups?: string[] } }
-    const groups = own.enabled_on?.groups
-    return { settings: [], blocks: {}, groups: Array.isArray(groups) ? groups : undefined }
+    const own = themeSchema(text)
+    const blocks: SchemaInfo["blocks"] = { ...own.blocks }
+    /* The theme blocks a section or another block can hold: the site's own block files. */
+    for (const [p, src] of Object.entries(sources)) {
+      const m = /^blocks\/([A-Za-z0-9_-]+)\.storelib$/.exec(p)
+      if (m && !blocks[m[1]] && isCompatSource(src)) blocks[m[1]] = themeSchema(src).settings
+    }
+    return { settings: own.settings, blocks, groups: own.groups, theme: true }
   }
   if (text) {
     const compiled = compileSection(text, { file: path })
     if (compiled.ok === false) return null
     const s = compiled.value.schema as unknown as { settings?: { id: string; type: string }[]; blocks?: { type: string; settings?: { id: string; type: string }[] }[]; kind?: string; enabled_on?: { groups?: string[] } }
     const blocks: SchemaInfo["blocks"] = {}
-    for (const b of s.blocks ?? []) blocks[b.type] = (b.settings ?? []).filter((x) => x?.id)
-    return { settings: (s.settings ?? []).filter((x) => x?.id), blocks, kind: s.kind, groups: s.enabled_on?.groups }
+    const plain = (list: { id: string; type: string; options?: unknown }[] | undefined): SchemaField[] =>
+      (list ?? []).filter((x) => x?.id).map((x) => {
+        /* A choice's options are { value, label } in a component's schema: only the values are what a setting takes. */
+        const options = Array.isArray(x.options) ? (x.options as unknown[]).map((o) => (o && typeof o === "object" ? String((o as { value?: unknown }).value ?? "") : String(o ?? ""))).filter(Boolean) : []
+        return { ...x, ...(options.length ? { options } : { options: undefined }) } as SchemaField
+      })
+    for (const b of s.blocks ?? []) blocks[b.type] = plain(b.settings)
+    return { settings: plain(s.settings), blocks, kind: s.kind, groups: s.enabled_on?.groups }
   }
   if (isAiComponentType(type)) return null
   const legacy = (SECTION_SCHEMAS as Record<string, { fields?: { id: string; type: string }[]; blocks?: { type: string; fields?: { id: string; type: string }[] }[] }>)[type]
@@ -220,6 +277,9 @@ export function schemaInfo(type: string, sources: Record<string, string>): Schem
 
 const BINDING_TYPES = new Set(["product_picker", "product_list", "collection_picker", "collection_list", "community_picker", "page_picker", "link_list", "form_picker"])
 
+/** The last part of an address: a product's slug, a collection's handle (what a theme's own picker stores). */
+const slugOf = (url: string | undefined) => String(url ?? "").split(/[?#]/)[0].replace(/\/+$/, "").split("/").pop() || "\u0000"
+
 /** Whether a binding value names only real things. Returns the ids that are not. */
 export function unknownBindingIds(control: string, value: unknown, caps: RuntimeCapabilities | null, pageKeys: string[], menus: string[]): string[] {
   if (!BINDING_TYPES.has(control)) return []
@@ -227,9 +287,9 @@ export function unknownBindingIds(control: string, value: unknown, caps: Runtime
   if (!ids.length) return []
   const known = new Set<string>(
     control === "product_picker" || control === "product_list"
-      ? (caps?.products ?? []).flatMap((p) => [p.id, p.url])
+      ? (caps?.products ?? []).flatMap((p) => [p.id, p.url, slugOf(p.url)])
       : control === "collection_picker" || control === "collection_list"
-        ? (caps?.collections ?? []).map((c) => String(c.id).toLowerCase())
+        ? (caps?.collections ?? []).flatMap((c) => [String(c.id).toLowerCase(), slugOf(c.url).toLowerCase()])
         : control === "community_picker"
           ? (caps?.communities ?? []).map((c) => String(c.id).toLowerCase())
           : control === "page_picker"
@@ -241,8 +301,8 @@ export function unknownBindingIds(control: string, value: unknown, caps: Runtime
                 : [],
   )
   const norm = (v: string) => (control === "collection_picker" || control === "collection_list" || control === "community_picker" ? v.trim().toLowerCase() : v.trim())
-  /* "current" is the page's own product or collection on its template. */
-  return ids.filter((v) => norm(v) !== "current" && !known.has(norm(v)))
+  /* "current" is the page's own product or collection on its template; an address is read by its last part too. */
+  return ids.filter((v) => norm(v) !== "current" && norm(v) !== "@current" && !known.has(norm(v)) && !known.has(slugOf(norm(v))))
 }
 
 export interface SiteCheckInput {
@@ -284,6 +344,13 @@ export function validateSite(input: SiteCheckInput): ValidationIssue[] {
         issues.push({ severity: "error", code: "page.unknown_type", message: `${page.key}: section ${s.id} is "${s.type}", which has no file. Write sections/${s.type}.storelib or remove the section.`, ...where })
         continue
       }
+      /*
+        A section of the site's theme keeps what its template came with: a product or collection handle of the demo
+        store draws this store's own products instead (lib/storelib-theme/compat/objects.ts), and a demo address is
+        sent to its place on this site (compat/links.ts). Nothing there is broken, so nothing there blocks finish; a
+        value the agent SETS is checked when it sets it (tools-impl.ts cleanSettings).
+      */
+      if (info.theme) continue
       const check = (fields: { id: string; type: string }[], values: Record<string, unknown> | undefined, label: string) => {
         for (const f of fields) {
           const v = values?.[f.id]

@@ -50,7 +50,6 @@ import { completenessIssues, readSitePlan } from "@/lib/ai-builder/agent/site-pl
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { WRITABLE_PATH } from "@/lib/ai-builder/agent-tools"
 import { renderCheck } from "@/lib/ai-builder/render-check"
-import { librarySlop } from "@/lib/ai-builder/agent/knowledge"
 import { runSearchKnowledge } from "@/lib/storelib-ai/library"
 import { composeDraftDocument } from "@/lib/ai-builder/visual-critic/document"
 import { shootPages } from "@/lib/ai-builder/visual-critic/shoot"
@@ -240,11 +239,7 @@ async function main() {
     /* Round P (P3): every motion island's params are the contract's, in range, within the page limits. */
     const motion = rendered.flatMap((r) => motionFindings(r.html).map((f) => `${r.page}: ${f.message}`))
     check(`${t.id}: no motion island findings on any page (P3 motionFindings)`, motion.length === 0, motion)
-    const slop = await librarySlop({ files: Object.entries(t.files).map(([path, text]) => ({ path, text })), concept: null, capabilities: CAPS, brief: "", settings, rendered, sections: home.map((s) => ({ type: s.type })) })
-    const p0 = slop.filter((i) => i.severity === "error")
-    check(`${t.id}: no slop P0 on the files, the Theme settings or the drawn pages`, p0.length === 0, p0)
-    const p1 = slop.filter((i) => i.severity === "warning")
-    if (p1.length) console.log(`        (slop P1/P2: ${p1.map((i) => i.code).join(", ")})`)
+    /* Changed on purpose (round 83): the website agent no longer runs an anti slop review (the agent/knowledge.ts librarySlop wrapper is gone), so the starting templates are not held to it here. */
   }
 
   console.log("\n5. Real Chromium, 1440 and 390, JavaScript off")

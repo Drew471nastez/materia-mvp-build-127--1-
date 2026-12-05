@@ -424,8 +424,9 @@ async function main() {
       const d = depsFor([{ calls: [pic(1)] }], { images: imgs.service })
       const r = await runAgentSlice(job(), null, d.deps, { deadline: T0 + 600_000, maxIterations: 1 })
       const tool = r.events.find((e) => e.kind === "tool" && e.tool === "generate_image") as Extract<AgentEvent, { kind: "tool" }> | undefined
-      check("a picture before the concept is refused (it is made to the art direction)", imgs.st.calls.length === 0 && tool?.ok === false)
-      check("the brief says which picture service there is and the limit", /PICTURES: generate_image makes an original photograph \(OpenAI\); find_photo finds a licensed stock photo/.test(String(r.checkpoint.turns[0].text)) && /At most 16 pictures/.test(String(r.checkpoint.turns[0].text)))
+      /* Changed on purpose (round 83): there is no art direction to wait for; a picture is refused or made on its own terms. */
+      check("a picture before the plan is not held back for an art direction", !/concept|art direction/i.test(String(tool?.summary ?? "")), tool)
+      check("the brief says which picture tools there are and the limit", /PICTURES: generate_image makes an original picture; find_photo finds a licensed stock photo/.test(String(r.checkpoint.turns[0].text)) && /Up to 16 for this site/.test(String(r.checkpoint.turns[0].text)), String(r.checkpoint.turns[0].text).match(/PICTURES:[^\n]*/)?.[0])
     }
     /* side by side, spend, plain words */
     {
@@ -471,7 +472,8 @@ async function main() {
       const r = await runAgentSlice(job(), null, d.deps, { deadline: T0 + 600_000, maxIterations: 2 })
       const brief = String(r.checkpoint.turns[0].text)
       const out = JSON.parse((lastResults(r)?.results ?? [])[0]?.output ?? "{}") as { ok: boolean; reason: string }
-      check("no service: the brief tells the agent plainly to design text-forward, never a grey box", /no picture service is set up in this environment/.test(brief) && /Never draw an empty grey box/.test(brief) && /\{% if %\} around the picture/.test(brief))
+      /* Changed on purpose (round 83): the fact is stated (no service, an empty picture draws nothing); how to design around it is the model's call. */
+      check("no service: the brief says so plainly and that an empty picture draws no frame", /no picture service is available in this job/.test(brief) && /must draw nothing: no empty frame/.test(brief))
       check("no service: the tool refuses with the same advice", out.ok === false && /No picture service is set up here/.test(out.reason))
     }
     /* the real binding */

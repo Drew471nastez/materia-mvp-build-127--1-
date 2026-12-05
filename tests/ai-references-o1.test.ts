@@ -391,9 +391,10 @@ async function main() {
     const r = await runAgentSlice(job, null, deps, { deadline: Date.UTC(2026, 10, 10) + 10 * 60_000, maxIterations: 2 })
     const plan = requests.find((x) => x.role === "plan")
     const first = plan?.req.turns[0] as { content: string; images?: { data: string }[] } | undefined
-    check("the plan call's first turn carries the reference picture", first?.images?.length === 1 && first.images[0].data === "QUJD", first?.images)
-    check("and the brief names which image is which reference, with the rule", !!first && first.content.includes("VISUAL REFERENCES") && first.content.includes("[image 1 above]") && /never reproduce/i.test(first.content))
-    check("the chosen references are kept by id on the checkpoint", (r.checkpoint as { references?: string[]; referenceImages?: string[] }).references?.includes(up.id) === true && (r.checkpoint as { referenceImages?: string[] }).referenceImages?.[0] === up.id)
+    /* Changed on purpose (round 83): a job is sent no reference designs, in words or pictures. The references module stays for the admin gallery. */
+    check("the plan call is sent no reference picture", !first?.images?.length, first?.images)
+    check("and no reference text", !!first && !first.content.includes("VISUAL REFERENCES"))
+    check("no references are kept on the checkpoint and none are loaded", !(r.checkpoint as { references?: string[] }).references?.length && imageLoads === 0, imageLoads)
     const build = requests.find((x) => x.role === "loop")
     check("the build phase is not sent the pictures again", !!build && !(build.req.turns[0] as { images?: unknown[] }).images?.length)
     check("pictures are not stored in the checkpoint", !JSON.stringify(r.checkpoint).includes("QUJD"))

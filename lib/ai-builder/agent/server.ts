@@ -18,7 +18,6 @@ import "server-only"
  *                 small claude-haiku-5-5).
  *   capabilities  L4's readRuntimeCapabilities: creator scoped, real ids.
  *   renderCheck   L4's renderCheckForInstall: the page as a preview draws it.
- *   references    O1's visual reference library with the admin's screenshots.
  *   images        P1's pictures (lib/storelib-ai/images): made or found for
  *                 this creator, kept in the store owner's files.
  *
@@ -27,8 +26,6 @@ import "server-only"
  * from the model.
  */
 import { createAdminClient } from "@/lib/supabase/admin"
-import { bankSource } from "@/lib/storelib-ai/bank/store"
-import { bankTemplateLibrary, preloadBankTemplate } from "./bank-templates"
 import { resolveForCreator } from "@/lib/sites/agent/provider"
 import { sanitizeSections, sanitizeThemeSettings } from "@/lib/website-builder/sanitize-sections"
 import { saveThemeFile } from "@/lib/website-builder/save-theme-file"
@@ -42,8 +39,8 @@ import { readStoreMenus, writeStoreMenus } from "@/lib/website-builder/store-men
 import { versionOf } from "./version"
 import { createVisualCritic } from "../visual-critic/critic"
 import { keepReviewShot } from "../visual-critic/storage"
-import { readFingerprints, type SiteFingerprint } from "../novelty"
-import { findReferencesIn, referenceImagesFrom } from "@/lib/storelib-ai/references/store"
+
+
 import { findPhoto, generateImage, imageCostCeiling, imageServices, type ImageDeps } from "@/lib/storelib-ai/images/generate"
 import { readKeys } from "@/lib/ai-keys/store"
 import type { ImageService } from "./ports"
@@ -136,35 +133,6 @@ export function supabaseProjectStore(db: Db, installId: string, creatorId?: stri
   }
 }
 
-/**
- * ROUND O (spec 8.4): the fingerprints of the platform's recent finished agent sites, for the soft novelty warning.
- * One small query per job (memoised), reading only checkpoint->fingerprint: a handful of words per site (section
- * roles, hero shape, palette and type buckets), no copy, no names, no ids, so nothing of another creator's site
- * reaches this job. Live jobs (this one included) are not compared. Fails quiet: no comparison, never a blocked job.
- */
-export function recentAgentFingerprints(db: Db, limit = 40): () => Promise<SiteFingerprint[]> {
-  let memo: Promise<SiteFingerprint[]> | null = null
-  return () => {
-    memo ??= (async () => {
-      try {
-      const { data, error } = await db
-        .from("ai_site_jobs")
-        .select("fp:checkpoint->fingerprint")
-        .eq("engine", "agent")
-        .in("status", ["complete", "partial"])
-        .not("checkpoint->fingerprint", "is", null)
-        .order("created_at", { ascending: false })
-        .limit(limit)
-      if (error) return []
-      return readFingerprints(((data ?? []) as { fp: unknown }[]).map((r) => r.fp), limit)
-      } catch {
-        return []
-      }
-    })()
-    return memo
-  }
-}
-
 /** The three models, answered on the creator's own Claude key when they connected one (as ai-site/runner.ts jobModels). */
 export async function agentModels(creatorId: string): Promise<AgentModels> {
   const [plan, loop, small] = await Promise.all([
@@ -225,23 +193,17 @@ export async function agentDeps(job: { creatorId: string; ownerUserId: string | 
   /* Given models (a scripted run, tests/ai-builder-e2e-kit.ts) are used as they are: no key is looked up for them. */
   const models = extra.models ?? (await agentModels(job.creatorId))
   const store = supabaseProjectStore(admin, job.installId, job.creatorId)
-  /*
-    Round AZ: the AI source bank (/admin/ai-bank, part 467) in front of the built-in templates. A site already
-    started from a bank entry gets that entry back, fitted as it was, for this slice's finish gate.
-  */
-  const bank = bankSource(admin as unknown as Parameters<typeof bankSource>[0])
-  const startedFrom = await store.readSettings().then((s) => preloadBankTemplate(bank, s)).catch(() => null)
   return {
     store,
-    templates: bankTemplateLibrary(bank, startedFrom ? { preloaded: [startedFrom] } : {}),
     models,
     /*
-      Round O (O4): the visual critic. The draft drawn from this install's own project in headless Chromium with
-      JavaScript off, measured, and looked at by models.review (absent for scripted models: measured only). No
-      browser here: "not visually checked". The newest first-screen photograph is kept privately for the panel.
+      The browser check. The draft drawn from this install's own project in headless Chromium with JavaScript
+      off and measured. Changed on purpose (round 83): no model looks at the pictures and scores the design any
+      more (`review: null`), so only measured faults come back. No browser here: "not visually checked". The
+      newest first-screen photograph is kept privately for the panel.
     */
     visualCritic: createVisualCritic({
-      review: models.review ?? null,
+      review: null,
       ...(job.jobId ? { keepShot: (jpeg: string) => keepReviewShot(admin as never, { installId: job.installId, jobId: job.jobId as string }, jpeg) } : {}),
     }),
     /* L4: this creator's real data with ids (products with variants and Buy now links, collections, communities, forms, pages, menus). */
@@ -254,12 +216,6 @@ export async function agentDeps(job: { creatorId: string; ownerUserId: string | 
     features: { formPicker: true },
     /* P1: pictures made (OpenAI, else Gemini) or found (Pexels) for this creator, into the owner's files. */
     images: jobImages(job, { ownKeys: !extra.models }),
-    recentFingerprints: recentAgentFingerprints(admin),
-    /* O1: the built in references and the admin's screenshots (design_references, part 431); their pictures for the plan phase. */
-    references: {
-      search: ({ query, industry, limit }) => findReferencesIn(admin as unknown as Parameters<typeof findReferencesIn>[0], { text: query, industry }, { limit: limit ?? 4 }),
-      images: (ids) => referenceImagesFrom(admin as unknown as Parameters<typeof referenceImagesFrom>[0], ids),
-    },
     ...extra,
   }
 }

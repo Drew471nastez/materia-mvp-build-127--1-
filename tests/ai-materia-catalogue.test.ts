@@ -38,7 +38,7 @@ import {
 } from "@/lib/storelib-ai/materia"
 import { CODE_TEMPLATES } from "@/lib/themes/marketplace-shared"
 import { AGENT_SYSTEM } from "@/lib/ai-builder/agent/prompts"
-import { MATERIA_BRIEF_CHARS, materiaBrief, repairPlanCitations } from "@/lib/ai-builder/agent/materia"
+import { themeBrief } from "@/lib/ai-builder/agent/materia"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { createToolSet } from "@/lib/ai-builder/agent/tools-impl"
@@ -176,20 +176,15 @@ async function main() {
     check("plan citations: a near miss rewritten, an unknown refused, uncited lines left alone", cites.lines[0] === "ai_opening: materia:hero-image1, the promise" && cites.issues.some((i) => i.severity === "error" && /mega-wall/.test(i.message)) && cites.cited === 2 && cites.lines[2] === "ai_story: custom, the founder")
 
     /* The agent's tools on a memory store, no model. */
-    const plan = sitePlan([])
-    plan[0].sections = ["ai_coach_hero: materia:hero_image1, the promise", ...plan[0].sections.slice(1)]
-    const repaired = repairPlanCitations(plan)
-    check("repairPlanCitations rewrites the plan in place", (repaired.pages as typeof plan)[0].sections[0] === "ai_coach_hero: materia:hero-image1, the promise" && repaired.issues.every((i) => i.severity === "warning"))
     const store = memoryStore({ pages: { home: [] }, files: { "sections/hero-image1.storelib": HERO.replace('"type": "ai_coach_hero"', '"type": "hero-image1"') } })
     const cp: LoopCheckpoint = { ...newCheckpoint(), concept: CONCEPT as never }
     const deps: AgentDeps = { store, models: {} as AgentModels, capabilities: async () => CAPS }
     const tools = createToolSet({ job: job(), deps, cp, emit: () => undefined, onFinish: async () => ({ ok: true }), setPhase: () => undefined })
     const bad = sitePlan([])
     bad[0].sections = ["ai_coach_hero: materia:mega-pricing-wall, the promise", ...bad[0].sections.slice(1)]
-    const refused = (await tools.report_progress({ phase: "plan", label: "Plan", pages: bad } as never)) as { ok: boolean; issues?: { code: string; message: string }[] }
-    check("report_progress refuses a plan citing a Materia section that does not exist, naming the closest", refused.ok === false && !!refused.issues?.some((i) => i.code === "plan.materia_unknown" && /Closest: /.test(i.message)), refused)
-    const accepted = (await tools.report_progress({ phase: "plan", label: "Plan", pages: plan } as never)) as { ok: boolean; note?: string }
-    check("and accepts the repaired one, saying what it read", accepted.ok === true && /materia:hero-image1/.test(accepted.note ?? "") && cp.sitePlan?.pages[0].sections[0] === "ai_coach_hero: materia:hero-image1, the promise", accepted)
+    /* Changed on purpose (round 83): a plan is the model's own words. It is not required to cite a theme section, so a line that names one that does not exist is not a refusal; placing a section that does not exist still is (below). */
+    const accepted = (await tools.report_progress({ phase: "plan", label: "Plan", pages: bad } as never)) as { ok: boolean; note?: string }
+    check("report_progress reads a plan as given, whatever its lines cite", accepted.ok === true && !!cp.sitePlan, accepted)
 
     const themeJob = job({ mode: "theme", options: { generation: "theme" } })
     const themeTools = createToolSet({ job: themeJob, deps, cp: { ...newCheckpoint(), concept: CONCEPT as never, sitePlan: { pages: [] } as never }, emit: () => undefined, onFinish: async () => ({ ok: true }), setPhase: () => undefined })
@@ -214,7 +209,8 @@ async function main() {
     check("  the template is a pattern, not content", /a pattern, not content/.test(MATERIA_RULES))
     const allText = [MATERIA_RULES, MATERIA_EDIT_RULES, templateReferenceText(materiaTemplate("coach")!), catalogueText()].join("\n")
     check("no rule text carries an em dash", !allText.includes(EM_DASH))
-    check("the agent's shared (cached) prefix carries the rules and the Materia direction", AGENT_SYSTEM.includes(MATERIA_RULES) && /Materia theme's sections and blocks/.test(AGENT_SYSTEM))
+    /* Changed on purpose (round 83): the agent's prompt carries no Materia design rules; MATERIA_RULES stays in the repository for the surfaces that still read it. */
+    check("the agent's shared (cached) prefix carries no Materia design rules", !AGENT_SYSTEM.includes(MATERIA_RULES.slice(0, 80)) && !/Original sections first/.test(AGENT_SYSTEM))
 
     /* Start with AI, with a scripted stub as the model: the first turn it is sent. */
     const plan = scripted([{ calls: [["list_pages", {}]] }], { id: "plan" })
@@ -230,20 +226,15 @@ async function main() {
     }
     const r = await runAgentSlice(job(), null, deps, { deadline: T0 + 10 * 60_000, maxIterations: 1 })
     const first = String((plan.requests[0]?.turns[0] as { text?: string; content?: string })?.text ?? (plan.requests[0]?.turns[0] as { content?: string })?.content ?? "")
-    check("Start with AI: the reference template is chosen and kept in the checkpoint", !!r.checkpoint.materia && ["trainer", "fitness", "coach"].includes(r.checkpoint.materia.template) && r.checkpoint.materia.install === false, r.checkpoint.materia)
-    check("  the first turn carries the reference, the catalogue and how to use them on this site", /* Changed on purpose (r69): from scratch reads the plan composed from every template, not one template's order */ /THE SITE PLAN FOR THIS BUSINESS/.test(first) && /WHAT STORELIB'S TEMPLATES DO WELL/.test(first) && /MATERIA SECTIONS/.test(first) && /ON THE MATERIA PATTERN/.test(first) && /materia:<type>/.test(first), first.slice(0, 300))
-    check("  the rules are not repeated in the turn (they are in the cached prefix)", !first.includes(MATERIA_RULES.slice(0, 80)))
+    /* Changed on purpose (round 83): no reference template is chosen for a site from nothing, and no composed plan or "what the templates do well" is handed over. */
+    check("Start with AI from nothing: no reference template, no composed plan", r.checkpoint.materia?.install !== true && !/THE SITE PLAN FOR THIS BUSINESS/.test(first) && !/WHAT STORELIB'S TEMPLATES DO WELL/.test(first) && !/REFERENCE TEMPLATE/.test(first), first.slice(0, 600))
     check("  one model call, made to the stub: no paid call", plan.calls === 1)
-    const brief = materiaBrief({ job: job(), files: [], pages: [], caps: CAPS })
-    check("  the block fits MATERIA_BRIEF_CHARS with the rules in it", brief.text.length <= MATERIA_BRIEF_CHARS && brief.text.includes(MATERIA_RULES.slice(0, 60)))
 
     const files = Object.entries(materiaFiles()).map(([path, text]) => ({ path, text, updatedAt: null }))
     const pages = [{ key: "home", sections: [{ id: "h1", type: "hero-image1", settings: {}, blocks: [] }, { id: "q1", type: "faq-tabs", settings: {}, blocks: [] }] }]
-    const onMateria = materiaBrief({ job: job({ mode: "theme", redesign: "full" }), files, pages: pages as never, caps: CAPS })
-    check("AI from a chosen template (a Materia site): told to PLACE Materia's own sections", onMateria.install && /THIS WEBSITE RUNS ON MATERIA/.test(onMateria.text) && /set_page_sections with their types/.test(onMateria.text))
-    const edit = materiaBrief({ job: job({ edit: true }), files, pages: pages as never })
-    check("Edit with AI on a Materia site: the short rules, the site's sections by purpose, what it can add", /THIS SITE IS BUILT ON MATERIA/.test(edit.text) && /home: hero-image1 \[hero\], faq-tabs \[faq\]/.test(edit.text) && /BY WHAT THEY DO/.test(edit.text) && edit.choice === null)
-    check("Edit with AI on a site that is not Materia: nothing added", materiaBrief({ job: job({ edit: true }), files: [], pages: pages as never }).text === "")
+    const onMateria = themeBrief({ files, pages: pages as never, settings: {} })
+    check("a site on a template is told what its theme offers, as facts: its sections by what they do", onMateria.install && /THE THEME THIS SITE STANDS ON/.test(onMateria.text) && /SECTIONS YOU CAN PLACE, by what they do/.test(onMateria.text) && !/x\d+\b/.test(onMateria.text.split("SECTIONS YOU CAN PLACE")[1] ?? "") && !/Original sections first/.test(onMateria.text))
+    check("a site that is not on a template: nothing added", themeBrief({ files: [], pages: pages as never, settings: {} }).text === "")
 
     /* Start with AI from a template: the real "trainer" template, converted as the import converts it, is the website the agent starts on. */
     const converted = await convertShopifyTheme(await JSZip.loadAsync(await composeTemplateZip("materia/trainer")), { fallbackName: "AI website" })
@@ -255,16 +246,14 @@ async function main() {
     const tplJob = job({ mode: "theme", options: { generation: "theme", category: "fitness_coach", template: "trainer" } })
     const tr = await runAgentSlice(tplJob, null, { ...deps, store: onTemplate, models: { ...deps.models, plan: { provider: tplModel, model: "claude-opus-5-5", effort: "medium" } } }, { deadline: T0 + 10 * 60_000, maxIterations: 1 })
     const tplFirst = String((tplModel.requests[0]?.turns[0] as { text?: string; content?: string })?.text ?? (tplModel.requests[0]?.turns[0] as { content?: string })?.content ?? "")
-    check("Start with AI on the imported template: the agent follows THAT template and knows Materia is installed", tr.checkpoint.materia?.template === "trainer" && tr.checkpoint.materia?.install === true, tr.checkpoint.materia)
-    check("  told it is the template, already imported, to adapt (never ship), and to place Materia's own sections", /NEW WEBSITE FROM A STORELIB TEMPLATE/.test(tplFirst) && /* Changed on purpose (r69): the template is the frame, home the composed plan */ /STARTS IN STORELIB'S "[^"]+" TEMPLATE AS ITS FRAME/.test(tplFirst) && /THE SITE PLAN FOR THIS BUSINESS/.test(tplFirst) && /THIS WEBSITE RUNS ON MATERIA/.test(tplFirst) && !/NEW WEBSITE INSIDE A THEME/.test(tplFirst), tplFirst.slice(0, 600))
+    check("Start with AI on the imported template: the agent follows THAT template and knows Materia is installed", tr.checkpoint.materia?.install === true, tr.checkpoint.materia)
+    check("  told it starts from the template, what the theme offers, and that its words are samples", /STARTING FROM A STORELIB TEMPLATE/.test(tplFirst) && /THE THEME THIS SITE STANDS ON \(Storelib.s "[^"]+" template\)/.test(tplFirst) && /sample phrases across the site/.test(tplFirst), tplFirst.slice(0, 900))
     check("  no AI-own starter template is poured over it", !tr.checkpoint.template)
     const homeBody = (onTemplate.project.pages.home ?? []).filter((x) => !(x as { group?: string }).group && !x.hidden)
     const done = completenessIssues({ pages: await onTemplate.listPages(), sources: onTemplate.project.files, settings: {}, caps: CAPS, mode: "theme", plan: { pages: [{ key: "home", sections: homeBody.map((x) => x.type) }] }, materia: true })
     check("  finish reads its Materia sections as the site's own (no 'none of your own' on the template's home)", !done.some((i) => i.code === "site.home_sections" || i.code === "site.template_product" || i.code === "site.unreachable"), done.map((i) => i.code))
 
-    /* The classic planner. */
-    const turn = sitePlanTurn({ prompt: "A running coach", caps: EMPTY_CAPABILITIES, capsText: "", addable: [], presets: [], reference: plannerReference({ prompt: "Marathon plans from a running coach" }) })
-    check("the classic planner is given the closest template as its pattern, mapped onto its own types", /HOW STORELIB'S TEMPLATES ARE BUILT/.test(turn) && /REFERENCE TEMPLATE: "Running coach"/.test(turn) && /give each slot the listed section type that does that job/.test(turn))
+    /* Changed on purpose (round 83): the classic planner is no longer handed the closest template as a pattern (lib/website-builder/ai-site/job.ts passes no reference). */
 
     /* Ask AI in the editor. */
     const sections = [{ id: "header", type: "header", settings: {} }, { id: "h1", type: "hero-image1", settings: {} }, { id: "t1", type: "testimonials", settings: {} }, { id: "footer", type: "footer", settings: {} }]

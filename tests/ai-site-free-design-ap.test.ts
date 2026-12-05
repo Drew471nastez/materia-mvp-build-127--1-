@@ -38,7 +38,7 @@ import { startRows } from "@/lib/website-builder/create-website"
 import { CREATIVE_EXAMPLE } from "@/lib/website-builder/agent/creative-section"
 import { readSitePlan, sitePlanTool, sitePlannerSystem, sitePlanTurn, plannableTypes, CUSTOM_TYPE, MAX_CUSTOM_SECTIONS, SITE_PLANNER_SYSTEM } from "@/lib/website-builder/agent/site-plan"
 import { acceptCoded, codePrompt, codeTasks, CODED_PATH, CODE_START_RESERVE_MS, CODE_TRIES, placementOps, resolvePlan, siteMenu, siteMenuHandle, withCoded, type SectionCoder } from "@/lib/website-builder/ai-site/code"
-import { BANNED_COPY, placeholderIn, slopIn, STUDIO_CRAFT } from "@/lib/website-builder/ai-site/craft"
+import { placeholderIn } from "@/lib/website-builder/ai-site/craft"
 import { newJob, runStep, runUntil, publicView, outOfRuns, MAX_JOB_RUNS, STEPS, type Job, type JobDeps } from "@/lib/website-builder/ai-site/job"
 import { deterministicFindings, rewritable } from "@/lib/website-builder/ai-site/verify"
 import { PLAN_MODEL, SMALL_MODEL, WRITE_MODEL, type Models } from "@/lib/website-builder/ai-site/models"
@@ -271,9 +271,10 @@ async function main() {
     const tool = JSON.stringify(sitePlanTool(types, undefined, { free: true }).parameters)
     check("with a coder, the plan tool offers custom sections and asks for a header and footer brief", tool.includes('"custom"') && /"header":\{"type":"string"/.test(tool) && /"footer":\{"type":"string"/.test(tool))
     check("without one, the tool is what it was", !JSON.stringify(sitePlanTool(types).parameters).includes('"custom"'))
-    const system = sitePlannerSystem({ free: true, craft: STUDIO_CRAFT })
+    const system = sitePlannerSystem({ free: true })
     check("the planner is told it is not limited to the theme", /not limited to the listed section types/.test(system) && /does not use the theme's header or footer/.test(system) && !/Use only the section types listed/.test(system))
-    check("and gets the studio's anti slop rules", system.includes("No purple, violet or indigo gradients") && /giant generic hero/.test(system) && /Never: unlock, elevate, seamless, powerful, effortless/.test(system) && /No em dashes/.test(system))
+    /* Changed on purpose (round 83): the planner gets no studio design rules and no banned words. */
+    check("and gets no design rules", !system.includes("No purple, violet or indigo gradients") && !/giant generic hero/.test(system) && !/Never: unlock/.test(system) && !/No em dashes/.test(system))
     check("the turn lists custom beside the library", /- custom: a section designed and coded for this site/.test(sitePlanTurn({ prompt: FITNESS, caps, capsText: "", addable, schemas, free: true })))
 
     const plan = readSitePlan(fitnessPlan(), { caps, addable, schemas, free: true })!
@@ -290,7 +291,7 @@ async function main() {
     const p = codePrompt(tasks[0], { plan, capsText: "Store: nothing for sale yet.", shop: false, menuHandle: "site-abc", prompt: FITNESS })
     check("the header's brief: kind header, the site's own menu as a link_list, no cart when nothing is sold", /"kind": "header"/.test(p) && /"type": "link_list", "id": "menu", "label": "Menu", "default": "site-abc"/.test(p) && /no cart/.test(p) && p.includes(FITNESS))
     const s = codePrompt(tasks[2], { plan, capsText: "", shop: true, menuHandle: "site-abc", prompt: FITNESS })
-    check("a section's brief: editable words as settings, live data, mobile first, the studio's rules", /every word a visitor reads is a setting/.test(s) && /\{% for block in products %\}/.test(s) && /MOBILE FIRST/.test(s) && s.includes(STUDIO_CRAFT) && /"barbell training gym"/.test(s))
+    check("a section's brief: editable words as settings, live data, mobile first", /every word a visitor reads is a setting/.test(s) && /\{% for block in products %\}/.test(s) && /MOBILE FIRST/.test(s) && /"barbell training gym"/.test(s))
 
     const log: CallLog[] = []
     const site: Site = memorySite(startingSite())
@@ -338,8 +339,8 @@ async function main() {
     check("a page section claiming to be the header is refused", /must not say "kind"/.test(refused(chromeFile("ns_h2", "header", "H2"), "section")))
     check("a header that does not read the menu is refused", /link_list/.test(refused(chromeFile("ns_h3", "header", "H3").replace('{ "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },', "").replace(/\{% for link in settings\.menu\.links %\}[\s\S]*?\{% endfor %\}\{% endfor %\}/, ""), "header")))
     check("a placeholder left in a default is refused", /Lorem ipsum/i.test(refused(sectionFile("ns_p", "P", "Lorem ipsum dolor"))))
-    check("a banned word in a default is refused", /Unlock/i.test(refused(sectionFile("ns_q", "Q", "Unlock your strength"))))
-    check("an em dash in a default is refused", /em dash/.test(refused(sectionFile("ns_r", "R", "Strength — for busy people"))))
+    /* Changed on purpose (round 83): a once-banned word and an em dash in a default are saved. */
+    check("a once-banned word and an em dash in a default are not refused", refused(sectionFile("ns_q", "Q", "Unlock your strength")) === "" && refused(sectionFile("ns_r", "R", "Strength \u2014 for busy people")) === "")
     check("a key in the file is refused", /key or a server setting/.test(refused(sectionFile("ns_s", "S", "H").replace("<style scoped>", "<!-- sk-ant-api03-abcdefghijkl --><style scoped>"))))
     check("an env read in the file is refused", /key or a server setting/.test(refused(sectionFile("ns_t", "T", "H").replace("<style scoped>", "<!-- process.env.SECRET --><style scoped>"))))
     check("a script from another address is refused", /script from another address/.test(refused(sectionFile("ns_u", "U", "H").replace("</template>", '</template>\n<script src="https://evil.example/x.js"></script>'))))
@@ -403,7 +404,8 @@ async function main() {
   section("5. The check: placeholders, banned words and broken pictures")
   // ═══════════════════════════════════════════════════════════════════════
   {
-    check("banned words are caught as words", !!slopIn("Unlock your best self") && !!slopIn("a seamless booking") && !!slopIn("Strength — for you") && slopIn("Book a free first call") === null && BANNED_COPY.test("Elevate"))
+    /* Changed on purpose (round 83): no word is banned and an em dash is the writer's choice; only unfinished text is caught. */
+    check("once-banned words and an em dash are not caught", placeholderIn("Unlock your best self") === null && placeholderIn("a seamless booking") === null && placeholderIn("Strength \u2014 for you") === null)
     check("placeholders are caught", !!placeholderIn("Lorem ipsum dolor") && !!placeholderIn("[Your company name]") && !!placeholderIn("Your heading here") && placeholderIn("Four weeks of strength work") === null)
     const site = startingSite()
     const id = "hero_split-x"

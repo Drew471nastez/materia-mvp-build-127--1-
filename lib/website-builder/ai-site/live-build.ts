@@ -117,7 +117,7 @@ export function toolStep(e: { tool: AgentToolName | string; summary: string; ok:
     case "bind_data":
       return `Connecting your products to ${where ?? "a page"}`
     case "search_knowledge":
-      return "Looking up design ideas"
+      return "Reading how Storelib works"
     case "list_capabilities":
       return "Looking at your products and pages"
     case "validate":

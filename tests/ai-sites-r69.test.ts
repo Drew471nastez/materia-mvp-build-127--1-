@@ -39,13 +39,13 @@ import { materiaSection } from "@/lib/storelib-ai/materia/catalogue"
 import { AI_NEVER_STARTS_FROM, chooseMateriaTemplate, materiaTemplate } from "@/lib/storelib-ai/materia/reference"
 import { isSlopDisplayFont } from "@/lib/storelib-ai/library/type-systems"
 import { copyPhrases, materiaLikeness, materiaSignature, SIBLING_LIKENESS_MAX, TEMPLATE_LIKENESS_MAX, templateNoveltyIssues, templateSignature } from "@/lib/ai-builder/novelty"
-import { blueprintIssues } from "@/lib/ai-builder/agent/blueprint"
+import { demoIssues } from "@/lib/ai-builder/agent/demo-content"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { NO_TEMPLATES } from "@/lib/ai-builder/agent/templates"
 import type { AgentDeps, AgentJobInput } from "@/lib/ai-builder/agent/ports"
 import { DEFAULT_JOB_BUDGET } from "@/lib/ai-builder/types"
-import { BANNED_WORDS } from "@/lib/ai-builder/agent/prompts"
+const BANNED_WORDS = ["unlock", "elevate", "seamless", "powerful", "effortlessly", "supercharge", "transform"]
 import { composeTemplateZip } from "@/lib/themes/template-packages"
 import { convertShopifyTheme } from "@/lib/storelib-theme/shopify/convert"
 import { CAPS, scripted } from "./ai-builder-agent-fixtures"
@@ -213,30 +213,28 @@ async function main() {
     })(),
   }
   const r = await runAgentSlice(job, null, deps, { deadline: T0 + 10 * 60_000, maxIterations: 1 })
-  const bpState = r.checkpoint.blueprint
   const turnText = (m: typeof model) => { const t = m.requests[0]?.turns[0] as { text?: string; content?: unknown } | undefined; return String(t?.text ?? (typeof t?.content === "string" ? t.content : JSON.stringify(t?.content ?? ""))) }
   const first = turnText(model)
   const homeNow = (await store.listPages()).find((p) => p.key === "home")!.sections
   const bodyNow = homeNow.filter((s) => !s.group).map((s) => s.type)
-  check("the job composed a blueprint before the first turn, framed in the trainer template", bpState?.mode === "template" && bpState.base === "trainer" && (bpState.types.length ?? 0) >= BLUEPRINT_MIN_SECTIONS, bpState && { ...bpState, samples: bpState.samples.length })
-  check("  home is the blueprint's sections in its order, the template's header and footer kept", JSON.stringify(bodyNow) === JSON.stringify(bpState?.types.filter((t) => store.project.files[`sections/${t}.storelib`])) && homeNow.some((s) => s.group === "header") && homeNow.some((s) => s.group === "footer"), { bodyNow, plan: bpState?.types })
-  check("  home is no longer the template's (different sections, different order)", JSON.stringify(bodyNow) !== JSON.stringify(trainerHome.filter((s) => !s.group).map((s) => s.type)))
-  const sh = (await store.readSettings()).shopify as Record<string, unknown>
-  check("  the look is the blueprint's: its fonts and motion in the theme's own settings", `${sh.font_heading_google_family}/${sh.font_body_google_family}` === bpState?.type && typeof sh.scroll_animation === "string" && sh.scroll_animation !== "none", { fonts: `${sh.font_heading_google_family}/${sh.font_body_google_family}`, plan: bpState?.type, motion: sh.scroll_animation })
-  check("  the first turn carries the site plan, not the template's running order", /THE SITE PLAN FOR THIS BUSINESS/.test(first) && !/REFERENCE TEMPLATE: "/.test(first) && /STARTS IN STORELIB'S "/.test(first), first.slice(0, 400))
+  /*
+    Changed on purpose (round 83): nothing is composed for the model before its first turn. The site stays the
+    template as installed, the theme is described as facts, and the only thing held at finish is the template's
+    own sample words left on a page. The composer in sections 1 and 2 is still in the repository but no job calls it.
+  */
+  check("the job rearranges nothing before the first turn: home is still the template's sections", JSON.stringify(bodyNow) === JSON.stringify(trainerHome.filter((s) => !s.group).map((s) => s.type)), bodyNow)
+  check("  the first turn carries no composed plan; the theme is described as facts", !/THE SITE PLAN FOR THIS BUSINESS/.test(first) && !/REFERENCE TEMPLATE: "/.test(first) && /THE THEME THIS SITE STANDS ON/.test(first), first.slice(0, 400))
+  check("  the checkpoint remembers the template's sample words", (r.checkpoint.demo?.samples.length ?? 0) > 0, r.checkpoint.demo?.name)
+  const before = demoIssues(r.checkpoint.demo, await store.listPages())
+  check("finish refuses the draft while the template's sample words remain", before.some((i) => i.code === "template.sample_copy" && i.severity === "error"), before.map((i) => i.code))
   check("  one model call, to the stub", model.calls === 1)
-  const before = blueprintIssues(bpState, await store.listPages(), await store.readSettings())
-  check("finish refuses the draft while the template's and presets' sample words remain", before.some((i) => i.code === "template.sample_copy" && i.severity === "error"), before.map((i) => i.code))
-  check("  but not for likeness: the composed home is already its own", !before.some((i) => i.code === "template.likeness"), before)
-  const placedLike = materiaLikeness(materiaSignature({ home: homeNow, shopify: sh, pages: await store.listPages() }), templateSignature(materiaTemplate("trainer")!, bpState?.samples ?? [])).score
   /* The scripted model writes every word for the business (what set_section_settings would store). */
   let k = 0
   const rewrite = (v: unknown) => (typeof v === "string" && v.replace(/<[^>]*>/g, " ").trim().split(/\s+/).length >= 4 ? `Iron and Chalk strength block note ${++k} for lifters in Leeds` : v)
   const pagesNow = await store.listPages()
   await store.writePages(pagesNow.map((p) => ({ ...p, sections: p.sections.map((s) => ({ ...s, settings: Object.fromEntries(Object.entries(s.settings ?? {}).map(([key, v]) => [key, rewrite(v)])), blocks: (s.blocks ?? []).map((b) => ({ ...b, settings: Object.fromEntries(Object.entries(b.settings ?? {}).map(([key, v]) => [key, rewrite(v)])) })) })) })))
-  const after = blueprintIssues(bpState, await store.listPages(), await store.readSettings())
-  check("  once every word is the business's, the novelty checks pass", after.length === 0, after)
-  console.log(`  the job's draft vs the trainer template: ${placedLike.toFixed(3)} (max ${TEMPLATE_LIKENESS_MAX})`)
+  const after = demoIssues(r.checkpoint.demo, await store.listPages())
+  check("  once every word is the business's, nothing is held", !after.some((i) => i.severity === "error"), after)
 
   /* ── 4. never the old default; from scratch on Materia ───────────── */
   console.log("\n4. never the old Storelib Default")
@@ -253,9 +251,8 @@ async function main() {
   const scratchModel = scripted([{ calls: [["list_pages", {}]] }], { id: "plan" })
   const sr = await runAgentSlice({ ...job, jobId: "69696969-5555-2222-3333-444444444444", mode: "blank", options: { generation: "blank", category: "fitness_coach" } }, null, { ...deps, store: scratchStore, models: { ...deps.models, plan: { provider: scratchModel, model: "claude-opus-5-5", effort: "medium" } } }, { deadline: T0 + 10 * 60_000, maxIterations: 1 })
   const scratchFirst = turnText(scratchModel)
-  check("from scratch: a blueprint as the guide, nothing placed, no settings written", sr.checkpoint.blueprint?.mode === "scratch" && !AI_NEVER_STARTS_FROM.includes(sr.checkpoint.blueprint.base) && ((await scratchStore.listPages()).find((p) => p.key === "home")?.sections.length ?? -1) === 0 && Object.keys(await scratchStore.readSettings()).length === 0, sr.checkpoint.blueprint && { ...sr.checkpoint.blueprint, samples: sr.checkpoint.blueprint.samples.length })
-  check("  told to write each section on its Materia model, with the plan and what the templates do well", /ON THE MATERIA PATTERN/.test(scratchFirst) && /WHAT STORELIB'S TEMPLATES DO WELL/.test(scratchFirst) && /THE SITE PLAN FOR THIS BUSINESS/.test(scratchFirst) && /write each as your own component on that pattern/.test(scratchFirst), scratchFirst.slice(0, 400))
-  check("  finish holds a from scratch site to no template (it started from none)", blueprintIssues(sr.checkpoint.blueprint, await scratchStore.listPages(), {}).length === 0)
+  /* Changed on purpose (round 83): from scratch gets no composed plan and no "what the templates do well". */
+  check("from scratch: nothing placed, no composed plan, no template to copy", ((await scratchStore.listPages()).find((p) => p.key === "home")?.sections.length ?? 0) === 0 && !sr.checkpoint.demo && !/THE SITE PLAN FOR THIS BUSINESS/.test(scratchFirst) && !/WHAT STORELIB'S TEMPLATES DO WELL/.test(scratchFirst), scratchFirst.slice(0, 400))
   if (process.env.PARTS) for (const part of first.split("\n\n")) console.log("PART", part.length, JSON.stringify(part.slice(0, 70)))
   check("  the first turns stay within budget (under 30,000 characters)", scratchFirst.length < 30_000 && first.length < 30_000, { scratch: scratchFirst.length, template: first.length })
 

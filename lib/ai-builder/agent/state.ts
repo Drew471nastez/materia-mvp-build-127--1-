@@ -8,8 +8,6 @@ import type { RuntimeCapabilities } from "../runtime-contract"
 import type { AgentCheckpoint } from "../types"
 import type { VisualConcept } from "./concept"
 import type { SitePlan } from "./site-plan"
-import type { CreativeBrief } from "@/lib/storelib-ai/direction/brief"
-import type { ReferenceHint } from "@/lib/storelib-ai/direction/choose"
 import type { CriticScores, CriticStatus } from "../visual-critic/types"
 
 /** The design review's rounds so far (round O, O4): small, no pictures. */
@@ -29,20 +27,19 @@ export interface CriticState {
   /** What the last review still found, one line each, for the honest summary. */
   open: string[]
 }
-import type { SiteFingerprint } from "../novelty"
-import type { BlueprintState } from "./blueprint"
+import type { DemoState } from "./demo-content"
 
 export interface LoopCheckpoint extends AgentCheckpoint {
   /** The accepted visual concept. Writes wait for it on a new website. */
   concept?: VisualConcept
   /** Round O (O2): the creative brief, read from the request and the store, refined by the plan. */
-  brief?: CreativeBrief
+  brief?: unknown
   /** Round O (O2): the chosen art direction (ids; directions.ts), and the seed it was chosen with. */
-  direction?: { primary: string; secondary: string | null; typeSystem: string; seed: string; refs?: ReferenceHint[] }
+  direction?: unknown
   /** Round N (N3): every page and template with its sections. A new website's writes wait for it too. */
   sitePlan?: SitePlan
   /** Round O (spec 8.4): this site's fingerprint at its last verify, read by later jobs for the novelty check. Short words only. */
-  fingerprint?: SiteFingerprint
+  fingerprint?: unknown
   /** path → sha256 of the text this job last read or wrote: the expectedVersion of its next write. */
   known: Record<string, string>
   /** Files this job created (as opposed to edited). */
@@ -79,7 +76,13 @@ export interface LoopCheckpoint extends AgentCheckpoint {
    */
   materia?: { template: string; score: number; matched: string[]; install: boolean }
   /** Round 69: the site plan composed from every Materia template, written before the first turn (./blueprint.ts). */
-  blueprint?: BlueprintState
+  blueprint?: unknown
+  /** Round 83: the sample words a template site arrived with, hashed (./demo-content.ts). Finish says which are still on a page. */
+  demo?: DemoState
+  /** Round 83: the model's own notes on the look it decided, kept so every resume carries them. Never checked. */
+  design?: string
+  /** Round 83: finish was refused once because the plan still listed open tasks. Asked once per job. */
+  tasksAsked?: boolean
   /** Round P (P1): pictures this job made or found (`made`), tries that failed or were refused, and their cost. */
   images?: { made: number; failed: number; usd: number; urls: string[] }
   /** Set once the job ended: what to tell the creator. */

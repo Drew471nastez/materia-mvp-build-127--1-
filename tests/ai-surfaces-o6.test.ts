@@ -25,7 +25,6 @@ import { join } from "node:path"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { AGENT_SYSTEM, briefMessage } from "@/lib/ai-builder/agent/prompts"
-import { jobDesignBrief } from "@/lib/ai-builder/agent/design-brief"
 import type { AgentDeps, AgentJobInput } from "@/lib/ai-builder/agent/ports"
 import { DEFAULT_JOB_BUDGET } from "@/lib/ai-builder/types"
 import { designRulesFor } from "@/lib/storelib-ai/design-rules"
@@ -38,7 +37,6 @@ import { writeSection, writeSectionSystem } from "@/lib/website-builder/agent/wr
 import { PLANNER_SYSTEM } from "@/lib/website-builder/agent/creative-plan"
 import { SITE_PLANNER_SYSTEM, sitePlannerSystem } from "@/lib/website-builder/agent/site-plan"
 import { fillSystem } from "@/lib/website-builder/ai-site/fill"
-import { STUDIO_CRAFT } from "@/lib/website-builder/ai-site/craft"
 import { ADDABLE_SECTIONS } from "@/lib/website-builder/section-schemas"
 import type { ThemeState } from "@/lib/website-builder/agent/operations"
 import type { AgentProvider, ProviderRequest, ProviderTurn } from "@/lib/sites/agent/types"
@@ -101,13 +99,13 @@ async function main() {
 section("1. Every surface's prompt carries the design rules")
 const surfaces: Record<string, { prompt: string; rules: string }> = {}
 {
-  surfaces["website agent (system)"] = { prompt: AGENT_SYSTEM, rules: designRulesFor("site_agent") }
+  /* Changed on purpose (round 83): the website agent, the classic planner and the classic copy filler carry no design rules any more; the design is the model's own. The surfaces below still do. */
+  const freed: Record<string, string> = { "website agent (system)": AGENT_SYSTEM, "classic planner (system)": sitePlannerSystem({}), "classic planner with a coder (system)": sitePlannerSystem({ free: true }) }
   surfaces["section writer (system)"] = { prompt: writeSectionSystem(), rules: designRulesFor("section_writer") }
   surfaces["Ask for a change: creative planner (system)"] = { prompt: PLANNER_SYSTEM, rules: designRulesFor("site_agent") }
-  surfaces["classic planner (system)"] = { prompt: sitePlannerSystem({}), rules: designRulesFor("classic") }
-  surfaces["classic planner with a coder (system)"] = { prompt: sitePlannerSystem({ free: true, craft: STUDIO_CRAFT }), rules: designRulesFor("classic") }
   const site = { brand: { name: "Iron and Chalk", tagline: "" }, voice: { tone: "direct", use: [], avoid: [] }, audience: "busy people", conversion: "book a consultation", imagery: "real sessions", pages: [{ key: "home", title: "Home", purpose: "the offer" }] }
-  surfaces["classic copy filler (system)"] = { prompt: fillSystem({ site: site as never, caps: {} as never, capsText: "", prompt: "A trainer", links: [], defaultLink: "/contact" }), rules: designRulesFor("classic") }
+  freed["classic copy filler (system)"] = fillSystem({ site: site as never, caps: {} as never, capsText: "", prompt: "A trainer", links: [], defaultLink: "/contact" })
+  for (const [name, text] of Object.entries(freed)) check(`${name} carries no design rules`, !text.includes(designRulesFor("site_agent")) && !text.includes(designRulesFor("classic")) && !/HOW THIS STUDIO DESIGNS/.test(text))
   surfaces["Storelib Sites agent, new site (system)"] = { prompt: buildSystemPrompt(null), rules: designRulesFor("sites_agent") }
   surfaces["Storelib Sites agent, existing site (system)"] = { prompt: buildSystemPrompt({ manifest: "", facts: "src/App.tsx, 4 pages", intent: "change the hero" } as never), rules: designRulesFor("sites_agent") }
 
@@ -125,8 +123,6 @@ const surfaces: Record<string, { prompt: string; rules: string }> = {}
   }
 
   /* The visual critic (O4) reviews against the same rules, then the site's DESIGN.md. */
-  const loopSrc = code("lib/ai-builder/agent/loop.ts")
-  check("the agent hands the visual critic the design rules and the DESIGN.md", /const rules = \[surfaceRules\("other"\), contract \?/.test(loopSrc) && /\.\.\.\(rules \? \{ rules \} : \{\}\)/.test(loopSrc))
   const { reviewMessage } = await import("@/lib/ai-builder/visual-critic/review")
   surfaces["visual critic review (turn)"] = { prompt: reviewMessage({ brief: "A trainer", rules: [surfaceRules("other"), `THE SITE'S DESIGN.md:\n${DESIGN_MD}`].join("\n\n"), pages: [], measured: [] } as never).text, rules: designRulesFor("other") }
 
@@ -149,42 +145,31 @@ section("2. The website agent: one cached prefix, a brief per job")
   const sb = b.seen[0]?.system ?? ""
   check("the system prefix is byte identical across the two jobs", sa === sb && sa === AGENT_SYSTEM && sa.length > 10_000)
   check("and the tools are the same list", JSON.stringify(a.seen[0]?.tools) === JSON.stringify(b.seen[0]?.tools))
-  check("the prefix holds the design rules and the studio's craft", sa.includes(designRulesFor("site_agent")) && sa.includes(STUDIO_CRAFT))
+  check("the prefix holds no design rules", !sa.includes(designRulesFor("site_agent")) && /THE DESIGN IS YOURS/.test(sa))
   const ba = firstText(a.seen[0])
   const bb = firstText(b.seen[0])
   check("while the first turns (the briefs) differ", ba !== bb && /personal training/.test(ba) && /sample packs/.test(bb))
-  check("each brief carries the job's creative brief, its direction and its motion tier", [ba, bb].every((t) => /CREATIVE BRIEF/.test(t) && /ART DIRECTION/.test(t) && /MOTION \(this site's feel: /.test(t)))
-  check("a trainer who asked to book is told the main action is to book", /Main action: book/.test(ba))
-  check("the brief still ends on the order of work", /render_check on every page, finish\.$/.test(ba))
+  check("no brief carries a creative brief, an art direction or a motion tier chosen for the model", [ba, bb].every((t) => !/CREATIVE BRIEF/.test(t) && !/ART DIRECTION/.test(t) && !/MOTION \(this site/.test(t)))
+  check("the brief ends on the order of work: read, plan, build", /then build all of it\.$/.test(ba))
   check("nothing of the job is in the prefix", !sa.includes("personal training") && !sa.includes("sample packs"))
 }
 
-section("3. References: their analyses in the brief, nothing claimed that was not sent")
-{
-  /* Integration: O1's real record shape, from its seed, with this test's id and borrow line. */
-  const { SEED_REFERENCES } = await import("@/lib/storelib-ai/references/seed")
-  const ref: DesignReference = { ...SEED_REFERENCES[0], id: "ref-strength-split", borrow: ["one strong photo per screen"] }
-  const brief = await jobDesignBrief({ job: job(), caps: CAPS, files: [], references: { list: [ref] } })
-  check("references chosen for the job are in its brief, by id, as evidence", brief.referenceIds.join() === "ref-strength-split" && /\[R1\]/.test(brief.text) && /one strong photo per screen/.test(brief.text)) /* integration: O1's block labels references [R1]..., never by id or URL */
-  const none = await jobDesignBrief({ job: job(), caps: CAPS, files: [], references: { list: [] } })
-  check("with none, the brief says nothing about references or pictures", none.referenceIds.length === 0 && !/ref-|picture is attached|pictures are attached/i.test(none.text))
-  const edit = await jobDesignBrief({ job: job({ edit: true }), caps: CAPS, files: [], references: { list: [ref] } })
-  check("an edit gets no new direction and no references", edit.text === "" && edit.referenceIds.length === 0)
-  check("the design brief is bounded", (await jobDesignBrief({ job: job({ prompt: "x ".repeat(5_000) }), caps: CAPS, files: [] })).text.length <= 9_100)
-}
+/* Changed on purpose (round 83): section 3 (design references chosen for the job and put in its brief) is retired. The agent is handed no references. */
+section("3. References: none are handed to the agent")
+check("the first turn names no reference", !/\[R1\]|picture is attached|pictures are attached/i.test(firstText((await (async () => { const x = recording({ throws: "stop here" }); await runAgentSlice(job(), null, deps(x.provider), { deadline: T0 + 30 * 60_000 }); return x.seen })())[0])))
 
 section("4. Edits get the site's DESIGN.md and keep the brand")
 {
   const files = [{ path: "DESIGN.md", text: DESIGN_MD, updatedAt: null }, { path: "sections/ai_hero.storelib", text: "<template></template>", updatedAt: null }]
   const pages = [{ key: "home", sections: [] }]
   for (const [name, over] of [["edit mode", { edit: true }], ["a redesign of changes", { redesign: "changes" as const }]] as const) {
-    const brief = briefMessage({ job: job(over as Partial<AgentJobInput>), caps: CAPS, pages, files, knowledge: [] })
+    const brief = briefMessage({ job: job(over as Partial<AgentJobInput>), caps: CAPS, pages, files })
     check(`the website agent in ${name} gets the contract and the keep-the-brand rule`, brief.includes(DESIGN_MD.trim()) && brief.includes(KEEP_BRAND_TOKENS) && !/ART DIRECTION/.test(brief))
   }
-  const blind = briefMessage({ job: job({ edit: true }), caps: CAPS, pages, files: files.slice(1), knowledge: [] })
+  const blind = briefMessage({ job: job({ edit: true }), caps: CAPS, pages, files: files.slice(1) })
   check("without a DESIGN.md an edit still keeps the brand", blind.includes(KEEP_BRAND_TOKENS) && !/DESIGN CONTRACT/.test(blind))
   check("the rule is spec I.5: change only what is named, tokens kept unless asked", /"change only the pricing section" changes that section and nothing else/.test(KEEP_BRAND_TOKENS) && /fonts, colours and colour schemes/.test(KEEP_BRAND_TOKENS) && /unless the request asks to change them/.test(KEEP_BRAND_TOKENS))
-  const fresh = briefMessage({ job: job(), caps: CAPS, pages, files, knowledge: [] })
+  const fresh = briefMessage({ job: job(), caps: CAPS, pages, files })
   check("a new website is not told to keep a brand it does not have", !fresh.includes(KEEP_BRAND_TOKENS))
 
   check("the Ask for a change agent's first turn has the contract", (surfaces["Ask for a change agent (first turn)"]?.prompt ?? "").includes("Signal red only on the booking button"))
@@ -211,15 +196,9 @@ section("4. Edits get the site's DESIGN.md and keep the brand")
 section("5. No surface carries the old editorial serif steering")
 {
   for (const [name, s] of Object.entries(surfaces)) check(`${name}: no "editorial serif" default`, steered(s.prompt).length === 0, steered(s.prompt))
-  check("the agent's type rule is fit the business, from the direction", AGENT_SYSTEM.includes(TYPE_FROM_DIRECTION) && /Fit the business, from the direction/.test(TYPE_FROM_DIRECTION))
-  const brief = briefMessage({ job: job(), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [], knowledge: [], directions: [] })
+  check("the agent has no type rule", !AGENT_SYSTEM.includes(TYPE_FROM_DIRECTION))
+  const brief = briefMessage({ job: job(), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [] })
   check("a brief without directions has no type list (unchanged)", !/TYPE SYSTEMS THAT FIT/.test(brief))
-  const { suggestDirections } = await import("@/lib/storelib-ai/library/concept")
-  const withTypes = briefMessage({ job: job(), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [], knowledge: [], directions: suggestDirections("fitness coach", { seed: "creator-1" }) })
-  const types = withTypes.split("TYPE SYSTEMS THAT FIT")[1]?.split("\n\n")[0] ?? ""
-  check("a personal trainer is offered three type systems, none the italic serif", (types.match(/^\* /gm) ?? []).length === 3 && !/Instrument Serif \d+ italic/.test(types), types)
-  const asked = briefMessage({ job: job({ prompt: "An editorial, literary site for my writing coaching" }), caps: CAPS, pages: [{ key: "home", sections: [] }], files: [], knowledge: [], directions: suggestDirections("coaching", { seed: "creator-1" }) })
-  check("someone who asks for editorial can still get it", /TYPE SYSTEMS THAT FIT/.test(asked))
   const trainerBrief = briefFrom("Personal trainer, book a consultation", { category: "fitness_coach" }, CAPS)
   const said = directionForPrompt(trainerBrief, chooseDirection(trainerBrief, []))
   const chosen = said.split("\n").filter((l) => /^- (Primary|Type)/.test(l)).join("\n")

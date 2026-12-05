@@ -170,8 +170,9 @@ async function main() {
   check("a colour with no value is left out, never guessed", !JSON.stringify(designSettingsWrite([{ label: "X", settings: [{ id: "c", label: "C", type: "color" }] }], {}).settings.design_settings).includes('"c"'))
   const spec = TOOL_SPECS.set_tokens.parameters as { properties: Record<string, { items?: { properties?: Record<string, { items?: { properties?: Record<string, { enum?: string[] }> } }> } }> }
   const settingProps = spec.properties.settings?.items?.properties?.settings?.items?.properties ?? {}
-  check("the tool spec offers settings, with the bindable tokens listed", !!settingProps.token?.enum?.includes("colors.accent") && !!settingProps.type?.enum?.includes("toggle") && (TOOL_SPECS.set_tokens.parameters as { required: string[] }).required.join() === "tokens")
-  check("the agent is told to declare them", /send settings: the site's own Theme settings/.test(read("lib/ai-builder/agent/prompts.ts")))
+  /* Changed on purpose (round 83): tokens are no longer required, because a site on a template sets the theme's own settings or its menus with the same tool. */
+  check("the tool spec offers settings, with the bindable tokens listed", !!settingProps.token?.enum?.includes("colors.accent") && !!settingProps.type?.enum?.includes("toggle"))
+  check("the agent is told it can declare them", /the Theme settings the creator sees/.test(read("lib/ai-builder/agent/prompts.ts")))
 
   console.log("\n4. the panel edits them")
   {

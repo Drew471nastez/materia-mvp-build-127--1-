@@ -74,7 +74,7 @@ export function toolSummary(tool: AgentToolName, input: Record<string, unknown> 
     case "bind_data":
       return `Connecting your store's data on ${pageWords}`
     case "search_knowledge":
-      return "Looking up design ideas"
+      return "Reading how Storelib works"
     case "validate":
       return name ? `Checking the ${name} section for errors` : "Checking for errors"
     case "render_check":
