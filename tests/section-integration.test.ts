@@ -142,7 +142,8 @@ async function main() {
   check("MCP and the agent API (writeSection)", /validateSection\(source, \{ path, expectType: [^}]*strict: true \}\)/.test(read("lib/agent-access/operations.ts")))
   check("storelib_create_section and storelib_edit_section", /strict: true/.test(read("lib/agent-access/project.ts")))
   check("a push from GitHub", /validateSection\(source, \{[^}]*strict: true \}\)/.test(read("lib/github-sync/sync.ts")))
-  check("Storelib AI's section writer", /validateSection\(text, \{ path, expectType: type, strict: true \}\)/.test(read("lib/website-builder/agent/write-section.ts")))
+  /* Changed on purpose (round 83): still strict on every try but one. A section a creator asked for in the editor is checked as their own code editor checks it on the last try, so an integration rule cannot leave them with nothing. */
+  check("Storelib AI's section writer", /validateSection\(text, \{ path, expectType: type, strict: !\(opts\.userAsked && opts\.lastTry\) \}\)/.test(read("lib/website-builder/agent/write-section.ts")))
   /* Checked in the loop now, before the route stages it (lib/website-builder/agent/compile-feedback.ts): the integration rules included. */
   check(
     "Storelib AI's code tool",

@@ -169,13 +169,14 @@ function main() {
     check("a fence is stripped, because they add one anyway", unfence("```storelib\n<template>x</template>\n```") === "<template>x</template>")
     check("and a plain answer is left alone", unfence("  <template>x</template>  ") === "<template>x</template>")
 
+    /* Changed on purpose (round 83): the writer's check is strict on every try except the last one of a section the creator asked for, which is checked as their own code editor checks it. */
     check(
       "what comes back is compiled AND checked before it is kept",
-      /validateSection\(text, \{ path, expectType: type(, strict: true)? \}\)/.test(writer),
+      /validateSection\(text, \{ path, expectType: type, strict: !\(opts\.userAsked && opts\.lastTry\) \}\)/.test(writer),
     )
     check(
       "it gets three attempts with the errors quoted back, not one",
-      /validateSection\(text, \{ path, expectType: type(, strict: true)? \}\)/.test(writer) && /attempt < MAX_REPAIR_ATTEMPTS/.test(writer),
+      /validateSection\(text, \{ path, expectType: type, strict: !\(opts\.userAsked && opts\.lastTry\) \}\)/.test(writer) && /attempt < MAX_REPAIR_ATTEMPTS/.test(writer),
     )
     check("a type that is already here is refused", /is already a section here/.test(writer))
     check("and so is a name that is already here", /Another section is already called/.test(writer))
