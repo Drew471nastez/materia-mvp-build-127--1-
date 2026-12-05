@@ -73,11 +73,11 @@ check(`the fixture holds the export's ${scope.length} files`, scope.length === 2
 const absent = scope.filter((rel) => !existsSync(join(BASE, where(rel))))
 check("all of them are in Storelib's copy", absent.length === 0, absent)
 
+/* Changed on purpose (round 83): a section the owner's next export changed again is pinned by that export's suite (tests/materia-export-r83-sections.test.ts and its fixture), not here, the way round 75 hands its files to this round. */
+const newer = new Set(readdirSync(join(process.cwd(), "tests", "fixtures")).filter((f) => /^materia-export-r83-.*\.json$/.test(f)).flatMap((f) => Object.keys((JSON.parse(readFileSync(join(process.cwd(), "tests", "fixtures", f), "utf8")) as { files?: Record<string, string> }).files ?? {})))
 console.log("\nThe same as the export, or the export plus the adaptations listed\n")
 const same: string[] = []
 const differ: string[] = []
-/* Changed on purpose (round 83): a file the owner's next export changed again is pinned by that export's suites (tests/materia-export-r83-*.test.ts and their fixtures), not by this round's copy. */
-const newer = new Set(readdirSync(join(process.cwd(), "tests", "fixtures")).filter((f) => /^materia-export-r83-.*\.json$/.test(f)).flatMap((f) => Object.keys((JSON.parse(readFileSync(join(process.cwd(), "tests", "fixtures", f), "utf8")) as { files?: Record<string, string> }).files ?? {})))
 for (const rel of scope) {
   if (absent.includes(rel) || newer.has(rel) || newer.has(where(rel))) continue
   const text = read(where(rel))

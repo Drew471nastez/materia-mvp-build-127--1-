@@ -1,4 +1,4 @@
-{%- if request.design_mode -%}<script src="{{ 'live-collections.js' | asset_url }}" defer="defer"></script>{%- endif -%}
+{%- assign cb2_n = 0 -%}{%- if request.design_mode -%}<script src="{{ 'live-collections.js' | asset_url }}" defer="defer"></script>{%- endif -%}
 {%- comment -%} Runtime, once per page (the CSS and hero-image-one.js from layout/theme.storelib, every other script from the tags at the top of this file): shopify/assets/live-collections.js. {%- endcomment -%}
 {% render 'theme-type' %}
 {%- liquid

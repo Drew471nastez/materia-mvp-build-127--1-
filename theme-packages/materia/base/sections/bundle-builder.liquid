@@ -54,6 +54,15 @@
           {%- for block in section.blocks -%}
             {%- liquid
               assign bp = block.settings.product
+              comment
+                A row with no product chosen is a sample. Once one real product is in the set, shoppers
+                only see the real ones; the editor keeps the empty rows so they can be filled.
+              endcomment
+              if bp == blank and picked > 0
+                unless request.design_mode
+                  continue
+                endunless
+              endif
               assign cur = bp.selected_or_first_available_variant
               assign name = bp.title | default: t_product
             -%}

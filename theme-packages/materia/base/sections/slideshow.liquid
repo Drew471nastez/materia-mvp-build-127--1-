@@ -401,6 +401,14 @@
     #{{ section.id }} .sec__content-des { font-size: {{ section_st.des_font_size }}px !important; }
   }
 
+  /* Tablets and small laptops: the heading grows from its mobile size at 768px to its desktop size
+     at 1200px, so a big desktop heading doesn't wrap into four lines over the picture on a tablet. */
+  {%- if section_st.heading_font_size > heading_mobile -%}
+  @media (min-width: 768px) and (max-width: 1199.98px) {
+    #{{ section.id }} .sec__content-heading { font-size: min({{ section_st.heading_font_size }}px, calc({{ heading_mobile }}px + {{ section_st.heading_font_size | minus: heading_mobile }} * ((100vw - 768px) / 432))) !important; }
+  }
+  {%- endif -%}
+
   /* Phones, text below the image: one gap between picture and text, from the Mobile setting.
      Not gated on the setting in Liquid: the .text-below-mb class is the switch, so a live toggle in the
      editor gets the same layout. Doubled selectors outrank the theme's mb-40, py-custom and the per slide padding. */

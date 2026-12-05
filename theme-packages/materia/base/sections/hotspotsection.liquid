@@ -182,7 +182,14 @@
     <div class="hss__stage" data-pch-stage{% if s.dot_pulse %} data-pch-pulse{% endif %}>
       <div class="hss__media">
         {%- if s.background_image != blank -%}
-          {{ s.background_image | image_url: width: 1920 | image_tag: loading: loading, decoding: 'async', alt: s.background_image.alt, class: 'hss__img hss__img--desktop', sizes: '100vw', widths: '750, 1100, 1500, 1920' }}
+          {%- comment -%} With its own phone picture, phones hide this one: it is sized 1px there so it only fetches its smallest file. {%- endcomment -%}
+          {%- liquid
+            assign hss_sizes = '100vw'
+            if mobile_custom
+              assign hss_sizes = '(max-width: 749px) 1px, 100vw'
+            endif
+          -%}
+          {{ s.background_image | image_url: width: 1920 | image_tag: loading: loading, decoding: 'async', alt: s.background_image.alt, class: 'hss__img hss__img--desktop', sizes: hss_sizes, widths: '375, 750, 1100, 1500, 1920' }}
         {%- else -%}
           <img class="hss__img hss__img--desktop hss__img--ph" src="{{ placeholder_src }}" alt="" width="400" height="300" loading="{{ loading }}" decoding="async">
         {%- endif -%}
