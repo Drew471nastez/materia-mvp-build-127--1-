@@ -49,7 +49,8 @@ const folders = readdirSync(TEMPLATES).filter((d) => existsSync(join(TEMPLATES, 
 
 console.log("\nGALLERY")
 const gallery = read("snippets/media-gallery.liquid")
-check("Grid, two columns with one picture draws one column", /desktop_layout == 'grid_1_column' or images\.size == 1 -%\}--col-number: \{\{ mg_per_view \}\};--col-desktop: 1;--col-tablet: 1;/.test(gallery))
+/* Changed on purpose (round 83): the owner's export now carries the same fix under its own name, mg_single (true for one picture or none), so the line reads that instead of images.size. */
+check("Grid, two columns with one picture draws one column", /assign mg_single = false -%\}\s*\{%- if images\.size <= 1 -%\}\{%- assign mg_single = true -%\}/.test(gallery) && /desktop_layout == 'grid_1_column' or mg_single -%\}--col-number: \{\{ mg_per_view \}\};--col-desktop: 1;--col-tablet: 1;/.test(gallery))
 // Changed on purpose (r72): Materia 1.3.2.3 moved the sticky column's script into assets/main-product-sticky.js.
 const mainProduct = read("assets/main-product-sticky.js")
 check("a sticky column's top is capped at where it starts on the page", /var home = starts\.get\(el\);\s*if \(home != null && top > home\) top = home;/.test(mainProduct))
