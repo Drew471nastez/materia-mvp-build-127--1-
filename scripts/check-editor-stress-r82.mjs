@@ -294,8 +294,31 @@ async function run(browser, host, base, template, width) {
   }
   const rows = () => page.evaluate(() => [...document.querySelectorAll("[data-section-row]")].map((e) => e.getAttribute("data-section-row")))
   /** What the person sees of the page: the list and every text in the canvas (the frame's body, or the native canvas). */
+  /*
+    The canvas at rest before it is read: no page behind it or leaving, and
+    the front document loaded whole. A 2.7 MB page read while it was still
+    parsing has its last sections missing, which read as a lost edit
+    (finding 6 of round 82, once in four 200-action runs on a shared machine).
+  */
+  const canvasSettled = async (ms = 15_000) => {
+    const until = Date.now() + ms
+    while (Date.now() < until) {
+      const busy = await page.evaluate(() => !!document.querySelector("iframe[data-compat-frame='behind'], iframe[data-compat-frame='leaving']")).catch(() => true)
+      const h = await page.$("iframe[data-compat-frame='front']")
+      const f = h ? await h.contentFrame() : null
+      const done = f ? await f.evaluate(() => document.readyState === "complete").catch(() => false) : !h
+      if (!busy && done) {
+        const waited = ms - (until - Date.now())
+        if (waited > 250) { R.unsettledReads = (R.unsettledReads ?? 0) + 1; if (process.env.DEBUG) console.log(`      (${action}: the canvas came to rest ${waited} ms after it was first read)`) }
+        return true
+      }
+      await sleep(200)
+    }
+    return false
+  }
   const state = async () => {
     await openList()
+    if (!(await canvasSettled())) problem("stuck", action, "the canvas never came to rest (a page behind or still loading after 15 s)")
     const list = await rows()
     let text = ""
     const h = await page.$("iframe[data-compat-frame='front']")
@@ -890,6 +913,7 @@ try {
       const by = {}
       for (const p of r.problems) by[p.kind] = (by[p.kind] ?? 0) + 1
       const heapLine = r.heap.filter((x) => x !== null).join(" -> ")
+      if (r.unsettledReads) console.log(`      reads that waited for the canvas to come to rest: ${r.unsettledReads}`)
       console.log(`${t.padEnd(9)} ${String(width).padStart(4)}  ${r.actions} actions in ${Math.round(r.ms / 1000)}s  ${Object.entries(by).map(([k, n]) => `${k} ${n}`).join(", ") || "no problems"}  heap MB ${heapLine}`)
       console.log(`      done: ${Object.entries(r.byKind).map(([k, n]) => `${k} ${n}`).join(", ")}`)
       if (OUT) writeFileSync(join(OUT, "report.json"), JSON.stringify(results, null, 1))
