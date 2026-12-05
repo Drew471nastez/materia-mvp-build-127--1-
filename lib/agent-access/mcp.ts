@@ -355,7 +355,7 @@ export const PROJECT_TOOLS: readonly Tool[] = [
     name: "storelib_update_settings",
     title: "Change settings",
     description:
-      "Change the values of settings: on one section (text, pictures, links, colours, spacing, layout choices, anything it declares), on one block, or on the whole site's Theme settings (scope \"theme\": fonts, colour schemes, buttons, menus). This is the right tool for most edits; no file is written. Every id and value is checked against what the section, block or theme declares, and a refusal lists what it does take. A restore point is taken first. Returns JSON with `changed`, the setting ids that moved and the page checks; `changed` is false when every value was already that.",
+      "Change the values of settings: on one section (text, pictures, links, colours, spacing, layout choices, anything it declares), on one block, or on the whole site's Theme settings (scope \"theme\": fonts, colour schemes, buttons, menus, the settings the theme's own config/settings_schema.json declares, and on an imported theme Storelib's Hover and focus, the storelib_* ids). This is the right tool for most edits; no file is written. Every id and value is checked against what the section, block or theme declares, and a refusal lists what it does take. A restore point is taken first. Returns JSON with `changed`, the setting ids that moved and the page checks; `changed` is false when every value was already that.",
     inputSchema: {
       type: "object",
       properties: {
@@ -453,7 +453,7 @@ export const PROJECT_TOOLS: readonly Tool[] = [
     name: "storelib_edit_section",
     title: "Replace a file",
     description:
-      "Replace the whole source of a file of your own: a section, a theme block, or a theme settings file (config/settings_schema.json declares Theme settings, config/settings_data.json holds their values as { \"current\": { ... } }). For a small change prefer storelib_patch_section. Built-in sections cannot be changed; write your own beside one. Compiled and checked first, saved as a draft, previous version kept. Returns JSON with `changed` and the new updated_at; `changed` is false when the source is what the file already had.",
+      "Replace the whole source of a file of your own: a section, a theme block, or a theme settings file (config/settings_schema.json declares Theme settings, config/settings_data.json holds their values as { \"current\": { ... } }; a value left out stays, null puts one back to its default). For a small change prefer storelib_patch_section. Built-in sections cannot be changed; write your own beside one. Compiled and checked first, saved as a draft, previous version kept. Returns JSON with `changed` and the new updated_at; `changed` is false when the source is what the file already had.",
     inputSchema: { type: "object", properties: { path: PATH, source: SOURCE, base_updated_at: BASE }, required: ["path", "source"], additionalProperties: false },
     annotations: { ...WRITE, idempotentHint: true },
   },
