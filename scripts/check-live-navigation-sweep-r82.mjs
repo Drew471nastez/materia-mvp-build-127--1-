@@ -141,6 +141,14 @@ const RECORDER = `(() => {
     } catch (e) {}
     return add.call(this, type, fn, opts);
   };
+  /* A press the page took over: who called preventDefault on it, and where the click landed. */
+  R.taken = [];
+  const pd = Event.prototype.preventDefault;
+  Event.prototype.preventDefault = function () {
+    try { if (/^(click|touchstart|touchend|pointerdown|pointerup|mousedown|mouseup)$/.test(this.type) && R.taken.length < 12) { const t = this.target; R.taken.push({ at: Math.round(now()), type: this.type, on: t && t.localName ? t.localName + (typeof t.className === 'string' && t.className ? '.' + t.className.trim().split(/\\s+/)[0] : '') : '?', by: String(new Error().stack || '').split('\\n').slice(2, 4).map((l) => l.trim().replace(/^at /, '').replace(/https?:\\/\\/[^/]+/, '').slice(0, 90)).join(' < ') }); } } catch (e) {}
+    return pd.call(this);
+  };
+  addEventListener('click', (e) => { if (R.taken.length < 12) R.taken.push({ at: Math.round(now()), type: 'click landed', on: (e.target && e.target.localName) + ' ' + ((e.target && e.target.closest && e.target.closest('a[href]')) ? e.target.closest('a[href]').getAttribute('href') : 'no link'), by: e.defaultPrevented ? 'prevented' : 'free' }); });
   const head = () => { const h = document.querySelector('.shopify-section-group-header-group header, header, .header-wrapper, #shopify-section-header'); const r = h && h.getBoundingClientRect(); const b = document.querySelector('.announcement-bar, [class*=announcement]'); const rb = b && b.getBoundingClientRect(); return (r ? Math.round(r.top) + ',' + Math.round(r.height) : '-') + '|' + (rb ? Math.round(rb.height) : '-'); };
   const pending = () => { let n = 0; for (const l of document.querySelectorAll('link[rel=stylesheet]')) { if (!l.sheet && (!l.media || matchMedia(l.media).matches) && !l.disabled) n++; } return n; };
   let ticks = 0;
@@ -174,7 +182,8 @@ function readStep(since) {
   const scripts = [...document.querySelectorAll("script[src]")].map((s) => s.getAttribute("src"))
   const dead = [...new Set([...document.querySelectorAll(":not(:defined)")].map((e) => e.localName).filter((n) => n.includes("-")))]
   /* On screen only: a slider further down starts as it comes near (Materia's lazy-loading-swiper-before). */
-  const sliders = [...document.querySelectorAll(".swiper")].filter((s) => { const r = s.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0 && !s.classList.contains("swiper-initialized") }).length
+  const sliders = [...document.querySelectorAll(".swiper")].filter((s) => { const r = s.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0 && !s.classList.contains("swiper-initialized") })
+  const sliderWhat = sliders.slice(0, 3).map((s) => String(s.className).trim().split(/\s+/).slice(0, 3).join(".") + " in " + (s.closest("[id^=shopify-section]")?.id ?? "?").replace("shopify-section-", "") + (s.closest("[aria-hidden=true], [inert]") ? " hidden" : ""))
   return {
     url: location.pathname + location.search,
     type: nav && nav.type,
@@ -190,6 +199,7 @@ function readStep(since) {
     delivery: nav ? nav.deliveryType || (nav.transferSize === 0 && nav.decodedBodySize > 0 ? "cache" : "") : null,
     ev: R.ev.slice(-8),
     /* What the page asked the server for after the press: the cart, a section, the visitor's part. */
+    taken: (R.taken || []).filter((x) => x.at >= since - 20),
     asked: performance.getEntriesByType("resource").filter((e) => performance.timeOrigin + e.startTime >= since && /fetch|xmlhttprequest/.test(e.initiatorType)).map((e) => { const u = new URL(e.name); return u.pathname + (u.search ? "?" + [...u.searchParams.keys()].join("&") : "") }),
     loaf: R.loaf.filter((x) => x.t >= since - 20).slice(0, 6),
     blocked: R.loaf.filter((x) => x.t >= since - 20).reduce((a, x) => a + x.b, 0),
@@ -207,7 +217,8 @@ function readStep(since) {
     dupesAfterRestore: R.dupesAfterRestore,
     twiceScripts: scripts.filter((s, i) => scripts.indexOf(s) !== i).slice(0, 4),
     dead: dead.slice(0, 6),
-    sliders,
+    sliders: sliders.length,
+    sliderWhat,
     docs: +localStorage.getItem("r82-docs") || 0,
     drawer: document.documentElement.classList.contains("open-drawer") || !!document.querySelector("cart-notification.active, cart-drawer[open], .cart-drawer.active, cart-notification[open]"),
   }
@@ -378,7 +389,7 @@ function problems(r) {
   if (r.skipped || r.error) return out
   if (r.expect === "keep" && r.loads > 0) out.push(["reload where the page should stay", { loads: r.loads, url: r.url, type: r.type }])
   if (r.expect === "doc" && r.loads > 1) out.push(["a second document after landing", { loads: r.loads, type: r.type }])
-  if (r.expect === "doc" && r.loads === 0 && r.url === r.from) { out.push(["the link did not go anywhere", { url: r.url }]); return out }
+  if (r.expect === "doc" && r.loads === 0 && r.url === r.from) { out.push(["the link did not go anywhere", { url: r.url, pressed: r.pressed, taken: r.taken }]); return out }
   if (r.type === "reload") out.push(["navigation type reload", { url: r.url }])
   if (r.expect === "restore" && r.loads > 0) out.push(["Back or Forward loaded the page again (no bfcache)", { reasons: r.bfMiss.length ? r.bfMiss : r.notRestored }])
   if (r.blank > 0) out.push(["blank frames", { n: r.blank, at: r.blankAt }])
@@ -390,7 +401,7 @@ function problems(r) {
   if (r.unstyled > 0) out.push(["a stylesheet still coming in after the page was shown (FOUC)", { frames: r.unstyled }])
   if (r.fontsLoading > 6) out.push(["fonts still loading after the page was shown", { frames: r.fontsLoading }])
   if (r.twiceScripts.length) out.push(["a script file twice in the page", r.twiceScripts])
-  if (r.sliders) out.push(["a slider never started", { n: r.sliders }])
+  if (r.sliders) out.push(["a slider never started", { n: r.sliders, what: r.sliderWhat }])
   if (r.expect !== "keep" && r.toShown !== null && r.toShown > (r.expect === "restore" ? 300 : 1500)) out.push(["slow from click to the new page", { ms: r.toShown, response: r.toResponse, dcl: r.toDcl, firstFrame: r.toFirstFrame, delivery: r.delivery }])
   if (r.blocked > 300) out.push(["main thread blocked after the step", { ms: r.blocked, loaf: r.loaf.slice(0, 3) }])
   return out
