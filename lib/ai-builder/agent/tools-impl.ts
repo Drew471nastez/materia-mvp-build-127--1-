@@ -39,7 +39,7 @@ import { renderCheckPage } from "./render-check"
 import { addUnique, type LoopCheckpoint } from "./state"
 import { tokensToThemeSettings } from "./tokens"
 import { designSettingsWrite } from "../site-settings"
-import { DESIGN_CONTRACT_SETTING, DESIGN_MD_PATH, designMdFromSettings, protectOverrides, readContractMeta, recordAiTokens } from "../design-contract"
+import { DESIGN_CONTRACT_SETTING, DESIGN_MD_PATH, designMdFromSettings, designMdOfSettings, protectOverrides, readContractMeta, recordAiTokens } from "../design-contract"
 import { brokenRoute, schemaInfo, siteRoutes, typeOfPath, unknownBindingIds, validateFile, validateSite, errorsOf } from "./validate"
 import { describeSitePlan, isTemplateKey, readSitePlan, templatesFor } from "./site-plan"
 import { isMateriaInstall, themeValues } from "./materia"
@@ -939,6 +939,8 @@ export function createToolSet(ctx: ToolContext): ToolSet {
           const file = await store.readFile(DESIGN_MD_PATH)
           const next = file ? designMdFromSettings(file.text, after) : null
           if (file && next !== null && next !== file.text) await store.writeFile(DESIGN_MD_PATH, next, { expectedVersion: versionOf(file.text), author: "ai", jobId: job.jobId })
+          /* A site of the AI's own components gets the file the first time its tokens are set: the values only, so Theme settings and the code editor show one thing. */
+          if (!file && hasTokens) await store.writeFile(DESIGN_MD_PATH, designMdOfSettings(after, "Site"), { expectedVersion: null, author: "ai", jobId: job.jobId })
         } catch {
           /* the file follows on the next settings save */
         }

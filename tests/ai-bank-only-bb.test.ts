@@ -120,14 +120,16 @@ check("never a site template", !ids.some((id) => /^template[:-]/.test(id)))
 check("every answer is a working rule", ids.every(isRuleEntry), ids.filter((id) => !isRuleEntry(id)))
 const drawer = runSearchKnowledge({ query: "drawer focus trap scroll lock", limit: 4 }, { bankOnly: true }).entries.map((e) => e.id)
 check("the rules are still there (a drawer's behaviour)", drawer.length > 0, drawer)
-check("the agent searches bank-only", /bankOnly: true/.test(read("lib/ai-builder/agent/knowledge.ts")))
+/* Changed on purpose (round 83): the agent no longer searches any design bank; search_knowledge answers how the platform works. */
+check("the agent searches no design bank at all", !/runSearchKnowledge|bankOnly/.test(read("lib/ai-builder/agent/knowledge.ts")) && /storelibKnowledgeSearch/.test(read("lib/ai-builder/agent/knowledge.ts")))
 
 /* ── 4. design references ──────────────────────────────────────────────── */
 console.log("4. design references")
 check("no built-in seed is ranked when built-ins are off", rankReferences({ text: "a coffee roastery", industry: "food" }, { builtIns: false }).length === 0)
 check("built-ins are still there for the gallery", rankReferences({ text: "a coffee roastery", industry: "food" }).length > 0)
 check("search returns the admin's only", searchReferences({ text: "coffee" }, { builtIns: false }).length === 0)
-check("the agent's reference search leaves built-ins out", /builtIns: false/.test(read("lib/storelib-ai/references/store.ts")) && /builtIns: false/.test(read("lib/ai-builder/agent/knowledge.ts")))
+/* Changed on purpose (round 83): the agent has no reference search; only the store module keeps the built-ins switch. */
+check("the agent has no reference search; the store still leaves built-ins out", /builtIns: false/.test(read("lib/storelib-ai/references/store.ts")) && !/searchReferences|rankReferences/.test(read("lib/ai-builder/agent/knowledge.ts")))
 
 /* ── 5. limits ─────────────────────────────────────────────────────────── */
 console.log("5. limits")

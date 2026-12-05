@@ -335,6 +335,14 @@ export function designMdFromSettings(text: string, settings: Record<string, unkn
   return out === text ? text : out
 }
 
+/**
+ * A site's first DESIGN.md (round 83): the values its Theme settings hold now, as tokens, and nothing else. It is a
+ * record of what was set, which the creator can read and edit in the code editor; it carries no written rules.
+ */
+export function designMdOfSettings(settings: Record<string, unknown>, name: string): string {
+  return renderDesignMd({ tokens: designMdTokensFrom(themeSettingsToTokens(settings), { name: name.trim() || "Site" }), title: null, sections: [] })
+}
+
 /* ── writing a contract from the plan ──────────────────────────────────── */
 
 const clean = (s: string) => s.replace(/—/g, ",").replace(/\s+/g, " ").trim()

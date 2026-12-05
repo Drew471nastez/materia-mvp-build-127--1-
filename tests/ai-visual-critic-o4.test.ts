@@ -320,17 +320,18 @@ async function main() {
     const critic = createVisualCritic({ review: { provider: v, model: "claude-opus-5-5", effort: "medium" }, available: () => ({ ok: true }), launch: launchReal })
     const { deps } = depsFor(store, steps, critic)
     const r = await runAgentSlice(jobInput(), null, deps, { deadline: T0 + 30 * 60_000 })
-    const said = fixRequest ? lastOutput(fixRequest, "design review") : ""
-    check("the first finish is refused by the design review with the overflow at 390 as a must-fix", /Not finished: the design review drew the pages in a browser/.test(said) && /must fix\]/.test(said) && /390px/.test(said), said.slice(0, 1200))
-    check("  a numbered task naming the component's file", /1\. \[critical, must fix\] home \/ section ai_coach_hero/.test(said) && /file sections\/ai_coach_hero\.storelib/.test(said), said.slice(0, 800))
-    check("  'Reviewing the design' is a step in the progress events, then the repair phase", r.events.some((e) => e.kind === "phase" && e.label === "Reviewing the design") && r.events.some((e) => e.kind === "phase" && e.phase === "repair" && /design problem/.test(e.label)))
+    const said = fixRequest ? lastOutput(fixRequest, "drawn in a browser") : ""
+    /* Changed on purpose (round 83), this check and the ones below: no model judges the look. The pages are drawn and measured, and only what is broken for a visitor is sent back. */
+    check("the first finish is refused by the browser check with the overflow at 390", /Not finished: the pages were drawn in a browser/.test(said) && /390px/.test(said), said.slice(0, 1200))
+    check("  the task names the component and its file", /ai_coach_hero/.test(said) && /sections\/ai_coach_hero\.storelib/.test(said), said.slice(0, 800))
+    check("  the browser check is a step in the progress events, then the repair phase", r.events.some((e) => e.kind === "phase" && e.label === "Checking the pages in a browser") && r.events.some((e) => e.kind === "phase" && e.phase === "repair"), r.events.filter((e) => e.kind === "phase"))
     check("after the fix the second review passes the gate and the job completes", r.status === "complete", { status: r.status, summary: r.summary })
-    check("  two reviews, two vision calls, and the summary says the review honestly", r.checkpoint.critic?.rounds === 2 && v.requests.length === 2 && /Design review: 3\.9 of 5/.test(r.summary ?? ""), { critic: r.checkpoint.critic, summary: r.summary })
+    check("  two checks, and the summary says what was checked with no score (this test wires a reviewer in; the server passes none)", r.checkpoint.critic?.rounds === 2 && /Checked in a browser on desktop and phone/.test(r.summary ?? "") && !/Design review:/.test(r.summary ?? ""), { critic: r.checkpoint.critic, summary: r.summary, vision: v.requests.length })
     if (process.env.O4_DEBUG) console.log(JSON.stringify(r.checkpoint.critic, null, 1), said)
     const reviewSpend = r.events.filter((e): e is Extract<AgentEvent, { kind: "spend" }> => e.kind === "spend" && e.inputTokens === 9_000)
     check("  the review's spend is in the job's spend (spend events, totalUsd)", reviewSpend.length === 2 && r.totalUsd >= reviewSpend.reduce((n, e) => n + e.usd, 0) && r.checkpoint.usd === r.totalUsd, { n: reviewSpend.length, total: r.totalUsd })
     const notes = r.events.filter((e): e is Extract<AgentEvent, { kind: "note" }> => e.kind === "note").map((e) => e.text)
-    check("  each review leaves a plain line for the panel", notes.some((t) => /^Looked at (the page|\d+ pages) on desktop and phone/.test(t) && /must be fixed/.test(t)), notes)
+    check("  each check leaves a plain line for the panel", notes.some((t) => /^Checked (the page|\d+ pages) in a browser on desktop and phone: 1 thing to fix/.test(t)), notes)
   }
 
   console.log("\n5. No browser, and a gate that will not go")
@@ -344,8 +345,8 @@ async function main() {
     const store = memoryStore({ pages: { home: [] }, settings: {} })
     const { deps } = depsFor(store, wholeSite(HERO), critic)
     const r = await runAgentSlice(jobInput(), null, deps, { deadline: T0 + 30 * 60_000 })
-    check("no browser: the job completes, and the summary says 'Not visually checked' (never a pass)", r.status === "complete" && /Not visually checked: no browser is installed on this server/.test(r.summary ?? "") && !/Design review:/.test(r.summary ?? ""), r.summary)
-    check("  a note says so in the progress list, and no vision call was made", r.events.some((e) => e.kind === "note" && /^Not visually checked/.test(e.text)) && v.requests.length === 0 && r.checkpoint.critic?.status === "unverified")
+    check("no browser: the job completes, and the summary says it was not checked (never a pass)", r.status === "complete" && /Not checked in a browser: no browser is installed on this server/.test(r.summary ?? "") && !/Design review:/.test(r.summary ?? ""), r.summary)
+    check("  a note says so in the progress list, and no vision call was made", r.events.some((e) => e.kind === "note" && /^Not checked in a browser/.test(e.text)) && v.requests.length === 0 && r.checkpoint.critic?.status === "unverified")
     if (prev === undefined) delete process.env.CHROMIUM_PATH
     else process.env.CHROMIUM_PATH = prev
 
@@ -359,7 +360,7 @@ async function main() {
     const store2 = memoryStore({ pages: { home: [] }, settings: {} })
     const { deps: deps2 } = depsFor(store2, [...wholeSite(HERO), { calls: [["finish", { summary: "Tried." }]] }], stubborn)
     const p = await runAgentSlice(jobInput(), null, deps2, { deadline: T0 + 30 * 60_000 })
-    check("a gate still failing after the last review: partial, saying what must be fixed", p.status === "partial" && calls === 2 && /The design review still finds 1 problem that must be fixed: home \(coach hero\): h1 sticks out 200px/.test(p.summary ?? ""), { status: p.status, calls, summary: p.summary })
+    check("a gate still failing after the last check: partial, saying what is broken", p.status === "partial" && calls === 2 && /Drawn in a browser, 1 thing is still broken: home \(coach hero\): h1 sticks out 200px/.test(p.summary ?? ""), { status: p.status, calls, summary: p.summary })
     check("  and the file is in the failing list", (p.checkpoint.final?.failing ?? []).includes("sections/ai_coach_hero.storelib"), p.checkpoint.final)
 
     /* No critic at all (the suites that do not wire one): nothing changes, nothing is claimed. */
