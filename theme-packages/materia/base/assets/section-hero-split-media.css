@@ -31,12 +31,13 @@
     :is(.sx-hero-split-media, #sx-hero-split-media) .hsm[data-empty-text] .hsm__grid{grid-template-columns:minmax(0,1fr)}
     :is(.sx-hero-split-media, #sx-hero-split-media) .hsm__content{justify-content:var(--hsm-valign,center);padding:calc(var(--r7h-pt-d,80px)*var(--sl-space-scale,1)) var(--r7h-px-d,64px) calc(var(--r7h-pb-d,80px)*var(--sl-space-scale,1))}
   }
-/* Round 82: each part has its own cell, not only an order. The picture comes
+/* Round 82: each part has its own cell, not only an order. The picture came
    first in the markup and was put last with `order`, so while the page was
    still arriving (the text not read yet) the picture sat in the text's cell
-   and jumped across when the text came: the whole hero moved on a phone's
-   first visit (scripts/check-first-paint-r82.mjs, CLS 0.41 on the front page
-   of the Storelib template at 1280). Same places as the orders above. */
+   and jumped across when the text came (scripts/check-first-paint-r82.mjs,
+   CLS 0.37 to 0.47 on five front pages at 1280). The markup now comes in the
+   phone's order as well (sections/hero-split-media.liquid), since a phone's
+   row has no height until its text is there. Same places as the orders. */
 @media (max-width:767px){
     :is(.sx-hero-split-media, #sx-hero-split-media) .hsm:not([data-empty-text]) .hsm__content{grid-row:1;grid-column:1}
     :is(.sx-hero-split-media, #sx-hero-split-media) .hsm:not([data-empty-text]) .hsm__media{grid-row:2;grid-column:1}

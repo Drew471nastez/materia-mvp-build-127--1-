@@ -456,12 +456,12 @@ const HELPERS = `S.formatMoney=S.formatMoney||function(c,f){if(typeof c==="strin
   several times the bytes, downloaded again after the page had loaded, and on
   some sections its srcset taken away first. Measured with
   scripts/check-first-paint-r82.mjs on the heroes of Fitness, Landing page,
-  eBooks, Streetwear and Sample packs. Setting a picture's address to the
-  very file it already shows through the optimizer is now left as it is; any
-  other address is set as asked. Not in the editor, where the scripts paint
+  eBooks, Streetwear and Sample packs. Setting a picture's address (an img's
+  src, a phone <source>'s srcset) to the very file it already shows through
+  the optimizer is now left as it is; any other address is set as asked. Not in the editor, where the scripts paint
   what is being changed.
 */
-export const SIZED_PICTURES = `if(!EDITING){(function(){var P=window.HTMLImageElement&&HTMLImageElement.prototype,D=P&&Object.getOwnPropertyDescriptor(P,"src");if(!D||!D.set||!D.get)return;var same=function(img,v){var a=img.getAttribute("src");if(!a||a.indexOf("/_next/image?")<0)return false;try{var u=new URL(a,location.href).searchParams.get("url");return !!u&&new URL(u,location.href).href===new URL(String(v),location.href).href}catch(e){return false}};Object.defineProperty(P,"src",{configurable:true,enumerable:D.enumerable,get:D.get,set:function(v){if(same(this,v))return;D.set.call(this,v)}})})()}`
+export const SIZED_PICTURES = `if(!EDITING){(function(){var same=function(el,n,v){var a=el.getAttribute(n);if(!a||a.indexOf("/_next/image?")<0)return false;try{var want=new URL(String(v).trim(),location.href).href;return a.split(",").some(function(c){var s=c.trim().split(/\\s+/)[0];if(s.indexOf("/_next/image?")<0)return false;var u=new URL(s,location.href).searchParams.get("url");return !!u&&new URL(u,location.href).href===want})}catch(e){return false}};var guard=function(C,n){var P=C&&C.prototype,D=P&&Object.getOwnPropertyDescriptor(P,n);if(!D||!D.set||!D.get)return;Object.defineProperty(P,n,{configurable:true,enumerable:D.enumerable,get:D.get,set:function(v){if(same(this,n,v))return;D.set.call(this,v)}})};guard(window.HTMLImageElement,"src");guard(window.HTMLSourceElement,"srcset")})()}`
 
 /*
   WHAT THE HEAD SCRIPT DOES, THE SAME ON EVERY PAGE. Everything after the

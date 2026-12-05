@@ -105,14 +105,23 @@
 <div class="r7h hsm color-{{ color_scheme }}" data-r7h="split" data-r7h-section="{{ sid }}"{% if request.design_mode %} data-r7h-settings="{{ st | json | escape }}"{% endif %} data-r7h-placeholder="{{ r7_ph | escape }}" data-side="{{ r7_side }}"{% if st.full_height %} data-full{% endif %}{% if st.mobile_image_first %} data-media-first{% endif %}{% if st.reset_spacing %} data-reset-spacing{% endif %}{% if r7_hf != '' or r7_bf != '' %} data-own-font{% endif %}{% if r7_text_blocks == 0 and request.design_mode != true %} data-empty-text{% endif %} style="--r7h-gap:{{ st.content_gap | default: 16 }}px;--r7h-max:{{ st.content_max_width | default: 520 }}px;--r7h-align:{{ r7_align }};--r7h-items:{{ r7_items }};--r7h-pt-d:{{ st.padding_top_desktop | default: 0 }}px;--r7h-pb-d:{{ st.padding_bottom_desktop | default: 0 }}px;--r7h-px-d:{{ st.side_padding_desktop | default: 0 }}px;--r7h-pt-m:{{ st.padding_top_mobile | default: 0 }}px;--r7h-pb-m:{{ st.padding_bottom_mobile | default: 0 }}px;--r7h-px-m:{{ st.side_padding_mobile | default: 0 }}px;--hsm-media:{{ st.media_width_desktop | default: 50 }}%;--hsm-min-d:{{ st.min_height_desktop | default: 560 }}px;--hsm-media-h-m:{{ st.media_height_mobile | default: 320 }}px;--hsm-valign:{{ r7_valign }};--hsm-fx:{{ st.image_position_x | default: 0 }}%;--hsm-fy:{{ st.image_position_y | default: 0 }}%;{% if st.enable_custom_style %}--r7h-bg:{% render 'scheme-color', color: st.section_bg, fallback: 'var(--color-background)' %};--hsm-radius:{{ st.image_radius | default: 0 }}px;{% endif %}{% if r7_hf != '' %}--r7h-hf:{{ r7_hf | escape }};{% endif %}{% if r7_bf != '' %}--r7h-bf:{{ r7_bf | escape }};{% endif %}">
   <div class="hsm__frame {{ st.section_width | default: 'full_width' }}" data-r7h-frame>
     <div class="hsm__grid">
+      {%- comment -%} Round 82: the two parts come in the markup in the order a phone draws them, so a
+         page still arriving shows the first one where it stays and the second lands below it (the
+         picture first, then the text, with Media first on phones off: the picture stood at the top,
+         then dropped 330px under the text). On a computer the stylesheet gives each its column
+         (section-hero-split-media.css). {%- endcomment -%}
+      {%- capture hsm_media -%}
       <div class="hsm__media">
         <img class="hsm__img" data-r7h-image{% if st.image != blank %} src="{{ st.image | image_url: width: 1600 }}" srcset="{{ st.image | image_url: width: 750 }} 750w, {{ st.image | image_url: width: 1100 }} 1100w, {{ st.image | image_url: width: 1600 }} 1600w, {{ st.image | image_url: width: 2200 }} 2200w" sizes="(min-width: 768px) {{ st.media_width_desktop | default: 50 }}vw, 100vw"{% else %} src="{{ r7_ph | escape }}" data-r7h-empty{% endif %} width="{% if st.image != blank %}{{ st.image.width | default: 1600 }}{% else %}400{% endif %}" height="{% if st.image != blank %}{{ st.image.height | default: 1200 }}{% else %}300{% endif %}" alt="{{ st.image_alt | default: st.image.alt | escape }}"{% if r7_eager %} loading="eager" fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
         <video class="hsm__video" data-r7h-video{% if r7_video_src != blank %} src="{{ r7_video_src | escape }}"{% else %} hidden{% endif %} muted loop playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video>
         <button type="button" class="hsm__toggle" data-r7h-video-toggle aria-pressed="false" aria-label="{{ 'accessibility.play_pause' | t }}" hidden><svg class="hsm__icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="hsm__icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2l10 6-10 6z"/></svg></button>
       </div>
+      {%- endcapture -%}
+      {%- if st.mobile_image_first -%}{{ hsm_media }}{%- endif %}
       <div class="hsm__content">
         {%- render 'r7-hero-text', section: section, tag: r7_tag, name: 'Hero Split' -%}
       </div>
+      {%- unless st.mobile_image_first -%}{{ hsm_media }}{%- endunless %}
     </div>
   </div>
 </div>{%- if section.settings.section_animation != blank and section.settings.section_animation != 'theme' -%}<span hidden data-section-anim="{{ section.settings.section_animation | escape }}"></span>{%- endif -%}

@@ -65,6 +65,14 @@ const draw = async (template: string, path: string) => {
   const hsm = read("assets/section-hero-split-media.css")
   check("phone: text in row 1, picture in row 2, swapped with data-media-first", hsm.includes(".hsm:not([data-empty-text]) .hsm__content{grid-row:1;grid-column:1}") && hsm.includes(".hsm:not([data-empty-text]) .hsm__media{grid-row:2;grid-column:1}") && hsm.includes(".hsm[data-media-first]:not([data-empty-text]) .hsm__media{grid-row:1}"))
   check("computer: text in column 1, picture in column 2, swapped with data-side=left", hsm.includes(".hsm:not([data-empty-text]) .hsm__media{grid-row:1;grid-column:2}") && hsm.includes(`.hsm[data-side="left"]:not([data-empty-text]) .hsm__media{grid-column:1}`))
+  const hsmLiquid = read("sections/hero-split-media.liquid")
+  check("the markup comes in a phone's order: the picture first only with Media first on phones", hsmLiquid.includes("{%- if st.mobile_image_first -%}{{ hsm_media }}{%- endif %}\n      <div class=\"hsm__content\">") && hsmLiquid.includes("{%- unless st.mobile_image_first -%}{{ hsm_media }}{%- endunless %}") && hsmLiquid.includes("{% if st.mobile_image_first %} data-media-first"))
+  const posters = await draw("posters", "/")
+  const pGrid = posters.slice(posters.indexOf('<div class="hsm__grid">'), posters.indexOf('<div class="hsm__grid">') + 4000)
+  check("  Posters (picture under the text on a phone) prints the text first", pGrid.indexOf('class="hsm__content"') > 0 && pGrid.indexOf('class="hsm__content"') < pGrid.indexOf('class="hsm__media"'))
+  const sd = await draw("default", "/")
+  const sGrid = sd.slice(sd.indexOf('<div class="hsm__grid">'), sd.indexOf('<div class="hsm__grid">') + 4000)
+  check("  the Storelib template (picture first on a phone) prints the picture first", sGrid.indexOf('class="hsm__media"') > 0 && sGrid.indexOf('class="hsm__media"') < sGrid.indexOf('class="hsm__content"'))
 
   console.log("\n4. The top bar in its colours from the first paint\n")
   const a3 = read("assets/announcement-three-colors.js")
@@ -79,8 +87,12 @@ const draw = async (template: string, path: string) => {
   const sets: string[] = []
   const proto: Record<string, unknown> = {}
   Object.defineProperty(proto, "src", { configurable: true, enumerable: true, get() { return (this as { _src: string })._src }, set(v: string) { sets.push(v); (this as { _src: string })._src = v } })
-  const ctx = { EDITING: false, URL, location: { href: "https://shop.example/products/a" }, window: {} as Record<string, unknown>, HTMLImageElement: { prototype: proto }, Object }
+  const sourceSets: string[] = []
+  const sourceProto: Record<string, unknown> = {}
+  Object.defineProperty(sourceProto, "srcset", { configurable: true, enumerable: true, get() { return "" }, set(v: string) { sourceSets.push(v) } })
+  const ctx = { EDITING: false, URL, location: { href: "https://shop.example/products/a" }, window: {} as Record<string, unknown>, HTMLImageElement: { prototype: proto }, HTMLSourceElement: { prototype: sourceProto }, Object }
   ctx.window.HTMLImageElement = ctx.HTMLImageElement
+  ctx.window.HTMLSourceElement = ctx.HTMLSourceElement
   runInNewContext(SIZED_PICTURES, ctx)
   const img = Object.create(proto) as { src: string; getAttribute(n: string): string | null; _attr: string }
   img._attr = "/_next/image?url=%2F__media%2Fhero.webp&w=1080&q=75"
@@ -92,6 +104,12 @@ const draw = async (template: string, path: string) => {
   img._attr = "/__media/hero.webp"
   img.src = "/__media/hero.webp"
   check("  an unsized picture is set as before", sets.length === 2, sets)
+  const source = Object.create(sourceProto) as { srcset: string; getAttribute(n: string): string | null }
+  source.getAttribute = () => "/_next/image?url=%2F__media%2Fhero-phone.webp&w=750&q=75 750w, /_next/image?url=%2F__media%2Fhero-phone.webp&w=1080&q=75 1080w"
+  source.srcset = "/__media/hero-phone.webp"
+  check("a phone <source> given the raw file of its sized srcset changes nothing (hero-image-one.js does this)", sourceSets.length === 0, sourceSets)
+  source.srcset = "/__media/other-phone.webp"
+  check("  another file is set as before", sourceSets.length === 1, sourceSets)
 
   console.log("\n6. Marketing text in the block's own type before marketing-sections.js\n")
   const mk = read("assets/marketing-sections.js")
