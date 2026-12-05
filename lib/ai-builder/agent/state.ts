@@ -57,6 +57,8 @@ export interface LoopCheckpoint extends AgentCheckpoint {
   outputTokens: number
   /** Turns that ended without a tool call, in a row. */
   nudges: number
+  /** Round 83: an edit that tried to finish with nothing changed was sent back, once. */
+  actPushed?: boolean
   /** Provider failures in a row. */
   failures: number
   /** What list_capabilities answered, kept so every slice binds against the same facts. */

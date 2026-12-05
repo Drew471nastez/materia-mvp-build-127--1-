@@ -251,6 +251,22 @@ async function main() {
   check("pages and settings are byte identical", JSON.stringify(store.project.pages) === JSON.stringify(JSON.parse(before).pages) && JSON.stringify(store.project.settings) === JSON.stringify(JSON.parse(before).settings))
   check("the edit's events name only the hero", r2.events.filter((ev) => ev.kind === "file" || ev.kind === "page" || ev.kind === "tokens").every((ev) => ev.kind === "file" && ev.path === "sections/ai_coach_hero.storelib"))
 
+  /* Round 83: Edit with AI that changes nothing is not "complete" (lib/ai-builder/agent/loop.ts onFinish). */
+  console.log("\n2b. an edit that changes nothing is sent back once, then ends as failed and says so")
+  {
+    const snap = JSON.stringify(files(store))
+    const n = depsFor(store, [{ calls: [["finish", { summary: "The hero heading is calmer now." }]] }, { calls: [["finish", { summary: "Done." }]] }])
+    const r = await runAgentSlice(jobInput({ edit: true, mode: "theme", prompt: "Make the hero better." }), null, n.deps, { deadline: T0 + 10 * 60_000 })
+    const asked = [...n.plan.requests, ...n.loop.requests]
+    check("finish with nothing written is refused once, with a direct instruction", asked.length === 2 && JSON.stringify(asked[1].turns).includes("NOTHING HAS CHANGED") && JSON.stringify(asked[1].turns).includes("The hero heading is calmer now."), asked.length)
+    check("a second finish with nothing written ends the job as failed", r.status === "failed", { status: r.status, summary: r.summary })
+    check("the summary says nothing was changed, not the model's claim", /^Nothing was changed\./.test(r.summary ?? "") && !/calmer|Done/.test(r.summary ?? ""), r.summary)
+    check("and no file moved", JSON.stringify(files(store)) === snap)
+    const p = depsFor(store, [{ calls: [["finish", { summary: "Done." }]] }, { calls: [["read_file", { path: "sections/ai_coach_hero.storelib" }]] }, { calls: [["edit_file", { path: "sections/ai_coach_hero.storelib", old: "line-height: 1.05;", new: "line-height: 1.1;" }]] }, { calls: [["finish", { summary: "The heading has a little more air." }]] }])
+    const ok = await runAgentSlice(jobInput({ edit: true, mode: "theme", prompt: "Make the hero better." }), null, p.deps, { deadline: T0 + 10 * 60_000 })
+    check("sent back, it makes the edit and completes", ok.status === "complete" && files(store)["sections/ai_coach_hero.storelib"].includes("line-height: 1.1;"), { status: ok.status, summary: ok.summary })
+  }
+
   console.log("\n3. repair")
   {
     const s = memoryStore()

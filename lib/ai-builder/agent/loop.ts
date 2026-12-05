@@ -301,6 +301,23 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
   let sliceCalls = 0
 
   const onFinish = async (input: AgentToolInputs["finish"]): Promise<AgentToolOutputs["finish"]> => {
+    /*
+      ROUND 83: EDIT WITH AI THAT CHANGED NOTHING IS NOT COMPLETE. An edit job that reached finish with no file and no
+      page written used to pass every check (there was nothing to check) and end "complete" with the model's own
+      summary. It is sent back once with a direct instruction; a second finish with nothing written ends the job as
+      failed, saying so. The same rule Ask Storelib is held to (lib/website-builder/agent/act.ts).
+    */
+    if (job.edit && !madeSomething()) {
+      const said = String(input.summary ?? "").replace(/\s+/g, " ").trim().slice(0, 400)
+      if (!cp.actPushed) {
+        cp.actPushed = true
+        emit({ kind: "note", text: "Nothing has changed yet, so the change is being made now." })
+        return { ok: false, reason: `NOTHING HAS CHANGED. Every file and page is exactly as it was.${said ? ` You wrote: "${said}". Words do not change the website.` : ""} Read the file the request is about, then make the change now with edit_file (old copied exactly from the file) or write_file with the whole file, or the page tools for a page, and call finish again. If the request is open ended, choose the improvements yourself. Only if it truly cannot be done, call finish with a summary that starts "I could not" and says the exact reason.` }
+      }
+      const reason = /^i (?:could not|couldn't|cannot|can't)\b/i.test(said) ? ` ${said.split(/(?<=[.!?])\s/)[0]}` : " The AI described a change but did not make it, even when asked a second time. Send it again, or say exactly what to change."
+      done.r = finished("failed", `Nothing was changed.${reason}`, [], undefined, "no_change", true)
+      return { ok: false, reason: "The job ends: nothing was changed, and the creator is told so." }
+    }
     setPhase("verify", "Checking everything")
     const issues = await verify(job, deps, cp)
     const errors = errorsOf(issues)
@@ -748,7 +765,8 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
   */
   const settings = scoped ? undefined : await deps.store.readSettings()
   const home = stored.find((p) => p.key === "home")
-  if (files.length) {
+  /* Round 83: not for Edit with AI on one component (job.edit). A taste rule does not refuse a change the creator asked for. */
+  if (files.length && !job.edit) {
     issues.push(
       ...(await (deps.slop ?? librarySlop)({
         files,

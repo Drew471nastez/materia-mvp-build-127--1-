@@ -250,6 +250,7 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       lenient: attempts >= 2,
       formPicker: formPickerOn(deps),
       brief: job.prompt,
+      ...(job.edit ? { slop: false } : {}),
     })
     const errors = errorsOf(issues)
     if (errors.length) {
@@ -904,7 +905,7 @@ export async function validateAll(ctx: Pick<ToolContext, "job" | "deps" | "cp">,
       continue
     }
     const type = typeOfPath(path)
-    issues.push(...validateFile(path, text, { instances: pages.flatMap((p) => p.sections.filter((s) => s.type === type)), theme, sources: src, lenient: (cp.repairs[path] ?? 0) >= 2, formPicker: formPickerOn(deps), brief: job.prompt, caps: cp.caps ?? null }))
+    issues.push(...validateFile(path, text, { instances: pages.flatMap((p) => p.sections.filter((s) => s.type === type)), theme, sources: src, lenient: (cp.repairs[path] ?? 0) >= 2, formPicker: formPickerOn(deps), brief: job.prompt, caps: cp.caps ?? null, ...(job.edit ? { slop: false } : {}) }))
   }
   if (!opts.path) {
     issues.push(...validateSite({ pages, sources: src, settings: theme, caps: cp.caps ?? null, mode: job.mode, ...(job.edit || job.redesign === "changes" ? { only: new Set(cp.pagesTouched) } : {}) }))

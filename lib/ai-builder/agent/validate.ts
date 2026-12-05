@@ -53,6 +53,8 @@ export interface FileCheckContext {
   formPicker?: boolean
   /** The creator's own words: the anti-slop gate allows a look only they may ask for (round O). */
   brief?: string
+  /** Round 83: false for Edit with AI on one component (job.edit): no taste rule refuses a change the creator asked for. */
+  slop?: boolean
   /** The store's real data (round P, P5): a list bound to products needs no more preset items than the store has. */
   caps?: RuntimeCapabilities | null
 }
@@ -120,7 +122,7 @@ export function validateFile(path: string, text: string, ctx: FileCheckContext =
   for (const p of sourceProblems(text)) if (p.code === "secret" || p.code === "endless_motion") issues.push({ severity: "error", code: `gate.${p.code}`, message: p.message, path })
   const type = typeOfPath(path)
   if (path.startsWith("sections/")) {
-    const checked = checkSectionSource({ path, type, source: text, instances: ctx.instances, theme: ctx.theme, sources: ctx.sources, before: ctx.before ?? null, strict: true, lenient: ctx.lenient, ...(ctx.brief !== undefined ? { brief: ctx.brief } : {}) })
+    const checked = checkSectionSource({ path, type, source: text, instances: ctx.instances, theme: ctx.theme, sources: ctx.sources, before: ctx.before ?? null, strict: true, lenient: ctx.lenient, ...(ctx.brief !== undefined ? { brief: ctx.brief } : {}), ...(ctx.slop === false ? { slop: false } : {}) })
     if (checked.ok === false) {
       issues.push({ severity: "error", code: `compile.${checked.reason}`, message: checked.feedback.slice(0, 2000), path, line: checked.errors?.[0]?.line })
       return issues
