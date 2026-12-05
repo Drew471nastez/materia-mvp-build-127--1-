@@ -366,7 +366,8 @@ async function main() {
     const SLOPPY = GOOD.replace('"default": "Weekly lessons"', '"default": "🚀 Weekly lessons"').replace('"default": "A new lesson every Monday."', '"default": "Lorem ipsum dolor sit amet, consectetur adipiscing elit."')
     const held = checkSectionSource({ path: "sections/good_list.storelib", type: "good_list", source: SLOPPY, before: null, strict: true, brief: "a list" })
     const free = checkSectionSource({ path: "sections/good_list.storelib", type: "good_list", source: SLOPPY, before: null, strict: true, brief: "a list", slop: false })
-    check("the generator's gate still holds such a file (unchanged here)", held.ok === false && /Anti-slop/.test((held as { feedback: string }).feedback), JSON.stringify(held).slice(0, 200))
+    /* Changed on purpose (round 83): the generator's gate lost its taste rules too; it now holds only the placeholder text, as "Not true or not finished". */
+    check("the generator's gate still holds the placeholder text in such a file", held.ok === false && /Not true or not finished/.test((held as { feedback: string }).feedback), JSON.stringify(held).slice(0, 200))
     check("Ask Storelib's edit and create path does not", free.ok === true, JSON.stringify(free).slice(0, 300))
     const broken = checkSectionSource({ path: "sections/good_list.storelib", type: "good_list", source: GOOD.replace("{% endfor %}", ""), before: null, strict: true, slop: false })
     check("a file that does not compile is still refused there", broken.ok === false && (broken as { reason: string }).reason === "compile")
