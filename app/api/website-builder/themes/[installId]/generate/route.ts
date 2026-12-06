@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { jobCostCapStop } from "@/lib/ai-usage/jobs-server"
+import { aiStaffRequest } from "@/lib/ai-usage/staff-server"
 import { randomUUID } from "node:crypto"
 import { websiteInstallCaller } from "@/lib/team/website"
 import { LIMITS, rateLimit } from "@/lib/api/rate-limit"
@@ -88,7 +89,7 @@ export async function POST(req: Request, { params }: Params) {
   })
   if (limited) return limited
   /* The month's Storelib AI cost cap (wave 19, lib/ai-usage/jobs-server.ts): this build's edit was taken when it was started (themes/create); each turn stops once the cap is reached. */
-  const capped = await jobCostCapStop(createAdminClient() as never, site.creatorId)
+  const capped = await jobCostCapStop(createAdminClient() as never, site.creatorId, { staff: await aiStaffRequest() })
   if (capped) return NextResponse.json({ error: capped, code: "ai_cost_cap" }, { status: 429 })
 
   /* The event count is carried either way, so a stream that goes on never repeats a number. */

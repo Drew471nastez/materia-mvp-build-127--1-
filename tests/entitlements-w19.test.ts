@@ -306,7 +306,8 @@ async function main() {
   /* ─────────────────────────────────────────────────────────────── */
   console.log("\nStorelib AI: counted atomically, with a monthly cost cap")
   check("the allowances are plan-config's, never unlimited", PLAN_CONFIG.free.aiEditsPerMonth === 100 && PLAN_CONFIG.growth.aiEditsPerMonth === 500 && PLAN_CONFIG.pro.aiEditsPerMonth === 1000)
-  check("the cost caps: Free $1, Grow $8, Pro $40", PLAN_CONFIG.free.aiMonthlyCostCapUsd === 1 && PLAN_CONFIG.growth.aiMonthlyCostCapUsd === 8 && PLAN_CONFIG.pro.aiMonthlyCostCapUsd === 40)
+  /* Changed on purpose (wave 20): $1 / $8 / $40 stopped Start with AI (one build is about $14.50 of model calls); every plan can now build the websites it keeps (tests/ai-generation-w20.test.ts). */
+  check("the cost caps: Free $35, Grow $75, Pro $200", PLAN_CONFIG.free.aiMonthlyCostCapUsd === 35 && PLAN_CONFIG.growth.aiMonthlyCostCapUsd === 75 && PLAN_CONFIG.pro.aiMonthlyCostCapUsd === 200)
   check("  and the cap is never in the public projection", publicPlans().every((p) => !("aiMonthlyCostCapUsd" in p)))
   check("the month is a calendar month, UTC", aiPeriod(new Date("2026-12-31T23:59:00Z")).period === "2026-12" && aiPeriod(new Date("2026-12-31T23:59:00Z")).resetsAt === "2027-01-01T00:00:00.000Z")
   {
@@ -352,7 +353,8 @@ async function main() {
     const burst = await Promise.all(Array.from({ length: 6 }, () => reserveAiEdit(db as never, "c1", { kind: "theme_agent" })))
     const took = burst.filter((r) => r.ok).length
     check("six parallel requests with 2 edits left: exactly 2 start", took === 2, burst.map((r) => r.ok))
-    check("  the others are 429 with usage and when it starts again, never unlimited", burst.map(refused).filter(Boolean).every((r) => r!.status === 429 && r!.code === "ai_quota" && /100 of 100 AI edits/.test(r!.error) && !/unlimited/i.test(r!.error)))
+    /* Changed on purpose (wave 20): the refusal reads "You've used this month's AI edits on Free (100 of 100). Upgrade to Grow ... or wait until ...". */
+    check("  the others are 429 with usage and when it starts again, never unlimited", burst.map(refused).filter(Boolean).every((r) => r!.status === 429 && r!.code === "ai_quota" && /AI edits on Free \(100 of 100\)/.test(r!.error) && !/unlimited/i.test(r!.error)))
     const first = burst.find((r) => r.ok) as { ok: true; id: string }
     await settleAiEdit(db as never, "c1", first.id, { result: "refunded", costUsd: 0.02 })
     const again = await reserveAiEdit(db as never, "c1", { kind: "theme_agent", key: "req:retry-123456" })
@@ -390,9 +392,10 @@ async function main() {
   }
   {
     const r = await reserveAiEdit(fakeDb({ creators: [creator("pro")] }, { fail: { "creators.select": { message: "timeout" } } }) as never, "c1", { kind: "theme_agent" })
-    check("a usage that cannot be read starts nothing (503)", refused(r)?.status === 503)
+    /* Changed on purpose (wave 20): AI keeps working when the fault is ours. A usage that cannot be read lets the run go, uncounted and logged; a ledger that answered with an error counts the rows instead (tests/ai-generation-w20.test.ts). */
+    check("a usage that cannot be read lets the run go, uncounted", r.ok && r.uncounted === "unreadable")
     const broken = await reserveAiEdit(fakeDb({ creators: [creator("pro")] }, { rpc: async () => ({ data: null, error: { code: "57014", message: "statement timeout" } }) }) as never, "c1", { kind: "theme_agent" })
-    check("  nor does a ledger that answered with an error", refused(broken)?.status === 503)
+    check("  a ledger that answered with an error counts from the rows instead", broken.ok && broken.usage?.source === "legacy")
   }
   check("request keys are plain ids only", aiRequestKey("abc12345") === "req:abc12345" && aiRequestKey("bad key!") === null && aiRequestKey(42) === null)
   check("the usage line never says unlimited", !/unlimited/i.test(aiUsageWords({ editsUsed: 37, editsLimit: 100, editsLeft: 63, resetsAt: "2027-01-01T00:00:00Z" })) && /37 of 100 AI edits used this month · 63 left/.test(aiUsageWords({ editsUsed: 37, editsLimit: 100, editsLeft: 63, resetsAt: "2027-01-01T00:00:00Z" })))
@@ -405,7 +408,8 @@ async function main() {
     for (const f of ["app/api/website-builder/themes/create/route.ts", "app/api/website-builder/themes/[installId]/ai-edit/route.ts", "app/api/website-builder/themes/[installId]/redesign/route.ts", "app/api/website-builder/ai-jobs/[jobId]/continue/route.ts"]) {
       check(`  the AI job door ${f.split("/").slice(-2).join("/")} takes an edit first`, /reserveJobEdit\(/.test(read(f)))
     }
-    check("  a long job stops at the cost cap before its next turn", /jobCostCapStop\(admin as never, job\.creatorId\)/.test(read("lib/website-builder/ai-site/runner.ts")))
+    /* Changed on purpose (wave 20): the job's options go along (a job staff started is not stopped), and an agent job stops inside its runner with the allowance's own code. */
+    check("  a long job stops at the cost cap before its next turn", /jobCostCapStop\(admin as never, job\.creatorId, job\)/.test(read("lib/website-builder/ai-site/runner.ts")))
     const sql = read("supabase/sql/run-now/483_w19_ai_usage_ledger.sql")
     check("part 483: one lock per creator and month, count, cap and insert in one function", /pg_advisory_xact_lock\(hashtextextended\('ai_usage:'/.test(sql) && sql.indexOf("pg_advisory_xact_lock") < sql.indexOf("INSERT INTO public.ai_usage_ledger (creator_id, period, kind, status, counts_as_edit, idem_key)"))
     check("  server only", /REVOKE ALL ON public\.ai_usage_ledger FROM PUBLIC, anon, authenticated/.test(sql) && /ENABLE ROW LEVEL SECURITY/.test(sql))

@@ -10,6 +10,7 @@ import type { AgentCheckpoint, AgentJobStatus, AgentPhase, GenerationMode, JobBu
 import { emptyRunState, type AgentJobRecord, type AgentRunState } from "./agent-runner"
 import { eventFromRow, stopReason, type AgentJobView } from "./agent-progress"
 import { redesignState } from "./redesign"
+import { UPGRADE_PATH } from "@/lib/billing/plan-config"
 
 /** The same table as server.ts JOBS_TABLE (that module is server only). */
 export const JOBS_TABLE = "ai_site_jobs"
@@ -122,7 +123,17 @@ export function agentView(row: AgentViewRow, events: { seq: number; kind: string
     events: list,
     more: list.length >= EVENTS_PAGE,
     counts: run.counts,
-    error: code && reason && (status === "failed" || status === "partial") ? { code, message: `${reason.title}. ${reason.message}`, actions: actions.length ? actions : ["start_over"] } : null,
+    error:
+      code && reason && (status === "failed" || status === "partial")
+        ? {
+            code,
+            message: `${reason.title}. ${reason.message}`,
+            actions: actions.length ? actions : ["start_over"],
+            /* Wave 20: the month's AI allowance says which plan, how many and until when, with the way to more. */
+            ...(code === "ai_quota" && run.errorDetail ? { detail: run.errorDetail } : {}),
+            ...(code === "ai_quota" ? { upgrade: UPGRADE_PATH } : {}),
+          }
+        : null,
     cancelRequested: !!row.cancel_requested_at,
     summary: run.summary,
     notes: run.notes,

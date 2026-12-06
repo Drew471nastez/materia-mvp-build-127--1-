@@ -11,16 +11,25 @@ import "server-only"
  * Claude key takes no edit.
  */
 import { NextResponse } from "next/server"
-import { aiCostCapReached, reserveAiEdit, type AiDb } from "./quota"
+import { aiCostCapReached, reserveAiEdit, type AiDb, type AiReservation } from "./quota"
 import { resolveForCreator } from "@/lib/sites/agent/provider"
+import { aiStaffRequest } from "./staff-server"
+
+/** A job staff started: marked by the server when it made the job (never read from the browser). */
+export function isStaffJob(options: unknown): boolean {
+  return !!options && typeof options === "object" && (options as { aiStaff?: unknown }).aiStaff === true
+}
 
 /** Null when the job may start (an edit is reserved, or it runs on the creator's own key); otherwise the answer to send. */
-export async function reserveJobEdit(db: AiDb, creatorId: string, key: string | null, deps: { own?: (creatorId: string) => Promise<boolean> } = {}): Promise<NextResponse | null> {
+export async function reserveJobEdit(db: AiDb, creatorId: string, key: string | null, deps: { own?: (creatorId: string) => Promise<boolean>; staff?: () => Promise<boolean> } = {}): Promise<NextResponse | null> {
   const own = await (deps.own ?? ((id: string) => resolveForCreator(id, { requested: "anthropic", tier: "strong" }).then((r) => !!r.own)))(creatorId).catch(() => false)
   if (own) return null
-  const reserved = await reserveAiEdit(db, creatorId, { kind: "ai_job", key: key ? `ai-job:${key}` : null })
+  /* Wave 20: Storelib staff (the admin session) testing the product are not counted (./staff-server.ts). */
+  const staff = await (deps.staff ?? aiStaffRequest)().catch(() => false)
+  const reserved = await reserveAiEdit(db, creatorId, { kind: "ai_job", key: key ? `ai-job:${key}` : null, staff })
   if (reserved.ok) return null
-  return NextResponse.json({ error: reserved.error, code: reserved.code, usage: reserved.usage }, { status: reserved.status })
+  const refused = reserved as Extract<AiReservation, { ok: false }>
+  return NextResponse.json({ error: refused.error, code: refused.code, usage: refused.usage }, { status: refused.status })
 }
 
 /**
@@ -28,7 +37,9 @@ export async function reserveJobEdit(db: AiDb, creatorId: string, key: string | 
  * far as it got (everything made so far is kept) and says why; Continue can
  * take it on again next month or on the creator's own key. Null to go on.
  */
-export async function jobCostCapStop(db: AiDb, creatorId: string): Promise<string | null> {
+export async function jobCostCapStop(db: AiDb, creatorId: string, job: { options?: unknown; staff?: boolean } = {}): Promise<string | null> {
+  /* A job staff started (options.aiStaff, written by the server only), or a request staff sent, is never stopped by the allowance. */
+  if (job.staff || isStaffJob(job.options)) return null
   const own = await resolveForCreator(creatorId, { requested: "anthropic", tier: "strong" }).then((r) => !!r.own, () => false)
   if (own) return null
   return aiCostCapReached(db, creatorId)

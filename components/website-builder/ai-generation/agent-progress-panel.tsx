@@ -98,8 +98,12 @@ function reasonWords(code: AgentErrorCode | undefined): { title: string; message
       return { title: tt("Some problems could not be fixed"), message: tt("It tried a few times and stopped. What it made is saved as a draft.") }
     case "model_busy":
       return { title: tt("The AI is busy"), message: tt("The AI did not answer after a few tries. Nothing was lost.") }
+    case "model_timeout":
+      return { title: tt("The AI took too long to answer"), message: tt("Nothing was lost. Try again in a moment.") }
     case "model_key":
       return { title: tt("Your AI key was refused"), message: tt("Check the key in Settings, then try again.") }
+    case "ai_quota":
+      return { title: tt("You've used this month's AI allowance"), message: tt("What was made so far is saved as a draft.") }
     case "too_long":
       return { title: tt("This build stalled"), message: tt("It stopped making progress. What it made is saved as a draft.") }
     case "not_available":
@@ -217,7 +221,8 @@ export function AgentProgressPanel({
   const redesign = view.redesign ?? null
   const undone = redesign?.undo === "done"
   const live = state === "waiting" || state === "working" || state === "stopping"
-  const reason = view.error ? reasonWords(view.error.code) : null
+  /* Wave 20: the month's AI allowance says the plan's own words (how many, until when), never a generic line. */
+  const reason = view.error ? { ...reasonWords(view.error.code), ...(view.error.detail ? { message: view.error.detail } : {}) } : null
   /*
     ROUND 83: THE STEPS (lib/website-builder/run-steps.ts). Each phase is a step with a state of its own; what it
     made is listed under it. The list is kept and added to, never rebuilt from the newest sixty events, so a row
@@ -396,6 +401,11 @@ export function AgentProgressPanel({
               {busy === "undo" ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Undo2 className="h-4 w-4" />}
               {tt("Undo this AI job")}
             </button>
+          )}
+          {actions.includes("upgrade") && (
+            <a href={view.error?.upgrade ?? "/app/settings/billing/upgrade"} className={cn(PRIMARY, "mr-auto")} data-agent-upgrade="">
+              {tt("Upgrade")}
+            </a>
           )}
           {actions.includes("start_over") && (
             <button type="button" className={SECONDARY} onClick={onStartOver} disabled={!!busy} data-agent-start-over="">

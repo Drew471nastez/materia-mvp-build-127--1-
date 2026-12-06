@@ -19,7 +19,7 @@ import "server-only"
  */
 
 import Anthropic from "@anthropic-ai/sdk"
-import { strictReady } from "./strict-schema"
+import { STRICT_LIMITS, strictPicks } from "./strict-schema"
 
 import { rateFor } from "./models"
 import { effortSupported } from "@/lib/website-builder/ask-engines"
@@ -264,25 +264,54 @@ export function withoutThinking(messages: Anthropic.MessageParam[]): Anthropic.M
   })
 }
 
+/**
+ * The 400 for strict schemas the grammar compiler will not take: too many strict tools, optional parameters or union
+ * types, or a schema "too complex for compilation". The request is sent once more with no strict tool at all, so a
+ * limit we count differently from the API never stops a build again.
+ */
+export function isStrictSchemaRefused(thrown: unknown): boolean {
+  if (!thrown || typeof thrown !== "object") return false
+  const e = thrown as { status?: unknown; message?: unknown; error?: unknown }
+  let words = String(e.message ?? "")
+  try {
+    if (e.error !== undefined) words += ` ${JSON.stringify(e.error)}`
+  } catch {
+    /* a circular body says nothing */
+  }
+  const status = typeof e.status === "number" ? e.status : Number(words.match(/^(\d{3})\s/)?.[1] ?? Number.NaN)
+  if (Number.isFinite(status) && status !== 400) return false
+  return /too many (?:optional parameters|strict tools|parameters with union types|union)|schemas? (?:contains|is) too (?:many|complex)|too complex for compilation|grammar compilation/i.test(words)
+}
+
 async function completeWith(client: () => Anthropic, request: ProviderRequest, modelInfo?: Anthropic.ModelInfo): Promise<ProviderTurn> {
+  try {
+    return await completeThinking(client, request, modelInfo, true)
+  } catch (thrown) {
+    if (request.signal?.aborted || !isStrictSchemaRefused(thrown)) throw thrown
+    console.warn("[storelib ai] anthropic: strict tool schemas refused, sent again with no strict tool", String((thrown as { message?: unknown }).message ?? "").slice(0, 300))
+    return completeThinking(client, request, modelInfo, false)
+  }
+}
+
+async function completeThinking(client: () => Anthropic, request: ProviderRequest, modelInfo: Anthropic.ModelInfo | undefined, strict: boolean): Promise<ProviderTurn> {
   const thinkingOn = modelInfo?.capabilities
     ? modelInfo.capabilities.thinking.types.adaptive.supported
     : /claude-(?:sonnet-5|opus-(?:5|4-[678])|sonnet-4-6|fable|mythos)/.test(request.model)
   try {
-    return await completeOnce(client, request, modelInfo, { thinkingOn, binding: thinkingOn, strip: false })
+    return await completeOnce(client, request, modelInfo, { thinkingOn, binding: thinkingOn, strip: false, strict })
   } catch (thrown) {
     if (request.signal?.aborted || !thinkingOn) throw thrown
     if (isBindingControlRefused(thrown)) {
       console.warn("[storelib ai] anthropic: block_binding refused, sent again without it")
-      return completeOnce(client, request, modelInfo, { thinkingOn, binding: false, strip: false }).catch((again: unknown) => {
+      return completeOnce(client, request, modelInfo, { thinkingOn, binding: false, strip: false, strict }).catch((again: unknown) => {
         if (!isThinkingSignatureError(again)) throw again
         console.warn("[storelib ai] anthropic: thinking block bound to another conversation, sent again without thinking blocks")
-        return completeOnce(client, request, modelInfo, { thinkingOn, binding: false, strip: true })
+        return completeOnce(client, request, modelInfo, { thinkingOn, binding: false, strip: true, strict })
       })
     }
     if (isThinkingSignatureError(thrown)) {
       console.warn("[storelib ai] anthropic: thinking block bound to another conversation, sent again without thinking blocks")
-      return completeOnce(client, request, modelInfo, { thinkingOn, binding: true, strip: true })
+      return completeOnce(client, request, modelInfo, { thinkingOn, binding: true, strip: true, strict })
     }
     throw thrown
   }
@@ -292,7 +321,7 @@ async function completeOnce(
   client: () => Anthropic,
   request: ProviderRequest,
   modelInfo: Anthropic.ModelInfo | undefined,
-  how: { thinkingOn: boolean; binding: boolean; strip: boolean },
+  how: { thinkingOn: boolean; binding: boolean; strip: boolean; strict?: boolean },
 ): Promise<ProviderTurn> {
   const rate = rateFor(request.model)
   /**
@@ -339,21 +368,25 @@ async function completeOnce(
        */
       /* With a breakpoint on the last block: see requestMessages. */
       messages: how.strip ? withoutThinking(requestMessages(request.turns)) : requestMessages(request.turns),
-      tools: (() => { let strictLeft = MAX_STRICT_TOOLS; return request.tools.map((tool) => ({
-        name: tool.name,
-        description: tool.description,
-        input_schema: tool.parameters as Anthropic.Tool.InputSchema,
-        /**
-         * The same guarantee the OpenAI provider asks for: arguments that
-         * parse and carry the fields the executor reads. Every spec in both
-         * agents already declares `additionalProperties: false` and
-         * `required`, which is what this needs to be accepted.
-         */
-        /* Anthropic accepts at most MAX_STRICT_TOOLS strict tools a request ("Too many strict tools (26)" was a 400 on every
-           Storelib AI run): the first ones, in the order the agent lists them, are strict, the rest are checked by the executor. */
-        /* And only a schema that closes every object (./strict-schema.ts): one open object was a 400 for the whole request. */
-        ...((!modelInfo?.capabilities || modelInfo.capabilities.structured_outputs.supported) && strictLeft > 0 && strictReady(tool.parameters) && strictLeft-- > 0 ? { strict: true } : {}),
-      })) })(),
+      tools: (() => {
+        /* Anthropic limits strict schemas per request TOGETHER (./strict-schema.ts STRICT_LIMITS): at most 20 strict tools
+           ("Too many strict tools (26)" was a 400 on every Storelib AI run), 24 optional parameters ("too many optional
+           parameters (36)" stopped every Start with AI build at Planning pages, December 2026) and 16 union types. The
+           first tools that fit, in the order the agent lists them, are strict; the rest are checked by the executor.
+           Only a schema that closes every object is ever strict: one open object was a 400 for the whole request. */
+        const strictOn = how.strict !== false && (!modelInfo?.capabilities || modelInfo.capabilities.structured_outputs.supported)
+        const picks = strictOn ? strictPicks(request.tools.map((tool) => tool.parameters), { ...STRICT_LIMITS, tools: MAX_STRICT_TOOLS }) : []
+        return request.tools.map((tool, i) => ({
+          name: tool.name,
+          description: tool.description,
+          input_schema: tool.parameters as Anthropic.Tool.InputSchema,
+          /**
+           * The same guarantee the OpenAI provider asks for: arguments that
+           * parse and carry the fields the executor reads.
+           */
+          ...(picks[i] ? { strict: true } : {}),
+        }))
+      })(),
       /**
        * Adaptive thinking. On Sonnet 5 and Opus 5 this is the only on-mode —
        * the fixed `budget_tokens` form is rejected with a 400 — and it is

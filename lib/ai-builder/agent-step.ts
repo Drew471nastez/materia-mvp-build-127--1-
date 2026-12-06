@@ -179,7 +179,11 @@ export type AgentErrorCode =
   | "budget_spend"
   | "budget_repairs"
   | "model_busy"
+  /** Wave 20: the AI did not answer in time (a timeout, not a refusal): Try again. */
+  | "model_timeout"
   | "model_key"
+  /** Wave 20: the plan's AI edits or the month's AI allowance are used up (lib/ai-usage/quota.ts); the words say which, and where to upgrade. */
+  | "ai_quota"
   | "too_long"
   | "not_available"
   | "internal"

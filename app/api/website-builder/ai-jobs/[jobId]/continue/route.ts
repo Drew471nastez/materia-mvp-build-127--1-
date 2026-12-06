@@ -1,5 +1,6 @@
 import { ownOrigin } from "@/lib/website-builder/ai-site/own-origin"
-import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
+import { isStaffJob, reserveJobEdit } from "@/lib/ai-usage/jobs-server"
+import { aiStaffRequest } from "@/lib/ai-usage/staff-server"
 import { after, NextResponse } from "next/server"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -120,7 +121,8 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
   }
   if (await othersLive()) return NextResponse.json(BUSY, { status: 429 })
   /* Continuing is more of Storelib's AI: one of the plan's AI edits (wave 19), keyed by the job and its turn count so a double press is one. */
-  const aiRefused = await reserveJobEdit(admin as never, creatorId, `continue-${job.id}-${job.attempts}`)
+  const aiStaff = await aiStaffRequest()
+  const aiRefused = await reserveJobEdit(admin as never, creatorId, `continue-${job.id}-${job.attempts}`, { staff: async () => aiStaff })
   if (aiRefused) return aiRefused
   /* A job undone (Redesign with AI's Undo, round M) and continued is working again: its undo mark goes. */
   const { undo: _undone, ...kept } = (row.state ?? {}) as Record<string, unknown>
@@ -134,7 +136,7 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
   const checkpoint = job.checkpoint ? { ...job.checkpoint, stopped: undefined, final: undefined } : null
   const { data: revived, error } = await admin
     .from(JOBS_TABLE)
-    .update({ status: "queued", step: "agent", error: null, cancel_requested_at: null, lease_until: null, finished_at: null, budget: plan.budget, state, checkpoint, updated_at: new Date().toISOString() })
+    .update({ status: "queued", step: "agent", error: null, cancel_requested_at: null, lease_until: null, finished_at: null, budget: plan.budget, state, checkpoint, updated_at: new Date().toISOString(), ...(aiStaff && !isStaffJob(job.options) ? { options: { ...job.options, aiStaff: true } } : {}) })
     .eq("id", job.id)
     .eq("creator_id", creatorId)
     .eq("attempts", job.attempts)

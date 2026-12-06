@@ -14,6 +14,7 @@
  */
 
 import { reserveAiEdit, settleAiEdit, type AiDb } from "@/lib/ai-usage/quota"
+import { aiStaffRequest } from "@/lib/ai-usage/staff-server"
 import { aiRequestKey } from "@/lib/ai-usage/request-key"
 import { type NextRequest, NextResponse } from "next/server"
 
@@ -141,7 +142,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ si
     on the creator's own key). Over the month's edits or the cost cap nothing starts.
   */
   const aiDb = createAdminClient() as unknown as AiDb
-  const aiReserved = await reserveAiEdit(aiDb, creatorId, { kind: "code_site", key: aiRequestKey(request.headers.get("x-ai-request-id")) })
+  const aiReserved = await reserveAiEdit(aiDb, creatorId, { kind: "code_site", key: aiRequestKey(request.headers.get("x-ai-request-id")), staff: await aiStaffRequest() })
   if (!aiReserved.ok) return NextResponse.json({ error: aiReserved.error, code: aiReserved.code, usage: aiReserved.usage }, { status: aiReserved.status })
   const aiRun = { own: false, kept: false, costUsd: 0 }
 
