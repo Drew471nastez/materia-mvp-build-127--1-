@@ -13912,7 +13912,29 @@ const words: Record<string, string> = {
  "Continue with {name} at {amount} a month.": "Weiter mit {name} für {amount} im Monat.",
  "Continue to checkout": "Weiter zur Kasse",
  "Your plan is billed in {code}.": "Dein Tarif wird in {code} abgerechnet.",
- "You decide": "Du entscheidest"
+ "You decide": "Du entscheidest",
+ "A small line at the foot of every page.": "Eine kleine Zeile am Fuß jeder Seite.",
+ "All {limit} AI edits used this month. They start again on {date}.": "Alle {limit} KI-Bearbeitungen dieses Monats sind verbraucht. Sie beginnen wieder am {date}.",
+ "Membership badge": "Mitgliedsabzeichen",
+ "Plan badge": "Tarif-Abzeichen",
+ "Removing Storelib branding is available on Grow and Pro.": "Das Entfernen des Storelib-Brandings ist mit Grow und Pro möglich.",
+ "See plans": "Tarife ansehen",
+ "Show “Powered by Storelib”": "„Powered by Storelib“ anzeigen",
+ "Shows your Grow or Pro membership beside your name. Saving it needs a paid plan": "Zeigt deine Grow- oder Pro-Mitgliedschaft neben deinem Namen. Zum Speichern brauchst du einen bezahlten Tarif",
+ "Shows “{words}” beside your name. It says your plan; it is not identity verification.": "Zeigt „{words}“ neben deinem Namen. Es nennt deinen Tarif; es ist keine Identitätsprüfung.",
+ "Storelib AI is paused until {date}: this month's usage limit is reached.": "Storelib KI ist bis {date} pausiert: Das Nutzungslimit dieses Monats ist erreicht.",
+ "Storelib branding": "Storelib-Branding",
+ "You have {used} of {limit} websites on {planName}, so remove one or upgrade to {value}.": "Du hast {used} von {limit} Websites mit {planName}. Entferne eine oder führe ein Upgrade durch, um {value}.",
+ "You have {used} of {limit} websites on {planName}, so remove one to {value}.": "Du hast {used} von {limit} Websites mit {planName}. Entferne eine, um {value}.",
+ "Your Grow or Pro membership beside your name. Saving it needs a paid plan": "Deine Grow- oder Pro-Mitgliedschaft neben deinem Namen. Zum Speichern brauchst du einen bezahlten Tarif",
+ "Your domains and their settings are kept. While your plan does not include custom domains, they send visitors to your Storelib address. Upgrade and they serve your store again, with nothing to reconnect.": "Deine Domains und ihre Einstellungen bleiben erhalten. Solange dein Tarif keine eigenen Domains enthält, leiten sie Besucher zu deiner Storelib-Adresse. Mit einem Upgrade zeigen sie wieder deinen Shop, ohne etwas neu zu verbinden.",
+ "Your plan beside your name: “Grow member” or “Pro member”. It is not identity verification.": "Dein Tarif neben deinem Namen: „Grow member“ oder „Pro member“. Es ist keine Identitätsprüfung.",
+ "check tick paid grow pro": "Haken bezahlt grow pro",
+ "{libraryRule} Remove one to add another.": "{libraryRule} Entferne eine, um eine weitere hinzuzufügen.",
+ "{planName} keeps {websiteLimit} websites, drafts and code sites included. {libraryRule} Remove one, or upgrade, to add another.": "{planName} enthält {websiteLimit} Websites, Entwürfe und Code-Websites eingeschlossen. {libraryRule} Entferne eine oder führe ein Upgrade durch, um eine weitere hinzuzufügen.",
+ "{slotsUsed} websites, {websiteLimit} on your plan": "{slotsUsed} Websites, {websiteLimit} in deinem Tarif",
+ "{used} of {limit} AI edits used this month · {left} left": "{used} von {limit} KI-Bearbeitungen diesen Monat genutzt · {left} übrig",
+ "{percent}% Storelib fee": "{percent} % Storelib-Gebühr"
 }
 
 export default words

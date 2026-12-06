@@ -45,7 +45,7 @@ export function PricingPlans({ plans, currentPlanId, onUpgrade }: PricingPlansPr
     const percent = Number((feePercent * 100).toFixed(2)).toString()
     return feeFixedCents > 0
       ? `${percent}% + $${(feeFixedCents / 100).toFixed(2)}`
-      : `${percent}% Storelib fee`
+      : tt("{percent}% Storelib fee", { percent })
   }
 
   return (

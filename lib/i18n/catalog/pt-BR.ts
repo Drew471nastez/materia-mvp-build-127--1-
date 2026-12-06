@@ -13912,7 +13912,29 @@ const words: Record<string, string> = {
  "Continue with {name} at {amount} a month.": "Continue com o {name} por {amount} por mês.",
  "Continue to checkout": "Continuar para o checkout",
  "Your plan is billed in {code}.": "Seu plano é cobrado em {code}.",
- "You decide": "Você decide"
+ "You decide": "Você decide",
+ "A small line at the foot of every page.": "Uma linha pequena no rodapé de cada página.",
+ "All {limit} AI edits used this month. They start again on {date}.": "Todas as {limit} edições com IA deste mês foram usadas. Elas recomeçam em {date}.",
+ "Membership badge": "Selo de membro",
+ "Plan badge": "Selo do plano",
+ "Removing Storelib branding is available on Grow and Pro.": "Remover a marca Storelib está disponível no Grow e no Pro.",
+ "See plans": "Ver planos",
+ "Show “Powered by Storelib”": "Mostrar “Powered by Storelib”",
+ "Shows your Grow or Pro membership beside your name. Saving it needs a paid plan": "Mostra sua assinatura Grow ou Pro ao lado do seu nome. Salvar exige um plano pago",
+ "Shows “{words}” beside your name. It says your plan; it is not identity verification.": "Mostra “{words}” ao lado do seu nome. Indica o seu plano; não é verificação de identidade.",
+ "Storelib AI is paused until {date}: this month's usage limit is reached.": "A IA da Storelib está pausada até {date}: o limite de uso deste mês foi atingido.",
+ "Storelib branding": "Marca Storelib",
+ "You have {used} of {limit} websites on {planName}, so remove one or upgrade to {value}.": "Você tem {used} de {limit} sites no {planName}, então remova um ou faça upgrade para {value}.",
+ "You have {used} of {limit} websites on {planName}, so remove one to {value}.": "Você tem {used} de {limit} sites no {planName}, então remova um para {value}.",
+ "Your Grow or Pro membership beside your name. Saving it needs a paid plan": "Sua assinatura Grow ou Pro ao lado do seu nome. Salvar exige um plano pago",
+ "Your domains and their settings are kept. While your plan does not include custom domains, they send visitors to your Storelib address. Upgrade and they serve your store again, with nothing to reconnect.": "Seus domínios e as configurações deles são mantidos. Enquanto seu plano não incluir domínios próprios, eles enviam os visitantes para o seu endereço Storelib. Faça upgrade e eles voltam a servir sua loja, sem nada para reconectar.",
+ "Your plan beside your name: “Grow member” or “Pro member”. It is not identity verification.": "Seu plano ao lado do seu nome: “Grow member” ou “Pro member”. Não é verificação de identidade.",
+ "check tick paid grow pro": "check marca pago grow pro",
+ "{libraryRule} Remove one to add another.": "{libraryRule} Remova um para adicionar outro.",
+ "{planName} keeps {websiteLimit} websites, drafts and code sites included. {libraryRule} Remove one, or upgrade, to add another.": "{planName} mantém {websiteLimit} sites, incluindo rascunhos e sites de código. {libraryRule} Remova um, ou faça upgrade, para adicionar outro.",
+ "{slotsUsed} websites, {websiteLimit} on your plan": "{slotsUsed} sites, {websiteLimit} no seu plano",
+ "{used} of {limit} AI edits used this month · {left} left": "{used} de {limit} edições com IA usadas este mês · restam {left}",
+ "{percent}% Storelib fee": "Taxa Storelib de {percent}%"
 }
 
 export default words

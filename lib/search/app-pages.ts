@@ -111,7 +111,8 @@ export const APP_PAGES: readonly AppPage[] = [
     href: "/app/onepage#settings-seo", group: "Pages", under: "OnePage", get words() { return tt("google title description") },
   },
   { get label() { return tt("OnePage integrations") }, href: "/app/onepage#settings-integrations", group: "Pages", under: "OnePage", get words() { return tt("mailchimp zapier pixel analytics") } },
-  { get label() { return tt("Membership badge") }, href: "/app/onepage#settings-verified", group: "Pages", under: "OnePage", get words() { return tt("check tick") } },
+  /* The paid plan's badge ("Grow member", "Pro member"; wave 19), never called verified. Named "Plan badge" here so a search for memberships, which are folded into communities, does not land on it. */
+  { get label() { return tt("Plan badge") }, href: "/app/onepage#settings-verified", group: "Pages", under: "OnePage", get words() { return tt("check tick paid grow pro") } },
   /* Integrations and the rest. */
   { get label() { return tt("Integrations") }, href: "/app/integrations", group: "Pages", get words() { return tt("apps connect pixels google analytics klaviyo printful") } },
   { get label() { return tt("Installed integrations") }, href: "/app/integrations?category=installed", group: "Pages", get under() { return tt("Integrations") }, get words() { return tt("connected apps") } },

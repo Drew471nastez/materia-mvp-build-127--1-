@@ -13912,7 +13912,29 @@ const words: Record<string, string> = {
  "Continue with {name} at {amount} a month.": "Kontynuuj z planem {name} za {amount} miesięcznie.",
  "Continue to checkout": "Przejdź do płatności",
  "Your plan is billed in {code}.": "Twój plan jest rozliczany w {code}.",
- "You decide": "Ty zdecyduj"
+ "You decide": "Ty zdecyduj",
+ "A small line at the foot of every page.": "Mała linijka na dole każdej strony.",
+ "All {limit} AI edits used this month. They start again on {date}.": "Wykorzystano wszystkie {limit} edycji AI w tym miesiącu. Zaczną się od nowa {date}.",
+ "Membership badge": "Odznaka członkostwa",
+ "Plan badge": "Odznaka planu",
+ "Removing Storelib branding is available on Grow and Pro.": "Usunięcie oznaczenia Storelib jest dostępne w planach Grow i Pro.",
+ "See plans": "Zobacz plany",
+ "Show “Powered by Storelib”": "Pokazuj „Powered by Storelib”",
+ "Shows your Grow or Pro membership beside your name. Saving it needs a paid plan": "Pokazuje Twoje członkostwo Grow lub Pro obok Twojej nazwy. Zapisanie wymaga płatnego planu",
+ "Shows “{words}” beside your name. It says your plan; it is not identity verification.": "Pokazuje „{words}” obok Twojej nazwy. Mówi o Twoim planie; to nie jest weryfikacja tożsamości.",
+ "Storelib AI is paused until {date}: this month's usage limit is reached.": "AI Storelib jest wstrzymana do {date}: osiągnięto limit użycia w tym miesiącu.",
+ "Storelib branding": "Oznaczenie Storelib",
+ "You have {used} of {limit} websites on {planName}, so remove one or upgrade to {value}.": "Masz {used} z {limit} stron w planie {planName}, więc usuń jedną lub zmień plan, aby {value}.",
+ "You have {used} of {limit} websites on {planName}, so remove one to {value}.": "Masz {used} z {limit} stron w planie {planName}, więc usuń jedną, aby {value}.",
+ "Your Grow or Pro membership beside your name. Saving it needs a paid plan": "Twoje członkostwo Grow lub Pro obok Twojej nazwy. Zapisanie wymaga płatnego planu",
+ "Your domains and their settings are kept. While your plan does not include custom domains, they send visitors to your Storelib address. Upgrade and they serve your store again, with nothing to reconnect.": "Twoje domeny i ich ustawienia zostają zachowane. Dopóki Twój plan nie obejmuje własnych domen, kierują odwiedzających na Twój adres Storelib. Po zmianie planu znów obsłużą Twój sklep, bez ponownego łączenia.",
+ "Your plan beside your name: “Grow member” or “Pro member”. It is not identity verification.": "Twój plan obok Twojej nazwy: „Grow member” lub „Pro member”. To nie jest weryfikacja tożsamości.",
+ "check tick paid grow pro": "znaczek ptaszek płatny grow pro",
+ "{libraryRule} Remove one to add another.": "{libraryRule} Usuń jedną, aby dodać kolejną.",
+ "{planName} keeps {websiteLimit} websites, drafts and code sites included. {libraryRule} Remove one, or upgrade, to add another.": "{planName} obejmuje {websiteLimit} stron, wliczając szkice i strony z kodem. {libraryRule} Usuń jedną albo zmień plan, aby dodać kolejną.",
+ "{slotsUsed} websites, {websiteLimit} on your plan": "{slotsUsed} stron, {websiteLimit} w Twoim planie",
+ "{used} of {limit} AI edits used this month · {left} left": "Wykorzystano {used} z {limit} edycji AI w tym miesiącu · zostało {left}",
+ "{percent}% Storelib fee": "Opłata Storelib {percent}%"
 }
 
 export default words

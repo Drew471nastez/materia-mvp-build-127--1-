@@ -13912,7 +13912,29 @@ const words: Record<string, string> = {
  "Continue with {name} at {amount} a month.": "Continuez avec {name} à {amount} par mois.",
  "Continue to checkout": "Continuer vers le paiement",
  "Your plan is billed in {code}.": "Votre offre est facturée en {code}.",
- "You decide": "À toi de choisir"
+ "You decide": "À toi de choisir",
+ "A small line at the foot of every page.": "Une petite ligne en bas de chaque page.",
+ "All {limit} AI edits used this month. They start again on {date}.": "Les {limit} modifications par IA de ce mois sont utilisées. Elles reprennent le {date}.",
+ "Membership badge": "Badge de membre",
+ "Plan badge": "Badge de forfait",
+ "Removing Storelib branding is available on Grow and Pro.": "Retirer la mention Storelib est possible avec Grow et Pro.",
+ "See plans": "Voir les forfaits",
+ "Show “Powered by Storelib”": "Afficher « Powered by Storelib »",
+ "Shows your Grow or Pro membership beside your name. Saving it needs a paid plan": "Affiche votre abonnement Grow ou Pro à côté de votre nom. L'enregistrer demande un forfait payant",
+ "Shows “{words}” beside your name. It says your plan; it is not identity verification.": "Affiche « {words} » à côté de votre nom. Il indique votre forfait ; ce n'est pas une vérification d'identité.",
+ "Storelib AI is paused until {date}: this month's usage limit is reached.": "L'IA Storelib est en pause jusqu'au {date} : la limite d'utilisation de ce mois est atteinte.",
+ "Storelib branding": "Mention Storelib",
+ "You have {used} of {limit} websites on {planName}, so remove one or upgrade to {value}.": "Vous avez {used} sites web sur {limit} avec {planName} : supprimez-en un ou passez à un forfait supérieur pour {value}.",
+ "You have {used} of {limit} websites on {planName}, so remove one to {value}.": "Vous avez {used} sites web sur {limit} avec {planName} : supprimez-en un pour {value}.",
+ "Your Grow or Pro membership beside your name. Saving it needs a paid plan": "Votre abonnement Grow ou Pro à côté de votre nom. L'enregistrer demande un forfait payant",
+ "Your domains and their settings are kept. While your plan does not include custom domains, they send visitors to your Storelib address. Upgrade and they serve your store again, with nothing to reconnect.": "Vos domaines et leurs réglages sont conservés. Tant que votre forfait n'inclut pas les domaines personnalisés, ils envoient les visiteurs vers votre adresse Storelib. Passez à un forfait supérieur et ils servent à nouveau votre boutique, sans rien à reconnecter.",
+ "Your plan beside your name: “Grow member” or “Pro member”. It is not identity verification.": "Votre forfait à côté de votre nom : « Grow member » ou « Pro member ». Ce n'est pas une vérification d'identité.",
+ "check tick paid grow pro": "coche vérifié payant grow pro",
+ "{libraryRule} Remove one to add another.": "{libraryRule} Supprimez-en un pour en ajouter un autre.",
+ "{planName} keeps {websiteLimit} websites, drafts and code sites included. {libraryRule} Remove one, or upgrade, to add another.": "{planName} garde {websiteLimit} sites web, brouillons et sites en code compris. {libraryRule} Supprimez-en un, ou passez à un forfait supérieur, pour en ajouter un autre.",
+ "{slotsUsed} websites, {websiteLimit} on your plan": "{slotsUsed} sites web, {websiteLimit} dans votre forfait",
+ "{used} of {limit} AI edits used this month · {left} left": "{used} modifications par IA sur {limit} utilisées ce mois · il en reste {left}",
+ "{percent}% Storelib fee": "Frais Storelib de {percent} %"
 }
 
 export default words
