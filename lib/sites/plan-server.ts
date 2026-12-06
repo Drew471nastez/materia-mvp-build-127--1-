@@ -18,7 +18,7 @@ import "server-only"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { dataOrThrow } from "@/lib/net/service-error"
 import type { SitePlan } from "./plan"
-import { normalizePlanId } from "@/lib/billing/plan-config"
+import { entitledPlanId, normalizePlanId } from "@/lib/billing/plan-config"
 
 /**
  * Mirrors `resolveSellerPlan`'s normalisation. Kept to the same three names on
@@ -67,14 +67,13 @@ export async function creatorSitePlan(creatorId: string, db?: { from: (table: st
    * creator on the platform silently resolves to Free. Nothing would have
    * thrown; every paid site would just have grown a Storelib badge.
    *
-   * AND THE STATUS MATTERS. A cancelled or past-due subscription leaves the
-   * plan id in place — the Stripe webhook writes the status separately — so
-   * reading the plan alone hands Pro to somebody whose card stopped working
-   * three months ago. `active` and `trialing` are the two that entitle.
+   * AND THE STATUS MATTERS. A cancelled subscription leaves the plan id in
+   * place — the Stripe webhook writes the status separately — so reading the
+   * plan alone hands Pro to somebody who stopped paying three months ago.
+   * Wave 19: active, trialing AND past_due keep the plan's features
+   * (lib/billing/plan-config FEATURE_STATUSES): a card Stripe is still
+   * retrying does not take a store's domain or website away. canceled,
+   * unpaid, expired and incomplete read as Free.
    */
-  const status = (row.subscription_status || "active").toLowerCase()
-  if (status !== "active" && status !== "trialing") return "free"
-
-  return normalise(row.subscription_plan_id)
+  return entitledPlanId(normalise(row.subscription_plan_id), row.subscription_status)
 }
-

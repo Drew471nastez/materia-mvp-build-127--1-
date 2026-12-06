@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { storageFullMessage } from "@/lib/storage/quota"
 import { createClient } from "@/lib/supabase/server"
 import { onePageActor } from "@/lib/team/onepage"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -58,6 +59,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Creator not found" }, { status: 404, headers: UPLOAD_HEADERS })
     }
 
+    /* A store at or over its storage quota uploads nothing new (wave 19, lib/storage/quota.ts); nothing already there is touched. */
+    const full = await storageFullMessage(adminSupabase, creator.id)
+    if (full) return NextResponse.json({ error: full, code: "storage_quota" }, { status: 403, headers: UPLOAD_HEADERS })
     const limited = await uploadRateLimit(user.id, creator.subscription_plan_id)
     if (limited) return limited
 

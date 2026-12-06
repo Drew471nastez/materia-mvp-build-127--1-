@@ -13,6 +13,7 @@
  * address on every published site was a 404. Sub-pages were work a creator
  * could do and no visitor could see.
  */
+import { SiteBadge } from "./site-badge"
 import { siteIconUrl } from "@/lib/website-builder/site-icon"
 import { ownHostIcons } from "@/lib/website-builder/site-favicon"
 import { faviconOf } from "@/lib/website-builder/favicon-sync"
@@ -329,6 +330,8 @@ export async function renderSite(
         storefront={{ creatorId: site.creatorId, installId: site.installId, pages: Object.keys(site.pages), pageKey, language, words: localizer?.words, display: localizer?.display, currency }}
         emptyDetail="Check back soon!"
       />
+      {/* Storelib branding: shown unless turned off on a plan that may remove it, decided now from the owner's plan (wave 19). */}
+      <SiteBadge creatorId={site.creatorId} settings={site.themeSettings as Record<string, unknown> | null} />
       {/* Every page of the published site is one view in Analytics, with its
           own path, placed on this website by the server from the address
           (lib/analytics/property). It was one view a visit, whatever was read.

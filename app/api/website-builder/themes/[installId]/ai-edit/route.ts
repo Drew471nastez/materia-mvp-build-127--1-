@@ -1,4 +1,5 @@
 import { after, NextResponse } from "next/server"
+import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
 import { randomUUID } from "node:crypto"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -66,6 +67,10 @@ export async function POST(req: Request, { params }: Params) {
   const { count } = await admin.from(JOBS_TABLE).select("id", { count: "exact", head: true }).eq("creator_id", site.creatorId).in("status", ["queued", "running"]).gte("updated_at", since)
   if ((count ?? 0) >= MAX_RUNNING_JOBS) return NextResponse.json({ error: "Another AI build is running. Wait for it to finish, then try again.", code: "ai_busy" }, { status: 429 })
 
+  /* One of the plan's AI edits, reserved before the job is written (wave 19, lib/ai-usage/jobs-server.ts). */
+  const editKey = `edit-${randomUUID()}`
+  const aiRefused = await reserveJobEdit(admin as never, site.creatorId, editKey)
+  if (aiRefused) return aiRefused
   const { data: made, error } = await admin
     .from(JOBS_TABLE)
     .insert({
@@ -73,7 +78,7 @@ export async function POST(req: Request, { params }: Params) {
       owner_user_id: site.ownerUserId,
       install_id: installId,
       prompt: editJobPrompt(edit),
-      idempotency_key: `edit-${randomUUID()}`,
+      idempotency_key: editKey,
       status: "queued",
       step: "agent",
       engine: "agent",

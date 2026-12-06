@@ -11,6 +11,7 @@
  * Next's data cache to one read for every visitor until the page changes
  * (lib/onepage/public-cache).
  */
+import { entitledPlanId } from "@/lib/billing/plan-config"
 import "server-only"
 import { createHash } from "node:crypto"
 import { cache } from "react"
@@ -134,14 +135,14 @@ async function readOnePageOwner(sellerId: string | null, creatorId: string | nul
       was not read, which takes nothing away.
     */
     paidPlan: row ? planPays(row as { subscription_plan_id?: string | null; subscription_status?: string | null }) : null,
+    /* Which paid plan, for the membership badge's words ("Grow member", "Pro member"; wave 19). Null for Free or unread. */
+    paidPlanId: row && planPays(row as { subscription_plan_id?: string | null; subscription_status?: string | null }) ? entitledPlanId((row as { subscription_plan_id?: string | null }).subscription_plan_id, (row as { subscription_status?: string | null }).subscription_status) : null,
   }
 }
 
-/** Pro (sold as "growth"), or the older Pro, in a state that still entitles: the rule app/api/onepage PUT applies. */
+/** Grow (stored "growth") or Pro, in a state that keeps features (active, trialing, past_due): lib/billing/plan-config entitledPlanId. */
 function planPays(row: { subscription_plan_id?: string | null; subscription_status?: string | null }): boolean {
-  const plan = (row.subscription_plan_id || "free").toLowerCase().trim()
-  const status = (row.subscription_status || "active").toLowerCase()
-  return (plan === "growth" || plan === "pro" || plan === "professional") && ["active", "trialing", "past_due"].includes(status)
+  return entitledPlanId(row.subscription_plan_id, row.subscription_status) !== "free"
 }
 
 export type OnePageOwner = Awaited<ReturnType<typeof readOnePageOwner>>
@@ -326,6 +327,15 @@ export function publishedShape(
   const settings = (onepage.settings ?? {}) as Record<string, unknown>
   if ((owner as { paidPlan?: boolean | null }).paidPlan === false && (settings.verified_badge_enabled === true || settings.show_branding === false)) {
     onepage = { ...onepage, settings: { ...settings, verified_badge_enabled: false, show_branding: true } }
+  }
+  /*
+    THE BADGE SAYS THE PLAN (wave 19): "Grow member" or "Pro member", never "Verified", whatever type was
+    saved. A plan known to pay names itself; unread keeps the plain membership words.
+  */
+  const paidPlanId = (owner as { paidPlanId?: string | null }).paidPlanId
+  const shownSettings = (onepage.settings ?? {}) as Record<string, unknown>
+  if (shownSettings.verified_badge_enabled === true && (paidPlanId === "growth" || paidPlanId === "pro")) {
+    onepage = { ...onepage, settings: { ...shownSettings, verified_badge_type: `plan_${paidPlanId}` } as typeof onepage.settings }
   }
   return publicOnePage(onepage, {
     source: "published",

@@ -1,4 +1,5 @@
 import { MCP_HOST_LABEL, mcpHostRoute } from "@/lib/agent-access/mcp-host"
+import { domainServedForPlan, downgradedRedirect, storelibAddressFor, type DomainOwnerPlan } from "@/lib/custom-domains/plan-gate"
 import { isCreatorPagePath, isEdgeHeldRequest, STORELIB_HOST } from "@/lib/storefront/shared-view"
 import { creatorPageLanguageStep } from "@/lib/markets/creator-page-language-step"
 import { pageAskedAsSubresource } from "@/lib/security/subresource-guard"
@@ -487,6 +488,11 @@ async function websiteDomainOf(name: string): Promise<string | null> {
       if (error) return hit?.host ?? null
       const row = data as { domain?: string | null; ssl_status?: string | null } | null
       if (row?.domain && row.ssl_status !== "failed") host = servedAt(row.domain)
+    }
+    /* Wave 19: a plan that no longer serves a custom domain keeps visitors at the Storelib address (lib/custom-domains/plan-gate.ts). A read that failed keeps the domain. */
+    if (host && facts.creatorId) {
+      const { data: owner, error: ownerErr } = await db.from("creators").select("subscription_plan_id, subscription_status").eq("id", facts.creatorId).maybeSingle()
+      if (!ownerErr && !domainServedForPlan((owner as DomainOwnerPlan | null) ?? null)) host = null
     }
     if (websiteDomainHeld.size > 5000) websiteDomainHeld.clear()
     websiteDomainHeld.set(lower, { at: Date.now(), host })
@@ -1027,6 +1033,11 @@ type ConnectedDomain = {
   creatorId?: string
   /** A community domain's community, by its current address; null while it may not be served. */
   communitySlug?: string | null
+  /**
+   * Wave 19: the owner's plan no longer serves a custom domain (Free, canceled, expired). Nothing is deleted;
+   * pages asked for at the domain are sent with a 302 to this Storelib address instead (lib/custom-domains/plan-gate.ts).
+   */
+  notServed?: { host: string; prefix: string } | null
 }
 
 /** A community's domain before it is verified, or after its community left: nobody's pages. */
@@ -1192,14 +1203,14 @@ async function resolveCustomDomainFresh(host: string): Promise<{ value: Connecte
     /* What the domain serves, a community's included (part 179); asked again without those columns, then without the purpose ones. */
     let { data: domainRecord, error } = await supabase
       .from("custom_domains")
-      .select("creator_id, status, purpose, is_primary, target_type, target_id, creator:creators ( user_id )")
+      .select("creator_id, status, purpose, is_primary, target_type, target_id, creator:creators ( user_id, subscription_plan_id, subscription_status )")
       .eq("domain", lookupDomain)
       .in("status", served)
       .maybeSingle()
     if (missingColumn(error)) {
       ;({ data: domainRecord, error } = (await supabase
         .from("custom_domains")
-        .select("creator_id, status, purpose, is_primary, creator:creators ( user_id )")
+        .select("creator_id, status, purpose, is_primary, creator:creators ( user_id, subscription_plan_id, subscription_status )")
         .eq("domain", lookupDomain)
         .in("status", served)
         .maybeSingle()) as never)
@@ -1207,14 +1218,17 @@ async function resolveCustomDomainFresh(host: string): Promise<{ value: Connecte
     if (error && /column|42703|PGRST204/i.test(`${error.code} ${error.message}`)) {
       ;({ data: domainRecord } = (await supabase
         .from("custom_domains")
-        .select("creator_id, status, creator:creators ( user_id )")
+        .select("creator_id, status, creator:creators ( user_id, subscription_plan_id, subscription_status )")
         .eq("domain", lookupDomain)
         .in("status", served)
         .maybeSingle()) as never)
     } else if (failedRead(error)) return { value: null, failed: true }
 
     if (!domainRecord) return none
-    const row = domainRecord as { creator_id: string; status?: string | null; purpose?: string | null; is_primary?: boolean | null; target_type?: string | null; target_id?: string | null; creator?: { user_id?: string | null } | { user_id?: string | null }[] | null }
+    const row = domainRecord as { creator_id: string; status?: string | null; purpose?: string | null; is_primary?: boolean | null; target_type?: string | null; target_id?: string | null; creator?: ({ user_id?: string | null } & DomainOwnerPlan) | ({ user_id?: string | null } & DomainOwnerPlan)[] | null }
+    /* Wave 19: whether the owner's plan still serves a custom domain (lib/custom-domains/plan-gate.ts); unread keeps serving. */
+    const ownerPlan = Array.isArray(row.creator) ? row.creator[0] : row.creator
+    const served = domainServedForPlan(ownerPlan ? { subscription_plan_id: ownerPlan.subscription_plan_id, subscription_status: ownerPlan.subscription_status } : undefined)
 
     /* A COMMUNITY'S DOMAIN: that community, by id, only once verified and only while it is the domain owner's. */
     if (row.purpose === "community") {
@@ -1231,6 +1245,7 @@ async function resolveCustomDomainFresh(host: string): Promise<{ value: Connecte
         const c = community as { slug: string | null; creator_id: string | null; deleted_at: string | null } | null
         if (communityServable(row, c)) communitySlug = c!.slug
       }
+      if (!served) return { value: { username: "", purpose: "community", redirectTo: null, creatorId: row.creator_id, communitySlug: null, notServed: storelibAddressFor({ purpose: "community", username: "", communitySlug, mainDomain: MAIN_DOMAIN }) }, failed: false }
       return { value: { username: "", purpose: "community", redirectTo: null, creatorId: row.creator_id, communitySlug }, failed: false }
     }
 
@@ -1275,6 +1290,7 @@ async function resolveCustomDomainFresh(host: string): Promise<{ value: Connecte
       if (primaryDomain && primaryDomain !== lookupDomain) redirectTo = servedAt(primaryDomain)
     }
 
+    if (!served) return { value: { username: profile.username, purpose, redirectTo: null, creatorId: row.creator_id, notServed: storelibAddressFor({ purpose, username: profile.username, mainDomain: MAIN_DOMAIN }) }, failed: false }
     return { value: { username: profile.username, purpose, redirectTo, creatorId: row.creator_id }, failed: false }
   } catch {
     return { value: null, failed: true }
@@ -2312,6 +2328,16 @@ async function routeRequest(request: NextRequest) {
      * to read. Before it is verified, or once the community is no longer the
      * domain owner's, the domain shows nobody's pages.
      */
+    /*
+      WAVE 19: A DOMAIN WHOSE OWNER'S PLAN NO LONGER SERVES ONE (Free, canceled, expired). Nothing is deleted:
+      its pages are sent, 302 and never held, to the same page at the store's Storelib address, and the
+      domain serves again the moment the plan does (lib/custom-domains/plan-gate.ts).
+    */
+    if (connected?.notServed && !isApiCall && !isReservedPath(pathname)) {
+      const answer = NextResponse.redirect(downgradedRedirect(connected.notServed, pathname, search), { status: 302 })
+      answer.headers.set("Cache-Control", "no-store")
+      return answer
+    }
     if (connected?.purpose === "community") {
       isCustomDomain = true
       const slug = connected.communitySlug

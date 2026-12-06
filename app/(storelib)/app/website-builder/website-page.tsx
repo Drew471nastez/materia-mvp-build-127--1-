@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation"
+import { websiteLimitFor, websitePlanOf, websitesUsed } from "@/lib/website-builder/library-limit"
+import { PLAN_CONFIG, UPGRADE_PATH } from "@/lib/billing/plan-config"
 import { websitePage } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { websiteHandleOf } from "@/lib/website-builder/site-address-data"
@@ -176,7 +178,16 @@ export async function WebsitePage({ create = false }: { /** The Create a website
     owner. The same check themes/create makes; it reads the creator's names only when the allowlist has names.
   */
   const aiAgent = access.isOwner ? await agentEnabledFor(createAdminClient(), { ownerUserId: access.ownerUserId, creatorId: storeId }).catch(() => false) : false
-  return <WebsiteBuilderClient installs={installs} username={username} siteHandle={siteHandle} listings={await listings} releases={await releases} account={access.viewer} teamMember={!access.isOwner} aiAgent={aiAgent} create={create} />
+  /*
+    THE PLAN'S WEBSITES (wave 19): Free 2, Grow 5, Pro 10, counting code sites too, so the counter and the
+    full library sheet say what the server enforces (lib/website-builder/library-limit.ts). Read with the
+    service role: a team member's client may not see the owner's plan or code sites. Unread: the page shows
+    no number and the routes still decide.
+  */
+  const admin = createAdminClient()
+  const [plan, used] = await Promise.all([websitePlanOf(admin, storeId), websitesUsed(admin, storeId)])
+  const websites = plan && used !== null ? { limit: websiteLimitFor(plan), used, planName: PLAN_CONFIG[plan].name, upgradeUrl: plan === "pro" ? null : UPGRADE_PATH } : null
+  return <WebsiteBuilderClient installs={installs} username={username} siteHandle={siteHandle} listings={await listings} releases={await releases} account={access.viewer} teamMember={!access.isOwner} aiAgent={aiAgent} create={create} websites={websites} />
 }
 
 /**

@@ -8,7 +8,9 @@ import {
   validateFile,
   generateStoragePath,
   checkUploadAllowed,
+  creatorStorageEntitlement,
   getPlanLimits,
+  overQuotaAfterReserve,
 } from "@/lib/storage"
 import {
   UPLOAD_HEADERS,
@@ -130,7 +132,7 @@ export async function POST(request: NextRequest) {
           .from(bucket)
           .createSignedUploadUrl(pending.file_path, { upsert: true })
         if (!againErr && again) {
-          const planLimits = getPlanLimits(creator.subscription_plan_id)
+          const planLimits = await creatorStorageEntitlement(admin, creator.id).then((e) => e.limits, () => getPlanLimits("free"))
           return NextResponse.json(
             {
               signedUrl: again.signedUrl,
@@ -226,6 +228,20 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Failed to prepare upload record" }, { status: 500, headers: UPLOAD_HEADERS })
       }
       assetId = asset.id
+
+      /*
+        THE RESERVATION, COUNTED AGAIN (wave 19). The pending row is this
+        upload's reservation: its declared size counts from now on. Two
+        uploads that passed the check above at the same moment both wrote
+        one; counted again now, the later of two sees both and backs out,
+        removing only its own row (no file exists yet). /complete checks the
+        real size against the quota once the bytes have landed.
+      */
+      const over = await overQuotaAfterReserve(admin, creator.id)
+      if (over) {
+        await admin.from("digital_assets").delete().eq("id", asset.id).eq("upload_status", "pending")
+        return NextResponse.json({ error: over, code: "storage_quota" }, { status: 403, headers: UPLOAD_HEADERS })
+      }
     }
 
     // Generate signed upload URL
@@ -249,7 +265,7 @@ export async function POST(request: NextRequest) {
        file's is never handed out: it would not work, and it names the path. */
     const publicUrl = isDigital ? "" : admin.storage.from(targetBucket).getPublicUrl(filePath).data.publicUrl
 
-    const planLimits = getPlanLimits(creator.subscription_plan_id)
+    const planLimits = await creatorStorageEntitlement(admin, creator.id).then((e) => e.limits, () => getPlanLimits("free"))
 
     return NextResponse.json(
       {

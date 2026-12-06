@@ -23,7 +23,8 @@ import { runAgentInvocation, type AgentRunOutcome } from "./agent-runner"
 import { agentStore } from "./agent-store"
 import { agentStepperFactory, maxLiveAgentJobs } from "./agent-engine"
 import { PLAN_MODEL, SMALL_MODEL, WRITE_MODEL, type Models } from "./models"
-import { claimJob, imageDeps, jobToken, loadJob, releaseJob, RUN_BUDGET_MS, saveJob, siteIO } from "./server"
+import { claimJob, imageDeps, jobToken, JOBS_TABLE, loadJob, releaseJob, RUN_BUDGET_MS, saveJob, siteIO } from "./server"
+import { jobCostCapStop } from "@/lib/ai-usage/jobs-server"
 
 /** The three models, answered on the creator's own Claude key when they connected one. */
 export async function jobModels(creatorId: string): Promise<Models> {
@@ -99,6 +100,17 @@ export async function driveAgentJob(jobId: string, origin: string, started = Dat
 export async function driveJob(jobId: string, origin: string, started = Date.now()): Promise<void> {
   const admin = createAdminClient()
   const job = await loadJob(admin, jobId)
+  /*
+    THE MONTH'S AI COST CAP (wave 19, lib/ai-usage/jobs-server.ts), before each turn: reached, the job stops
+    as far as it got, everything made so far kept, and says why. Only a job still going is stopped.
+  */
+  if (job && job.step !== "done" && job.status !== "failed" && job.status !== "partial" && job.status !== "complete") {
+    const capped = await jobCostCapStop(admin as never, job.creatorId)
+    if (capped) {
+      await admin.from(JOBS_TABLE).update({ status: "partial", error: capped, lease_until: null, finished_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", jobId).in("status", ["queued", "running"])
+      return
+    }
+  }
   if (job && jobEngine(job) === "agent") {
     await driveAgentJob(jobId, origin, started)
     return

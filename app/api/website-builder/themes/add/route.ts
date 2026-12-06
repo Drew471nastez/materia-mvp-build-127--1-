@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE, isLibraryFullError, keptWithinLimit, librarySlotsLeft, nextSortOrder } from "@/lib/website-builder/library-limit"
+import { isLibraryFullError, keptWithinLimit, librarySlotsLeft, nextSortOrder, libraryRefusalBody, librarySpace } from "@/lib/website-builder/library-limit"
 import {
   buildThemePreset,
   getThemeDefinition,
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
 
   const slotsLeft = await librarySlotsLeft(supabase, creator.id)
   if (slotsLeft === 0) {
-    return NextResponse.json({ error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }, { status: 400 })
+    return NextResponse.json(libraryRefusalBody(await librarySpace(supabase, creator.id)), { status: 400 })
   }
 
   /* A limit of one, not maybeSingle: a duplicate shares its source's theme,
@@ -97,14 +97,14 @@ export async function POST(req: Request) {
 
   /* Two adds at once: the database refuses the second, or the recount backs it out. See library-limit.ts. */
   if (isLibraryFullError(installErr)) {
-    return NextResponse.json({ error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }, { status: 400 })
+    return NextResponse.json(libraryRefusalBody(await librarySpace(supabase, creator.id)), { status: 400 })
   }
   if (installErr || !newInstall) {
     console.error("[themes/add] could not create the install", { themeId, code: installErr?.code })
     return NextResponse.json({ error: "Could not add the theme. Try again." }, { status: 500 })
   }
   if (!(await keptWithinLimit(admin, creator.id, newInstall.id as string))) {
-    return NextResponse.json({ error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }, { status: 400 })
+    return NextResponse.json(libraryRefusalBody(await librarySpace(supabase, creator.id)), { status: 400 })
   }
 
   /*

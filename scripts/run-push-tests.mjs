@@ -676,6 +676,8 @@ const SUITES = [
   "tests/fees-free-plan.test.ts",
   /* Wave 19 core: one plan table (lib/billing/plan-config: ids grow/growth, prices 1990/9990 in USD EUR GBP, 3% / 1.5% / 0%, 2/5/10 websites, unlimited pages, 5/10/25 GB and the grandfather rule), the processing recovery per currency, the application fee clamp, refunds, memberships, the price guard and legacy Stripe prices. */
   "tests/billing-w19-core.test.ts",
+  /* Wave 19 entitlements: websites per plan on every door (two at once included), pages unlimited, storage quota with the grandfather rule and the real size after a signed upload, Storelib AI counted atomically with a cost cap, custom domains kept but not served after a downgrade, branding and the paid membership badge at render time, and a downgrade that deletes nothing. */
+  "tests/entitlements-w19.test.ts",
   "tests/stripe-connect-production.test.ts",
   "tests/payouts-and-disputes.test.ts",
   "tests/payout-weekly.test.ts",

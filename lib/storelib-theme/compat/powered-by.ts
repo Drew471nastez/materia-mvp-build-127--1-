@@ -64,6 +64,11 @@ export function poweredByShown(settings: Record<string, unknown> | null | undefi
   return !(hideAsked(settings) && removeBranding === true)
 }
 
+/** The line added at the foot of a page that does not print the link itself: small, centred, in the page's own colour. */
+export function poweredByLine(): string {
+  return `<p data-storelib-badge-line style="margin:0;padding:12px 16px;text-align:center;font-size:12px;line-height:1.5;opacity:.62">${poweredByLink().replace('style="', 'style="color:inherit;text-decoration:none;')}</p>`
+}
+
 /**
  * The page as sent: when the line must be there and the theme's own code did
  * not print it, it is added as the last line of the page's footer (in its
@@ -73,7 +78,7 @@ export function poweredByShown(settings: Record<string, unknown> | null | undefi
 export function withPoweredBy(html: string, shown: boolean): string {
   /* A fragment (a ?view= alternate template, a section drawn alone) has no body and gets no line: the page it lands in has one. */
   if (!shown || html.includes(BADGE_MARK) || !/<\/body>/i.test(html)) return html
-  const line = `<p data-storelib-badge-line style="margin:0;padding:12px 16px;text-align:center;font-size:12px;line-height:1.5;opacity:.62">${poweredByLink().replace('style="', 'style="color:inherit;text-decoration:none;')}</p>`
+  const line = poweredByLine()
   const lower = html.toLowerCase()
   const footer = lower.lastIndexOf("</footer>")
   const at = footer >= 0 ? footer : lower.lastIndexOf("</body>")

@@ -45,6 +45,7 @@
  * the log (RUN_AGENT_MCP.sql not yet run) a page write could be undone by
  * the next autosave, so page tools refuse until it exists.
  */
+import { PAGES_PER_SITE_ABUSE_CEILING } from "@/lib/billing/plan-config"
 import "server-only"
 
 import type { AgentIdentity } from "./tokens"
@@ -593,7 +594,8 @@ export async function createPage(db: Db, who: AgentIdentity, args: { title?: unk
   if (!key || pageKeyFromSegment(key) === null) return bad("That name does not make a usable address. Use letters or numbers.")
   const existing = await pageKeys(db, who.installId)
   if (BUILT_IN_PAGE_KEYS.has(key) || existing.includes(key)) return bad(`There is already a page at /${key}. Change it with storelib_edit_page and page "${key}", or pick another title.`, 409)
-  if (existing.length >= 60) return bad("This site has 60 pages, which is the most it holds.", 413)
+  /* Pages are unlimited on every plan (wave 19); only the hidden abuse ceiling stops a runaway script (lib/billing/plan-config PAGES_PER_SITE_ABUSE_CEILING, was 60). */
+  if (existing.length >= PAGES_PER_SITE_ABUSE_CEILING) return bad(`This site has ${PAGES_PER_SITE_ABUSE_CEILING} pages, which is the most it holds.`, 413)
 
   /* The new page takes the site's own header and footer, as the builder's Add page does. */
   const home = await readPageRow(db, who.installId, "home")

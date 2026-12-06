@@ -27,11 +27,12 @@ import { blogArticleSections, blogListingSections } from "@/lib/website-builder/
 import type { SectionInstance } from "@/lib/website-builder/types"
 import { pageKeyFor, planPage, readPageSections, type SitePageTools } from "./page-builder"
 import type { SchemaMap } from "./schemas"
+import { PAGES_PER_SITE_ABUSE_CEILING } from "@/lib/billing/plan-config"
 
 type Db = { from: (table: string) => any } // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** A site holds this many pages; the builder's Add page stops at the same number. */
-const MAX_PAGES = 60
+/** Pages are unlimited on every plan (wave 19): this is only the hidden abuse ceiling (lib/billing/plan-config, was 60). */
+const MAX_PAGES = PAGES_PER_SITE_ABUSE_CEILING
 
 /** Pages the store draws itself (sign in, the account, a password wall): their sections are the page, and a build adds to them at most. */
 const SYSTEM_PAGES = new Set(["account", "login", "password", "wishlist"])

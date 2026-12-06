@@ -31,6 +31,7 @@ import "server-only"
  * the way it always was. Nothing crashes on an old database, and creator
  * page domains simply are not offered until the columns are there.
  */
+import { domainServedForPlan, type DomainOwnerPlan } from "./plan-gate"
 import { unstable_cache } from "next/cache"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { onePageChangedFor } from "@/lib/onepage/public-cache"
@@ -188,7 +189,11 @@ export async function primaryHostFor(creatorId: string | null | undefined, purpo
   return unstable_cache(
     async () => {
       try {
-        const { rows, schema } = await listCreatorDomains(createAdminClient(), creatorId)
+        const admin = createAdminClient()
+        /* Wave 19: a plan that no longer serves a custom domain names the Storelib address (lib/custom-domains/plan-gate.ts); a read that failed keeps the domain. */
+        const { data: owner, error: ownerErr } = await admin.from("creators").select("subscription_plan_id, subscription_status").eq("id", creatorId).maybeSingle()
+        if (!ownerErr && !domainServedForPlan((owner as DomainOwnerPlan | null) ?? null)) return null
+        const { rows, schema } = await listCreatorDomains(admin, creatorId)
         return primaryHostOf(rows, purpose, schema)
       } catch {
         return null

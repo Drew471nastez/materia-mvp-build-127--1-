@@ -19,9 +19,14 @@ export {
 
 export {
   type QuotaInfo,
+  type StorageEntitlement,
   getCreatorStorageUsage,
+  getCreatorTotalStorageUsage,
   getCreatorQuota,
   checkUploadAllowed,
+  creatorStorageEntitlement,
+  overQuotaAfterReserve,
+  storageQuotaMessage,
   updateCreatorStorageUsed,
 } from "./quota"
 

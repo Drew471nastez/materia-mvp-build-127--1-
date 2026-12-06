@@ -4,6 +4,11 @@ import dns from "dns"
 import { promisify } from "util"
 import { rateLimit } from "@/lib/api/rate-limit"
 import { domainOwner } from "@/lib/custom-domains/owner"
+import { creatorSitePlan } from "@/lib/sites/plan-server"
+import { siteGate } from "@/lib/sites/plan"
+import { UPGRADE_PATH } from "@/lib/billing/plan-config"
+import { isServiceUnavailable } from "@/lib/net/service-error"
+import { storeUnavailableResponse } from "@/lib/team/server"
 import { CNAME_TARGET, apexOf, isApexHost, recordsFor, servingHost, vercelHostsFor } from "@/lib/custom-domains/hostname"
 import { creatorDomainsTag, listCreatorDomains, purposeOf, saveRecords, syncOnepageDomain } from "@/lib/custom-domains/store"
 import { addDomainHosts, httpsAnswers, recommendedRecords, verifyProjectDomain } from "@/lib/custom-domains/vercel"
@@ -140,6 +145,21 @@ export async function POST(request: Request) {
       message: "Checked a lot just now. DNS changes take a few minutes; try again shortly.",
     })
     if (limited) return limited
+
+    /*
+      A FREE PLAN CANNOT ACTIVATE A DOMAIN (wave 19, lib/custom-domains/plan-gate.ts). A domain connected on a
+      paid plan stays as it is after a downgrade, but checking it again, which can make it live, waits for
+      Grow or Pro. A plan that could not be read is a 503 Try again, never "upgrade" to a paying store.
+    */
+    let plan: Awaited<ReturnType<typeof creatorSitePlan>>
+    try {
+      plan = await creatorSitePlan(creatorId, admin)
+    } catch (e) {
+      if (isServiceUnavailable(e)) return storeUnavailableResponse()
+      throw e
+    }
+    const gate = siteGate(plan, "customDomain")
+    if (gate) return NextResponse.json({ error: gate, upgrade: true, upgradeUrl: UPGRADE_PATH }, { status: 403 })
 
     const { rows } = await listCreatorDomains(admin, creatorId)
     const domainRecord = rows.find((r) => r.id === domainId)

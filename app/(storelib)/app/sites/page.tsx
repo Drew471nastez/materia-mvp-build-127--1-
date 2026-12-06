@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import { websitesUsed } from "@/lib/website-builder/library-limit"
+import { createClient } from "@/lib/supabase/server"
 import { Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -7,7 +9,11 @@ import { SitesDashboard } from "@/components/sites/sites-dashboard"
 import { listSites, SitesUnavailableError } from "@/lib/sites/projects"
 import { creatorSitePlan } from "@/lib/sites/plan-server"
 import { currentCreatorId } from "@/lib/sites/projects"
-import { siteCountGate } from "@/lib/sites/plan"
+import { siteCountGate, siteLimits } from "@/lib/sites/plan"
+import { PLAN_CONFIG, UPGRADE_PATH } from "@/lib/billing/plan-config"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { creatorPublishAllowance } from "@/lib/sites/publish-allowance-server"
+import { PublishChoice } from "@/components/sites/publish-choice"
 import { getServerTt } from "@/lib/i18n/server"
 
 export const dynamic = "force-dynamic"
@@ -39,7 +45,11 @@ export default async function SitesPage() {
 
   const creatorId = await currentCreatorId()
   const plan = creatorId ? await creatorSitePlan(creatorId) : "free"
-  const gate = siteCountGate(plan, sites.length)
+  /* Every website counts (wave 19): the website library's and these code sites, the number createSite enforces. */
+  const used = creatorId ? await websitesUsed(await createClient(), creatorId) : sites.length
+  const gate = siteCountGate(plan, used ?? sites.length)
+  /* Over the plan's websites after a downgrade (wave 19): which published sites stay published, and until when nothing changes. */
+  const allowance = creatorId ? await creatorPublishAllowance(createAdminClient(), creatorId).catch(() => null) : null
 
   /* app-gutter is the phone number; sm:px-6 keeps this page at 24 from 640 up, as it was. */
   return (
@@ -70,6 +80,18 @@ export default async function SitesPage() {
           {gate}
         </p>
       )}
+
+      {allowance?.over && allowance.tracked ? (
+        <PublishChoice
+          sites={sites.filter((s) => allowance.served.has(s.id) || allowance.paused.has(s.id)).map((s) => ({ id: s.id, name: s.name }))}
+          keep={allowance.keep.length ? allowance.keep : [...allowance.served]}
+          allowance={allowance.allowance}
+          limit={siteLimits(plan).maxSites}
+          planName={PLAN_CONFIG[plan].name}
+          graceEndsAt={allowance.graceEndsAt}
+          upgradeUrl={plan === "pro" ? null : UPGRADE_PATH}
+        />
+      ) : null}
 
       {unavailable ? (
         <div className="rounded-[10px] border border-destructive/30 bg-destructive/5 px-4 py-6 text-center">

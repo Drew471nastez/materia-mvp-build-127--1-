@@ -19,6 +19,7 @@ import "server-only"
  *     runner that died lets the lease run out and the next poll from the
  *     editor starts it again.
  */
+import { recordAiJobCost } from "@/lib/ai-usage/quota"
 import { createHmac, timingSafeEqual } from "node:crypto"
 import { sanitizeSections, sanitizeThemeSettings } from "@/lib/website-builder/sanitize-sections"
 import { downloadExternalImage } from "@/lib/blog/copy-image"
@@ -139,6 +140,8 @@ export async function saveJob(admin: Db, job: Job): Promise<void> {
     })
     .eq("id", job.id)
   if (error) console.error("[ai-site] could not save the job", { job: job.id, code: error.code })
+  /* What the job has cost so far, toward the plan's monthly AI cost cap (wave 19, lib/ai-usage/quota.ts). */
+  else await recordAiJobCost(admin as never, job.id, job.state.spend.usd)
 }
 
 /** Takes the job for one runner: only when nobody holds it. True when this runner has it. */

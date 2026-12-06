@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE, isLibraryFullError, keptWithinLimit, librarySlotsLeft, nextSortOrder } from "@/lib/website-builder/library-limit"
+import { isLibraryFullError, keptWithinLimit, librarySlotsLeft, nextSortOrder, libraryRefusalBody, librarySpace } from "@/lib/website-builder/library-limit"
 import { copyCover, coverForNewWebsite, renderOrigin } from "@/lib/website-builder/cover-take"
 import { copyRows, fileCols } from "@/lib/website-builder/theme-file-refs"
 
@@ -32,7 +32,7 @@ export async function POST(req: Request, { params }: Params) {
 
   // A copy is a website like any other, and counts towards the same limit.
   if ((await librarySlotsLeft(supabase, creator.id)) === 0) {
-    return NextResponse.json({ error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }, { status: 400 })
+    return NextResponse.json(libraryRefusalBody(await librarySpace(admin, creator.id)), { status: 400 })
   }
 
   /* A name the page may send, as text of the length Rename allows; anything else is the usual one. */
@@ -59,13 +59,13 @@ export async function POST(req: Request, { params }: Params) {
     .single()
 
   if (isLibraryFullError(installErr)) {
-    return NextResponse.json({ error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }, { status: 400 })
+    return NextResponse.json(libraryRefusalBody(await librarySpace(admin, creator.id)), { status: 400 })
   }
   if (installErr || !newInstall) {
     return NextResponse.json({ error: installErr?.message ?? "Failed to duplicate" }, { status: 500 })
   }
   if (!(await keptWithinLimit(admin, creator.id, newInstall.id as string))) {
-    return NextResponse.json({ error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }, { status: 400 })
+    return NextResponse.json(libraryRefusalBody(await librarySpace(admin, creator.id)), { status: 400 })
   }
   /* The whole copy or none of it: a copy missing its pages opens to an empty editor, which reads as loss. */
   const undo = async () => {

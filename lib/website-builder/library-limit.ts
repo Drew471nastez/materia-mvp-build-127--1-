@@ -1,58 +1,149 @@
 /**
  * ===========================================================================
- *  ONE LIVE WEBSITE AND THE REST DRAFTS
+ *  HOW MANY WEBSITES A CREATOR KEEPS: THEIR PLAN SAYS (wave 19)
  * ===========================================================================
- * A creator keeps at most THEME_INSTALL_LIMIT websites: the one that is live
- * and the drafts they are working on. Only one can be published at a time;
- * the publish route already unpublishes the previous one.
+ * Websites are a plan limit: Free 2, Grow 5, Pro 10 (lib/billing/plan-config
+ * maxSites, read through lib/sites/plan.ts). A website is every website the
+ * creator keeps: each one in the website library (store_theme_installs: the
+ * one that is live and the drafts beside it) and each code site (sites, the
+ * older /app/sites product). Only one library website is live at a time; the
+ * publish route already unpublishes the previous one.
  *
- * The limit was checked by "Add theme" alone. Duplicate and Import wrote a
- * new website without asking, so a library the page said was full could
- * still grow, one copy at a time. Every route that creates a website asks
- * here first, and the answer comes from the database rather than from
- * whatever count the page had when it was drawn.
+ * Changed on purpose (wave 19): the library kept a flat THEME_INSTALL_LIMIT
+ * (7) for everybody. The plan's number now decides, for every door that
+ * makes a website: Add theme, a marketplace template, Duplicate, Import,
+ * Start with AI, Start from blank, an update copied into a new draft, the
+ * admin's build for a creator, and a code site (lib/sites/projects.ts).
+ *
+ * A library over its plan's number (from before, or after a downgrade) keeps
+ * every website it has. Only a NEW one is refused, with the usage against the
+ * limit and the way to upgrade (lib/sites/plan.ts websiteLimitMessage).
  *
  * The rule's words are written here once, from the number, so changing the
- * limit changes every sentence that states it: the routes' refusal, the
- * library's counter and the full library sheet.
+ * limit changes every sentence that states it.
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { THEME_INSTALL_LIMIT } from "./theme-registry"
+import { entitledPlanId, PLAN_CONFIG, type StoredPlanId } from "@/lib/billing/plan-config"
+import { websiteLimitDetail, websiteLimitMessage } from "@/lib/sites/plan"
 
-/** Drafts a creator can keep beside the live website. */
+/** Drafts a creator can keep beside the live website: the largest plan's room, less the live one. */
 export const DRAFT_LIMIT = THEME_INSTALL_LIMIT - 1
 
-/** "You can keep 7 websites: one live and 6 drafts." */
-export const LIBRARY_RULE = `You can keep ${THEME_INSTALL_LIMIT} websites: one live and ${DRAFT_LIMIT} ${DRAFT_LIMIT === 1 ? "draft" : "drafts"}.`
+/** "One website is live at a time; the others are drafts." The number is the plan's (websiteLimitFor). */
+export const LIBRARY_RULE = "One website is live at a time; the others are drafts you can edit and publish in its place."
 
-/** "One live website and 6 drafts", for a heading. */
-export const LIBRARY_RULE_TITLE = `One live website and ${DRAFT_LIMIT} ${DRAFT_LIMIT === 1 ? "draft" : "drafts"}`
+/** "One live website, the rest drafts", for a heading. */
+export const LIBRARY_RULE_TITLE = "One live website, the rest drafts"
 
-export const LIBRARY_FULL_MESSAGE = `${LIBRARY_RULE} Remove one to add another.`
+/** Said when the plan and the count could not be read: nothing is added, and nothing names a wrong number. */
+export const LIBRARY_FULL_MESSAGE = "Your plan's websites are all in use. Remove one, or upgrade to add another."
 
 /** Sent with a refusal, so the page can open the full library sheet rather than show a toast. */
 export const LIBRARY_FULL_CODE = "library_full"
 
+/** The database's refusal for a code site over the limit (run-now part 481). */
+export const WEBSITE_LIMIT_CODE = "website_limit"
+
+/** The plan's number of websites (Free 2, Grow 5, Pro 10). */
+export function websiteLimitFor(plan: StoredPlanId | string): number {
+  return PLAN_CONFIG[entitledPlanId(plan, "active")].maxSites
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Reader = { from: (table: string) => any }
+
 /**
+ * The plan whose website limit applies: the creator row's plan while its
+ * status keeps features (active, trialing, past_due), else Free. Null when
+ * it could not be read: every caller then refuses (a website past the limit
+ * nobody can see is worse than one refused add).
+ */
+export async function websitePlanOf(db: Reader, creatorId: string): Promise<StoredPlanId | null> {
+  try {
+    const { data, error } = await db.from("creators").select("subscription_plan_id, subscription_status").eq("id", creatorId).maybeSingle()
+    if (error) return null
+    const row = data as { subscription_plan_id?: string | null; subscription_status?: string | null } | null
+    if (!row) return "free"
+    return entitledPlanId(row.subscription_plan_id, row.subscription_status)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Every website the creator keeps: library websites plus code sites. Null
+ * when the library count could not be read. A code site table that is not
+ * there (or not readable to this caller) counts none: the database's own
+ * check (part 481) counts both when it runs.
+ */
+export async function websitesUsed(db: Reader, creatorId: string): Promise<number | null> {
+  let installs: number | null = null
+  try {
+    const { count, error } = await db.from("store_theme_installs").select("id", { count: "exact", head: true }).eq("creator_id", creatorId)
+    if (!error && typeof count === "number") installs = count
+  } catch {
+    installs = null
+  }
+  if (installs === null) return null
+  let sites = 0
+  try {
+    const { count, error } = await db.from("sites").select("id", { count: "exact", head: true }).eq("creator_id", creatorId)
+    if (!error && typeof count === "number") sites = count
+  } catch {
+    sites = 0
+  }
+  return installs + sites
+}
+
+export interface LibrarySpace {
+  /** How many more websites may be added. Never negative; 0 when anything could not be read. */
+  left: number
+  used: number | null
+  limit: number | null
+  plan: StoredPlanId | null
+  /** What a refusal says: the usage against the limit and the upgrade, or LIBRARY_FULL_MESSAGE when unread. */
+  message: string
+}
+
+/** The plan, the count and what is left, read together. */
+export async function librarySpace(db: Reader, creatorId: string): Promise<LibrarySpace> {
+  const [plan, used] = await Promise.all([websitePlanOf(db, creatorId), websitesUsed(db, creatorId)])
+  if (plan === null || used === null) return { left: 0, used, limit: plan ? websiteLimitFor(plan) : null, plan, message: LIBRARY_FULL_MESSAGE }
+  const limit = websiteLimitFor(plan)
+  return { left: Math.max(0, limit - used), used, limit, plan, message: websiteLimitMessage(plan, used) }
+}
+
+/** A refusal's body: the words, the code the page opens its sheet for, and the usage against the limit. */
+export function libraryRefusalBody(space: LibrarySpace): { error: string; code: typeof LIBRARY_FULL_CODE; used: number | null; limit: number | null; upgradeUrl: string | null } {
+  const detail = space.plan && space.used !== null ? websiteLimitDetail(space.plan, space.used) : null
+  return { error: space.message, code: LIBRARY_FULL_CODE, used: space.used, limit: space.limit, upgradeUrl: detail ? detail.upgradeUrl : "/app/settings/billing/upgrade" }
+}
+
+/** What a refusal says for this creator now (librarySpace's message). */
+export async function libraryFullMessage(db: Reader, creatorId: string): Promise<string> {
+  return (await librarySpace(db, creatorId)).message
+}
+
+/*
  * ===========================================================================
- *  TWO AT ONCE STILL MAKE SEVEN
+ *  TWO AT ONCE STILL KEEP TO THE LIMIT
  * ===========================================================================
  * librarySlotsLeft, below, counts before the insert. Two requests at the same
- * moment (an import and a duplicate, two tabs, a double tap) both read 6 and
- * both insert, and the library holds 8. Two guards close that:
+ * moment (an import and a duplicate, two tabs, a double tap) both read one
+ * left and both insert. Two guards close that:
  *
- *   1. The database refuses the insert itself once a creator has
- *      THEME_INSTALL_LIMIT websites (supabase/sql/RUN_THEME_LIBRARY_LIMIT.sql).
- *      Its trigger takes a lock per creator, so concurrent inserts for one
- *      creator are counted one after the other. The refusal's message is
- *      LIBRARY_FULL_CODE, which isLibraryFullError reads.
- *   2. Until that file has been run on a database, every route counts again
- *      right after its insert (keptWithinLimit) and removes its own row if
- *      the library went past the limit. Each request counts after its own
- *      insert has committed, so the later of two always sees both and backs
- *      out. At worst both back out and the person tries again; the library
- *      never ends up over.
+ *   1. The database refuses the insert itself once a creator has their plan's
+ *      websites (run-now part 481, which replaces RUN_THEME_LIBRARY_LIMIT.sql's
+ *      flat seven). Its trigger takes a lock per creator, so concurrent inserts
+ *      for one creator are counted one after the other. The refusal's message
+ *      is LIBRARY_FULL_CODE, which isLibraryFullError reads.
+ *   2. Until that part has been run on a database, every route counts again
+ *      right after its insert (keptWithinLimit) and removes its own row if the
+ *      creator went past the limit. Each request counts after its own insert
+ *      has committed, so the later of two always sees both and backs out. At
+ *      worst both back out and the person tries again; nobody ends up over.
  */
 
 /** The database's own refusal (RUN_THEME_LIBRARY_LIMIT.sql), read as a full library. */
@@ -61,32 +152,23 @@ export function isLibraryFullError(error: { message?: unknown } | null | undefin
 }
 
 /**
- * After an insert: is this creator still within the limit? If not, the new
- * website is removed again and the answer is false, which the route sends as
- * a full library. A count that cannot be read keeps the website: the check
- * before the insert passed, and removing a real website on a failed read is
- * the worse mistake.
+ * After an insert: is this creator still within their plan's limit? If not,
+ * the new website is removed again and the answer is false, which the route
+ * sends as a full library. A count or plan that cannot be read keeps the
+ * website: the check before the insert passed, and removing a real website on
+ * a failed read is the worse mistake.
  */
-export async function keptWithinLimit(admin: SupabaseClient, creatorId: string, installId: string): Promise<boolean> {
-  const { count, error } = await admin
-    .from("store_theme_installs")
-    .select("id", { count: "exact", head: true })
-    .eq("creator_id", creatorId)
-  if (error || count === null || count <= THEME_INSTALL_LIMIT) return true
+export async function keptWithinLimit(admin: SupabaseClient | Reader, creatorId: string, installId: string): Promise<boolean> {
+  const [plan, used] = await Promise.all([websitePlanOf(admin, creatorId), websitesUsed(admin, creatorId)])
+  if (plan === null || used === null || used <= websiteLimitFor(plan)) return true
   await admin.from("store_theme_installs").delete().eq("id", installId).eq("creator_id", creatorId)
   return false
 }
 
-/** How many more websites this creator may add. Never negative. */
-export async function librarySlotsLeft(supabase: SupabaseClient, creatorId: string): Promise<number> {
-  const { count, error } = await supabase
-    .from("store_theme_installs")
-    .select("id", { count: "exact", head: true })
-    .eq("creator_id", creatorId)
-  /* A count that could not be read is treated as full. Refusing one add is
-     recoverable; a website past the limit nobody can see is not. */
-  if (error) return 0
-  return Math.max(0, THEME_INSTALL_LIMIT - (count ?? 0))
+/** How many more websites this creator may add on their plan. Never negative; 0 when it could not be read. */
+export async function librarySlotsLeft(supabase: SupabaseClient | Reader, creatorId: string): Promise<number> {
+  /* A plan or count that could not be read is treated as full. Refusing one add is recoverable; a website past the limit nobody can see is not. */
+  return (await librarySpace(supabase, creatorId)).left
 }
 
 /**

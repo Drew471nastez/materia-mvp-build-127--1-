@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto"
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE, librarySlotsLeft } from "@/lib/website-builder/library-limit"
+import { librarySlotsLeft, libraryRefusalBody, librarySpace } from "@/lib/website-builder/library-limit"
 import { IMPORT_BUCKET, importPathFor, importSizeProblem, IMPORT_TOO_LARGE } from "@/lib/website-builder/theme-import"
 import { rateLimit } from "@/lib/api/rate-limit"
 import { authUnavailableResponse, routeUser } from "@/lib/auth/route-user"
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
   if (problem) return NextResponse.json({ error: problem }, { status: problem === IMPORT_TOO_LARGE ? 413 : 400 })
 
   if ((await librarySlotsLeft(supabase, creator.id)) === 0) {
-    return NextResponse.json({ error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }, { status: 400 })
+    return NextResponse.json(libraryRefusalBody(await librarySpace(supabase, creator.id)), { status: 400 })
   }
 
   const path = importPathFor(user.id, randomUUID())

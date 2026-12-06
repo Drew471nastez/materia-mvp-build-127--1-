@@ -32,8 +32,8 @@ import "server-only"
  * nothing. An update never moves a ready video back to processing (events
  * can arrive out of order).
  */
-import { STORAGE_BUCKET, getPlanLimits } from "@/lib/storage/plans"
-import { getCreatorStorageUsage } from "@/lib/storage/quota"
+import { STORAGE_BUCKET } from "@/lib/storage/plans"
+import { creatorStorageEntitlement, getCreatorTotalStorageUsage, overQuotaAfterReserve } from "@/lib/storage/quota"
 import { readStoredHead, storedObjectSize } from "@/lib/storage/upload-guard"
 import { inspectHead, precheckUpload } from "@/lib/security/uploads/inspect"
 import { CAPTION_MAX_BYTES, isCaptionName, looksLikeCaptions } from "@/lib/courses/captions"
@@ -89,23 +89,6 @@ export async function readCommunityVideo(db: Db, communityId: string, videoId: s
   return (data as MediaVideoRow | null) ?? null
 }
 
-/** creatorPlan's answer when the read failed: never read as Free. */
-const PLAN_UNREAD = "\u0000unread"
-
-/** Bytes a creator's community videos hold in Storelib's storage. */
-export async function communityVideoBytes(db: Db, creatorId: string): Promise<number> {
-  const { data, error } = await db.from("media_videos").select("size_bytes").eq("creator_id", creatorId).eq("provider", "storage").neq("status", "failed")
-  if (error) return 0
-  return ((data as { size_bytes: number | null }[] | null) ?? []).reduce((s, r) => s + (Number(r.size_bytes) || 0), 0)
-}
-
-async function creatorPlan(db: Db, creatorId: string): Promise<string | null> {
-  const { data, error } = await db.from("creators").select("subscription_plan_id").eq("id", creatorId).maybeSingle()
-  /* A plan read that failed is not Free's quota (round rel2-auth): the upload is refused with Try again instead. */
-  if (error) return PLAN_UNREAD
-  return (data as { subscription_plan_id?: string | null } | null)?.subscription_plan_id ?? null
-}
-
 /** Whether this viewer is staff in the community: they may send bigger files and watch everything. */
 export function isStaff(viewer: Pick<Viewer, "role" | "active">): boolean {
   return viewer.active && meetsRole(viewer.role, "moderator")
@@ -147,10 +130,14 @@ export async function prepareVideoUpload(db: Db, input: PrepareInput): Promise<{
   if ((pending ?? 0) >= MAX_PENDING_VIDEOS) return fail(429, "too_many", "A few videos are still uploading. Wait for them to finish, then try again.")
 
   if (provider === "storage") {
-    const plan = await creatorPlan(db, creatorId)
-    if (plan === PLAN_UNREAD) return fail(503, "failed", "Storelib is not answering right now. Try again.")
-    const quota = getPlanLimits(plan).storageQuotaBytes
-    const used = (await getCreatorStorageUsage(db, creatorId).catch(() => 0)) + (await communityVideoBytes(db, creatorId))
+    /* The one quota and usage number (lib/storage/quota.ts, wave 19): the plan with its status and the grandfather rule; product files, course media and community videos together. */
+    let quota: number
+    try {
+      quota = (await creatorStorageEntitlement(db as never, creatorId)).limits.storageQuotaBytes
+    } catch {
+      return fail(503, "failed", "Storelib is not answering right now. Try again.")
+    }
+    const used = await getCreatorTotalStorageUsage(db as never, creatorId)
     if (used + size > quota) return fail(403, "quota", `This would go over the ${Math.round(quota / 1024 ** 3)} GB of storage on this community's plan.`)
   }
 
@@ -162,6 +149,14 @@ export async function prepareVideoUpload(db: Db, input: PrepareInput): Promise<{
     return fail(500, "failed", "Could not start the upload. Try again.")
   }
   const video = made as MediaVideoRow
+  if (provider === "storage") {
+    /* The reservation, counted again with this row written: two at once, the later backs out (its own row only, no file yet). */
+    const over = await overQuotaAfterReserve(db as never, creatorId)
+    if (over) {
+      await db.from("media_videos").update({ status: "failed", error: "Over the storage quota." }).eq("id", id)
+      return fail(403, "quota", over)
+    }
+  }
   try {
     const plan = await adapterFor(provider).createUpload(db, { video, fileName, contentType, size, origin: input.origin }, input.env)
     const { error: patchError } = await db.from("media_videos").update(plan.patch).eq("id", id)
@@ -211,6 +206,18 @@ export async function completeVideoUpload(db: Db, input: CompleteInput): Promise
     await db.storage.from(STORAGE_BUCKET).remove([path]).then(() => undefined, () => undefined)
     await db.from("media_videos").update({ status: "failed", error: message.slice(0, 300), storage_path: null }).eq("id", video.id)
     return fail(status, "refused", message)
+  }
+  /*
+    THE REAL SIZE AGAINST THE QUOTA (wave 19). The row's declared size was the
+    reservation; only what arrived beyond it is new. Over the quota, this
+    upload's own object is removed and its row marked failed, nothing else.
+  */
+  const extra = size - (Number(video.size_bytes) || 0)
+  if (extra > 0) {
+    const quota = await creatorStorageEntitlement(db as never, video.creator_id).then((e) => e.limits.storageQuotaBytes, () => null)
+    if (quota === null) return fail(503, "failed", "Storelib is not answering right now. Try again.")
+    const used = await getCreatorTotalStorageUsage(db as never, video.creator_id)
+    if (used + extra > quota) return refuse(403, `This would go over the ${Math.round(quota / 1024 ** 3)} GB of storage on this community's plan. Nothing already uploaded is affected.`)
   }
   const head = await readStoredHead(db, STORAGE_BUCKET, path)
   const verdict = inspectHead({ fileName: path.split("/").pop() || "video.mp4", declaredMime: video.mime, size, head, context: "video", maxBytes: input.staff ? STAFF_VIDEO_MAX_BYTES : MEMBER_VIDEO_MAX_BYTES })

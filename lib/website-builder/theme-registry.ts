@@ -25,6 +25,7 @@
  * into settings the renderer silently ignores.
  */
 
+import { PLAN_CONFIG } from "@/lib/billing/plan-config"
 import type { SectionInstance, ThemeSettingsValues } from "./types"
 import { mainProductSection } from "./product-page"
 
@@ -102,8 +103,14 @@ export interface ThemeDefinition {
   version: string
 }
 
-/** How many websites a creator keeps: one live and the rest drafts. Every count, message and check reads this. */
-export const THEME_INSTALL_LIMIT = 7
+/**
+ * The most websites any plan keeps (Pro's, lib/billing/plan-config maxSites).
+ * Changed on purpose (wave 19): it was a flat 7 for everybody; each creator's
+ * own number is their plan's (lib/website-builder/library-limit.ts
+ * websiteLimitFor), and this is only the ceiling the page draws before it
+ * knows the plan.
+ */
+export const THEME_INSTALL_LIMIT = PLAN_CONFIG.pro.maxSites
 
 export const STORELIB_DEFAULT_ID = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
 const CREATOR_MINIMAL_ID = "b2c3d4e5-f6a7-8901-bcde-f12345678901"

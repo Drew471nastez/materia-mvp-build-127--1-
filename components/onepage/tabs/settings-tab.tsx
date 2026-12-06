@@ -1,5 +1,6 @@
 "use client"
 
+import { PAID_BADGE_FALLBACK, paidBadgeLabel } from "@/lib/billing/paid-badge"
 import { useOnePage } from "@/lib/onepage/context"
 import { cn } from "@/lib/utils"
 import { PillPanels, PillTabs } from "@/components/onepage/pill-tabs"
@@ -9,13 +10,12 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { primaryDepth, secondaryDepth } from "@/components/ui/depth-button"
 import { ProMark, SwitchRow, fieldInput } from "@/components/onepage/editor-kit"
-import { EditorSelect } from "@/components/onepage/editor-choice"
 import { SeoPanel } from "@/components/onepage/seo-panel"
 import { OnePageHandoffRow } from "@/components/onepage/handoff-row"
 import { OnePageDomainRow, OnePageIntegrations } from "@/components/onepage/settings-integrations"
 import { SignupDestination } from "@/components/onepage/creator-blocks-editor"
 import { getLinksShareUrl, getOnePageDomain } from "@/lib/url-helpers"
-import { BADGE_TYPES, checkPageSlug } from "@/lib/onepage/settings-rules"
+import { checkPageSlug } from "@/lib/onepage/settings-rules"
 import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID, formatPlanPrice, offeredPlan, planDisplayName, type OfferedPlanId, type PlanId } from "@/lib/billing/plans"
 import { cardRateLabel } from "@/lib/billing/fee-calculator"
 import { PlanCards, type PlanCardAction } from "@/components/billing/plan-cards"
@@ -29,7 +29,7 @@ const SETTINGS_SECTIONS = [
   { id: "seo", label: "SEO" },
   { id: "subscribe", get label() { return tt("Subscribe") } },
   { id: "share", get label() { return tt("Share") } },
-  { id: "verified", get label() { return tt("Verified badge") } },
+  { id: "verified", get label() { return tt("Membership badge") } },
   /* What the page is connected to: its analytics and pixels, the email tools its signups go to (components/onepage/settings-integrations). */
   { id: "integrations", get label() { return tt("Integrations") } },
   { id: "billing", get label() { return tt("Billing") } },
@@ -118,17 +118,6 @@ function SettingsSections({ panels, initial, jump, onChange }: { panels: Record<
     </div>
   )
 }
-
-const BADGE_LABELS: Record<(typeof BADGE_TYPES)[number], string> = {
-  get verified_creator() { return tt("Verified Creator") },
-  get verified_brand() { return tt("Verified Brand") },
-  get verified_business() { return tt("Verified Business") },
-  get official_page() { return tt("Official Page") },
-  get verified_artist() { return tt("Verified Artist") },
-}
-
-const VERIFIED_PATH =
-  "M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"
 
 export interface SettingsTabRef {
   saveSeo: () => Promise<void>
@@ -481,43 +470,28 @@ export const SettingsTab = forwardRef<SettingsTabRef, SettingsTabProps>(function
 
   const hasPaidPlan = userPlan === "growth" || userPlan === "pro"
 
+  /*
+    THE PAID MEMBERSHIP BADGE (wave 19). It says the plan, "Grow member" or "Pro member", and nothing else: it is
+    not identity verification and never says "verified" (lib/billing/paid-badge.ts). The live page draws it only
+    while the owner's plan pays for it (lib/onepage/published-page.ts), so a plan that ends takes it away by itself.
+  */
   const renderVerified = () => {
     const enabled = settings.verified_badge_enabled === true
-    const type = (BADGE_TYPES as readonly string[]).includes(settings.verified_badge_type) ? (settings.verified_badge_type as (typeof BADGE_TYPES)[number]) : "verified_creator"
+    const words = paidBadgeLabel(userPlan) ?? PAID_BADGE_FALLBACK
     return (
       <div className="space-y-6" data-settings-verified="">
-        {title(tt("Verified badge"))}
+        {title(tt("Membership badge"))}
         <SwitchRow
-          label={tt("Verified badge")}
-          description={hasPaidPlan ? tt("A check mark beside your name") : tt("A check mark beside your name. Saving it needs a paid plan")}
+          label={tt("Membership badge")}
+          description={hasPaidPlan ? tt("Shows “{words}” beside your name. It says your plan; it is not identity verification.", { words }) : tt("Shows your Grow or Pro membership beside your name. Saving it needs a paid plan")}
           checked={enabled}
-          onChange={(on) => updateSettings({ verified_badge_enabled: on, ...(on ? { verified_badge_type: type } : {}) } as never)}
+          onChange={(on) => updateSettings({ verified_badge_enabled: on } as never)}
           extra={<ProMark title={hasPaidPlan ? tt("Included in your plan") : "Grow"} />}
         />
         {enabled ? (
-          <div className="space-y-1.5">
-            <label htmlFor="op-badge-type" className="text-[13px] font-medium text-[#374151]">
-              {tt("What it says")}
-            </label>
-            {/* Round AN: Storelib's list (components/onepage/editor-choice), a popover on a computer and the shared sheet on a phone, never the phone's wheel. */}
-            <div data-settings-badge="">
-              <EditorSelect
-                id="op-badge-type"
-                name="settings-badge"
-                title={tt("What it says")}
-                value={type}
-                emptyLabel={BADGE_LABELS[type]}
-                choices={BADGE_TYPES.map((id) => ({ value: id, label: BADGE_LABELS[id] }))}
-                onChange={(v) => updateSettings({ verified_badge_type: v } as never)}
-              />
-            </div>
-            <div className="flex items-center gap-1.5 pt-2 text-[15px] font-semibold text-[#1a1a2e]" data-badge-preview="">
-              <span className="truncate">{onepage.title || tt("Your name")}</span>
-              <svg viewBox="0 0 22 22" className="h-4 w-4 shrink-0 text-[#1d9bf0]" fill="currentColor" aria-label={BADGE_LABELS[type]}>
-                <path d={VERIFIED_PATH} />
-              </svg>
-              <span className="ml-1 text-[12.5px] font-normal text-[#6b7280]">{BADGE_LABELS[type]}</span>
-            </div>
+          <div className="flex items-center gap-1.5 pt-2 text-[15px] font-semibold text-[#1a1a2e]" data-badge-preview="">
+            <span className="truncate">{onepage.title || tt("Your name")}</span>
+            <span className="ml-1 rounded-full bg-[#f5f3ff] px-2 py-0.5 text-[12px] font-medium text-[#6d28d9]">{words}</span>
           </div>
         ) : null}
         {saveRow("verified")}

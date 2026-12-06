@@ -1,4 +1,5 @@
 import { after, NextResponse } from "next/server"
+import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -115,6 +116,10 @@ export async function POST(req: Request, { params }: Params) {
   const liveRows = (live ?? []) as { id: string; install_id: string }[]
   if (liveRows.some((r) => r.install_id === installId)) return NextResponse.json({ error: "Another AI build is running on this website. Wait for it, or cancel it first.", code: "ai_busy_site" }, { status: 409 })
   if (liveRows.length >= MAX_RUNNING_JOBS) return NextResponse.json({ error: "Another AI build is running. Wait for it to finish, then try again.", code: "ai_busy" }, { status: 429 })
+
+  /* One of the plan's AI edits, reserved before anything is written (wave 19, lib/ai-usage/jobs-server.ts): over the month's edits or cost cap, nothing starts. */
+  const aiRefused = await reserveJobEdit(admin as never, site.creatorId, key)
+  if (aiRefused) return aiRefused
 
   /* THE BACKUP FIRST, the Backups route's own mechanism, read back before anything else happens. */
   const backup = await takeBackup(site.supabase as unknown as SupabaseClient, installId, { label: backupLabel(`Before AI: ${prompt}`), source: "ai", verify: true })

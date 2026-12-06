@@ -37,8 +37,8 @@ import "server-only"
 
 import { cleanStoredHtml, looksLikeHtml } from "@/lib/rich-text/html"
 import type { SupabaseClient } from "@supabase/supabase-js"
-import { STORAGE_BUCKET, getPlanLimits } from "@/lib/storage/plans"
-import { getCreatorStorageUsage } from "@/lib/storage/quota"
+import { STORAGE_BUCKET } from "@/lib/storage/plans"
+import { creatorStorageEntitlement, getCreatorTotalStorageUsage, storageQuotaMessage } from "@/lib/storage/quota"
 import { readStoredHead, storedObjectSize } from "@/lib/storage/upload-guard"
 import { inspectHead, precheckUpload } from "@/lib/security/uploads/inspect"
 import { sanitizeDisplayName } from "@/lib/security/uploads/filename"
@@ -257,6 +257,26 @@ export function precheckMedia(kind: MediaKind, fileName: string, contentType: st
   if (!verdict.ok) throw new ManageError(verdict.userMessage || "This file can't be uploaded.", verdict.code === "too_large" ? 413 : 415)
 }
 
+/**
+ * Null when `extra` more bytes fit this creator's storage, otherwise what to
+ * say (the usage against the quota). A plan that could not be read refuses
+ * with Try again, never Free's quota for a paying store.
+ */
+async function courseQuotaRefusal(db: Db, creatorId: string, extra: number): Promise<string | null> {
+  if (extra <= 0) return null
+  let quota: number
+  let planId: Parameters<typeof storageQuotaMessage>[2]
+  try {
+    const e = await creatorStorageEntitlement(db as never, creatorId)
+    quota = e.limits.storageQuotaBytes
+    planId = e.planId
+  } catch {
+    return "Storelib is not answering right now. Try again."
+  }
+  const used = await getCreatorTotalStorageUsage(db as never, creatorId)
+  return used + extra > quota ? storageQuotaMessage(used, quota, planId) : null
+}
+
 export async function prepareUpload(
   db: Db,
   o: Owner,
@@ -275,11 +295,9 @@ export async function prepareUpload(
     const { count } = await db.from("lesson_attachments").select("id", { count: "exact", head: true }).eq("lesson_id", lesson.id)
     if ((count ?? 0) >= MAX_ATTACHMENTS_PER_LESSON) throw new ManageError(`A lesson holds up to ${MAX_ATTACHMENTS_PER_LESSON} downloads.`)
   }
-  const quota = getPlanLimits(o.planId).storageQuotaBytes
-  const used = (await getCreatorStorageUsage(db, o.creatorId)) + (await courseMediaBytes(db, o.creatorId))
-  if (used + size > quota) {
-    throw new ManageError(`This would go over your plan's ${Math.round(quota / 1024 ** 3)} GB of storage. Remove something or change your plan.`, 403)
-  }
+  /* The one quota and the one usage number (lib/storage/quota.ts, wave 19): plan and status from the creator row, the grandfather rule, product files + course media + community videos. */
+  const refused = await courseQuotaRefusal(db, o.creatorId, size)
+  if (refused) throw new ManageError(refused, 403)
 
   const path = `${lessonMediaPrefix(o.creatorId, lesson.id)}${Date.now()}-${randomKey()}.${extensionOf(fileName, kind === "video" ? "mp4" : kind === "captions" ? "vtt" : "bin")}`
   const { data, error } = await db.storage.from(STORAGE_BUCKET).createSignedUploadUrl(path)
@@ -311,6 +329,18 @@ export async function completeUpload(db: Db, o: Owner, input: { lessonId: unknow
     const verdict = inspectHead({ fileName, declaredMime: contentType, size, head, context: kind === "video" ? "video" : "product_file", maxBytes: kind === "video" ? VIDEO_MAX_BYTES : undefined })
     if (!verdict.ok) await refuse(verdict.userMessage || "This file can't be uploaded.", verdict.code === "too_large" ? 413 : 415)
   }
+
+  /*
+    THE REAL SIZE AGAINST THE QUOTA (wave 19). A signed upload URL cannot
+    limit what is sent through it, so a page could declare a small file and
+    send a large one. What storage holds is measured here, before anything
+    points at it: over the quota, THIS upload's object is removed (it is the
+    one just sent, at a path no row names yet) and nothing else is touched.
+    A replaced video only counts what it adds over the one it replaces.
+  */
+  const replacing = kind === "video" ? Number(lesson.video_size) || 0 : 0
+  const overQuota = await courseQuotaRefusal(db, o.creatorId, size - replacing)
+  if (overQuota) await refuse(overQuota, 403)
 
   const now = new Date().toISOString()
   if (kind === "video") {

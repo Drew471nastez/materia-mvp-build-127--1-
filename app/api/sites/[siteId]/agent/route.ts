@@ -13,6 +13,8 @@
  * exact failure this editor already had once with its disabled send button.
  */
 
+import { reserveAiEdit, settleAiEdit, type AiDb } from "@/lib/ai-usage/quota"
+import { aiRequestKey } from "@/lib/ai-usage/request-key"
 import { type NextRequest, NextResponse } from "next/server"
 
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -133,6 +135,16 @@ export async function POST(request: NextRequest, context: { params: Promise<{ si
    */
   const esbuild = await import("esbuild")
 
+  /*
+    THE PLAN'S AI EDITS, TAKEN BEFORE THE MODEL (wave 19, lib/ai-usage/quota.ts): one edit reserved now,
+    atomically, and settled when the run ends (kept, refunded when it failed and changed nothing, released
+    on the creator's own key). Over the month's edits or the cost cap nothing starts.
+  */
+  const aiDb = createAdminClient() as unknown as AiDb
+  const aiReserved = await reserveAiEdit(aiDb, creatorId, { kind: "code_site", key: aiRequestKey(request.headers.get("x-ai-request-id")) })
+  if (!aiReserved.ok) return NextResponse.json({ error: aiReserved.error, code: aiReserved.code, usage: aiReserved.usage }, { status: aiReserved.status })
+  const aiRun = { own: false, kept: false, costUsd: 0 }
+
   const encoder = new TextEncoder()
   const stream = new ReadableStream({
     async start(controller) {
@@ -162,7 +174,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ si
 
       try {
         const resolved = await resolveForCreator(creatorId, { requested: undefined })
+        aiRun.own = !!resolved.own
         for await (const event of runAgent({
+          quotaReserved: true,
           siteId,
           creatorId,
           plan,
@@ -188,12 +202,18 @@ export async function POST(request: NextRequest, context: { params: Promise<{ si
            * `cancel_requested` so it survives the trip between requests.
            */
         })) {
+          /* The run's own record says what it cost and whether it finished: kept when it did, its cost either way. */
+          if (event.type === "done") {
+            aiRun.kept = true
+            aiRun.costUsd = Number((event as { costUsd?: number }).costUsd) || 0
+          }
           send(event)
         }
       } catch (error) {
         /* The creator's own key refusing is said in its words; anything else in plain ones (lib/sites/agent/plain-errors). */
         send({ type: "error", message: plainRunError(error, "code agent", "The edit failed. Nothing was changed.") })
       } finally {
+        await settleAiEdit(aiDb, creatorId, aiReserved.id, { result: aiRun.own ? "released" : aiRun.kept ? "kept" : "refunded", costUsd: aiRun.costUsd })
         // Closing an already-closed controller throws too, and by this point
         // the run has finished and been recorded — there is nothing left to
         // fail at.

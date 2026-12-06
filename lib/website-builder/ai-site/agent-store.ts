@@ -16,6 +16,7 @@ import "server-only"
  * call per batch (public.ai_site_job_add_events numbers them under the job's
  * row lock, so the editor's preview error reports never clash with them).
  */
+import { recordAiJobCost } from "@/lib/ai-usage/quota"
 import type { AgentJobPatch, AgentStore, EventRow } from "./agent-runner"
 import { JOBS_TABLE } from "./server"
 import { EVENTS_TABLE, PREVIEW_ERRORS_READ, previewErrorsFromEvents, recordFromRow, type AgentJobRow } from "./agent-view"
@@ -66,6 +67,8 @@ export function agentStore(admin: Db): AgentStore {
       if (patch.finished) row.finished_at = at
       const { data, error } = await admin.from(JOBS_TABLE).update(row).eq("id", id).eq("attempts", fence).select("id")
       if (error) console.error("[ai-agent] could not save the job", { job: id, code: error.code })
+      /* What the job has cost so far, toward the plan's monthly AI cost cap (wave 19, lib/ai-usage/quota.ts). */
+      if (!error && patch.costUsd !== undefined) await recordAiJobCost(admin as never, id, patch.costUsd)
       return !error && Array.isArray(data) && data.length === 1
     },
     async appendEvents(jobId, creatorId, rows: EventRow[]) {

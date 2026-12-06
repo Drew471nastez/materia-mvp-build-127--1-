@@ -5,7 +5,7 @@ import { Check, Loader2 } from "lucide-react"
 import { WbImagePicker } from "@/components/website-builder/editor/image-picker"
 import { siteLanguage } from "@/lib/website-builder/site-language"
 import { faviconOf } from "@/lib/website-builder/favicon-sync"
-import { AddressValue, Badge, Card, ErrorNote, GOES_LIVE, PageTitle, Row, buttonClass, inputClass, textLinkClass, DarkScope, useSettingsLook } from "./parts"
+import { AddressValue, Badge, Card, ErrorNote, GOES_LIVE, PageTitle, Row, Toggle, buttonClass, inputClass, textLinkClass, DarkScope, useSettingsLook } from "./parts"
 import type { SettingsContext } from "./types"
 import { cn } from "@/lib/utils"
 import { activeLocale, tt } from "@/lib/i18n/text"
@@ -120,8 +120,65 @@ export function GeneralSettings({ ctx }: { ctx: SettingsContext }) {
         defaults, and the theme's own selectors switch it, as on the website.
       */}
       <LocalizationCard ctx={ctx} fallbackLanguage={language} />
+      <BrandingCard ctx={ctx} />
       {error && <ErrorNote>{error}</ErrorNote>}
     </>
+  )
+}
+
+/**
+ * STORELIB BRANDING (wave 19). "Powered by Storelib" at the foot of the
+ * website: Free always shows it; Grow and Pro may turn it off here. The switch
+ * writes the theme setting storelib_show_badge (a draft, live on Publish), the
+ * same one an imported theme's Theme settings writes. The live site decides
+ * from the owner's plan at render time (lib/storelib-theme/compat/powered-by.ts
+ * poweredByShown), so a plan that ends shows the line again by itself and the
+ * switch only ever takes it away on a plan that may.
+ */
+function BrandingCard({ ctx }: { ctx: SettingsContext }) {
+  const [plan, setPlan] = useState<{ removeBranding: boolean; upgradeUrl: string | null } | null>(null)
+  useEffect(() => {
+    let live = true
+    void fetch("/api/entitlements", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { removeBranding?: boolean; upgradeUrl?: string | null } | null) => {
+        if (live && d && typeof d.removeBranding === "boolean") setPlan({ removeBranding: d.removeBranding, upgradeUrl: d.upgradeUrl ?? null })
+      })
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [])
+  const raw = (ctx.settings as Record<string, unknown>).storelib_show_badge
+  const asked = raw === false || raw === "false"
+  const may = plan?.removeBranding === true
+  /* On a plan that may not remove it, the line is shown whatever the setting says, and the switch says so. */
+  const shown = !(asked && may)
+  return (
+    <Card title={tt("Storelib branding")} footer={may ? GOES_LIVE : undefined}>
+      <div data-wb-branding="">
+        <Row
+          label={tt("Show “Powered by Storelib”")}
+          hint={
+            plan === null ? null : may ? (
+              tt("A small line at the foot of every page.")
+            ) : (
+              <>
+                {tt("Removing Storelib branding is available on Grow and Pro.")}{" "}
+                {plan.upgradeUrl ? (
+                  <button type="button" onClick={() => ctx.onNavigate(plan.upgradeUrl!)} className={textLinkClass}>
+                    {tt("See plans")}
+                  </button>
+                ) : null}
+              </>
+            )
+          }
+          inline
+        >
+          {may ? <Toggle checked={shown} onChange={(on) => ctx.onSettingChange("storelib_show_badge", on)} label={tt("Show “Powered by Storelib”")} /> : <Badge tone="neutral">{tt("Shown")}</Badge>}
+        </Row>
+      </div>
+    </Card>
   )
 }
 

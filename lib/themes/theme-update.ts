@@ -20,7 +20,7 @@
  * The client is passed in, so tests/theme-releases.test.ts runs this on a
  * recording stand-in and checks that the source website is never written.
  */
-import { LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE, isLibraryFullError, keptWithinLimit, librarySlotsLeft, nextSortOrder } from "@/lib/website-builder/library-limit"
+import { LIBRARY_FULL_CODE, isLibraryFullError, keptWithinLimit, librarySlotsLeft, nextSortOrder, libraryFullMessage } from "@/lib/website-builder/library-limit"
 
 import { mergeThemeUpdate, type FileRow, type MergeResult, type NextTheme, type PageRow } from "./release-merge"
 import { updatedCopyName, versionState, type ThemeRelease } from "./releases-shared"
@@ -66,7 +66,7 @@ export async function runThemeUpdate(deps: UpdateDeps): Promise<UpdateOutcome> {
   if (!state.pending.length) return { ok: false, status: 409, error: UP_TO_DATE, code: "up_to_date" }
 
   /* An update is a copy, and a copy counts: refused before anything is read or stored. */
-  if ((await librarySlotsLeft(db, creatorId)) === 0) return { ok: false, status: 400, error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }
+  if ((await librarySlotsLeft(db, creatorId)) === 0) return { ok: false, status: 400, error: await libraryFullMessage(db, creatorId), code: LIBRARY_FULL_CODE }
 
   const next = await deps.nextTheme(state.slug)
   if (next.ok === false) return { ok: false, status: 500, error: (next as { error: string }).error }
@@ -96,10 +96,10 @@ export async function runThemeUpdate(deps: UpdateDeps): Promise<UpdateOutcome> {
     .insert({ creator_id: creatorId, theme_id: source.theme_id, name, status: "draft", is_custom: true, parent_install_id: installId, sort_order: sortOrder })
     .select("id")
     .single()
-  if (isLibraryFullError(madeErr)) return { ok: false, status: 400, error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }
+  if (isLibraryFullError(madeErr)) return { ok: false, status: 400, error: await libraryFullMessage(db, creatorId), code: LIBRARY_FULL_CODE }
   if (madeErr || !made?.id) return { ok: false, status: 500, error: "Could not make the updated copy. Try again." }
   const copyId = made.id as string
-  if (!(await keptWithinLimit(db, creatorId, copyId))) return { ok: false, status: 400, error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }
+  if (!(await keptWithinLimit(db, creatorId, copyId))) return { ok: false, status: 400, error: await libraryFullMessage(db, creatorId), code: LIBRARY_FULL_CODE }
 
   const undo = async (): Promise<UpdateOutcome> => {
     await db.from("store_theme_installs").delete().eq("id", copyId).eq("creator_id", creatorId)

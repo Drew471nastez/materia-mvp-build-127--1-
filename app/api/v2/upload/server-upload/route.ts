@@ -8,7 +8,9 @@ import {
   validateFile,
   generateStoragePath,
   checkUploadAllowed,
+  creatorStorageEntitlement,
   getPlanLimits,
+  overQuotaAfterReserve,
   updateCreatorStorageUsed,
 } from "@/lib/storage"
 import { preparePublicImage } from "@/lib/storage/public-image"
@@ -96,7 +98,8 @@ export async function POST(request: NextRequest) {
     const fileName = file.name.slice(0, 255)
     const contentType = file.type || "application/octet-stream"
     const isDigital = folder === "digital" || folder === "digital-products"
-    const planLimits = getPlanLimits(creator.subscription_plan_id)
+    /* The quota this creator is entitled to (plan, status and the grandfather rule: lib/storage/quota.ts). */
+    const planLimits = await creatorStorageEntitlement(admin, creator.id).then((e) => e.limits, () => getPlanLimits("free"))
     const limits = {
       maxFileSize: planLimits.maxFileSizeBytes,
       maxFilesPerProduct: planLimits.maxFilesPerProduct,
@@ -229,6 +232,12 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Failed to prepare upload record" }, { status: 500, headers: UPLOAD_HEADERS })
       }
       assetId = asset.id
+      /* Counted again with this reservation written (wave 19): two at once, the later backs its own row out before a byte is stored. */
+      const over = await overQuotaAfterReserve(admin, creator.id)
+      if (over) {
+        await admin.from("digital_assets").delete().eq("id", asset.id).eq("upload_status", "pending")
+        return NextResponse.json({ error: over, code: "storage_quota" }, { status: 403, headers: UPLOAD_HEADERS })
+      }
     }
 
     const { error: uploadError } = await admin.storage.from(STORAGE_BUCKET).upload(filePath!, buffer, {

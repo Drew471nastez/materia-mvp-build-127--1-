@@ -817,8 +817,15 @@ export function WebsiteBuilderClient({
   aiAgent = false,
   create = false,
   releases = [],
+  websites = null,
 }: {
   installs: WebsiteSummary[]
+  /**
+   * The plan's websites (wave 19): its limit (Free 2, Grow 5, Pro 10), how many the store keeps (code sites
+   * included) and where to upgrade. Null when the server could not read them: the library's own count and
+   * the largest plan's ceiling are drawn, and the routes still decide.
+   */
+  websites?: { limit: number; used: number; planName: string; upgradeUrl: string | null } | null
   /** Published theme releases (lib/themes/releases-server.ts): which websites have an update, and its notes. */
   releases?: ThemeRelease[]
   /** Create a website at the top (Start with AI, Start from blank): /app/website-builder/ai only (./ai/page.tsx). */
@@ -1167,8 +1174,11 @@ export function WebsiteBuilderClient({
   const starter = live || offline ? null : (installs.find((i) => i.status === "draft") ?? null)
   const library = installs.filter((i) => i.status !== "published" && i.id !== starter?.id)
   const installedThemeIds = React.useMemo(() => new Set(installs.map((i) => i.theme_id)), [installs])
-  const slotsUsed = installs.length
-  const slotsLeft = Math.max(0, THEME_INSTALL_LIMIT - slotsUsed)
+  /* The library's own rows plus the code sites the server counted beside them (the same count the routes enforce). */
+  const codeSites = websites ? Math.max(0, websites.used - given.length) : 0
+  const slotsUsed = installs.length + codeSites
+  const websiteLimit = websites?.limit ?? THEME_INSTALL_LIMIT
+  const slotsLeft = Math.max(0, websiteLimit - slotsUsed)
 
   const siteName = siteHandle || username
   const siteUrl = siteName ? getWebsiteShareUrl(siteName) : ""
@@ -2316,11 +2326,11 @@ export function WebsiteBuilderClient({
                   <span className="text-[12.5px] font-medium tabular-nums text-[#6b7280]">
                     {/* A library from before the limit can hold more than it
                         allows, and "5 of 3" reads as a broken counter. */}
-                    {slotsUsed > THEME_INSTALL_LIMIT ? tt("{slotsUsed} websites", { slotsUsed }) : tt("{slotsUsed} of {themeInstallLimit} websites", { slotsUsed, themeInstallLimit: THEME_INSTALL_LIMIT })}
+                    {slotsUsed > websiteLimit ? tt("{slotsUsed} websites, {websiteLimit} on your plan", { slotsUsed, websiteLimit }) : tt("{slotsUsed} of {themeInstallLimit} websites", { slotsUsed, themeInstallLimit: websiteLimit })}
                   </span>
                 }
                 title={LIBRARY_RULE_TITLE}
-                description={tt("{libraryRule} One is live at a time, and the others are drafts you can edit and publish in its place. Remove one to add another.", { libraryRule: LIBRARY_RULE })}
+                description={websites ? tt("{planName} keeps {websiteLimit} websites, drafts and code sites included. {libraryRule} Remove one, or upgrade, to add another.", { planName: websites.planName, websiteLimit, libraryRule: LIBRARY_RULE }) : tt("{libraryRule} Remove one to add another.", { libraryRule: LIBRARY_RULE })}
               />
             }
           >
@@ -2689,6 +2699,7 @@ export function WebsiteBuilderClient({
 
       <LibraryFullDialog
         action={full}
+        plan={websites ? { limit: websiteLimit, used: slotsUsed, planName: websites.planName, upgradeUrl: websites.upgradeUrl } : null}
         entries={installs.map((i) => ({ id: i.id, name: i.name, live: i.status === "published", offline: i.id === offline?.id }))}
         onClose={() => setFull(null)}
         onRemove={(id) => {

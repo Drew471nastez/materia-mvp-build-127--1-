@@ -84,6 +84,15 @@ export interface PlanConfig {
    * the creator's own AI key do not count). Never unlimited.
    */
   aiEditsPerMonth: number
+  /**
+   * A SAFETY CAP, NOT A FEATURE (wave 19 entitlements): the most Storelib's
+   * own AI may cost for this creator in a calendar month, in US dollars, from
+   * the cost recorded per run (site_agent_runs.cost_usd, the AI usage ledger).
+   * Reached, Storelib AI stops for the month even with edits left; runs on the
+   * creator's own AI key never count. Never advertised (lib/ai-usage/quota.ts).
+   * OWNER DECISION: conservative first values, Free $1, Grow $8, Pro $40.
+   */
+  aiMonthlyCostCapUsd: number
   /** May connect and manage a custom domain. */
   customDomain: boolean
   /** May turn off Storelib branding on websites and the creator page (optional, the creator's choice). */
@@ -131,6 +140,7 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     storageBytes: 5 * GB,
     grandfatheredStorageBytes: null,
     aiEditsPerMonth: 100,
+    aiMonthlyCostCapUsd: 1,
     customDomain: false,
     removeBranding: false,
     paidBadge: false,
@@ -151,6 +161,7 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     storageBytes: 10 * GB,
     grandfatheredStorageBytes: 25 * GB,
     aiEditsPerMonth: 500,
+    aiMonthlyCostCapUsd: 8,
     customDomain: true,
     removeBranding: true,
     paidBadge: true,
@@ -170,6 +181,7 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     storageBytes: 25 * GB,
     grandfatheredStorageBytes: 100 * GB,
     aiEditsPerMonth: 1000,
+    aiMonthlyCostCapUsd: 40,
     customDomain: true,
     removeBranding: true,
     paidBadge: true,
@@ -236,6 +248,33 @@ export function effectivePlanId(planId: unknown, status: unknown): StoredPlanId 
   const s = typeof status === "string" && status ? status.toLowerCase() : "active"
   return (ENTITLING_STATUSES as readonly string[]).includes(s) ? stored : "free"
 }
+
+/**
+ * STATUSES THAT KEEP A PAID PLAN'S FEATURES (wave 19 entitlements). Websites,
+ * storage, AI, a custom domain, branding and the paid badge follow the plan
+ * while the subscription is active or trialing, and while it is past_due:
+ * Stripe is still retrying the card, and taking a store's domain or website
+ * away during a retry is the wrong answer to a failed card (the same set as
+ * lib/billing/subscription-state ENTITLED_STATUSES). canceled, unpaid,
+ * incomplete, incomplete_expired and anything unknown read as Free. An empty
+ * status is "active" (a row written before statuses were stored, or an
+ * admin's assigned plan).
+ *
+ * The FEE at checkout reads effectivePlanId above (active / trialing), which
+ * the billing code owns; this set is for entitlements only.
+ */
+export const FEATURE_STATUSES = ["active", "trialing", "past_due"] as const
+
+/** The plan whose features a creator row gets (FEATURE_STATUSES above). Never trust a plan the browser sends: pass the row. */
+export function entitledPlanId(planId: unknown, status: unknown): StoredPlanId {
+  const stored = normalizePlanId(planId)
+  if (stored === "free") return "free"
+  const s = typeof status === "string" && status.trim() ? status.toLowerCase().trim() : "active"
+  return (FEATURE_STATUSES as readonly string[]).includes(s) ? stored : "free"
+}
+
+/** The upgrade page every "upgrade" in a refusal links to. */
+export const UPGRADE_PATH = "/app/settings/billing/upgrade"
 
 /**
  * THE PUBLIC PROJECTION: what a pricing page, an upgrade modal or the billing

@@ -638,9 +638,15 @@ export interface GlobalStoreSettings {
   seoDescription?: string
   socialImageUrl?: string
 
-  // Verified Badge
+  // The paid membership badge (wave 19): "Grow member" / "Pro member", shown only while the owner's plan pays for it.
+  // Kept under its old field names so saved pages keep their choice; it is never identity verification.
   verifiedBadgeEnabled: boolean
+  /** Old, unused: the badge's words are the plan's (lib/billing/paid-badge.ts). Kept so saved pages still read. */
   verifiedBadgeType: VerifiedBadgeType
+  /** Set by the server at render time from the owner's plan ("Grow member"), never saved. */
+  planBadgeLabel?: string
+  /** Hide "Powered by Storelib" on the creator page: honoured only on a plan that may remove branding (Grow, Pro). */
+  hideStorelibBranding?: boolean
 
   // Theme
   themePreset: ThemePreset

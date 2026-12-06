@@ -38,10 +38,38 @@ const VERB: Record<LibraryAction, string> = {
 
 export const LIBRARY_FULL_TITLE = msg("Your library is full")
 
-/** The one sentence under the title, from the limit rather than written out. */
-export function libraryFullSentence(action: LibraryAction | null): string {
+/** The plan's websites, as the page knows them (wave 19): the usage against the limit, and where to upgrade. */
+export interface LibraryPlan {
+  limit: number
+  used: number
+  planName: string
+  upgradeUrl: string | null
+}
+
+/**
+ * The one sentence under the title, from the plan's limit rather than written
+ * out (wave 19): "You have 2 of 2 websites on Free, so remove one or upgrade
+ * to start another website." Without the plan, the largest library's rule.
+ */
+export function libraryFullSentence(action: LibraryAction | null, plan: LibraryPlan | null = null): string {
+  const value = action ? VERB[action] : tt("add another")
+  if (plan) {
+    return plan.upgradeUrl
+      ? tt("You have {used} of {limit} websites on {planName}, so remove one or upgrade to {value}.", { used: plan.used, limit: plan.limit, planName: plan.planName, value })
+      : tt("You have {used} of {limit} websites on {planName}, so remove one to {value}.", { used: plan.used, limit: plan.limit, planName: plan.planName, value })
+  }
   const drafts = tt("{n, plural, one {# draft} other {# drafts}}", { n: DRAFT_LIMIT })
-  return tt("You can keep one live website and {drafts}, so remove a draft to {value}.", { drafts, value: action ? VERB[action] : tt("add another") })
+  return tt("You can keep one live website and {drafts}, so remove a draft to {value}.", { drafts, value })
+}
+
+/** The upgrade link under the list, when the plan has a bigger one. */
+function UpgradeLink({ plan }: { plan: LibraryPlan | null }) {
+  if (!plan?.upgradeUrl) return null
+  return (
+    <a href={plan.upgradeUrl} data-library-upgrade="" className="text-[13.5px] font-semibold text-[#1a1a2e] underline decoration-[#d1d5db] underline-offset-2 hover:decoration-[#1a1a2e]">
+      {tt("See plans")}
+    </a>
+  )
 }
 
 export interface LibraryEntry {
@@ -111,9 +139,12 @@ export function LibraryFullDialog({
   entries,
   onClose,
   onRemove,
+  plan = null,
 }: {
   /** Null while closed. */
   action: LibraryAction | null
+  /** The plan's websites (wave 19); null when the page could not read them. */
+  plan?: LibraryPlan | null
   entries: LibraryEntry[]
   onClose: () => void
   /** Absent where removing is not possible from this page. */
@@ -124,7 +155,7 @@ export function LibraryFullDialog({
   /* The words stay as they were while it closes, rather than changing under the fade. */
   const [shown, setShown] = React.useState<LibraryAction | null>(action)
   if (action !== null && action !== shown) setShown(action)
-  const sentence = libraryFullSentence(action ?? shown)
+  const sentence = libraryFullSentence(action ?? shown, plan)
 
   if (phone) {
     return (
@@ -142,6 +173,7 @@ export function LibraryFullDialog({
         <div data-library-full="" data-surface="sheet">
           <EntryList entries={entries} onRemove={onRemove} />
           <div className="px-5 pb-1 pt-4">
+            {plan?.upgradeUrl ? <div className="mb-3 text-center"><UpgradeLink plan={plan} /></div> : null}
             <button
               type="button"
               onClick={onClose}
@@ -167,7 +199,9 @@ export function LibraryFullDialog({
           <AlertDialogDescription className="mt-1 text-[13.5px] leading-[1.5] text-[#6b7280]">{sentence}</AlertDialogDescription>
         </div>
         <EntryList entries={entries} onRemove={onRemove} />
-        <div className="flex justify-end px-5 py-3">
+        <div className="flex items-center justify-between gap-3 px-5 py-3">
+          <UpgradeLink plan={plan} />
+          <span className="flex-1" />
           <AlertDialogCancel className="mt-0 h-9 rounded-lg border-[#e5e7eb] px-3.5 text-[13px] font-semibold text-[#1a1a2e] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             {tt("Close")}
           </AlertDialogCancel>

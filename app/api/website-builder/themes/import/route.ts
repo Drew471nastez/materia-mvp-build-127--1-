@@ -13,7 +13,7 @@ import { type CoverResult, coverForNewWebsite, isPackagedCover, renderOrigin, st
 import { MAX_BYTES as SNAPSHOT_MAX_BYTES } from "@/lib/website-builder/snapshot"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE, firstSortOrder, librarySlotsLeft } from "@/lib/website-builder/library-limit"
+import { firstSortOrder, librarySlotsLeft, libraryRefusalBody, librarySpace } from "@/lib/website-builder/library-limit"
 import { screenInBackground } from "@/lib/storage/upload-guard"
 import { inspectUpload } from "@/lib/security/uploads/inspect"
 import { nodeInflateRaw } from "@/lib/security/uploads/zip-inflate"
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
      without downloading or unpacking it. */
   if ((await librarySlotsLeft(supabase, creator.id)) === 0) {
     await discard()
-    return NextResponse.json({ error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }, { status: 400 })
+    return NextResponse.json(libraryRefusalBody(await librarySpace(supabase, creator.id)), { status: 400 })
   }
 
   let buf: Buffer

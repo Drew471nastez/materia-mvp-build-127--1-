@@ -22,7 +22,7 @@ import { ASSET_MAP_PATH } from "@/lib/storelib-theme/compat/install"
 import { conversionSummary, type ConversionReport, type ImportedTheme } from "@/lib/storelib-theme/shopify/convert"
 import { ownSectionFields, sanitizeSections, sanitizeThemeSettings } from "@/lib/website-builder/sanitize-sections"
 import type { SectionInstance } from "@/lib/website-builder/types"
-import { LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE, firstSortOrder, isLibraryFullError, keptWithinLimit } from "@/lib/website-builder/library-limit"
+import { LIBRARY_FULL_CODE, firstSortOrder, isLibraryFullError, keptWithinLimit, libraryFullMessage } from "@/lib/website-builder/library-limit"
 import { ensureStoreMenus } from "@/lib/website-builder/store-menus-server"
 import { STORELIB_DEFAULT_ID, THEME_REGISTRY, themeCatalogRow } from "@/lib/website-builder/theme-registry"
 import { asReferenceRows, refWrites } from "@/lib/website-builder/theme-file-refs"
@@ -152,9 +152,9 @@ export async function createImportedInstall(
     .insert({ creator_id: creatorId, ...fields, status: "draft", is_custom: true })
     .select("id")
     .single()
-  if (isLibraryFullError(error)) return { ok: false, status: 400, error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }
+  if (isLibraryFullError(error)) return { ok: false, status: 400, error: await libraryFullMessage(admin, creatorId), code: LIBRARY_FULL_CODE }
   if (error || !data) return { ok: false, status: 500, error: (error as { message?: string } | null)?.message ?? "Failed to create install" }
-  if (!(await keptWithinLimit(admin, creatorId, data.id as string))) return { ok: false, status: 400, error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }
+  if (!(await keptWithinLimit(admin, creatorId, data.id as string))) return { ok: false, status: 400, error: await libraryFullMessage(admin, creatorId), code: LIBRARY_FULL_CODE }
   await (deps.menus ?? ensureStoreMenus)(admin, creatorId, { excludeInstallId: data.id as string })
   return { ok: true, id: data.id as string }
 }

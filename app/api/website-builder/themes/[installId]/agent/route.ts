@@ -21,6 +21,11 @@
  * section (lib/agent-access/protected.ts).
  */
 
+import { reserveAiEdit, settleAiEdit, type AiDb } from "@/lib/ai-usage/quota"
+import { aiRequestKey } from "@/lib/ai-usage/request-key"
+import { costOf } from "@/lib/sites/agent/models"
+import { ZERO_USAGE } from "@/lib/sites/agent/types"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { placedSectionTypes, scopeSectionTypes, siteSectionScope, type SectionScope } from "@/lib/storelib-theme/compat/template-sections"
 import { BlockInstanceSchema } from "@/lib/website-builder/block-tree-schema"
 import { cleanAgentBody, unreadablePart } from "@/lib/website-builder/agent/request-shape"
@@ -312,6 +317,18 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
     return NextResponse.json({ error: "Describe what you want changed, or attach a picture of it." }, { status: 400 })
   }
 
+  /*
+    THE PLAN'S AI EDITS, TAKEN BEFORE THE MODEL IS REACHED (wave 19, lib/ai-usage/quota.ts). One edit is
+    reserved now, atomically (part 483), and settled when the run ends: kept, refunded when it failed and
+    changed nothing, released when it ran on the creator's own key. Over the month's edits or the cost cap,
+    nothing starts and the answer says the usage and when it starts again. A retry sent with the same
+    x-ai-request-id is the same edit.
+  */
+  const aiDb = createAdminClient() as unknown as AiDb
+  const aiReserved = await reserveAiEdit(aiDb, (creator as { id: string }).id, { kind: "theme_agent", key: aiRequestKey(request.headers.get("x-ai-request-id")) })
+  if (!aiReserved.ok) return NextResponse.json({ error: aiReserved.error, code: aiReserved.code, usage: aiReserved.usage }, { status: aiReserved.status })
+  const aiRun = { own: false, kept: false, costUsd: 0 }
+
   /**
    * What goes in the history is the text and a note of what came with it.
    * The picture itself goes to a PRIVATE bucket for thirty days, under this
@@ -467,6 +484,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
         const resolved = await resolveForCreator((creator as { id: string }).id, { requested: body.provider, tier: autoChosen === AUTO_STRONG_MODEL ? "strong" : wantsTier, model: body.model ?? autoChosen })
         /* Whose account answers, so the chat can say "On your OpenAI key" and not count it as Storelib AI. */
         send({ type: "account", own: resolved.own })
+        aiRun.own = !!resolved.own
+        /* What the plan has left, for the chat's usage line (never "unlimited"). */
+        if (!resolved.own) send({ type: "usage", editsUsed: aiReserved.usage.editsUsed, editsLimit: aiReserved.usage.editsLimit, editsLeft: aiReserved.usage.editsLeft, resetsAt: aiReserved.usage.resetsAt } as never)
         /* Said out loud: the run is on a model they did not pick, and on their own account it is their bill. */
         if (!autoChosen && wantsTier !== body.tier) send({ type: "thinking", text: "Using the stronger model for this one." })
         const notice = substitutionNotice(resolved)
@@ -1101,6 +1121,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
           inputTokens: result.usage?.inputTokens ?? 0,
           outputTokens: result.usage?.outputTokens ?? 0,
         })
+        /* The edit is kept when the run did something or answered; refunded when it failed with nothing changed. Its cost counts either way. */
+        aiRun.kept = result.status !== "failed" || result.ops.length > 0 || !!result.wroteCode
+        aiRun.costUsd = result.usage ? costOf(resolved.model, { ...ZERO_USAGE, ...result.usage }).usd : 0
 
         /**
          * Recorded from the RESULT, not from what was streamed. The two agree
@@ -1120,6 +1143,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
         /* Plain words on the stream; the provider's own, JSON and all, go to the log (lib/sites/agent/plain-errors). */
         send({ type: "error", message: plainRunError(thrown, "theme agent") })
       } finally {
+        await settleAiEdit(aiDb, creatorId, aiReserved.id, { result: aiRun.own ? "released" : aiRun.kept ? "kept" : "refunded", costUsd: aiRun.costUsd })
         try {
           controller.close()
         } catch {

@@ -62,7 +62,7 @@
  */
 import { SITE_CHROME_HOME_ONLY, SITE_CHROME_SETTING } from "./universal-chrome"
 import type { SupabaseClient } from "@supabase/supabase-js"
-import { isLibraryFullError, keptWithinLimit, librarySlotsLeft, nextSortOrder, LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE } from "./library-limit"
+import { isLibraryFullError, keptWithinLimit, libraryFullMessage, librarySlotsLeft, nextSortOrder, LIBRARY_FULL_CODE } from "./library-limit"
 import { buildThemePreset, getThemeDefinition, STORELIB_DEFAULT_ID, themeCatalogRow } from "./theme-registry"
 import { ensureStoreMenus } from "./store-menus-server"
 import { pointAtStoreMenus } from "./main-menu"
@@ -172,7 +172,8 @@ export type StartResult =
   | { ok: false; status: number; error: string; code?: string }
 
 const FAILED = "Could not create the website. Try again."
-const full = (): StartResult => ({ ok: false, status: 400, error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE })
+/* The usage against the plan's limit and the upgrade, in the words every door uses (library-limit.ts librarySpace). */
+const full = async (db: SupabaseClient, creatorId: string): Promise<StartResult> => ({ ok: false, status: 400, error: await libraryFullMessage(db, creatorId), code: LIBRARY_FULL_CODE })
 const failed = (): StartResult => ({ ok: false, status: 500, error: FAILED })
 
 /**
@@ -206,7 +207,7 @@ export async function createStartWebsite(
     counted again after the insert, one website, its rows all or nothing (a write that fails removes it).
   */
   if (template) {
-    if ((await librarySlotsLeft(supabase, creatorId)) === 0) return full()
+    if ((await librarySlotsLeft(supabase, creatorId)) === 0) return full(supabase, creatorId)
     const { data: namedRows } = await supabase.from("store_theme_installs").select("name").eq("creator_id", creatorId)
     const takenNames = ((namedRows ?? []) as { name?: unknown }[]).map((r) => (typeof r.name === "string" ? r.name : "")).filter(Boolean)
     /* Injected by the route (server only): this file is read by the Website page too, and the import must never reach a browser bundle. */
@@ -220,7 +221,7 @@ export async function createStartWebsite(
   const rows = startRows(input.chrome ?? "theme")
   if (!def || !rows) return failed()
 
-  if ((await librarySlotsLeft(supabase, creatorId)) === 0) return full()
+  if ((await librarySlotsLeft(supabase, creatorId)) === 0) return full(supabase, creatorId)
 
   /* The catalogue row is the install's foreign key, as in the add route. */
   const { data: catalogRow } = await admin.from("themes").select("id").eq("id", def.id).maybeSingle()
@@ -253,13 +254,13 @@ export async function createStartWebsite(
     .single()
 
   /* Two at once: the database refuses the second, or the recount backs it out. See library-limit.ts. */
-  if (isLibraryFullError(installErr)) return full()
+  if (isLibraryFullError(installErr)) return full(supabase, creatorId)
   if (installErr || !newInstall?.id) {
     console.error("[themes/create] could not create the install", { code: installErr?.code })
     return failed()
   }
   const installId = newInstall.id as string
-  if (!(await keptWithinLimit(admin, creatorId, installId))) return full()
+  if (!(await keptWithinLimit(admin, creatorId, installId))) return full(supabase, creatorId)
 
   /* The store's menus, not new ones: see the add route. */
   const carried = await menus(admin, creatorId, { excludeInstallId: installId })

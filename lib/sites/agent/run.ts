@@ -72,6 +72,12 @@ export interface RunInput {
   signal?: AbortSignal
   /** When the route was asked (ms since the epoch): the platform's 300 seconds count from there, not from here. */
   requestStartedAt?: number
+  /**
+   * The route already reserved this run's AI edit through lib/ai-usage/quota.ts
+   * (wave 19: one count, atomic, before the model). Then the older count
+   * below is not asked again; a caller without a reservation still gets it.
+   */
+  quotaReserved?: boolean
 }
 
 /** Null when another edit is allowed, otherwise why not — in the user's words. */
@@ -150,7 +156,7 @@ export async function* runAgent(input: RunInput): AsyncGenerator<AgentEvent> {
     return { type: "error", message }
   }
 
-  const quota = await monthlyQuotaError(creatorId, plan, provider.id)
+  const quota = input.quotaReserved ? null : await monthlyQuotaError(creatorId, plan, provider.id)
   if (quota) {
     yield await failEarly(quota)
     return

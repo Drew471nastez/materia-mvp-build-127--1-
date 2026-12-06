@@ -4343,8 +4343,8 @@ function FooterSection({ userPlan }: { userPlan?: "free" | "growth" | "pro" | nu
             extra={<ProMark title={userHasPaidPlan ? tt("Included in your plan") : "Grow"} />}
           />
           <SwitchRow
-            label={tt("Verified badge")}
-            description={userHasPaidPlan ? tt("A check mark beside your name") : tt("A check mark beside your name. Saving it needs a paid plan")}
+            label={tt("Membership badge")}
+            description={userHasPaidPlan ? tt("Your plan beside your name: “Grow member” or “Pro member”. It is not identity verification.") : tt("Your Grow or Pro membership beside your name. Saving it needs a paid plan")}
             checked={verifiedEnabled}
             onChange={handleVerifiedBadgeChange}
             extra={<ProMark title={userHasPaidPlan ? tt("Included in your plan") : "Grow"} />}

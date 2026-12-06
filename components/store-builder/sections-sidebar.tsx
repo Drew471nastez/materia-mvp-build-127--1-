@@ -101,7 +101,6 @@ import type {
   FAQSettings,
   FAQItem,
   ThemePreset,
-  VerifiedBadgeType,
   NavLink,
   FooterSettings,
   FooterColumnType,
@@ -133,7 +132,6 @@ import {
   defaultStickyAddToCartSettings,
   defaultGlobalStoreSettings,
   themePresets,
-  verifiedBadgeLabels,
 } from "@/lib/store-builder/defaults"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -192,11 +190,12 @@ const NICHE_EXTENDED = [
 const ALL_NICHES = [...NICHE_PRIMARY, ...NICHE_EXTENDED]
 
 // Custom Toggle Component with theme-style design (purple when ON)
-function Toggle({ checked, onCheckedChange }: { checked: boolean; onCheckedChange: (checked: boolean) => void }) {
+function Toggle({ checked, onCheckedChange, disabled }: { checked: boolean; onCheckedChange: (checked: boolean) => void; disabled?: boolean }) {
   return (
     <input
       type="checkbox"
       checked={checked}
+      disabled={disabled}
       onChange={(e) => onCheckedChange(e.target.checked)}
       className="theme-checkbox-purple"
     />
@@ -645,7 +644,7 @@ export function SectionsSidebar({ creatorId, profile, creator }: SectionsSidebar
       { id: "theme" as const, label: "Theme Presets", icon: Palette },
       { id: "social" as const, label: "Social Media", icon: Share2 },
       { id: "seo" as const, label: "SEO", icon: Globe },
-      { id: "badge" as const, label: "Verified Badge", icon: BadgeCheck },
+      { id: "badge" as const, label: "Badge & branding", icon: BadgeCheck },
       { id: "domain" as const, label: "Custom Domain", icon: Globe },
     ]
 
@@ -1054,99 +1053,8 @@ export function SectionsSidebar({ creatorId, profile, creator }: SectionsSidebar
               </>
             )}
 
-            {/* Verified Badge Content */}
-            {settingsTab === "badge" && (
-              <>
-                <div className="rounded-lg border border-border p-4 space-y-4">
-                  <div className="space-y-1">
-                    <h4 className="font-medium">Verified Badge</h4>
-                    <p className="text-sm text-muted-foreground">
-                      Show a verification badge next to your name
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-0.5 flex-1 pr-4">
-                      <Label htmlFor="badge-enabled" className="text-sm font-medium">Enable Verified Badge</Label>
-                      <p className="text-xs text-muted-foreground">
-                        Display a blue checkmark next to your page name
-                      </p>
-                    </div>
-                    <Toggle
-                      checked={globalSettings.verifiedBadgeEnabled}
-                      onCheckedChange={(checked) => updateGlobalSettings({ verifiedBadgeEnabled: checked })}
-                    />
-                  </div>
-                </div>
-
-                {globalSettings.verifiedBadgeEnabled && (
-                  <>
-                    <div className="space-y-2">
-                      <Label>Badge Type</Label>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className="w-full justify-between h-9 px-3 font-normal text-sm"
-                          >
-                            <span>{verifiedBadgeLabels[globalSettings.verifiedBadgeType || "verified_creator"]}</span>
-                            <ChevronDown className="h-4 w-4 opacity-50 shrink-0" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[180px] z-[9999]">
-                          {(Object.keys(verifiedBadgeLabels) as VerifiedBadgeType[]).map((type) => (
-                            <DropdownMenuItem
-                              key={type}
-                              onClick={() => updateGlobalSettings({ verifiedBadgeType: type })}
-                              className={cn(
-                                "cursor-pointer",
-                                (globalSettings.verifiedBadgeType || "verified_creator") === type && "font-medium bg-accent"
-                              )}
-                            >
-                              {verifiedBadgeLabels[type]}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                      <p className="text-xs text-muted-foreground">
-                        This text appears when hovering over the badge
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl bg-gray-50 p-4 space-y-2">
-                      <Label className="text-xs text-muted-foreground">Preview</Label>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-lg text-gray-900">{globalSettings.storeName || profile?.display_name || "Your Store"}</span>
-                        <TooltipProvider delayDuration={100}>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <span className="cursor-pointer">
-                                <svg viewBox="0 0 22 22" className="h-5 w-5">
-                                  {/* Blue badge background */}
-                                  <path
-                                    fill="#3b82f6"
-                                    d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816z"
-                                  />
-                                  {/* White checkmark */}
-                                  <path
-                                    fill="#ffffff"
-                                    d="M9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"
-                                  />
-                                </svg>
-                              </span>
-                            </TooltipTrigger>
-                            <TooltipContent side="top" className="bg-gray-900 text-white px-3 py-2">
-                              <p className="font-medium">{verifiedBadgeLabels[globalSettings.verifiedBadgeType]}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-2">Hover over the badge to see the tooltip</p>
-                    </div>
-                  </>
-                )}
-              </>
-            )}
+            {/* The paid membership badge and Storelib branding (wave 19) */}
+            {settingsTab === "badge" && <MembershipAndBrandingSettings globalSettings={globalSettings} updateGlobalSettings={updateGlobalSettings} />}
 
             {/* Theme Content */}
             {settingsTab === "theme" && (
@@ -4698,5 +4606,77 @@ function FAQSettingsForm({
         )}
       </div>
     </div>
+  )
+}
+
+
+/**
+ * THE CREATOR PAGE'S PAID EXTRAS (wave 19). The membership badge says the plan
+ * ("Grow member" / "Pro member", lib/billing/paid-badge.ts) and is never
+ * identity verification; "Powered by Storelib" at the foot of the page may be
+ * turned off on Grow and Pro. Both are choices saved with the page; the live
+ * page draws them only while the owner's plan pays for them
+ * (app/(storelib)/(marketing)/u/[username]/page.tsx), so a plan that ends shows
+ * the branding again and the badge goes, by itself.
+ */
+function MembershipAndBrandingSettings({ globalSettings, updateGlobalSettings }: { globalSettings: GlobalStoreSettings; updateGlobalSettings: (patch: Partial<GlobalStoreSettings>) => void }) {
+  const [plan, setPlan] = React.useState<{ paidBadge: boolean; removeBranding: boolean; planName: string; upgradeUrl: string | null } | null>(null)
+  React.useEffect(() => {
+    let live = true
+    fetch("/api/entitlements", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (live && d && typeof d.paidBadge === "boolean") setPlan({ paidBadge: d.paidBadge, removeBranding: !!d.removeBranding, planName: String(d.planName ?? ""), upgradeUrl: d.upgradeUrl ?? null })
+      })
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [])
+  const words = plan?.paidBadge ? `${plan.planName} member` : "Grow member or Pro member"
+  const upgrade = plan && plan.upgradeUrl ? (
+    <a href={plan.upgradeUrl} className="font-medium text-foreground underline underline-offset-2">
+      See plans
+    </a>
+  ) : null
+  return (
+    <>
+      <div className="rounded-lg border border-border p-4 space-y-4" data-creator-page-badge="">
+        <div className="space-y-1">
+          <h4 className="font-medium">Membership badge</h4>
+          <p className="text-sm text-muted-foreground">
+            Shows your plan beside your name: {words}. It says which plan you are on; it is not identity verification.
+          </p>
+        </div>
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5 flex-1 pr-4">
+            <Label htmlFor="badge-enabled" className="text-sm font-medium">Show the membership badge</Label>
+            <p className="text-xs text-muted-foreground">
+              {plan && !plan.paidBadge ? <>Shown on Grow and Pro. {upgrade}</> : "Shown while your plan is Grow or Pro."}
+            </p>
+          </div>
+          <Toggle checked={globalSettings.verifiedBadgeEnabled} onCheckedChange={(checked) => updateGlobalSettings({ verifiedBadgeEnabled: checked })} />
+        </div>
+      </div>
+      <div className="mt-4 rounded-lg border border-border p-4 space-y-4" data-creator-page-branding="">
+        <div className="space-y-1">
+          <h4 className="font-medium">Storelib branding</h4>
+          <p className="text-sm text-muted-foreground">“Powered by Storelib” at the foot of your page.</p>
+        </div>
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5 flex-1 pr-4">
+            <Label htmlFor="branding-shown" className="text-sm font-medium">Show “Powered by Storelib”</Label>
+            <p className="text-xs text-muted-foreground">
+              {plan && !plan.removeBranding ? <>Always shown on Free. Removing it is available on Grow and Pro. {upgrade}</> : "Turn it off to hide it on your live page."}
+            </p>
+          </div>
+          <Toggle
+            checked={!(globalSettings.hideStorelibBranding === true && plan?.removeBranding === true)}
+            disabled={!plan?.removeBranding}
+            onCheckedChange={(checked) => updateGlobalSettings({ hideStorelibBranding: !checked })}
+          />
+        </div>
+      </div>
+    </>
   )
 }

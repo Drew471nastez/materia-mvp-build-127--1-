@@ -13,7 +13,8 @@ import "server-only"
 import { createClient } from "@/lib/supabase/server"
 import { currentCreatorId } from "@/lib/creators/current"
 import { blankProject } from "./starter"
-import { siteCountGate, type SitePlan } from "./plan"
+import { siteCountGate, siteLimits, type SitePlan } from "./plan"
+import { WEBSITE_LIMIT_CODE, websitesUsed } from "@/lib/website-builder/library-limit"
 import { projectError } from "./file-path"
 import { newSiteSlugError, toSiteSlug } from "./slug"
 import type { ProjectFiles, Site } from "./types"
@@ -214,10 +215,15 @@ export async function createSite(
 
   const supabase = await createClient()
 
-  const { count } = await supabase
-    .from("sites")
-    .select("id", { count: "exact", head: true })
-    .eq("creator_id", creatorId)
+  /*
+    EVERY WEBSITE COUNTS (wave 19): the website library's and the code sites,
+    against the plan's number (Free 2, Grow 5, Pro 10), so this door and the
+    library's say the same thing (lib/website-builder/library-limit.ts). A
+    count that could not be read refuses: one refused add is recoverable, a
+    site past the limit nobody can see is not.
+  */
+  const count = await websitesUsed(supabase, creatorId)
+  if (count === null) return { ok: false, error: "Could not check your websites just now. Try again." }
   const gate = siteCountGate(plan, count ?? 0)
   if (gate) return { ok: false, error: gate }
 
@@ -236,8 +242,22 @@ export async function createSite(
     .select(COLUMNS)
     .single()
 
+  /* The database's own check (run-now part 481) refuses a site over the plan's number, even two at once. */
+  if (error && String(error.message ?? "").includes(WEBSITE_LIMIT_CODE)) return { ok: false, error: siteCountGate(plan, Math.max(count, siteLimits(plan).maxSites)) ?? "Your plan's websites are all in use." }
   if (error || !data) return { ok: false, error: "Could not create the site. Try again." }
   const site = toSite(data as SiteRow)
+
+  /*
+    TWO AT ONCE (before part 481 runs): counted again after this insert has
+    committed; the later of two sees both and backs out, so nobody ends up
+    over. A recount that cannot be read keeps the site: the count before
+    passed.
+  */
+  const after = await websitesUsed(supabase, creatorId)
+  if (after !== null && after > siteLimits(plan).maxSites) {
+    await supabase.from("sites").delete().eq("id", site.id)
+    return { ok: false, error: siteCountGate(plan, after - 1) ?? "Your plan's websites are all in use." }
+  }
 
   const files = input.files ?? blankProject(name)
   const rows = Object.entries(files).map(([path, content]) => ({ site_id: site.id, path, content }))

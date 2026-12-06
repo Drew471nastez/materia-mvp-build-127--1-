@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { safeExtension, uploadFolderOf, videoBucketOf } from "@/lib/storage/upload-location"
+import { storageFullMessageForUser } from "@/lib/storage/quota"
 import { UPLOAD_HEADERS, screenInBackground, uploadRateLimit } from "@/lib/storage/upload-guard"
 import { inspectHead, precheckUpload } from "@/lib/security/uploads/inspect"
 import { logUploadVerdict } from "@/lib/security/uploads/audit"
@@ -61,6 +62,9 @@ export async function POST(request: NextRequest) {
 
     const limited = await uploadRateLimit(user.id)
     if (limited) return limited
+    /* A store at or over its storage quota uploads nothing new (wave 19, lib/storage/quota.ts); nothing already there is touched. */
+    const full = await storageFullMessageForUser(adminSupabase, user.id)
+    if (full) return NextResponse.json({ error: full, code: "storage_quota" }, { status: 403 })
 
     const body = await request.json()
     const { filename, contentType } = body
@@ -138,6 +142,9 @@ export async function PUT(request: NextRequest) {
 
     const limited = await uploadRateLimit(user.id)
     if (limited) return limited
+    /* A store at or over its storage quota uploads nothing new (wave 19, lib/storage/quota.ts); nothing already there is touched. */
+    const full = await storageFullMessageForUser(adminSupabase, user.id)
+    if (full) return NextResponse.json({ error: full, code: "storage_quota" }, { status: 403 })
 
     const formData = await request.formData()
     const file = formData.get("file") as File | null

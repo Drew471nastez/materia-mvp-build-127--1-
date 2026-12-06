@@ -154,7 +154,7 @@ export interface OnePageSettings {
   share_enabled?: boolean
   share_style?: "glass" | "white" | "black"
   verified_badge_enabled?: boolean
-  verified_badge_type?: "verified_creator" | "verified_brand" | "verified_business" | "official_page" | "verified_artist"
+  verified_badge_type?: "verified_creator" | "verified_brand" | "verified_business" | "official_page" | "verified_artist" | "plan_growth" | "plan_pro"
 }
 
 export interface OnePageSocialLinks {

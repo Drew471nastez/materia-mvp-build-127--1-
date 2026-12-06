@@ -60,6 +60,7 @@
 */
 
 import { AskMemoryButton } from "@/components/website-builder/ask-memory"
+import { AiUsageLine } from "@/components/website-builder/ai-usage-line"
 import { easeFieldHeight } from "@/lib/website-builder/ask-composer"
 import * as React from "react"
 import { createPortal } from "react-dom"
@@ -3697,7 +3698,8 @@ function ThemeChatPanel({
             <div className="px-2 pt-0.5">{field}</div>
             <div className="flex min-w-0 items-center gap-0.5 px-1 pb-1">
               {modelSlot}
-              <span className="min-w-0 flex-1" />
+              {/* This month's AI edits, from the server's own count (wave 19): never "unlimited". */}
+              <AiUsageLine busy={busy} />
               {attachButton}
               {micButton}
               {stopButton}

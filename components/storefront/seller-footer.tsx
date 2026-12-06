@@ -71,7 +71,7 @@ const LINKS_ROW: Record<Layout, string> = {
   responsive: "flex w-full flex-wrap items-baseline justify-center gap-x-4 gap-y-1 sm:w-auto sm:justify-end sm:gap-x-6",
 }
 
-export function SellerFooter({ isMobile, surface, headerWidth = false, home = false }: SellerFooterProps & { /** Round AG: the mark goes to storelib.com itself (Explore, signed out), not Explore. */ home?: boolean } = {}) {
+export function SellerFooter({ isMobile, surface, headerWidth = false, home = false, poweredBy: showPoweredBy = true }: SellerFooterProps & { /** Round AG: the mark goes to storelib.com itself (Explore, signed out), not Explore. */ home?: boolean; /** Wave 19: false only when the owner turned Storelib branding off on a plan that may (decided by the server page, never here). */ poweredBy?: boolean } = {}) {
   /**
    * An inline colour only when there is one, so an unthemed footer keeps
    * exactly the classes it had rather than being handed a second opinion.
@@ -91,7 +91,7 @@ export function SellerFooter({ isMobile, surface, headerWidth = false, home = fa
 
   /* Render functions rather than components declared in here, so a re-render
      does not unmount and remount the footer's contents. */
-  const poweredBy = (layout: Layout) => (
+  const poweredBy = (layout: Layout) => !showPoweredBy ? null : (
     <div
       className={cn(
         "flex items-center gap-1.5",

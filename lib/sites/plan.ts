@@ -12,7 +12,7 @@
  * This file does not re-derive it and must never start.
  */
 
-import { normalizePlanId, PAGES_PER_SITE_ABUSE_CEILING, PLAN_CONFIG, type StoredPlanId } from "@/lib/billing/plan-config"
+import { normalizePlanId, PAGES_PER_SITE_ABUSE_CEILING, PLAN_CONFIG, UPGRADE_PATH, type StoredPlanId } from "@/lib/billing/plan-config"
 
 export type SitePlan = StoredPlanId
 
@@ -95,18 +95,43 @@ export function siteGate(
   return reasons[capability]
 }
 
-/** Null when another site may be created, otherwise why not. */
+/**
+ * WEBSITES: WHAT A REFUSAL SAYS (wave 19). The usage against the limit, in
+ * one sentence, and where to upgrade: "You have 2 of 2 websites on Free.
+ * Upgrade to Grow for up to 5." The count is every website the creator keeps
+ * (lib/website-builder/library-limit.ts countWebsites: the website library
+ * and any code site), so every door says the same number.
+ */
+export function websiteLimitMessage(plan: SitePlan | string, used: number): string {
+  const id = normalizePlanId(plan)
+  const max = siteLimits(id).maxSites
+  const name = PLAN_CONFIG[id].name
+  const next = id === "free" ? PLAN_CONFIG.growth : id === "growth" ? PLAN_CONFIG.pro : null
+  const usage = `You have ${used} of ${max} ${max === 1 ? "website" : "websites"} on ${name}.`
+  return next
+    ? `${usage} Remove one, or upgrade to ${next.name} for up to ${next.maxSites} websites.`
+    : `${usage} Remove one to add another.`
+}
+
+/** A refusal's machine-readable half: the page shows usage against the limit and links to the upgrade page. */
+export function websiteLimitDetail(plan: SitePlan | string, used: number): { code: "website_limit"; used: number; limit: number; plan: SitePlan; upgradeUrl: string | null } {
+  const id = normalizePlanId(plan)
+  return { code: "website_limit", used, limit: siteLimits(id).maxSites, plan: id, upgradeUrl: id === "pro" ? null : UPGRADE_PATH }
+}
+
+/** Null when another site may be created, otherwise why not (the usage against the limit). */
 export function siteCountGate(plan: SitePlan, current: number): string | null {
   const max = siteLimits(plan).maxSites
   if (current < max) return null
-  return max === 1
-    ? "The Free plan includes one site. Upgrade to build more."
-    : `Your plan includes ${max} sites. Upgrade to build more.`
+  return websiteLimitMessage(plan, current)
 }
 
-/** Null when another page may be added, otherwise why not. */
-export function sitePageGate(plan: SitePlan, current: number): string | null {
-  const max = siteLimits(plan).maxPages
-  if (current < max) return null
-  return pagesUnlimited(plan) ? `A website can have up to ${max} pages.` : `Your plan includes ${max} pages per site.`
+/**
+ * Null when another page may be added, otherwise why not. Pages are
+ * unlimited on every plan (wave 19): this only ever refuses at the hidden
+ * abuse ceiling, the same on every plan, and never names a plan.
+ */
+export function sitePageGate(_plan: SitePlan, current: number): string | null {
+  if (current < PAGES_PER_SITE_ABUSE_CEILING) return null
+  return `A website can have up to ${PAGES_PER_SITE_ABUSE_CEILING} pages.`
 }

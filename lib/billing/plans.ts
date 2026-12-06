@@ -137,7 +137,7 @@ export function planHighlights(id: PlanId): string[] {
 
   if (sites.customDomain) lines.push(tt("Your own domain"))
   if (sites.removeBranding) lines.push(tt("No Storelib branding"))
-  if (id !== "free") lines.push(tt("Verified badge"))
+  if (id !== "free") lines.push(tt("Paid membership badge"))
   if (id === "free") lines.push(tt("Unlimited digital products"))
 
   lines.push(tt("{maxSites} websites, unlimited pages", { maxSites: sites.maxSites }))
@@ -186,7 +186,7 @@ function proFeatures(): string[] {
   if (pro.customDomain) lines.push(tt("Your own domain"))
   if (pro.removeBranding) lines.push(tt("No Storelib branding"))
   lines.push(websitesLine(PRO_CHECKOUT_PLAN_ID), storageLine(PRO_CHECKOUT_PLAN_ID), aiEditsLine(PRO_CHECKOUT_PLAN_ID))
-  lines.push(tt("Verified badge"))
+  lines.push(tt("Paid membership badge"))
   return lines
 }
 
@@ -332,7 +332,7 @@ export function planComparison(): ComparisonSection[] {
       rows: [
         { label: tt("File storage"), free: storage("free"), pro: storage(PRO_CHECKOUT_PLAN_ID), scale: storage(S) },
         { label: tt("Creator page and OnePage"), free: true, pro: true, scale: true },
-        { label: tt("Verified badge"), free: false, pro: true, scale: true },
+        { label: tt("Paid membership badge"), free: false, pro: true, scale: true },
       ],
     },
   ]

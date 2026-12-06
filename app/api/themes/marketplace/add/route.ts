@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { rateLimit } from "@/lib/api/rate-limit"
 import { creatorSitePlan } from "@/lib/sites/plan-server"
-import { LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE, librarySlotsLeft } from "@/lib/website-builder/library-limit"
+import { siteLimits } from "@/lib/sites/plan"
+import { librarySlotsLeft, libraryRefusalBody, librarySpace } from "@/lib/website-builder/library-limit"
 import { IMPORT_BUCKET, importPathFor } from "@/lib/website-builder/theme-import"
 import { ADD_REFUSALS, LISTING_SETTINGS_KEY, LISTING_SLUG_RE, addVerdict, mergeListings } from "@/lib/themes/marketplace-shared"
 import { PACKAGE_PATH_RE, listingRowBySlug, rowToListing } from "@/lib/themes/marketplace-server"
@@ -89,7 +90,8 @@ async function addToLibrary(req: Request, key: string | null): Promise<Response>
   /* A plan read that failed is a 503 Try again, never "this theme is for Pro" to a paying store (round rel2-auth). */
   const plan = listing.tier === "pro" ? await creatorSitePlan(creator.id as string).catch(() => null) : "free"
   if (plan === null) return storeUnavailableResponse()
-  const verdict = addVerdict(listing, plan === "growth" || plan === "pro")
+  /* The plan table decides (lib/billing/plan-config premiumTemplates: Grow and Pro), with past_due keeping it (wave 19). */
+  const verdict = addVerdict(listing, siteLimits(plan).premiumTemplates)
   if (verdict.ok === false) {
     const reason = (verdict as { reason: keyof typeof ADD_REFUSALS }).reason
     return NextResponse.json({ error: ADD_REFUSALS[reason], code: reason }, { status: reason === "needs_pro" ? 403 : reason === "paid_soon" ? 402 : 409 })
@@ -123,7 +125,7 @@ async function addToLibrary(req: Request, key: string | null): Promise<Response>
   })
   if (limited) return limited
   if ((await librarySlotsLeft(supabase, creator.id)) === 0) {
-    return NextResponse.json({ error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }, { status: 400 })
+    return NextResponse.json(libraryRefusalBody(await librarySpace(supabase, creator.id)), { status: 400 })
   }
 
   /*

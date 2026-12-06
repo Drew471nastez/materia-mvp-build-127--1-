@@ -1,4 +1,5 @@
 import { ownOrigin } from "@/lib/website-builder/ai-site/own-origin"
+import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
 import { after, NextResponse } from "next/server"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -120,6 +121,12 @@ export async function POST(req: Request) {
     message: "Too many new websites in a short time. Wait a minute and try again.",
   })
   if (limited) return limited
+
+  if (generating) {
+    /* One of the plan's AI edits, reserved before the website is made (wave 19, lib/ai-usage/jobs-server.ts): the press's own key, so the same press twice is one edit. */
+    const aiRefused = await reserveJobEdit(admin as never, creatorId, key ?? null)
+    if (aiRefused) return aiRefused
+  }
 
   if (generating && !noJobsTable) {
     const busy = await rateLimit({ bucket: "site-generate", subjects: [`creator:${creatorId}`], windows: LIMITS.siteGenerate, message: "You have started several AI websites in a short time. Wait a few minutes, then try again." })

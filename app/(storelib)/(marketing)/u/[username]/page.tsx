@@ -1,4 +1,7 @@
 import {withVariantPrices} from "@/lib/pricing/variant-price"
+import { creatorSitePlan } from "@/lib/sites/plan-server"
+import { siteLimits } from "@/lib/sites/plan"
+import { paidBadgeLabel } from "@/lib/billing/paid-badge"
 import { marketplacePricer, type MarketplaceRowPatch } from "@/lib/money/marketplace-server"
 import { personName } from "@/lib/profile/display-name"
 import { salesStandings } from "@/lib/products/sales-standings"
@@ -1132,8 +1135,21 @@ export default async function StorefrontPage({ params, searchParams }: Storefron
      */
     /* Its own address (?scheme=), which the CDN never holds (next.config.mjs); round 49: decided by the address alone, since the page no longer asks who is looking. */
     const previewScheme = previewSchemeFrom(schemeParam, true)
-    const globalSettings =
+    const chosenGlobalSettings =
       previewScheme && savedGlobalSettings ? { ...savedGlobalSettings, themePreset: previewScheme } : savedGlobalSettings
+    /*
+      WHAT THE OWNER'S PLAN ALLOWS, DECIDED NOW (wave 19), never stored on the page: the paid membership
+      badge ("Grow member" / "Pro member", never "verified") only while the plan pays for it, and
+      "Powered by Storelib" hidden only when the creator turned it off AND the plan may remove it. A plan
+      that ends brings the branding back and takes the badge away by itself. A plan that could not be read
+      shows the branding and no badge.
+    */
+    const ownerPlan = await creatorSitePlan(creator.id).catch(() => null)
+    const planBadge = ownerPlan ? paidBadgeLabel(ownerPlan) : null
+    const showPoweredBy = !(chosenGlobalSettings?.hideStorelibBranding === true && ownerPlan !== null && siteLimits(ownerPlan).removeBranding)
+    const globalSettings = chosenGlobalSettings
+      ? { ...chosenGlobalSettings, verifiedBadgeEnabled: chosenGlobalSettings.verifiedBadgeEnabled === true && planBadge !== null, planBadgeLabel: planBadge ?? undefined }
+      : chosenGlobalSettings
     /**
      * ONE RESOLUTION FOR THE WHOLE OF THE CHROME.
      *
@@ -1715,7 +1731,7 @@ export default async function StorefrontPage({ params, searchParams }: Storefron
 
         <SafeRegion name="footer">
           {pageLanguage ? <CreatorLanguage code={pageLanguage.code} defaultLanguage={pageLanguage.defaultLanguage} languages={pageLanguage.languages} /> : null}
-          <SellerFooter surface={storefrontFooterSurface(chrome)} />
+          <SellerFooter surface={storefrontFooterSurface(chrome)} poweredBy={showPoweredBy} />
         </SafeRegion>
       </div>
       </CreatorPageViewerProvider>

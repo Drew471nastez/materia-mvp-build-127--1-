@@ -34,7 +34,7 @@ import { installCodeTemplate } from "@/lib/themes/template-install"
 import { DEFAULT_LISTING_SLUG, LISTING_SETTINGS_KEY } from "@/lib/themes/marketplace-shared"
 import { withInstalledRelease } from "@/lib/themes/releases-shared"
 import { readReleaseRows, releasedFiles, zipOf } from "@/lib/themes/releases-server"
-import { LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE, librarySlotsLeft } from "@/lib/website-builder/library-limit"
+import { LIBRARY_FULL_CODE, librarySlotsLeft, libraryFullMessage } from "@/lib/website-builder/library-limit"
 import { readStoreMenus } from "@/lib/website-builder/store-menus-server"
 import { creatorSiteContent, type CreatorRows, type CreatorSiteContent } from "./content"
 import { templateSampleText } from "./samples"
@@ -161,7 +161,7 @@ export async function buildCreatorSite(admin: Admin, creatorId: string, deps: Bu
   if (!read.userId) return { ok: false, status: 409, error: "This creator has no account to keep a website under." }
 
   /* Asked before anything is composed; the install's own insert asks again (library-limit.ts). */
-  if ((await librarySlotsLeft(admin, creatorId)) === 0) return { ok: false, status: 409, error: LIBRARY_FULL_MESSAGE, code: LIBRARY_FULL_CODE }
+  if ((await librarySlotsLeft(admin, creatorId)) === 0) return { ok: false, status: 409, error: await libraryFullMessage(admin, creatorId), code: LIBRARY_FULL_CODE }
 
   const content = creatorSiteContent(read.rows, (deps.samples ?? templateSampleText)())
   let zip: Buffer

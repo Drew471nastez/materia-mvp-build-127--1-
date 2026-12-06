@@ -919,6 +919,12 @@ export function DomainsPanel({
           </AppLink>
         </div>
       ) : null}
+      {/* Wave 19 downgrade policy (lib/custom-domains/plan-gate.ts): kept, not served, restored on upgrade. Said where the domains are. */}
+      {blurred && domains.length > 0 ? (
+        <p className="rounded-2xl border border-[#e5e7eb] bg-white px-4 py-3 text-[13px] leading-[1.5] text-[#4b5563] sm:px-6" data-domains-paused="">
+          {tt("Your domains and their settings are kept. While your plan does not include custom domains, they send visitors to your Storelib address. Upgrade and they serve your store again, with nothing to reconnect.")}
+        </p>
+      ) : null}
 
       {/* Adding one: the field, Add, and one line. Nothing else until there is a domain. */}
       <div className={cn(CARD, blurred && BLURRED)} data-domains-connect="" aria-disabled={blurred || undefined}>

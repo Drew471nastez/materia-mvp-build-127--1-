@@ -1,4 +1,5 @@
 import { ownOrigin } from "@/lib/website-builder/ai-site/own-origin"
+import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
 import { after, NextResponse } from "next/server"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -52,6 +53,9 @@ export async function POST(req: Request, { params }: Params) {
   const held = !!lease && Date.parse(lease) > Date.now()
   if (!canContinue(job) || held) return NextResponse.json(publicView(job, Number.MAX_SAFE_INTEGER))
   const admin = createAdminClient()
+  /* Continuing is more of Storelib's AI: one of the plan's AI edits (wave 19), keyed by the job and its turn count so a double press is one. */
+  const aiRefused = await reserveJobEdit(admin as never, site.creatorId, `continue-${jobId}-${job.attempts}`)
+  if (aiRefused) return aiRefused
   /* The owner asked for more: the job's count of turns starts again (lib/website-builder/ai-site/job.ts MAX_JOB_RUNS). */
   await admin.from(JOBS_TABLE).update({ status: "running", error: null, attempts: 0, updated_at: new Date().toISOString() }).eq("id", jobId).eq("creator_id", site.creatorId)
   const origin = ownOrigin(req.url) /* storelib.com itself: a deployment address sits behind Vercel protection */
@@ -87,6 +91,9 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
     /* Start over is a whole new build, so it is counted as one (the create and redesign routes' bucket): only the per-minute Continue limit applied, 40 full builds an hour. After the key lookup, so the same press sent twice is counted once. */
     const capped = await rateLimit({ bucket: "site-generate", subjects: [`creator:${creatorId}`], windows: LIMITS.siteGenerate, message: "You have started several AI websites in a short time. Wait a few minutes, then try again." })
     if (capped) return capped
+    /* A whole new build is one of the plan's AI edits (wave 19, lib/ai-usage/jobs-server.ts), keyed by the press. */
+    const aiRefused = await reserveJobEdit(admin as never, creatorId, key)
+    if (aiRefused) return aiRefused
     const { data: made, error } = await admin
       .from(JOBS_TABLE)
       .insert({ creator_id: creatorId, owner_user_id: row.owner_user_id, install_id: job.installId, prompt: job.prompt, idempotency_key: key, status: "queued", step: "agent", engine: "agent", mode: job.mode, options: job.options, progress: 0, state: {} })
@@ -112,6 +119,9 @@ async function agentContinue(req: Request, row: AgentJobRow, creatorId: string):
     return NextResponse.json({ ok: true, status: job.status })
   }
   if (await othersLive()) return NextResponse.json(BUSY, { status: 429 })
+  /* Continuing is more of Storelib's AI: one of the plan's AI edits (wave 19), keyed by the job and its turn count so a double press is one. */
+  const aiRefused = await reserveJobEdit(admin as never, creatorId, `continue-${job.id}-${job.attempts}`)
+  if (aiRefused) return aiRefused
   /* A job undone (Redesign with AI's Undo, round M) and continued is working again: its undo mark goes. */
   const { undo: _undone, ...kept } = (row.state ?? {}) as Record<string, unknown>
   void _undone

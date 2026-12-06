@@ -25,7 +25,8 @@ import { robotsTxt, urlsetXml } from "@/lib/seo/indexing"
 import { isSiteReadError, siteRead } from "@/lib/website-builder/site-read"
 import { within } from "@/lib/onepage/bounded-read"
 import { oneMomentHtml } from "@/lib/net/one-moment"
-import { deploymentOwnerBanned, type OwnerBanReads } from "@/lib/sites/owner-ban"
+import { deploymentOwnerBanned, siteIdOfPrefix, type OwnerBanReads } from "@/lib/sites/owner-ban"
+import { codeSiteServed } from "@/lib/sites/publish-allowance-server"
 import { creatorIsBanned } from "@/lib/seo/bans"
 
 export const dynamic = "force-dynamic"
@@ -130,6 +131,18 @@ function notFound(): NextResponse {
  * subdomain's 301 told them it had moved for good. A 503 with Retry-After is
  * the truth: try again shortly. Never cached, and it reloads by itself.
  */
+/** A code site beyond the owner's plan after the grace period (wave 19): calm words, never cached, nothing deleted. */
+function pausedSite(): NextResponse {
+  return new NextResponse(
+    "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Paused</title>" +
+      "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex\">" +
+      "<style>body{font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;" +
+      "min-height:100vh;margin:0;background:#faf9f7;color:#3d3a34;text-align:center;padding:16px}</style>" +
+      "<main><h1 style=\"font-size:20px;margin:0 0 6px\">This site is paused</h1><p style=\"margin:0;color:#6b6760\">Its owner can bring it back from their Storelib account.</p></main>",
+    { status: 503, headers: { ...SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "3600" } },
+  )
+}
+
 /* A few times, then it stops (lib/net/one-moment.ts). */
 
 function unavailable(req: Request): NextResponse {
@@ -294,6 +307,17 @@ export async function GET(
     brings it back within the minute the ban answer is held for.
   */
   if (live?.prefix && (await deploymentOwnerBanned(live.prefix, ownerReads(admin)))) return notFound()
+  /*
+    A PLAN THAT KEEPS FEWER WEBSITES THAN ARE PUBLISHED (wave 19, lib/sites/publish-allowance.ts): after the
+    14 day grace period, the sites beyond the plan's number show a paused page instead of the site. Nothing
+    is unpublished or deleted; upgrading or choosing another site to keep serves it again within a minute.
+    Any read that fails serves the site.
+  */
+  if (live?.prefix) {
+    const siteId = siteIdOfPrefix(live.prefix)
+    const owner = siteId ? await ownerReads(admin).creatorOfSite(siteId).catch(() => null) : null
+    if (siteId && owner && !(await codeSiteServed(admin, owner, siteId))) return pausedSite()
+  }
   const objectPath = wantsVendor
     ? slug === "_vendor"
       ? `_vendor/${requested}`

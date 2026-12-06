@@ -1663,13 +1663,14 @@ export const themePresets: Record<ThemePreset, ThemeConfig> = {
   },
 }
 
-// Verified badge type labels
+// Changed on purpose (wave 19): the badge is the paid membership badge ("Grow member" / "Pro member",
+// lib/billing/paid-badge.ts), never identity verification. Saved types are kept and all read the same.
 export const verifiedBadgeLabels: Record<VerifiedBadgeType, string> = {
-  verified_creator: "Verified Creator",
-  verified_brand: "Verified Brand",
-  verified_business: "Verified Business",
-  official_page: "Official Page",
-  verified_artist: "Verified Artist",
+  verified_creator: "Storelib member",
+  verified_brand: "Storelib member",
+  verified_business: "Storelib member",
+  official_page: "Storelib member",
+  verified_artist: "Storelib member",
 }
 
 // Default global store settings
