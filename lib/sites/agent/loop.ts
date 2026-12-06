@@ -731,7 +731,7 @@ async function* askCreator(input: {
    */
   if (workspace.questions.some((q) => q.outcome !== "answered")) return noMoreAsksNote()
   const judged = judgeAsk(parsed, input.prompt ?? "")
-  if (!judged.ok) return judged.refused
+  if (judged.ok === false) return judged.refused
   const question = judged.question
 
   /**

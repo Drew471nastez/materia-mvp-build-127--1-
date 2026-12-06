@@ -286,7 +286,7 @@ export function judgeAsk(
   prompt: string,
 ): { ok: true; question: AgentQuestion } | { ok: false; refused: string } {
   const verdict = judgeQuestion(question.question, question.suggestions, { prompt })
-  if (verdict.ok) return { ok: true, question: { ...question, suggestions: verdict.options } }
+  if (verdict.ok === true) return { ok: true, question: { ...question, suggestions: verdict.options } }
   if (verdict.kind === "options") {
     return { ok: true, question: { ...question, suggestions: withoutFiller(question.suggestions) } }
   }
