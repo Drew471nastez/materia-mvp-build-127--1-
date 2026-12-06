@@ -22,6 +22,7 @@ import { readPictureNote } from "@/lib/website-builder/ask-attach"
 import { isMissingTable } from "./db-errors"
 
 import type { ThemeOp } from "./operations"
+import { splitRunMark, withRunMark, type RunRecord } from "@/lib/website-builder/run-record"
 
 export interface ThemeMessage {
   id: string
@@ -35,6 +36,8 @@ export interface ThemeMessage {
   images: { id: string; name: string; mediaType: string; url: string }[]
   /** The changes this exchange made, so the transcript shows them. */
   ops: ThemeOp[]
+  /** Round 84: the steps the run took and how it ended, when its answer kept them (lib/website-builder/run-record.ts). */
+  run?: RunRecord
   error: string | null
   createdAt: string
 }
@@ -329,15 +332,20 @@ export async function readThemeChat(
   const pictures = await attachmentsFor(installId, asked)
 
   return {
-    messages: rows.map((row) => ({
-      id: row.id,
-      role: row.role,
-      content: row.content,
-      images: pictures.byMessage.get(row.id) ?? [],
-      ops: Array.isArray(row.ops) ? row.ops : [],
-      error: row.error,
-      createdAt: row.created_at,
-    })),
+    messages: rows.map((row) => {
+      /* The steps kept at the end of the changes are handed over on their own; `ops` is the changes, as it always was. */
+      const kept = splitRunMark(row.ops)
+      return {
+        id: row.id,
+        role: row.role,
+        content: row.content,
+        images: pictures.byMessage.get(row.id) ?? [],
+        ops: kept.ops,
+        ...(kept.run ? { run: kept.run } : {}),
+        error: row.error,
+        createdAt: row.created_at,
+      }
+    }),
     pictures: pictures.problem ?? "ready",
   }
 }
@@ -395,6 +403,8 @@ export async function completeThemeExchange(input: {
   ops: ThemeOp[]
   error: string | null
   conversationId?: string | null
+  /** Round 84: what is kept of the run's steps, as one more entry at the end of `ops` (lib/website-builder/run-record.ts). */
+  run?: RunRecord | null
 }): Promise<void> {
   try {
     const admin = createAdminClient()
@@ -403,7 +413,7 @@ export async function completeThemeExchange(input: {
       page_key: input.pageKey,
       role: "assistant",
       content: input.reply,
-      ops: input.ops,
+      ops: withRunMark(input.ops, input.run),
       error: input.error,
       ...(input.conversationId ? { conversation_id: input.conversationId } : {}),
     })

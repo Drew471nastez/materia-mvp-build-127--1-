@@ -164,6 +164,8 @@ export function eventLine(e: AgentEvent): { text: string; tone: "phase" | "done"
 const BUTTON = "inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[14px] font-semibold outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#1a1a2e]/20 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:rounded-lg sm:px-3.5 sm:text-[13px] [-webkit-tap-highlight-color:transparent]"
 const PRIMARY = `${BUTTON} bg-[#1a1a2e] text-white hover:bg-[#2d2d44]`
 const SECONDARY = `${BUTTON} border border-[#e5e7eb] bg-white text-[#1a1a2e] hover:bg-[#f8f9fa]`
+/* The three next actions of a made website sit on one line in a 360 px card and on a 390 px phone: measured, they wrapped to two at the buttons' usual padding. */
+export const NEXT_ACTION = "whitespace-nowrap !px-2.5 !text-[13px] sm:!px-2.5"
 
 /**
  * The words the list of steps is given for one event (round 83): a phase is
@@ -189,6 +191,8 @@ export function AgentProgressPanel({
   onStartOver,
   onClose,
   onUndo,
+  onAsk,
+  onPublish,
   startCollapsed = false,
 }: {
   view: AgentJobView
@@ -201,6 +205,9 @@ export function AgentProgressPanel({
   onClose: () => void
   /** Redesign with AI (round M): puts back the backup taken before the job ran. */
   onUndo?: () => void
+  /** Round 84: what comes next once the website is made. Ask AI opens with an empty message; Publish opens the publish panel, which says what goes live before anything does. */
+  onAsk?: () => void
+  onPublish?: () => void
   /** On a phone: the list of steps starts closed, so the canvas stays in view (round N). */
   startCollapsed?: boolean
 }) {
@@ -275,6 +282,8 @@ export function AgentProgressPanel({
                 : tt("You can close this tab: it keeps going.")
 
   const gaps = state === "partial" || state === "complete" ? view.notes.slice(0, 4) : []
+  /* A new website, made (with or without gaps): the card offers what comes next. A redesign keeps its own ending, with Undo. */
+  const made = !undone && !redesign && (state === "complete" || state === "partial")
   /* Round O (O4): the first screen the design review last looked at, when it kept one (a private file, signed by the route). */
   const reviewShot = React.useMemo(() => {
     for (let i = events.length - 1; i >= 0; i--) {
@@ -381,7 +390,7 @@ export function AgentProgressPanel({
       )}
 
       {!live && (
-        <div className="flex flex-wrap items-center justify-end gap-2 px-4 pb-4 pt-3">
+        <div className={cn("flex items-center justify-end gap-2 px-4 pb-4 pt-3", made ? "flex-nowrap" : "flex-wrap")}>
           {redesign?.undo === "available" && onUndo && (
             <button type="button" className={cn(SECONDARY, "mr-auto")} onClick={onUndo} disabled={!!busy} data-agent-undo="">
               {busy === "undo" ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Undo2 className="h-4 w-4" />}
@@ -400,9 +409,24 @@ export function AgentProgressPanel({
               {actions.includes("continue") ? tt("Continue") : tt("Try again")}
             </button>
           )}
+          {/*
+            ROUND 84: WHAT NEXT, ON THE CARD. A made website ended on one button, "See your website", which closed the
+            card over a website already in view. Now the three things somebody does next are here: ask for a change,
+            publish, or edit it by hand (which is what closing the card is).
+          */}
+          {made && onAsk && (
+            <button type="button" className={cn(SECONDARY, NEXT_ACTION)} onClick={onAsk} data-agent-ask="">
+              {tt("Ask for a change")}
+            </button>
+          )}
+          {made && onPublish && (
+            <button type="button" className={cn(SECONDARY, NEXT_ACTION)} onClick={onPublish} data-agent-publish="">
+              {tt("Publish")}
+            </button>
+          )}
           {(state === "complete" || state === "partial" || state === "ended" || undone) && (
-            <button type="button" className={PRIMARY} onClick={onClose} data-agent-done="">
-              {undone || redesign || state === "ended" ? tt("Done") : tt("See your website")}
+            <button type="button" className={cn(PRIMARY, made && NEXT_ACTION)} onClick={onClose} data-agent-done="">
+              {undone || redesign || state === "ended" ? tt("Done") : tt("Edit website")}
             </button>
           )}
         </div>

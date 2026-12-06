@@ -142,7 +142,7 @@ import { fillResponsive } from "@/lib/storelib-theme/resolve"
 import { toCard, type ProductCard } from "@/lib/website-builder/shop-products"
 import { createUndoRun } from "@/lib/website-builder/undo-run"
 import { sectionDisplayName } from "@/lib/website-builder/section-name"
-import { PIN_AFTER_SELECT_MS, PIN_WHILE_OPENING_MS, REVEAL_EVENT, glideWithin, pinScroll, releaseStrayDrawerHold, resetClippedAncestors, revealWithin, reviveScroller } from "@/lib/website-builder/canvas-scroll"
+import { PIN_AFTER_SELECT_MS, PIN_WHILE_OPENING_MS, REVEAL_EVENT, glideWithin, pinScroll, releaseStrayDrawerHold, resetClippedAncestors, revealWithin, reviveScroller, wellInView } from "@/lib/website-builder/canvas-scroll"
 import { scrollToHash, themeRootOf } from "@/lib/website-builder/section-motion"
 import { SITE_DRAWER_OPEN_ATTRIBUTE, lockHolders } from "@/components/website-builder/drawer-frame"
 import { NAVIGATE_CEILING_MS, navigateWithCeiling } from "@/lib/website-builder/navigate-ceiling"
@@ -4654,11 +4654,13 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
   /* `afterMs`: how long to wait first, for something still moving over the canvas (the Ask sheet going down). */
   /* `since` (Date.now()): only if the person has not moved the canvas themselves since then (the end of an AI run they scrolled away during). */
   const canvasScrolledAt = useRef(0)
-  const revealSection = useCallback((sectionId: string, glide = false, afterMs?: number, since?: number) => {
+  /* `unlessSeen` (round 84): not when most of it is already showing (the end of an AI run on the section being looked at). It is still marked. */
+  const revealSection = useCallback((sectionId: string, glide = false, afterMs?: number, since?: number, unlessSeen = false) => {
     setTimeout(() => {
       const el = document.getElementById(`wb-section-${sectionId}`)
       const scroller = document.getElementById("wb-preview-root")
-      if (el && scroller && !(since !== undefined && canvasScrolledAt.current >= since)) {
+      const seen = unlessSeen && !!el && !!scroller && wellInView(scroller.getBoundingClientRect(), el.getBoundingClientRect())
+      if (el && scroller && !seen && !(since !== undefined && canvasScrolledAt.current >= since)) {
         if (glide) glideWithin(scroller, el)
         else revealWithin(scroller, el)
       }
@@ -11920,7 +11922,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
         }
         setAiSettledIds(onPage)
         /* Not if the person scrolled the canvas while it worked: the page stays where they took it. */
-        revealSection(onPage[0], true, undefined, aiRunStartedAt.current)
+        revealSection(onPage[0], true, undefined, aiRunStartedAt.current, true)
       }
       settle(true)
     },
@@ -11989,10 +11991,18 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
       const taken = box.events
       box.events = []
       box.firstAt = 0
+      /*
+        ROUND 84: THE BUILD ENDS ON THE HOME PAGE. The canvas follows the agent from page to page, so a build used to
+        end wherever the agent wrote last (About, Contact) and "Your website is ready" sat over a page that is not the
+        website's front. While it is still following (the person has not picked a page themselves), the last read
+        opens Home.
+      */
+      const ended = box.finished
+      box.finished = false
       try {
         forgetPage()
         await reloadAiSources()
-        const target = followAgent.current ? followPage(taken) : null
+        const target = followAgent.current ? (ended ? "home" : followPage(taken)) : null
         const calm = !isDirtyRef.current && !savingRef.current
         if (target && target !== currentPageRef.current && calm) {
           agentArrival.current = { before: [], reveal: false, at: Date.now() }
@@ -12020,6 +12030,7 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
     box.lastAt = now
     if (box.timer) clearTimeout(box.timer)
     if (finished) {
+      box.finished = true
       void read()
       return
     }
@@ -13174,6 +13185,16 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
               onStartOver={generation.agent.startOver}
               onClose={closeGeneration}
               onUndo={() => void undoAiJob()}
+              onAsk={() => {
+                closeGeneration()
+                setStartAsk(null)
+                setStartOpen(true)
+              }}
+              onPublish={() => {
+                closeGeneration()
+                setPublishOpen(true)
+                if (isMobileView) { setMobileSidebarOpen(false); setAiOpen(false) }
+              }}
               startCollapsed={isMobileView}
             />
           </div>
@@ -13187,6 +13208,11 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
               onContinue={generation.resume}
               onAskFix={askAiToFix}
               onClose={closeGeneration}
+              onPublish={() => {
+                closeGeneration()
+                setPublishOpen(true)
+                if (isMobileView) { setMobileSidebarOpen(false); setAiOpen(false) }
+              }}
             />
           </div>
         )}

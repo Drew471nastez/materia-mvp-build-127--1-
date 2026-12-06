@@ -13858,7 +13858,9 @@ const words: Record<string, string> = {
  "Something went wrong on this step": "Qualcosa è andato storto in questo passaggio",
  "It ended without saying how. What it made is saved as a draft.": "È terminata senza dire come. Quello che ha fatto è salvato come bozza.",
  "This run ended without saying how. Check the page before you go on.": "Questa operazione è terminata senza dire come. Controlla la pagina prima di proseguire.",
- "{count, plural, one {# section file rewritten} other {# section files rewritten}}": "{count, plural, one {# file di sezione riscritto} other {# file di sezione riscritti}}"
+ "{count, plural, one {# section file rewritten} other {# section files rewritten}}": "{count, plural, one {# file di sezione riscritto} other {# file di sezione riscritti}}",
+ "Checking how this run ended": "Controllo di come è finita questa esecuzione",
+ "This run did not finish: the editor was closed or reloaded while it worked. Anything it had saved is still on the page.": "Questa esecuzione non è terminata: l'editor è stato chiuso o ricaricato mentre lavorava. Tutto ciò che aveva salvato è ancora nella pagina.",
 }
 
 export default words

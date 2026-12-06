@@ -325,6 +325,22 @@ export const PIN_WHILE_OPENING_MS = 2000
 */
 export const REVEAL_EVENT = "storelib:reveal-section"
 
+/**
+ * ROUND 84: IS THE SECTION ALREADY BEING LOOKED AT? An AI run that edits the
+ * section on screen ended with the canvas gliding 40 to 50 px to put that
+ * section's top near the top: a move under the eye for something already in
+ * view. True when most of the section (or, for one taller than the canvas,
+ * most of the canvas) shows it. `view` and `box` are tops and bottoms in the
+ * same coordinates. Pure.
+ */
+export function wellInView(view: { top: number; bottom: number }, box: { top: number; bottom: number }, share = 0.6): boolean {
+  const height = box.bottom - box.top
+  const room = view.bottom - view.top
+  if (!(height > 0) || !(room > 0)) return false
+  const seen = Math.min(view.bottom, box.bottom) - Math.max(view.top, box.top)
+  return seen >= Math.min(height, room) * share
+}
+
 export function glideWithin(
   scroller: { scrollTop: number; getBoundingClientRect(): { top: number }; scrollTo?: (opts: { top: number; behavior: "smooth" | "auto" }) => void },
   target: { getBoundingClientRect(): { top: number } },

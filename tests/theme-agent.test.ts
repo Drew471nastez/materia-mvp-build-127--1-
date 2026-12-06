@@ -1078,7 +1078,8 @@ section("The conversation survives a refresh")
      * already has them. The transcript is a record, not a script.
      */
     /* Read back by lib/website-builder/ask-restore.ts, which the panel draws from. */
-    /const counted = activityFromOps\(Array\.isArray\(message\.ops\) \? message\.ops : \[\]\)/.test(untt(readFileSync(join(root, "lib/website-builder/ask-restore.ts"), "utf8"), "lib/website-builder/ask-restore.ts")) &&
+    /* Changed on purpose (round 84): the run's kept steps are read with the operations, and its "~" note is not counted as one. Still counted, never replayed. */
+    /const counted = activityFromOps\(Array\.isArray\(message\.ops\) \? message\.ops\.filter\(/.test(untt(readFileSync(join(root, "lib/website-builder/ask-restore.ts"), "utf8"), "lib/website-builder/ask-restore.ts")) &&
       /open\.activity = question \? \{ \.\.\.counted, question \} : counted/.test(untt(readFileSync(join(root, "lib/website-builder/ask-restore.ts"), "utf8"), "lib/website-builder/ask-restore.ts")) &&
       /restoreExchanges\(body\.messages\)/.test(panel) &&
       !/onOp\(message/.test(panel),
