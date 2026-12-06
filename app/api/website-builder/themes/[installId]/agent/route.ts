@@ -22,6 +22,7 @@
  */
 
 import { reserveAiEdit, settleAiEdit } from "@/lib/ai-usage/quota"
+import { aiStaffRequest } from "@/lib/ai-usage/staff-server"
 import { aiUsageDb } from "@/lib/ai-usage/db-server"
 import { aiRequestKey } from "@/lib/ai-usage/request-key"
 import { costOf } from "@/lib/sites/agent/models"
@@ -334,7 +335,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
     x-ai-request-id is the same edit.
   */
   const aiDb = aiUsageDb()
-  const aiReserved = await reserveAiEdit(aiDb, (creator as { id: string }).id, { kind: "theme_agent", key: aiRequestKey(request.headers.get("x-ai-request-id")) })
+  const aiReserved = await reserveAiEdit(aiDb, (creator as { id: string }).id, { kind: "theme_agent", key: aiRequestKey(request.headers.get("x-ai-request-id")), staff: await aiStaffRequest() })
   if (!aiReserved.ok) return NextResponse.json({ error: aiReserved.error, code: aiReserved.code, usage: aiReserved.usage }, { status: aiReserved.status })
   const aiRun = { own: false, kept: false, costUsd: 0 }
 
@@ -509,7 +510,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
         send({ type: "account", own: resolved.own })
         aiRun.own = !!resolved.own
         /* What the plan has left, for the chat's usage line (never "unlimited"). */
-        if (!resolved.own) send({ type: "usage", editsUsed: aiReserved.usage.editsUsed, editsLimit: aiReserved.usage.editsLimit, editsLeft: aiReserved.usage.editsLeft, resetsAt: aiReserved.usage.resetsAt } as never)
+        if (!resolved.own && aiReserved.usage) send({ type: "usage", editsUsed: aiReserved.usage.editsUsed, editsLimit: aiReserved.usage.editsLimit, editsLeft: aiReserved.usage.editsLeft, resetsAt: aiReserved.usage.resetsAt } as never)
         /* Said out loud: the run is on a model they did not pick, and on their own account it is their bill. */
         if (!autoChosen && wantsTier !== body.tier) send({ type: "thinking", text: "Using the stronger model for this one." })
         const notice = substitutionNotice(resolved)

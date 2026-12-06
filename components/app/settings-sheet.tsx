@@ -48,7 +48,7 @@ import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { BACK_HOLD_MS, backInFlight, backThen } from "@/lib/navigation/go-back"
 import { inSettingsFlow, pageUnderSettingsSheet, prefetchAppPage, settingsReturnHref } from "@/lib/ui/app-navigation"
-import { expectTraversal, stepsOutOf } from "@/lib/navigation/in-app-history"
+import { canReturnInApp, expectTraversal, stepsOutOf } from "@/lib/navigation/in-app-history"
 import { hasUnsaved, requestLeave } from "@/lib/settings/unsaved-guard"
 import { inSheetSettingsLink, SETTINGS_PATH, SETTINGS_TAB_EVENT } from "@/lib/settings/sheet-links"
 import { tt } from "@/lib/i18n/text"
@@ -260,7 +260,12 @@ export function SettingsSheet({ children, label = tt("Settings"), overlay = fals
           if (!alive.current || !onSettings()) return
           setGone(true)
           watch()
-          if (window.history.length <= 1) return router.replace(under())
+          /*
+            Nothing of ours behind (wave 20): Settings came up by a replace over a page the tab landed on (the plans page
+            back from Stripe Checkout, or opened from an email, then its Billing arrow). A Back from there left the app
+            for Checkout or the email, so the page under it, in place of Settings.
+          */
+          if (window.history.length <= 1 || !canReturnInApp()) return router.replace(under())
           /* A back already on its way (a press a moment ago) would swallow this one: wait it out rather than do nothing. */
           if (backInFlight() && waited++ < 8) {
             window.setTimeout(back, BACK_HOLD_MS)

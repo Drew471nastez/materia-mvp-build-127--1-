@@ -1182,8 +1182,9 @@ function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, s
       {/*
         A CENTRED HEADER OVER THE PLANS (round R1). "The left aligned Plans
         heading goes." It now reads like the plans page (upgrade-page-client
-        "Choose a plan"), a step smaller inside Settings: centred over the
-        Monthly and Yearly pill and the two cards, with one line under it.
+        "Choose a plan"), a step smaller inside Settings, centred over the
+        cards. Since wave 19 there is no Monthly and Yearly pill, and since
+        wave 20 no line under the heading.
       */}
       {/*
         ROUND 60, THE OWNER: "render /pricing's cards exactly as /pricing
@@ -1197,8 +1198,8 @@ function PricingTiers({ plans, currentPlan, subscription, loading, setLoading, s
         fit="sheet"
         heading={
           <div className="mx-auto max-w-[560px] pt-1 text-center sm:pt-2" data-plans-header="">
+            {/* Wave 20, the owner: no line under the heading, as under the plans page's "Choose a plan". The cards say the rest. */}
             <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[#1a1a2e] sm:text-[24px]">{tt("Plans and pricing")}</h2>
-            <p className="mt-1.5 text-balance text-[14px] leading-[1.5] text-[#6b7280]">{tt("Start free. Upgrade when you're ready, and change or cancel anytime.")}</p>
           </div>
         }
         actions={{ free: actionFor("free"), growth: actionFor("growth"), pro: actionFor("pro") }}
