@@ -35,6 +35,7 @@ export function PricingSection({
   onboardingCallbacks,
   headingOverride,
   subtitleOverride,
+  hideSubtitle = false,
   upgradeCallbacks,
   headingLevel = 2,
   editorial = false,
@@ -68,6 +69,8 @@ export function PricingSection({
   onboardingCallbacks?: PricingOnboardingCallbacks
   headingOverride?: string
   subtitleOverride?: string
+  /** No line under the heading: the plans page in the app, where the heading and the cards say it all (the owner, 2026-12). */
+  hideSubtitle?: boolean
   /** When provided, the Grow and Pro buttons start Stripe checkout directly instead of linking to /signup */
   upgradeCallbacks?: {
     onPlanSelect: (planId: PaidCheckoutPlanId) => void
@@ -190,9 +193,9 @@ export function PricingSection({
               {headingOverride || "Pricing & Plans"}
             </Heading>)}
 
-            <p data-pricing-sub="" className={editorial ? "mt-3 text-[16px] leading-relaxed text-[#6b7280] text-balance" : "mx-auto mt-4 max-w-[34ch] text-[clamp(16px,1.4vw,20px)] leading-[1.45] tracking-[-0.01em] text-[#52525b] text-balance sm:mt-5"}>
+            {!hideSubtitle && <p data-pricing-sub="" className={editorial ? "mt-3 text-[16px] leading-relaxed text-[#6b7280] text-balance" : "mx-auto mt-4 max-w-[34ch] text-[clamp(16px,1.4vw,20px)] leading-[1.45] tracking-[-0.01em] text-[#52525b] text-balance sm:mt-5"}>
               {subtitleOverride || "Free to start. Upgrade when you grow."}
-            </p>
+            </p>}
           </div>
         </AnimateOnScroll>
 

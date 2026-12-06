@@ -60,7 +60,7 @@ console.log("\nSHEET: one close, whichever way it is closed")
   check("opened on its own, the sheet is hidden the moment its sliding copy takes over", /ghostPanel\.style\.transform = [^\n]+\n[\s\S]{0,200}?setGone\(true\)\s*\n\s*go\(\)/.test(sheet))
   check("  and without motion it is hidden too", /if \(!el \|\| !root \|\| !motion\) \{\s*\n\s*setGone\(true\)\s*\n\s*return go\(\)/.test(sheet))
   check("  its way out is skipped when the address already left, and replaces Settings rather than stacking on it",
-    /const go = \(\) => \{\s*\n\s*if \(!onSettings\(\)\) return/.test(sheet) && /const toDashboard = \(\) => router\.replace\("\/app"\)\s*\n\s*if \(ours && window\.history\.length > 1\) backThen\(toDashboard\)\s*\n\s*else toDashboard\(\)/.test(sheet) && !/router\.push\("\/app"\)/.test(sheet))
+    /const go = \(\) => \{\s*\n\s*if \(!onSettings\(\)\) return/.test(sheet) && /* Changed on purpose (the owner, 2026-12): the page Settings was opened from, kept across a return from checkout, and past the plans page in one traversal. */ /const toDashboard = \(\) => router\.replace\(settingsReturnHref\(\)\)/.test(sheet) && /else if \(ours && !fromFlow && window\.history\.length > 1\) backThen\(toDashboard\)\s*\n\s*else toDashboard\(\)/.test(sheet) && !/router\.push\("\/app"\)/.test(sheet))
   check("  it comes back only if the dashboard has not come by the app's give up, not after 2.5s", /const STUCK_PAGE_MS = 10_000/.test(sheet) && /\}, overlay \? STUCK_MS : STUCK_PAGE_MS\)/.test(sheet))
   check("  and the dashboard is fetched whole ahead, not only its frame", /prefetchAppPage\(router, "\/app"\)/.test(sheet) && !/router\.prefetch\("\/app"\)/.test(sheet))
 }

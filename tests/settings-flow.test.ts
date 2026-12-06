@@ -260,9 +260,17 @@ section("Upgrade opens and closes")
      redirects. */
   check(
     "Back goes back when there is somewhere in the app to go back to, and is a link to the Billing tab otherwise",
+    /* Changed on purpose (the owner, 2026-12): Back goes back only when Settings is the page behind, and is Billing in place of the plans otherwise, so a later close of Settings never lands on the plans. */
     /<Link\s+href=\{BILLING_HREF\}\s+onClick=\{goBack\}/.test(upgrade) &&
       /const BILLING_HREF = "\/app\/settings\?tab=billing"/.test(upgrade) &&
-      /if \(!hasInAppHistory\(\)\) return\s+e\.preventDefault\(\)\s+moveLayer\("leave", \(\) => backThen\(\(\) => router\.replace\(BILLING_HREF\)\), false\)/.test(upgrade),
+      /if \(previousPath\(\) === "\/app\/settings"\) moveLayer\("leave", \(\) => backThen\(\(\) => router\.replace\(BILLING_HREF\)\), false\)\s+else moveLayer\("leave", \(\) => router\.replace\(BILLING_HREF\), false\)/.test(upgrade),
+  )
+  check(
+    "X closes the plans and Settings with them: back past every Settings and plans entry to the page they were opened from, or that page in place (the owner, 2026-12)",
+    /href="\/app"\s+onClick=\{close\}\s+aria-label=/.test(upgrade) &&
+      /const steps = stepsOutOf\(inSettingsFlow\)/.test(upgrade) &&
+      /if \(!steps\) return router\.replace\(target\)\s+expectTraversal\(steps\)\s+backThen\(\(\) => router\.replace\(target\), undefined, steps\)/.test(upgrade) &&
+      /const out = stepsOutOf\(inSettingsFlow\)/.test(code("components/app/settings-sheet.tsx")),
   )
   check(
     "it is its own page: a layer over the whole shell, with the pill stepping aside under it",
@@ -873,7 +881,7 @@ check(
   )
   check(
     "every /app page shell wears it: Settings, Home, Analytics, and the list pages through orders/order-parts GUTTER",
-    /* Changed on purpose: Settings is wider from 1024px, where its groups stand beside the open section. */ /* And round R1: its foot is room for the nav pill and the save bar, so the top is set on its own. */ /className=\{`max-w-4xl lg:max-w-\[1200px\] mx-auto app-gutter pt-6 sm:pt-8/.test(code("components/app/settings-form-new.tsx"))
+    /* Changed on purpose: Settings is wider from 1024px, where its groups stand beside the open section. */ /* And round R1: its foot is room for the nav pill and the save bar, so the top is set on its own. */ /* Changed on purpose (the owner, 2026-12): 1280px, so the three plan cards in Settings > Plan are a little wider. */ /className=\{`max-w-4xl lg:max-w-\[1280px\] mx-auto app-gutter pt-6 sm:pt-8/.test(code("components/app/settings-form-new.tsx"))
       && /className="app-gutter py-6 max-w-\[1200px\] mx-auto"/.test(code("components/app/dashboard-client.tsx"))
       && /className="app-gutter py-6 max-w-\[1200px\] mx-auto space-y-6"/.test(code("app/(storelib)/app/analytics/analytics-client.tsx"))
       && /export const GUTTER = "app-gutter"/.test(code("app/(storelib)/app/orders/order-parts.tsx")),

@@ -1649,7 +1649,7 @@ export function SettingsFormNew({ profile, creator, accountTimeZone = null, webs
         */}
         <div
           data-settings-foot={hasUnsavedChanges ? "bar" : "pill"}
-          className={`max-w-4xl lg:max-w-[1200px] mx-auto app-gutter pt-6 sm:pt-8 overflow-x-clip ${
+          className={`max-w-4xl lg:max-w-[1280px] mx-auto app-gutter pt-6 sm:pt-8 overflow-x-clip ${
             hasUnsavedChanges
               ? "pb-[calc(var(--app-nav-top)+10px+48px+24px)] md:pb-[calc(max(16px,env(safe-area-inset-bottom))+48px+32px)] sm:max-md:pb-[calc(var(--app-nav-top)+10px+48px+32px)] lg:pb-32"
               : "pb-[var(--app-nav-room)] md:pb-16 lg:pb-32"

@@ -5,7 +5,8 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, Loader2, X } from "lucide-react"
-import { hasInAppHistory } from "@/lib/ui/app-navigation"
+import { inSettingsFlow, settingsReturnHref } from "@/lib/ui/app-navigation"
+import { expectTraversal, previousPath, stepsOutOf } from "@/lib/navigation/in-app-history"
 import { startNavigationLoading } from "@/components/app/navigation-loading-bar"
 import { moveLayer } from "@/components/app/page-layer"
 import { backThen } from "@/lib/navigation/go-back"
@@ -25,7 +26,7 @@ import type { PlanCardAction } from "@/components/billing/plan-cards"
 import { PricingSection } from "@/components/marketing/pricing-section"
 import { ComparePlans, CompareLink } from "@/app/(storelib)/(marketing)/pricing/compare-plans"
 import { FaqSection } from "@/components/marketing/faq-section"
-import { formatPlanPrice, offeredPlan, PRO_PRICE_CENTS, type OfferedPlanId } from "@/lib/billing/plans"
+import { offeredPlan, type OfferedPlanId } from "@/lib/billing/plans"
 import { tt } from "@/lib/i18n/text"
 
 /** Where Back goes: the Billing tab this page was opened from. */
@@ -218,7 +219,8 @@ export function UpgradePageClient({
           headingLevel={1}
           hideDetailsLink
           headingOverride={tt("Choose a plan")}
-          subtitleOverride={tt("Grow is {price} a month. Cancel at any time from Billing.", { price: formatPlanPrice(PRO_PRICE_CENTS) })}
+          /* The owner: no line under "Choose a plan". The cards carry the prices and the questions below say how cancelling works. */
+          hideSubtitle
           actions={{ free: actionFor("free"), growth: actionFor("growth"), pro: actionFor("pro") }}
           lead={currentPlanId === "free" ? "growth" : undefined}
           /* Round 60: where /pricing's three across would cut "Downgrade to Free" (768px), the sideways row at /pricing's card width (components/billing/plan-cards FIT). */
@@ -247,6 +249,7 @@ function UpgradeBar() {
   /* Billing is where Back goes when there is no page behind this one: fetched ahead, so the link lands at once. */
   useEffect(() => {
     router.prefetch("/app/settings?tab=billing")
+    router.prefetch(settingsReturnHref())
   }, [router])
 
   /* Still here after a Back (restored from the browser's cache, or a navigation that never left): the page comes back to life. */
@@ -287,14 +290,36 @@ function UpgradeBar() {
       return
     }
     setLeaving(true)
-    startNavigationLoading(BILLING_HREF)
-    if (!hasInAppHistory()) return
     e.preventDefault()
-    /* On a phone the page drops away over the one it goes back to, the way every page layer leaves (components/app/page-layer.tsx). */
-    /* And a back that does nothing (an entry the app counted and the browser
-       replaced) is followed by the Billing tab itself within BACK_WATCH_MS,
-       rather than leaving this page up under a spinner (lib/navigation/go-back). */
-    moveLayer("leave", () => backThen(() => router.replace(BILLING_HREF)), false)
+    startNavigationLoading(BILLING_HREF)
+    /* Billing is the page behind: back to it, where it was. Otherwise Billing in place of this page, so a close of Settings
+       after it never lands on the plans again. A back that does nothing is followed by Billing within BACK_WATCH_MS. */
+    if (previousPath() === "/app/settings") moveLayer("leave", () => backThen(() => router.replace(BILLING_HREF)), false)
+    else moveLayer("leave", () => router.replace(BILLING_HREF), false)
+  }
+
+  /**
+   * X CLOSES THE PLANS, AND SETTINGS WITH THEM (the owner, 2026-12: "when I
+   * click the X it should not open back the settings, it should take me back
+   * to where I was"). Opened from Settings > Plan, a Back landed on Settings
+   * again. Now X goes back past every Settings and plans entry in one
+   * traversal to the page they were opened from (the dashboard's Upgrade to
+   * Grow, the orders Settings was opened over), where it was left. With none
+   * of those behind (a link from an email, a return from checkout), that page
+   * as the app last knew it, or the dashboard, in place of this one.
+   */
+  const close = (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (leaving) return
+    setLeaving(true)
+    const target = settingsReturnHref()
+    startNavigationLoading(target)
+    const steps = stepsOutOf(inSettingsFlow)
+    moveLayer("leave", () => {
+      if (!steps) return router.replace(target)
+      expectTraversal(steps)
+      backThen(() => router.replace(target), undefined, steps)
+    }, false)
   }
 
   /*
@@ -333,8 +358,8 @@ function UpgradeBar() {
           </Link>
           </div>
           <Link
-            href={BILLING_HREF}
-            onClick={goBack}
+            href="/app"
+            onClick={close}
             aria-label={tt("Close")}
             data-upgrade-close=""
             data-leaving={leaving ? "" : undefined}

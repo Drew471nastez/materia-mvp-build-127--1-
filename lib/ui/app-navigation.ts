@@ -237,11 +237,48 @@ let committedPath: string | null = null
 let underSheet: string | null = null
 const isShellPage = (path: string) => (path === "/app" || path.startsWith("/app/")) && path !== SETTINGS_SHEET_PATH
 
+/*
+  THE WAY OUT OF SETTINGS AND THE PLANS (the owner, 2026-12: "when I click the
+  X it should not open back the settings, it should take me back to where I
+  was"). Settings and the plans page (/app/settings/billing/upgrade) open from
+  one another, so the page under either of them, and where its X goes, is the
+  last page of the app that is neither: the dashboard you pressed "Upgrade to
+  Grow" on, the orders you opened Settings from. Kept for the tab, so a return
+  from checkout (a whole new load of Settings) still knows it.
+*/
+export const inSettingsFlow = (path: string) => path === SETTINGS_SHEET_PATH || path.startsWith(SETTINGS_SHEET_PATH + "/")
+const RETURN_KEY = "storelib:settings-return"
+let settingsReturn: string | null = null
+
+function rememberReturn(href: string | null) {
+  settingsReturn = href
+  try {
+    if (href) window.sessionStorage.setItem(RETURN_KEY, href)
+    else window.sessionStorage.removeItem(RETURN_KEY)
+  } catch {
+    /* storage refused: the module copy is enough for this document */
+  }
+}
+
+/** Where the X of Settings or the plans page goes: the page of the app they were opened from, or the dashboard. */
+export function settingsReturnHref(): string {
+  if (settingsReturn) return settingsReturn
+  try {
+    const kept = typeof window === "undefined" ? null : window.sessionStorage.getItem(RETURN_KEY)
+    if (kept && (kept === "/app" || kept.startsWith("/app/") || kept.startsWith("/app?")) && !inSettingsFlow(pathOf(kept.split("?")[0]))) return kept
+  } catch {
+    /* nothing kept */
+  }
+  return "/app"
+}
+
 /** The stage has committed this page (AppStage, before it is painted). */
 export function markCommitted(pathname: string, search: string) {
   const path = pathOf(pathname)
+  if (isShellPage(path) && !inSettingsFlow(path)) rememberReturn(addressKey(pathname, search))
   if (path !== SETTINGS_SHEET_PATH) underSheet = null
-  else if (underSheet === null && committedPath && isShellPage(committedPath)) underSheet = committedPath
+  /* Opened over the plans page, Settings is over the page the plans were opened from: its close never brings the plans back. */
+  else if (underSheet === null && committedPath && isShellPage(committedPath)) underSheet = inSettingsFlow(committedPath) ? pathOf(settingsReturnHref().split("?")[0]) : committedPath
   committedPath = path
   committed = addressKey(pathname, search)
 }
@@ -250,6 +287,8 @@ export function markCommitted(pathname: string, search: string) {
 export function forgetCommitted() {
   committedPath = null
   underSheet = null
+  /* Gone from the app (the website builder, the creator's page): an X with nothing of the app behind it goes to the dashboard, not to a page from before. */
+  rememberReturn(null)
 }
 
 /**
@@ -261,6 +300,7 @@ export function forgetCommitted() {
 export function pageUnderSettingsSheet(shown: string): string | null {
   if (pathOf(shown) !== SETTINGS_SHEET_PATH) return null
   if (underSheet) return underSheet
+  if (committedPath && inSettingsFlow(committedPath)) return pathOf(settingsReturnHref().split("?")[0])
   return committedPath && isShellPage(committedPath) ? committedPath : null
 }
 

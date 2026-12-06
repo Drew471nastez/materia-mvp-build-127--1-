@@ -76,8 +76,33 @@ export function noteClientNavigation(from?: string) {
 
 /** The browser went back (or forward) through one of them. */
 export function notePopNavigation() {
-  depth = Math.max(0, depth - 1)
-  trail.pop()
+  /* A traversal of several entries at once (stepsOutOf below, through history.go) is one popstate: the entries it passed are gone from the trail too. */
+  const n = 1 + extraPops
+  extraPops = 0
+  for (let i = 0; i < n; i++) {
+    depth = Math.max(0, depth - 1)
+    trail.pop()
+  }
+}
+
+let extraPops = 0
+
+/** The next popstate is a traversal of `steps` entries, not one (called just before history.go(-steps)). */
+export function expectTraversal(steps: number) {
+  extraPops = Math.max(0, Math.floor(steps) - 1)
+}
+
+/**
+ * How many entries back the first page that is not `inside` sits, when every
+ * page between here and it is `inside`: the way out of a group of pages that
+ * open from one another (Settings and the plans page) to the page they were
+ * opened from. Null when the trail does not reach one (a cold open).
+ */
+export function stepsOutOf(inside: (path: string) => boolean): number | null {
+  for (let i = trail.length - 1, n = 1; i >= 0; i--, n++) {
+    if (!inside(trail[i])) return n
+  }
+  return null
 }
 
 /** The path this document was on before the current one, if it knows. */
