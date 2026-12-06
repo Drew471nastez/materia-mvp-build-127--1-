@@ -8,7 +8,7 @@
  * "Choose from your files" like any upload (lib/files/library.ts lists the
  * folder as "AI"):
  *
- *   store-builder-images/<owner user id>/ai-images/<time>-<random>.<ext>
+ *   store-builder-images/<owner user id>/ai-images/<time>-<random>.sl<width>x<height>.<ext>
  *
  * The bytes pass the same gate as every server upload of a public picture
  * (lib/storage/public-image.ts: a raster picture by its bytes, size limits,
@@ -23,6 +23,7 @@
  */
 import { preparePublicImage } from "@/lib/storage/public-image"
 import { mediaUrl } from "@/lib/storage/media-url"
+import { sizedFileName } from "@/lib/images/size-in-name"
 import { AI_IMAGE_BUCKET, AI_IMAGE_FOLDER, type ImageOrigin } from "./types"
 
 export { aiImagePathOf, isAiImagePath } from "./paths"
@@ -50,7 +51,13 @@ export async function saveImageToLibrary(admin: Admin, input: SaveImageInput): P
   const picture = preparePublicImage(input.bytes, 15 * 1024 * 1024)
   if (picture.ok === false) return { ok: false, error: "The picture that came back is not one Storelib can keep." }
   const rand = Math.random().toString(36).slice(2, 10)
-  const path = `${input.ownerUserId}/${AI_IMAGE_FOLDER}/${Date.now()}-${rand}.${picture.ext}`
+  /*
+    Round 84: the picture's measured width and height go in its name ("<time>-<random>.sl1536x1024.jpg",
+    lib/images/size-in-name.ts), the scheme product pictures use. A page reads them back from the address
+    (lib/storelib-theme/compat/objects.ts typedValue), so a live page reserves the picture's real shape
+    before it loads instead of assuming 1600 by 1600.
+  */
+  const path = `${input.ownerUserId}/${AI_IMAGE_FOLDER}/${sizedFileName(`${Date.now()}-${rand}.${picture.ext}`, picture.size ?? { width: input.origin.width, height: input.origin.height })}`
   const { error: upErr } = await admin.storage.from(AI_IMAGE_BUCKET).upload(path, picture.bytes, { contentType: picture.mime, cacheControl: "31536000", upsert: false })
   if (upErr) return { ok: false, error: "The picture could not be stored." }
   const width = picture.size?.width ?? input.origin.width

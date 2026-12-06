@@ -131,6 +131,8 @@ export interface RuntimeCapabilities {
   links: { creatorPage: string | null; social: string[] }
   /** Features this store has switched on: shop, courses, memberships, bookings, forms, communities, blog, reviews. */
   features: string[]
+  /** Round 84: every picture the store already has (logo, product pictures, collection and post covers, uploads), each with an id an image setting takes. */
+  pictures?: import("@/lib/storelib-ai/images/store-pictures").StorePicture[]
 }
 
 /* ── 2. host hooks ────────────────────────────────────────────────────── */

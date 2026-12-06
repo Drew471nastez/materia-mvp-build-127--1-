@@ -129,7 +129,7 @@ export async function generateImage(input: GenerateImageInput, deps: ImageDeps =
   const aspect: ImageAspect = input.aspect ?? "landscape"
   const prompt = String(input.prompt).replace(/\s+/g, " ").trim()
   const alt = (input.alt ?? "").trim().slice(0, 200) || altFromPrompt(prompt)
-  const shaped = shapeImagePrompt({ prompt, aspect, style: input.style, purpose: input.purpose, direction: input.direction })
+  const shaped = shapeImagePrompt({ prompt, aspect, textOver: input.textOver === true })
   const opts = { fetch: deps.fetch ?? (globalThis.fetch as Fetch), timeoutMs: deps.timeoutMs ?? 120_000, retryDelayMs: deps.retryDelayMs }
   const cap = input.maxUsd ?? Infinity
   let spent = 0
@@ -147,11 +147,11 @@ export async function generateImage(input: GenerateImageInput, deps: ImageDeps =
       aspect,
       ...(input.style ? { style: String(input.style).slice(0, 40) } : {}),
       ...(input.purpose ? { purpose: String(input.purpose).slice(0, 60) } : {}),
+      ...(input.textOver === true ? { textOver: true } : {}),
       jobId: input.jobId ?? null,
       width: made.width,
       height: made.height,
       ...(made.credit ? { credit: made.credit } : {}),
-      ...(input.direction ? { direction: input.direction } : {}),
       createdAt: new Date((deps.now ?? Date.now)()).toISOString(),
     }
     const finalAlt = made.alt && !input.alt ? made.alt : alt
@@ -237,7 +237,7 @@ export async function findPhoto(input: { query: string; aspect?: ImageAspect; cr
 
 /**
  * The editor's Regenerate: a new picture from what an AI picture was made
- * from (its prompt, shape, style and the site's direction), kept beside it.
+ * from (its description and shape), kept beside it.
  * Stock photos come back as a different stock photo for the same words.
  */
 export async function regenerateImage(input: { creatorId: string; ownerUserId: string; origin: ImageOrigin; alt?: string | null; maxUsd: number }, deps: ImageDeps = {}): Promise<ImageOutcome> {
@@ -248,7 +248,7 @@ export async function regenerateImage(input: { creatorId: string; ownerUserId: s
       aspect: o.aspect,
       style: o.style,
       purpose: o.purpose,
-      direction: o.direction,
+      textOver: o.textOver === true,
       alt: input.alt ?? undefined,
       creatorId: input.creatorId,
       ownerUserId: input.ownerUserId,

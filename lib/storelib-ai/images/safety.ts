@@ -9,8 +9,9 @@
  * Refused: sexual content, anything involving minors and the body, gore and
  * cruelty, hate symbols, self harm, weapons as the subject, drug use, real
  * people's likeness (named public figures, "celebrity", "lookalike"),
- * brands and logos by name, and requests for words in the picture are not
- * refused but removed by the shaping (./prompt.ts says "no text").
+ * brands and logos by name. A request for words in the picture is not
+ * refused: the fixed rule sent with every request (./prompt.ts IMAGE_RULES)
+ * says no lettering.
  *
  * Pure, so the tests run every rule.
  */
