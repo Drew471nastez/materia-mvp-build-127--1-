@@ -14,6 +14,10 @@
  *   4. what is left alone: a store that sells nothing, the theme's own
  *      header, a price the creator wrote, an edit, a redesign
  *   5. the code agent's questions go through the same policy
+ *   6. third pass: the floor the store's data and the request imply (products
+ *      on home that can be bought, no empty product list, no refused binding
+ *      left, the blog, pages asked for, policies), told up front with the
+ *      kind of store; compare-at prices
  *
  * SCRIPTED, SAID PLAINLY: this proves the checks and the plumbing. It says
  * nothing about what a real model designs.
@@ -23,7 +27,9 @@ import { NO_TEMPLATES } from "@/lib/ai-builder/agent/templates"
 import { runAgentSlice } from "@/lib/ai-builder/agent/loop"
 import { memoryStore } from "@/lib/ai-builder/agent/memory-store"
 import { AGENT_SYSTEM, briefMessage } from "@/lib/ai-builder/agent/prompts"
-import { amountOf, inventedFactIssues, moneyIn, placeholderWordIssues, SEARCH_FROM, storeFunctionIssues, storeIssues } from "@/lib/ai-builder/agent/store-check"
+import { amountOf, inventedFactIssues, moneyIn, placeholderWordIssues, SEARCH_FROM, siteNeeds, storeFunctionIssues, storeIssues, wholeSiteIssues, type WholeSiteInput } from "@/lib/ai-builder/agent/store-check"
+import { runtimeCapabilities } from "@/lib/ai-builder/capabilities"
+import { storeKindFor } from "@/lib/storelib-ai/archetypes"
 import type { PlacedSection } from "@/lib/ai-builder/agent/content-check"
 import type { RuntimeCapabilities } from "@/lib/ai-builder/runtime-contract"
 import type { AgentDeps, AgentJobInput } from "@/lib/ai-builder/agent/ports"
@@ -154,10 +160,13 @@ const STORES: Record<string, { prompt: string; caps: RuntimeCapabilities }> = {
   ebook: { prompt: "A website for my sourdough ebook", caps: capsFor("Crumb Notes", "USD", [prod("p_book", "The Weeknight Sourdough", "digital", "$14")]) },
 }
 
-async function build(key: string, mutate?: (steps: Steps, store: Store) => Steps, over: Partial<AgentJobInput> = {}) {
+async function build(key: string, mutate?: (steps: Steps, store: Store) => Steps, over: Partial<AgentJobInput> = {}, opts: { bindAsScripted?: boolean } = {}) {
   const s = STORES[key]
   const store = memoryStore({ pages: { home: [] }, settings: {} })
-  const steps = mutate ? mutate(fitnessSteps(store), store) : fitnessSteps(store)
+  /* The script binds the coach's product; on another store it binds that store's first one, as a model reading the brief would. */
+  const real = (step: Steps[number]): Steps[number] => (typeof step === "function" ? ((() => JSON.parse(JSON.stringify((step as () => unknown)()).replace(/"prod_8week"/g, JSON.stringify(s.caps.products[0]?.id ?? "prod_8week")))) as Steps[number]) : step)
+  const base = opts.bindAsScripted ? fitnessSteps(store) : fitnessSteps(store).map(real)
+  const steps = mutate ? mutate(base, store) : base
   const { deps, loop } = depsFor(store, steps, { capabilities: async () => s.caps })
   const r = await runAgentSlice(jobInput({ prompt: s.prompt, ...over }), null, deps, { deadline: T0 + 30 * 60_000 })
   /* Every tool result the model was sent, as one text: what finish told it is in there. */
@@ -273,6 +282,74 @@ async function main() {
     check("a creator who said ask me is asked anything", judgeAsk(q("What style do you want, modern or classic?", ["Modern", "Classic"]), "a site for my barber shop, ask me about the style").ok === true)
     check("after a skip the model is told there are no more questions", /No more questions this run/.test(noMoreAsksNote()))
     check("the tool and the prompt no longer invite the brief back", !/who it is for\. Ask the moment/.test(readFileSync("lib/sites/agent/tools.ts", "utf8")) && /refused unseen/.test(readFileSync("lib/sites/agent/tools.ts", "utf8")) && /After a skip, no more questions this run/.test(readFileSync("lib/sites/agent/loop.ts", "utf8")))
+  }
+
+  console.log("\n6. third pass: what the store's data and the request imply the site has")
+  {
+    const SRC = { "sections/ai_program_list.storelib": PROGRAMS, "sections/ai_grid.storelib": PROGRAMS.replace(/ai_program_list/g, "ai_grid").replace(/product_picker/g, "product_list"), "sections/ai_coach_hero.storelib": HERO }
+    const whole = (sections: PlacedSection[], caps: RuntimeCapabilities | null, over: Partial<WholeSiteInput> = {}, extra: { key: string; sections: PlacedSection[] }[] = []) => wholeSiteIssues({ pages: [{ key: "home", sections }, ...extra], sources: SRC, settings: {}, caps, prompt: "A website for my shop", frameLinks: new Set<string>(), ...over })
+    const hero = section("ai_coach_hero", { heading: "Lift" })
+    const NO_FALLBACK = { ...SRC, "sections/ai_program_list.storelib": PROGRAMS.replace(/\{% else %\}\{% for product in products %\}.*?\{% endfor %\}\{% endif %\}/, "{% endif %}") }
+    check("a header, one hero and a footer for a store that sells: home shows no product, refused", codes(whole([section("ai_coach_header", {}, { group: "header" }), hero, section("ai_coach_footer", {}, { group: "footer" })], wear)) === "site.home_products")
+    check("a section bound to a real product shows them", whole([hero, section("ai_program_list", { product: "p_hood" })], wear).length === 0)
+    check("so does one that lists the store's products", whole([hero, section("ai_program_list", {})], wear).length === 0)
+    check("so does the theme's own product section", whole([hero, section("featured_products", {})], wear).length === 0)
+    check("a hidden product section shows nothing", codes(whole([hero, section("ai_program_list", { product: "p_hood" }, { hidden: true })], wear)) === "site.home_products")
+    check("a store with nothing to sell is asked for none of it", whole([hero], { ...wear, products: [] }).length === 0)
+    const noLink = { ...SRC, "sections/ai_program_list.storelib": PROGRAMS.replace(/<a class="pg__buy"[^\n]*/, "{{ settings.product.title }}{% endif %}") }
+    check("products shown with no way to buy or open one: refused; a link to the shop from the frame or home is a way", codes(whole([hero, section("ai_program_list", { product: "p_hood" })], wear, { sources: noLink })) === "site.home_buy" && whole([hero, section("ai_program_list", { product: "p_hood" })], wear, { sources: noLink, frameLinks: new Set(["/products"]) }).length === 0 && whole([section("ai_coach_hero", { cta_url: "/collections/ss26" }), section("ai_program_list", { product: "p_hood" })], wear, { sources: noLink }).length === 0)
+    check("a product list with nothing in it is refused, on any page, with the real ids to bind", (() => { const i = whole([hero, section("ai_program_list", { product: "p_hood" })], wear, {}, [{ key: "shop-all", sections: [section("ai_grid", {})] }]); return i.length === 1 && i[0].code === "binding.left_empty" && /bind_data page "shop-all"/.test(i[0].message) && /p_hood, p_tee, p_cap/.test(i[0].message) })())
+    check("a product picker nobody tried to fill may be an optional button", whole([hero, section("ai_program_list", { product: "p_hood" })], wear, { sources: NO_FALLBACK }, [{ key: "more", sections: [section("ai_program_list", {}, { id: "pl-2" })] }]).length === 0)
+    check("one whose binding was refused and never made good is not", codes(whole([hero, section("ai_program_list", { product: "p_hood" })], wear, { sources: NO_FALLBACK, refusedBindings: ["more:pl-2:product"] }, [{ key: "more", sections: [section("ai_program_list", {}, { id: "pl-2" })] }])) === "binding.left_empty")
+    const blog = { ...wear, blog: { posts: 4 } }
+    const shows = [hero, section("ai_program_list", { product: "p_hood" })]
+    check("a store with posts links its blog from the frame; one without is not asked", codes(whole(shows, blog)) === "site.blog_unlinked" && whole(shows, blog, { frameLinks: new Set(["/blogs/news"]) }).length === 0 && whole(shows, wear).length === 0)
+    check("a contact page and an about page the creator asked for must exist", codes(whole(shows, wear, { prompt: "Streetwear site with an about page and a contact page" })) === "site.asked_page,site.asked_page" && whole(shows, wear, { prompt: "Streetwear site with an about page and a contact page" }, [{ key: "about", sections: [hero] }, { key: "contact", sections: [hero] }]).length === 0)
+    check("a page nobody asked for is not required", whole(shows, wear, { prompt: "Tell people about my hoodies and how to contact the brand on Instagram" }).length === 0)
+    check("a policy page the site has is linked from the frame", codes(whole(shows, wear, {}, [{ key: "privacy-policy", sections: [hero] }])) === "site.policy_unlinked" && whole(shows, wear, { frameLinks: new Set(["/privacy-policy"]) }, [{ key: "privacy-policy", sections: [hero] }]).length === 0)
+    check("on a Storelib template the menus and shop pages are the store's: only the products on home are asked", codes(whole([hero], blog, { materia: true, prompt: "with a contact page" })) === "site.home_products")
+
+    console.log("\n   told up front")
+    const kinds: Record<string, string> = { "sample packs": "digital_products", "notion templates": "digital_products", course: "course", coach: "coach", streetwear: "apparel", ebook: "digital_products" }
+    for (const [key, st] of Object.entries(STORES)) check(`${key}: the kind of store is read from its products when the request does not say (${kinds[key]})`, storeKindFor("make me a website", st.caps.store.name, st.caps.products)?.id === kinds[key] && storeKindFor(st.prompt, st.caps.store.name, st.caps.products)?.id === kinds[key], storeKindFor("make me a website", st.caps.store.name, st.caps.products)?.id)
+    const needs = siteNeeds(blog, "Streetwear site with an about page and a contact page", ["home", "privacy-policy"]).join("\n")
+    check("the needs are derived: products, the blog, the pages asked for, the policies", /sells 3 products: home shows them/.test(needs) && /4 blog posts/.test(needs) && /asked for contact/.test(needs) && /asked for an about page/.test(needs) && /privacy-policy/.test(needs))
+    check("nothing implied, nothing listed: no products, no posts, nothing asked", JSON.stringify(siteNeeds({ ...wear, products: [] }, "a site", ["home"])) === JSON.stringify(["No blog posts and none asked for: no blog page or section."]))
+    const b = (over: Partial<AgentJobInput>) => briefMessage({ job: jobInput({ prompt: STORES.streetwear.prompt, ...over }), caps: wear, pages: [{ key: "home", sections: [] }], files: [] })
+    check("a new website's first turn says the kind of store as a fact and what the site has to do", /WHAT THIS SITE HAS TO DO/.test(b({})) && /Kind of store: clothing, streetwear or apparel brand/.test(b({})) && /not a design to follow/.test(b({})) && /home shows them/.test(b({})))
+    check("an edit and a redesign are not told it", !/WHAT THIS SITE HAS TO DO/.test(b({ edit: true })) && !/WHAT THIS SITE HAS TO DO/.test(b({ redesign: "full" })) && !/WHAT THIS SITE HAS TO DO/.test(b({ redesign: "changes" })))
+    check("the system prompt's list of checks says it too, with no section count", /home shows its products with a way to buy or open one/.test(AGENT_SYSTEM))
+    const src = readFileSync("lib/ai-builder/agent/loop.ts", "utf8")
+    check("one call site, a new website's only", src.split("wholeSiteIssues(").length === 2 && /if \(!job\.edit && !job\.redesign\) \{\n    const homeNow/.test(src))
+
+    console.log("\n   compare-at prices")
+    const sale = { ...wear, products: [{ ...wear.products[0], compare_price: "£110" }, ...wear.products.slice(1)] as never }
+    check("a true was price is not refused; one nobody gave still is", inventedFactIssues(site([section("ai_hero", { heading: "Was £110, now £85" })], sale)).length === 0 && codes(inventedFactIssues(site([section("ai_hero", { heading: "Was £199, now £85" })], sale))) === "truth.price")
+    check("the first turn prints it", /£85 \(was £110\)/.test(briefMessage({ job: jobInput({ prompt: "x" }), caps: sale, pages: [], files: [] })))
+    const card = { id: "p1", type: "product", settings: { title: "Hoodie", kind: "physical", price: "£85", compare_price: "£110", url: "/products/hoodie", available: true } }
+    const built = runtimeCapabilities({ store: { name: "N", currency: "GBP", brandImage: null, tagline: null }, products: [card, { ...card, id: "p2", settings: { ...card.settings, compare_price: "" } }], collections: null, communities: [], forms: {}, pages: [], menus: null, blogPosts: 0, reviews: null, username: null, mainDomain: "storelib.test", social: [] } as never)
+    check("the store data the engine reads carries the compare-at price when there is one", built.products[0].compare_price === "£110" && !("compare_price" in built.products[1]), built.products)
+
+    console.log("\n   driven")
+    const thin = async (key: string) => {
+      const store = memoryStore({ pages: { home: [] }, settings: {} })
+      const steps = [
+        { calls: [["report_progress", { phase: "plan", label: "Plan", concept: CONCEPT, pages: [{ key: "home", sections: ["hero"] }], tasks: ["Home"] }]] },
+        { calls: [["set_tokens", { tokens: { colors: { background: "#ffffff", surface: "#f3f3f3", text: "#111111", muted: "#555555", accent: "#c2410c", accentText: "#ffffff", border: "#dddddd" } } }]] },
+        { calls: [["write_file", { path: "sections/ai_coach_header.storelib", content: HEADER }], ["write_file", { path: "sections/ai_coach_hero.storelib", content: HERO.replace('"default": "/programs"', '"default": "/products"') }], ["write_file", { path: "sections/ai_coach_footer.storelib", content: FOOTER.replace(/\/about/g, "/products") }]] },
+        { calls: [["set_page_sections", { page: "home", sections: [{ type: "ai_coach_header", group: "header" }, { type: "ai_coach_hero" }, { type: "ai_coach_footer", group: "footer" }] }]] },
+        { calls: [["report_progress", { phase: "build", label: "Done", tasks: [] }]] },
+      ] as Steps
+      const { deps, loop } = depsFor(store, steps, { capabilities: async () => STORES[key].caps })
+      const r = await runAgentSlice(jobInput({ prompt: STORES[key].prompt }), null, deps, { deadline: T0 + 30 * 60_000 })
+      return { r, told: JSON.stringify(loop.requests.flatMap((q) => q.turns).filter((t) => (t as { role: string }).role === "tool")) }
+    }
+    const t = await thin("streetwear")
+    check("a one page, one hero site for a store with three products (complete before this pass) is refused and ends partial, in words", t.r.status === "partial" && /site\.home_products/.test(t.told) && /showing the products on home still has a problem/.test(t.r.summary ?? ""), { status: t.r.status, summary: t.r.summary })
+    const left = await build("streetwear", undefined, {}, { bindAsScripted: true })
+    check("a product binding the store refused and the model never made good: refused at finish, ends partial", left.r.status === "partial" && /binding\.left_empty/.test(left.told) && /p_hood, p_tee, p_cap/.test(left.told), { status: left.r.status, summary: left.r.summary })
+    const retried = await build("streetwear", (steps, store) => beforeFinish(FINISH, FINISH, (() => ({ calls: [["bind_data", { page: "home", sectionId: store.project.pages.home.find((x) => x.type === "ai_program_list")?.id ?? "", prop: "product", kind: "product", ids: ["p_hood"] }]] })) as Steps[number])(steps), {}, { bindAsScripted: true })
+    check("bound again with a real id after the refusal: complete", retried.r.status === "complete" && /binding\.left_empty/.test(retried.told), { status: retried.r.status, summary: retried.r.summary })
   }
 
   console.log(`\n${passed} passed, ${failed} failed`)

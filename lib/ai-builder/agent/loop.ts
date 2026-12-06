@@ -44,7 +44,7 @@ import { defectLine, type CriticReport, type Defect, type DefectKind } from "../
 import { createToolSet, renderPage, validateAll, siteAddresses, type EventDraft } from "./tools-impl"
 import { brokenRoute, errorsOf } from "./validate"
 import { storeIssues, wholeSiteIssues } from "./store-check"
-import { completenessIssues } from "./site-plan"
+import { chromeLinks, completenessIssues } from "./site-plan"
 import { roleFor } from "./model-routing"
 import { blockIssues, imageSlotIssues } from "./content-check"
 import { demoIssues, demoState } from "./demo-content"
@@ -513,7 +513,7 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
 }
 
 /** Round 31: what a site wide check is called in the summary a creator reads. */
-const SITE_FACT_WORDS: Record<string, string> = { "site.cart_way": "the way to the cart", "site.search_way": "search" }
+const SITE_FACT_WORDS: Record<string, string> = { "site.cart_way": "the way to the cart", "site.search_way": "search", "site.home_products": "showing the products on home", "site.home_buy": "the way to buy from home", "site.blog_unlinked": "the link to the blog", "site.asked_page": "a page you asked for", "site.policy_unlinked": "the links to the policy pages" }
 
 /* ── the design review's words (round O, O4) ─────────────────────────── */
 
@@ -689,7 +689,7 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
   /* Round 31, third pass: what the store's data and the request imply the site has (products on home that can be bought, no empty product section, the blog, a page asked for, the policies). */
   if (!job.edit && !job.redesign) {
     const homeNow = stored.find((p) => p.key === "home")?.sections ?? []
-    issues.push(...wholeSiteIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt, frameLinks: chromeLinks(homeNow, src, settings), materia }))
+    issues.push(...wholeSiteIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt, frameLinks: chromeLinks(homeNow, src, settings), materia, refusedBindings: cp.refusedBindings }))
   }
   /* A site that started from a template says none of the template's sample words (./demo-content.ts). */
   if (!job.edit && !job.redesign && cp.demo) issues.push(...demoIssues(cp.demo, stored))

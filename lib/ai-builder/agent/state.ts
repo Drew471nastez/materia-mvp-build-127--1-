@@ -89,6 +89,8 @@ export interface LoopCheckpoint extends AgentCheckpoint {
   images?: { made: number; failed: number; usd: number; urls: string[]; list?: MadePicture[]; skipped?: { what: string; why: string }[] }
   /** Round 84: the pictures a template site arrived with, hashed (./picture-check.ts). Finish says which are still on a page. */
   demoPictures?: DemoPictures
+  /** Round 31: product bindings that were refused and not yet made good ("page:sectionId:prop"). Finish is refused while one is still empty. */
+  refusedBindings?: string[]
   /** Set once the job ended: what to tell the creator. */
   final?: { status: "complete" | "partial" | "failed" | "cancelled"; summary: string; failing: string[] }
 }

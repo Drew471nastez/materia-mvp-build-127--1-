@@ -114,6 +114,7 @@ export const HERO = `<template>
 </schema>
 `
 
+/* Changed on purpose (round 31): with no product picked it lists the store's own products, each linked, so a home that holds it shows what is sold (lib/ai-builder/agent/store-check.ts site.home_products). */
 export const PROGRAMS = `<template>
 <section class="pg" data-scheme="{{ settings.color_scheme }}" style="${ROOT_VARS}">
   <h2 class="pg__h">{{ settings.heading }}</h2>
@@ -126,7 +127,7 @@ export const PROGRAMS = `<template>
       </li>
     {% endfor %}
   </ol>
-  {% if settings.product %}<a class="pg__buy" href="{{ settings.product | url }}" data-storelib-add-to-cart="{{ settings.product.id }}">{{ settings.buy_label }}</a>{% endif %}
+  {% if settings.product %}<a class="pg__buy" href="{{ settings.product | url }}" data-storelib-add-to-cart="{{ settings.product.id }}">{{ settings.buy_label }}</a>{% else %}{% for product in products %}<a class="pg__buy" href="{{ product.settings.url | url }}">{{ product.settings.title }} {{ product.settings.price }}</a>{% endfor %}{% endif %}
 </section>
 </template>
 

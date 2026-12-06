@@ -18,7 +18,7 @@
   #shopify-section-{{ sid }} .lbp *, #shopify-section-{{ sid }} .lbp *::before, #shopify-section-{{ sid }} .lbp *::after { box-sizing: border-box; }
   #shopify-section-{{ sid }} .lbp__in { max-width: 1248px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: minmax(0, {{ st.photo_width }}fr) minmax(0, {{ 100 | minus: st.photo_width }}fr); gap: {{ st.gap }}px; align-items: start; }
   #shopify-section-{{ sid }} .lbp--right .lbp__photo { order: 2; }
-  #shopify-section-{{ sid }} .lbp__photo { position: sticky; top: 104px; margin: 0; }
+  #shopify-section-{{ sid }} .lbp__photo { position: relative; margin: 0; }
   #shopify-section-{{ sid }} .lbp__frame { position: relative; aspect-ratio: {{ st.photo_ratio }}; border-radius: {{ st.radius }}px; overflow: hidden; background: color-mix(in srgb, var(--color-heading) 8%, var(--color-background)); }
   #shopify-section-{{ sid }} .lbp__frame img, #shopify-section-{{ sid }} .lbp__frame svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   #shopify-section-{{ sid }} .lbp__caption { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; letter-spacing: .02em; line-height: 1.4; }
@@ -67,7 +67,6 @@
     #shopify-section-{{ sid }} .lbp { padding: {{ st.padding_top_mobile }}px 0 {{ st.padding_bottom_mobile }}px; }
     #shopify-section-{{ sid }} .lbp__in { grid-template-columns: minmax(0, 1fr); padding: 0 16px; gap: 22px; }
     #shopify-section-{{ sid }} .lbp--right .lbp__photo { order: 0; }
-    #shopify-section-{{ sid }} .lbp__photo { position: static; }
     #shopify-section-{{ sid }} .lbp__frame { aspect-ratio: {{ st.photo_ratio_mobile }}; }
     #shopify-section-{{ sid }} .lbp__sticker { right: 10px; bottom: 46px; font-size: 14px; padding: 9px 12px; max-width: 150px; }
     #shopify-section-{{ sid }} .lbp__caption { font-size: 11.5px; margin-top: 9px; }

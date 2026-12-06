@@ -227,7 +227,8 @@ export function placeholderWordIssues(pages: PlacedPage[]): ValidationIssue[] {
  * for "a site with all its pages and all the sections necessary". What follows is that as facts a visitor meets,
  * read from the store's data and the creator's words. No section count, no order, nothing about look.
  *
- *   binding.left_empty   a section of the site's own with a product setting and no product in it
+ *   binding.left_empty   a product list of the site's own with no product in it, or a product
+ *                        setting whose binding was refused and never made good
  *   site.home_products   the store sells and home shows none of its products
  *   site.home_buy        home shows them with no way to buy one or reach its page
  *   site.blog_unlinked   the store has posts and neither header nor footer links the blog
@@ -241,17 +242,18 @@ const BUY_WAY = /data-storelib-add-to-cart|checkout_url|\|\s*url\b|\.url\b|route
 const SHOP_URL = /^\/(?:products|collections|checkout)(?:[/?#]|$)/
 
 /** The product settings a section's schema declares, with whether each holds a product now. */
-function productSettings(s: PlacedSection, sources: Record<string, string>): { id: string; set: boolean }[] {
+function productSettings(s: PlacedSection, sources: Record<string, string>): { id: string; set: boolean; list: boolean }[] {
   const path = `sections/${s.type}.storelib`
   const schema = sources[path] ? rawSchemaOf(sources[path], path) : null
   if (!schema) return []
-  const out: { id: string; set: boolean }[] = []
-  for (const f of schema.settings ?? []) if (f?.id && PRODUCT_CONTROLS.has(String(f.type))) out.push({ id: f.id, set: filled(s.settings?.[f.id] ?? (f as { default?: unknown }).default) })
+  const out: { id: string; set: boolean; list: boolean }[] = []
+  for (const f of schema.settings ?? []) if (f?.id && PRODUCT_CONTROLS.has(String(f.type))) out.push({ id: f.id, list: f.type === "product_list", set: filled(s.settings?.[f.id] ?? (f as { default?: unknown }).default) })
   for (const def of schema.blocks ?? []) {
     for (const f of def.settings ?? []) {
       if (!f?.id || !PRODUCT_CONTROLS.has(String(f.type))) continue
       const mine = (s.blocks ?? []).filter((b) => b.type === def.type)
-      out.push({ id: f.id, set: mine.some((b) => filled(b.settings?.[f.id])) })
+      const id = f.id
+      out.push({ id, list: f.type === "product_list", set: mine.some((b) => filled(b.settings?.[id])) })
     }
   }
   return out
@@ -265,6 +267,8 @@ export interface WholeSiteInput extends StoreCheckInput {
   frameLinks: Set<string>
   /** A site on a Storelib template: its menus and its shop pages are the store's and the theme's. */
   materia?: boolean
+  /** Product bindings the store refused and the model never made good ("page:sectionId:prop"). */
+  refusedBindings?: readonly string[]
 }
 
 const ASKED_CONTACT = /\bcontact (?:page|form|us|section)\b|\b(?:a|the) contact\b|\bget in touch page\b/i
@@ -278,7 +282,7 @@ export function siteNeeds(caps: RuntimeCapabilities | null, prompt: string, page
   const n = caps?.products?.length ?? 0
   if (n) {
     out.push(`The store sells ${n} product${n === 1 ? "" : "s"}: home shows them (a section bound to real products, or one that lists the store's products), with a way to buy one or open its page. A visitor to home learns what is sold, sees it, and can buy.`)
-    out.push("Every product setting on a section of yours holds a real product (bind_data). If a binding is refused, bind again with an id from the store's data; a product section left empty does not finish.")
+    out.push("A product list of yours holds real products (bind_data). If a binding is refused, bind again with an id from the store's data: a product list left empty, or a refused binding never made good, does not finish.")
     out.push("The shop (/products), the product page and the collection page work as they are; design them if you want, and link the shop from the header, the footer or home.")
   }
   if ((caps?.blog?.posts ?? 0) > 0) out.push(`The store has ${caps?.blog.posts} blog post${caps?.blog.posts === 1 ? "" : "s"}: the header or footer links the blog.`)
@@ -297,6 +301,7 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
   const products = caps?.products?.length ?? 0
   const home = bodyOf(input.pages.find((p) => p.key === "home")?.sections ?? [])
   const template = (type: string) => /<template>([\s\S]*?)<\/template>/.exec(input.sources[`sections/${type}.storelib`] ?? "")?.[1] ?? ""
+  const refused = new Set(input.refusedBindings ?? [])
   const lists = (type: string) => /\{%-?\s*for\s+\w+\s+in\s+(?:products|collection\.products|collections)\b/.test(template(type))
 
   if (products) {
@@ -305,8 +310,10 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
       for (const s of bodyOf(page.sections)) {
         if (!isAiComponentType(s.type)) continue
         const fields = productSettings(s, input.sources)
-        if (fields.length && !fields.some((f) => f.set)) {
-          err("binding.left_empty", `${page.key} › ${s.type.replace(/^ai_/, "").replace(/_/g, " ")} has a product setting ("${fields[0].id}") with no product in it, so it shows nothing to buy. Bind it: bind_data page "${page.key}" sectionId "${s.id}" prop "${fields[0].id}" with an id from the store's data (${caps?.products.slice(0, 4).map((p) => p.id).join(", ")}). If a binding was refused, the id was not one of these. Or take the section off the page.`, s.id)
+        /* A product list with nothing in it, or a product setting whose binding was refused and never made good. A picker nobody tried to fill may be an optional button. */
+        const empty = fields.filter((f) => !f.set && (f.list || refused.has(`${page.key}:${s.id}:${f.id}`)))
+        if (empty.length && !fields.some((f) => f.set)) {
+          err("binding.left_empty", `${page.key} › ${s.type.replace(/^ai_/, "").replace(/_/g, " ")} has a product setting ("${empty[0].id}") with no product in it, so it shows nothing to buy. Bind it: bind_data page "${page.key}" sectionId "${s.id}" prop "${empty[0].id}" with an id from the store's data (${caps?.products.slice(0, 4).map((p) => p.id).join(", ")}). If a binding was refused, the id was not one of these. Or take the section off the page.`, s.id)
         }
       }
     }
