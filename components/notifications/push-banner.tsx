@@ -60,7 +60,7 @@ export function PushBanner() {
       style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 8px)" }}
     >
       <div
-        className={`pointer-events-auto flex w-full max-w-[420px] items-start gap-2 rounded-2xl border border-[#e5e7eb]/60 bg-white py-3 pl-4 pr-2 shadow-[0_8px_24px_rgba(15,23,42,0.12)] transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none ${shown ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"}`}
+        className={`pointer-events-auto flex w-full max-w-[420px] items-start gap-2 rounded-2xl border border-[#e5e7eb]/60 bg-white py-3 pl-4 pr-2 shadow-[0_8px_24px_rgba(15,23,42,0.12)] transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none ${shown ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"}`}
       >
         <button type="button" onClick={open} className="min-w-0 flex-1 text-left" data-push-banner-open="">
           <span className="block truncate text-[14px] font-semibold text-[#1a1a2e]">{banner.title}</span>
