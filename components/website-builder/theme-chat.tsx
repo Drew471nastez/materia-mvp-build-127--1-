@@ -1963,7 +1963,7 @@ function ThemeChatPanel({
                 const message = typeof event.message === "string" ? event.message : tt("The edit failed.")
                 /*
                   Round 84: the route said "no_change" before this line. The steps it took all worked; what it has to
-                  say is that the page is as it was, and why. Not a step that "did not work", and not the error sound.
+                  say is that the page is as it was, and why. Not a step that "did not work". The sound stays: it still needs a look.
                 */
                 patch((e) => {
                   const nothing = e.activity.run.claim === "no_change"
