@@ -20,7 +20,9 @@ export async function calculatePlatformFeeForCheckout(
   admin: SupabaseClient,
   currency: string | undefined,
   split: FeeKindSplit,
+  /** The whole card charge when tax is added on top of `amountCents` (the fee basis): Stripe's processing is recovered on it (wave 19). */
+  opts: { chargeCents?: number } = {},
 ): Promise<FeeCalculation> {
   const { config } = await loadActiveFeeConfig(admin)
-  return calculatePlatformFee(amountCents, creatorId, admin, currency, config, split)
+  return calculatePlatformFee(amountCents, creatorId, admin, currency, config, split, opts)
 }

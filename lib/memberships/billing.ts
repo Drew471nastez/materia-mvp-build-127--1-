@@ -20,8 +20,8 @@ import "server-only"
  *   receives these.
  *
  *   THE SAME FEE. lib/billing/fee-calculator decides it for the price (the
- *   creator's plan's percent, plus 25 cents from $3), and that is sent as a
- *   percent of the price, which is the only form a subscription takes
+ *   creator's plan's Storelib fee plus Stripe's processing recovered, wave
+ *   19), and that is sent as a percent of the price, which is the only form a subscription takes
  *   (lib/memberships/state.ts feePercentFor). Each renewal is then set to the
  *   exact figure while its invoice is still a draft (./webhook.ts).
  *
@@ -88,9 +88,27 @@ export async function membershipFee(
   creatorId: string,
   amountCents: number,
   currency: string | undefined = PLAN_CURRENCY,
-): Promise<{ cents: number; percent: number; planId: string }> {
-  const fee = await calculatePlatformFeeForCheckout(amountCents, creatorId, admin, currency || PLAN_CURRENCY, "digital")
-  return { cents: fee.platformFeeCents, percent: feePercentFor(amountCents, fee.platformFeeCents), planId: fee.planId }
+  /** The whole invoice charge when tax is added on top of `amountCents` (wave 19: Stripe's processing is recovered on it). */
+  chargeCents?: number,
+): Promise<{ cents: number; percent: number; planId: string; storelibFeeCents: number; processingRecoveryCents: number }> {
+  /*
+    WAVE 19. `cents` is the whole application fee: the creator's CURRENT
+    plan's Storelib fee + the processing recovery (fixed part included). A
+    subscription can only carry a percent (`application_fee_percent`), so the
+    percent is that total over the price: the plan rate + the processing
+    percent + the fixed part spread over this price. Each renewal is then set
+    to the exact amount while its invoice is a draft (./webhook.ts
+    exactRenewalFee), from the plan the creator is on THAT day, so a plan
+    change applies from the next renewal and never to a payment already made.
+  */
+  const fee = await calculatePlatformFeeForCheckout(amountCents, creatorId, admin, currency || PLAN_CURRENCY, "digital", chargeCents != null ? { chargeCents } : {})
+  return {
+    cents: fee.platformFeeCents,
+    percent: feePercentFor(chargeCents ?? amountCents, fee.platformFeeCents),
+    planId: fee.planId,
+    storelibFeeCents: fee.storelibFeeCents,
+    processingRecoveryCents: fee.processingRecoveryCents,
+  }
 }
 
 /**

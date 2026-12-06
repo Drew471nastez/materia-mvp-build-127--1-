@@ -1,4 +1,5 @@
 import { statementParams } from "@/lib/payments/platform-descriptor"
+import { feeSplitMetadata } from "@/lib/billing/fee-calculator"
 import { sellerSettles } from "@/lib/payments/stripe/config"
 import { sellerStatementName } from "@/lib/payments/statement-name-server"
 import { formatStoreMoney } from "@/lib/store/currency"
@@ -407,7 +408,8 @@ async function handlePOST(request: Request) {
   let fee: Awaited<ReturnType<typeof calculatePlatformFeeForCheckout>>
   try {
     /* A basket here is digital only: anything that ships went on to the physical checkout above (lib/physical). */
-    fee = await calculatePlatformFeeForCheckout(totalCents, creatorId, admin, chargeCurrency, "digital")
+    /* The fee basis is the basket (tax on top left out); Stripe's processing is recovered on the whole charge (wave 19). */
+    fee = await calculatePlatformFeeForCheckout(totalCents, creatorId, admin, chargeCurrency, "digital", { chargeCents: totalCents + addedTaxCents })
   } catch (e) {
     if (e instanceof UnsupportedFeeCurrencyError) {
       return NextResponse.json({ error: "This currency is not available for checkout yet." }, { status: 400 })
@@ -462,6 +464,8 @@ async function handlePOST(request: Request) {
       customer_email: user?.email ?? undefined,
       payment_intent_data: {
         application_fee_amount: fee.platformFeeCents,
+        /* On the payment too, so its charge carries the split a refund reads (lib/payments/fee-refund). */
+        metadata: { fee_split: feeSplitMetadata(fee) },
         transfer_data: { destination: creator.stripe_account_id },
         /* The seller's name on the statement, as on the single product checkout (lib/payments/platform-descriptor). */
         ...statementParams({
@@ -498,7 +502,8 @@ async function handlePOST(request: Request) {
         buyer_id: user?.id ?? "",
         platform_fee_cents: String(fee.platformFeeCents),
         fee_percent: String(fee.feePercent),
-        fee_fixed_cents: String(fee.feeFixedCents),
+        /* Storelib's fee and the processing recovered with it, apart (wave 19; one key, in place of the fixed fee that no longer exists). */
+        fee_split: feeSplitMetadata(fee),
         plan_used: fee.planId,
         pricing_tier: fee.pricingTier ?? "standard",
         fee_rule_version: fee.feeRuleVersion ?? "",

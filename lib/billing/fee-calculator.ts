@@ -2,8 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { calculateStorelibFee, percentageRateFor, UnsupportedFeeCurrencyError, type StorelibFeeResult } from "@/lib/payments/fees/calculate"
 import type { StorelibFeeConfig, StorelibProductKind } from "@/lib/payments/fees/types"
 import { codeDefaultFeeConfig } from "@/lib/payments/fees/defaults"
-import { CURRENCY_FEE_RULES, platformChargeCurrencyUpper } from "@/lib/payments/fees/currency-rules"
+import { platformChargeCurrencyUpper } from "@/lib/payments/fees/currency-rules"
 import { ratePercentLabel, type StorelibSellerPlan } from "@/lib/payments/fees/config"
+import { processingRateLabel } from "@/lib/payments/fees/processing"
+import { normalizePlanId } from "@/lib/billing/plan-config"
 
 export type { StorelibProductKind }
 
@@ -34,6 +36,15 @@ export function physicalPartCents(lines: readonly { type: string; unitCents: num
   return Math.max(0, Math.min(totalCents, totalCents - digital))
 }
 
+/**
+ * THE FEE BASIS (unchanged by wave 19): the amount each checkout passes is the
+ * price after discounts, with a tip, WITHOUT tax added on top (stripe-session,
+ * cart, site, communities, tips, memberships: renewalFeeBaseCents); a physical
+ * checkout passes its whole total, delivery and tax included
+ * (lib/physical/checkout-server). The processing recovery is worked out on
+ * the whole CHARGE (`chargeCents`, when a caller adds tax on top), because
+ * that is what Stripe charges its fee on.
+ */
 function splitInput(split: FeeKindSplit | undefined): { productKind?: StorelibProductKind; physicalMinor?: number } {
   if (!split) return { productKind: "digital" }
   if (typeof split === "string") return { productKind: split }
@@ -45,8 +56,27 @@ function splitInput(split: FeeKindSplit | undefined): { productKind?: StorelibPr
 // ────────────────────────────────────────────────────────────────
 
 export interface FeeCalculation {
+  /**
+   * THE WHOLE APPLICATION FEE (Stripe's application_fee_amount): Storelib's
+   * platform fee + the processing recovery (wave 19). The name is older than
+   * the split; every checkout passes it to Stripe as it always did. For the
+   * parts use storelibFeeCents and processingRecoveryCents.
+   */
   platformFeeCents: number
+  /** The same number as platformFeeCents, named for what it is. */
+  applicationFeeCents: number
+  /** Storelib's own fee on the sale (the plan's rate x the fee basis). */
+  storelibFeeCents: number
+  /** Stripe's processing cost recovered from the seller (lib/payments/fees/processing.ts). */
+  processingRecoveryCents: number
+  /** The plan's platform fee rate (a fraction: 0.015 = 1.5%). */
+  feeRate: number
+  /** The recovery's percent (a fraction) and fixed part used. */
+  processingPercent: number
+  processingFixedCents: number
+  /** The rate charged as Storelib's fee (the same as feeRate since wave 19). */
   feePercent: number
+  /** Storelib's fixed fee part: 0 since wave 19. */
   feeFixedCents: number
   sellerReceivesCents: number
   planId: string
@@ -82,7 +112,13 @@ export function toStorelibPlan(plan: SellerPlan): StorelibSellerPlan {
 
 function fromStorelibFee(fee: StorelibFeeResult, planId: SellerPlan): FeeCalculation {
   return {
-    platformFeeCents: fee.totalStorelibFeeMinor,
+    platformFeeCents: fee.applicationFeeMinor,
+    applicationFeeCents: fee.applicationFeeMinor,
+    storelibFeeCents: fee.platformFeeMinor,
+    processingRecoveryCents: fee.processingRecoveryMinor,
+    feeRate: fee.platformFeeRate,
+    processingPercent: fee.processingPercent,
+    processingFixedCents: fee.processingFixedMinor,
     feePercent: fee.percentageRate,
     feeFixedCents: fee.fixedFeeMinor,
     sellerReceivesCents: fee.creatorProceedsMinor,
@@ -99,42 +135,21 @@ function fromStorelibFee(fee: StorelibFeeResult, planId: SellerPlan): FeeCalcula
 // ────────────────────────────────────────────────────────────────
 
 function resolveSellerPlan(planId: string | null | undefined): SellerPlan {
-  if (!planId) return "free"
-  const normalized = planId.toLowerCase().trim()
-  if (normalized === "growth") return "growth"
-  if (normalized === "pro" || normalized === "professional") return "pro"
-  return "free"
+  /* The one reading of a plan id (lib/billing/plan-config): "grow" and "growth" are Grow, "professional" is Pro, anything else Free. */
+  return normalizePlanId(planId)
 }
 
 // ────────────────────────────────────────────────────────────────
 // computeApplicationFee — pure, no DB
 //
-// The rules live in lib/payments/fees (the active fee version in the
-// database, or the code default when there is none). In USD:
-//   $4.00 and up  → plan rate for the kind × amount + 25c
-//   under $4.00   → small-order rate for the kind × amount, no fixed part
-//   Clamped to [0, unitAmount]
-//
-// Examples (USD), digital:
-//   Free  $1.00 (100c) → 11.25% = 11c         → 11c
-//   Free  $3.99 (399c) → 11.25% = 45c         → 45c
-//   Free  $4.00 (400c) → 5% = 20c + 25c       → 45c
-//   Free  $10   (1000c)→ 5% = 50c + 25c       → 75c
-//   Grow  $1.00 (100c) → 9.25% = 9c           → 9c
-//   Grow  $4.00 (400c) → 3% = 12c + 25c       → 37c
-//   Grow  $10   (1000c)→ 3% = 30c + 25c       → 55c
-//   Pro   $1.00 (100c) → 7.75% = 8c           → 8c
-//   Pro   $4.00 (400c) → 1.5% = 6c + 25c      → 31c
-//   Pro   $10   (1000c)→ 1.5% = 15c + 25c     → 40c
-// Physical (a product that ships). Under $4.00 it pays the next plan's
-// small-order rate: Free physical 9.25%, Grow physical 7.75%, Pro unchanged.
-//   Free  $3.00 (300c) → 9.25% = 28c          → 28c
-//   Free  $10   (1000c)→ 3% = 30c + 25c       → 55c
-//   Grow  $3.00 (300c) → 7.75% = 23c          → 23c
-//   Grow  $10   (1000c)→ 1.5% = 15c + 25c     → 40c
-//   Pro   $10   (1000c)→ 1.5% = 15c + 25c     → 40c
-//   (Grow is the plan id `growth`, the engine's "paid" tier; Pro is the
-//   plan id `pro`, the engine's "scale" tier.)
+// Wave 19: Storelib's fee is the plan's one rate x the amount, rounded half
+// up, no fixed part, no small-order rate. Examples (USD, any kind of sale):
+//   Free  $10 (1000c) -> 3%   = 30c
+//   Grow  $10 (1000c) -> 1.5% = 15c
+//   Pro   $10 (1000c) -> 0%   = 0c
+// The processing recovery comes on top in the application fee (USD:
+// 5.25% + 23c = 76c on $10, lib/payments/fees/processing.ts); this helper
+// returns Storelib's fee alone.
 // ────────────────────────────────────────────────────────────────
 
 export function computeApplicationFee({
@@ -148,6 +163,7 @@ export function computeApplicationFee({
   currency?: string
   productKind?: FeeKindSplit
 }): number {
+  /* Storelib's own fee only (what a plan saves you); the processing recovery is the same on every plan. */
   return calculateStorelibFee({
     grossMinor: unitAmount,
     currency: (currency || platformChargeCurrencyUpper()).toUpperCase(),
@@ -173,6 +189,7 @@ export async function calculatePlatformFee(
   currency?: string,
   feeConfig?: StorelibFeeConfig,
   split: FeeKindSplit = "digital",
+  opts: { chargeCents?: number } = {},
 ): Promise<FeeCalculation> {
   let effectivePlan: SellerPlan = "free"
 
@@ -215,6 +232,7 @@ export async function calculatePlatformFee(
       currency: chargeCurrency,
       sellerPlan: toStorelibPlan(effectivePlan),
       ...splitInput(split),
+      ...(opts.chargeCents != null ? { chargeMinor: opts.chargeCents } : {}),
     },
     feeConfig,
   )
@@ -222,10 +240,12 @@ export async function calculatePlatformFee(
   console.log("[fee-calc] Fee computation:", {
     plan: effectivePlan,
     amountCents,
-    tier: fee.pricingTier,
+    chargeCents: fee.chargeMinor,
     kind: fee.productKind,
     feePercent: `${(fee.percentageRate * 100).toFixed(2)}%`,
-    platformFeeCents: fee.totalStorelibFeeMinor,
+    storelibFeeCents: fee.platformFeeMinor,
+    processingRecoveryCents: fee.processingRecoveryMinor,
+    applicationFeeCents: fee.applicationFeeMinor,
     sellerReceivesCents: fee.creatorProceedsMinor,
     rule: fee.feeRuleVersion,
   })
@@ -293,56 +313,101 @@ export function formatCentsToDollars(cents: number): string {
 }
 
 /*
- * THE FEE AS A PLAN CARD SAYS IT: the rate and the $0.25, nothing more.
- * Orders under $4 pay the micro rate with no $0.25 (above), so a small order
- * never pays more than one at $4. That is a rule of the fee, written out in
- * the help article and the terms; a plan card naming two tiers read as fine
- * print, so the cards say only what almost every sale pays.
- *
- * Written from the code's fee rules (lib/payments/fees/defaults), the same
- * ones checkout falls back to and run-now part 476 activates, never typed:
- * the standard rate for the plan and the kind, and the USD fixed fee.
+ * THE FEE AS A SCREEN SAYS IT (wave 19). One Storelib fee per plan, no fixed
+ * part, no small-order rate: "Storelib fee 1.5%". Stripe's payment processing
+ * is a separate line every screen shows as such ("Payment processing
+ * (Stripe)"), never folded into the Storelib fee and never a promised card
+ * rate: it is Stripe's cost passed through (lib/payments/fees/processing.ts).
+ * Written from the code's fee rules, never typed.
  */
 
-/** The standard (at $4.00 and up) rate a plan pays on a kind of sale, from the code's fee rules. */
+/** The plan's Storelib fee rate (a fraction), from the code's fee rules. `kind` is kept for its callers: both kinds pay the same since wave 19. */
 export function standardRateFor(planId: string, kind: StorelibProductKind = "digital"): number {
   return percentageRateFor(codeDefaultFeeConfig(), toStorelibPlan(resolveSellerPlan(planId)), kind, "standard")
 }
 
-/** The small-order (under $4.00) rate a plan pays on a kind of sale, from the code's fee rules. */
+/** Kept for its callers: there is no small-order rate since wave 19, so this is the plan's one rate. */
 export function smallOrderRateFor(planId: string, kind: StorelibProductKind = "digital"): number {
-  return percentageRateFor(codeDefaultFeeConfig(), toStorelibPlan(resolveSellerPlan(planId)), kind, "micro")
+  return standardRateFor(planId, kind)
 }
 
-/** "$0.25": the fixed part in US dollars, from the USD fee rule. */
+/** Kept for its callers: Storelib has no fixed fee since wave 19. Always "". */
 export function fixedFeeLabel(): string {
-  return `$${(CURRENCY_FEE_RULES.USD.fixedFeeMinor / 100).toFixed(2)}`
+  return ""
 }
 
-/** "$4.00": the USD sale under which the small-order rate applies, with no fixed part. */
+/** Kept for its callers: there is no small-order threshold since wave 19. Always "". */
 export function smallOrderThresholdLabel(): string {
-  return `$${(CURRENCY_FEE_RULES.USD.microThresholdMinor / 100).toFixed(2)}`
+  return ""
 }
 
-/** The kind of sale a plan charges least on at the standard rate: digital when both are the same. */
-export function lowestRateKind(planId: string): StorelibProductKind {
-  return standardRateFor(planId, "physical") < standardRateFor(planId, "digital") ? "physical" : "digital"
+/** Kept for its callers: both kinds pay the same rate since wave 19, so "digital". */
+export function lowestRateKind(_planId: string): StorelibProductKind {
+  return "digital"
 }
 
-/** "5% + $0.25": a plan's rate on one kind of sale, with the fixed part. */
+/** "3%": a plan's Storelib fee rate. No fixed part since wave 19. */
 export function cardRateLabel(planId: string, kind: StorelibProductKind = "digital"): string {
-  return `${ratePercentLabel(standardRateFor(planId, kind))} + ${fixedFeeLabel()}`
+  return ratePercentLabel(standardRateFor(planId, kind))
 }
 
-/** Whether a plan pays the same rate on digital and physical sales (Pro does). */
-export function sameRateForBothKinds(planId: string): boolean {
-  return standardRateFor(planId, "digital") === standardRateFor(planId, "physical") && smallOrderRateFor(planId, "digital") === smallOrderRateFor(planId, "physical")
+/** True since wave 19: every plan pays one rate on every kind of sale. */
+export function sameRateForBothKinds(_planId: string): boolean {
+  return true
 }
 
-/**
- * "5% + $0.25 per sale" for digital (the default), "3% + $0.25 per sale"
- * for physical. Unknown plan ids read as Free.
- */
+/** "Storelib fee 3% per sale". Unknown plan ids read as Free. */
 export function getFeeDescription(planId: string, kind: StorelibProductKind = "digital"): string {
-  return `${cardRateLabel(planId, kind)} per sale`
+  return `Storelib fee ${cardRateLabel(planId, kind)} per sale`
+}
+
+/** The line every fee screen shows under the Storelib fee. */
+export const PROCESSING_SEPARATE_LINE = "Payment processing (Stripe) is separate and passed through at cost."
+
+/** "Payment processing (Stripe): 5.25% + $0.23" for a charge currency, from lib/payments/fees/processing.ts. */
+export function processingDescription(currency: string): string {
+  const code = currency.toUpperCase()
+  const { percent, fixedMinor } = processingRateLabel(code)
+  const fixed = formatMinorAmount(fixedMinor, code)
+  return `Payment processing (Stripe): ${percent} + ${fixed}`
+}
+
+function formatMinorAmount(minor: number, currency: string): string {
+  const zeroDecimal = currency === "JPY"
+  const amount = zeroDecimal ? String(minor) : (minor / 100).toFixed(2)
+  const sign: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", CAD: "C$", AUD: "A$", JPY: "¥" }
+  return sign[currency] ? `${sign[currency]}${amount}` : `${amount} ${currency === "RON" ? "lei" : currency}`
+}
+
+/*
+ * THE FEE'S TWO PARTS ON THE PAYMENT (wave 19). One metadata key, so no
+ * checkout gets closer to Stripe's 50 keys (lib/checkout/stripe-metadata):
+ *   fee_split = "w19:<storelib fee>:<processing recovery>:<platform rate>"
+ * Written by every checkout next to platform_fee_cents (the whole
+ * application fee); read back when the order is written and when Stripe's
+ * real fee is recorded (lib/payments/stripe/reconcile-processing-fee.ts), and
+ * by a refund to give back the Storelib part (lib/payments/fee-refund.ts).
+ */
+export const FEE_SPLIT_METADATA_KEY = "fee_split"
+
+export function feeSplitMetadata(fee: Partial<Pick<FeeCalculation, "storelibFeeCents" | "processingRecoveryCents" | "feeRate">>): string {
+  const rate = typeof fee.feeRate === "number" && Number.isFinite(fee.feeRate) ? Number(fee.feeRate.toFixed(6)) : 0
+  const whole = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0))
+  return `w19:${whole(fee.storelibFeeCents)}:${whole(fee.processingRecoveryCents)}:${rate}`
+}
+
+export interface FeeSplit {
+  storelibFeeCents: number
+  processingRecoveryCents: number
+  feeRate: number
+}
+
+/** The two parts from a payment's metadata, or null for a payment made before wave 19 (no split recorded). */
+export function parseFeeSplit(value: unknown): FeeSplit | null {
+  if (typeof value !== "string") return null
+  const m = /^w19:(\d+):(\d+):(\d+(?:\.\d+)?)$/.exec(value.trim())
+  if (!m) return null
+  const feeRate = Number(m[3])
+  if (!(feeRate >= 0 && feeRate < 1)) return null
+  return { storelibFeeCents: Number(m[1]), processingRecoveryCents: Number(m[2]), feeRate }
 }

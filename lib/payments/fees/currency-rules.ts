@@ -2,8 +2,11 @@
  * Explicit per-currency Storelib fee thresholds and fixed fees.
  * Minor units only. No FX conversion at fee time — every selling currency is configured.
  *
- * USD basis: micro threshold = $4.00 (400 cents), fixed = $0.25 (25 cents).
- * Other currencies use the same economic equivalents (documented at config time).
+ * WAVE 19: the fixed Storelib fee is gone (fixedFeeMinor 0 everywhere) and
+ * there is no small-order rate any more, so the threshold changes nothing
+ * (kept as data: the table is still THE list of charge currencies checkout
+ * accepts, read by lib/store/selling-currency and lib/markets). Stripe's
+ * processing, recovered per currency, is lib/payments/fees/processing.ts.
  */
 
 import { decimalsOf } from "@/lib/payments/money"
@@ -22,16 +25,14 @@ export interface CurrencyFeeRule {
  * (Extend this table when enabling a new charge currency — never guess.)
  */
 export const CURRENCY_FEE_RULES: Record<string, CurrencyFeeRule> = {
-  USD: { currency: "USD", microThresholdMinor: 400, fixedFeeMinor: 25 },
-  /** ~$4.00 / ~$0.25 at 4.6 RON/USD (platform listing convention). */
-  RON: { currency: "RON", microThresholdMinor: 1840, fixedFeeMinor: 115 },
-  /** ~$4.00 / ~$0.25 at 0.92 EUR/USD */
-  EUR: { currency: "EUR", microThresholdMinor: 368, fixedFeeMinor: 23 },
-  GBP: { currency: "GBP", microThresholdMinor: 316, fixedFeeMinor: 20 },
-  CAD: { currency: "CAD", microThresholdMinor: 544, fixedFeeMinor: 34 },
-  AUD: { currency: "AUD", microThresholdMinor: 600, fixedFeeMinor: 38 },
+  USD: { currency: "USD", microThresholdMinor: 400, fixedFeeMinor: 0 },
+  RON: { currency: "RON", microThresholdMinor: 1840, fixedFeeMinor: 0 },
+  EUR: { currency: "EUR", microThresholdMinor: 368, fixedFeeMinor: 0 },
+  GBP: { currency: "GBP", microThresholdMinor: 316, fixedFeeMinor: 0 },
+  CAD: { currency: "CAD", microThresholdMinor: 544, fixedFeeMinor: 0 },
+  AUD: { currency: "AUD", microThresholdMinor: 600, fixedFeeMinor: 0 },
   /** Zero-decimal — thresholds in whole yen */
-  JPY: { currency: "JPY", microThresholdMinor: 600, fixedFeeMinor: 40 },
+  JPY: { currency: "JPY", microThresholdMinor: 600, fixedFeeMinor: 0 },
 }
 
 export class UnsupportedFeeCurrencyError extends Error {

@@ -38,28 +38,32 @@ const cfg = codeDefaultFeeConfig()
 const usd = (gross: number, plan: "free" | "paid" | "scale") => calculateStorelibFeeWithConfig({ grossMinor: gross, currency: "USD", sellerPlan: plan }, cfg).totalStorelibFeeMinor
 
 console.log("\nOne rule")
-check("the code rule is 5% on Free and 11.25% under the small-order line", cfg.freeStandardRate === 0.05 && cfg.freeMicroRate === 0.1125)
+/* Changed on purpose (wave 19): the owner set one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%), no small-order rate, no $0.25; Stripe processing is recovered separately (lib/payments/fees/processing.ts). */
+check("the code rule is 3% on Free, the same under any line", cfg.freeStandardRate === 0.03 && cfg.freeMicroRate === 0.03)
 check("the exported constants are the same numbers", FREE_STANDARD_RATE === cfg.freeStandardRate && FREE_MICRO_RATE === cfg.freeMicroRate && PAID_STANDARD_RATE === cfg.paidStandardRate && PAID_MICRO_RATE === cfg.paidMicroRate)
 /* Changed on purpose (wave 13): owner set Scale to 1.5% + $0.25, a new rule, so a new version key. */
 /* Changed on purpose (pricing: Grow $14, physical rates). */
-check("the rule has a new version key, so orders show which rule charged them", CODE_FEE_RULE_VERSION === "2026-11-storelib-v5-physical-rates" && cfg.versionKey === CODE_FEE_RULE_VERSION)
-check("Scale's code rule is 1.5%, and 7.75% under the small-order line", cfg.scaleStandardRate === 0.015 && cfg.scaleMicroRate === 0.0775 && SCALE_STANDARD_RATE === cfg.scaleStandardRate && SCALE_MICRO_RATE === cfg.scaleMicroRate)
+check("the rule has a new version key, so orders show which rule charged them", CODE_FEE_RULE_VERSION === "2026-12-storelib-w19-pass-through" && cfg.versionKey === CODE_FEE_RULE_VERSION)
+check("Scale's (Pro's) code rule is 0%", cfg.scaleStandardRate === 0 && cfg.scaleMicroRate === 0 && SCALE_STANDARD_RATE === cfg.scaleStandardRate && SCALE_MICRO_RATE === cfg.scaleMicroRate)
 check("rates read the way people read them", ratePercentLabel(0.05) === "5%" && ratePercentLabel(0.1125) === "11.25%" && ratePercentLabel(0.0925) === "9.25%" && ratePercentLabel(0.03) === "3%")
 
 console.log("\nFree plan, USD")
-const free: [number, number][] = [[100, 11], [299, 34], [399, 45], [400, 45], [900, 70], [1000, 75], [5000, 275], [10000, 525]]
+/* Changed on purpose (wave 19): the owner set one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%), no small-order rate, no $0.25; Stripe processing is recovered separately (lib/payments/fees/processing.ts). */
+const free: [number, number][] = [[100, 3], [299, 9], [399, 12], [400, 12], [900, 27], [1000, 30], [5000, 150], [10000, 300]]
 for (const [gross, fee] of free) check(`$${(gross / 100).toFixed(2)} pays ${fee}c`, usd(gross, "free") === fee, usd(gross, "free"))
 const at4 = calculateStorelibFeeWithConfig({ grossMinor: 400, currency: "USD", sellerPlan: "free" }, cfg)
-check("$4.00 is the standard tier with the 25c", at4.pricingTier === "standard" && at4.fixedFeeMinor === 25 && at4.percentageRate === 0.05)
+check("$4.00 is the standard tier with no fixed part", at4.pricingTier === "standard" && at4.fixedFeeMinor === 0 && at4.percentageRate === 0.03)
 const at399 = calculateStorelibFeeWithConfig({ grossMinor: 399, currency: "USD", sellerPlan: "free" }, cfg)
-check("$3.99 is the small-order tier with no fixed part", at399.pricingTier === "micro" && at399.fixedFeeMinor === 0 && at399.percentageRate === 0.1125)
+check("$3.99 is the same tier and rate (no small-order rate since wave 19)", at399.pricingTier === "standard" && at399.fixedFeeMinor === 0 && at399.percentageRate === 0.03)
 
 console.log("\nPro, USD, unchanged")
-const pro: [number, number][] = [[100, 9], [399, 37], [400, 37], [900, 52], [1000, 55], [5000, 175]]
+/* Changed on purpose (wave 19): the owner set one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%), no small-order rate, no $0.25; Stripe processing is recovered separately (lib/payments/fees/processing.ts). */
+const pro: [number, number][] = [[100, 2], [399, 6], [400, 6], [900, 14], [1000, 15], [5000, 75]]
 for (const [gross, fee] of pro) check(`$${(gross / 100).toFixed(2)} pays ${fee}c`, usd(gross, "paid") === fee, usd(gross, "paid"))
 
 console.log("\nScale, USD (wave 13: 1.5% + $0.25)")
-const scale: [number, number][] = [[100, 8], [399, 31], [400, 31], [900, 39], [1000, 40], [5000, 100]]
+/* Changed on purpose (wave 19): the owner set one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%), no small-order rate, no $0.25; Stripe processing is recovered separately (lib/payments/fees/processing.ts). */
+const scale: [number, number][] = [[100, 0], [399, 0], [400, 0], [900, 0], [1000, 0], [5000, 0]]
 for (const [gross, fee] of scale) check(`$${(gross / 100).toFixed(2)} pays ${fee}c`, usd(gross, "scale") === fee, usd(gross, "scale"))
 
 console.log("\nThe fee never drops as a price goes up, in any currency")
@@ -79,14 +83,17 @@ for (const rule of Object.values(CURRENCY_FEE_RULES)) {
 
 console.log("\nEvery caller reads the same rule")
 /* Changed on purpose (wave 13): owner set Scale (plan id pro) to 1.5% + $0.25; $10 pays 40c, not Pro's 55c. */
-check("computeApplicationFee", computeApplicationFee({ unitAmount: 1000, sellerPlan: "free", currency: "USD" }) === 75 && computeApplicationFee({ unitAmount: 1000, sellerPlan: "pro", currency: "USD" }) === 40)
-check("an old Growth plan id is charged as Pro", computeApplicationFee({ unitAmount: 1000, sellerPlan: "growth", currency: "USD" }) === 55)
-check("calculateFeeWithPlan ignores a stale fee_percent on the plan row", calculateFeeWithPlan(1000, { id: "free", name: "Free", fee_percent: 0.06, fee_fixed_cents: 30 }, "USD").platformFeeCents === 75)
-check("an unknown plan is Free", calculateFeeWithPlan(1000, { id: "enterprise", name: "?", fee_percent: 0, fee_fixed_cents: 0 }, "USD").platformFeeCents === 75)
-check("the preview matches", getFeePreview(100, "free", "USD").platformFeeCents === 11 && getFeePreview(1000, "free", "USD").platformFeeCents === 75)
+/* Changed on purpose (wave 19): the owner set one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%), no small-order rate, no $0.25; Stripe processing is recovered separately (lib/payments/fees/processing.ts). */
+/* computeApplicationFee is Storelib's fee alone; platformFeeCents is the whole application fee (Storelib's 30c + 76c processing on $10 USD). */
+check("computeApplicationFee", computeApplicationFee({ unitAmount: 1000, sellerPlan: "free", currency: "USD" }) === 30 && computeApplicationFee({ unitAmount: 1000, sellerPlan: "pro", currency: "USD" }) === 0)
+check("an old Growth plan id is charged as Grow", computeApplicationFee({ unitAmount: 1000, sellerPlan: "growth", currency: "USD" }) === 15)
+check("calculateFeeWithPlan ignores a stale fee_percent on the plan row", calculateFeeWithPlan(1000, { id: "free", name: "Free", fee_percent: 0.06, fee_fixed_cents: 30 }, "USD").storelibFeeCents === 30)
+check("an unknown plan is Free", calculateFeeWithPlan(1000, { id: "enterprise", name: "?", fee_percent: 0, fee_fixed_cents: 0 }, "USD").storelibFeeCents === 30)
+check("the preview matches", getFeePreview(100, "free", "USD").storelibFeeCents === 3 && getFeePreview(1000, "free", "USD").storelibFeeCents === 30 && getFeePreview(1000, "free", "USD").platformFeeCents === 106)
 /* Changed on purpose: a plan card says the rate and the $0.25 only; the under $4 rule lives in the help article and the terms. */
 /* Changed on purpose (wave 13): owner set Scale to 1.5% + $0.25. */
-check("the plan description says 5%, 3% and 1.5%, with no under $4 tier", getFeeDescription("free") === "5% + $0.25 per sale" && getFeeDescription("growth") === "3% + $0.25 per sale" && getFeeDescription("pro") === "1.5% + $0.25 per sale")
+/* Changed on purpose (wave 19): the owner set one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%), no small-order rate, no $0.25; Stripe processing is recovered separately (lib/payments/fees/processing.ts). */
+check("the plan description says 3%, 1.5% and 0%, with no fixed part", getFeeDescription("free") === "Storelib fee 3% per sale" && getFeeDescription("growth") === "Storelib fee 1.5% per sale" && getFeeDescription("pro") === "Storelib fee 0% per sale")
 check("checkout keeps the fee and rule it charged on the order", /fee_percent: String\(fee\.feePercent\)/.test(read("app/api/checkout/stripe-session/route.ts")) && /fee_percent: String\(fee\.feePercent\)/.test(read("app/api/checkout/cart/route.ts")))
 
 console.log("\nThe database says the same")
@@ -101,8 +108,11 @@ check("part 80 never writes over a version once it exists", /IF EXISTS \(SELECT 
 const embedded = /COALESCE\(v_old_cfg, '(\{.*?\})'::jsonb\)/.exec(part80)?.[1]
 /* Changed on purpose (pricing: Grow $14, physical rates). */
 const { scaleStandardRate: _s, scaleMicroRate: _m, freePhysicalStandardRate: _fp, freePhysicalMicroRate: _fpm, paidPhysicalStandardRate: _pp, paidPhysicalMicroRate: _ppm, scalePhysicalStandardRate: _sp, scalePhysicalMicroRate: _spm, ...cfgBeforeScale } = cfg
-check("the defaults part 80 falls back on are the code's, apart from the version key and the Scale rates added after it", !!embedded && JSON.stringify(JSON.parse(embedded)) === JSON.stringify({ ...cfgBeforeScale, versionKey: PART80_VERSION }))
-check("a stored version from before Scale had its own rate still charges Scale 1.5% + the fixed fee", calculateStorelibFeeWithConfig({ grossMinor: 1000, currency: "USD", sellerPlan: "scale" }, { ...cfgBeforeScale, versionKey: PART80_VERSION }).totalStorelibFeeMinor === 40)
+/* Changed on purpose (wave 19): the owner set one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%), no small-order rate, no $0.25; Stripe processing is recovered separately (lib/payments/fees/processing.ts). */
+/* Part 80's embedded defaults are its own (v3) and no longer the code's; the code ignores a stored v3 at checkout (lib/payments/fees/active.ts). */
+void cfgBeforeScale
+check("part 80's embedded defaults are its v3 rules (5% Free, $0.25), kept as history", !!embedded && JSON.parse(embedded).freeStandardRate === 0.05)
+check("a stored version from before Scale had its own rate charges Scale the code's rate (0% now)", calculateStorelibFeeWithConfig({ grossMinor: 1000, currency: "USD", sellerPlan: "scale" }, { ...JSON.parse(embedded ?? "{}"), versionKey: PART80_VERSION }).totalStorelibFeeMinor === 25)
 check("its migration mirror is the same file", read("supabase/migrations/20261024_free_plan_fee_5pct.sql") === part80)
 check("the check after confirms the active rates", /as p80_free_plan_fee_5pct/.test(read("supabase/sql/run-now/99_check_after.sql")))
 

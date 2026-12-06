@@ -19,6 +19,7 @@ import "server-only"
  * row per person and module (community_module_access), from the webhook or
  * the sheet's confirm, whichever is first; a full refund revokes it.
  */
+import { feeSplitMetadata } from "@/lib/billing/fee-calculator"
 import type Stripe from "stripe"
 import { programGate } from "../learn"
 import type { CommunityRow } from "../types"
@@ -85,7 +86,7 @@ export function moduleCheckoutParams(p: {
   creatorId: string
   destination: string
   currency: string
-  fee: { platformFeeCents: number; feePercent: number; feeFixedCents: number; planId: string; pricingTier?: string | null; feeRuleVersion?: string | null }
+  fee: { platformFeeCents: number; feePercent: number; feeFixedCents: number; planId: string; pricingTier?: string | null; feeRuleVersion?: string | null; storelibFeeCents?: number; processingRecoveryCents?: number; feeRate?: number }
 }): Stripe.Checkout.SessionCreateParams {
   const amount = p.module.priceCents
   const metadata: Record<string, string> = {
@@ -103,6 +104,7 @@ export function moduleCheckoutParams(p: {
     plan_used: p.fee.planId,
     pricing_tier: p.fee.pricingTier ?? "standard",
     fee_rule_version: p.fee.feeRuleVersion ?? "",
+    fee_split: feeSplitMetadata(p.fee),
   }
   const cover = p.program.coverUrl && /^https:\/\//.test(p.program.coverUrl) ? [p.program.coverUrl] : undefined
   const name = `${p.module.title || "Module"}`.slice(0, 250)

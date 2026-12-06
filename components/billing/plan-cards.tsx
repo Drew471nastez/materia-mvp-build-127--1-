@@ -66,10 +66,9 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react"
-import { SWAP_EASE, SWAP_MS, TextSwap } from "@/components/ui/text-swap"
 import { publicPlanLines, type PlanLineIcon, type PlanLineRates } from "@/components/marketing/pricing-lines"
 import { CardRatesTip } from "@/components/billing/card-rates-tip"
-import { OFFERED_PLANS, PRO_CHECKOUT_PLAN_ID, YEARLY_BILLING_LIVE, YEARLY_SAVING_PERCENT, pricedFor, type BillingInterval, type OfferedPlan, type OfferedPlanId } from "@/lib/billing/plans"
+import { OFFERED_PLANS, PRO_CHECKOUT_PLAN_ID, type OfferedPlan, type OfferedPlanId } from "@/lib/billing/plans"
 import { tt } from "@/lib/i18n/text"
 
 export interface PlanCardAction {
@@ -143,16 +142,7 @@ function RateText({ text, rates }: { text: string; rates: PlanLineRates }) {
   )
 }
 
-/**
- * MONTHLY AND YEARLY ARE BOTH ALREADY THERE. Every line that differs between
- * the two (Grow's price, the period, the button) is drawn by TextSwap
- * (components/ui/text-swap): both versions laid out in one cell, so the card
- * never changes size and nothing is mounted when the pill moves. A line that
- * is the same either way (everything on Free) is plain text and never moves.
- * The pill's thumb slides on the same time and curve, so they move as one.
- */
-const SWITCH_MS = SWAP_MS
-const SWITCH_EASE = SWAP_EASE
+/* No yearly billing (wave 19, the owner): every card is its monthly price, with no Monthly / Yearly switch. */
 
 /** The arrow on the home page's dark buttons (earnings-calculator.tsx, .cme-cta). */
 function DarkArrow() {
@@ -254,7 +244,6 @@ function PlanCard({
   action,
   label,
   compact,
-  interval,
   nameLevel = 3,
   onFilm = false,
   fit,
@@ -267,28 +256,13 @@ function PlanCard({
   action: PlanCardAction
   label?: string
   compact?: boolean
-  interval: BillingInterval
   nameLevel?: 2 | 3
 }) {
   const Name = nameLevel === 2 ? "h2" : "h3"
   const featured = plan.id === FEATURED_PLAN_ID
   const Icon = PLAN_ICON[plan.id]
-  const monthly = pricedFor(plan, "monthly")
-  const yearly = pricedFor(plan, "yearly")
-  /* Yearly is shown, not sold, until its Stripe price exists (lib/billing/plans). */
-  const heldAction = (i: BillingInterval): PlanCardAction => {
-    const held = i === "yearly" && plan.priceCents > 0 && !YEARLY_BILLING_LIVE && !action.settled
-    return held ? { label: tt("Yearly opens soon"), settled: true } : action
-  }
-  const monthlyAction = heldAction("monthly")
-  const yearlyAction = heldAction("yearly")
-  const yearlyPeriod = yearly.price !== monthly.price ? tt("/month, billed yearly") : tt("/month")
-  /*
-    IN THE ONBOARDING THE WHOLE CARD PICKS THE PLAN. The button stays the one
-    control for a keyboard and a screen reader, so the card adds no second
-    tab stop.
-  */
-  const shown = interval === "yearly" ? yearlyAction : monthlyAction
+  const monthly = { price: plan.price }
+  const shown = action
   const pick = compact && shown.onClick && !shown.href && !shown.disabled && !shown.settled && !shown.loading ? shown.onClick : undefined
 
   return (
@@ -319,35 +293,17 @@ function PlanCard({
         <p data-plan-price="" className={`${compact ? "mt-4" : "mt-5"} flex items-baseline gap-1.5 text-[#09090b]`}>
           {/* Never broken: the changing digit is its own box, which a narrow card (three across at 768px) wrapped onto a row of its own ("$1" over "4"). */}
           <span className={`${compact ? "text-[36px]" : fit && FIT[fit].price ? FIT[fit].price : "text-[42px] sm:text-[44px]"} whitespace-nowrap font-semibold leading-none tracking-[-0.035em] tabular-nums`}>
-            <TextSwap value={interval} items={{ monthly: monthly.price, yearly: yearly.price }} />
+            {monthly.price}
           </span>
           <span className={`${fit && FIT[fit].period ? FIT[fit].period : "text-[14.5px]"} font-normal leading-none text-[#6b7280]`}>
-            <TextSwap value={interval} items={{ monthly: tt("/month"), yearly: yearlyPeriod }} />
+            {tt("/month")}
           </span>
         </p>
         <p data-plan-summary="" className={`${compact ? "mt-3 text-[14px]" : "mt-4 text-[15px]"} max-w-[250px] min-h-[44px] text-balance leading-[22px] text-[#52525b]`}>
           {plan.summary}
         </p>
         <div className={`${compact ? "mt-4" : "mt-5"} ${fit && FIT[fit].button ? FIT[fit].button : ""}`}>
-          {/*
-            ONE BUTTON WHEN BOTH INTERVALS DO THE SAME THING, two in one cell
-            when they differ (a yearly price is shown before it is sold). Each
-            keeps its own element for good, so the switch crossfades between
-            two that already exist instead of swapping a link for a button.
-          */}
-          {monthlyAction === yearlyAction ? (
-            <PlanButton action={monthlyAction} featured={featured} compact={compact} />
-          ) : (
-            <TextSwap
-              fill
-              lift="0.25em"
-              value={interval}
-              items={{
-                monthly: <PlanButton action={monthlyAction} featured={featured} compact={compact} />,
-                yearly: <PlanButton action={yearlyAction} featured={featured} compact={compact} />,
-              }}
-            />
-          )}
+          <PlanButton action={action} featured={featured} compact={compact} />
         </div>
       </div>
 
@@ -463,8 +419,6 @@ export function PlanCards({
   lead,
   heading,
   className = "",
-  interval: controlled,
-  onInterval,
   nameLevel,
   hideInterval = false,
   contactSales = false,
@@ -493,9 +447,6 @@ export function PlanCards({
   /** The plan names' heading level: 2 where the cards sit right under the page's h1 (/pricing), 3 under a section's h2 (the default). */
   nameLevel?: 2 | 3
   actions: Record<OfferedPlanId, PlanCardAction>
-  /** Monthly or yearly; held here unless the page wants to hold it. */
-  interval?: BillingInterval
-  onInterval?: (next: BillingInterval) => void
   /** A small word beside a card's pill, such as "Current plan". */
   labels?: Partial<Record<OfferedPlanId, string>>
   compact?: boolean
@@ -505,21 +456,12 @@ export function PlanCards({
   heading?: React.ReactNode
   className?: string
 }) {
-  const [own, setOwn] = React.useState<BillingInterval>("monthly")
-  const interval = hideInterval ? "monthly" : controlled ?? own
-  const pick = (next: BillingInterval) => {
-    setOwn(next)
-    onInterval?.(next)
-  }
+  /* `hideInterval` is kept for its callers: there is no interval to choose since wave 19. */
+  void hideInterval
   return (
     <>
       <style href="plan-cards" precedence="default">{PLAN_BUTTON_CSS}</style>
       {heading != null ? <div data-plan-heading-row="" className="mb-4">{heading}</div> : null}
-      {hideInterval || aside != null || split != null ? null : (
-        <div data-plan-interval-row="" className="flex justify-center mb-5 sm:mb-6">
-          <IntervalSwitch value={interval} onChange={pick} />
-        </div>
-      )}
       {/* What the three cards (and the contact bar) sit in. Landing round 12, the owner: no light grey ground behind them any more (it was #efeff0, padded); the row keeps its width, so the cards take the room the ground had. */}
       <div data-plan-ground="" data-plan-fit={fit} className={`mx-auto w-full ${fit ? "@container" : ""} ${compact ? (split != null ? "max-w-[1056px]" : "max-w-[980px]") : "max-w-[1180px]"} ${className}`}>
         {/*
@@ -531,17 +473,12 @@ export function PlanCards({
         {split != null ? (
           <div data-plan-interval-row="" data-plan-split="" className="mb-6 flex flex-col items-start gap-4 sm:mb-8 md:flex-row md:items-center md:justify-between md:gap-8">
             <div className="min-w-0">{split}</div>
-            {hideInterval ? null : (
-              <div data-plan-split-switch="" className="shrink-0">
-                <IntervalToggle value={interval} onChange={pick} />
-              </div>
-            )}
           </div>
         ) : null}
         {aside != null ? (
           <div data-plan-interval-row="" className="mb-4 flex flex-col items-center gap-3 sm:mb-6 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
             <span aria-hidden="true" className="hidden sm:block" />
-            {hideInterval ? <span aria-hidden="true" /> : <IntervalSwitch value={interval} onChange={pick} />}
+            <span aria-hidden="true" />
             <div data-plan-aside="" className="self-end sm:self-auto sm:justify-self-end">{aside}</div>
           </div>
         ) : null}
@@ -562,7 +499,7 @@ export function PlanCards({
             <div key={plan.id} data-plan-slot={plan.id} className={fit
               ? `flex ${FIT[fit].slot} ${lead === plan.id ? FIT[fit].lead : ""}`
               : `flex max-md:w-[82%] max-md:shrink-0 max-md:snap-start ${lead === plan.id ? "order-first md:order-none" : ""}`}>
-              <PlanCard plan={plan} action={actions[plan.id]} label={labels?.[plan.id]} compact={compact} interval={interval} nameLevel={nameLevel} onFilm={split != null} fit={fit} />
+              <PlanCard plan={plan} action={actions[plan.id]} label={labels?.[plan.id]} compact={compact} nameLevel={nameLevel} onFilm={split != null} fit={fit} />
             </div>
           ))}
         </div>
@@ -615,97 +552,3 @@ const PLAN_BUTTON_CSS = `
 }
 `
 
-/**
- * MONTHLY OR YEARLY, as one pill with a thumb that slides between the two.
- * Restyled to the cards (pricing round 5): a white track with a hairline,
- * like the cards, and a soft grey thumb, like the cards' top panel. Yearly
- * carries what it saves.
- *
- * The two options share one grid of two equal columns, so the thumb is
- * exactly one column wide by construction and moving it is a shift by its
- * own width (100%): nothing to measure, nothing laid out again.
- */
-/*
-  PAY MONTHLY / PAY YEARLY ON THE FILM (the onboarding's plans). A small
-  switch and the words for what is on, not a wide two part pill: the thumb
-  slides on translate, the track turns Storelib's violet for yearly. One
-  44px press for the whole row.
-*/
-function IntervalToggle({ value, onChange }: { value: BillingInterval; onChange: (next: BillingInterval) => void }) {
-  const yearly = value === "yearly"
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={yearly}
-      aria-label={tt("Pay yearly")}
-      data-billing-interval={value}
-      data-interval-toggle=""
-      onClick={() => onChange(yearly ? "monthly" : "yearly")}
-      className="group inline-flex h-11 items-center gap-3 rounded-full pr-1 text-left outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-white/50"
-    >
-      <span
-        aria-hidden="true"
-        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-[3px] ring-1 transition-[background-color,box-shadow] duration-200 motion-reduce:transition-none ${
-          yearly ? "bg-[#7c3aed] ring-[#8b5cf6]/60 shadow-[0_4px_14px_-4px_rgba(124,58,237,0.7)]" : "bg-white/[0.08] ring-white/15 group-hover:bg-white/[0.12]"
-        }`}
-      >
-        <span
-          className={`block h-[22px] w-[22px] rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.35)] transition-[translate,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${yearly ? "translate-x-5 bg-white" : "translate-x-0 bg-white/70"}`}
-        />
-      </span>
-      <span className="text-[15px] font-medium text-white">
-        <TextSwap value={value} items={{ monthly: tt("Pay monthly"), yearly: tt("Pay yearly") }} />
-      </span>
-      <span className="rounded-full bg-[#7c3aed]/20 px-2 py-0.5 text-[12px] font-semibold text-[#c4b5fd]">
-        {tt("Save")} {YEARLY_SAVING_PERCENT}%
-      </span>
-    </button>
-  )
-}
-
-function IntervalSwitch({ value, onChange }: { value: BillingInterval; onChange: (next: BillingInterval) => void }) {
-  const yearly = value === "yearly"
-  return (
-    <div
-      role="radiogroup"
-      aria-label={tt("Billing")}
-      data-billing-interval={value}
-      className="relative inline-grid shrink-0 grid-cols-2 rounded-full bg-white p-1 ring-1 ring-[#e4e4e7] shadow-[0_1px_2px_rgba(24,24,27,0.04)]"
-    >
-      <span
-        aria-hidden="true"
-        data-interval-thumb=""
-        className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#efeff0] motion-reduce:!transition-none"
-        style={{
-          transform: `translate3d(${yearly ? "100%" : "0"}, 0, 0)`,
-          transition: `transform ${SWITCH_MS}ms ${SWITCH_EASE}`,
-        }}
-      />
-      {(["monthly", "yearly"] as const).map((option) => {
-        const on = value === option
-        return (
-          <button
-            key={option}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            data-interval-option={option}
-            onClick={() => onChange(option)}
-            style={{ transition: `color ${SWITCH_MS}ms ${SWITCH_EASE}` }}
-            className={`relative z-[1] inline-flex h-9 cursor-pointer motion-reduce:!transition-none select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-[#18181b]/25 sm:px-5 [-webkit-tap-highlight-color:transparent] ${
-              on ? "text-[#09090b]" : "text-[#6b7280] hover:text-[#18181b]"
-            }`}
-          >
-            {option === "monthly" ? tt("Monthly") : tt("Yearly")}
-            {option === "yearly" ? (
-              <span className="rounded-full bg-[#7c3aed]/10 px-1.5 py-px text-[11px] font-semibold leading-4 text-[#6d28d9]">
-                {tt("Save")} {YEARLY_SAVING_PERCENT}%
-              </span>
-            ) : null}
-          </button>
-        )
-      })}
-    </div>
-  )
-}

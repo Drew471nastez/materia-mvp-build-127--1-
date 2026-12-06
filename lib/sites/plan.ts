@@ -12,7 +12,9 @@
  * This file does not re-derive it and must never start.
  */
 
-export type SitePlan = "free" | "growth" | "pro"
+import { normalizePlanId, PAGES_PER_SITE_ABUSE_CEILING, PLAN_CONFIG, type StoredPlanId } from "@/lib/billing/plan-config"
+
+export type SitePlan = StoredPlanId
 
 export interface SiteLimits {
   /** How many sites of kind='site' may exist. */
@@ -33,57 +35,40 @@ export interface SiteLimits {
   aiEditsPerMonth: number
 }
 
-const LIMITS: Record<SitePlan, SiteLimits> = {
-  free: {
-    maxSites: 2,
-    maxPages: 5,
-    customDomain: false,
-    removeBranding: false,
-    customCode: false,
-    premiumTemplates: false,
-    shopify: false,
-    /**
-     * Two hundred, not twenty.
-     *
-     * Twenty was set when an "AI edit" meant changing a word. It now means a
-     * whole first generation — four pages, fourteen sections, questions asked
-     * and answered along the way — and a creator building a site iterates a
-     * dozen times before it looks like theirs. Twenty ran out mid-build, which
-     * is the worst place for a quota to stop somebody: they have paid nothing,
-     * seen nothing finished, and have no reason to come back.
-     */
-    aiEditsPerMonth: 200,
-  },
-  growth: {
-    maxSites: 3,
-    maxPages: 20,
-    customDomain: true,
-    removeBranding: true,
-    customCode: false,
-    premiumTemplates: true,
-    shopify: false,
-    /**
-     * Raised with free rather than left where it was. Free went to 200, which
-     * is what growth used to offer — a paid tier whose headline feature gives
-     * you exactly what the free one does is not a tier. The ladder has to keep
-     * climbing or the price has nothing behind it.
-     */
-    aiEditsPerMonth: 500,
-  },
-  pro: {
-    maxSites: 10,
-    maxPages: 50,
-    customDomain: true,
-    removeBranding: true,
-    customCode: true,
-    premiumTemplates: true,
-    shopify: true,
-    aiEditsPerMonth: 1000,
-  },
+/*
+  Written from the one plan table (lib/billing/plan-config.ts, wave 19):
+  websites Free 2 / Grow 5 / Pro 10, pages unlimited on every plan (maxPages
+  is only the abuse ceiling, never advertised), AI edits from the plan.
+  Changed on purpose (wave 19): Grow 3 -> 5 websites; pages 5/20/50 ->
+  unlimited; Free AI edits 200 -> 50 (see plan-config for the costs).
+*/
+function limitsFor(plan: SitePlan): SiteLimits {
+  const c = PLAN_CONFIG[plan]
+  return {
+    maxSites: c.maxSites,
+    maxPages: c.maxPagesPerSite ?? PAGES_PER_SITE_ABUSE_CEILING,
+    customDomain: c.customDomain,
+    removeBranding: c.removeBranding,
+    customCode: c.customCode,
+    premiumTemplates: c.premiumTemplates,
+    shopify: c.shopify,
+    aiEditsPerMonth: c.aiEditsPerMonth,
+  }
 }
 
-export function siteLimits(plan: SitePlan): SiteLimits {
-  return LIMITS[plan] ?? LIMITS.free
+const LIMITS: Record<SitePlan, SiteLimits> = {
+  free: limitsFor("free"),
+  growth: limitsFor("growth"),
+  pro: limitsFor("pro"),
+}
+
+/** Pages are unlimited on every plan: true when maxPages is only the abuse ceiling. */
+export function pagesUnlimited(plan: SitePlan): boolean {
+  return PLAN_CONFIG[plan]?.maxPagesPerSite == null
+}
+
+export function siteLimits(plan: SitePlan | string): SiteLimits {
+  return LIMITS[normalizePlanId(plan)] ?? LIMITS.free
 }
 
 /**
@@ -122,5 +107,6 @@ export function siteCountGate(plan: SitePlan, current: number): string | null {
 /** Null when another page may be added, otherwise why not. */
 export function sitePageGate(plan: SitePlan, current: number): string | null {
   const max = siteLimits(plan).maxPages
-  return current < max ? null : `Your plan includes ${max} pages per site.`
+  if (current < max) return null
+  return pagesUnlimited(plan) ? `A website can have up to ${max} pages.` : `Your plan includes ${max} pages per site.`
 }

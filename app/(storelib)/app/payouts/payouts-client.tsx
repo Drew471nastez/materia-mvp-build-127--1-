@@ -221,11 +221,10 @@ function feeRuleOf(amountMinor: number, feeMinor: number, currency: string, prod
   for (const plan of ["free", "paid", "scale"] as const) {
     try {
       const r = calculateStorelibFee({ grossMinor: amountMinor, currency: currency.toUpperCase(), sellerPlan: plan, productKind })
-      if (r.totalStorelibFeeMinor !== feeMinor) continue
+      /* The fee Stripe took is the whole application fee: Storelib's fee and, since wave 19, the payment processing recovered with it. */
+      if (r.applicationFeeMinor !== feeMinor) continue
       const name = plan === "free" ? tt("Free plan") : plan === "scale" ? tt("Pro plan") : tt("Grow plan")
-      return r.pricingTier === "micro"
-        ? tt("{plan} · {rate}, small order", { plan: name, rate: ratePercentLabel(r.percentageRate) })
-        : tt("{plan} · {rate} + {fixed}", { plan: name, rate: ratePercentLabel(r.percentageRate), fixed: fmt(r.fixedFeeMinor, currency) })
+      return tt("{plan} · Storelib fee {rate} + payment processing (Stripe) {processing}", { plan: name, rate: ratePercentLabel(r.platformFeeRate), processing: fmt(r.processingRecoveryMinor, currency) })
     } catch {
       return null
     }

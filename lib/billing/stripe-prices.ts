@@ -46,32 +46,72 @@ function envList(value: string | undefined): string[] {
     .filter((v) => v.startsWith("price_"))
 }
 
-/** The price a new Grow checkout uses: PRICE_GROWTH_MONTHLY, else the legacy one (refused by growPriceMatchesShown while it is not $19). */
-export function growthPriceId(env: Record<string, string | undefined> = process.env): string {
-  return env.PRICE_GROWTH_MONTHLY?.trim() || LEGACY_GROWTH_PRICE_ID
+/*
+  WAVE 19: THE NEW MULTI-CURRENCY PRICES. Grow $19.90 / €19.90 / £19.90 and
+  Pro $99.90 / €99.90 / £99.90 a month (lib/billing/plan-config), one Stripe
+  price per plan with currency_options for USD, EUR and GBP, named in Vercel
+  as STRIPE_GROW_PRICE_ID and STRIPE_PRO_PRICE_ID. Those are read first; the
+  old names (PRICE_GROWTH_MONTHLY, PRICE_PRO_MONTHLY) are the fallback, and
+  every price a subscriber may still be on keeps resolving to its plan:
+    Grow  STRIPE_GROW_PRICE_ID, PRICE_GROWTH_MONTHLY, PRICE_GROWTH_MONTHLY_LEGACY, LEGACY_GROWTH_PRICE_ID
+    Pro   STRIPE_PRO_PRICE_ID, PRICE_PRO_MONTHLY, PRICE_PRO_MONTHLY_LEGACY, DEFAULT_PRO_PRICE_ID
+  Existing subscribers stay on the price they signed up at (Stripe keeps
+  billing it); a checkout or a plan change only ever uses the current one,
+  and only while lib/billing/price-guard says it charges what is shown.
+*/
+
+type Env = Record<string, string | undefined>
+
+function envPrice(value: string | undefined): string | null {
+  const v = value?.trim()
+  return v && v.startsWith("price_") ? v : null
 }
 
-/** The price a new Pro checkout uses. */
-export function proPriceId(env: Record<string, string | undefined> = process.env): string {
-  return env.PRICE_PRO_MONTHLY?.trim() || DEFAULT_PRO_PRICE_ID
+/** The price a new Grow checkout uses: STRIPE_GROW_PRICE_ID, else PRICE_GROWTH_MONTHLY, else the legacy one (refused by the price guard while it is not the shown price). */
+export function growthPriceId(env: Env = process.env): string {
+  return envPrice(env.STRIPE_GROW_PRICE_ID) || envPrice(env.PRICE_GROWTH_MONTHLY) || LEGACY_GROWTH_PRICE_ID
 }
 
-/** Every price id read as Grow: the current one, PRICE_GROWTH_MONTHLY_LEGACY's ($14, $29) and the old $29 one. */
-export function growthPriceIds(env: Record<string, string | undefined> = process.env): string[] {
-  return [...new Set([growthPriceId(env), ...envList(env.PRICE_GROWTH_MONTHLY_LEGACY), LEGACY_GROWTH_PRICE_ID])]
+/** The price a new Pro checkout uses: STRIPE_PRO_PRICE_ID, else PRICE_PRO_MONTHLY, else the $99 default (refused by the price guard while it is not the shown price). */
+export function proPriceId(env: Env = process.env): string {
+  return envPrice(env.STRIPE_PRO_PRICE_ID) || envPrice(env.PRICE_PRO_MONTHLY) || DEFAULT_PRO_PRICE_ID
+}
+
+/** The price a new checkout uses for a plan (either spelling of Grow); null for Free or anything unknown. */
+export function checkoutPriceIdFor(planId: string | null | undefined, env: Env = process.env): string | null {
+  const v = (planId ?? "").toLowerCase().trim()
+  if (v === "grow" || v === "growth") return growthPriceId(env)
+  if (v === "pro") return proPriceId(env)
+  return null
+}
+
+/** Every price id read as Grow: the current one, the old env names, PRICE_GROWTH_MONTHLY_LEGACY's ($14, $29) and the old $29 one. */
+export function growthPriceIds(env: Env = process.env): string[] {
+  return [...new Set([growthPriceId(env), envPrice(env.STRIPE_GROW_PRICE_ID), envPrice(env.PRICE_GROWTH_MONTHLY), ...envList(env.PRICE_GROWTH_MONTHLY_LEGACY), LEGACY_GROWTH_PRICE_ID].filter((v): v is string => !!v))]
+}
+
+/** Every price id read as Pro: the current one, PRICE_PRO_MONTHLY (the $99 price once STRIPE_PRO_PRICE_ID is set), PRICE_PRO_MONTHLY_LEGACY and the default $99 one. */
+export function proPriceIds(env: Env = process.env): string[] {
+  return [...new Set([proPriceId(env), envPrice(env.STRIPE_PRO_PRICE_ID), envPrice(env.PRICE_PRO_MONTHLY), ...envList(env.PRICE_PRO_MONTHLY_LEGACY), DEFAULT_PRO_PRICE_ID].filter((v): v is string => !!v))]
 }
 
 /** The Grow prices a subscriber may still be on that are not the current one. */
-export function legacyGrowthPriceIds(env: Record<string, string | undefined> = process.env): string[] {
+export function legacyGrowthPriceIds(env: Env = process.env): string[] {
   const current = growthPriceId(env)
   return growthPriceIds(env).filter((id) => id !== current)
 }
 
-/** The plan a Stripe price is, or null for a price this code does not know. Never "free". */
-export function planFromPriceId(priceId: string | null | undefined, env: Record<string, string | undefined> = process.env): "growth" | "pro" | null {
+/** The Pro prices a subscriber may still be on that are not the current one. */
+export function legacyProPriceIds(env: Env = process.env): string[] {
+  const current = proPriceId(env)
+  return proPriceIds(env).filter((id) => id !== current)
+}
+
+/** The plan a Stripe price is, or null for a price this code does not know. Never "free". Returns the STORED id ("growth"). */
+export function planFromPriceId(priceId: string | null | undefined, env: Env = process.env): "growth" | "pro" | null {
   if (!priceId) return null
   if (growthPriceIds(env).includes(priceId)) return "growth"
-  if (priceId === proPriceId(env)) return "pro"
+  if (proPriceIds(env).includes(priceId)) return "pro"
   /* The live account's own ids, whatever the environment says (as before). */
   if (priceId.includes("SzBWa")) return "growth"
   if (priceId.includes("SzBXS")) return "pro"

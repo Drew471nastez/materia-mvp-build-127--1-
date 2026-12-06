@@ -72,7 +72,7 @@ export function PlanPanel({ creatorId, onChanged }: { creatorId: string; onChang
   }
 
   const o = state?.override ?? null
-  const options = (state?.plans ?? [{ id: "free", label: "Free" }, { id: "growth", label: "Grow, $19" }, { id: "pro", label: "Pro, $99" }]) as { id: string; label: string }[]
+  const options = (state?.plans ?? [{ id: "free", label: "Free" }, { id: "growth", label: "Grow, $19.90" }, { id: "pro", label: "Pro, $99.90" }]) as { id: string; label: string }[]
   const unchanged = o ? pick === o.planId : false
 
   return (

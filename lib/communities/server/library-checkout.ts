@@ -33,6 +33,7 @@ import "server-only"
  * Stripe, the payment checks, the tax and the order are handed in, so the
  * tests run all of it against stubs.
  */
+import { feeSplitMetadata } from "@/lib/billing/fee-calculator"
 import type Stripe from "stripe"
 import { minimumChargeMinor } from "@/lib/store/selling-currency"
 import { productPriceCurrency } from "@/lib/money/product-currency"
@@ -150,6 +151,7 @@ export function libraryIntentMetadata(p: {
     plan_used: p.fee.planId,
     pricing_tier: p.fee.pricingTier ?? "standard",
     fee_rule_version: p.fee.feeRuleVersion ?? "",
+    fee_split: feeSplitMetadata(p.fee),
     variant_id: "",
     variant_name: "",
     variant_price_cents: "",

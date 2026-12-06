@@ -10,7 +10,8 @@ import { readSubscriptionRow, subscriptionReader } from "@/lib/billing/subscript
 import { alreadyPayingVerdict } from "@/lib/billing/subscription-state"
 import { trustedReturnUrl } from "@/lib/billing/return-url"
 import { growthPriceId, proPriceId } from "@/lib/billing/stripe-prices"
-import { GROW_PRICE_NOT_READY, growPriceMatchesShown } from "@/lib/billing/grow-price-guard"
+import { PLAN_PRICE_NOT_READY, planPriceMatchesShown } from "@/lib/billing/price-guard"
+import { toStoredPlanId } from "@/lib/billing/plan-config"
 
 // LIVE Stripe Price IDs (lib/billing/stripe-prices): Grow is the $19 price in PRICE_GROWTH_MONTHLY.
 const PRICE_GROWTH = growthPriceId()
@@ -24,7 +25,9 @@ function getStripePriceId(planId: string): string | null {
 
 export async function POST(request: Request) {
   try {
-    const { planId, successUrl: customSuccessUrl, cancelUrl: customCancelUrl } = await request.json()
+    const { planId: requestedPlanId, successUrl: customSuccessUrl, cancelUrl: customCancelUrl } = await request.json()
+    /* Either spelling of Grow ("grow" or the stored "growth", lib/billing/plan-config); what is written to Stripe and rows is the stored id. */
+    const planId = toStoredPlanId(requestedPlanId)
 
     if (!planId || planId === "free") {
       return NextResponse.json(
@@ -76,9 +79,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "We couldn't check your current plan with Stripe. Nothing was charged. Try again in a minute.", code: "billing_unavailable" }, { status: 503 })
     }
 
-    /* Grow is sold at the price every card shows (lib/billing/grow-price-guard): while the Stripe price charges anything else, nothing is started. */
-    if (planId === "growth" && !(await growPriceMatchesShown(stripe, stripePriceId))) {
-      return NextResponse.json({ error: GROW_PRICE_NOT_READY, code: "price_not_ready" }, { status: 503 })
+    /* Grow and Pro are sold at the price every card shows, in USD, EUR and GBP (lib/billing/price-guard, wave 19): while the Stripe price charges anything else, nothing is started. */
+    if (!(await planPriceMatchesShown(stripe, planId, stripePriceId))) {
+      return NextResponse.json({ error: PLAN_PRICE_NOT_READY, code: "price_not_ready" }, { status: 503 })
     }
 
     // Validate or create Stripe customer (handles test→live key migration)

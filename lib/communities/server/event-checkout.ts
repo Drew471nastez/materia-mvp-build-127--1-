@@ -35,6 +35,7 @@ import "server-only"
  * Stripe and the two payment checks are handed in, so the tests run all of
  * it against a stub.
  */
+import { feeSplitMetadata } from "@/lib/billing/fee-calculator"
 import type Stripe from "stripe"
 import { TICKET_HOLD_MINUTES, eventPriceMode, salesOpen } from "../event-tickets"
 import type { CommunityRow, EventRow } from "../types"
@@ -116,6 +117,7 @@ export function eventCheckoutParams(p: {
     plan_used: p.fee.planId,
     pricing_tier: p.fee.pricingTier ?? "standard",
     fee_rule_version: p.fee.feeRuleVersion ?? "",
+    fee_split: feeSplitMetadata(p.fee),
   }
   const cover = p.event.cover_url && /^https:\/\//.test(p.event.cover_url) ? [p.event.cover_url] : undefined
   const title = (p.event.title || "Event").slice(0, 250)

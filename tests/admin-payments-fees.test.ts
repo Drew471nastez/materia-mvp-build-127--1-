@@ -18,22 +18,23 @@ function check(name: string, ok: boolean) {
 const cfg = codeDefaultFeeConfig()
 
 const freeStd = calculateStorelibFeeWithConfig({ grossMinor: 1000, currency: "USD", sellerPlan: "free" }, cfg)
-check("free standard 5% + 25 on $10", freeStd.totalStorelibFeeMinor === 75)
+/* Changed on purpose (wave 19): one Storelib fee per plan (Free 3%, Grow 1.5%), no small-order tier, no fixed fee. */
+check("free 3% on $10", freeStd.totalStorelibFeeMinor === 30)
 
 const freeMicro = calculateStorelibFeeWithConfig({ grossMinor: 100, currency: "USD", sellerPlan: "free" }, cfg)
-check("free micro 11.25% on $1", freeMicro.totalStorelibFeeMinor === Math.round(100 * 0.1125))
+check("free 3% on $1", freeMicro.totalStorelibFeeMinor === 3)
 
 const proStd = calculateStorelibFeeWithConfig({ grossMinor: 1000, currency: "USD", sellerPlan: "paid" }, cfg)
-check("pro standard 3% + 25 on $10", proStd.totalStorelibFeeMinor === 55)
+check("grow 1.5% on $10", proStd.totalStorelibFeeMinor === 15)
 
 const proMicro = calculateStorelibFeeWithConfig({ grossMinor: 399, currency: "USD", sellerPlan: "paid" }, cfg)
-check("pro micro under $4", proMicro.pricingTier === "micro" && proMicro.totalStorelibFeeMinor === Math.round(399 * 0.0925))
+check("grow under $4: same rate, no small-order tier", proMicro.pricingTier === "standard" && proMicro.totalStorelibFeeMinor === 6)
 
 const atThreshold = calculateStorelibFeeWithConfig({ grossMinor: 400, currency: "USD", sellerPlan: "free" }, cfg)
 check("at $4 threshold standard", atThreshold.pricingTier === "standard")
 
 const below = calculateStorelibFeeWithConfig({ grossMinor: 399, currency: "USD", sellerPlan: "free" }, cfg)
-check("one cent below threshold micro", below.pricingTier === "micro")
+check("one cent below the old threshold: still standard", below.pricingTier === "standard")
 
 const jpy = calculateStorelibFeeWithConfig({ grossMinor: 500, currency: "JPY", sellerPlan: "free" }, cfg)
 check("JPY zero-decimal works", jpy.grossMinor === 500)

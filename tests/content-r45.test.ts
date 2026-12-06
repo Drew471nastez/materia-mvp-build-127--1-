@@ -72,7 +72,8 @@ console.log("\nFacts: prices and fees equal the code that charges them")
   const cfg = codeDefaultFeeConfig()
   check("rates equal the fee rules checkout falls back to", PLANS.free.rate === cfg.freeStandardRate && PLANS.pro.rate === cfg.paidStandardRate && PLANS.free.smallOrderRate === cfg.freeMicroRate && PLANS.pro.smallOrderRate === cfg.paidMicroRate, cfg)
   check("the $0.25 and the $4.00 line are the USD rule", FEES.fixedCents === CURRENCY_FEE_RULES.USD.fixedFeeMinor && FEES.smallOrderBelowCents === CURRENCY_FEE_RULES.USD.microThresholdMinor)
-  check("the fee as a card says it equals the pricing page's", `${PLANS.free.feeLabel} per sale` === getFeeDescription("free") && `${PLANS.pro.feeLabel} per sale` === getFeeDescription(PLAN_CODE_ID.pro), [PLANS.free.feeLabel, getFeeDescription("free")])
+  /* Changed on purpose (wave 19): one Storelib fee per plan, no fixed part or small-order rate, and Stripe processing passed through as its own line (lib/payments/fees/processing.ts). */
+  check("the fee as a card says it equals the pricing page's", `Storelib fee ${PLANS.free.feeLabel} per sale` === getFeeDescription("free") && `Storelib fee ${PLANS.pro.feeLabel} per sale` === getFeeDescription(PLAN_CODE_ID.pro), [PLANS.free.feeLabel, getFeeDescription("free")])
   check("the comparison pages read the same words", STORELIB.freeFee === PLANS.free.feeLabel && STORELIB.proFee === PLANS.pro.feeLabel && STORELIB.proPrice === PLANS.pro.price && altBreakEven() === proBreakEvenDollars())
   for (const id of ["free", "pro"] as const) {
     const code = PLAN_CODE_ID[id]
@@ -84,13 +85,14 @@ console.log("\nFacts: prices and fees equal the code that charges them")
       (["free", "pro"] as const).flatMap((id) => {
         const ours = saleBreakdown(p, id, currency)
         const theirs = getFeePreview(p, PLAN_CODE_ID[id], currency)
-        return ours.storelibFeeCents === theirs.platformFeeCents && ours.afterStorelibCents === theirs.sellerReceivesCents ? [] : [{ p, id, ours, theirs }]
+        return ours.storelibFeeCents === theirs.storelibFeeCents && ours.processingCents === theirs.processingRecoveryCents && ours.afterStorelibCents === theirs.sellerReceivesCents ? [] : [{ p, id, ours, theirs }]
       }),
     )
     check(`${currency}: the worked example equals lib/billing/fee-calculator getFeePreview at ${prices.length} prices on both plans`, bad.length === 0, bad[0])
   }
-  check("a $29 sale on Free: $1.70 to Storelib, $27.30 left", saleBreakdown(2900, "free").storelibFeeCents === 170 && saleBreakdown(2900, "free").afterStorelibCents === 2730)
-  check("a $3 sale pays the small order rate, no $0.25", saleBreakdown(300, "free").tier === "micro" && saleBreakdown(300, "free").storelibFeeCents === Math.round(300 * PLANS.free.smallOrderRate))
+  /* Changed on purpose (wave 19): one Storelib fee per plan, no fixed part or small-order rate, and Stripe processing passed through as its own line (lib/payments/fees/processing.ts). */
+  check("a $29 sale on Free: 87c to Storelib, $1.76 processing, $26.37 left", saleBreakdown(2900, "free").storelibFeeCents === 87 && saleBreakdown(2900, "free").processingCents === 176 && saleBreakdown(2900, "free").afterStorelibCents === 2637)
+  check("a $3 sale pays the same 3%, no small-order rate", saleBreakdown(300, "free").tier === "standard" && saleBreakdown(300, "free").storelibFeeCents === 9)
 }
 
 console.log("\nFacts: each one names code that exists, each help link a real article")
@@ -178,7 +180,8 @@ console.log("\nRendered: the /sell pages")
   check("the signup page reads the source back", src?.src === "sell-online-courses" && src.ref === "sell-online-courses")
   check("a page's own source is never markup", signupHrefFor("<x>").includes("src=alternatives"))
   const sale = renderToStaticMarkup(createElement(SaleExample, { priceCents: 2900, what: "a $29 ebook" }))
-  check("the sale example names Stripe's fee as separate, not added", /Stripe&#x27;s card processing fee is separate/.test(sale))
+  /* Changed on purpose (wave 19): one Storelib fee per plan, no fixed part or small-order rate, and Stripe processing passed through as its own line (lib/payments/fees/processing.ts). */
+  check("the sale example shows payment processing (Stripe) as its own column", /Payment processing \(Stripe\)/.test(sale) && /Storelib fee/.test(sale))
 }
 
 console.log("\nRendered: the comparison pages")

@@ -1,3 +1,4 @@
+import { PLAN_CONFIG } from "@/lib/billing/plan-config"
 import { CURRENCY_FEE_RULES } from "./currency-rules"
 import type { StorelibFeeConfig } from "./types"
 
@@ -42,31 +43,59 @@ import type { StorelibFeeConfig } from "./types"
  * Free physical $3.99 and $4.00 both pay 37c, Grow physical both pay 31c.
  * Digital keeps today's small-order rates.
  */
-export const CODE_FEE_RULE_VERSION = "2026-11-storelib-v5-physical-rates"
+/*
+ * WAVE 19 (the owner, "pass Stripe through"), REPLACING EVERYTHING ABOVE:
+ * one Storelib platform fee per plan, on every kind of sale and every size
+ * of order, with no fixed part:
+ *
+ *   Free  (tier free,  id free)     3%
+ *   Grow  (tier paid,  id growth)   1.5%
+ *   Pro   (tier scale, id pro)      0%
+ *
+ * No digital/physical split, no small-order ("micro") rate, no $0.25. The
+ * rates are lib/billing/plan-config.ts platformFeeRate. Every legacy rate
+ * field below is set to the plan's one rate (so older readers and the admin
+ * screens read the same number), and every currency's fixed fee is 0.
+ * On top of it the application fee recovers Stripe's processing cost
+ * (passThroughProcessing, lib/payments/fees/processing.ts), stored apart.
+ *
+ * THIS CODE VERSION IS AUTHORITATIVE (lib/payments/fees/active.ts): an active
+ * row in storelib_fee_rule_versions is used only when its version_key is this
+ * one, so an older stored version can never quietly keep the old rates.
+ * Run-now part 478 writes and activates this version in the database.
+ */
+export const CODE_FEE_RULE_VERSION = "2026-12-storelib-w19-pass-through"
+
+/** The version before wave 19, kept for the record and the tests. */
+export const PREVIOUS_FEE_RULE_VERSION = "2026-11-storelib-v5-physical-rates"
+
+const FREE_RATE = PLAN_CONFIG.free.platformFeeRate
+const PAID_RATE = PLAN_CONFIG.growth.platformFeeRate
+const SCALE_RATE = PLAN_CONFIG.pro.platformFeeRate
 
 /** Scale's rates, also the fallback for a stored version that has none. */
-export const CODE_SCALE_STANDARD_RATE = 0.015
-export const CODE_SCALE_MICRO_RATE = 0.0775
+export const CODE_SCALE_STANDARD_RATE = SCALE_RATE
+export const CODE_SCALE_MICRO_RATE = SCALE_RATE
 
 /**
  * Physical rates, also the fallback for a stored version that has none.
  * The small-order ones are the next plan's (see above): Free physical is the
  * paid tier's 9.25%, Grow physical is Scale's 7.75%, Pro physical is its own.
  */
-export const CODE_FREE_PHYSICAL_STANDARD_RATE = 0.03
-export const CODE_FREE_PHYSICAL_MICRO_RATE = 0.0925
-export const CODE_PAID_PHYSICAL_STANDARD_RATE = 0.015
-export const CODE_PAID_PHYSICAL_MICRO_RATE = CODE_SCALE_MICRO_RATE
+export const CODE_FREE_PHYSICAL_STANDARD_RATE = FREE_RATE
+export const CODE_FREE_PHYSICAL_MICRO_RATE = FREE_RATE
+export const CODE_PAID_PHYSICAL_STANDARD_RATE = PAID_RATE
+export const CODE_PAID_PHYSICAL_MICRO_RATE = PAID_RATE
 export const CODE_SCALE_PHYSICAL_STANDARD_RATE = CODE_SCALE_STANDARD_RATE
 export const CODE_SCALE_PHYSICAL_MICRO_RATE = CODE_SCALE_MICRO_RATE
 
 export function codeDefaultFeeConfig(): StorelibFeeConfig {
   return {
     versionKey: CODE_FEE_RULE_VERSION,
-    freeStandardRate: 0.05,
-    freeMicroRate: 0.1125,
-    paidStandardRate: 0.03,
-    paidMicroRate: 0.0925,
+    freeStandardRate: FREE_RATE,
+    freeMicroRate: FREE_RATE,
+    paidStandardRate: PAID_RATE,
+    paidMicroRate: PAID_RATE,
     scaleStandardRate: CODE_SCALE_STANDARD_RATE,
     scaleMicroRate: CODE_SCALE_MICRO_RATE,
     freePhysicalStandardRate: CODE_FREE_PHYSICAL_STANDARD_RATE,
@@ -81,5 +110,6 @@ export function codeDefaultFeeConfig(): StorelibFeeConfig {
       fixedFeeMinor: r.fixedFeeMinor,
       enabled: true,
     })),
+    passThroughProcessing: true,
   }
 }

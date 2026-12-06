@@ -1,4 +1,5 @@
 import { PRICING_METADATA_KEY, encodePricing } from "@/lib/money/order-pricing"
+import { feeSplitMetadata } from "@/lib/billing/fee-calculator"
 import { sellerStatementName } from "@/lib/payments/statement-name-server"
 import { personName } from "@/lib/profile/display-name"
 import { rowsOwn } from "@/lib/checkout/owned"
@@ -223,7 +224,8 @@ async function handlePOST(request: Request) {
   let fee: Awaited<ReturnType<typeof calculatePlatformFeeForCheckout>>
   try {
     /* The product's own kind: priceOrder refuses one that ships, so this is digital, said from the row rather than assumed. */
-    fee = await calculatePlatformFeeForCheckout(totals.totalCents, creator.id, admin, chargeCurrency, productKindOf(product.type))
+    /* The fee basis is the price (tax on top left out); Stripe's processing is recovered on the whole charge (wave 19). */
+    fee = await calculatePlatformFeeForCheckout(totals.totalCents, creator.id, admin, chargeCurrency, productKindOf(product.type), { chargeCents })
   } catch (e) {
     if (e instanceof UnsupportedFeeCurrencyError) {
       return NextResponse.json({ error: "This currency is not available for checkout yet." }, { status: 400 })
@@ -282,7 +284,8 @@ async function handlePOST(request: Request) {
     receipt_token: receiptToken,
     platform_fee_cents: String(fee.platformFeeCents),
     fee_percent: String(fee.feePercent),
-    fee_fixed_cents: String(fee.feeFixedCents),
+    /* Storelib's fee and the processing recovered with it, apart (wave 19; one key, in place of the fixed fee that no longer exists). */
+    fee_split: feeSplitMetadata(fee),
     plan_used: fee.planId,
     pricing_tier: fee.pricingTier ?? "standard",
     fee_rule_version: fee.feeRuleVersion ?? "",

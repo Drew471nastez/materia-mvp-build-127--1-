@@ -116,8 +116,8 @@ export function publicPlanLines(): Record<OfferedPlanId, PlanLine[]> {
   if (pro.maxSites > grow.maxSites) proLines.push({ icon: "sites", text: `Up to ${sites(pro.maxSites)}` })
   if (PLAN_LIMITS[SCALE_CHECKOUT_PLAN_ID].storageQuotaBytes > PLAN_LIMITS[PRO_CHECKOUT_PLAN_ID].storageQuotaBytes) proLines.push({ icon: "files", text: "Most room for files" })
   if (pro.aiEditsPerMonth > grow.aiEditsPerMonth) proLines.push({ icon: "edits", text: "Most AI edits" })
-  /* Landing round 14: Pro's pages per website over Grow's and Free's (lib/sites/plan), the compare table's "Pages per website". */
-  if (pro.maxPages > grow.maxPages && pro.maxPages > free.maxPages) proLines.push({ icon: "pages", text: "Most pages per site" })
+  /* Wave 19: pages are unlimited on every plan, so Pro's sixth line is what only Pro has: custom code on its websites (lib/sites/plan customCode). */
+  if (pro.customCode && !grow.customCode) proLines.push({ icon: "pages", text: "Custom code on your sites" })
 
   return {
     free: freeLines.slice(0, MAX_PLAN_LINES),

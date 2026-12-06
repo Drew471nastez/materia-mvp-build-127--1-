@@ -136,7 +136,8 @@ console.log("\nThe verdict says who is cheaper, either way")
 {
   const v = (slug: string, priceCents: number, sales: number) => verdict(compare(page(slug).name, page(slug).plans, { priceCents, sales }))
   const pay = v("payhip", 1500, 40)
-  check("Payhip at its defaults is cheaper than Storelib, and the verdict says so", pay?.cheaper === "competitor" && pay.competitor.plan === "Free Forever" && pay.basis === "total", pay)
+  /* Changed on purpose (wave 19): Storelib Free is 3% (was 5% + 25c) with Stripe passed through at 5.25% + 23c, so at Payhip's defaults ($15 x 40) Storelib is now the cheaper one ($58.80 against $59.60). The verdict follows the sums either way. */
+  check("at Payhip's defaults the verdict names the cheaper one from the sums (Storelib since wave 19)", pay?.cheaper === "storelib" && pay.competitor.plan === "Free Forever" && pay.basis === "total", pay)
   const kaj = v("kajabi", 4900, 40)
   check("Kajabi at 40 x $49: Storelib is cheaper", kaj?.cheaper === "storelib", kaj)
   const kajBig = v("kajabi", 20000, 400)

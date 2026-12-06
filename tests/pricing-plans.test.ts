@@ -38,11 +38,7 @@ import {
   planComparison,
   formatPlanPrice,
   withPlanLabel,
-  pricedFor,
-  PRO_YEARLY_MONTHLY_CENTS,
-  PRO_YEARLY_TOTAL_CENTS,
-  YEARLY_BILLING_LIVE,
-  YEARLY_SAVING_PERCENT,
+  planRow as planRowOf,
 } from "@/lib/billing/plans"
 import { getFeePreview, formatFeePercent, getFeeDescription, computeApplicationFee, calculateFeeWithPlan, toStorelibPlan, cardRateLabel } from "@/lib/billing/fee-calculator"
 import { calculateStorelibFeeWithConfig } from "@/lib/payments/fees/engine"
@@ -100,10 +96,10 @@ function main() {
   /* Changed on purpose (pricing round 5): the $29 plan is named Grow and the $99 plan Pro; the ids are unchanged. */
   check("named Free, Grow and Pro", OFFERED_PLANS.map((p) => p.name).join() === "Free,Grow,Pro", OFFERED_PLANS.map((p) => p.name).join())
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-/* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("priced $0, $19 and $99", OFFERED_PLANS.map((p) => p.price).join() === "$0,$19,$99", OFFERED_PLANS.map((p) => p.price).join())
-  check("Scale checks out as the existing pro plan, at the $99 the Stripe price charges", SCALE_CHECKOUT_PLAN_ID === "pro" && SCALE_PRICE_CENTS === 9900 && OFFERED_PLANS[2].period === "/month")
+/* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90 monthly; one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%) with no fixed part, no small-order rate and no digital/physical split; Stripe processing passed through as its own amount; pages unlimited. */ check("priced $0, $19.90 and $99.90", OFFERED_PLANS.map((p) => p.price).join() === "$0,$19.90,$99.90", OFFERED_PLANS.map((p) => p.price).join())
+  check("Scale checks out as the existing pro plan, at the $99 the Stripe price charges", SCALE_CHECKOUT_PLAN_ID === "pro" && SCALE_PRICE_CENTS === 9990 && OFFERED_PLANS[2].period === "/month")
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-/* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("Grow is $19 a month, not $19.00", PRO_PRICE_CENTS === 1900 && formatPlanPrice(PRO_PRICE_CENTS) === "$19")
+/* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90 monthly; one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%) with no fixed part, no small-order rate and no digital/physical split; Stripe processing passed through as its own amount; pages unlimited. */ check("Grow is $19.90 a month; a whole price still reads without cents", PRO_PRICE_CENTS === 1990 && formatPlanPrice(PRO_PRICE_CENTS) === "$19.90" && formatPlanPrice(1900) === "$19")
   check("and says so per month", OFFERED_PLANS[1].period === "/month")
   check("Pro checks out as the growth plan", PRO_CHECKOUT_PLAN_ID === "growth")
 
@@ -117,15 +113,16 @@ function main() {
   check("the Pro card starts with Everything in Free", pro[0] === "Everything in Free", pro[0])
   /* Changed on purpose (pricing: Grow $14, physical rates). */
   /* The fee line names the digital rate first, then the physical one (lib/billing/plans feeLine). */
-  const bothKinds = (id: "free" | "growth") => `${cardRateLabel(id, "digital")} per digital sale, ${cardRateLabel(id, "physical")} per physical sale`
-  check(`the Pro fee line, next, is growth's charged rate (${growthFee})`, pro[1].startsWith(`${growthFee} + $0.25 per digital sale`) && pro[1] === bothKinds("growth"), pro[1])
-  check(`the Free fee line is free's charged rate (${freeFee})`, free[0].startsWith(`${freeFee} + $0.25 per digital sale`) && free[0] === bothKinds("free"), free[0])
-  check("the $0.25 is the fixed fee the calculator adds", getFeePreview(1000, "growth", "USD").feeFixedCents === 25)
+  /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90 monthly; one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%) with no fixed part, no small-order rate and no digital/physical split; Stripe processing passed through as its own amount; pages unlimited. */ 
+  const bothKinds = (id: "free" | "growth") => `Storelib fee ${cardRateLabel(id)} per sale`
+  check(`the Grow fee line, next, is growth's charged rate (${growthFee})`, pro[1] === `Storelib fee ${growthFee} per sale` && pro[1] === bothKinds("growth"), pro[1])
+  check(`the Free fee line is free's charged rate (${freeFee})`, free[0] === `Storelib fee ${freeFee} per sale` && free[0] === bothKinds("free"), free[0])
+  check("there is no fixed fee", getFeePreview(1000, "growth", "USD").feeFixedCents === 0)
 
   const g = siteLimits("growth")
   check("own domain is claimed only because growth has it", pro.includes("Your own domain") === g.customDomain)
   check("no branding is claimed only because growth has it", pro.includes("No Storelib branding") === g.removeBranding)
-  check("the website line matches the site limits", pro.includes(`${g.maxSites} websites, ${g.maxPages} pages each`))
+  check("the website line matches the site limits", pro.includes(`${g.maxSites} websites, unlimited pages`))
   check("the AI edit line matches the site limits", pro.includes(`${g.aiEditsPerMonth} AI edits a month`))
   check(
     "the storage line matches the storage limits",
@@ -171,7 +168,7 @@ function main() {
     bothKinds("growth"),
     "Your own domain",
     "No Storelib branding",
-    `${g.maxSites} websites, ${g.maxPages} pages each`,
+    `${g.maxSites} websites, unlimited pages`,
     `${formatBytes(PLAN_LIMITS.free.storageQuotaBytes)} of file storage`,
     `${formatBytes(PLAN_LIMITS.growth.storageQuotaBytes)} of file storage`,
     `${g.aiEditsPerMonth} AI edits a month`,
@@ -273,7 +270,8 @@ function main() {
   /* Grain in overlay all but vanished over the dark pictures, and a blended layer is one a phone composites against the picture under every animation. */
   /* Changed on purpose (pricing round 5): no cover picture, so no grain over one. */
   check("no film grain and nothing blended", !/feTurbulence|data-plan-grain/.test(cards) && !/mix-blend/.test(cards))
-  check("monthly and yearly are both laid out, so switching never resizes a card", /<TextSwap value=\{interval\} items=\{\{ monthly: monthly\.price, yearly: yearly\.price \}\} \/>/.test(cards) && !/key=\{priced\.price\}/.test(cards))
+  /* Changed on purpose (wave 19): no yearly billing anywhere (the owner); the monthly/yearly switch and its yearly prices are gone. */
+  check("one monthly price per card, nothing to switch", /\{monthly\.price\}/.test(cards) && !/TextSwap|IntervalSwitch|IntervalToggle|pricedFor/.test(cards))
   /* Changed on purpose (pricing round 5): no header pictures; the top of a card is a soft grey panel. */
   check("no header pictures to fetch: a grey panel instead", !/next\/image/.test(cards) && /data-plan-panel=""/.test(cards))
   /* Storelib's own address for the pictures (lib/storage/media-url.ts), a host next.config lets the optimizer fetch under /media/. */
@@ -307,21 +305,19 @@ function main() {
   /* Changed on purpose (wave 13): owner set Scale to 1.5% + $0.25. Until now the fee engine had one paid rate and the $99 plan paid Pro's 3% (2a8b4df92). In dollars, as this suite is written. */
   {
     const usd = (cents: number, plan: "free" | "growth" | "pro") => getFeePreview(cents, plan, "USD")
-    check("Scale (pro) is charged 1.5% + $0.25 on a $10 sale: 40c", usd(1000, "pro").feePercent === 0.015 && usd(1000, "pro").feeFixedCents === 25 && usd(1000, "pro").platformFeeCents === 40 && usd(1000, "pro").planId === "pro", JSON.stringify(usd(1000, "pro")))
-    check("Pro (growth) stays 3% + $0.25 on a $10 sale: 55c", usd(1000, "growth").feePercent === 0.03 && usd(1000, "growth").feeFixedCents === 25 && usd(1000, "growth").platformFeeCents === 55)
-    check("Free stays 5% + $0.25 on a $10 sale: 75c", usd(1000, "free").feePercent === 0.05 && usd(1000, "free").feeFixedCents === 25 && usd(1000, "free").platformFeeCents === 75)
-    check("Scale's small orders pay 7.75% and no fixed fee, meeting the standard fee at $4.00 (31c either side)", usd(100, "pro").feePercent === 0.0775 && usd(100, "pro").feeFixedCents === 0 && usd(399, "pro").platformFeeCents === 31 && usd(400, "pro").platformFeeCents === 31)
-    check("the old id professional is charged as Scale", usd(1000, "professional" as "pro").feePercent === 0.015)
-    /* Every path a seller's fee is worked out on: the pure fee, the one for a stored plan row, the application fee, and the engine's tier for each id. */
-    check("computeApplicationFee: free 75c, growth 55c, pro 40c on $10", computeApplicationFee({ unitAmount: 1000, sellerPlan: "free", currency: "USD" }) === 75 && computeApplicationFee({ unitAmount: 1000, sellerPlan: "growth", currency: "USD" }) === 55 && computeApplicationFee({ unitAmount: 1000, sellerPlan: "pro", currency: "USD" }) === 40)
-    check("calculateFeeWithPlan reads the id, not the row's fee_percent", calculateFeeWithPlan(1000, { id: "pro", name: "x", fee_percent: 0.5, fee_fixed_cents: 0 }, "USD").platformFeeCents === 40 && calculateFeeWithPlan(1000, { id: "growth", name: "x", fee_percent: 0.5, fee_fixed_cents: 0 }, "USD").platformFeeCents === 55)
-    check("the plan ids map to the engine's tiers: free, paid, scale", toStorelibPlan("free") === "free" && toStorelibPlan("growth") === "paid" && toStorelibPlan("pro") === "scale")
-    check("the engine charges a stored fee version without Scale rates Scale's code rate", calculateStorelibFeeWithConfig({ grossMinor: 1000, currency: "USD", sellerPlan: "scale" }, { ...codeDefaultFeeConfig(), scaleStandardRate: undefined, scaleMicroRate: undefined }).totalStorelibFeeMinor === 40)
-    check("the engine honours a version's own Scale rate", calculateStorelibFeeWithConfig({ grossMinor: 1000, currency: "USD", sellerPlan: "scale" }, { ...codeDefaultFeeConfig(), scaleStandardRate: 0.02 }).totalStorelibFeeMinor === 45)
-    check("getFeeDescription: Free 5%, Pro 3%, Scale 1.5%, each + $0.25 per sale", getFeeDescription("free") === "5% + $0.25 per sale" && getFeeDescription("growth") === "3% + $0.25 per sale" && getFeeDescription("pro") === "1.5% + $0.25 per sale")
-    /* Changed on purpose (pricing: Grow $14, physical rates). */
-    check("the Scale card and the comparison table say 1.5% + $0.25", OFFERED_PLANS[2].features[1] === "1.5% + $0.25 per sale" && planComparison()[0].rows[0].scale === "1.5% + $0.25" && planComparison()[0].rows[0].pro === "3% + $0.25" && planComparison()[0].rows[1].scale === "1.5% + $0.25")
-    check("checkout's fee for a stored plan goes through the same mapping", /sellerPlan: toStorelibPlan\(effectivePlan\)/.test(readCode("lib/billing/fee-calculator.ts")) && /calculatePlatformFee\(amountCents, creatorId, admin, currency, config, split\)/.test(readCode("lib/billing/platform-fee-server.ts")))
+    /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90 monthly; one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%) with no fixed part, no small-order rate and no digital/physical split; Stripe processing passed through as its own amount; pages unlimited. */ 
+    check("Pro (pro) pays no Storelib fee on a $10 sale, only processing (76c)", usd(1000, "pro").feePercent === 0 && usd(1000, "pro").storelibFeeCents === 0 && usd(1000, "pro").platformFeeCents === 76 && usd(1000, "pro").planId === "pro", JSON.stringify(usd(1000, "pro")))
+    check("Grow (growth) is 1.5% on a $10 sale: 15c", usd(1000, "growth").feePercent === 0.015 && usd(1000, "growth").feeFixedCents === 0 && usd(1000, "growth").storelibFeeCents === 15)
+    check("Free is 3% on a $10 sale: 30c", usd(1000, "free").feePercent === 0.03 && usd(1000, "free").feeFixedCents === 0 && usd(1000, "free").storelibFeeCents === 30)
+    check("small orders pay the same rate, no small-order tier", usd(100, "growth").feePercent === 0.015 && usd(100, "growth").pricingTier === "standard")
+    check("the old id professional is charged as Pro", usd(1000, "professional" as "pro").feePercent === 0)
+    check("computeApplicationFee (Storelib's fee): free 30c, growth 15c, pro 0c on $10", computeApplicationFee({ unitAmount: 1000, sellerPlan: "free", currency: "USD" }) === 30 && computeApplicationFee({ unitAmount: 1000, sellerPlan: "growth", currency: "USD" }) === 15 && computeApplicationFee({ unitAmount: 1000, sellerPlan: "pro", currency: "USD" }) === 0)
+    check("calculateFeeWithPlan reads the id, not the row's fee_percent", calculateFeeWithPlan(1000, { id: "pro", name: "x", fee_percent: 0.5, fee_fixed_cents: 0 }, "USD").storelibFeeCents === 0 && calculateFeeWithPlan(1000, { id: "growth", name: "x", fee_percent: 0.5, fee_fixed_cents: 0 }, "USD").storelibFeeCents === 15)
+    check("the engine charges a stored fee version without Scale rates Scale's code rate (0%)", calculateStorelibFeeWithConfig({ grossMinor: 1000, currency: "USD", sellerPlan: "scale" }, { ...codeDefaultFeeConfig(), scaleStandardRate: undefined, scaleMicroRate: undefined }).totalStorelibFeeMinor === 0)
+    check("the engine honours a version's own Scale rate", calculateStorelibFeeWithConfig({ grossMinor: 1000, currency: "USD", sellerPlan: "scale" }, { ...codeDefaultFeeConfig(), scaleStandardRate: 0.02 }).totalStorelibFeeMinor === 20)
+    check("getFeeDescription: Free 3%, Grow 1.5%, Pro 0%, no fixed part", getFeeDescription("free") === "Storelib fee 3% per sale" && getFeeDescription("growth") === "Storelib fee 1.5% per sale" && getFeeDescription("pro") === "Storelib fee 0% per sale")
+    check("the Pro card and the comparison table say 0%, with processing on its own row", OFFERED_PLANS[2].features[1] === "Storelib fee 0% per sale" && planComparison()[0].rows[0].scale === "0%" && planComparison()[0].rows[0].pro === "1.5%" && /Stripe/.test(planComparison()[0].rows[1].label))
+    check("checkout's fee for a stored plan goes through the same mapping", /sellerPlan: toStorelibPlan\(effectivePlan\)/.test(readCode("lib/billing/fee-calculator.ts")) && /calculatePlatformFee\(amountCents, creatorId, admin, currency, config, split, opts\)/.test(readCode("lib/billing/platform-fee-server.ts")))
     check("the payouts screen names a Scale fee", /\["free", "paid", "scale"\] as const/.test(readCode("app/(storelib)/app/payouts/payouts-client.tsx")))
     check("the admin simulator charges pro as Scale", /body\.plan === "scale" \|\| body\.plan === "pro" \? "scale"/.test(readCode("app/api/admin/payments/simulate/route.ts")))
   }
@@ -334,43 +330,41 @@ function main() {
     const sl = siteLimits("pro")
     /* Changed on purpose (pricing round 5): it adds to Grow. */
     check("the Pro card (id pro) starts with Everything in Grow, then its own fee from the fee table", scale.features[0] === "Everything in Grow" && scale.features[1] === getFeeDescription("pro"), scale.features.join(" | "))
-    check("the Scale card's websites, storage and AI lines come from its tables", scale.features.includes(`${sl.maxSites} websites, ${sl.maxPages} pages each`) && scale.features.includes(`${formatBytes(PLAN_LIMITS.pro.storageQuotaBytes)} of file storage`) && scale.features.includes(`${sl.aiEditsPerMonth} AI edits a month`))
+    check("the Scale card's websites, storage and AI lines come from its tables", scale.features.includes(`${sl.maxSites} websites, unlimited pages`) && scale.features.includes(`${formatBytes(PLAN_LIMITS.pro.storageQuotaBytes)} of file storage`) && scale.features.includes(`${sl.aiEditsPerMonth} AI edits a month`))
     check("the Scale card claims nothing the code does not enforce (no custom code, Shopify, API or priority lines)", !scale.features.some((l) => /custom code|shopify|api access|priority|white.?label/i.test(l)))
-    check("Scale has no yearly price, so yearly shows its monthly price and says yearly opens soon", pricedFor(scale, "yearly").price === "$99" && /opens soon/.test(pricedFor(scale, "yearly").note))
+    /* Changed on purpose (wave 19): no yearly billing anywhere (the owner); the monthly/yearly switch and its yearly prices are gone. */
+    check("Pro is sold monthly only", scale.price === "$99.90" && !/opens soon/.test(scale.note))
     /* Changed on purpose (pricing round 5): Pro, $99. */
-    check("the admin plan picker names it Pro", /\{ id: "pro", label: "Pro, \$99" \}/.test(readCode("lib/billing/plan-override.ts")))
+    /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90 monthly; one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%) with no fixed part, no small-order rate and no digital/physical split; Stripe processing passed through as its own amount; pages unlimited. */ 
+    check("the admin plan picker names it Pro, at its price from the plan table", /\{ id: "pro", label: `Pro, \$\$\{\(PLAN_CONFIG\.pro\.monthlyPriceMinor\.usd/.test(readCode("lib/billing/plan-override.ts")))
   }
   /* Changed on purpose (pricing round 5): growth is named Grow. */
   check("growth is named Grow", planDisplayName("growth") === "Grow" && withPlanLabel({ id: "growth", name: "Growth" })!.name === "Grow")
   /* Changed on purpose: the card's fee line is the plan's own rate, read from
      the fee table, and only "per sale" (the under $4 tier is in the terms). */
   const proRate = getFeeDescription("pro")
-  check("its highlights describe its own fee", planHighlights("pro")[0] === proRate && /^\d+(\.\d+)?% \+ \$0\.25 per sale$/.test(proRate), `${planHighlights("pro")[0]} vs ${proRate}`)
+  /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90 monthly; one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%) with no fixed part, no small-order rate and no digital/physical split; Stripe processing passed through as its own amount; pages unlimited. */ 
+  check("its highlights describe its own fee", planHighlights("pro")[0] === proRate && /^Storelib fee \d+(\.\d+)?% per sale$/.test(proRate), `${planHighlights("pro")[0]} vs ${proRate}`)
   for (const route of ["app/api/billing/subscription/create/route.ts", "app/api/billing/subscription/change/route.ts"]) {
     check(`${route} still maps pro to its price`, /if \(planId === "pro"\) return PRICE_PRO/.test(readCode(route)))
   }
   for (const file of ["lib/billing/overview.ts", "app/(storelib)/app/settings/billing/upgrade/page.tsx", "app/api/billing/subscription/route.ts"]) {
     const code = readCode(file)
-    check(`${file}: the pro fallback is still there`, /id: "pro",[\s\S]{0,40}price_cents: 9900/.test(code))
-    /* Added (wave 13): the stored fallback's fee is the engine's Scale rate, so the Billing tab says what checkout charges. */
-    check(`${file}: the pro fallback's fee is SCALE_STANDARD_RATE`, /price_cents: 9900,\s*billing_period: "month",\s*fee_percent: SCALE_STANDARD_RATE,/.test(code))
-    /* Changed on purpose (pricing: Grow $14, physical rates). */
-    check(`${file}: growth's fallback is PRO_PRICE_CENTS ($14), not a typed 2900 or 2990`, /id: "growth",[\s\S]{0,200}price_cents: PRO_PRICE_CENTS,/.test(code) && !/2990|price_cents: 2900/.test(code))
+    /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90 monthly; one Storelib fee per plan (Free 3%, Grow 1.5%, Pro 0%) with no fixed part, no small-order rate and no digital/physical split; Stripe processing passed through as its own amount; pages unlimited. */ 
+    check(`${file}: the three fallbacks are the plan table's rows, never typed`, /const PRO_PLAN = planRow\("pro"\)/.test(code) && /const GROWTH_PLAN = planRow\("growth"\)/.test(code) && !/price_cents: 9900|2990|\$0\.25/.test(code))
   }
+  check("the plan row says $99.90 and Pro's 0%", planRowOf("pro").price_cents === 9990 && planRowOf("pro").fee_percent === 0 && planRowOf("growth").price_cents === 1990)
 
-  console.log("\nMonthly or yearly")
+  console.log("\nMonthly only")
   {
+    /* Changed on purpose (wave 19): no yearly billing anywhere (the owner); the monthly/yearly switch and its yearly prices are gone. */
     const pro = OFFERED_PLANS.find((p) => p.id === PRO_CHECKOUT_PLAN_ID)!
     const free = OFFERED_PLANS.find((p) => p.id === "free")!
-    const y = pricedFor(pro, "yearly")
-    /* Changed on purpose (pricing: Grow $14, physical rates). */
-    /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("yearly Grow is $15 a month, $180 a year, 21% less than monthly", y.price === "$15" && PRO_YEARLY_TOTAL_CENTS === 18000 && PRO_YEARLY_MONTHLY_CENTS * 12 === 18000 && YEARLY_SAVING_PERCENT === 21, JSON.stringify(y))
-    check("monthly is the plan as it always was", JSON.stringify(pricedFor(pro, "monthly")) === JSON.stringify({ price: pro.price, priceNote: pro.priceNote, note: pro.note }))
-    check("Free is the same either way", pricedFor(free, "yearly").price === "$0")
     const cards = readCode("components/billing/plan-cards.tsx")
-    check("until a yearly Stripe price exists, yearly is shown but never sold: Pro's button says it opens soon",
-      YEARLY_BILLING_LIVE === false && /opens soon/.test(y.note) && /held \? \{ label: "Yearly opens soon", settled: true \}/.test(cards))
-    check("one pill switches it for every place the cards are drawn", /role="radiogroup"/.test(cards) && /<IntervalSwitch value=\{interval\}/.test(cards))
+    const plansSrc = readCode("lib/billing/plans.ts")
+    check("Grow is $19.90 a month, billed monthly", pro.price === "$19.90" && pro.period === "/month" && /Billed monthly/.test(pro.note))
+    check("Free is $0", free.price === "$0")
+    check("no yearly constant, price or switch is left", !/PRO_YEARLY|YEARLY_BILLING_LIVE|YEARLY_SAVING_PERCENT|pricedFor/.test(plansSrc) && !/role="radiogroup"|IntervalSwitch|Yearly opens soon/.test(cards))
   }
 
   console.log("\nThe new copy reads like Storelib")
@@ -403,46 +397,10 @@ function main() {
         && /<h2 className="text-\[17px\] font-bold text-\[#1a1a2e\]">Billing history<\/h2>/.test(billing))
     check("inside Settings the tab adds no second column, gutter or clip of its own", /<div className=\{embedded \? "" : "max-w-4xl mx-auto/.test(billing))
 
-    /* Changed on purpose: beside the heading the pill wrapped flush left on a phone and the cards stretched the section's width. */
-    /* Changed on purpose (pricing round 5): one pill row, drawn whether or not there is a heading; the cards sit on their grey ground. */
-    check("with a heading, the heading has its own row and the pill is centred over the cards",
-      /<div data-plan-heading-row="" className="mb-4">\{heading\}<\/div>/.test(cards) && (cards.match(/<div data-plan-interval-row="" className="flex justify-center mb-5 sm:mb-6">/g) ?? []).length === 1)
-    /* Changed on purpose (pricing round 5): one pill size, restyled to the cards (a white track, a grey thumb), each option 36px tall. */
-    check("the pill is one size, 36px options with 13.5px words",
-      /h-9 cursor-pointer/.test(cards) && /text-\[13\.5px\] font-medium/.test(cards))
-    check("without one, the pill stays centred over the cards (upgrade page, landing page, onboarding)", /<div data-plan-interval-row="" className="flex justify-center mb-5 sm:mb-6">/.test(cards))
-
-    /* The switch: nothing is remounted, nothing is laid out again, and only position and opacity move. */
-    check("nothing in the cards is keyed to the interval, so the switch remounts nothing", !/key=\{(interval|value|`\$\{interval)/.test(cards))
-    check("a button that differs by interval is two buttons in one cell, each kept for good, not a link swapped for a button",
-      /monthlyAction === yearlyAction \?/.test(cards) && /<TextSwap\s+fill\s+lift="[^"]+"\s+value=\{interval\}/.test(cards))
-    check("the thumb slides by its own width on a transform, one column wide by construction",
-      /transform: `translate3d\(\$\{yearly \? "100%" : "0"\}, 0, 0\)`/.test(cards) && /grid-cols-2/.test(cards) && !/transition-\[(left|width|translate)\]/.test(cards))
-    /*
-      "When switching monthly/yearly it should animate the text change smoothly. It should NOT try to change
-      the Free plan price since it doesn't change, only Pro changes." One shared swap (components/ui/text-swap):
-      a line that reads the same either way is plain text, the part two versions share holds still, and the
-      rest crossfades, old and new on the same curve so they always add up to one line, with a short roll.
-    */
-    const swap = readCode("components/ui/text-swap.tsx")
-    /* Changed on purpose (pricing round 5): the price and its period swap; the description is the same either way. */
-    check("every changing line on a card goes through the shared TextSwap, and plan-cards has no swap of its own",
-      /import \{ SWAP_EASE, SWAP_MS, TextSwap \} from "@\/components\/ui\/text-swap"/.test(cards) && !/function Morph\b/.test(cards) && (cards.match(/<TextSwap\b/g) ?? []).length === 4) /* Changed on purpose (onboarding round 3): the fourth is Pay monthly / Pay yearly beside the onboarding's switch. */
-    check("a line that is the same either way (Free) is drawn as plain text, with nothing to fade or move",
-      /keys\.every\(\(k\) => items\[k\] === first\)\) return <>\{first\}<\/>/.test(swap))
-    check("only the part that changes swaps: a shared start stays as plain text, never split inside a word",
-      /prefix = texts\[0\]\.slice\(0, n\)/.test(swap) && /\\p\{L\}/.test(swap) && /return prefix \? <>\{prefix\}\{swap\}<\/> : swap/.test(swap))
-    check("old and new fade on the same curve and time (a true crossfade, no blank frame) and roll on translate",
-      /export const SWAP_MS = 260/.test(swap) && /export const SWAP_FADE_MS = 200/.test(swap)
-        && /transition: `opacity \$\{SWAP_FADE_MS\}ms \$\{FADE_EASE\}, translate \$\{SWAP_MS\}ms \$\{SWAP_EASE\}`/.test(swap)
-        && !/opacity \d+ms linear \d+ms/.test(swap))
-    check("the pill's thumb moves on the same time and curve as the lines", /const SWITCH_MS = SWAP_MS/.test(cards) && /const SWITCH_EASE = SWAP_EASE/.test(cards))
-    check("the words in the pill ease their colour with the thumb, not at once",
-      /style=\{\{ transition: `color \$\{SWITCH_MS\}ms \$\{SWITCH_EASE\}` \}\}/.test(cards.slice(cards.indexOf("function IntervalSwitch"))))
-    check("with reduced motion the lines, the words and the thumb do not animate",
-      /motion-reduce:!transition-none motion-reduce:!translate-none/.test(swap) && /data-interval-thumb=""[\s\S]{0,400}motion-reduce:!transition-none/.test(cards)
-        && /z-\[1\] inline-flex h-9 cursor-pointer motion-reduce:!transition-none/.test(cards))
-
+    /* Changed on purpose (wave 19): no yearly billing anywhere (the owner); the monthly/yearly switch and its yearly prices are gone. */
+    check("with a heading, the heading has its own row and no pill is drawn",
+      /<div data-plan-heading-row="" className="mb-4">\{heading\}<\/div>/.test(cards) && !/data-plan-interval-row="" className="flex justify-center mb-5 sm:mb-6"/.test(cards))
+    check("no switch to animate: no thumb, no swap, nothing keyed to an interval", !/data-interval-thumb|SWITCH_MS|TextSwap/.test(cards) && !/key=\{(interval|value|`\$\{interval)/.test(cards))
     /* One source for the art. */
     /* Changed on purpose (pricing round 5): no art on the cards any more; the only colour is the purple of the middle card's button. */
     check("no pictures, dimming or grain on the cards",

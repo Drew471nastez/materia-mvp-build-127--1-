@@ -5,6 +5,7 @@ import { sendRefundEmails } from "@/lib/email"
 import { loadBrand } from "@/lib/email-campaigns/brand-server"
 import { senderPicture } from "@/lib/email-campaigns/sender"
 import { allocateRefund, feeShare, type RefundLine } from "./refund-allocation"
+import { ledgerFeeRatio, returnStorelibFeeForRefund } from "@/lib/payments/fee-refund"
 import { ownerAddress } from "@/lib/businesses/email-alias"
 import { emit } from "@/lib/notify/outbox"
 import { postLedger } from "@/lib/payments/ledger"
@@ -185,7 +186,7 @@ async function revokeIfFull(db: Db, row: OrderRow, cents: number, before: number
  * money off twice; written first, the worst a failure can do is leave the
  * balance short of one refund, which the error log names.
  */
-async function applyToLedger(db: Db, row: OrderRow, refund: Stripe.Refund, charged: number, chargeCurrency: string, purchase: string[] = [row.id]): Promise<"recorded" | "duplicate" | "no-seller"> {
+async function applyToLedger(db: Db, row: OrderRow, refund: Stripe.Refund, charged: number, chargeCurrency: string, purchase: string[] = [row.id], feeRatio = 1): Promise<"recorded" | "duplicate" | "no-seller"> {
   const creatorId = await creatorOf(db, row.product_id)
   if (!creatorId) return "no-seller"
   /* In the wallet's currency, as the sale was added (lib/payments/ledger-currency): a store selling in its own currency is refunded in it. */
@@ -215,7 +216,8 @@ async function applyToLedger(db: Db, row: OrderRow, refund: Stripe.Refund, charg
   const paid = Number(sale[0]?.amount_cents) || 0
   const rowAmount = rowCharged
   /* The payment's whole amount when the sale covers more than this row; this row's own when the sale is its alone. */
-  const fee = feeShare(Number(sale[0]?.fee_cents) || 0, paid > rowAmount || !own ? paid || rowAmount : rowAmount, cents)
+  /* Wave 19: of the application fee's share only Storelib's part comes back to the seller; the processing recovered is kept (lib/payments/fee-refund ledgerFeeRatio, 1 for older sales). */
+  const fee = Math.round(feeShare(Number(sale[0]?.fee_cents) || 0, paid > rowAmount || !own ? paid || rowAmount : rowAmount, cents) * Math.max(0, Math.min(1, feeRatio)))
   const net = Math.max(0, cents - fee)
   /*
     Where the money is. While the sale is on hold its part of the balance is
@@ -323,7 +325,18 @@ export async function syncChargeRefund(db: Db, stripe: Stripe, charge: Stripe.Ch
   const events = await refundEventsFor(db, rows.map((r) => r.id))
   const failures: string[] = []
 
+  /* Wave 19: what the refunds before each one refunded, for Storelib's fee share (lib/payments/fee-refund). */
+  let refundedBefore = 0
+  const feeRatio = ledgerFeeRatio(charge.metadata?.fee_split)
   for (const refund of await refundsOf(stripe, charge)) {
+    /*
+      STORELIB'S FEE GOES BACK WITH A REFUND, Stripe's processing does not
+      (wave 19, lib/payments/fee-refund). Once per refund (looked up and keyed
+      by its id), only for a sale whose payment records the split; never
+      fails the refund's record.
+    */
+    await returnStorelibFeeForRefund(stripe as never, charge as never, refund, refundedBefore)
+    refundedBefore += refund.amount
     const mine = events.filter((e) => e.stripe_refund_id === refund.id)
     const done = new Set(mine.map((e) => e.order_id))
     const left = refund.amount - mine.reduce((n, e) => n + (e.amount_cents || 0), 0)
@@ -359,7 +372,7 @@ export async function syncChargeRefund(db: Db, stripe: Stripe, charge: Stripe.Ch
       const already = before(row.id)
       let outcome: "recorded" | "duplicate" | "no-seller"
       try {
-        outcome = await applyToLedger(db, row, refund, share.cents, currency, rows.map((r) => r.id))
+        outcome = await applyToLedger(db, row, refund, share.cents, currency, rows.map((r) => r.id), feeRatio)
       } catch (e) {
         failures.push(`${refund.id}/${row.id}: ${e instanceof Error ? e.message : String(e)}`)
         continue

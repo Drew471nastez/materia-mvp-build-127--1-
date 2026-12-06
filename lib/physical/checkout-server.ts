@@ -1,4 +1,5 @@
 import "server-only"
+import { feeSplitMetadata } from "@/lib/billing/fee-calculator"
 import { sellerStatementName } from "@/lib/payments/statement-name-server"
 
 /**
@@ -710,7 +711,8 @@ export async function startCheckout(db: Db, input: StartInput): Promise<StartRes
         chargesEnabled: creator.charges_enabled as boolean | null,
         settles: sellerSettles(creator.stripe_account_country as string | null | undefined),
       }),
-      metadata: { physical_checkout_id: checkoutId, creator_id: priced.creatorId },
+      /* fee_split on the payment too, so its charge carries the split a refund reads (lib/payments/fee-refund, wave 19). */
+      metadata: { physical_checkout_id: checkoutId, creator_id: priced.creatorId, fee_split: feeSplitMetadata(fee!) },
       ...(address
         ? {
             shipping: {
@@ -739,6 +741,7 @@ export async function startCheckout(db: Db, input: StartInput): Promise<StartRes
       plan_used: fee!.planId,
       pricing_tier: fee!.pricingTier ?? "standard",
       fee_rule_version: fee!.feeRuleVersion ?? "",
+      fee_split: feeSplitMetadata(fee!),
     },
   }
   try {
@@ -835,6 +838,7 @@ async function startPhysicalIntent(
       plan_used: c.fee.planId,
       pricing_tier: c.fee.pricingTier ?? "standard",
       fee_rule_version: c.fee.feeRuleVersion ?? "",
+      fee_split: feeSplitMetadata(c.fee),
     },
     ...(c.address
       ? {

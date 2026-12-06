@@ -5,7 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { stripe } from "@/lib/stripe"
 import { stripeIdentityKey } from "@/lib/stripe/resilience"
 import { growthPriceId, planFromPriceId, proPriceId } from "@/lib/billing/stripe-prices"
-import { GROW_PRICE_NOT_READY, growPriceMatchesShown } from "@/lib/billing/grow-price-guard"
+import { PLAN_PRICE_NOT_READY, planPriceMatchesShown } from "@/lib/billing/price-guard"
+import { toStoredPlanId } from "@/lib/billing/plan-config"
 import { UPGRADE_NOT_FINISHED, UPGRADE_PRORATION, startPlanUpgrade, upgradeLanded, type UpgradedSub } from "@/lib/billing/plan-upgrade"
 
 const PLAN_ORDER: Record<string, number> = { free: 0, growth: 1, pro: 2 }
@@ -126,7 +127,9 @@ export async function POST(request: Request) {
   try {
     /* The store's rows, by the store's id (lib/team/money), for the owner and a team member alike. */
     const supabase = createAdminClient()
-    const { newPlanId, previewOnly, finish } = await request.json()
+    const { newPlanId: requestedPlanId, previewOnly, finish } = await request.json()
+    /* Either spelling of Grow ("grow" or the stored "growth", lib/billing/plan-config); unknown stays as sent and is refused below. */
+    const newPlanId: string = toStoredPlanId(requestedPlanId) ?? requestedPlanId
 
     if (!newPlanId) {
       return NextResponse.json({ error: "Plan ID is required" }, { status: 400 })
@@ -246,9 +249,9 @@ export async function POST(request: Request) {
     if (!stripePriceId) {
       return NextResponse.json({ error: "No Stripe price configured for this plan" }, { status: 400 })
     }
-    /* A move to Grow is only ever to the price every card shows (lib/billing/grow-price-guard); nothing is changed while Stripe's says otherwise. */
-    if (newPlanId === "growth" && !(await growPriceMatchesShown(stripe, stripePriceId))) {
-      return NextResponse.json({ error: GROW_PRICE_NOT_READY, code: "price_not_ready" }, { status: 503 })
+    /* A move to Grow or Pro is only ever to the price every card shows (lib/billing/price-guard, wave 19); nothing is changed while Stripe's says otherwise. */
+    if (!(await planPriceMatchesShown(stripe, newPlanId, stripePriceId))) {
+      return NextResponse.json({ error: PLAN_PRICE_NOT_READY, code: "price_not_ready" }, { status: 503 })
     }
 
     const { data: subscriptionRecord } = await supabase

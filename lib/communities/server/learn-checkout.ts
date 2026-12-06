@@ -29,6 +29,7 @@ import "server-only"
  * Stripe and the two payment checks are handed in, so the tests run all of
  * it against a stub.
  */
+import { feeSplitMetadata } from "@/lib/billing/fee-calculator"
 import type Stripe from "stripe"
 import { programGate, programPrice } from "../learn"
 import type { CommunityRow } from "../types"
@@ -48,6 +49,10 @@ export interface PlatformFee {
   planId: string
   pricingTier?: string | null
   feeRuleVersion?: string | null
+  /** Wave 19: the application fee's two parts (lib/billing/fee-calculator FeeCalculation). */
+  storelibFeeCents?: number
+  processingRecoveryCents?: number
+  feeRate?: number
 }
 
 export interface StripeSessions {
@@ -102,6 +107,7 @@ export function programCheckoutParams(p: {
     plan_used: p.fee.planId,
     pricing_tier: p.fee.pricingTier ?? "standard",
     fee_rule_version: p.fee.feeRuleVersion ?? "",
+    fee_split: feeSplitMetadata(p.fee),
   }
   const cover = p.program.coverUrl && /^https:\/\//.test(p.program.coverUrl) ? [p.program.coverUrl] : undefined
   return {

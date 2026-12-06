@@ -436,8 +436,10 @@ async function slowFollowUps(admin: Db, f: Followups, input: FollowUpInput): Pro
   const source = orderSourceFrom(m, opts.request)
   const business = businessFromMetadata(m)
   await f.idempotent("stripe processing fee", async () => {
+    const { processingFeeFromChargeId, persistOrderStripeEconomics, persistOrderFeeBreakdown } = await import("@/lib/payments/stripe/reconcile-processing-fee")
+    /* Wave 19: Storelib's fee and the processing recovered, apart, from the payment's own record (best effort; columns from part 478). */
+    await persistOrderFeeBreakdown(admin, order.id, m.fee_split)
     if (!facts.chargeId) return
-    const { processingFeeFromChargeId, persistOrderStripeEconomics } = await import("@/lib/payments/stripe/reconcile-processing-fee")
     const econ = await processingFeeFromChargeId(facts.chargeId)
     if (econ) await persistOrderStripeEconomics(admin, order.id, econ)
   })

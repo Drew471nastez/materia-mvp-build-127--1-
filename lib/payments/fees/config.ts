@@ -6,6 +6,7 @@
 
 export { CODE_FEE_RULE_VERSION as FEE_RULE_VERSION } from "./defaults"
 export type { StorelibSellerPlan, PricingTier, StorelibProductKind } from "./types"
+import { PLAN_CONFIG } from "@/lib/billing/plan-config"
 import {
   CODE_FREE_PHYSICAL_MICRO_RATE,
   CODE_FREE_PHYSICAL_STANDARD_RATE,
@@ -15,22 +16,20 @@ import {
   CODE_SCALE_PHYSICAL_STANDARD_RATE,
 } from "./defaults"
 
-export const FREE_STANDARD_RATE = 0.05
-export const FREE_MICRO_RATE = 0.1125
-export const PAID_STANDARD_RATE = 0.03
-export const PAID_MICRO_RATE = 0.0925
-/** Scale (plan id `pro`): its own rate since wave 13. */
-export const SCALE_STANDARD_RATE = 0.015
-export const SCALE_MICRO_RATE = 0.0775
+/*
+  Wave 19: one Storelib fee per plan (lib/billing/plan-config platformFeeRate),
+  no small-order rate, no fixed part: Free 3%, Grow 1.5%, Pro 0%. The old
+  names are kept for their imports and all read the plan's one rate.
+*/
+export const FREE_STANDARD_RATE = PLAN_CONFIG.free.platformFeeRate
+export const FREE_MICRO_RATE = PLAN_CONFIG.free.platformFeeRate
+export const PAID_STANDARD_RATE = PLAN_CONFIG.growth.platformFeeRate
+export const PAID_MICRO_RATE = PLAN_CONFIG.growth.platformFeeRate
+/** Scale (plan id `pro`, sold as Pro): 0% since wave 19. */
+export const SCALE_STANDARD_RATE = PLAN_CONFIG.pro.platformFeeRate
+export const SCALE_MICRO_RATE = PLAN_CONFIG.pro.platformFeeRate
 
-/**
- * PHYSICAL SALES (a product that ships), each plus the fixed fee at the
- * threshold and up: Free 3%, Grow (paid tier) 1.5%, Pro (scale tier) 1.5%.
- * Under the threshold a physical sale pays the NEXT plan's small-order rate:
- * Free physical is PAID_MICRO_RATE (9.25%), Grow physical is
- * SCALE_MICRO_RATE (7.75%), Pro physical is unchanged (7.75%). Digital
- * sales keep the rates above. Kept equal to lib/payments/fees/defaults.ts.
- */
+/** Physical sales pay the same one rate as digital since wave 19. Kept for their imports. */
 export const FREE_PHYSICAL_STANDARD_RATE = CODE_FREE_PHYSICAL_STANDARD_RATE
 export const FREE_PHYSICAL_MICRO_RATE = CODE_FREE_PHYSICAL_MICRO_RATE
 export const PAID_PHYSICAL_STANDARD_RATE = CODE_PAID_PHYSICAL_STANDARD_RATE

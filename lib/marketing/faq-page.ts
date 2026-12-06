@@ -6,7 +6,7 @@
  * tables the pricing cards read (lib/billing/plans.ts says which), so an
  * answer cannot drift from what checkout, the plans and the uploads do:
  *
- *   prices and names   lib/billing/plans.ts (and YEARLY_BILLING_LIVE)
+ *   prices and names   lib/billing/plans.ts
  *   fees               lib/billing/fee-calculator.ts getFeeDescription
  *   small orders       lib/marketing/facts.ts FEES (the $4.00 line)
  *   websites, pages    lib/sites/plan.ts
@@ -48,7 +48,7 @@
  * Pure: tables only, so the server page builds it and hands the client plain
  * strings.
  */
-import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, SCALE_CHECKOUT_PLAN_ID, SCALE_PRICE_CENTS, YEARLY_BILLING_LIVE, formatPlanPrice, planDisplayName } from "@/lib/billing/plans"
+import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, SCALE_CHECKOUT_PLAN_ID, SCALE_PRICE_CENTS, formatPlanPrice, planDisplayName } from "@/lib/billing/plans"
 import { cardRateLabel, getFeeDescription, standardRateFor } from "@/lib/billing/fee-calculator"
 import { ratePercentLabel } from "@/lib/payments/fees/config"
 import { siteLimits } from "@/lib/sites/plan"
@@ -241,9 +241,7 @@ export function faqTopics(flags: FaqFlags = ALL_ON): FaqTopic[] {
         q(
           "billing-period",
           "Can I pay yearly?",
-          YEARLY_BILLING_LIVE
-            ? `Yes. ${grow} and ${pro} can be paid monthly or yearly, from Plan in Settings.`
-            : `Not yet. ${grow} and ${pro} are paid monthly, by card, and you can upgrade, change plan or cancel whenever you like.`,
+          `No. ${grow} and ${pro} are paid monthly, by card, and you can upgrade, change plan or cancel whenever you like.`,
         ),
         q(
           "cancel-anytime",

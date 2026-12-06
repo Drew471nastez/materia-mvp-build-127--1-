@@ -8,8 +8,9 @@
  *
  * Storelib's cut is lib/payments/fees itself, the function checkout calls,
  * so the small order rule (under $4.00, no fixed part) is charged here
- * exactly as it is at checkout. Stripe's processing on Storelib is Stripe's
- * published US rate. Each fee is worked out per sale and rounded to the cent
+ * exactly as it is at checkout. Stripe's processing on Storelib is what
+ * checkout recovers for it in US dollars (wave 19, passed through to the
+ * seller: lib/payments/fees/processing.ts). Each fee is worked out per sale and rounded to the cent
  * the way a card charge is, then multiplied by the number of sales.
  *
  * Pure: the page renders it on the server for the first paint and the
@@ -17,7 +18,8 @@
  * pins the arithmetic.
  */
 import type { CompetitorPlan, Rate } from "./types"
-import { STORELIB, STRIPE_US_RATE, storelibFeeCents, type StorelibPlanId } from "./storelib"
+import { STORELIB, storelibFeeCents, type StorelibPlanId } from "./storelib"
+import { processingRateLabel, processingRecoveryMinor } from "@/lib/payments/fees/processing"
 
 export interface CalcInput {
   /** Price of one sale, in cents. */
@@ -96,7 +98,8 @@ export function storelibCost(planId: StorelibPlanId, raw: CalcInput): PlanCost {
   const input = clampInput(raw)
   const planCents = planId === "free" ? 0 : STORELIB.proPriceCents
   const feeCents = input.priceCents > 0 ? storelibFeeCents(input.priceCents, planId) * input.sales : 0
-  const processingCents = perSaleCents(input.priceCents, STRIPE_US_RATE) * input.sales
+  /* Wave 19: the processing Storelib passes through on a USD sale, exactly as checkout works it out. */
+  const processingCents = input.priceCents > 0 ? processingRecoveryMinor(input.priceCents, "USD") * input.sales : 0
   const totalCents = planCents + feeCents + processingCents
   return {
     key: `storelib:${planId}`,
@@ -106,7 +109,7 @@ export function storelibCost(planId: StorelibPlanId, raw: CalcInput): PlanCost {
     planCents,
     feeCents,
     processingCents,
-    processingLabel: "Stripe, 2.9% + 30¢ (US cards)",
+    processingLabel: `Payment processing (Stripe), ${processingRateLabel("USD").percent} + ${processingRateLabel("USD").fixedMinor}¢`,
     totalCents,
     keepCents: grossCents(input) - totalCents,
     totalExcludesProcessing: false,

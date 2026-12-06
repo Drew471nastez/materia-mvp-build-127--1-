@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server"
+import { feeSplitMetadata } from "@/lib/billing/fee-calculator"
 import { CART_HINT_COOKIE, cartHintCookie } from "@/lib/storelib-theme/compat/personal-fill"
 import { sellerStatementName } from "@/lib/payments/statement-name-server"
 import { formatStoreMoney } from "@/lib/store/currency"
@@ -441,7 +442,7 @@ async function intent(request: Request, admin: Admin, site: SiteOfCheckout, body
   let fee: Awaited<ReturnType<typeof calculatePlatformFeeForCheckout>>
   try {
     /* Digital only here: a cart that ships is the held physical checkout (startCheckout below), which says its own physical part. */
-    fee = await calculatePlatformFeeForCheckout(goodsCharged, site.creatorId, admin, chargeCurrency, "digital")
+    fee = await calculatePlatformFeeForCheckout(goodsCharged, site.creatorId, admin, chargeCurrency, "digital", { chargeCents })
   } catch (e) {
     if (holder) await releaseCouponHold(admin, coupon?.id, holder)
     await releaseSales(admin, heldCopies, saleHolder)
@@ -468,7 +469,8 @@ async function intent(request: Request, admin: Admin, site: SiteOfCheckout, body
     site_origin: site.origin,
     platform_fee_cents: String(fee.platformFeeCents),
     fee_percent: String(fee.feePercent),
-    fee_fixed_cents: String(fee.feeFixedCents),
+    /* Storelib's fee and the processing recovered with it, apart (wave 19; one key, in place of the fixed fee that no longer exists). */
+    fee_split: feeSplitMetadata(fee),
     plan_used: fee.planId,
     pricing_tier: fee.pricingTier ?? "standard",
     fee_rule_version: fee.feeRuleVersion ?? "",

@@ -1,23 +1,26 @@
 /**
  * The plans Storelib sells, and how every screen names them.
  *
- * Three plans are offered: Free, Grow at $19 a month and Pro at $99 a month.
- * Grow is the internal plan id `growth` (the Grow Stripe price, $19 since
- * round 73; it was $29, then $14) and Pro is the
- * internal plan id `pro` (the $99 Stripe price). The ids stay as they are
+ * Three plans are offered: Free, Grow at $19.90 / EUR 19.90 / GBP 19.90 a month
+ * and Pro at $99.90 / EUR 99.90 / GBP 99.90 a month (wave 19; every number is
+ * lib/billing/plan-config.ts). Grow is the internal plan id `growth` (public
+ * id `grow`) and Pro is the internal plan id `pro`. Monthly only: there is no
+ * yearly billing. The ids stay as they are
  * everywhere money moves (checkout, webhooks, fees, limits, Stripe metadata);
  * only the names a person reads changed (pricing round 5: the Grow plan was
  * called Pro and the $99 plan Scale).
  *
  * The feature lists are written FROM the entitlement tables rather than beside
  * them, so a card cannot promise something the plan does not get:
+ *   plans    lib/billing/plan-config.ts (the one table)
  *   fees     lib/billing/fee-calculator.ts
  *   sites    lib/sites/plan.ts
  *   storage  lib/storage/plans.ts
  *
  * Pure and client safe: every import here is a table, not a database client.
  */
-import { cardRateLabel, getFeeDescription, sameRateForBothKinds, standardRateFor } from "./fee-calculator"
+import { cardRateLabel, standardRateFor } from "./fee-calculator"
+import { PLAN_CONFIG, toStoredPlanId, type PlanCurrency } from "./plan-config"
 import { siteLimits, type SitePlan } from "@/lib/sites/plan"
 import { PLAN_LIMITS, formatBytes } from "@/lib/storage/plans"
 import { tt } from "@/lib/i18n/text"
@@ -25,6 +28,7 @@ import { appLocale } from "@/lib/i18n/format"
 
 export type PlanId = "free" | "growth" | "pro"
 export type OfferedPlanId = "free" | "growth" | "pro"
+export type { PublicPlanId, StoredPlanId, PlanCurrency } from "./plan-config"
 
 /** The plan id a Grow checkout sends (the $19 plan). Never "pro": that is the $99 plan, sold as Pro. */
 export const PRO_CHECKOUT_PLAN_ID = "growth" as const
@@ -35,34 +39,25 @@ export const SCALE_CHECKOUT_PLAN_ID = "pro" as const
 export const OFFERED_PLAN_IDS: readonly OfferedPlanId[] = ["free", PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID]
 
 /**
- * What the Stripe price for `growth` charges, in cents. $19 a month (the
- * owner, round 73; it was $29, then $14). The Stripe price itself is
- * PRICE_GROWTH_MONTHLY (lib/billing/stripe-prices.ts), and a Grow checkout
- * refuses to start while that price charges anything else, so no card is
- * charged a price the page did not show.
+ * What Grow (`growth`) costs a month, in US cents: $19.90 (wave 19; it was
+ * $29, $14, then $19). The same amount in euro and pound cents is
+ * PLAN_CONFIG.growth.monthlyPriceMinor. The Stripe price is
+ * STRIPE_GROW_PRICE_ID (lib/billing/stripe-prices.ts), and a checkout is
+ * refused while it charges anything else (lib/billing/price-guard.ts).
  */
-export const PRO_PRICE_CENTS = 1900
+export const PRO_PRICE_CENTS = PLAN_CONFIG.growth.monthlyPriceMinor.usd
 
-/** What the Stripe price for `pro` (sold as Pro) charges, in cents. */
-export const SCALE_PRICE_CENTS = 9900
+/** What Pro (`pro`) costs a month, in US cents: $99.90 (wave 19). */
+export const SCALE_PRICE_CENTS = PLAN_CONFIG.pro.monthlyPriceMinor.usd
 
-/**
- * PAYING YEARLY, the way Shopify offers it: the same plan, paid once a
- * year, for less per month. Grow yearly is $15 a month, $180 once a year,
- * against $19 a month: 21% less (YEARLY_SAVING_PERCENT, worked out below).
- *
- * NOT ON SALE YET. There is no yearly price in Stripe, so a yearly Pro
- * checkout would charge the monthly price. Until one exists the cards show
- * yearly prices when Yearly is picked, and Pro's button says it opens soon
- * rather than taking anyone to a checkout for a price they did not see.
- * Turning it on: create the yearly price in Stripe, send `interval` through
- * checkout, and set YEARLY_BILLING_LIVE to true.
- */
-export type BillingInterval = "monthly" | "yearly"
-export const PRO_YEARLY_MONTHLY_CENTS = 1500
-export const PRO_YEARLY_TOTAL_CENTS = PRO_YEARLY_MONTHLY_CENTS * 12
-export const YEARLY_SAVING_PERCENT = Math.round((1 - PRO_YEARLY_MONTHLY_CENTS / PRO_PRICE_CENTS) * 100)
-export const YEARLY_BILLING_LIVE = false
+/** A plan's monthly price in a plan currency, minor units (0 for Free). */
+export function planPriceMinor(id: string, currency: PlanCurrency = "usd"): number {
+  const stored = toStoredPlanId(id) ?? "free"
+  return PLAN_CONFIG[stored].monthlyPriceMinor[currency]
+}
+
+/* No yearly billing (wave 19, the owner): the yearly constants, the "Save"
+   badge and the monthly/yearly toggle are gone. Every plan is monthly. */
 
 const DISPLAY_NAMES: Record<PlanId, string> = {
   free: "Free",
@@ -78,10 +73,11 @@ export function planDisplayName(id: string | null | undefined): string {
   return DISPLAY_NAMES[key as PlanId] ?? DISPLAY_NAMES.free
 }
 
-/** $19 rather than $19.00, and $19.90 only if a price really has cents. */
-export function formatPlanPrice(cents: number): string {
-  const dollars = cents / 100
-  return `$${cents % 100 === 0 ? dollars.toFixed(0) : dollars.toFixed(2)}`
+/** $19 rather than $19.00, and $19.90 only if a price really has cents. In euro or pounds with `currency`. */
+export function formatPlanPrice(cents: number, currency: PlanCurrency = "usd"): string {
+  const amount = cents / 100
+  const text = cents % 100 === 0 ? amount.toFixed(0) : amount.toFixed(2)
+  return `${currency === "eur" ? "€" : currency === "gbp" ? "£" : "$"}${text}`
 }
 
 /**
@@ -124,13 +120,9 @@ export function withPlanLabel<T extends { id?: string; name?: string } | null | 
   return { ...plan, name: planDisplayName(plan.id) }
 }
 
-/**
- * The plan's fee as a highlight: one rate where digital and physical sales
- * pay the same (Pro), else both, digital first (lib/payments/fees/defaults).
- */
+/** The plan's Storelib fee as a highlight: one rate on every sale since wave 19 ("Storelib fee 1.5% per sale"). */
 function feeLine(id: PlanId): string {
-  if (sameRateForBothKinds(id)) return getFeeDescription(id)
-  return tt("{digital} per digital sale, {physical} per physical sale", { digital: cardRateLabel(id, "digital"), physical: cardRateLabel(id, "physical") })
+  return tt("Storelib fee {rate} per sale", { rate: cardRateLabel(id) })
 }
 
 /**
@@ -148,7 +140,7 @@ export function planHighlights(id: PlanId): string[] {
   if (id !== "free") lines.push(tt("Verified badge"))
   if (id === "free") lines.push(tt("Unlimited digital products"))
 
-  lines.push(tt("{maxSites} websites, {maxPages} pages each", { maxSites: sites.maxSites, maxPages: sites.maxPages }))
+  lines.push(tt("{maxSites} websites, unlimited pages", { maxSites: sites.maxSites }))
   lines.push(tt("{size} of file storage", { size: formatBytes(storage.storageQuotaBytes) }))
   lines.push(tt("{aiEditsPerMonth} AI edits a month", { aiEditsPerMonth: sites.aiEditsPerMonth }))
   return lines
@@ -162,7 +154,7 @@ export function planHighlights(id: PlanId): string[] {
  * The rest name things every plan has, and tests/pricing-plans.test.ts ties
  * each of those to the code that provides it.
  */
-const websitesLine = (id: PlanId) => tt("{maxSites} websites, {maxPages} pages each", { maxSites: siteLimits(id as SitePlan).maxSites, maxPages: siteLimits(id as SitePlan).maxPages })
+const websitesLine = (id: PlanId) => tt("{maxSites} websites, unlimited pages", { maxSites: siteLimits(id as SitePlan).maxSites })
 const storageLine = (id: PlanId) => tt("{storageQuotaBytes} of file storage", { storageQuotaBytes: formatBytes(PLAN_LIMITS[id].storageQuotaBytes) })
 const aiEditsLine = (id: PlanId) => tt("{aiEditsPerMonth} AI edits a month", { aiEditsPerMonth: siteLimits(id as SitePlan).aiEditsPerMonth })
 
@@ -199,8 +191,8 @@ function proFeatures(): string[] {
 }
 
 /**
- * What Pro (id `pro`) adds, after everything Grow has: its own lower fee
- * (1.5% + $0.25, the fee table's "scale" rate) and the room its tables give it.
+ * What Pro (id `pro`) adds, after everything Grow has: no Storelib fee (0%,
+ * the fee table's "scale" rate) and the room its tables give it.
  */
 function scaleFeatures(): string[] {
   const id = SCALE_CHECKOUT_PLAN_ID
@@ -274,23 +266,6 @@ export const OFFERED_PLANS: readonly OfferedPlan[] = [
   },
 ]
 
-/**
- * What a card says about its price for the interval picked. Free is the
- * same either way; Grow yearly is its monthly equivalent, with the yearly
- * total (or, until it is on sale, when it opens) in the small print. Pro
- * (id `pro`) has no yearly price at all, so yearly shows its monthly price
- * and says yearly opens soon (its button is held, as Grow's is).
- */
-export function pricedFor(plan: OfferedPlan, interval: BillingInterval): Pick<OfferedPlan, "price" | "priceNote" | "note"> {
-  if (interval === "monthly" || plan.priceCents === 0) return { price: plan.price, priceNote: plan.priceNote, note: plan.note }
-  if (plan.id !== PRO_CHECKOUT_PLAN_ID) return { price: plan.price, priceNote: plan.priceNote, note: tt("Yearly opens soon. Pay monthly for now.") }
-  return {
-    price: formatPlanPrice(PRO_YEARLY_MONTHLY_CENTS),
-    priceNote: tt("per month, billed yearly"),
-    note: YEARLY_BILLING_LIVE ? tt("{amount} once a year. Cancel anytime.", { amount: formatPlanPrice(PRO_YEARLY_TOTAL_CENTS) }) : tt("Yearly opens soon. Pay monthly for now."),
-  }
-}
-
 export function offeredPlan(id: OfferedPlanId): OfferedPlan {
   return OFFERED_PLANS.find((p) => p.id === id) ?? OFFERED_PLANS[0]
 }
@@ -325,16 +300,16 @@ export function planComparison(): ComparisonSection[] {
   const pro = siteLimits(PRO_CHECKOUT_PLAN_ID)
   const scale = siteLimits(SCALE_CHECKOUT_PLAN_ID)
   const storage = (id: PlanId) => formatBytes(PLAN_LIMITS[id].storageQuotaBytes)
-  /* "5% + $0.25": each plan's rate for each kind of sale, from the fee rules (lib/billing/fee-calculator cardRateLabel). */
-  const digital = (id: PlanId) => cardRateLabel(id, "digital")
-  const physical = (id: PlanId) => cardRateLabel(id, "physical")
+  /* "3%": each plan's one Storelib fee, from the fee rules (lib/billing/fee-calculator cardRateLabel). Stripe's processing is its own row, the same on every plan. */
+  const fee = (id: PlanId) => cardRateLabel(id)
+  const processing = tt("Passed through at Stripe's cost")
   const S = SCALE_CHECKOUT_PLAN_ID
   return [
     {
       title: tt("Selling"),
       rows: [
-        { label: tt("Fee per digital sale"), free: digital("free"), pro: digital(PRO_CHECKOUT_PLAN_ID), scale: digital(S) },
-        { label: tt("Fee per physical sale"), free: physical("free"), pro: physical(PRO_CHECKOUT_PLAN_ID), scale: physical(S) },
+        { label: tt("Storelib fee per sale"), free: fee("free"), pro: fee(PRO_CHECKOUT_PLAN_ID), scale: fee(S) },
+        { label: tt("Payment processing (Stripe)"), free: processing, pro: processing, scale: processing },
         { label: tt("Digital products and courses"), free: tt("Unlimited"), pro: tt("Unlimited"), scale: tt("Unlimited") },
         { label: tt("Payouts to your bank through Stripe"), free: true, pro: true, scale: true },
         { label: tt("Email your buyers and subscribers"), free: true, pro: true, scale: true },
@@ -345,7 +320,7 @@ export function planComparison(): ComparisonSection[] {
       title: tt("Websites"),
       rows: [
         { label: tt("Websites"), free: String(free.maxSites), pro: String(pro.maxSites), scale: String(scale.maxSites) },
-        { label: tt("Pages per website"), free: String(free.maxPages), pro: String(pro.maxPages), scale: String(scale.maxPages) },
+        { label: tt("Pages per website"), free: tt("Unlimited"), pro: tt("Unlimited"), scale: tt("Unlimited") },
         { label: tt("Your own domain"), free: free.customDomain, pro: pro.customDomain, scale: scale.customDomain },
         { label: tt("No Storelib branding"), free: free.removeBranding, pro: pro.removeBranding, scale: scale.removeBranding },
         { label: tt("Premium templates"), free: free.premiumTemplates, pro: pro.premiumTemplates, scale: scale.premiumTemplates },
@@ -371,40 +346,36 @@ export function planComparison(): ComparisonSection[] {
  */
 export function planQuestions(): { q: string; a: string }[] {
   const proPrice = formatPlanPrice(PRO_PRICE_CENTS)
-  const freeFee = getFeeDescription("free")
-  const proFee = getFeeDescription(PRO_CHECKOUT_PLAN_ID)
-  /* What Grow saves on each kind of sale, from the fee rules; the break even is worked out on digital sales, the larger saving. */
-  const saved = standardRateFor("free", "digital") - standardRateFor(PRO_CHECKOUT_PLAN_ID, "digital")
-  const savedPhysical = standardRateFor("free", "physical") - standardRateFor(PRO_CHECKOUT_PLAN_ID, "physical")
+  const freeFee = cardRateLabel("free")
+  const proFee = cardRateLabel(PRO_CHECKOUT_PLAN_ID)
+  /* What Grow saves on every sale, from the fee rules (one rate per plan since wave 19). */
+  const saved = standardRateFor("free") - standardRateFor(PRO_CHECKOUT_PLAN_ID)
   const breakEven = saved > 0 ? Math.ceil(PRO_PRICE_CENTS / 100 / saved / 10) * 10 : 0
   const pro = siteLimits(PRO_CHECKOUT_PLAN_ID)
   const scale = siteLimits(SCALE_CHECKOUT_PLAN_ID)
   return [
     {
       q: tt("How do I decide which plan is best for me?"),
-      a: tt("Free opens your store with no monthly fee, so you can start selling today. Grow is for when your store is earning: a lower fee on every sale ({proFee} instead of {freeFee}), your own domain, no Storelib branding, and room for {maxSites} websites.", { proFee, freeFee, maxSites: pro.maxSites }),
+      a: tt("Free opens your store with no monthly fee, so you can start selling today. Grow is for when your store is earning: a lower Storelib fee on every sale ({proFee} instead of {freeFee}), your own domain, no Storelib branding, and room for {maxSites} websites.", { proFee, freeFee, maxSites: pro.maxSites }),
     },
     {
       q: tt("Who is Pro for?"),
-      a: tt("A bigger business: the lowest fee on every sale ({scaleFee}), {maxSites} websites of {maxPages} pages each, {storage} of file storage and {aiEdits} AI edits a month, for {price} a month.", { scaleFee: getFeeDescription(SCALE_CHECKOUT_PLAN_ID).replace(" per sale", ""), maxSites: scale.maxSites, maxPages: scale.maxPages, storage: formatBytes(PLAN_LIMITS[SCALE_CHECKOUT_PLAN_ID].storageQuotaBytes), aiEdits: scale.aiEditsPerMonth, price: formatPlanPrice(SCALE_PRICE_CENTS) }),
+      a: tt("A bigger business: no Storelib fee on sales ({scaleFee}), {maxSites} websites with unlimited pages, {storage} of file storage and {aiEdits} AI edits a month, for {price} a month.", { scaleFee: cardRateLabel(SCALE_CHECKOUT_PLAN_ID), maxSites: scale.maxSites, storage: formatBytes(PLAN_LIMITS[SCALE_CHECKOUT_PLAN_ID].storageQuotaBytes), aiEdits: scale.aiEditsPerMonth, price: formatPlanPrice(SCALE_PRICE_CENTS) }),
     },
     ...(breakEven
       ? [
           {
             q: tt("When does Grow pay for itself?"),
-            a: tt("Grow costs {proPrice} a month and takes {value}% less of every digital sale and {value3}% less of every physical one. Once you sell about ${value2} a month of digital products, the lower fee alone covers the plan, and everything past that is yours.", { proPrice, value: Math.round(saved * 1000) / 10, value3: Math.round(savedPhysical * 1000) / 10, value2: breakEven.toLocaleString(appLocale()) }),
+            a: tt("Grow costs {proPrice} a month and its Storelib fee is {value} percentage points lower on every sale. Once you sell about ${value2} a month, the lower fee alone covers the plan, and everything past that is yours.", { proPrice, value: Math.round(saved * 1000) / 10, value2: breakEven.toLocaleString(appLocale()) }),
           },
         ]
       : []),
     {
       q: tt("What fees are taken from a sale?"),
-      a: tt("Storelib's fee for your plan and what you sell. Digital products: {freeFee} on Free, {proFee} on Grow, {scaleFee} on Pro. Products that ship: {freePhysical} on Free, {proPhysical} on Grow, {scalePhysical} on Pro. Then Stripe's card processing fee, which Stripe charges on every plan. There is nothing else.", {
-        freeFee: cardRateLabel("free", "digital"),
-        proFee: cardRateLabel(PRO_CHECKOUT_PLAN_ID, "digital"),
-        scaleFee: cardRateLabel(SCALE_CHECKOUT_PLAN_ID, "digital"),
-        freePhysical: cardRateLabel("free", "physical"),
-        proPhysical: cardRateLabel(PRO_CHECKOUT_PLAN_ID, "physical"),
-        scalePhysical: cardRateLabel(SCALE_CHECKOUT_PLAN_ID, "physical"),
+      a: tt("Two things, shown as two lines on every sale. Storelib's fee for your plan: {freeFee} on Free, {proFee} on Grow, {scaleFee} on Pro. And payment processing (Stripe): what Stripe charges to process the card, passed through at cost and the same on every plan. There is nothing else.", {
+        freeFee: cardRateLabel("free"),
+        proFee: cardRateLabel(PRO_CHECKOUT_PLAN_ID),
+        scaleFee: cardRateLabel(SCALE_CHECKOUT_PLAN_ID),
       }),
     },
     {
@@ -420,4 +391,40 @@ export function planQuestions(): { q: string; a: string }[] {
       a: tt("No. Free asks for no card. You only add one when you upgrade to Grow or Pro."),
     },
   ]
+}
+
+/* ─── The plan row every API answers with ─────────────────────────────── */
+
+/**
+ * A plan in the shape of a subscription_plans row, written from the one plan
+ * table (wave 19). The billing APIs (app/api/billing/subscription,
+ * lib/billing/overview) used to each keep their own copy, with a "$0.25" fee
+ * and features nothing provides ("Priority email support", "White-label
+ * options", "API access"); both read this now. Prices in US cents; the
+ * features are planHighlights, so they say only what the plan really gets.
+ */
+export interface PlanRow {
+  id: PlanId
+  name: string
+  price_cents: number
+  billing_period: "month" | null
+  fee_percent: number
+  fee_fixed_cents: number
+  features: string[]
+  is_active: boolean
+}
+
+export function planRow(id: string): PlanRow {
+  const stored = (toStoredPlanId(id) ?? "free") as PlanId
+  const c = PLAN_CONFIG[stored]
+  return {
+    id: stored,
+    name: planDisplayName(stored),
+    price_cents: c.monthlyPriceMinor.usd,
+    billing_period: stored === "free" ? null : "month",
+    fee_percent: c.platformFeeRate,
+    fee_fixed_cents: 0,
+    features: planHighlights(stored),
+    is_active: true,
+  }
 }

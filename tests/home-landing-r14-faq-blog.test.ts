@@ -22,7 +22,6 @@ import { DASHBOARD_LANGUAGES, faqTopics, SUPPORT_EMAIL } from "@/lib/marketing/f
 import { FREE_SEATS, PRO_SEATS } from "@/lib/team/roles"
 import { FREE_COMMUNITY_LIMIT } from "@/lib/communities/plan-limit"
 import { PAYOUTS, PRODUCT_FILE_LIMIT } from "@/lib/marketing/facts"
-import { YEARLY_BILLING_LIVE } from "@/lib/billing/plans"
 import { translations } from "@/lib/i18n/translations"
 
 let failed = 0
@@ -70,7 +69,8 @@ console.log("\n/faq: what people look for, answered from the code")
   check("files: the upload limit the routes enforce", byId("file-size").includes(PRODUCT_FILE_LIMIT))
   check("communities: the Free limit from plan-limit", byId("communities").includes(`Free includes ${FREE_COMMUNITY_LIMIT} communities`))
   check("team: the seats from lib/team/roles, refunds stay with the owner", byId("team").includes(`${FREE_SEATS} people besides you`) && byId("team").includes(`for ${PRO_SEATS}`) && /Refunds and deleting the store stay with you/.test(byId("team")))
-  check("yearly billing follows YEARLY_BILLING_LIVE", YEARLY_BILLING_LIVE ? /^Yes/.test(byId("billing-period")) : /^Not yet/.test(byId("billing-period")))
+  /* Changed on purpose (wave 19): there is no yearly billing (the owner), so the answer is No. */
+  check("the yearly question says plans are monthly only", /^No\. /.test(byId("billing-period")))
   const dashboard = Object.keys(translations).map((c) => new Intl.DisplayNames(["en"], { type: "language" }).of(c.split("-")[0]) ?? c)
   check("the dashboard's languages are the ones lib/i18n has words for", dashboard.every((n) => DASHBOARD_LANGUAGES.includes(n)) && DASHBOARD_LANGUAGES.split(/, | and /).length === dashboard.length, dashboard)
   check("Android is the browser, not a store app (facts LIMITATIONS)", /On Android, Storelib works in the browser/.test(byId("mobile-app")))

@@ -117,7 +117,7 @@ async function exactRenewalFee(admin: Db, invoice: Stripe.Invoice): Promise<void
       In the invoice's own currency (the plan's, dollars): the fee rule for that currency, never another's.
       On the price, not on a tax Stripe adds on top (./webhook-fee.ts): it was amount_due, tax and all (r57).
     */
-    const fee = await membershipFee(admin, creatorId, renewalFeeBaseCents(invoice), (invoice.currency || "").toUpperCase() || undefined)
+    const fee = await membershipFee(admin, creatorId, renewalFeeBaseCents(invoice), (invoice.currency || "").toUpperCase() || undefined, invoice.amount_due)
     await stripe.invoices.update(invoice.id, { application_fee_amount: fee.cents })
   } catch (e) {
     console.warn(`[memberships] renewal fee left as a percent on ${invoice.id}:`, e instanceof Error ? e.message : e)

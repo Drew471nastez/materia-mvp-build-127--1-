@@ -48,6 +48,7 @@ import "server-only"
  * Stripe, the fee and the readiness check are handed in, so the tests run
  * all of it against stubs.
  */
+import { feeSplitMetadata } from "@/lib/billing/fee-calculator"
 import type Stripe from "stripe"
 import { checkTipAmount, tipModeOf, tipSource, tipText, type TipFields, type TipSource } from "./tips"
 import { liveAppBlockData, pageCreatorId, publishedBlocksOf } from "./page-block"
@@ -121,7 +122,8 @@ export function tipCheckoutParams(p: {
     amount_cents: String(p.amountCents),
     platform_fee_cents: String(p.fee.platformFeeCents),
     fee_percent: String(p.fee.feePercent),
-    fee_fixed_cents: String(p.fee.feeFixedCents),
+    /* Storelib's fee and the processing recovered with it, apart (wave 19; one key, in place of the fixed fee that no longer exists). */
+    fee_split: feeSplitMetadata(p.fee),
     plan_used: p.fee.planId,
     ...(p.name ? { tipper_name: p.name.slice(0, 80) } : {}),
     ...(p.message ? { tip_message: p.message.slice(0, 280) } : {}),

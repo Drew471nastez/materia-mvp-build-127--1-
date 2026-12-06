@@ -12,6 +12,7 @@ import {
   CODE_SCALE_STANDARD_RATE,
 } from "./defaults"
 import { normalizeChargeCurrency, UnsupportedFeeCurrencyError } from "./currency-rules"
+import { processingRateFor, processingRecoveryMinor } from "./processing"
 import type { PricingTier, StorelibFeeConfig, StorelibFeeInput, StorelibFeeResult, StorelibProductKind, StorelibSellerPlan } from "./types"
 
 export { UnsupportedFeeCurrencyError } from "./currency-rules"
@@ -70,10 +71,12 @@ export function percentageRateFor(config: StorelibFeeConfig, plan: StorelibSelle
 }
 
 export function calculateStorelibFeeWithConfig(input: StorelibFeeInput, config: StorelibFeeConfig = codeDefaultFeeConfig()): StorelibFeeResult {
-  const gross = Math.max(0, Math.floor(input.grossMinor))
+  const gross = Math.max(0, Math.floor(Number(input.grossMinor) || 0))
   const currency = normalizeChargeCurrency(input.currency)
   const rule = ruleForCurrency(config, currency)
-  const micro = gross < rule.microThresholdMinor
+  const passThrough = config.passThroughProcessing === true
+  /* Wave 19 has one rate per plan and no small-order tier: every sale is "standard". Older versions keep their tiers. */
+  const micro = !passThrough && gross < rule.microThresholdMinor
   const tier: PricingTier = micro ? "micro" : "standard"
   const plan = input.sellerPlan
 
@@ -82,7 +85,7 @@ export function calculateStorelibFeeWithConfig(input: StorelibFeeInput, config: 
     or the other; a basket says its physical part. The basket is one charge,
     so its tier and its one fixed fee are decided by the whole gross, and
     each part pays its own kind's percentage, rounded once for the charge.
-    A sale of one kind is worked out exactly as before.
+    (Since wave 19 both kinds pay the plan's one rate.)
   */
   const requested = input.physicalMinor != null && Number.isFinite(input.physicalMinor) ? Math.floor(input.physicalMinor) : input.productKind === "physical" ? gross : 0
   const physicalMinor = Math.max(0, Math.min(gross, requested))
@@ -94,10 +97,33 @@ export function calculateStorelibFeeWithConfig(input: StorelibFeeInput, config: 
   const percentageRate =
     productKind === "physical" ? physicalRate : productKind === "digital" ? digitalRate : (digitalMinor * digitalRate + physicalMinor * physicalRate) / gross
 
-  const fixedFeeMinor = micro ? 0 : rule.fixedFeeMinor
-  const percentageFeeMinor = Math.round(digitalMinor * digitalRate + physicalMinor * physicalRate)
-  const totalStorelibFeeMinor = Math.max(0, Math.min(gross, percentageFeeMinor + fixedFeeMinor))
-  const creatorProceedsMinor = gross - totalStorelibFeeMinor
+  /*
+    THE CHARGE. What the card pays: the fee basis plus any tax added on top.
+    The application fee can never be more than it.
+  */
+  const requestedCharge = input.chargeMinor != null && Number.isFinite(input.chargeMinor) ? Math.floor(input.chargeMinor) : gross
+  const charge = Math.max(0, requestedCharge)
+
+  /* Half up to the minor unit (the 1e-9 keeps 0.5 from reading as 0.49999...). */
+  const fixedFeeMinor = micro || gross === 0 ? 0 : rule.fixedFeeMinor
+  const percentageFeeMinor = gross === 0 ? 0 : Math.round(digitalMinor * digitalRate + physicalMinor * physicalRate + 1e-9)
+
+  /*
+    PROCESSING RECOVERY (wave 19, lib/payments/fees/processing.ts): Stripe's
+    cost on the whole charge, recovered first, since Storelib pays it either
+    way. Then the platform fee from what is left. So:
+      platform + recovery <= charge, never negative, zero on a zero charge.
+  */
+  let processing = { percent: 0, fixedMinor: 0 }
+  let recoveryMinor = 0
+  if (passThrough && charge > 0) {
+    processing = processingRateFor(currency)
+    recoveryMinor = Math.min(charge, processingRecoveryMinor(charge, currency))
+  }
+  const room = Math.max(0, (passThrough ? charge : Math.max(charge, gross)) - recoveryMinor)
+  const totalStorelibFeeMinor = Math.max(0, Math.min(passThrough ? room : gross, percentageFeeMinor + fixedFeeMinor))
+  const applicationFeeMinor = totalStorelibFeeMinor + recoveryMinor
+  const creatorProceedsMinor = Math.max(0, (passThrough ? charge : gross) - applicationFeeMinor)
 
   return {
     grossMinor: gross,
@@ -112,5 +138,12 @@ export function calculateStorelibFeeWithConfig(input: StorelibFeeInput, config: 
     totalStorelibFeeMinor,
     creatorProceedsMinor,
     feeRuleVersion: config.versionKey,
+    platformFeeMinor: totalStorelibFeeMinor,
+    platformFeeRate: percentageRate,
+    processingRecoveryMinor: recoveryMinor,
+    processingPercent: processing.percent,
+    processingFixedMinor: processing.fixedMinor,
+    applicationFeeMinor,
+    chargeMinor: passThrough ? charge : gross,
   }
 }

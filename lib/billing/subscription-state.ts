@@ -24,6 +24,7 @@
  * lib/billing/subscription-sync.ts.
  */
 import { planFromPriceId } from "./stripe-prices"
+import { toStoredPlanId } from "./plan-config"
 
 export type PaidPlanId = "growth" | "pro"
 export type ResolvedPlanId = "free" | PaidPlanId
@@ -95,7 +96,8 @@ export function customerIdOf(sub: Pick<StripeSubLike, "customer">): string | nul
 export function paidPlanFromSubscription(sub: StripeSubLike): PaidPlanId | null {
   const fromPrice = paidPlanFromPrice(sub.items?.data?.[0]?.price?.id)
   if (fromPrice) return fromPrice
-  const meta = sub.metadata?.plan_id
+  /* Either spelling of Grow ("grow" or "growth", lib/billing/plan-config): read as the stored id. */
+  const meta = toStoredPlanId(sub.metadata?.plan_id)
   return isPaidPlan(meta) ? meta : null
 }
 

@@ -18,6 +18,7 @@ import "server-only"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { dataOrThrow } from "@/lib/net/service-error"
 import type { SitePlan } from "./plan"
+import { normalizePlanId } from "@/lib/billing/plan-config"
 
 /**
  * Mirrors `resolveSellerPlan`'s normalisation. Kept to the same three names on
@@ -25,11 +26,8 @@ import type { SitePlan } from "./plan"
  * paying customer.
  */
 function normalise(planId: string | null | undefined): SitePlan {
-  if (!planId) return "free"
-  const value = planId.toLowerCase().trim()
-  if (value === "growth") return "growth"
-  if (value === "pro" || value === "professional") return "pro"
-  return "free"
+  /* The one reading of a stored plan id (lib/billing/plan-config): "grow" and "growth" are Grow, "professional" is Pro. */
+  return normalizePlanId(planId)
 }
 
 /**

@@ -26,13 +26,14 @@
  * and the admin control says to run it.
  */
 import type { PlanId } from "./plans"
+import { PLAN_CONFIG } from "./plan-config"
 import { dataOrThrow } from "@/lib/net/service-error"
 
-/** Every tier an admin can assign, all three on sale: Free, Grow (`growth`, $19) and Pro (`pro`, $99). */
+/** Every tier an admin can assign, all three on sale: Free, Grow (`growth`, $19.90) and Pro (`pro`, $99.90), priced from lib/billing/plan-config. */
 export const ASSIGNABLE_PLANS: readonly { id: PlanId; label: string }[] = [
   { id: "free", label: "Free" },
-  { id: "growth", label: "Grow, $19" },
-  { id: "pro", label: "Pro, $99" },
+  { id: "growth", label: `Grow, $${(PLAN_CONFIG.growth.monthlyPriceMinor.usd / 100).toFixed(2)}` },
+  { id: "pro", label: `Pro, $${(PLAN_CONFIG.pro.monthlyPriceMinor.usd / 100).toFixed(2)}` },
 ]
 
 export function isAssignablePlan(v: unknown): v is PlanId {

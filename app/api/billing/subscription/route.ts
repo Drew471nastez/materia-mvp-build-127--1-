@@ -3,45 +3,14 @@ import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { loadSubscriptionView } from "@/lib/billing/subscription-reader"
 import { readPlanOverride } from "@/lib/billing/plan-override"
-import { FREE_STANDARD_RATE, PAID_STANDARD_RATE, SCALE_STANDARD_RATE, ratePercentLabel } from "@/lib/payments/fees/config"
-import { PRO_PRICE_CENTS } from "@/lib/billing/plans"
+import { planRow } from "@/lib/billing/plans"
 import { isServiceUnavailable } from "@/lib/net/service-error"
 import { storeUnavailableResponse } from "@/lib/team/server"
 
-const FREE_PLAN = {
-  id: "free",
-  name: "Free",
-  price_cents: 0,
-  billing_period: null,
-  fee_percent: FREE_STANDARD_RATE,
-  fee_fixed_cents: 25,
-  features: [`${ratePercentLabel(FREE_STANDARD_RATE)} + $0.25 per transaction`, "Basic analytics", "Standard support"],
-  is_active: true,
-}
-
-const GROWTH_PLAN = {
-  id: "growth",
-  // Sold as "Grow" (pricing round 5; it was "Pro"). The id stays "growth": the Grow Stripe price, $19.
-  name: "Grow",
-  price_cents: PRO_PRICE_CENTS,
-  billing_period: "month",
-  fee_percent: PAID_STANDARD_RATE,
-  fee_fixed_cents: 25,
-  features: [`${ratePercentLabel(PAID_STANDARD_RATE)} + $0.25 per sale`, "Advanced analytics & reports", "Priority email support", "Custom domain support"],
-  is_active: true,
-}
-
-const PRO_PLAN = {
-  // The $99 plan, sold as "Pro" (pricing round 5; it was "Scale"). The id stays "pro": it is the $99 Stripe price.
-  id: "pro",
-  name: "Pro",
-  price_cents: 9900,
-  billing_period: "month",
-  fee_percent: SCALE_STANDARD_RATE,
-  fee_fixed_cents: 25,
-  features: [`${ratePercentLabel(SCALE_STANDARD_RATE)} + $0.25 per sale`, "Premium analytics & reports", "Dedicated support", "White-label options", "API access"],
-  is_active: true,
-}
+/* The three plans, from the one plan table (lib/billing/plans planRow, wave 19): never a copy of their own. */
+const FREE_PLAN = planRow("free")
+const GROWTH_PLAN = planRow("growth")
+const PRO_PLAN = planRow("pro")
 
 function getPlanObject(planId: string) {
   if (planId === "growth") return GROWTH_PLAN

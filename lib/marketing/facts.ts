@@ -31,7 +31,7 @@ import { ratePercentLabel } from "@/lib/payments/fees/config"
 import type { StorelibProductKind } from "@/lib/payments/fees/types"
 import { smallOrderRateFor, standardRateFor } from "@/lib/billing/fee-calculator"
 import { CURRENCY_FEE_RULES } from "@/lib/payments/fees/currency-rules"
-import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, PRO_YEARLY_MONTHLY_CENTS, YEARLY_BILLING_LIVE, formatPlanPrice, planDisplayName } from "@/lib/billing/plans"
+import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, formatPlanPrice, planDisplayName } from "@/lib/billing/plans"
 import { siteLimits } from "@/lib/sites/plan"
 import { PLAN_LIMITS, formatBytes } from "@/lib/storage/plans"
 import { FREE_COMMUNITY_LIMIT } from "@/lib/communities/plan-limit"
@@ -101,10 +101,11 @@ function planFact(id: FactPlanId): PlanFact {
     price: formatPlanPrice(id === "free" ? 0 : PRO_PRICE_CENTS),
     rate,
     smallOrderRate: smallOrderRateFor(code, "digital"),
-    feeLabel: `${ratePercentLabel(rate)} + ${dollars(usd.fixedFeeMinor)}`,
+    /* Wave 19: one Storelib fee per plan, no fixed part. Stripe's processing is separate (FEES.stripeProcessingExtra). */
+    feeLabel: ratePercentLabel(rate),
     physicalRate,
     physicalSmallOrderRate: smallOrderRateFor(code, "physical"),
-    physicalFeeLabel: `${ratePercentLabel(physicalRate)} + ${dollars(usd.fixedFeeMinor)}`,
+    physicalFeeLabel: ratePercentLabel(physicalRate),
     websites: sites.maxSites,
     pagesPerWebsite: sites.maxPages,
     ownDomain: sites.customDomain,
@@ -120,24 +121,21 @@ export const PRODUCT_FILE_LIMIT = formatLimit(MAX_UPLOAD_BYTES.product_file)
 
 export const PLANS: Record<FactPlanId, PlanFact> = { free: planFact("free"), pro: planFact("pro") }
 
-/**
- * Paying yearly is not on sale yet (lib/billing/plans YEARLY_BILLING_LIVE), so
- * no page offers it. When it opens this carries the monthly equivalent.
- */
-export const PRO_YEARLY_MONTHLY_PRICE: string | null = YEARLY_BILLING_LIVE ? formatPlanPrice(PRO_YEARLY_MONTHLY_CENTS) : null
+/** There is no yearly billing (wave 19, the owner): always null, kept for its imports. */
+export const PRO_YEARLY_MONTHLY_PRICE: string | null = null
 
 /* ── Fees ─────────────────────────────────────────────────────────────── */
 
 export const FEES = {
   /** The rules checkout falls back to, and that run-now part 80 activates in the database (lib/payments/fees/defaults). */
   ruleVersion: CODE_FEE_RULE_VERSION,
-  /** "$0.25": added to every order at or above `smallOrderBelow`. */
+  /** Storelib's fixed fee: none since wave 19 ("$0.00", 0 cents). Kept for its readers. */
   fixed: dollars(usd.fixedFeeMinor),
   fixedCents: usd.fixedFeeMinor,
-  /** "$4.00": under it, the small order rate applies and the $0.25 does not. */
+  /** No small-order rate since wave 19; the old threshold is kept as data only. */
   smallOrderBelow: dollars(usd.microThresholdMinor),
   smallOrderBelowCents: usd.microThresholdMinor,
-  /** Stripe's own processing fee is separate and applies on every plan (lib/billing/plans planQuestions, "What fees are taken from a sale?"). Storelib does not set it. */
+  /** Stripe's processing is separate, passed through to the seller at cost on every plan (lib/payments/fees/processing.ts), shown as its own line. */
   stripeProcessingExtra: true,
   /** The fee depends on the price, the plan and whether the product ships, so a sale through Explore pays the same as a direct one (lib/payments/fees/engine). */
   sameFeeOnExplore: true,
@@ -154,7 +152,9 @@ export interface SaleBreakdown {
   currency: string
   plan: FactPlanId
   storelibFeeCents: number
-  /** What is left after Storelib's fee, before Stripe's processing fee. */
+  /** Wave 19: Stripe's payment processing, passed through and kept back with the fee (lib/payments/fees/processing.ts). */
+  processingCents: number
+  /** What the seller keeps: the sale less Storelib's fee and the payment processing (wave 19). */
   afterStorelibCents: number
   tier: "standard" | "micro"
 }
@@ -168,7 +168,7 @@ export interface SaleBreakdown {
  */
 export function saleBreakdown(priceCents: number, plan: FactPlanId, currency = "USD", productKind: StorelibProductKind = "digital"): SaleBreakdown {
   const fee = calculateStorelibFee({ grossMinor: priceCents, currency, sellerPlan: plan === "free" ? "free" : "paid", productKind })
-  return { priceCents, currency, plan, storelibFeeCents: fee.totalStorelibFeeMinor, afterStorelibCents: fee.creatorProceedsMinor, tier: fee.pricingTier }
+  return { priceCents, currency, plan, storelibFeeCents: fee.totalStorelibFeeMinor, processingCents: fee.processingRecoveryMinor, afterStorelibCents: fee.creatorProceedsMinor, tier: fee.pricingTier }
 }
 
 /** "$19", "$1.45": whole dollars without cents. */
