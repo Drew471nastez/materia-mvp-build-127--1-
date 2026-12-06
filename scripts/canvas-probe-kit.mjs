@@ -132,6 +132,7 @@ export const STORELIB_GLOBALS = `window.PROBE_PAGES={home:["header","hero_center
 /** The editor open on `kind`, drawn and quiet. */
 /* `init`: a script run in the editor's document before anything else (a devtools hook, an observer). `width`/`height`: the window. `settle`: ms left alone after the first draw. */
 /* `serve`: a function given a request's address, answering it ({ status, contentType, body }) or null (scripts/materia-live-kit.mjs: the real theme's pictures). `touch`: a phone's touch screen. */
+/* `wait: false`: handed back as soon as the document is there, before the page has drawn (scripts/check-ai-build-experience-r84.mjs watches an editor open on a build). */
 /* `assetDelay`: a function given a theme asset's name, answering how many ms it takes to arrive (0: at once); one that waits is served uncached (scripts/check-section-insert-smooth.mjs, a slow network). */
 /*
   THE CANVAS ON A SITE OF ITS OWN (lib/website-builder/canvas-origin.ts): CANVAS_ORIGIN=<origin> (say http://storelib.me)
@@ -143,7 +144,7 @@ export const STORELIB_GLOBALS = `window.PROBE_PAGES={home:["header","hero_center
 const CANVAS_ORIGIN = process.env.CANVAS_ORIGIN ?? ""
 const { canvasShellHtml } = CANVAS_ORIGIN ? await import("../lib/storelib-theme/compat/canvas-shell.ts") : { canvasShellHtml: null }
 
-export async function openEditor({ kind, bundle, css, compat, globals = kind === "imported" ? "" : STORELIB_GLOBALS, init = "", width = 1440, height = 900, cpu = 1, beforeOpen = null, settle = 2500, serve = null, touch = false, assetDelay = null }) {
+export async function openEditor({ kind, bundle, css, compat, globals = kind === "imported" ? "" : STORELIB_GLOBALS, init = "", width = 1440, height = 900, cpu = 1, beforeOpen = null, settle = 2500, serve = null, touch = false, assetDelay = null, wait = true }) {
   const pass = CANVAS_ORIGIN || process.env.PROBE_ASSET_PASS ? `window.PROBE_ASSET_PASS=${JSON.stringify("p".repeat(32))};` : ""
   const all = kind === "imported" ? `window.PROBE_COMPAT=${JSON.stringify(compat).replace(/</g, "\\u003c")};${pass}${globals}` : globals
   let editorBase = ""
@@ -222,7 +223,7 @@ export async function openEditor({ kind, bundle, css, compat, globals = kind ===
         if (f && !(await f.evaluate(() => document.querySelectorAll(".shopify-section").length).catch(() => 0))) f = null
       }
       if (!f) throw new Error("the canvas never drew the imported theme")
-    } else {
+    } else if (wait) {
       await page.waitForFunction(() => document.querySelectorAll("#wb-preview-root [data-section-box]").length >= 7, { timeout: 120_000, polling: 200 })
     }
     /* `settle`: how long the editor is left alone once the theme has drawn (the landing probe wheels at once). */

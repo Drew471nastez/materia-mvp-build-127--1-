@@ -92,6 +92,13 @@ export function toolSummary(tool: AgentToolName, input: Record<string, unknown> 
     /* Round P (P5): the starting templates. */
     case "list_templates":
       return "Looking at starting templates"
+    /* Round 84: menus, search text and one section's items. */
+    case "set_menu":
+      return "Setting up the menu"
+    case "set_seo":
+      return `Writing the search title for ${pageWords}`
+    case "set_section_blocks":
+      return `Filling in a list on ${pageWords}`
   }
 }
 

@@ -201,6 +201,28 @@ export function StartWebsite({
     saveStartDraft(tabStorage(), { prompt, category, inserted, generation })
   }, [ai, prompt, category, inserted, generation])
 
+  /*
+    Round 84: A CREATE THAT WAS REFUSED GIVES THE FOCUS BACK. While the website is made the box and Create are disabled
+    and the editor's frame holds the focus; when the server says no, the frame goes and the focus was left on nothing.
+    With a mouse or a keyboard it goes back into the box, at the end of the words, ready to be changed and sent again.
+    On a touch screen it goes to Create instead: focusing the box there would raise the keyboard over the reason.
+  */
+  const createButton = React.useRef<HTMLButtonElement>(null)
+  const wasStarting = React.useRef(starting)
+  React.useEffect(() => {
+    const was = wasStarting.current
+    wasStarting.current = starting
+    if (was !== "ai" || starting !== null) return
+    const fine = typeof window.matchMedia === "function" && window.matchMedia("(pointer: fine)").matches
+    requestAnimationFrame(() => {
+      const el = field.current
+      if (fine && el) {
+        el.focus({ preventScroll: true })
+        el.setSelectionRange(el.value.length, el.value.length)
+      } else createButton.current?.focus({ preventScroll: true })
+    })
+  }, [starting])
+
   const focusEnd = () =>
     requestAnimationFrame(() => {
       const el = field.current
@@ -316,6 +338,7 @@ export function StartWebsite({
                 </span>
                 <button
                   type="submit"
+                  ref={createButton}
                   data-start-create=""
                   aria-describedby={full ? "start-full-note" : undefined}
                   disabled={!full && (!ready || busy)}

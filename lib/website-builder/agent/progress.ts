@@ -43,6 +43,8 @@ export interface ProgressEvent {
   detail?: string
   /** On `done`: the sections this run changed, by the names the creator sees. */
   sections?: string[]
+  /** On `done` (round 84): the sections that differ and are still on the page, each with its id, so the summary links them without matching names (./act.ts diffTargets). */
+  changed?: { id: string; name: string }[]
 }
 
 export const PROGRESS_LABELS = {
@@ -54,10 +56,11 @@ export const PROGRESS_LABELS = {
   done: "Done",
 } as const
 
-export function progress(phase: ProgressPhase, label: string, extra: { detail?: string; sections?: string[] } = {}): ProgressEvent {
+export function progress(phase: ProgressPhase, label: string, extra: { detail?: string; sections?: string[]; changed?: { id: string; name: string }[] } = {}): ProgressEvent {
   const event: ProgressEvent = { type: "progress", phase, label }
   if (extra.detail) event.detail = extra.detail
   if (extra.sections?.length) event.sections = extra.sections
+  if (extra.changed?.length) event.changed = extra.changed
   return event
 }
 

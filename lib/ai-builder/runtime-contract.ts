@@ -131,6 +131,13 @@ export interface RuntimeCapabilities {
   links: { creatorPage: string | null; social: string[] }
   /** Features this store has switched on: shop, courses, memberships, bookings, forms, communities, blog, reviews. */
   features: string[]
+  /**
+   * Round 84: the languages a visitor can open (the default first) and the currencies its markets show prices in.
+   * Absent when not read. One language and one currency: the site needs no switch.
+   */
+  localization?: { defaultLanguage: string; languages: string[]; currencies: string[]; markets: string[] }
+  /** Round 84: what the site's own settings hold for its identity: logo, favicon, name, and brand colours when set. */
+  brand?: { name: string | null; logo: string | null; favicon: string | null; colors: Record<string, string> }
   /** Round 84: every picture the store already has (logo, product pictures, collection and post covers, uploads), each with an id an image setting takes. */
   pictures?: import("@/lib/storelib-ai/images/store-pictures").StorePicture[]
 }

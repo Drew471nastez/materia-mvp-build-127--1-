@@ -83,6 +83,7 @@ import { failureKind, isContextOverflow, plainRunError } from "@/lib/sites/agent
 import { THEME_TRANSCRIPT_BUDGET, shortenTurns, transcriptSize } from "./run-repair"
 import { COMPILE_CHECK_LABEL, fileLabel, toolStepLabel, type StepNames } from "./step-labels"
 import { MAX_CODE_ATTEMPTS, checkSectionSource, outOfAttempts } from "./compile-feedback"
+import { asksForRename } from "@/lib/storelib-ai/first-class"
 import { importedSourceProblem, isImportedTheme } from "./imported-write"
 import { importedThemeNote } from "./write-section"
 import { AGENT_LIMITS, WRAP_UP_NOTE, nearCeiling, overCeiling, runSpend, stoppedSentence, type RunLimits } from "./limits"
@@ -92,25 +93,25 @@ import { kindOfSource } from "@/lib/storelib-theme/section-groups"
 import { isCompatSource } from "@/lib/storelib-theme/compat/theme"
 import { themeSettingsGroupsFor } from "@/lib/storelib-theme/theme-config"
 import type { ThemeSettingsGroup } from "../types"
-import { CREATIVE_BRIEF, DESIGN_RUBRIC, IMAGE_FIDELITY_RULES, editingSubject, newSectionSubject } from "./creative-section"
+import { CREATIVE_BRIEF, IMAGE_FIDELITY_RULES, SECTION_FACT_CHECK, editingSubject, newSectionSubject } from "./creative-section"
 import { MENU_TOOLS, describeMenus, editMenu } from "./menu-edits"
 import { MAKE_PICTURE_TOOL, makePicture, type PicturePort } from "./make-picture"
 import { intentGuidance, type Intent } from "./intent"
 import { followUpTarget } from "./follow-up"
-import { DECIDE_AND_ACT, actNote, asksForChange, describeDiff, diffDraft, isVagueAsk, nothingChanged, refusalKind, type Refusal, type RefusalKind } from "./act"
+import { DECIDE_AND_ACT, actNote, asksForChange, describeDiff, diffDraft, diffTargets, isVagueAsk, nothingChanged, refusalKind, type Refusal, type RefusalKind } from "./act"
 import { changeHeadline, describeTarget, targetGuidance, type TargetDecision } from "./targeting"
 import { CHECKPOINT_MAX_SOURCE, RunClock, TIME_UP_NOTE, WRITE_NOW_NOTE, describeCheckpoint, guardCall, type ClockLimits, type RunCheckpoint } from "./run-clock"
 import { themeBrief, themeBriefStats } from "./theme-brief"
-import { designContractBlock, findDesignContract, surfaceRules } from "@/lib/storelib-ai/surfaces"
-import { PLANNER_SYSTEM, describeCreativePlan, extractJson, planForCreator, planTurn, readCreativePlan, archetypesFor, type CreativePlan } from "./creative-plan"
+import { designContractBlock, findDesignContract } from "@/lib/storelib-ai/surfaces"
+import { PLANNER_SYSTEM, describeCreativePlan, extractJson, planForCreator, planTurn, readCreativePlan, type CreativePlan } from "./creative-plan"
 import { BRIEF_KEY, briefOp, describeProject, readBrief, updateBrief } from "./project-state"
 import { describeAccountMemory } from "@/lib/ai-memory/store"
 import { THEME_FINDING, checkProject } from "./project-check"
 import { applyPlan, describeApplied, type PlanApplied } from "./plan-apply"
 import { SET_COLOR_SCHEME_TOOL, setColorScheme } from "./scheme-edit"
-import { DESIGN_DEFAULTS, describePatterns, patternById } from "@/lib/storelib-ai/patterns"
-import { archetypeById, describeArchetype } from "@/lib/storelib-ai/archetypes"
+import { BUILD_FACTS, describePatterns, patternById } from "@/lib/storelib-ai/patterns"
 import { knowledgeBlock, topicsById } from "@/lib/storelib-ai/knowledge"
+import { formatExampleText, sectionSchemaSpec } from "@/lib/storelib-ai/section-format"
 import type { SitePageTools } from "./page-builder"
 import { describeArchetypePages, matchArchetypesForStore } from "@/lib/storelib-ai/archetypes"
 import { OFFERED_FAMILIES } from "../font-link"
@@ -364,9 +365,7 @@ WORKED EXAMPLES, request then the calls that do it:
 - "Show my bestsellers here with their prices": the STORE (or read_store); the product section's source "chosen" with those products' ids. Never a typed price.
 - "Make the whole site feel more editorial": update_theme (fonts, type scale, buttons); set_color_scheme; each section's colour scheme. Content and order stay.
 - "Make the cards slide in on scroll", a section open: edit_section_code with a CSS reveal that stops under prefers-reduced-motion.
-DESIGN LATITUDE. Inside the theme's colours, fonts and spacing you decide layout, proportion, type scale, rhythm and motion: one clear idea per section, a real hierarchy, generous but consistent spacing, and nothing decorative that says nothing about this business.
-
-${surfaceRules("ask_edit")}
+DESIGN LATITUDE. Inside the theme's colours, fonts and spacing you decide layout, proportion, type scale, rhythm and motion. The design is your own judgement.
 
 ${CREATIVE_BRIEF}
 
@@ -722,10 +721,10 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     {
       name: "read_design_patterns",
       description:
-        "Read design knowledge: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...), a kind of site (nightlife, course, photographer, apparel, luxury_fashion, ecommerce, creator, coach, restaurant, saas, digital_products, music, community), \"defaults\", or \"\" for every pattern.",
+        "Read what the built-in sections can draw: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...) for the built-in types that draw it and how to write it yourself, or \"\" for every pattern.",
       parameters: {
         type: "object",
-        properties: { topic: { type: "string", description: "A pattern id, a kind of site, \"defaults\", or \"\"." } },
+        properties: { topic: { type: "string", description: "A pattern id, or \"\"." } },
         required: ["topic"],
         additionalProperties: false,
       },
@@ -733,7 +732,7 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     {
       name: "read_storelib_docs",
       description:
-        "Read the section format on one subject before code that depends on it: blocks, colour schemes, typography, CSS scoping, responsive, scripts, forms, embeds, animation, assets, settings.",
+        "Read the section format on one subject before code that depends on it: blocks, colour schemes, typography, CSS scoping, responsive, scripts, forms, embeds, animation, assets, settings. \"schema\" gives every schema key and setting type and what a finished section has; \"example\" gives one whole section file that passes every check.",
       parameters: {
         type: "object",
         properties: { topic: { type: "string", description: 'e.g. "animation", "script and countdown", "colour scheme"' } },
@@ -1612,18 +1611,8 @@ export async function* themeAgent(
     }
     trace("plan-applied", { ops: applied.ops.length, placed: applied.placed, toWrite: applied.toWrite.map((w) => w.type), skipped: applied.skipped })
   }
-  /* Without a plan, a big request still gets the knowledge for its kind of business. */
-  const fallbackKnowledge =
-    bigIntent && !plan
-      ? [
-          archetypesFor(prompt, store ? describeStore(store) : "", brief ? JSON.stringify(brief) : "")
-            .map(describeArchetype)
-            .join("\n\n"),
-          DESIGN_DEFAULTS,
-        ]
-          .filter(Boolean)
-          .join("\n\n")
-      : ""
+  /* Changed on purpose (round 84): a big request without a plan used to be sent what its kind of site should look like and the design defaults. It is sent neither; the design is the model's own. */
+  const fallbackKnowledge = ""
 
   /**
    * THE OPEN SECTION'S FILE, SENT WITH THE REQUEST when the change is plainly
@@ -1635,7 +1624,12 @@ export async function* themeAgent(
    * of it is answered with a note.
    */
   const codeAsk = !!intent && (intent.kind === "FUNCTIONAL_CHANGE" || intent.also.includes("FUNCTIONAL_CHANGE") || (intent.kind === "SECTION_REDESIGN" && !intent.rebuild))
-  const openSource = input.code && selected && selectedContext?.origin === "own" && (input.codeFocus || codeAsk) ? input.code.read(selected.type) : null
+  /*
+    Round 84: and for an open ended ask ("make this section better") about the creator's own section. Deciding what
+    would improve it needs its markup, CSS and schema, not only its settings; it used to start with settings alone
+    and often stopped at a reworded heading.
+  */
+  const openSource = input.code && selected && selectedContext?.origin === "own" && (input.codeFocus || codeAsk || vague) ? input.code.read(selected.type) : null
   const attachSource = openSource !== null && openSource.length <= OPEN_SOURCE_MAX
   if (attachSource && selected) reads.set(`read_section_code:${selected.type}`, ATTACHED)
   /*
@@ -1755,6 +1749,9 @@ export async function* themeAgent(
           ? attachSource
             ? "THE CREATOR CHOSE CODE A SECTION. Make this change in this section's CODE. Its whole file is below as it is now: change it with edit_section_code, exact find and replace for only the lines that change (write_section_code only for a new layout). Do not read it again. Keep every setting id and block it has, and give anything new a setting."
             : "THE CREATOR CHOSE CODE A SECTION. Make this change in this section's CODE: read_section_code on its type, then edit_section_code (write_section_code only for a new layout). If it is Storelib's built in section, call copy_section_to_code on it first WITHOUT asking: choosing Code a section is their agreement. Keep every setting id and block it has, and give anything new a setting."
+          : "",
+        attachSource && selected && vague && !input.codeFocus
+          ? "ITS WHOLE FILE IS BELOW, with its settings above, the page around it and the theme's settings. Read them before deciding. Change settings and blocks with update_section where they cover it, and the file with edit_section_code where they do not (markup, layout, CSS, a setting or a block type it should have and lacks). Keep every setting id and block type it has: what the creator saved is stored under them. Give anything you add its own setting with a default. In your reply, list each thing you changed."
           : "",
         attachSource && selected ? `THE OPEN SECTION'S FILE, the whole of sections/${selected.type}.storelib as it is now (read for you; change it with edit_section_code):\n\n${openSource}` : "",
         attachTarget && codeTarget ? `THE TARGET SECTION'S FILE, the whole of sections/${codeTarget.type}.storelib as it is now (read for you under TARGET; change it with edit_section_code):\n\n${targetSource}` : "",
@@ -2493,17 +2490,18 @@ ${describeStore(store)}` : read.refused })
           const key = topic.toLowerCase().replace(/[\s-]+/g, "_")
           let output: string
           if (call.name === "read_design_patterns") {
+            /* Changed on purpose (round 84): no "how this kind of site looks" and no design defaults from this tool; what the built-ins draw, and the facts a build is held to. */
             const pattern = patternById(key)
-            const archetype = archetypeById(key)
-            output = pattern
-              ? describePatterns([pattern.id])
-              : archetype
-                ? describeArchetype(archetype)
-                : key === "defaults"
-                  ? DESIGN_DEFAULTS
-                  : `${describePatterns()}\n\n${DESIGN_DEFAULTS}`
+            output = pattern ? describePatterns([pattern.id]) : `${describePatterns()}\n\n${BUILD_FACTS}`
           } else {
-            output = knowledgeBlock(topic, { limit: 3 }) || topicsById(["color-scheme", "responsive", "animation"])
+            /* Round 84: the schema written out, and one whole file for where each part goes, on request. */
+            const wantsExample = /example|sample|whole file|skeleton|complete (?:section|file)/i.test(topic)
+            const wantsSchema = /schema|setting types?|preset|block types?|complete section/i.test(topic)
+            output = wantsExample
+              ? formatExampleText()
+              : wantsSchema
+                ? sectionSchemaSpec()
+                : knowledgeBlock(topic, { limit: 3 }) || topicsById(["color-scheme", "responsive", "animation"])
           }
           results.push({ id: call.id, output })
           yield { type: "step", id: call.id, label: stepLabel, state: "done" }
@@ -2795,6 +2793,8 @@ ${describeStore(store)}` : read.refused })
             strict: true,
             /* Round 83: no taste rule refuses an edit the creator asked for; the facts (compile, schema, draw) still do. */
             slop: false,
+            /* Round 84: a renamed setting id strands what was saved under it, so it is refused, unless renaming is what was asked for. */
+            renames: asksForRename(prompt) ? "note" : "error",
             /* Sent back twice over quality already: the third goes through with the finding reported. */
             lenient: qualitySent >= QUALITY_REFUSALS,
           })
@@ -3180,6 +3180,8 @@ ${describeStore(store)}` : read.refused })
     yield progress("done", PROGRESS_LABELS.done, {
       detail: firstSentence(message),
       sections: changedSections(state, input.state, touched, schemas),
+      /* Round 84: the sections that differ, with their ids, read off the draft (./act.ts): the summary's way to each. */
+      changed: diffTargets(diff),
     })
   }
 
@@ -3311,8 +3313,8 @@ export function selfCheckNote(withPicture: boolean, designed = false): string {
     "List to yourself every element the creator named" + (withPicture ? ", and every part of the picture: its layout, spacing, colours, type, imagery and words" : "") + ". For each, it is on the page now, in the section it belongs to, looking as asked.",
     "If anything is missing, plainer than asked, or different, fix it now with the tools. If everything is there, reply with your one closing sentence saying what you changed and where.",
   ].join(" ")
-  /* A section built or coded this run is also scored as a design (./creative-section.ts). */
-  return designed ? `${read}\n\n${DESIGN_RUBRIC}` : read
+  /* Changed on purpose (round 84): a section built or coded this run is read against facts, not a look rubric (./creative-section.ts). */
+  return designed ? `${read}\n\n${SECTION_FACT_CHECK}` : read
 }
 
 /** The tools that only read. A second identical read in a run is answered from the first. */

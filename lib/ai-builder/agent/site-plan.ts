@@ -22,6 +22,9 @@
  *           draws no built-in frame) has a header and a footer; every page is
  *           linked from the frame. A template nobody designed keeps the
  *           platform's working layout, so none is required.
+ *           Round 84: and the whole site this store needs (./site-whole.ts):
+ *           every kind it sells can be bought, the header has the bag and
+ *           search, pages have search titles, templates are decided.
  *
  * Pure: everything it reads is handed to it.
  */
@@ -33,6 +36,8 @@ import type { SectionInstance } from "@/lib/website-builder/types"
 import { PAGE_TEMPLATES, type PageTemplateInfo } from "@/lib/storelib-ai/knowledge"
 import type { RuntimeCapabilities } from "../runtime-contract"
 import { isAiComponentType, type GenerationMode, type ValidationIssue } from "../types"
+import { wholeSiteIssues, type LeftOut, type StartState } from "./site-whole"
+import type { Menus } from "./site-menus"
 
 /** A reason is a sentence, not a word. */
 const MIN_REASON = 12
@@ -145,6 +150,12 @@ export interface CompletenessInput {
    * pages are reached through the store's menus (/pages/<key>), not settings.menus.
    */
   materia?: boolean
+  /** Round 84 (./site-whole.ts): the menus the frame really draws (the store's on a template site). */
+  menus?: Menus | null
+  /** Round 84: needs the model left out on purpose, with why (report_progress "skip"). */
+  leftOut?: readonly LeftOut[]
+  /** Round 84: how a template site arrived, when this job installed it. */
+  start?: StartState | null
 }
 
 const CHROME = new Set(["header", "footer", "overlay"])
@@ -232,6 +243,14 @@ export function completenessIssues(input: CompletenessInput): ValidationIssue[] 
   /* The product page draws the product once. */
   const product = byKey.get("product") ?? []
   if (own(product).some((s) => drawsTheProduct(s.type, input.sources)) && product.some((s) => s.type === "product" && !s.hidden)) err("site.product_twice", `The product page draws the product twice: your own product section and Storelib's built-in one (type "product"). Take the built-in one off page "product" with set_page_sections, keeping yours.`)
+
+  /*
+    Round 84: THE WHOLE SITE (./site-whole.ts). What this store's site needs, from its data: every kind it sells can
+    be bought, bookings and the blog are reachable, a blank site's header has the bag, search, the account and a phone
+    menu, pages have search titles, the templates are decided and do their job, a template site's theme and pages
+    were made this business's. Each is a fact with the tool call that fixes it.
+  */
+  issues.push(...wholeSiteIssues({ pages: input.pages, sources: input.sources, settings: input.settings, caps: input.caps, mode: input.mode, materia: !!input.materia, plan: input.plan, menus: input.menus ?? null, leftOut: input.leftOut ?? [], start: input.start ?? null, isMainPage, isTemplateKey }))
 
   if (input.materia) return issues
 

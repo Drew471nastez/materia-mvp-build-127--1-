@@ -27,10 +27,8 @@
  * events part more aggressive") knows what the events part is.
  */
 
-import { DESIGN_DEFAULTS, DESIGN_PATTERNS, describePatterns, patternById } from "@/lib/storelib-ai/patterns"
-import { archetypeById, describeArchetype, matchArchetypesForStore, type Archetype } from "@/lib/storelib-ai/archetypes"
-import { DESIGN_RULES_BRIEF } from "@/lib/storelib-ai"
-import { surfaceRules } from "@/lib/storelib-ai/surfaces"
+import { BUILD_FACTS, DESIGN_PATTERNS, patternById, patternIndex } from "@/lib/storelib-ai/patterns"
+import { archetypeById, matchArchetypesForStore, type Archetype } from "@/lib/storelib-ai/archetypes"
 import { OFFERED_FAMILIES } from "../font-link"
 import { SECTION_TYPE } from "./selected-section"
 import { schemaOf, nameOf, type SchemaMap } from "./schemas"
@@ -86,9 +84,8 @@ export interface CreativePlan {
  * Stable text, so it caches like the loop's own system prompt. Everything
  * about this site goes in the turn.
  */
-export const PLANNER_SYSTEM = `You are the creative director and lead designer of a small, excellent web studio, and you also know the Storelib theme format inside out. A client has given you a brief. Before anybody builds anything you decide what this website should be.
-
-Think like you were hired for this: who visits, what they came for, what the page must make them do, how it should feel, and what real sites in this category look like. Then decide the structure, section by section, and the design system: palette, type, imagery, motion and interaction. Different industries get fundamentally different websites. Someone who sees the result without the brief should know at once what kind of business it is.
+/* Changed on purpose (round 84): the studio framing, the layout rules and the design defaults are gone, by the owner's decision. The planner's job is said plainly and the design is its own. */
+export const PLANNER_SYSTEM = `You plan a website in the Storelib theme format, which you know inside out. A creator has given you a brief. Before anything is built you decide what this website should be: who visits, what they came for, what the page must make them do, then its structure, section by section, and its design system: palette, type, imagery, motion and interaction. The design is your own judgement.
 
 The current page is NOT a starting point unless the brief says to keep it. Keep a section only when it already does a job the new site needs and its content is real (the creator's own words, real products, real facts). Remove the rest. Do not keep a generic section because it exists.
 
@@ -97,23 +94,18 @@ Rules for the plan:
 - The header and footer are not in the list. Say in "header" how the header should be: the built-in header set up, or a header of your own (written with "kind": "header") when the design wants its own layout, a mega menu, a drawer, a search panel or a cart drawer of its own. Either way its menus, logo, cart, search and account stay the site's live ones.
 - Fonts must come from this list: ${[...OFFERED_FAMILIES].join(", ")}.
 - Colours are hex values. Text on its background at 4.5:1 or better.
-- Vary the layouts down the page. Never two sections in a row with the same shape.
 - Real content only: names, prices and products from the store; testimonials only from the store's real reviews and numbers only if they exist. Never invent a customer, a quote, a rating, a statistic, a client logo or a price. With none to use, leave the proof section out of the plan (or plan it as one the creator fills, said in its "why").
 
-${DESIGN_DEFAULTS}
-
-${DESIGN_RULES_BRIEF}
-
-${surfaceRules("site_agent")}
+${BUILD_FACTS}
 
 Answer with ONE JSON object and nothing else, in exactly this shape:
 {
   "brand": { "name": "the business name", "tagline": "a short line in its voice", "logo": "how the logo or wordmark should look" },
-  "archetype": "one of the archetype ids you were shown, or other",
+  "archetype": "one of the kind-of-site ids you were shown, or other",
   "purpose": "what the site is for, one sentence",
   "audience": "who visits and what they want",
   "personality": "three to five words",
-  "reference": "what real sites in this category do that this one should",
+  "reference": "anything the brief itself points to (a site, a picture, a style the creator named), or empty",
   "conversion": "the one action the page is built around",
   "palette": { "direction": "one sentence", "colors": { "background": "#hex", "surface": "#hex", "text": "#hex", "heading": "#hex", "accent": "#hex", "button": "#hex", "button_text": "#hex" } },
   "typography": { "heading": "a family from the list", "body": "a family from the list" },
@@ -152,7 +144,6 @@ export function archetypesFor(prompt: string, store: string, memory: string): Ar
 
 /** The planner's turn: the brief, the page as it is, what the store sells, the knowledge that applies. */
 export function planTurn(ctx: PlanContext): string {
-  const archetypes = archetypesFor(ctx.prompt, ctx.store, ctx.memory)
   const body = ctx.state.sections.filter((s) => s.type !== "header" && s.type !== "footer")
   const pageLines = body.length
     ? body
@@ -181,10 +172,9 @@ export function planTurn(ctx: PlanContext): string {
     ctx.recent,
     ctx.store,
     `THE PAGE AS IT IS NOW (${ctx.page})\n${pageLines}`,
-    archetypes.length
-      ? `WHAT THIS KIND OF SITE USUALLY NEEDS (a starting point; the brief wins):\n\n${archetypes.map(describeArchetype).join("\n\n")}`
-      : `No category matched. Archetype ids you may name: ${archetypeIds()}.`,
-    `PATTERNS YOU CAN COMPOSE (id, what it is, which built-in types draw it, how to write it yourself):\n${describePatterns()}`,
+    /* Changed on purpose (round 84): no description of what this kind of site should look like, and no pattern advice; the ids the answer may name, and which built-in types draw each pattern. */
+    `KIND-OF-SITE IDS you may name as "archetype" (an id only; it decides which other pages the site is given): ${archetypeIds()}.`,
+    `PATTERN IDS a section may name, and the built-in types that draw each:\n${patternIndex()}`,
     `BUILT-IN SECTION TYPES ON THIS SITE:\n${types}`,
     ctx.materia ?? "",
   ]

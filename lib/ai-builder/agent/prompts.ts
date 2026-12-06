@@ -30,7 +30,7 @@
  * each section says now.
  */
 import { storeKindFor } from "@/lib/storelib-ai/archetypes"
-import { siteNeeds } from "./store-check"
+import { askedLines } from "./store-check"
 import { storePicturesBrief } from "@/lib/storelib-ai/images/store-pictures"
 import { AGENT_DEFAULT_CAPABILITIES, type RuntimeCapabilities } from "../runtime-contract"
 import { storelibKnowledge } from "@/lib/storelib-ai/knowledge"
@@ -60,11 +60,14 @@ export const SITE_CHECKS = `WHAT THE SITE IS CHECKED FOR AT FINISH (finish is re
 - A button either has a hook, sits in a form, is handled by the section's script, or is a link.
 - Bound products, collections, forms, pages and menus are ones the store has.
 - No placeholder text, and on a site that started from a template, none of the template's sample words left on a page a visitor navigates to.
-- Every page your plan named exists, and every page you added is linked from the header or footer.
+- Every page your plan named exists and holds the sections the plan gave it, and every page you added is linked from the header or footer.
 - On a blank site: a header and a footer of your own.
-- When the store sells and the header is your own: it opens the cart (data-storelib-cart) or links to it, and with 12 or more products it has search (data-storelib-search).
+- What THIS store's site needs, which the brief lists from the store's data, each by an id: every kind of product it sells can be bought somewhere a visitor can reach (a bound section, a link to the product, or the shop's list), bookings, the community and the blog are reachable, a blank site's header has the bag, search from 12 products or posts up, the account link and a menu that opens on a phone, a template site's theme settings were set for this business and none of its pages is still exactly as installed. One you decide the site should not have: report_progress "skip" with its id and why.
+- Home and every page you added have a search title and description (set_seo).
+- On a blank site that sells, the product, list and search templates are in your plan (designed, or kept as the platform's layout with a reason). A product template you design reads the product and has a way to buy; a list or search template you design loops the products.
+- The drawn pages are wired: the product page has an add to cart button, buy form or Buy now link naming a real product; a cart, search or menu panel of your own has its parts and something that opens it; a search form submits to /search with a field named q; every link in the drawn header and footer goes to an address the site has.
 - No price, star rating, review count or number of customers that is not the store's own or in the creator's words.
-- When the store sells: home shows its products with a way to buy or open one, and no product setting of yours is left empty. A blog with posts is linked, a page the creator asked for exists, policy pages are linked. The brief lists which apply.
+- When the store sells: home shows its products with a way to buy or open one, and no product setting of yours is left empty. A page the creator asked for exists.
 - When a browser is available, each page is drawn at 1440 and 390 wide and measured: nothing scrolls sideways, text can be read against what is behind it, pictures load, the first call to action goes somewhere.`
 
 export const TOOLS_GUIDE = `THE TOOLS, AND WHEN EACH IS THE RIGHT ONE
@@ -73,14 +76,17 @@ export const TOOLS_GUIDE = `THE TOOLS, AND WHEN EACH IS THE RIGHT ONE
 - read_file: a file's text. Read a component before editing it, and read a theme section when you need to know exactly what a setting does.
 - write_file / edit_file / delete_file: your own ai_ components. edit_file for a small change to a file you have read.
 - set_page_sections: which sections a page holds, in order. A section you send with its "id" is kept as it is (its settings and items stay unless you send new ones); one you leave out is taken off the page. Use it to add, remove and reorder.
-- set_section_settings: change some settings of one placed section, or with "blockId" of one of its items. The fastest way to rewrite a section's words, pictures and choices. Setting ids and choices are exactly the schema's.
+- set_section_settings: change some settings of one placed section, or with "blockId" of one of its items (an item inside a group by its path, outer/inner). The fastest way to rewrite a section's words, pictures and choices. Setting ids and choices are exactly the schema's.
+- set_section_blocks: the items of one placed section: the whole list in order, or add, remove and reorder. Use it for a list (questions, features, slides, logos, tiers) instead of sending the whole page again.
+- set_menu: one menu the header or footer draws, by its handle: the whole list of links, or add and remove single links.
+- set_seo: a page's search title and description. Home and every page you added need both.
 - bind_data: point a product, collection, community, form, page or menu setting at real ids.
 - set_tokens: the site's shared look. On a site of your own components: colours, fonts, radius, spacing, motion, and the Theme settings the creator sees. On a site built on a template: "theme" with the theme's own setting ids and colour schemes (list_pages with "theme": true shows them).
 - add_page / remove_page: pages a visitor navigates to. add_page links the page from the main menu; remove_page takes its links out too.
 - generate_image / find_photo: pictures, when the brief says a picture service is available.
 - search_knowledge: how something on Storelib works, when you are not sure.
 - validate / render_check: check a file or a page as you go. render_check after you finish a page.
-- report_progress: your plan (phase "plan"), and afterwards what you are doing and which tasks are still open.
+- report_progress: your plan (phase "plan"), and afterwards what you are doing and which tasks are still open. "skip" names a part this store's site would need that you decided it should not have, with why.
 - finish: when the whole plan is built. It runs every check.`
 
 export const HOW_TO_WORK = `HOW TO WORK
@@ -115,6 +121,13 @@ const clip = (s: unknown, n: number) => {
   return t.length > n ? `${t.slice(0, n - 1)}…` : t
 }
 
+/** How many of each kind the store sells: "3 physical, 2 digital, 1 course". */
+function kindCounts(c: RuntimeCapabilities): string {
+  const n = new Map<string, number>()
+  for (const p of c.products) n.set(p.kind || "digital", (n.get(p.kind || "digital") ?? 0) + 1)
+  return [...n].map(([k, v]) => `${v} ${k}`).join(", ")
+}
+
 /** The store's real data, in full enough to plan from: every product with its price, picture and what it says about itself. */
 export function storeDataBrief(c: RuntimeCapabilities | null): string {
   if (!c) return "THE STORE: its data could not be read. Bind nothing; leave product and collection settings empty for the creator. Call list_capabilities to try again."
@@ -125,7 +138,7 @@ export function storeDataBrief(c: RuntimeCapabilities | null): string {
     `THE STORE (real data; ids are exact)`,
     `Name: ${c.store.name || "(none set: take it from the request, or write without one)"}${c.store.tagline ? `. Tagline: "${c.store.tagline}"` : ""}. Currency: ${c.store.currency}.${c.store.brandImage ? ` Logo or brand picture: ${c.store.brandImage}` : ""}`,
     c.products.length
-      ? `PRODUCTS (${c.products.length} published${c.products.length > shown.length ? `, the first ${shown.length} here; list_capabilities has all` : ""}):\n${shown.map(product).join("\n")}`
+      ? `PRODUCTS (${c.products.length} published: ${kindCounts(c)}${c.products.length > shown.length ? `; the first ${shown.length} here, list_capabilities has all` : ""}):\n${shown.map(product).join("\n")}`
       : "PRODUCTS: none published. The site has nothing to sell yet: no product sections, no prices.",
     c.collections.length ? `COLLECTIONS: ${c.collections.slice(0, 20).map((x) => `${x.title} [${x.products_count} products; id ${x.id}; ${x.url}]`).join("; ")}` : "COLLECTIONS: none.",
     c.communities.length ? `COMMUNITIES: ${c.communities.map((x) => `${x.name} [id ${x.id}${x.url ? `; ${x.url}` : ""}]`).join("; ")}` : "",
@@ -133,6 +146,11 @@ export function storeDataBrief(c: RuntimeCapabilities | null): string {
     `REVIEWS: ${c.reviews.count ? `${c.reviews.count} published, average ${c.reviews.average ?? "n/a"}` : "none. The site shows no testimonial, rating or review."}`,
     `BLOG: ${c.blog.posts ? `${c.blog.posts} posts` : "no posts"}.`,
     c.links.social.length || c.links.creatorPage ? `LINKS: ${[c.links.creatorPage, ...c.links.social].filter(Boolean).join(", ")}` : "",
+    /* Round 84: what the site's own settings already hold for its identity, and the languages and currencies a visitor can choose. */
+    c.brand ? `BRAND, as the site's settings hold it now: logo ${c.brand.logo ?? "not set (the header shows the store's name; theme.logo.text)"}; favicon ${c.brand.favicon ?? "not set"}${Object.keys(c.brand.colors).length ? `; colours the creator set: ${Object.entries(c.brand.colors).map(([k, v]) => `${k.replace(/_color$/, "")} ${v}`).join(", ")}` : "; no brand colours set"}.` : "",
+    c.localization
+      ? `LANGUAGES AND MARKETS: ${c.localization.languages.length > 1 ? `${c.localization.languages.length} languages (${c.localization.languages.join(", ")}; ${c.localization.defaultLanguage} is the one you write in, the others are translated by the platform)` : `one language (${c.localization.defaultLanguage})`}; ${c.localization.currencies.length > 1 ? `prices in ${c.localization.currencies.join(", ")} by market${c.localization.markets.length ? ` (${c.localization.markets.join(", ")})` : ""}` : `one currency (${c.localization.currencies[0] ?? c.store.currency})`}. ${c.localization.languages.length > 1 || c.localization.currencies.length > 1 ? "A site of your own components gives the visitor the switch with the locale and currency hooks; a template's header and footer have theirs." : "No language or currency switch is needed."}`
+      : "",
     /* Round 84: every picture the store already has, with ids (lib/storelib-ai/images/store-pictures.ts). */
     storePicturesBrief(c.pictures),
   ]
@@ -210,17 +228,23 @@ export interface BriefInput {
   /** The template this site started from, when its sample words are still to be replaced. */
   demo?: { name: string; phrases: number } | null
   materiaInstall?: boolean
+  /** Round 84: what this store's site needs to be whole (./site-whole.ts needsBrief). */
+  needs?: string
 }
 
-/** Round 31: the kind of store (a fact from the request and the products) and what the finished site must let a visitor do. */
-export function storeNeedsBrief(caps: RuntimeCapabilities | null, prompt: string, pageKeys: readonly string[]): string {
+/**
+ * What the finished site must let a visitor do, in ONE block: the needs read from the store's data (round 84,
+ * ./site-whole.ts needsBrief, each with the id finish names it by), then the kind of store and what the creator's
+ * words ask for (round 31, ./store-check.ts askedLines). Nothing is said twice.
+ */
+export function storeNeedsBrief(caps: RuntimeCapabilities | null, prompt: string, needs?: string): string {
   const kind = caps ? storeKindFor(prompt, caps.store.name, caps.products) : null
-  const needs = siteNeeds(caps, prompt, pageKeys)
-  if (!kind && !needs.length) return ""
+  const asked = askedLines(caps, prompt)
+  if (!needs && !kind && !asked.length) return ""
   return [
-    "WHAT THIS SITE HAS TO DO (from the store's data and the request; checked at finish. Which sections, how many and how they look are yours)",
+    needs || "WHAT THIS SITE HAS TO DO (from the store's data and the request; checked at finish. Which sections, how many and how they look are yours)",
     kind ? `Kind of store: ${kind.label.toLowerCase()}. A fact about what it sells, not a design to follow.` : "",
-    ...needs.map((n) => `- ${n}`),
+    ...asked.map((n) => `- ${n}`),
   ].filter(Boolean).join("\n")
 }
 
@@ -251,8 +275,8 @@ export function briefMessage(input: BriefInput): string {
     choices ? `WHAT THEY CHOSE:\n${choices}` : "",
     mode,
     storeDataBrief(input.caps),
-    /* Round 31: the kind of store and what its data and the request ask of the site, said before the plan. Facts; how it looks stays the model's. */
-    job.edit || job.redesign ? "" : storeNeedsBrief(input.caps, job.prompt, input.pages.map((p) => p.key)),
+    /* Round 31 and round 84, one block: what the store's data and the request ask of the site, said before the plan. Facts; how it looks stays the model's. */
+    job.edit || job.redesign ? "" : storeNeedsBrief(input.caps, job.prompt, input.needs),
     siteNowBrief(input.pages),
     input.menus ?? "",
     own.length ? `COMPONENT FILES OF YOURS ALREADY HERE: ${own.join(", ")}` : "",

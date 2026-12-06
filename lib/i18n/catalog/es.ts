@@ -13934,7 +13934,10 @@ const words: Record<string, string> = {
  "{planName} keeps {websiteLimit} websites, drafts and code sites included. {libraryRule} Remove one, or upgrade, to add another.": "{planName} incluye {websiteLimit} sitios web, contando borradores y sitios de código. {libraryRule} Elimina uno, o mejora tu plan, para añadir otro.",
  "{slotsUsed} websites, {websiteLimit} on your plan": "{slotsUsed} sitios web, {websiteLimit} en tu plan",
  "{used} of {limit} AI edits used this month · {left} left": "{used} de {limit} ediciones con IA usadas este mes · quedan {left}",
- "{percent}% Storelib fee": "Comisión de Storelib del {percent}%"
+ "{percent}% Storelib fee": "Comisión de Storelib del {percent}%",
+ "Checking how this run ended": "Comprobando cómo terminó esta ejecución",
+ "This run did not finish: the editor was closed or reloaded while it worked. Anything it had saved is still on the page.": "Esta ejecución no terminó: el editor se cerró o se recargó mientras trabajaba. Todo lo que había guardado sigue en la página.",
+ "You decide": "Decide tú"
 }
 
 export default words

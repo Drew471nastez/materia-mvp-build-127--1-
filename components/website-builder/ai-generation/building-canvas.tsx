@@ -73,8 +73,16 @@ export function StartingShell({ step }: { step?: string | null }) {
       html.style.overflow = was
     }
   }, [])
+  /*
+    Round 84: the focus comes into the frame. Create is disabled the moment it is pressed, so the focus fell to the
+    page's body, under a dialog that says it is modal: a screen reader was left on nothing, and Tab walked the page behind.
+  */
+  const frame = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    if (host) frame.current?.focus({ preventScroll: true })
+  }, [host])
   const shell = (
-    <div data-starting-shell="" role="dialog" aria-modal="true" aria-label={tt("Opening the website builder")} className="fixed inset-0 z-[200] flex flex-col bg-[#f4f5f7]">
+    <div ref={frame} tabIndex={-1} data-starting-shell="" role="dialog" aria-modal="true" aria-label={tt("Opening the website builder")} className="fixed inset-0 z-[200] flex flex-col bg-[#f4f5f7] outline-none">
       {/* The editor's bar: dark, as the editor draws it (--wb-chrome-bg in app/globals.css). */}
       <div className="flex h-[calc(48px+env(safe-area-inset-top))] shrink-0 items-center gap-2.5 bg-[#171717] px-4 pt-[env(safe-area-inset-top)]">
         <span className="text-[14px] font-semibold text-white">{tt("New website")}</span>

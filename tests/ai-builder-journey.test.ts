@@ -28,7 +28,7 @@ process.env.CHROMIUM_PATH = "/nonexistent/chromium"
 process.env.AI_JOB_SECRET = "journey-ai-job-secret-for-tests-only"
 process.env.AI_BUILDER_AGENT = "1"
 import { aiWorld, checker, driveTurns, installFiles, installPages, installSettings, jobEvents, jobRow, scriptModels, seller, type Script } from "./ai-builder-e2e-kit"
-import { ABOUT, CONCEPT, FOOTER, HEADER, HERO, PROGRAMS, PROGRAM_BLOCKS } from "./ai-builder-agent-fixtures"
+import { SEO_CALLS, ABOUT, CONCEPT, FOOTER, HEADER, HERO, PROGRAMS, PROGRAM_BLOCKS } from "./ai-builder-agent-fixtures"
 /* Round N (N3): the site plan with the concept, ten of its own on home, six on each page, the product and collection templates. */
 import { HOME_EXTRAS, PAGE_EXTRAS, WHOLE_SITE_FILES, homeSections, pageSections, sitePlan, templateCalls } from "./ai-builder-whole-site-fixtures"
 import { chipAction, pendingStartKey, presetFor } from "@/lib/website-builder/ai-site/start-options"
@@ -86,7 +86,7 @@ async function main() {
     { calls: [["list_capabilities", {}], ["set_tokens", { tokens: TOKENS }]] },
     { calls: [["write_file", { path: "sections/ai_coach_header.storelib", content: HEADER }], ["write_file", { path: "sections/ai_coach_hero.storelib", content: HERO }], ["write_file", { path: "sections/ai_program_list.storelib", content: PROGRAMS }], ...EXTRA_WRITES.slice(0, 5)] },
     { calls: [["write_file", { path: "sections/ai_coach_footer.storelib", content: FOOTER }], ["write_file", { path: "sections/ai_coach_story.storelib", content: ABOUT }], ...EXTRA_WRITES.slice(5)] },
-    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About", seo: { description: "Who coaches you." } }]] },
+    { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About", seo: { description: "Who coaches you." } }], ...SEO_CALLS] },
     {
       calls: [
         ["set_page_sections", { page: "home", sections: homeSections([{ type: "ai_coach_hero", settings: { heading: "Lift with a plan", cta_url: "/programs" } }, { type: "ai_program_list", blocks: PROGRAM_BLOCKS }]) }],

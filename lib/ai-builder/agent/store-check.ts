@@ -15,9 +15,11 @@
  * other finish facts (round 83 took design opinions out of finish, and none
  * is added here).
  *
- *   site.cart_way     the store sells, the header is the site's own, and
- *                     neither it nor the footer opens the cart or links to it
- *   site.search_way   the same for search, from SEARCH_FROM products up
+ *   (round 84: the way to the cart and to search is ONE rule now, with the
+ *   other things a store's site needs, in ./site-whole.ts: site.need_cart and
+ *   site.need_search, the second from SEARCH_FROM products and posts up. This
+ *   file's own site.cart_way and site.search_way said the same and are gone,
+ *   so a missing bag is refused once.)
  *   truth.price       a money amount in a section's words that is no price
  *                     of this store and that the creator did not write
  *   copy.placeholder  "Your heading here", lorem ipsum, in a section's own
@@ -35,23 +37,6 @@ import { rawSchemaOf, type PlacedPage, type PlacedSection } from "./content-chec
 /** From this many published products a visitor needs search to find one. Below it the menu and the shop page do. */
 export const SEARCH_FROM = 12
 
-const CHROME_GROUPS = new Set(["header", "footer", "overlay"])
-const inFrame = (s: PlacedSection) => !s.hidden && (CHROME_GROUPS.has(String(s.group ?? "")) || s.type === "header" || s.type === "footer")
-
-/** The cart's own hook (data-storelib-cart, not -count, -panel and the rest), the cart's address, or a link to /cart. */
-const CART_WAY = /data-storelib-cart(?![\w-])|routes\.cart_url|href\s*=\s*["']\/cart(?:["'/?#])/
-const SEARCH_WAY = /data-storelib-search(?![\w-])|routes\.search_url|href\s*=\s*["']\/search(?:["'/?#])|action\s*=\s*["']\/search(?:["'/?#])/
-
-function menuHas(settings: Record<string, unknown>, path: string): boolean {
-  const menus = settings.menus && typeof settings.menus === "object" && !Array.isArray(settings.menus) ? (settings.menus as Record<string, { links?: unknown[] }>) : {}
-  const walk = (links: unknown[] | undefined): boolean =>
-    (links ?? []).some((l) => {
-      const link = l as { url?: unknown; links?: unknown[] }
-      return (typeof link?.url === "string" && link.url.split(/[?#]/)[0].replace(/\/+$/, "") === path) || walk(link?.links)
-    })
-  return Object.values(menus).some((m) => walk(m?.links))
-}
-
 export interface StoreCheckInput {
   pages: PlacedPage[]
   sources: Record<string, string>
@@ -59,35 +44,6 @@ export interface StoreCheckInput {
   caps: RuntimeCapabilities | null
   /** The creator's own words: a price or a number they wrote is theirs to show. */
   prompt: string
-}
-
-/** A selling store's site whose frame is its own: a visitor can open the cart, and find a product in a large catalogue. */
-export function storeFunctionIssues(input: StoreCheckInput): ValidationIssue[] {
-  const products = input.caps?.products?.length ?? 0
-  if (!products) return []
-  const home = input.pages.find((p) => p.key === "home")?.sections ?? []
-  const frame = home.filter(inFrame)
-  /* The theme's own header carries the cart and search. Only a header the site wrote can be missing them. */
-  if (!frame.some((s) => s.group === "header" && isAiComponentType(s.type))) return []
-  const text = frame.map((s) => input.sources[`sections/${s.type}.storelib`] ?? "").join("\n")
-  const urls = frame.flatMap((s) => [s.settings, ...(s.blocks ?? []).map((b) => b.settings)]).flatMap((v) => Object.values(v ?? {})).filter((v): v is string => typeof v === "string")
-  const linked = (path: string) => urls.some((u) => u.split(/[?#]/)[0].replace(/\/+$/, "") === path) || menuHas(input.settings, path)
-  const issues: ValidationIssue[] = []
-  if (!CART_WAY.test(text) && !linked("/cart")) {
-    issues.push({
-      severity: "error",
-      code: "site.cart_way",
-      message: `This store sells ${products} product${products === 1 ? "" : "s"} and the site's header is your own, so nothing on it opens the cart: a visitor who adds a product cannot get to checkout. In your header, add a cart button (<button type="button" data-storelib-cart> with a <span data-storelib-cart-count>) or a link to {{ routes.cart_url }}.`,
-    })
-  }
-  if (products >= SEARCH_FROM && !SEARCH_WAY.test(text) && !linked("/search")) {
-    issues.push({
-      severity: "error",
-      code: "site.search_way",
-      message: `This store has ${products} products and the site's header is your own, so there is no search: a visitor cannot look one up. In your header, add a search button (<button type="button" data-storelib-search>) or a form that sends to {{ routes.search_url }}.`,
-    })
-  }
-  return issues
 }
 
 /* ── facts nobody gave ────────────────────────────────────────────────── */
@@ -231,9 +187,11 @@ export function placeholderWordIssues(pages: PlacedPage[]): ValidationIssue[] {
  *                        setting whose binding was refused and never made good
  *   site.home_products   the store sells and home shows none of its products
  *   site.home_buy        home shows them with no way to buy one or reach its page
- *   site.blog_unlinked   the store has posts and neither header nor footer links the blog
  *   site.asked_page      the creator asked for a contact or about page and there is none
- *   site.policy_unlinked the site has a policy page nothing in the header or footer links
+ *
+ * Round 84: the blog's link and the policy pages' links are needs of ./site-whole.ts (site.need_blog,
+ * site.need_policies), which said the same from the same data; they are checked there, once.
+ * site.home_products is not raised when selling a kind was left out on purpose there (skipHomeProducts).
  */
 const PRODUCT_CONTROLS = new Set(["product_picker", "product_list", "product"])
 const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" ? v.trim() !== "" : !!v && typeof v === "object")
@@ -262,7 +220,9 @@ function productSettings(s: PlacedSection, sources: Record<string, string>): { i
 const CHROME = new Set(["header", "footer", "overlay"])
 const bodyOf = (sections: PlacedSection[]) => sections.filter((s) => !s.hidden && !CHROME.has(String(s.group ?? "")) && s.type !== "header" && s.type !== "footer")
 
-export interface WholeSiteInput extends StoreCheckInput {
+export interface StoreFloorInput extends StoreCheckInput {
+  /** Selling a kind was left out on purpose (./site-whole.ts "skip"): home is not asked to show the products. */
+  skipHomeProducts?: boolean
   /** Internal addresses the header and footer link to (site-plan.ts chromeLinks). */
   frameLinks: Set<string>
   /** A site on a Storelib template: its menus and its shop pages are the store's and the theme's. */
@@ -274,27 +234,22 @@ export interface WholeSiteInput extends StoreCheckInput {
 const ASKED_CONTACT = /\bcontact (?:page|form|us|section)\b|\b(?:a|the) contact\b|\bget in touch page\b/i
 const ASKED_ABOUT = /\babout (?:page|me|us|section)\b|\b(?:an|the) about\b|\bour story page\b/i
 const ASKED_BLOG = /\b(?:blog|journal|articles?)\b/i
-const POLICY_KEY = /polic|terms|privacy|refund|shipping|returns|imprint|legal/i
 
-/** What this store's data and the creator's words ask of the site, as lines the model reads before it plans. */
-export function siteNeeds(caps: RuntimeCapabilities | null, prompt: string, pageKeys: readonly string[] = []): string[] {
+/** What the creator's words and a selling store ask of the site beyond the needs ./site-whole.ts lists, as lines the model reads before it plans. */
+export function askedLines(caps: RuntimeCapabilities | null, prompt: string): string[] {
   const out: string[] = []
   const n = caps?.products?.length ?? 0
   if (n) {
     out.push(`The store sells ${n} product${n === 1 ? "" : "s"}: home shows them (a section bound to real products, or one that lists the store's products), with a way to buy one or open its page. A visitor to home learns what is sold, sees it, and can buy.`)
     out.push("A product list of yours holds real products (bind_data). If a binding is refused, bind again with an id from the store's data: a product list left empty, or a refused binding never made good, does not finish.")
-    out.push("The shop (/products), the product page and the collection page work as they are; design them if you want, and link the shop from the header, the footer or home.")
   }
-  if ((caps?.blog?.posts ?? 0) > 0) out.push(`The store has ${caps?.blog.posts} blog post${caps?.blog.posts === 1 ? "" : "s"}: the header or footer links the blog.`)
-  else if (!ASKED_BLOG.test(prompt)) out.push("No blog posts and none asked for: no blog page or section.")
+  if ((caps?.blog?.posts ?? 0) === 0 && !ASKED_BLOG.test(prompt)) out.push("No blog posts and none asked for: no blog page or section.")
   if (ASKED_CONTACT.test(prompt)) out.push("The creator asked for contact: a contact page (the contact template or a page of its own), linked from the header or footer.")
   if (ASKED_ABOUT.test(prompt)) out.push("The creator asked for an about page: make it and link it.")
-  const policies = pageKeys.filter((k) => POLICY_KEY.test(k))
-  if (policies.length) out.push(`The site has policy pages (${policies.join(", ")}): the footer links each.`)
   return out
 }
 
-export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
+export function storeFloorIssues(input: StoreFloorInput): ValidationIssue[] {
   const issues: ValidationIssue[] = []
   const err = (code: string, message: string, sectionId?: string) => issues.push({ severity: "error", code, message, ...(sectionId ? { sectionId } : {}) })
   const caps = input.caps
@@ -318,7 +273,9 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
       }
     }
     const showing = home.filter((s) => (isAiComponentType(s.type) ? productSettings(s, input.sources).some((f) => f.set) || lists(s.type) : THEME_SHOWS_PRODUCTS.test(s.type)))
-    if (!showing.length) {
+    if (input.skipHomeProducts) {
+      /* left out on purpose */
+    } else if (!showing.length) {
       err("site.home_products", `This store sells ${products} product${products === 1 ? "" : "s"} and home shows none of them: a visitor cannot see what is sold. Put a section on home that is bound to real products (bind_data) or that lists the store's products ({% for product in products %}), with each one's name, price and a way to buy or open it.`)
     } else {
       const urls = home.flatMap((s) => [s.settings, ...(s.blocks ?? []).map((b) => b.settings)]).flatMap((v) => Object.values(v ?? {})).filter((v): v is string => typeof v === "string")
@@ -328,10 +285,6 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
   }
   if (input.materia) return issues
 
-  const linked = (test: (path: string) => boolean) => [...input.frameLinks].some(test)
-  if ((caps?.blog?.posts ?? 0) > 0 && !linked((u) => /^\/blogs?(?:\/|$)/.test(u))) {
-    err("site.blog_unlinked", `The store has ${caps?.blog.posts} blog post${caps?.blog.posts === 1 ? "" : "s"} and neither the header nor the footer links the blog. Add a link to it in the menu your header or footer reads (set_tokens "menus").`)
-  }
   const keys = input.pages.filter((p) => bodyOf(p.sections).length > 0).map((p) => p.key)
   if (ASKED_CONTACT.test(input.prompt) && !keys.some((k) => /contact/i.test(k))) {
     err("site.asked_page", "The creator asked for contact and the site has no contact page. Place sections on the contact template (set_page_sections page \"contact\") or add a page for it, and link it from the header or footer.")
@@ -339,14 +292,10 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
   if (ASKED_ABOUT.test(input.prompt) && !keys.some((k) => /about|story/i.test(k))) {
     err("site.asked_page", "The creator asked for an about page and the site has none. Add it (add_page key \"about\"), write it from what they told you, and link it.")
   }
-  for (const p of input.pages) {
-    if (!POLICY_KEY.test(p.key) || !p.sections.some((s) => !s.hidden)) continue
-    if (!input.frameLinks.has(`/${p.key}`) && !input.frameLinks.has(`/pages/${p.key}`)) err("site.policy_unlinked", `The site has a policy page "${p.key}" that neither the header nor the footer links. Add it to the footer's menu (set_tokens "menus") with its address from list_pages.`)
-  }
   return issues
 }
 
 /** All of them, for a new website. */
 export function storeIssues(input: StoreCheckInput): ValidationIssue[] {
-  return [...storeFunctionIssues(input), ...inventedFactIssues(input), ...placeholderWordIssues(input.pages)]
+  return [...inventedFactIssues(input), ...placeholderWordIssues(input.pages)]
 }

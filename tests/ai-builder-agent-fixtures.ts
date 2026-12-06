@@ -243,6 +243,15 @@ export const BROKEN_HERO = HERO.replace("{{ settings.intro | raw }}</div>{% endi
  * Round P (P5): a programme list is a repeating list, so a placement needs three real items
  * (lib/ai-builder/agent/content-check.ts); one program was "Who it is for" with one block.
  */
+/* Changed on purpose (round 84): a build is held at finish until home and each page it added have a search title and
+   description (site.seo_missing), and a store that sells has a bag in its header (the button above). The scripted
+   builds say them in the turn that adds the pages, as a real run does. */
+export const SEO_CALLS: [string, Record<string, unknown>][] = [
+  ["set_seo", { page: "home", title: "Iron & Chalk: strength coaching in small groups", description: "Small group strength training with a written plan for each lifter. See the programs and book a first session." }],
+  ["set_seo", { page: "programs", title: "Programs at Iron & Chalk", description: "Small group strength, an 8 week barbell block and open gym on Saturday mornings." }],
+  ["set_seo", { page: "about", title: "About Iron & Chalk", description: "Who coaches you at Iron & Chalk, and how a session runs." }],
+]
+
 export const PROGRAM_BLOCKS = [
   { type: "program", settings: { name: "Small group strength", when: "Mon Wed Fri 7am" } },
   { type: "program", settings: { name: "8 week strength block", when: "Tue Thu 6pm" } },

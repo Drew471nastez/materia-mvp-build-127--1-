@@ -43,8 +43,9 @@ import { newCheckpoint, type CriticState, type LoopCheckpoint } from "./state"
 import { defectLine, type CriticReport, type Defect, type DefectKind } from "../visual-critic/types"
 import { createToolSet, renderPage, validateAll, siteAddresses, type EventDraft } from "./tools-impl"
 import { brokenRoute, errorsOf } from "./validate"
-import { storeIssues, wholeSiteIssues } from "./store-check"
+import { storeIssues, storeFloorIssues } from "./store-check"
 import { chromeLinks, completenessIssues } from "./site-plan"
+import { needsBrief, startState, wiringIssues } from "./site-whole"
 import { roleFor } from "./model-routing"
 import { blockIssues, imageSlotIssues } from "./content-check"
 import { demoIssues, demoState } from "./demo-content"
@@ -195,6 +196,8 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     if (theme.install) cp.materia = { template: job.options?.template ?? "", score: 0, matched: [], install: true }
     /* A new website from a template: the sample words it arrived with, so finish can say which were never replaced. */
     if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") cp.demo = demoState(theme.name ?? "template", pages)
+    /* Round 84: and how it arrived (hashes), so finish can tell a page or the theme's settings nobody touched (./site-whole.ts). */
+    if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") cp.start = startState(pages, settings)
     /* Round 84: and the pictures it arrived with. A picture that is the store's own (the creator already put it there) is never the template's. */
     if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") {
       const src: Record<string, string> = {}
@@ -215,6 +218,8 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
         ...(menus ? { menus: menusText(menus) } : {}),
         demo: cp.demo ? { name: cp.demo.name, phrases: cp.demo.samples.length } : null,
         materiaInstall: theme.install,
+        /* Round 84: what THIS store's site needs to be whole, from its data, before the plan (./site-whole.ts). */
+        ...(scoped ? {} : { needs: needsBrief(caps, { mode: job.mode, materia: theme.install, pageKeys: pages.map((p) => p.key) }) }),
       }),
     })
     if (scoped) setPhase("build", "Making your change")
@@ -263,8 +268,10 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       const look = await browserCheck()
       if (look.block) return { ok: false, reason: look.block }
       const open = cp.openTasks.length ? ` Not done from the plan: ${cp.openTasks.slice(0, 6).join("; ")}.` : ""
+      /* Round 84: what the site was built without on purpose is said, so the creator can add it. */
+      const without = cp.leftOut?.length && !job.edit ? ` Left out on purpose: ${cp.leftOut.slice(0, 8).map((l) => `${l.need.replace(/^sell:/, "selling ").replace(/-/g, " ")} (${l.reason})`).join("; ")}.` : ""
+      const said = `${String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."}${open}${without}${skippedPicturesNote(cp.images)}`
       /* Round 84: which pictures were asked for and not made, and why, said plainly whatever the model wrote. */
-      const said = `${String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."}${open}${skippedPicturesNote(cp.images)}`
       if (look.partial) {
         done.r = finished("partial", `${said} ${look.partial}`.trim(), look.failing ?? [], undefined, undefined, true)
         return { ok: false, reason: "The browser check still finds problems that must be fixed, and its rounds are used up. The job ends as partial and says so." }
@@ -273,7 +280,7 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       return { ok: true }
     }
     /* Round 31: a site wide fact is named in words in the summary the creator reads, not by its code. */
-    const failing = [...new Set(errors.map((e) => e.path ?? (e.sectionId ? `section ${e.sectionId}` : SITE_FACT_WORDS[e.code] ?? e.code)))]
+    const failing = [...new Set(errors.map((e) => e.path ?? (e.sectionId ? `section ${e.sectionId}` : SITE_FACT_WORDS[e.code] ?? (e.code.startsWith("site.need_sell_") ? "a way to buy what the store sells" : e.code))))]
     const repairable = errors.some((e) => !e.path || (cp.repairs[e.path] ?? 0) < job.budget.maxRepairsPerFile)
     if (cp.verifyCycles < job.budget.maxVerifyCycles && repairable) {
       cp.verifyCycles += 1
@@ -513,7 +520,7 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
 }
 
 /** Round 31: what a site wide check is called in the summary a creator reads. */
-const SITE_FACT_WORDS: Record<string, string> = { "site.cart_way": "the way to the cart", "site.search_way": "search", "site.home_products": "showing the products on home", "site.home_buy": "the way to buy from home", "site.blog_unlinked": "the link to the blog", "site.asked_page": "a page you asked for", "site.policy_unlinked": "the links to the policy pages" }
+const SITE_FACT_WORDS: Record<string, string> = { "site.need_cart": "the way to the cart", "site.need_search": "search", "site.home_products": "showing the products on home", "site.home_buy": "the way to buy from home", "site.need_blog": "the link to the blog", "site.asked_page": "a page you asked for", "site.need_policies": "the links to the policy pages", "site.need_account": "the link to the account", "site.need_mobile_menu": "the menu on a phone", "site.need_book": "the way to book", "site.need_community": "the way into the community", "site.need_theme": "the theme's settings", "site.seo_missing": "the search titles", "site.page_untouched": "pages still as the template installed them", "site.unreachable": "a page nothing links to", "site.template_undecided": "the shop's templates" }
 
 /* ── the design review's words (round O, O4) ─────────────────────────── */
 
@@ -656,18 +663,29 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
   const pages = scoped ? cp.pagesTouched : stored.map((p) => p.key)
   /* A new website's page that shows nothing of its own is not finished. The theme's template pages (product, search...) are not the agent's to fill. */
   if (!scoped) for (const p of stored) if ((p.key === "home" || cp.pagesTouched.includes(p.key)) && !p.sections.some((s) => !s.hidden && !s.group && s.type !== "header" && s.type !== "footer")) issues.push({ severity: "error", code: "page.empty", message: `The page ${p.key} has no sections of its own, so a visitor would see only the header and footer. Place sections on it with set_page_sections${p.key === "home" ? "" : `, or remove it with remove_page`}.` })
+  const wiringRoutes = scoped ? null : siteAddresses(stored.map((p) => p.key), cp.caps ?? null, !!cp.materia?.install)
   for (const page of pages) {
     const r = await renderPage(ctx, page)
     /* Round P (P5): on a new website or a full redesign a visibly empty section, or an empty picture frame drawn to visitors, blocks finish. */
     issues.push(...r.issues.map((i) => ({ ...i, ...(!scoped && (i.code === "render.empty" || i.code === "render.empty_media") ? { severity: "error" as const } : {}), message: `${page}: ${i.message}` })))
+    /*
+      Round 84: WIRED, READ FROM THE DRAWN PAGE (./site-whole.ts wiringIssues). On a new website the markup the
+      engine drew is checked for the behaviour a visitor depends on: the product page has a real add to cart or buy
+      link, the header opens the bag, a search form submits to /search with its field, a panel of the site's own has
+      its parts and an opener, and every link in the drawn header and footer goes to an address the site has.
+    */
+    if (wiringRoutes && r.drawn?.html) issues.push(...wiringIssues({ page, html: r.drawn.html, caps: cp.caps ?? null, materia: !!cp.materia?.install, mode: job.mode, broken: (href) => brokenRoute(href, wiringRoutes), leftOut: cp.leftOut ?? [] }))
   }
   const allFiles = await deps.store.listFiles()
   const src: Record<string, string> = {}
   for (const f of allFiles) if (f.text.trim()) src[f.path] = f.text
   const settings = await deps.store.readSettings()
   const materia = isMateriaInstall(src)
-  /* The whole site: the pages the plan promised, a frame on a blank site, every page reachable (./site-plan.ts). */
-  if (!job.edit && !job.redesign) issues.push(...completenessIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, mode: job.mode, plan: cp.sitePlan ?? null, materia }))
+  /* The whole site: the pages the plan promised, a frame on a blank site, every page reachable (./site-plan.ts), and what this store's site needs (./site-whole.ts). */
+  if (!job.edit && !job.redesign) {
+    const drawnMenus = materia && deps.store.readStoreMenus ? await currentMenus(deps, true, settings, stored.map((p) => p.key)).catch(() => null) : null
+    issues.push(...completenessIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, mode: job.mode, plan: cp.sitePlan ?? null, materia, menus: drawnMenus, leftOut: cp.leftOut ?? [], start: cp.start ?? null }))
+  }
   /*
     Items and pictures (./content-check.ts): a placed ai_ section's items are real (not empty, not "Item 1", not
     copies of one another). An edit or a change-only redesign answers for the sections whose files it wrote.
@@ -684,12 +702,14 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
     An edit answers for the pages it touched, with warnings for repeats it may have inherited.
   */
   issues.push(...pictureIssues({ pages: scoped ? stored.filter((p) => cp.pagesTouched.includes(p.key)) : stored, sources: src, demo: cp.demoPictures, scoped: !!scoped }))
-  /* Round 31: a selling store's own header opens the cart (and search, in a large catalogue); no price, rating or count of customers nobody gave (./store-check.ts). */
+  /* Round 31: no price, rating or count of customers nobody gave, no placeholder words (./store-check.ts). The way to the cart and search is a need of ./site-whole.ts, checked above. */
   if (!job.edit && !job.redesign) issues.push(...storeIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt }))
-  /* Round 31, third pass: what the store's data and the request imply the site has (products on home that can be bought, no empty product section, the blog, a page asked for, the policies). */
+  /* Round 31, third pass: what the store's data and the request imply the site has (products on home that can be bought, no empty product section, a page asked for). The blog and the policies are needs of ./site-whole.ts. */
   if (!job.edit && !job.redesign) {
     const homeNow = stored.find((p) => p.key === "home")?.sections ?? []
-    issues.push(...wholeSiteIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt, frameLinks: chromeLinks(homeNow, src, settings), materia, refusedBindings: cp.refusedBindings }))
+    /* Home showing the products (round 31) and each kind being buyable somewhere a visitor can reach (round 84) are two gaps: a shop link in the menu closes the second and not the first, so both are said in the same round. A kind left out on purpose is not asked for on home. */
+    const skipHomeProducts = (cp.leftOut ?? []).some((l) => l.need.startsWith("sell:"))
+    issues.push(...storeFloorIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt, frameLinks: chromeLinks(homeNow, src, settings), materia, refusedBindings: cp.refusedBindings, skipHomeProducts }))
   }
   /* A site that started from a template says none of the template's sample words (./demo-content.ts). */
   if (!job.edit && !job.redesign && cp.demo) issues.push(...demoIssues(cp.demo, stored))
@@ -698,7 +718,7 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
     const menus = await currentMenus(deps, true, settings, stored.map((p) => p.key)).catch(() => null)
     const routes = siteAddresses(stored.map((p) => p.key), cp.caps ?? null, true)
     const gone = brokenMenuLinks(menus, (url) => brokenRoute(url, routes))
-    if (gone.length) issues.push({ severity: "error", code: "menu.broken_link", message: `${gone.length} menu link${gone.length === 1 ? " goes" : "s go"} to an address this site does not have: ${gone.slice(0, 12).join("; ")}. Send the menu again with set_tokens "menus": { "<handle>": [{ "title", "url" }] }, each url a page that exists (list_pages), a product or collection address from list_capabilities, or /products, /collections, /cart, /search.` })
+    if (gone.length) issues.push({ severity: "error", code: "menu.broken_link", message: `${gone.length} menu link${gone.length === 1 ? " goes" : "s go"} to an address this site does not have: ${gone.slice(0, 12).join("; ")}. Send the menu again with set_menu { "handle": "<handle>", "links": [{ "title", "url" }] } (or "remove" with the urls to take out), each url a page that exists (list_pages), a product or collection address from list_capabilities, or /products, /collections, /cart, /search.` })
   }
   return issues
 }

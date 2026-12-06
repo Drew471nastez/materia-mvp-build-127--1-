@@ -230,7 +230,10 @@ async function main() {
     const rawPlan = [...t.pages.map((p) => ({ key: p.key, sections: p.sections.filter((x) => !x.group).map((x) => `${x.type}: ${x.name}`) })), ...["cart", "404"].map((key) => ({ key, sections: [], reason: "The platform's working layout in the site's tokens is enough here." }))]
     const plan = readSitePlan(rawPlan, CAPS, null)
     check(`${t.id}: its plan is a valid site plan`, plan.ok === true, plan.ok ? undefined : (plan as { missing?: string[] }).missing)
-    const complete = errorsOf(completenessIssues({ pages: t.pages, sources: t.files, settings, caps: CAPS, mode: "blank", plan: plan.ok ? plan.plan : null }))
+    /* Changed on purpose (round 84): the finish rules now also hold a build to what the STORE has (a booking form to reach)
+       and to search titles written for the business. A starting template is checked before it meets a store, so those two
+       are the build's to do, not the template's. */
+    const complete = errorsOf(completenessIssues({ pages: t.pages, sources: t.files, settings, caps: CAPS, mode: "blank", plan: plan.ok ? plan.plan : null })).filter((i) => i.code !== "site.need_book" && i.code !== "site.seo_missing")
     check(`${t.id}: complete by the finish rules (home, pages, templates, own header and footer, every page reachable)`, complete.length === 0, complete)
     check(`${t.id}: every file carries the template's prefix`, Object.keys(t.files).every((p) => p.startsWith(`sections/ai_${t.prefix}_`)))
     check(`${t.id}: its fonts are offered and the display face is not a default`, [t.tokens.fonts.heading, t.tokens.fonts.body].every((f) => OFFERED_FAMILIES.has(f)) && !isSlopDisplayFont(t.tokens.fonts.heading))

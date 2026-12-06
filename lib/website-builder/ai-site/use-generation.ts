@@ -97,8 +97,16 @@ export const AGENT_POLL_LIVE_MS = 20_000
 export const AGENT_EVENTS_KEPT = 300
 
 /** How long to wait before the next poll. Null: do not poll (ended, or the tab is hidden). */
-export function agentPollDelay(o: { settled: boolean; hidden: boolean; realtime: boolean; idle: number }): number | null {
+/*
+  Round 84: BEFORE THE FIRST EVENT. The first read is at the editor's first frame, usually before the worker has taken
+  the job, and the empty answer backed the next one off to 2.4 s: the card said "Waiting to start" for that long with
+  the build already going. Until something has come (`started` false), a few reads are 700 ms apart; then as before.
+*/
+export const AGENT_POLL_FIRST_MS = 700
+export const AGENT_POLL_FIRST_TRIES = 8
+export function agentPollDelay(o: { settled: boolean; hidden: boolean; realtime: boolean; idle: number; started?: boolean }): number | null {
   if (o.settled || o.hidden) return null
+  if (o.started === false && o.idle <= AGENT_POLL_FIRST_TRIES) return AGENT_POLL_FIRST_MS
   if (o.realtime) return AGENT_POLL_LIVE_MS
   return Math.min(AGENT_POLL_MAX_MS, Math.round(AGENT_POLL_MIN_MS * Math.pow(1.6, Math.max(0, o.idle))))
 }
@@ -380,7 +388,7 @@ function useAgentJob(
     const schedule = () => {
       if (timer) clearTimeout(timer)
       timer = null
-      const delay = agentPollDelay({ settled: ended, hidden: hidden(), realtime, idle })
+      const delay = agentPollDelay({ settled: ended, hidden: hidden(), realtime, idle, started: cursor > 0 })
       if (delay !== null && !stop) timer = setTimeout(() => void fetchNow(), delay)
     }
     const fetchNow = async (): Promise<void> => {
