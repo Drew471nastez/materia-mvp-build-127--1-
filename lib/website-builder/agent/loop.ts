@@ -81,6 +81,7 @@ import { failureKind, isContextOverflow, plainRunError } from "@/lib/sites/agent
 import { THEME_TRANSCRIPT_BUDGET, shortenTurns, transcriptSize } from "./run-repair"
 import { COMPILE_CHECK_LABEL, fileLabel, toolStepLabel, type StepNames } from "./step-labels"
 import { MAX_CODE_ATTEMPTS, checkSectionSource, outOfAttempts } from "./compile-feedback"
+import { asksForRename } from "@/lib/storelib-ai/first-class"
 import { importedSourceProblem, isImportedTheme } from "./imported-write"
 import { importedThemeNote } from "./write-section"
 import { AGENT_LIMITS, WRAP_UP_NOTE, nearCeiling, overCeiling, runSpend, stoppedSentence, type RunLimits } from "./limits"
@@ -2717,6 +2718,8 @@ export async function* themeAgent(
             strict: true,
             /* Round 83: no taste rule refuses an edit the creator asked for; the facts (compile, schema, draw) still do. */
             slop: false,
+            /* Round 84: a renamed setting id strands what was saved under it, so it is refused, unless renaming is what was asked for. */
+            renames: asksForRename(prompt) ? "note" : "error",
             /* Sent back twice over quality already: the third goes through with the finding reported. */
             lenient: qualitySent >= QUALITY_REFUSALS,
           })

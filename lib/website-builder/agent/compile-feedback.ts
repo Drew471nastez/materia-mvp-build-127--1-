@@ -127,6 +127,8 @@ export function checkSectionSource(input: {
   slop?: boolean
   /** Round 84: "note" where the caller places its sections itself, so a missing preset is said, not refused (lib/storelib-ai/first-class.ts). */
   preset?: "error" | "note"
+  /** Round 84: "note" when the creator asked for a rename in their own words (lib/storelib-ai/first-class.ts asksForRename). */
+  renames?: "error" | "note"
 }): SourceCheck {
   /* An imported theme's file is the theme's own template language, not Storelib's: read by the theme engine's parser instead. */
   if (isCompatSource(input.source)) {
@@ -138,7 +140,7 @@ export function checkSectionSource(input: {
       Only what this edit brought in; a note is handed back with the save.
     */
     const had = new Set(input.before ? checkFirstClass(input.before).map((f) => f.id) : [])
-    const found = checkFirstClass(input.source, { before: input.before ?? null, saved: savedIn(input.instances, input.type) }).filter((f) => !had.has(f.id))
+    const found = checkFirstClass(input.source, { before: input.before ?? null, saved: savedIn(input.instances, input.type), renames: input.renames }).filter((f) => !had.has(f.id))
     const errors = input.lenient ? [] : found.filter((f) => f.severity === "error")
     if (errors.length) {
       return { ok: false, reason: "quality", feedback: `${input.path} reads, but it was not saved because it would be wrong on a real page:\n${describeQuality(errors.slice(0, MAX_FINDINGS))}\n\nFix those and send it again, keeping everything else exactly as it is.` }
@@ -169,7 +171,7 @@ export function checkSectionSource(input: {
       qualityErrors(
         input.strict === false
           ? checkSectionQuality(text)
-          : [...checkSectionQuality(text), ...checkSectionIntegration(text), ...(input.strict === true ? checkFirstClass(text, now ? { before: input.before ?? null, saved: savedIn(input.instances, input.type), preset: input.preset } : { preset: input.preset }) : [])],
+          : [...checkSectionQuality(text), ...checkSectionIntegration(text), ...(input.strict === true ? checkFirstClass(text, now ? { before: input.before ?? null, saved: savedIn(input.instances, input.type), preset: input.preset, renames: input.renames } : { preset: input.preset }) : [])],
       ).filter((f) => !input.lenient || HARD.test(f.id))
     const had = new Set(input.before ? findingsOf(input.before).map((f) => f.id) : [])
     const introduced = findingsOf(input.source, true).filter((f) => !had.has(f.id))
@@ -189,7 +191,7 @@ export function checkSectionSource(input: {
   const firstClassNotes = (): QualityFinding[] => {
     if (input.strict !== true) return []
     const had = new Set(input.before ? checkFirstClass(input.before).map((f) => f.id) : [])
-    return checkFirstClass(input.source, { before: input.before ?? null, saved: savedIn(input.instances, input.type), preset: input.preset })
+    return checkFirstClass(input.source, { before: input.before ?? null, saved: savedIn(input.instances, input.type), preset: input.preset, renames: input.renames })
       .filter((f) => !had.has(f.id) && (f.severity === "warning" || !!input.lenient))
       .slice(0, 5)
   }

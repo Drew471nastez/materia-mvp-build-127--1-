@@ -40,11 +40,13 @@ import type { SchemaMap } from "./schemas"
 import type { AgentImage } from "@/lib/sites/agent/attachments"
 import sharp from "sharp"
 import { compareWithReference, widthForReference, type ReferenceComparison } from "./reference-diff"
+import { SECTION_MEASURE_SCRIPT, factsFromMeasures, type SectionMeasure } from "./section-measure"
 
 export interface VisualFinding {
   sectionId: string
   width: number
-  kind: "overflow" | "collapsed" | "clipped" | "collision" | "empty" | "tiny-text" | "broken-image" | "not-drawn"
+  /* Round 84: "contrast" and "zero-media" are measured too (./section-measure.ts), each with its number. */
+  kind: "overflow" | "collapsed" | "clipped" | "collision" | "empty" | "tiny-text" | "broken-image" | "not-drawn" | "contrast" | "zero-media"
   message: string
 }
 
@@ -190,6 +192,20 @@ export async function visualCheck(input: {
       await page.evaluate(() => (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts?.ready).catch(() => undefined)
       const measured = (await page.evaluate(MEASURE)) as { out: { id: string; kind: VisualFinding["kind"]; message: string }[]; height: number }
       for (const f of measured.out) findings.push({ sectionId: f.id, width: view.width, kind: f.kind, message: f.message })
+      /*
+        Round 84: text that cannot be read against what is behind it (the ratio, against 4.5:1) and a picture drawn with
+        no height, per section: two faults the measurements above could not see. Facts with numbers, like the rest.
+      */
+      const extra = (await page.evaluate(SECTION_MEASURE_SCRIPT).catch(() => null)) as SectionMeasure | null
+      if (extra) {
+        const ids = [...new Set(extra.items.map((i) => i.id).filter((id): id is string => !!id))]
+        for (const id of ids) {
+          const own = extra.items.filter((i) => i.id === id && (i.kind === "contrast" || i.kind === "zero-media"))
+          for (const fact of factsFromMeasures([{ ...extra, scrollOverflow: 0, items: own }]).slice(0, 3)) {
+            findings.push({ sectionId: id, width: fact.kind === "contrast" ? 0 : view.width, kind: fact.kind as VisualFinding["kind"], message: fact.message.replace(/^At \d+px wide, /, "") })
+          }
+        }
+      }
       if (input.shots && view.shot) {
         const height = Math.min(measured.height, view.mobile ? SHOT_MAX_HEIGHT.phone : SHOT_MAX_HEIGHT.desktop)
         const shot = await page.screenshot({ type: "jpeg", quality: 55, clip: { x: 0, y: 0, width: view.width, height }, captureBeyondViewport: true })

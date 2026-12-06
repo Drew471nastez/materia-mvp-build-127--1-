@@ -229,6 +229,16 @@ export interface FirstClassOptions {
    * from Add section, and one with no preset is never offered there.
    */
   preset?: "error" | "note"
+  /**
+   * "note" where the creator asked for the rename in their own words: it is their call, and the caller hands back the
+   * values left under the old id to be moved. Default "error".
+   */
+  renames?: "error" | "note"
+}
+
+/** The creator's own words ask for an id or a block type to be renamed. */
+export function asksForRename(words: string | null | undefined): boolean {
+  return /\brenam(?:e|es|ed|ing)\b|\bchange\s+(?:the\s+)?(?:setting\s+)?(?:id|ids|key)\b/i.test(words ?? "")
 }
 
 /** Every first-class finding for one file. Empty when the file cannot be read: the compiler reports that. */
@@ -343,7 +353,8 @@ export function checkFirstClass(source: string, opts: FirstClassOptions = {}): Q
     }
     const bare = [...css.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}/g, "x").matchAll(/(?:^|\})\s*([^{}@]+)\{/g)]
       .flatMap((m) => m[1].split(","))
-      .map((sel) => sel.trim())
+      /* A line of Liquid that prints CSS of its own (a font face) sits between two rules: the selector is the last line. */
+      .map((sel) => sel.trim().split("\n").pop()?.trim() ?? "")
       .find((sel) => /^(?:\*|html|body|:root|h[1-6]|p|a|img|ul|ol|li|button|input|section|div|span)(?::[\w-]+(?:\([^)]*\))?)*$/i.test(sel))
     if (bare) {
       note("fc-unscoped", `The CSS rule "${bare} { ... }" styles every ${bare} on the page, not this section's. Start each selector from the section: #shopify-section-{{ section.id }} ${bare}, or a class this section's outer element carries.`)
@@ -355,7 +366,11 @@ export function checkFirstClass(source: string, opts: FirstClassOptions = {}): Q
   /* ── an edit keeps what the creator saved ──────────────────────────── */
   if (opts.before) {
     const was = sectionView(opts.before)
-    if (was) out.push(...strandedByEdit(was, view, opts.saved ?? []))
+    if (was) {
+      for (const f of strandedByEdit(was, view, opts.saved ?? [])) {
+        out.push(opts.renames === "note" && f.id.startsWith("fc-renamed") ? { ...f, severity: "warning", message: `${f.message.split(" Keep ")[0]} The creator asked for the rename: move what is saved under the old id to the new one in every placed section.` } : f)
+      }
+    }
   }
   return out
 }

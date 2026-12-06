@@ -251,7 +251,7 @@ export function writeRequest(): string {
  * with no size, a colour hard to read), then one refined file if anything is
  * missing or weak.
  */
-export function reviewRequest(plan: SectionPlan | null, hasImages: boolean, notes: string[] = []): string {
+export function reviewRequest(plan: SectionPlan | null, hasImages: boolean, notes: string[] = [], facts = ""): string {
   const list = plan?.elements.length ? plan.elements.map((e) => `- ${e}`).join("\n") : "- every thing the creator named in the request"
   return [
     "STEP 3 OF 3: CHECK YOUR FILE BEFORE IT IS KEPT. It compiles and draws. Now read it against the request" + (hasImages ? " and the picture" : "") + ", element by element:",
@@ -259,7 +259,9 @@ export function reviewRequest(plan: SectionPlan | null, hasImages: boolean, note
     hasImages ? "- the layout, spacing, colours, type and imagery of the picture" : "",
     "",
     DESIGN_RUBRIC,
-    notes.length ? `\nTHE CHECKS ALSO FOUND, in the section as drawn:\n${notes.slice(0, 6).map((n) => `- ${n}`).join("\n")}` : "",
+    notes.length ? `\nTHE CHECKS ALSO FOUND, in the section as drawn:\n${notes.slice(0, 8).map((n) => `- ${n}`).join("\n")}` : "",
+    /* Round 84: what the browser measured (./section-self-check.ts). A measurement is fixed, so OK is not an answer while one stands. */
+    facts ? `\nYOUR FILE, ${facts}\nEach of these must be fixed in the file you send back: answer with the whole corrected file, not OK.` : "",
     "",
     "Answer in one of two ways:",
     "  OK, then one line per element saying where it is in the file. Only when every element is there, nothing differs and every rubric line passes.",
