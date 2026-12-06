@@ -238,6 +238,19 @@ const inView = (ed, id) =>
     return Math.round((Math.max(0, Math.min(r.bottom, v.bottom) - Math.max(r.top, v.top)) / Math.max(1, Math.min(r.height, v.height))) * 100)
   }, id)
 
+const clearOfCard = (ed, id) =>
+  ed.js((id) => {
+    const b = document.getElementById(`wb-section-${id}`)
+    const c = window.__r84Canvas()
+    const card = document.querySelector('[data-ask-dock][data-state="open"] [data-ask-card]')
+    if (!b || !c) return null
+    const r = b.getBoundingClientRect()
+    const v = c.getBoundingClientRect()
+    const k = card ? card.getBoundingClientRect() : null
+    const bottom = k && k.height > 0 && k.top < v.bottom ? Math.min(v.bottom, k.top) : v.bottom
+    return { px: Math.round(Math.max(0, Math.min(r.bottom, bottom) - Math.max(r.top, v.top))), top: Math.round(r.top - v.top), card: k ? Math.round(k.top) : null }
+  }, id)
+
 const scrollCanvasTo = (ed, id) =>
   ed.js((id) => {
     const c = window.__r84Canvas()
@@ -320,10 +333,13 @@ async function askScenarios(w) {
     await sleep(1600)
     const m2 = await ed.js(() => window.__r84Stop())
     const seen2 = await inView(ed, "hero_centered-1")
+    const clear2 = await clearOfCard(ed, "hero_centered-1")
     const bodies = await ed.js(() => window.probeAgentBodies ?? [])
     out.offscreen = { canvas: m2.canvas, removed: m2.removed, heroInView: seen2, shift: m2.shift, end: e2?.state }
     expect(m2.canvas.moves <= 1, "the canvas moves at most once for a change off screen", m2.canvas)
     expect((seen2 ?? 0) >= 50, "the changed section is in view when the run is over", seen2)
+    out.offscreen.clearOfCard = clear2
+    if (!phone(w)) expect((clear2?.px ?? 0) >= 120, "and clear of the Ask card: at least 120 px of it shows above the card", clear2)
     expect(m2.removed === 0, "nothing else is redrawn", m2.removed)
     const follow = bodies[bodies.length - 1] ?? {}
     out.followUp = { conversationId: follow.conversationId ?? null, carries: JSON.stringify(follow.sections ?? []).includes("R84 short hero") }
