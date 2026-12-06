@@ -42,7 +42,7 @@ import { designSettingsWrite } from "../site-settings"
 import { DESIGN_CONTRACT_SETTING, DESIGN_MD_PATH, designMdFromSettings, designMdOfSettings, protectOverrides, readContractMeta, recordAiTokens } from "../design-contract"
 import { brokenRoute, schemaInfo, siteRoutes, typeOfPath, unknownBindingIds, validateFile, validateSite, errorsOf } from "./validate"
 import { describeSitePlan, isTemplateKey, readSitePlan, templatesFor } from "./site-plan"
-import { isMateriaInstall, themeValues } from "./materia"
+import { isMateriaInstall, themeSettingsSchema, themeValues, type ThemeSettingInfo } from "./materia"
 import { materiaMenusToStart, materiaPagePath, pageAddresses, readMenuLinks, withPageLink, withoutPageLinks, type Menus } from "./site-menus"
 import { closestTypes, resolveSectionType } from "@/lib/storelib-ai/materia/validate"
 import { versionOf } from "./version"
@@ -168,7 +168,7 @@ function maxBlocksOf(type: string, src: Record<string, string>): number | null {
  * the current one is (a number, a switch, a colour, a font handle, a choice as text), because the theme's renderer
  * ignores anything else and the change would look saved and do nothing. Every refusal names what is allowed.
  */
-export function themeWrite(raw: unknown, values: Record<string, unknown> | null): { values?: Record<string, unknown>; changed: string[]; issues: ValidationIssue[] } {
+export function themeWrite(raw: unknown, values: Record<string, unknown> | null, schema?: Map<string, ThemeSettingInfo> | null): { values?: Record<string, unknown>; changed: string[]; issues: ValidationIssue[] } {
   const issues: ValidationIssue[] = []
   const err = (code: string, message: string) => issues.push({ severity: "error", code, message })
   if (!values) return { changed: [], issues: [{ severity: "error", code: "theme.none", message: "This site does not stand on a template theme, so it has no \"theme\" settings. Set its look with tokens." }] }
@@ -222,6 +222,16 @@ export function themeWrite(raw: unknown, values: Record<string, unknown> | null)
     }
     if (isColour(cur) && !isColour(v)) {
       err("theme.kind", `"${k}" is a colour (now ${String(cur)}), so it takes a colour such as #1a1a1a.`)
+      continue
+    }
+    /* Round 84: held to the theme's own schema where the site has it: a choice it does not offer, or a number outside its range, is ignored by the theme. */
+    const declared = schema?.get(k)
+    if (declared?.options?.length && !declared.options.includes(String(v))) {
+      err("theme.option", `"${k}" cannot be ${JSON.stringify(v).slice(0, 40)}. The theme takes one of: ${declared.options.slice(0, 40).join(", ")} (now ${JSON.stringify(cur)}).`)
+      continue
+    }
+    if (typeof v === "number" && declared && ((declared.min !== undefined && v < declared.min) || (declared.max !== undefined && v > declared.max))) {
+      err("theme.range", `"${k}" takes a number from ${declared.min ?? "any"} to ${declared.max ?? "any"}, not ${v} (now ${JSON.stringify(cur)}).`)
       continue
     }
     if (isFontHandle(cur) && !isFontHandle(v)) {
@@ -1035,7 +1045,11 @@ export function createToolSet(ctx: ToolContext): ToolSet {
         const schemes: Record<string, unknown> = {}
         const cs = values.color_schemes
         if (cs && typeof cs === "object" && !Array.isArray(cs)) for (const [id, s] of Object.entries(cs as Record<string, { settings?: unknown }>)) schemes[id] = s?.settings ?? {}
-        return { pages: [], theme: { settings: plain, color_schemes: schemes }, note: "Change these with set_tokens \"theme\": { \"<id>\": value, \"color_schemes\": { \"<scheme id>\": { \"<colour key>\": \"#hex\" } } }. A value keeps the kind it has now (a number stays a number, a colour a colour, a font its handle form)." } as never
+        /* Round 84: what each choice can be, from the theme's own schema, so a value is right the first time. */
+        const declared = themeSettingsSchema(await sources())
+        const choices: Record<string, string> = {}
+        if (declared) for (const [id, f] of declared) if (id in plain && (f.options?.length || f.min !== undefined)) choices[id] = f.options?.length ? f.options.slice(0, 30).join("|") : `${f.min} to ${f.max}`
+        return { pages: [], theme: { settings: plain, color_schemes: schemes, ...(Object.keys(choices).length ? { choices } : {}) }, note: "Change these with set_tokens \"theme\": { \"<id>\": value, \"color_schemes\": { \"<scheme id>\": { \"<colour key>\": \"#hex\" } } }. A value keeps the kind it has now (a number stays a number, a colour a colour, a font its handle form)." } as never
       }
       if (typeof ask.page === "string" && ask.page) {
         const key = ask.page.toLowerCase()
@@ -1221,7 +1235,7 @@ export function createToolSet(ctx: ToolContext): ToolSet {
         if (themeNow && hasTokens && more.theme === undefined) issues.push({ severity: "warning", code: "token.theme_site", message: "This site stands on a Storelib template: its sections read the theme's own settings, not these tokens (tokens reach only your own ai_ components). To change its fonts, colours, buttons or spacing send \"theme\" (list_pages with \"theme\": true shows the ids)." })
       }
       if (more.theme !== undefined) {
-        const r = themeWrite(more.theme, themeNow)
+        const r = themeWrite(more.theme, themeNow, themeSettingsSchema(await sources()))
         issues.push(...r.issues)
         if (r.changed.length && r.values) {
           write.shopify = r.values

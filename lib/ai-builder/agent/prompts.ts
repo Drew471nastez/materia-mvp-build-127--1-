@@ -116,6 +116,13 @@ const clip = (s: unknown, n: number) => {
   return t.length > n ? `${t.slice(0, n - 1)}…` : t
 }
 
+/** How many of each kind the store sells: "3 physical, 2 digital, 1 course". */
+function kindCounts(c: RuntimeCapabilities): string {
+  const n = new Map<string, number>()
+  for (const p of c.products) n.set(p.kind || "digital", (n.get(p.kind || "digital") ?? 0) + 1)
+  return [...n].map(([k, v]) => `${v} ${k}`).join(", ")
+}
+
 /** The store's real data, in full enough to plan from: every product with its price, picture and what it says about itself. */
 export function storeDataBrief(c: RuntimeCapabilities | null): string {
   if (!c) return "THE STORE: its data could not be read. Bind nothing; leave product and collection settings empty for the creator. Call list_capabilities to try again."
@@ -126,7 +133,7 @@ export function storeDataBrief(c: RuntimeCapabilities | null): string {
     `THE STORE (real data; ids are exact)`,
     `Name: ${c.store.name || "(none set: take it from the request, or write without one)"}${c.store.tagline ? `. Tagline: "${c.store.tagline}"` : ""}. Currency: ${c.store.currency}.${c.store.brandImage ? ` Logo or brand picture: ${c.store.brandImage}` : ""}`,
     c.products.length
-      ? `PRODUCTS (${c.products.length} published${c.products.length > shown.length ? `, the first ${shown.length} here; list_capabilities has all` : ""}):\n${shown.map(product).join("\n")}`
+      ? `PRODUCTS (${c.products.length} published: ${kindCounts(c)}${c.products.length > shown.length ? `; the first ${shown.length} here, list_capabilities has all` : ""}):\n${shown.map(product).join("\n")}`
       : "PRODUCTS: none published. The site has nothing to sell yet: no product sections, no prices.",
     c.collections.length ? `COLLECTIONS: ${c.collections.slice(0, 20).map((x) => `${x.title} [${x.products_count} products; id ${x.id}; ${x.url}]`).join("; ")}` : "COLLECTIONS: none.",
     c.communities.length ? `COMMUNITIES: ${c.communities.map((x) => `${x.name} [id ${x.id}${x.url ? `; ${x.url}` : ""}]`).join("; ")}` : "",
@@ -134,6 +141,11 @@ export function storeDataBrief(c: RuntimeCapabilities | null): string {
     `REVIEWS: ${c.reviews.count ? `${c.reviews.count} published, average ${c.reviews.average ?? "n/a"}` : "none. The site shows no testimonial, rating or review."}`,
     `BLOG: ${c.blog.posts ? `${c.blog.posts} posts` : "no posts"}.`,
     c.links.social.length || c.links.creatorPage ? `LINKS: ${[c.links.creatorPage, ...c.links.social].filter(Boolean).join(", ")}` : "",
+    /* Round 84: what the site's own settings already hold for its identity, and the languages and currencies a visitor can choose. */
+    c.brand ? `BRAND, as the site's settings hold it now: logo ${c.brand.logo ?? "not set (the header shows the store's name; theme.logo.text)"}; favicon ${c.brand.favicon ?? "not set"}${Object.keys(c.brand.colors).length ? `; colours the creator set: ${Object.entries(c.brand.colors).map(([k, v]) => `${k.replace(/_color$/, "")} ${v}`).join(", ")}` : "; no brand colours set"}.` : "",
+    c.localization
+      ? `LANGUAGES AND MARKETS: ${c.localization.languages.length > 1 ? `${c.localization.languages.length} languages (${c.localization.languages.join(", ")}; ${c.localization.defaultLanguage} is the one you write in, the others are translated by the platform)` : `one language (${c.localization.defaultLanguage})`}; ${c.localization.currencies.length > 1 ? `prices in ${c.localization.currencies.join(", ")} by market${c.localization.markets.length ? ` (${c.localization.markets.join(", ")})` : ""}` : `one currency (${c.localization.currencies[0] ?? c.store.currency})`}. ${c.localization.languages.length > 1 || c.localization.currencies.length > 1 ? "A site of your own components gives the visitor the switch with the locale and currency hooks; a template's header and footer have theirs." : "No language or currency switch is needed."}`
+      : "",
   ]
   return lines.filter(Boolean).join("\n")
 }
