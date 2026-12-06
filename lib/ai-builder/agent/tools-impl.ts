@@ -2,7 +2,7 @@
  * ===========================================================================
  *  THE AGENT'S TOOLS, BOUND TO ONE JOB
  * ===========================================================================
- * `createToolSet(ctx)` gives the 19 tools of the contract
+ * `createToolSet(ctx)` gives the tools of the contract
  * (lib/ai-builder/agent-tools.ts), every one bound to the job's install
  * through ctx.deps.store: no tool takes an install id, a creator id or a path
  * outside the install, so the model cannot name another tenant's anything.
@@ -50,6 +50,8 @@ import { presetParts } from "./content-check"
 import { makingWords } from "@/lib/storelib-ai/images/prompt"
 import { isImageAspect, type ImageAspect, type ImageDirection, type ImageOutcome } from "@/lib/storelib-ai/images/types"
 import type { AgentImageOutput } from "../agent-tools"
+import { OFFERED_FAMILIES } from "@/lib/website-builder/font-link"
+import { siteNeeds } from "./site-whole"
 
 /** Whether form bindings are drawn by the editor: what the job says, else whether the control registry has form_picker (L4). */
 export function formPickerOn(deps: Pick<AgentDeps, "features">): boolean {
@@ -75,6 +77,91 @@ export function siteAddresses(pageKeys: readonly string[], caps: RuntimeCapabili
 
 const isColour = (v: unknown) => typeof v === "string" && /^(#[0-9a-f]{3,8}|rgba?\([^)]{3,40}\)|hsla?\([^)]{3,40}\))$/i.test(v.trim())
 const isFontHandle = (v: unknown) => typeof v === "string" && /^[a-z0-9]+(?:_[a-z0-9]+)*_[ni][1-9]$/.test(v)
+
+/*
+  Round 84: A THEME FONT IS ONE THE PLATFORM SERVES. A handle is the family in small letters with underscores, then
+  the style and weight ("dm_sans_n4"). The renderer reads the family back from the handle and asks the font service
+  for it by name (lib/storelib-theme/compat/objects.ts fontObject), so a handle for a family that is not offered
+  ("helvetica_neue_n4", "sf_pro_n5") looked saved and drew the fallback. The list is the font picker's own.
+*/
+const FONT_BASES = new Map([...OFFERED_FAMILIES].map((f) => [f.toLowerCase().replace(/[^a-z0-9]+/g, "_"), f]))
+const SYSTEM_FONT_BASES = new Set(["sans", "serif", "mono", "system", "sans_serif", "monospace"])
+
+/** Offered font handles closest to a wrong one: the same first letters or a shared word first. */
+export function nearestFontHandles(handle: string, max = 8): string[] {
+  const m = /^(.*)_([nio]\d)$/.exec(handle)
+  const base = m ? m[1] : handle
+  const tail = m ? m[2] : "n4"
+  const words = base.split("_").filter((w) => w.length > 2)
+  const score = (b: string) => (b.startsWith(base.slice(0, 4)) ? 3 : 0) + (b[0] === base[0] ? 1 : 0) + words.filter((w) => b.includes(w)).length * 2 - Math.abs(b.length - base.length) / 20
+  return [...FONT_BASES.keys()].sort((a, b) => score(b) - score(a)).slice(0, max).map((b) => `${b}_${tail}`)
+}
+
+/** Why a font handle cannot be set, or null when the platform serves that family. */
+export function fontHandleProblem(handle: string): string | null {
+  const base = handle.replace(/_[nio]\d$/, "")
+  if (FONT_BASES.has(base) || SYSTEM_FONT_BASES.has(base)) return null
+  return `"${handle}" names a font family the platform does not serve, so it would draw a fallback. The closest it has: ${nearestFontHandles(handle).join(", ")}. A handle is the family in small letters with underscores, then _n or _i and the weight's first digit (inter_n4, playfair_display_i7); sans, serif and mono are the system fonts.`
+}
+
+/* ── items inside items (round 84) ─────────────────────────────────────── */
+
+/** Where an item is in a section's tree: by its path (outer/inner) or, failing that, by its own id anywhere. Indexes from the top. */
+export function locateBlock(blocks: readonly BlockInstance[], ref: string): number[] | null {
+  const parts = String(ref ?? "").split("/").map((p) => p.trim()).filter(Boolean)
+  if (!parts.length) return null
+  const path: number[] = []
+  let list: readonly BlockInstance[] = blocks
+  for (const part of parts) {
+    const i = list.findIndex((b) => b.id === part)
+    if (i < 0) break
+    path.push(i)
+    list = list[i].blocks ?? []
+  }
+  if (path.length === parts.length) return path
+  const last = parts[parts.length - 1]
+  const dfs = (l: readonly BlockInstance[], at: number[]): number[] | null => {
+    for (const [i, b] of l.entries()) {
+      if (b.id === last) return [...at, i]
+      const r = dfs(b.blocks ?? [], [...at, i])
+      if (r) return r
+    }
+    return null
+  }
+  return dfs(blocks, [])
+}
+
+export function blockAt(blocks: readonly BlockInstance[], path: readonly number[]): BlockInstance | undefined {
+  let list: readonly BlockInstance[] = blocks
+  let found: BlockInstance | undefined
+  for (const i of path) {
+    found = list[i]
+    if (!found) return undefined
+    list = found.blocks ?? []
+  }
+  return found
+}
+
+/** The tree with the item at `path` replaced by what `change` answers. */
+export function replaceBlockAt(blocks: readonly BlockInstance[], path: readonly number[], change: (b: BlockInstance) => BlockInstance): BlockInstance[] {
+  const [i, ...rest] = path
+  return blocks.map((b, n) => (n !== i ? b : rest.length ? { ...b, blocks: replaceBlockAt(b.blocks ?? [], rest, change) } : change(b)))
+}
+
+/** Every item id in a tree, as paths, for a refusal that names the real ones. */
+export function blockPaths(blocks: readonly BlockInstance[] | undefined, prefix = "", depth = 0): string[] {
+  return (blocks ?? []).flatMap((b) => {
+    const at = prefix ? `${prefix}/${b.id}` : b.id
+    return [`${at} (${b.type})`, ...(depth < 3 ? blockPaths(b.blocks, at, depth + 1) : [])]
+  })
+}
+
+/** What a section's schema says about its items beyond their settings: how many it may hold. Read from the file's own <schema>. */
+function maxBlocksOf(type: string, src: Record<string, string>): number | null {
+  const text = src[`sections/${type}.storelib`] ?? ""
+  const m = /"max_blocks"\s*:\s*(\d+)/.exec(/<schema>[\s\S]*?<\/schema>|\{%-?\s*schema\s*-?%\}[\s\S]*?\{%-?\s*endschema\s*-?%\}/.exec(text)?.[0] ?? "")
+  return m ? Number(m[1]) : null
+}
 
 /**
  * A template site's own theme settings, changed (round 83). Pure. Only ids the theme has; each new value the kind
@@ -138,8 +225,17 @@ export function themeWrite(raw: unknown, values: Record<string, unknown> | null)
       continue
     }
     if (isFontHandle(cur) && !isFontHandle(v)) {
-      err("theme.kind", `"${k}" is a font, written as a handle like ${String(cur)}: the family in lowercase with underscores, then _n or _i (normal or italic) and the weight's first digit, e.g. inter_n4, playfair_display_i7.`)
+      const guess = typeof v === "string" ? `${v.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}_${String(cur).slice(-2)}` : ""
+      err("theme.kind", `"${k}" is a font, written as a handle like ${String(cur)}: the family in lowercase with underscores, then _n or _i (normal or italic) and the weight's first digit, e.g. inter_n4, playfair_display_i7.${guess && !fontHandleProblem(guess) ? ` For ${JSON.stringify(v)} send "${guess}".` : guess ? ` The closest the platform serves: ${nearestFontHandles(guess, 6).join(", ")}.` : ""}`)
       continue
+    }
+    /* Round 84: a handle in the right form for a family the platform does not serve drew the fallback and looked saved. */
+    if (isFontHandle(cur) && typeof v === "string" && v !== cur) {
+      const bad = fontHandleProblem(v)
+      if (bad) {
+        err("theme.font", `"${k}": ${bad}`)
+        continue
+      }
     }
     if (typeof v === "string" && (v.length > 2_000 || /<\s*(script|iframe|style|link)\b|javascript:|\bon[a-z]+\s*=/i.test(v))) {
       err("theme.kind", `"${k}" cannot hold a script, a frame, a style tag or more than 2000 characters.`)
@@ -588,6 +684,29 @@ export function createToolSet(ctx: ToolContext): ToolSet {
     return { ok: true, ids, ...(warnings.length ? { issues: warnings } : {}) }
   }
 
+  /** An item type's setting fields: the section's own declaration, else the block file's (a theme block the section accepts). */
+  function blockFields(type: string, info: NonNullable<ReturnType<typeof schemaInfo>>, src: Record<string, string>): { id: string; type: string; options?: string[] }[] {
+    if (info.blocks[type]) return info.blocks[type]
+    const text = src[`blocks/${type}.storelib`] ?? (DEFAULT_THEME_SOURCES as Record<string, string>)[`blocks/${type}.storelib`]
+    if (!text) return []
+    try {
+      const schema = JSON.parse(/<schema>([\s\S]*?)<\/schema>/.exec(text)?.[1] ?? "{}") as { settings?: { id?: string; type?: string; options?: unknown[] }[] }
+      return (schema.settings ?? []).filter((f): f is { id: string; type: string; options?: unknown[] } => typeof f?.id === "string" && typeof f?.type === "string").map((f) => {
+        const options = Array.isArray(f.options) ? f.options.map((o) => (o && typeof o === "object" ? String((o as { value?: unknown }).value ?? "") : String(o ?? ""))).filter(Boolean) : []
+        return { id: f.id, type: f.type, ...(options.length ? { options } : {}) }
+      })
+    } catch {
+      return []
+    }
+  }
+
+  /** The item types a section (or a group item inside it) can hold, by name. */
+  function blockTypesOf(info: NonNullable<ReturnType<typeof schemaInfo>>, src: Record<string, string>): string[] {
+    const own = Object.keys(info.blocks)
+    const files = [...Object.keys(src), ...Object.keys(DEFAULT_THEME_SOURCES as Record<string, string>)].map((p) => /^blocks\/([A-Za-z0-9_-]+)\.storelib$/.exec(p)?.[1]).filter((t): t is string => !!t && !t.startsWith("_"))
+    return [...new Set([...own, ...files])]
+  }
+
   async function findSection(page: string, sectionId: string) {
     const all = await pageMap()
     const sections = all.get(page)
@@ -610,15 +729,17 @@ export function createToolSet(ctx: ToolContext): ToolSet {
     const [src, c, settings] = await Promise.all([sources(), caps(), store.readSettings()])
     const info = schemaInfo(found.section.type, src)
     if (!info) return { ok: false, issues: [{ severity: "error", code: "page.unknown_type", message: `${found.section.type} has no schema.` }] }
-    const block = blockId ? (found.section.blocks ?? []).find((b) => b.id === blockId) : undefined
-    if (blockId && !block) return { ok: false, issues: [{ severity: "error", code: "page.block_missing", message: `${page} › ${sectionId} has no item ${blockId}. list_pages shows the section; its items are in its blocks.` }] }
+    /* Round 84: an item inside another item (a theme block in a group) is found by its path, outer/inner, or by its own id. */
+    const blockPath = blockId ? locateBlock(found.section.blocks ?? [], blockId) : null
+    const block = blockPath ? blockAt(found.section.blocks ?? [], blockPath) : undefined
+    if (blockId && !block) return { ok: false, issues: [{ severity: "error", code: "page.block_missing", message: `${page} › ${sectionId} has no item ${blockId}. Its items: ${blockPaths(found.section.blocks).slice(0, 40).join(", ") || "(none; add one with set_section_blocks)"}.` }] }
     const target = block ? ({ ...found.section, type: `${found.section.type} block ${block.type}`, settings: block.settings } as SectionInstance) : found.section
-    const fields = block ? { ...info, settings: info.blocks[block.type] ?? [] } : info
+    const fields = block ? { ...info, settings: blockFields(block.type, info, src) } : info
     const r = patch(target, fields, c, [...found.all.keys()], Object.keys((settings.menus as Record<string, unknown>) ?? {}))
     if (errorsOf(r.issues).length || !r.settings) return { ok: false, issues: r.issues }
     const next = [...found.sections]
-    next[found.index] = block
-      ? { ...found.section, blocks: (found.section.blocks ?? []).map((b) => (b.id === block.id ? { ...b, settings: { ...b.settings, ...r.settings } } : b)) }
+    next[found.index] = block && blockPath
+      ? { ...found.section, blocks: replaceBlockAt(found.section.blocks ?? [], blockPath, (b) => ({ ...b, settings: { ...b.settings, ...r.settings } })) }
       : { ...found.section, settings: { ...found.section.settings, ...r.settings } }
     const changed = new Map([[page, next]])
     await savePages(changed, found.all, page === "home" && CHROME_GROUPS.has(String(found.section.group ?? "")))
@@ -659,6 +780,181 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       return { changed, issues }
     }
     return { changed, issues, settingsMenus: base }
+  }
+
+  /*
+    ROUND 84: ONE MENU, WITH ITS OWN TOOL. Menus rode on set_tokens ("menus"), a tool about colours and fonts, and
+    took only a whole menu: adding one link meant sending every link again, and a model looking for "the menu tool"
+    found none. set_menu replaces a menu (`links`) or changes it in place (`add`, `remove`), through the same checks.
+  */
+  async function menuTool(input: AgentToolInputs["set_menu"]): Promise<AgentToolOutputs["set_menu"]> {
+    const handle = String(input?.handle ?? "").trim().toLowerCase()
+    const wait = blocked()
+    if (wait) return { ok: false, handle, issues: [{ severity: "error", code: wait.code, message: wait.message }] }
+    const current = await store.readSettings()
+    const [pages, src] = await Promise.all([store.listPages(), sources()])
+    const keys = pages.map((p) => p.key)
+    const inStore = isMateriaInstall(src) && !!store.readStoreMenus && !!store.writeStoreMenus
+    const base: Menus = inStore ? materiaMenusToStart(await store.readStoreMenus!().catch(() => null), keys) : (((current.menus as Menus) ?? {}) as Menus)
+    const handles = Object.keys(base)
+    if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(handle)) return { ok: false, handle, issues: [{ severity: "error", code: "menu.handle", message: `"${handle}" is not a menu handle (lowercase letters, digits and dashes). This site's menus: ${handles.join(", ") || "none yet; the header's is main-menu, the footer's is footer"}.` }] }
+    if (input.links === undefined && input.add === undefined && !input.remove?.length) return { ok: false, handle, issues: [{ severity: "error", code: "menu.shape", message: `Send "links" (the whole menu, in order: [{ "title": "Shop", "url": "/products", "links": [sub links] }]), or "add" (links to put at the end) and "remove" (urls or titles to take out). ${handle} now: ${(base[handle]?.links ?? []).map((l) => `${l.title} → ${l.url}`).join(", ") || "(empty)"}.` }] }
+    const norm = (u: string) => u.trim().split(/[?#]/)[0].replace(/\/+$/, "").toLowerCase() || "/"
+    let next: unknown = input.links
+    if (next === undefined) {
+      const gone = new Set((input.remove ?? []).filter((x): x is string => typeof x === "string").map((x) => x.trim().toLowerCase()))
+      const missed = new Set(gone)
+      const prune = (links: Menus[string]["links"]): Menus[string]["links"] =>
+        links.flatMap((l) => {
+          const hit = gone.has(l.title.trim().toLowerCase()) ? l.title.trim().toLowerCase() : gone.has(norm(l.url)) ? norm(l.url) : gone.has(l.url.trim().toLowerCase()) ? l.url.trim().toLowerCase() : null
+          if (hit) {
+            missed.delete(hit)
+            return []
+          }
+          return [{ ...l, ...(l.links ? { links: prune(l.links) } : {}) }]
+        })
+      const kept = prune(base[handle]?.links ?? [])
+      if (missed.size) return { ok: false, handle, issues: [{ severity: "error", code: "menu.remove", message: `${handle} has no link ${[...missed].map((x) => `"${x}"`).join(", ")}. Its links: ${(base[handle]?.links ?? []).map((l) => `${l.title} → ${l.url}`).join(", ") || "(empty)"}.` }] }
+      const adding = input.add === undefined ? [] : Array.isArray(input.add) ? input.add : [input.add]
+      const have = new Set(kept.map((l) => norm(l.url)))
+      next = [...kept, ...adding.filter((l) => !(l && typeof l === "object" && typeof (l as { url?: unknown }).url === "string" && have.has(norm((l as { url: string }).url))))]
+    }
+    const r = await menusWrite({ [handle]: next }, current)
+    if (!r.changed.length) return { ok: false, handle, issues: r.issues.length ? r.issues : [{ severity: "error", code: "menu.same", message: `${handle} already holds exactly those links.` }] }
+    if (r.settingsMenus) {
+      const menus = { ...r.settingsMenus }
+      if (typeof input.title === "string" && input.title.trim() && menus[handle]) menus[handle] = { ...menus[handle], title: input.title.trim().slice(0, 80) }
+      await store.writeSettings({ menus })
+    }
+    ctx.emit({ kind: "tokens", changed: [`menu.${handle}`] })
+    const drawn = inStore ? null : (await store.listPages()).find((p) => p.key === "home")?.sections.filter((s) => !s.hidden && CHROME_GROUPS.has(String(s.group ?? ""))) ?? []
+    /* A menu no header or footer reads is saved and never drawn: said, so the link_list setting gets pointed at it. */
+    const read = drawn === null || drawn.some((s) => Object.values(s.settings ?? {}).includes(handle) || new RegExp(`"default"\\s*:\\s*"${handle}"`).test(src[`sections/${s.type}.storelib`] ?? ""))
+    const count = Array.isArray(next) ? next.length : 0
+    return { ok: true, handle, links: count, ...(read ? {} : { issues: [{ severity: "warning" as const, code: "menu.unread", message: `${handle} is saved, and no header or footer on this site reads it yet. Point a link_list setting of the header or footer at "${handle}" (bind_data kind "menu", or the setting's default in your component).` }] }) }
+  }
+
+  /*
+    ROUND 84: A PAGE'S SEARCH TITLE AND DESCRIPTION. add_page could set them once, when the page was made; home's
+    (the site's own, Website settings > SEO) and a page that already existed could not be set by any tool, so a
+    finished site went out with a bare name for a title. Stored where the live page reads them
+    (lib/website-builder/page-seo.ts: settings.page_seo by page; seo_title and seo_description for home).
+  */
+  async function seoTool(input: AgentToolInputs["set_seo"]): Promise<AgentToolOutputs["set_seo"]> {
+    const key = String(input?.page ?? "").trim().toLowerCase() || "home"
+    const wait = blocked()
+    if (wait) return { ok: false, page: key, error: wait.message }
+    const clean = (v: unknown) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim() : "")
+    const title = clean(input.title)
+    const description = clean(input.description)
+    if (!title && !description) return { ok: false, page: key, error: 'Send "title" (under 70 characters) and "description" (under 160): what a search result and a shared link show for this page.' }
+    if (title.length > 70) return { ok: false, page: key, error: `The title is ${title.length} characters and a search result cuts it at 70. Send a shorter one.` }
+    if (description.length > 160) return { ok: false, page: key, error: `The description is ${description.length} characters and a search result cuts it at 160. Send a shorter one.` }
+    if (/lorem ipsum|your (?:title|description|text) here|\[[^\]]{2,40}\]/i.test(`${title} ${description}`)) return { ok: false, page: key, error: "That reads as a placeholder. Write this page's real title and description." }
+    const pages = await store.listPages()
+    if (key !== "home" && isTemplateKey(key)) return { ok: false, page: key, error: `"${key}" is a template: its title comes from what it shows (the product's name, the collection's, what was searched). Set search text on home and on pages you added: ${pages.map((p) => p.key).filter((k) => k === "home" || !isTemplateKey(k)).join(", ")}.` }
+    if (!pages.some((p) => p.key === key)) return { ok: false, page: key, error: `There is no page "${key}". Pages: ${pages.map((p) => p.key).filter((k) => k === "home" || !isTemplateKey(k)).join(", ")}.` }
+    const settings = await store.readSettings()
+    if (key === "home") {
+      await store.writeSettings({ ...(title ? { seo_title: title } : {}), ...(description ? { seo_description: description } : {}) })
+    } else {
+      const all = { ...((settings.page_seo as Record<string, Record<string, unknown>>) ?? {}) }
+      all[key] = { ...(all[key] ?? {}), ...(title ? { title } : {}), ...(description ? { description } : {}) }
+      await store.writeSettings({ page_seo: all })
+    }
+    return { ok: true, page: key, ...(title ? { title } : {}), ...(description ? { description } : {}) }
+  }
+
+  /*
+    ROUND 84: ONE SECTION'S ITEMS. An item could be changed (set_section_settings with blockId) but not added,
+    removed or reordered without sending the whole page again through set_page_sections, where a slip dropped a
+    section. This sets the items of ONE section: the whole list (`blocks`), or `add`, `remove` and `order`, at the
+    top or inside a group item (`parentBlockId`). Types and setting ids are held to the schema, with the real ones
+    in every refusal; an item the template places itself (static) is never removed.
+  */
+  async function blocksTool(input: AgentToolInputs["set_section_blocks"]): Promise<AgentToolOutputs["set_section_blocks"]> {
+    const fail = (code: string, message: string) => ({ ok: false, ids: [], issues: [{ severity: "error" as const, code, message }] })
+    const wait = blocked()
+    if (wait) return fail(wait.code, wait.message)
+    const page = String(input?.page ?? "").toLowerCase()
+    const found = await findSection(page, String(input?.sectionId ?? ""))
+    if ("error" in found) return fail("page.section_missing", found.error ?? "")
+    const [src, c, settings] = await Promise.all([sources(), caps(), store.readSettings()])
+    const info = schemaInfo(found.section.type, src)
+    if (!info) return fail("page.unknown_type", `${found.section.type} has no schema.`)
+    const where = `${page} › ${found.section.id}`
+    const types = blockTypesOf(info, src)
+    const declared = Object.keys(info.blocks)
+    if (!types.length) return fail("blocks.none", `${found.section.type} holds no items: its schema declares no block types. Its words are its settings (set_section_settings).`)
+    const top = found.section.blocks ?? []
+    const parentPath = input.parentBlockId ? locateBlock(top, input.parentBlockId) : null
+    if (input.parentBlockId && !parentPath) return fail("page.block_missing", `${where} has no item ${input.parentBlockId}. Its items: ${blockPaths(top).slice(0, 40).join(", ") || "(none)"}.`)
+    const level = parentPath ? blockAt(top, parentPath)?.blocks ?? [] : top
+    const pageKeys = [...found.all.keys()]
+    const menus = Object.keys((settings.menus as Record<string, unknown>) ?? {})
+    const issues: ValidationIssue[] = []
+    const typeList = (declared.length ? declared : types).slice(0, 30).join(", ")
+    const build = (raw: unknown, at: string, prior: readonly BlockInstance[], depth: number): BlockInstance | null => {
+      const o = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as { id?: unknown; type?: unknown; settings?: unknown; blocks?: unknown }) : null
+      const before = o && typeof o.id === "string" ? prior.find((b) => b.id === String(o.id).split("/").pop()) : undefined
+      const type = typeof o?.type === "string" ? o.type : before?.type
+      if (!o || !type) {
+        issues.push({ severity: "error", code: "blocks.shape", message: `${at}: an item is { "type": "<block type>", "settings": { ... } } (with its "id" to keep one that is there). ${found.section.type} takes: ${typeList}.` })
+        return null
+      }
+      if (!(depth === 0 && !parentPath ? (declared.length ? declared : types) : types).includes(type)) {
+        issues.push({ severity: "error", code: "page.block", message: `${at}: ${found.section.type} has no block type "${type}". It takes: ${typeList}.` })
+        return null
+      }
+      const fields = blockFields(type, info, src)
+      const given = o.settings && typeof o.settings === "object" && !Array.isArray(o.settings) ? (o.settings as Record<string, unknown>) : undefined
+      const cleaned = cleanSettings(`${found.section.type} block ${type}`, given, fields, c, pageKeys, menus, at)
+      /* An unknown setting id on an item is a refusal here, with the real ids: a dropped word would leave the item blank. */
+      for (const i of cleaned.issues) issues.push(i.code === "settings.unknown" ? { ...i, severity: "error", message: `${i.message.replace(", so it was left out.", ".")} Block type ${type} takes: ${fields.map((f) => (f.options?.length ? `${f.id}=${f.options.slice(0, 8).join("|")}` : `${f.id}:${f.type}`)).slice(0, 40).join(", ") || "(no settings)"}.` } : i)
+      const kept = before && before.type === type ? before : undefined
+      const inner = Array.isArray(o.blocks) && depth < 3 ? o.blocks.map((b, i) => build(b, `${at} › item ${i + 1}`, kept?.blocks ?? [], depth + 1)).filter((b): b is BlockInstance => !!b) : kept?.blocks
+      return { ...(kept ?? {}), id: kept?.id ?? mintId(type), type, settings: given === undefined && kept ? kept.settings : { ...(kept?.settings ?? {}), ...cleaned.settings }, ...(inner?.length ? { blocks: inner } : {}) }
+    }
+    let next: BlockInstance[]
+    if (input.blocks !== undefined) {
+      if (!Array.isArray(input.blocks)) return fail("blocks.shape", `"blocks" is the whole list of this section's items, in order: [{ "type": "<block type>", "settings": { ... } }]. ${found.section.type} takes: ${typeList}.`)
+      next = input.blocks.map((b, i) => build(b, `${where} item ${i + 1}`, level, 0)).filter((b): b is BlockInstance => !!b)
+      const statics = level.filter((b) => b.static && !next.some((n) => n.id === b.id))
+      if (statics.length) next = [...statics, ...next]
+    } else {
+      next = [...level]
+      for (const ref of input.remove ?? []) {
+        const id = String(ref).split("/").pop()
+        const hit = next.find((b) => b.id === id)
+        if (!hit) issues.push({ severity: "error", code: "page.block_missing", message: `${where} has no item ${ref} at this level. Its items: ${blockPaths(level).slice(0, 40).join(", ") || "(none)"}.` })
+        else if (hit.static) issues.push({ severity: "error", code: "blocks.static", message: `${where}: item ${ref} is placed by the section's own template and cannot be removed. Change its settings, or hide what it shows with them.` })
+        else next = next.filter((b) => b !== hit)
+      }
+      const adding = input.add === undefined ? [] : Array.isArray(input.add) ? input.add : [input.add]
+      for (const [i, raw] of adding.entries()) {
+        const b = build(raw, `${where} new item ${i + 1}`, [], 0)
+        if (b) next.push(b)
+      }
+      if (input.order?.length) {
+        const want = input.order.map((x) => String(x).split("/").pop() as string)
+        const unknown = want.filter((id) => !next.some((b) => b.id === id))
+        if (unknown.length) issues.push({ severity: "error", code: "page.block_missing", message: `${where}: "order" names ${unknown.join(", ")}, which ${unknown.length === 1 ? "is" : "are"} not an item here. Its items: ${blockPaths(next).slice(0, 40).join(", ")}.` })
+        else next = [...want.map((id) => next.find((b) => b.id === id) as BlockInstance), ...next.filter((b) => !want.includes(b.id))]
+      }
+      if (input.add === undefined && !input.remove?.length && !input.order?.length) return fail("blocks.shape", `Send "blocks" (the whole list of items, in order), or "add", "remove" and "order". ${found.section.type} takes: ${typeList}. Its items now: ${blockPaths(level).slice(0, 40).join(", ") || "(none)"}.`)
+    }
+    const max = parentPath ? null : maxBlocksOf(found.section.type, src)
+    if (max !== null && next.length > max) issues.push({ severity: "error", code: "blocks.max", message: `${where}: ${found.section.type} holds at most ${max} items and this would make ${next.length}.` })
+    if (errorsOf(issues).length) return { ok: false, ids: [], issues }
+    const blocks = parentPath ? replaceBlockAt(top, parentPath, (b) => ({ ...b, blocks: next })) : next
+    const sections = [...found.sections]
+    sections[found.index] = { ...found.section, blocks }
+    await savePages(new Map([[page, sections]]), found.all, page === "home" && CHROME_GROUPS.has(String(found.section.group ?? "")))
+    cp.pagesTouched = addUnique(cp.pagesTouched, page)
+    ctx.emit({ kind: "page", page, title: pageTitleFromKey(page), action: "updated", sections: sections.length })
+    const prefix = parentPath && input.parentBlockId ? `${input.parentBlockId.replace(/\/+$/, "")}/` : ""
+    const warnings = issues.filter((i) => i.severity === "warning")
+    return { ok: true, ids: next.map((b) => `${prefix}${b.id}`), ...(warnings.length ? { issues: warnings } : {}) }
   }
 
   /* ── the tools ─────────────────────────────────────────────────────── */
@@ -752,6 +1048,11 @@ export function createToolSet(ctx: ToolContext): ToolSet {
           for (const [k, v] of Object.entries(values ?? {})) out[k] = typeof v === "string" && v.length > 600 ? `${v.slice(0, 600)}…` : v
           return out
         }
+        const showBlocks = (items: BlockInstance[] | undefined, prefix = "", depth = 0): unknown[] =>
+          (items ?? []).slice(0, 40).map((b) => {
+            const at = prefix ? `${prefix}/${b.id}` : b.id
+            return { id: at, type: b.type, ...(b.static ? { static: true } : {}), ...(b.hidden ? { hidden: true } : {}), settings: clipValues(b.settings), ...(b.blocks?.length && depth < 3 ? { blocks: showBlocks(b.blocks, at, depth + 1) } : {}) }
+          })
         const list = key === "home" ? p.sections : p.sections.filter((s) => !s.group)
         const seenTypes = new Set<string>()
         const sections = list.map((s) => {
@@ -764,7 +1065,8 @@ export function createToolSet(ctx: ToolContext): ToolSet {
             ...(s.group ? { group: s.group } : {}),
             ...(s.hidden ? { hidden: true } : {}),
             settings: clipValues(s.settings),
-            blocks: (s.blocks ?? []).slice(0, 40).map((b) => ({ id: b.id, type: b.type, settings: clipValues(b.settings) })),
+            /* Round 84: items inside items too (a theme block in a group), each by its path, which blockId takes. */
+            blocks: showBlocks(s.blocks),
             /* The schema once per type on the page: what may be set, and what each item type may hold. */
             ...(info && first ? { can_set: fieldsText(info.settings) || "(no settings)", ...(Object.keys(info.blocks).length ? { block_types: Object.fromEntries(Object.entries(info.blocks).slice(0, 16).map(([t, f]) => [t, fieldsText(f) || "(no settings)"])) } : {}) } : {}),
           }
@@ -948,7 +1250,7 @@ export function createToolSet(ctx: ToolContext): ToolSet {
       }
       if (changed.length) ctx.emit({ kind: "tokens", changed })
       /* Nothing set is not ok, whatever the reason (round M): every value refused, or nothing sent. */
-      if (!changed.length) return { ok: false, changed: [], issues: issues.length ? issues.map((i) => ({ ...i, severity: "error" as const })) : [{ severity: "error", code: "token.none", message: "Nothing was set. Send tokens (colors, fonts, radius, spacing, motion, typeScale, shadow, custom), settings, theme (a template site's own theme settings) or menus." }] }
+      if (!changed.length) return { ok: false, changed: [], issues: issues.length ? issues.map((i) => ({ ...i, severity: "error" as const })) : [{ severity: "error", code: "token.none", message: "Nothing was set. Send tokens (colors, fonts, radius, spacing, motion, typeScale, shadow, custom), settings, or theme (a template site's own theme settings). Menus have their own tool: set_menu." }] }
       return { ok: true, changed, ...(issues.length ? { issues } : {}) }
     },
 
@@ -1044,6 +1346,36 @@ export function createToolSet(ctx: ToolContext): ToolSet {
         cp.sitePlan = read.plan
         notes.push(`Your plan is kept:\n${describeSitePlan(read.plan)}`)
       }
+      /*
+        Round 84: A NEED LEFT OUT ON PURPOSE (./site-whole.ts). The site's needs come from the store's data; one the
+        model decides this site should not have is named here with a reason, which the creator is shown at the end.
+      */
+      const skip = (input as { skip?: unknown }).skip
+      if (skip !== undefined && !job.edit) {
+        const src = await sources()
+        const pagesNow = await store.listPages()
+        const needs = siteNeeds(await caps(), { mode: job.mode, materia: isMateriaInstall(src), pageKeys: pagesNow.map((p) => p.key) })
+        const ids = needs.map((n) => n.id)
+        const bad: string[] = []
+        const kept = [...(cp.leftOut ?? [])]
+        for (const raw of Array.isArray(skip) ? skip.slice(0, 20) : []) {
+          const o = raw && typeof raw === "object" ? (raw as { need?: unknown; reason?: unknown }) : {}
+          const need = typeof o.need === "string" ? o.need.trim().toLowerCase() : ""
+          const reason = typeof o.reason === "string" ? o.reason.replace(/\s+/g, " ").trim().slice(0, 240) : ""
+          if (!ids.includes(need)) bad.push(`"${need || "(no need)"}" is not one of this site's needs`)
+          else if (reason.length < 12) bad.push(`"${need}" needs a reason in a sentence (why this site should not have it)`)
+          else {
+            const at = kept.findIndex((k) => k.need === need)
+            if (at >= 0) kept[at] = { need, reason }
+            else kept.push({ need, reason })
+          }
+        }
+        if (!Array.isArray(skip) || bad.length) {
+          return { ok: false, reason: `"skip" could not be read: ${bad.join("; ") || "it is a list of { \"need\", \"reason\" }"}. This site's needs: ${needs.map((n) => `${n.id} (${n.what})`).join("; ") || "(none beyond what every site needs)"}.`, issues: [{ severity: "error", code: "plan.skip_invalid", message: bad.join("; ") || "skip is a list of { need, reason }." }] }
+        }
+        cp.leftOut = kept
+        if (kept.length) notes.push(`Left out on purpose, and said to the creator at the end: ${kept.map((k) => `${k.need} (${k.reason})`).join("; ")}.`)
+      }
       if (Array.isArray(tasks)) notes.push(cp.openTasks.length ? `${cp.openTasks.length} step${cp.openTasks.length === 1 ? "" : "s"} open. Send "tasks" again as they are done, with only what is still open.` : "No steps open.")
       if (needsPlan()) {
         ctx.setPhase("plan", words)
@@ -1059,6 +1391,10 @@ export function createToolSet(ctx: ToolContext): ToolSet {
     },
 
     finish: (input) => ctx.onFinish(input),
+
+    set_menu: menuTool,
+    set_seo: seoTool,
+    set_section_blocks: blocksTool,
 
     generate_image: ({ prompt, aspect, purpose, alt, style }) => picture("generate", { text: String(prompt ?? ""), aspect, purpose, alt, style }),
     find_photo: ({ query, aspect, purpose, alt }) => picture("find", { text: String(query ?? ""), aspect, purpose, alt }),

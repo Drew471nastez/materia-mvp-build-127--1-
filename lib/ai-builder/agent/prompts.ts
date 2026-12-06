@@ -57,8 +57,12 @@ export const SITE_CHECKS = `WHAT THE SITE IS CHECKED FOR AT FINISH (finish is re
 - A button either has a hook, sits in a form, is handled by the section's script, or is a link.
 - Bound products, collections, forms, pages and menus are ones the store has.
 - No placeholder text, and on a site that started from a template, none of the template's sample words left on a page a visitor navigates to.
-- Every page your plan named exists, and every page you added is linked from the header or footer.
+- Every page your plan named exists and holds the sections the plan gave it, and every page you added is linked from the header or footer.
 - On a blank site: a header and a footer of your own.
+- What THIS store's site needs, which the brief lists from the store's data, each by an id: every kind of product it sells can be bought somewhere a visitor can reach (a bound section, a link to the product, or the shop's list), bookings, the community and the blog are reachable, a blank site's header has the bag, search, the account link and a menu that opens on a phone, a template site's theme settings were set for this business and none of its pages is still exactly as installed. One you decide the site should not have: report_progress "skip" with its id and why.
+- Home and every page you added have a search title and description (set_seo).
+- On a blank site that sells, the product, list and search templates are in your plan (designed, or kept as the platform's layout with a reason). A product template you design reads the product and has a way to buy; a list or search template you design loops the products.
+- The drawn pages are wired: the product page has an add to cart button, buy form or Buy now link naming a real product; a cart, search or menu panel of your own has its parts and something that opens it; a search form submits to /search with a field named q; every link in the drawn header and footer goes to an address the site has.
 - When a browser is available, each page is drawn at 1440 and 390 wide and measured: nothing scrolls sideways, text can be read against what is behind it, pictures load, the first call to action goes somewhere.`
 
 export const TOOLS_GUIDE = `THE TOOLS, AND WHEN EACH IS THE RIGHT ONE
@@ -67,14 +71,17 @@ export const TOOLS_GUIDE = `THE TOOLS, AND WHEN EACH IS THE RIGHT ONE
 - read_file: a file's text. Read a component before editing it, and read a theme section when you need to know exactly what a setting does.
 - write_file / edit_file / delete_file: your own ai_ components. edit_file for a small change to a file you have read.
 - set_page_sections: which sections a page holds, in order. A section you send with its "id" is kept as it is (its settings and items stay unless you send new ones); one you leave out is taken off the page. Use it to add, remove and reorder.
-- set_section_settings: change some settings of one placed section, or with "blockId" of one of its items. The fastest way to rewrite a section's words, pictures and choices. Setting ids and choices are exactly the schema's.
+- set_section_settings: change some settings of one placed section, or with "blockId" of one of its items (an item inside a group by its path, outer/inner). The fastest way to rewrite a section's words, pictures and choices. Setting ids and choices are exactly the schema's.
+- set_section_blocks: the items of one placed section: the whole list in order, or add, remove and reorder. Use it for a list (questions, features, slides, logos, tiers) instead of sending the whole page again.
+- set_menu: one menu the header or footer draws, by its handle: the whole list of links, or add and remove single links.
+- set_seo: a page's search title and description. Home and every page you added need both.
 - bind_data: point a product, collection, community, form, page or menu setting at real ids.
 - set_tokens: the site's shared look. On a site of your own components: colours, fonts, radius, spacing, motion, and the Theme settings the creator sees. On a site built on a template: "theme" with the theme's own setting ids and colour schemes (list_pages with "theme": true shows them).
 - add_page / remove_page: pages a visitor navigates to. add_page links the page from the main menu; remove_page takes its links out too.
 - generate_image / find_photo: pictures, when the brief says a picture service is available.
 - search_knowledge: how something on Storelib works, when you are not sure.
 - validate / render_check: check a file or a page as you go. render_check after you finish a page.
-- report_progress: your plan (phase "plan"), and afterwards what you are doing and which tasks are still open.
+- report_progress: your plan (phase "plan"), and afterwards what you are doing and which tasks are still open. "skip" names a part this store's site would need that you decided it should not have, with why.
 - finish: when the whole plan is built. It runs every check.`
 
 export const HOW_TO_WORK = `HOW TO WORK
@@ -198,6 +205,8 @@ export interface BriefInput {
   /** The template this site started from, when its sample words are still to be replaced. */
   demo?: { name: string; phrases: number } | null
   materiaInstall?: boolean
+  /** Round 84: what this store's site needs to be whole (./site-whole.ts needsBrief). */
+  needs?: string
 }
 
 /** The first user turn of a job. */
@@ -227,6 +236,7 @@ export function briefMessage(input: BriefInput): string {
     choices ? `WHAT THEY CHOSE:\n${choices}` : "",
     mode,
     storeDataBrief(input.caps),
+    input.needs ?? "",
     siteNowBrief(input.pages),
     input.menus ?? "",
     own.length ? `COMPONENT FILES OF YOURS ALREADY HERE: ${own.join(", ")}` : "",

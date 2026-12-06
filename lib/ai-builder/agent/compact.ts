@@ -129,6 +129,7 @@ export function resumeTurns(cp: LoopCheckpoint): AgentTurn[] {
     cp.design ? `THE LOOK YOU DECIDED (your own notes; keep to them):\n${cp.design}` : cp.concept ? `THE LOOK YOU DECIDED: ${JSON.stringify(cp.concept)}` : "",
     cp.sitePlan ? `YOUR SITE PLAN:\n${cp.sitePlan.pages.map((p) => `${p.key}: ${p.sections.join(" | ") || "(no sections of its own)"}`).join("\n")}` : "",
     cp.openTasks.length ? `STILL OPEN FROM YOUR PLAN: ${cp.openTasks.join(" | ")}` : cp.sitePlan ? "STILL OPEN FROM YOUR PLAN: nothing listed. Check the site against the plan before finish." : "",
+    cp.leftOut?.length ? `LEFT OUT ON PURPOSE (you said so): ${cp.leftOut.map((l) => `${l.need} (${l.reason})`).join("; ")}` : "",
     cp.filesTouched.length ? `FILES YOU WROTE: ${cp.filesTouched.join(", ")} (current text is in the database: read_file before editing)` : "",
     cp.pagesTouched.length ? `PAGES YOU CHANGED: ${cp.pagesTouched.join(", ")}` : "",
     `PHASE: ${cp.phase}, iteration ${cp.iteration}.`,

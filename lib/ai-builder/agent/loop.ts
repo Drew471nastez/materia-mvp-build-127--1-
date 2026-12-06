@@ -44,6 +44,7 @@ import { defectLine, type CriticReport, type Defect, type DefectKind } from "../
 import { createToolSet, renderPage, validateAll, siteAddresses, type EventDraft } from "./tools-impl"
 import { brokenRoute, errorsOf } from "./validate"
 import { completenessIssues } from "./site-plan"
+import { needsBrief, startState, wiringIssues } from "./site-whole"
 import { roleFor } from "./model-routing"
 import { blockIssues, imageSlotIssues } from "./content-check"
 import { demoIssues, demoState } from "./demo-content"
@@ -193,6 +194,8 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     if (theme.install) cp.materia = { template: job.options?.template ?? "", score: 0, matched: [], install: true }
     /* A new website from a template: the sample words it arrived with, so finish can say which were never replaced. */
     if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") cp.demo = demoState(theme.name ?? "template", pages)
+    /* Round 84: and how it arrived (hashes), so finish can tell a page or the theme's settings nobody touched (./site-whole.ts). */
+    if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") cp.start = startState(pages, settings)
     const menus = await currentMenus(deps, theme.install, settings, pages.map((p) => p.key)).catch(() => null)
     const pictures = await (deps.images?.available() ?? Promise.resolve({ generate: null, stock: false })).catch(() => ({ generate: null, stock: false }))
     cp.turns.push({
@@ -207,6 +210,8 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
         ...(menus ? { menus: menusText(menus) } : {}),
         demo: cp.demo ? { name: cp.demo.name, phrases: cp.demo.samples.length } : null,
         materiaInstall: theme.install,
+        /* Round 84: what THIS store's site needs to be whole, from its data, before the plan (./site-whole.ts). */
+        ...(scoped ? {} : { needs: needsBrief(caps, { mode: job.mode, materia: theme.install, pageKeys: pages.map((p) => p.key) }) }),
       }),
     })
     if (scoped) setPhase("build", "Making your change")
@@ -255,7 +260,9 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       const look = await browserCheck()
       if (look.block) return { ok: false, reason: look.block }
       const open = cp.openTasks.length ? ` Not done from the plan: ${cp.openTasks.slice(0, 6).join("; ")}.` : ""
-      const said = `${String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."}${open}`
+      /* Round 84: what the site was built without on purpose is said, so the creator can add it. */
+      const without = cp.leftOut?.length && !job.edit ? ` Left out on purpose: ${cp.leftOut.slice(0, 8).map((l) => `${l.need.replace(/^sell:/, "selling ").replace(/-/g, " ")} (${l.reason})`).join("; ")}.` : ""
+      const said = `${String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."}${open}${without}`
       if (look.partial) {
         done.r = finished("partial", `${said} ${look.partial}`.trim(), look.failing ?? [], undefined, undefined, true)
         return { ok: false, reason: "The browser check still finds problems that must be fixed, and its rounds are used up. The job ends as partial and says so." }
@@ -643,18 +650,29 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
   const pages = scoped ? cp.pagesTouched : stored.map((p) => p.key)
   /* A new website's page that shows nothing of its own is not finished. The theme's template pages (product, search...) are not the agent's to fill. */
   if (!scoped) for (const p of stored) if ((p.key === "home" || cp.pagesTouched.includes(p.key)) && !p.sections.some((s) => !s.hidden && !s.group && s.type !== "header" && s.type !== "footer")) issues.push({ severity: "error", code: "page.empty", message: `The page ${p.key} has no sections of its own, so a visitor would see only the header and footer. Place sections on it with set_page_sections${p.key === "home" ? "" : `, or remove it with remove_page`}.` })
+  const wiringRoutes = scoped ? null : siteAddresses(stored.map((p) => p.key), cp.caps ?? null, !!cp.materia?.install)
   for (const page of pages) {
     const r = await renderPage(ctx, page)
     /* Round P (P5): on a new website or a full redesign a visibly empty section, or an empty picture frame drawn to visitors, blocks finish. */
     issues.push(...r.issues.map((i) => ({ ...i, ...(!scoped && (i.code === "render.empty" || i.code === "render.empty_media") ? { severity: "error" as const } : {}), message: `${page}: ${i.message}` })))
+    /*
+      Round 84: WIRED, READ FROM THE DRAWN PAGE (./site-whole.ts wiringIssues). On a new website the markup the
+      engine drew is checked for the behaviour a visitor depends on: the product page has a real add to cart or buy
+      link, the header opens the bag, a search form submits to /search with its field, a panel of the site's own has
+      its parts and an opener, and every link in the drawn header and footer goes to an address the site has.
+    */
+    if (wiringRoutes && r.drawn?.html) issues.push(...wiringIssues({ page, html: r.drawn.html, caps: cp.caps ?? null, materia: !!cp.materia?.install, mode: job.mode, broken: (href) => brokenRoute(href, wiringRoutes), leftOut: cp.leftOut ?? [] }))
   }
   const allFiles = await deps.store.listFiles()
   const src: Record<string, string> = {}
   for (const f of allFiles) if (f.text.trim()) src[f.path] = f.text
   const settings = await deps.store.readSettings()
   const materia = isMateriaInstall(src)
-  /* The whole site: the pages the plan promised, a frame on a blank site, every page reachable (./site-plan.ts). */
-  if (!job.edit && !job.redesign) issues.push(...completenessIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, mode: job.mode, plan: cp.sitePlan ?? null, materia }))
+  /* The whole site: the pages the plan promised, a frame on a blank site, every page reachable (./site-plan.ts), and what this store's site needs (./site-whole.ts). */
+  if (!job.edit && !job.redesign) {
+    const drawnMenus = materia && deps.store.readStoreMenus ? await currentMenus(deps, true, settings, stored.map((p) => p.key)).catch(() => null) : null
+    issues.push(...completenessIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, mode: job.mode, plan: cp.sitePlan ?? null, materia, menus: drawnMenus, leftOut: cp.leftOut ?? [], start: cp.start ?? null }))
+  }
   /*
     Items and pictures (./content-check.ts): a placed ai_ section's items are real (not empty, not "Item 1", not
     copies of one another). An edit or a change-only redesign answers for the sections whose files it wrote.
@@ -672,7 +690,7 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
     const menus = await currentMenus(deps, true, settings, stored.map((p) => p.key)).catch(() => null)
     const routes = siteAddresses(stored.map((p) => p.key), cp.caps ?? null, true)
     const gone = brokenMenuLinks(menus, (url) => brokenRoute(url, routes))
-    if (gone.length) issues.push({ severity: "error", code: "menu.broken_link", message: `${gone.length} menu link${gone.length === 1 ? " goes" : "s go"} to an address this site does not have: ${gone.slice(0, 12).join("; ")}. Send the menu again with set_tokens "menus": { "<handle>": [{ "title", "url" }] }, each url a page that exists (list_pages), a product or collection address from list_capabilities, or /products, /collections, /cart, /search.` })
+    if (gone.length) issues.push({ severity: "error", code: "menu.broken_link", message: `${gone.length} menu link${gone.length === 1 ? " goes" : "s go"} to an address this site does not have: ${gone.slice(0, 12).join("; ")}. Send the menu again with set_menu { "handle": "<handle>", "links": [{ "title", "url" }] } (or "remove" with the urls to take out), each url a page that exists (list_pages), a product or collection address from list_capabilities, or /products, /collections, /cart, /search.` })
   }
   return issues
 }

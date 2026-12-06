@@ -78,7 +78,7 @@ const linkWords = (links: Link[], depth = 0): string =>
 export function menusText(menus: Menus | null | undefined): string {
   const list = Object.entries(menus ?? {}).filter(([, m]) => m && Array.isArray(m.links))
   if (!list.length) return ""
-  return `MENUS (data the header and footer draw; a link_list setting names one by its handle; change one with set_tokens "menus": { "<handle>": [{ "title", "url", "links"? }] })\n${list
+  return `MENUS (data the header and footer draw; a link_list setting names one by its handle; change one with set_menu { "handle", "links": [{ "title", "url", "links"? }] }, or "add" / "remove" for single links)\n${list
     .slice(0, 8)
     .map(([handle, m]) => `- ${handle}: ${linkWords(m.links) || "(empty)"}`)
     .join("\n")}`

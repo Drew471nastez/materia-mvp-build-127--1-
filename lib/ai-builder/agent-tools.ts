@@ -88,6 +88,12 @@ export interface AgentToolInputs {
   generate_image: { prompt: string; aspect?: "square" | "landscape" | "portrait"; purpose?: string; alt?: string; style?: string }
   /** Round P (P1): a licensed stock photo (Pexels), kept in the creator's files with its photographer's credit. */
   find_photo: { query: string; aspect?: "square" | "landscape" | "portrait"; purpose?: string; alt?: string }
+  /** Round 84: one menu, replaced (`links`) or changed in place (`add`, `remove` by url or title). */
+  set_menu: { handle: string; links?: unknown; add?: unknown; remove?: string[]; title?: string }
+  /** Round 84: a page's search title and description. Home's are the site's own. */
+  set_seo: { page: string; title?: string; description?: string }
+  /** Round 84: one placed section's items: the whole list in order (`blocks`), or `add`, `remove`, `order`. A nested item is addressed by its path, outer/inner. */
+  set_section_blocks: { page: string; sectionId: string; blocks?: unknown; add?: unknown; remove?: string[]; order?: string[]; parentBlockId?: string }
 }
 
 /** What generate_image and find_photo answer: the picture to put in an image_picker setting, or why there is none. */
@@ -127,6 +133,9 @@ export interface AgentToolOutputs {
   generate_image: AgentImageOutput
   find_photo: AgentImageOutput
   list_templates: ReturnType<typeof runListTemplates>
+  set_menu: { ok: boolean; handle: string; links?: number; issues?: ValidationIssue[] }
+  set_seo: { ok: boolean; page: string; error?: string; title?: string; description?: string }
+  set_section_blocks: { ok: boolean; ids: string[]; issues?: ValidationIssue[] }
 }
 
 /** Compile-time check that every tool name has an input and an output shape. */
@@ -134,7 +143,7 @@ export type ToolsCovered = [AgentToolName] extends [keyof AgentToolInputs & keyo
 export const TOOLS_COVERED: ToolsCovered = true
 
 /** Tools that change the website (counted against the write budget and logged as events). */
-export const WRITE_TOOLS: readonly AgentToolName[] = ["write_file", "edit_file", "delete_file", "add_page", "remove_page", "set_page_sections", "set_section_settings", "set_tokens", "bind_data"]
+export const WRITE_TOOLS: readonly AgentToolName[] = ["write_file", "edit_file", "delete_file", "add_page", "remove_page", "set_page_sections", "set_section_settings", "set_tokens", "bind_data", "set_menu", "set_seo", "set_section_blocks"]
 
 /** Paths the agent may write: section and block files, its own snippets and assets text. Nothing else in the install. */
 export const WRITABLE_PATH = /^(sections|blocks|snippets)\/ai_[a-z0-9_]{1,60}\.storelib$/

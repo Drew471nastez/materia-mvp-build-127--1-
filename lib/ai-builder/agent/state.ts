@@ -83,6 +83,10 @@ export interface LoopCheckpoint extends AgentCheckpoint {
   design?: string
   /** Round 83: finish was refused once because the plan still listed open tasks. Asked once per job. */
   tasksAsked?: boolean
+  /** Round 84: needs of a whole site the model left out on purpose, with why (./site-whole.ts). Said in the summary. */
+  leftOut?: { need: string; reason: string }[]
+  /** Round 84: how a template site arrived (hashes), so finish can tell a page or the theme nobody touched. */
+  start?: { theme: string | null; pages: Record<string, string> }
   /** Round P (P1): pictures this job made or found (`made`), tries that failed or were refused, and their cost. */
   images?: { made: number; failed: number; usd: number; urls: string[] }
   /** Set once the job ended: what to tell the creator. */

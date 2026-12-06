@@ -75,14 +75,14 @@ export const TOOL_SPECS: Record<AgentToolName, ToolSpec<AgentToolName>> = {
     name: "list_pages",
     description:
       "With no arguments: every page and template and the sections on each (id, type, group); templates are listed even before they hold anything, with where a visitor meets them and what their sections can read. " +
-      "With `page`: that one page in full: each section's current settings, its items (blocks) with their ids and settings, and what its schema allows (can_set: every setting id with its type or its allowed choices; block_types: the same per item type). Read a page this way before changing it. " +
+      "With `page`: that one page in full: each section's current settings, its items (blocks) with their ids and settings, items inside items too (each by its path, outer/inner), and what its schema allows (can_set: every setting id with its type or its allowed choices; block_types: the same per item type). Read a page this way before changing it. " +
       "With `theme`: true, on a site built on a Storelib template: the theme's own settings and colour schemes, as they are now.",
     parameters: obj({ page: str("A page or template key, e.g. home."), theme: { type: "boolean", description: "true: the theme's own settings instead of pages." } }),
   },
   add_page: { name: "add_page", description: "Add a page a visitor navigates to. It is added to the site's main menu and gets its own search title and description. The answer gives its address.", parameters: obj({ key: str("lowercase letters, digits and dashes, e.g. coaching"), title: str("What the menu and the tab call it."), seo: obj({ title: { type: "string" }, description: { type: "string" } }) }, ["key", "title"]) },
   remove_page: { name: "remove_page", description: "Take a page off the site (not home or a template), with every menu link to it. For a page this site does not need.", parameters: obj({ key: str("The page key, e.g. faqs.") }, ["key"]) },
   set_page_sections: { name: "set_page_sections", description: "Set a page's or a template's sections, in order. A section sent with its id is kept; sections you leave out are removed from that page; header/footer sections (with `group`) are site-wide and only change when you send one. A template (product, collection, products, search, cart, 404, contact, blogs, article) needs no add_page.", parameters: obj({ page: str("Page or template key, e.g. home, about, product, collection"), sections: { type: "array", items: PLACED_SECTION } }, ["page", "sections"]) },
-  set_section_settings: { name: "set_section_settings", description: "Change some settings of one placed section; the others keep their values. With blockId, change one of its items instead. Ids and choices are the schema's (list_pages with `page` shows them); a wrong id is refused with the real ones.", parameters: obj({ page: { type: "string" }, sectionId: { type: "string" }, settings: { type: "object" }, blockId: { type: "string", description: "One item of the section (its block id from list_pages with `page`, or from set_page_sections)." } }, ["page", "sectionId", "settings"]) },
+  set_section_settings: { name: "set_section_settings", description: "Change some settings of one placed section; the others keep their values. With blockId, change one of its items instead (an item inside another by its path, outer/inner). To add, remove or reorder items use set_section_blocks. Ids and choices are the schema's (list_pages with `page` shows them); a wrong id is refused with the real ones.", parameters: obj({ page: { type: "string" }, sectionId: { type: "string" }, settings: { type: "object" }, blockId: { type: "string", description: "One item of the section (its block id from list_pages with `page`, or from set_page_sections)." } }, ["page", "sectionId", "settings"]) },
   set_tokens: {
     name: "set_tokens",
     description:
@@ -90,7 +90,7 @@ export const TOOL_SPECS: Record<AgentToolName, ToolSpec<AgentToolName>> = {
       "`tokens`, for your own components: colours become the `site` and `site_inverse` colour schemes; fonts, type scale, corner radius, shadow, spacing and motion become Theme settings; `custom` becomes CSS variables --t-<name>. " +
       "`settings`: the Theme settings the creator sees for a site of your own components, in groups; each comes out as var(--t-<id>). A setting with `token` stands for that token; one without gives `type` (color, range, select, toggle) and a starting `value`. Sending settings replaces the declared list. " +
       "`theme`, on a site built on a Storelib template: the theme's own setting ids with new values, and `color_schemes` by scheme id (list_pages with `theme`: true shows them all). " +
-      "`menus`: the links the header and footer draw, by menu handle; each link's url must be an address this site has, a full https address, mailto: or tel:.",
+      "Menus have their own tool, set_menu (`menus` here still works: by menu handle, the whole list of that menu's links).",
     parameters: obj({
       tokens: obj({
         colors: obj({ background: { type: "string" }, surface: { type: "string" }, text: { type: "string" }, muted: { type: "string" }, accent: { type: "string" }, accentText: { type: "string" }, border: { type: "string" }, inverse: obj({ background: { type: "string" }, text: { type: "string" }, accent: { type: "string" } }) }),
@@ -147,7 +147,7 @@ export const TOOL_SPECS: Record<AgentToolName, ToolSpec<AgentToolName>> = {
     name: "report_progress",
     description:
       "Your plan and your progress. With phase \"plan\": `pages` (the pages the finished site will have, with their sections) and `tasks` (your steps, in order); on a new website the site can be changed once `pages` is in. Later: `tasks` set to the steps still open, so the list is always what is left; finish reminds you of any still open. `design` is optional: your own notes on the look you decided, kept and shown to you again if the job resumes.",
-    parameters: obj({ phase: { type: "string", enum: PHASES }, label: str("A few plain words for the progress view: what you are doing now."), design: str("Optional. Your own notes on the look and structure you decided."), tasks: { type: "array", items: { type: "string" } }, pages: SITE_PLAN }, ["phase", "label"]),
+    parameters: obj({ phase: { type: "string", enum: PHASES }, label: str("A few plain words for the progress view: what you are doing now."), design: str("Optional. Your own notes on the look and structure you decided."), tasks: { type: "array", items: { type: "string" } }, pages: SITE_PLAN, skip: { type: "array", description: "Parts this store's site would need (the brief lists them by id) that you decided it should not have, each with why. The creator is told.", items: obj({ need: str("The need's id from the brief, e.g. search, cart, sell:course, theme."), reason: str("Why this site should not have it, in a sentence.") }, ["need", "reason"]) } }, ["phase", "label"]),
   },
   /* Round P (P1): pictures (lib/storelib-ai/images). Several in one turn are made side by side. */
   generate_image: {
@@ -175,6 +175,44 @@ export const TOOL_SPECS: Record<AgentToolName, ToolSpec<AgentToolName>> = {
         alt: str("Alt text for the page."),
       },
       ["query"],
+    ),
+  },
+  /* Round 84: menus, a page's search text and one section's items (./tools-impl.ts menuTool, seoTool, blocksTool). */
+  set_menu: {
+    name: "set_menu",
+    description:
+      "Set one menu the header or footer draws (a link_list setting names it by its handle: main-menu, footer). `links` replaces the whole menu, in order; or `add` puts links at the end and `remove` takes links out by url or title, leaving the rest. Every url must be an address this site has (a page, a product or collection address, /products, /collections, /cart, /search, /account, /blogs), a full https address, mailto: or tel:; a link to anywhere else is refused with the addresses the site has. On a site built on a Storelib template the menus are the store's and pages are at /pages/<key>.",
+    parameters: obj(
+      {
+        handle: str("The menu's handle, e.g. main-menu or footer. A new handle makes a new menu."),
+        links: { ...MENU_LINKS, description: "The whole menu, in order. Each { title, url, links? } (sub links two levels deep)." },
+        add: { ...MENU_LINKS, description: "Links to add at the end, when `links` is not sent." },
+        remove: { type: "array", items: { type: "string" }, description: "Urls or titles of links to take out, when `links` is not sent." },
+        title: str("The menu's own name in the editor, optional."),
+      },
+      ["handle"],
+    ),
+  },
+  set_seo: {
+    name: "set_seo",
+    description: "Set what a search result and a shared link show for a page: its title (under 70 characters) and description (under 160). `page` \"home\" sets the site's own. For home and every page you added; a template (product, collection, search...) takes its title from what it shows.",
+    parameters: obj({ page: str("home, or a page key."), title: str("Under 70 characters."), description: str("Under 160 characters.") }, ["page"]),
+  },
+  set_section_blocks: {
+    name: "set_section_blocks",
+    description:
+      "Set the items (blocks) of ONE placed section without touching the rest of the page. `blocks`: the whole list in order (an item sent with its id keeps its settings unless you send new ones; one left out is removed). Or `add` (new items at the end), `remove` (ids) and `order` (ids, first to last). `parentBlockId`: work inside a group item instead of the section's top level. Block types and setting ids are the schema's (list_pages with `page` shows block_types); a wrong one is refused with the real ones. Answers the items' ids in order.",
+    parameters: obj(
+      {
+        page: { type: "string" },
+        sectionId: { type: "string" },
+        blocks: { type: "array", description: "The whole list of items, in order.", items: { type: "object", properties: { id: { type: "string" }, type: { type: "string" }, settings: { type: "object" }, blocks: { type: "array", items: { type: "object" } } } } },
+        add: { type: "array", items: { type: "object", properties: { type: { type: "string" }, settings: { type: "object" }, blocks: { type: "array", items: { type: "object" } } }, required: ["type"] } },
+        remove: { type: "array", items: { type: "string" } },
+        order: { type: "array", items: { type: "string" } },
+        parentBlockId: { type: "string", description: "An item that holds items (its id or path)." },
+      },
+      ["page", "sectionId"],
     ),
   },
   /* Kept in the contract's name list (lib/ai-builder/types.ts) so older checkpoints replay; no longer offered (TOOL_LIST). */
