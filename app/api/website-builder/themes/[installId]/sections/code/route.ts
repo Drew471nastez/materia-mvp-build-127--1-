@@ -39,6 +39,8 @@ import { isCompatInstall } from "@/lib/website-builder/compat-site"
 import { LIMITS as RATE_LIMITS, rateLimit } from "@/lib/api/rate-limit"
 import { loopDeadlineMs } from "@/lib/website-builder/agent/limits"
 import { limitStatus, themeAgentLimit } from "@/lib/sites/rate-limit"
+import { readStoreFacts } from "@/lib/website-builder/agent/store-facts-server"
+import { describeStore } from "@/lib/website-builder/agent/operations"
 import { authUnavailableResponse, routeUser } from "@/lib/auth/route-user"
 import { fileCols, resolveRefs } from "@/lib/website-builder/theme-file-refs"
 
@@ -216,6 +218,11 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
   const memory = await memoriesForSite(supabase as unknown as MemoryDb, (creator as { id: string }).id, installId)
   /* Round AH: an imported theme draws a Storelib section without its script (lib/storelib-theme/compat/theme.ts renderNative). */
   const importedTheme = await isCompatInstall(installId).catch(() => false)
+  /*
+    Round 31: THE STORE, read once, the way the page assistant reads it. The writer was the one Storelib AI that wrote
+    a section for a business it had been told nothing about. A read that fails writes the section as before.
+  */
+  const storeFacts = await readStoreFacts(supabase, (creator as { id: string }).id).catch(() => null)
   const run = async (
     onStage?: (stage: WriteStage, attempt: number) => void,
     onEvent?: (event: WriteEvent) => void,
@@ -235,6 +242,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
       takenTypes,
       takenNames,
       importedTheme,
+      store: storeFacts ? describeStore(storeFacts) : undefined,
       /* Round 83: asked for by the creator, so no taste rule refuses it (lib/website-builder/agent/write-section.ts). */
       userAsked: true,
       /*

@@ -138,10 +138,18 @@ export function writeSectionSystem(): string {
       "The first characters of your answer are `{#` or `<template>`.",
     ].join("\n"),
     [
-      "THE ONE EXCEPTION. If the message is not a description of a section to build (a greeting, a question, a request",
-      "to change something already on the page, or too vague to design from), do not write a file. Answer with `REPLY:`",
-      "followed by one to three plain sentences: answer the question, or say what you need to know, with one example of",
-      "a request that would work (\"A pricing section with three plans and a monthly or yearly switch\").",
+      "THE ONE EXCEPTION. If the message is not a request for a section (a greeting, a question, or a request to",
+      "change something already on the page), do not write a file. Answer with `REPLY:` followed by one to three plain",
+      "sentences that answer it.",
+      /*
+        Changed on purpose (round 31). "Too vague to design from" was a reason to answer instead of build, so "code a
+        new section" and "a cool section for my sample pack" came back as a question in prose with nothing to tap and
+        nothing built. An open request is the creator leaving the choice to the writer.
+      */
+      "A SHORT OR OPEN REQUEST IS STILL A REQUEST (\"a new section\", \"something cool for my store\", \"a section for",
+      "my sample pack\"). Never answer one with a question and never ask what they mean. Decide what this page most",
+      "lacks for this business, from THE STORE and THE PAGE given with the request, and build that one section,",
+      "complete. Your plan's NAME says what you chose.",
     ].join("\n"),
   ].join("\n\n")
 }
@@ -157,6 +165,19 @@ export function takenNote(existingNames: string[], existingTypes: string[]): str
   ]
     .filter(Boolean)
     .join("\n")
+}
+
+/**
+ * Round 31: the store, for the writer. The words are about THIS business; what it sells is read live, never typed.
+ * Per store, so it is part of the request, not the cached prefix.
+ */
+export function storeNote(store: string): string {
+  return [
+    "THE STORE THIS SECTION IS FOR (real data, read just now)",
+    store,
+    "WRITE FOR THIS STORE. The defaults are final copy about this business: its name where a name belongs, what it really sells, in the words a buyer of it would use. Never a headline that would fit any shop.",
+    "Products, prices and product pictures are never typed into a default: a section that shows them reads them live, through a product_picker, product_list or collection_picker setting or a loop over products, with a buy link to checkout_url. With no reviews listed above, the section has no testimonial, rating, customer count or logo row.",
+  ].join("\n")
 }
 
 /** What the writer is doing, for a panel that wants to say so while it waits. */
@@ -448,6 +469,12 @@ export async function writeSection(opts: {
   /** Round AH: the website runs a theme imported from Shopify, which draws a Storelib section without its script. */
   importedTheme?: boolean
   /**
+   * Round 31: THE STORE THIS SECTION IS FOR, as the page assistant reads it (./operations.ts describeStore): its name,
+   * its products with prices and addresses, its collections and its reviews. The writer had none of it, so a section
+   * "for my sample pack" could only be written about a sample pack in general. Left out by a caller with no store.
+   */
+  store?: string
+  /**
    * Round O: the section is for an EXISTING site (Code a section, Ask for a change): its DESIGN.md when it has one
    * (lib/storelib-ai/design-contract-server.ts), null when it has none. Either way the writer keeps the site's brand
    * tokens unless asked (spec I.5). Left out by the classic job's coder, which writes a new site to its own plan.
@@ -486,6 +513,7 @@ export async function writeSection(opts: {
      */
     opts.theme ? themeBrief({ ...opts.theme, for: "writer" }).text : "",
     opts.importedTheme ? importedThemeNote(opts.theme?.settings as Record<string, unknown> | null | undefined) : "",
+    opts.store ? storeNote(opts.store) : "",
     opts.designContract !== undefined ? designContractBlock(opts.designContract, { editing: true }) : "",
     opts.memoryText !== undefined ? opts.memoryText : describeAccountMemory(opts.accountMemory ?? []),
     describeImages(images, asked.length > 0, {

@@ -43,7 +43,8 @@ import { newCheckpoint, type CriticState, type LoopCheckpoint } from "./state"
 import { defectLine, type CriticReport, type Defect, type DefectKind } from "../visual-critic/types"
 import { createToolSet, renderPage, validateAll, siteAddresses, type EventDraft } from "./tools-impl"
 import { brokenRoute, errorsOf } from "./validate"
-import { completenessIssues } from "./site-plan"
+import { storeIssues, wholeSiteIssues } from "./store-check"
+import { chromeLinks, completenessIssues } from "./site-plan"
 import { roleFor } from "./model-routing"
 import { blockIssues, imageSlotIssues } from "./content-check"
 import { demoIssues, demoState } from "./demo-content"
@@ -271,7 +272,8 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       done.r = finished("complete", `${said}${criticNote(cp.critic)}`, [], undefined, undefined, true)
       return { ok: true }
     }
-    const failing = [...new Set(errors.map((e) => e.path ?? (e.sectionId ? `section ${e.sectionId}` : e.code)))]
+    /* Round 31: a site wide fact is named in words in the summary the creator reads, not by its code. */
+    const failing = [...new Set(errors.map((e) => e.path ?? (e.sectionId ? `section ${e.sectionId}` : SITE_FACT_WORDS[e.code] ?? e.code)))]
     const repairable = errors.some((e) => !e.path || (cp.repairs[e.path] ?? 0) < job.budget.maxRepairsPerFile)
     if (cp.verifyCycles < job.budget.maxVerifyCycles && repairable) {
       cp.verifyCycles += 1
@@ -510,6 +512,9 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
   return end && final ? result(final.status, final.summary, cp.stopped, end.error) : result("running")
 }
 
+/** Round 31: what a site wide check is called in the summary a creator reads. */
+const SITE_FACT_WORDS: Record<string, string> = { "site.cart_way": "the way to the cart", "site.search_way": "search", "site.home_products": "showing the products on home", "site.home_buy": "the way to buy from home", "site.blog_unlinked": "the link to the blog", "site.asked_page": "a page you asked for", "site.policy_unlinked": "the links to the policy pages" }
+
 /* ── the design review's words (round O, O4) ─────────────────────────── */
 
 /** Which pages the review looks at: home first on a new site, then the pages the job made or whose components it wrote. */
@@ -679,6 +684,13 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
     An edit answers for the pages it touched, with warnings for repeats it may have inherited.
   */
   issues.push(...pictureIssues({ pages: scoped ? stored.filter((p) => cp.pagesTouched.includes(p.key)) : stored, sources: src, demo: cp.demoPictures, scoped: !!scoped }))
+  /* Round 31: a selling store's own header opens the cart (and search, in a large catalogue); no price, rating or count of customers nobody gave (./store-check.ts). */
+  if (!job.edit && !job.redesign) issues.push(...storeIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt }))
+  /* Round 31, third pass: what the store's data and the request imply the site has (products on home that can be bought, no empty product section, the blog, a page asked for, the policies). */
+  if (!job.edit && !job.redesign) {
+    const homeNow = stored.find((p) => p.key === "home")?.sections ?? []
+    issues.push(...wholeSiteIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt, frameLinks: chromeLinks(homeNow, src, settings), materia, refusedBindings: cp.refusedBindings }))
+  }
   /* A site that started from a template says none of the template's sample words (./demo-content.ts). */
   if (!job.edit && !job.redesign && cp.demo) issues.push(...demoIssues(cp.demo, stored))
   /* A template site's menus are the store's: a sample link to a collection or page this store does not have goes nowhere. */

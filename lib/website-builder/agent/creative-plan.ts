@@ -28,7 +28,7 @@
  */
 
 import { BUILD_FACTS, DESIGN_PATTERNS, patternById, patternIndex } from "@/lib/storelib-ai/patterns"
-import { archetypeById, matchArchetypes, type Archetype } from "@/lib/storelib-ai/archetypes"
+import { archetypeById, matchArchetypesForStore, type Archetype } from "@/lib/storelib-ai/archetypes"
 import { OFFERED_FAMILIES } from "../font-link"
 import { SECTION_TYPE } from "./selected-section"
 import { schemaOf, nameOf, type SchemaMap } from "./schemas"
@@ -138,9 +138,8 @@ export interface PlanContext {
 
 /** The archetypes this brief is closest to, using what the store sells as a second opinion. */
 export function archetypesFor(prompt: string, store: string, memory: string): Archetype[] {
-  const fromPrompt = matchArchetypes(prompt, 2)
-  if (fromPrompt.length) return fromPrompt
-  return matchArchetypes(`${memory}\n${store}`, 2)
+  /* Round 31: the store's own words and what kind of thing it sells, never the instructions describeStore wraps them in (lib/storelib-ai/archetypes.ts). */
+  return matchArchetypesForStore(prompt, store, memory, 2)
 }
 
 /** The planner's turn: the brief, the page as it is, what the store sells, the knowledge that applies. */

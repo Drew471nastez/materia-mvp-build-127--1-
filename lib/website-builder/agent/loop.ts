@@ -64,6 +64,8 @@ import { LIMITS, MAX_BLOCK_DEPTH } from "@/lib/storelib-theme/types"
 import { describeFindings, reviewSections } from "./review"
 import { blockCatalogFor, nameOf as typeName, schemaMapFor, schemaOf, type SchemaMap } from "./schemas"
 import { ASK_TOOL, questionText, readAsk } from "./ask"
+import { isSkipAnswer, skippedNote } from "./question-policy"
+import { classifyRequest } from "./ambition"
 import { applySourceEdits } from "./code-edits"
 import { lenientSettings, repairArguments } from "./lenient-json"
 import { readSelection, selectedShapeOf, selectionGuidance } from "./selection-intent"
@@ -111,7 +113,7 @@ import { BUILD_FACTS, describePatterns, patternById } from "@/lib/storelib-ai/pa
 import { knowledgeBlock, topicsById } from "@/lib/storelib-ai/knowledge"
 import { formatExampleText, sectionSchemaSpec } from "@/lib/storelib-ai/section-format"
 import type { SitePageTools } from "./page-builder"
-import { describeArchetypePages, matchArchetypes } from "@/lib/storelib-ai/archetypes"
+import { describeArchetypePages, matchArchetypesForStore } from "@/lib/storelib-ai/archetypes"
 import { OFFERED_FAMILIES } from "../font-link"
 import type {
   AgentProvider,
@@ -1337,7 +1339,13 @@ export async function* themeAgent(
     ASKED TO CHANGE SOMETHING (./act.ts, round 83): the draft is compared before and after, and a run that closes with
     nothing different is not a finished one. Files are compared from what each said the first time this run wrote it.
   */
-  const mustAct = input.mustAct === true || (input.mustAct === "auto" && asksForChange(prompt, intent, { images: images.length, aim: input.selectionAim?.kind ?? null }))
+  /*
+    ROUND 31: "YOU DECIDE" UNDER A QUESTION IS AN ANSWER (./question-policy.ts). The work asked for before the question
+    is still owed, the model is told the decision is its own, and it may not ask again in this run.
+  */
+  const skippedQuestion = lastQuestion(history)
+  const skipped = !!skippedQuestion && isSkipAnswer(prompt)
+  const mustAct = input.mustAct === true || (input.mustAct === "auto" && (skipped || asksForChange(prompt, intent, { images: images.length, aim: input.selectionAim?.kind ?? null })))
   const vague = mustAct && isVagueAsk(prompt)
   const fileStart = new Map<string, string | null>()
   const startOf = (path: string, before: string | null) => {
@@ -1480,7 +1488,27 @@ export async function* themeAgent(
   }
 
   let store: StoreFacts | null | undefined
-  const aboutTheBusiness = STORE_WORDS.test(prompt) || images.length > 0 || !!input.ambitious
+  /*
+    ROUND 31: AND WHEN THE RUN WILL WRITE WORDS FOR THE BUSINESS WITHOUT NAMING IT. "Make this section better" was
+    told to choose changes "for this business" and shown nothing of the business: no store name, no product, no price
+    (measured on six stores, scratchpad r31 probe2: 0 of 12 first turns held the store's name). So was a redesign, a
+    rewrite and a new section whose words did not happen to say "product". A change to the look alone still reads nothing.
+  */
+  const writesForTheBusiness =
+    mustAct &&
+    !intent?.lookOnly &&
+    /* One named change to one thing ("make the heading red") is not writing for the business (./ambition.ts). */
+    (vague || skipped || classifyRequest(prompt).scope !== "tweak") &&
+    (vague ||
+      skipped ||
+      input.selectionAim?.kind === "new" ||
+      input.selectionAim?.kind === "replace" ||
+      intent?.kind === "SECTION_REDESIGN" ||
+      intent?.kind === "CONTENT_CHANGE" ||
+      intent?.kind === "PAGE_REDESIGN" ||
+      intent?.kind === "NEW_SITE_GENERATION" ||
+      intent?.kind === "FULL_SITE_REDESIGN")
+  const aboutTheBusiness = STORE_WORDS.test(prompt) || images.length > 0 || !!input.ambitious || writesForTheBusiness
   if (aboutTheBusiness && input.readStore) {
     const said = trail.next(progress("products", PROGRESS_LABELS.products))
     if (said) yield said
@@ -1710,6 +1738,7 @@ export async function* themeAgent(
                 selectionRead ?? { aim: "edit", reason: "" },
                 selectedShapeOf(state.sections, selected.id, blockTypesOf) ?? { id: selected.id, type: selected.type, name: selected.name ?? selected.type, position: 0, total: 0 },
                 `${describeSection(selected, schemas)}${selectedContext ? `\n\n${describeSelectedCode(selectedContext)}` : ""}`,
+                { open: vague },
               )
             : "",
         /* Round 69: nothing open, and the box said "New section at the top of the page" (or the end): there. */
@@ -1743,12 +1772,14 @@ export async function* themeAgent(
          * prefix that changes per request is a prefix neither provider
          * caches, and the cached prefix is most of what a run costs.
          */
-        skillContext(prompt, { images: images.length > 0 }),
+        skillContext(prompt, { images: images.length > 0, editing: !!selected && (!!locked || !!input.codeFocus || !selectionRead || selectionRead.aim === "edit") }),
         fallbackKnowledge,
         /* Right beside the request: what kind of request it is, and the plan it is built to. */
-        intent ? intentGuidance(intent) : "",
+        intent ? intentGuidance(intent, { inPlace: !!selected && (!selectionRead || selectionRead.aim === "edit") }) : "",
         /* "Make this better": the model decides what and does it, and is never held back by a rule about taste (./act.ts). */
         vague ? DECIDE_AND_ACT : "",
+        /* Round 31: the creator pressed "You decide" under the last question (./question-policy.ts). */
+        skipped && skippedQuestion ? skippedNote(skippedQuestion) : "",
         /* WHICH SECTION, OR WHAT TO ADD WHERE, decided before the run (./targeting.ts), with the section read for it. */
         input.target && !locked && !input.codeFocus
           ? targetGuidance(input.target, {
@@ -1765,7 +1796,7 @@ export async function* themeAgent(
         plan ? describeCreativePlan(plan, state, schemas, applied?.placed) : "",
         /* A whole site is more than its home page: the pages it needs, built with build_page and linked (./page-builder-server.ts). */
         intent && input.pages && !locked && (intent.kind === "NEW_SITE_GENERATION" || intent.kind === "FULL_SITE_REDESIGN")
-          ? wholeSiteGuidance(plan?.archetype ?? matchArchetypes(`${prompt}\n${store ? describeStore(store) : ""}`, 1)[0]?.id ?? null, page)
+          ? wholeSiteGuidance(plan?.archetype ?? matchArchetypesForStore(prompt, store ? describeStore(store) : "", "", 1)[0]?.id ?? null, page)
           : "",
         plan && applied ? describeApplied(applied, plan, schemas) : "",
         tasks.length ? taskGuidance(tasks) : "",
@@ -2213,13 +2244,33 @@ export async function* themeAgent(
             yield { type: "step", id: call.id, label: stepLabel, state: "failed" }
             continue
           }
+          /*
+            ROUND 31: THE STORE IS READ BEFORE A QUESTION GOES OUT (./question-policy.ts). "What is your business
+            called?" reached a creator whose store has a name, because a run that had not read the store had nothing to
+            check the question against. One database read; a refusal that leans on it hands the store over with it.
+          */
+          let storeReadForAsk = false
+          if (store === undefined && input.readStore && !pictureAsk) {
+            store = await input.readStore().catch(() => null)
+            storeReadForAsk = !!store
+          }
           const read = readAsk(call.argumentsJson, call.id, {
             products: store ? store.publishedProducts : null,
             previousQuestion: lastQuestion(history),
             asked: asked ? 1 : 0,
+            skipped,
+            facts: {
+              prompt,
+              store: store ? { storeName: store.storeName, publishedProducts: store.publishedProducts, currency: store.currency, products: store.products.filter((p) => p.published).map((p) => ({ title: p.title, priceCents: p.priceCents })), reviews: store.reviews ? { count: store.reviews.count } : null } : null,
+              selected: selected ? selected.name?.trim() || typeName(schemas, selected.type) : null,
+            },
           })
           if ("refused" in read) {
-            results.push({ id: call.id, output: read.refused })
+            results.push({ id: call.id, output: storeReadForAsk && store ? `${read.refused}
+
+STORE, read for you just now:
+${describeStore(store)}` : read.refused })
+            trace("ask-refused", { why: read.kind ?? "policy" })
             yield { type: "step", id: call.id, label: stepLabel, state: "failed" }
             continue
           }

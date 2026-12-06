@@ -1,0 +1,138 @@
+{%- comment -%}
+  Take One (templates round 31): a cohort's weeks as a rail of cards you
+  scroll sideways. Each card has a big number, what the week is about, what
+  you publish at the end of it and when the live call is. Arrows move the
+  rail one card at a time on a desktop; on a phone it follows the finger and
+  snaps. Colours, fonts and corners follow the colour scheme and Theme
+  settings. Works without script: the rail is a plain scrolling list.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign color_scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+-%}
+<style>
+  #shopify-section-{{ sid }} .tow { padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px; scroll-margin-top: 80px; overflow: hidden; }
+  #shopify-section-{{ sid }} .tow__head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+  #shopify-section-{{ sid }} .tow__h { margin: 0; font-size: {{ s.heading_size_mobile }}px; line-height: 1; letter-spacing: -.035em; }
+  #shopify-section-{{ sid }} .tow__t { margin: 0; max-width: 36em; font-size: 16.5px; line-height: 1.55; color: var(--color-text); }
+  #shopify-section-{{ sid }} .tow__t p { margin: 0; }
+  #shopify-section-{{ sid }} .tow__nav { display: none; gap: 8px; }
+  #shopify-section-{{ sid }} .tow__nav button { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--color-heading); background: transparent; color: var(--color-heading); cursor: pointer; display: grid; place-items: center; transition: background-color .18s ease, color .18s ease, opacity .18s ease; }
+  #shopify-section-{{ sid }} .tow__nav button:hover { background: var(--color-heading); color: var(--color-background); }
+  #shopify-section-{{ sid }} .tow__nav button:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 3px; }
+  #shopify-section-{{ sid }} .tow__nav button[disabled] { opacity: .3; cursor: default; background: transparent; color: var(--color-heading); }
+  #shopify-section-{{ sid }} .tow__nav svg { width: 20px; height: 20px; }
+  #shopify-section-{{ sid }} .tow__rail { display: flex; gap: {{ s.gap }}px; margin: 0; padding: 0 5vw 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 5vw; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  #shopify-section-{{ sid }} .tow__rail::-webkit-scrollbar { display: none; }
+  #shopify-section-{{ sid }} .tow__card { flex: 0 0 82%; scroll-snap-align: start; display: flex; flex-direction: column; gap: 14px; padding: 24px 22px 22px; border: 2px solid var(--color-heading); border-radius: var(--rounded-radius, 0px); background: var(--color-background); color: var(--color-text); box-sizing: border-box; transition: background-color .2s ease; }
+  #shopify-section-{{ sid }} .tow__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  #shopify-section-{{ sid }} .tow__n { font-family: var(--heading-font); font-size: 64px; line-height: .85; letter-spacing: -.05em; color: var(--color-heading); }
+  #shopify-section-{{ sid }} .tow__w { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-heading); }
+  #shopify-section-{{ sid }} .tow__title { margin: 6px 0 0; font-size: 22px; line-height: 1.12; letter-spacing: -.02em; text-transform: none; }
+  #shopify-section-{{ sid }} .tow__text { margin: 0; font-size: 15.5px; line-height: 1.55; }
+  #shopify-section-{{ sid }} .tow__text p { margin: 0; }
+  #shopify-section-{{ sid }} .tow__meta { margin: auto 0 0; padding: 14px 0 0; border-top: 1px solid var(--color-border); display: grid; gap: 8px; font-size: 14px; line-height: 1.4; }
+  #shopify-section-{{ sid }} .tow__meta div { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 10px; }
+  #shopify-section-{{ sid }} .tow__meta dt { font-weight: 600; color: var(--color-heading); }
+  #shopify-section-{{ sid }} .tow__meta dd { margin: 0; }
+  {%- if s.hover_invert -%}
+  #shopify-section-{{ sid }} .tow__card, #shopify-section-{{ sid }} .tow__card * { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+  @media (hover: hover) {
+    #shopify-section-{{ sid }} .tow__card:hover { background: var(--color-heading); color: var(--color-background); }
+    #shopify-section-{{ sid }} .tow__card:hover :is(.tow__n, .tow__w, .tow__title, .tow__meta dt) { color: var(--color-background); }
+    #shopify-section-{{ sid }} .tow__card:hover .tow__meta { border-top-color: color-mix(in srgb, var(--color-background) 30%, transparent); }
+  }
+  {%- endif %}
+  @media (min-width: 750px) {
+    #shopify-section-{{ sid }} .tow { padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px; }
+    #shopify-section-{{ sid }} .tow__head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 44px; }
+    #shopify-section-{{ sid }} .tow__h { font-size: {{ s.heading_size }}px; }
+    #shopify-section-{{ sid }} .tow__nav { display: flex; flex: none; }
+    #shopify-section-{{ sid }} .tow__rail { padding-inline: max(5vw, calc((100vw - var(--page-width, 1200px)) / 2)); scroll-padding-inline: max(5vw, calc((100vw - var(--page-width, 1200px)) / 2)); }
+    #shopify-section-{{ sid }} .tow__card { flex-basis: calc((min(90vw, var(--page-width, 1200px)) - {{ s.gap | times: 2 }}px) / {{ s.per_view }}); padding: 30px 28px 26px; min-height: 420px; }
+    #shopify-section-{{ sid }} .tow__n { font-size: 96px; }
+    #shopify-section-{{ sid }} .tow__title { font-size: 26px; }
+  }
+</style>
+<div class="tow color-{{ color_scheme }} gradient"{% if s.anchor != blank %} id="{{ s.anchor | handleize }}"{% endif %} data-tow>
+  <div class="container">
+    <div class="tow__head">
+      <div>
+        {%- if s.heading != blank -%}<h2 class="tow__h">{{ s.heading | escape }}</h2>{%- endif -%}
+        {%- if s.text != blank -%}<div class="tow__t" style="margin-top:14px">{{ s.text }}</div>{%- endif -%}
+      </div>
+      <div class="tow__nav">
+        <button type="button" data-tow-prev aria-label="{{ s.prev_label | escape }}" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button type="button" data-tow-next aria-label="{{ s.next_label | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <ol class="tow__rail" data-tow-rail data-reveal-skip tabindex="0" aria-label="{{ s.heading | escape }}">
+    {%- for block in section.blocks -%}
+      {%- assign b = block.settings -%}
+      <li class="tow__card" {{ block.shopify_attributes }}>
+        <div class="tow__top"><span class="tow__n" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>{%- if b.label != blank -%}<span class="tow__w">{{ b.label | escape }}</span>{%- endif -%}</div>
+        {%- if b.title != blank -%}<h3 class="tow__title">{{ b.title | escape }}</h3>{%- endif -%}
+        {%- if b.text != blank -%}<div class="tow__text">{{ b.text }}</div>{%- endif -%}
+        {%- if b.publish != blank or b.call != blank -%}
+          <dl class="tow__meta">
+            {%- if b.publish != blank -%}<div><dt>{{ s.publish_word | escape }}</dt><dd>{{ b.publish | escape }}</dd></div>{%- endif -%}
+            {%- if b.call != blank -%}<div><dt>{{ s.call_word | escape }}</dt><dd>{{ b.call | escape }}</dd></div>{%- endif -%}
+          </dl>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ol>
+</div>
+<script>
+  (function () {
+    var root = document.querySelector('#shopify-section-{{ sid }} [data-tow]');
+    if (!root || root.__tow) return; root.__tow = true;
+    var rail = root.querySelector('[data-tow-rail]'), prev = root.querySelector('[data-tow-prev]'), next = root.querySelector('[data-tow-next]');
+    if (!rail || !prev || !next) return;
+    function step() { var c = rail.querySelector('.tow__card'); return c ? c.getBoundingClientRect().width + {{ s.gap }} : 320; }
+    function sync() { prev.disabled = rail.scrollLeft < 8; next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8; }
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    prev.addEventListener('click', function () { rail.scrollBy({ left: -step(), behavior: calm ? 'auto' : 'smooth' }); });
+    next.addEventListener('click', function () { rail.scrollBy({ left: step(), behavior: calm ? 'auto' : 'smooth' }); });
+    rail.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync); sync();
+  })();
+</script>
+{% schema %}
+{
+  "name": "Cohort weeks",
+  "tag": "section",
+  "class": "section sec__takeone-weeks",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "default" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "info": "A menu link to /#this-word scrolls here.", "default": "weeks" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Six weeks, one video a week" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>What happens each week, what you publish and when the live call is.</p>" },
+    { "type": "text", "id": "publish_word", "label": "Word before what you publish", "default": "You publish" },
+    { "type": "text", "id": "call_word", "label": "Word before the live call", "default": "Live call" },
+    { "type": "text", "id": "prev_label", "label": "Back arrow, for screen readers", "default": "Earlier weeks" },
+    { "type": "text", "id": "next_label", "label": "Forward arrow, for screen readers", "default": "Later weeks" },
+    { "type": "range", "id": "per_view", "label": "Cards in view, desktop", "min": 2, "max": 4, "step": 1, "default": 3 },
+    { "type": "range", "id": "gap", "label": "Space between cards", "min": 8, "max": 32, "step": 2, "unit": "px", "default": 16 },
+    { "type": "checkbox", "id": "hover_invert", "label": "Swap the card colours on hover", "default": true },
+    { "type": "range", "id": "heading_size", "label": "Heading size, desktop", "min": 28, "max": 80, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size, phone", "min": 24, "max": 48, "step": 2, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_top", "label": "Space above, desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below, desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Space above, phone", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Space below, phone", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 }
+  ],
+  "blocks": [
+    { "type": "week", "name": "Week", "settings": [
+      { "type": "text", "id": "label", "label": "Small label", "default": "Week 1" },
+      { "type": "text", "id": "title", "label": "Title", "default": "What the week is about" },
+      { "type": "richtext", "id": "text", "label": "Text", "default": "<p>What you learn and do this week.</p>" },
+      { "type": "text", "id": "publish", "label": "What you publish", "default": "Your first video" },
+      { "type": "text", "id": "call", "label": "Live call", "default": "Tuesday, 7 pm" }
+    ] }
+  ],
+  "presets": [ { "name": "Cohort weeks", "blocks": [ { "type": "week" }, { "type": "week", "settings": { "label": "Week 2" } }, { "type": "week", "settings": { "label": "Week 3" } }, { "type": "week", "settings": { "label": "Week 4" } } ] } ]
+}
+{% endschema %}

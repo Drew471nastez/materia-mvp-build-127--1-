@@ -70,6 +70,8 @@ export function runtimeCapabilities(input: CapabilityInput): RuntimeCapabilities
     /* Round 83: what the product looks like and says, so the site is planned from the real thing. Public shop data only. */
     ...(typeof p.settings.image === "string" && /^(https:\/\/|\/(?!\/))/.test(p.settings.image) ? { image: p.settings.image.slice(0, 400) } : {}),
     ...(p.settings.description_html ? { description: clip(String(p.settings.description_html).replace(/<[^>]*>/g, " "), 200) } : {}),
+    /* Round 31: the real "was" price, so a site may say it and the finish check knows it is true (agent/store-check.ts truth.price). */
+    ...(typeof (p.settings as { compare_price?: unknown }).compare_price === "string" && (p.settings as { compare_price?: string }).compare_price ? { compare_price: clip((p.settings as { compare_price?: string }).compare_price, 30) } : {}),
     ...(p.settings.category ? { category: clip(p.settings.category, 60) } : {}),
     ...(p.settings.slug ? { slug: clip(p.settings.slug, 120) } : {}),
   }))

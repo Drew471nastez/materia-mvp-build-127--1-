@@ -77,7 +77,8 @@ async function main() {
   /* Then the section framework and two built-in sections, stable text in the same cached prefix (lib/storelib-ai/reference.ts). */
   check("Storelib AI's system prompt carries them", /\$\{pageAgentRules\(\)\}\n\n\$\{builderAgentRules\(\)\}\n\n\$\{pageAgentReference\(\)\}`/.test(loop))
   /* With the picture as a signal too: an attached image selects the image skill. */
-  check("and its turn carries the skills for the request", /skillContext\(prompt, \{ images: images\.length > 0 \}\)/.test(loop) && !/knowledgeBlock\(prompt\)/.test(loop))
+  /* Changed on purpose (round 31): the call also says when a section is open and being edited, so "make this section better" is not handed the notes for building a new one. */
+  check("and its turn carries the skills for the request", /skillContext\(prompt, \{ images: images\.length > 0, editing: /.test(loop) && !/knowledgeBlock\(prompt\)/.test(loop))
   const agents = agentsGuide({ siteName: "Astrid", branch: "main", root: "" })
   check("a linked repository's AGENTS.md has the workflow", /## How to work/.test(agents) && /\*\*Inspect\.\*\*/.test(agents) && /\*\*Repair\.\*\*/.test(agents))
 

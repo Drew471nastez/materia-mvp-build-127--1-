@@ -97,7 +97,7 @@ async function main() {
     check("Code section's system prompt carries the framework reference and the checklist", writer.includes(FRAMEWORK_REFERENCE) && writer.includes(QUALITY_CHECKLIST))
     /* Changed on purpose (round 84): the writer carries the schema written out from the registries and one whole example file for where each part goes (lib/storelib-ai/section-format.ts), and of the built-ins only the one that reads real products. */
     check("and the schema reference, the whole example file, and the built-in that reads real products", writer.includes(sectionSchemaSpec()) && writer.includes(FORMAT_EXAMPLE) && writer.includes(examples[2].compact) && /sections\/product_featured\.storelib, for/.test(writer) && !writer.includes(examples[0].compact))
-    check("and still ends on how to answer: the file only, or REPLY:", writer.trimEnd().endsWith('"A pricing section with three plans and a monthly or yearly switch").') && writer.lastIndexOf("Answer with the file ONLY") > writer.indexOf(FRAMEWORK_REFERENCE))
+    check("and still ends on how to answer: the file only, or REPLY:", /* Changed on purpose (round 31): an open request is built, not answered with a question, so the prompt now ends on that rule. */ writer.trimEnd().endsWith("complete. Your plan's NAME says what you chose.") && writer.includes("Answer with `REPLY:`") && writer.lastIndexOf("Answer with the file ONLY") > writer.indexOf(FRAMEWORK_REFERENCE))
   }
 
   // ═══════════════════════════════════════════════════════════════════════

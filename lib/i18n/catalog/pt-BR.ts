@@ -13861,6 +13861,7 @@ const words: Record<string, string> = {
  "{count, plural, one {# section file rewritten} other {# section files rewritten}}": "{count, plural, one {# arquivo de seção reescrito} other {# arquivos de seção reescritos}}",
  "Checking how this run ended": "Verificando como esta execução terminou",
  "This run did not finish: the editor was closed or reloaded while it worked. Anything it had saved is still on the page.": "Esta execução não terminou: o editor foi fechado ou recarregado enquanto ela trabalhava. Tudo o que ela salvou continua na página.",
+ "You decide": "Você decide"
 }
 
 export default words

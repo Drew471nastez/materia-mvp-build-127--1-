@@ -1,0 +1,243 @@
+/* Templates round 31: a page for brands: what a project can be, who Robin has worked with (sample wordmarks) and a brief form. */
+{
+  "sections": {
+    "intro": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "default",
+        "image": "shopify://shop_images/linkbio-pony-close.webp",
+        "image_alt": "A wild pony on the hill, close to the camera",
+        "image_position": "left",
+        "aspect_w": 4,
+        "aspect_h": 5,
+        "image_radius": 8
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Work with me"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Films and photographs for outdoor brands",
+            "tag": "h1"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>I take on a few brand projects a year, for kit I already carry. Each one is a real walk with the product in use, filmed and photographed the way the channel is.</p><p>Everything is marked as paid work, in the film and in the description.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3"
+      ]
+    },
+    "what": {
+      "type": "text-columns",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "columns_desktop": 3,
+        "show_dividers": true
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "What a project can be"
+          }
+        },
+        "column_2": {
+          "type": "column",
+          "settings": {
+            "label": "Film",
+            "heading": "A place in a film",
+            "text": "<p>Your product used on a walk, inside one of the Sunday films. One round of notes before it goes out.</p>"
+          }
+        },
+        "column_3": {
+          "type": "column",
+          "settings": {
+            "label": "Stills",
+            "heading": "A set of photographs",
+            "text": "<p>Twenty to thirty finished pictures from two days out, licensed for your site and social for a year.</p>"
+          }
+        },
+        "column_4": {
+          "type": "column",
+          "settings": {
+            "label": "Talks",
+            "heading": "A talk or a workshop",
+            "text": "<p>An evening in your shop or a morning on a hill with your customers, for up to twelve people.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "column_2",
+        "column_3",
+        "column_4"
+      ]
+    },
+    "partners": {
+      "type": "logos-list",
+      "settings": {
+        "color_scheme": "default",
+        "header_alignment": "center",
+        "heading": "",
+        "show_view_all_button": false,
+        "image_width_desktop": 150,
+        "image_width_mobile": 104,
+        "image_ratio": "adapt",
+        "items_per_row": 5,
+        "items_per_row_mobile": 3,
+        "column_gap": 36,
+        "column_gap_mobile": 18,
+        "section_width": "container",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "reveal": true,
+        "enable_navigation_arrows": false,
+        "carousel_pagination": "disable",
+        "infinite": false,
+        "autoplay": false,
+        "wordmark_tone": "text"
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Partners",
+            "uppercase": true,
+            "size": 12
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Who I have worked with",
+            "tag": "h2",
+            "size_desktop": 30,
+            "size_mobile": 24
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Sample names, drawn for this template. Put your own partners' logos here.</p>",
+            "size_desktop": 15,
+            "size_mobile": 14
+          }
+        },
+        "logo_1": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-tarn.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        },
+        "logo_2": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-northline.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        },
+        "logo_3": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-cairn.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        },
+        "logo_4": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-halide.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        },
+        "logo_5": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-fellside.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "logo_1",
+        "logo_2",
+        "logo_3",
+        "logo_4",
+        "logo_5"
+      ]
+    },
+    "form": {
+      "type": "contactformsimple2",
+      "settings": {
+        "color_scheme": "default",
+        "btn_text": "Send the brief",
+        "ph_website": "Who you are and what you make",
+        "label_website": "Brand",
+        "success_text": "Thank you. I reply to every brief within a week."
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Send a brief"
+          }
+        },
+        "description_2": {
+          "type": "description",
+          "settings": {
+            "text": "<p>Tell me what you make, when you need it and roughly what you have to spend. If it is not a fit I say so quickly.</p>"
+          }
+        },
+        "info_3": {
+          "type": "info",
+          "settings": {
+            "icon": "mail",
+            "line1": "hello@example.com",
+            "line2": "A reply within a week"
+          }
+        },
+        "info_4": {
+          "type": "info",
+          "settings": {
+            "icon": "map",
+            "line1": "Based in the UK",
+            "line2": "Travel in Europe by train where I can"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "description_2",
+        "info_3",
+        "info_4"
+      ]
+    }
+  },
+  "order": [
+    "intro",
+    "what",
+    "partners",
+    "form"
+  ]
+}

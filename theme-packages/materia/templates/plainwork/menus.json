@@ -1,0 +1,61 @@
+{
+  "main-menu": {
+    "title": "Main menu",
+    "links": [
+      {
+        "title": "Syllabus",
+        "url": "/#syllabus"
+      },
+      {
+        "title": "Naomi",
+        "url": "/pages/about"
+      },
+      {
+        "title": "Notes",
+        "url": "/blogs/news"
+      },
+      {
+        "title": "Questions",
+        "url": "/pages/faqs"
+      }
+    ]
+  },
+  "footer-course": {
+    "title": "The course",
+    "links": [
+      {
+        "title": "Start the course",
+        "url": "/#shopify-section-offer"
+      },
+      {
+        "title": "Syllabus",
+        "url": "/#syllabus"
+      },
+      {
+        "title": "Templates and extras",
+        "url": "/collections/all"
+      },
+      {
+        "title": "Questions",
+        "url": "/pages/faqs"
+      }
+    ]
+  },
+  "footer": {
+    "title": "Plainwork",
+    "links": [
+      {
+        "title": "About Naomi",
+        "url": "/pages/about"
+      },
+      {
+        "title": "Notes",
+        "url": "/blogs/news"
+      },
+      {
+        "title": "Contact",
+        "url": "/pages/contact"
+      }
+    ]
+  }
+}

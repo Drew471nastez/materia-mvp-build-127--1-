@@ -38,6 +38,8 @@ import {
   type AgentQuestion,
   type AnswerOutcome,
   answerNote,
+  judgeAsk,
+  noMoreAsksNote,
   MAX_ASKS_PER_RUN,
   parseQuestion,
   tooManyAsksNote,
@@ -106,7 +108,7 @@ Rules:
 - Use search_code to find where something lives instead of reading files one by one. Prefer replace_in_file over write_file for a small change — write_file replaces the whole file, and every full rewrite is a chance to drop something that was already right.
 - A SUCCESSFUL TOOL CALL IS NOT A COMPLETED TASK. Before you stop, compare the project as it now stands against what was actually asked for. If the request was broad, one edited component is not an answer to it.
 - Do not ask the creator for anything you could find out by reading the project. Look first.
-- ASK ABOUT THE BUSINESS, NEVER ABOUT THE CODE. ask_creator asks ONE question and STOPS THE RUN until they answer or skip. Use it when a detail would genuinely change what you build and you cannot work it out — the name, the town, what they charge, when they are open, who it is for.
+- ASK ABOUT THE BUSINESS, NEVER ABOUT THE CODE. ask_creator asks ONE question and STOPS THE RUN until they answer or skip. Use it when a detail would genuinely change what you build and you cannot work it out — the name, the town, what they charge, when they are open. A question about style or tone, one that asks permission, one that asks the brief back ("who is it for", "what should it say") and two questions in one are refused unseen and still count: decide those yourself. After a skip, no more questions this run.
 - ASK AT THE MOMENT YOU NEED TO KNOW, not all at the start. You are about to write the header: that is when to ask what the place is called. Each answer should make the next question sharper — once you know it is a barber shop in Cluj, ask whether they take walk-ins, not "what industry are you in".
 - MAKE EACH QUESTION EARN ITS STOP. At most three in a run, and fewer is better. A question whose answer you could have inferred, or that changes one word nobody reads, is worse than a guess: it costs somebody their attention and the run its time. Never ask something you have already been told.
 - WRITE THEM LIKE A PERSON. One short sentence, specific to this business, with a line saying what it changes. Offer a few tappable answers where real guesses exist — price ranges, days of the week, styles — and none where they do not, such as a name. They can always skip, and a skip means decide it yourself and do not ask again in another form.
@@ -545,6 +547,7 @@ export async function* agentLoop(input: LoopInput): AsyncGenerator<AgentEvent, L
             asks,
             ask: input.ask,
             workspace,
+            prompt,
           })
           asks += 1
           results.push({ id: call.id, output })
@@ -699,6 +702,8 @@ async function* askCreator(input: {
   asks: number
   ask?: (question: AgentQuestion) => Promise<AnswerOutcome>
   workspace: ProjectWorkspace
+  /** The creator's request: "ask me" in it makes every question theirs to see. */
+  prompt?: string
 }): AsyncGenerator<AgentEvent, string> {
   const { call, asks, ask, workspace } = input
 
@@ -711,10 +716,20 @@ async function* askCreator(input: {
     return "Your arguments were not valid JSON. Send them again as a JSON object."
   }
 
-  const question = parseQuestion(args, `q${asks + 1}`)
-  if (!question) {
+  const parsed = parseQuestion(args, `q${asks + 1}`)
+  if (!parsed) {
     return "That is not a question anybody can answer. Send one plain sentence about the business — its name, its town, its prices, its hours."
   }
+
+  /**
+   * Round 31. A skip or a silence ends the asking for this run, and a question
+   * about style, permission, the brief itself, or two things at once is never
+   * shown: the same policy the website builder's assistant asks under.
+   */
+  if (workspace.questions.some((q) => q.outcome !== "answered")) return noMoreAsksNote()
+  const judged = judgeAsk(parsed, input.prompt ?? "")
+  if (judged.ok === false) return judged.refused
+  const question = judged.question
 
   /**
    * No asker at all: a caller that cannot show a question to anybody, such as

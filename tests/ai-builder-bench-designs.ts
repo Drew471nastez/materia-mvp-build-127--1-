@@ -71,6 +71,7 @@ const MASTHEAD = component({
   <a class="mh__name" href="/">{{ settings.brand }}</a>
   <nav class="mh__nav" aria-label="{{ settings.nav_label }}">
     {% for link in settings.menu.links %}<a class="mh__link" href="{{ link.url | url }}">{{ link.title }}</a>{% endfor %}
+    <a class="mh__link" href="{{ routes.cart_url }}">{{ settings.cart_label }}</a>
   </nav>
 </header>`,
   style: `.mh { display: grid; justify-items: center; gap: 10px; padding: 28px var(--theme-padding-x, 24px) 14px; background: var(--s-bg); color: var(--s-text); border-bottom: 1px solid var(--s-border); }
@@ -83,6 +84,8 @@ const MASTHEAD = component({
     { type: "text", id: "issue_line", label: "Line above the title", default: "Autumn edit" },
     { type: "link_list", id: "menu", label: "Menu", default: "main-menu" },
     { type: "text", id: "nav_label", label: "Menu description", default: "Sections" },
+    /* Changed on purpose (round 31): the store sells, so its own header links to the cart (store-check.ts site.cart_way). */
+    { type: "text", id: "cart_label", label: "Cart link", default: "Bag" },
   ],
 })
 

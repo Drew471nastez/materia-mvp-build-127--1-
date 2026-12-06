@@ -1,0 +1,32 @@
+#shopify-section-header {
+    --hs-mnav-bg: #fdfcfa;
+    --hs-mnav-heading: #1c1b2b;
+    --hs-mnav-text: #55525f;
+    --hs-hover-fill: #ffffff;
+    --hs-logo-width: 166px;
+    --hs-logo-width-mobile: 120px;
+    --hs-logo-max-height: var(--hs-logo-cap, 72px);
+    --hs-logo-box-height: var(--hs-row1-h, 88px);
+    --hs-logo-ratio: 4.792;
+  }#shopify-section-header .header__logo-svg { display: inline-flex; align-items: center; line-height: 0; color: inherit; }
+  #shopify-section-header .header__logo-svg svg { display: block; height: auto; }
+  #shopify-section-header .header__logo-text { display: inline-block; width: auto !important; max-width: none !important; font-size: clamp(18px, 2vw, 26px); line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: var(--color-heading); }
+  @media (min-width: 1025px) { #shopify-section-header span.header__mobile-logo { display: none; } }@media (min-width: 1025px) { #shopify-section-header .mm-only-mobile { display: none !important; } }
+  @media (max-width: 1024.98px) { #shopify-section-header .mm-only-desktop { display: none !important; } }
+  #shopify-section-header header-inner .header__logo:has(.header__logo-text),#shopify-section-header header-inner .header__logo:has(.header__logo-text) :where(h1):is(h1, a, .header__logo),#shopify-section-header header-inner .header__logo:has(.header__logo-text) :where(a):is(h1, a, .header__logo),#shopify-section-header header-inner .header__logo:has(.header__logo-text) :where(.header__logo):is(h1, a, .header__logo){ width: auto !important; min-width: max-content !important; max-width: 60vw !important; }
+  @media (max-width: 1024.98px) { #shopify-section-header .header__logo-text { font-size: 18px; } }#shopify-section-header .header__logo-beside { display: inline-block; flex: 0 0 auto; white-space: nowrap; font-size: var(--logo-beside-size, 20px); font-weight: var(--logo-beside-weight, 600); line-height: 1.1; letter-spacing: -0.01em; color: var(--color-heading); }
+  @media (max-width: 1024.98px) { #shopify-section-header .header__logo-beside { font-size: var(--logo-beside-size-mobile, 16px); } }
+  #shopify-section-header header-inner .header__logo:has(.header__logo-beside),#shopify-section-header header-inner .header__logo:has(.header__logo-beside) :where(h1):is(h1, a),#shopify-section-header header-inner .header__logo:has(.header__logo-beside) :where(a):is(h1, a){ width: auto !important; min-width: max-content !important; max-width: 70vw !important; }#shopify-section-header .header__logo-beside { max-width: min(32vw, 380px); overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 1024.98px) {
+    #shopify-section-header > header:not([data-logo-text-m]) .header__logo-beside { display: none !important; }
+    #shopify-section-header header-inner .header__logo:has(.header__logo-beside),#shopify-section-header header-inner .header__logo:has(.header__logo-beside) :where(h1):is(h1, a),#shopify-section-header header-inner .header__logo:has(.header__logo-beside) :where(a):is(h1, a){ min-width: 0 !important; max-width: 100% !important; }
+    #shopify-section-header header-inner .header__logo:has(.header__logo-beside) :where(h1):is(h1, a),#shopify-section-header header-inner .header__logo:has(.header__logo-beside) :where(a):is(h1, a){ display: inline-flex; overflow: hidden; }
+    #shopify-section-header > header[data-logo-text-m] .header__logo-beside { flex: 1 1 auto; min-width: 0; max-width: none; }
+    #shopify-section-header header-inner .header__logo:has(.header__logo-beside) .header__logo { flex: none; }
+  }#shopify-section-header { --hs-menu-gap: 28px; --hs-icon-gap: 10px; --hs-icon-gap-mobile: 6px; --hs-logo-x: 0px; --hs-logo-x-mobile: 0px; }@media (max-width: 1024.98px) {
+    #shopify-section-header {
+      --hs-logo-max-height: var(--hs-logo-cap, 48px);
+      --hs-logo-box-height: var(--hs-row1-h, 64px);
+      --hs-logo-ratio: 4.792;
+    }
+  }:root { --hs-mnav-title-bg: #242424; --hs-mnav-title-color: #ffffff; }

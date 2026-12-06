@@ -182,11 +182,14 @@
   name always contains the visible words (WCAG 2.5.3). Text beside the logo that repeats the shop name
   is hidden from screen readers so the name isn't read twice.
 {%- endcomment -%}
-{% if request.page_type == 'index' %}
-  <h1 class="my-0 inline-flex align-center">
-{%- endif -%}
+{%- comment -%}
+  Storelib (round 31). On the home page the logo used to be wrapped in an h1, beside the h1 of the
+  page's own first section: two main headings on eight of the templates' home pages. The logo is the
+  same link on every page now, and a page with no h1 of its own gets its title from the layout
+  (layout/theme.liquid), so every page has exactly one.
+{%- endcomment -%}
 <a
-  class="logo-img no-underline inline-flex align-center{% if request.page_type != 'index' %} h1 my-0{% endif %}"
+  class="logo-img no-underline inline-flex align-center h1 my-0"
   href="{{ routes.root_url }}"
   {%- if beside_on %} style="gap: {{ beside_gap | default: 10 }}px; align-items: {{ beside_items }};"{% endif %}
   {{ block.shopify_attributes }}
@@ -291,6 +294,4 @@
     >{{ beside_text | escape }}</span>
   {%- endif -%}
 </a>
-{% if request.page_type == 'index' %}
-  </h1>
-{%- endif -%}
+

@@ -56,6 +56,9 @@
  * got wrong once.
  */
 
+import { judgeQuestion, withoutFiller } from "@/lib/website-builder/agent/question-policy"
+
+
 /** One thing the agent wants to know. */
 export interface AgentQuestion {
   /** Stable within a run, so answers can be matched back to questions. */
@@ -265,6 +268,43 @@ export function answerNote(question: AgentQuestion, outcome: AnswerOutcome): str
         "Do not ask anything else this run. Use your best judgement for this and everything like it, finish the whole site, and say in your reply which details you chose so they know what to correct.",
       ].join(" ")
   }
+}
+
+/**
+ * ROUND 31: THE SAME QUESTION POLICY AS THE WEBSITE BUILDER'S ASSISTANT.
+ *
+ * The page assistant's questions go through judgeQuestion before a creator
+ * sees them (lib/website-builder/agent/question-policy.ts). This agent's went
+ * straight to the screen, so the two asked differently: this one could still
+ * ask about style, ask permission, ask the brief back or ask two things at
+ * once. One policy now. A question with no chips is fine here, because this
+ * card has a box to type in; chips that are filler ("Other", "Not sure") are
+ * taken out, since Skip already says that.
+ */
+export function judgeAsk(
+  question: AgentQuestion,
+  prompt: string,
+): { ok: true; question: AgentQuestion } | { ok: false; refused: string } {
+  const verdict = judgeQuestion(question.question, question.suggestions, { prompt })
+  if (verdict.ok === true) return { ok: true, question: { ...question, suggestions: verdict.options } }
+  if (verdict.kind === "options") {
+    return { ok: true, question: { ...question, suggestions: withoutFiller(question.suggestions) } }
+  }
+  return {
+    ok: false,
+    refused: `${verdict.refused} This counted as one of your ${MAX_ASKS_PER_RUN} questions, and nobody was shown it.`,
+  }
+}
+
+/**
+ * Told to the model when it asks again after a skip or after nobody answered.
+ *
+ * The notes for both already say "do not ask again"; before round 31 nothing
+ * held the model to it, so somebody who pressed Skip could be shown a second
+ * card a minute later. Skip means "you decide", for the rest of the run.
+ */
+export function noMoreAsksNote(): string {
+  return "They skipped your last question or did not answer it, so nobody was shown this one. No more questions this run: decide it yourself with something plausible, finish the site, and say in your reply what you chose."
 }
 
 /**

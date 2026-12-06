@@ -1,0 +1,182 @@
+/* Materia Themes. Mobile navigation bar (sections/mobile-navigation-bar.storelib).
+   The bar's values are --mnb-* variables on the <mobile-navigation-bar>
+   element and its switches data-mnb-* attributes there. Rules that were
+   scoped `#shopify-section-<id> mobile-navigation-bar` now name the bar
+   itself with `:is(#_, *)`, which adds the id's weight they had (no element
+   has the id `_`), so the cascade is unchanged; only this section draws the
+   bar. */
+/* Bar itself + its children: keep visible + force the slide-in
+   transform back to 0 so `.show` is effectively always-on. */
+mobile-navigation-bar:is(#_, *),
+mobile-navigation-bar.scroll-trigger:is(#_, *),
+mobile-navigation-bar.scroll-trigger--offscreen:is(#_, *),
+mobile-navigation-bar.invisible:is(#_, *),
+.mobile-navigation-bar:is(#_, *) {
+  opacity: 1 !important;
+  visibility: visible !important;
+  animation: none !important;
+  transform: translateY(0) !important;
+  pointer-events: auto !important;
+}
+mobile-navigation-bar:is(#_, *) > *,
+.mobile-navigation-bar:is(#_, *) > * {
+  opacity: 1 !important;
+  visibility: visible !important;
+  animation: none !important;
+}
+
+:where(mobile-navigation-bar):is(mobile-navigation-bar, .mobile-navigation-bar):is(#_, *),:where(.mobile-navigation-bar):is(mobile-navigation-bar, .mobile-navigation-bar):is(#_, *){ isolation: isolate; }
+.mobile-navigation-bar,
+mobile-navigation-bar {
+  background: var(--mnb-bg);
+  color: var(--mnb-fg);
+  min-height: var(--mnb-height);
+  padding-top: 6px;
+  padding-bottom: calc(6px + var(--mnb-safe, env(safe-area-inset-bottom, 0px)));
+  box-sizing: border-box;
+  border-top-left-radius: var(--mnb-radius);
+  border-top-right-radius: var(--mnb-radius);
+  /* Very high z-index so no normal section can overlap the bar,
+     while popups (32-bit max) still sit above it. */
+  z-index: 12 !important;
+  /* The bar must be its own positioning context so the background-fill
+     pseudo below anchors to it. */
+  position: fixed;
+}
+.mobile-navigation-bar:where([data-mnb-border-top]),
+mobile-navigation-bar:where([data-mnb-border-top]) {
+  border-top: 1px solid var(--mnb-border);
+}
+.mobile-navigation-bar:where([data-mnb-shadow]),
+mobile-navigation-bar:where([data-mnb-shadow]) {
+  box-shadow: 0 -2px 7px -6px rgba(0,0,0,0.1);
+}
+mobile-navigation-bar.show:is(#_, *),
+mobile-navigation-bar:is(#_, *) {
+  z-index: 12 !important;
+}
+.mobile-navigation-bar > a,
+.mobile-navigation-bar > div {
+  transition: color 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  color: var(--mnb-fg);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 4px;
+}
+.mobile-navigation-bar > a svg,
+.mobile-navigation-bar > div svg {
+  width: var(--mnb-icon-size);
+  height: var(--mnb-icon-size);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  display: block;
+}
+.mobile-navigation-bar > a .mnb-label,
+.mobile-navigation-bar > div .mnb-label {
+  color: var(--mnb-label);
+  font-size: 11px;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+  text-align: center;
+}
+.mobile-navigation-bar:where([data-mnb-labels-hidden]) > a .mnb-label,
+.mobile-navigation-bar:where([data-mnb-labels-hidden]) > div .mnb-label {
+  display: none !important;
+}
+.mobile-navigation-bar > a.active {
+  color: var(--mnb-active);
+  opacity: var(--mnb-active-opacity, 1);
+}
+.mobile-navigation-bar > a.active .mnb-label {
+  color: var(--mnb-active);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mobile-navigation-bar > a:hover { color: var(--mnb-active); opacity: var(--mnb-active-opacity, 1); }
+  .mobile-navigation-bar > a:hover .mnb-label { color: var(--mnb-active); }
+}
+/* Tap feedback without a grey box: no browser tap flash and no
+   background on hover, press or focus. The pressed tab takes the active
+   colour and the shared slight scale; the keyboard gets a ring in the
+   same colour. */
+mobile-navigation-bar:is(#_, *),
+mobile-navigation-bar:is(#_, *) * {
+  -webkit-tap-highlight-color: transparent;
+}
+mobile-navigation-bar:is(#_, *) :where(a):is(a, button, [role='button'], summary):is(:hover, :active, :focus, [data-nav-pressed]),mobile-navigation-bar:is(#_, *) :where(button):is(a, button, [role='button'], summary):is(:hover, :active, :focus, [data-nav-pressed]),mobile-navigation-bar:is(#_, *) :where([role='button']):is(a, button, [role='button'], summary):is(:hover, :active, :focus, [data-nav-pressed]),mobile-navigation-bar:is(#_, *) :where(summary):is(a, button, [role='button'], summary):is(:hover, :active, :focus, [data-nav-pressed]){
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+mobile-navigation-bar:is(#_, *) > a[data-nav-pressed],
+mobile-navigation-bar:is(#_, *) > a[data-nav-pressed] .mnb-label {
+  color: var(--mnb-active);
+}
+mobile-navigation-bar:is(#_, *) :where(a):is(a, button, [role='button'], summary):focus:not(:focus-visible),mobile-navigation-bar:is(#_, *) :where(button):is(a, button, [role='button'], summary):focus:not(:focus-visible),mobile-navigation-bar:is(#_, *) :where([role='button']):is(a, button, [role='button'], summary):focus:not(:focus-visible),mobile-navigation-bar:is(#_, *) :where(summary):is(a, button, [role='button'], summary):focus:not(:focus-visible){
+  outline: none;
+}
+mobile-navigation-bar:is(#_, *) :where(a):is(a, button, [role='button'], summary):focus-visible,mobile-navigation-bar:is(#_, *) :where(button):is(a, button, [role='button'], summary):focus-visible,mobile-navigation-bar:is(#_, *) :where([role='button']):is(a, button, [role='button'], summary):focus-visible,mobile-navigation-bar:is(#_, *) :where(summary):is(a, button, [role='button'], summary):focus-visible{
+  outline: 2px solid var(--mnb-active);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.mobile-navigation-bar .h-count {
+  --cb-fill: var(--count-bubble-bg, var(--mnb-active));
+  --cb-text: var(--count-bubble-color);
+  background: var(--cb-fill);
+  /* The bubble is filled with the bar's active colour, so its number takes the bar's own
+     background: white on light bars, dark on dark bars, never the same as the fill. */
+  color: var(--count-bubble-color, var(--mnb-bg, #ffffff));
+}
+.mobile-navigation-bar .wishlist-count {
+  --cb-fill: var(--count-bubble-wishlist-bg, var(--count-bubble-bg, var(--mnb-active)));
+  --cb-text: var(--count-bubble-wishlist-color, var(--count-bubble-color));
+  background: var(--cb-fill);
+  color: var(--count-bubble-wishlist-color, var(--count-bubble-color, var(--mnb-bg, #ffffff)));
+}
+/* Custom fonts (Enable custom fonts): the labels use the picked family. */
+mobile-navigation-bar[data-own-font]:is(#_, *) .mnb-label { font-family: var(--mnb-font, inherit); }
+
+/* Style presets (Mobile navigation bar > Style). "classic" is the bar as it
+   always was; the others only restyle the same markup. */
+mobile-navigation-bar[data-mnb-style="floating"]:is(#_, *) {
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(10px + var(--mnb-safe, env(safe-area-inset-bottom, 0px))) !important;
+  width: auto;
+  padding-bottom: 6px;
+  border: 1px solid var(--mnb-border);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px -14px rgb(0 0 0 / .32);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  background: color-mix(in srgb, var(--mnb-bg) 88%, transparent);
+}
+mobile-navigation-bar[data-mnb-style="filled"]:is(#_, *) > :where(a):is(a, div),mobile-navigation-bar[data-mnb-style="filled"]:is(#_, *) > :where(div):is(a, div){
+  margin: 0 3px;
+  border-radius: 14px;
+  transition: background-color .25s ease, color .25s ease, transform .25s cubic-bezier(.2, .7, .2, 1);
+}
+mobile-navigation-bar[data-mnb-style="filled"]:is(#_, *) > :where(a.active):is(a.active, a[aria-current="page"]),mobile-navigation-bar[data-mnb-style="filled"]:is(#_, *) > :where(a[aria-current="page"]):is(a.active, a[aria-current="page"]){
+  background: color-mix(in srgb, var(--mnb-active, currentColor) 12%, transparent);
+  opacity: 1;
+}
+mobile-navigation-bar[data-mnb-style="compact"]:is(#_, *) {
+  min-height: min(var(--mnb-height), 54px);
+  padding-top: 4px;
+  padding-bottom: calc(4px + var(--mnb-safe, env(safe-area-inset-bottom, 0px)));
+}
+mobile-navigation-bar[data-mnb-style="compact"]:is(#_, *) .mnb-label { display: none; }
+mobile-navigation-bar[data-mnb-style="compact"]:is(#_, *) > :where(a.active):is(a.active, a[aria-current="page"])::after,mobile-navigation-bar[data-mnb-style="compact"]:is(#_, *) > :where(a[aria-current="page"]):is(a.active, a[aria-current="page"])::after{
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 3px auto 0;
+  border-radius: 50%;
+  background: var(--mnb-active, currentColor);
+}
+@media (prefers-reduced-motion: reduce) {
+  mobile-navigation-bar[data-mnb-style]:is(#_, *) > :where(a):is(a, div),mobile-navigation-bar[data-mnb-style]:is(#_, *) > :where(div):is(a, div){ transition: none; }
+}

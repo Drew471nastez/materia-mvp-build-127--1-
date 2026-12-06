@@ -1,0 +1,145 @@
+{%- comment -%}
+  Plainwork (templates round 31): a course's syllabus. A heading, a few
+  lines and the totals stay in view on the left while the modules scroll on
+  the right. Each module opens to its lessons, one per line with its length;
+  a lesson marked as a preview shows a small tag and can link to the free
+  lesson. Lessons are typed one per line as "Title | 12 min | preview".
+  Opens and closes without script (details and summary). Colours, fonts and
+  corners follow the colour scheme and Theme settings.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign color_scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+-%}
+<style>
+  #shopify-section-{{ sid }} .pws { padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px; scroll-margin-top: 80px; }
+  #shopify-section-{{ sid }} .pws__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  #shopify-section-{{ sid }} .pws__label { margin: 0 0 14px; font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--color-primary); }
+  #shopify-section-{{ sid }} .pws__h { margin: 0; font-size: {{ s.heading_size_mobile }}px; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+  #shopify-section-{{ sid }} .pws__t { margin: 16px 0 0; max-width: 30em; font-size: 16.5px; line-height: 1.65; color: var(--color-text); }
+  #shopify-section-{{ sid }} .pws__t p { margin: 0 0 10px; }
+  #shopify-section-{{ sid }} .pws__totals { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--color-text); }
+  #shopify-section-{{ sid }} .pws__totals b { font-family: var(--heading-font); font-weight: 400; font-size: 26px; color: var(--color-heading); margin-right: 6px; }
+  #shopify-section-{{ sid }} .pws__side .button { margin: 26px 0 0; }
+  #shopify-section-{{ sid }} .pws__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--color-border); }
+  #shopify-section-{{ sid }} .pws__m { border-top: 1px solid var(--color-border); }
+  #shopify-section-{{ sid }} .pws__m summary { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 8px 14px; align-items: baseline; padding: 20px 0; cursor: pointer; list-style: none; }
+  #shopify-section-{{ sid }} .pws__m summary::-webkit-details-marker { display: none; }
+  #shopify-section-{{ sid }} .pws__m summary:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 4px; }
+  #shopify-section-{{ sid }} .pws__n { font-family: var(--heading-font); font-size: 17px; color: var(--color-primary); }
+  #shopify-section-{{ sid }} .pws__title { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -.01em; }
+  #shopify-section-{{ sid }} .pws__sum { display: block; margin-top: 6px; font-family: var(--body-font); font-size: 15px; line-height: 1.5; letter-spacing: 0; font-weight: 400; color: var(--color-text); }
+  #shopify-section-{{ sid }} .pws__meta { font-size: 14px; color: var(--color-text); white-space: nowrap; display: inline-flex; align-items: center; gap: 12px; }
+  #shopify-section-{{ sid }} .pws__chev { width: 12px; height: 12px; border-right: 1.5px solid var(--color-heading); border-bottom: 1.5px solid var(--color-heading); transform: rotate(45deg) translateY(-3px); transition: transform .22s ease; flex: none; }
+  #shopify-section-{{ sid }} .pws__m[open] .pws__chev { transform: rotate(-135deg) translateY(-3px); }
+  #shopify-section-{{ sid }} .pws__lessons { margin: 0 0 22px 0; padding: 0 0 0 calc(2.4em + 14px); list-style: none; }
+  #shopify-section-{{ sid }} .pws__lessons li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px dashed var(--color-border); font-size: 15.5px; line-height: 1.4; color: var(--color-text); }
+  #shopify-section-{{ sid }} .pws__lessons li:first-child { border-top: 0; }
+  #shopify-section-{{ sid }} .pws__len { flex: none; font-size: 14px; opacity: .8; font-variant-numeric: tabular-nums; }
+  #shopify-section-{{ sid }} .pws__tag { display: inline-block; margin-left: 10px; padding: 2px 8px; border: 1px solid var(--color-primary); border-radius: 999px; color: var(--color-primary); font-size: 12px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+  #shopify-section-{{ sid }} a.pws__tag:hover { background: var(--color-primary); color: var(--color-background); }
+  @media (prefers-reduced-motion: reduce) { #shopify-section-{{ sid }} .pws__chev { transition: none; } }
+  @media (max-width: 749px) { #shopify-section-{{ sid }} .pws__m summary { grid-template-columns: 2em minmax(0, 1fr) auto; } #shopify-section-{{ sid }} .pws__meta span { display: none; } #shopify-section-{{ sid }} .pws__lessons { padding-left: 0; } #shopify-section-{{ sid }} .pws__title { font-size: 19px; } }
+  @media (min-width: 990px) {
+    #shopify-section-{{ sid }} .pws { padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px; }
+    #shopify-section-{{ sid }} .pws__grid { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); gap: 88px; align-items: start; }
+    #shopify-section-{{ sid }} .pws__side { position: sticky; top: 112px; }
+    #shopify-section-{{ sid }} .pws__h { font-size: {{ s.heading_size }}px; }
+    #shopify-section-{{ sid }} .pws__title { font-size: 23px; }
+  }
+</style>
+<div class="pws color-{{ color_scheme }} gradient"{% if s.anchor != blank %} id="{{ s.anchor | handleize }}"{% endif %}>
+  <div class="container">
+    <div class="pws__grid">
+      <div class="pws__side">
+        {%- if s.label != blank -%}<p class="pws__label">{{ s.label | escape }}</p>{%- endif -%}
+        {%- if s.heading != blank -%}<h2 class="pws__h">{{ s.heading | escape }}</h2>{%- endif -%}
+        {%- if s.text != blank -%}<div class="pws__t">{{ s.text }}</div>{%- endif -%}
+        {%- if s.total_1 != blank or s.total_2 != blank or s.total_3 != blank -%}
+          <ul class="pws__totals">
+            {%- if s.total_1 != blank -%}<li><b>{{ s.total_1 | escape }}</b>{{ s.total_1_label | escape }}</li>{%- endif -%}
+            {%- if s.total_2 != blank -%}<li><b>{{ s.total_2 | escape }}</b>{{ s.total_2_label | escape }}</li>{%- endif -%}
+            {%- if s.total_3 != blank -%}<li><b>{{ s.total_3 | escape }}</b>{{ s.total_3_label | escape }}</li>{%- endif -%}
+          </ul>
+        {%- endif -%}
+        {%- if s.button_label != blank -%}<a class="button inline-block btn-primary" data-theme-button="primary" href="{{ s.button_link | default: '#' }}">{{ s.button_label | escape }}</a>{%- endif -%}
+      </div>
+      <ol class="pws__list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b = block.settings
+            assign lines = b.lessons | newline_to_br | split: '<br />'
+            assign count = 0
+            for line in lines
+              assign clean = line | strip
+              if clean != blank
+                assign count = count | plus: 1
+              endif
+            endfor
+          -%}
+          <li {{ block.shopify_attributes }}>
+            <details class="pws__m"{% if forloop.first and s.first_open %} open{% endif %}>
+              <summary>
+                <span class="pws__n" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+                <h3 class="pws__title">{{ b.title | escape }}{%- if b.summary != blank -%}<span class="pws__sum">{{ b.summary | escape }}</span>{%- endif -%}</h3>
+                <span class="pws__meta"><span>{{ count }} {{ s.lessons_word | escape }}{% if b.length != blank %}, {{ b.length | escape }}{% endif %}</span><i class="pws__chev" aria-hidden="true"></i></span>
+              </summary>
+              <ul class="pws__lessons">
+                {%- for line in lines -%}
+                  {%- assign clean = line | strip -%}
+                  {%- if clean == blank -%}{%- continue -%}{%- endif -%}
+                  {%- assign parts = clean | split: '|' -%}
+                  {%- assign flag = parts[2] | strip | downcase -%}
+                  <li><span>{{ parts[0] | strip | escape }}{%- if flag == 'preview' -%}{%- if s.preview_link != blank -%}<a class="pws__tag" href="{{ s.preview_link }}">{{ s.preview_word | escape }}</a>{%- else -%}<span class="pws__tag">{{ s.preview_word | escape }}</span>{%- endif -%}{%- endif -%}</span>{%- if parts[1] != blank -%}<span class="pws__len">{{ parts[1] | strip | escape }}</span>{%- endif -%}</li>
+                {%- endfor -%}
+              </ul>
+            </details>
+          </li>
+        {%- endfor -%}
+      </ol>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Course syllabus",
+  "tag": "section",
+  "class": "section sec__plainwork-syllabus",
+  "max_blocks": 16,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "default" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "info": "A menu link to /#this-word scrolls here.", "default": "syllabus" },
+    { "type": "text", "id": "label", "label": "Small label", "default": "Syllabus" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What the course covers" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>The modules in order, with every lesson and how long it runs.</p>" },
+    { "type": "text", "id": "total_1", "label": "Total 1", "default": "7" },
+    { "type": "text", "id": "total_1_label", "label": "Total 1, after it", "default": "modules" },
+    { "type": "text", "id": "total_2", "label": "Total 2" },
+    { "type": "text", "id": "total_2_label", "label": "Total 2, after it" },
+    { "type": "text", "id": "total_3", "label": "Total 3" },
+    { "type": "text", "id": "total_3_label", "label": "Total 3, after it" },
+    { "type": "text", "id": "button_label", "label": "Button" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "checkbox", "id": "first_open", "label": "Open the first module", "default": true },
+    { "type": "text", "id": "lessons_word", "label": "Word after the lesson count", "default": "lessons" },
+    { "type": "text", "id": "preview_word", "label": "Tag on a preview lesson", "default": "Free preview" },
+    { "type": "url", "id": "preview_link", "label": "Preview tags link to" },
+    { "type": "range", "id": "heading_size", "label": "Heading size, desktop", "min": 28, "max": 64, "step": 2, "unit": "px", "default": 44 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size, phone", "min": 24, "max": 44, "step": 2, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_top", "label": "Space above, desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 104 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below, desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 104 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Space above, phone", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Space below, phone", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 56 }
+  ],
+  "blocks": [
+    { "type": "module", "name": "Module", "settings": [
+      { "type": "text", "id": "title", "label": "Title", "default": "Module title" },
+      { "type": "text", "id": "summary", "label": "One line under it", "default": "What this module gets you to." },
+      { "type": "text", "id": "length", "label": "Length", "default": "45 min" },
+      { "type": "textarea", "id": "lessons", "label": "Lessons", "info": "One per line: Title | length | preview. Leave out the last part unless the lesson is a free preview.", "default": "First lesson | 8 min | preview\nSecond lesson | 12 min\nThird lesson | 10 min" }
+    ] }
+  ],
+  "presets": [ { "name": "Course syllabus", "blocks": [ { "type": "module" }, { "type": "module" }, { "type": "module" } ] } ]
+}
+{% endschema %}

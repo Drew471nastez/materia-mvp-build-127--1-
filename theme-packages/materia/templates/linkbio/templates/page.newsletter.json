@@ -1,0 +1,167 @@
+/* Templates round 31: the letter's own page. */
+{
+  "sections": {
+    "letter": {
+      "type": "newsletter-split",
+      "settings": {
+        "color_scheme": "default",
+        "image": "shopify://shop_images/linkbio-path.webp",
+        "image_alt": "A stony path running over a hill in mist",
+        "image_position": "left",
+        "image_ratio": "square",
+        "form_layout": "horizontal",
+        "btn_text": "Join free",
+        "email_placeholder": "Your email",
+        "note": "Every other Sunday. Leave whenever you like.",
+        "success_text": "You are in. The next letter arrives on Sunday."
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Hill Notes, the letter"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>One walk, three photographs and how each was made: where I stood, what the light was doing and what I got wrong. Every other Sunday, free.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2"
+      ]
+    },
+    "inside": {
+      "type": "text-columns",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "columns_desktop": 3,
+        "show_dividers": true
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "What a letter looks like"
+          }
+        },
+        "column_2": {
+          "type": "column",
+          "settings": {
+            "label": "Every other Sunday",
+            "heading": "One walk",
+            "text": "<p>Where I went, how far, and where the car was left.</p>"
+          }
+        },
+        "column_3": {
+          "type": "column",
+          "settings": {
+            "label": "Three photographs",
+            "heading": "How each was made",
+            "text": "<p>Lens, settings, where I stood and what I would do differently.</p>"
+          }
+        },
+        "column_4": {
+          "type": "column",
+          "settings": {
+            "label": "Free",
+            "heading": "No selling most weeks",
+            "text": "<p>I mention the shop when something new is in it, a few times a year.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "column_2",
+        "column_3",
+        "column_4"
+      ]
+    },
+    "students": {
+      "type": "testimonials4",
+      "settings": {
+        "color_scheme": "default",
+        "text_align": "center",
+        "max_width": 820,
+        "autoplay_s": 7
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "From the comments"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "What people write back"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Sample notes to show the layout. Replace them with words from your own audience.</p>"
+          }
+        },
+        "testimonial_4": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 0,
+            "body": "I went out in drizzle because of the flat light video and came back with the best set I have made.",
+            "name": "Sample viewer",
+            "role": "On YouTube",
+            "avatar": ""
+          }
+        },
+        "testimonial_5": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 0,
+            "body": "The presets are quiet. They fix grey skies without turning the grass neon.",
+            "name": "Sample buyer",
+            "role": "Overcast presets",
+            "avatar": ""
+          }
+        },
+        "testimonial_6": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 0,
+            "body": "Hill Notes is the only letter I read on the day it arrives.",
+            "name": "Sample reader",
+            "role": "Hill Notes",
+            "avatar": ""
+          }
+        },
+        "testimonial_7": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 0,
+            "body": "The course is short and I finished it. That has never happened before.",
+            "name": "Sample student",
+            "role": "Photos Outside",
+            "avatar": ""
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "testimonial_4",
+        "testimonial_5",
+        "testimonial_6",
+        "testimonial_7"
+      ]
+    }
+  },
+  "order": [
+    "letter",
+    "inside",
+    "students"
+  ]
+}

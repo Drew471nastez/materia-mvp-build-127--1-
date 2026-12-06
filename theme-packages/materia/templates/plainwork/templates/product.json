@@ -1,0 +1,397 @@
+/* Templates round 31: Plainwork, a self paced course on freelancing for designers and illustrators, taught by Naomi Arai (a made up teacher). Product: the theme's product page (title, price, the product's own description, the edition picker, buy buttons, three promises, what it is, how you get it, refunds, payment badges), then the syllabus, the refund, questions and the other products. */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "desktop_layout": "thumbnail_bottom",
+        "media_square": false,
+        "desktop_media_width": 52,
+        "content_gap_desktop": 64,
+        "padding_top": 40,
+        "padding_bottom": 88,
+        "image_zoom": "open_lightbox",
+        "mobile_options": "show_thumbnails",
+        "enable_sticky_content_on_desktop": true,
+        "enable_on_desktop": true,
+        "enable_on_mobile": true,
+        "sticky_show_image": true,
+        "sticky_show_title": true,
+        "sticky_show_variant_picker": true,
+        "sticky_show_quantity": false,
+        "section_width_mobile": "fluid_container",
+        "padding_left_mobile": 16,
+        "padding_right_mobile": 16
+      },
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {
+            "show_vendor": false,
+            "title_font_size_desktop": 40,
+            "title_font_size_mobile": 28
+          }
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "price_font_size_desktop": 28,
+            "price_font_size_mobile": 24,
+            "price_font_weight": "400"
+          }
+        },
+        "short": {
+          "type": "short_description",
+          "settings": {
+            "excerpt_length": 260
+          }
+        },
+        "variant": {
+          "type": "variant_picker",
+          "settings": {
+            "variant_type": "swatches",
+            "picker_swatch_style": "theme"
+          }
+        },
+        "buy": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_add_to_cart": true,
+            "show_dynamic_checkout": true,
+            "buy_now_style": "theme",
+            "show_quantity": false,
+            "buttons_full_width": true,
+            "show_wishlist_button": false,
+            "atc_appearance": "theme",
+            "buy_appearance": "theme",
+            "show_gift_card_recipient": false
+          }
+        },
+        "promise": {
+          "type": "guarantee_row",
+          "settings": {
+            "style": "plain",
+            "columns_mobile": "3",
+            "icon_1": "mail",
+            "title_1": "Sent by email",
+            "text_1": "Minutes after you pay",
+            "icon_2": "return",
+            "title_2": "30 day refund",
+            "text_2": "Reply to your receipt",
+            "icon_3": "chat",
+            "title_3": "A real reply",
+            "text_3": "Within two working days",
+            "spacing_top": 12,
+            "spacing_bottom": 8
+          }
+        },
+        "about": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What it is",
+            "content": "",
+            "use_product_description": true,
+            "open": true
+          }
+        },
+        "how": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How you get it",
+            "content": "<p>A link arrives by email as soon as you pay. Lessons play in the browser on a phone or a computer, and worksheets and templates download as editable files. Reviews are booked from the same email.</p>",
+            "open": false
+          }
+        },
+        "refunds": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Refunds",
+            "content": "<p>The course and downloads: 30 days, reply to your receipt. Reviews: any time before your notes are sent.</p>",
+            "open": false
+          }
+        },
+        "pay": {
+          "type": "payment_badges",
+          "settings": {
+            "h_main": "",
+            "sub_text": "",
+            "sub_url": "",
+            "sec_bg": "rgba(0,0,0,0)",
+            "text_align": "left",
+            "toggle_icons": true,
+            "show_amex": true,
+            "show_visa": true,
+            "show_paypal": true,
+            "show_google_pay": true
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "short",
+        "variant",
+        "buy",
+        "promise",
+        "about",
+        "how",
+        "refunds",
+        "pay"
+      ]
+    },
+    "syllabus": {
+      "type": "plainwork-syllabus",
+      "settings": {
+        "color_scheme": "scheme-3f6b2d18-5c7e-4a90-b2d4-8e1f0a6c9b35",
+        "anchor": "syllabus",
+        "label": "Syllabus",
+        "heading": "Seven modules, in the order you need them",
+        "text": "<p>Open a module to see its lessons. Three lessons are free to watch before you buy.</p>",
+        "total_1": "7",
+        "total_1_label": "modules",
+        "total_2": "38",
+        "total_2_label": "lessons",
+        "total_3": "6 h 40",
+        "total_3_label": "of video",
+        "button_label": "",
+        "button_link": "/#shopify-section-offer",
+        "first_open": true,
+        "lessons_word": "lessons",
+        "preview_word": "Free preview",
+        "preview_link": "/blogs/news",
+        "heading_size": 42,
+        "heading_size_mobile": 28,
+        "padding_top": 104,
+        "padding_bottom": 104,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "module_1": {
+          "type": "module",
+          "settings": {
+            "title": "Deciding what you sell",
+            "summary": "One service, one kind of client, written on a page.",
+            "length": "51 min",
+            "lessons": "What clients are buying | 9 min | preview\nOne service, written down | 12 min\nWho it is for | 10 min\nThree offers on a page | 14 min\nWorksheet: your offer | 6 min"
+          }
+        },
+        "module_2": {
+          "type": "module",
+          "settings": {
+            "title": "A portfolio that gets replies",
+            "summary": "Six projects and a short case study for each.",
+            "length": "61 min",
+            "lessons": "What a client reads first | 11 min | preview\nSix projects, not sixteen | 13 min\nA case study in 200 words | 15 min\nShowing work nobody paid for | 9 min\nThe about page | 8 min\nPortfolio checklist | 5 min"
+          }
+        },
+        "module_3": {
+          "type": "module",
+          "settings": {
+            "title": "Pricing",
+            "summary": "A day rate worked back from what your year costs.",
+            "length": "67 min",
+            "lessons": "The year your rate has to cover | 14 min | preview\nDay rate, project rate, retainer | 16 min\nSaying the number | 9 min\nWhen to go lower and when not to | 11 min\nDeposits and payment terms | 10 min\nWorksheet: your rate | 7 min"
+          }
+        },
+        "module_4": {
+          "type": "module",
+          "settings": {
+            "title": "Finding work",
+            "summary": "An hour a week of outreach you will keep doing.",
+            "length": "58 min",
+            "lessons": "Where your last ten clients came from | 10 min\nWriting to someone you do not know | 13 min\nFollowing up without nagging | 8 min\nReferrals | 9 min\nBeing findable | 11 min\nA weekly hour for outreach | 7 min"
+          }
+        },
+        "module_5": {
+          "type": "module",
+          "settings": {
+            "title": "Proposals and contracts",
+            "summary": "A two page proposal and a contract in plain language.",
+            "length": "62 min",
+            "lessons": "A two page proposal | 15 min\nScope, written plainly | 12 min\nThe contract in plain language | 16 min\nChanges and extra rounds | 10 min\nA walk through the templates | 9 min"
+          }
+        },
+        "module_6": {
+          "type": "module",
+          "settings": {
+            "title": "Running a project",
+            "summary": "From the first call to the final files.",
+            "length": "50 min",
+            "lessons": "The first call | 11 min\nFeedback rounds | 12 min\nWhen a project goes wrong | 13 min\nHanding over files | 8 min\nAsking for a testimonial | 6 min"
+          }
+        },
+        "module_7": {
+          "type": "module",
+          "settings": {
+            "title": "Money and quiet months",
+            "summary": "Invoices, tax, a buffer and what to do when work is slow.",
+            "length": "50 min",
+            "lessons": "Invoices and chasing them | 10 min\nSetting tax aside | 9 min\nA buffer | 8 min\nWhat to do in a quiet month | 12 min\nYour next twelve months | 11 min"
+          }
+        }
+      },
+      "block_order": [
+        "module_1",
+        "module_2",
+        "module_3",
+        "module_4",
+        "module_5",
+        "module_6",
+        "module_7"
+      ]
+    },
+    "refund": {
+      "type": "guarantee-banner",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "layout": "split",
+        "frame": "lines",
+        "content_max_width": 1000,
+        "icon": "none",
+        "icon_size": 52,
+        "point_style": "check",
+        "enable_custom_style": false,
+        "padding_top_desktop": 88,
+        "padding_bottom_desktop": 88,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "30 days to change your mind"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Watch as much as you like. If it is not useful, reply to your receipt within 30 days and you are paid back in full.</p>"
+          }
+        },
+        "point_3": {
+          "type": "point",
+          "settings": {
+            "text": "No form and no questions"
+          }
+        },
+        "point_4": {
+          "type": "point",
+          "settings": {
+            "text": "Paid back within five working days"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "point_3",
+        "point_4"
+      ]
+    },
+    "faq": {
+      "type": "faq",
+      "settings": {
+        "color_scheme": "scheme-3f6b2d18-5c7e-4a90-b2d4-8e1f0a6c9b35",
+        "section_width": "container",
+        "structured_data": true,
+        "heading": "Before you pay",
+        "subheading": "",
+        "first_item_open": true,
+        "allow_multiple_open": false,
+        "open_icon": "plus",
+        "content_alignment": "left",
+        "max_content_width": 780,
+        "gap_header_to_items": 36,
+        "gap_between_items": 0,
+        "item_padding_y": 20,
+        "item_padding_x": 24,
+        "item_radius": 0,
+        "show_dividers": true,
+        "enable_custom_style": false,
+        "question_size_desktop": 20,
+        "question_size_mobile": 17,
+        "answer_size_desktop": 16,
+        "answer_size_mobile": 15,
+        "padding_top": 96,
+        "padding_bottom": 96
+      },
+      "blocks": {
+        "faq_item_1": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How long does it take?",
+            "answer": "<p>There are 6 hours 40 minutes of video in 38 lessons. Most people take four to six weeks, doing a lesson or two a day, with the worksheets on top.</p>"
+          }
+        },
+        "faq_item_2": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do I keep access?",
+            "answer": "<p>Yes. One payment, and the lessons, worksheets and templates are yours to keep, with any updates.</p>"
+          }
+        },
+        "faq_item_3": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Is there a refund?",
+            "answer": "<p>Yes, 30 days. Watch as much as you like. If it is not useful, reply to your receipt and you are paid back.</p>"
+          }
+        },
+        "faq_item_4": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Can I get an invoice for my business?",
+            "answer": "<p>Yes. The receipt is a full invoice, and you can add a company name and tax number at checkout.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_item_1",
+        "faq_item_2",
+        "faq_item_3",
+        "faq_item_4"
+      ]
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "heading": "Also from Plainwork",
+        "description": "",
+        "header_size": "small",
+        "header_alignment": "left",
+        "items_per_row": 3,
+        "items_per_row_mobile": 2,
+        "column_gap": 20,
+        "intent": "related",
+        "items_to_show": 3,
+        "show_badges": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "show_swatches": false,
+        "show_price": true,
+        "show_add_to_cart": false,
+        "show_action": false,
+        "reveal": true,
+        "padding_top": 72,
+        "padding_bottom": 88
+      }
+    }
+  },
+  "order": [
+    "main",
+    "syllabus",
+    "refund",
+    "faq",
+    "related"
+  ]
+}
