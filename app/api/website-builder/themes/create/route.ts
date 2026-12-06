@@ -169,7 +169,9 @@ export async function POST(req: Request) {
 
   if (!generating) return NextResponse.json({ install: made.install, ...first })
 
-  const job = await startJobRow(admin, { creatorId, ownerUserId: site.ownerUserId, installId: made.install.id, prompt, key: key!, options: { ...options, ...(fromTemplate ? { template: fromTemplate } : {}), ...(aiStaff ? { aiStaff: true } : {}) }, engine: engine ?? "classic" })
+  /* Wave 20: a job staff started is marked on the server (never from the browser: parseStartOptions does not read it), so its later turns are not stopped by the allowance either. */
+  if (aiStaff) Object.assign(options, { aiStaff: true })
+  const job = await startJobRow(admin, { creatorId, ownerUserId: site.ownerUserId, installId: made.install.id, prompt, key: key!, options: fromTemplate ? { ...options, template: fromTemplate } : options, engine: engine ?? "classic" })
   /* Two of the same press at once: the second website goes, the first press's job answers. */
   if (job.kind === "duplicate") {
     await admin.from("store_theme_installs").delete().eq("id", made.install.id).eq("creator_id", creatorId)

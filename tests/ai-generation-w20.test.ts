@@ -275,7 +275,7 @@ async function main() {
     const parsed = parseStartOptions({ generation: "theme", aiStaff: true })
     check("  the browser cannot say it is staff: the start options never read aiStaff", parsed.ok && !("aiStaff" in parsed.options))
     const create = read("app/api/website-builder/themes/create/route.ts")
-    check("  the create route reads the admin session on the server and marks the job", /const aiStaff = generating \? await aiStaffRequest\(\) : false/.test(create) && /\.\.\.\(aiStaff \? \{ aiStaff: true \} : \{\}\)/.test(create))
+    check("  the create route reads the admin session on the server and marks the job", /const aiStaff = generating \? await aiStaffRequest\(\) : false/.test(create) && /if \(aiStaff\) Object\.assign\(options, \{ aiStaff: true \}\)\s+const job = await startJobRow\(/.test(create))
     check("  the staff check is the existing admin session check", /isAdminAuthenticated/.test(read("lib/ai-usage/staff-server.ts")) && /import "server-only"/.test(read("lib/ai-usage/staff-server.ts")))
     check("  Ask AI and the code site agent pass it too", /staff: await aiStaffRequest\(\)/.test(read("app/api/website-builder/themes/[installId]/agent/route.ts")) && /staff: await aiStaffRequest\(\)/.test(read("app/api/sites/[siteId]/agent/route.ts")))
 
