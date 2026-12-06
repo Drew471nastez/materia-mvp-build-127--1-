@@ -44,6 +44,7 @@ import { SCHEME_COLOR_KEYS } from "@/lib/storelib-theme/color-schemes"
 import { DEFAULT_THEME_SOURCES } from "@/themes/default/sources.generated"
 import { INTEGRATION_CONTRACT } from "./integration"
 import { CORE_FORMAT } from "./knowledge"
+import { formatExampleText, sectionSchemaSpec } from "./section-format"
 
 export const FRAMEWORK_REFERENCE = `THE STORELIB SECTION FRAMEWORK, EXACTLY. Built-in sections follow it and so does every section you write or change; the three at the end of this prompt are real ones.
 
@@ -256,8 +257,18 @@ export const REFERENCE_SECTIONS = referenceSections(REFERENCE_SECTION_TYPES.map(
  * contract, so they are not repeated here. Stable text, cached.
  */
 export function writerReference(): string {
-  return [FRAMEWORK_REFERENCE, QUALITY_CHECKLIST, REFERENCE_SECTIONS].join("\n\n")
+  /*
+    Changed on purpose (round 84). It was the framework, the checklist and three built-in sections whole. The writer
+    now gets the schema written out from the registries (./section-format.ts: every key, every setting type and what
+    the template reads from it, what a finished section has), one whole file that shows where each part goes, and the
+    one built-in that teaches what cannot be guessed: reading the creator's real products. The other two built-ins
+    showed the same structure the example shows, and a look with it.
+  */
+  return [FRAMEWORK_REFERENCE, sectionSchemaSpec(), QUALITY_CHECKLIST, formatExampleText(), PRODUCT_REFERENCE].join("\n\n")
 }
+
+/** The built-in that reads the creator's real products, whole: the part of the format a model most often invents. */
+export const PRODUCT_REFERENCE = referenceSections(["product_featured"])
 
 /** The page assistant's two: the native shape, and content in blocks. */
 const PAGE_AGENT_SECTIONS = referenceSections(["cta_simple", "faq_accordion"])

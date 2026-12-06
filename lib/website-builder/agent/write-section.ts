@@ -60,6 +60,8 @@ import { instanceFromSchema } from "@/lib/website-builder/ai-placement"
 import { checkSectionSource } from "./compile-feedback"
 import { designContractBlock, surfaceRules } from "@/lib/storelib-ai/surfaces"
 import { sectionSlopFindings } from "./slop-gate"
+import { checkFirstClass, describeFirstClass } from "@/lib/storelib-ai/first-class"
+import { remainingSentence, selfCheckFeedback, type SelfCheckReport } from "./section-self-check"
 import {
   CREATIVE_RULES,
   DESIGN_CRAFT,
@@ -195,6 +197,11 @@ export interface WrittenSection {
   reviewed?: "ok" | "refined" | "kept" | "skipped"
   /** Picture settings it leaves for the creator to fill, which the chat offers to upload. */
   imageSlots?: { setting: string; label: string }[]
+  /**
+   * Round 84: what the measured self check found and what its one repair round left. Absent when no check was
+   * asked for. `measured` false: no browser drew it, and `reason` says why, so nothing is claimed about how it draws.
+   */
+  selfCheck?: { measured: boolean; reason?: string; widths: number[]; found: number; remaining: string[]; note: string }
 }
 
 export type WriteResult =
@@ -339,6 +346,20 @@ function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; 
       final: { error: "The section compiled but would not be correct on a real page." },
     }
   }
+  /*
+    AND IT IS A COMPLETE SECTION (round 84, lib/storelib-ai/first-class.ts): offered in Add section, its repeating
+    content as blocks, links and colours in the controls that hold them. Facts about the file, with the fix written
+    out; the last try of a section the creator asked for is kept and the finding is said instead.
+  */
+  const firstClass = checkFirstClass(text)
+  const incomplete = opts.userAsked && opts.lastTry ? [] : firstClass.filter((f) => f.severity === "error")
+  if (incomplete.length) {
+    return {
+      ok: false,
+      feedback: `${path} compiles, but it is not a complete section yet:\n${describeFirstClass(incomplete)}\n\nFix those and send the whole file again, keeping everything else exactly as it is.`,
+      final: { error: "The section compiled but would not be correct on a real page." },
+    }
+  }
   const name = checked.name
   if (opts.takenNames.some((n) => n.toLowerCase() === name.toLowerCase())) {
     return {
@@ -371,10 +392,12 @@ function gate(text: string, opts: { takenTypes: string[]; takenNames: string[]; 
   }
   /* Worth saying in the review, never a refusal: the drawn section's notes, and the advice the strict gate passed with. */
   const worth = new Set(["advice-rich-heading", "advice-rich-body", "reduced-motion", "img-alt", "advice-colour-settings", "integration-responsive", "integration-button-hover"])
+  const drawnNotes = ((drawn as { notes?: { id: string; message: string }[] }).notes ?? []).filter((n) => !(n.id === "render-image-size" && firstClass.some((f) => f.id === "fc-image-size")))
   const notes = [
-    ...((drawn as { notes?: { message: string }[] }).notes ?? []).map((n) => n.message),
+    ...firstClass.filter((f) => f.severity === "warning" || (opts.userAsked && opts.lastTry)).map((f) => f.message),
+    ...drawnNotes.map((n) => n.message),
     ...((checked as { findings?: { id: string; severity: string; message: string }[] }).findings ?? []).filter((f) => f.severity === "warning" && worth.has(f.id)).map((f) => f.message),
-  ].slice(0, 6)
+  ].slice(0, 8)
   return { ok: true, type, name, path, slots: emptyImageSlots(schema), notes }
 }
 
@@ -428,6 +451,13 @@ export async function writeSection(opts: {
    * tokens unless asked (spec I.5). Left out by the classic job's coder, which writes a new site to its own plan.
    */
   designContract?: { path: string; text: string } | null
+  /**
+   * Round 84: THE MEASURED SELF CHECK (./section-self-check.ts). Given the file that passed, it draws it with its
+   * preset and measures it at 390 and 1280. What it finds goes to the model once, with the review; the file that
+   * comes back is measured again and what is still wrong is returned in `selfCheck.remaining`. Injected, so the
+   * writer itself starts no browser; absent, nothing is measured and nothing is claimed.
+   */
+  selfCheck?: (file: { path: string; type: string; source: string }) => Promise<SelfCheckReport | null>
   /**
    * Round 83: THE CREATOR ASKED FOR THIS SECTION in the editor (Ask Storelib, a new section). The anti-slop rules do
    * not refuse it, and its last try is held to compiling, the quality facts and drawing. Left out by the site
@@ -600,13 +630,27 @@ export async function writeSection(opts: {
   if (!kept) return { ok: false, ...lastFailure }
   if (!plan?.name) emit({ type: "subject", text: newSectionSubject(kept.gate.name) })
 
+  /* ── MEASURED: drawn with its preset at a phone's width and a laptop's (round 84) ── */
+  const measure = async (file: { text: string; gate: Extract<Gate, { ok: true }> }): Promise<SelfCheckReport | null> => {
+    if (!opts.selfCheck || opts.signal?.aborted) return null
+    return opts.selfCheck({ path: file.gate.path, type: file.gate.type, source: file.text }).catch(() => null)
+  }
+  let measured: SelfCheckReport | null = null
+  if (opts.selfCheck) {
+    step("measure", "Measuring it on a phone and a laptop", "running")
+    measured = await measure(kept)
+    step("measure", "Measuring it on a phone and a laptop", measured ? "done" : "failed")
+  }
+  const found = measured?.facts.length ?? 0
+  const facts = measured ? selfCheckFeedback(measured) : ""
+
   /* ── 4 and 5. REVIEW, AND REFINE ONCE ─────────────────────────────── */
   let reviewed: WrittenSection["reviewed"] = "skipped"
   const room = opts.deadlineAt === undefined || Date.now() < opts.deadlineAt - REVIEW_RESERVE_MS
   if (opts.review !== false && room && !opts.signal?.aborted) {
     const reviewLabel = hasImages ? "Comparing it with your picture" : "Checking every part you asked for"
     step("review", reviewLabel, "running")
-    turns.push({ role: "user", content: reviewRequest(plan, hasImages, kept.gate.notes) })
+    turns.push({ role: "user", content: reviewRequest(plan, hasImages, kept.gate.notes, facts) })
     try {
       const turn = await call(turns, 16_000)
       const answer = turn.stop === "length" || turn.stop === "refusal" ? ({ kind: "unclear" } as const) : readReview(unfence(turn.text ?? ""))
@@ -625,9 +669,18 @@ export async function writeSection(opts: {
         }
         const refined = gate(answer.source, own)
         if (refined.ok && !opts.takenTypes.includes(refined.type)) {
-          kept = { text: answer.source, gate: refined }
-          reviewed = "refined"
-          step("refine", refineLabel, "done")
+          /* Measured again: the repair is kept unless it measures worse than the file it replaces. */
+          const candidate = { text: answer.source, gate: refined }
+          const again = found > 0 ? await measure(candidate) : null
+          if (found > 0 && again && again.facts.length > found) {
+            reviewed = "kept"
+            step("refine", refineLabel, "failed")
+          } else {
+            kept = candidate
+            if (found > 0) measured = again ?? (measured ? { ...measured, measured: false, reason: "the repaired file could not be measured again" } : measured)
+            reviewed = "refined"
+            step("refine", refineLabel, "done")
+          }
         } else {
           /* The first file passed and stands: a review never costs the creator a working section. */
           reviewed = "kept"
@@ -654,6 +707,19 @@ export async function writeSection(opts: {
       ...(plan ? { plan } : {}),
       reviewed,
       imageSlots: kept.gate.slots,
+      ...(measured
+        ? {
+            selfCheck: {
+              measured: measured.measured,
+              ...(measured.reason ? { reason: measured.reason } : {}),
+              widths: measured.widths,
+              found,
+              remaining: measured.facts.map((f) => f.message),
+              /* Said plainly to the creator: what is still wrong, or that it was not measured. */
+              note: remainingSentence(measured) || (measured.measured ? "" : `Not measured in a browser: ${measured.reason ?? "no browser was available"}.`),
+            },
+          }
+        : {}),
     },
   }
 }
