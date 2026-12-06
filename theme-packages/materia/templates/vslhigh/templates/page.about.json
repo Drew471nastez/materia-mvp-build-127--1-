@@ -1,0 +1,251 @@
+/* Templates round 31: about Renee Carter and Offhours. */
+{
+  "sections": {
+    "story": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "default",
+        "image": "shopify://shop_images/vslhigh-founder-wide.webp",
+        "image_alt": "Renee Carter at her laptop in a glass walled office",
+        "image_position": "left",
+        "aspect_w": 4,
+        "aspect_h": 5,
+        "image_radius": 12,
+        "text_column_width": 50
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "About Offhours"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Renee Carter",
+            "tag": "h1"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Renee ran operations for a group of dental clinics for eight years. The clinics were good at dentistry and slow at everything between appointments: enquiries waited, quotes were retyped, reminders depended on whoever remembered.</p><p>She fixed those handoffs one at a time, and other owners started asking how. Offhours is that work, done for one business at a time. This is sample text; replace it with your own.</p>"
+          }
+        },
+        "button_4": {
+          "type": "button",
+          "settings": {
+            "label": "Reserve a build slot",
+            "link": "/#offer"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "button_4"
+      ]
+    },
+    "why": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "default",
+        "image": "shopify://shop_images/vslhigh-hands.webp",
+        "image_alt": "Two people drawing a process on a whiteboard with markers",
+        "image_position": "right",
+        "aspect_w": 1,
+        "aspect_h": 1,
+        "image_radius": 12
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Why we start with a map"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Most automation projects fail at the first step, not the last"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>The tools are rarely the problem. A step gets automated before anyone has agreed how it should work, and the team goes back to doing it by hand.</p><p>So the first two weeks are a drawing. The people who do the work describe it, we write down what happens and how long it takes, and only then do we choose what to build.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3"
+      ]
+    },
+    "rules": {
+      "type": "text-columns",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "columns_desktop": 3,
+        "show_dividers": true
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Three rules we build by"
+          }
+        },
+        "column_2": {
+          "type": "column",
+          "settings": {
+            "label": "01",
+            "heading": "Your tools, your accounts",
+            "text": "<p>Everything is built inside what you already pay for, with access you grant and can remove.</p>"
+          }
+        },
+        "column_3": {
+          "type": "column",
+          "settings": {
+            "label": "02",
+            "heading": "The owner of the step signs it off",
+            "text": "<p>Nothing goes live until the person who does that job today has tested it and said yes.</p>"
+          }
+        },
+        "column_4": {
+          "type": "column",
+          "settings": {
+            "label": "03",
+            "heading": "Nothing depends on us",
+            "text": "<p>Training, a runbook and recordings mean your team can change any automation without calling us.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "column_2",
+        "column_3",
+        "column_4"
+      ]
+    },
+    "reviews": {
+      "type": "testimonial-wall",
+      "settings": {
+        "color_scheme": "default",
+        "columns": 3,
+        "card_style": "plain",
+        "text_align": "left",
+        "collapse": "mobile"
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Students"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "What owners said after the handover"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Sample notes to show the layout. Replace them with your own clients' words.</p>"
+          }
+        },
+        "note_1": {
+          "type": "testimonial",
+          "settings": {
+            "body": "Enquiries used to sit in a shared inbox until someone had a quiet hour. Now the customer has a reply and a booking link before any of us has read the message.",
+            "name": "Priya N.",
+            "role": "Physiotherapy clinic, 14 people",
+            "rating": 0
+          }
+        },
+        "note_2": {
+          "type": "testimonial",
+          "settings": {
+            "body": "The map alone was worth the first two weeks. We found the same job being typed into three places, and two of them are gone.",
+            "name": "Marcus D.",
+            "role": "Accounting practice, 9 people",
+            "rating": 0
+          }
+        },
+        "note_3": {
+          "type": "testimonial",
+          "settings": {
+            "body": "Our office manager signed off every step herself. When something changes she edits it, and the runbook tells her how.",
+            "name": "Hannah W.",
+            "role": "Roofing company, 22 people",
+            "rating": 0
+          }
+        },
+        "note_4": {
+          "type": "testimonial",
+          "settings": {
+            "body": "They told us one of our three ideas was not worth automating yet and built something more useful in its place.",
+            "name": "Tomasz K.",
+            "role": "Design agency, 11 people",
+            "rating": 0
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "note_1",
+        "note_2",
+        "note_3",
+        "note_4"
+      ]
+    },
+    "chapter": {
+      "type": "newsletter-split",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "image": "shopify://shop_images/vslhigh-notes.webp",
+        "image_alt": "Hands writing notes on paper during a mapping session",
+        "image_position": "left",
+        "image_ratio": "landscape",
+        "image_width": 50,
+        "form_layout": "horizontal",
+        "btn_text": "Send me the checklist",
+        "email_placeholder": "Your email",
+        "note": "One email a month at most. Leave whenever you like.",
+        "success_text": "Done. The handoff checklist is on its way to your inbox."
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Get the handoff checklist free"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>One page to walk through your own business: every point where work passes from one person or tool to another, and what it costs when it slips.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2"
+      ]
+    }
+  },
+  "order": [
+    "story",
+    "why",
+    "rules",
+    "reviews",
+    "chapter"
+  ]
+}

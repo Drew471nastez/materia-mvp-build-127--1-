@@ -169,7 +169,8 @@ export function planRequest(hasImages: boolean): string {
       : "",
     "ELEMENTS: one line each, starting with \"- \", every distinct thing the creator named or the picture shows (a photo, a flag, an animation, a heading, a button, a list of plans). Nothing they asked for may be missing from this list.",
     "BUILD: three to six lines: the layout, the settings and blocks it needs, how each animation or drawn shape is made.",
-    "If this is not a section to build (a greeting, a question, or far too vague), answer REPLY: and the sentence instead, as the rules say.",
+    /* Changed on purpose (round 31): "far too vague" is no longer a reason to answer instead of plan. An open request is planned from the store and the page. */
+    "If this is not a request for a section (a greeting or a question), answer REPLY: and the sentence instead, as the rules say. A short or open request is planned like any other: NAME says which section you chose for this store and page.",
   ]
     .filter(Boolean)
     .join("\n")

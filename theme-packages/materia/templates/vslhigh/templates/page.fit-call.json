@@ -1,0 +1,167 @@
+/* Templates round 31: a page to book a fit call, with the theme's Storelib form section. */
+{
+  "sections": {
+    "heading": {
+      "type": "page-heading",
+      "settings": {
+        "height": "adapt",
+        "alignment": "center",
+        "padding_top": 72,
+        "padding_bottom": 8,
+        "color_scheme": "default",
+        "reset_spacing": true,
+        "section_width": "container",
+        "overlay_opacity": 0
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "page_title": "Book a 20 minute fit call",
+            "header_size": "medium",
+            "heading_font_size": 44
+          }
+        }
+      },
+      "block_order": [
+        "heading_1"
+      ]
+    },
+    "form": {
+      "type": "journey-storelib-form",
+      "settings": {
+        "form": "",
+        "heading": "",
+        "text": "<p>Tell Renee what your business does and where work gets stuck, and she tells you whether a build fits. Pick a time and the video link arrives by email.</p>",
+        "text_align": "center",
+        "color_scheme": "default",
+        "max_width": 760,
+        "padding_top_desktop": 0,
+        "padding_bottom_desktop": 48,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 32
+      }
+    },
+    "on-the-call": {
+      "type": "image-with-text-steps",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "section_width": "container",
+        "image_position": "left",
+        "column_valign": "center",
+        "image_width_pct": 44,
+        "gap_desktop": 72,
+        "text_gap": 18,
+        "image": "shopify://shop_images/vslhigh-map.webp",
+        "image_alt": "A process drawn as a flowchart on a whiteboard",
+        "image_aspect_desktop": "1 / 1",
+        "image_radius": 12,
+        "step_style": "numbered",
+        "marker_size": 36,
+        "custom_colors": true,
+        "marker_color": "#101726",
+        "marker_text_color": "#101726",
+        "line_color": "#d5dae6",
+        "step_title_color": "#101726",
+        "step_desc_color": "#414a57",
+        "step_title_size": 19,
+        "step_desc_size": 16,
+        "padding_top": 88,
+        "padding_bottom": 88,
+        "image_aspect": "1 / 1",
+        "gap_mobile": 28
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "On the call"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Twenty minutes, nothing to prepare",
+            "tag": "h2",
+            "weight": "700",
+            "size_desktop": 36,
+            "size_mobile": 28
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "title": "Describe a normal week",
+            "description": "<p>How an enquiry arrives, who handles it and where it tends to wait. Your own words are enough.</p>"
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "title": "Name what costs the most time",
+            "description": "<p>Chasing quotes, retyping bookings, sending reminders, getting paid.</p>"
+          }
+        },
+        "step_5": {
+          "type": "step",
+          "settings": {
+            "title": "Get a straight answer",
+            "description": "<p>If a build fits, Renee says so. If something smaller would do, she tells you that too.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "step_3",
+        "step_4",
+        "step_5"
+      ]
+    },
+    "write": {
+      "type": "banner3",
+      "settings": {
+        "color_scheme": "default",
+        "banner_surface": "section",
+        "max_width": 640,
+        "pad_top_desktop": 80,
+        "pad_bottom_desktop": 88,
+        "reveal": false
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Rather write to us?",
+            "transform": "none",
+            "lineheight": "1.25"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "Questions reach the same inbox, and we reply within two working days."
+          }
+        },
+        "button_3": {
+          "type": "button",
+          "settings": {
+            "label": "Send a message",
+            "link": "/pages/contact"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "button_3"
+      ]
+    }
+  },
+  "order": [
+    "heading",
+    "form",
+    "on-the-call",
+    "write"
+  ]
+}

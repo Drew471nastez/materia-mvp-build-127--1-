@@ -111,7 +111,8 @@ export const ARCHETYPES: Archetype[] = [
   {
     id: "photographer",
     label: "Photographer, filmmaker or visual artist",
-    match: [/\b(photograph(y|er)|photos?|portfolio|film ?maker|cinematographer|videographer|visual artist|lightroom|presets?|shoots?|wedding photo)\b/i],
+    /* Changed on purpose (round 31): "lightroom" and "presets" are out. A creator selling presets has a digital product shop, and "drum kits and presets" was planned as a photographer's portfolio with a page for "what a shoot includes". */
+    match: [/\b(photograph(y|er)|photos?|portfolio|film ?maker|cinematographer|videographer|visual artist|shoots?|wedding photo)\b/i],
     audience: "Clients judging the eye in ten seconds, or buyers of presets and prints judging the look.",
     personality: "Image first, quiet, editorial. The work speaks and the interface steps back.",
     reference: "A photographer's portfolio: one big image on arrival, a grid or collage of work, short words, a clear way to book or buy.",
@@ -292,7 +293,8 @@ export const ARCHETYPES: Archetype[] = [
   {
     id: "saas",
     label: "Software, app or tool",
-    match: [/\b(saas|software|app|platform|tool|startup|api|dashboard|plugin|template|notion|figma|extension)\b/i],
+    /* Changed on purpose (round 31): "template", "notion" and "plugin" are out. "A website for my Notion templates" is a creator selling downloads, and it was planned as a software company. */
+    match: [/\b(saas|software|app|platform|tool|startup|api|dashboard|figma|extension)\b/i],
     audience: "People with a job to do judging whether this does it better than what they use now.",
     personality: "Structured, precise, demonstrative. Shows the product working.",
     reference: "A good product site: the problem and the product in one screen, the product itself shown, how it works, specifics, proof, pricing.",
@@ -319,7 +321,11 @@ export const ARCHETYPES: Archetype[] = [
   {
     id: "digital_products",
     label: "Digital products (templates, presets, ebooks, downloads)",
-    match: [/\b(templates?|presets?|ebooks?|e-books?|downloads?|digital products?|printables?|luts?|notion templates?|brushes|fonts?|guides?)\b/i],
+    /* Round 31: and what Storelib's creators sell most that had no word here (a sample pack matched nothing at all). */
+    match: [
+      /\b(templates?|presets?|ebooks?|e-books?|downloads?|digital products?|printables?|luts?|notion templates?|brushes|fonts?|guides?)\b/i,
+      /\b(sample ?packs?|samples|drum ?kits?|sound ?(?:packs?|kits?|banks?)|loops?|one ?shots?|midi|stems|serum|vsts?|plugins?|notion|canva|figma kits?|lightroom|procreate|planners?|worksheets?|spreadsheets?|prompts?|icon ?(?:packs?|sets?)|mock ?ups?|wallpapers?|overlays?|pdfs?|workbooks?|cheat ?sheets?|swipe files?|bundles?)\b/i,
+    ],
     audience: "Buyers who want to see exactly what they get before paying.",
     personality: "Clear, generous with previews, honest about what is inside.",
     reference: "A digital product page: what it is and the result in the hero, previews of the inside, what is included, who made it, price, questions.",
@@ -410,6 +416,84 @@ export function matchArchetypes(text: string, limit = 2): Archetype[] {
     .sort((x, y) => y.score - x.score || x.order - y.order)
     .slice(0, limit)
     .map((s) => s.a)
+}
+
+/**
+ * ===========================================================================
+ *  THE KIND OF SITE, FROM WHAT THE STORE REALLY SELLS (round 31)
+ * ===========================================================================
+ * When the request does not say ("make me a website"), the store is the
+ * second opinion. It was given as the whole text the model reads about the
+ * store (describeStore), and that text has Storelib's own instructions in it:
+ * "a collection id", "a product picker", "the shop". Those words matched
+ * before any product did, so a store selling three sample packs, one selling
+ * Notion templates and one selling an ebook were each planned as a LUXURY
+ * FASHION house: "lookbook: the campaign", "about: the atelier", "contact:
+ * client services" (measured, scratchpad r31 probe3).
+ *
+ * So only the store's own words are read (its name and its products' titles),
+ * and what KIND of thing its products are decides which archetypes may be
+ * chosen at all: digital products are never a clothing store, a course is a
+ * course, things that ship are a shop.
+ */
+const STORE_KINDS: { kind: RegExp; allow: string[]; fallback: string }[] = [
+  { kind: /course|lesson|class/i, allow: ["course"], fallback: "course" },
+  { kind: /coach|service|booking|session|consult|call\b|appointment/i, allow: ["coach", "photographer", "restaurant"], fallback: "coach" },
+  { kind: /member|communit|subscription/i, allow: ["community", "course", "creator"], fallback: "community" },
+  { kind: /physical|apparel|merch|ship|print|goods/i, allow: ["apparel", "luxury_fashion", "ecommerce", "restaurant", "music"], fallback: "ecommerce" },
+  { kind: /./, allow: ["digital_products", "course", "creator", "music", "saas", "photographer"], fallback: "digital_products" },
+]
+
+/** The store's name and its products' titles and kinds, out of the text describeStore writes. Nothing of the instructions around them. */
+export function storeOwnWords(storeText: string): { words: string; kinds: string[] } {
+  const lines = storeText.split("\n")
+  const name = /^STORE:\s*(.*?)(?:\s*\((?:live|not published yet)\).*)?$/.exec(lines[0] ?? "")?.[1] ?? ""
+  const titles: string[] = []
+  const kinds: string[] = []
+  let inProducts = false
+  for (const line of lines) {
+    if (/^PRODUCTS\b/.test(line)) { inProducts = true; continue }
+    if (inProducts && !/^ {2}\S/.test(line)) inProducts = false
+    if (!inProducts) continue
+    const m = /^ {2}(.+?)(?: \[[^\]]*\])?: ([a-z][a-z _-]*?),/i.exec(line)
+    if (!m) continue
+    titles.push(m[1])
+    kinds.push(m[2].trim().toLowerCase())
+  }
+  return { words: [name, ...titles].join("\n"), kinds }
+}
+
+/** The archetypes for a request in a store: the request's own words first, then what the store sells. */
+export function matchArchetypesForStore(prompt: string, storeText: string, memory = "", limit = 2): Archetype[] {
+  const fromPrompt = matchArchetypes(prompt, limit)
+  if (fromPrompt.length) return fromPrompt
+  /* What was decided before, when the memory says: the kind it was built as, then what it calls the business. Its field names ("brand", "palette") are not words about the business. */
+  if (memory.trim()) {
+    let said = memory
+    try {
+      const brief = JSON.parse(memory) as { archetype?: unknown; business?: unknown; purpose?: unknown }
+      const known = typeof brief.archetype === "string" ? archetypeById(brief.archetype) : undefined
+      if (known) return [known, ...matchArchetypes(String(brief.business ?? ""), limit).filter((a) => a.id !== known.id)].slice(0, limit)
+      said = [brief.business, brief.purpose].filter((v) => typeof v === "string").join("\n")
+    } catch {
+      /* Not JSON: read as words. */
+    }
+    const fromMemory = said.trim() ? matchArchetypes(said, limit) : []
+    if (fromMemory.length) return fromMemory
+  }
+  const { words, kinds } = storeOwnWords(storeText)
+  if (!kinds.length) return matchArchetypes(words, limit)
+  /* The kind most of its products are. */
+  const counts = new Map<number, number>()
+  for (const k of kinds) {
+    const at = STORE_KINDS.findIndex((x) => x.kind.test(k))
+    counts.set(at, (counts.get(at) ?? 0) + 1)
+  }
+  const rule = STORE_KINDS[[...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]]
+  const byWords = matchArchetypes(words, ARCHETYPES.length).filter((a) => rule.allow.includes(a.id))
+  const first = byWords[0] ?? archetypeById(rule.fallback)
+  const out = [first, ...byWords.slice(1), archetypeById(rule.fallback)].filter((a): a is Archetype => !!a)
+  return out.filter((a, i) => out.findIndex((b) => b.id === a.id) === i).slice(0, limit)
 }
 
 export function archetypeById(id: string): Archetype | undefined {

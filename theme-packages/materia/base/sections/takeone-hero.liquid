@@ -1,0 +1,119 @@
+{%- comment -%}
+  Take One (templates round 31): a cohort course's opening. A very large
+  heading, a line under it and two buttons on the left; a tall photograph
+  bleeding off the right edge; a row of plain facts along the foot (dates,
+  seats, hours). Colours, fonts and buttons follow the colour scheme and
+  Theme settings. The dot beside the small label blinks like a record light
+  and stays still for visitors who ask for less motion.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign color_scheme = s.color_scheme.id | default: s.color_scheme | default: 'default'
+-%}
+<style>
+  #shopify-section-{{ sid }} .toh { position: relative; overflow: hidden; }
+  #shopify-section-{{ sid }} .toh__grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #shopify-section-{{ sid }} .toh__media { position: relative; margin: 0; aspect-ratio: {{ s.mobile_ratio }}; overflow: hidden; }
+  #shopify-section-{{ sid }} .toh__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{ s.focus_x }}% {{ s.focus_y }}%; margin: 0; }
+  #shopify-section-{{ sid }} .toh__body { padding: {{ s.padding_top_mobile }}px 20px {{ s.padding_bottom_mobile }}px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  #shopify-section-{{ sid }} .toh__label { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--color-heading); }
+  #shopify-section-{{ sid }} .toh__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-primary); flex: none; }
+  {%- if s.blink -%}
+  @media (prefers-reduced-motion: no-preference) { #shopify-section-{{ sid }} .toh__dot { animation: toh-blink 1.6s steps(1, end) infinite; } }
+  @keyframes toh-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
+  html.mt-motion-off #shopify-section-{{ sid }} .toh__dot { animation: none; }
+  {%- endif -%}
+  #shopify-section-{{ sid }} .toh__h { margin: 0; font-family: var(--heading-font); color: var(--color-heading); font-size: {{ s.heading_size_mobile }}px; line-height: .94; letter-spacing: -.04em; text-transform: {{ s.heading_case }}; text-wrap: balance; overflow-wrap: break-word; }
+  #shopify-section-{{ sid }} .toh__h em { font-style: normal; color: var(--color-primary); }
+  #shopify-section-{{ sid }} .toh__t { margin: 0; max-width: 34em; font-size: 17px; line-height: 1.55; color: var(--color-text); }
+  #shopify-section-{{ sid }} .toh__t p { margin: 0; }
+  #shopify-section-{{ sid }} .toh__row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+  #shopify-section-{{ sid }} .toh__row .button { margin: 0; }
+  #shopify-section-{{ sid }} .toh__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 14px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border); }
+  #shopify-section-{{ sid }} .toh__facts li { padding: 16px 12px 0 0; }
+  #shopify-section-{{ sid }} .toh__facts b { display: block; font-family: var(--heading-font); font-size: 22px; line-height: 1.1; letter-spacing: -.02em; color: var(--color-heading); }
+  #shopify-section-{{ sid }} .toh__facts span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.35; color: var(--color-text); }
+  @media (max-width: 989px) { #shopify-section-{{ sid }} .toh__row .button { flex: 1 1 100%; text-align: center; } }
+  @media (min-width: 990px) {
+    #shopify-section-{{ sid }} .toh__grid { grid-template-columns: minmax(0, {{ 100 | minus: s.media_width }}fr) minmax(0, {{ s.media_width }}fr); min-height: {{ s.min_height }}px; }
+    #shopify-section-{{ sid }} .toh__media { order: 2; aspect-ratio: auto; height: 100%; }
+    #shopify-section-{{ sid }} .toh__body { justify-content: center; gap: 26px; padding: {{ s.padding_top }}px 56px {{ s.padding_bottom }}px max(32px, calc((100vw - var(--page-width, 1200px)) / 2)); }
+    #shopify-section-{{ sid }} .toh__h { font-size: clamp(48px, {{ s.heading_size | divided_by: 14.4 }}vw, {{ s.heading_size }}px); }
+    #shopify-section-{{ sid }} .toh__t { font-size: 19px; }
+    #shopify-section-{{ sid }} .toh__facts { grid-template-columns: repeat({{ section.blocks.size | at_most: 4 | at_least: 1 }}, minmax(0, 1fr)); margin-top: 22px; }
+    #shopify-section-{{ sid }} .toh__facts li { padding: 20px 20px 0 0; }
+    #shopify-section-{{ sid }} .toh__facts b { font-size: 26px; }
+  }
+</style>
+<div class="toh color-{{ color_scheme }} gradient"{% if s.anchor != blank %} id="{{ s.anchor | handleize }}"{% endif %}>
+  <div class="toh__grid">
+    <figure class="toh__media">
+      {%- if s.image != blank -%}
+        <img src="{{ s.image | image_url: width: 1400 }}" srcset="{{ s.image | image_url: width: 700 }} 700w, {{ s.image | image_url: width: 1400 }} 1400w" sizes="(min-width: 990px) {{ s.media_width }}vw, 100vw" width="{{ s.image.width | default: 1200 }}" height="{{ s.image.height | default: 1600 }}" alt="{{ s.image_alt | escape }}" fetchpriority="high" decoding="async">
+      {%- endif -%}
+    </figure>
+    <div class="toh__body">
+      {%- if s.label != blank -%}<p class="toh__label"><span class="toh__dot" aria-hidden="true"></span>{{ s.label | escape }}</p>{%- endif -%}
+      {%- if s.heading != blank -%}<h1 class="toh__h">{{ s.heading }}</h1>{%- endif -%}
+      {%- if s.text != blank -%}<div class="toh__t">{{ s.text }}</div>{%- endif -%}
+      {%- if s.button_label != blank or s.button2_label != blank -%}
+        <div class="toh__row">
+          {%- if s.button_label != blank -%}<a class="button inline-block btn-primary" data-theme-button="primary" href="{{ s.button_link | default: '#' }}">{{ s.button_label | escape }}</a>{%- endif -%}
+          {%- if s.button2_label != blank -%}<a class="button inline-block btn-secondary" data-theme-button="secondary" href="{{ s.button2_link | default: '#' }}">{{ s.button2_label | escape }}</a>{%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- if section.blocks.size > 0 -%}
+        <ul class="toh__facts">
+          {%- for block in section.blocks -%}
+            <li {{ block.shopify_attributes }}><b>{{ block.settings.value | escape }}</b><span>{{ block.settings.label | escape }}</span></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Cohort hero",
+  "tag": "section",
+  "class": "section sec__takeone-hero",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "default" },
+    { "type": "text", "id": "anchor", "label": "Anchor", "info": "A menu link to /#this-word scrolls here." },
+    { "type": "header", "content": "Photograph" },
+    { "type": "image_picker", "id": "image", "label": "Photograph" },
+    { "type": "text", "id": "image_alt", "label": "Alt text" },
+    { "type": "range", "id": "focus_x", "label": "Keep in view, across", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 },
+    { "type": "range", "id": "focus_y", "label": "Keep in view, down", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 35 },
+    { "type": "range", "id": "media_width", "label": "Photograph width, desktop", "min": 30, "max": 55, "step": 1, "unit": "%", "default": 44 },
+    { "type": "select", "id": "mobile_ratio", "label": "Photograph shape, phone", "options": [ { "value": "1 / 1", "label": "Square" }, { "value": "4 / 5", "label": "Portrait" }, { "value": "4 / 3", "label": "Landscape" } ], "default": "1 / 1" },
+    { "type": "header", "content": "Words" },
+    { "type": "text", "id": "label", "label": "Small label", "default": "Next cohort starts soon" },
+    { "type": "checkbox", "id": "blink", "label": "Blink the dot beside the label", "default": true },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "info": "Words in italics show in the accent colour.", "default": "Six weeks. Six videos. <em>Published.</em>" },
+    { "type": "select", "id": "heading_case", "label": "Heading letters", "options": [ { "value": "uppercase", "label": "Capitals" }, { "value": "none", "label": "As typed" } ], "default": "uppercase" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Say what people leave with, and how long it takes.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Join the cohort" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "text", "id": "button2_label", "label": "Second button", "default": "See the six weeks" },
+    { "type": "url", "id": "button2_link", "label": "Second button link" },
+    { "type": "header", "content": "Size and space" },
+    { "type": "range", "id": "heading_size", "label": "Heading size, desktop", "min": 48, "max": 128, "step": 4, "unit": "px", "default": 96 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size, phone", "min": 32, "max": 64, "step": 2, "unit": "px", "default": 44 },
+    { "type": "range", "id": "min_height", "label": "Height, desktop", "min": 480, "max": 900, "step": 20, "unit": "px", "default": 720 },
+    { "type": "range", "id": "padding_top", "label": "Space above, desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Space below, desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Space above, phone", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Space below, phone", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 44 }
+  ],
+  "blocks": [
+    { "type": "fact", "name": "Fact", "settings": [
+      { "type": "text", "id": "value", "label": "Fact", "default": "6 weeks" },
+      { "type": "text", "id": "label", "label": "Under it", "default": "One video a week" }
+    ] }
+  ],
+  "presets": [ { "name": "Cohort hero", "blocks": [ { "type": "fact" }, { "type": "fact", "settings": { "value": "12 live calls", "label": "Tuesdays and Fridays" } }, { "type": "fact", "settings": { "value": "40 seats", "label": "So everyone gets feedback" } } ] } ]
+}
+{% endschema %}

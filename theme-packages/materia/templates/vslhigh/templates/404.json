@@ -1,0 +1,107 @@
+/* Templates round 31. */
+{
+  "sections": {
+    "main": {
+      "type": "page-404",
+      "settings": {
+        "padding_top": 58,
+        "reset_spacing": false,
+        "section_width": "fluid_container",
+        "padding_bottom": 56
+      },
+      "blocks": {
+        "image_1": {
+          "type": "image",
+          "settings": {}
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "heading": "This page has gone",
+            "font_size": 36,
+            "uppercase": false,
+            "font_weight": "heading_weight",
+            "spacing_bottom": 20
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "font_size": 15,
+            "uppercase": false,
+            "subheading": "The link may be old. The walkthrough and the offer are still here.",
+            "font_weight": "body_weight",
+            "spacing_bottom": 40
+          }
+        },
+        "button_4": {
+          "type": "button",
+          "settings": {
+            "open_link": false,
+            "spacing_bottom": 0,
+            "first_button_link": "/",
+            "first_button_type": "primary",
+            "first_button_label": "Back to the walkthrough"
+          }
+        }
+      },
+      "block_order": [
+        "image_1",
+        "heading_2",
+        "subheading_3",
+        "button_4"
+      ]
+    },
+    "cta": {
+      "type": "banner3",
+      "settings": {
+        "color_scheme": "scheme-b0fae5fa-c388-4a42-acd3-92cf8fe0b1fb",
+        "banner_surface": "section",
+        "max_width": 720,
+        "pad_top_desktop": 88,
+        "pad_bottom_desktop": 88,
+        "reveal": false
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Offhours",
+            "transform": "uppercase"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Get your evenings back from the admin",
+            "transform": "none",
+            "lineheight": "1.25"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "Eight weeks, three automations, a fixed price and a 30 day refund."
+          }
+        },
+        "button_4": {
+          "type": "button",
+          "settings": {
+            "label": "Reserve a build slot",
+            "link": "/#offer"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "button_4"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "cta"
+  ]
+}

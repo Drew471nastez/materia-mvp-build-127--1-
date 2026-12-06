@@ -1,0 +1,386 @@
+/* Templates round 31: Take One, a six week live cohort for publishing your first YouTube videos, taught by Idris Lund (a made up teacher). Product: the theme's product page (title, price, the product's own description, the seat picker, buy buttons, three promises, what it is, how you get it, refunds, payment badges), then the six weeks, the refund, questions and the other products. */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "desktop_layout": "thumbnail_bottom",
+        "media_square": false,
+        "desktop_media_width": 54,
+        "content_gap_desktop": 56,
+        "padding_top": 40,
+        "padding_bottom": 80,
+        "image_zoom": "open_lightbox",
+        "mobile_options": "show_thumbnails",
+        "enable_sticky_content_on_desktop": true,
+        "enable_on_desktop": true,
+        "enable_on_mobile": true,
+        "sticky_show_image": true,
+        "sticky_show_title": true,
+        "sticky_show_variant_picker": true,
+        "sticky_show_quantity": false,
+        "section_width_mobile": "fluid_container",
+        "padding_left_mobile": 16,
+        "padding_right_mobile": 16
+      },
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {
+            "show_vendor": false,
+            "title_font_size_desktop": 44,
+            "title_font_size_mobile": 30
+          }
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "price_font_size_desktop": 30,
+            "price_font_size_mobile": 26,
+            "price_font_weight": "700"
+          }
+        },
+        "short": {
+          "type": "short_description",
+          "settings": {
+            "excerpt_length": 260
+          }
+        },
+        "variant": {
+          "type": "variant_picker",
+          "settings": {
+            "variant_type": "swatches",
+            "picker_swatch_style": "theme"
+          }
+        },
+        "buy": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_add_to_cart": true,
+            "show_dynamic_checkout": true,
+            "buy_now_style": "theme",
+            "show_quantity": false,
+            "buttons_full_width": true,
+            "show_wishlist_button": false,
+            "atc_appearance": "theme",
+            "buy_appearance": "theme",
+            "show_gift_card_recipient": false
+          }
+        },
+        "promise": {
+          "type": "guarantee_row",
+          "settings": {
+            "style": "plain",
+            "columns_mobile": "3",
+            "icon_1": "mail",
+            "title_1": "Sent by email",
+            "text_1": "Minutes after you pay",
+            "icon_2": "return",
+            "title_2": "Refund",
+            "text_2": "See the terms below",
+            "icon_3": "chat",
+            "title_3": "A real reply",
+            "text_3": "Within two working days",
+            "spacing_top": 12,
+            "spacing_bottom": 8
+          }
+        },
+        "about": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "What it is",
+            "content": "",
+            "use_product_description": true,
+            "open": true
+          }
+        },
+        "how": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "How you get it",
+            "content": "<p>Downloads and joining details arrive by email as soon as you pay. Cohort seats also get a calendar invite for every live call. Reviews are booked from a link in the same email.</p>",
+            "open": false
+          }
+        },
+        "refunds": {
+          "type": "collapsible_row",
+          "settings": {
+            "heading": "Refunds",
+            "content": "<p>Cohort seats: all of it back if you email before week three starts. Downloads: 14 days, no questions. Reviews: any time before the call or before your notes are sent.</p>",
+            "open": false
+          }
+        },
+        "pay": {
+          "type": "payment_badges",
+          "settings": {
+            "h_main": "",
+            "sub_text": "",
+            "sub_url": "",
+            "sec_bg": "rgba(0,0,0,0)",
+            "text_align": "left",
+            "toggle_icons": true,
+            "show_amex": true,
+            "show_visa": true,
+            "show_paypal": true,
+            "show_google_pay": true
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "short",
+        "variant",
+        "buy",
+        "promise",
+        "about",
+        "how",
+        "refunds",
+        "pay"
+      ]
+    },
+    "weeks": {
+      "type": "takeone-weeks",
+      "settings": {
+        "color_scheme": "scheme-7a1c2e90-4b3d-4f6a-9c21-5e8d0a7b3c14",
+        "anchor": "weeks",
+        "heading": "Six weeks, six videos",
+        "heading_case": "uppercase",
+        "text": "<p>Each week has one short lesson, one live call and one video to publish by Friday. Scroll the weeks.</p>",
+        "publish_word": "You publish",
+        "call_word": "Live call",
+        "per_view": 3,
+        "gap": 16,
+        "hover_tint": 100,
+        "heading_size": 56,
+        "heading_size_mobile": 32,
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "week_1": {
+          "type": "week",
+          "settings": {
+            "label": "Week 1",
+            "title": "Pick a topic you can keep making",
+            "text": "<p>Choose who the channel is for, list thirty video ideas and write your first title and hook on one page.</p>",
+            "publish": "Nothing yet. A plan and a title.",
+            "call": "Tue 2 March, 7 pm"
+          }
+        },
+        "week_2": {
+          "type": "week",
+          "settings": {
+            "label": "Week 2",
+            "title": "Film with what you own",
+            "text": "<p>A phone, a window and a quiet room. Framing, eye line, sound you can listen to and how to talk to a lens.</p>",
+            "publish": "Video 1, under four minutes",
+            "call": "Tue 9 March, 7 pm"
+          }
+        },
+        "week_3": {
+          "type": "week",
+          "settings": {
+            "label": "Week 3",
+            "title": "Cut it down",
+            "text": "<p>A first cut in a free editor: remove the dead air, tighten the opening and stop when the point is made.</p>",
+            "publish": "Video 2, with a tighter open",
+            "call": "Tue 16 March, 7 pm"
+          }
+        },
+        "week_4": {
+          "type": "week",
+          "settings": {
+            "label": "Week 4",
+            "title": "Titles and thumbnails",
+            "text": "<p>Write ten titles before you film. Build a thumbnail from one photo and three words, and test it small.</p>",
+            "publish": "Video 3, title written first",
+            "call": "Tue 23 March, 7 pm"
+          }
+        },
+        "week_5": {
+          "type": "week",
+          "settings": {
+            "label": "Week 5",
+            "title": "Sound, light and b-roll",
+            "text": "<p>A cheap microphone placed well, one soft light and five cutaway shots that make an edit feel finished.</p>",
+            "publish": "Video 4, with cutaways",
+            "call": "Tue 30 March, 7 pm"
+          }
+        },
+        "week_6": {
+          "type": "week",
+          "settings": {
+            "label": "Week 6",
+            "title": "A plan for the next ten",
+            "text": "<p>Read your own numbers without panic, batch two videos in a day and set a schedule you can hold on your own.</p>",
+            "publish": "Videos 5 and 6",
+            "call": "Tue 6 April, 7 pm"
+          }
+        }
+      },
+      "block_order": [
+        "week_1",
+        "week_2",
+        "week_3",
+        "week_4",
+        "week_5",
+        "week_6"
+      ]
+    },
+    "refund": {
+      "type": "guarantee-banner",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "layout": "split",
+        "frame": "lines",
+        "content_max_width": 1000,
+        "icon": "none",
+        "icon_size": 52,
+        "point_style": "check",
+        "enable_custom_style": false,
+        "padding_top_desktop": 88,
+        "padding_bottom_desktop": 88,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Try the first two weeks"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Cohort seats come with a full refund until week three starts. Downloads can be returned within 14 days.</p>"
+          }
+        },
+        "point_3": {
+          "type": "point",
+          "settings": {
+            "text": "One email, no form"
+          }
+        },
+        "point_4": {
+          "type": "point",
+          "settings": {
+            "text": "Paid back within five days"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "point_3",
+        "point_4"
+      ]
+    },
+    "faq": {
+      "type": "faq",
+      "settings": {
+        "color_scheme": "scheme-7a1c2e90-4b3d-4f6a-9c21-5e8d0a7b3c14",
+        "section_width": "container",
+        "structured_data": true,
+        "heading": "Before you pay",
+        "subheading": "",
+        "first_item_open": true,
+        "allow_multiple_open": false,
+        "open_icon": "plus",
+        "content_alignment": "left",
+        "max_content_width": 780,
+        "gap_header_to_items": 36,
+        "gap_between_items": 0,
+        "item_padding_y": 20,
+        "item_padding_x": 24,
+        "item_radius": 0,
+        "show_dividers": true,
+        "enable_custom_style": false,
+        "question_size_desktop": 22,
+        "question_size_mobile": 19,
+        "answer_size_desktop": 16,
+        "answer_size_mobile": 15,
+        "padding_top": 96,
+        "padding_bottom": 96
+      },
+      "blocks": {
+        "faq_item_1": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do I need a camera?",
+            "answer": "<p>No. A phone from the last five years is enough, and week two covers how to set it up. If you own a camera, bring it.</p>"
+          }
+        },
+        "faq_item_2": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How much time does a week take?",
+            "answer": "<p>About five hours: a 30 minute lesson, a 60 minute live call, and the rest for filming and editing your own video.</p>"
+          }
+        },
+        "faq_item_3": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What if I miss a live call?",
+            "answer": "<p>Every call is recorded and posted the same evening. You can send your question in before the call and hear the answer on the recording.</p>"
+          }
+        },
+        "faq_item_4": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Can I get a refund?",
+            "answer": "<p>Yes. Join the first two weeks. If it is not for you, email before week three starts and you get all of it back.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_item_1",
+        "faq_item_2",
+        "faq_item_3",
+        "faq_item_4"
+      ]
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "heading": "Also from Take One",
+        "description": "",
+        "header_size": "small",
+        "header_alignment": "left",
+        "items_per_row": 3,
+        "items_per_row_mobile": 2,
+        "column_gap": 20,
+        "intent": "related",
+        "items_to_show": 3,
+        "show_badges": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "show_swatches": false,
+        "show_price": true,
+        "show_add_to_cart": false,
+        "show_action": false,
+        "reveal": true,
+        "padding_top": 72,
+        "padding_bottom": 88
+      }
+    }
+  },
+  "order": [
+    "main",
+    "weeks",
+    "refund",
+    "faq",
+    "related"
+  ]
+}

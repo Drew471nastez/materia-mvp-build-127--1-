@@ -13858,7 +13858,8 @@ const words: Record<string, string> = {
  "Something went wrong on this step": "Algo deu errado nesta etapa",
  "It ended without saying how. What it made is saved as a draft.": "Terminou sem dizer como. O que foi feito está salvo como rascunho.",
  "This run ended without saying how. Check the page before you go on.": "Esta tarefa terminou sem dizer como. Confira a página antes de continuar.",
- "{count, plural, one {# section file rewritten} other {# section files rewritten}}": "{count, plural, one {# arquivo de seção reescrito} other {# arquivos de seção reescritos}}"
+ "{count, plural, one {# section file rewritten} other {# section files rewritten}}": "{count, plural, one {# arquivo de seção reescrito} other {# arquivos de seção reescritos}}",
+ "You decide": "Você decide"
 }
 
 export default words

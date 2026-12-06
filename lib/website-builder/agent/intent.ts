@@ -431,7 +431,7 @@ export function classifyIntent(prompt: string, ctx: IntentContext = {}): Intent 
  * a model told "FULL_SITE_REDESIGN" without what follows from it treats it as
  * a tag and carries on preserving.
  */
-export function intentGuidance(intent: Intent): string {
+export function intentGuidance(intent: Intent, opts: { inPlace?: boolean } = {}): string {
   const lines: string[] = ["HOW TO TREAT THIS REQUEST (internal, never say these words to the creator):"]
   switch (intent.kind) {
     case "NEW_SITE_GENERATION":
@@ -454,6 +454,19 @@ export function intentGuidance(intent: Intent): string {
       )
       break
     case "SECTION_REDESIGN":
+      /*
+        Round 31: with a section open and nothing asking for it to be made again, the rethink happens IN that section.
+        The lines below told the model to put another section in its place and remove the old one, in the same turn
+        that said the open section is never removed or replaced.
+      */
+      if (opts.inPlace && !intent.rebuild) {
+        lines.push(
+          "ONE SECTION is to be rethought, IN PLACE: the open one. Rethink its hierarchy, its words, its entries (blocks), its layout options and its settings, not only its colours.",
+          "It stays this section in this position. Where its controls cannot make the layout it needs and the code tools are offered, change its code (a built in section is copied first with copy_section_to_code). Never a new section beside it, and never another put in its place.",
+          "Leave every other section exactly as it is.",
+        )
+        break
+      }
       lines.push(
         "ONE SECTION is to be rethought: the one selected, or the one the request names (find it on the page; the PROJECT STATE says what each section is). Read it first.",
         "Rethink its layout, hierarchy, content and settings, not only its colours. If a different section type or a section of your own (create_section) would do the job better, put that in its place at the same position and remove or hide the old one, carrying its real content over.",
@@ -522,7 +535,7 @@ export function intentGuidance(intent: Intent): string {
   if (intent.keep?.length) {
     lines.push(`LEAVE ALONE, as they said: ${intent.keep.map((k) => `"${k}"`).join(", ")}. Do not change, move, hide or remove it, even inside a redesign.`)
   }
-  if (intent.confirmRemovals && intent.kind !== "QUESTION" && (intent.plan || intent.kind === "SECTION_REDESIGN" || intent.kind === "STYLE_CHANGE")) {
+  if (intent.confirmRemovals && intent.kind !== "QUESTION" && !(opts.inPlace && !intent.rebuild && intent.kind === "SECTION_REDESIGN") && (intent.plan || intent.kind === "SECTION_REDESIGN" || intent.kind === "STYLE_CHANGE")) {
     lines.push(
       "NOTHING OF THEIRS IS REMOVED. The page already has the creator's sections and they did not say to remove any. A section of theirs that no longer belongs is HIDDEN (set_section_visibility), never removed: it can be shown again. Say in your reply which were hidden.",
     )

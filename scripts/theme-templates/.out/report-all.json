@@ -1,0 +1,7386 @@
+[
+ {
+  "template": "default",
+  "state": "full",
+  "page": "home",
+  "path": "/",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 5971,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "hero_split_1",
+    "h": 700,
+    "text": 168
+   },
+   {
+    "id": "products_listing_2",
+    "h": 665,
+    "text": 353
+   },
+   {
+    "id": "promises_8",
+    "h": 226,
+    "text": 349
+   },
+   {
+    "id": "made_here",
+    "h": 280,
+    "text": 53
+   },
+   {
+    "id": "category_banners_3",
+    "h": 643,
+    "text": 114
+   },
+   {
+    "id": "image_benefits_4",
+    "h": 789,
+    "text": 0
+   },
+   {
+    "id": "image_text_5",
+    "h": 884,
+    "text": 0
+   },
+   {
+    "id": "faq_6",
+    "h": 759,
+    "text": 0
+   },
+   {
+    "id": "newsletter_7",
+    "h": 412,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /contact#NewsletterForm-newsletter_7",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "home",
+  "path": "/",
+  "viewport": "phone",
+  "status": 200,
+  "height": 7468,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "hero_split_1",
+    "h": 841,
+    "text": 168
+   },
+   {
+    "id": "products_listing_2",
+    "h": 507,
+    "text": 353
+   },
+   {
+    "id": "promises_8",
+    "h": 720,
+    "text": 349
+   },
+   {
+    "id": "made_here",
+    "h": 200,
+    "text": 0
+   },
+   {
+    "id": "category_banners_3",
+    "h": 1258,
+    "text": 0
+   },
+   {
+    "id": "image_benefits_4",
+    "h": 961,
+    "text": 0
+   },
+   {
+    "id": "image_text_5",
+    "h": 782,
+    "text": 0
+   },
+   {
+    "id": "faq_6",
+    "h": 978,
+    "text": 0
+   },
+   {
+    "id": "newsletter_7",
+    "h": 486,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /contact#NewsletterForm-newsletter_7",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "collection",
+  "path": "/collections/all",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1666,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "main-collection-heading",
+    "h": 144,
+    "text": 22
+   },
+   {
+    "id": "main-collection-product",
+    "h": 932,
+    "text": 477
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /collections/all",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "collection",
+  "path": "/collections/all",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1849,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main-collection-heading",
+    "h": 122,
+    "text": 22
+   },
+   {
+    "id": "main-collection-product",
+    "h": 994,
+    "text": 375
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /collections/all",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "collections",
+  "path": "/collections",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1291,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "heading",
+    "h": 177,
+    "text": 57
+   },
+   {
+    "id": "main",
+    "h": 524,
+    "text": 25
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "collections",
+  "path": "/collections",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1345,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "heading",
+    "h": 150,
+    "text": 57
+   },
+   {
+    "id": "main",
+    "h": 462,
+    "text": 25
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "cart",
+  "path": "/cart",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1031,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "heading",
+    "h": 0,
+    "text": 4377
+   },
+   {
+    "id": "cart-items",
+    "h": 442,
+    "text": 82
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "cart",
+  "path": "/cart",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1119,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "heading",
+    "h": 0,
+    "text": 4377
+   },
+   {
+    "id": "cart-items",
+    "h": 385,
+    "text": 82
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "search",
+  "path": "/search",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1079,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "main",
+    "h": 377,
+    "text": 74
+   },
+   {
+    "id": "recently_viewed",
+    "h": 0,
+    "text": 1698
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /search",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "search",
+  "path": "/search",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1081,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main",
+    "h": 298,
+    "text": 74
+   },
+   {
+    "id": "recently_viewed",
+    "h": 0,
+    "text": 1698
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /search",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "404",
+  "path": "/no-such/address",
+  "viewport": "desktop",
+  "status": 404,
+  "height": 995,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "main",
+    "h": 406,
+    "text": 105
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "404",
+  "path": "/no-such/address",
+  "viewport": "phone",
+  "status": 404,
+  "height": 1112,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main",
+    "h": 379,
+    "text": 105
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "page",
+  "path": "/pages/shipping",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1370,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "page_heading_1",
+    "h": 169,
+    "text": 84
+   },
+   {
+    "id": "text_columns_2",
+    "h": 305,
+    "text": 367
+   },
+   {
+    "id": "text_columns_3",
+    "h": 305,
+    "text": 404
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "page",
+  "path": "/pages/shipping",
+  "viewport": "phone",
+  "status": 200,
+  "height": 2148,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "page_heading_1",
+    "h": 167,
+    "text": 84
+   },
+   {
+    "id": "text_columns_2",
+    "h": 610,
+    "text": 367
+   },
+   {
+    "id": "text_columns_3",
+    "h": 637,
+    "text": 404
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "about",
+  "path": "/pages/about",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 3665,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "image_and_video_text_1",
+    "h": 895,
+    "text": 367
+   },
+   {
+    "id": "text_columns_2",
+    "h": 368,
+    "text": 309
+   },
+   {
+    "id": "image_and_video_text_packing",
+    "h": 895,
+    "text": 256
+   },
+   {
+    "id": "image_and_video_text_3",
+    "h": 919,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "about",
+  "path": "/pages/about",
+  "viewport": "phone",
+  "status": 200,
+  "height": 4044,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "image_and_video_text_1",
+    "h": 988,
+    "text": 367
+   },
+   {
+    "id": "text_columns_2",
+    "h": 628,
+    "text": 309
+   },
+   {
+    "id": "image_and_video_text_packing",
+    "h": 868,
+    "text": 256
+   },
+   {
+    "id": "image_and_video_text_3",
+    "h": 827,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "contact",
+  "path": "/pages/contact",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1140,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "contactformsimple2_1",
+    "h": 550,
+    "text": 311
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#contact-form-contactformsimple2_1",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "contact",
+  "path": "/pages/contact",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1614,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "contactformsimple2_1",
+    "h": 881,
+    "text": 311
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#contact-form-contactformsimple2_1",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "faqs",
+  "path": "/pages/faqs",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1272,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "faq_tabs_1",
+    "h": 682,
+    "text": 460
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "faqs",
+  "path": "/pages/faqs",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1361,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "faq_tabs_1",
+    "h": 628,
+    "text": 460
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "password",
+  "path": "/password",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 900,
+  "sections": [
+   {
+    "id": "main",
+    "h": 900,
+    "text": 277
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#LaunchSignup-main-email_ziiNk4",
+   "post /api/site-password",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "password",
+  "path": "/password",
+  "viewport": "phone",
+  "status": 200,
+  "height": 844,
+  "sections": [
+   {
+    "id": "main",
+    "h": 844,
+    "text": 277
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#LaunchSignup-main-email_ziiNk4",
+   "post /api/site-password",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "product",
+  "path": "/products/stoneware-mug",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 3370,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "breadcrumb",
+    "h": 92,
+    "text": 18
+   },
+   {
+    "id": "main",
+    "h": 1234,
+    "text": 602
+   },
+   {
+    "id": "related",
+    "h": 580,
+    "text": 205
+   },
+   {
+    "id": "recently_viewed",
+    "h": 0,
+    "text": 1698
+   },
+   {
+    "id": "how",
+    "h": 368,
+    "text": 276
+   },
+   {
+    "id": "reviews",
+    "h": 507,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart",
+   "post /cart/add"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "product",
+  "path": "/products/stoneware-mug",
+  "viewport": "phone",
+  "status": 200,
+  "height": 4611,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "breadcrumb",
+    "h": 58,
+    "text": 18
+   },
+   {
+    "id": "main",
+    "h": 1705,
+    "text": 602
+   },
+   {
+    "id": "related",
+    "h": 689,
+    "text": 205
+   },
+   {
+    "id": "recently_viewed",
+    "h": 0,
+    "text": 1698
+   },
+   {
+    "id": "how",
+    "h": 628,
+    "text": 0
+   },
+   {
+    "id": "reviews",
+    "h": 797,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart",
+   "post /cart/add"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "search-results",
+  "path": "/search?q=Cotton",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 2102,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "main",
+    "h": 886,
+    "text": 211
+   },
+   {
+    "id": "recently_viewed",
+    "h": 515,
+    "text": 65
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /search",
+   "get /search",
+   "post /cart/add",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "search-results",
+  "path": "/search?q=Cotton",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1766,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main",
+    "h": 571,
+    "text": 199
+   },
+   {
+    "id": "recently_viewed",
+    "h": 411,
+    "text": 65
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /search",
+   "get /search",
+   "post /cart/add",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "collection-one",
+  "path": "/collections/new-in",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1502,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "main-collection-heading",
+    "h": 181,
+    "text": 44
+   },
+   {
+    "id": "main-collection-product",
+    "h": 731,
+    "text": 326
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /collections/new-in",
+   "post /cart/add",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "collection-one",
+  "path": "/collections/new-in",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1623,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main-collection-heading",
+    "h": 159,
+    "text": 44
+   },
+   {
+    "id": "main-collection-product",
+    "h": 731,
+    "text": 224
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /collections/new-in",
+   "post /cart/add",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "cart-full",
+  "path": "/cart?__cart=1",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 2157,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "heading",
+    "h": 129,
+    "text": 24
+   },
+   {
+    "id": "cart-items",
+    "h": 1438,
+    "text": 1145
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "get ",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "cart-full",
+  "path": "/cart?__cart=1",
+  "viewport": "phone",
+  "status": 200,
+  "height": 2766,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "heading",
+    "h": 112,
+    "text": 24
+   },
+   {
+    "id": "cart-items",
+    "h": 1921,
+    "text": 1099
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "get ",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "blog",
+  "path": "/blogs/news",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 2035,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "heading",
+    "h": 320,
+    "text": 101
+   },
+   {
+    "id": "main",
+    "h": 1126,
+    "text": 643
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "blog",
+  "path": "/blogs/news",
+  "viewport": "phone",
+  "status": 200,
+  "height": 3587,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "heading",
+    "h": 291,
+    "text": 101
+   },
+   {
+    "id": "main",
+    "h": 2563,
+    "text": 643
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "article",
+  "path": "/blogs/news/how-we-pack-every-order",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 2542,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "main",
+    "h": 1952,
+    "text": 867
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "article",
+  "path": "/blogs/news/how-we-pack-every-order",
+  "viewport": "phone",
+  "status": 200,
+  "height": 2872,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main",
+    "h": 2139,
+    "text": 867
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "refund-policy",
+  "path": "/policies/refund-policy",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1035,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "main",
+    "h": 446,
+    "text": 271
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "refund-policy",
+  "path": "/policies/refund-policy",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1213,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main",
+    "h": 480,
+    "text": 271
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "privacy-policy",
+  "path": "/policies/privacy-policy",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 993,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "main",
+    "h": 403,
+    "text": 211
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "privacy-policy",
+  "path": "/policies/privacy-policy",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1144,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main",
+    "h": 410,
+    "text": 211
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "terms-of-service",
+  "path": "/policies/terms-of-service",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 966,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 61
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 46
+   },
+   {
+    "id": "main",
+    "h": 376,
+    "text": 158
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 279
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "page": "terms-of-service",
+  "path": "/policies/terms-of-service",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1117,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main",
+    "h": 383,
+    "text": 158
+   },
+   {
+    "id": "footer",
+    "h": 639,
+    "text": 214
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "full",
+  "dead": [],
+  "missing": [
+   "404 /no-such/address",
+   "404 /favicon.ico"
+  ]
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "home",
+  "path": "/",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 5947,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "hero_split_1",
+    "h": 700,
+    "text": 168
+   },
+   {
+    "id": "products_listing_2",
+    "h": 641,
+    "text": 359
+   },
+   {
+    "id": "promises_8",
+    "h": 226,
+    "text": 349
+   },
+   {
+    "id": "made_here",
+    "h": 280,
+    "text": 53
+   },
+   {
+    "id": "category_banners_3",
+    "h": 643,
+    "text": 114
+   },
+   {
+    "id": "image_benefits_4",
+    "h": 789,
+    "text": 0
+   },
+   {
+    "id": "image_text_5",
+    "h": 884,
+    "text": 0
+   },
+   {
+    "id": "faq_6",
+    "h": 759,
+    "text": 0
+   },
+   {
+    "id": "newsletter_7",
+    "h": 412,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#NewsletterForm-newsletter_7",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "home",
+  "path": "/",
+  "viewport": "phone",
+  "status": 200,
+  "height": 7412,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "hero_split_1",
+    "h": 841,
+    "text": 168
+   },
+   {
+    "id": "products_listing_2",
+    "h": 483,
+    "text": 359
+   },
+   {
+    "id": "promises_8",
+    "h": 720,
+    "text": 349
+   },
+   {
+    "id": "made_here",
+    "h": 200,
+    "text": 53
+   },
+   {
+    "id": "category_banners_3",
+    "h": 1258,
+    "text": 0
+   },
+   {
+    "id": "image_benefits_4",
+    "h": 961,
+    "text": 0
+   },
+   {
+    "id": "image_text_5",
+    "h": 782,
+    "text": 0
+   },
+   {
+    "id": "faq_6",
+    "h": 978,
+    "text": 0
+   },
+   {
+    "id": "newsletter_7",
+    "h": 486,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#NewsletterForm-newsletter_7",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "collection",
+  "path": "/collections/all",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1230,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "main-collection-heading",
+    "h": 144,
+    "text": 22
+   },
+   {
+    "id": "main-collection-product",
+    "h": 496,
+    "text": 125
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "get /collections/all",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "collection",
+  "path": "/collections/all",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1126,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main-collection-heading",
+    "h": 122,
+    "text": 22
+   },
+   {
+    "id": "main-collection-product",
+    "h": 303,
+    "text": 58
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "get /collections/all",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "collections",
+  "path": "/collections",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1095,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "heading",
+    "h": 177,
+    "text": 57
+   },
+   {
+    "id": "main",
+    "h": 329,
+    "text": 121
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "collections",
+  "path": "/collections",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1156,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "heading",
+    "h": 150,
+    "text": 57
+   },
+   {
+    "id": "main",
+    "h": 305,
+    "text": 121
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "cart",
+  "path": "/cart",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1031,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "heading",
+    "h": 0,
+    "text": 4377
+   },
+   {
+    "id": "cart-items",
+    "h": 442,
+    "text": 82
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "cart",
+  "path": "/cart",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1087,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "heading",
+    "h": 0,
+    "text": 4377
+   },
+   {
+    "id": "cart-items",
+    "h": 385,
+    "text": 82
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "search",
+  "path": "/search",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1079,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "main",
+    "h": 377,
+    "text": 74
+   },
+   {
+    "id": "recently_viewed",
+    "h": 0,
+    "text": 1698
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "get /search",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "search",
+  "path": "/search",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1049,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main",
+    "h": 298,
+    "text": 74
+   },
+   {
+    "id": "recently_viewed",
+    "h": 0,
+    "text": 1698
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "get /search",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "404",
+  "path": "/no-such/address",
+  "viewport": "desktop",
+  "status": 404,
+  "height": 995,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "main",
+    "h": 406,
+    "text": 105
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "404",
+  "path": "/no-such/address",
+  "viewport": "phone",
+  "status": 404,
+  "height": 1080,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "main",
+    "h": 379,
+    "text": 105
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "page",
+  "path": "/pages/shipping",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1370,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "page_heading_1",
+    "h": 169,
+    "text": 84
+   },
+   {
+    "id": "text_columns_2",
+    "h": 305,
+    "text": 367
+   },
+   {
+    "id": "text_columns_3",
+    "h": 305,
+    "text": 404
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "page",
+  "path": "/pages/shipping",
+  "viewport": "phone",
+  "status": 200,
+  "height": 2116,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "page_heading_1",
+    "h": 167,
+    "text": 84
+   },
+   {
+    "id": "text_columns_2",
+    "h": 610,
+    "text": 367
+   },
+   {
+    "id": "text_columns_3",
+    "h": 637,
+    "text": 404
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "about",
+  "path": "/pages/about",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 3665,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "image_and_video_text_1",
+    "h": 895,
+    "text": 367
+   },
+   {
+    "id": "text_columns_2",
+    "h": 368,
+    "text": 309
+   },
+   {
+    "id": "image_and_video_text_packing",
+    "h": 895,
+    "text": 256
+   },
+   {
+    "id": "image_and_video_text_3",
+    "h": 919,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "about",
+  "path": "/pages/about",
+  "viewport": "phone",
+  "status": 200,
+  "height": 4012,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "image_and_video_text_1",
+    "h": 988,
+    "text": 367
+   },
+   {
+    "id": "text_columns_2",
+    "h": 628,
+    "text": 309
+   },
+   {
+    "id": "image_and_video_text_packing",
+    "h": 868,
+    "text": 256
+   },
+   {
+    "id": "image_and_video_text_3",
+    "h": 827,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "contact",
+  "path": "/pages/contact",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1140,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "contactformsimple2_1",
+    "h": 550,
+    "text": 311
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#contact-form-contactformsimple2_1",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "contact",
+  "path": "/pages/contact",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1582,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "contactformsimple2_1",
+    "h": 881,
+    "text": 311
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#contact-form-contactformsimple2_1",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "faqs",
+  "path": "/pages/faqs",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1272,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 62,
+    "text": 75
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 60
+   },
+   {
+    "id": "faq_tabs_1",
+    "h": 682,
+    "text": 460
+   },
+   {
+    "id": "footer",
+    "h": 455,
+    "text": 233
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "faqs",
+  "path": "/pages/faqs",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1329,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 47
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 74
+   },
+   {
+    "id": "faq_tabs_1",
+    "h": 628,
+    "text": 460
+   },
+   {
+    "id": "footer",
+    "h": 607,
+    "text": 168
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "password",
+  "path": "/password",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 900,
+  "sections": [
+   {
+    "id": "main",
+    "h": 900,
+    "text": 277
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#LaunchSignup-main-email_ziiNk4",
+   "post /api/site-password",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "page": "password",
+  "path": "/password",
+  "viewport": "phone",
+  "status": 200,
+  "height": 844,
+  "sections": [
+   {
+    "id": "main",
+    "h": 844,
+    "text": 277
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#LaunchSignup-main-email_ziiNk4",
+   "post /api/site-password",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup"
+  ],
+  "fonts": [
+   "\"Helvetica Neue\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "default",
+  "state": "empty",
+  "dead": [],
+  "missing": [
+   "404 /no-such/address",
+   "404 /favicon.ico"
+  ]
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "home",
+  "path": "/",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 5633,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "slideshow_1",
+    "h": 780,
+    "text": 294
+   },
+   {
+    "id": "products_grid_1",
+    "h": 813,
+    "text": 263
+   },
+   {
+    "id": "collection_banner_1",
+    "h": 708,
+    "text": 121
+   },
+   {
+    "id": "hero_collage_1",
+    "h": 1199,
+    "text": 0
+   },
+   {
+    "id": "featured_product_1",
+    "h": 813,
+    "text": 258
+   },
+   {
+    "id": "titleandsubtitle_1",
+    "h": 422,
+    "text": 0
+   },
+   {
+    "id": "newsletter_1",
+    "h": 334,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart/add",
+   "post /contact#NewsletterForm-newsletter_1",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "home",
+  "path": "/",
+  "viewport": "phone",
+  "status": 200,
+  "height": 6097,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "slideshow_1",
+    "h": 916,
+    "text": 294
+   },
+   {
+    "id": "products_grid_1",
+    "h": 865,
+    "text": 263
+   },
+   {
+    "id": "collection_banner_1",
+    "h": 904,
+    "text": 121
+   },
+   {
+    "id": "hero_collage_1",
+    "h": 774,
+    "text": 0
+   },
+   {
+    "id": "featured_product_1",
+    "h": 1152,
+    "text": 262
+   },
+   {
+    "id": "titleandsubtitle_1",
+    "h": 317,
+    "text": 0
+   },
+   {
+    "id": "newsletter_1",
+    "h": 462,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart/add",
+   "post /contact#NewsletterForm-newsletter_1",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "collection",
+  "path": "/collections/all",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 2079,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "heading",
+    "h": 124,
+    "text": 8
+   },
+   {
+    "id": "products",
+    "h": 1390,
+    "text": 409
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /collections/all",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "collection",
+  "path": "/collections/all",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1926,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "heading",
+    "h": 102,
+    "text": 8
+   },
+   {
+    "id": "products",
+    "h": 1117,
+    "text": 409
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /collections/all",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "collections",
+  "path": "/collections",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1400,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "heading",
+    "h": 170,
+    "text": 83
+   },
+   {
+    "id": "main",
+    "h": 666,
+    "text": 37
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "collections",
+  "path": "/collections",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1430,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "heading",
+    "h": 168,
+    "text": 83
+   },
+   {
+    "id": "main",
+    "h": 555,
+    "text": 37
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "cart",
+  "path": "/cart",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1015,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "heading",
+    "h": 0,
+    "text": 4292
+   },
+   {
+    "id": "cart-items",
+    "h": 451,
+    "text": 82
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "cart",
+  "path": "/cart",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1102,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "heading",
+    "h": 0,
+    "text": 4292
+   },
+   {
+    "id": "cart-items",
+    "h": 395,
+    "text": 82
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "search",
+  "path": "/search",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1132,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "main",
+    "h": 568,
+    "text": 74
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /search",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "search",
+  "path": "/search",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1115,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "main",
+    "h": 408,
+    "text": 74
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /search",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "404",
+  "path": "/no-such/address",
+  "viewport": "desktop",
+  "status": 404,
+  "height": 1017,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "main",
+    "h": 452,
+    "text": 160
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "404",
+  "path": "/no-such/address",
+  "viewport": "phone",
+  "status": 404,
+  "height": 1142,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "main",
+    "h": 436,
+    "text": 160
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "page",
+  "path": "/pages/shipping",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1056,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "heading",
+    "h": 147,
+    "text": 135
+   },
+   {
+    "id": "cols",
+    "h": 345,
+    "text": 624
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "page",
+  "path": "/pages/shipping",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1762,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "heading",
+    "h": 174,
+    "text": 135
+   },
+   {
+    "id": "cols",
+    "h": 881,
+    "text": 624
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "about",
+  "path": "/pages/about",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 2741,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "heading",
+    "h": 177,
+    "text": 193
+   },
+   {
+    "id": "image",
+    "h": 702,
+    "text": 0
+   },
+   {
+    "id": "how",
+    "h": 457,
+    "text": 586
+   },
+   {
+    "id": "studio",
+    "h": 841,
+    "text": 319
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "about",
+  "path": "/pages/about",
+  "viewport": "phone",
+  "status": 200,
+  "height": 3143,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "heading",
+    "h": 222,
+    "text": 193
+   },
+   {
+    "id": "image",
+    "h": 506,
+    "text": 0
+   },
+   {
+    "id": "how",
+    "h": 843,
+    "text": 586
+   },
+   {
+    "id": "studio",
+    "h": 864,
+    "text": 319
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "contact",
+  "path": "/pages/contact",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1211,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "contact",
+    "h": 647,
+    "text": 322
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#contact-form-contact",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "contact",
+  "path": "/pages/contact",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1728,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "contact",
+    "h": 1021,
+    "text": 322
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#contact-form-contact",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "faqs",
+  "path": "/pages/faqs",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1203,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "faq",
+    "h": 639,
+    "text": 616
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "faqs",
+  "path": "/pages/faqs",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1328,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "faq",
+    "h": 621,
+    "text": 616
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "password",
+  "path": "/password",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 900,
+  "sections": [
+   {
+    "id": "main",
+    "h": 900,
+    "text": 307
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#LaunchSignup-main-email",
+   "post /api/site-password",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "password",
+  "path": "/password",
+  "viewport": "phone",
+  "status": 200,
+  "height": 844,
+  "sections": [
+   {
+    "id": "main",
+    "h": 844,
+    "text": 307
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /contact#LaunchSignup-main-email",
+   "post /api/site-password",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "product",
+  "path": "/products/wool-overcoat-camel",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 3919,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "main",
+    "h": 1446,
+    "text": 614
+   },
+   {
+    "id": "related",
+    "h": 700,
+    "text": 207
+   },
+   {
+    "id": "recently_viewed",
+    "h": 0,
+    "text": 1699
+   },
+   {
+    "id": "image_text",
+    "h": 841,
+    "text": 208
+   },
+   {
+    "id": "promise",
+    "h": 368,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart",
+   "post /cart/add"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "product",
+  "path": "/products/wool-overcoat-camel",
+  "viewport": "phone",
+  "status": 200,
+  "height": 4433,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "main",
+    "h": 1735,
+    "text": 614
+   },
+   {
+    "id": "related",
+    "h": 786,
+    "text": 207
+   },
+   {
+    "id": "recently_viewed",
+    "h": 0,
+    "text": 1699
+   },
+   {
+    "id": "image_text",
+    "h": 706,
+    "text": 0
+   },
+   {
+    "id": "promise",
+    "h": 499,
+    "text": 0
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart/add",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart",
+   "post /cart/add"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "search-results",
+  "path": "/search?q=Merino",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1735,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "main",
+    "h": 1171,
+    "text": 161
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /search",
+   "get /search",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "search-results",
+  "path": "/search?q=Merino",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1447,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "main",
+    "h": 740,
+    "text": 161
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /search",
+   "get /search",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "collection-one",
+  "path": "/collections/new-in",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 1489,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "heading",
+    "h": 158,
+    "text": 32
+   },
+   {
+    "id": "products",
+    "h": 766,
+    "text": 242
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /collections/new-in",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "collection-one",
+  "path": "/collections/new-in",
+  "viewport": "phone",
+  "status": 200,
+  "height": 1638,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 34,
+    "text": 31
+   },
+   {
+    "id": "header",
+    "h": 60,
+    "text": 76
+   },
+   {
+    "id": "heading",
+    "h": 136,
+    "text": 32
+   },
+   {
+    "id": "products",
+    "h": 796,
+    "text": 242
+   },
+   {
+    "id": "footer",
+    "h": 613,
+    "text": 266
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": 0,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "get /collections/new-in",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search",
+   "post /cart"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial",
+   "ui-monospace"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "cart-full",
+  "path": "/cart?__cart=1",
+  "viewport": "desktop",
+  "status": 200,
+  "height": 2130,
+  "sections": [
+   {
+    "id": "top_bar",
+    "h": 60,
+    "text": 45
+   },
+   {
+    "id": "header",
+    "h": 72,
+    "text": 48
+   },
+   {
+    "id": "heading",
+    "h": 121,
+    "text": 8
+   },
+   {
+    "id": "cart-items",
+    "h": 1445,
+    "text": 1233
+   },
+   {
+    "id": "footer",
+    "h": 432,
+    "text": 342
+   },
+   {
+    "id": "back_to_top_pro",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "coupon_promotion_newsletter_popup",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "custom-colors",
+    "h": 0,
+    "text": 0
+   },
+   {
+    "id": "cart-drawer-live",
+    "h": 0,
+    "text": 0
+   }
+  ],
+  "broken": [],
+  "emptySrc": 0,
+  "overflow": -15,
+  "wide": [],
+  "vendor": null,
+  "raw": null,
+  "old": null,
+  "bareLinks": [],
+  "forms": [
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /localization",
+   "post /cart",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "post /cart/add",
+   "get ",
+   "post /localization",
+   "post /localization",
+   "post /contact#cpnb-form-coupon_promotion_newsletter_popup",
+   "get /search"
+  ],
+  "fonts": [
+   "\"Hanken Grotesk\"",
+   "Arial"
+  ],
+  "fontsFailed": [],
+  "errors": [],
+  "failedRequests": []
+ },
+ {
+  "template": "clothing",
+  "state": "full",
+  "page": "cart-full",
+  "path": "/cart?__cart=1",
+  "viewport": "phone",
+  "status": 0,
+  "errors": [
+   "Error: Navigating frame was detached"
+  ],
+  "failedRequests": []
+ }
+]
