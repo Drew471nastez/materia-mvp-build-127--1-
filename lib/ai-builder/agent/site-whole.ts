@@ -66,13 +66,13 @@ export function storeFacts(caps: RuntimeCapabilities | null): StoreFacts {
   const byKind = new Map<string, Product[]>()
   for (const p of caps?.products ?? []) byKind.set(p.kind || "digital", [...(byKind.get(p.kind || "digital") ?? []), p])
   const forms = caps?.forms ?? []
-  const products = caps?.products.length ?? 0
-  const communities = caps?.communities.length ?? 0
+  const products = caps?.products?.length ?? 0
+  const communities = caps?.communities?.length ?? 0
   const bookingForms = forms.filter((f) => f.booking).length
   return {
     kinds: [...byKind].map(([kind, list]) => ({ kind, count: list.length, products: list })),
     products,
-    collections: caps?.collections.length ?? 0,
+    collections: caps?.collections?.length ?? 0,
     bookingForms,
     forms: forms.length - bookingForms,
     communities,
