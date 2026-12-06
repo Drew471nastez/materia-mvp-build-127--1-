@@ -81,7 +81,8 @@ console.log("\nEvery template's logo lives in its header\n")
     if (Object.values(h.sections).some((s) => s.type === "header" && typeof s.settings?.logo_image === "string")) moved++
   }
   check("no template keeps a logo in Theme settings", left.length === 0, left)
-  check("23 templates carry their logo in the Header's Desktop logo", moved === 23, moved)
+  /* Changed on purpose (templates round 31): four new templates (takeone, plainwork, vslhigh, linkbio) carry theirs there too. */
+  check("27 templates carry their logo in the Header's Desktop logo", moved === 27, moved)
   const rail = JSON.parse(strip(code(join(ROOT, "rail/sections/header-group.json")))) as { sections: { header: { settings: Record<string, unknown> } } }
   check("Kurb Club Redline's logo, at the widths it had", rail.sections.header.settings.logo_image === "shopify://shop_images/rail-logo.webp" && rail.sections.header.settings.logo_width_desktop === 170 && rail.sections.header.settings.logo_width_mobile === 112)
 }
