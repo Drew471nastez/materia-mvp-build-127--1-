@@ -64,7 +64,7 @@ console.log("\n── pricing: no pill on the home page ──")
   /* Changed on purpose (pricing round 5): the heading row and the pill row are drawn apart now, the pill row skipped when hidden. */
   /* Changed on purpose (wave 19): no yearly billing (the owner), so no Monthly / Yearly pill on any surface. */ check("the cards are monthly, whatever was held", !/IntervalSwitch|IntervalToggle|data-plan-split-switch/.test(cards)) // Changed on purpose (landing round 14): with an aside (/pricing's Compare all features) the pill row is drawn inside the cards' width.
   const actions = { free: { label: "Start free", href: "/signup" }, growth: { label: "Get Pro", href: "/signup" }, pro: { label: "Get Scale", href: "/signup" } } as Record<"free" | "growth" | "pro", PlanCardAction>
-  const home = renderToStaticMarkup(createElement(PlanCards, { actions, hideInterval: true, interval: "yearly" }))
+  const home = renderToStaticMarkup(createElement(PlanCards, { actions, hideInterval: true, interval: "yearly" } as never))
   const full = renderToStaticMarkup(createElement(PlanCards, { actions }))
   check("drawn: no radio group, no pill row, three cards", !/role="radiogroup"|data-plan-interval-row|data-interval-option/.test(home) && (home.match(/data-plan-card="/g) ?? []).length === 3)
   /* Changed on purpose (wave 19): no yearly billing (the owner), so no Monthly / Yearly pill on any surface. */ check("no other surface draws the pill either", !/role="radiogroup"/.test(full) && !/data-interval-option=/.test(full))

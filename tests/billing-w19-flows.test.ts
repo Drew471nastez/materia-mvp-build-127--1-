@@ -194,7 +194,7 @@ async function main() {
     check("formatting", formatPlanAmount(1990, "gbp") === "£19.90" && formatPlanAmount(2000, "eur") === "€20")
     check("the cookie name is fixed", PLAN_CURRENCY_COOKIE === "storelib_plan_currency")
     const body = readPlanCheckoutBody({ planId: "grow", currency: "jpy" })
-    check("a checkout asking for another currency is refused, not sold in USD", !body.ok && body.code === "unsupported_currency")
+    check("a checkout asking for another currency is refused, not sold in USD", !body.ok && (body as { code?: string }).code === "unsupported_currency")
     const ok = readPlanCheckoutBody({ plan: "pro", currency: "GBP" })
     check("a checkout in GBP is read as gbp", ok.ok && ok.planId === "pro" && ok.currency === "gbp")
     const params = buildPlanCheckoutParams({ creatorId: CREATOR, customerId: "cus_A", planId: "growth", priceId: GROW_PRICE, currency: "eur", successUrl: "https://storelib.com/a", cancelUrl: "https://storelib.com/b" })
