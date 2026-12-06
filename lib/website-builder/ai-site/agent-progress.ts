@@ -104,7 +104,8 @@ export function toolSummary(tool: AgentToolName, input: Record<string, unknown> 
 
 /* ── how a job ended, and what can be done next ─────────────────────────── */
 
-export type RecoveryAction = "continue" | "retry" | "start_over"
+/** Wave 20: "upgrade" is a link to the plan page, offered when the month's AI allowance stopped the job. */
+export type RecoveryAction = "continue" | "retry" | "start_over" | "upgrade"
 
 export interface StopReason {
   title: string
@@ -125,8 +126,12 @@ export function stopReason(code: AgentErrorCode | null | undefined): StopReason 
       return { title: "Some problems could not be fixed", message: "It tried a few times and stopped. What it made is saved as a draft.", actions: ["continue", "start_over"] }
     case "model_busy":
       return { title: "The AI is busy", message: "The AI did not answer after a few tries. Nothing was lost.", actions: ["retry"] }
+    case "model_timeout":
+      return { title: "The AI took too long to answer", message: "Nothing was lost. Try again in a moment.", actions: ["retry", "start_over"] }
     case "model_key":
       return { title: "Your AI key was refused", message: "Check the key in Settings, then try again.", actions: ["retry"] }
+    case "ai_quota":
+      return { title: "You've used this month's AI allowance", message: "What was made so far is saved as a draft.", actions: ["upgrade", "retry"] }
     case "too_long":
       return { title: "This build stalled", message: "It stopped making progress. What it made is saved as a draft.", actions: ["continue", "start_over"] }
     case "not_available":
@@ -157,7 +162,8 @@ export interface AgentJobView {
   /** True when there are more events after the last one sent (a long backlog). */
   more: boolean
   counts: AgentCounts
-  error: { code: AgentErrorCode; message: string; actions: RecoveryAction[] } | null
+  /** `detail` (wave 20): the job's own words for this stop when it has them (the month's AI allowance: which plan, how many, until when); `upgrade` the plan page. */
+  error: { code: AgentErrorCode; message: string; actions: RecoveryAction[]; detail?: string; upgrade?: string } | null
   cancelRequested: boolean
   /** What the agent said when it finished (summary and gaps). */
   summary: string | null

@@ -90,7 +90,17 @@ export interface PlanConfig {
    * the cost recorded per run (site_agent_runs.cost_usd, the AI usage ledger).
    * Reached, Storelib AI stops for the month even with edits left; runs on the
    * creator's own AI key never count. Never advertised (lib/ai-usage/quota.ts).
-   * OWNER DECISION: conservative first values, Free $1, Grow $8, Pro $40.
+   * Wave 20, changed on purpose: Free $35, Grow $75, Pro $200 (wave 19 had
+   * $1, $8 and $40, chosen without data, and they stopped Start with AI).
+   * One Start with AI build is about $12 to $15 of model calls
+   * (lib/ai-builder/agent/model-routing.ts estimateSiteUsd: plan on
+   * claude-opus-5-5 at medium, the build and its repairs on claude-opus-5-5
+   * at high, $14.46), and one Ask AI edit about $0.30 to $0.50 (a logged run:
+   * 167k input tokens, two thirds read from cache, 2.3k out, on Opus). Each
+   * cap lets the plan build every website it keeps once, with room for edits:
+   * Free 2 sites ($29) + about 15 edits; Grow 5 sites ($72) or one build and
+   * about 150 edits; Pro 10 sites ($145) + about 100 edits. A single build
+   * is at most 43% of any cap. Never unlimited: it is still a ceiling.
    */
   aiMonthlyCostCapUsd: number
   /** May connect and manage a custom domain. */
@@ -140,7 +150,7 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     storageBytes: 5 * GB,
     grandfatheredStorageBytes: null,
     aiEditsPerMonth: 100,
-    aiMonthlyCostCapUsd: 1,
+    aiMonthlyCostCapUsd: 35,
     customDomain: false,
     removeBranding: false,
     paidBadge: false,
@@ -161,7 +171,7 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     storageBytes: 10 * GB,
     grandfatheredStorageBytes: 25 * GB,
     aiEditsPerMonth: 500,
-    aiMonthlyCostCapUsd: 8,
+    aiMonthlyCostCapUsd: 75,
     customDomain: true,
     removeBranding: true,
     paidBadge: true,
@@ -181,7 +191,7 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     storageBytes: 25 * GB,
     grandfatheredStorageBytes: 100 * GB,
     aiEditsPerMonth: 1000,
-    aiMonthlyCostCapUsd: 40,
+    aiMonthlyCostCapUsd: 200,
     customDomain: true,
     removeBranding: true,
     paidBadge: true,

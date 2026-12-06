@@ -1,5 +1,6 @@
 import { ownOrigin } from "@/lib/website-builder/ai-site/own-origin"
 import { reserveJobEdit } from "@/lib/ai-usage/jobs-server"
+import { aiStaffRequest } from "@/lib/ai-usage/staff-server"
 import { after, NextResponse } from "next/server"
 import { websiteCaller } from "@/lib/team/website"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -122,9 +123,11 @@ export async function POST(req: Request) {
   })
   if (limited) return limited
 
+  /* Wave 20: Storelib staff testing the product (the admin session, read on the server) are not counted or capped; the job is marked so its later turns are not either. */
+  const aiStaff = generating ? await aiStaffRequest() : false
   if (generating) {
     /* One of the plan's AI edits, reserved before the website is made (wave 19, lib/ai-usage/jobs-server.ts): the press's own key, so the same press twice is one edit. */
-    const aiRefused = await reserveJobEdit(admin as never, creatorId, key ?? null)
+    const aiRefused = await reserveJobEdit(admin as never, creatorId, key ?? null, { staff: async () => aiStaff })
     if (aiRefused) return aiRefused
   }
 
@@ -166,7 +169,7 @@ export async function POST(req: Request) {
 
   if (!generating) return NextResponse.json({ install: made.install, ...first })
 
-  const job = await startJobRow(admin, { creatorId, ownerUserId: site.ownerUserId, installId: made.install.id, prompt, key: key!, options: fromTemplate ? { ...options, template: fromTemplate } : options, engine: engine ?? "classic" })
+  const job = await startJobRow(admin, { creatorId, ownerUserId: site.ownerUserId, installId: made.install.id, prompt, key: key!, options: { ...options, ...(fromTemplate ? { template: fromTemplate } : {}), ...(aiStaff ? { aiStaff: true } : {}) }, engine: engine ?? "classic" })
   /* Two of the same press at once: the second website goes, the first press's job answers. */
   if (job.kind === "duplicate") {
     await admin.from("store_theme_installs").delete().eq("id", made.install.id).eq("creator_id", creatorId)

@@ -12,10 +12,10 @@ import "server-only"
  * unlimited.
  *
  * AND A COST CEILING. Beside the edits, a safety cap on what Storelib's AI
- * may cost for one creator in a month (aiMonthlyCostCapUsd: Free $1, Grow $8,
- * Pro $40, an owner decision, never advertised). Reached, Storelib AI stops
- * for the month even with edits left, so a few very heavy runs cannot cost
- * more than the plan earns.
+ * may cost for one creator in a month (aiMonthlyCostCapUsd: Free $35, Grow
+ * $75, Pro $200 since wave 20, sized so every plan can build the websites it
+ * keeps; plan-config says how; never advertised). Reached, Storelib AI stops
+ * for the month even with edits left, so runaway use has a ceiling.
  *
  * ATOMIC, BEFORE THE MODEL. Every entry point reserves BEFORE the model is
  * reached (reserveAiEdit) and settles after (settleAiEdit): kept when the run
@@ -31,9 +31,21 @@ import "server-only"
  * runs already leave (site_agent_runs, storelib_ai_runs, ai_site_jobs) and the
  * same limits are applied. That count is read before the run starts, so a
  * burst inside the same moment can slip past by a few (the per-minute guards
- * in lib/sites/rate-limit.ts bound it); part 483 closes it. A usage that
- * cannot be read starts nothing (503): a run refused for a moment costs a
- * retry, a run let through costs tokens nobody counted.
+ * in lib/sites/rate-limit.ts bound it); part 483 closes it.
+ *
+ * A USAGE THAT CANNOT BE READ LETS THE RUN GO (wave 20, changed on purpose).
+ * Wave 19 refused it (503), and a database that was slow for a moment then
+ * stopped paying creators' AI with "could not check your usage": the owner's
+ * rule is that AI keeps working when the fault is ours. The run goes with a
+ * warning in the log ("[ai usage] usage unreadable"), and it is still never
+ * unlimited: the per-minute guards (lib/api/rate-limit.ts), each job's own
+ * spend cap (JobBudget.maxUsd) and every later reservation, which reads the
+ * same rows again (the run's own row included), bound it. A ledger function
+ * that answers with an error falls back to the count from the rows first.
+ *
+ * STAFF (wave 20): a request carrying Storelib's admin session (the signed
+ * admin cookie, lib/admin-blog-auth.ts, checked on the server by the caller)
+ * is not counted or capped, so the owner and staff can test the product.
  */
 
 import { entitledPlanId, PLAN_CONFIG, UPGRADE_PATH, type StoredPlanId } from "@/lib/billing/plan-config"
@@ -86,15 +98,24 @@ export function aiUsageFrom(plan: StoredPlanId, editsUsed: number, costUsd: numb
   return { plan, period, editsUsed: used, editsLimit, editsLeft: Math.max(0, editsLimit - used), costUsd: cost, costCapUsd, costCapReached: cost >= costCapUsd, resetsAt, source }
 }
 
-/** What a refusal says: the usage against the limit, when it starts again, and the way to more. */
+/** The plan one step up, for the refusal's "Upgrade to ...": none above Pro. */
+const NEXT_PLAN: Record<StoredPlanId, StoredPlanId | null> = { free: "growth", growth: "pro", pro: null }
+
+/**
+ * What a refusal says: the plan, the usage against the limit, when it starts
+ * again, and the way to more (wave 20: "You've used this month's AI edits on
+ * Grow (500 of 500). Upgrade to Pro or wait until 1 January."). The build
+ * card shows these words as they are, with its Upgrade link
+ * (lib/website-builder/ai-site/agent-view.ts).
+ */
 export function aiRefusalMessage(usage: AiUsage, reason: "edits" | "cost"): string {
   const reset = new Date(usage.resetsAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })
-  const own = "or connect your own AI key (Website settings, Connections) to keep going on your account"
-  const upgrade = usage.plan === "pro" ? "" : ` You can also upgrade for more (${UPGRADE_PATH}).`
-  if (reason === "edits") {
-    return `You have used ${usage.editsUsed} of ${usage.editsLimit} AI edits this month on ${PLAN_CONFIG[usage.plan].name}. They start again on ${reset}, ${own}.${upgrade}`
-  }
-  return `Storelib AI has reached this month's usage limit for your plan, although ${usage.editsLeft} of ${usage.editsLimit} edits are left. It starts again on ${reset}, ${own}.${upgrade}`
+  const plan = PLAN_CONFIG[usage.plan].name
+  const next = NEXT_PLAN[usage.plan]
+  const way = next ? `Upgrade to ${PLAN_CONFIG[next].name} (${UPGRADE_PATH}) or wait until ${reset}` : `It starts again on ${reset}`
+  const own = "You can also connect your own AI key (Website settings, Connections) to keep going on your account."
+  if (reason === "edits") return `You've used this month's AI edits on ${plan} (${usage.editsUsed} of ${usage.editsLimit}). ${way}. ${own}`
+  return `You've used this month's AI allowance on ${plan}, although ${usage.editsLeft} of ${usage.editsLimit} edits are left. ${way}. ${own}`
 }
 
 function missingFunction(error: { code?: string; message?: string } | null | undefined): boolean {
@@ -162,9 +183,9 @@ export async function readAiUsage(db: AiDb, creatorId: string, now: Date = new D
         const d = data as { edits?: number; cost?: number | string }
         return aiUsageFrom(plan, Number(d.edits) || 0, Number(d.cost) || 0, now, "ledger")
       }
-      if (error && !missingFunction(error)) return null
+      /* A ledger that answered with an error reads from the rows instead (wave 20), as before part 483. */
     } catch {
-      return null
+      /* the same */
     }
   }
   try {
@@ -175,23 +196,32 @@ export async function readAiUsage(db: AiDb, creatorId: string, now: Date = new D
   }
 }
 
+/**
+ * `usage` is null when the run goes without a count: the usage could not be
+ * read (logged), or the request is staff's. `uncounted` says which.
+ */
 export type AiReservation =
-  | { ok: true; id: string | null; usage: AiUsage }
-  | { ok: false; status: 429 | 503; code: "ai_quota" | "ai_cost_cap" | "ai_unavailable"; error: string; usage: AiUsage | null }
+  | { ok: true; id: string | null; usage: AiUsage | null; uncounted?: "unreadable" | "staff" }
+  | { ok: false; status: 429; code: "ai_quota" | "ai_cost_cap"; error: string; usage: AiUsage | null }
 
-export const AI_USAGE_UNREADABLE = "Storelib AI could not check your usage just now, so nothing was started. Try again in a moment."
-
-const unavailable = (usage: AiUsage | null = null): AiReservation => ({ ok: false, status: 503, code: "ai_unavailable", error: AI_USAGE_UNREADABLE, usage })
+/** A usage that could not be read: the run goes, said in the log (wave 20, see the head of this file). */
+function unreadable(creatorId: string, where: string, detail?: unknown): AiReservation {
+  const said = detail && typeof detail === "object" ? String((detail as { code?: unknown; message?: unknown }).code ?? (detail as { message?: unknown }).message ?? "").slice(0, 120) : String(detail ?? "").slice(0, 120)
+  console.warn("[ai usage] usage unreadable, the run goes uncounted", { creator: creatorId.slice(0, 8), where, detail: said })
+  return { ok: true, id: null, usage: null, uncounted: "unreadable" }
+}
 
 /**
  * Takes one AI edit for this creator, before the model is reached. `key`
  * makes a retry of the same request the same reservation (never two edits).
  * `kind` says what it was for (theme_agent, code_site, ai_job, ...).
  */
-export async function reserveAiEdit(db: AiDb, creatorId: string, opts: { kind: string; key?: string | null; now?: Date }): Promise<AiReservation> {
+export async function reserveAiEdit(db: AiDb, creatorId: string, opts: { kind: string; key?: string | null; now?: Date; staff?: boolean }): Promise<AiReservation> {
   const now = opts.now ?? new Date()
+  /* Storelib staff testing the product (the admin session, checked by the caller on the server): not counted, not capped. */
+  if (opts.staff) return { ok: true, id: null, usage: null, uncounted: "staff" }
   const plan = await aiPlanOf(db, creatorId)
-  if (!plan) return unavailable()
+  if (!plan) return unreadable(creatorId, "plan")
   const { editsLimit, costCapUsd } = aiAllowance(plan)
   const { period } = aiPeriod(now)
   if (db.rpc) {
@@ -211,20 +241,18 @@ export async function reserveAiEdit(db: AiDb, creatorId: string, opts: { kind: s
         const reason = d.reason === "cost" ? "cost" : "edits"
         return { ok: false, status: 429, code: reason === "cost" ? "ai_cost_cap" : "ai_quota", error: aiRefusalMessage(usage, reason), usage }
       }
-      if (error && !missingFunction(error)) {
-        console.warn("[ai usage] reserve failed, nothing started", { code: error.code })
-        return unavailable()
-      }
-    } catch {
-      return unavailable()
+      /* A ledger that answered with an error: the count from the rows below, the same limits. */
+      if (error && !missingFunction(error)) console.warn("[ai usage] reserve failed, counted from the rows instead", { code: error.code })
+    } catch (e) {
+      console.warn("[ai usage] reserve threw, counted from the rows instead", { error: e instanceof Error ? e.message.slice(0, 120) : "" })
     }
   }
-  /* Before part 483: the same limits on the rows runs leave. */
+  /* Before part 483 (or a ledger that did not answer): the same limits on the rows runs leave. */
   let legacy: { edits: number; cost: number }
   try {
     legacy = await legacyUsage(db, creatorId, now)
-  } catch {
-    return unavailable()
+  } catch (e) {
+    return unreadable(creatorId, "rows", e instanceof Error ? e.message : e)
   }
   const usage = aiUsageFrom(plan, legacy.edits, legacy.cost, now, "legacy")
   if (usage.editsUsed >= usage.editsLimit) return { ok: false, status: 429, code: "ai_quota", error: aiRefusalMessage(usage, "edits"), usage }

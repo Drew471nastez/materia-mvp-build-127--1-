@@ -40,6 +40,8 @@ export interface AgentRunState {
   usage: AgentUsage
   counts: AgentCounts
   errorCode: AgentErrorCode | null
+  /** Wave 20: the job's own words for that stop, when it has them (the month's AI allowance: plan, count, date). */
+  errorDetail?: string | null
   /** Retryable failures in a row. */
   failures: number
   /** Invocations that claimed the job and saved no new iteration (a crash loop shows here). */
@@ -254,6 +256,11 @@ export interface AgentRunDeps {
   kick: () => Promise<boolean>
   maxLiveJobs?: number
   log?: (message: string, detail?: Record<string, unknown>) => void
+  /**
+   * Wave 20: the month's AI allowance (lib/ai-usage/jobs-server.ts jobCostCapStop), read before the slice's first
+   * turn. Its words when it is used up, null to go on. A read that fails is null: the job goes on.
+   */
+  allowanceStop?: () => Promise<string | null>
 }
 
 export type AgentRunOutcome =
@@ -294,11 +301,13 @@ function errorWords(code: AgentErrorCode): string {
   return `${r.title}. ${r.message}`
 }
 
-function classify(e: unknown): { retryable: boolean; code: AgentErrorCode } {
+export function classify(e: unknown): { retryable: boolean; code: AgentErrorCode } {
   if (e instanceof AgentStepError) return { retryable: e.retryable, code: e.code }
   const msg = e instanceof Error ? `${e.name} ${e.message}` : String(e)
   if (/\b(401|403)\b|invalid.?api.?key|authentication/i.test(msg)) return { retryable: false, code: "model_key" }
-  if (/\b(429|500|502|503|504|529)\b|overload|rate.?limit|timeout|timed out|ECONNRESET|ETIMEDOUT|fetch failed|socket hang up/i.test(msg)) return { retryable: true, code: "model_busy" }
+  /* Wave 20: a timeout is said as one (Try again), apart from a provider that is busy. */
+  if (/timeout|timed out|ETIMEDOUT|took longer than|DeadlineExceeded|AbortError|aborted/i.test(msg) && !/\b(429|529)\b|overload|rate.?limit/i.test(msg)) return { retryable: true, code: "model_timeout" }
+  if (/\b(429|500|502|503|504|529)\b|overload|rate.?limit|ECONNRESET|fetch failed|socket hang up|busy/i.test(msg)) return { retryable: true, code: "model_busy" }
   return { retryable: false, code: "internal" }
 }
 
@@ -353,13 +362,13 @@ export async function runAgentInvocation(jobId: string, deps: AgentRunDeps): Pro
 
   /* The loop may write its own "finished" event; the job then ends without a second one. */
   let loopEnded = false
-  const end = async (status: AgentJobStatus, code: AgentErrorCode | null, extra: { stopped?: BudgetStop } = {}): Promise<AgentRunOutcome> => {
-    if (code) sink.emit({ kind: "error", message: errorWords(code), retryable: stopReason(code).actions.includes("retry") })
+  const end = async (status: AgentJobStatus, code: AgentErrorCode | null, extra: { stopped?: BudgetStop; detail?: string } = {}): Promise<AgentRunOutcome> => {
+    if (code) sink.emit({ kind: "error", message: extra.detail ?? errorWords(code), retryable: stopReason(code).actions.includes("retry") })
     if (!loopEnded) {
       sink.emit({ kind: "spend", usd: Math.round(run.usage.usd * 10_000) / 10_000, inputTokens: run.usage.inputTokens, outputTokens: run.usage.outputTokens, iteration: run.usage.iterations })
       sink.emit({ kind: "finished", status, ...(extra.stopped ? { stopped: extra.stopped } : {}) })
     }
-    run = { ...run, usage: { ...run.usage, activeMs: activeMs() }, errorCode: code, failures: 0 }
+    run = { ...run, usage: { ...run.usage, activeMs: activeMs() }, errorCode: code, errorDetail: code ? extra.detail ?? null : null, failures: 0 }
     const ok = await save({
       status,
       step: "done",
@@ -367,7 +376,7 @@ export async function runAgentInvocation(jobId: string, deps: AgentRunDeps): Pro
       checkpoint: checkpoint ? { ...checkpoint, ...(extra.stopped ? { stopped: extra.stopped } : {}) } : null,
       run,
       costUsd: run.usage.usd,
-      error: code ? errorWords(code) : null,
+      error: code ? extra.detail ?? errorWords(code) : null,
       leaseUntil: null,
       finished: true,
     })
@@ -382,6 +391,19 @@ export async function runAgentInvocation(jobId: string, deps: AgentRunDeps): Pro
   if (run.stalls >= MAX_STALLS) return end(madeSomething(checkpoint, run.counts) ? "partial" : "failed", "too_long")
   if (job.cancelRequestedAt) return end("cancelled", null, { stopped: "cancelled" })
   if (!(await store.save(job.id, fence, { run, status: "running", step: "agent" }, now()))) return { outcome: "lost" }
+
+  /*
+    WAVE 20: THE MONTH'S AI ALLOWANCE, before this slice's first turn. Used up, the job stops as far as it got with
+    the code the card turns into "You've used this month's AI allowance" and the plan's own words, never "Something
+    went wrong". A read that fails goes on (lib/ai-usage/quota.ts says why).
+  */
+  if (deps.allowanceStop) {
+    const words = await deps.allowanceStop().catch(() => null)
+    if (words) {
+      log("stopped at the month's AI allowance", { job: job.id })
+      return end(madeSomething(checkpoint, run.counts) ? "partial" : "failed", "ai_quota", { detail: words })
+    }
+  }
 
   /* The loop for this job. */
   if (!deps.stepperFor) return end("failed", "not_available")
@@ -539,6 +561,6 @@ export function planContinue(job: Pick<AgentJobRecord, "status" | "budget" | "ru
         maxVerifyCycles: Math.max(budget.maxVerifyCycles, (job.checkpoint?.verifyCycles ?? 0) + 1),
       }
     : budget
-  const run: AgentRunState = { ...job.run, continues: job.run.continues + (onBudget ? 1 : 0), errorCode: null, failures: 0, stalls: 0, claimedAt: null, resumedAt: new Date(now).toISOString() }
+  const run: AgentRunState = { ...job.run, continues: job.run.continues + (onBudget ? 1 : 0), errorCode: null, errorDetail: null, failures: 0, stalls: 0, claimedAt: null, resumedAt: new Date(now).toISOString() }
   return { kind: "revive", budget: next, run, extended: onBudget }
 }

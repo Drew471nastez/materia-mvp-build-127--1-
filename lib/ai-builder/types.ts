@@ -289,6 +289,11 @@ export interface StartOptions {
    * browser: parseStartOptions does not read it.
    */
   template?: string
+  /**
+   * Wave 20: started by Storelib staff (the admin session, lib/ai-usage/staff-server.ts): the month's AI allowance
+   * neither counts nor stops this job. Written by the server only; parseStartOptions never reads it.
+   */
+  aiStaff?: boolean
 }
 
 /** POST /api/website-builder/themes/create body for Start with AI. */

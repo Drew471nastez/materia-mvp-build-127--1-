@@ -678,6 +678,7 @@ const SUITES = [
   "tests/billing-w19-core.test.ts",
   /* Wave 19 entitlements: websites per plan on every door (two at once included), pages unlimited, storage quota with the grandfather rule and the real size after a signed upload, Storelib AI counted atomically with a cost cap, custom domains kept but not served after a downgrade, branding and the paid membership badge at render time, and a downgrade that deletes nothing. */
   "tests/entitlements-w19.test.ts",
+  "tests/ai-generation-w20.test.ts",
   /* Wave 19 surfaces: every public and in-app pricing surface reads publicPlans(), the display currency (EU EUR, GB GBP, else USD; a pick wins), upgrade links with plan and currency, the fee said as Storelib fee plus payment processing (Stripe), no yearly / $0.25 / small-order / verified / priority / unlimited AI words, JSON-LD offers 19.90 / 99.90. */
   "tests/pricing-w19-surfaces.test.ts",
   "tests/billing-w19-flows.test.ts",

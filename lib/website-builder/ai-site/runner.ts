@@ -81,7 +81,7 @@ export async function kickJob(origin: string, jobId: string): Promise<boolean> {
  * An agent job's turn (round L): as many iterations of the loop as fit in this request, a checkpoint after each,
  * then the next request asked for (./agent-runner.ts). Never throws.
  */
-export async function driveAgentJob(jobId: string, origin: string, started = Date.now()): Promise<AgentRunOutcome | null> {
+export async function driveAgentJob(jobId: string, origin: string, started = Date.now(), allowanceStop?: () => Promise<string | null>): Promise<AgentRunOutcome | null> {
   try {
     return await runAgentInvocation(jobId, {
       store: agentStore(createAdminClient()),
@@ -89,6 +89,7 @@ export async function driveAgentJob(jobId: string, origin: string, started = Dat
       started,
       kick: () => kickJob(origin, jobId),
       maxLiveJobs: maxLiveAgentJobs(),
+      ...(allowanceStop ? { allowanceStop } : {}),
     })
   } catch (e) {
     console.error("[ai-agent] runner failed", { job: jobId, error: e instanceof Error ? e.message.slice(0, 200) : "" })
@@ -103,17 +104,20 @@ export async function driveJob(jobId: string, origin: string, started = Date.now
   /*
     THE MONTH'S AI COST CAP (wave 19, lib/ai-usage/jobs-server.ts), before each turn: reached, the job stops
     as far as it got, everything made so far kept, and says why. Only a job still going is stopped.
+    Wave 20: an agent job stops inside its runner (agent-runner.ts allowanceStop), with the code the build card
+    turns into "You've used this month's AI allowance" and the plan's words, never "Something went wrong"; a job
+    staff started (options.aiStaff) is never stopped by it.
   */
+  if (job && jobEngine(job) === "agent") {
+    await driveAgentJob(jobId, origin, started, () => jobCostCapStop(admin as never, job.creatorId, job))
+    return
+  }
   if (job && job.step !== "done" && job.status !== "failed" && job.status !== "partial" && job.status !== "complete") {
-    const capped = await jobCostCapStop(admin as never, job.creatorId)
+    const capped = await jobCostCapStop(admin as never, job.creatorId, job)
     if (capped) {
       await admin.from(JOBS_TABLE).update({ status: "partial", error: capped, lease_until: null, finished_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", jobId).in("status", ["queued", "running"])
       return
     }
-  }
-  if (job && jobEngine(job) === "agent") {
-    await driveAgentJob(jobId, origin, started)
-    return
   }
   if (!job || job.step === "done" || job.status === "failed") return
   /* A job that has had its share of turns stops, kept as far as it got, and says so: Continue can still take it on. */
