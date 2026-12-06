@@ -10,9 +10,9 @@
   body cart-notification.minicart .minicart-form,
   html cart-notification.minicart,
   html cart-notification.minicart .minicart__wrapper {
-    background-color: #f1efe9 !important;
-    background: #f1efe9 !important;
-    color: #45433f !important;
+    background-color: #141311 !important;
+    background: #141311 !important;
+    color: #cbc5ba !important;
   }
   /* Re-declare scheme variables on the cart drawer scope so any
      descendant that uses var(--color-background) etc. resolves to
@@ -20,19 +20,19 @@
   cart-notification.minicart,
   cart-notification.minicart .minicart__wrapper,
   cart-notification.minicart .minicart-form {
-    --color-background: #f1efe9 !important;
-    --color-text: #45433f !important;
-    --color-heading: #151515 !important;
-    --color-primary: #e8501a !important;
-    --color-border: #dcd8ce !important;
-    --gradient-background: #f1efe9 !important;
-    --btn-primary-color: #f1efe9 !important;
-    --btn-primary-bg-color: #151515 !important;
-    --btn-primary-hover-color: #ffffff !important;
-    --btn-primary-hover-bg-color: #cf4515 !important;
-    --btn-outline-color: #151515 !important;
-    --btn-outline-border-color: #dcd8ce !important;
-    --grey-color: color-mix(in srgb, #f1efe9 93%, #45433f 7%) !important;
+    --color-background: #141311 !important;
+    --color-text: #cbc5ba !important;
+    --color-heading: #f4efe6 !important;
+    --color-primary: #ff8a1f !important;
+    --color-border: #2d2a26 !important;
+    --gradient-background: #141311 !important;
+    --btn-primary-color: #ffffff !important;
+    --btn-primary-bg-color: #c2410c !important;
+    --btn-primary-hover-color: #141311 !important;
+    --btn-primary-hover-bg-color: #f4efe6 !important;
+    --btn-outline-color: #f4efe6 !important;
+    --btn-outline-border-color: #2d2a26 !important;
+    --grey-color: color-mix(in srgb, #141311 93%, #cbc5ba 7%) !important;
   }
   /* All `grey-bg` regions (header sit-on, free-shipping bar, drawer
      bottom) inherit the SAME scheme background so the whole drawer
@@ -46,39 +46,39 @@
   cart-notification.minicart .drawer-bottom.grey-bg,
   cart-notification.minicart .minicart__header,
   cart-notification.minicart .cart-countdown-time {
-    background-color: #f1efe9 !important;
-    background: #f1efe9 !important;
+    background-color: #141311 !important;
+    background: #141311 !important;
   }
   /* Hairline scheme-aware dividers replace the old `grey-bg` tint. */
   cart-notification.minicart .minicart__header {
-    border-bottom: 1px solid color-mix(in srgb, #45433f 12%, transparent) !important;
+    border-bottom: 1px solid color-mix(in srgb, #cbc5ba 12%, transparent) !important;
   }
   cart-notification.minicart .cart_shipping.border-top,
   cart-notification.minicart .cart_shipping.border-bottom,
   cart-notification.minicart .drawer-bottom.border-top {
-    border-color: color-mix(in srgb, #45433f 12%, transparent) !important;
+    border-color: color-mix(in srgb, #cbc5ba 12%, transparent) !important;
   }
   /* Checkout button — cart scheme's primary. */
   cart-notification.minicart .btn-checkout{
-    background-color: #151515 !important;
-    color: #f1efe9 !important;
-    border-color: #151515 !important;
+    background-color: #c2410c !important;
+    color: #ffffff !important;
+    border-color: #c2410c !important;
   }cart-notification.minicart .btn-checkout *{background-color:transparent !important;
-    color: #f1efe9 !important;
-    border-color: #151515 !important;
+    color: #ffffff !important;
+    border-color: #c2410c !important;
   }
   cart-notification.minicart .btn-checkout:hover {
-    background-color: #cf4515 !important;
-    color: #ffffff !important;
+    background-color: #f4efe6 !important;
+    color: #141311 !important;
   }
   /* View Cart — outline. */
   cart-notification.minicart .btn-outline.viewcart{
-    color: #151515 !important;
-    border-color: #dcd8ce !important;
+    color: #f4efe6 !important;
+    border-color: #2d2a26 !important;
     background: transparent !important;
   }cart-notification.minicart .btn-outline.viewcart *{
-    color: #151515 !important;
-    border-color: #dcd8ce !important;background:transparent !important;
+    color: #f4efe6 !important;
+    border-color: #2d2a26 !important;background:transparent !important;
   }
   /* Cart drawer header — "Your Cart (X)", count bubble, and close
      icon. Pins them to the cart scheme so the title text + close
@@ -88,7 +88,7 @@
   cart-notification.minicart .minicart-heading *,
   cart-notification.minicart .cart-count,
   cart-notification.minicart .cart-count-drawer {
-    color: #151515 !important;
+    color: #f4efe6 !important;
   }
   cart-notification.minicart .button-close,
   cart-notification.minicart .button-close svg,
@@ -98,7 +98,7 @@
   cart-notification.minicart .close-cart-button svg,
   cart-notification.minicart .close-cart-button svg use,
   cart-notification.minicart .close-cart-button svg path {
-    color: #45433f !important;
+    color: #cbc5ba !important;
     fill: currentColor !important;
     stroke: currentColor !important;
   }
@@ -109,10 +109,10 @@
   cart-notification.minicart countdown-timer *,
   cart-notification.minicart .countdown-inner,
   cart-notification.minicart .countdown-inner * {
-    color: #45433f !important;
+    color: #cbc5ba !important;
   }
   cart-notification.minicart .border-bottom-dashed {
-    border-bottom-color: color-mix(in srgb, #45433f 20%, transparent) !important;
+    border-bottom-color: color-mix(in srgb, #cbc5ba 20%, transparent) !important;
   }
   /* Empty cart state — title, description, and Continue Shopping
      button (uses .btn-primary so the global button rule already
@@ -120,25 +120,25 @@
   cart-notification.minicart .cart-empty,
   cart-notification.minicart .cart-empty *,
   cart-notification.minicart .cart-body,cart-notification.minicart .cart-body :where(h1):is(h1, h2, h3, h4, h5, h6, p, span, div):not(.btn-primary):not(.btn-primary *):not(.minicart-action):not(.minicart-action *),cart-notification.minicart .cart-body :where(h2):is(h1, h2, h3, h4, h5, h6, p, span, div):not(.btn-primary):not(.btn-primary *):not(.minicart-action):not(.minicart-action *),cart-notification.minicart .cart-body :where(h3):is(h1, h2, h3, h4, h5, h6, p, span, div):not(.btn-primary):not(.btn-primary *):not(.minicart-action):not(.minicart-action *),cart-notification.minicart .cart-body :where(h4):is(h1, h2, h3, h4, h5, h6, p, span, div):not(.btn-primary):not(.btn-primary *):not(.minicart-action):not(.minicart-action *),cart-notification.minicart .cart-body :where(h5):is(h1, h2, h3, h4, h5, h6, p, span, div):not(.btn-primary):not(.btn-primary *):not(.minicart-action):not(.minicart-action *),cart-notification.minicart .cart-body :where(h6):is(h1, h2, h3, h4, h5, h6, p, span, div):not(.btn-primary):not(.btn-primary *):not(.minicart-action):not(.minicart-action *),cart-notification.minicart .cart-body :where(p):is(h1, h2, h3, h4, h5, h6, p, span, div):not(.btn-primary):not(.btn-primary *):not(.minicart-action):not(.minicart-action *),cart-notification.minicart .cart-body :where(span):is(h1, h2, h3, h4, h5, h6, p, span, div):not(.btn-primary):not(.btn-primary *):not(.minicart-action):not(.minicart-action *),cart-notification.minicart .cart-body :where(div):is(h1, h2, h3, h4, h5, h6, p, span, div):not(.btn-primary):not(.btn-primary *):not(.minicart-action):not(.minicart-action *){
-    color: #45433f !important;
+    color: #cbc5ba !important;
   }
   cart-notification.minicart .cart-empty :where(h1):is(h1, h2, h3, h4, h5, h6, .h6),cart-notification.minicart .cart-empty :where(h2):is(h1, h2, h3, h4, h5, h6, .h6),cart-notification.minicart .cart-empty :where(h3):is(h1, h2, h3, h4, h5, h6, .h6),cart-notification.minicart .cart-empty :where(h4):is(h1, h2, h3, h4, h5, h6, .h6),cart-notification.minicart .cart-empty :where(h5):is(h1, h2, h3, h4, h5, h6, .h6),cart-notification.minicart .cart-empty :where(h6):is(h1, h2, h3, h4, h5, h6, .h6),cart-notification.minicart .cart-empty :where(.h6):is(h1, h2, h3, h4, h5, h6, .h6){
-    color: #151515 !important;
+    color: #f4efe6 !important;
   }
   /* The empty-cart icon SVG had hardcoded stroke="#C9CCD1" — pin to
      scheme text so it reads on every scheme. */
   cart-notification.minicart .cart-empty__icon,
   cart-notification.minicart .cart-empty__icon path {
-    stroke: color-mix(in srgb, #45433f 35%, transparent) !important;
+    stroke: color-mix(in srgb, #cbc5ba 35%, transparent) !important;
   }
   /* Continue Shopping button (.btn-primary.minicart-action) —
      ensure the cart scheme's button-primary customiser drives the
      colours, not the page-default scheme. */
   cart-notification.minicart .minicart-action.btn-primary{
-    background-color: #151515 !important;
-    color: #f1efe9 !important;
-    border-color: #151515 !important;
+    background-color: #c2410c !important;
+    color: #ffffff !important;
+    border-color: #c2410c !important;
   }cart-notification.minicart .minicart-action.btn-primary *{background-color:transparent !important;
-    color: #f1efe9 !important;
-    border-color: #151515 !important;
+    color: #ffffff !important;
+    border-color: #c2410c !important;
   }

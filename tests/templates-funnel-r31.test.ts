@@ -87,10 +87,12 @@ function main() {
   check("has what is built, who it is for and not for, proof, the offer, a refund and questions, in that order", ["text-columns", "comparison-cards", "testimonial-wall", "vslhigh-stack", "guarantee-banner", "faq"].every((t, i, a) => types.includes(t) && (i === 0 || types.indexOf(a[i - 1]) < types.indexOf(t))), types)
   const hero = home.sections[home.order[0]]
   const chapters = Object.values(hero.blocks ?? {}).filter((b) => b.type === "chapter")
-  check("the headline states the offer and the player has chapters", /eight weeks/.test(String(hero.settings?.heading)) && chapters.length >= 4)
+  /* Changed on purpose (wave 20): the owner found Offhours made by AI; Shelf Ready promises 25 shops in 12 weeks */
+  check("the headline states the offer and the player has chapters", /12 weeks/.test(String(hero.settings?.heading)) && chapters.length >= 4)
   const cta = String(hero.settings?.button_label)
   const labels = words(home).filter((w) => w === cta).length
-  check("one call to action, said the same way each time and pointed at the offer", labels >= 4 && hero.settings?.button_link === "/#offer" && home.sections[home.order.at(-1)!].settings?.button_link === "/#offer", { cta, labels })
+  /* Changed on purpose (wave 20): a high ticket program is sold by application, so every button opens the application page */
+  check("one call to action, said the same way each time and pointed at the application", labels >= 4 && hero.settings?.button_link === "/pages/apply" && home.sections[home.order.at(-1)!].settings?.button_link === "/pages/apply", { cta, labels })
   const offer = Object.values(home.sections).find((s) => s.type === "vslhigh-stack")!
   check("the offer is anchored as #offer, lists what is in it and names one price", offer.settings?.anchor === "offer" && Object.values(offer.blocks ?? {}).filter((b) => b.type === "item").length >= 5 && /\$\d/.test(String(offer.settings?.price)))
   check("the proof is marked as sample words", words(home).some((w) => /Sample notes/.test(w)))
@@ -98,28 +100,30 @@ function main() {
   check("no income claim, no countdown, none of the words Storelib does not write", !vslWords.some((w) => BANNED.test(w) || CLAIMS.test(w)) && !home.order.some((k) => /countdown|timer/.test(home.sections[k].type)), vslWords.filter((w) => BANNED.test(w) || CLAIMS.test(w)).slice(0, 3))
   const vslHeader = json(join(TEMPLATES, "vslhigh", "sections", "header-group.json")).sections.header
   check("the header has one button and no cart, account or search", vslHeader.settings.show_shopping_cart === false && vslHeader.settings.show_account_icon === false && vslHeader.settings.show_search === false && Object.values(vslHeader.blocks as Record<string, { type: string }>).some((b) => b.type === "header_button"))
-  check("a fit call page with a form on it", page("vslhigh", "page.fit-call.json").order.map((k) => page("vslhigh", "page.fit-call.json").sections[k].type).includes("contactformsimple2"))
+  /* Changed on purpose (wave 20): the fit call page became the application (page.apply.json) */
+  check("an application page with a form on it", page("vslhigh", "page.apply.json").order.map((k) => page("vslhigh", "page.apply.json").sections[k].type).includes("contactformsimple2"))
 
   console.log("\nLINK IN BIO")
   const bioHome = page("linkbio", "index.json")
   const bioTypes = bioHome.order.map((k) => bioHome.sections[k].type)
-  check("opens on the profile, then the films", bioTypes[0] === "linkbio-profile" && bioTypes[1] === "video-playlist", bioTypes)
-  check("then a shop, the letter, the community, the partners and the story", ["products-grid", "newsletter-split", "logos-list"].every((t) => bioTypes.includes(t)) && bioTypes.filter((t) => t === "Image-and-video-text").length === 2, bioTypes)
+  /* Changed on purpose (wave 20): a link in bio is one column like the pages musicians use: the profile in its Stack layout holds everything, with feature cards and group labels */
+  check("the page is the profile alone, in one column", bioTypes.length === 1 && bioTypes[0] === "linkbio-profile" && bioHome.sections[bioHome.order[0]].settings?.layout === "stack", bioTypes)
   const prof = bioHome.sections[bioHome.order[0]]
   const blocks = Object.values(prof.blocks ?? {})
   const links = blocks.filter((b) => b.type === "link")
   check("the profile has a portrait, a handle, at least three places to follow and five links", !!prof.settings?.photo && /^@/.test(String(prof.settings?.handle)) && blocks.filter((b) => b.type === "social").length >= 3 && links.length >= 5)
+  /* Changed on purpose (wave 20): the new release and the record are feature cards, and the list is split by group labels */
+  check("  and a feature card with two buttons, and group labels", blocks.some((b) => b.type === "feature" && !!b.settings?.button_label && !!b.settings?.button2_label) && blocks.filter((b) => b.type === "group").length >= 2)
   check("every link goes somewhere: an address or a product", links.every((b) => !!b.settings?.url || !!b.settings?.item), links.map((b) => b.settings?.title))
   const handles = new Set(SAMPLE_SHOPS.linkbio.products.map((p) => p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")))
   check("  and each product a link names is one of the sample shop's", links.filter((b) => b.settings?.item).every((b) => handles.has(String(b.settings!.item))), [...handles])
-  const partners = Object.values(bioHome.sections).find((s) => s.type === "logos-list")!
-  check("five partner wordmarks, each drawn for the template and said to be samples", Object.values(partners.blocks ?? {}).filter((b) => b.type === "collection" && /linkbio-partner-/.test(String(b.settings?.logo_image))).length === 5 && words(partners).some((w) => /Sample names/.test(w)))
   const credits = read(join(TEMPLATES, "CREDITS.md"))
-  const photos = [...credits.matchAll(/^\| linkbio \| assets\/[\w-]+\.webp \| https:\/\/images\.unsplash\.com\/photo-(\d+)-/gm)].map((m) => m[1].slice(0, 9))
-  check("every photograph is from one series, so the creator is the same person throughout", photos.length >= 10 && new Set(photos).size === 1, [...new Set(photos)])
+  /* Changed on purpose (wave 20): the photographs from one hike are gone; the two pictures of the person are crops of one studio photograph, and everything else is drawn */
+  check("the round picture and the wide one are the same credited photograph", (() => { const src = (f: string) => new RegExp(`^\\| linkbio \\| assets/${f} \\| (https://images\\.unsplash\\.com/photo-[\\w-]+)`, "m").exec(credits)?.[1]; return !!src("linkbio-portrait\\.webp") && src("linkbio-portrait\\.webp") === src("linkbio-avatar\\.webp") })())
   const bioWords = everyWord("linkbio")
   check("no follower counts, no sold counters, none of the words Storelib does not write", !bioWords.some((w) => BANNED.test(w) || /\b\d+(\.\d+)?[kKmM]\b (followers|subscribers)/.test(w)) && !Object.values(page("linkbio", "product.json").sections.main.blocks ?? {}).some((b) => b.type === "sold_counter"), bioWords.filter((w) => BANNED.test(w)).slice(0, 3))
-  check("pages for the letter and for brands", existsSync(join(TEMPLATES, "linkbio", "templates", "page.newsletter.json")) && page("linkbio", "page.work-with-me.json").order.map((k) => page("linkbio", "page.work-with-me.json").sections[k].type).join() === "Image-and-video-text,text-columns,logos-list,contactformsimple2")
+  /* Changed on purpose (wave 20): work with me is now booking mixing and mastering, without a row of partner logos */
+  check("pages for the mailing list and for bookings", existsSync(join(TEMPLATES, "linkbio", "templates", "page.newsletter.json")) && page("linkbio", "page.work-with-me.json").order.map((k) => page("linkbio", "page.work-with-me.json").sections[k].type).join() === "Image-and-video-text,text-columns,contactformsimple2")
   const bioHeader = json(join(TEMPLATES, "linkbio", "sections", "header-group.json")).sections.header
   check("the header has no cart, account or search", bioHeader.settings.show_shopping_cart === false && bioHeader.settings.show_account_icon === false && bioHeader.settings.show_search === false)
 

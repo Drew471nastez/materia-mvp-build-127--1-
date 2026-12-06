@@ -112,7 +112,9 @@
             "tag": "",
             "item": "wet-concrete-drums-vol-2",
             "loud": false,
-            "new_tab": false
+            "new_tab": false,
+            "image": "shopify://shop_images/linkbio-drums.webp",
+            "url": "/collections/all"
           }
         },
         "g_shows": {
@@ -169,7 +171,8 @@
             "title": "Kirkgate / Low Tide on vinyl",
             "text": "Black vinyl, hand stamped labels. Pre-order now, posted in the second week of March.",
             "button_label": "Pre-order",
-            "new_tab": false
+            "new_tab": false,
+            "button_url": "/collections/all"
           }
         },
         "mixing": {

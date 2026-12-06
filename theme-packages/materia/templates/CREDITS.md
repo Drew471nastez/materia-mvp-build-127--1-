@@ -1156,7 +1156,12 @@ Self paced course (wave 20, Plainwork in round 31): Loop to Track, a course on a
 | Template | File | Source | License |
 | --- | --- | --- | --- |
 | plainwork | assets/plainwork-studio.webp | https://images.unsplash.com/photo-1563330232-57114bb0823c | Unsplash License |
-| plainwork | assets/plainwork-hero.webp, -table.webp, -portfolio.webp, -cafe.webp, -logo.webp, -mark.webp | Drawn for this template | Storelib |
+| plainwork | assets/plainwork-hero.webp | Drawn for this template | Storelib |
+| plainwork | assets/plainwork-table.webp | Drawn for this template | Storelib |
+| plainwork | assets/plainwork-portfolio.webp | Drawn for this template | Storelib |
+| plainwork | assets/plainwork-cafe.webp | Drawn for this template | Storelib |
+| plainwork | assets/plainwork-logo.webp | Drawn for this template | Storelib |
+| plainwork | assets/plainwork-mark.webp | Drawn for this template | Storelib |
 | plainwork (sample products) | scripts/theme-templates/products/plainwork/*.webp | Drawn for this template | Storelib |
 
 ## High ticket VSL (vslhigh, Shelf Ready)
@@ -1166,7 +1171,12 @@ High ticket VSL (wave 20, Offhours in round 31): Shelf Ready, a 12 week wholesal
 | Template | File | Source | Licence |
 | --- | --- | --- | --- |
 | vslhigh | assets/vslhigh-client.webp | https://images.unsplash.com/photo-1773146916231-e6aeae932080 | Unsplash License |
-| vslhigh | assets/vslhigh-poster.webp, -board.webp, -map.webp, -notes.webp, -logo.webp, -mark.webp | Drawn for this template | Storelib |
+| vslhigh | assets/vslhigh-poster.webp | Drawn for this template | Storelib |
+| vslhigh | assets/vslhigh-board.webp | Drawn for this template | Storelib |
+| vslhigh | assets/vslhigh-map.webp | Drawn for this template | Storelib |
+| vslhigh | assets/vslhigh-notes.webp | Drawn for this template | Storelib |
+| vslhigh | assets/vslhigh-logo.webp | Drawn for this template | Storelib |
+| vslhigh | assets/vslhigh-mark.webp | Drawn for this template | Storelib |
 | vslhigh (sample products) | scripts/theme-templates/products/vslhigh/*.webp | Drawn for this template | Storelib |
 
 ## Link in bio (linkbio, Theo Marsh)
@@ -1175,6 +1185,11 @@ Link in bio (wave 20, Robin Vale in round 31): Theo Marsh, a made up producer an
 
 | Template | File | Source | Licence |
 | --- | --- | --- | --- |
-| linkbio | assets/linkbio-portrait.webp, assets/linkbio-avatar.webp | https://images.unsplash.com/photo-1757245684178-a0bdd25e56a5 | Unsplash License |
-| linkbio | assets/linkbio-kirkgate.webp, -vinyl.webp, -drums.webp, -logo.webp, -mark.webp | Drawn for this template | Storelib |
+| linkbio | assets/linkbio-portrait.webp | https://images.unsplash.com/photo-1757245684178-a0bdd25e56a5 | Unsplash License |
+| linkbio | assets/linkbio-avatar.webp | https://images.unsplash.com/photo-1757245684178-a0bdd25e56a5 | Unsplash License |
+| linkbio | assets/linkbio-kirkgate.webp | Drawn for this template | Storelib |
+| linkbio | assets/linkbio-vinyl.webp | Drawn for this template | Storelib |
+| linkbio | assets/linkbio-drums.webp | Drawn for this template | Storelib |
+| linkbio | assets/linkbio-logo.webp | Drawn for this template | Storelib |
+| linkbio | assets/linkbio-mark.webp | Drawn for this template | Storelib |
 | linkbio (sample products) | scripts/theme-templates/products/linkbio/*.webp | Drawn for this template | Storelib |

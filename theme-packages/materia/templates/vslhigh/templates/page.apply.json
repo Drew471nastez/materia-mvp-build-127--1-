@@ -17,7 +17,7 @@
         "heading_1": {
           "type": "heading",
           "settings": {
-            "page_title": "Apply for the spring intake",
+            "page_title": "Spring intake 2027",
             "header_size": "medium",
             "heading_font_size": 44
           }
@@ -89,8 +89,8 @@
         "image_width_pct": 44,
         "gap_desktop": 72,
         "text_gap": 18,
-        "image": "shopify://shop_images/vslhigh-notes.webp",
-        "image_alt": "The wholesale pricing worksheet open in a spreadsheet",
+        "image": "shopify://shop_images/vslhigh-board.webp",
+        "image_alt": "The twelve week plan on one printed page",
         "image_aspect_desktop": "1 / 1",
         "image_radius": 12,
         "step_style": "numbered",

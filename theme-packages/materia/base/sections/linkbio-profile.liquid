@@ -193,9 +193,7 @@
               assign f_image = bs.image
               assign f_kicker = bs.kicker
               if item != blank
-                if f_href == blank
-                  assign f_href = item.url
-                endif
+                assign f_href = item.url
                 if f_title == blank
                   assign f_title = item.title
                 endif
@@ -420,7 +418,7 @@
         { "type": "text", "id": "kicker", "label": "Small line above", "default": "Out now" },
         { "type": "text", "id": "title", "label": "Title", "default": "The new release" },
         { "type": "textarea", "id": "text", "label": "Text", "default": "One or two lines about it." },
-        { "type": "product", "id": "item", "label": "Or a product", "info": "Its name, picture and price fill in whatever is left empty above, and the first button opens it." },
+        { "type": "product", "id": "item", "label": "Or a product", "info": "The first button opens it, and its name, picture and price fill in whatever is left empty above. Without one, the first button opens its own link." },
         { "type": "text", "id": "button_label", "label": "First button", "default": "Listen" },
         { "type": "url", "id": "button_url", "label": "First button link" },
         { "type": "text", "id": "button2_label", "label": "Second button" },

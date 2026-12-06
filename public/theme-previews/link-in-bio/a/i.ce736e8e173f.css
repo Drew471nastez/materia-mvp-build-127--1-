@@ -54,12 +54,12 @@
   sticky-add-cart {
     background-color: #141311 !important;
     color: #cbc5ba !important;
-    --btn-primary-bg-color: #ff8a1f;
-    --btn-primary-color: #141311;
-    --btn-primary-border-color: #ff8a1f;
-    --btn-primary-hover-bg-color: color-mix(in srgb, #ff8a1f 93%, #000 7%);
-    --btn-primary-hover-color: #141311;
-    --btn-primary-hover-border-color: color-mix(in srgb, #ff8a1f 93%, #000 7%);
+    --btn-primary-bg-color: #c2410c;
+    --btn-primary-color: #ffffff;
+    --btn-primary-border-color: #c2410c;
+    --btn-primary-hover-bg-color: color-mix(in srgb, #c2410c 93%, #000 7%);
+    --btn-primary-hover-color: #ffffff;
+    --btn-primary-hover-border-color: color-mix(in srgb, #c2410c 93%, #000 7%);
   }
   /* Product title in the sticky bar uses the scheme's HEADING colour
      (matches the "Heading" color in the color-scheme General settings).
@@ -170,9 +170,9 @@
     border-color: color-mix(in srgb, #cbc5ba 22%, transparent) !important;
   }
   sticky-add-cart input[type="radio"]:checked + label {
-    background-color: #ff8a1f !important;
-    color: #141311 !important;
-    border-color: #ff8a1f !important;
+    background-color: #c2410c !important;
+    color: #ffffff !important;
+    border-color: #c2410c !important;
   }
   /* Sticky bar primary button (Add to Cart). Paints with the section's
      Button-Primary scheme colours — the SAME tokens that drive the inline
