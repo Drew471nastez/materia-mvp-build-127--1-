@@ -25,15 +25,16 @@
  * is said short ("Creator page + 2 websites", "Most pages per site"); the
  * numbers in it are still read from the tables.
  */
-import { cardRateLabel, lowestRateKind, smallOrderThresholdLabel, standardRateFor } from "@/lib/billing/fee-calculator"
+import { cardRateLabel } from "@/lib/billing/fee-calculator"
 import { PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID, type OfferedPlanId, type PlanId } from "@/lib/billing/plans"
 import { siteLimits } from "@/lib/sites/plan"
 import { PLAN_LIMITS } from "@/lib/storage/plans"
+import { planConfig } from "@/lib/billing/plan-config"
 
 /** The small line icon drawn beside a line. */
 export type PlanLineIcon = "products" | "page" | "bank" | "mail" | "rate" | "everything" | "domain" | "brand" | "badge" | "sites" | "files" | "edits" | "analytics" | "pages"
 
-/** A plan's card rate on each kind of sale, and the sale under which the small-order rate applies. */
+/** The plan's Storelib fee for the tip (one rate on every sale since wave 19; the old fields kept for their readers). */
 export interface PlanLineRates {
   digital: string
   physical: string
@@ -52,9 +53,9 @@ export interface PlanLine {
   rates?: PlanLineRates
 }
 
-/** A line as one sentence, for anything that reads the lines as text: "Rates from 3% + $0.25: 5% + $0.25 on digital products, 3% + $0.25 on physical products". */
+/** A line as one sentence, for anything that reads the lines as text: "Storelib fee: 3%, plus payment processing (Stripe), charged on each sale". */
 export function planLineText(line: PlanLine): string {
-  return line.rates ? `${line.text}: ${line.rates.digital} on digital products, ${line.rates.physical} on physical products` : line.text
+  return line.rates ? `${line.text}, plus payment processing (Stripe), charged on each sale` : line.text
 }
 
 /**
@@ -65,22 +66,17 @@ export function planLineText(line: PlanLine): string {
 export const MAX_PLAN_LINES = 6
 
 /*
-  THE RATE LINE (pricing tooltip round, the owner). One row that starts with
-  the plan's lowest rate, without "per sale": "Rates from 3% + $0.25"
-  where a plan charges the two kinds differently (Free and Grow charge a
-  product that ships less, lib/payments/fees/defaults), "Lowest rates:
-  1.5% + $0.25" where both are the same (Pro). The rates by kind, digital
-  first, sit behind the info circle after it. All of it is written from the
-  fee rules (lib/billing/fee-calculator), never typed.
-  Short enough to stay one row on a phone's card (390); the tip's title says "Card rates".
+  THE FEE LINE (wave 19). One Storelib fee per plan on every sale, with no
+  fixed part, no small-order rate and no digital / physical split: "Storelib
+  fee: 1.5%". Stripe's payment processing is separate and charged on each
+  sale; the info circle after the line says so (components/billing/card-rates-tip).
+  The rate is the fee rules' (lib/billing/fee-calculator), never typed.
+  `rates` keeps its old shape for the tip: digital and physical are the same
+  one rate, and there is no small-order line ("").
 */
 const rateLine = (id: PlanId, lead: string): Pick<PlanLine, "text" | "rates"> => {
-  const same = standardRateFor(id, "digital") === standardRateFor(id, "physical")
-  return {
-    /* Wave 19: "Storelib fee: 1.5%", one rate on every sale; Stripe's processing is in the tip, apart. */
-    text: `${lead}${same ? ":" : " from"} ${cardRateLabel(id, lowestRateKind(id))}`,
-    rates: { digital: cardRateLabel(id, "digital"), physical: cardRateLabel(id, "physical"), smallOrderUnder: smallOrderThresholdLabel() },
-  }
+  const rate = cardRateLabel(id)
+  return { text: `${lead}: ${rate}`, rates: { digital: rate, physical: rate, smallOrderUnder: "" } }
 }
 const sites = (n: number) => (n === 1 ? "1 website" : `${n} websites`)
 
@@ -105,8 +101,10 @@ export function publicPlanLines(): Record<OfferedPlanId, PlanLine[]> {
     { icon: "rate", ...rateLine(PRO_CHECKOUT_PLAN_ID, "Storelib fee") },
   ]
   if (grow.customDomain) growLines.push({ icon: "domain", text: "Your own domain" })
-  if (grow.removeBranding) growLines.push({ icon: "brand", text: "No Storelib branding" })
-  growLines.push({ icon: "badge", text: "Verified badge" })
+  /* Optional: the creator chooses to hide it (lib/sites/plan removeBranding). */
+  if (grow.removeBranding) growLines.push({ icon: "brand", text: "Hide Storelib branding" })
+  /* Wave 19: the paid plan badge (plan-config paidBadge), a plan badge, never identity verification. */
+  if (planConfig(PRO_CHECKOUT_PLAN_ID).paidBadge) growLines.push({ icon: "badge", text: "Paid member badge" })
   /* Landing round 14: Grow's storage over Free's (lib/storage/plans), said the way Pro's line says it. */
   if (PLAN_LIMITS[PRO_CHECKOUT_PLAN_ID].storageQuotaBytes > PLAN_LIMITS.free.storageQuotaBytes) growLines.push({ icon: "files", text: "More room for files" })
 

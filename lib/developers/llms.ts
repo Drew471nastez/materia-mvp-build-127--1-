@@ -9,8 +9,9 @@
  * tests/developer-hub.test.ts fails when a page of the hub is missing here.
  */
 import { DEV_PAGES, FRAMEWORK_NAME, HUB_NAME, SITE_ORIGIN, devPath } from "./pages"
-import { OFFERED_PLANS } from "@/lib/billing/plans"
-import { cardRateLabel, getFeeDescription, sameRateForBothKinds } from "@/lib/billing/fee-calculator"
+import { getFeeDescription } from "@/lib/billing/fee-calculator"
+import { publicPlans } from "@/lib/billing/plan-config"
+import { formatDisplayPrice } from "@/lib/billing/display-currency"
 import { CODE_TEMPLATES, MARKETPLACE_PATH, listingPath } from "@/lib/themes/marketplace-shared"
 import { MARKETPLACE_SEO, THEME_SEO, THEME_SEO_CATEGORIES, themeCategoryPath } from "@/lib/themes/theme-seo"
 
@@ -125,8 +126,13 @@ export function themeMarketplaceLines(): string[] {
   ]
 }
 
-/** One line: each plan on sale, its monthly price and Storelib's fee per sale, digital and, where it differs, for a product that ships. Stripe's processing fee is on top on every plan. */
+/**
+ * One line: each plan on sale, its monthly price in every plan currency and
+ * Storelib's fee per sale (wave 19: one rate per plan, read from
+ * lib/billing/plan-config and the fee rules). Payment processing (Stripe) is
+ * said apart, charged on each sale on every plan. Monthly only.
+ */
 export function planFacts(): string {
-  const plans = OFFERED_PLANS.map((p) => `${p.name}: ${p.priceCents === 0 ? "no monthly fee" : `${p.price} a month`}, ${getFeeDescription(p.id)}${sameRateForBothKinds(p.id) ? "" : ` (${cardRateLabel(p.id, "physical")} for a product that ships)`}`)
-  return `Plans, in US dollars: ${plans.join("; ")}. Stripe's payment processing fee applies on every plan.`
+  const plans = publicPlans().map((p) => `${p.name}: ${p.monthlyPriceMinor.usd === 0 ? "no monthly fee" : `${formatDisplayPrice(p.monthlyPriceMinor.usd, "usd")} a month (${formatDisplayPrice(p.monthlyPriceMinor.eur, "eur")} or ${formatDisplayPrice(p.monthlyPriceMinor.gbp, "gbp")})`}, ${getFeeDescription(p.storedId)}`)
+  return `Plans, billed monthly in USD, EUR or GBP: ${plans.join("; ")}. Payment processing (Stripe) is separate and charged on each sale, on every plan.`
 }

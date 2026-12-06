@@ -1,5 +1,5 @@
 import type { Competitor } from "../types"
-import { STORELIB, STRIPE_US_RATE, storelibFeeCents } from "../storelib"
+import { STORELIB, storelibFeeCents, storelibProcessingCents } from "../storelib"
 import { perSaleCents } from "../calculator"
 import { money } from "../examples"
 import { SL } from "../storelib-features"
@@ -14,13 +14,13 @@ const PRO_ABOVE = { overCents: 89900, fee: { percent: 3.9, fixedCents: 30 } }
 /**
  * A month of a paid group, worked out with the calculator's own sums: Skool
  * Hobby's plan and fee (processing included), against Storelib Free's fee
- * plus Stripe's US rate, which Storelib does not include.
+ * plus the payment processing (Stripe) charged on each sale (wave 19).
  */
 function groupMonth(priceDollars: number, members: number): string {
   const price = Math.round(priceDollars * 100)
   const skool = 900 + perSaleCents(price, HOBBY) * members
-  const free = (storelibFeeCents(price, "free") + perSaleCents(price, STRIPE_US_RATE)) * members
-  return `${members} members at ${money(price)} a month is ${money(price * members)}. Skool Hobby takes ${money(skool)} with its $9 plan, card processing included. Storelib Free takes ${money(free)}: its fee and Stripe's card processing together. Skool Pro's lower rate pays for its $99 plan only with a much bigger group.`
+  const free = (storelibFeeCents(price, "free") + storelibProcessingCents(price)) * members
+  return `${members} members at ${money(price)} a month is ${money(price * members)}. Skool Hobby takes ${money(skool)} with its $9 plan, card processing included. Storelib Free takes ${money(free)}: the Storelib fee and payment processing (Stripe) together. Skool Pro's lower rate pays for its $99 plan only with a much bigger group.`
 }
 
 export const skool: Competitor = {

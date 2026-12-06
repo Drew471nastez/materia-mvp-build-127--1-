@@ -262,7 +262,7 @@ export const USE_CASES: readonly UseCase[] = [
       { title: "Example: a store with prints and files", text: "A photographer sells prints that ship and preset packs that download, from one website and one checkout." },
     ],
     faqs: [
-      { q: "How many websites can I make?", a: `${free.websites} on Free with ${free.pagesPerWebsite} pages each, and ${pro.websites} on Grow with ${pro.pagesPerWebsite} pages each.` },
+      { q: "How many websites can I make?", a: `${free.websites} on Free and ${pro.websites} on Grow, each with unlimited pages.` },
       { q: "Can I use my own domain?", a: free.ownDomain ? "Yes, on every plan." : "Yes, on Grow. On Free your website is at yourname.storelib.com." },
       { q: "Can I bring my Shopify theme?", a: "You can upload a Shopify theme's zip and Storelib turns it into a theme for your website. Your Shopify products and customers do not come with it." },
       { q: "Do I need a website to sell?", a: "No. Your creator page and OnePage sell your products too. A website is for when you want your own address and design." },

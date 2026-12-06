@@ -15,8 +15,9 @@
  * picker answers "what does one sale leave me", this one "what could a month
  * look like".
  *
- * A month is 30 days. Every figure is labelled an example. Stripe's card fee
- * is not taken off: it depends on the card and the country.
+ * A month is 30 days. Every figure is labelled an example. Wave 19: what is
+ * kept is after Storelib's fee AND payment processing (Stripe), the estimate
+ * checkout recovers for a US dollar sale (lib/payments/fees/processing).
  *
  * Wave 13, the owner: no "Earnings calculator" pill and no subheading, and
  * both sides smoother and cleaner. The controls sit on one white panel with
@@ -45,7 +46,7 @@
  * revenue" card. One white panel: what you sell, the price and the sales a
  * day on one side; on the other the month's total, three figures under it
  * and a Start earning button. The photograph stays. Figures are on the
- * Free plan's fee (5% + $0.25 a sale), which the line under them says.
+ * Free plan's fee (3% a sale since wave 19, plus payment processing).
  *
  * Landing round 5, the owner: "I don't like the pill shapes ... they look
  * bad, cut and not consistent on desktop and mobile." What you sell is six
@@ -92,9 +93,11 @@ export function commerceMonth(kind: CommerceKind, priceDollars: number, perDay: 
   const orders = perDay * DAYS
   const revenue = sale.priceCents * orders
   const fees = sale.feeCents * orders
+  /* Wave 19: payment processing (Stripe) is charged on each sale, apart from Storelib's fee; what is kept is after both. */
+  const processing = sale.processingCents * orders
   const production = sale.baseCents * orders
   const planCost = plan === "pro" ? COMMERCE_PRO_MONTHLY_CENTS : 0
-  return { orders, revenue, fees, production, planCost, keep: revenue - fees - production - planCost }
+  return { orders, revenue, fees, processing, production, planCost, keep: revenue - fees - processing - production - planCost }
 }
 
 /**

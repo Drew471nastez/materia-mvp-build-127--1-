@@ -7,8 +7,13 @@
  * renderer, contents list and read time as a post from the database. A
  * database row with the same slug wins.
  */
-import { cardRateLabel } from "@/lib/billing/fee-calculator"
-import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, formatPlanPrice } from "@/lib/billing/plans"
+import { cardRateLabel, standardRateFor } from "@/lib/billing/fee-calculator"
+import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, SCALE_CHECKOUT_PLAN_ID, SCALE_PRICE_CENTS, formatPlanPrice } from "@/lib/billing/plans"
+
+/** "$48.50": what a $50 sale leaves after the plan's Storelib fee (wave 19 rates), before payment processing. */
+const keepOn50 = (plan: string) => `$${(50 - 50 * standardRateFor(plan)).toFixed(2)}`
+/** "$3,000": a year of 500 such sales on the plan against a 15% platform, rounded to $10. */
+const diffOn50x500 = (plan: string) => `$${(Math.round(((0.15 - standardRateFor(plan)) * 50 * 500) / 10) * 10).toLocaleString("en-US")}`
 
 export interface StaticPostBody {
   title: string
@@ -62,13 +67,14 @@ export const STATIC_POST_BODIES: Record<string, StaticPostBody> = {
       "When you're evaluating platforms to sell your digital products, one number matters more than almost anything else: the transaction fee. It might seem like a small detail, but over time, those percentages add up to a massive difference in your earnings.",
       "## The Math Behind Transaction Fees",
       "Let's say you sell a digital product for $50. Here's what you'd keep on different platforms:",
-      "**Platform charging 15%:** You keep $42.50 per sale\n**Platform charging 10%:** You keep $45.00 per sale\n**Storelib (5% + $0.25 on Free, 3% + $0.25 on Grow):** You keep $47.25 to $48.25 per sale",
-      "Now multiply that by hundreds or thousands of sales. On a modest 500 sales per year at $50 each ($25,000 in revenue), the difference is **about $2,400 to $2,900 a year** compared to the highest-fee platform.",
+      /* Wave 19: Storelib's fee from the fee rules (one rate per plan, no fixed part); payment processing is charged apart, on every platform that takes cards. */
+      `**Platform charging 15%:** You keep $42.50 per sale\n**Platform charging 10%:** You keep $45.00 per sale\n**Storelib (${cardRateLabel("free")} on Free, ${cardRateLabel(PRO_CHECKOUT_PLAN_ID)} on Grow, ${cardRateLabel(SCALE_CHECKOUT_PLAN_ID)} on Pro):** You keep ${keepOn50("free")} to ${keepOn50(SCALE_CHECKOUT_PLAN_ID)} per sale, before payment processing (Stripe), which is charged on each sale on top of Storelib's fee`,
+      `Now multiply that by hundreds or thousands of sales. On a modest 500 sales per year at $50 each ($25,000 in revenue), Storelib Free's fee alone leaves you **about ${diffOn50x500("free")} more a year** than the 15% platform's, before payment processing.`,
       "## Why Most Platforms Charge So Much",
       "Many platforms justify high fees by bundling in features you may not need, or simply because creators don't comparison-shop. Storelib takes a different approach: we believe creators should keep the vast majority of their earnings.",
       "## The Storelib Fee Structure",
       /* The price and rates from lib/billing (plans, fee-calculator), so the post cannot quote an old one. */
-      `**Free Plan:** ${cardRateLabel("free")} per transaction (${cardRateLabel("free", "physical")} on products that ship), with no monthly fee.\n**Grow Plan (${formatPlanPrice(PRO_PRICE_CENTS)}/month):** ${cardRateLabel(PRO_CHECKOUT_PLAN_ID)} per transaction (${cardRateLabel(PRO_CHECKOUT_PLAN_ID, "physical")} on products that ship), plus your own domain, the verified badge and no Storelib branding.\nThe $0.25 applies to orders of $4.00 or more.`,
+      `**Free Plan:** a Storelib fee of ${cardRateLabel("free")} per sale, with no monthly fee.\n**Grow Plan (${formatPlanPrice(PRO_PRICE_CENTS)}/month):** ${cardRateLabel(PRO_CHECKOUT_PLAN_ID)} per sale, plus your own domain, a paid member badge and the option to hide Storelib branding.\n**Pro Plan (${formatPlanPrice(SCALE_PRICE_CENTS)}/month):** ${cardRateLabel(SCALE_CHECKOUT_PLAN_ID)} per sale, with the most websites, storage and AI edits.\nThe same rate on every product and every order size, with no fixed fee. Payment processing (Stripe) is separate and charged on each sale.`,
       "## The Bottom Line",
       "Every dollar you save on fees is a dollar you can reinvest in your business. Over the lifetime of your creator career, choosing a low-fee platform like Storelib can mean tens of thousands of dollars in additional earnings."
     ]

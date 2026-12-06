@@ -13,6 +13,7 @@ import { describe, recordsFor, type DomainRow } from "@/components/website-build
 import type { RecordCheck } from "@/lib/custom-domains/dns-help"
 import { cn } from "@/lib/utils"
 import { tt } from "@/lib/i18n/text"
+import { upgradeHref } from "@/lib/billing/display-currency"
 
 /**
  * ===========================================================================
@@ -35,7 +36,7 @@ import { tt } from "@/lib/i18n/text"
  */
 
 /** Where every "available on Pro" in the app sends a creator. */
-export const UPGRADE_HREF = "/app/settings/billing/upgrade"
+export const UPGRADE_HREF = upgradeHref("grow")
 
 export type PublishDomains = {
   /** The website's domains, or null until the first read. */

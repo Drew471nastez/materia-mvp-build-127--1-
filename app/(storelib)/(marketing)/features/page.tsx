@@ -84,9 +84,9 @@ export default async function FeaturesPage() {
   const planRows: [string, string, string][] = [
     ["Monthly price", "None", `${pro.price} a month`],
     ["Storelib fee per sale", free.feeLabel, pro.feeLabel],
-    /* A product that ships pays its own, lower rate (lib/payments/fees/defaults), said only while physical products are on. */
-    ...(flags.physical ? [["Storelib fee per sale that ships", free.physicalFeeLabel, pro.physicalFeeLabel] as [string, string, string]] : []),
-    ["Websites", `${free.websites}, ${free.pagesPerWebsite} pages each`, `${pro.websites}, ${pro.pagesPerWebsite} pages each`],
+    /* Wave 19: one Storelib fee per plan on every sale (no separate rate for products that ship); payment processing (Stripe) is its own line. */
+    ["Payment processing (Stripe)", "Charged on each sale", "Charged on each sale"],
+    ["Websites", `${free.websites}, unlimited pages`, `${pro.websites}, unlimited pages`],
     ["Your own domain", yesNo(free.ownDomain), yesNo(pro.ownDomain)],
     ["Hide Storelib branding", yesNo(free.removeBranding), yesNo(pro.removeBranding)],
     ["File storage", free.storage, pro.storage],
@@ -155,7 +155,7 @@ export default async function FeaturesPage() {
             <SaleExample priceCents={2900} what="a $29 product" />
           </div>
           <p className={`mt-6 max-w-[760px] ${bodyText}`}>
-            Payouts go through {PAYOUTS.method} to banks in {PAYOUTS.regions}. Paying yearly for Pro is not on sale yet.
+            Payouts go through {PAYOUTS.method} to banks in {PAYOUTS.regions}. Every plan is billed monthly, in US dollars, euros or pounds.
           </p>
         </Section>
 

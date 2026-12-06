@@ -6,8 +6,8 @@
  * ===========================================================================
  * Pricing tooltip round, the owner: the plan card's rate line is one row,
  * starting with the plan's lowest rate, and a very quiet "i" in a circle
- * right after it opens "Card rates" by kind, digital first, and a muted note on
- * small orders. Every figure comes from components/marketing/pricing-lines,
+ * right after it opens the fees on each sale (wave 19): the Storelib fee and,
+ * on its own line, payment processing (Stripe). Every figure comes from components/marketing/pricing-lines,
  * written from the fee rules.
  *
  *   - Opens on hover where a fine pointer hovers, on keyboard focus, and on a
@@ -39,7 +39,7 @@ const MIN_WIDTH = 196
 /** How far the circle may move under an open tip (a scroll) before the tip closes. */
 const SCROLL_AWAY = 24
 
-/** A space before a rate that does not break the rate itself ("3% + $0.25"). */
+/** A space before a rate that does not break the rate itself (kept from the two-part rates; a wave 19 rate is one number, "1.5%"). */
 const keepRateWhole = (text: string) => text.replace(/(\d%) \+ /g, "$1 + ")
 
 export function CardRatesTip({ rates }: { rates: PlanLineRates }) {
@@ -218,10 +218,10 @@ export function CardRatesTip({ rates }: { rates: PlanLineRates }) {
                   </div>
                   <div>
                     <dt>{tt("Payment processing (Stripe)")}</dt>
-                    <dd>{tt("At cost")}</dd>
+                    <dd>{tt("Charged on each sale")}</dd>
                   </div>
                 </dl>
-                <p className="crt-note">{tt("Stripe's processing is separate from Storelib's fee and the same on every plan.")}</p>
+                <p className="crt-note">{tt("Payment processing (Stripe) is separate from Storelib's fee. It depends on the card and the currency, not on your plan.")}</p>
               </div>
             </div>,
             host,

@@ -8,7 +8,7 @@
  * true. Nothing is typed twice:
  *
  *   prices        lib/billing/plans.ts          (PRO_PRICE_CENTS, the plan names)
- *   fees          lib/payments/fees/*           (the rates and the $0.25 checkout charges)
+ *   fees          lib/payments/fees/*           (the one Storelib rate per plan checkout charges)
  *   site limits   lib/sites/plan.ts             (websites, pages, own domain)
  *   storage       lib/storage/plans.ts          (storage, files per product)
  *   communities   lib/communities/plan-limit.ts (how many on Free)
@@ -32,7 +32,7 @@ import type { StorelibProductKind } from "@/lib/payments/fees/types"
 import { smallOrderRateFor, standardRateFor } from "@/lib/billing/fee-calculator"
 import { CURRENCY_FEE_RULES } from "@/lib/payments/fees/currency-rules"
 import { PRO_CHECKOUT_PLAN_ID, PRO_PRICE_CENTS, formatPlanPrice, planDisplayName } from "@/lib/billing/plans"
-import { siteLimits } from "@/lib/sites/plan"
+import { pagesUnlimited, siteLimits } from "@/lib/sites/plan"
 import { PLAN_LIMITS, formatBytes } from "@/lib/storage/plans"
 import { FREE_COMMUNITY_LIMIT } from "@/lib/communities/plan-limit"
 import { MAX_UPLOAD_BYTES, formatLimit } from "@/lib/security/uploads/policy"
@@ -64,24 +64,25 @@ export interface PlanFact {
   name: string
   /** What a month costs, in US cents (lib/billing/plans PRO_PRICE_CENTS). */
   monthlyCents: number
-  /** "$19", "$0". */
+  /** "$19.90", "$0". */
   price: string
-  /** Storelib's rate on a digital order at or above the small order line (lib/payments/fees/defaults). */
+  /** Storelib's one rate on every sale (lib/payments/fees/defaults, wave 19). */
   rate: number
-  /** The rate under the small order line, which has no fixed part. */
+  /** Kept for its readers: the same one rate since wave 19 (no separate rate for low-priced orders). */
   smallOrderRate: number
-  /** "5% + $0.25". */
+  /** "3%". */
   feeLabel: string
-  /** The same three for a product that ships, which pays its own, lower rate on Free and Grow. */
+  /** Kept for its readers: a product that ships pays the same one rate since wave 19. */
   physicalRate: number
   physicalSmallOrderRate: number
-  /** "3% + $0.25". */
+  /** "3%". */
   physicalFeeLabel: string
   websites: number
-  pagesPerWebsite: number
+  /** Null: unlimited pages on every plan (wave 19; the abuse ceiling is never advertised). */
+  pagesPerWebsite: number | null
   ownDomain: boolean
   removeBranding: boolean
-  /** "1 GB" (lib/storage/plans storageQuotaBytes). */
+  /** "5 GB" (lib/storage/plans storageQuotaBytes). */
   storage: string
   filesPerProduct: number
   /** null is no limit (lib/communities/plan-limit). */
@@ -107,7 +108,7 @@ function planFact(id: FactPlanId): PlanFact {
     physicalSmallOrderRate: smallOrderRateFor(code, "physical"),
     physicalFeeLabel: ratePercentLabel(physicalRate),
     websites: sites.maxSites,
-    pagesPerWebsite: sites.maxPages,
+    pagesPerWebsite: pagesUnlimited(code) ? null : sites.maxPages,
     ownDomain: sites.customDomain,
     removeBranding: sites.removeBranding,
     storage: formatBytes(storage.storageQuotaBytes),
@@ -132,12 +133,12 @@ export const FEES = {
   /** Storelib's fixed fee: none since wave 19 ("$0.00", 0 cents). Kept for its readers. */
   fixed: dollars(usd.fixedFeeMinor),
   fixedCents: usd.fixedFeeMinor,
-  /** No small-order rate since wave 19; the old threshold is kept as data only. */
+  /** Kept as data only: since wave 19 every order pays the plan's one rate. */
   smallOrderBelow: dollars(usd.microThresholdMinor),
   smallOrderBelowCents: usd.microThresholdMinor,
-  /** Stripe's processing is separate, passed through to the seller at cost on every plan (lib/payments/fees/processing.ts), shown as its own line. */
+  /** Payment processing (Stripe) is separate, charged on each sale on every plan (lib/payments/fees/processing.ts), shown as its own line. */
   stripeProcessingExtra: true,
-  /** The fee depends on the price, the plan and whether the product ships, so a sale through Explore pays the same as a direct one (lib/payments/fees/engine). */
+  /** The fee depends on the price and the plan, so a sale through Explore pays the same as a direct one (lib/payments/fees/engine). */
   sameFeeOnExplore: true,
 } as const
 
@@ -163,15 +164,15 @@ export interface SaleBreakdown {
  * ONE SALE, WORKED OUT THE WAY CHECKOUT WORKS IT OUT. The same function
  * checkout calls (lib/payments/fees/calculate calculateStorelibFee, through
  * lib/billing/fee-calculator calculatePlatformFee), with the code's fee rules.
- * Stripe's fee is not in it: it is Stripe's, it depends on the card and the
- * country, and a page says so beside the figure.
+ * Payment processing (Stripe) is its own figure (processingCents), never
+ * folded into Storelib's fee.
  */
 export function saleBreakdown(priceCents: number, plan: FactPlanId, currency = "USD", productKind: StorelibProductKind = "digital"): SaleBreakdown {
   const fee = calculateStorelibFee({ grossMinor: priceCents, currency, sellerPlan: plan === "free" ? "free" : "paid", productKind })
   return { priceCents, currency, plan, storelibFeeCents: fee.totalStorelibFeeMinor, processingCents: fee.processingRecoveryMinor, afterStorelibCents: fee.creatorProceedsMinor, tier: fee.pricingTier }
 }
 
-/** "$19", "$1.45": whole dollars without cents. */
+/** "$20", "$1.45": whole dollars without cents. */
 export function usdText(cents: number): string {
   const d = cents / 100
   return Number.isInteger(d) ? `$${d.toLocaleString("en-US")}` : `$${d.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`

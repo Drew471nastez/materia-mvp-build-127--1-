@@ -6,9 +6,8 @@
  * the platform takes (its plan and its cut of each sale), what card
  * processing costs where the rate is known, and what is left.
  *
- * Storelib's cut is lib/payments/fees itself, the function checkout calls,
- * so the small order rule (under $4.00, no fixed part) is charged here
- * exactly as it is at checkout. Stripe's processing on Storelib is what
+ * Storelib's cut is lib/payments/fees itself, the function checkout calls
+ * (one rate per plan since wave 19, no fixed part). Stripe's processing on Storelib is what
  * checkout recovers for it in US dollars (wave 19, passed through to the
  * seller: lib/payments/fees/processing.ts). Each fee is worked out per sale and rounded to the cent
  * the way a card charge is, then multiplied by the number of sales.
@@ -19,7 +18,7 @@
  */
 import type { CompetitorPlan, Rate } from "./types"
 import { STORELIB, storelibFeeCents, type StorelibPlanId } from "./storelib"
-import { processingRateLabel, processingRecoveryMinor } from "@/lib/payments/fees/processing"
+import { processingRecoveryMinor } from "@/lib/payments/fees/processing"
 
 export interface CalcInput {
   /** Price of one sale, in cents. */
@@ -109,7 +108,7 @@ export function storelibCost(planId: StorelibPlanId, raw: CalcInput): PlanCost {
     planCents,
     feeCents,
     processingCents,
-    processingLabel: `Payment processing (Stripe), ${processingRateLabel("USD").percent} + ${processingRateLabel("USD").fixedMinor}¢`,
+    processingLabel: "Payment processing (Stripe), charged on each sale",
     totalCents,
     keepCents: grossCents(input) - totalCents,
     totalExcludesProcessing: false,

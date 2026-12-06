@@ -52,6 +52,7 @@ import { PayPalMark, StripeMark, VisaMark } from "./payment-marks"
 import { tt } from "@/lib/i18n/text"
 import { useStoreCurrency } from "@/lib/store/currency-context"
 import { shopAmountIn } from "@/lib/store/shop-money"
+import { upgradeHref } from "@/lib/billing/display-currency"
 
 export const GETTING_STARTED_ID = "getting-started"
 
@@ -516,7 +517,7 @@ export function PlanCard({ planId }: { planId: string }) {
         </div>
 
         <AppLink
-          href={free ? "/app/settings/billing/upgrade" : "/app/settings/billing"}
+          href={free ? upgradeHref("grow") : "/app/settings/billing"}
           className="mt-4 inline-flex h-11 w-full shrink-0 items-center justify-center rounded-[12px] bg-[#16161a] text-[14px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,0,0,0.18)] outline-none transition-colors duration-150 hover:bg-[#2a2a31] active:bg-[#0b0b0d] focus-visible:ring-2 focus-visible:ring-[#8b5cf6] focus-visible:ring-offset-2 [-webkit-tap-highlight-color:transparent]"
         >
           {free ? tt("Upgrade to Grow") : tt("Manage plan")}

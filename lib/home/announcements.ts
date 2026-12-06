@@ -44,7 +44,8 @@ import { formatCurrency } from "@/lib/markets/money"
 import type { HomePaymentsState } from "@/lib/payments/stripe/readiness"
 import { groupOrders, isSale, type OrderRow } from "../orders/order-view"
 import { moneyOf } from "../analytics/reports"
-import { computeApplicationFee } from "../billing/fee-calculator"
+import { cardRateLabel, computeApplicationFee } from "../billing/fee-calculator"
+import { upgradeHref } from "../billing/display-currency"
 import { PRO_PRICE_CENTS } from "../billing/plans"
 import { homeProgress, nextSetupStep, type ProgressFacts } from "./progress"
 import { appLocale } from "@/lib/i18n/format"
@@ -392,9 +393,9 @@ export const RULES: readonly Rule[] = [
         tone: "offer",
         eyebrow: tt("Grow plan"),
         title: tt("Grow would have saved you {amount}", { amount: money(proSaving(p)) }),
-        line: tt("Fees, 30 days: {amount} on Free, {amount2} on Grow.", { amount: money(feeFreeCents), amount2: money(feeProCents + PRO_PRICE_CENTS) }),
+        line: tt("Storelib fees, 30 days: {amount} on Free, {amount2} on Grow with its price.", { amount: money(feeFreeCents), amount2: money(feeProCents + PRO_PRICE_CENTS) }),
         cta: tt("See Grow"),
-        href: "/app/settings/billing/upgrade",
+        href: upgradeHref("grow"),
       }
     },
   },
@@ -486,9 +487,9 @@ export const RULES: readonly Rule[] = [
       tone: "offer",
       eyebrow: tt("Grow plan"),
       title: tt("Put your site on yourname.com"),
-      line: tt("Your own domain, and 3% fees instead of 5%."),
+      line: tt("Your own domain, and a {growFee} Storelib fee instead of {freeFee}.", { growFee: cardRateLabel("growth"), freeFee: cardRateLabel("free") }),
       cta: tt("See Grow"),
-      href: "/app/settings/billing/upgrade",
+      href: upgradeHref("grow"),
     }),
   },
 ]
@@ -502,9 +503,9 @@ const FALLBACK_FREE: Rule = {
     tone: "offer",
     eyebrow: tt("Grow plan"),
     title: tt("Keep more of every sale"),
-    line: tt("3% fees instead of 5%, and your own domain."),
+    line: tt("A {growFee} Storelib fee instead of {freeFee}, and your own domain.", { growFee: cardRateLabel("growth"), freeFee: cardRateLabel("free") }),
     cta: tt("See Grow"),
-    href: "/app/settings/billing/upgrade",
+    href: upgradeHref("grow"),
   }),
 }
 const FALLBACK_PAID: Rule = {

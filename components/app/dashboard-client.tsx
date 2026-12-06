@@ -83,6 +83,7 @@ import { appLocale, weekdayNames } from "@/lib/i18n/format"
 import { useStoreCurrency } from "@/lib/store/currency-context"
 import { formatCurrency as formatMoneyIn, minorUnits } from "@/lib/markets/money"
 import { nothingToDraw } from "@/components/analytics/empty-state"
+import { upgradeHref } from "@/lib/billing/display-currency"
 
 /** The old checklist's shape, still accepted from the probes that render Home with it. */
 interface SetupStep {
@@ -600,7 +601,7 @@ const AnnouncementBar = memo(function AnnouncementBar({
                   <span className={STRIP_TITLE}>{t("dashboard.tryProFree")}</span>
                   <span className={`hidden md:inline ml-2 ${STRIP_TEXT}`}>{t("dashboard.proSubtitle")}</span>
                 </span>
-                <AppLink href="/app/settings/billing/upgrade" className={STRIP_ACTION}>
+                <AppLink href={upgradeHref("grow")} className={STRIP_ACTION}>
                   <Sparkles className={STRIP_SPARKLE} aria-hidden="true" />
                   {t("dashboard.upgrade")}
                 </AppLink>

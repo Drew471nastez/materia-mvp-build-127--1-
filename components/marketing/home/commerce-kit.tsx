@@ -64,12 +64,20 @@ export const COMMERCE_CURRENCY_COUNT = Object.keys(CURRENCY_FEE_RULES).length
 
 export type CommercePlan = "free" | "pro"
 
-/** One sale, as checkout works out Storelib's fee for it (USD). Merch ships, so it pays the physical card rate; a download or a course the digital one. */
+/**
+ * One sale, as checkout works it out (USD, wave 19): Storelib's fee for the
+ * plan (one rate on every sale) and, apart from it, payment processing
+ * (Stripe), charged on each sale, both from the same function checkout uses
+ * (lib/payments/fees/calculate). What is kept is after both, and after the
+ * example production cost for merch.
+ */
 export function commerceSale(priceCents: number, kind: CommerceKind, plan: CommercePlan = "free") {
   const productKind = commerceProduct(kind).baseCents > 0 ? "physical" : "digital"
-  const fee = calculateStorelibFee({ grossMinor: priceCents, currency: "USD", sellerPlan: plan === "free" ? "free" : "paid", productKind }).totalStorelibFeeMinor
+  const r = calculateStorelibFee({ grossMinor: priceCents, chargeMinor: priceCents, currency: "USD", sellerPlan: plan === "free" ? "free" : "paid", productKind })
+  const fee = r.totalStorelibFeeMinor
+  const processingCents = r.processingRecoveryMinor
   const baseCents = commerceProduct(kind).baseCents
-  return { priceCents, feeCents: fee, baseCents, profitCents: priceCents - fee - baseCents }
+  return { priceCents, feeCents: fee, processingCents, baseCents, profitCents: priceCents - fee - processingCents - baseCents }
 }
 
 /* ── Money words ─────────────────────────────────────────────────────── */

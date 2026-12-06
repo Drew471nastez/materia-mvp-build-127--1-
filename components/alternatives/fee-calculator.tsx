@@ -4,7 +4,6 @@ import { useEffect, useId, useMemo, useRef, useState } from "react"
 import type { CompetitorPlan } from "@/lib/alternatives/types"
 import { compare, grossCents, verdict, MAX_PRICE_CENTS, MAX_SALES, type PlanCost } from "@/lib/alternatives/calculator"
 import { bucket, trackAlternatives } from "@/lib/alternatives/track"
-import { STORELIB } from "@/lib/alternatives/storelib"
 
 const fmt = (cents: number) =>
   `${cents < 0 ? "-" : ""}$${(Math.abs(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -177,7 +176,7 @@ export function FeeCalculator({
 
       <div className="space-y-1.5 px-4 pb-5 pt-2 text-[12.5px] leading-[1.5] text-[#6b7280] sm:px-6">
         <p>
-          One month, subscriptions billed monthly, US cards. Storelib&apos;s fee is worked out by the same function checkout uses, including the lower rate with no fixed part on orders under {STORELIB.smallOrderBelow}. Storelib card processing is Stripe&apos;s standard US rate.
+          One month, subscriptions billed monthly, US cards. Storelib&apos;s fee is worked out by the same function checkout uses, one rate per plan with no fixed part. Storelib&apos;s payment processing (Stripe) is what checkout charges on each US dollar sale, shown apart from the fee.
         </p>
         {rows
           .filter((r) => !r.isStorelib)

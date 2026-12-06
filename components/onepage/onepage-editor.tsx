@@ -315,7 +315,7 @@ function ProUpgradeDialog({
       <div className="px-6 pt-5 pb-5 text-center md:pt-6">
         <h2 className="text-[17px] font-semibold text-[#1a1a2e] mb-1.5">{tt("Upgrade to Grow?")}</h2>
         <p className="text-sm text-[#6b7280] leading-relaxed">
-          {tt("The verified badge and hiding Storelib branding are part of Grow. Upgrade to save these changes.")}
+          {tt("The paid member badge and hiding Storelib branding are part of Grow. Upgrade to save these changes.")}
         </p>
       </div>
 
