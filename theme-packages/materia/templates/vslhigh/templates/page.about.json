@@ -6,7 +6,7 @@
       "settings": {
         "color_scheme": "default",
         "image": "shopify://shop_images/vslhigh-founder-wide.webp",
-        "image_alt": "Renee Carter at her laptop in a glass walled office",
+        "image_alt": "Renee Carter reading a wall of sticky notes, a colleague behind the glass",
         "image_position": "left",
         "aspect_w": 4,
         "aspect_h": 5,
@@ -30,7 +30,7 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Renee ran operations for a group of dental clinics for eight years. The clinics were good at dentistry and slow at everything between appointments: enquiries waited, quotes were retyped, reminders depended on whoever remembered.</p><p>She fixed those handoffs one at a time, and other owners started asking how. Offhours is that work, done for one business at a time. This is sample text; replace it with your own.</p>"
+            "text": "<p>Renee ran operations for a group of dental clinics for six years. The clinics were good at dentistry and slow at everything between appointments: enquiries waited, quotes were retyped, reminders depended on whoever remembered.</p><p>She fixed those handoffs one at a time, and other owners started asking how. Offhours is that work, done for one business at a time. This is sample text; replace it with your own.</p>"
           }
         },
         "button_4": {

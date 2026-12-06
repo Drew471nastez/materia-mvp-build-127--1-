@@ -1169,13 +1169,13 @@ Sound packs (round 25, redrawn in rounds 26 and 28): Lowmoth, a sample label mad
 
 ## High ticket VSL (vslhigh, Offhours)
 
-High ticket VSL (round 31): Offhours, an eight week automation build for service businesses, led by Renee Carter, a sample founder. The founder is one woman in three Unsplash photographs from one office series (the video cover is her portrait with the blurred office widened to 16:9; a laptop's logo is softened in the desk photograph). The whiteboard and note photographs are Unsplash too. The wordmark and the mark are drawn for the template in Merriweather (SIL Open Font License).
+High ticket VSL (round 31): Offhours, an eight week automation build for service businesses, led by Renee Carter, a sample founder. The founder is one woman in three Unsplash photographs from one session by one photographer: she is sorting sticky notes on a glass wall by a window, at work and never posed at the camera (the first choice, a smiling office headshot, was replaced). The whiteboard and note photographs are Unsplash too. The wordmark and the mark are drawn for the template in Merriweather (SIL Open Font License).
 
 | Template | File | Source | Licence |
 | --- | --- | --- | --- |
-| vslhigh | assets/vslhigh-poster.webp | https://images.unsplash.com/photo-1573497491207-618cc224f243 | Unsplash License |
-| vslhigh | assets/vslhigh-founder.webp | https://images.unsplash.com/photo-1573497620013-7f7660da1a48 | Unsplash License |
-| vslhigh | assets/vslhigh-founder-wide.webp | https://images.unsplash.com/photo-1573497620013-7f7660da1a48 | Unsplash License |
+| vslhigh | assets/vslhigh-poster.webp | https://images.unsplash.com/photo-1752650734133-b2442de2f561 | Unsplash License |
+| vslhigh | assets/vslhigh-founder.webp | https://images.unsplash.com/photo-1752650735775-7e1f69366087 | Unsplash License |
+| vslhigh | assets/vslhigh-founder-wide.webp | https://images.unsplash.com/photo-1752650735949-b36bd7b7a614 | Unsplash License |
 | vslhigh | assets/vslhigh-map.webp | https://images.unsplash.com/photo-1573166364266-356ef04ae798 | Unsplash License |
 | vslhigh | assets/vslhigh-board.webp | https://images.unsplash.com/photo-1532619187608-e5375cab36aa | Unsplash License |
 | vslhigh | assets/vslhigh-hands.webp | https://images.unsplash.com/photo-1532622785990-d2c36a76f5a6 | Unsplash License |

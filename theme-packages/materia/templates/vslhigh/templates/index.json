@@ -12,7 +12,7 @@
         "text": "<p>For clinics, agencies, trades and practices with 5 to 50 people. We map how work moves through your business, automate the three handoffs that eat the most hours and train your team to run them, in the tools you already pay for.</p>",
         "show_video": true,
         "poster": "shopify://shop_images/vslhigh-poster.webp",
-        "poster_alt": "Renee Carter, founder of Offhours, talking to the camera",
+        "poster_alt": "Renee Carter sorting sticky notes on a glass wall",
         "shade": 6,
         "show_bar": true,
         "video_title": "How an Offhours build works",
@@ -667,7 +667,7 @@
         "content_gap": 18,
         "media_type": "image",
         "image": "shopify://shop_images/vslhigh-founder.webp",
-        "image_alt": "Renee Carter at her laptop in the Offhours office",
+        "image_alt": "Renee Carter placing a note on a glass wall during a mapping session",
         "aspect_w": 4,
         "aspect_h": 5,
         "image_fit": "cover",
@@ -704,7 +704,7 @@
         "subheading_3": {
           "type": "subheading",
           "settings": {
-            "text": "<p>Renee ran operations for a group of dental clinics for eight years. Most of what slowed them down was work passing between people and tools: a form nobody saw, a quote retyped, a reminder forgotten.</p><p>She started Offhours to fix those handoffs for other service businesses. She leads every map herself and works with one builder on each project. This is sample text; replace it with your own.</p>",
+            "text": "<p>Renee ran operations for a group of dental clinics for six years. Most of what slowed them down was work passing between people and tools: a form nobody saw, a quote retyped, a reminder forgotten.</p><p>She started Offhours to fix those handoffs for other service businesses. She leads every map herself and works with one builder on each project. This is sample text; replace it with your own.</p>",
             "enable_custom_style": true,
             "size_desktop": 17,
             "size_mobile": 16
