@@ -30,7 +30,7 @@
  */
 import type { RuntimeCapabilities } from "../runtime-contract"
 import { isAiComponentType, type ValidationIssue } from "../types"
-import type { PlacedPage, PlacedSection } from "./content-check"
+import { rawSchemaOf, type PlacedPage, type PlacedSection } from "./content-check"
 
 /** From this many published products a visitor needs search to find one. Below it the menu and the shop page do. */
 export const SEARCH_FROM = 12
@@ -160,7 +160,7 @@ export function inventedFactIssues(input: StoreCheckInput): ValidationIssue[] {
   const said = numbersIn(input.prompt)
   const prices = new Set<number>()
   for (const p of caps.products) {
-    for (const m of [p.price, ...p.variants.map((v) => v.price)]) for (const n of numbersIn(String(m ?? ""))) prices.add(n)
+    for (const m of [p.price, p.compare_price, ...p.variants.map((v) => v.price)]) for (const n of numbersIn(String(m ?? ""))) prices.add(n)
   }
   const noReviews = !(caps.reviews?.count > 0)
   const creatorSpokeOfProof = /\b(?:review|rating|rated|stars?|testimonial|customers|clients|students|members|subscribers)\b/i.test(input.prompt)
@@ -215,6 +215,126 @@ export function placeholderWordIssues(pages: PlacedPage[]): ValidationIssue[] {
         issues.push({ severity: "error", code: "copy.placeholder", sectionId: s.id, message: `${page.key} › ${s.type.replace(/^ai_/, "").replace(/_/g, " ")} "${w.id}" still says "${w.text.slice(0, 60)}", which is placeholder text. Write the real words for this store (set_section_settings page "${page.key}" sectionId "${s.id}"), or clear it.` })
       }
     }
+  }
+  return issues
+}
+
+/* ── the whole site: what the store and the request imply (round 31, third pass) ───────── */
+
+/**
+ * Measured (scratchpad r31/AI bench-thin): a header, one hero and a footer finished "complete" for a store with
+ * three products, and a product list whose binding was refused stayed empty and completed too. The owner asked
+ * for "a site with all its pages and all the sections necessary". What follows is that as facts a visitor meets,
+ * read from the store's data and the creator's words. No section count, no order, nothing about look.
+ *
+ *   binding.left_empty   a section of the site's own with a product setting and no product in it
+ *   site.home_products   the store sells and home shows none of its products
+ *   site.home_buy        home shows them with no way to buy one or reach its page
+ *   site.blog_unlinked   the store has posts and neither header nor footer links the blog
+ *   site.asked_page      the creator asked for a contact or about page and there is none
+ *   site.policy_unlinked the site has a policy page nothing in the header or footer links
+ */
+const PRODUCT_CONTROLS = new Set(["product_picker", "product_list", "product"])
+const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" ? v.trim() !== "" : !!v && typeof v === "object")
+const THEME_SHOWS_PRODUCTS = /product|collection|featured|shop|catalog/i
+const BUY_WAY = /data-storelib-add-to-cart|checkout_url|\|\s*url\b|\.url\b|routes\.(?:all_products_url|collections_url)|href\s*=\s*["']\/(?:products|collections)\b/
+const SHOP_URL = /^\/(?:products|collections|checkout)(?:[/?#]|$)/
+
+/** The product settings a section's schema declares, with whether each holds a product now. */
+function productSettings(s: PlacedSection, sources: Record<string, string>): { id: string; set: boolean }[] {
+  const path = `sections/${s.type}.storelib`
+  const schema = sources[path] ? rawSchemaOf(sources[path], path) : null
+  if (!schema) return []
+  const out: { id: string; set: boolean }[] = []
+  for (const f of schema.settings ?? []) if (f?.id && PRODUCT_CONTROLS.has(String(f.type))) out.push({ id: f.id, set: filled(s.settings?.[f.id] ?? (f as { default?: unknown }).default) })
+  for (const def of schema.blocks ?? []) {
+    for (const f of def.settings ?? []) {
+      if (!f?.id || !PRODUCT_CONTROLS.has(String(f.type))) continue
+      const mine = (s.blocks ?? []).filter((b) => b.type === def.type)
+      out.push({ id: f.id, set: mine.some((b) => filled(b.settings?.[f.id])) })
+    }
+  }
+  return out
+}
+
+const CHROME = new Set(["header", "footer", "overlay"])
+const bodyOf = (sections: PlacedSection[]) => sections.filter((s) => !s.hidden && !CHROME.has(String(s.group ?? "")) && s.type !== "header" && s.type !== "footer")
+
+export interface WholeSiteInput extends StoreCheckInput {
+  /** Internal addresses the header and footer link to (site-plan.ts chromeLinks). */
+  frameLinks: Set<string>
+  /** A site on a Storelib template: its menus and its shop pages are the store's and the theme's. */
+  materia?: boolean
+}
+
+const ASKED_CONTACT = /\bcontact (?:page|form|us|section)\b|\b(?:a|the) contact\b|\bget in touch page\b/i
+const ASKED_ABOUT = /\babout (?:page|me|us|section)\b|\b(?:an|the) about\b|\bour story page\b/i
+const ASKED_BLOG = /\b(?:blog|journal|articles?)\b/i
+const POLICY_KEY = /polic|terms|privacy|refund|shipping|returns|imprint|legal/i
+
+/** What this store's data and the creator's words ask of the site, as lines the model reads before it plans. */
+export function siteNeeds(caps: RuntimeCapabilities | null, prompt: string, pageKeys: readonly string[] = []): string[] {
+  const out: string[] = []
+  const n = caps?.products?.length ?? 0
+  if (n) {
+    out.push(`The store sells ${n} product${n === 1 ? "" : "s"}: home shows them (a section bound to real products, or one that lists the store's products), with a way to buy one or open its page. A visitor to home learns what is sold, sees it, and can buy.`)
+    out.push("Every product setting on a section of yours holds a real product (bind_data). If a binding is refused, bind again with an id from the store's data; a product section left empty does not finish.")
+    out.push("The shop (/products), the product page and the collection page work as they are; design them if you want, and link the shop from the header, the footer or home.")
+  }
+  if ((caps?.blog?.posts ?? 0) > 0) out.push(`The store has ${caps?.blog.posts} blog post${caps?.blog.posts === 1 ? "" : "s"}: the header or footer links the blog.`)
+  else if (!ASKED_BLOG.test(prompt)) out.push("No blog posts and none asked for: no blog page or section.")
+  if (ASKED_CONTACT.test(prompt)) out.push("The creator asked for contact: a contact page (the contact template or a page of its own), linked from the header or footer.")
+  if (ASKED_ABOUT.test(prompt)) out.push("The creator asked for an about page: make it and link it.")
+  const policies = pageKeys.filter((k) => POLICY_KEY.test(k))
+  if (policies.length) out.push(`The site has policy pages (${policies.join(", ")}): the footer links each.`)
+  return out
+}
+
+export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
+  const issues: ValidationIssue[] = []
+  const err = (code: string, message: string, sectionId?: string) => issues.push({ severity: "error", code, message, ...(sectionId ? { sectionId } : {}) })
+  const caps = input.caps
+  const products = caps?.products?.length ?? 0
+  const home = bodyOf(input.pages.find((p) => p.key === "home")?.sections ?? [])
+  const template = (type: string) => /<template>([\s\S]*?)<\/template>/.exec(input.sources[`sections/${type}.storelib`] ?? "")?.[1] ?? ""
+  const lists = (type: string) => /\{%-?\s*for\s+\w+\s+in\s+(?:products|collection\.products|collections)\b/.test(template(type))
+
+  if (products) {
+    /* A product section of the site's own with nothing in it draws nothing, on any page. */
+    for (const page of input.pages) {
+      for (const s of bodyOf(page.sections)) {
+        if (!isAiComponentType(s.type)) continue
+        const fields = productSettings(s, input.sources)
+        if (fields.length && !fields.some((f) => f.set)) {
+          err("binding.left_empty", `${page.key} › ${s.type.replace(/^ai_/, "").replace(/_/g, " ")} has a product setting ("${fields[0].id}") with no product in it, so it shows nothing to buy. Bind it: bind_data page "${page.key}" sectionId "${s.id}" prop "${fields[0].id}" with an id from the store's data (${caps?.products.slice(0, 4).map((p) => p.id).join(", ")}). If a binding was refused, the id was not one of these. Or take the section off the page.`, s.id)
+        }
+      }
+    }
+    const showing = home.filter((s) => (isAiComponentType(s.type) ? productSettings(s, input.sources).some((f) => f.set) || lists(s.type) : THEME_SHOWS_PRODUCTS.test(s.type)))
+    if (!showing.length) {
+      err("site.home_products", `This store sells ${products} product${products === 1 ? "" : "s"} and home shows none of them: a visitor cannot see what is sold. Put a section on home that is bound to real products (bind_data) or that lists the store's products ({% for product in products %}), with each one's name, price and a way to buy or open it.`)
+    } else {
+      const urls = home.flatMap((s) => [s.settings, ...(s.blocks ?? []).map((b) => b.settings)]).flatMap((v) => Object.values(v ?? {})).filter((v): v is string => typeof v === "string")
+      const way = showing.some((s) => !isAiComponentType(s.type) || BUY_WAY.test(template(s.type))) || urls.some((u) => SHOP_URL.test(u)) || [...input.frameLinks].some((u) => SHOP_URL.test(u))
+      if (!way) err("site.home_buy", "Home shows products with no way to buy one or open its page. In that section, link each product (href=\"{{ block.settings.url | url }}\") or add an add to cart button (data-storelib-add-to-cart=\"{{ block.id }}\"), or link the shop (/products) from home or the header.")
+    }
+  }
+  if (input.materia) return issues
+
+  const linked = (test: (path: string) => boolean) => [...input.frameLinks].some(test)
+  if ((caps?.blog?.posts ?? 0) > 0 && !linked((u) => /^\/blogs?(?:\/|$)/.test(u))) {
+    err("site.blog_unlinked", `The store has ${caps?.blog.posts} blog post${caps?.blog.posts === 1 ? "" : "s"} and neither the header nor the footer links the blog. Add a link to it in the menu your header or footer reads (set_tokens "menus").`)
+  }
+  const keys = input.pages.filter((p) => bodyOf(p.sections).length > 0).map((p) => p.key)
+  if (ASKED_CONTACT.test(input.prompt) && !keys.some((k) => /contact/i.test(k))) {
+    err("site.asked_page", "The creator asked for contact and the site has no contact page. Place sections on the contact template (set_page_sections page \"contact\") or add a page for it, and link it from the header or footer.")
+  }
+  if (ASKED_ABOUT.test(input.prompt) && !keys.some((k) => /about|story/i.test(k))) {
+    err("site.asked_page", "The creator asked for an about page and the site has none. Add it (add_page key \"about\"), write it from what they told you, and link it.")
+  }
+  for (const p of input.pages) {
+    if (!POLICY_KEY.test(p.key) || !p.sections.some((s) => !s.hidden)) continue
+    if (!input.frameLinks.has(`/${p.key}`) && !input.frameLinks.has(`/pages/${p.key}`)) err("site.policy_unlinked", `The site has a policy page "${p.key}" that neither the header nor the footer links. Add it to the footer's menu (set_tokens "menus") with its address from list_pages.`)
   }
   return issues
 }

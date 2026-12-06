@@ -482,6 +482,11 @@ export function matchArchetypesForStore(prompt: string, storeText: string, memor
     if (fromMemory.length) return fromMemory
   }
   const { words, kinds } = storeOwnWords(storeText)
+  return byStoreKinds(words, kinds, limit)
+}
+
+/** The archetypes a store's own words and product kinds point to: the kind most of its products are bounds which may be named. */
+function byStoreKinds(words: string, kinds: string[], limit: number): Archetype[] {
   if (!kinds.length) return matchArchetypes(words, limit)
   /* The kind most of its products are. */
   const counts = new Map<number, number>()
@@ -494,6 +499,17 @@ export function matchArchetypesForStore(prompt: string, storeText: string, memor
   const first = byWords[0] ?? archetypeById(rule.fallback)
   const out = [first, ...byWords.slice(1), archetypeById(rule.fallback)].filter((a): a is Archetype => !!a)
   return out.filter((a, i) => out.findIndex((b) => b.id === a.id) === i).slice(0, limit)
+}
+
+/**
+ * Round 31: the kind of store as a fact, for an engine that holds the store's data and not describeStore's text
+ * (the Start with AI job). The request first, then what the products are.
+ */
+export function storeKindFor(prompt: string, storeName: string, products: readonly { title: string; kind: string; category?: string }[]): Archetype | null {
+  const fromPrompt = matchArchetypes(prompt, 1)[0]
+  if (fromPrompt) return fromPrompt
+  if (!products.length) return matchArchetypes(storeName, 1)[0] ?? null
+  return byStoreKinds([storeName, ...products.map((p) => p.title)].join("\n"), products.map((p) => [p.kind, p.category ?? ""].join(" ")), 1)[0] ?? null
 }
 
 export function archetypeById(id: string): Archetype | undefined {

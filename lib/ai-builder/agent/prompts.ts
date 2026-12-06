@@ -29,6 +29,8 @@
  * their pictures and descriptions), and the site as it stands, with the words
  * each section says now.
  */
+import { storeKindFor } from "@/lib/storelib-ai/archetypes"
+import { siteNeeds } from "./store-check"
 import { storePicturesBrief } from "@/lib/storelib-ai/images/store-pictures"
 import { AGENT_DEFAULT_CAPABILITIES, type RuntimeCapabilities } from "../runtime-contract"
 import { storelibKnowledge } from "@/lib/storelib-ai/knowledge"
@@ -62,6 +64,7 @@ export const SITE_CHECKS = `WHAT THE SITE IS CHECKED FOR AT FINISH (finish is re
 - On a blank site: a header and a footer of your own.
 - When the store sells and the header is your own: it opens the cart (data-storelib-cart) or links to it, and with 12 or more products it has search (data-storelib-search).
 - No price, star rating, review count or number of customers that is not the store's own or in the creator's words.
+- When the store sells: home shows its products with a way to buy or open one, and no product setting of yours is left empty. A blog with posts is linked, a page the creator asked for exists, policy pages are linked. The brief lists which apply.
 - When a browser is available, each page is drawn at 1440 and 390 wide and measured: nothing scrolls sideways, text can be read against what is behind it, pictures load, the first call to action goes somewhere.`
 
 export const TOOLS_GUIDE = `THE TOOLS, AND WHEN EACH IS THE RIGHT ONE
@@ -116,7 +119,7 @@ const clip = (s: unknown, n: number) => {
 export function storeDataBrief(c: RuntimeCapabilities | null): string {
   if (!c) return "THE STORE: its data could not be read. Bind nothing; leave product and collection settings empty for the creator. Call list_capabilities to try again."
   const product = (p: RuntimeCapabilities["products"][number]) =>
-    `- ${p.title} [${p.kind}${p.category ? `, ${p.category}` : ""}; ${p.price || "free"}${p.available === false ? "; sold out" : ""}; id ${p.id}; ${p.url}]${p.variants.length ? ` options: ${p.variants.slice(0, 6).map((v) => `${v.name} ${v.price}`).join(", ")}` : ""}${p.image ? `\n  picture: ${p.image}` : ""}${p.description ? `\n  says: ${clip(p.description, 160)}` : ""}`
+    `- ${p.title} [${p.kind}${p.category ? `, ${p.category}` : ""}; ${p.price || "free"}${p.compare_price ? ` (was ${p.compare_price})` : ""}${p.available === false ? "; sold out" : ""}; id ${p.id}; ${p.url}]${p.variants.length ? ` options: ${p.variants.slice(0, 6).map((v) => `${v.name} ${v.price}`).join(", ")}` : ""}${p.image ? `\n  picture: ${p.image}` : ""}${p.description ? `\n  says: ${clip(p.description, 160)}` : ""}`
   const shown = c.products.slice(0, 24)
   const lines = [
     `THE STORE (real data; ids are exact)`,
@@ -209,6 +212,18 @@ export interface BriefInput {
   materiaInstall?: boolean
 }
 
+/** Round 31: the kind of store (a fact from the request and the products) and what the finished site must let a visitor do. */
+export function storeNeedsBrief(caps: RuntimeCapabilities | null, prompt: string, pageKeys: readonly string[]): string {
+  const kind = caps ? storeKindFor(prompt, caps.store.name, caps.products) : null
+  const needs = siteNeeds(caps, prompt, pageKeys)
+  if (!kind && !needs.length) return ""
+  return [
+    "WHAT THIS SITE HAS TO DO (from the store's data and the request; checked at finish. Which sections, how many and how they look are yours)",
+    kind ? `Kind of store: ${kind.label.toLowerCase()}. A fact about what it sells, not a design to follow.` : "",
+    ...needs.map((n) => `- ${n}`),
+  ].filter(Boolean).join("\n")
+}
+
 /** The first user turn of a job. */
 export function briefMessage(input: BriefInput): string {
   const { job } = input
@@ -236,6 +251,8 @@ export function briefMessage(input: BriefInput): string {
     choices ? `WHAT THEY CHOSE:\n${choices}` : "",
     mode,
     storeDataBrief(input.caps),
+    /* Round 31: the kind of store and what its data and the request ask of the site, said before the plan. Facts; how it looks stays the model's. */
+    job.edit || job.redesign ? "" : storeNeedsBrief(input.caps, job.prompt, input.pages.map((p) => p.key)),
     siteNowBrief(input.pages),
     input.menus ?? "",
     own.length ? `COMPONENT FILES OF YOURS ALREADY HERE: ${own.join(", ")}` : "",

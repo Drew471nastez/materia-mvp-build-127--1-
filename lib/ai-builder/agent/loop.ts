@@ -43,7 +43,7 @@ import { newCheckpoint, type CriticState, type LoopCheckpoint } from "./state"
 import { defectLine, type CriticReport, type Defect, type DefectKind } from "../visual-critic/types"
 import { createToolSet, renderPage, validateAll, siteAddresses, type EventDraft } from "./tools-impl"
 import { brokenRoute, errorsOf } from "./validate"
-import { storeIssues } from "./store-check"
+import { storeIssues, wholeSiteIssues } from "./store-check"
 import { completenessIssues } from "./site-plan"
 import { roleFor } from "./model-routing"
 import { blockIssues, imageSlotIssues } from "./content-check"
@@ -686,6 +686,11 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
   issues.push(...pictureIssues({ pages: scoped ? stored.filter((p) => cp.pagesTouched.includes(p.key)) : stored, sources: src, demo: cp.demoPictures, scoped: !!scoped }))
   /* Round 31: a selling store's own header opens the cart (and search, in a large catalogue); no price, rating or count of customers nobody gave (./store-check.ts). */
   if (!job.edit && !job.redesign) issues.push(...storeIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt }))
+  /* Round 31, third pass: what the store's data and the request imply the site has (products on home that can be bought, no empty product section, the blog, a page asked for, the policies). */
+  if (!job.edit && !job.redesign) {
+    const homeNow = stored.find((p) => p.key === "home")?.sections ?? []
+    issues.push(...wholeSiteIssues({ pages: stored, sources: src, settings, caps: cp.caps ?? null, prompt: job.prompt, frameLinks: chromeLinks(homeNow, src, settings), materia }))
+  }
   /* A site that started from a template says none of the template's sample words (./demo-content.ts). */
   if (!job.edit && !job.redesign && cp.demo) issues.push(...demoIssues(cp.demo, stored))
   /* A template site's menus are the store's: a sample link to a collection or page this store does not have goes nowhere. */
