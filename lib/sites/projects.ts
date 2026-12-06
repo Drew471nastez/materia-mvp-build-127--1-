@@ -254,23 +254,23 @@ export async function createSite(
     passed.
   */
   const after = await websitesUsed(supabase, creatorId)
-  if (after !== null && after > siteLimits(plan).maxSites) {
-    await supabase.from("sites").delete().eq("id", site.id)
-    return { ok: false, error: siteCountGate(plan, after - 1) ?? "Your plan's websites are all in use." }
-  }
+  const over = after !== null && after > siteLimits(plan).maxSites
 
   const files = input.files ?? blankProject(name)
   const rows = Object.entries(files).map(([path, content]) => ({ site_id: site.id, path, content }))
-  const { error: filesError } = await supabase.from("site_files").insert(rows)
+  /* Over the number: no files are written, and the one clean up below takes the row back out. */
+  const filesError = over ? "over the plan's websites" : (await supabase.from("site_files").insert(rows)).error
 
   if (filesError) {
     /**
      * A site row with no files is not a site — it is a broken row that will
      * render an empty editor and confuse whoever opens it next. There is no
      * transaction across these two inserts from here, so the compensation is
-     * explicit.
+     * explicit. The same clean up backs out the later of two sites made at
+     * once past the plan's number; either way no AI run could exist yet.
      */
     await supabase.from("sites").delete().eq("id", site.id)
+    if (over) return { ok: false, error: siteCountGate(plan, (after ?? 1) - 1) ?? "Your plan's websites are all in use." }
     return { ok: false, error: "Could not create the site. Try again." }
   }
 
