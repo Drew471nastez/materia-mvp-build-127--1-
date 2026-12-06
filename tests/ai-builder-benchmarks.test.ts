@@ -73,6 +73,10 @@ const WB = wholeDesign(B, "vale", "/journal")
 const WC = wholeDesign(C, "beat", "/beats")
 const WD = wholeDesign(D, "index", "/products", D_CHROME)
 
+function seoCalls(d: Design): Calls {
+  return [{ key: "home", title: d.label }, ...d.pages].map((p) => ["set_seo", { page: p.key, title: `${p.title} at ${d.label}`.slice(0, 68), description: `${p.title}: what ${d.label} offers, how it works and how to get in touch.`.slice(0, 158) }]) as Calls
+}
+
 /** The script a careful model would run for a design: concept and site plan, tokens, files four at a time, pages, composition, binds, checks, finish. */
 function designScript(d: Design, extra: { binds?: () => Calls } = {}): Script {
   const files = Object.entries(d.files)
@@ -82,7 +86,8 @@ function designScript(d: Design, extra: { binds?: () => Calls } = {}): Script {
   ]
   for (let i = 0; i < files.length; i += 4) steps.push({ calls: files.slice(i, i + 4).map(([path, content]) => ["write_file", { path, content }]) as Calls })
   if (d.pages.length) steps.push({ calls: d.pages.map((p) => ["add_page", { key: p.key, title: p.title }]) as Calls })
-  steps.push({ calls: Object.entries(d.compose).map(([page, sections]) => ["set_page_sections", { page, sections }]) as Calls })
+  /* Changed on purpose (round 84): a build is held at finish until home and each added page have a search title and description, so the script writes them. */
+  steps.push({ calls: [...Object.entries(d.compose).map(([page, sections]) => ["set_page_sections", { page, sections }]), ...seoCalls(d)] as Calls })
   if (extra.binds) steps.push(() => ({ calls: extra.binds!() }))
   steps.push({ calls: [["validate", {}], ["render_check", { page: "home" }]] })
   steps.push({ calls: [["finish", { summary: `${d.label}: built.` }]] })
@@ -354,7 +359,7 @@ async function main() {
   const hJob = String(hMade.json?.job?.id)
   /* Round N: the default working time is 45 minutes for whole sites; this job keeps the 20 minute cap it was written for, set on its row as an operator would. */
   jobRow(w, hJob).budget = { maxWallMs: 20 * 60_000 }
-  const hRun = scriptModels([hScript[0], hScript[1], ...hScript.slice(2, 17), { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About" }]] }, /* Round N: the rest of the whole site in one call, then the whole composition. */ { calls: Object.entries(WA.files).filter(([path]) => !(path in A.files)).map(([path, content]) => ["write_file", { path, content }]) as Calls }, { calls: Object.entries(WA.compose).map(([page, sections]) => ["set_page_sections", { page, sections }]) as Calls }, { calls: [["finish", { summary: "Long build done." }]] }], { clock: w.clock })
+  const hRun = scriptModels([hScript[0], hScript[1], ...hScript.slice(2, 17), { calls: [["add_page", { key: "programs", title: "Programs" }], ["add_page", { key: "about", title: "About" }]] }, /* Round N: the rest of the whole site in one call, then the whole composition. */ { calls: Object.entries(WA.files).filter(([path]) => !(path in A.files)).map(([path, content]) => ["write_file", { path, content }]) as Calls }, { calls: [...Object.entries(WA.compose).map(([page, sections]) => ["set_page_sections", { page, sections }]), ...seoCalls(WA)] as Calls }, { calls: [["finish", { summary: "Long build done." }]] }], { clock: w.clock })
   w.scripts.set(hJob, hRun)
   const seen: { seq: number; kind: string }[] = []
   let cursor = 0
@@ -464,7 +469,7 @@ async function main() {
     /* The hero's button defaults to /programs, a page this one-page site does not have: a CTA to nowhere blocks finish (round M), so it is pointed at the shop. */
     { calls: [["set_page_sections", { page: "home", sections: [{ type: "ai_coach_hero", settings: { cta_url: "/products" } }] }]] },
     { calls: Object.entries(jWhole.files).map(([path, content]) => ["write_file", { path, content }]) as Calls },
-    { calls: Object.entries(jWhole.compose).map(([page, sections]) => ["set_page_sections", { page, sections }]) as Calls },
+    { calls: [...Object.entries(jWhole.compose).map(([page, sections]) => ["set_page_sections", { page, sections }]), /* Changed on purpose (round 84): home's search title, which finish asks for. */ ["set_seo", { page: "home", title: "A hero, and a shop behind it", description: "One page with a hero that leads to the shop." }]] as Calls },
     { calls: [["finish", { summary: "Hero only." }]] },
   ]
   const jMade = await j.call("POST /api/website-builder/themes/create", { as: jSeller.person, body: { mode: "ai", prompt: "A hero.", key: "1b7c1e2a-0000-4000-8000-000000000150", options: { generation: "blank" } } })
