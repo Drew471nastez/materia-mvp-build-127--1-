@@ -108,6 +108,7 @@ import { SET_COLOR_SCHEME_TOOL, setColorScheme } from "./scheme-edit"
 import { DESIGN_DEFAULTS, describePatterns, patternById } from "@/lib/storelib-ai/patterns"
 import { archetypeById, describeArchetype } from "@/lib/storelib-ai/archetypes"
 import { knowledgeBlock, topicsById } from "@/lib/storelib-ai/knowledge"
+import { formatExampleText, sectionSchemaSpec } from "@/lib/storelib-ai/section-format"
 import type { SitePageTools } from "./page-builder"
 import { describeArchetypePages, matchArchetypes } from "@/lib/storelib-ai/archetypes"
 import { OFFERED_FAMILIES } from "../font-link"
@@ -730,7 +731,7 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     {
       name: "read_storelib_docs",
       description:
-        "Read the section format on one subject before code that depends on it: blocks, colour schemes, typography, CSS scoping, responsive, scripts, forms, embeds, animation, assets, settings.",
+        "Read the section format on one subject before code that depends on it: blocks, colour schemes, typography, CSS scoping, responsive, scripts, forms, embeds, animation, assets, settings. \"schema\" gives every schema key and setting type and what a finished section has; \"example\" gives one whole section file that passes every check.",
       parameters: {
         type: "object",
         properties: { topic: { type: "string", description: 'e.g. "animation", "script and countdown", "colour scheme"' } },
@@ -2417,7 +2418,14 @@ export async function* themeAgent(
                   ? DESIGN_DEFAULTS
                   : `${describePatterns()}\n\n${DESIGN_DEFAULTS}`
           } else {
-            output = knowledgeBlock(topic, { limit: 3 }) || topicsById(["color-scheme", "responsive", "animation"])
+            /* Round 84: the schema written out, and one whole file for where each part goes, on request. */
+            const wantsExample = /example|sample|whole file|skeleton|complete (?:section|file)/i.test(topic)
+            const wantsSchema = /schema|setting types?|preset|block types?|complete section/i.test(topic)
+            output = wantsExample
+              ? formatExampleText()
+              : wantsSchema
+                ? sectionSchemaSpec()
+                : knowledgeBlock(topic, { limit: 3 }) || topicsById(["color-scheme", "responsive", "animation"])
           }
           results.push({ id: call.id, output })
           yield { type: "step", id: call.id, label: stepLabel, state: "done" }
