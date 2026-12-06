@@ -1378,7 +1378,7 @@ function ThemeChatPanel({
         */
         const open = restored[restored.length - 1]
         if (open?.interrupted === "checking") {
-          const again = async (attempt: number) => {
+          const again = async (attempt: number): Promise<void> => {
             await new Promise((r) => window.setTimeout(r, RECHECK_MS[attempt]))
             if (cancelledNow()) return
             let found: ReturnType<typeof restoreExchanges>[number] | undefined

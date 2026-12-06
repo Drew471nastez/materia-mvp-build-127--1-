@@ -86,7 +86,7 @@ import { dataUnavailableResponse, transientReadError } from "@/lib/website-build
 import { ledgerStatus } from "@/lib/website-builder/agent/run-ledger-status"
 import { fileCols, resolveRefs } from "@/lib/website-builder/theme-file-refs"
 import { EMPTY_RUN, type RunList } from "@/lib/website-builder/run-steps"
-import { endRunList, foldRunLine, readTargets, recordRun, type RunTarget } from "@/lib/website-builder/run-record"
+import { endRunList, foldRunLine, readTargets, recordRun as keepRunSteps, type RunTarget } from "@/lib/website-builder/run-record"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -1107,7 +1107,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
           error: result.status === "failed" ? result.error : null,
           conversationId,
           /* How the list ended is how the run did: nothing changed, stopped by the creator, partly done, failed, or done. */
-          run: recordRun(
+          run: keepRunSteps(
             endRunList(runList, result.noChange ? "no_change" : result.status === "failed" ? "failed" : result.stopped === "cancelled" ? "stopped" : result.partial ? "partial" : "done", result.status === "failed" && !result.noChange ? result.error : null),
             runChanged,
           ),
