@@ -13936,8 +13936,7 @@ const words: Record<string, string> = {
  "{used} of {limit} AI edits used this month · {left} left": "{used} di {limit} modifiche con IA usate questo mese · ne restano {left}",
  "{percent}% Storelib fee": "Commissione Storelib del {percent}%",
  "Checking how this run ended": "Controllo di come è finita questa esecuzione",
- "This run did not finish: the editor was closed or reloaded while it worked. Anything it had saved is still on the page.": "Questa esecuzione non è terminata: l'editor è stato chiuso o ricaricato mentre lavorava. Tutto ciò che aveva salvato è ancora nella pagina.",
- "You decide": "Decidi tu"
+ "This run did not finish: the editor was closed or reloaded while it worked. Anything it had saved is still on the page.": "Questa esecuzione non è terminata: l'editor è stato chiuso o ricaricato mentre lavorava. Tutto ciò che aveva salvato è ancora nella pagina."
 }
 
 export default words
