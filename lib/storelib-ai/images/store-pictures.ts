@@ -50,7 +50,7 @@ export function pictureId(url: string): string {
   return `pic_${(h >>> 0).toString(36).padStart(7, "0")}`
 }
 
-export function isPictureId(value: unknown): value is string {
+export function isPictureId(value: unknown): boolean {
   return typeof value === "string" && /^pic_[a-z0-9]{7}$/.test(value.trim())
 }
 
@@ -119,7 +119,7 @@ export function pictureLine(p: StorePicture): string {
 
 /** The block of the brief that lists them. Empty when the store has none. */
 export function storePicturesBrief(pictures: readonly StorePicture[] | undefined, max = 40): string {
-  if (!pictures?.length) return "THE STORE'S OWN PICTURES: none. It has no logo, product picture or upload yet."
+  if (!pictures?.length) return "THE STORE HAS NO PICTURES OF ITS OWN YET: no logo, no product picture, no upload."
   const shown = pictures.slice(0, max)
   return [
     `THE STORE'S OWN PICTURES (${pictures.length}${pictures.length > shown.length ? `, the first ${shown.length} here; list_capabilities has all` : ""}). Real pictures of this business. Put one in any picture setting by its id (a setting value of "pic_…" is replaced by the picture's address, and its alt setting is filled when the picture has alt text). Where nothing says what a picture shows, only its file is known: do not describe it as something you cannot see.`,

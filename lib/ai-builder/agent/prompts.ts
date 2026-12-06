@@ -29,6 +29,7 @@
  * their pictures and descriptions), and the site as it stands, with the words
  * each section says now.
  */
+import { storePicturesBrief } from "@/lib/storelib-ai/images/store-pictures"
 import { AGENT_DEFAULT_CAPABILITIES, type RuntimeCapabilities } from "../runtime-contract"
 import { storelibKnowledge } from "@/lib/storelib-ai/knowledge"
 import type { AgentJobInput, StoredFile, StoredPage } from "./ports"
@@ -127,6 +128,8 @@ export function storeDataBrief(c: RuntimeCapabilities | null): string {
     `REVIEWS: ${c.reviews.count ? `${c.reviews.count} published, average ${c.reviews.average ?? "n/a"}` : "none. The site shows no testimonial, rating or review."}`,
     `BLOG: ${c.blog.posts ? `${c.blog.posts} posts` : "no posts"}.`,
     c.links.social.length || c.links.creatorPage ? `LINKS: ${[c.links.creatorPage, ...c.links.social].filter(Boolean).join(", ")}` : "",
+    /* Round 84: every picture the store already has, with ids (lib/storelib-ai/images/store-pictures.ts). */
+    storePicturesBrief(c.pictures),
   ]
   return lines.filter(Boolean).join("\n")
 }
@@ -180,8 +183,12 @@ export function siteNowBrief(pages: readonly StoredPage[], budget = 7_000): stri
 
 /** Which picture tools this job has, plainly. */
 export function picturesBrief(a: { generate: string | null; stock: boolean; maxImages: number } | null): string {
-  if (!a || (!a.generate && !a.stock)) return "PICTURES: no picture service is available in this job, so generate_image and find_photo will refuse. Use the pictures the store and the site already have (product pictures, the creator's media). A picture setting left empty must draw nothing: no empty frame."
-  return `PICTURES: ${a.generate ? "generate_image makes an original picture" : "generate_image is not set up here"}${a.stock ? `${a.generate ? "; " : "; "}find_photo finds a licensed stock photo` : ""}. Up to ${a.maxImages} for this site. Each answers a url and an alt to put in a picture setting. Several asked in one turn are made side by side. The store's own product pictures are already in the data above.`
+  /* Round 84: the facts about pictures, whichever tools exist. Not how a picture should look. */
+  const facts =
+    "The store's own pictures come first: they are listed above with ids, and a picture setting set to an id gets that picture. A product, collection or post section shows the real pictures through its binding. " +
+    "A finished site holds none of the template's own pictures, no picture in two spots, no made or stock picture of the store's products, and no made or stock face beside a person's name; finish checks each. Every picture has alt text in the site's language unless it is decoration."
+  if (!a || (!a.generate && !a.stock)) return `PICTURES: no picture service is available in this job, so generate_image and find_photo will refuse. ${facts} Where the store has no picture for a spot, the spot draws well with none: no empty frame, no grey box, no placeholder words. In your finish summary, say which pictures the site is missing, so the creator knows what to add.`
+  return `PICTURES: ${a.generate ? "generate_image makes an original picture; your description is sent as you write it, with nothing about the look added" : "generate_image is not set up here"}${a.stock ? "; find_photo finds a licensed stock photo" : ""}. Up to ${a.maxImages} for this site. ${facts} A picture that is refused or fails leaves its spot drawing well with none; the summary says which were not made.`
 }
 
 export interface BriefInput {

@@ -26,7 +26,7 @@
  * Run: NODE_OPTIONS="--conditions=react-server" npx tsx tests/ai-images-p1.test.ts
  */
 import { checkImagePrompt } from "@/lib/storelib-ai/images/safety"
-import { altFromPrompt, imageBriefNote, makingWords, shapeImagePrompt } from "@/lib/storelib-ai/images/prompt"
+import { altFromPrompt, makingWords, shapeImagePrompt } from "@/lib/storelib-ai/images/prompt"
 import { geminiImage, geminiImageOf, openAIImage, pexelsPhoto, scrub, type Fetch } from "@/lib/storelib-ai/images/providers"
 import { findPhoto, generateImage, imageServices, type ImageDeps } from "@/lib/storelib-ai/images/generate"
 import { saveImageToLibrary } from "@/lib/storelib-ai/images/store"
@@ -168,10 +168,11 @@ async function main() {
   /* ── 2. shaping ───────────────────────────────────────────────────── */
   console.log("\n2. prompt shaping")
   const shaped = shapeImagePrompt({ prompt: "a coach spotting a client's deadlift in a concrete gym", aspect: "landscape", purpose: "hero", direction: { imagery: "Real training in the real gym: hard side light, sweat and chalk", mood: ["blunt", "warm"], palette: ["#f4efe6", "#c2410c"], mode: "light", avoid: ["stock smiles"] } })
-  check("the art direction, mood, palette and avoid list are in", /hard side light, sweat and chalk/.test(shaped) && /blunt, warm/.test(shaped) && /#c2410c/.test(shaped) && /stock smiles/.test(shaped))
-  check("light and lens fitted to the direction and the purpose", /hard directional side light/.test(shaped) && /35mm/.test(shaped) && /quiet area where a headline can sit/.test(shaped))
-  check("no text, logos or real people, always", /No text, letters, numbers, signage, logos, brand marks or watermarks/.test(shaped) && /No recognisable real person/.test(shaped))
-  check("product pictures get a macro lens", /100mm macro/.test(shapeImagePrompt({ prompt: "a candle", aspect: "square", purpose: "product" })))
+  /* Changed on purpose (round 84): nothing about the look is added to a request. The description is sent as written, with the frame and the fixed rule; the art direction, light, lens, palette and avoid list these pinned are gone (tests/ai-pictures-r84.test.ts). */
+  check("the art direction, mood, palette and avoid list are NOT added", !/hard side light, sweat and chalk/.test(shaped) && !/blunt, warm/.test(shaped) && !/#c2410c/.test(shaped) && !/stock smiles/.test(shaped))
+  check("no light, lens or composition advice is added", !/side light|35mm|quiet area|Lens:|Light:/.test(shaped) && shaped.startsWith("a coach spotting a client's deadlift in a concrete gym."))
+  check("no text, logos or real people, always", /No text, letters, numbers, logos, brand marks or watermarks/.test(shaped) && /No recognisable real person/.test(shaped))
+  check("a product purpose adds no lens", !/macro/.test(shapeImagePrompt({ prompt: "a candle", aspect: "square", purpose: "product" })))
   check("plain progress words", makingWords("hero") === "Making the hero photo" && makingWords("hero photo", true) === "Made the hero photo" && makingWords(undefined) === "Making a photo")
   check("alt text from the prompt", altFromPrompt("a photo of chalked hands on a barbell. Hard light.") === "Chalked hands on a barbell")
 
@@ -328,7 +329,7 @@ async function main() {
     }
     const origin: ImageOrigin = { source: "ai", provider: "openai", model: "gpt-image-2.5-flare", prompt: "a candle", aspect: "square", jobId: "job-1", width: 1024, height: 1024, createdAt: "2026-11-10T00:00:00.000Z" }
     const s = await saveImageToLibrary(admin, { ownerUserId: OWNER, creatorId: CREATOR, bytes: PNG, alt: "A candle", origin })
-    check("stored in store-builder-images under the owner's ai-images folder, as an image, cached a year", s.ok === true && uploads[0].bucket === "store-builder-images" && new RegExp(`^${OWNER}/ai-images/\\d+-[a-z0-9]+\\.png$`).test(uploads[0].path) && uploads[0].opts.contentType === "image/png" && uploads[0].opts.upsert === false, uploads)
+    check("stored in store-builder-images under the owner's ai-images folder, as an image, cached a year", s.ok === true && uploads[0].bucket === "store-builder-images" && /* Changed on purpose (round 84): the measured size is in the file's name. */ new RegExp(`^${OWNER}/ai-images/\\d+-[a-z0-9]+\\.sl4x3\\.png$`).test(uploads[0].path) && uploads[0].opts.contentType === "image/png" && uploads[0].opts.upsert === false, uploads)
     check("Storelib's /media/ address, never the storage host; real size from the bytes", s.ok === true && s.url.startsWith("https://storelib.com/media/store-builder-images/") && !s.url.includes("supabase") && s.width === 4 && s.height === 3 && s.mediaId === `store-builder-images:${uploads[0].path}`, s)
     check("file_details: the creator, the alt, source ai and the origin", rows[0]?.creator_id === CREATOR && rows[0]?.alt_text === "A candle" && rows[0]?.source === "ai" && (rows[0]?.origin as ImageOrigin).prompt === "a candle" && (rows[0]?.origin as ImageOrigin).width === 4)
     check("the url reads back as an AI picture of this owner, and nobody else's", s.ok === true && aiImagePathOf(s.url) === uploads[0].path && isAiImagePath(OWNER, uploads[0].path) && !isAiImagePath("someone-else", uploads[0].path) && aiImagePathOf("https://storelib.com/media/store-builder-images/u/sections/x.png") === null)
@@ -364,7 +365,7 @@ async function main() {
 
   /* ── 7. the agent's tools ─────────────────────────────────────────── */
   console.log("\n7. the agent's tools")
-  check("generate_image and find_photo are tools with closed schemas", AGENT_TOOL_NAMES.includes("generate_image") && AGENT_TOOL_NAMES.includes("find_photo") && (TOOL_SPECS.generate_image.parameters as { required: string[] }).required.includes("prompt") && (TOOL_SPECS.find_photo.parameters as { additionalProperties: boolean }).additionalProperties === false)
+  check("generate_image and find_photo are tools with closed schemas", AGENT_TOOL_NAMES.includes("generate_image") && AGENT_TOOL_NAMES.includes("find_photo") && /* Changed on purpose (round 84): one picture by `prompt`, or several by `set`, so neither is required by the schema. */ ["prompt", "set", "place", "text_over"].every((k) => k in (TOOL_SPECS.generate_image.parameters as { properties: Record<string, unknown> }).properties) && (TOOL_SPECS.find_photo.parameters as { additionalProperties: boolean }).additionalProperties === false)
   {
     let live = 0
     let peak = 0
@@ -426,7 +427,7 @@ async function main() {
       const tool = r.events.find((e) => e.kind === "tool" && e.tool === "generate_image") as Extract<AgentEvent, { kind: "tool" }> | undefined
       /* Changed on purpose (round 83): there is no art direction to wait for; a picture is refused or made on its own terms. */
       check("a picture before the plan is not held back for an art direction", !/concept|art direction/i.test(String(tool?.summary ?? "")), tool)
-      check("the brief says which picture tools there are and the limit", /PICTURES: generate_image makes an original picture; find_photo finds a licensed stock photo/.test(String(r.checkpoint.turns[0].text)) && /Up to 16 for this site/.test(String(r.checkpoint.turns[0].text)), String(r.checkpoint.turns[0].text).match(/PICTURES:[^\n]*/)?.[0])
+      check("the brief says which picture tools there are and the limit", /* Changed on purpose (round 84): the brief also says the description is sent as written. */ /PICTURES: generate_image makes an original picture; your description is sent as you write it, with nothing about the look added; find_photo finds a licensed stock photo/.test(String(r.checkpoint.turns[0].text)) && /Up to 16 for this site/.test(String(r.checkpoint.turns[0].text)), String(r.checkpoint.turns[0].text).match(/PICTURES:[^\n]*/)?.[0])
     }
     /* side by side, spend, plain words */
     {
@@ -441,7 +442,8 @@ async function main() {
       check("results come back in the order asked, with url, alt, size and what is left", outputs.length === 6 && outputs[0].alt === "Frame 1" && outputs[4].alt === "Frame 5" && outputs.slice(0, 5).every((o) => o.ok && o.url?.includes("/ai-images/")) && outputs[5].credit === "Photo by Ana Ruiz on Pexels" && outputs[5].left === 10, outputs)
       check("each picture's cost is the job's spend: a spend event each, in the slice's usage", spends.length === 5 && spends.every((s) => s.usd === 0.05) && r.usage.usd >= 0.25 && r.checkpoint.images?.made === 6 && Math.abs((r.checkpoint.images?.usd ?? 0) - 0.25) < 1e-9, { spends: spends.length, usage: r.usage })
       check("the progress view says it plainly", r.events.some((e) => e.kind === "note" && e.text === "Making the hero photo") && tools[0].summary === "Made the hero photo" && tools.every((t) => !t.summary.includes("coach and client")), tools.map((t) => t.summary))
-      check("the concept's art direction rides with every picture, and the spend left as its cap", imgs.st.calls.every((c) => (c.direction as { imagery?: string })?.imagery === CONCEPT.imagery.direction && ((c.direction as { palette?: string[] })?.palette ?? []).includes("#c2410c") && typeof c.maxUsd === "number" && c.maxUsd > 0 && c.maxUsd <= DEFAULT_JOB_BUDGET.maxUsd))
+      /* Changed on purpose (round 84): no art direction rides with a picture any more; the description is the whole request. */
+      check("no art direction rides with a picture, and the spend left is its cap", imgs.st.calls.every((c) => c.direction === undefined && typeof c.maxUsd === "number" && c.maxUsd > 0 && c.maxUsd <= DEFAULT_JOB_BUDGET.maxUsd))
     }
     /* the cap per job */
     {
@@ -473,7 +475,7 @@ async function main() {
       const brief = String(r.checkpoint.turns[0].text)
       const out = JSON.parse((lastResults(r)?.results ?? [])[0]?.output ?? "{}") as { ok: boolean; reason: string }
       /* Changed on purpose (round 83): the fact is stated (no service, an empty picture draws nothing); how to design around it is the model's call. */
-      check("no service: the brief says so plainly and that an empty picture draws no frame", /no picture service is available in this job/.test(brief) && /must draw nothing: no empty frame/.test(brief))
+      check("no service: the brief says so plainly and that an empty picture draws no frame", /no picture service is available in this job/.test(brief) && /* Changed on purpose (round 84): reworded, same fact. */ /draws well with none: no empty frame, no grey box/.test(brief))
       check("no service: the tool refuses with the same advice", out.ok === false && /No picture service is set up here/.test(out.reason))
     }
     /* the real binding */
@@ -534,8 +536,7 @@ async function main() {
     const files = await listLibrary(admin, { userId: OWNER, creatorId: CREATOR })
     check("AI pictures are in Files like uploads, labelled AI", files.length === 2 && files[0].source === "AI" && files[0].url.includes("/media/store-builder-images/") && files[1].source === "Website", files)
   }
-  /* the brief note, both ways */
-  check("the brief note for stock only names it plainly", /generate_image is not set up here; find_photo finds a licensed stock photo/.test(imageBriefNote({ generate: null, stock: true, maxImages: 16 })))
+  /* Changed on purpose (round 84): imageBriefNote was unused and told the model where to spend pictures; the job's brief is lib/ai-builder/agent/prompts.ts picturesBrief. */
 
   clearInterval(keepAlive)
   console.log(`\n${passed} passed, ${failed} failed`)

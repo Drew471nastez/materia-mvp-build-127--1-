@@ -28,6 +28,7 @@ export interface CriticState {
   open: string[]
 }
 import type { DemoState } from "./demo-content"
+import type { DemoPictures } from "./picture-check"
 
 export interface LoopCheckpoint extends AgentCheckpoint {
   /** The accepted visual concept. Writes wait for it on a new website. */
@@ -84,9 +85,27 @@ export interface LoopCheckpoint extends AgentCheckpoint {
   /** Round 83: finish was refused once because the plan still listed open tasks. Asked once per job. */
   tasksAsked?: boolean
   /** Round P (P1): pictures this job made or found (`made`), tries that failed or were refused, and their cost. */
-  images?: { made: number; failed: number; usd: number; urls: string[] }
+  /* Round 84: `list` is each one with what it was asked to show and where it went, so the next ask can match the set and a store picture id resolves; `skipped` is what was asked for and not made, with why, for the summary. */
+  images?: { made: number; failed: number; usd: number; urls: string[]; list?: MadePicture[]; skipped?: { what: string; why: string }[] }
+  /** Round 84: the pictures a template site arrived with, hashed (./picture-check.ts). Finish says which are still on a page. */
+  demoPictures?: DemoPictures
   /** Set once the job ended: what to tell the creator. */
   final?: { status: "complete" | "partial" | "failed" | "cancelled"; summary: string; failing: string[] }
+}
+
+/** A picture this job made or found. */
+export interface MadePicture {
+  id: string
+  url: string
+  alt: string
+  width: number
+  height: number
+  aspect: string
+  /** The description it was asked with, shortened. */
+  asked: string
+  source: "ai" | "stock"
+  /** Where the tool put it, when asked to place it. */
+  placed?: string
 }
 
 export function newCheckpoint(): LoopCheckpoint {

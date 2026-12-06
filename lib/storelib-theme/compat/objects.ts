@@ -13,6 +13,7 @@
  *
  * Money is in cents, as Shopify themes expect (`{{ product.price | money }}`).
  */
+import { sizeInAddress } from "@/lib/images/size-in-name"
 import { variantNameSaysNothing } from "@/lib/products/variant-name"
 import { readPersonalization, themeFieldObjects } from "@/lib/products/personalization"
 import { OUTPUT, LFloat } from "./runtime"
@@ -1155,7 +1156,8 @@ export function typedValue(type: string, value: unknown, r: Resources, exact = f
       const src = typeof value === "string" ? r.imageUrl(value) : ""
       if (!src) return null
       /* Its real width and height where they can be read, so a theme that sizes it from them keeps its shape. */
-      const size = typeof value === "string" ? (r.imageSize?.(value) ?? null) : null
+      /* Round 84: or from the picture's own name ("….sl1536x1024.jpg", lib/images/size-in-name.ts), which every picture the AI makes or finds carries. Before, nothing passed `imageSize`, so every picture setting was 1600 by 1600 whatever its shape. */
+      const size = typeof value === "string" ? (r.imageSize?.(value) ?? sizeInAddress(value) ?? sizeInAddress(src)) : null
       return imageObject(src, "", size ? { width: size.width, height: size.height } : {})
     }
     /*

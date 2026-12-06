@@ -47,6 +47,7 @@ import { completenessIssues } from "./site-plan"
 import { roleFor } from "./model-routing"
 import { blockIssues, imageSlotIssues } from "./content-check"
 import { demoIssues, demoState } from "./demo-content"
+import { demoPictureState, pictureIssues, skippedPicturesNote } from "./picture-check"
 import { brokenMenuLinks, materiaMenusToStart, menusText, type Menus } from "./site-menus"
 import { makingWords } from "@/lib/storelib-ai/images/prompt"
 import { DEFAULT_MAX_IMAGES } from "./tools-impl"
@@ -193,6 +194,12 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
     if (theme.install) cp.materia = { template: job.options?.template ?? "", score: 0, matched: [], install: true }
     /* A new website from a template: the sample words it arrived with, so finish can say which were never replaced. */
     if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") cp.demo = demoState(theme.name ?? "template", pages)
+    /* Round 84: and the pictures it arrived with. A picture that is the store's own (the creator already put it there) is never the template's. */
+    if (!job.edit && !job.redesign && theme.install && job.mode !== "blank") {
+      const src: Record<string, string> = {}
+      for (const f of files) if (f.text.trim()) src[f.path] = f.text
+      cp.demoPictures = demoPictureState(theme.name ?? "template", pages, src, new Set((caps?.pictures ?? []).map((p) => p.url)))
+    }
     const menus = await currentMenus(deps, theme.install, settings, pages.map((p) => p.key)).catch(() => null)
     const pictures = await (deps.images?.available() ?? Promise.resolve({ generate: null, stock: false })).catch(() => ({ generate: null, stock: false }))
     cp.turns.push({
@@ -255,7 +262,8 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       const look = await browserCheck()
       if (look.block) return { ok: false, reason: look.block }
       const open = cp.openTasks.length ? ` Not done from the plan: ${cp.openTasks.slice(0, 6).join("; ")}.` : ""
-      const said = `${String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."}${open}`
+      /* Round 84: which pictures were asked for and not made, and why, said plainly whatever the model wrote. */
+      const said = `${String(input.summary ?? "").slice(0, 1_000) || "The website is ready to review."}${open}${skippedPicturesNote(cp.images)}`
       if (look.partial) {
         done.r = finished("partial", `${said} ${look.partial}`.trim(), look.failing ?? [], undefined, undefined, true)
         return { ok: false, reason: "The browser check still finds problems that must be fixed, and its rounds are used up. The job ends as partial and says so." }
@@ -270,7 +278,7 @@ export async function runAgentSlice(job: AgentJobInput, saved: LoopCheckpoint | 
       setPhase("repair", `Fixing ${failing.length} thing${failing.length === 1 ? "" : "s"}`)
       return { ok: false, reason: `Not finished: ${errors.length} problem${errors.length === 1 ? "" : "s"} to fix first (round ${cp.verifyCycles} of ${job.budget.maxVerifyCycles}). Fix only these, then call finish again:\n${errors.slice(0, 20).map((e, i) => `${i + 1}. (${e.code}) ${e.path ? `${e.path}: ` : e.sectionId ? `[${e.sectionId}] ` : ""}${e.message.slice(0, 1_600)}`).join("\n")}${errors.length > 20 ? `\nand ${errors.length - 20} more, shown once these are fixed.` : ""}` }
     }
-    const summary = `${String(input.summary ?? "").slice(0, 600)} Not everything passed its checks, so this is a partial website: ${failing.slice(0, 8).join(", ")} still ${failing.length === 1 ? "has a problem" : "have problems"} (${errors.slice(0, 3).map((e) => e.code).join(", ")}). Everything is a draft; nothing is live.`.trim()
+    const summary = `${String(input.summary ?? "").slice(0, 600)}${skippedPicturesNote(cp.images)} Not everything passed its checks, so this is a partial website: ${failing.slice(0, 8).join(", ")} still ${failing.length === 1 ? "has a problem" : "have problems"} (${errors.slice(0, 3).map((e) => e.code).join(", ")}). Everything is a draft; nothing is live.`.trim()
     done.r = finished("partial", summary, failing, undefined, undefined, true)
     return { ok: false, reason: "The checks still fail and the repair rounds are used up. The job ends as partial and says so." }
   }
@@ -665,6 +673,12 @@ export async function verify(job: AgentJobInput, deps: AgentDeps, cp: LoopCheckp
     issues.push(...blockIssues({ pages: placed, sources: src, caps: cp.caps ?? null }))
     issues.push(...imageSlotIssues({ pages: placed, sources: src, picturesAvailable: await picturesAvailable(deps) }))
   }
+  /*
+    Round 84: the pictures, as facts (./picture-check.ts): none of the template's own left, no picture in two spots,
+    no made or stock face beside a name, no made picture standing in for a product, no broken address, alt text.
+    An edit answers for the pages it touched, with warnings for repeats it may have inherited.
+  */
+  issues.push(...pictureIssues({ pages: scoped ? stored.filter((p) => cp.pagesTouched.includes(p.key)) : stored, sources: src, demo: cp.demoPictures, scoped: !!scoped }))
   /* A site that started from a template says none of the template's sample words (./demo-content.ts). */
   if (!job.edit && !job.redesign && cp.demo) issues.push(...demoIssues(cp.demo, stored))
   /* A template site's menus are the store's: a sample link to a collection or page this store does not have goes nowhere. */
