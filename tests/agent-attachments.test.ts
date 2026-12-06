@@ -697,7 +697,8 @@ section("Kept for thirty days, and then not")
   const route = read("app/api/website-builder/themes/[installId]/agent/route.ts")
   check(
     "the picture is kept against the message it was attached to, and what could not be kept is said on the stream",
-    /const recorded = await startThemeExchange/.test(route) && /const messageId = recorded\.id/.test(route) &&
+    /* Changed on purpose (round 84): Try again on a run cut short answers the question already kept, so the row is that one or a new one. */
+    /const recorded = again \? \{ id: again, problem: null \} : await startThemeExchange/.test(route) && /const messageId = recorded\.id/.test(route) &&
       /const kept = await keepImages\(\{ installId, messageId, images \}\)/.test(route) &&
       /if \(messageId && kept\.problem\) send\(\{ type: "unsaved", what: "pictures", reason: kept\.problem/.test(route),
   )
