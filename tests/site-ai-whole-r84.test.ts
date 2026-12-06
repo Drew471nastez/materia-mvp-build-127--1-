@@ -38,7 +38,7 @@ import type { LoopCheckpoint } from "@/lib/ai-builder/agent/state"
 import { DEFAULT_JOB_BUDGET } from "@/lib/ai-builder/types"
 import type { RuntimeCapabilities } from "@/lib/ai-builder/runtime-contract"
 import type { SectionInstance } from "@/lib/website-builder/types"
-import { CAPS as BASE_CAPS, FOOTER, HEADER, HERO, PROGRAMS, PROGRAM_BLOCKS, scripted, type Step } from "./ai-builder-agent-fixtures"
+import { CAPS as BASE_CAPS, FOOTER, HEADER as HEADER_WITH_BAG, HERO, PROGRAMS, PROGRAM_BLOCKS, scripted, type Step } from "./ai-builder-agent-fixtures"
 
 let passed = 0
 let failed = 0
@@ -69,6 +69,8 @@ const MEMBERS: RuntimeCapabilities = { ...EMPTY, products: [product("prod_club",
 /* ── components ───────────────────────────────────────────────────────── */
 
 /* The fixture header with the working parts a store that sells needs: the bag, search, the account. */
+/* The shared header carries a bag since this round. These builds start from one that has none, to see it asked for. */
+const HEADER = HEADER_WITH_BAG.replace(/\n\s*<button class="ch__bag"[^\n]*<\/button>/, "").replace('\n    { "type": "text", "id": "bag_label", "label": "Bag button", "default": "Bag" },', "").replace(".ch__menu, .ch__bag {", ".ch__menu {")
 const HEADER_FULL = HEADER.replace(
   '<button class="ch__menu" type="button" data-storelib-menu="{{ settings.menu.handle }}">{{ settings.menu_label }}</button>',
   '<button class="ch__menu" type="button" data-storelib-menu="{{ settings.menu.handle }}">{{ settings.menu_label }}</button>\n  <button class="ch__tool" type="button" data-storelib-search aria-label="{{ settings.search_label }}"><span data-storelib-icon="search" aria-hidden="true"></span></button>\n  <a class="ch__tool" href="{{ routes.account_url | url }}">{{ settings.account_label }}</a>\n  <button class="ch__tool" type="button" data-storelib-cart aria-label="{{ settings.cart_label }}"><span data-storelib-icon="bag" aria-hidden="true"></span><span data-storelib-cart-count></span></button>',

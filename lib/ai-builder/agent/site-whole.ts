@@ -436,7 +436,8 @@ export function wholeSiteIssues(input: WholeSiteInput): ValidationIssue[] {
       const same = input.pages.filter((p) => (p.key === "home" || input.isMainPage(p.key)) && input.start!.pages[p.key] !== undefined && input.start!.pages[p.key] === hash(ownOf(p)))
       if (same.length) err("site.page_untouched", `${same.length === 1 ? "This page is" : "These pages are"} exactly as the template installed ${same.length === 1 ? "it" : "them"}, sample words and all: ${same.map((p) => p.key).join(", ")}. For each: read it with list_pages "page": "<key>" and rewrite it for this business (set_section_settings, set_section_blocks, set_page_sections), or take it off the site with remove_page.`)
     }
-    for (const p of input.pages) {
+    /* A template site's header draws the STORE's menus. When they could not be read, what a visitor can reach is not known, and nothing is claimed. */
+    for (const p of input.menus ? input.pages : []) {
       if (!input.isMainPage(p.key) || !bodyOf(p.sections).length) continue
       if (!reach.links.has(`/pages/${p.key}`) && !reach.links.has(pagePath(p.key))) err("site.unreachable", `${p.key} (/pages/${p.key}) is not linked from a menu or from any button, so a visitor cannot get to it. Link it: set_menu { "handle": "main-menu", "add": [{ "title": "...", "url": "/pages/${p.key}" }] }; or remove the page with remove_page.`)
     }
