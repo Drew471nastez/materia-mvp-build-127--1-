@@ -181,20 +181,89 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     PROBE_AGENT_STREAM: Ask Storelib's answer as the agent route streams it, one JSON line every gapMs
     ({ lines, gapMs }), so a probe can play an assistant run under an open editor (scripts/check-wb-live-r15.mjs).
   */
-  const agentStream = (window as unknown as { PROBE_AGENT_STREAM?: { lines: unknown[]; gapMs: number } }).PROBE_AGENT_STREAM
+  /*
+    Round 84 (scripts/check-ai-build-experience-r84.mjs): a line may carry `__gap` (ms before it, in place of gapMs);
+    `status` answers a refusal ({ error }) before any stream; the caller's own abort ends the stream as a real fetch
+    does (the read rejects with AbortError); every request's body is kept in probeAgentBodies. PROBE_AGENT_DECIDE_MS
+    is how long the router takes to answer, and PROBE_AGENT_FIRST_MS how long the route takes to open its stream.
+  */
+  const agentStream = (window as unknown as { PROBE_AGENT_STREAM?: { lines: unknown[]; gapMs: number; status?: number; error?: string } }).PROBE_AGENT_STREAM
+  const agentWaits = window as unknown as { PROBE_AGENT_DECIDE_MS?: number; PROBE_AGENT_FIRST_MS?: number; probeAgentBodies?: unknown[]; probeAgentSent?: { type: string; t: number }[] }
+  if (agentWaits.PROBE_AGENT_DECIDE_MS && init?.method === "POST" && /\/themes\/probe-install\/agent\/decide$/.test(url) && !(window as unknown as { PROBE_WRITER?: unknown }).PROBE_WRITER) {
+    await new Promise((r) => setTimeout(r, agentWaits.PROBE_AGENT_DECIDE_MS))
+    return json({})
+  }
   if (agentStream && init?.method === "POST" && /\/themes\/probe-install\/agent$/.test(url)) {
+    try { agentWaits.probeAgentBodies = [...(agentWaits.probeAgentBodies ?? []), JSON.parse(String(init.body))] } catch { /* not JSON */ }
+    if (agentWaits.PROBE_AGENT_FIRST_MS) await new Promise((r) => setTimeout(r, agentWaits.PROBE_AGENT_FIRST_MS))
+    if (agentStream.status) return new Response(JSON.stringify({ error: agentStream.error ?? "Something went wrong" }), { status: agentStream.status, headers: { "content-type": "application/json" } })
     const encoder = new TextEncoder()
+    const signal = init.signal
     const body = new ReadableStream<Uint8Array>({
       async start(controller) {
+        let gone = false
+        signal?.addEventListener("abort", () => {
+          gone = true
+          try { controller.error(new DOMException("The operation was aborted.", "AbortError")) } catch { /* closed already */ }
+        }, { once: true })
         for (const line of agentStream.lines) {
-          await new Promise((r) => setTimeout(r, agentStream.gapMs))
-          controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`))
+          const own = (line as { __gap?: number }).__gap
+          await new Promise((r) => setTimeout(r, typeof own === "number" ? own : agentStream.gapMs))
+          if (gone) return
+          const { __gap: _gap, ...sent } = line as Record<string, unknown>
+          void _gap
+          controller.enqueue(encoder.encode(`${JSON.stringify(sent)}\n`))
+          ;(agentWaits.probeAgentSent = agentWaits.probeAgentSent ?? []).push({ type: String(sent.type), t: performance.now() })
         }
-        controller.close()
+        if (!gone) controller.close()
       },
     })
     return new Response(body, { status: 200, headers: { "content-type": "application/x-ndjson" } })
   }
+  /*
+    PROBE_JOB (round 84): a Start with AI job as GET ai-jobs/<id>?after=<seq> answers it. `engine` "agent" answers an
+    AgentJobView whose events arrive on a clock that starts at the first ask (each event's `__at`, in ms); an event's
+    `__pages` replaces PROBE_PAGES entries and `__files` adds to PROBE_FILES the moment it is due, the way the agent
+    writes the drafts itself. `engine` "classic" answers a JobView from `views` (each with `__at`). Cancel is kept.
+  */
+  const probeJob = (window as unknown as { PROBE_JOB?: { id: string; engine: "agent" | "classic"; events?: Record<string, unknown>[]; views?: Record<string, unknown>[]; end?: { status: string; summary?: string | null; notes?: string[] }; t0?: number; cancelled?: boolean; asks?: number } }).PROBE_JOB
+  if (probeJob && /\/api\/website-builder\/ai-jobs\//.test(url)) {
+    if (init?.method === "POST") {
+      if (/\/cancel$/.test(url)) probeJob.cancelled = true
+      return json({ ok: true })
+    }
+    probeJob.t0 = probeJob.t0 ?? performance.now()
+    probeJob.asks = (probeJob.asks ?? 0) + 1
+    const since = performance.now() - probeJob.t0
+    if (probeJob.engine === "classic") {
+      const due = (probeJob.views ?? []).filter((v) => Number(v.__at ?? 0) <= since)
+      const view = due[due.length - 1] ?? (probeJob.views ?? [])[0]
+      const { __at: _at, ...rest } = view ?? {}
+      void _at
+      return json(rest)
+    }
+    const after = Number(new URL(url, location.href).searchParams.get("after") ?? 0)
+    const all = probeJob.events ?? []
+    const due = probeJob.cancelled ? all.filter((e) => Number(e.__at ?? 0) <= since).slice(0, Math.max(1, all.findIndex((e) => Number(e.__at ?? 0) > since))) : all.filter((e) => Number(e.__at ?? 0) <= since)
+    const w = window as unknown as { PROBE_PAGES?: Record<string, unknown>; PROBE_FILES?: Record<string, string> }
+    for (const e of due) {
+      if (e.__pages) w.PROBE_PAGES = { ...(w.PROBE_PAGES ?? {}), ...(e.__pages as Record<string, unknown>) }
+      if (e.__files) w.PROBE_FILES = { ...(w.PROBE_FILES ?? {}), ...(e.__files as Record<string, string>) }
+    }
+    const over = probeJob.cancelled || due.length === all.length
+    const fresh = due.filter((e) => Number(e.seq) > after).map(({ __at, __pages, __files, ...e }) => { void __at; void __pages; void __files; return { at: now, ...e } })
+    const lastPhase = [...due].reverse().find((e) => e.kind === "phase")
+    return json({
+      id: probeJob.id, installId: "probe-install", engine: "agent",
+      status: probeJob.cancelled ? "cancelled" : over ? (probeJob.end?.status ?? "complete") : due.length ? "running" : "queued",
+      phase: lastPhase?.phase ?? null, seq: due.length ? Number(due[due.length - 1].seq) : 0, events: fresh, more: false,
+      counts: { iterations: due.length, files: 0, pages: 0, repairs: 0 }, error: null, cancelRequested: !!probeJob.cancelled,
+      summary: over && !probeJob.cancelled ? (probeJob.end?.summary ?? null) : null, notes: over ? (probeJob.end?.notes ?? []) : [], continues: { used: 0, max: 3 },
+    })
+  }
+  /* PROBE_CHAT (round 84): what GET themes/<id>/chat answers (the thread read back), by a function of the address or a plain object. */
+  const probeChat = (window as unknown as { PROBE_CHAT?: unknown }).PROBE_CHAT
+  if (probeChat && /\/themes\/probe-install\/chat(\?|$)/.test(url) && (!init?.method || init.method === "GET")) return json(probeChat)
   /*
     PROBE_WRITER: Ask Storelib writing a new section ({ gapMs, steps, path, type, name, source }): the router
     sends the ask to the writer, the writer streams its steps and its answer, and the file it wrote is among
