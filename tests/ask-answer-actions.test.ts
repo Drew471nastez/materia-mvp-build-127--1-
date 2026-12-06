@@ -212,7 +212,7 @@ async function main() {
         /if \(!finished\) playAskSound\("question"\)/.test(panel) &&
         /* Changed on purpose (round 83): the failed step is given the reason, in plain words. */
         /* Changed on purpose (round 84): a run the route called "no_change" is settled as that, not as a failed step; any other error is as before. */
-        /settleActivity\(e\.activity, true, \{ reason: plainChatError\(message\) \}\) \}\s*\n\s*\}\)\s*\n\s*if \(!finished\) playAskSound\("error"\)\s*\n\s*finished = true/.test(panel),
+        /settleActivity\(e\.activity, true, \{ reason: plainChatError\(message\) \}\) \}\s*\n\s*\}\)\s*\n\s*if \(!finished && !noChangeSaid\) playAskSound\("error"\)\s*\n\s*finished = true/.test(panel),
     )
     check(
       "a route that refused or a lost connection is an error too; a stop the person chose is silent",
