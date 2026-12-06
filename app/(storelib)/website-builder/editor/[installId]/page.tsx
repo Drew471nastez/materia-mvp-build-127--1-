@@ -13208,6 +13208,11 @@ export default function StoreEditorPage({ params }: { params: Promise<{ installI
               onContinue={generation.resume}
               onAskFix={askAiToFix}
               onClose={closeGeneration}
+              onPublish={() => {
+                closeGeneration()
+                setPublishOpen(true)
+                if (isMobileView) { setMobileSidebarOpen(false); setAiOpen(false) }
+              }}
             />
           </div>
         )}

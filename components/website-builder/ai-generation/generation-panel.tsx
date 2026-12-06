@@ -26,10 +26,11 @@
  * card, so the canvas filling in under it stays in view.
  */
 import * as React from "react"
-import { Check, Loader2, RotateCw, Sparkles, X } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Check, Loader2, RotateCw, X } from "lucide-react"
 import { tt } from "@/lib/i18n/text"
 import type { JobView } from "@/lib/website-builder/ai-site/job"
+import { classicRun, type ClassicStage } from "@/lib/website-builder/ai-site/classic-run"
+import { RunSteps } from "@/components/website-builder/run-steps"
 
 export type GenerationMode = "job" | "inline"
 export type GenerationPhase = "working" | "complete" | "partial" | "stopped"
@@ -44,14 +45,30 @@ export function generationPhase(view: View): GenerationPhase {
 }
 
 /** The steps the creator sees. Building the pages is part of planning the design; coding is the site's own sections. */
-function stages(): { key: string; steps: JobView["step"][]; label: string; doing: string }[] {
+function stages(): { key: ClassicStage; steps: JobView["step"][]; doing: string }[] {
   return [
-    { key: "plan", steps: ["plan", "build"], label: tt("Design"), doing: tt("Planning your design…") },
-    { key: "code", steps: ["code"], label: tt("Code"), doing: tt("Coding your sections…") },
-    { key: "write", steps: ["write"], label: tt("Pages"), doing: tt("Writing pages…") },
-    { key: "photos", steps: ["photos"], label: tt("Photos"), doing: tt("Adding photos…") },
-    { key: "check", steps: ["check"], label: tt("Check"), doing: tt("Checking…") },
+    { key: "plan", steps: ["plan", "build"], doing: tt("Planning your design…") },
+    { key: "code", steps: ["code"], doing: tt("Coding your sections…") },
+    { key: "write", steps: ["write"], doing: tt("Writing pages…") },
+    { key: "photos", steps: ["photos"], doing: tt("Adding photos…") },
+    { key: "check", steps: ["check"], doing: tt("Checking…") },
   ]
+}
+
+/** A step's row: the words the building canvas says for the same step, so the card and the canvas say one thing. */
+function stageWords(key: ClassicStage): string {
+  switch (key) {
+    case "plan":
+      return tt("Planning the design")
+    case "code":
+      return tt("Coding the sections")
+    case "write":
+      return tt("Writing the pages")
+    case "photos":
+      return tt("Adding photos")
+    default:
+      return tt("Checking the pages")
+  }
 }
 
 /**
@@ -82,6 +99,7 @@ export function GenerationPanel({
   onContinue,
   onAskFix,
   onClose,
+  onPublish,
   continuing = false,
 }: {
   view: View
@@ -89,15 +107,22 @@ export function GenerationPanel({
   onContinue: () => void
   onAskFix: () => void
   onClose: () => void
+  /** Round 84: opens the publish panel, which says what goes live before anything does. */
+  onPublish?: () => void
   continuing?: boolean
 }) {
   const phase = generationPhase(view)
   const list = stages()
   const at = list.findIndex((s) => s.steps.includes(view.step))
   const current = list[Math.max(0, at)]
-  const progress = Math.max(2, Math.min(100, Math.round(view.progress)))
   const gaps = [...view.notes, ...view.findings].slice(0, 4)
-  const working = codeActivity(view.activity ?? [])
+  const run = classicRun(view, phase, {
+    stage: stageWords,
+    coding: (name) => tt("Coding {name}", { name }),
+    coded: (name) => tt("Coded {name}", { name }),
+  })
+  /* The card's own mark is a row's mark (`.run-mark`), as on the agent build's card. */
+  const mark = phase === "working" ? "working" : phase === "stopped" ? "failed" : "done"
 
   const title =
     phase === "complete" ? tt("Your website is ready") : phase === "partial" ? tt("Your website is ready, with a few gaps") : phase === "stopped" ? tt("Building stopped part way") : current.doing
@@ -122,8 +147,11 @@ export function GenerationPanel({
       className="pointer-events-auto w-full overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white text-[#1a1a2e] shadow-[0_8px_30px_rgba(16,24,40,0.12)]"
     >
       <div className="flex items-start gap-3 px-4 pt-4">
-        <span aria-hidden className={cn("mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", phase === "working" ? "bg-[#f3f4f6] text-[#1a1a2e]" : phase === "stopped" ? "bg-[#fef3f2] text-[#b42318]" : "bg-[#1a1a2e] text-white")}>
-          {phase === "working" ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : phase === "stopped" ? <RotateCw className="h-4 w-4" /> : <Sparkles className="h-4 w-4" strokeWidth={2.2} />}
+        <span aria-hidden className="run-row mt-[3px] !block shrink-0 [animation:none]" data-state={mark} data-generation-mark="">
+          <span className="run-mark">
+            <span className="run-mark-dot" />
+            <Check className="run-mark-check" strokeWidth={2.5} />
+          </span>
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-semibold leading-snug">{title}</h2>
@@ -139,37 +167,15 @@ export function GenerationPanel({
         )}
       </div>
 
+      {/*
+        ROUND 84: THE SAME LIST OF STEPS AS ASK AI AND THE AGENT BUILD (lib/website-builder/ai-site/classic-run.ts). It
+        was a percentage bar over five dots, and a second list for what the coder was on: another way of saying what
+        the product says with one list everywhere else. The stage in hand is open, with what it coded under it.
+      */}
       {(phase === "working" || phase === "stopped") && (
-        <div className="px-4 pt-3">
-          <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={tt("Progress")} className="h-1.5 w-full overflow-hidden rounded-full bg-[#f3f4f6]">
-            <div className={cn("h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none", phase === "stopped" ? "bg-[#9ca3af]" : "bg-[#1a1a2e]")} style={{ width: `${progress}%` }} />
-          </div>
-          <ol className="mt-3 flex items-center justify-between gap-2" data-generation-steps="" aria-label={tt("Steps")}>
-            {list.map((s, i) => {
-              const done = at > i
-              const now = at === i && phase === "working"
-              return (
-                <li key={s.key} className="flex min-w-0 shrink items-center gap-1 text-[12px] sm:gap-1.5" aria-current={now ? "step" : undefined}>
-                  <span aria-hidden className={cn("flex h-4 w-4 shrink-0 items-center justify-center rounded-full", done ? "bg-[#1a1a2e] text-white" : now ? "border-2 border-[#1a1a2e]" : "border border-[#d1d5db]")}>
-                    {done && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
-                  </span>
-                  <span className={cn("truncate", done || now ? "font-medium text-[#1a1a2e]" : "text-[#9ca3af]")}>{s.label}</span>
-                </li>
-              )
-            })}
-          </ol>
+        <div data-generation-steps="" className="mx-4 mt-3 max-h-[min(34vh,260px)] overflow-y-auto overscroll-contain border-t border-[#f3f4f6] pt-2 [scrollbar-width:thin]">
+          <RunSteps list={run} live={phase === "working"} liveLog showDetail={false} label={tt("Steps")} />
         </div>
-      )}
-
-      {phase === "working" && working.length > 0 && (
-        <ul className="mx-4 mt-3 space-y-1 text-[12.5px] leading-snug text-[#4b5563]" data-generation-activity="">
-          {working.map((a, i) => (
-            <li key={`${a.name}-${i}`} className="flex min-w-0 items-center gap-1.5">
-              {a.kind === "code" ? <Loader2 aria-hidden className="h-3 w-3 shrink-0 animate-spin text-[#6b7280] motion-reduce:animate-none" /> : <Check aria-hidden className="h-3 w-3 shrink-0 text-[#1a1a2e]" strokeWidth={3} />}
-              <span className="truncate">{a.kind === "code" ? tt("Coding {name}", { name: a.name }) : tt("Coded {name}", { name: a.name })}</span>
-            </li>
-          ))}
-        </ul>
       )}
 
       {(phase === "partial" || phase === "stopped") && gaps.length > 0 && (
@@ -207,11 +213,16 @@ export function GenerationPanel({
         )}
         {phase === "complete" && (
           <>
-            <button type="button" className={SECONDARY} onClick={onAskFix}>
-              {tt("Ask AI for a change")}
+            <button type="button" className={SECONDARY} onClick={onAskFix} data-generation-ask="">
+              {tt("Ask for a change")}
             </button>
-            <button type="button" className={PRIMARY} onClick={onClose}>
-              {tt("Done")}
+            {onPublish && (
+              <button type="button" className={SECONDARY} onClick={onPublish} data-generation-publish="">
+                {tt("Publish")}
+              </button>
+            )}
+            <button type="button" className={PRIMARY} onClick={onClose} data-generation-done="">
+              {tt("Edit website")}
             </button>
           </>
         )}

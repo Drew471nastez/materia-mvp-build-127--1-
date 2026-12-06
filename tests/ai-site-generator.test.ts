@@ -442,7 +442,8 @@ async function main() {
   {
     const base = { id: "j", installId: "i", status: "running" as const, step: "plan" as const, progress: 5, error: null, seq: 0, ops: [], pages: [], notes: [], findings: [], credits: 0 }
     const html = (view: Parameters<typeof GenerationPanel>[0]["view"], extra: Partial<Parameters<typeof GenerationPanel>[0]> = {}) => renderToStaticMarkup(createElement(GenerationPanel, { view, mode: "job", onContinue: () => {}, onAskFix: () => {}, onClose: () => {}, ...extra }))
-    check("planning: the first line, with progress", /Planning your design/.test(html(base)) && /role="progressbar"/.test(html(base)) && /aria-valuenow="5"/.test(html(base)))
+    /* Changed on purpose (round 84): no percentage bar. The classic card draws the shared list of steps, the one in hand marked working. */
+    check("planning: the first line, with its steps", /Planning your design/.test(html(base)) && /data-generation-steps/.test(html(base)) && /data-state="working"/.test(html(base)) && !/role="progressbar"/.test(html(base)))
     check("writing, photos, checking: each its own line", /Writing pages/.test(html({ ...base, step: "write" })) && /Adding photos/.test(html({ ...base, step: "photos" })) && /Checking/.test(html({ ...base, step: "check" })))
     check("finished: a clear done state with what to do next", /Your website is ready/.test(html({ ...base, step: "done", status: "complete", progress: 100 })) && /data-generation="complete"/.test(html({ ...base, step: "done", status: "complete", progress: 100 })))
     const partial = html({ ...base, step: "done", status: "partial", progress: 100, notes: ["The faq columns section on classes could not be written and was left out."] })
