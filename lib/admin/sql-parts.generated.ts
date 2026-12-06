@@ -282,4 +282,10 @@ export const SQL_PARTS: ReadonlyArray<{ part: string; file: string; sha256: stri
   { part: "475", file: "475_external_bookings.sql", sha256: "3efd489141136b408bddb6a0016561b8b4d2b1ed1946a084c50fcfb8f2d0603b" },
   { part: "476", file: "476_physical_card_rates.sql", sha256: "72caae16ca9b4c34683241db8e7cdde6d611218462fd4f7e3acf4153a7c1e826" },
   { part: "477", file: "477_platform_live.sql", sha256: "b317aae0e92c51e33dc0f3cda5c8d8e1cacf3fbe23faccad983910e9e93e9194" },
+  { part: "478", file: "478_w19_plans_fees.sql", sha256: "048914d466bf3b4ab33d4dcb4480a62eed14e33812f1bd30c97fa56acb7edd96" },
+  { part: "479", file: "479_w19_subscription_currency.sql", sha256: "3b739c5e09e206e2411e37f27f698d9ea1e885f09de5541588d5fa02370e0954" },
+  { part: "480", file: "480_w19_billing_rows_server_only.sql", sha256: "6a518071b75819b95aeb50cf8748e5189dab1d6bd4811199ab957d5be4ebeef9" },
+  { part: "481", file: "481_w19_website_limits.sql", sha256: "759771aee807805c6e6772e4442c47a1a23d68a175b77bc2257a11188be35227" },
+  { part: "482", file: "482_w19_website_publish_grace.sql", sha256: "baa7809b72c12f5c6b2efd01dbf3b0c484ffa2400e0c0632e904e12be8eb03c1" },
+  { part: "483", file: "483_w19_ai_usage_ledger.sql", sha256: "380bf3ceb4f6d4c47daba312e1e35cdd228785b4004b54b4c1c56f64ff3a6f11" },
 ]
