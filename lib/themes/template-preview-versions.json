@@ -1,150 +1,166 @@
 {
  "storelib-default": {
-  "site": "e281eb776ec5",
-  "pictures": "b0acb0ddd133"
+  "site": "a4e500f00aa6",
+  "pictures": "bd208d163717"
  },
  "clothing": {
-  "site": "00f1f91a51ce",
-  "pictures": "08d0e9bb22d6"
+  "site": "5ad02f929832",
+  "pictures": "a38a24bbf65f"
  },
  "merch": {
-  "site": "de046498eccd",
+  "site": "dc6e40f9297c",
   "pictures": "61f421b59c60"
  },
  "digital-products": {
-  "site": "3c025e9b1045",
-  "pictures": "e9c9001c2303"
+  "site": "da56660c5223",
+  "pictures": "3c436a31573a"
  },
  "art-books": {
-  "site": "704bc0558631",
-  "pictures": "dfeec92118b6"
+  "site": "ad225a2afa90",
+  "pictures": "5173209a1dc6"
  },
  "ebooks": {
-  "site": "f936b686f280",
+  "site": "f08d2ba095b6",
   "pictures": "a1b86c411aba"
  },
  "fitness": {
-  "site": "f468a340d85d",
-  "pictures": "a3d48106f0e2"
+  "site": "7ed591af8245",
+  "pictures": "981febac5a52"
  },
  "landing-page": {
-  "site": "6b56d07ffa0b",
-  "pictures": "e66ff3a2b039"
+  "site": "0bc2e17138f3",
+  "pictures": "aaf133e8fa05"
  },
  "creator-landing": {
-  "site": "a591bc0597d8",
-  "pictures": "6304930fac81"
+  "site": "07cce3fb5f50",
+  "pictures": "3e85b9cb30d5"
  },
  "streetwear": {
-  "site": "56d23b9bd31f",
-  "pictures": "9c2ed97e9aa2"
+  "site": "630e0054bb1a",
+  "pictures": "9448f4f88c7c"
  },
  "sample-packs": {
-  "site": "4b71c9759d78",
+  "site": "55ddfb82ae40",
   "pictures": "74b2e769687a"
  },
  "templates-shop": {
-  "site": "d306d376bc7d",
-  "pictures": "414157562014"
+  "site": "562324cdb5f7",
+  "pictures": "ecee50a6b441"
  },
  "space-clothing": {
-  "site": "2b384b0652f1",
-  "pictures": "64500807d213"
+  "site": "43545c6d9578",
+  "pictures": "14d5bf9b750d"
  },
  "posters": {
-  "site": "74f8ead67baa",
-  "pictures": "b37314b4508b"
+  "site": "83d40dd8bd96",
+  "pictures": "e3a44144a340"
  },
  "coach": {
-  "site": "8622d490fda7",
-  "pictures": "5125b786d5d4"
+  "site": "9881adda3495",
+  "pictures": "15b3b6497b13"
  },
  "vsl-course": {
-  "site": "669dd7cc76ba",
-  "pictures": "ae4efb3b2b0e"
+  "site": "ee6350144603",
+  "pictures": "ad3a6f24eec8"
  },
  "online-course": {
-  "site": "c9189d1f5d3b",
-  "pictures": "254818ce8e18"
+  "site": "c8ce4ea768aa",
+  "pictures": "b38ed3f34f24"
  },
  "course-landing": {
-  "site": "cd9648f75f91",
-  "pictures": "78488d067d22"
+  "site": "1c16f17b5be7",
+  "pictures": "e7c9cd209585"
  },
  "retro-merch": {
-  "site": "247fc2a7e551",
-  "pictures": "1309333054ad"
+  "site": "691f21e6c172",
+  "pictures": "e894385dc76c"
  },
  "author-book": {
-  "site": "e2a123e20098",
-  "pictures": "495611a9cada"
+  "site": "e7c3b66fb2aa",
+  "pictures": "ff6cc6fa3804"
  },
  "content-creator": {
-  "site": "eff2ef968a2f",
-  "pictures": "7cc8407eac28"
+  "site": "3cc33ebb039c",
+  "pictures": "b9dd9f602133"
  },
  "coach-creator": {
-  "site": "f314f07bc900",
-  "pictures": "e1df02f082e3"
+  "site": "54954bcdb328",
+  "pictures": "a422ae03f94c"
  },
  "personal-trainer": {
-  "site": "bc52a7c631e5",
-  "pictures": "1b8c24a7be25"
+  "site": "c3232c95f84e",
+  "pictures": "bbe3bb01f5a7"
  },
  "digital-renaissance": {
-  "site": "efc47816bcb4",
-  "pictures": "df05920528f8"
+  "site": "d9996c05896b",
+  "pictures": "d85c92566690"
  },
  "xp-merch": {
-  "site": "9648c0e9e3f0",
-  "pictures": "58571557ca78"
+  "site": "dffea071d1b9",
+  "pictures": "1e0ded0f385e"
  },
  "caps-tees": {
-  "site": "b731cfb01f8c",
+  "site": "3cb65da6a89c",
   "pictures": "cc4af2a718aa"
  },
  "print-on-demand": {
-  "site": "203c23f22e38",
+  "site": "8de4f9328e1b",
   "pictures": "ea5b6870a332"
  },
  "outerwear": {
-  "site": "e289e05abec8",
+  "site": "aaf5dfd1be32",
   "pictures": "2090c02fd1db"
  },
  "vsl-funnel": {
-  "site": "0698b68a0bdc",
-  "pictures": "44cb5f779b68"
+  "site": "9b064b6a6c4f",
+  "pictures": "dd1e8e2f1184"
  },
  "notion-sales-page": {
-  "site": "27f915225b41",
+  "site": "71f3b9d91afd",
   "pictures": "01f1ea05a77e"
  },
  "streetwear-drop": {
-  "site": "bd8048369b84",
+  "site": "693bef3f4bf5",
   "pictures": "c0152a27b913"
  },
  "notion-creator": {
-  "site": "6c4fcc3091d5",
-  "pictures": "5b94bb2b6d55"
+  "site": "197161acd136",
+  "pictures": "fc48fc62fbbc"
  },
  "sound-packs": {
-  "site": "e1d379dddf63",
-  "pictures": "08b6627a2306"
+  "site": "286cb192abcd",
+  "pictures": "1985a462de21"
  },
  "digital-studio": {
-  "site": "2408737837b6",
-  "pictures": "1619d5a2050a"
+  "site": "f9d7a6b04655",
+  "pictures": "b10a3a348e5c"
  },
  "notion-template-shop": {
-  "site": "cfc25ba5c4f5",
+  "site": "39811179c9b0",
   "pictures": "103424fa905b"
  },
  "lut-shop": {
-  "site": "972355f0d777",
-  "pictures": "c0af00c046d2"
+  "site": "9c644f9fa406",
+  "pictures": "3342ee394de1"
  },
  "challenge-funnel": {
-  "site": "d568773c7372",
-  "pictures": "71d886233c3e"
+  "site": "c2ef49c25d58",
+  "pictures": "9ceec720fbe1"
+ },
+ "cohort-course": {
+  "site": "620893b645ac",
+  "pictures": "fb0f9e5205ec"
+ },
+ "self-paced-course": {
+  "site": "207ce7d98895",
+  "pictures": "10e78d3659ab"
+ },
+ "high-ticket-vsl": {
+  "site": "b3dec1d1e3ca",
+  "pictures": "b7db1b05082f"
+ },
+ "link-in-bio": {
+  "site": "1a40ed6313f8",
+  "pictures": "b6f19e261b34"
  }
 }

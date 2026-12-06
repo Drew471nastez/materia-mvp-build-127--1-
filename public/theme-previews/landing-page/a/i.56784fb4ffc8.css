@@ -1,0 +1,145 @@
+
+    #shopify-section-header.shopify-section,
+    .shopify-section-header-sticky {
+      position: fixed !important;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      pointer-events: none;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding-top: 12px !important;
+      padding-bottom: 12px !important;
+      padding-left: 16px !important;
+      padding-right: 16px !important;
+      box-sizing: border-box !important;
+      transition: transform .42s cubic-bezier(.4, 0, .2, 1), z-index 0s .45s, margin-right 0s 0s;
+      animation: none !important;
+    }
+    #shopify-section-header {
+      top: max(var(--sl-header-offset, 0px), var(--hs-pill-bars, 0px)) !important;
+    }
+    #shopify-section-header.shopify-section-header-sticky {
+      top: max(var(--sl-header-offset, 0px), var(--hs-pill-bars, 0px)) !important;
+      transform: none !important;
+      animation: none !important;
+      opacity: 1 !important;
+    }
+    #shopify-section-header.shopify-section-header-hidden {
+      top: max(var(--sl-header-offset, 0px), var(--hs-pill-bars, 0px)) !important;
+      transform: translate3d(0, calc(-1 * var(--header-bar-height, 76px) - 36px - max(var(--sl-header-offset, 0px), var(--hs-pill-bars, 0px))), 0) !important;
+      animation: none !important;
+    }
+    #shopify-section-header .header.is-pill,
+    #shopify-section-header .header.is-pill *,
+    .shopify-section-header-sticky .header.is-pill,
+    .shopify-section-header-sticky .header.is-pill * { pointer-events: auto; }
+    #shopify-section-header .header.is-pill,
+    .shopify-section-header-sticky .header.is-pill {
+      position: relative;
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: min(94%, var(--page-width, 1310px));
+      margin: 0 auto !important;
+      border-radius: 9999px !important;
+      overflow: visible;
+      padding: 0px 12px !important;background-color: #18181b !important;
+        border: 1px solid #2c2c31 !important;
+      
+      box-shadow: none !important;
+      transition: box-shadow .3s ease, background-color .3s ease;
+    }
+    #shopify-section-header.shopify-section {
+      height: auto !important;
+      padding-top: 12px !important;
+      padding-bottom: 12px !important;
+    }
+    #shopify-section-header .header.is-pill { top: 0 !important; }
+    #shopify-section-header.shopify-section > header.header.is-pill:not(.transparent):not(.transparent-mobile),
+    .shopify-section-header-sticky.shopify-section > header.header.is-pill:not(.transparent):not(.transparent-mobile) {background-color: #18181b !important;background-image: none !important;
+    }
+    #shopify-section-header .header.is-pill .header__inner,
+    .shopify-section-header-sticky .header.is-pill .header__inner {
+      background: transparent !important;
+      box-shadow: none !important;
+      border: 0 !important;
+    }
+    #shopify-section-header .header.is-pill .header__inner > div,
+    .shopify-section-header-sticky .header.is-pill .header__inner > div {
+      max-width: none !important;
+      width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    #shopify-section-header .header.is-pill::before,
+    .shopify-section-header-sticky .header.is-pill::before {
+      display: none !important;
+      background: none !important;
+    }
+    @media (max-width: 1024.98px) {
+      #shopify-section-header.shopify-section,
+      .shopify-section-header-sticky {
+        padding-top: 8px !important;
+        padding-bottom: 12px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+      }
+      #shopify-section-header.shopify-section-header-hidden {
+        transform: translate3d(0, calc(-1 * var(--header-bar-height, 64px) - 32px - var(--sl-header-offset, 0px)), 0) !important;
+      }
+      #shopify-section-header .header.is-pill,
+      .shopify-section-header-sticky .header.is-pill {
+        max-width: 100% !important;
+        border-radius: 9999px !important;
+      }
+      #shopify-section-header .header.is-pill > .header-glass-layer--pill {
+        border-radius: 9999px;
+      }
+      #shopify-section-header.shopify-section { padding-top: 8px !important; }
+    }
+
+    html.open-search #shopify-section-header,
+    html.open-minicart #shopify-section-header,
+    html.open-drawer:not(.nav-open) #shopify-section-header {
+      z-index: 4 !important;
+      margin-right: var(--mat-sbw, 0px) !important;
+      transition: z-index 0s 0s, margin-right 0s 0s !important;
+    }
+    html.nav-open #shopify-section-header {
+      margin-right: var(--mat-sbw, 0px) !important;
+      transition: margin-right 0s 0s !important;
+    }
+    html.nav-open #shopify-section-header,
+    html.nav-open #shopify-section-header .header.is-pill {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      filter: none !important;
+      transform: none !important;
+      perspective: none !important;
+      will-change: auto !important;
+      contain: none !important;
+    }
+    html.nav-open #shopify-section-header .header.is-pill {
+      transition-delay: 0s !important;
+    }#shopify-section-header#shopify-section-header {
+      position: relative !important;
+      top: auto !important;
+      left: auto; right: auto;
+      z-index: 11;
+      pointer-events: auto;
+      background: var(--gradient-background, var(--color-background)) !important;
+    }
+    #shopify-section-header#shopify-section-header.shopify-section-header-sticky {
+      position: sticky !important;
+      top: var(--header-stack-top, 0px) !important;
+      transform: none !important;
+    }
+    #shopify-section-header#shopify-section-header.shopify-section-header-hidden {
+      position: sticky !important;
+      top: var(--header-stack-top, 0px) !important;
+      transform: translate3d(0, calc(-100% - 8px - var(--header-stack-top, 0px)), 0) !important;
+      pointer-events: none;
+    }
+  

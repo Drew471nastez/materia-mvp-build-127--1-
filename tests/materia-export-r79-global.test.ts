@@ -205,7 +205,7 @@ const walk = (root: string, rel = ""): string[] =>
   for (const template of ["merch", "clothing", "default"]) {
     const imp = await importTemplate(`materia/${template}`)
     const built = auditSite(imp, template, false)
-    const product = (built.site.products[0] as { settings: { slug: string } }).settings.slug
+    const product = (built.site.products[0] as unknown as { settings: { slug: string } }).settings.slug
     for (const [name, path] of [["home", "/"], ["a product", `/products/${product}`], ["a collection", "/collections/all"], ["the cart", "/cart"]] as const) {
       for (const design of [false, true]) {
         built.site.designMode = design

@@ -1,0 +1,162 @@
+/* Templates round 31: every question about the build. */
+{
+  "sections": {
+    "faq": {
+      "type": "faq-pro",
+      "settings": {
+        "color_scheme": "default",
+        "first_item_open": true,
+        "content_alignment": "left",
+        "max_content_width": 820
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Questions"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Something else? <a href=\"/pages/contact\">Write to us</a>.</p>"
+          }
+        },
+        "faq_item_1": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What exactly gets built?",
+            "answer": "<p>Three automations, chosen with you after the map: usually enquiry intake, quoting or booking, and follow up after the job. Each one connects tools you already use, so there is nothing new for your team to log in to.</p>"
+          }
+        },
+        "faq_item_2": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Which tools do you work with?",
+            "answer": "<p>The common CRMs, calendars, form tools, phone systems and accounting packages, connected with an automation platform your team can edit afterwards. If a tool you depend on cannot be connected, we say so during the map and refund you.</p>"
+          }
+        },
+        "faq_item_3": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How much of our time does it take?",
+            "answer": "<p>About two hours a week from you and from one person who knows how the work is really done. We do the building.</p>"
+          }
+        },
+        "faq_item_4": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do you use AI in the automations?",
+            "answer": "<p>Where it helps: sorting enquiries, drafting replies for a person to approve, pulling details out of documents. Nothing is sent to a customer unchecked unless you decide it can be.</p>"
+          }
+        },
+        "faq_item_5": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What happens to our data?",
+            "answer": "<p>It stays in your own accounts. We work inside them with access you grant and remove, and we sign a confidentiality agreement before the first session.</p>"
+          }
+        },
+        "faq_item_6": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What does it cost to run afterwards?",
+            "answer": "<p>The automation platform is usually a modest monthly subscription paid by you, directly. We charge nothing after the build unless you ask for more work.</p>"
+          }
+        },
+        "faq_item_7": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Can we pay in parts?",
+            "answer": "<p>Yes. Choose three monthly payments at checkout instead of one.</p>"
+          }
+        },
+        "faq_item_8": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What if it is not for us?",
+            "answer": "<p>Tell us within 30 days of your start date and we refund you in full. You keep the map.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "faq_item_1",
+        "faq_item_2",
+        "faq_item_3",
+        "faq_item_4",
+        "faq_item_5",
+        "faq_item_6",
+        "faq_item_7",
+        "faq_item_8"
+      ]
+    },
+    "editions": {
+      "type": "products-grid",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "heading": "The build and the smaller ways to start",
+        "text": "<p>The full build, a process audit on its own, and the handover kit to do it yourself.</p>",
+        "items_to_show": 4,
+        "items_per_row": 4,
+        "show_add_to_cart": true,
+        "button_label": "See all",
+        "button_link": "/collections/all",
+        "header_alignment": "left"
+      }
+    },
+    "cta": {
+      "type": "banner3",
+      "settings": {
+        "color_scheme": "scheme-b0fae5fa-c388-4a42-acd3-92cf8fe0b1fb",
+        "banner_surface": "section",
+        "max_width": 720,
+        "pad_top_desktop": 88,
+        "pad_bottom_desktop": 88,
+        "reveal": false
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Offhours",
+            "transform": "uppercase"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Get your evenings back from the admin",
+            "transform": "none",
+            "lineheight": "1.25"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "Eight weeks, three automations, a fixed price and a 30 day refund."
+          }
+        },
+        "button_4": {
+          "type": "button",
+          "settings": {
+            "label": "Reserve a build slot",
+            "link": "/#offer"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "button_4"
+      ]
+    }
+  },
+  "order": [
+    "faq",
+    "editions",
+    "cta"
+  ]
+}

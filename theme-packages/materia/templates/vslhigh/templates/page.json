@@ -1,0 +1,53 @@
+/* Templates round 31. */
+{
+  "sections": {
+    "main": {
+      "type": "page-default",
+      "settings": {
+        "text_width": 760,
+        "padding_top": 48,
+        "reset_spacing": true,
+        "section_width": "container",
+        "padding_bottom": 72
+      }
+    },
+    "chapter": {
+      "type": "newsletter-split",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "image": "shopify://shop_images/vslhigh-notes.webp",
+        "image_alt": "Hands writing notes on paper during a mapping session",
+        "image_position": "left",
+        "image_ratio": "landscape",
+        "image_width": 50,
+        "form_layout": "horizontal",
+        "btn_text": "Send me the checklist",
+        "email_placeholder": "Your email",
+        "note": "One email a month at most. Leave whenever you like.",
+        "success_text": "Done. The handoff checklist is on its way to your inbox."
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Get the handoff checklist free"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>One page to walk through your own business: every point where work passes from one person or tool to another, and what it costs when it slips.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "chapter"
+  ]
+}

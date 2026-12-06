@@ -1,0 +1,871 @@
+/* Templates round 31: Take One, a six week live cohort for publishing your first YouTube videos, taught by Idris Lund (a made up teacher). Home: the cohort hero (takeone-hero), a yellow band of words, who it is for, the six weeks as a rail of cards (takeone-weeks), how a week runs, four free lessons, the teacher, sample quotes, two ways to join, the refund, questions and a last call. */
+{
+  "sections": {
+    "hero": {
+      "type": "takeone-hero",
+      "settings": {
+        "color_scheme": "scheme-0d9f8e7c-6b5a-4c3d-8e2f-1a0b9c8d7e6f",
+        "image": "shopify://shop_images/takeone-hero.webp",
+        "image_alt": "Idris Lund in a yellow jumper, lit by a round spotlight on a dark wall",
+        "focus_x": 50,
+        "focus_y": 35,
+        "media_width": 43,
+        "mobile_ratio": "1 / 1",
+        "label": "Spring cohort starts 1 March",
+        "blink": true,
+        "heading": "Six weeks. Six videos. <em>Published.</em>",
+        "text": "<p>Take One is a live cohort for people who keep meaning to start a YouTube channel. You plan, film, edit and publish one video a week, with forty others doing the same.</p>",
+        "button_label": "Join the spring cohort",
+        "button_link": "/#shopify-section-join",
+        "button2_label": "See the six weeks",
+        "button2_link": "/#weeks",
+        "heading_size": 92,
+        "heading_size_mobile": 42,
+        "min_height": 720,
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 44
+      },
+      "blocks": {
+        "f1": {
+          "type": "fact",
+          "settings": {
+            "value": "6 weeks",
+            "label": "1 March to 9 April"
+          }
+        },
+        "f2": {
+          "type": "fact",
+          "settings": {
+            "value": "6 live calls",
+            "label": "Tuesdays at 7 pm, recorded"
+          }
+        },
+        "f3": {
+          "type": "fact",
+          "settings": {
+            "value": "40 seats",
+            "label": "So every video gets watched"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3"
+      ]
+    },
+    "words": {
+      "type": "scrolling-text",
+      "settings": {
+        "color_scheme": "scheme-c4e81b27-90ad-4d52-b6f3-1a2b3c4d5e6f",
+        "section_width": "full_width",
+        "separator": "dot",
+        "item_gap": 44,
+        "repeat_count": 3,
+        "base_font": "heading",
+        "text_size": 40,
+        "font_weight": "700",
+        "letter_spacing": -1,
+        "separator_size": 44,
+        "duration": 38,
+        "padding_top": 20,
+        "padding_bottom": 20,
+        "text_size_mobile": 24,
+        "item_gap_mobile": 24,
+        "padding_top_mobile": 14,
+        "padding_bottom_mobile": 14,
+        "use_custom_text_color": false
+      },
+      "blocks": {
+        "word_1": {
+          "type": "word",
+          "settings": {
+            "text": "PLAN"
+          }
+        },
+        "word_2": {
+          "type": "word",
+          "settings": {
+            "text": "FILM"
+          }
+        },
+        "word_3": {
+          "type": "word",
+          "settings": {
+            "text": "CUT"
+          }
+        },
+        "word_4": {
+          "type": "word",
+          "settings": {
+            "text": "PUBLISH"
+          }
+        },
+        "word_5": {
+          "type": "word",
+          "settings": {
+            "text": "DO IT AGAIN"
+          }
+        }
+      },
+      "block_order": [
+        "word_1",
+        "word_2",
+        "word_3",
+        "word_4",
+        "word_5"
+      ]
+    },
+    "for": {
+      "type": "text-columns",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "content_alignment": "left",
+        "columns_desktop": 3,
+        "columns_tablet": 3,
+        "column_gap": 40,
+        "header_gap": 44,
+        "show_dividers": true,
+        "enable_custom_style": false,
+        "item_heading_size": 22,
+        "item_heading_size_mobile": 20,
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56,
+        "mobile_layout": "stack"
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Who it is for",
+            "size_enable": true,
+            "size_desktop": 48,
+            "size_mobile": 30
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Three kinds of people join. All of them have been putting it off.</p>"
+          }
+        },
+        "c1": {
+          "type": "column",
+          "settings": {
+            "label": "01",
+            "heading": "You have ideas and no videos",
+            "text": "<p>A notes app full of topics and a channel with nothing on it. You need a deadline and someone to say it is good enough to post.</p>"
+          }
+        },
+        "c2": {
+          "type": "column",
+          "settings": {
+            "label": "02",
+            "heading": "You posted a few, then stopped",
+            "text": "<p>Each video took two weekends, so you ran out of weekends. You need a faster way to plan, film and cut.</p>"
+          }
+        },
+        "c3": {
+          "type": "column",
+          "settings": {
+            "label": "03",
+            "heading": "You run a small business",
+            "text": "<p>Customers keep asking the same questions. You want to answer them on video once, clearly, and be found for it.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "weeks": {
+      "type": "takeone-weeks",
+      "settings": {
+        "color_scheme": "scheme-7a1c2e90-4b3d-4f6a-9c21-5e8d0a7b3c14",
+        "anchor": "weeks",
+        "heading": "Six weeks, six videos",
+        "text": "<p>Each week has one short lesson, one live call and one video to publish by Friday. Scroll the weeks.</p>",
+        "publish_word": "You publish",
+        "call_word": "Live call",
+        "per_view": 3,
+        "gap": 16,
+        "heading_size": 56,
+        "heading_size_mobile": 32,
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "week_1": {
+          "type": "week",
+          "settings": {
+            "label": "Week 1",
+            "title": "Pick a topic you can keep making",
+            "text": "<p>Choose who the channel is for, list thirty video ideas and write your first title and hook on one page.</p>",
+            "publish": "Nothing yet. A plan and a title.",
+            "call": "Tue 2 March, 7 pm"
+          }
+        },
+        "week_2": {
+          "type": "week",
+          "settings": {
+            "label": "Week 2",
+            "title": "Film with what you own",
+            "text": "<p>A phone, a window and a quiet room. Framing, eye line, sound you can listen to and how to talk to a lens.</p>",
+            "publish": "Video 1, under four minutes",
+            "call": "Tue 9 March, 7 pm"
+          }
+        },
+        "week_3": {
+          "type": "week",
+          "settings": {
+            "label": "Week 3",
+            "title": "Cut it down",
+            "text": "<p>A first cut in a free editor: remove the dead air, tighten the opening and stop when the point is made.</p>",
+            "publish": "Video 2, with a tighter open",
+            "call": "Tue 16 March, 7 pm"
+          }
+        },
+        "week_4": {
+          "type": "week",
+          "settings": {
+            "label": "Week 4",
+            "title": "Titles and thumbnails",
+            "text": "<p>Write ten titles before you film. Build a thumbnail from one photo and three words, and test it small.</p>",
+            "publish": "Video 3, title written first",
+            "call": "Tue 23 March, 7 pm"
+          }
+        },
+        "week_5": {
+          "type": "week",
+          "settings": {
+            "label": "Week 5",
+            "title": "Sound, light and b-roll",
+            "text": "<p>A cheap microphone placed well, one soft light and five cutaway shots that make an edit feel finished.</p>",
+            "publish": "Video 4, with cutaways",
+            "call": "Tue 30 March, 7 pm"
+          }
+        },
+        "week_6": {
+          "type": "week",
+          "settings": {
+            "label": "Week 6",
+            "title": "A plan for the next ten",
+            "text": "<p>Read your own numbers without panic, batch two videos in a day and set a schedule you can hold on your own.</p>",
+            "publish": "Videos 5 and 6",
+            "call": "Tue 6 April, 7 pm"
+          }
+        }
+      },
+      "block_order": [
+        "week_1",
+        "week_2",
+        "week_3",
+        "week_4",
+        "week_5",
+        "week_6"
+      ]
+    },
+    "week": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "image_position": "right",
+        "text_column_width": 50,
+        "content_align": "left",
+        "content_gap": 18,
+        "media_type": "image",
+        "image": "shopify://shop_images/takeone-idris-sit.webp",
+        "image_alt": "Idris Lund sitting on a low stool in a studio with a script on his knee",
+        "aspect_w": 4,
+        "aspect_h": 5,
+        "image_fit": "cover",
+        "image_radius": 14,
+        "enable_overlay": false,
+        "enable_custom_style": false,
+        "gap_desktop": 72,
+        "side_padding_desktop": 32,
+        "content_align_mobile": "left",
+        "mobile_order": "media_first",
+        "gap_mobile": 28,
+        "side_padding_mobile": 16,
+        "padding_top_desktop": 96,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "How a week runs"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "The same four days, every week",
+            "tag": "h2",
+            "size_desktop": 44,
+            "size_mobile": 30
+          }
+        },
+        "text": {
+          "type": "subheading",
+          "settings": {
+            "text": "<ul><li><strong>Monday.</strong> A 30 minute lesson and a one page brief for the week's video.</li><li><strong>Tuesday.</strong> The live call at 7 pm. Idris edits one student's video on screen and takes questions.</li><li><strong>Wednesday and Thursday.</strong> You film and cut. The group chat is open if you get stuck.</li><li><strong>Friday.</strong> You publish and post the link. Two classmates and Idris leave notes by Monday.</li></ul>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Join the spring cohort",
+            "link": "/#shopify-section-join",
+            "button_style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    "previews": {
+      "type": "video-playlist",
+      "settings": {
+        "video_ratio": "landscape",
+        "video_fit": "cover",
+        "media_radius": 14,
+        "autoplay_next": false,
+        "content_align": "left",
+        "list_position": "beside",
+        "gap_desktop": 28,
+        "color_scheme": "scheme-0d9f8e7c-6b5a-4c3d-8e2f-1a0b9c8d7e6f",
+        "section_width": "container",
+        "reset_spacing": true,
+        "enable_custom_style": false,
+        "enable_custom_fonts": false,
+        "padding_top_desktop": 96,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56,
+        "section_animation": "theme"
+      },
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Watch four lessons first",
+            "size_desktop": 48,
+            "size_mobile": 30
+          }
+        },
+        "subheading": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>One lesson from each of the first four weeks, free. No sign up needed.</p>"
+          }
+        },
+        "clip_1": {
+          "type": "clip",
+          "settings": {
+            "poster": "shopify://shop_images/takeone-lesson-plan.webp",
+            "title": "Week 1. A video on one page",
+            "caption": "Title, hook, three beats and an ending. 9 min"
+          }
+        },
+        "clip_2": {
+          "type": "clip",
+          "settings": {
+            "poster": "shopify://shop_images/takeone-lesson-setup.webp",
+            "title": "Week 2. A phone, a tripod and a window",
+            "caption": "Where to stand and where to look. 11 min"
+          }
+        },
+        "clip_3": {
+          "type": "clip",
+          "settings": {
+            "poster": "shopify://shop_images/takeone-lesson-talk.webp",
+            "title": "Week 3. Cut the first forty seconds",
+            "caption": "A real student opening, before and after. 8 min"
+          }
+        },
+        "clip_4": {
+          "type": "clip",
+          "settings": {
+            "poster": "shopify://shop_images/takeone-lesson-light.webp",
+            "title": "Week 5. One light, placed well",
+            "caption": "Soft light and clean sound on a small budget. 12 min"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "subheading",
+        "clip_1",
+        "clip_2",
+        "clip_3",
+        "clip_4"
+      ]
+    },
+    "teacher": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "scheme-c4e81b27-90ad-4d52-b6f3-1a2b3c4d5e6f",
+        "section_width": "container",
+        "reset_spacing": true,
+        "image_position": "left",
+        "text_column_width": 50,
+        "content_align": "left",
+        "content_gap": 18,
+        "media_type": "image",
+        "image": "shopify://shop_images/takeone-idris-studio.webp",
+        "image_alt": "Idris Lund standing among light stands in a wooden studio, holding two notebooks",
+        "aspect_w": 4,
+        "aspect_h": 5,
+        "image_fit": "cover",
+        "image_radius": 14,
+        "enable_overlay": false,
+        "enable_custom_style": false,
+        "gap_desktop": 72,
+        "side_padding_desktop": 32,
+        "content_align_mobile": "left",
+        "mobile_order": "media_first",
+        "gap_mobile": 28,
+        "side_padding_mobile": 16,
+        "padding_top_desktop": 96,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Your teacher"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Idris Lund has published a video every week for seven years",
+            "tag": "h2",
+            "size_desktop": 44,
+            "size_mobile": 30
+          }
+        },
+        "text": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>He started with a phone on a stack of books, explaining camera settings to friends. He worked as a video editor for eight years before that, which is why the course spends so long on the cut.</p><p>He teaches every call himself and watches every video the cohort publishes.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "More about Idris",
+            "link": "/pages/about",
+            "button_style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    "said": {
+      "type": "testimonials",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "display_mode": "carousel",
+        "show_quote_mark": true,
+        "show_rating": false,
+        "columns": 3,
+        "column_gap": 20,
+        "header_alignment": "left",
+        "card_style": "outline",
+        "card_align": "left",
+        "card_padding": 32,
+        "card_content_gap": 16,
+        "card_radius": 14,
+        "avatar_shape": "circle",
+        "avatar_size": 48,
+        "carousel_pagination": "show_dots_on_mobile",
+        "enable_custom_colors": false,
+        "enable_custom_typography": false,
+        "reveal": true,
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "columns_mobile": 1
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "enabled": true,
+            "text": "Past cohorts"
+          }
+        },
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "enabled": true,
+            "text": "What students said after week six"
+          }
+        },
+        "subheading_1": {
+          "type": "subheading",
+          "settings": {
+            "enabled": true,
+            "text": "<p>Sample quotes. Replace them with your own students' words.</p>"
+          }
+        },
+        "testimonial_1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>I had filmed nine videos and published none. Having forty people waiting on Friday is what got the first one out.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Bakes sourdough on camera",
+            "avatar": ""
+          }
+        },
+        "testimonial_2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>The title before the script idea changed how I plan. I stopped filming things I could not name.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Bike repair channel",
+            "avatar": ""
+          }
+        },
+        "testimonial_3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Idris watched my second video and told me to cut the first forty seconds. He was right.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Teaches spreadsheets",
+            "avatar": ""
+          }
+        },
+        "testimonial_4": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>I used my phone and the kitchen window the whole six weeks. Nobody asked what camera it was.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Home cooking",
+            "avatar": ""
+          }
+        },
+        "testimonial_5": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>The Tuesday calls were small enough that my question got answered every week.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Language tutor",
+            "avatar": ""
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_1",
+        "subheading_1",
+        "testimonial_1",
+        "testimonial_2",
+        "testimonial_3",
+        "testimonial_4",
+        "testimonial_5"
+      ]
+    },
+    "join": {
+      "type": "pricing-cards",
+      "settings": {
+        "color_scheme": "scheme-7a1c2e90-4b3d-4f6a-9c21-5e8d0a7b3c14",
+        "eyebrow": "Spring cohort, 1 March",
+        "heading": "Two ways to join",
+        "intro": "<p>One payment. Both come with the refund through week two.</p>",
+        "heading_size": "h2",
+        "heading_align": "left",
+        "card_style": "outline",
+        "card_radius": 14,
+        "card_gap": 20,
+        "price_size": 52,
+        "section_width": "container",
+        "padding_top": 96,
+        "padding_bottom": 96
+      },
+      "blocks": {
+        "plan_1": {
+          "type": "plan",
+          "settings": {
+            "name": "Cohort seat",
+            "description": "<p>Everything in the six weeks.</p>",
+            "price": "$390",
+            "note": "One payment",
+            "features": "Six lessons and six live calls\nNotes on every video you publish\nThe group chat, open all six weeks\nRecordings and briefs to keep\n- One to one calls with Idris",
+            "button_label": "Take a seat",
+            "plan_product": "take-one-six-week-cohort",
+            "button_link": "/collections/all"
+          }
+        },
+        "plan_2": {
+          "type": "plan",
+          "settings": {
+            "name": "Seat and two calls",
+            "description": "<p>The cohort, plus time with Idris on your channel alone.</p>",
+            "badge": "Ten places",
+            "featured": true,
+            "price": "$590",
+            "note": "One payment",
+            "features": "Everything in the cohort seat\nA 30 minute call before week one\nA 30 minute call after week six\nA written plan for your next ten videos",
+            "button_label": "Take a seat with calls",
+            "plan_product": "take-one-seat-and-two-calls",
+            "button_link": "/collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "plan_1",
+        "plan_2"
+      ]
+    },
+    "refund": {
+      "type": "guarantee-banner",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "layout": "split",
+        "frame": "lines",
+        "content_max_width": 1000,
+        "icon": "none",
+        "icon_size": 52,
+        "point_style": "check",
+        "enable_custom_style": false,
+        "padding_top_desktop": 88,
+        "padding_bottom_desktop": 88,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Try the first two weeks"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Come to the first two calls and publish your first video. If it is not for you, email before week three starts and you get all of it back.</p>"
+          }
+        },
+        "point_3": {
+          "type": "point",
+          "settings": {
+            "text": "One email, no form"
+          }
+        },
+        "point_4": {
+          "type": "point",
+          "settings": {
+            "text": "Paid back within five days"
+          }
+        },
+        "point_5": {
+          "type": "point",
+          "settings": {
+            "text": "You keep the week one planner"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "point_3",
+        "point_4",
+        "point_5"
+      ]
+    },
+    "faq": {
+      "type": "faq",
+      "settings": {
+        "color_scheme": "scheme-7a1c2e90-4b3d-4f6a-9c21-5e8d0a7b3c14",
+        "section_width": "container",
+        "structured_data": true,
+        "heading": "Questions before you join",
+        "subheading": "",
+        "first_item_open": true,
+        "allow_multiple_open": false,
+        "open_icon": "plus",
+        "content_alignment": "left",
+        "max_content_width": 780,
+        "gap_header_to_items": 36,
+        "gap_between_items": 0,
+        "item_padding_y": 20,
+        "item_padding_x": 24,
+        "item_radius": 0,
+        "show_dividers": true,
+        "enable_custom_style": false,
+        "question_size_desktop": 22,
+        "question_size_mobile": 19,
+        "answer_size_desktop": 16,
+        "answer_size_mobile": 15,
+        "padding_top": 96,
+        "padding_bottom": 96
+      },
+      "blocks": {
+        "faq_item_1": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do I need a camera?",
+            "answer": "<p>No. A phone from the last five years is enough, and week two covers how to set it up. If you own a camera, bring it.</p>"
+          }
+        },
+        "faq_item_2": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How much time does a week take?",
+            "answer": "<p>About five hours: a 30 minute lesson, a 60 minute live call, and the rest for filming and editing your own video.</p>"
+          }
+        },
+        "faq_item_3": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What if I miss a live call?",
+            "answer": "<p>Every call is recorded and posted the same evening. You can send your question in before the call and hear the answer on the recording.</p>"
+          }
+        },
+        "faq_item_4": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Will my channel grow?",
+            "answer": "<p>Nobody can promise that, and we do not. What the cohort does is get six videos published and give you a way of working you can keep. What happens after depends on the videos and on time.</p>"
+          }
+        },
+        "faq_item_5": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Is it only for YouTube?",
+            "answer": "<p>The lessons are built around YouTube videos of three to eight minutes. Planning, filming and editing carry over to other platforms, but the feedback is on YouTube videos.</p>"
+          }
+        },
+        "faq_item_6": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How big is the cohort?",
+            "answer": "<p>Forty seats. It stays small so every video gets watched and every question gets answered.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_item_1",
+        "faq_item_2",
+        "faq_item_3",
+        "faq_item_4",
+        "faq_item_5",
+        "faq_item_6"
+      ]
+    },
+    "final": {
+      "type": "banner3",
+      "settings": {
+        "color_scheme": "scheme-0d9f8e7c-6b5a-4c3d-8e2f-1a0b9c8d7e6f",
+        "section_width": "container",
+        "reset_spacing": true,
+        "text_align": "center",
+        "max_width": 760,
+        "heading_tag": "h2",
+        "use_custom_text": false,
+        "use_custom_bg": false,
+        "banner_surface": "section",
+        "use_theme_radius": true,
+        "reveal": false,
+        "section_padding_top": 88,
+        "section_padding_bottom": 88,
+        "pad_top_desktop": 24,
+        "pad_bottom_desktop": 24
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Forty seats. Doors close 26 February."
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Your first video goes up on 12 March",
+            "size_d": 52,
+            "size_m": 32
+          }
+        },
+        "subheading": {
+          "type": "subheading",
+          "settings": {
+            "text": "Six weeks from a blank channel to six published videos and a schedule you can keep."
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Join the spring cohort",
+            "link": "/#shopify-section-join",
+            "use_theme_button": true,
+            "radius": 0,
+            "pad_h": 28,
+            "pad_v": 15,
+            "size_d": 17,
+            "size_m": 16
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "subheading",
+        "button"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "words",
+    "for",
+    "weeks",
+    "week",
+    "previews",
+    "teacher",
+    "said",
+    "join",
+    "refund",
+    "faq",
+    "final"
+  ]
+}

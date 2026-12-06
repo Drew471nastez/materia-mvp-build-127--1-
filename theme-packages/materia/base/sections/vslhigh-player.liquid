@@ -1,0 +1,307 @@
+{%- comment -%}
+  High ticket VSL: the opening. A short line, a heading that states the offer,
+  then the sales video in a player frame: a title bar with the running time,
+  the cover picture with a play button, and the chapters beside it (under it
+  on a phone). One button and a row of short facts close it.
+
+  The video is the creator's own: a file uploaded in the editor, or a YouTube
+  or Vimeo link. Until play is pressed only the cover picture loads. Pressing
+  a chapter starts the video at that chapter. With no video yet, pressing play
+  says so in one line.
+{%- endcomment -%}
+{%- liquid
+  assign st = section.settings
+  assign sid = section.id
+  assign kind = ''
+  assign src = ''
+  assign vid = ''
+  if st.video != blank
+    assign kind = 'file'
+    assign src = st.video.sources[0].url
+    for s in st.video.sources
+      if s.mime_type == 'video/mp4'
+        assign src = s.url
+        break
+      endif
+    endfor
+  elsif st.video_url != blank
+    assign kind = st.video_url.type
+    assign vid = st.video_url.id
+  endif
+  assign poster = st.poster
+  if poster == blank and st.video != blank
+    assign poster = st.video.preview_image
+  endif
+  assign has_chapters = false
+  if section.blocks.size > 0 and st.show_chapters
+    assign has_chapters = true
+  endif
+-%}
+<style>
+  #shopify-section-{{ sid }} .vhp { padding: {{ st.padding_top }}px 0 {{ st.padding_bottom }}px; background: var(--color-background); color: var(--color-text); }
+  #shopify-section-{{ sid }} .vhp *, #shopify-section-{{ sid }} .vhp *::before, #shopify-section-{{ sid }} .vhp *::after { box-sizing: border-box; }
+  #shopify-section-{{ sid }} .vhp__in { max-width: calc({{ st.max_width }}px + 48px); margin: 0 auto; padding: 0 24px; }
+  #shopify-section-{{ sid }} .vhp__head { max-width: 900px; margin: 0 auto; text-align: center; }
+  #shopify-section-{{ sid }} .vhp__kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 20px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .02em; color: var(--color-text); }
+  #shopify-section-{{ sid }} .vhp__kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--btn-primary-bg-color); flex: none; }
+  #shopify-section-{{ sid }} .vhp__title { margin: 0; font-family: var(--heading-font); font-weight: var(--heading-weight, 700); color: var(--color-heading); font-size: {{ st.heading_size }}px; line-height: 1.14; letter-spacing: -.015em; text-wrap: balance; }
+  #shopify-section-{{ sid }} .vhp__text { max-width: 660px; margin: 20px auto 0; font-size: 18px; line-height: 1.6; }
+  #shopify-section-{{ sid }} .vhp__text p { margin: 0; }
+  #shopify-section-{{ sid }} .vhp__player { margin-top: {{ st.video_gap }}px; border: 1px solid var(--color-border); border-radius: {{ st.radius }}px; overflow: hidden; background: color-mix(in srgb, var(--color-heading) 5%, var(--color-background)); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .45); }
+  #shopify-section-{{ sid }} .vhp__bar { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--color-border); font-size: 14px; color: var(--color-heading); }
+  #shopify-section-{{ sid }} .vhp__bar-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  #shopify-section-{{ sid }} .vhp__bar-len { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; color: var(--color-text); flex: none; }
+  #shopify-section-{{ sid }} .vhp__body { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #shopify-section-{{ sid }} .vhp__body--chapters { grid-template-columns: minmax(0, 1fr) {{ st.chapters_width }}px; }
+  #shopify-section-{{ sid }} .vhp__frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; isolation: isolate; }
+  #shopify-section-{{ sid }} .vhp__poster, #shopify-section-{{ sid }} .vhp__media, #shopify-section-{{ sid }} .vhp__frame > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; border: 0; }
+  #shopify-section-{{ sid }} .vhp__media { z-index: 3; background: #000; }
+  #shopify-section-{{ sid }} .vhp__shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(0, 0, 0, .55), rgba(0, 0, 0, {{ st.shade | divided_by: 100.0 }}) 45%); pointer-events: none; }
+  #shopify-section-{{ sid }} .vhp__play { position: absolute; z-index: 2; inset: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: inherit; }
+  #shopify-section-{{ sid }} .vhp__disc { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--btn-primary-bg-color); color: var(--btn-primary-color); box-shadow: 0 0 0 10px rgba(255, 255, 255, .16); transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s ease; }
+  #shopify-section-{{ sid }} .vhp__disc svg { width: 28px; height: 28px; margin-left: 4px; fill: currentColor; }
+  #shopify-section-{{ sid }} .vhp__play:hover .vhp__disc { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(255, 255, 255, .2); }
+  #shopify-section-{{ sid }} .vhp__play:focus-visible { outline: none; }
+  #shopify-section-{{ sid }} .vhp__play:focus-visible .vhp__disc { outline: 3px solid #fff; outline-offset: 4px; }
+  #shopify-section-{{ sid }} .vhp__rail { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 14px; display: flex; align-items: center; gap: 12px; color: #fff; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; pointer-events: none; }
+  #shopify-section-{{ sid }} .vhp__rail-line { flex: 1; display: flex; gap: 3px; height: 4px; }
+  #shopify-section-{{ sid }} .vhp__rail-line i { flex: 1; border-radius: 2px; background: rgba(255, 255, 255, .42); }
+  #shopify-section-{{ sid }} .vhp__rail-line i:first-child { background: #fff; }
+  #shopify-section-{{ sid }} .vhp__empty { position: absolute; z-index: 4; left: 50%; top: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 9px 14px; border-radius: 6px; background: rgba(0, 0, 0, .78); color: #fff; font-size: 14px; text-align: center; }
+  #shopify-section-{{ sid }} .vhp__empty[hidden] { display: none; }
+  #shopify-section-{{ sid }} .vhp.is-playing .vhp__play, #shopify-section-{{ sid }} .vhp.is-playing .vhp__rail, #shopify-section-{{ sid }} .vhp.is-playing .vhp__shade { opacity: 0; pointer-events: none; }
+  #shopify-section-{{ sid }} .vhp__chapters { margin: 0; padding: 8px; list-style: none; border-left: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+  #shopify-section-{{ sid }} .vhp__chapters-label { margin: 0; padding: 10px 12px 8px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text); opacity: .8; }
+  #shopify-section-{{ sid }} .vhp__chapter { width: 100%; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 11px 12px; border: 0; border-radius: 8px; background: none; color: var(--color-text); font: inherit; font-size: 15px; line-height: 1.35; text-align: left; cursor: pointer; transition: background-color .18s ease, color .18s ease; }
+  #shopify-section-{{ sid }} .vhp__chapter time { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; color: var(--color-text); opacity: .75; }
+  #shopify-section-{{ sid }} .vhp__chapter:hover, #shopify-section-{{ sid }} .vhp__chapter.is-active { background: color-mix(in srgb, var(--color-heading) 9%, transparent); color: var(--color-heading); }
+  #shopify-section-{{ sid }} .vhp__chapter.is-active time { color: var(--color-heading); opacity: 1; }
+  #shopify-section-{{ sid }} .vhp__chapter:focus-visible { outline: 2px solid var(--color-heading); outline-offset: -2px; }
+  #shopify-section-{{ sid }} .vhp__actions { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 36px; }
+  #shopify-section-{{ sid }} .vhp__btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 0 34px; border-radius: var(--btn-radius, 8px); border: 1px solid var(--btn-primary-border-color, transparent); background: var(--btn-primary-bg-color); color: var(--btn-primary-color); font-family: var(--btn-font, inherit); font-size: 17px; font-weight: var(--btn-font-weight, 600); text-decoration: none; transition: background-color .22s ease, color .22s ease, border-color .22s ease; }
+  #shopify-section-{{ sid }} .vhp__btn svg { width: 18px; height: 18px; transition: transform .22s ease; }
+  #shopify-section-{{ sid }} .vhp__btn:hover { background: var(--btn-primary-hover-bg-color); color: var(--btn-primary-hover-color); border-color: var(--btn-primary-hover-border-color, transparent); }
+  #shopify-section-{{ sid }} .vhp__btn:hover svg { transform: translateX(3px); }
+  #shopify-section-{{ sid }} .vhp__btn:focus-visible { outline: 2px solid var(--color-heading); outline-offset: 3px; }
+  #shopify-section-{{ sid }} .vhp__note { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  #shopify-section-{{ sid }} .vhp__note li { display: inline-flex; align-items: center; gap: 8px; }
+  #shopify-section-{{ sid }} .vhp__note li + li::before { content: ""; width: 1px; height: 14px; background: var(--color-border); margin-right: 16px; }
+  @media (max-width: 989px) {
+    #shopify-section-{{ sid }} .vhp__body--chapters { grid-template-columns: minmax(0, 1fr); }
+    #shopify-section-{{ sid }} .vhp__chapters { flex-direction: row; border-left: 0; border-top: 1px solid var(--color-border); padding: 8px; gap: 6px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+    #shopify-section-{{ sid }} .vhp__chapters::-webkit-scrollbar { display: none; }
+    #shopify-section-{{ sid }} .vhp__chapters-label { display: none; }
+    #shopify-section-{{ sid }} .vhp__chapters li { flex: none; scroll-snap-align: start; }
+    #shopify-section-{{ sid }} .vhp__chapter { width: auto; max-width: 240px; grid-template-columns: auto minmax(0, 1fr); padding: 9px 12px; font-size: 14px; white-space: nowrap; border: 1px solid var(--color-border); }
+    #shopify-section-{{ sid }} .vhp__chapter span { overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (max-width: 749px) {
+    #shopify-section-{{ sid }} .vhp { padding: {{ st.padding_top_mobile }}px 0 {{ st.padding_bottom_mobile }}px; }
+    #shopify-section-{{ sid }} .vhp__in { padding: 0 16px; }
+    #shopify-section-{{ sid }} .vhp__kicker { font-size: 12px; margin-bottom: 14px; text-align: left; }
+    #shopify-section-{{ sid }} .vhp__title { font-size: {{ st.heading_size_mobile }}px; line-height: 1.18; }
+    #shopify-section-{{ sid }} .vhp__text { font-size: 16px; margin-top: 14px; }
+    #shopify-section-{{ sid }} .vhp__player { margin-top: 26px; border-radius: {{ st.radius | at_most: 12 }}px; }
+    #shopify-section-{{ sid }} .vhp__bar { min-height: 40px; padding: 0 12px; font-size: 13px; }
+    #shopify-section-{{ sid }} .vhp__disc { width: 64px; height: 64px; box-shadow: 0 0 0 7px rgba(255, 255, 255, .16); }
+    #shopify-section-{{ sid }} .vhp__disc svg { width: 22px; height: 22px; }
+    #shopify-section-{{ sid }} .vhp__rail { left: 12px; right: 12px; bottom: 10px; }
+    #shopify-section-{{ sid }} .vhp__actions { margin-top: 24px; align-items: stretch; }
+    #shopify-section-{{ sid }} .vhp__btn { width: 100%; min-height: 54px; padding: 0 20px; font-size: 16px; }
+    #shopify-section-{{ sid }} .vhp__note { flex-direction: column; align-items: center; gap: 6px; }
+    #shopify-section-{{ sid }} .vhp__note li + li::before { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #shopify-section-{{ sid }} .vhp__disc, #shopify-section-{{ sid }} .vhp__btn, #shopify-section-{{ sid }} .vhp__btn svg, #shopify-section-{{ sid }} .vhp__chapter { transition: none; }
+  }
+</style>
+
+<div class="vhp color-{{ st.color_scheme }} gradient" data-vhp data-kind="{{ kind }}" data-src="{{ src | escape }}" data-id="{{ vid | escape }}" data-title="{{ st.video_title | default: st.heading | escape }}">
+  <div class="vhp__in">
+    <div class="vhp__head">
+      {%- if st.kicker != blank -%}<p class="vhp__kicker">{{ st.kicker | escape }}</p>{%- endif -%}
+      {%- if st.heading != blank -%}<h1 class="vhp__title">{{ st.heading | escape }}</h1>{%- endif -%}
+      {%- if st.text != blank -%}<div class="vhp__text">{{ st.text }}</div>{%- endif -%}
+    </div>
+    {%- if st.show_video -%}
+      <div class="vhp__player">
+        {%- if st.show_bar -%}
+          <div class="vhp__bar">
+            <span class="vhp__bar-title">{{ st.video_title | default: st.heading | escape }}</span>
+            {%- if st.length_label != blank -%}<span class="vhp__bar-len">{{ st.length_label | escape }}</span>{%- endif -%}
+          </div>
+        {%- endif -%}
+        <div class="vhp__body{% if has_chapters %} vhp__body--chapters{% endif %}">
+          <div class="vhp__frame">
+            {%- if poster != blank -%}
+              {{ poster | image_url: width: 1800 | image_tag: class: 'vhp__poster', widths: '600, 900, 1200, 1500, 1800', sizes: '(min-width: 990px) 860px, 100vw', loading: 'eager', fetchpriority: 'high', alt: st.poster_alt }}
+            {%- else -%}
+              {{ 'lifestyle-2' | placeholder_svg_tag }}
+            {%- endif -%}
+            <span class="vhp__shade" aria-hidden="true"></span>
+            <button class="vhp__play" type="button" data-vhp-play aria-label="{{ st.play_label | default: 'Play the video' | escape }}"><span class="vhp__disc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></button>
+            <div class="vhp__rail" aria-hidden="true">
+              <span>0:00</span>
+              <span class="vhp__rail-line">{%- if has_chapters -%}{%- for block in section.blocks -%}<i></i>{%- endfor -%}{%- else -%}<i></i><i></i><i></i>{%- endif -%}</span>
+              {%- if st.length_label != blank -%}<span>{{ st.length_label | escape }}</span>{%- endif -%}
+            </div>
+            <p class="vhp__empty" hidden role="status">{{ st.empty_text | default: 'The video plays here once it is added in the editor.' | escape }}</p>
+          </div>
+          {%- if has_chapters -%}
+            <ol class="vhp__chapters" aria-label="{{ st.chapters_label | default: 'Chapters' | escape }}">
+              {%- if st.chapters_label != blank -%}<li class="vhp__chapters-label" aria-hidden="true">{{ st.chapters_label | escape }}</li>{%- endif -%}
+              {%- for block in section.blocks -%}
+                <li {{ block.shopify_attributes }}><button class="vhp__chapter" type="button" data-vhp-chapter data-time="{{ block.settings.time | escape }}"><time>{{ block.settings.time | escape }}</time><span>{{ block.settings.title | escape }}</span></button></li>
+              {%- endfor -%}
+            </ol>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+    {%- if st.button_label != blank or st.note != blank -%}
+      <div class="vhp__actions">
+        {%- if st.button_label != blank -%}<a class="vhp__btn" href="{{ st.button_link | default: '#' }}">{{ st.button_label | escape }}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>{%- endif -%}
+        {%- if st.note != blank -%}
+          <ul class="vhp__note" role="list">{%- assign notes = st.note | split: ',' -%}{%- for n in notes -%}<li>{{ n | strip | escape }}</li>{%- endfor -%}</ul>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<script>
+  (function () {
+    var box = document.querySelector('#shopify-section-{{ section.id }} [data-vhp]');
+    if (!box || box.hasAttribute('data-ready')) return;
+    box.setAttribute('data-ready', '');
+    var frame = box.querySelector('.vhp__frame');
+    var play = box.querySelector('[data-vhp-play]');
+    if (!frame || !play) return;
+    var note = box.querySelector('.vhp__empty');
+    var chapters = [].slice.call(box.querySelectorAll('[data-vhp-chapter]'));
+    var kind = box.getAttribute('data-kind');
+    var id = box.getAttribute('data-id');
+    var src = box.getAttribute('data-src');
+    var title = box.getAttribute('data-title') || '';
+    var media = null;
+    function seconds(label) {
+      var parts = String(label || '').split(':').map(function (n) { return parseInt(n, 10) || 0; });
+      var total = 0;
+      for (var i = 0; i < parts.length; i++) total = total * 60 + parts[i];
+      return total;
+    }
+    function mark(at) {
+      var active = null;
+      chapters.forEach(function (c) { if (seconds(c.getAttribute('data-time')) <= at + 0.5) active = c; });
+      chapters.forEach(function (c) { c.classList.toggle('is-active', c === active); });
+    }
+    function embed(at) {
+      return kind === 'youtube'
+        ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1' + (at ? '&start=' + at : '')
+        : 'https://player.vimeo.com/video/' + encodeURIComponent(id) + '?autoplay=1&dnt=1&title=0&byline=0&portrait=0' + (at ? '#t=' + at + 's' : '');
+    }
+    function start(at) {
+      at = at || 0;
+      if (media && kind === 'file') {
+        media.currentTime = at;
+        var again = media.play(); if (again && again.catch) again.catch(function () {});
+        mark(at);
+        return;
+      }
+      if (media) { media.src = embed(at); mark(at); return; }
+      if (kind === 'file' && src) {
+        media = document.createElement('video');
+        media.src = src; media.controls = true; media.autoplay = true; media.playsInline = true;
+        media.setAttribute('playsinline', ''); media.setAttribute('preload', 'auto');
+        if (title) media.setAttribute('aria-label', title);
+        if (at) media.addEventListener('loadedmetadata', function () { media.currentTime = at; }, { once: true });
+        media.addEventListener('timeupdate', function () { mark(media.currentTime); });
+      } else if ((kind === 'youtube' || kind === 'vimeo') && id) {
+        media = document.createElement('iframe');
+        media.src = embed(at);
+        media.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+        media.setAttribute('allowfullscreen', '');
+        media.title = title || 'Video';
+      }
+      if (!media) {
+        if (note) { note.hidden = false; clearTimeout(box.__t); box.__t = setTimeout(function () { note.hidden = true; }, 4000); }
+        return;
+      }
+      media.className = 'vhp__media';
+      frame.appendChild(media);
+      box.classList.add('is-playing');
+      mark(at);
+      if (media.play) { var p = media.play(); if (p && p.catch) p.catch(function () {}); }
+    }
+    play.addEventListener('click', function () { start(0); });
+    chapters.forEach(function (c) {
+      c.addEventListener('click', function () { start(seconds(c.getAttribute('data-time'))); });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "VSL player with chapters",
+  "tag": "section",
+  "class": "vslhigh-player-section",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "default" },
+    { "type": "text", "id": "kicker", "label": "Small line above", "default": "A 12 minute walkthrough" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "State the offer: what you do, for whom, in how long.", "default": "Say what you do, for whom and in how long" },
+    { "type": "range", "id": "heading_size", "label": "Heading size", "min": 28, "max": 72, "step": 1, "unit": "px", "default": 50 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size on phones", "min": 22, "max": 48, "step": 1, "unit": "px", "default": 30 },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Two lines on who this is for and what they have at the end.</p>" },
+    { "type": "header", "content": "Video" },
+    { "type": "checkbox", "id": "show_video", "label": "Show the video", "default": true },
+    { "type": "video", "id": "video", "label": "Video file" },
+    { "type": "video_url", "id": "video_url", "label": "Or a YouTube or Vimeo link", "accept": ["youtube", "vimeo"], "info": "Nothing is downloaded until a visitor presses play." },
+    { "type": "image_picker", "id": "poster", "label": "Cover picture", "info": "Shown until play is pressed. 16:9, at least 1600px wide." },
+    { "type": "text", "id": "poster_alt", "label": "Cover picture description" },
+    { "type": "range", "id": "shade", "label": "Darken the cover", "min": 0, "max": 50, "step": 2, "unit": "%", "default": 6 },
+    { "type": "checkbox", "id": "show_bar", "label": "Show the title bar", "default": true },
+    { "type": "text", "id": "video_title", "label": "Video title", "default": "The walkthrough" },
+    { "type": "text", "id": "length_label", "label": "Length label", "default": "12:40" },
+    { "type": "text", "id": "play_label", "label": "Play button label for screen readers", "default": "Play the video" },
+    { "type": "text", "id": "empty_text", "label": "Message when there is no video yet", "default": "The video plays here once it is added in the editor." },
+    { "type": "header", "content": "Chapters" },
+    { "type": "checkbox", "id": "show_chapters", "label": "Show the chapters", "info": "Each chapter is a block. Pressing one starts the video at its time.", "default": true },
+    { "type": "text", "id": "chapters_label", "label": "Label above the chapters", "default": "In this video" },
+    { "type": "range", "id": "chapters_width", "label": "Chapters column width", "min": 220, "max": 380, "step": 10, "unit": "px", "default": 300 },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "max_width", "label": "Player width", "min": 760, "max": 1280, "step": 20, "unit": "px", "default": 1160 },
+    { "type": "range", "id": "radius", "label": "Player corners", "min": 0, "max": 28, "step": 2, "unit": "px", "default": 14 },
+    { "type": "range", "id": "video_gap", "label": "Space above the player", "min": 16, "max": 80, "step": 4, "unit": "px", "default": 44 },
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Reserve your place" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "text", "id": "note", "label": "Short facts under the button", "info": "Separate them with commas.", "default": "Fixed price, 30 day refund" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top on phones", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom on phones", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 44 }
+  ],
+  "blocks": [
+    {
+      "type": "chapter",
+      "name": "Chapter",
+      "settings": [
+        { "type": "text", "id": "time", "label": "Starts at", "info": "Minutes and seconds, like 2:10.", "default": "0:00" },
+        { "type": "text", "id": "title", "label": "Title", "default": "What this chapter covers" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "VSL player with chapters",
+      "blocks": [
+        { "type": "chapter", "settings": { "time": "0:00", "title": "The problem in one minute" } },
+        { "type": "chapter", "settings": { "time": "2:10", "title": "What we do about it" } },
+        { "type": "chapter", "settings": { "time": "6:30", "title": "What it costs and what you get" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

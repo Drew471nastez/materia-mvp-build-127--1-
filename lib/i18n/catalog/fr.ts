@@ -13911,7 +13911,8 @@ const words: Record<string, string> = {
  "Checkout was canceled. Nothing was charged.": "Le paiement a été annulé. Rien n'a été prélevé.",
  "Continue with {name} at {amount} a month.": "Continuez avec {name} à {amount} par mois.",
  "Continue to checkout": "Continuer vers le paiement",
- "Your plan is billed in {code}.": "Votre offre est facturée en {code}."
+ "Your plan is billed in {code}.": "Votre offre est facturée en {code}.",
+ "You decide": "À toi de choisir"
 }
 
 export default words

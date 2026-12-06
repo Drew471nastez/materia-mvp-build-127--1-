@@ -1,0 +1,268 @@
+/* Templates round 31: about Robin Vale. */
+{
+  "sections": {
+    "story": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "default",
+        "image": "shopify://shop_images/linkbio-shoot.webp",
+        "image_alt": "Robin Vale photographing on a hillside",
+        "image_position": "left",
+        "aspect_w": 4,
+        "aspect_h": 5,
+        "image_radius": 8
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "About"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Hello, I'm Robin",
+            "tag": "h1"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>I worked in a camera shop for six years and spent every weekend on a hill. The films started as a way to remember routes. They turned into a way to explain photographs.</p><p>I still carry one camera and two lenses, and I still go out when the forecast is bad. This is sample text; replace it with your own story.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3"
+      ]
+    },
+    "timeline": {
+      "type": "image-with-text-steps",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "image": "shopify://shop_images/linkbio-climb.webp",
+        "image_alt": "A walker climbing a rocky path in mist",
+        "image_position": "right",
+        "image_aspect_desktop": "4 / 5",
+        "step_style": "dot"
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "How it went"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Ten years, the short version"
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "title": "2016: the first film",
+            "description": "<p>Four minutes of a wet walk, filmed on a phone and watched by my mother and two colleagues.</p>"
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "title": "2019: Hill Notes",
+            "description": "<p>A letter to go with each film: the route, the settings and the mistakes.</p>"
+          }
+        },
+        "step_5": {
+          "type": "step",
+          "settings": {
+            "title": "2022: the first zine",
+            "description": "<p>Thirty photographs from one weekend, laid out on the kitchen table and sold as a PDF.</p>"
+          }
+        },
+        "step_6": {
+          "type": "step",
+          "settings": {
+            "title": "2024: full time",
+            "description": "<p>The course, the presets and The Hut. I left the camera shop on good terms.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "step_3",
+        "step_4",
+        "step_5",
+        "step_6"
+      ]
+    },
+    "teach": {
+      "type": "text-columns",
+      "settings": {
+        "color_scheme": "default",
+        "columns_desktop": 3,
+        "show_dividers": true
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "What I keep coming back to"
+          }
+        },
+        "column_2": {
+          "type": "column",
+          "settings": {
+            "label": "Light",
+            "heading": "Grey is not bad light",
+            "text": "<p>Overcast skies make soft, even pictures. Most of mine are made under one.</p>"
+          }
+        },
+        "column_3": {
+          "type": "column",
+          "settings": {
+            "label": "Kit",
+            "heading": "Carry less",
+            "text": "<p>One body and two lenses. Fewer choices on the hill, more pictures at home.</p>"
+          }
+        },
+        "column_4": {
+          "type": "column",
+          "settings": {
+            "label": "People",
+            "heading": "Put someone in it",
+            "text": "<p>A person tells you how big the hill is and how cold the day was.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "column_2",
+        "column_3",
+        "column_4"
+      ]
+    },
+    "students": {
+      "type": "testimonials4",
+      "settings": {
+        "color_scheme": "default",
+        "text_align": "center",
+        "max_width": 820,
+        "autoplay_s": 7
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "From the comments"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "What people write back"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Sample notes to show the layout. Replace them with words from your own audience.</p>"
+          }
+        },
+        "testimonial_4": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 0,
+            "body": "I went out in drizzle because of the flat light video and came back with the best set I have made.",
+            "name": "Sample viewer",
+            "role": "On YouTube",
+            "avatar": ""
+          }
+        },
+        "testimonial_5": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 0,
+            "body": "The presets are quiet. They fix grey skies without turning the grass neon.",
+            "name": "Sample buyer",
+            "role": "Overcast presets",
+            "avatar": ""
+          }
+        },
+        "testimonial_6": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 0,
+            "body": "Hill Notes is the only letter I read on the day it arrives.",
+            "name": "Sample reader",
+            "role": "Hill Notes",
+            "avatar": ""
+          }
+        },
+        "testimonial_7": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 0,
+            "body": "The course is short and I finished it. That has never happened before.",
+            "name": "Sample student",
+            "role": "Photos Outside",
+            "avatar": ""
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "testimonial_4",
+        "testimonial_5",
+        "testimonial_6",
+        "testimonial_7"
+      ]
+    },
+    "letter": {
+      "type": "newsletter-split",
+      "settings": {
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
+        "image": "shopify://shop_images/linkbio-field.webp",
+        "image_alt": "A grassy hillside under a white sky",
+        "image_position": "left",
+        "image_ratio": "square",
+        "form_layout": "horizontal",
+        "btn_text": "Join free",
+        "email_placeholder": "Your email",
+        "note": "Every other Sunday. Leave whenever you like.",
+        "success_text": "You are in. The next letter arrives on Sunday."
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Hill Notes, the letter"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>One walk, three photographs and how each was made: where I stood, what the light was doing and what I got wrong. Every other Sunday, free.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2"
+      ]
+    }
+  },
+  "order": [
+    "story",
+    "timeline",
+    "teach",
+    "students",
+    "letter"
+  ]
+}

@@ -1116,8 +1116,11 @@ export function createToolSet(ctx: ToolContext): ToolSet {
         const bad = unknownBindingIds(control, list, c, pageKeys, menus)
         if (bad.length) {
           const real = kind.startsWith("product") ? c.products.map((p) => `${p.id} (${p.title})`) : kind.startsWith("collection") ? c.collections.map((x) => `${x.id} (${x.title})`) : kind === "community" ? c.communities.map((x) => `${x.id} (${x.name})`) : kind === "form" ? c.forms.map((f) => `${f.id} (${f.title})`) : kind === "page" ? pageKeys : menus
+          /* Round 31: a refused product binding is remembered until it is made good; finish is refused while the setting is still empty (./store-check.ts). */
+          if (kind === "product" || kind === "products") cp.refusedBindings = [...new Set([...(cp.refusedBindings ?? []), `${page}:${sectionId}:${prop}`])]
           return { issues: [{ severity: "error", code: "binding.unknown_id", message: `${bad.join(", ")} ${bad.length === 1 ? "is" : "are"} not in this store. ${real.length ? `The real ones: ${real.slice(0, 30).join(", ")}.` : `The store has no ${kind.replace(/s$/, "")} to bind, so leave this setting empty.`}` }] }
         }
+        if (cp.refusedBindings?.length) cp.refusedBindings = cp.refusedBindings.filter((k) => k !== `${page}:${sectionId}:${prop}`)
         return { settings: { [prop]: single ? list[0] : list }, issues: [] }
       }, typeof blockId === "string" && blockId ? blockId : undefined)
     },

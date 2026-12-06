@@ -1,0 +1,390 @@
+/* Templates round 31: Take One, a six week live cohort for publishing your first YouTube videos, taught by Idris Lund (a made up teacher). About: Idris's story, how he teaches, the cohort in numbers, sample quotes and a last call. */
+{
+  "sections": {
+    "story": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "image_position": "left",
+        "text_column_width": 50,
+        "content_align": "left",
+        "content_gap": 18,
+        "media_type": "image",
+        "image": "shopify://shop_images/takeone-idris-shelf.webp",
+        "image_alt": "Idris Lund sitting on a prop shelf in a studio store room with a book, in black and white",
+        "aspect_w": 4,
+        "aspect_h": 5,
+        "image_fit": "cover",
+        "image_radius": 14,
+        "enable_overlay": false,
+        "enable_custom_style": false,
+        "gap_desktop": 72,
+        "side_padding_desktop": 32,
+        "content_align_mobile": "left",
+        "mobile_order": "media_first",
+        "gap_mobile": 28,
+        "side_padding_mobile": 16,
+        "padding_top_desktop": 96,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "About Idris"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "I edited other people's videos for eight years before I made my own",
+            "tag": "h1",
+            "size_desktop": 48,
+            "size_mobile": 32
+          }
+        },
+        "text": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>I am Idris Lund. I cut adverts and short documentaries for a living, and for most of that time I had a list of videos I wanted to make and never did.</p><p>What got me started was a friend who said she would watch one every Friday. I have not missed a week in seven years, and that one small deadline is what this cohort is built on.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Join the spring cohort",
+            "link": "/#shopify-section-join",
+            "button_style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    "how": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "scheme-7a1c2e90-4b3d-4f6a-9c21-5e8d0a7b3c14",
+        "section_width": "container",
+        "reset_spacing": true,
+        "image_position": "right",
+        "text_column_width": 50,
+        "content_align": "left",
+        "content_gap": 18,
+        "media_type": "image",
+        "image": "shopify://shop_images/takeone-idris-read.webp",
+        "image_alt": "Idris Lund reading a script beside shelves of studio props, in black and white",
+        "aspect_w": 4,
+        "aspect_h": 5,
+        "image_fit": "cover",
+        "image_radius": 14,
+        "enable_overlay": false,
+        "enable_custom_style": false,
+        "gap_desktop": 72,
+        "side_padding_desktop": 32,
+        "content_align_mobile": "left",
+        "mobile_order": "media_first",
+        "gap_mobile": 28,
+        "side_padding_mobile": 16,
+        "padding_top_desktop": 96,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "How I teach"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Small groups, real videos, honest notes",
+            "tag": "h2",
+            "size_desktop": 42,
+            "size_mobile": 30
+          }
+        },
+        "text": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>There are forty seats because I watch every video the cohort publishes. On the Tuesday call I open one student's edit and cut it on screen, so everyone sees the same decisions being made.</p><p>I do not promise views or subscribers. I promise six finished videos and a way of working you can keep.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "See the six weeks",
+            "link": "/#weeks",
+            "button_style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    "facts": {
+      "type": "text-columns",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "content_alignment": "left",
+        "columns_desktop": 3,
+        "columns_tablet": 3,
+        "column_gap": 40,
+        "header_gap": 44,
+        "show_dividers": true,
+        "enable_custom_style": false,
+        "item_heading_size": 22,
+        "item_heading_size_mobile": 20,
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56,
+        "mobile_layout": "stack"
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Take One in plain numbers",
+            "size_enable": true,
+            "size_desktop": 40,
+            "size_mobile": 30
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>What a cohort is made of.</p>"
+          }
+        },
+        "c1": {
+          "type": "column",
+          "settings": {
+            "label": "Since 2023",
+            "heading": "Nine cohorts",
+            "text": "<p>Three a year, in March, June and October.</p>"
+          }
+        },
+        "c2": {
+          "type": "column",
+          "settings": {
+            "label": "Each time",
+            "heading": "Forty seats",
+            "text": "<p>Small enough for notes on every video.</p>"
+          }
+        },
+        "c3": {
+          "type": "column",
+          "settings": {
+            "label": "Each week",
+            "heading": "About five hours",
+            "text": "<p>A lesson, a call, and your own filming and editing.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "said": {
+      "type": "testimonials",
+      "settings": {
+        "color_scheme": "scheme-c4e81b27-90ad-4d52-b6f3-1a2b3c4d5e6f",
+        "section_width": "container",
+        "reset_spacing": true,
+        "display_mode": "carousel",
+        "show_quote_mark": true,
+        "show_rating": false,
+        "columns": 3,
+        "column_gap": 20,
+        "header_alignment": "left",
+        "card_style": "outline",
+        "card_align": "left",
+        "card_padding": 32,
+        "card_content_gap": 16,
+        "card_radius": 14,
+        "avatar_shape": "circle",
+        "avatar_size": 48,
+        "carousel_pagination": "show_dots_on_mobile",
+        "enable_custom_colors": false,
+        "enable_custom_typography": false,
+        "reveal": true,
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "columns_mobile": 1
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "enabled": true,
+            "text": "Past cohorts"
+          }
+        },
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "enabled": true,
+            "text": "What students said after week six"
+          }
+        },
+        "subheading_1": {
+          "type": "subheading",
+          "settings": {
+            "enabled": true,
+            "text": "<p>Sample quotes. Replace them with your own students' words.</p>"
+          }
+        },
+        "testimonial_1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>I had filmed nine videos and published none. Having forty people waiting on Friday is what got the first one out.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Bakes sourdough on camera",
+            "avatar": ""
+          }
+        },
+        "testimonial_2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>The title before the script idea changed how I plan. I stopped filming things I could not name.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Bike repair channel",
+            "avatar": ""
+          }
+        },
+        "testimonial_3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Idris watched my second video and told me to cut the first forty seconds. He was right.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Teaches spreadsheets",
+            "avatar": ""
+          }
+        },
+        "testimonial_4": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>I used my phone and the kitchen window the whole six weeks. Nobody asked what camera it was.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Home cooking",
+            "avatar": ""
+          }
+        },
+        "testimonial_5": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>The Tuesday calls were small enough that my question got answered every week.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Language tutor",
+            "avatar": ""
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_1",
+        "subheading_1",
+        "testimonial_1",
+        "testimonial_2",
+        "testimonial_3",
+        "testimonial_4",
+        "testimonial_5"
+      ]
+    },
+    "final": {
+      "type": "banner3",
+      "settings": {
+        "color_scheme": "scheme-0d9f8e7c-6b5a-4c3d-8e2f-1a0b9c8d7e6f",
+        "section_width": "container",
+        "reset_spacing": true,
+        "text_align": "center",
+        "max_width": 760,
+        "heading_tag": "h2",
+        "use_custom_text": false,
+        "use_custom_bg": false,
+        "banner_surface": "section",
+        "use_theme_radius": true,
+        "reveal": false,
+        "section_padding_top": 88,
+        "section_padding_bottom": 88,
+        "pad_top_desktop": 24,
+        "pad_bottom_desktop": 24
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Forty seats. Doors close 26 February."
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Your first video goes up on 12 March",
+            "size_d": 52,
+            "size_m": 32
+          }
+        },
+        "subheading": {
+          "type": "subheading",
+          "settings": {
+            "text": "Six weeks from a blank channel to six published videos and a schedule you can keep."
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Join the spring cohort",
+            "link": "/#shopify-section-join",
+            "use_theme_button": true,
+            "radius": 0,
+            "pad_h": 28,
+            "pad_v": 15,
+            "size_d": 17,
+            "size_m": 16
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "subheading",
+        "button"
+      ]
+    }
+  },
+  "order": [
+    "story",
+    "how",
+    "facts",
+    "said",
+    "final"
+  ]
+}

@@ -711,8 +711,13 @@ export function skillsForRequest(request: string, opts: { limit?: number } = {})
  * sections they point at. Per request, beside the request, so the cached
  * system prompt is untouched. Empty when the request matches no skill.
  */
-export function skillContext(request: string, opts: { limit?: number; images?: boolean } = {}): string {
-  const chosen = selectSkills(request, { ...opts, fallback: false })
+export function skillContext(request: string, opts: { limit?: number; images?: boolean; editing?: boolean } = {}): string {
+  /*
+    Round 31: `editing` is a section open and the request about it. "Make this section better" matched the trigger of
+    "Build a new section" (make ... section) and the run was handed "read_section_type first, then add_section" beside
+    an instruction never to add one. With a section open, the notes for building a new one are not for this run.
+  */
+  const chosen = selectSkills(request, { ...opts, fallback: false }).filter((s) => !(opts.editing && s.id === "build-section"))
   if (chosen.length === 0) return ""
   /**
    * The format reference only for the tasks where the builder's assistant
@@ -721,7 +726,8 @@ export function skillContext(request: string, opts: { limit?: number; images?: b
    * beside it is paid for on every turn of the run and used on none.
    */
   const topics = [...new Set(chosen.filter((s) => BUILDER_REFERENCE.has(s.id)).flatMap((s) => s.topics))].slice(0, 4)
-  const lines = chosen.map((s) => `${s.title}: ${[...(s.builder ?? []), ...s.pitfalls].join(" ")}`)
+  /* Round 31: the pitfalls are named as what they are. Run together with the advice, "A whole page written as one section." read as an instruction. */
+  const lines = chosen.map((s) => `${s.title}: ${[(s.builder ?? []).join(" "), s.pitfalls.length ? `Mistakes to avoid: ${s.pitfalls.join(" ")}` : ""].filter(Boolean).join(" ")}`)
   return [
     `TASK NOTES:\n${lines.join("\n")}`,
     topics.length ? `STORELIB REFERENCE, for what you are about to do:\n\n${topicsById(topics)}` : "",

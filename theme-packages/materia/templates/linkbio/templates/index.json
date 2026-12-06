@@ -1,0 +1,504 @@
+/* Templates round 31: Robin Vale, the one page an outdoor photographer links from a bio (a sample creator; every picture is from one hike by one photographer, see CREDITS.md). A portrait with the handle, where to follow and a list of links (linkbio-profile), the latest films (video-playlist), the shop, the letter, the members' group, brand partners (logos-list) and the story. */
+{
+  "sections": {
+    "profile": {
+      "type": "linkbio-profile",
+      "settings": {
+        "color_scheme": "default",
+        "photo": "shopify://shop_images/linkbio-portrait.webp",
+        "photo_alt": "Robin Vale on a hillside in a rain jacket, camera in hand",
+        "photo_side": "left",
+        "photo_width": 46,
+        "photo_ratio": "4 / 5",
+        "photo_ratio_mobile": "5 / 4",
+        "radius": 6,
+        "caption": "Grayson Highlands, November",
+        "caption_right": "Frame 14 of 36",
+        "sticker": "New film every other Sunday",
+        "sticker_color": "#e3ea6b",
+        "sticker_text": "#17201a",
+        "avatar": "shopify://shop_images/linkbio-avatar.webp",
+        "handle": "@robinvale",
+        "heading": "I photograph hills in bad weather",
+        "heading_size": 64,
+        "heading_size_mobile": 36,
+        "text": "<p>Films, photographs and a letter about being outside when the forecast says stay in. One camera, two lenses, usually wet.</p>",
+        "links_label": "Start here",
+        "link_radius": 14,
+        "animate": true,
+        "gap": 72,
+        "padding_top": 40,
+        "padding_bottom": 88,
+        "padding_top_mobile": 12,
+        "padding_bottom_mobile": 48
+      },
+      "blocks": {
+        "yt": {
+          "type": "social",
+          "settings": {
+            "platform": "youtube",
+            "label": "YouTube",
+            "url": "https://www.youtube.com",
+            "new_tab": true
+          }
+        },
+        "ig": {
+          "type": "social",
+          "settings": {
+            "platform": "instagram",
+            "label": "Instagram",
+            "url": "https://www.instagram.com",
+            "new_tab": true
+          }
+        },
+        "tt": {
+          "type": "social",
+          "settings": {
+            "platform": "tiktok",
+            "label": "TikTok",
+            "url": "https://www.tiktok.com",
+            "new_tab": true
+          }
+        },
+        "em": {
+          "type": "social",
+          "settings": {
+            "platform": "email",
+            "label": "Hill Notes",
+            "url": "/pages/newsletter",
+            "new_tab": false
+          }
+        },
+        "l1": {
+          "type": "link",
+          "settings": {
+            "title": "Two days on Grayson, the new film",
+            "subtitle": "18 minutes, with the route and the settings",
+            "tag": "New",
+            "loud": true,
+            "new_tab": false,
+            "url": "/#shopify-section-films",
+            "image": "shopify://shop_images/linkbio-climb.webp"
+          }
+        },
+        "l2": {
+          "type": "link",
+          "settings": {
+            "title": "Overcast, 12 Lightroom presets",
+            "subtitle": "For flat grey light, on a computer or a phone",
+            "tag": "",
+            "loud": false,
+            "new_tab": false,
+            "item": "overcast-12-lightroom-presets",
+            "url": "/collections/all",
+            "image": "shopify://shop_images/linkbio-pony.webp"
+          }
+        },
+        "l3": {
+          "type": "link",
+          "settings": {
+            "title": "Photos Outside, the course",
+            "subtitle": "24 short lessons with the camera you own",
+            "tag": "",
+            "loud": false,
+            "new_tab": false,
+            "item": "photos-outside-the-course",
+            "url": "/collections/all",
+            "image": "shopify://shop_images/linkbio-shoot.webp"
+          }
+        },
+        "l4": {
+          "type": "link",
+          "settings": {
+            "title": "Hill Notes, the letter",
+            "subtitle": "Every other Sunday, free",
+            "tag": "Free",
+            "loud": false,
+            "new_tab": false,
+            "url": "/pages/newsletter",
+            "image": "shopify://shop_images/linkbio-field.webp"
+          }
+        },
+        "l5": {
+          "type": "link",
+          "settings": {
+            "title": "The Hut, members' group",
+            "subtitle": "A photo assignment every month",
+            "tag": "",
+            "loud": false,
+            "new_tab": false,
+            "item": "the-hut-one-year",
+            "url": "/collections/all",
+            "image": "shopify://shop_images/linkbio-crew.webp"
+          }
+        },
+        "l6": {
+          "type": "link",
+          "settings": {
+            "title": "Work with me",
+            "subtitle": "Brand films, stills and talks",
+            "tag": "",
+            "loud": false,
+            "new_tab": false,
+            "url": "/pages/work-with-me"
+          }
+        }
+      },
+      "block_order": [
+        "yt",
+        "ig",
+        "tt",
+        "em",
+        "l1",
+        "l2",
+        "l3",
+        "l4",
+        "l5",
+        "l6"
+      ]
+    },
+    "films": {
+      "type": "video-playlist",
+      "settings": {
+        "video_ratio": "landscape",
+        "video_fit": "cover",
+        "media_radius": 8,
+        "autoplay_next": false,
+        "content_align": "left",
+        "content_gap": 10,
+        "list_position": "beside",
+        "gap_desktop": 28,
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
+        "section_width": "container",
+        "reset_spacing": true,
+        "padding_top_desktop": 88,
+        "padding_bottom_desktop": 88,
+        "padding_top_mobile": 52,
+        "padding_bottom_mobile": 52,
+        "side_padding_mobile": 16,
+        "content_align_mobile": "left",
+        "gap_mobile": 16,
+        "section_animation": "theme"
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Latest films",
+            "size_desktop": 40,
+            "size_mobile": 28
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>A new one every other Sunday. Pick one from the list.</p>",
+            "size_desktop": 16,
+            "size_mobile": 15
+          }
+        },
+        "clip_1": {
+          "type": "clip",
+          "settings": {
+            "poster": "shopify://shop_images/linkbio-look.webp",
+            "title": "Two days on Grayson Highlands",
+            "caption": "18 min. The route, the ponies and the settings"
+          }
+        },
+        "clip_2": {
+          "type": "clip",
+          "settings": {
+            "poster": "shopify://shop_images/linkbio-blur.webp",
+            "title": "Flat light is good light",
+            "caption": "11 min. What to shoot under a white sky"
+          }
+        },
+        "clip_3": {
+          "type": "clip",
+          "settings": {
+            "poster": "shopify://shop_images/linkbio-field.webp",
+            "title": "One lens for a whole weekend",
+            "caption": "9 min. Why I left the zoom at home"
+          }
+        },
+        "clip_4": {
+          "type": "clip",
+          "settings": {
+            "poster": "shopify://shop_images/linkbio-ridge.webp",
+            "title": "Editing fog in black and white",
+            "caption": "14 min. Start to finish on one frame"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "clip_1",
+        "clip_2",
+        "clip_3",
+        "clip_4"
+      ]
+    },
+    "shop": {
+      "type": "products-grid",
+      "settings": {
+        "color_scheme": "default",
+        "heading": "The shop",
+        "text": "<p>Presets, a course, a zine, a print and the route notes. Digital things arrive by email straight after payment.</p>",
+        "items_to_show": 6,
+        "items_per_row": 3,
+        "show_add_to_cart": false,
+        "button_label": "See everything",
+        "button_link": "/collections/all",
+        "header_alignment": "left",
+        "items_per_row_mobile": 2
+      }
+    },
+    "letter": {
+      "type": "newsletter-split",
+      "settings": {
+        "color_scheme": "scheme-4faf0e4d-27f4-4d02-bc51-617383bab1a9",
+        "image": "shopify://shop_images/linkbio-field.webp",
+        "image_alt": "A grassy hillside under a white sky",
+        "image_position": "left",
+        "image_ratio": "square",
+        "form_layout": "horizontal",
+        "btn_text": "Join free",
+        "email_placeholder": "Your email",
+        "note": "Every other Sunday. Leave whenever you like.",
+        "success_text": "You are in. The next letter arrives on Sunday."
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Hill Notes, the letter"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>One walk, three photographs and how each was made: where I stood, what the light was doing and what I got wrong. Every other Sunday, free.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2"
+      ]
+    },
+    "hut": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "scheme-6da511c0-ea26-4213-b3d3-e09320840636",
+        "image": "shopify://shop_images/linkbio-crew.webp",
+        "image_alt": "Four walkers on a ridge path in rain jackets",
+        "image_position": "right",
+        "aspect_w": 5,
+        "aspect_h": 4,
+        "image_radius": 8
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "The Hut, members' group"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "A photo assignment every month, and people to walk with"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>One brief a month, a live review of members' pictures on the first Sunday, and the whole archive of zines. Members plan their own walks in the group too.</p><p>$60 for a year. No renewal unless you ask for one.</p>"
+          }
+        },
+        "button_4": {
+          "type": "button",
+          "settings": {
+            "label": "See The Hut",
+            "link": "/collections/all",
+            "button_style": "primary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "button_4"
+      ]
+    },
+    "partners": {
+      "type": "logos-list",
+      "settings": {
+        "color_scheme": "default",
+        "header_alignment": "center",
+        "heading": "",
+        "show_view_all_button": false,
+        "image_width_desktop": 150,
+        "image_width_mobile": 104,
+        "image_ratio": "adapt",
+        "items_per_row": 5,
+        "items_per_row_mobile": 3,
+        "column_gap": 36,
+        "column_gap_mobile": 18,
+        "section_width": "container",
+        "padding_top": 72,
+        "padding_bottom": 72,
+        "reveal": true,
+        "enable_navigation_arrows": false,
+        "carousel_pagination": "disable",
+        "infinite": false,
+        "autoplay": false,
+        "wordmark_tone": "text"
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Partners",
+            "uppercase": true,
+            "size": 12
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Brands I have worked with",
+            "tag": "h2",
+            "size_desktop": 30,
+            "size_mobile": 24
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Sample names, drawn for this template. Put your own partners' logos here.</p>",
+            "size_desktop": 15,
+            "size_mobile": 14
+          }
+        },
+        "logo_1": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-tarn.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        },
+        "logo_2": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-northline.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        },
+        "logo_3": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-cairn.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        },
+        "logo_4": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-halide.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        },
+        "logo_5": {
+          "type": "collection",
+          "settings": {
+            "logo_image": "shopify://shop_images/linkbio-partner-fellside.webp",
+            "publication_mark": "auto",
+            "collection_url": "/pages/work-with-me"
+          }
+        },
+        "button_9": {
+          "type": "button",
+          "settings": {
+            "label": "Work with me",
+            "link": "/pages/work-with-me",
+            "button_style": "secondary",
+            "use_theme_button": true
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "logo_1",
+        "logo_2",
+        "logo_3",
+        "logo_4",
+        "logo_5",
+        "button_9"
+      ]
+    },
+    "story": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "scheme-2b5c6c91-201d-4fb1-aba3-e6d562656976",
+        "image": "shopify://shop_images/linkbio-side.webp",
+        "image_alt": "Robin walking a hill path with a camera bag",
+        "image_position": "right",
+        "aspect_w": 5,
+        "aspect_h": 4,
+        "image_radius": 8
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "About"
+          }
+        },
+        "heading_2": {
+          "type": "heading",
+          "settings": {
+            "text": "Ten years of walking with a camera"
+          }
+        },
+        "subheading_3": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>I started filming walks to remember the routes. People kept asking how the photographs were made, so now the films answer that too.</p><p>This is a sample creator: replace Robin with you.</p>"
+          }
+        },
+        "button_4": {
+          "type": "button",
+          "settings": {
+            "label": "More about me",
+            "link": "/pages/about",
+            "button_style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_2",
+        "subheading_3",
+        "button_4"
+      ]
+    }
+  },
+  "order": [
+    "profile",
+    "films",
+    "shop",
+    "letter",
+    "hut",
+    "partners",
+    "story"
+  ]
+}

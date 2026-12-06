@@ -119,7 +119,7 @@ export function readSelection(prompt: string, selected: SelectedShape): Selectio
 }
 
 /** What the model reads about the open section, for each reading. `describe` is the section as the page holds it. */
-export function selectionGuidance(read: SelectionRead, selected: SelectedShape, describe: string): string {
+export function selectionGuidance(read: SelectionRead, selected: SelectedShape, describe: string, opts: { open?: boolean } = {}): string {
   const label = `${selected.name} [${selected.id}]`
   switch (read.aim) {
     case "new":
@@ -129,6 +129,14 @@ export function selectionGuidance(read: SelectionRead, selected: SelectedShape, 
     case "ask":
       return `THE CREATOR HAS ${label} SELECTED, AND "${read.named}" COULD MEAN TWO THINGS: more entries inside ${label}, or a new ${read.named} section beside it. Before any change, call ask_creator once with the question "Add ${read.named} inside ${selected.name}, or as a new section?" and the two choices "Inside ${selected.name}" and "As a new section". Change nothing until they answer.\n\n${describe}`
     default:
+      /*
+        Round 31: AN OPEN ENDED ASK ("make this section better") was told here to "change only what they asked for:
+        keep its settings, its blocks and its words", and four paragraphs later to decide what to improve and rewrite
+        it. One instruction now: what to improve is the model's, where it lives does not move.
+      */
+      if (opts.open) {
+        return `THE CREATOR HAS THIS SECTION SELECTED AND OPEN. "this section", "this", "it" and "here" all mean THIS one. They left what to improve to you: its words, its entries, its layout and its settings are all yours to make better. It stays this section, in this place, under this name: never removed, never replaced by another, and no new section beside it.\n\n${describe}`
+      }
       return `THE CREATOR HAS THIS SECTION SELECTED AND OPEN. "this section", "this", "it" and "here" all mean THIS one unless they clearly name another. A change they ask for is a change to THIS section, not a new section. Change only what they asked for: keep its type, its name, its settings, its blocks and its words otherwise, and never remove it or put another section in its place.\n\n${describe}`
   }
 }
