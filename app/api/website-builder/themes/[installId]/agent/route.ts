@@ -56,7 +56,7 @@ import { AUTO_STRONG_MODEL, EFFORT, autoModel } from "@/lib/website-builder/ask-
 import { canAnswer, isConfigured, resolveForCreator, substitutionNotice } from "@/lib/sites/agent/provider"
 import { classifyRequest } from "@/lib/website-builder/agent/ambition"
 import { reviewImages } from "@/lib/sites/agent/attachments"
-import { completeThemeExchange, openThemeConversation, startThemeExchange } from "@/lib/website-builder/agent/chat"
+import { completeThemeExchange, openThemeConversation, reuseThemeQuestion, startThemeExchange } from "@/lib/website-builder/agent/chat"
 import { keepImages } from "@/lib/website-builder/agent/attachment-store"
 import { withPictureNote } from "@/lib/website-builder/ask-attach"
 import { recentMessages } from "@/lib/website-builder/agent/memory"
@@ -212,6 +212,12 @@ const BodySchema = z.object({
   /** Continuing the messages from before conversations were kept apart. */
   continueEarlier: z.boolean().optional(),
   /**
+   * Round 84: Try again on a question the history holds with no answer after it (the run was cut short). When that row
+   * is this install's, says the same words and is still unanswered, it is answered in place and no second row is
+   * written (lib/website-builder/agent/chat.ts reuseThemeQuestion). Anything else is ignored, and the question is recorded as usual.
+   */
+  retryOf: z.string().uuid().optional(),
+  /**
    * THE PART BEFORE THIS ONE RAN OUT OF TIME HAVING KEPT NOTHING, and this is
    * where it got to (lib/website-builder/agent/run-clock.ts), sent back by the
    * chat with its automatic next part. Context for the model only: nothing in
@@ -351,7 +357,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
   const memory = await memoriesForSite(memoryDb, creatorId, installId)
   const accountMemory = memory.ready ? memory.account.map((m) => m.content) : undefined
   const memoryText = memory.ready ? describeMemory(memory, { ids: true }) : undefined
-  const recorded = await startThemeExchange({ installId, pageKey: body.page, prompt: noted, conversationId })
+  const again = body.retryOf ? await reuseThemeQuestion({ installId, messageId: body.retryOf, prompt: noted, conversationId }) : null
+  const recorded = again ? { id: again, problem: null } : await startThemeExchange({ installId, pageKey: body.page, prompt: noted, conversationId })
   const messageId = recorded.id
   /**
    * Ownership was proved above against the USER'S client before a single

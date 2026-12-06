@@ -341,6 +341,32 @@ export function wellInView(view: { top: number; bottom: number }, box: { top: nu
   return seen >= Math.min(height, room) * share
 }
 
+/**
+ * ROUND 84: THE PART OF THE CANVAS NOTHING IS OVER. On a computer the Ask
+ * card floats over the lower middle of the canvas, so a section "in view" by
+ * the canvas's own box can be wholly behind the card while the AI changes it.
+ * `view` is the canvas, `cover` the card's box (measured once, by the caller,
+ * and used both to decide and to place). The room above the cover is what
+ * can be seen; when that is too little to show anything (a phone's sheet at
+ * its tallest), the canvas's own box stands. Pure.
+ */
+export function clearOf(view: { top: number; bottom: number }, cover: { top: number; bottom: number } | null | undefined, least = 120): { top: number; bottom: number } {
+  if (!cover || cover.top >= view.bottom || cover.bottom <= view.top) return view
+  const bottom = Math.max(view.top, Math.min(view.bottom, cover.top))
+  return bottom - view.top >= least ? { top: view.top, bottom } : view
+}
+
+/**
+ * Whether a section is where it can be watched: most of it showing in `view`
+ * (wellInView), or its top already in the upper part of it, where a glide to
+ * the top would move it a little and show nothing more. Pure.
+ */
+export function settledInView(view: { top: number; bottom: number }, box: { top: number; bottom: number }): boolean {
+  if (wellInView(view, box)) return true
+  const room = view.bottom - view.top
+  return room > 0 && box.bottom > box.top && box.top >= view.top && box.top <= view.top + room * 0.45
+}
+
 export function glideWithin(
   scroller: { scrollTop: number; getBoundingClientRect(): { top: number }; scrollTo?: (opts: { top: number; behavior: "smooth" | "auto" }) => void },
   target: { getBoundingClientRect(): { top: number } },

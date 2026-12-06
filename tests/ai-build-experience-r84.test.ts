@@ -44,11 +44,12 @@ import { EMPTY_RUN, type RunList } from "@/lib/website-builder/run-steps"
 import { EMPTY_ACTIVITY, activityFromOps, reduceActivity, settleActivity } from "@/lib/website-builder/ask-activity"
 import { restoreExchanges } from "@/lib/website-builder/ask-restore"
 import { diffTargets, type DraftDiff } from "@/lib/website-builder/agent/act"
+import { sameQuestion } from "@/lib/website-builder/agent/chat"
 import { progress } from "@/lib/website-builder/agent/progress"
 import { CLASSIC_LINES, classicCodeLines, classicRun, classicStageIndex, type ClassicWords } from "@/lib/website-builder/ai-site/classic-run"
 import { AGENT_POLL_FIRST_MS, AGENT_POLL_FIRST_TRIES, AGENT_POLL_LIVE_MS, AGENT_POLL_MIN_MS, agentPollDelay } from "@/lib/website-builder/ai-site/use-generation"
 import { LIVE_MAX_WAIT_MS, LIVE_QUIET_MS, liveRefreshDelay } from "@/lib/website-builder/ai-site/live-build"
-import { wellInView } from "@/lib/website-builder/canvas-scroll"
+import { clearOf, settledInView, wellInView } from "@/lib/website-builder/canvas-scroll"
 import { GenerationPanel } from "@/components/website-builder/ai-generation/generation-panel"
 import { AgentProgressPanel } from "@/components/website-builder/ai-generation/agent-progress-panel"
 import { ChangedSections } from "@/components/website-builder/run-steps"
@@ -210,7 +211,7 @@ function cutShort() {
   const view = read("components/website-builder/theme-chat.tsx")
   check("the chat says so under the message, with Try again", /data-ask-interrupted=\{exchange\.interrupted\}/.test(view) && /This run did not finish/.test(view))
   check("and looks again before it does, dropped if anything else is read or sent", /RECHECK_MS\[attempt\]/.test(view) && /if \(cancelledNow\(\)\) return/.test(view))
-  check("Try again runs it in its own place", /if \(exchange\.interrupted\) \{\s*void send\(exchange\.prompt, images, false, \{ into: exchange\.id \}\)/.test(view))
+  check("Try again runs it in its own place", /if \(exchange\.interrupted\) \{\s*void send\(exchange\.prompt, images, false, \{ into: exchange\.id, \.\.\.\(exchange\.messageId \? \{ retryOf: exchange\.messageId \} : \{\}\) \}\)/.test(view))
   for (const locale of ["de", "es", "fr", "it", "pl", "pt-BR"]) {
     const words = read(`lib/i18n/catalog/${locale}.ts`)
     check(`its words are in the ${locale} catalog`, words.includes('"Checking how this run ended":') && words.includes('"This run did not finish: the editor was closed or reloaded while it worked. Anything it had saved is still on the page.":'))
@@ -260,7 +261,25 @@ function startWithAi() {
   check("nothing to measure is not in view", !wellInView(canvas, { top: 0, bottom: 0 }) && !wellInView({ top: 0, bottom: 0 }, { top: 0, bottom: 10 }))
 
   const page = read("app/(storelib)/website-builder/editor/[installId]/page.tsx")
-  check("the end of an AI run does not glide to a section already in view", /revealSection\(onPage\[0\], true, undefined, aiRunStartedAt\.current, true\)/.test(page) && /wellInView\(scroller\.getBoundingClientRect\(\), el\.getBoundingClientRect\(\)\)/.test(page))
+  check("the end of an AI run does not glide to a section already in view", /revealSection\(onPage\[0\], true, undefined, aiRunStartedAt\.current, true\)/.test(page) && /settledInView\(clearOf\(scroller\.getBoundingClientRect\(\), cover && cover\.height > 0 \? cover : null\), el\.getBoundingClientRect\(\)\)/.test(page))
+  /* The Ask card on a computer sits over the lower middle of the canvas. */
+  const askCard = { top: 270, bottom: 890 }
+  const stage = { top: 52, bottom: 900 }
+  check("clear of the card: the room above it", clearOf(stage, askCard).bottom === 270 && clearOf(stage, askCard).top === 52)
+  check("no card, or a card not over the canvas: the whole canvas", clearOf(stage, null) === stage && clearOf(stage, { top: 950, bottom: 1_000 }) === stage)
+  check("a cover that leaves no room to show anything is not planned around", clearOf(stage, { top: 100, bottom: 900 }) === stage)
+  check("a section behind the card is not where it can be watched", !settledInView(clearOf(stage, askCard), { top: 420, bottom: 800 }) && settledInView(stage, { top: 420, bottom: 800 }))
+  check("one whose top is already high in that room is left alone", settledInView(clearOf(stage, askCard), { top: 122, bottom: 480 }))
+  check("one far below is not", !settledInView(clearOf(stage, askCard), { top: 1_400, bottom: 1_800 }))
+  check("a run's first marked section is brought clear of the card, once a run", /revealedForRun\.current === aiRunStartedAt\.current\) return/.test(page) && /revealSection\(aiWorkingIds\[0\], true, undefined, aiRunStartedAt\.current, true\)/.test(page) && /\[data-ask-dock\]\[data-state="open"\] \[data-ask-card\]/.test(page))
+  const chatRoute = read("app/api/website-builder/themes/[installId]/agent/route.ts")
+  check("Try again on a cut short run answers the kept question", /retryOf: z\.string\(\)\.uuid\(\)\.optional\(\)/.test(chatRoute) && /body\.retryOf \? await reuseThemeQuestion\(/.test(chatRoute))
+  const q = { id: "q1", role: "user", content: "Add a FAQ", conversation_id: "c1" }
+  const want = { messageId: "q1", prompt: "Add a FAQ", conversationId: "c1" }
+  check("the same question, still the newest row: reused", sameQuestion(q, { id: "q1" }, want))
+  check("answered since, other words, another conversation, an answer's row, or nothing found: recorded anew", !sameQuestion(q, { id: "a1" }, want) && !sameQuestion({ ...q, content: "Other" }, { id: "q1" }, want) && !sameQuestion({ ...q, conversation_id: "c2" }, { id: "q1" }, want) && !sameQuestion({ ...q, role: "assistant" }, { id: "q1" }, want) && !sameQuestion(null, { id: "q1" }, want) && !sameQuestion(q, null, want))
+  check("no error sound for a run that changed nothing", /if \(event\.outcome === "no_change"\) noChangeSaid = true/.test(read("components/website-builder/theme-chat.tsx")) && /if \(!finished && !noChangeSaid\) playAskSound\("error"\)/.test(read("components/website-builder/theme-chat.tsx")))
+  check("the footer waits below while a build fills the page", /buildReserve=\{buildLive \|\| buildSettling\}/.test(page) && /\.wb-build-reserve \{ margin-top: 100vh !important; \}/.test(read("app/globals.css")))
   check("the build ends on Home while it is still following", /followAgent\.current \? \(ended \? "home" : followPage\(taken\)\) : null/.test(page) && /box\.finished = true/.test(page))
 
   const view = { id: "j", status: "complete", phase: "finish", cancelRequested: false, summary: "A four page website for a yoga studio.", notes: [], counts: {}, continues: { used: 0, max: 2 }, error: null, events: [] } as unknown as Parameters<typeof AgentProgressPanel>[0]["view"]

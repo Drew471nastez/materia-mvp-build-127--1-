@@ -1673,7 +1673,7 @@ function ThemeChatPanel({
        * is not the words sent, an answer that put a picture in ("Upload
        * image", with the picture), while the run reads the whole sentence.
        */
-      opts: { codeFocus?: boolean; lock?: boolean; display?: string; shown?: Attachment[]; into?: string; aim?: AimWire } = {},
+      opts: { codeFocus?: boolean; lock?: boolean; display?: string; shown?: Attachment[]; into?: string; aim?: AimWire; retryOf?: string } = {},
     ) => {
       const prompt = text.trim()
       /**
@@ -1759,6 +1759,8 @@ function ThemeChatPanel({
       let uploadStep = -1
       /** The run has said its last word: the chime has played, or an error made it unnecessary. */
       let finished = false
+      /* Round 84: the route said the run changed nothing. What follows explains it, and is not an error. */
+      let noChangeSaid = false
       /* Set by a `continue` event: this run stopped for time with the task not done. */
       let carryOn = false
       let abortedByPerson = false
@@ -1798,6 +1800,8 @@ function ThemeChatPanel({
             conversationId: live.current.conversation.id,
             continueEarlier: live.current.conversation.earlier,
             ...(resume ? { resume } : {}),
+            /* Round 84: Try again on a question the history holds with no answer. The route answers that row instead of writing the question a second time. */
+            ...(opts.retryOf ? { retryOf: opts.retryOf } : {}),
           }),
           {
             signal: controller.signal,
@@ -1944,6 +1948,7 @@ function ThemeChatPanel({
               } else if (type === "outcome") {
                 /* Partly done (checks still failing) is said under the reply; a stop the creator made is not an error. */
                 if (event.outcome === "partial") patch((e) => ({ ...e, partial: true }))
+                if (event.outcome === "no_change") noChangeSaid = true
                 /* Round 83: whatever it says (partial, stopped, nothing changed, a word added later) is how the list of steps ends. */
                 patch((e) => {
                   const next = reduceActivity(e.activity, event)
@@ -1963,13 +1968,13 @@ function ThemeChatPanel({
                 const message = typeof event.message === "string" ? event.message : tt("The edit failed.")
                 /*
                   Round 84: the route said "no_change" before this line. The steps it took all worked; what it has to
-                  say is that the page is as it was, and why. Not a step that "did not work". The sound stays: it still needs a look.
+                  say is that the page is as it was, and why. Not a step that "did not work", and not the error sound.
                 */
                 patch((e) => {
                   const nothing = e.activity.run.claim === "no_change"
                   return { ...e, running: false, error: message, activity: nothing ? settleActivity(e.activity, false, { status: "no_change" }) : settleActivity(e.activity, true, { reason: plainChatError(message) }) }
                 })
-                if (!finished) playAskSound("error")
+                if (!finished && !noChangeSaid) playAskSound("error")
                 finished = true
                 return
               }
@@ -2435,7 +2440,7 @@ function ThemeChatPanel({
       const images = (exchange.images ?? []).filter((a) => a.data)
       /* A run read back with no answer (round 84) runs again in its own place: the message is already there, with nothing under it. */
       if (exchange.interrupted) {
-        void send(exchange.prompt, images, false, { into: exchange.id })
+        void send(exchange.prompt, images, false, { into: exchange.id, ...(exchange.messageId ? { retryOf: exchange.messageId } : {}) })
         return
       }
       if (exchange.kind === "code" && !exchange.codeFocus) void writeOne(exchange.prompt, images)

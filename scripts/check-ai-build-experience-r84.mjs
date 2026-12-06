@@ -69,21 +69,23 @@ const CONVERSATION = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
 /* ── in the editor's document, from before it opens ───────────────────── */
 const WATCH = String.raw`
 (function () {
-  var R = window.__r84 = { on: false, t0: 0, shifts: [], removed: 0, cy: [], ty: [], sendAt: 0, had: 0, firstExchange: 0, firstPaint: 0, firstStep: 0, watch: {}, seen: {}, first: {}, born: performance.now(), card: [] }
+  var R = window.__r84 = { on: false, t0: 0, shifts: [], removed: 0, cy: [], ty: [], sendAt: 0, had: 0, firstExchange: 0, firstPaint: 0, firstStep: 0, watch: {}, seen: {}, first: {}, born: performance.now(), card: [], pages: [] }
   try {
     new PerformanceObserver(function (l) {
       l.getEntries().forEach(function (e) {
         if (!R.on) return
-        var where = "other"
+        var where = "other", who = []
         ;(e.sources || []).forEach(function (s) {
           var n = s.node
           if (n && n.nodeType !== 1) n = n.parentElement
           if (!n || !n.closest) return
+          var named = n.closest("[id],[data-section-box],[data-ask-exchange],[data-building-canvas]")
+          who.push((n.tagName || "").toLowerCase() + (n.id ? "#" + n.id : "") + (named && named !== n ? " in " + (named.id || named.tagName.toLowerCase()) : "") + " " + Math.round(s.previousRect.top) + ">" + Math.round(s.currentRect.top) + " h" + Math.round(s.previousRect.height) + ">" + Math.round(s.currentRect.height))
           if (n.closest("#wb-preview-root")) where = "canvas"
           else if (where !== "canvas" && n.closest("[data-ask-dock],[data-ask-sheet]")) where = "chat"
           else if (where === "other" && n.closest("[data-generation-dock]")) where = "card"
         })
-        R.shifts.push({ t: Math.round(e.startTime - R.t0), v: e.value, input: e.hadRecentInput, where: where })
+        R.shifts.push({ t: Math.round(e.startTime - R.t0), v: e.value, input: e.hadRecentInput, where: where, who: who })
       })
     }).observe({ type: "layout-shift" })
   } catch (e) {}
@@ -123,6 +125,8 @@ const WATCH = String.raw`
     if (R.on) {
       var c = window.__r84Canvas(), th = window.__r84Thread()
       R.cy.push(c ? c.scrollTop : 0)
+      var ids = Array.prototype.map.call(document.querySelectorAll("#wb-preview-root [data-section-box]"), function (b) { return b.id.replace("wb-section-", "") }).join(",") + (document.querySelector("[data-building-canvas]") ? " (building)" : "")
+      if (!R.pages.length || R.pages[R.pages.length - 1].ids !== ids) R.pages.push({ t: Math.round(performance.now() - R.t0), ids: ids })
       R.ty.push(th ? Math.round(th.scrollHeight - th.scrollTop - th.clientHeight) : 0)
       var root = document.getElementById("wb-preview-root")
       for (var k in R.watch) if (!R.seen[k]) { var el = document.getElementById(k); if (el || (root && root.textContent.indexOf(k) >= 0)) R.seen[k] = performance.now() }
@@ -133,7 +137,7 @@ const WATCH = String.raw`
   }
   requestAnimationFrame(tick)
   window.__r84Start = function (watch) {
-    R.shifts = []; R.removed = 0; R.cy = []; R.ty = []; R.watch = {}; R.seen = {}; R.card = []; R.t0 = performance.now()
+    R.shifts = []; R.removed = 0; R.cy = []; R.ty = []; R.watch = {}; R.seen = {}; R.card = []; R.pages = []; R.t0 = performance.now()
     ;(watch || []).forEach(function (k) { R.watch[k] = 1 })
     document.querySelectorAll("#wb-preview-root [data-section-box]").forEach(function (b) { b.__r84 = 1 })
     R.on = true
@@ -151,7 +155,8 @@ const WATCH = String.raw`
       canvas: { from: Math.round(R.cy[0] || 0), to: Math.round(R.cy[R.cy.length - 1] || 0), moves: moves, path: Math.round(path), biggest: Math.round(biggest) },
       threadGapAtEnd: R.ty.length ? R.ty[R.ty.length - 1] : null,
       shift: { canvas: sum("canvas"), chat: sum("chat"), card: sum("card"), other: sum("other") },
-      seen: R.seen, t0: R.t0, card: R.card,
+      seen: R.seen, t0: R.t0, card: R.card, pages: R.pages.map(function (p) { return p.t + "ms " + p.ids }),
+      shiftLog: R.shifts.filter(function (s) { return !s.input && s.v >= 0.004 }).map(function (s) { return s.t + "ms " + s.where + " " + (Math.round(s.v * 10000) / 10000) + ": " + s.who.slice(0, 3).join(" | ") }),
     }
   }
 })()
@@ -233,6 +238,19 @@ const inView = (ed, id) =>
     return Math.round((Math.max(0, Math.min(r.bottom, v.bottom) - Math.max(r.top, v.top)) / Math.max(1, Math.min(r.height, v.height))) * 100)
   }, id)
 
+const clearOfCard = (ed, id) =>
+  ed.js((id) => {
+    const b = document.getElementById(`wb-section-${id}`)
+    const c = window.__r84Canvas()
+    const card = document.querySelector('[data-ask-dock][data-state="open"] [data-ask-card]')
+    if (!b || !c) return null
+    const r = b.getBoundingClientRect()
+    const v = c.getBoundingClientRect()
+    const k = card ? card.getBoundingClientRect() : null
+    const bottom = k && k.height > 0 && k.top < v.bottom ? Math.min(v.bottom, k.top) : v.bottom
+    return { px: Math.round(Math.max(0, Math.min(r.bottom, bottom) - Math.max(r.top, v.top))), top: Math.round(r.top - v.top), card: k ? Math.round(k.top) : null }
+  }, id)
+
 const scrollCanvasTo = (ed, id) =>
   ed.js((id) => {
     const c = window.__r84Canvas()
@@ -283,6 +301,8 @@ async function askScenarios(w) {
 
     /* 1. An edit to the section on screen, with a router and a route as slow as real ones. */
     await scrollCanvasTo(ed, null)
+    const heroHeight = () => ed.js(() => Math.round(document.getElementById("wb-section-hero_centered-1")?.getBoundingClientRect().height ?? 0))
+    const tall1 = await heroHeight()
     await ask(ed, w, "Shorten the hero heading", { lines: editRun(1, "hero_centered-1", "Centered Hero", "R84 short hero"), gapMs: 160 }, { decideMs: 600, firstMs: 1200, watch: ["R84 short hero"] })
     await sleep(250)
     const c1 = await composer(ed)
@@ -299,7 +319,17 @@ async function askScenarios(w) {
     expect(!!c1 && c1.value === "" && c1.focused, "the box is empty and still has the caret", c1)
     expect(m1.removed === 0, "an edit to one section redraws no other section", m1.removed)
     expect(m1.canvas.path === 0, "an edit to the section on screen does not scroll the canvas", m1.canvas)
-    expect(m1.shift.canvas <= 0.02, "no layout shift in the canvas", m1.shift)
+    if (m1.shiftLog.length) note("what moved", m1.shiftLog)
+    /*
+      THE EDIT'S OWN EFFECT IS NOT A FAULT. At 390 the old heading is two lines and the new one is one, so the section is
+      a line shorter and what is under the heading moves up by that line. That is the change asked for. What is held to
+      the budget is everything else: a shift when the section kept its height, or one larger than the section's change
+      in height accounts for (the share of the screen that moved, by the share of the screen it moved by).
+    */
+    const grew = Math.abs((await heroHeight()) - tall1)
+    const own = grew ? (grew / (phone(w) ? 844 : 900)) * 1.0 : 0
+    out.edit.heroHeightChange = grew
+    expect(m1.shift.canvas <= 0.02 + own, grew ? `no layout shift in the canvas beyond the edit's own (the section is ${grew} px shorter or taller)` : "no layout shift in the canvas", m1.shift)
     expect(out.edit.arrived !== null && out.edit.arrived <= 250, "the change is on the canvas within 250 ms of leaving the server", out.edit.arrived)
     expect(e1?.state === "done" && e1.run === "done", "it ends as done", { state: e1?.state, run: e1?.run })
     expect((e1?.links ?? []).includes("hero_centered-1"), "the summary links the changed section by its id", { changed: e1?.changed, links: e1?.links })
@@ -314,10 +344,13 @@ async function askScenarios(w) {
     await sleep(1600)
     const m2 = await ed.js(() => window.__r84Stop())
     const seen2 = await inView(ed, "hero_centered-1")
+    const clear2 = await clearOfCard(ed, "hero_centered-1")
     const bodies = await ed.js(() => window.probeAgentBodies ?? [])
     out.offscreen = { canvas: m2.canvas, removed: m2.removed, heroInView: seen2, shift: m2.shift, end: e2?.state }
     expect(m2.canvas.moves <= 1, "the canvas moves at most once for a change off screen", m2.canvas)
     expect((seen2 ?? 0) >= 50, "the changed section is in view when the run is over", seen2)
+    out.offscreen.clearOfCard = clear2
+    if (!phone(w)) expect((clear2?.px ?? 0) >= 120, "and clear of the Ask card: at least 120 px of it shows above the card", clear2)
     expect(m2.removed === 0, "nothing else is redrawn", m2.removed)
     const follow = bodies[bodies.length - 1] ?? {}
     out.followUp = { conversationId: follow.conversationId ?? null, carries: JSON.stringify(follow.sections ?? []).includes("R84 short hero") }
@@ -578,6 +611,10 @@ async function buildScenario(w) {
     out.removed = { whileHomeFilled: removedOnHome, wholeBuild: m.removed }
     out.canvas = m.canvas
     out.shift = m.shift
+    out.shiftLog = m.shiftLog
+    out.pages = m.pages
+    note("what the canvas held, and when", m.pages)
+    note("what moved in the canvas, and when", m.shiftLog)
     out.card = m.card
     out.end = end
     out.polls = job.asks

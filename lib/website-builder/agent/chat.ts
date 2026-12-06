@@ -395,6 +395,41 @@ export async function startThemeExchange(input: {
   }
 }
 
+/**
+ * ROUND 84: TRY AGAIN ON A QUESTION NOBODY ANSWERED. A run cut short leaves
+ * its question in the transcript with nothing after it; sending it again used
+ * to write the same question a second time. `sameQuestion` decides whether
+ * the row named is that question: this install's, a creator's message, the
+ * same words, the same conversation, and the newest row there (so nothing
+ * was said after it). Pure.
+ */
+export function sameQuestion(
+  row: { id: string; role: string; content: string | null; conversation_id?: string | null } | null | undefined,
+  newest: { id: string } | null | undefined,
+  want: { messageId: string; prompt: string; conversationId?: string | null },
+): boolean {
+  if (!row || !newest) return false
+  if (row.id !== want.messageId || newest.id !== row.id) return false
+  if (row.role !== "user" || (row.content ?? "") !== want.prompt) return false
+  return (row.conversation_id ?? null) === (want.conversationId ?? null)
+}
+
+/** The id of the unanswered question to answer in place, or null to record the question as usual. The caller has proved the install is the creator's. */
+export async function reuseThemeQuestion(input: { installId: string; messageId: string; prompt: string; conversationId?: string | null }): Promise<string | null> {
+  try {
+    const admin = createAdminClient()
+    const { data: row } = await admin.from("theme_chat_messages").select("*").eq("id", input.messageId).eq("install_id", input.installId).maybeSingle()
+    if (!row) return null
+    let latest = admin.from("theme_chat_messages").select("id").eq("install_id", input.installId)
+    if (input.conversationId) latest = latest.eq("conversation_id", input.conversationId)
+    const { data: newest } = await latest.order("created_at", { ascending: false }).limit(1).maybeSingle()
+    return sameQuestion(row as never, newest as never, input) ? input.messageId : null
+  } catch {
+    /* Not found out: the question is recorded again, as it always was. */
+    return null
+  }
+}
+
 /** The reply and what it changed, recorded when the run is over. */
 export async function completeThemeExchange(input: {
   installId: string
