@@ -1,0 +1,1 @@
+{"compilerOptions":{"outDir":"/tmp/one-suite-tZV1TX","rootDir":".","target":"es2022","module":"esnext","moduleResolution":"bundler","jsx":"react-jsx","skipLibCheck":true,"strict":false,"baseUrl":".","paths":{"@/*":["./*"]}},"files":["tests/e2e-more-currencies.test.ts"]}

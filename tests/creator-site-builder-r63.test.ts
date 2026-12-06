@@ -66,7 +66,8 @@ function world(installs = 1) {
   const extra = Array.from({ length: Math.max(0, installs - 1) }, (_, i) => ({ id: `99999999-0000-4000-8000-0000000001${String(i).padStart(2, "0")}`, creator_id: LIAM, status: "draft", sort_order: i + 1, name: `Draft ${i}` }))
   return fakeDb({
     creators: [
-      { id: LIAM, user_id: LIAM_USER, slug: "liam-bailey", username: "liam-bailey", display_name: "liam bailey" },
+      /* Changed on purpose (wave 19): the library's room is the plan's websites (lib/website-builder/library-limit.ts); this store is on Pro (THEME_INSTALL_LIMIT). */
+      { id: LIAM, user_id: LIAM_USER, slug: "liam-bailey", username: "liam-bailey", display_name: "liam bailey", subscription_plan_id: "pro", subscription_status: "active" },
       { id: OTHER, user_id: "other-user", slug: "someone", username: "someone", display_name: "Someone Else" },
     ],
     profiles: [{ id: LIAM_USER, display_name: "liam bailey", username: "liam-bailey", avatar_url: null }],
