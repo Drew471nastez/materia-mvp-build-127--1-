@@ -21,7 +21,7 @@
  * request, so: rules here, facts about THIS site there.
  */
 
-import { DESIGN_RULES, DESIGN_RULES_BRIEF, SECTION_FACT_RULES, TRUTH } from "./design"
+import { DESIGN_RULES, SECTION_FACT_RULES, TRUTH } from "./design"
 import { FOLLOW_UP_RULES, INTENT_RULES } from "./intent"
 import { AUTHORING_ESSENTIALS, CORE_FORMAT } from "./knowledge"
 import { MINIMAL_EDIT_RULES, SOURCE_EDITING_RULES } from "./source-editing"
@@ -95,5 +95,6 @@ export function editSectionRules(): string {
  * about a format it cannot produce.
  */
 export function sitesAgentRules(): string {
-  return [DESIGN_RULES_BRIEF, INTENT_RULES, FOLLOW_UP_RULES].join("\n\n")
+  /* Changed on purpose (round 84): the Sites agent builds a creator's website too, and carries no design rules; that content is true stays. */
+  return [TRUTH, INTENT_RULES, FOLLOW_UP_RULES].join("\n\n")
 }

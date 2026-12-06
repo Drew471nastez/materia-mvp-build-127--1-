@@ -100,14 +100,13 @@ import { changeHeadline, describeTarget, targetGuidance, type TargetDecision } f
 import { CHECKPOINT_MAX_SOURCE, RunClock, TIME_UP_NOTE, WRITE_NOW_NOTE, describeCheckpoint, guardCall, type ClockLimits, type RunCheckpoint } from "./run-clock"
 import { themeBrief, themeBriefStats } from "./theme-brief"
 import { designContractBlock, findDesignContract } from "@/lib/storelib-ai/surfaces"
-import { PLANNER_SYSTEM, describeCreativePlan, extractJson, planForCreator, planTurn, readCreativePlan, archetypesFor, type CreativePlan } from "./creative-plan"
+import { PLANNER_SYSTEM, describeCreativePlan, extractJson, planForCreator, planTurn, readCreativePlan, type CreativePlan } from "./creative-plan"
 import { BRIEF_KEY, briefOp, describeProject, readBrief, updateBrief } from "./project-state"
 import { describeAccountMemory } from "@/lib/ai-memory/store"
 import { THEME_FINDING, checkProject } from "./project-check"
 import { applyPlan, describeApplied, type PlanApplied } from "./plan-apply"
 import { SET_COLOR_SCHEME_TOOL, setColorScheme } from "./scheme-edit"
-import { DESIGN_DEFAULTS, describePatterns, patternById } from "@/lib/storelib-ai/patterns"
-import { archetypeById, describeArchetype } from "@/lib/storelib-ai/archetypes"
+import { BUILD_FACTS, describePatterns, patternById } from "@/lib/storelib-ai/patterns"
 import { knowledgeBlock, topicsById } from "@/lib/storelib-ai/knowledge"
 import { formatExampleText, sectionSchemaSpec } from "@/lib/storelib-ai/section-format"
 import type { SitePageTools } from "./page-builder"
@@ -719,10 +718,10 @@ function toolSpecs(addable: string[], schemas?: SchemaMap, code?: boolean, opts:
     {
       name: "read_design_patterns",
       description:
-        "Read design knowledge: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...), a kind of site (nightlife, course, photographer, apparel, luxury_fashion, ecommerce, creator, coach, restaurant, saas, digital_products, music, community), \"defaults\", or \"\" for every pattern.",
+        "Read what the built-in sections can draw: a pattern id (hero_immersive, marquee, event_spotlight, schedule, gallery, team, tickets, before_after, stats, venue, menu, cta_final...) for the built-in types that draw it and how to write it yourself, or \"\" for every pattern.",
       parameters: {
         type: "object",
-        properties: { topic: { type: "string", description: "A pattern id, a kind of site, \"defaults\", or \"\"." } },
+        properties: { topic: { type: "string", description: "A pattern id, or \"\"." } },
         required: ["topic"],
         additionalProperties: false,
       },
@@ -1576,18 +1575,8 @@ export async function* themeAgent(
     }
     trace("plan-applied", { ops: applied.ops.length, placed: applied.placed, toWrite: applied.toWrite.map((w) => w.type), skipped: applied.skipped })
   }
-  /* Without a plan, a big request still gets the knowledge for its kind of business. */
-  const fallbackKnowledge =
-    bigIntent && !plan
-      ? [
-          archetypesFor(prompt, store ? describeStore(store) : "", brief ? JSON.stringify(brief) : "")
-            .map(describeArchetype)
-            .join("\n\n"),
-          DESIGN_DEFAULTS,
-        ]
-          .filter(Boolean)
-          .join("\n\n")
-      : ""
+  /* Changed on purpose (round 84): a big request without a plan used to be sent what its kind of site should look like and the design defaults. It is sent neither; the design is the model's own. */
+  const fallbackKnowledge = ""
 
   /**
    * THE OPEN SECTION'S FILE, SENT WITH THE REQUEST when the change is plainly
@@ -2415,15 +2404,9 @@ export async function* themeAgent(
           const key = topic.toLowerCase().replace(/[\s-]+/g, "_")
           let output: string
           if (call.name === "read_design_patterns") {
+            /* Changed on purpose (round 84): no "how this kind of site looks" and no design defaults from this tool; what the built-ins draw, and the facts a build is held to. */
             const pattern = patternById(key)
-            const archetype = archetypeById(key)
-            output = pattern
-              ? describePatterns([pattern.id])
-              : archetype
-                ? describeArchetype(archetype)
-                : key === "defaults"
-                  ? DESIGN_DEFAULTS
-                  : `${describePatterns()}\n\n${DESIGN_DEFAULTS}`
+            output = pattern ? describePatterns([pattern.id]) : `${describePatterns()}\n\n${BUILD_FACTS}`
           } else {
             /* Round 84: the schema written out, and one whole file for where each part goes, on request. */
             const wantsExample = /example|sample|whole file|skeleton|complete (?:section|file)/i.test(topic)

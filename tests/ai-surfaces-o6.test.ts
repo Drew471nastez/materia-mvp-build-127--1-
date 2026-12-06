@@ -110,8 +110,10 @@ const surfaces: Record<string, { prompt: string; rules: string }> = {}
   const site = { brand: { name: "Iron and Chalk", tagline: "" }, voice: { tone: "direct", use: [], avoid: [] }, audience: "busy people", conversion: "book a consultation", imagery: "real sessions", pages: [{ key: "home", title: "Home", purpose: "the offer" }] }
   freed["classic copy filler (system)"] = fillSystem({ site: site as never, caps: {} as never, capsText: "", prompt: "A trainer", links: [], defaultLink: "/contact" })
   for (const [name, text] of Object.entries(freed)) check(`${name} carries no design rules`, !text.includes(designRulesFor("site_agent")) && !text.includes(designRulesFor("classic")) && !/HOW THIS STUDIO DESIGNS/.test(text))
-  surfaces["Storelib Sites agent, new site (system)"] = { prompt: buildSystemPrompt(null), rules: designRulesFor("sites_agent") }
-  surfaces["Storelib Sites agent, existing site (system)"] = { prompt: buildSystemPrompt({ manifest: "", facts: "src/App.tsx, 4 pages", intent: "change the hero" } as never), rules: designRulesFor("sites_agent") }
+  /* Changed on purpose (round 84): the Storelib Sites agent builds a creator's website too, so it carries no design rules; it still says content is true. */
+  freed["Storelib Sites agent, new site (system)"] = buildSystemPrompt(null)
+  freed["Storelib Sites agent, existing site (system)"] = buildSystemPrompt({ manifest: "", facts: "src/App.tsx, 4 pages", intent: "change the hero" } as never)
+  check("the Storelib Sites agent carries no anti-slop list or brief design rules, and still says content is true", !buildSystemPrompt(null).includes(designRulesFor("sites_agent")) && !/AVOID THE THINGS THAT MAKE A PAGE READ AS MACHINE-MADE/.test(buildSystemPrompt(null)) && /TRUE OR ABSENT/.test(buildSystemPrompt(null)))
 
   /* The Ask for a change agent's system prompt, as the provider receives it. */
   const ask = recording({ text: "Hello." })
