@@ -164,7 +164,7 @@ export function CardRatesTip({ rates }: { rates: PlanLineRates }) {
         ref={button}
         type="button"
         data-plan-info=""
-        aria-label={tt("Card rates by product type")}
+        aria-label={tt("Fees on each sale")}
         aria-expanded={!!open}
         aria-controls={host ? tipId : undefined}
         aria-describedby={host ? tipId : undefined}
@@ -209,19 +209,19 @@ export function CardRatesTip({ rates }: { rates: PlanLineRates }) {
               }}
             >
               <div className="crt-box">
-                <p className="crt-title">{tt("Card rates")}</p>
+                {/* Wave 19: Storelib's fee and Stripe's payment processing, two lines, never one number. */}
+                <p className="crt-title">{tt("Fees on each sale")}</p>
                 <dl className="crt-rows">
                   <div>
-                    <dt>{tt("Digital products")}</dt>
+                    <dt>{tt("Storelib fee")}</dt>
                     <dd>{keepRateWhole(rates.digital)}</dd>
                   </div>
                   <div>
-                    <dt>{tt("Physical products")}</dt>
-                    <dd>{keepRateWhole(rates.physical)}</dd>
+                    <dt>{tt("Payment processing (Stripe)")}</dt>
+                    <dd>{tt("At cost")}</dd>
                   </div>
                 </dl>
-                {/* A hyphenated word ("small-order") is never broken at its hyphen. */}
-                <p className="crt-note">{tt("Sales under {amount} pay a small-order rate with no fixed fee.", { amount: rates.smallOrderUnder }).replace(/(\p{L})-(\p{L})/gu, "$1‑$2")}</p>
+                <p className="crt-note">{tt("Stripe's processing is separate from Storelib's fee and the same on every plan.")}</p>
               </div>
             </div>,
             host,

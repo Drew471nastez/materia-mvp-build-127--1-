@@ -16,13 +16,22 @@
  *                       not returned"), and it was Stripe's cost, not
  *                       Storelib's income, so there is nothing to give back.
  *
- * Mechanism: the refund itself is made as before (reverse_transfer, the
- * application fee NOT refunded by the refund), and the Storelib part is then
- * returned with an application fee refund (stripe.applicationFees.createRefund)
- * of exactly that amount, once per Stripe refund: keyed by the refund id, and
- * looked up among the fee's refunds first so a webhook delivered days later
- * cannot return it twice. Called from lib/stripe/refund-sync (charge.refunded
- * / refund.updated, every refund whoever made it).
+ * Mechanism (ready, NOT WIRED YET): the refund itself is made as before
+ * (reverse_transfer, the application fee not refunded by the refund), and the
+ * Storelib part would then be returned with an application fee refund
+ * (stripe.applicationFees.createRefund) of exactly that amount, once per
+ * Stripe refund: keyed by the refund id, and looked up among the fee's
+ * refunds first so a webhook delivered days later cannot return it twice.
+ *
+ * WHY NOT WIRED: the seller ledger (lib/stripe/refund-sync applyToLedger) and
+ * the end-to-end Stripe model (tests/e2e24, tests/e2e-store-currency) treat
+ * reverse_transfer as reversing the seller's NET transfer (charge less the
+ * application fee) in proportion, which already hands the fee's share back to
+ * the seller; if that is how the live account behaves, returning Storelib's
+ * share again would pay it twice. Confirm with one test-mode partial refund
+ * (compare the transfer reversal amount with the refund) before wiring
+ * returnStorelibFeeForRefund into syncChargeRefund and ledgerFeeRatio into
+ * applyToLedger. Until then refunds behave exactly as before wave 19.
  *
  * A sale made before wave 19 (no `fee_split`) is untouched: its fee is kept
  * as it always was. Disputes are not refunds; a lost dispute keeps the fee

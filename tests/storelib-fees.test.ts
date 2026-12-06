@@ -14,15 +14,16 @@ function check(name: string, ok: boolean) {
 }
 
 const at4 = calculateStorelibFee({ grossMinor: 400, currency: "USD", sellerPlan: "free" })
-check("free at $4 uses standard tier", at4.pricingTier === "standard" && at4.fixedFeeMinor === 25)
-check("free at $4 fee is 45c", at4.totalStorelibFeeMinor === 45)
+/* Changed on purpose (wave 19): one Storelib fee per plan (Free 3%), no fixed part, no small-order tier. */
+check("free at $4 uses standard tier, no fixed part", at4.pricingTier === "standard" && at4.fixedFeeMinor === 0)
+check("free at $4 fee is 12c", at4.totalStorelibFeeMinor === 12)
 
 const under = calculateStorelibFee({ grossMinor: 399, currency: "USD", sellerPlan: "free" })
-check("under $4 is micro", under.pricingTier === "micro" && under.fixedFeeMinor === 0)
-check("free micro 11.25% of 399", under.totalStorelibFeeMinor === Math.round(399 * 0.1125))
+check("under $4 is the same standard tier", under.pricingTier === "standard" && under.fixedFeeMinor === 0)
+check("free 3% of 399", under.totalStorelibFeeMinor === Math.round(399 * 0.03))
 
 const ronMicro = calculateStorelibFee({ grossMinor: 1839, currency: "RON", sellerPlan: "free" })
-check("RON under threshold is micro", ronMicro.pricingTier === "micro")
+check("RON under the old threshold is standard too", ronMicro.pricingTier === "standard")
 
 let threw = false
 try {

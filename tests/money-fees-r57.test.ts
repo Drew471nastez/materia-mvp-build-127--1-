@@ -48,24 +48,34 @@ const section = (t: string) => console.log(`\n${t}\n`)
 
 type Tier = "free" | "grow" | "pro"
 type Kind = "digital" | "physical"
-const PUBLISHED: Record<Tier, Record<Kind, { std: number; micro: number }>> = {
-  free: { digital: { std: 0.05, micro: 0.1125 }, physical: { std: 0.03, micro: 0.0925 } },
-  grow: { digital: { std: 0.03, micro: 0.0925 }, physical: { std: 0.015, micro: 0.0775 } },
-  pro: { digital: { std: 0.015, micro: 0.0775 }, physical: { std: 0.015, micro: 0.0775 } },
-}
-/* "The same rule applies in every currency, at the equivalent amount (for example 3.68 EUR)." */
-const CURRENCY: Record<string, { threshold: number; fixed: number }> = {
-  USD: { threshold: 400, fixed: 25 },
-  EUR: { threshold: 368, fixed: 23 },
-  GBP: { threshold: 316, fixed: 20 },
-  JPY: { threshold: 600, fixed: 40 },
+/*
+  Changed on purpose (wave 19, the owner: "pass Stripe through"). The
+  published pricing is one Storelib fee per plan on every kind of sale and
+  every size of order (Free 3%, Grow 1.5%, Pro 0%, no fixed part, no
+  small-order rate), plus Stripe's processing recovered in the same
+  application fee, per charge currency (lib/payments/fees/processing.ts),
+  rounded up: USD 5.25% + 23c, EUR 3.9% + 20c, GBP 4.5% + 18p, JPY 5.25% + 35.
+  Recovery first, then the Storelib fee from what is left; never more than
+  the charge.
+*/
+const PUBLISHED: Record<Tier, number> = { free: 0.03, grow: 0.015, pro: 0 }
+const PROCESSING: Record<string, { pct: number; fixed: number }> = {
+  USD: { pct: 0.0525, fixed: 23 },
+  EUR: { pct: 0.039, fixed: 20 },
+  GBP: { pct: 0.045, fixed: 18 },
+  JPY: { pct: 0.0525, fixed: 35 },
 }
 function published(tier: Tier, gross: number, physical: number, currency = "USD"): number {
-  const c = CURRENCY[currency]
-  const micro = gross < c.threshold
-  const r = (k: Kind) => (micro ? PUBLISHED[tier][k].micro : PUBLISHED[tier][k].std)
-  const pct = Math.round((gross - physical) * r("digital") + physical * r("physical"))
-  return Math.min(gross, pct + (micro ? 0 : c.fixed))
+  void physical
+  if (gross <= 0) return 0
+  const p = PROCESSING[currency]
+  const recovery = Math.min(gross, Math.ceil(gross * p.pct - 1e-9) + p.fixed)
+  const storelib = Math.min(gross - recovery, Math.round(gross * PUBLISHED[tier] + 1e-9))
+  return recovery + storelib
+}
+/** Storelib's own part, for the lines that name it. */
+function storelibPart(tier: Tier, gross: number): number {
+  return Math.round(gross * PUBLISHED[tier] + 1e-9)
 }
 
 /* "active or trialing" keeps the paid plan; anything else is Free. */
@@ -121,7 +131,8 @@ async function partA() {
   /* The small order rule: a fee never falls as the price rises past the threshold. */
   const db = stubDb({ subscription_plan_id: "growth", subscription_status: "active" })
   const at = async (gross: number, kind: Kind) => (await calculatePlatformFeeForCheckout(gross, "c", db, "usd", kind)).platformFeeCents
-  check("Grow: $3.99 and $4.00 pay the same, digital (37c) and ships (31c)", (await at(399, "digital")) === 37 && (await at(400, "digital")) === 37 && (await at(399, "physical")) === 31 && (await at(400, "physical")) === 31)
+  /* Changed on purpose (wave 19): no small-order line any more; digital and ships pay the same, and $4.00 pays a cent of Storelib fee more than $3.99 only by the rate. */
+  check("Grow: digital and ships pay the same, either side of the old $4.00 line", (await at(399, "digital")) === published("grow", 399, 0) && (await at(400, "digital")) === published("grow", 400, 0) && (await at(399, "physical")) === (await at(399, "digital")) && (await at(400, "physical")) === (await at(400, "digital")))
   let threw = false
   try {
     await calculatePlatformFeeForCheckout(1000, "c", db, "xyz", "digital")
@@ -196,7 +207,8 @@ async function partB() {
   await j.webhook("payment_intent.succeeded", paid.intent)
   await j.cron()
   const order = j.rows("orders").find((o) => o.stripe_payment_intent_id === sold.pi.id)
-  check("the order records the fee Stripe was told (Grow, 55c)", order?.amount_cents === 1000 && Number(order?.platform_fee_cents ?? order?.application_fee_cents ?? order?.fee_cents) === 55, order && { amount: order.amount_cents, fee: [order.platform_fee_cents, order.application_fee_cents, order.fee_cents] })
+  /* Changed on purpose (wave 19): Grow's 15c + 76c processing = 91c. */
+  check("the order records the fee Stripe was told (Grow, 91c)", order?.amount_cents === 1000 && Number(order?.platform_fee_cents ?? order?.application_fee_cents ?? order?.fee_cents) === published("grow", 1000, 0), order && { amount: order.amount_cents, fee: [order.platform_fee_cents, order.application_fee_cents, order.fee_cents] })
   const refund = await j.call("POST /api/stripe/refund", { as: seller, body: { orderId: order?.id, amount: 4, reason: "requested_by_customer" } })
   const call = j.world.calls.filter((c) => c.method === "refunds.create").pop()?.args[0] as any
   check("a $4 refund: 400c, reverse_transfer on, the application fee not refunded (as the help says)", refund.status === 200 && call?.amount === 400 && call?.reverse_transfer === true && !call?.refund_application_fee, { status: refund.status, call })
@@ -273,7 +285,9 @@ async function partB() {
   /* $20 a month with 20% tax added on top: Stripe bills 2400; the fee is Grow's on the 2000 price: 3% + 25 = 85c. */
   await j.webhook("invoice.created", invoice("in_tax_excl", 2400, [{ amount: 400, tax_behavior: "exclusive" }]))
   const excl = updates.find((u) => u.id === "in_tax_excl")
-  check("renewal of $20 + $4 tax added: fee 85c on the $20 price (it was 97c, on $24 with the tax)", excl?.params?.application_fee_amount === published("grow", 2000, 0), { got: excl?.params, want: published("grow", 2000, 0) })
+  /* Changed on purpose (wave 19): Storelib's fee stays on the $20 price (30c); Stripe's processing is recovered on the whole $24 charge it is charged on (5.25% of 2400 + 23 = 149c): 179c. */
+  const wantExcl = storelibPart("grow", 2000) + Math.ceil(2400 * 0.0525 - 1e-9) + 23
+  check("renewal of $20 + $4 tax added: Storelib's fee on the $20 price, processing on the $24 charge", excl?.params?.application_fee_amount === wantExcl, { got: excl?.params, want: wantExcl })
   await j.webhook("invoice.created", invoice("in_tax_incl", 2000, [{ amount: 333, tax_behavior: "inclusive" }]))
   const incl = updates.find((u) => u.id === "in_tax_incl")
   check("renewal of $20 with the tax inside the price: fee on the $20 price, 85c, as a one time sale", incl?.params?.application_fee_amount === published("grow", 2000, 0), incl?.params)

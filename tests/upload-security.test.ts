@@ -278,7 +278,9 @@ async function main() {
   const legacy = code("lib/storage/download.ts")
   check("the old per creator counter counts the user id it stores", /\.eq\("uploaded_by", creator\.user_id\)/.test(legacy))
   check("the download limit counts this creator's downloads, not the platform's", /\.eq\("digital_assets\.products\.creator_id", creatorId\)/.test(legacy))
-  check("plan ids are read like the billing names them", getPlanLimits("Professional") === PLAN_LIMITS.pro && getPlanLimits(" GROWTH ") === PLAN_LIMITS.growth && getPlanLimits("nonsense") === PLAN_LIMITS.free)
+  /* Changed on purpose (wave 19): a paid plan read without the storage snapshot keeps its pre-wave-19 quota (Grow 25 GB, Pro 100 GB), so the limits come back as a copy with that quota; every other limit is the plan's own. "grow" is Grow too. */
+  const same = (a: ReturnType<typeof getPlanLimits>, b: ReturnType<typeof getPlanLimits>) => a.maxFileSizeBytes === b.maxFileSizeBytes && a.maxFilesPerProduct === b.maxFilesPerProduct && a.maxDownloadsPerLink === b.maxDownloadsPerLink && a.linkExpiryDays === b.linkExpiryDays
+  check("plan ids are read like the billing names them", same(getPlanLimits("Professional"), PLAN_LIMITS.pro) && getPlanLimits("Professional").storageQuotaBytes === 100 * 1024 ** 3 && same(getPlanLimits(" GROWTH "), PLAN_LIMITS.growth) && same(getPlanLimits("grow"), PLAN_LIMITS.growth) && getPlanLimits("nonsense") === PLAN_LIMITS.free)
   check("files per product are limited on every plan, and Free is not below what bundles need", PLAN_LIMITS.free.maxFilesPerProduct >= 6 && Object.values(PLAN_LIMITS).every((p) => p.maxFilesPerProduct > 0 && p.maxFilesPerProduct <= 100))
   for (const [route, bucket] of [
     ["app/api/v2/upload/scan/route.ts", "upload-scan"],

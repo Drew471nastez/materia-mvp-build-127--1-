@@ -11,10 +11,8 @@
 */
 import { LINK, Section, SubSection, Table, Ul } from "./legal-parts"
 import {
-  FIXED_FEE,
   MEMBERSHIP_GRACE_DAYS,
   PAYOUT_REGIONS,
-  SMALL_ORDER_LINE,
   STATEMENT_PREFIX,
   aiEditsSentence,
   emailLimitsSentence,
@@ -195,28 +193,26 @@ export function TermsBody() {
 
       <Section id="s6" title="6. Storelib's fee on sales">
         <p>
-          Storelib takes a fee from each sale paid through Storelib. The rate depends on your plan and on whether the
-          product ships. On an order of {SMALL_ORDER_LINE} or more, the fee is the rate below plus {FIXED_FEE} for the
-          order:
+          Storelib takes a fee from each sale paid through Storelib, at your plan&apos;s rate, on every kind of product and
+          every size of order. There is no fixed part:
         </p>
-        {/* Every rate from the fee rules checkout charges by (lib/billing/fee-calculator, through lib/legal/figures), never typed. */}
+        {/* Every rate from the fee rules checkout charges by (lib/billing/fee-calculator, through lib/legal/figures), never typed (wave 19). */}
         <Table
-          head={["Plan", "Price", "Digital products", "Products that ship"]}
-          rows={fees.map((f) => [f.name, f.price, f.digital, f.physical])}
+          head={["Plan", "Price", "Storelib fee"]}
+          rows={fees.map((f) => [f.name, f.price, f.digital])}
         />
         <p>
-          On an order under {SMALL_ORDER_LINE} the {FIXED_FEE} is dropped and a higher rate applies instead, so a small
-          order never pays more than one at {SMALL_ORDER_LINE}:{" "}
-          {fees.map((f) => `${f.name} ${f.smallDigital} for digital and ${f.smallPhysical} for physical`).join("; ")}.
-          Orders in another currency use the same rules at an equivalent amount, set per currency in our fee rules.
+          Payment processing is separate from Storelib&apos;s fee. Stripe charges a processing cost on every card payment;
+          Storelib passes it through to you at cost, kept back from the same payment and shown as its own line
+          (&quot;Payment processing (Stripe)&quot;) next to Storelib&apos;s fee on every sale. It is worked out from Stripe&apos;s
+          pricing for the payment&apos;s currency, including Stripe&apos;s currency conversion where one applies, and is the
+          same on every plan.
         </p>
         <Ul items={[
-          "An order with both kinds of product pays each product's own rate, with one fixed fee for the order. Delivery, cash on delivery charges and tax on an order that ships pay the rate for products that ship.",
-          "Digital includes downloads, courses, memberships, communities, event tickets, bookings and tips.",
-          "A paid plan's rate applies while its subscription is active; otherwise the Free rate applies.",
-          "The fee is kept back from the payment before your share reaches your balance. Payouts shows the fee on every sale and the rule it came from.",
-          "Storelib's fee is not returned when a sale is refunded or lost in a dispute.",
-          "Today Storelib pays Stripe's card processing cost on Storelib sales out of its fee. Stripe may charge you separately under your agreement with Stripe, for example when it converts a sale into your payout currency.",
+          "The fee is worked out on what the buyer pays for the products, after discounts and including a tip. Tax added on top of the price is not part of it; for an order that ships, delivery, cash on delivery charges and tax are.",
+          "A paid plan's rate applies while its subscription is active; otherwise the Free rate applies. A membership's renewals pay the rate of your plan on the day each renewal is billed.",
+          "The fee and the payment processing are kept back from the payment before your share reaches your balance. Payouts shows both on every sale.",
+          "Storelib's fee is not returned when a sale is refunded or lost in a dispute, and neither is the payment processing, which Stripe does not return either.",
           "Orders paid in cash on delivery do not pass through Storelib and pay no fee.",
         ]} />
         <p>

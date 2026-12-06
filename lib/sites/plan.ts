@@ -40,7 +40,7 @@ export interface SiteLimits {
   websites Free 2 / Grow 5 / Pro 10, pages unlimited on every plan (maxPages
   is only the abuse ceiling, never advertised), AI edits from the plan.
   Changed on purpose (wave 19): Grow 3 -> 5 websites; pages 5/20/50 ->
-  unlimited; Free AI edits 200 -> 50 (see plan-config for the costs).
+  unlimited; Free AI edits 200 -> 100 (see plan-config for the costs).
 */
 function limitsFor(plan: SitePlan): SiteLimits {
   const c = PLAN_CONFIG[plan]

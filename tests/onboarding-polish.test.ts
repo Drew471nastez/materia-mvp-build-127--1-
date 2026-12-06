@@ -168,9 +168,10 @@ function main() {
   const cards = read("components/billing/plan-cards.tsx")
   /* Changed on purpose (wave 13): three plans now (Scale re-opened), so the onboarding row is 920px for the three, still with 6px more air on a phone. */
   /* Changed on purpose (pricing round 5): the compact cards sit on their grey ground, a 980px row with 8px of ground round them on a phone. */
-  check("in the onboarding the plans row takes the card's width with the heading at its left and the switch at its right",
+  /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; the rate line says "Storelib fee: X%" (one rate, no fixed part) and its tip shows payment processing (Stripe) apart; no Monthly / Yearly pill. */ 
+  check("in the onboarding the plans row takes the card's width with the heading at its left (no switch since wave 19)",
     /split != null \? "max-w-\[1056px\]" : "max-w-\[980px\]"/.test(cards) && /data-plan-split="" className="mb-6 flex flex-col items-start gap-4 sm:mb-8 md:flex-row md:items-center md:justify-between/.test(cards)
-      && /data-plan-interval-row="" className="flex justify-center mb-5 sm:mb-6"/.test(cards))
+      && !/IntervalToggle/.test(cards))
   /* The line used to be remounted per phase and faded in from nothing, so each change had a blank beat; now it is the shared swap. */
   check("its line crossfades from phase to phase (the shared TextSwap, no blank beat) over marks that fill on translate, and says plainly when it failed",
     /import \{ TextSwap \} from "@\/components\/ui\/text-swap"/.test(creator) && /<TextSwap\s+as="div"\s+align="center"\s+value=\{state\}/.test(creator)

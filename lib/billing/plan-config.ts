@@ -110,8 +110,10 @@ export interface PlanConfig {
   costs from about a cent (the cheap model on a small edit) to a few tens of
   cents (a multi-file job on the larger models; lib/sites/agent/models.ts,
   cost_usd per run). At ~$0.15 a heavy run:
-    Free  50    worst case ~$7.50 a month for a free account (it was 200, ~$30,
-                which no free tier carries; lowered on purpose, Free is unpaid)
+    Free  100   worst case ~$15 a month for a free account (it was 200, ~$30;
+                halved on purpose, Free is unpaid; still a dozen full builds
+                and their iterations, so a first site can be finished).
+                FLAGGED for the owner.
     Grow  500   kept as today (not lowered for paying customers). Fully used on
                 heavy runs it could cost more than $19.90: FLAGGED for the owner
     Pro   1000  kept as today (same flag against $99.90)
@@ -128,7 +130,7 @@ export const PLAN_CONFIG: Readonly<Record<StoredPlanId, Readonly<PlanConfig>>> =
     maxPagesPerSite: null,
     storageBytes: 5 * GB,
     grandfatheredStorageBytes: null,
-    aiEditsPerMonth: 50,
+    aiEditsPerMonth: 100,
     customDomain: false,
     removeBranding: false,
     paidBadge: false,

@@ -77,6 +77,7 @@ export const MAX_PLAN_LINES = 6
 const rateLine = (id: PlanId, lead: string): Pick<PlanLine, "text" | "rates"> => {
   const same = standardRateFor(id, "digital") === standardRateFor(id, "physical")
   return {
+    /* Wave 19: "Storelib fee: 1.5%", one rate on every sale; Stripe's processing is in the tip, apart. */
     text: `${lead}${same ? ":" : " from"} ${cardRateLabel(id, lowestRateKind(id))}`,
     rates: { digital: cardRateLabel(id, "digital"), physical: cardRateLabel(id, "physical"), smallOrderUnder: smallOrderThresholdLabel() },
   }
@@ -94,14 +95,14 @@ export function publicPlanLines(): Record<OfferedPlanId, PlanLine[]> {
     { icon: "page", text: `Creator page + ${sites(free.maxSites)}` },
     { icon: "bank", text: "Payouts to your bank" },
     { icon: "mail", text: "Email customers" },
-    { icon: "rate", ...rateLine("free", "Rates") },
+    { icon: "rate", ...rateLine("free", "Storelib fee") },
     /* Landing round 14: the compare table's "Sales and visitor analytics", on every plan (app/(storelib)/app/analytics), said short. */
     { icon: "analytics", text: "Sales analytics" },
   ]
 
   const growLines: PlanLine[] = [
     { icon: "everything", text: "Everything in Free" },
-    { icon: "rate", ...rateLine(PRO_CHECKOUT_PLAN_ID, "Rates") },
+    { icon: "rate", ...rateLine(PRO_CHECKOUT_PLAN_ID, "Storelib fee") },
   ]
   if (grow.customDomain) growLines.push({ icon: "domain", text: "Your own domain" })
   if (grow.removeBranding) growLines.push({ icon: "brand", text: "No Storelib branding" })
@@ -111,13 +112,13 @@ export function publicPlanLines(): Record<OfferedPlanId, PlanLine[]> {
 
   const proLines: PlanLine[] = [
     { icon: "everything", text: "Everything in Grow" },
-    { icon: "rate", ...rateLine(SCALE_CHECKOUT_PLAN_ID, "Lowest rates") },
+    { icon: "rate", ...rateLine(SCALE_CHECKOUT_PLAN_ID, "Storelib fee") },
   ]
   if (pro.maxSites > grow.maxSites) proLines.push({ icon: "sites", text: `Up to ${sites(pro.maxSites)}` })
   if (PLAN_LIMITS[SCALE_CHECKOUT_PLAN_ID].storageQuotaBytes > PLAN_LIMITS[PRO_CHECKOUT_PLAN_ID].storageQuotaBytes) proLines.push({ icon: "files", text: "Most room for files" })
   if (pro.aiEditsPerMonth > grow.aiEditsPerMonth) proLines.push({ icon: "edits", text: "Most AI edits" })
-  /* Wave 19: pages are unlimited on every plan, so Pro's sixth line is what only Pro has: custom code on its websites (lib/sites/plan customCode). */
-  if (pro.customCode && !grow.customCode) proLines.push({ icon: "pages", text: "Custom code on your sites" })
+  /* Wave 19: pages are unlimited on every plan, so "Most pages per site" went; Pro's sixth line is its own domain (lib/sites/plan customDomain). */
+  if (pro.customDomain) proLines.push({ icon: "domain", text: "Your own domain" })
 
   return {
     free: freeLines.slice(0, MAX_PLAN_LINES),

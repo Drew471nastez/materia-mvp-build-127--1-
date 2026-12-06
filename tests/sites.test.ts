@@ -406,7 +406,8 @@ check(
      * iterates a dozen times before it looks like theirs. Twenty ran out
      * mid-build, which is the worst place for a quota to stop somebody.
      */
-    if (siteLimits("free").aiEditsPerMonth < 200)
+    /* Changed on purpose (wave 19): Free is 100 AI edits (was 200), for the cost of a run on today's models (lib/billing/plan-config); 100 still covers a full first build and its iterations. */
+    if (siteLimits("free").aiEditsPerMonth < 100)
       missing.push("Free has too few AI edits to finish a site")
 
     // The gates return the reason, not a boolean, so five components cannot

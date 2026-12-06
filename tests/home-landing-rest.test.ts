@@ -28,7 +28,7 @@ import { EarningsCalculator, EARNINGS_STYLES } from "@/components/marketing/home
 import { AppAnywhere } from "@/components/marketing/home/app-anywhere"
 import { publicPlanLines } from "@/components/marketing/pricing-lines"
 import { OFFERED_PLANS, PRO_CHECKOUT_PLAN_ID, SCALE_CHECKOUT_PLAN_ID } from "@/lib/billing/plans"
-import { getFeeDescription } from "@/lib/billing/fee-calculator"
+import { cardRateLabel, getFeeDescription } from "@/lib/billing/fee-calculator"
 import { siteLimits } from "@/lib/sites/plan"
 import { PLAN_LIMITS } from "@/lib/storage/plans"
 import { PROJECT_TOOLS, TOOLS } from "@/lib/agent-access/mcp"
@@ -85,7 +85,7 @@ console.log("\n── Pricing ──")
   const all = Object.values(lines).flat().map((l) => l.text)
   const has = (id: keyof typeof lines, t: string) => lines[id].some((l) => l.text === t)
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-  check("the same names and prices", OFFERED_PLANS.map((p) => `${p.name} ${p.price}`).join(", ") === "Free $0, Grow $19, Pro $99") /* Changed on purpose (round 73): $19. */
+  /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; one Storelib fee per plan with no fixed part (Free 3%, Grow 1.5%, Pro 0%); pages unlimited, so Pro's extra line is its own domain. */ check("the same names and prices", OFFERED_PLANS.map((p) => `${p.name} ${p.price}`).join(", ") === "Free $0, Grow $19.90, Pro $99.90") /* Changed on purpose (round 73): $19. */
   check("no technical rules on the public cards (no GB, no pages each, no counts of AI edits)", !all.some((l) => /\bGB\b|\bMB\b|pages each|\d+\s*AI edits|file storage/i.test(l)), all)
   check("no banned words or em dashes", !all.some((l) => BANNED.test(l) || l.includes("—")))
 
@@ -95,7 +95,7 @@ console.log("\n── Pricing ──")
   const scale = siteLimits(SCALE_CHECKOUT_PLAN_ID)
   const rateOf = (id: string) => getFeeDescription(id).replace(" per sale", "")
   /* Changed on purpose (pricing tooltip): Free's and Grow's lines start from their lowest rate, a physical sale's. */
-  check("each rate is the fee table's", has("free", `Rates from ${getFeeDescription("free", "physical").replace(" per sale", "")}`) && has(PRO_CHECKOUT_PLAN_ID, `Rates from ${getFeeDescription(PRO_CHECKOUT_PLAN_ID, "physical").replace(" per sale", "")}`) && has(SCALE_CHECKOUT_PLAN_ID, `Lowest rates: ${rateOf(SCALE_CHECKOUT_PLAN_ID)}`))
+  /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; one Storelib fee per plan with no fixed part (Free 3%, Grow 1.5%, Pro 0%); pages unlimited, so Pro's extra line is its own domain. */ check("each rate is the fee table's", has("free", `Storelib fee: ${cardRateLabel("free")}`) && has(PRO_CHECKOUT_PLAN_ID, `Storelib fee: ${cardRateLabel(PRO_CHECKOUT_PLAN_ID)}`) && has(SCALE_CHECKOUT_PLAN_ID, `Storelib fee: ${cardRateLabel(SCALE_CHECKOUT_PLAN_ID)}`) && !!rateOf)
   const rate = (s: string) => Number(/([\d.]+)%/.exec(s)?.[1])
   check("lower and lowest are so", rate(getFeeDescription(PRO_CHECKOUT_PLAN_ID)) < rate(getFeeDescription("free")) && rate(getFeeDescription(SCALE_CHECKOUT_PLAN_ID)) < rate(getFeeDescription(PRO_CHECKOUT_PLAN_ID)))
   /* Changed on purpose (pricing one row): every line said short enough for one row. */
@@ -128,7 +128,8 @@ console.log("\n── Pricing ──")
   /* Changed on purpose (landing round 14): Grow's and Pro's sixth lines are read from the storage and site tables. */
   /* Changed on purpose (pricing tooltip): "Rates from 3% + $0.25" and "Lowest rates: 1.5% + $0.25". */
   /* Changed on purpose (pricing one row): the table lines said short. */
-  const fromTables = (l: string) => /^(Lowest )?rates(:| from) [\d.]+% \+ \$0\.25$/i.test(l) || /^Creator page \+ \d+ websites$/.test(l) || /^Up to \d+ websites$/.test(l) || ["Your own domain", "No Storelib branding", "Most AI edits", "Most room for files", "More room for files", "Most pages per site"].includes(l)
+  /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; one Storelib fee per plan with no fixed part (Free 3%, Grow 1.5%, Pro 0%); pages unlimited, so Pro's extra line is its own domain. */ 
+  const fromTables = (l: string) => /^Storelib fee: [\d.]+%$/.test(l) || /^Creator page \+ \d+ websites$/.test(l) || /^Up to \d+ websites$/.test(l) || ["Your own domain", "No Storelib branding", "Most AI edits", "Most room for files", "More room for files"].includes(l)
   for (const l of all) check(`"${l}" is from a table or backed by the code`, fromTables(l) || shared[l] === true)
   check("nothing the old cards were warned off (custom code, Shopify, API, priority, physical)", !all.some((l) => /custom code|shopify|api|priority|white.?label|physical/i.test(l)))
 

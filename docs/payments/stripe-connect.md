@@ -41,7 +41,7 @@ Creators on Stripe (default) use the `creators` row as the payment account recor
      so an event that reaches both is acted on once.
    - Connected-account events it needs: `account.updated`, `account.external_account.created`,
      `account.external_account.updated`, `payout.created`, `payout.paid`, `payout.failed`, `payout.updated`, `payout.canceled`.
-4. Storelib fees: `lib/payments/fees/*` (Free 6%+$0.25 / Pro 3%+$0.25; micro tier under $4 USD equivalent).
+4. Storelib fees: `lib/payments/fees/*` (wave 19: one Storelib fee per plan, Free 3% / Grow 1.5% / Pro 0%, no fixed part; the application fee also recovers Stripe's processing cost per currency, `lib/payments/fees/processing.ts`, stored apart).
 
 ## The creator's side
 

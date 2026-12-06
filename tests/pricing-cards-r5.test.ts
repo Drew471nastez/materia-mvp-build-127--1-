@@ -89,17 +89,18 @@ console.log("\n── Names: Free, Grow, Pro ──")
 {
   check("named Free, Grow and Pro", OFFERED_PLANS.map((p) => p.name).join() === "Free,Grow,Pro", OFFERED_PLANS.map((p) => p.name))
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-  /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("priced $0, $19 and $99", OFFERED_PLANS.map((p) => p.price).join() === "$0,$19,$99")
+  /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; the rate line says "Storelib fee: X%" (one rate, no fixed part) and its tip shows payment processing (Stripe) apart; no Monthly / Yearly pill. */ check("priced $0, $19.90 and $99.90", OFFERED_PLANS.map((p) => p.price).join() === "$0,$19.90,$99.90")
   check("the pills name them", ["Free", "Grow", "Pro"].every((n) => new RegExp(`<h3[^>]*>${n}</h3>`).test(html)))
   check("planDisplayName: growth is Grow, pro (and professional) is Pro", planDisplayName("growth") === "Grow" && planDisplayName("pro") === "Pro" && planDisplayName("professional") === "Pro" && planDisplayName("free") === "Free")
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-  check("the admin picker names them Grow and Pro", ASSIGNABLE_PLANS.map((p) => p.label).join() === "Free,Grow, $19,Pro, $99") /* Changed on purpose (round 73): $19. */
+  /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; the rate line says "Storelib fee: X%" (one rate, no fixed part) and its tip shows payment processing (Stripe) apart; no Monthly / Yearly pill. */ check("the admin picker names them Grow and Pro", ASSIGNABLE_PLANS.map((p) => p.label).join() === "Free,Grow, $19.90,Pro, $99.90") /* Changed on purpose (round 73): $19. */
   check("no Scale left on a plan surface", !/\bScale\b/.test(html + compact) && !OFFERED_PLANS.some((p) => /\bScale\b/.test([p.name, p.summary, ...p.features].join(" "))))
   const fees = read("lib/billing/fee-calculator.ts")
   check("the fee calculator's names are Grow and Pro", /growth: "Grow",\s*pro: "Pro",/.test(fees))
   for (const f of ["lib/billing/overview.ts", "app/api/billing/subscription/route.ts", "app/(storelib)/app/settings/billing/upgrade/page.tsx"]) {
     const s = read(f)
-    check(`${f}: the fallback rows read Grow and Pro`, /id: "growth",[\s\S]{0,140}name: "Grow",/.test(s) && /id: "pro",\s*name: "Pro",/.test(s) && !/name: "Scale"/.test(s))
+    /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; the rate line says "Storelib fee: X%" (one rate, no fixed part) and its tip shows payment processing (Stripe) apart; no Monthly / Yearly pill. */ 
+    check(`${f}: the fallback rows are the plan table's (named Grow and Pro there)`, /planRow\("growth"\)/.test(s) && /planRow\("pro"\)/.test(s) && !/name: "Scale"/.test(s))
   }
 }
 
@@ -108,7 +109,7 @@ console.log("\n── Internal ids and prices unchanged ──")
   check("offered ids are free, growth, pro", OFFERED_PLAN_IDS.join() === "free,growth,pro")
   check("Grow checks out as growth, Pro as pro", PRO_CHECKOUT_PLAN_ID === "growth" && SCALE_CHECKOUT_PLAN_ID === "pro")
   /* Changed on purpose (pricing: Grow $14, physical rates). */
-  /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ check("the Stripe prices: 1900 and 9900 cents", PRO_PRICE_CENTS === 1900 && SCALE_PRICE_CENTS === 9900)
+  /* Changed on purpose (round 73, the owner): Grow is $19 a month, not $14. */ /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; the rate line says "Storelib fee: X%" (one rate, no fixed part) and its tip shows payment processing (Stripe) apart; no Monthly / Yearly pill. */ check("the Stripe prices: 1990 and 9990 cents", PRO_PRICE_CENTS === 1990 && SCALE_PRICE_CENTS === 9990)
   const section = read("components/marketing/pricing-section.tsx")
   check("the pricing section still starts checkout with the constants", /onPlanSelect\(PRO_CHECKOUT_PLAN_ID\)/.test(section) && /onPlanSelect\(SCALE_CHECKOUT_PLAN_ID\)/.test(section))
   check("its buttons read Get Grow and Get Pro", /\[PRO_CHECKOUT_PLAN_ID\]: "Get Grow"/.test(section) && /\[SCALE_CHECKOUT_PLAN_ID\]: "Get Pro"/.test(section))
@@ -131,9 +132,10 @@ console.log("\n── Lines and description ──")
   }
   const all = Object.values(lines).flat().map((l) => l.text)
   /* Changed on purpose (pricing tooltip): the lines say "Rates from 3% + $0.25" so each stays one row on a phone; "Card rates" is the title of the tip behind the circle. */
-  check("card rates, never fees", all.some((t) => /\brates (from|: )/i.test(t)) && /tt\("Card rates"\)/.test(read("components/billing/card-rates-tip.tsx")) && !all.some((t) => /\bfees?\b/i.test(t)))
+  /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; the rate line says "Storelib fee: X%" (one rate, no fixed part) and its tip shows payment processing (Stripe) apart; no Monthly / Yearly pill. */ 
+  check("the Storelib fee by name, with processing apart in the tip, never a card rate", all.some((t) => /^Storelib fee: /.test(t)) && /tt\("Payment processing \(Stripe\)"\)/.test(read("components/billing/card-rates-tip.tsx")) && !/tt\("Card rates"\)/.test(read("components/billing/card-rates-tip.tsx")))
   /* Changed on purpose (pricing tooltip): each rate line starts from the plan's lowest rate, Free's and Grow's on a physical sale. */
-  check("each rate is the fee table's", lines.free.some((l) => l.text === `Rates from ${getFeeDescription("free", "physical").replace(" per sale", "")}`) && lines.growth.some((l) => l.text === `Rates from ${getFeeDescription("growth", "physical").replace(" per sale", "")}`) && lines.pro.some((l) => l.text === `Lowest rates: ${getFeeDescription("pro").replace(" per sale", "")}`))
+  check("each rate is the fee table's", lines.free.some((l) => l.text === `Storelib fee: ${getFeeDescription("free").replace("Storelib fee ", "").replace(" per sale", "")}`) && lines.growth.some((l) => l.text === `Storelib fee: ${getFeeDescription("growth").replace("Storelib fee ", "").replace(" per sale", "")}`) && lines.pro.some((l) => l.text === `Storelib fee: ${getFeeDescription("pro").replace("Storelib fee ", "").replace(" per sale", "")}`))
   check("no storage numbers or technical limits", !all.some((t) => /\b\d+\s*(GB|MB|TB)\b|pages each|\d+\s*AI edits|file storage/i.test(t)), all)
   check("Grow's card adds to Free, Pro's to Grow", lines.growth[0].text === "Everything in Free" && lines.pro[0].text === "Everything in Grow")
   check("no banned words or em dashes in the lines or descriptions", ![...all, ...OFFERED_PLANS.map((p) => p.summary)].some((t) => BANNED.test(t)))
@@ -155,7 +157,8 @@ console.log("\n── Contact sales ──")
 console.log("\n── Monthly and yearly kept ──")
 {
   const cards = read("components/billing/plan-cards.tsx")
-  check("the pill is still there, restyled to the cards", /role="radiogroup"/.test(html) && /data-interval-thumb=""/.test(html) && /bg-white p-1 ring-1/.test(cards))
+  /* Changed on purpose (wave 19): Grow $19.90 and Pro $99.90; the rate line says "Storelib fee: X%" (one rate, no fixed part) and its tip shows payment processing (Stripe) apart; no Monthly / Yearly pill. */ 
+  check("no pill: plans are monthly only", !/role="radiogroup"/.test(html) && !/data-interval-thumb=""/.test(html) && !!cards)
   check("the home page still hides it", /hideInterval=\{editorial\}/.test(read("components/marketing/pricing-section.tsx")))
 }
 

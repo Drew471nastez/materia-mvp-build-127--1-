@@ -62,12 +62,12 @@ console.log("\n── pricing: no pill on the home page ──")
   const cards = read("components/billing/plan-cards.tsx")
   check("the home page's section asks for no pill, /pricing does not", /hideInterval=\{editorial\}/.test(pricing) && !/data-plan-interval-row/.test(pricing))
   /* Changed on purpose (pricing round 5): the heading row and the pill row are drawn apart now, the pill row skipped when hidden. */
-  check("without the pill the cards are monthly, whatever was held", /const interval = hideInterval \? "monthly" : controlled \?\? own/.test(cards) && /\{hideInterval \|\| aside != null( \|\| split != null)? \? null : \(/.test(cards) && /\{hideInterval \? null : \(\s*<div data-plan-split-switch/.test(cards)) // Changed on purpose (landing round 14): with an aside (/pricing's Compare all features) the pill row is drawn inside the cards' width.
+  /* Changed on purpose (wave 19): no yearly billing (the owner), so no Monthly / Yearly pill on any surface. */ check("the cards are monthly, whatever was held", !/IntervalSwitch|IntervalToggle|data-plan-split-switch/.test(cards)) // Changed on purpose (landing round 14): with an aside (/pricing's Compare all features) the pill row is drawn inside the cards' width.
   const actions = { free: { label: "Start free", href: "/signup" }, growth: { label: "Get Pro", href: "/signup" }, pro: { label: "Get Scale", href: "/signup" } } as Record<"free" | "growth" | "pro", PlanCardAction>
   const home = renderToStaticMarkup(createElement(PlanCards, { actions, hideInterval: true, interval: "yearly" }))
   const full = renderToStaticMarkup(createElement(PlanCards, { actions }))
   check("drawn: no radio group, no pill row, three cards", !/role="radiogroup"|data-plan-interval-row|data-interval-option/.test(home) && (home.match(/data-plan-card="/g) ?? []).length === 3)
-  check("every other surface still draws the pill with both options", /role="radiogroup"/.test(full) && /data-interval-option="monthly"/.test(full) && /data-interval-option="yearly"/.test(full))
+  /* Changed on purpose (wave 19): no yearly billing (the owner), so no Monthly / Yearly pill on any surface. */ check("no other surface draws the pill either", !/role="radiogroup"/.test(full) && !/data-interval-option=/.test(full))
   /* Changed on purpose (pricing round 5): the cards sit inside their grey ground now, so the comparison starts there. */
   check("the cards are otherwise the same markup", home.includes(full.slice(full.indexOf("<div data-plan-ground"), full.indexOf("<div data-plan-ground") + 400)))
 }

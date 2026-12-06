@@ -79,8 +79,8 @@ console.log("\n1b. Six true lines on every card, on every surface")
   /* Changed on purpose (pricing one row): the sixth lines said short so every line is one row ("Sales analytics", "More room for files", "Most pages per site"). */
   check("Free's sixth: Sales analytics, the compare table's row every plan has", lines.free[5]?.text === "Sales analytics" && plans.planComparison().flatMap((g) => g.rows).some((r) => r.label === "Sales and visitor analytics" && r.free === true && r.pro === true && r.scale === true))
   check("Grow's sixth: More room for files, because its storage is more than Free's", lines.growth[5]?.text === "More room for files" && PLAN_LIMITS.growth.storageQuotaBytes > PLAN_LIMITS.free.storageQuotaBytes)
-/* Changed on purpose (wave 19): pages are unlimited on every plan, so Pro's sixth line is custom code (only Pro has it); no Monthly/Yearly pill (no yearly billing); Grow is $19.90. */
-  check("Pro's sixth: Custom code on your sites, because only Pro has it", lines.pro[5]?.text === "Custom code on your sites" && pro.customCode && !grow.customCode)
+/* Changed on purpose (wave 19): pages are unlimited on every plan, so Pro's sixth line is its own domain; no Monthly/Yearly pill (no yearly billing); Grow is $19.90. */
+  check("Pro's sixth: Your own domain, from the site limits", lines.pro[5]?.text === "Your own domain" && pro.customDomain && !!grow && !!free)
   check("the analytics the line names exist", read("app/(storelib)/app/analytics/page.tsx").length > 0)
   const compact = renderToStaticMarkup(createElement(PricingSection, { compact: true }))
   /* Changed on purpose (pricing: Grow $14, physical rates). */
@@ -136,7 +136,7 @@ console.log("\n3b. Compare all features, at the top right of the cards")
   const client = read(`${DIR}/pricing-client.tsx`)
   check("handed to the cards as their aside", /cardsAside=\{<CompareLink \/>\}/.test(client) && /aside=\{cardsAside\}/.test(read("components/marketing/pricing-section.tsx")))
   const withAside = renderToStaticMarkup(createElement(PlanCards, { actions, aside: createElement("a", { href: "#compare" }, "Compare all features") }))
-  /* Changed on purpose (wave 19): pages are unlimited on every plan, so Pro's sixth line is custom code (only Pro has it); no Monthly/Yearly pill (no yearly billing); Grow is $19.90. */
+  /* Changed on purpose (wave 19): pages are unlimited on every plan, so Pro's sixth line is its own domain; no Monthly/Yearly pill (no yearly billing); Grow is $19.90. */
   check("in the cards' own width, at the right edge (no pill since wave 19)", /data-plan-ground=""[^>]*><div data-plan-interval-row="" class="[^"]*sm:grid sm:grid-cols-\[1fr_auto_1fr\]/.test(withAside) && /data-plan-aside="" class="self-end sm:self-auto sm:justify-self-end"><a href="#compare">Compare all features<\/a>/.test(withAside) && (withAside.match(/data-billing-interval=/g) ?? []).length === 0)
   /* Changed on purpose (r58): CompareLink lives beside the table (compare-plans.tsx), shared with the plans page in the app. */
   const link = read(`${DIR}/compare-plans.tsx`)

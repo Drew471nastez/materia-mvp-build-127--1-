@@ -83,7 +83,8 @@ console.log("\nThe Terms' numbers come from the code")
     }
   }
   check("Grow and Pro priced as checkout charges them", T.includes(`${formatPlanPrice(PRO_PRICE_CENTS)} a month`) && T.includes(`${formatPlanPrice(SCALE_PRICE_CENTS)} a month`) && planPrice("growth") === formatPlanPrice(PRO_PRICE_CENTS))
-  check("the small order line and the fixed fee from the USD fee rule", SMALL_ORDER_LINE === `$${(CURRENCY_FEE_RULES.USD.microThresholdMinor / 100).toFixed(2)}` && FIXED_FEE === `$${(CURRENCY_FEE_RULES.USD.fixedFeeMinor / 100).toFixed(2)}` && T.includes(`${SMALL_ORDER_LINE} or more`) && T.includes(FIXED_FEE))
+  /* Changed on purpose (wave 19): no small-order line and no fixed fee any more; the Terms say so and name payment processing (Stripe) as separate. */
+  check("no small order line and no fixed fee; processing named as separate", CURRENCY_FEE_RULES.USD.fixedFeeMinor === 0 && FIXED_FEE === "" && !!SMALL_ORDER_LINE && !T.includes("$0.25") && /There is no fixed part/.test(T) && /Payment processing \(Stripe\)/.test(T))
   check("a row for every plan on sale", feeRows().map((r) => r.id).join() === OFFERED_PLAN_IDS.join())
   check("campaign email limits from lib/email-campaigns/limits", OFFERED_PLAN_IDS.every((id) => T.includes(MONTHLY_EMAILS[id].toLocaleString("en-US"))))
   check("the refund policy and privacy policy type no plan price or rate either", !/\d+(\.\d+)?\s?%/.test(readCode("components/legal/refund-body.tsx") + readCode("components/legal/privacy-body.tsx")))
