@@ -135,6 +135,7 @@ import { guardAskSheet } from "@/lib/website-builder/ask-sheet-guard"
 import { reportAnswer, streamPost } from "@/lib/website-builder/ask-client"
 import { fetchSignedIn } from "@/lib/website-builder/session-keep"
 import { promptForPictures, restoreExchanges, type StoredMessage } from "@/lib/website-builder/ask-restore"
+import { RECHECK_MS, unanswered } from "@/lib/website-builder/run-record"
 import { armAskSounds, playAskSound, setSoundsOn, soundsOn } from "@/lib/website-builder/ask-sounds"
 import { hapticTap } from "@/lib/native-bridge"
 import { suggestionsFor } from "@/lib/website-builder/ask-suggestions"
@@ -221,6 +222,12 @@ interface Exchange {
   remembered?: { id: string; content: string; scope: "website" | "everywhere"; undone?: boolean }[]
   /** How a question with no follow up message was answered: a picture put in from an offer. */
   answer?: string
+  /**
+   * Round 84: read back with no answer after it (lib/website-builder/run-record.ts). "checking": asked moments ago, so
+   * the run may still be closing on the server and the thread is read once or twice more; "cut": the run did not
+   * finish, said under the message with Try again, never left as a message with nothing under it.
+   */
+  interrupted?: "checking" | "cut"
 }
 
 
@@ -390,15 +397,21 @@ const ExchangeItem = React.memo(function ExchangeItem({
     chat has not heard of, which is never drawn as done.
   */
   const names = activity.done?.sections ?? []
+  /* Round 84: by id where the run said which sections differ, so a link never depends on two names matching. */
+  const targets = activity.done?.targets
   const files = activity.code.length
+  /* Nothing changed, and the run said why: those words are the answer, in ink and not as a fault, and the line under them does not say it twice. */
+  const unchanged = ending === "no_change" && !!exchange.error
   const count: React.ReactNode =
-    ending === "no_change" ? (
+    unchanged ? null : ending === "no_change" ? (
       <span data-ask-no-change="">{tt("Nothing was changed.")}</span>
     ) : ending === "unknown" ? (
       <span data-ask-ended="">{tt("This run ended without saying how. Check the page before you go on.")}</span>
-    ) : names.length > 0 && findSection && onShowSection ? (
+    ) : (names.length > 0 || (targets?.length ?? 0) > 0) && findSection && onShowSection ? (
       <ChangedSections
         names={activity.theme ? [...names, tt("the site's settings")] : names}
+        targets={targets}
+        also={activity.theme ? tt("the site's settings") : undefined}
         find={findSection}
         onShow={onShowSection}
         extra={files > 0 ? tt("{count, plural, one {# section file rewritten} other {# section files rewritten}}", { count: files }) : null}
@@ -431,7 +444,7 @@ const ExchangeItem = React.memo(function ExchangeItem({
   const words = phone ? "text-[15px] font-[450]" : "text-[13.5px]"
 
   return (
-    <li data-ask-exchange={exchange.running ? "running" : exchange.error ? "failed" : ending === "stopped" ? "stopped" : "done"} className={cn("space-y-2.5", arrive)}>
+    <li data-ask-exchange={exchange.running ? "running" : unchanged ? "unchanged" : exchange.error ? "failed" : ending === "stopped" ? "stopped" : exchange.interrupted === "cut" ? "interrupted" : "done"} className={cn("space-y-2.5", arrive)}>
       {(pictures.length > 0 || gone > 0) && (
         <div data-ask-sent-images="" className="flex flex-wrap justify-end gap-1.5">
           {pictures.map((image, index) => (
@@ -579,10 +592,33 @@ const ExchangeItem = React.memo(function ExchangeItem({
         </p>
       )}
 
+      {/*
+        ROUND 84: A RUN THE RELOAD CUT SHORT IS SAID, NOT LEFT AS SILENCE. Read back with no answer after it: while it
+        may still be closing on the server the thread looks again; then it says the run did not finish, with Try again.
+      */}
+      {exchange.interrupted && !exchange.running && !exchange.reply && !exchange.error && (
+        <div data-ask-interrupted={exchange.interrupted} className="space-y-1.5">
+          <p className={cn("leading-relaxed text-[#6b7280]", phone ? "text-[14px]" : "text-[12.5px]")}>
+            {exchange.interrupted === "checking" ? tt("Checking how this run ended") : tt("This run did not finish: the editor was closed or reloaded while it worked. Anything it had saved is still on the page.")}
+          </p>
+          {exchange.interrupted === "cut" && (
+            <button
+              type="button"
+              onClick={() => onRetry(exchange)}
+              disabled={!canRetry}
+              className={cn("inline-flex items-center gap-1.5 rounded-full border border-[#e5e7eb] bg-white px-3 text-[#1a1a2e]/75 transition-colors hover:border-[#1a1a2e]/25 hover:text-[#1a1a2e] disabled:opacity-40", phone ? "h-10 text-[14px]" : "h-8 text-[12px]")}
+            >
+              <RotateCcw className="h-3 w-3" strokeWidth={2} />
+              {tt("Try again")}
+            </button>
+          )}
+        </div>
+      )}
+
       {exchange.error && (
         <div className={cn("space-y-1.5", arrive)}>
-          <p className={cn("flex items-start gap-1.5 text-red-600", phone ? "text-[14px]" : "text-[12.5px]")}>
-            <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />
+          <p data-ask-unchanged={unchanged ? "" : undefined} className={cn("flex items-start gap-1.5", unchanged ? "leading-relaxed text-[#1a1a2e]" : "text-red-600", phone ? (unchanged ? "text-[15px] font-[450]" : "text-[14px]") : unchanged ? "text-[13.5px]" : "text-[12.5px]")}>
+            {!unchanged && <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />}
             {/* Plain words only: a provider's JSON kept in an older history still reads as a sentence. */}
             {plainChatError(exchange.error)}
           </p>
@@ -1315,7 +1351,12 @@ function ThemeChatPanel({
               }))
             : undefined,
           missingImages: r.missingImages || undefined,
+          ...(r.unanswered ? { interrupted: unanswered(r.askedAt, Date.now()).recent ? ("checking" as const) : ("cut" as const) } : {}),
         }))
+        /* Only the newest can still be closing on the server: an older question with no answer was cut short. */
+        restored.forEach((e, i) => {
+          if (e.interrupted === "checking" && i < restored.length - 1) e.interrupted = "cut"
+        })
         setKeeping({ chat: true, pictures: body.pictures !== "not_set_up" })
         /* A different conversation lands at its end without a glide, as a restore does. */
         seenExchanges.current = 0
@@ -1329,6 +1370,35 @@ function ThemeChatPanel({
         })
         /* A database without the conversations part: say so, above the one thread it has. */
         if (body.history === "not_set_up") setHistoryError("not_set_up")
+        /*
+          ROUND 84: THE NEWEST QUESTION HAS NO ANSWER YET, and was asked moments ago. The route ends a run when its
+          reader leaves and then writes the answer, so a reload part way through reads the thread a beat before that row
+          lands. Looked for again, quietly, twice; found, it takes its place under the message; not found, the run is
+          said to have been cut short. Dropped if anything else is read or sent in the meantime.
+        */
+        const open = restored[restored.length - 1]
+        if (open?.interrupted === "checking") {
+          const again = async (attempt: number) => {
+            await new Promise((r) => window.setTimeout(r, RECHECK_MS[attempt]))
+            if (cancelledNow()) return
+            let found: ReturnType<typeof restoreExchanges>[number] | undefined
+            try {
+              const res = await fetch(`/api/website-builder/themes/${installId}/chat${body.conversation?.id ? `?conversation=${encodeURIComponent(body.conversation.id)}` : query}`)
+              if (res.ok) found = restoreExchanges(((await res.json()) as { messages: StoredMessage[] }).messages ?? []).find((r) => r.messageId === open.messageId)
+            } catch {
+              /* asked again below, or said to be cut short */
+            }
+            if (cancelledNow()) return
+            if (found && !found.unanswered) {
+              const answered = found
+              setExchanges((was) => was.map((e) => (e.id === open.id && e.interrupted === "checking" ? { ...e, reply: answered.reply, error: answered.error, activity: answered.activity, interrupted: undefined } : e)))
+              return
+            }
+            if (attempt + 1 < RECHECK_MS.length) return again(attempt + 1)
+            setExchanges((was) => was.map((e) => (e.id === open.id && e.interrupted === "checking" ? { ...e, interrupted: "cut" as const } : e)))
+          }
+          void again(0)
+        }
       } catch {
         if (!cancelledNow()) setHistoryError("read_failed")
       } finally {
@@ -1891,7 +1961,14 @@ function ThemeChatPanel({
                 return
               } else if (type === "error") {
                 const message = typeof event.message === "string" ? event.message : tt("The edit failed.")
-                patch((e) => ({ ...e, running: false, error: message, activity: settleActivity(e.activity, true, { reason: plainChatError(message) }) }))
+                /*
+                  Round 84: the route said "no_change" before this line. The steps it took all worked; what it has to
+                  say is that the page is as it was, and why. Not a step that "did not work", and not the error sound.
+                */
+                patch((e) => {
+                  const nothing = e.activity.run.claim === "no_change"
+                  return { ...e, running: false, error: message, activity: nothing ? settleActivity(e.activity, false, { status: "no_change" }) : settleActivity(e.activity, true, { reason: plainChatError(message) }) }
+                })
                 if (!finished) playAskSound("error")
                 finished = true
                 return
@@ -2356,6 +2433,11 @@ function ThemeChatPanel({
     (exchange: Exchange) => {
       if (busy || writing) return
       const images = (exchange.images ?? []).filter((a) => a.data)
+      /* A run read back with no answer (round 84) runs again in its own place: the message is already there, with nothing under it. */
+      if (exchange.interrupted) {
+        void send(exchange.prompt, images, false, { into: exchange.id })
+        return
+      }
       if (exchange.kind === "code" && !exchange.codeFocus) void writeOne(exchange.prompt, images)
       else void send(exchange.prompt, images, false, exchange.codeFocus ? { codeFocus: true } : {})
     },
@@ -3512,7 +3594,18 @@ function ThemeChatPanel({
     <button
       type="button"
       data-ask-send=""
-      onClick={() => submit(takeDraft())}
+      /*
+        Round 84: a press on Send with a mouse leaves the caret in the box. The button took the focus and then, empty,
+        was disabled, so the focus fell to the page and the next message needed a click first. A touch is left as it
+        was: there the keyboard closing is what shows the answer.
+      */
+      onPointerDown={(event) => {
+        if (event.pointerType === "mouse") event.preventDefault()
+      }}
+      onClick={() => {
+        submit(takeDraft())
+        if (dock) fieldRef.current?.focus({ preventScroll: true })
+      }}
       disabled={(draft.trim().length === 0 && attached.length === 0) || preparing}
       aria-label={busy ? tt("Queue") : tt("Send")}
       title={preparing ? tt("Waiting for the pictures to be ready") : undefined}
