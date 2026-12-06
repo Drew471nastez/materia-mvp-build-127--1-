@@ -12,8 +12,8 @@ import { creatorSitePlan } from "@/lib/sites/plan-server"
 import { siteLimits } from "@/lib/sites/plan"
 import { poweredByLine, poweredByShown } from "@/lib/storelib-theme/compat/powered-by"
 
-export async function SiteBadge({ creatorId, settings }: { creatorId: string; settings: Record<string, unknown> | null | undefined }) {
+/** The line's markup when it is shown, else null. Asked by the page before it draws (an async component is not a JSX element in this setup). */
+export async function siteBadgeHtml(creatorId: string, settings: Record<string, unknown> | null | undefined): Promise<string | null> {
   const removeBranding = await creatorSitePlan(creatorId).then((plan) => siteLimits(plan).removeBranding, () => false)
-  if (!poweredByShown(settings, removeBranding)) return null
-  return <div data-storelib-site-badge="" dangerouslySetInnerHTML={{ __html: poweredByLine() }} />
+  return poweredByShown(settings, removeBranding) ? poweredByLine() : null
 }

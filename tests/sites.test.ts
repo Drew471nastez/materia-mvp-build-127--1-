@@ -3335,7 +3335,8 @@ check(
   (() => {
     const run = strip(read("lib/sites/agent/run.ts"))
     const saved = run.indexOf("await startExchange({ siteId, prompt })")
-    const quota = run.indexOf("const quota = await monthlyQuotaError")
+    /* Changed on purpose (wave 19): a route that reserved the AI edit centrally (lib/ai-usage/quota.ts) skips the older count; it is still asked after the prompt is saved. */
+    const quota = run.indexOf("const quota = input.quotaReserved ? null : await monthlyQuotaError")
     const files = run.indexOf("const files = await readProject(siteId)")
     const loop = run.indexOf("const loop = agentLoop(")
     return saved > -1 && quota > saved && files > saved && loop > saved

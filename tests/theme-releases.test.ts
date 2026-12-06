@@ -247,6 +247,8 @@ async function main() {
         return f.id === SOURCE && f.creator_id === CREATOR ? { data: { id: SOURCE, name: "My shop", theme_id: "t", creator_id: CREATOR }, error: null } : { data: null, error: null }
       }
       if (q.op !== "select") return { error: null }
+      /* Changed on purpose (wave 19): the library's room is the plan's websites (lib/website-builder/library-limit.ts), read from the creator row; this store is on Pro (10, THEME_INSTALL_LIMIT). */
+      if (q.table === "creators") return { data: { subscription_plan_id: "pro", subscription_status: "active" }, error: null }
       if (q.table === "store_theme_settings") return { data: f.install_id === SOURCE ? { settings: input.current.settings, draft_settings: input.current.draftSettings } : null, error: null }
       if (q.table === "store_theme_pages") return { data: input.current.pages, error: null }
       if (q.table === "store_theme_custom_files") return { data: files, error: null }
@@ -352,6 +354,8 @@ async function main() {
           if (table === "store_theme_settings") return { data: { settings: store.settings, draft_settings: null }, error: null }
           if (table === "store_theme_pages") return { data: store.pages, error: null }
           if (table === "store_theme_custom_files") return { data: store.files, error: null }
+          /* Changed on purpose (wave 19): the library's room is the plan's websites, from the creator row (Pro here). */
+          if (table === "creators") return { data: { subscription_plan_id: "pro", subscription_status: "active" }, error: null }
           return { data: [], error: null }
         }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

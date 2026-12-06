@@ -1228,7 +1228,7 @@ async function resolveCustomDomainFresh(host: string): Promise<{ value: Connecte
     const row = domainRecord as { creator_id: string; status?: string | null; purpose?: string | null; is_primary?: boolean | null; target_type?: string | null; target_id?: string | null; creator?: ({ user_id?: string | null } & DomainOwnerPlan) | ({ user_id?: string | null } & DomainOwnerPlan)[] | null }
     /* Wave 19: whether the owner's plan still serves a custom domain (lib/custom-domains/plan-gate.ts); unread keeps serving. */
     const ownerPlan = Array.isArray(row.creator) ? row.creator[0] : row.creator
-    const served = domainServedForPlan(ownerPlan ? { subscription_plan_id: ownerPlan.subscription_plan_id, subscription_status: ownerPlan.subscription_status } : undefined)
+    const planServes = domainServedForPlan(ownerPlan ? { subscription_plan_id: ownerPlan.subscription_plan_id, subscription_status: ownerPlan.subscription_status } : undefined)
 
     /* A COMMUNITY'S DOMAIN: that community, by id, only once verified and only while it is the domain owner's. */
     if (row.purpose === "community") {
@@ -1245,7 +1245,7 @@ async function resolveCustomDomainFresh(host: string): Promise<{ value: Connecte
         const c = community as { slug: string | null; creator_id: string | null; deleted_at: string | null } | null
         if (communityServable(row, c)) communitySlug = c!.slug
       }
-      if (!served) return { value: { username: "", purpose: "community", redirectTo: null, creatorId: row.creator_id, communitySlug: null, notServed: storelibAddressFor({ purpose: "community", username: "", communitySlug, mainDomain: MAIN_DOMAIN }) }, failed: false }
+      if (!planServes) return { value: { username: "", purpose: "community", redirectTo: null, creatorId: row.creator_id, communitySlug: null, notServed: storelibAddressFor({ purpose: "community", username: "", communitySlug, mainDomain: MAIN_DOMAIN }) }, failed: false }
       return { value: { username: "", purpose: "community", redirectTo: null, creatorId: row.creator_id, communitySlug }, failed: false }
     }
 
@@ -1290,7 +1290,7 @@ async function resolveCustomDomainFresh(host: string): Promise<{ value: Connecte
       if (primaryDomain && primaryDomain !== lookupDomain) redirectTo = servedAt(primaryDomain)
     }
 
-    if (!served) return { value: { username: profile.username, purpose, redirectTo: null, creatorId: row.creator_id, notServed: storelibAddressFor({ purpose, username: profile.username, mainDomain: MAIN_DOMAIN }) }, failed: false }
+    if (!planServes) return { value: { username: profile.username, purpose, redirectTo: null, creatorId: row.creator_id, notServed: storelibAddressFor({ purpose, username: profile.username, mainDomain: MAIN_DOMAIN }) }, failed: false }
     return { value: { username: profile.username, purpose, redirectTo, creatorId: row.creator_id }, failed: false }
   } catch {
     return { value: null, failed: true }

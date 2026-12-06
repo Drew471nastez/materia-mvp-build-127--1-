@@ -435,7 +435,7 @@ async function main() {
   check("Grow and Pro hide it only when asked", !poweredByShown({ storelib_show_badge: false }, siteLimits("growth").removeBranding) && poweredByShown({}, siteLimits("pro").removeBranding))
   check("a downgrade brings it back by itself (decided at render, not stored)", poweredByShown({ storelib_show_badge: false }, siteLimits(entitledPlanId("growth", "canceled")).removeBranding))
   check("a plan that could not be read shows it", poweredByShown({ storelib_show_badge: false }, null))
-  check("websites on the native engine draw it too, from the owner's plan", /<SiteBadge creatorId=\{site\.creatorId\}/.test(read("app/(site)/w/[username]/render-site.tsx")) && /creatorSitePlan\(creatorId\)\.then\(\(plan\) => siteLimits\(plan\)\.removeBranding, \(\) => false\)/.test(read("app/(site)/w/[username]/site-badge.tsx")))
+  check("websites on the native engine draw it too, from the owner's plan", /siteBadgeHtml\(site\.creatorId, site\.themeSettings/.test(read("app/(site)/w/[username]/render-site.tsx")) && /creatorSitePlan\(creatorId\)\.then\(\(plan\) => siteLimits\(plan\)\.removeBranding, \(\) => false\)/.test(read("app/(site)/w/[username]/site-badge.ts")))
   {
     const page = read("app/(storelib)/(marketing)/u/[username]/page.tsx")
     check("the creator page hides it only on the owner's toggle AND a plan that may", /hideStorelibBranding === true && ownerPlan !== null && siteLimits\(ownerPlan\)\.removeBranding/.test(page) && /poweredBy=\{showPoweredBy\}/.test(page))

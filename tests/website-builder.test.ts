@@ -155,7 +155,8 @@ check(
   THEME_INDUSTRIES.every((i) => THEME_REGISTRY.some((t) => t.industry === i.key)),
   THEME_INDUSTRIES.filter((i) => !THEME_REGISTRY.some((t) => t.industry === i.key)).map((i) => i.key).join(", "),
 )
-check("the limit is seven websites, as asked", THEME_INSTALL_LIMIT === 7)
+/* Changed on purpose (wave 19): websites are a plan limit (Free 2, Grow 5, Pro 10); THEME_INSTALL_LIMIT is the largest plan's ceiling the page draws before it knows the plan. */
+check("the library's ceiling is the largest plan's websites", THEME_INSTALL_LIMIT === 10)
 check(
   "the old non-UUID theme ids are gone from the app",
   !/ebook-author-theme-001|course-creator-theme-001|designer-portfolio-theme-001/.test(
@@ -693,9 +694,10 @@ section("The add route")
   }
   {
     const lim = read("lib/website-builder/library-limit.ts")
-    check("an unreadable count is treated as full, not as room", /if \(error\) return 0/.test(lim))
-    check("the message names one live and the drafts, from the limit", /one live and \$\{DRAFT_LIMIT\}/.test(lim) && !/two drafts/.test(lim))
-    check("  and a refusal carries a code the page can act on", /code: LIBRARY_FULL_CODE/.test(stripComments(add)))
+    /* Changed on purpose (wave 19): the room is the plan's websites, and an unreadable plan or count is full. */
+    check("an unreadable count is treated as full, not as room", /if \(plan === null \|\| used === null\) return \{ left: 0/.test(lim))
+    check("the message names the usage against the plan's limit", /websiteLimitMessage\(plan, used\)/.test(lim) && /LIBRARY_RULE = "One website is live at a time/.test(lim))
+    check("  and a refusal carries a code the page can act on", /libraryRefusalBody\(await librarySpace\(supabase, creator\.id\)\)/.test(stripComments(add)) && /code: LIBRARY_FULL_CODE/.test(lim))
   }
   check("inserts the catalogue row itself when the database has not heard of a registry theme", /themeCatalogRow/.test(add) && /upsert/.test(add))
   check("a half-built install is rolled back rather than left as an empty website", /\.delete\(\)\.eq\("id", newInstall\.id\)/.test(add))
@@ -1457,23 +1459,30 @@ section("Two at once still make five, and an import that says what went wrong")
     refuses the sixth under a per creator lock, and until that SQL has run,
     each route counts again after its insert and backs its own row out.
   */
-  const sql = read("supabase/sql/RUN_THEME_LIBRARY_LIMIT.sql")
-  const limitInSql = Number(/if kept >= (\d+) then/.exec(sql)?.[1])
-  check("the database's limit is THEME_INSTALL_LIMIT, written once in SQL and pinned to the constant", limitInSql === THEME_INSTALL_LIMIT, String(limitInSql))
+  /* Changed on purpose (wave 19): the flat seven (RUN_THEME_LIBRARY_LIMIT.sql) is replaced by run-now part 481, the plan's websites counted across the library and code sites (tests/entitlements-w19.test.ts pins its numbers to plan-config). */
+  const oldSql = read("supabase/sql/RUN_THEME_LIBRARY_LIMIT.sql")
+  const sql = read("supabase/sql/run-now/481_w19_website_limits.sql")
+  const proInSql = Number(/WHEN v_plan IN \('pro', 'professional'\) THEN (\d+)/.exec(sql)?.[1])
+  check("the database's largest limit is THEME_INSTALL_LIMIT, written once in SQL and pinned to the constant", proInSql === THEME_INSTALL_LIMIT, String(proInSql))
   check("  a before insert trigger, one creator's inserts serialised by an advisory lock, then counted",
-    /before insert on public\.store_theme_installs/.test(sql) && /pg_advisory_xact_lock\(hashtextextended\('store_theme_installs:' \|\| new\.creator_id::text, 0\)\)/.test(sql) &&
-      sql.indexOf("pg_advisory_xact_lock") < sql.indexOf("select count(*) into kept"))
-  check("  its refusal is the code the page opens the sheet for", /raise exception 'library_full'/.test(sql) && LIBRARY_FULL_CODE === "library_full")
-  check("  the latest migration is the same file", read("supabase/migrations/20271477_theme_library_limit_seven.sql") === sql)
+    /CREATE TRIGGER store_theme_installs_library_limit BEFORE INSERT ON public\.store_theme_installs/.test(sql) && /pg_advisory_xact_lock\(hashtextextended\('storelib_websites:' \|\| new\.creator_id::text, 0\)\)/.test(sql) &&
+      sql.indexOf("pg_advisory_xact_lock") < sql.indexOf("IF public.storelib_websites_used(new.creator_id) >= v_limit"))
+  check("  its refusal is the code the page opens the sheet for", /RAISE EXCEPTION 'library_full'/.test(sql) && LIBRARY_FULL_CODE === "library_full")
+  check("  the older file is still the migration it was", read("supabase/migrations/20271477_theme_library_limit_seven.sql") === oldSql)
   check("isLibraryFullError reads the database's refusal and nothing else",
     isLibraryFullError({ message: "library_full" }) && !isLibraryFullError({ message: "duplicate key" }) && !isLibraryFullError(null) && !isLibraryFullError({}))
 
-  /* A fake admin client: a count, and a record of what was deleted. */
+  /* A fake admin client: a count, and a record of what was deleted. Changed on purpose (wave 19): the creator row says the plan (Pro, THEME_INSTALL_LIMIT websites) and code sites count none. */
   const fake = (count: number | null, error: unknown = null) => {
     const deleted: unknown[][] = []
     const client = {
-      from: () => ({
-        select: () => ({ eq: async () => ({ count, error }) }),
+      from: (table: string) => ({
+        select: () =>
+          table === "creators"
+            ? { eq: () => ({ maybeSingle: async () => ({ data: { subscription_plan_id: "pro", subscription_status: "active" }, error: null }) }) }
+            : table === "sites"
+              ? { eq: async () => ({ count: 0, error: null }) }
+              : { eq: async () => ({ count, error }) },
         delete: () => ({ eq: (_k: string, id: unknown) => ({ eq: async (_k2: string, creator: unknown) => { deleted.push([id, creator]); return { error: null } } }) }),
       }),
     }
@@ -1502,7 +1511,7 @@ section("Two at once still make five, and an import that says what went wrong")
     const insertAt = src.indexOf('.from("store_theme_installs")\n    .insert(') >= 0 ? src.indexOf('.from("store_theme_installs")\n    .insert(') : src.indexOf('.from("store_theme_installs")\n      .insert(')
     check(`  ${name}: the refusal and the recount both answer as a full library`,
       /isLibraryFullError\((installErr|error)\)/.test(src) && /keptWithinLimit\(admin, (creator\.id|creatorId), (newInstall\.id as string|data\.id as string)\)/.test(src) &&
-        (src.match(/code: LIBRARY_FULL_CODE/g) ?? []).length >= 3 && insertAt >= 0)
+        /* Changed on purpose (wave 19): a route's refusal is libraryRefusalBody (the usage, the limit, the code) or the lib's code. */ (src.match(/code: LIBRARY_FULL_CODE|libraryRefusalBody\(/g) ?? []).length >= 3 && insertAt >= 0)
   }
   const nextSort = read("lib/website-builder/library-limit.ts").slice(read("lib/website-builder/library-limit.ts").indexOf("export async function nextSortOrder"))
   check("nextSortOrder is the creator's own highest place plus one", /\.eq\("creator_id", creatorId\)/.test(nextSort) && /top \+ 1/.test(nextSort))

@@ -29,7 +29,7 @@ import { join } from "node:path"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { buildThemePreset, getThemeDefinition, STORELIB_DEFAULT_ID, THEME_INSTALL_LIMIT } from "@/lib/website-builder/theme-registry"
-import { LIBRARY_FULL_CODE, LIBRARY_FULL_MESSAGE } from "@/lib/website-builder/library-limit"
+import { LIBRARY_FULL_CODE } from "@/lib/website-builder/library-limit"
 import { START_NAME_MAX, createStartWebsite, defaultStartName, isChromeSection, isStartMode, pickStartName, startRows } from "@/lib/website-builder/create-website"
 import {
   START_LEAD,
@@ -79,7 +79,8 @@ type Fail = Partial<Record<"themes.upsert" | "installs.insert" | "settings.inser
 const TABLE: Record<string, string> = { store_theme_installs: "installs", store_theme_settings: "settings", store_theme_pages: "pages", themes: "themes", store_theme_custom_files: "files" }
 
 function fakeDb(seed: { installs?: Row[]; themes?: Row[] } = {}, opts: { fail?: Fail; countAfterInsert?: number } = {}) {
-  const tables: Record<string, Row[]> = { installs: [...(seed.installs ?? [])], settings: [], pages: [], themes: [...(seed.themes ?? [])], files: [] }
+  /* Changed on purpose (wave 19): the library's room is the plan's websites, read from the creator row (Pro, THEME_INSTALL_LIMIT) with code sites counted beside it (none here). */
+  const tables: Record<string, Row[]> = { installs: [...(seed.installs ?? [])], settings: [], pages: [], themes: [...(seed.themes ?? [])], files: [], creators: [{ id: "c1", subscription_plan_id: "pro", subscription_status: "active" }], sites: [] }
   const log: string[] = []
   let ids = 0
   let inserted = false
@@ -269,7 +270,7 @@ section("Creating it")
   const fullDb = fakeDb({ installs: Array.from({ length: THEME_INSTALL_LIMIT }, (_, i) => install({ sort_order: i, status: i ? "draft" : "published" })), themes: catalogue })
   const refused = await create({ supabase: fullDb.client, admin: fullDb.client }, { creatorId: "c1", mode: "ai" }, { menus: noMenus })
   check(`a library of ${THEME_INSTALL_LIMIT} is refused before anything is written, with Add's refusal`,
-    !refused.ok && refused.status === 400 && refused.code === LIBRARY_FULL_CODE && refused.error === LIBRARY_FULL_MESSAGE && fullDb.tables.installs.length === THEME_INSTALL_LIMIT && !fullDb.log.some((l) => l.startsWith("insert")), refused)
+    !refused.ok && refused.status === 400 && refused.code === LIBRARY_FULL_CODE && /* Changed on purpose (wave 19): the usage against the plan's limit */ /You have 10 of 10 websites on Pro/.test(String(refused.error)) && fullDb.tables.installs.length === THEME_INSTALL_LIMIT && !fullDb.log.some((l) => l.startsWith("insert")), refused)
   const unreadable = fakeDb({ installs: [install()], themes: catalogue }, { fail: { "installs.count": { message: "timeout" } } })
   const unreadRes = await create({ supabase: unreadable.client, admin: unreadable.client }, { creatorId: "c1", mode: "ai" }, { menus: noMenus })
   check("  a count that cannot be read is full, not room", !unreadRes.ok && unreadRes.code === LIBRARY_FULL_CODE && unreadable.tables.installs.length === 1)
@@ -450,7 +451,7 @@ section("Start with AI makes the website from the closest Materia template")
   const full = fakeDb({ installs: Array.from({ length: THEME_INSTALL_LIMIT }, (_, i) => install({ sort_order: i, status: i ? "draft" : "published" })), themes: catalogue })
   calls.length = 0
   const refused = await create({ supabase: full.client, admin: full.client }, { creatorId: "c1", mode: "ai", template: { id: "trainer", userId: "u1" } }, { menus: noMenus, installTemplate: stub })
-  check("  a full library refuses before anything is imported, with the code the page opens its sheet for", !refused.ok && refused.code === LIBRARY_FULL_CODE && refused.error === LIBRARY_FULL_MESSAGE && calls.length === 0, refused)
+  check("  a full library refuses before anything is imported, with the code the page opens its sheet for", !refused.ok && refused.code === LIBRARY_FULL_CODE && /* Changed on purpose (wave 19): the usage against the plan's limit */ /You have 10 of 10 websites on Pro/.test(String(refused.error)) && calls.length === 0, refused)
   const failing = (async () => ({ ok: false, status: 500, error: "Could not make the website from its template. Try again." })) as never
   const failed = await create({ supabase: db.client, admin: db.client }, { creatorId: "c1", mode: "ai", template: { id: "trainer", userId: "u1" } }, { menus: noMenus, installTemplate: failing })
   check("  an import that fails is the answer, with nothing of Storelib Default made in its place", !failed.ok && failed.status === 500 && db.tables.installs.length === 1, failed)
