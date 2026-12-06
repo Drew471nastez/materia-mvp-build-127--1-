@@ -40,6 +40,7 @@ import { LIMITS } from "@/lib/storelib-theme/types"
 import { CONTROL_TYPES } from "@/lib/storelib-theme/controls/registry"
 import { CONTROL_DESCRIPTIONS, THEME_SETTING_DOCS, themeSettingGroups, themeSettingIds } from "@/lib/developers/builder-reference"
 import { THEME_INSTALL_LIMIT } from "@/lib/website-builder/theme-registry"
+import { PLAN_CONFIG } from "@/lib/billing/plan-config"
 import { MAX_SHOP_PRODUCTS } from "@/lib/website-builder/shop-products"
 import { IMPORT_MAX_BYTES } from "@/lib/website-builder/theme-import"
 import { ALL_TOPICS, CORE_FORMAT, checkSectionQuality, qualityErrors, writeSectionRules } from "@/lib/storelib-ai"
@@ -297,9 +298,11 @@ function main() {
   const themes = pageText("themes")
   const publishing = pageText("publishing")
   const sharing = pageText("sharing-themes")
+  /* Changed on purpose (wave 19): the number is the plan's (Free 2, Grow 5, Pro 10, lib/billing/plan-config maxSites), not a flat seven; THEME_INSTALL_LIMIT is the highest plan's. */
+  const perPlan = `Free ${PLAN_CONFIG.free.maxSites}, Grow ${PLAN_CONFIG.growth.maxSites}, Pro ${PLAN_CONFIG.pro.maxSites}`
   check("the library holds as many websites as the registry allows",
-    THEME_INSTALL_LIMIT === 7 && themes.includes("up to seven websites: **one live and six drafts**")
-      && publishing.includes("| Websites in the library | 7: one live and six drafts |") && sharing.includes("It holds seven: one live and six drafts."),
+    THEME_INSTALL_LIMIT === PLAN_CONFIG.pro.maxSites && themes.includes(`as many websites as the plan keeps: **${perPlan}**`)
+      && publishing.includes(`| Websites in the library | The plan's: ${perPlan}, the live one and its drafts |`) && sharing.includes(`It holds the plan's number: ${perPlan}, the live one and its drafts.`),
     `the registry allows ${THEME_INSTALL_LIMIT}`)
   const backups = Number(read("lib/website-builder/backups.ts").match(/export const BACKUPS_TO_KEEP = (\d+)/)?.[1])
   check("as many backups are kept as the page says", backups > 0 && publishing.includes(`| Backups kept for each website | The newest ${backups} |`), `${backups}`)

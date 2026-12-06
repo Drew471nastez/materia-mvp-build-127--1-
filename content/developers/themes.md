@@ -15,7 +15,7 @@ Change a section file and every page that uses the section changes how it looks,
 
 ## The website library
 
-The library holds up to seven websites: **one live and six drafts**. Add theme, Duplicate and Import each refuse an eighth, checked on the server, and the library shows which websites are taking the room.
+The library holds as many websites as the plan keeps: **Free 2, Grow 5, Pro 10**, the live one and its drafts, with every code site counted too. Add theme, Duplicate and Import each refuse one more, checked on the server, and the library shows which websites are taking the room.
 
 - **Add theme** makes a new draft from a theme Storelib ships. Browse themes offers one today, Storelib Default. A new website starts with its home page and its product page; the policy pages are added the first time it opens in the builder.
 - **Duplicate** copies a website as it stands, drafts included. See [Sharing themes](/developers/sharing-themes#duplicate).

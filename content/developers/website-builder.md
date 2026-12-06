@@ -308,4 +308,4 @@ Every website has its own settings. Anything marked below as part of the draft i
 - The home page carries structured data naming the website and its owner. A product page carries the product with its price, which is what lets a search result show the price and picture.
 - With search engines switched off, pages say `noindex` and the sitemap is not offered. Crawlers are still let in, so they read the `noindex` and drop the pages.
 
-A creator keeps up to seven websites: one live and six drafts. Add theme, Duplicate and Import all refuse an eighth, on the server, and the Websites page shows which websites are taking the room with **Remove** beside each draft. See [Themes](/developers/themes#the-website-library).
+A creator keeps as many websites as their plan does: Free 2, Grow 5, Pro 10, the live one and its drafts, code sites included. Add theme, Duplicate and Import all refuse one more, on the server, and the Websites page shows which websites are taking the room with **Remove** beside each draft. See [Themes](/developers/themes#the-website-library).
