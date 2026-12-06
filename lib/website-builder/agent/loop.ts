@@ -1601,7 +1601,12 @@ export async function* themeAgent(
    * of it is answered with a note.
    */
   const codeAsk = !!intent && (intent.kind === "FUNCTIONAL_CHANGE" || intent.also.includes("FUNCTIONAL_CHANGE") || (intent.kind === "SECTION_REDESIGN" && !intent.rebuild))
-  const openSource = input.code && selected && selectedContext?.origin === "own" && (input.codeFocus || codeAsk) ? input.code.read(selected.type) : null
+  /*
+    Round 84: and for an open ended ask ("make this section better") about the creator's own section. Deciding what
+    would improve it needs its markup, CSS and schema, not only its settings; it used to start with settings alone
+    and often stopped at a reworded heading.
+  */
+  const openSource = input.code && selected && selectedContext?.origin === "own" && (input.codeFocus || codeAsk || vague) ? input.code.read(selected.type) : null
   const attachSource = openSource !== null && openSource.length <= OPEN_SOURCE_MAX
   if (attachSource && selected) reads.set(`read_section_code:${selected.type}`, ATTACHED)
   /*
@@ -1720,6 +1725,9 @@ export async function* themeAgent(
           ? attachSource
             ? "THE CREATOR CHOSE CODE A SECTION. Make this change in this section's CODE. Its whole file is below as it is now: change it with edit_section_code, exact find and replace for only the lines that change (write_section_code only for a new layout). Do not read it again. Keep every setting id and block it has, and give anything new a setting."
             : "THE CREATOR CHOSE CODE A SECTION. Make this change in this section's CODE: read_section_code on its type, then edit_section_code (write_section_code only for a new layout). If it is Storelib's built in section, call copy_section_to_code on it first WITHOUT asking: choosing Code a section is their agreement. Keep every setting id and block it has, and give anything new a setting."
+          : "",
+        attachSource && selected && vague && !input.codeFocus
+          ? "ITS WHOLE FILE IS BELOW, with its settings above, the page around it and the theme's settings. Read them before deciding. Change settings and blocks with update_section where they cover it, and the file with edit_section_code where they do not (markup, layout, CSS, a setting or a block type it should have and lacks). Keep every setting id and block type it has: what the creator saved is stored under them. Give anything you add its own setting with a default. In your reply, list each thing you changed."
           : "",
         attachSource && selected ? `THE OPEN SECTION'S FILE, the whole of sections/${selected.type}.storelib as it is now (read for you; change it with edit_section_code):\n\n${openSource}` : "",
         attachTarget && codeTarget ? `THE TARGET SECTION'S FILE, the whole of sections/${codeTarget.type}.storelib as it is now (read for you under TARGET; change it with edit_section_code):\n\n${targetSource}` : "",

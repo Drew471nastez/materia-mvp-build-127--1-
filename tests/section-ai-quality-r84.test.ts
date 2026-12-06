@@ -41,7 +41,11 @@ import { compileSection } from "@/lib/storelib-theme/storelib/compile"
 import { composeTemplateZip } from "@/lib/themes/template-packages"
 import { convertShopifyTheme } from "@/lib/storelib-theme/shopify/convert"
 import { isCompatSource } from "@/lib/storelib-theme/compat/theme"
-import type { AgentProvider, ProviderRequest, ProviderTurn } from "@/lib/sites/agent/types"
+import { themeAgent, type ThemeAgentEvent, type ThemeAgentInput, type ThemeAgentResult } from "@/lib/website-builder/agent/loop"
+import { applyOp, type ThemeOp, type ThemeState } from "@/lib/website-builder/agent/operations"
+import { classifyIntent } from "@/lib/website-builder/agent/intent"
+import { ADDABLE_SECTIONS } from "@/lib/website-builder/section-schemas"
+import type { AgentProvider, ProviderRequest, ProviderTurn, ToolCall } from "@/lib/sites/agent/types"
 import type { SectionInstance, ThemeSettingsValues } from "@/lib/website-builder/types"
 
 let passed = 0
@@ -72,6 +76,29 @@ function scripted(script: string[], sent: ProviderRequest[] = []): AgentProvider
     },
   }
 }
+/** A scripted model that calls tools: the Ask AI loop's. */
+type Step = { text?: string; calls?: Array<[string, Record<string, unknown>]> }
+function scriptedTools(script: Step[], sent: ProviderRequest[] = []): AgentProvider {
+  let n = 0
+  return {
+    id: "scripted",
+    async complete(request): Promise<ProviderTurn> {
+      sent.push(JSON.parse(JSON.stringify({ ...request, signal: undefined })) as ProviderRequest)
+      const step = script[n++] ?? { text: "Done." }
+      const toolCalls: ToolCall[] = (step.calls ?? []).map(([name, args], i) => ({ id: `c${n}_${i}`, name, argumentsJson: JSON.stringify(args) }))
+      return { text: step.text ?? "", toolCalls, raw: [], usage: { inputTokens: 10, cachedInputTokens: 0, cacheWriteTokens: 0, outputTokens: 5 }, stop: toolCalls.length ? "tool_calls" : "done" }
+    },
+  }
+}
+async function runLoop(input: ThemeAgentInput): Promise<ThemeAgentResult> {
+  const loop = themeAgent(input)
+  for (;;) {
+    const next = await loop.next()
+    if (next.done === true) return next.value
+    void (next.value as ThemeAgentEvent)
+  }
+}
+
 /** Everything the model was sent after its first file: the corrective words. */
 const sentBack = (sent: ProviderRequest[]) => JSON.stringify(sent.slice(2).map((r) => r.turns))
 
@@ -246,6 +273,67 @@ async function main() {
     const old = swap(GOOD, ' width="1200" height="900"', "")
     const again = checkSectionSource({ path: PATH, type: TYPE, source: swap(old, "Six lessons", "Eight lessons"), before: old, instances: [placed], strict: true, slop: false })
     check("an edit is not charged for what the file already lacked", again.ok === true && !(again.notes ?? []).some((n) => n.id === "fc-image-size"), again)
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  section("\"Make this section better\": read first, a real change, saved content kept, what changed said")
+  // ═══════════════════════════════════════════════════════════════════════
+  {
+    const mk = (id: string, type: string): SectionInstance => ({ id, type, settings: {}, blocks: [] }) as unknown as SectionInstance
+    const state: ThemeState = { sections: [mk("header-1", "header"), { ...placed, name: "What is included" } as never, mk("footer-1", "footer")] as never, settings: { button_border_radius: 4 } as never }
+    const files: Record<string, string> = { [PATH]: GOOD }
+    const writes: string[] = []
+    const code: NonNullable<ThemeAgentInput["code"]> = {
+      read: (type) => files[`sections/${type}.storelib`] ?? null,
+      origin: (type) => (`sections/${type}.storelib` in files ? "own" : "builtin"),
+      async write(type, source) {
+        writes.push(source)
+        files[`sections/${type}.storelib`] = source
+        return { ok: true as const }
+      },
+    }
+    const renamed = GOOD.replace(/"id": "heading"/, '"id": "title_text"').replace("{{ settings.heading | raw }}", "{{ settings.title_text | raw }}")
+    const better = swap(
+      swap(swap(GOOD, '{ "type": "text", "id": "image_alt", "label": "Picture description" },', '{ "type": "text", "id": "image_alt", "label": "Picture description" },\n    { "type": "text", "id": "kicker", "label": "Kicker", "default": "This term" },'), '<h2 class="fe__h">', '{% if settings.kicker != blank %}<p class="fe__k">{{ settings.kicker }}</p>{% endif %}<h2 class="fe__h">'),
+      ".fe__h { margin: 0;",
+      ".fe__k { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }\n.fe__h { margin: 0;",
+    )
+    const prompt = "make this section better"
+    const sent: ProviderRequest[] = []
+    const result = await runLoop({
+      provider: scriptedTools(
+        [
+          { calls: [["write_section_code", { sectionType: TYPE, source: renamed }]] },
+          { calls: [["write_section_code", { sectionType: TYPE, source: better }]] },
+          { text: "I added a kicker line above the heading, with its own setting." },
+        ],
+        sent,
+      ),
+      model: "m",
+      prompt,
+      state,
+      page: "home",
+      addable: [...ADDABLE_SECTIONS],
+      intent: classifyIntent(prompt, { selected: true, bodySections: 1 }),
+      newId: (type) => `${type}-new`,
+      selectedSectionId: placed.id,
+      lockToSelection: true,
+      sources: { ...files },
+      code,
+      mustAct: "auto",
+    })
+    const first = JSON.stringify(sent[0]?.turns ?? "")
+    check("the first message carries the section's whole file", first.includes("ITS WHOLE FILE IS BELOW") && first.includes("fe__in fe__in--"), first.slice(0, 300))
+    check("its current settings, as the creator saved them", first.includes("Our Tuesday class"))
+    check("and the theme's settings", /THEME SETTINGS/.test(first) && first.includes("button_border_radius"))
+    check("it is told to keep every setting id and to list what it changed", /Keep every setting id and block type it has/.test(first) && /list each thing you changed/.test(first))
+    const second = JSON.stringify(sent[1]?.turns ?? "")
+    check("the edit that renames a setting id is refused in the loop, with the id", /is gone and/.test(second) && /title_text/.test(second) && writes.length === 1, `${writes.length} writes`)
+    check("the next edit is kept", result.status === "succeeded" && writes[0] === better, `${result.status} ${result.error ?? ""}`)
+    check("the reply says what changed, read off the draft", /code/i.test(result.changed ?? ""), result.changed ?? "none")
+    const after = (result.ops as ThemeOp[]).reduce((st, op) => applyOp(st, op, {} as never), state)
+    const kept = after.sections.find((x) => x.id === placed.id)
+    check("and what the creator typed is still in the section", kept?.settings.heading === "Our Tuesday class" && kept?.settings.button_label === "Book a place")
   }
 
   // ═══════════════════════════════════════════════════════════════════════
