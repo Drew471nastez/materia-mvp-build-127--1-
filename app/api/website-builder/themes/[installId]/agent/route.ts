@@ -21,11 +21,11 @@
  * section (lib/agent-access/protected.ts).
  */
 
-import { reserveAiEdit, settleAiEdit, type AiDb } from "@/lib/ai-usage/quota"
+import { reserveAiEdit, settleAiEdit } from "@/lib/ai-usage/quota"
+import { aiUsageDb } from "@/lib/ai-usage/db-server"
 import { aiRequestKey } from "@/lib/ai-usage/request-key"
 import { costOf } from "@/lib/sites/agent/models"
 import { ZERO_USAGE } from "@/lib/sites/agent/types"
-import { createAdminClient } from "@/lib/supabase/admin"
 import { placedSectionTypes, scopeSectionTypes, siteSectionScope, type SectionScope } from "@/lib/storelib-theme/compat/template-sections"
 import { BlockInstanceSchema } from "@/lib/website-builder/block-tree-schema"
 import { cleanAgentBody, unreadablePart } from "@/lib/website-builder/agent/request-shape"
@@ -324,7 +324,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ in
     nothing starts and the answer says the usage and when it starts again. A retry sent with the same
     x-ai-request-id is the same edit.
   */
-  const aiDb = createAdminClient() as unknown as AiDb
+  const aiDb = aiUsageDb()
   const aiReserved = await reserveAiEdit(aiDb, (creator as { id: string }).id, { kind: "theme_agent", key: aiRequestKey(request.headers.get("x-ai-request-id")) })
   if (!aiReserved.ok) return NextResponse.json({ error: aiReserved.error, code: aiReserved.code, usage: aiReserved.usage }, { status: aiReserved.status })
   const aiRun = { own: false, kept: false, costUsd: 0 }
