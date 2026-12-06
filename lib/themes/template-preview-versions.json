@@ -146,5 +146,21 @@
  "challenge-funnel": {
   "site": "d568773c7372",
   "pictures": "71d886233c3e"
+ },
+ "cohort-course": {
+  "site": "b68599cfee5e",
+  "pictures": "fb0f9e5205ec"
+ },
+ "self-paced-course": {
+  "site": "5668335a3e93",
+  "pictures": "fa673f5bcab2"
+ },
+ "high-ticket-vsl": {
+  "site": "3429d4e571d1",
+  "pictures": "0201d7e9dbb4"
+ },
+ "link-in-bio": {
+  "site": "f20886ea7cd1",
+  "pictures": "37689488e2d2"
  }
 }

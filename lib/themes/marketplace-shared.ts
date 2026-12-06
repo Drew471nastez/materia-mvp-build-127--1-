@@ -197,6 +197,10 @@ export const CODE_TEMPLATES: readonly CodeTemplate[] = [
   { slug: "cohort-course", template: "takeone", name: "Cohort course", category: "courses" },
   /* Templates round 31: Plainwork, a self paced course on freelancing by Naomi Arai: a quiet opening with her photograph and what the course is in three lines, who it is for, what you leave with, the syllabus with every lesson and its length (plainwork-syllabus), a lesson to watch, the teacher, sample notes, the course itself as the offer, a 30 day refund, questions and a free lesson by email. Paper, sage and deep green with a brick accent in Libre Baskerville and Karla. */
   { slug: "self-paced-course", template: "plainwork", name: "Self paced course", category: "courses" },
+  /* Templates round 31 (FUNNEL): Offhours, a high ticket VSL for an eight week automation build for service businesses: the walkthrough in a player with chapters, the three handoffs that get automated, the eight weeks, who it is for and not for, the map as proof, owners' notes, the offer as a statement of work, the refund, the founder, questions, and one button that stays at the bottom of a phone. White, ink and cobalt in Merriweather and IBM Plex Sans. */
+  { slug: "high-ticket-vsl", template: "vslhigh", name: "High ticket VSL", category: "coaching" },
+  /* Templates round 31 (FUNNEL): Robin Vale, an outdoor photographer's link in bio page: a portrait with the handle, where to follow and a list of links (linkbio-profile), the latest videos, the shop, the newsletter, the community, brand partners and the story, all in photographs from one hike. Spruce green and a lime sticker in Archivo Black and Work Sans. */
+  { slug: "link-in-bio", template: "linkbio", name: "Link in bio", category: "creators" },
 ]
 
 /** Where a template's pictures live: its home page whole at 1440 wide, and at a phone's width (scripts/build-theme-template-covers.ts takes both). */

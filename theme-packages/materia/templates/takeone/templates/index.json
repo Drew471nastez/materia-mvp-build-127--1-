@@ -14,7 +14,6 @@
         "label": "Spring cohort starts 1 March",
         "blink": true,
         "heading": "Six weeks. Six videos. <em>Published.</em>",
-        "heading_case": "uppercase",
         "text": "<p>Take One is a live cohort for people who keep meaning to start a YouTube channel. You plan, film, edit and publish one video a week, with forty others doing the same.</p>",
         "button_label": "Join the spring cohort",
         "button_link": "/#shopify-section-join",
@@ -195,13 +194,11 @@
         "color_scheme": "scheme-7a1c2e90-4b3d-4f6a-9c21-5e8d0a7b3c14",
         "anchor": "weeks",
         "heading": "Six weeks, six videos",
-        "heading_case": "uppercase",
         "text": "<p>Each week has one short lesson, one live call and one video to publish by Friday. Scroll the weeks.</p>",
         "publish_word": "You publish",
         "call_word": "Live call",
         "per_view": 3,
         "gap": 16,
-        "hover_tint": 100,
         "heading_size": 56,
         "heading_size_mobile": 32,
         "padding_top": 96,
@@ -381,7 +378,7 @@
         "subheading": {
           "type": "subheading",
           "settings": {
-            "text": "<p>One lesson from each of the first four weeks, free. Add your own clips in the editor.</p>"
+            "text": "<p>One lesson from each of the first four weeks, free. No sign up needed.</p>"
           }
         },
         "clip_1": {
@@ -632,7 +629,8 @@
             "note": "One payment",
             "features": "Six lessons and six live calls\nNotes on every video you publish\nThe group chat, open all six weeks\nRecordings and briefs to keep\n- One to one calls with Idris",
             "button_label": "Take a seat",
-            "button_link": "/products/take-one-six-week-cohort"
+            "plan_product": "take-one-six-week-cohort",
+            "button_link": "/collections/all"
           }
         },
         "plan_2": {
@@ -646,7 +644,8 @@
             "note": "One payment",
             "features": "Everything in the cohort seat\nA 30 minute call before week one\nA 30 minute call after week six\nA written plan for your next ten videos",
             "button_label": "Take a seat with calls",
-            "button_link": "/products/take-one-six-week-cohort"
+            "plan_product": "take-one-seat-and-two-calls",
+            "button_link": "/collections/all"
           }
         }
       },

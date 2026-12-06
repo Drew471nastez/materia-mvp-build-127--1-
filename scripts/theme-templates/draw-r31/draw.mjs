@@ -20,6 +20,7 @@ for (const t of ["takeone", "plainwork"]) {
 const cards = [
   ["takeone", "takeone-cohort", { tone: "yellow", bg: "takeone-hero.webp", pos: "50% 30%", k: "Six week live cohort", h: "Take<br>One", p: "Plan, film, edit and publish six YouTube videos, one a week." }],
   ["takeone", "takeone-cohort-weeks", { tone: "black", k: "Week by week", h: "Six<br>videos", p: "One video published every Friday.", list: "01:Pick a topic and a title|02:Film with what you own|03:Cut it down|04:Thumbnails and titles|05:Sound, light and b-roll|06:A plan for the next ten" }],
+  ["takeone", "takeone-cohort-calls", { tone: "white", bg: "takeone-idris-sit.webp", pos: "50% 20%", k: "Cohort seat and two calls", h: "Seat and<br>two calls", p: "The six weeks, plus two calls with Idris on your channel alone." }],
   ["takeone", "takeone-thumbnail-kit", { tone: "white", bg: "takeone-idris-shelf.webp", pos: "50% 25%", k: "Templates and a guide", h: "Title and<br>thumb<br>kit", p: "24 thumbnail layouts and 60 title patterns." }],
   ["takeone", "takeone-channel-review", { tone: "black", bg: "takeone-idris-studio.webp", pos: "50% 20%", k: "One to one, recorded", h: "Channel<br>review", p: "Twenty minutes of notes on your channel and your next three videos." }],
   ["takeone", "takeone-planner", { tone: "yellow", bg: "takeone-lesson-plan.webp", k: "Printable PDF", h: "One page<br>video<br>plan", p: "The planner from week one: hook, three beats, ending." }],

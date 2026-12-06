@@ -14,7 +14,7 @@
 <style>
   #shopify-section-{{ sid }} .tow { padding-block: {{ s.padding_top_mobile }}px {{ s.padding_bottom_mobile }}px; scroll-margin-top: 80px; overflow: hidden; }
   #shopify-section-{{ sid }} .tow__head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
-  #shopify-section-{{ sid }} .tow__h { margin: 0; font-size: {{ s.heading_size_mobile }}px; line-height: 1; letter-spacing: -.035em; text-transform: {{ s.heading_case }}; }
+  #shopify-section-{{ sid }} .tow__h { margin: 0; font-size: {{ s.heading_size_mobile }}px; line-height: 1; letter-spacing: -.035em; }
   #shopify-section-{{ sid }} .tow__t { margin: 0; max-width: 36em; font-size: 16.5px; line-height: 1.55; color: var(--color-text); }
   #shopify-section-{{ sid }} .tow__t p { margin: 0; }
   #shopify-section-{{ sid }} .tow__nav { display: none; gap: 8px; }
@@ -36,7 +36,14 @@
   #shopify-section-{{ sid }} .tow__meta div { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 10px; }
   #shopify-section-{{ sid }} .tow__meta dt { font-weight: 600; color: var(--color-heading); }
   #shopify-section-{{ sid }} .tow__meta dd { margin: 0; }
-  @media (hover: hover) { #shopify-section-{{ sid }} .tow__card:hover { background: color-mix(in srgb, var(--color-primary) {{ s.hover_tint }}%, var(--color-background)); } }
+  {%- if s.hover_invert -%}
+  #shopify-section-{{ sid }} .tow__card, #shopify-section-{{ sid }} .tow__card * { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+  @media (hover: hover) {
+    #shopify-section-{{ sid }} .tow__card:hover { background: var(--color-heading); color: var(--color-background); }
+    #shopify-section-{{ sid }} .tow__card:hover :is(.tow__n, .tow__w, .tow__title, .tow__meta dt) { color: var(--color-background); }
+    #shopify-section-{{ sid }} .tow__card:hover .tow__meta { border-top-color: color-mix(in srgb, var(--color-background) 30%, transparent); }
+  }
+  {%- endif %}
   @media (min-width: 750px) {
     #shopify-section-{{ sid }} .tow { padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px; }
     #shopify-section-{{ sid }} .tow__head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 44px; }
@@ -102,7 +109,6 @@
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "default" },
     { "type": "text", "id": "anchor", "label": "Anchor", "info": "A menu link to /#this-word scrolls here.", "default": "weeks" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Six weeks, one video a week" },
-    { "type": "select", "id": "heading_case", "label": "Heading letters", "options": [ { "value": "uppercase", "label": "Capitals" }, { "value": "none", "label": "As typed" } ], "default": "uppercase" },
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>What happens each week, what you publish and when the live call is.</p>" },
     { "type": "text", "id": "publish_word", "label": "Word before what you publish", "default": "You publish" },
     { "type": "text", "id": "call_word", "label": "Word before the live call", "default": "Live call" },
@@ -110,7 +116,7 @@
     { "type": "text", "id": "next_label", "label": "Forward arrow, for screen readers", "default": "Later weeks" },
     { "type": "range", "id": "per_view", "label": "Cards in view, desktop", "min": 2, "max": 4, "step": 1, "default": 3 },
     { "type": "range", "id": "gap", "label": "Space between cards", "min": 8, "max": 32, "step": 2, "unit": "px", "default": 16 },
-    { "type": "range", "id": "hover_tint", "label": "Accent on hover", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "checkbox", "id": "hover_invert", "label": "Swap the card colours on hover", "default": true },
     { "type": "range", "id": "heading_size", "label": "Heading size, desktop", "min": 28, "max": 80, "step": 2, "unit": "px", "default": 56 },
     { "type": "range", "id": "heading_size_mobile", "label": "Heading size, phone", "min": 24, "max": 48, "step": 2, "unit": "px", "default": 32 },
     { "type": "range", "id": "padding_top", "label": "Space above, desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 96 },

@@ -1,0 +1,838 @@
+/* Templates round 31: Plainwork, a self paced course on freelancing for designers and illustrators, taught by Naomi Arai (a made up teacher). Home: the course hero with its facts (plainwork-hero), who it is for, what you leave with, the syllabus that opens module by module (plainwork-syllabus), one whole free lesson, the teacher, sample notes, the one price offer, the refund, questions, a lesson by email and a last call. */
+{
+  "sections": {
+    "hero": {
+      "type": "plainwork-hero",
+      "settings": {
+        "color_scheme": "default",
+        "image": "shopify://shop_images/plainwork-hero.webp",
+        "image_alt": "Naomi Arai sitting at a table by a window, looking up from her work",
+        "caption": "Naomi Arai, designer and your teacher",
+        "image_position": "left",
+        "ratio": "4 / 5",
+        "mobile_ratio": "4 / 3",
+        "focus_x": 50,
+        "focus_y": 30,
+        "media_width": 42,
+        "gap": 80,
+        "label": "A self paced course for designers and illustrators",
+        "heading": "Freelancing, taught plainly",
+        "text": "<p>How to decide what you sell, price it, find clients and run a project without the drama. 38 short lessons you can take in your own time.</p>",
+        "button_label": "Start the course, $290",
+        "button_link": "/#shopify-section-offer",
+        "link_label": "Read the syllabus",
+        "link_url": "/#syllabus",
+        "heading_size": 64,
+        "heading_size_mobile": 36,
+        "padding_top": 56,
+        "padding_bottom": 88,
+        "padding_top_mobile": 20,
+        "padding_bottom_mobile": 48
+      },
+      "blocks": {
+        "r1": {
+          "type": "row",
+          "settings": {
+            "term": "Format",
+            "detail": "38 video lessons in 7 modules"
+          }
+        },
+        "r2": {
+          "type": "row",
+          "settings": {
+            "term": "Length",
+            "detail": "6 hours 40 minutes"
+          }
+        },
+        "r3": {
+          "type": "row",
+          "settings": {
+            "term": "Pace",
+            "detail": "Your own. Most take five weeks"
+          }
+        },
+        "r4": {
+          "type": "row",
+          "settings": {
+            "term": "Access",
+            "detail": "Yours to keep"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    },
+    "for": {
+      "type": "text-columns",
+      "settings": {
+        "color_scheme": "scheme-3f6b2d18-5c7e-4a90-b2d4-8e1f0a6c9b35",
+        "section_width": "container",
+        "reset_spacing": true,
+        "content_alignment": "left",
+        "columns_desktop": 3,
+        "columns_tablet": 3,
+        "column_gap": 40,
+        "header_gap": 44,
+        "show_dividers": true,
+        "enable_custom_style": false,
+        "item_heading_size": 22,
+        "item_heading_size_mobile": 20,
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56,
+        "mobile_layout": "stack"
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Is this for you?",
+            "size_enable": true,
+            "size_desktop": 40,
+            "size_mobile": 28
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>It is, if one of these sounds familiar.</p>"
+          }
+        },
+        "c1": {
+          "type": "column",
+          "settings": {
+            "label": "",
+            "heading": "You are about to go freelance",
+            "text": "<p>You have a job, some savings and a leaving date in mind. You want the first six months to be less of a guess.</p>"
+          }
+        },
+        "c2": {
+          "type": "column",
+          "settings": {
+            "label": "",
+            "heading": "You freelance and it is uneven",
+            "text": "<p>Good months, then nothing. You take whatever comes and you are not sure what to charge for it.</p>"
+          }
+        },
+        "c3": {
+          "type": "column",
+          "settings": {
+            "label": "",
+            "heading": "You are good at the work, less so at the rest",
+            "text": "<p>Proposals, contracts and invoices take you longer than the design does.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "leave": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "image_position": "right",
+        "text_column_width": 48,
+        "content_align": "left",
+        "content_gap": 18,
+        "media_type": "image",
+        "image": "shopify://shop_images/plainwork-portfolio.webp",
+        "image_alt": "A folder of printed sketches and colour studies on a desk",
+        "aspect_w": 4,
+        "aspect_h": 5,
+        "image_fit": "cover",
+        "image_radius": 4,
+        "enable_overlay": false,
+        "enable_custom_style": false,
+        "gap_desktop": 72,
+        "side_padding_desktop": 32,
+        "content_align_mobile": "left",
+        "mobile_order": "media_first",
+        "gap_mobile": 28,
+        "side_padding_mobile": 16,
+        "padding_top_desktop": 96,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "What you leave with"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Five things on paper by the last lesson",
+            "tag": "h2",
+            "size_desktop": 40,
+            "size_mobile": 28
+          }
+        },
+        "text": {
+          "type": "subheading",
+          "settings": {
+            "text": "<ul><li>One page that says what you sell and who to</li><li>A portfolio of six projects, each with a short case study</li><li>A day rate worked out from your own costs</li><li>A two page proposal and a contract you can send</li><li>A weekly hour of outreach, with the emails written</li></ul>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Read the syllabus",
+            "link": "/#syllabus",
+            "button_style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    "syllabus": {
+      "type": "plainwork-syllabus",
+      "settings": {
+        "color_scheme": "scheme-3f6b2d18-5c7e-4a90-b2d4-8e1f0a6c9b35",
+        "anchor": "syllabus",
+        "label": "Syllabus",
+        "heading": "Seven modules, in the order you need them",
+        "text": "<p>Open a module to see its lessons. Three lessons are free to watch before you buy.</p>",
+        "total_1": "7",
+        "total_1_label": "modules",
+        "total_2": "38",
+        "total_2_label": "lessons",
+        "total_3": "6 h 40",
+        "total_3_label": "of video",
+        "button_label": "Start the course, $290",
+        "button_link": "/#shopify-section-offer",
+        "first_open": true,
+        "lessons_word": "lessons",
+        "preview_word": "Free preview",
+        "preview_link": "/blogs/news",
+        "heading_size": 42,
+        "heading_size_mobile": 28,
+        "padding_top": 104,
+        "padding_bottom": 104,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "module_1": {
+          "type": "module",
+          "settings": {
+            "title": "Deciding what you sell",
+            "summary": "One service, one kind of client, written on a page.",
+            "length": "51 min",
+            "lessons": "What clients are buying | 9 min | preview\nOne service, written down | 12 min\nWho it is for | 10 min\nThree offers on a page | 14 min\nWorksheet: your offer | 6 min"
+          }
+        },
+        "module_2": {
+          "type": "module",
+          "settings": {
+            "title": "A portfolio that gets replies",
+            "summary": "Six projects and a short case study for each.",
+            "length": "61 min",
+            "lessons": "What a client reads first | 11 min | preview\nSix projects, not sixteen | 13 min\nA case study in 200 words | 15 min\nShowing work nobody paid for | 9 min\nThe about page | 8 min\nPortfolio checklist | 5 min"
+          }
+        },
+        "module_3": {
+          "type": "module",
+          "settings": {
+            "title": "Pricing",
+            "summary": "A day rate worked back from what your year costs.",
+            "length": "67 min",
+            "lessons": "The year your rate has to cover | 14 min | preview\nDay rate, project rate, retainer | 16 min\nSaying the number | 9 min\nWhen to go lower and when not to | 11 min\nDeposits and payment terms | 10 min\nWorksheet: your rate | 7 min"
+          }
+        },
+        "module_4": {
+          "type": "module",
+          "settings": {
+            "title": "Finding work",
+            "summary": "An hour a week of outreach you will keep doing.",
+            "length": "58 min",
+            "lessons": "Where your last ten clients came from | 10 min\nWriting to someone you do not know | 13 min\nFollowing up without nagging | 8 min\nReferrals | 9 min\nBeing findable | 11 min\nA weekly hour for outreach | 7 min"
+          }
+        },
+        "module_5": {
+          "type": "module",
+          "settings": {
+            "title": "Proposals and contracts",
+            "summary": "A two page proposal and a contract in plain language.",
+            "length": "62 min",
+            "lessons": "A two page proposal | 15 min\nScope, written plainly | 12 min\nThe contract in plain language | 16 min\nChanges and extra rounds | 10 min\nA walk through the templates | 9 min"
+          }
+        },
+        "module_6": {
+          "type": "module",
+          "settings": {
+            "title": "Running a project",
+            "summary": "From the first call to the final files.",
+            "length": "50 min",
+            "lessons": "The first call | 11 min\nFeedback rounds | 12 min\nWhen a project goes wrong | 13 min\nHanding over files | 8 min\nAsking for a testimonial | 6 min"
+          }
+        },
+        "module_7": {
+          "type": "module",
+          "settings": {
+            "title": "Money and quiet months",
+            "summary": "Invoices, tax, a buffer and what to do when work is slow.",
+            "length": "50 min",
+            "lessons": "Invoices and chasing them | 10 min\nSetting tax aside | 9 min\nA buffer | 8 min\nWhat to do in a quiet month | 12 min\nYour next twelve months | 11 min"
+          }
+        }
+      },
+      "block_order": [
+        "module_1",
+        "module_2",
+        "module_3",
+        "module_4",
+        "module_5",
+        "module_6",
+        "module_7"
+      ]
+    },
+    "lesson": {
+      "type": "vslfunnel-video",
+      "settings": {
+        "color_scheme": "scheme-6c1d8f3a-e2b4-4975-8d0e-b3a7c5f2e169",
+        "eyebrow": "Free lesson from module three",
+        "heading": "The year your rate has to cover",
+        "heading_size": 42,
+        "heading_size_mobile": 28,
+        "text": "<p>Watch one whole lesson before you decide. It is the one most students say they needed first.</p>",
+        "show_video": true,
+        "poster": "shopify://shop_images/plainwork-table.webp",
+        "poster_alt": "Naomi Arai working at a table with papers and a cup",
+        "shade": 10,
+        "length_label": "14:05",
+        "video_title": "The year your rate has to cover",
+        "play_label": "Play the lesson",
+        "caption": "In the lesson: adding up a year of costs, the days you can really bill, and the sum that turns the two into a day rate.",
+        "empty_text": "The lesson plays here once the video is added in the editor.",
+        "video_width": 960,
+        "radius": 4,
+        "video_gap": 36,
+        "button_label": "Start the course, $290",
+        "button_link": "/#shopify-section-offer",
+        "button2_label": "",
+        "button2_link": "",
+        "note": "38 lessons, Yours to keep, 30 day refund",
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      }
+    },
+    "teacher": {
+      "type": "Image-and-video-text",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "image_position": "left",
+        "text_column_width": 50,
+        "content_align": "left",
+        "content_gap": 18,
+        "media_type": "image",
+        "image": "shopify://shop_images/plainwork-naomi-papers.webp",
+        "image_alt": "Naomi Arai sorting printed pages on the floor of her studio",
+        "aspect_w": 4,
+        "aspect_h": 5,
+        "image_fit": "cover",
+        "image_radius": 4,
+        "enable_overlay": false,
+        "enable_custom_style": false,
+        "gap_desktop": 72,
+        "side_padding_desktop": 32,
+        "content_align_mobile": "left",
+        "mobile_order": "media_first",
+        "gap_mobile": 28,
+        "side_padding_mobile": 16,
+        "padding_top_desktop": 96,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Your teacher"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Naomi Arai has freelanced for eleven years",
+            "tag": "h2",
+            "size_desktop": 40,
+            "size_mobile": 28
+          }
+        },
+        "text": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>She is a brand designer and illustrator who left a studio job with two clients and no plan. The course is what she wishes someone had sat her down and told her that first year.</p><p>She still takes client work four days a week, so every example in the lessons is from a real project.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "More about Naomi",
+            "link": "/pages/about",
+            "button_style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    "said": {
+      "type": "testimonials",
+      "settings": {
+        "color_scheme": "scheme-3f6b2d18-5c7e-4a90-b2d4-8e1f0a6c9b35",
+        "section_width": "container",
+        "reset_spacing": true,
+        "display_mode": "carousel",
+        "show_quote_mark": true,
+        "show_rating": false,
+        "columns": 2,
+        "column_gap": 20,
+        "header_alignment": "left",
+        "card_style": "outline",
+        "card_align": "left",
+        "card_padding": 32,
+        "card_content_gap": 16,
+        "card_radius": 4,
+        "avatar_shape": "circle",
+        "avatar_size": 48,
+        "carousel_pagination": "show_dots_on_mobile",
+        "enable_custom_colors": false,
+        "enable_custom_typography": false,
+        "reveal": true,
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "columns_mobile": 1
+      },
+      "blocks": {
+        "eyebrow_1": {
+          "type": "eyebrow",
+          "settings": {
+            "enabled": true,
+            "text": "From students"
+          }
+        },
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "enabled": true,
+            "text": "What people said after finishing"
+          }
+        },
+        "subheading_1": {
+          "type": "subheading",
+          "settings": {
+            "enabled": true,
+            "text": "<p>Sample notes. Replace them with your own students' words.</p>"
+          }
+        },
+        "testimonial_1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>The pricing module was the first time I worked my rate out from my rent instead of guessing.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Illustrator",
+            "avatar": ""
+          }
+        },
+        "testimonial_2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>I cut my portfolio from fourteen projects to six and got two replies the same week.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Brand designer",
+            "avatar": ""
+          }
+        },
+        "testimonial_3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>The contract template is two pages and my clients read it. That alone was worth it.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Web designer",
+            "avatar": ""
+          }
+        },
+        "testimonial_4": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "<p>Short lessons. I did one each morning before opening my email.</p>",
+            "rating": 5,
+            "name": "Sample student",
+            "role": "Motion designer",
+            "avatar": ""
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow_1",
+        "heading_1",
+        "subheading_1",
+        "testimonial_1",
+        "testimonial_2",
+        "testimonial_3",
+        "testimonial_4"
+      ]
+    },
+    "offer": {
+      "type": "featured-product",
+      "settings": {
+        "color_scheme": "scheme-9a4e7c52-1b3f-4d68-a7c0-2f5e8b1d6a47",
+        "section_width": "container",
+        "reset_spacing": true,
+        "product": "plainwork-the-course",
+        "show_view_link": true,
+        "desktop_layout": "hidden_thumbnail",
+        "desktop_media_width": 46,
+        "desktop_main_image_position": "left",
+        "show_thumbnails": false,
+        "enable_dynamic_checkout": false,
+        "enable_image_square": false,
+        "enable_lightbox": false,
+        "enable_sticky_content_on_desktop": false,
+        "reveal": true,
+        "padding_top": 96,
+        "padding_bottom": 96
+      },
+      "blocks": {
+        "intro": {
+          "type": "text",
+          "settings": {
+            "heading": "One price, everything in it",
+            "content": "<p>No tiers and no subscription. Add a written portfolio review if you want Naomi's eyes on your work.</p>"
+          }
+        },
+        "title": {
+          "type": "title",
+          "settings": {
+            "show_vendor": false,
+            "title_font_size_desktop": 34,
+            "title_font_size_mobile": 26
+          }
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "price_font_size_desktop": 30,
+            "price_font_size_mobile": 26,
+            "price_font_weight": "400"
+          }
+        },
+        "included": {
+          "type": "whats_included",
+          "settings": {
+            "heading": "In the course",
+            "items": "38 video lessons in 7 modules\nSeven worksheets, one for each module\nThe rate worksheet\nProposal and contract templates\nUpdates, and the lessons to keep",
+            "two_columns": false,
+            "boxed": false,
+            "spacing_top": 12,
+            "spacing_bottom": 12
+          }
+        },
+        "variant": {
+          "type": "variant_picker",
+          "settings": {
+            "variant_type": "swatches",
+            "picker_swatch_style": "theme"
+          }
+        },
+        "buy": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_add_to_cart": true,
+            "show_dynamic_checkout": false,
+            "buy_now_style": "theme",
+            "show_quantity": false,
+            "buttons_full_width": true,
+            "show_wishlist_button": false,
+            "atc_appearance": "theme",
+            "buy_appearance": "theme"
+          }
+        }
+      },
+      "block_order": [
+        "intro",
+        "title",
+        "price",
+        "included",
+        "variant",
+        "buy"
+      ]
+    },
+    "refund": {
+      "type": "guarantee-banner",
+      "settings": {
+        "color_scheme": "default",
+        "section_width": "container",
+        "reset_spacing": true,
+        "layout": "split",
+        "frame": "lines",
+        "content_max_width": 1000,
+        "icon": "none",
+        "icon_size": 52,
+        "point_style": "check",
+        "enable_custom_style": false,
+        "padding_top_desktop": 88,
+        "padding_bottom_desktop": 88,
+        "padding_top_mobile": 48,
+        "padding_bottom_mobile": 48
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "30 days to change your mind"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>Watch as much as you like. If the course is not useful to you, reply to your receipt within 30 days and you are paid back in full.</p>"
+          }
+        },
+        "point_3": {
+          "type": "point",
+          "settings": {
+            "text": "No form and no questions"
+          }
+        },
+        "point_4": {
+          "type": "point",
+          "settings": {
+            "text": "Paid back within five working days"
+          }
+        },
+        "point_5": {
+          "type": "point",
+          "settings": {
+            "text": "You keep the worksheets"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2",
+        "point_3",
+        "point_4",
+        "point_5"
+      ]
+    },
+    "faq": {
+      "type": "faq",
+      "settings": {
+        "color_scheme": "scheme-3f6b2d18-5c7e-4a90-b2d4-8e1f0a6c9b35",
+        "section_width": "container",
+        "structured_data": true,
+        "heading": "Questions",
+        "subheading": "",
+        "first_item_open": true,
+        "allow_multiple_open": false,
+        "open_icon": "plus",
+        "content_alignment": "left",
+        "max_content_width": 780,
+        "gap_header_to_items": 36,
+        "gap_between_items": 0,
+        "item_padding_y": 20,
+        "item_padding_x": 24,
+        "item_radius": 0,
+        "show_dividers": true,
+        "enable_custom_style": false,
+        "question_size_desktop": 20,
+        "question_size_mobile": 17,
+        "answer_size_desktop": 16,
+        "answer_size_mobile": 15,
+        "padding_top": 96,
+        "padding_bottom": 96
+      },
+      "blocks": {
+        "faq_item_1": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Who is the course for?",
+            "answer": "<p>Designers and illustrators in their first three years of freelancing, or about to leave a job. The examples are from brand, web and illustration work.</p>"
+          }
+        },
+        "faq_item_2": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How long does it take?",
+            "answer": "<p>There are 6 hours 40 minutes of video in 38 lessons. Most people take four to six weeks, doing a lesson or two a day, with the worksheets on top.</p>"
+          }
+        },
+        "faq_item_3": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do I keep access?",
+            "answer": "<p>Yes. One payment, and the lessons, worksheets and templates are yours to keep, with any updates.</p>"
+          }
+        },
+        "faq_item_4": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Will it get me clients?",
+            "answer": "<p>It cannot promise that. It gives you an offer, a portfolio, a rate and a way of finding work that you can repeat. The work of sending the emails is yours.</p>"
+          }
+        },
+        "faq_item_5": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Is there a refund?",
+            "answer": "<p>Yes, 30 days. Watch as much as you like. If it is not useful, reply to your receipt and you are paid back.</p>"
+          }
+        },
+        "faq_item_6": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Is it about one country's tax rules?",
+            "answer": "<p>No. The money module covers habits that hold anywhere: invoices, setting tax aside and keeping a buffer. For rules where you live, ask an accountant.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_item_1",
+        "faq_item_2",
+        "faq_item_3",
+        "faq_item_4",
+        "faq_item_5",
+        "faq_item_6"
+      ]
+    },
+    "free": {
+      "type": "newsletter-split",
+      "settings": {
+        "color_scheme": "scheme-9a4e7c52-1b3f-4d68-a7c0-2f5e8b1d6a47",
+        "image": "shopify://shop_images/plainwork-cafe.webp",
+        "image_alt": "Naomi Arai drawing in a notebook at a cafe table",
+        "image_position": "right",
+        "image_ratio": "square",
+        "image_width": 42,
+        "form_layout": "horizontal",
+        "btn_text": "Send me the lesson",
+        "email_placeholder": "Your email",
+        "note": "One email with the lesson. Nothing after that unless you ask.",
+        "success_text": "Thank you. The lesson is on its way to your inbox.",
+        "section_width": "container",
+        "padding_top": 88,
+        "padding_bottom": 88
+      },
+      "blocks": {
+        "heading_1": {
+          "type": "heading",
+          "settings": {
+            "text": "Not ready yet? Take one lesson by email"
+          }
+        },
+        "subheading_2": {
+          "type": "subheading",
+          "settings": {
+            "text": "<p>What a client reads first, from the portfolio module. Eleven minutes, with the checklist that goes with it.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading_1",
+        "subheading_2"
+      ]
+    },
+    "final": {
+      "type": "banner3",
+      "settings": {
+        "color_scheme": "scheme-6c1d8f3a-e2b4-4975-8d0e-b3a7c5f2e169",
+        "section_width": "container",
+        "reset_spacing": true,
+        "text_align": "center",
+        "max_width": 760,
+        "heading_tag": "h2",
+        "use_custom_text": false,
+        "use_custom_bg": false,
+        "banner_surface": "section",
+        "use_theme_radius": true,
+        "reveal": false,
+        "section_padding_top": 88,
+        "section_padding_bottom": 88,
+        "pad_top_desktop": 24,
+        "pad_bottom_desktop": 24
+      },
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Start with module one tonight",
+            "size_d": 44,
+            "size_m": 30
+          }
+        },
+        "subheading": {
+          "type": "subheading",
+          "settings": {
+            "text": "38 short lessons, the worksheets and the templates, for one payment of $290. 30 day refund."
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Start the course",
+            "link": "/#shopify-section-offer",
+            "use_theme_button": true,
+            "radius": 4,
+            "pad_h": 28,
+            "pad_v": 15,
+            "size_d": 17,
+            "size_m": 16
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "subheading",
+        "button"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "for",
+    "leave",
+    "syllabus",
+    "lesson",
+    "teacher",
+    "said",
+    "offer",
+    "refund",
+    "faq",
+    "free",
+    "final"
+  ]
+}

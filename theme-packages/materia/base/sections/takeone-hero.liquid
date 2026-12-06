@@ -16,6 +16,9 @@
   #shopify-section-{{ sid }} .toh__grid { display: grid; grid-template-columns: minmax(0, 1fr); }
   #shopify-section-{{ sid }} .toh__media { position: relative; margin: 0; aspect-ratio: {{ s.mobile_ratio }}; overflow: hidden; }
   #shopify-section-{{ sid }} .toh__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: {{ s.focus_x }}% {{ s.focus_y }}%; margin: 0; }
+  {%- if s.edge_blend -%}
+  #shopify-section-{{ sid }} .toh__media::after { content: ""; position: absolute; inset: auto 0 0 0; height: 28%; background: linear-gradient(to top, var(--color-background), transparent); pointer-events: none; }
+  {%- endif %}
   #shopify-section-{{ sid }} .toh__body { padding: {{ s.padding_top_mobile }}px 20px {{ s.padding_bottom_mobile }}px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
   #shopify-section-{{ sid }} .toh__label { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--color-heading); }
   #shopify-section-{{ sid }} .toh__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-primary); flex: none; }
@@ -24,7 +27,7 @@
   @keyframes toh-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
   html.mt-motion-off #shopify-section-{{ sid }} .toh__dot { animation: none; }
   {%- endif -%}
-  #shopify-section-{{ sid }} .toh__h { margin: 0; font-family: var(--heading-font); color: var(--color-heading); font-size: {{ s.heading_size_mobile }}px; line-height: .94; letter-spacing: -.04em; text-transform: {{ s.heading_case }}; text-wrap: balance; overflow-wrap: break-word; }
+  #shopify-section-{{ sid }} .toh__h { margin: 0; font-family: var(--heading-font); color: var(--color-heading); font-size: {{ s.heading_size_mobile }}px; line-height: .94; letter-spacing: -.04em; text-wrap: balance; overflow-wrap: break-word; }
   #shopify-section-{{ sid }} .toh__h em { font-style: normal; color: var(--color-primary); }
   #shopify-section-{{ sid }} .toh__t { margin: 0; max-width: 34em; font-size: 17px; line-height: 1.55; color: var(--color-text); }
   #shopify-section-{{ sid }} .toh__t p { margin: 0; }
@@ -38,6 +41,9 @@
   @media (min-width: 990px) {
     #shopify-section-{{ sid }} .toh__grid { grid-template-columns: minmax(0, {{ 100 | minus: s.media_width }}fr) minmax(0, {{ s.media_width }}fr); min-height: {{ s.min_height }}px; }
     #shopify-section-{{ sid }} .toh__media { order: 2; aspect-ratio: auto; height: 100%; }
+    {%- if s.edge_blend -%}
+    #shopify-section-{{ sid }} .toh__media::after { inset: 0 auto 0 0; width: 22%; height: auto; background: linear-gradient(to right, var(--color-background), transparent); }
+    {%- endif %}
     #shopify-section-{{ sid }} .toh__body { justify-content: center; gap: 26px; padding: {{ s.padding_top }}px 56px {{ s.padding_bottom }}px max(32px, calc((100vw - var(--page-width, 1200px)) / 2)); }
     #shopify-section-{{ sid }} .toh__h { font-size: clamp(48px, {{ s.heading_size | divided_by: 14.4 }}vw, {{ s.heading_size }}px); }
     #shopify-section-{{ sid }} .toh__t { font-size: 19px; }
@@ -87,13 +93,13 @@
     { "type": "text", "id": "image_alt", "label": "Alt text" },
     { "type": "range", "id": "focus_x", "label": "Keep in view, across", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 },
     { "type": "range", "id": "focus_y", "label": "Keep in view, down", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 35 },
+    { "type": "checkbox", "id": "edge_blend", "label": "Fade the picture into the background", "default": true },
     { "type": "range", "id": "media_width", "label": "Photograph width, desktop", "min": 30, "max": 55, "step": 1, "unit": "%", "default": 44 },
     { "type": "select", "id": "mobile_ratio", "label": "Photograph shape, phone", "options": [ { "value": "1 / 1", "label": "Square" }, { "value": "4 / 5", "label": "Portrait" }, { "value": "4 / 3", "label": "Landscape" } ], "default": "1 / 1" },
     { "type": "header", "content": "Words" },
     { "type": "text", "id": "label", "label": "Small label", "default": "Next cohort starts soon" },
     { "type": "checkbox", "id": "blink", "label": "Blink the dot beside the label", "default": true },
     { "type": "inline_richtext", "id": "heading", "label": "Heading", "info": "Words in italics show in the accent colour.", "default": "Six weeks. Six videos. <em>Published.</em>" },
-    { "type": "select", "id": "heading_case", "label": "Heading letters", "options": [ { "value": "uppercase", "label": "Capitals" }, { "value": "none", "label": "As typed" } ], "default": "uppercase" },
     { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Say what people leave with, and how long it takes.</p>" },
     { "type": "text", "id": "button_label", "label": "Button", "default": "Join the cohort" },
     { "type": "url", "id": "button_link", "label": "Button link" },

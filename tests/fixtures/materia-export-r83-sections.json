@@ -426,7 +426,7 @@
    ]
   },
   "sections/product-quickview.liquid": {
-   "why": "Storelib quick view wiring; no Shopify in prose",
+   "why": "Storelib quick view wiring; no Shopify in prose; delivery and returns lines off products that need no shipping (r31)",
    "hunks": [
     [
      "  comment\n    Rating: the standard product rating metafields (on Storelib, its own reviews), written by\n    a reviews app, Judge.me, Loox, Yotpo, Okendo...:\n",
@@ -443,6 +443,10 @@
     [
      "              {%- endif -%}\n              {%- comment -%}\n                Buy it now is the theme's secondary button, as on the product\n                page (snippets/buy-buttons, Buy now style: Theme button): its\n                colours, hover, font, size and corners are Theme settings >\n                Buttons. The website sends it to checkout (data-storelib-buy-now).\n              {%- endcomment -%}\n              <div class=\"qv__dynamic\"{% if st.qv_show_terms %} id=\"{{ qv_terms_id }}-buy\" data-requires-terms=\"quickview\" aria-disabled=\"true\"{% endif %} data-qv-dynamic>\n                <div class=\"shopify-payment-button\" data-shopify=\"payment-button\">\n                  <button type=\"submit\" name=\"checkout\" value=\"1\" formnovalidate class=\"shopify-payment-button__button shopify-payment-button__button--unbranded qv__buy-now\" data-storelib-buy-now data-sl-button data-button-role=\"secondary\" data-theme-button=\"secondary\"{% unless qv_variant.available %} disabled{% endunless %}><span class=\"btn-label\">{{ 'products.product.buy_it_now' | t }}</span></button>\n                </div>\n              </div>\n",
      "              {%- endif -%}\n              <div class=\"qv__dynamic\"{% if st.qv_show_terms %} id=\"{{ qv_terms_id }}-buy\" data-requires-terms=\"quickview\" aria-disabled=\"true\"{% endif %} data-qv-dynamic>{{ form | payment_button }}</div>\n"
+    ],
+    [
+     "              comment\n                A file, a course or a booking is not shipped and is not sent back, so the\n                delivery and returns lines stay off a product that needs no shipping.\n              endcomment\n              if qv_b_icon == 'truck' or qv_b_icon == 'return'\n                unless product.selected_or_first_available_variant.requires_shipping\n                  assign qv_b_text = blank\n                endunless\n              endif\n              if qv_b_icon == 'return'\n                assign qv_b_icon = 'refresh'\n              endif\n            -%}\n            {%- if qv_b_text != blank -%}",
+     "              if qv_b_icon == 'return'\n                assign qv_b_icon = 'refresh'\n              endif\n            -%}\n            {%- if qv_b_text != blank -%}"
     ],
     [
      "    </div>\n    {%- comment -%} A thin scrollbar for the details column (desktop): the native one is hidden, this one is drawn from the column's own scroll. {%- endcomment -%}\n    <div class=\"qv__bar\" data-qv-bar aria-hidden=\"true\"><span class=\"qv__thumb\" data-qv-thumb></span></div>\n",

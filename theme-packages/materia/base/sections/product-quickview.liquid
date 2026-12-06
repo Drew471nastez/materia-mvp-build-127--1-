@@ -298,6 +298,15 @@
               assign qv_b_icon_key = 'qv_benefit_' | append: i | append: '_icon'
               assign qv_b_text = st[qv_b_text_key] | strip
               assign qv_b_icon = st[qv_b_icon_key] | default: 'check'
+              comment
+                A file, a course or a booking is not shipped and is not sent back, so the
+                delivery and returns lines stay off a product that needs no shipping.
+              endcomment
+              if qv_b_icon == 'truck' or qv_b_icon == 'return'
+                unless product.selected_or_first_available_variant.requires_shipping
+                  assign qv_b_text = blank
+                endunless
+              endif
               if qv_b_icon == 'return'
                 assign qv_b_icon = 'refresh'
               endif

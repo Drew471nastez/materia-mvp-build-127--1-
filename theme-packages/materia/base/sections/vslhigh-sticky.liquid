@@ -12,6 +12,8 @@
 -%}
 {%- if st.button_label != blank -%}
 <style>
+  /* The bar is fixed to the screen, so its section must not be one the theme lays out lazily (that would pin the bar inside it). */
+  #shopify-section-{{ sid }} { content-visibility: visible; contain-intrinsic-size: none; contain: none; }
   #shopify-section-{{ sid }} .vhk { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--color-background); color: var(--color-text); border-top: 1px solid var(--color-border); box-shadow: 0 -12px 28px -18px rgba(0, 0, 0, .35); transform: translateY(105%); opacity: 0; visibility: hidden; transition: transform .26s cubic-bezier(.2, .7, .2, 1), opacity .2s ease, visibility 0s linear .26s; }
   #shopify-section-{{ sid }} .vhk.is-on { transform: none; opacity: 1; visibility: visible; transition: transform .26s cubic-bezier(.2, .7, .2, 1), opacity .2s ease, visibility 0s; }
   #shopify-section-{{ sid }} .vhk *, #shopify-section-{{ sid }} .vhk *::before { box-sizing: border-box; }

@@ -1681,10 +1681,11 @@ function docFixture(): SiteDocument {
    * The cap, driven. Asking four times must not stop four times — the fourth
    * gets a refusal it can act on, and the run continues.
    */
+  /* Changed on purpose (round 31): each is answered. A skip now ends the asking for the run (checked below), so skipping four times no longer reaches the cap. */
   let asked = 0
   const ask = async () => {
     asked += 1
-    return { kind: "skipped" } as const
+    return { kind: "answered", answer: "Cluj" } as const
   }
   const question = { question: "Which town?", why: "w", suggestions: [], placeholder: "" }
   const { result } = await run(
@@ -1702,6 +1703,47 @@ function docFixture(): SiteDocument {
     { ask },
   )
   check("a run cannot be turned into an interview", asked === MAX_ASKS_PER_RUN, `asked ${asked}`)
+
+  /* Round 31: Skip means "you decide" for the rest of the run, and a question about style or permission never reaches the screen. */
+  let shown = 0
+  const skipping = async () => {
+    shown += 1
+    return { kind: "skipped" } as const
+  }
+  const after = await run(
+    [
+      { calls: [["ask_creator", question]] },
+      { calls: [["ask_creator", { question: "What are your opening hours?", why: "w", suggestions: [], placeholder: "" }]] },
+      { calls: [["write_file", { path: "src/App.tsx", content: GOOD_APP }]] },
+      { calls: [["run_build", {}]] },
+      { text: "Done." },
+    ],
+    blankProject("Test Site"),
+    undefined,
+    { ask: skipping },
+  )
+  check("after a skip nothing else is asked, and the site is still built", shown === 1 && after.result.status === "succeeded", `shown ${shown} ${after.result.status}`)
+
+  let seen: string[] = []
+  const answering = async (q: { question: string }) => {
+    seen.push(q.question)
+    return { kind: "answered", answer: "Cluj" } as const
+  }
+  const judged = await run(
+    [
+      { calls: [["ask_creator", { question: "What style do you want, modern or classic?", why: "w", suggestions: ["Modern", "Classic"], placeholder: "" }]] },
+      { calls: [["ask_creator", { question: "Should I go ahead and build the page?", why: "w", suggestions: ["Yes", "No"], placeholder: "" }]] },
+      { calls: [["ask_creator", { question: "Which town are you in?", why: "w", suggestions: ["Cluj", "Other", "Not sure"], placeholder: "" }]] },
+      { calls: [["write_file", { path: "src/App.tsx", content: GOOD_APP }]] },
+      { calls: [["run_build", {}]] },
+      { text: "Done." },
+    ],
+    blankProject("Test Site"),
+    undefined,
+    { ask: answering },
+  )
+  check("a style question and a permission question are never shown; the town is", seen.length === 1 && seen[0] === "Which town are you in?" && judged.result.status === "succeeded", JSON.stringify(seen))
+  seen = []
   check("and the run still finishes", result.status === "succeeded", result.error ?? "")
 }
 

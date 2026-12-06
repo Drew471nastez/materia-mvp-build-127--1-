@@ -23,9 +23,10 @@ const FILLER: SampleProduct[] = [
 ]
 
 /* Templates round 21: a shop with its own posts (SAMPLE_SHOPS[template].posts) gets them, each with its own picture; the rest keep the shared ones. */
-function posts(image: string, own?: SamplePost[], covers: string[] = []): { cards: PublicPostCard[]; full: Record<string, PublicPost> } {
+function posts(image: string, own?: SamplePost[], covers: string[] = [], writer?: string): { cards: PublicPostCard[]; full: Record<string, PublicPost> } {
   const now = Date.now()
-  const author = { id: "a1", slug: "sam", name: "Sam Rivera", role: "Owner", bio: "Runs the shop.", avatarUrl: "", links: [] }
+  /* Round 31: a shop about one person (SAMPLE_SHOPS[template].author) signs its posts with that name. */
+  const author = { id: "a1", slug: writer ? writer.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "sam", name: writer ?? "Sam Rivera", role: "Owner", bio: "Runs the shop.", avatarUrl: "", links: [] }
   const titles = own?.length ? own.map((p) => p.title) : ["How we pack every order", "Three questions we get every week", "What changed this season"]
   const cards = titles.map((title, i): PublicPostCard => {
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-")
@@ -91,7 +92,7 @@ export function auditSite(imported: ImportedTemplate, template: string, empty: b
     /* Templates round 24: the shop's own collections (./shops.ts), the ones its menus link to. */
     ...(SAMPLE_SHOPS[template]?.collections ?? []).map((c) => col(c.handle, c.title, products.filter((p) => c.products.includes(String(p.settings.title))), c.description)),
   ] as SiteData["collections"]
-  const { cards, full } = posts(cover, SAMPLE_SHOPS[template]?.posts, [...new Set(products.map((p) => String(p.settings.image ?? "")).filter(Boolean))].slice(0, 3))
+  const { cards, full } = posts(cover, SAMPLE_SHOPS[template]?.posts, [...new Set(products.map((p) => String(p.settings.image ?? "")).filter(Boolean))].slice(0, 3), SAMPLE_SHOPS[template]?.author)
   const blog: CompatBlogSource = {
     settings: { handle: "news", previousHandles: [], title: "Blog", description: "Notes from the shop", postsPerPage: 6, seoTitle: "", seoDescription: "", ogImageUrl: "" },
     cards,

@@ -1,4 +1,4 @@
-/* Templates round 31: Take One, a six week live cohort for publishing your first YouTube videos, taught by Idris Lund (a made up teacher). Product: the theme's product page (title, price, the product's own description, the seat picker, buy buttons, three promises, what it is, how you get it, refunds, payment badges), then the six weeks, the refund, questions and the other products. */
+/* Templates round 31: Take One, a six week live cohort for publishing your first YouTube videos, taught by Idris Lund (a made up teacher). Product: the theme's product page (title, price, the product's own description, buy buttons, three promises, what it is, how you get it, refunds, payment badges), then the six weeks, the refund, questions and the other products. */
 {
   "sections": {
     "main": {
@@ -148,13 +148,11 @@
         "color_scheme": "scheme-7a1c2e90-4b3d-4f6a-9c21-5e8d0a7b3c14",
         "anchor": "weeks",
         "heading": "Six weeks, six videos",
-        "heading_case": "uppercase",
         "text": "<p>Each week has one short lesson, one live call and one video to publish by Friday. Scroll the weeks.</p>",
         "publish_word": "You publish",
         "call_word": "Live call",
         "per_view": 3,
         "gap": 16,
-        "hover_tint": 100,
         "heading_size": 56,
         "heading_size_mobile": 32,
         "padding_top": 96,

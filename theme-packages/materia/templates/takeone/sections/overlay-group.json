@@ -1,4 +1,3 @@
-/* Templates round 31: Take One, a six week live cohort for publishing your first YouTube videos, taught by Idris Lund (a made up teacher). Overlay: the theme's ten sections kept; the phone tab bar and every popup stay off, back to top stays on. */
 {
   "type": "custom.overlay",
   "name": "t:sections.overlay_group.name",
@@ -636,12 +635,12 @@
       "type": "Back-to-top-pro",
       "settings": {
         "enable_custom_style": true,
-        "circle_bg_color": "#1c1a17",
-        "arrow_color": "#f4f1ea",
-        "arrow_hover_color": "#ffffff",
-        "circle_bg_hover_color": "#8c3a2b",
-        "progress_color": "#8a8378",
-        "progress_active_color": "#8c3a2b",
+        "circle_bg_color": "#0c0c0c",
+        "arrow_color": "#ffffff",
+        "arrow_hover_color": "#0c0c0c",
+        "circle_bg_hover_color": "#ffd21f",
+        "progress_color": "#8a8a8a",
+        "progress_active_color": "#ffd21f",
         "progress_thickness": 2,
         "circle_size": 42,
         "circle_size_mobile": 44,

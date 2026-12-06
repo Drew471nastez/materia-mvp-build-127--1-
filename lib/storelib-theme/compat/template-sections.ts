@@ -50,6 +50,8 @@ export const TEMPLATE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   newleaf: ["newleaf-action", "newleaf-buy-band", "newleaf-hero", "newleaf-inside", "newleaf-intro", "newleaf-product-band", "newleaf-shelf", "newleaf-steps", "newleaf-wordmark"],
   notionpage: ["notionpage-cards", "notionpage-hero"],
   notionsite: ["notionsite-hero"],
+  /* Templates round 31: Self paced course. */
+  plainwork: ["plainwork-hero", "plainwork-syllabus"],
   podshop: ["podshop-reviews"],
   posters: ["posters-faq", "posters-image-links", "posters-wave-band"],
   renaissance: ["renaissance-bonuses", "renaissance-curriculum"],
@@ -57,6 +59,8 @@ export const TEMPLATE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   samples: ["samples-audio-tracks", "samples-creator", "samples-journal", "samples-pack-cards", "samples-pack-contents", "samples-release-hero", "samples-reviews", "samples-ticker"],
   soundpacks: ["soundpacks-contents", "soundpacks-cover-hero", "soundpacks-hero", "soundpacks-pack-row", "soundpacks-track-table"],
   space: ["space-clock", "space-product-grid", "space-starfield"],
+  /* Templates round 31: Cohort course. */
+  takeone: ["takeone-hero", "takeone-weeks"],
   vsl: ["vsl-cards", "vsl-cta", "vsl-faq", "vsl-fit", "vsl-footer", "vsl-header", "vsl-hero", "vsl-logos", "vsl-offer", "vsl-reviews", "vsl-split", "vsl-stats"],
   vslfunnel: ["vslfunnel-video"],
   workspace: ["workspace-creator", "workspace-hero", "workspace-reviews", "workspace-tour"],
@@ -69,7 +73,8 @@ export const SHARED_SECTIONS: Readonly<Record<string, readonly string[]>> = {
   ...Object.fromEntries([...TEMPLATE_SECTIONS.samples, ...TEMPLATE_SECTIONS.soundpacks].map((t) => [t, SOUND])),
   /* Placed by a second template's own pages (templates/vslfunnel and templates/challenge). */
   "course2-curriculum": ["course2", "vslfunnel"],
-  "vslfunnel-video": ["challenge", "vslfunnel"],
+  /* Templates round 31: Self paced course places it too (one whole free lesson). */
+  "vslfunnel-video": ["challenge", "plainwork", "vslfunnel"],
   /* Redline's garment rails: for a shop that sells clothes. */
   "boutique-rail": CLOTHING,
   "hanging-rail": CLOTHING,

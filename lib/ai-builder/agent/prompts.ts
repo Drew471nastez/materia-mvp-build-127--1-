@@ -60,6 +60,8 @@ export const SITE_CHECKS = `WHAT THE SITE IS CHECKED FOR AT FINISH (finish is re
 - No placeholder text, and on a site that started from a template, none of the template's sample words left on a page a visitor navigates to.
 - Every page your plan named exists, and every page you added is linked from the header or footer.
 - On a blank site: a header and a footer of your own.
+- When the store sells and the header is your own: it opens the cart (data-storelib-cart) or links to it, and with 12 or more products it has search (data-storelib-search).
+- No price, star rating, review count or number of customers that is not the store's own or in the creator's words.
 - When a browser is available, each page is drawn at 1440 and 390 wide and measured: nothing scrolls sideways, text can be read against what is behind it, pictures load, the first call to action goes somewhere.`
 
 export const TOOLS_GUIDE = `THE TOOLS, AND WHEN EACH IS THE RIGHT ONE

@@ -116,6 +116,11 @@ const PERMISSION = /^(?:should i|shall i|can i|may i|could i|do you want me to|w
 
 const money = (cents: number, currency?: string) => (cents === 0 ? "free" : `${(cents / 100).toFixed(2)} ${currency || "USD"}`)
 
+/** The choices without filler ("Other", "Not sure"): the card's own skip says that. */
+export function withoutFiller(options: readonly string[]): string[] {
+  return options.filter((o) => !FILLER.test(o.trim()))
+}
+
 /**
  * The question, held to the policy. `options` come back with the filler taken
  * out; a refusal says what the answer is or whose decision it is, in words

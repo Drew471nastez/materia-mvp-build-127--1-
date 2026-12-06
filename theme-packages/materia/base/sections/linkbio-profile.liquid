@@ -45,7 +45,7 @@
   #shopify-section-{{ sid }} .lbp__link--loud { background: var(--btn-primary-bg-color); color: var(--btn-primary-color); border-color: var(--btn-primary-bg-color); }
   #shopify-section-{{ sid }} .lbp__thumb { width: 56px; height: 56px; border-radius: {{ st.link_radius | minus: 4 | at_least: 0 }}px; object-fit: cover; display: block; background: color-mix(in srgb, var(--color-heading) 10%, transparent); }
   #shopify-section-{{ sid }} .lbp__link-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  #shopify-section-{{ sid }} .lbp__link-text strong { font-size: 17px; font-weight: 600; line-height: 1.3; }
+  #shopify-section-{{ sid }} .lbp__link-text strong { font-size: 17px; font-weight: 600; line-height: 1.3; color: inherit; }
   #shopify-section-{{ sid }} .lbp__link-text span { font-size: 14.5px; line-height: 1.35; opacity: .78; }
   #shopify-section-{{ sid }} .lbp__end { display: inline-flex; align-items: center; gap: 12px; }
   #shopify-section-{{ sid }} .lbp__tag { padding: 4px 9px; border-radius: 999px; background: {{ st.sticker_color }}; color: {{ st.sticker_text }}; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; line-height: 1.3; white-space: nowrap; }
@@ -142,15 +142,35 @@
         {%- if st.links_label != blank -%}<p class="lbp__links-label">{{ st.links_label | escape }}</p>{%- endif -%}
         <ul class="lbp__links" role="list">
           {%- for block in links -%}
+            {%- liquid
+              assign bs = block.settings
+              assign item = bs.item
+              assign l_href = bs.url
+              assign l_title = bs.title
+              assign l_image = bs.image
+              assign l_tag = bs.tag
+              if item != blank
+                assign l_href = item.url
+                if l_title == blank
+                  assign l_title = item.title
+                endif
+                if l_image == blank
+                  assign l_image = item.featured_image
+                endif
+                if l_tag == blank
+                  assign l_tag = item.price | money_without_trailing_zeros
+                endif
+              endif
+            -%}
             <li style="--i: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
-              <a class="lbp__link{% if block.settings.image == blank %} lbp__link--plain{% endif %}{% if block.settings.loud %} lbp__link--loud{% endif %}" href="{{ block.settings.url | default: '#' }}"{% if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %}>
-                {%- if block.settings.image != blank -%}{{ block.settings.image | image_url: width: 168 | image_tag: class: 'lbp__thumb', alt: '', loading: 'eager', width: 56, height: 56 }}{%- endif -%}
+              <a class="lbp__link{% if l_image == blank %} lbp__link--plain{% endif %}{% if bs.loud %} lbp__link--loud{% endif %}" href="{{ l_href | default: '#' }}"{% if bs.new_tab %} target="_blank" rel="noopener"{% endif %}>
+                {%- if l_image != blank -%}{{ l_image | image_url: width: 168 | image_tag: class: 'lbp__thumb', alt: '', loading: 'eager', width: 56, height: 56 }}{%- endif -%}
                 <span class="lbp__link-text">
-                  <strong>{{ block.settings.title | escape }}</strong>
-                  {%- if block.settings.subtitle != blank -%}<span>{{ block.settings.subtitle | escape }}</span>{%- endif -%}
+                  <strong>{{ l_title | escape }}</strong>
+                  {%- if bs.subtitle != blank -%}<span>{{ bs.subtitle | escape }}</span>{%- endif -%}
                 </span>
                 <span class="lbp__end">
-                  {%- if block.settings.tag != blank -%}<span class="lbp__tag">{{ block.settings.tag | escape }}</span>{%- endif -%}
+                  {%- if l_tag != blank -%}<span class="lbp__tag">{{ l_tag | escape }}</span>{%- endif -%}
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 14l8-8M7.5 6H14v6.5"/></svg>
                 </span>
               </a>
@@ -221,6 +241,7 @@
         { "type": "text", "id": "subtitle", "label": "Line under it", "default": "What it is, in a few words" },
         { "type": "text", "id": "tag", "label": "Tag", "info": "Short, like New or Free." },
         { "type": "url", "id": "url", "label": "Link" },
+        { "type": "product", "id": "item", "label": "Or a product", "info": "Opens the product. Its name, picture and price fill in whatever is left empty above." },
         { "type": "checkbox", "id": "loud", "label": "Fill with the button colour", "default": false },
         { "type": "checkbox", "id": "new_tab", "label": "Open in a new tab", "default": false }
       ]

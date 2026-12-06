@@ -24,6 +24,7 @@ const SPACING = `
     { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72 },
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 72 }`
 
+/* Changed on purpose (round 31): the store sells, so its own header opens the cart (lib/ai-builder/agent/store-check.ts site.cart_way). */
 export const HEADER = `<template>
 <header class="ch" data-scheme="{{ settings.color_scheme }}" style="--s-bg: {{ scheme.bg }}; --s-text: {{ scheme.text }}; --s-accent: {{ scheme.accent }};">
   <a class="ch__brand" href="{{ settings.home_url | default: '/' | url }}">{{ settings.brand }}</a>
@@ -34,6 +35,7 @@ export const HEADER = `<template>
     {% endfor %}
   </nav>
   <button class="ch__menu" type="button" data-storelib-menu="{{ settings.menu.handle }}">{{ settings.menu_label }}</button>
+  <button class="ch__menu ch__cart" type="button" data-storelib-cart>{{ settings.cart_label }} <span data-storelib-cart-count></span></button>
 </header>
 </template>
 
@@ -44,6 +46,7 @@ export const HEADER = `<template>
 .ch__link, .ch__sub { color: inherit; text-decoration: none; font-size: 14px; }
 .ch__link:hover { color: var(--s-accent); }
 .ch__menu { border: 0; background: none; color: inherit; font: inherit; }
+.ch__cart { display: inline-block; }
 @container (min-width: 760px) { .ch__nav { display: flex; } .ch__menu { display: none; } }
 </style>
 
@@ -60,6 +63,7 @@ export const HEADER = `<template>
     { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
     { "type": "text", "id": "nav_label", "label": "Menu description", "default": "Main" },
     { "type": "text", "id": "menu_label", "label": "Menu button", "default": "Menu" },
+    { "type": "text", "id": "cart_label", "label": "Cart button", "default": "Cart" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "site" }
   ]
 }

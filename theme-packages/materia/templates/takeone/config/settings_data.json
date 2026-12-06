@@ -156,6 +156,7 @@
     "page_width": 1200,
     "favicon": "shopify://shop_images/takeone-mark.webp",
     "heading_line_height": 1.05,
+    "btn_border_width": 2,
     "card_radius": 14,
     "btn_font_size": 15,
     "btn_text_transform": "none",

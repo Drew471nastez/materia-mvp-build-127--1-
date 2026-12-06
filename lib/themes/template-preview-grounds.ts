@@ -43,4 +43,8 @@ export const TEMPLATE_PREVIEW_GROUNDS: Readonly<Record<string, { desktop: string
   "notion-template-shop": { desktop: "#f1f1ee", phone: "#f8f8f6" },
   "lut-shop": { desktop: "#0c0e10", phone: "#0e1012" },
   "challenge-funnel": { desktop: "#f4f1e9", phone: "#f2efe7" },
+  "cohort-course": { desktop: "#0b0d11", phone: "#0b0b0b" },
+  "self-paced-course": { desktop: "#f4f1e9", phone: "#f2eee7" },
+  "high-ticket-vsl": { desktop: "#141b2b", phone: "#131a29" },
+  "link-in-bio": { desktop: "#f3f4ef", phone: "#f3f4ef" },
 }

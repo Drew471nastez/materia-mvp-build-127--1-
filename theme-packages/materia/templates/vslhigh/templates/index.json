@@ -426,7 +426,7 @@
         "eyebrow_1": {
           "type": "eyebrow",
           "settings": {
-            "text": "Students"
+            "text": "Owners"
           }
         },
         "heading_2": {
@@ -476,6 +476,24 @@
             "role": "Design agency, 11 people",
             "rating": 0
           }
+        },
+        "note_5": {
+          "type": "testimonial",
+          "settings": {
+            "body": "The Monday report replaced a meeting. I read it with a coffee and know who is waiting on a quote and what is owed.",
+            "name": "Alice R.",
+            "role": "Veterinary practice, 18 people",
+            "rating": 0
+          }
+        },
+        "note_6": {
+          "type": "testimonial",
+          "settings": {
+            "body": "Two hours a week was honest. It was never more, and the training session was recorded for the two people we hired since.",
+            "name": "Daniel O.",
+            "role": "Electrical contractor, 31 people",
+            "rating": 0
+          }
         }
       },
       "block_order": [
@@ -485,7 +503,9 @@
         "note_1",
         "note_2",
         "note_3",
-        "note_4"
+        "note_4",
+        "note_5",
+        "note_6"
       ]
     },
     "offer": {
@@ -871,8 +891,8 @@
       "type": "vslhigh-sticky",
       "settings": {
         "color_scheme": "default",
-        "title": "The Offhours build, $6,500",
-        "subtitle": "Four businesses a month, 30 day refund",
+        "title": "$6,500, fixed price",
+        "subtitle": "30 day refund",
         "button_label": "Reserve a build slot",
         "button_link": "/#offer",
         "show_desktop": false,
