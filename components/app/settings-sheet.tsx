@@ -47,7 +47,8 @@ import { usePathname, useRouter } from "next/navigation"
 import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { BACK_HOLD_MS, backInFlight, backThen } from "@/lib/navigation/go-back"
-import { pageUnderSettingsSheet, prefetchAppPage } from "@/lib/ui/app-navigation"
+import { inSettingsFlow, pageUnderSettingsSheet, prefetchAppPage, settingsReturnHref } from "@/lib/ui/app-navigation"
+import { expectTraversal, stepsOutOf } from "@/lib/navigation/in-app-history"
 import { hasUnsaved, requestLeave } from "@/lib/settings/unsaved-guard"
 import { inSheetSettingsLink, SETTINGS_PATH, SETTINGS_TAB_EVENT } from "@/lib/settings/sheet-links"
 import { tt } from "@/lib/i18n/text"
@@ -234,7 +235,7 @@ export function SettingsSheet({ children, label = tt("Settings"), overlay = fals
         stuck.current = window.setTimeout(() => {
           if (!alive.current || !hereRef.current || window.location.pathname !== SETTINGS_PATH) return
           if (!overlay) return restore()
-          router.replace(pageUnderSettingsSheet(SETTINGS_PATH) ?? "/app")
+          router.replace(pageUnderSettingsSheet(SETTINGS_PATH) ?? settingsReturnHref())
           stuck.current = window.setTimeout(() => {
             if (alive.current && hereRef.current && window.location.pathname === SETTINGS_PATH) restore()
           }, STUCK_MS)
@@ -248,7 +249,7 @@ export function SettingsSheet({ children, label = tt("Settings"), overlay = fals
           nothing to load and nothing to flash.
         */
         /* Through the back watch, so a Back that goes nowhere still leaves for the page under it. */
-        const under = () => pageUnderSettingsSheet(SETTINGS_PATH) ?? "/app"
+        const under = () => pageUnderSettingsSheet(SETTINGS_PATH) ?? settingsReturnHref()
         let waited = 0
         const back = () => {
           /*
@@ -263,6 +264,17 @@ export function SettingsSheet({ children, label = tt("Settings"), overlay = fals
           /* A back already on its way (a press a moment ago) would swallow this one: wait it out rather than do nothing. */
           if (backInFlight() && waited++ < 8) {
             window.setTimeout(back, BACK_HOLD_MS)
+            return
+          }
+          /*
+            Behind Settings, the plans page or more Settings (Plan > Upgrade > Billing): one traversal past all of them to
+            the page they were opened from (the owner, 2026-12: "when I close the settings it should take me to the /app
+            where I was left").
+          */
+          const out = stepsOutOf(inSettingsFlow)
+          if (out && out > 1) {
+            expectTraversal(out)
+            backThen(() => router.replace(under()), undefined, out)
             return
           }
           /* A Back that lands on Settings again (a second entry for it) goes on back to the page it was opened over. */
@@ -312,8 +324,20 @@ export function SettingsSheet({ children, label = tt("Settings"), overlay = fals
           Through the back watch, so a Back that goes nowhere still lands on the dashboard. In place of Settings, not on
           top of it: closed is closed, and the Back after it does not open the sheet again.
         */
-        const toDashboard = () => router.replace("/app")
-        if (ours && window.history.length > 1) backThen(toDashboard)
+        /* Not always the dashboard: the page of the app Settings was opened from, kept across a return from checkout (lib/ui/app-navigation settingsReturnHref). */
+        const toDashboard = () => router.replace(settingsReturnHref())
+        let fromFlow = false
+        try {
+          fromFlow = ours && inSettingsFlow(new URL(document.referrer).pathname)
+        } catch {
+          fromFlow = false
+        }
+        /* Past the plans page and any other Settings behind this one, in one traversal. */
+        const out = stepsOutOf(inSettingsFlow)
+        if (out && window.history.length > out) {
+          expectTraversal(out)
+          backThen(toDashboard, undefined, out)
+        } else if (ours && !fromFlow && window.history.length > 1) backThen(toDashboard)
         else toDashboard()
       }
       const root = el?.parentElement

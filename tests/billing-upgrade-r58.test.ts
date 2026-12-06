@@ -77,8 +77,8 @@ section("1. One source: the same sections on both pages")
   check("from /pricing's own modules", /from "@\/components\/marketing\/pricing-section"/.test(upgrade) && /from "@\/app\/\(storelib\)\/\(marketing\)\/pricing\/compare-plans"/.test(upgrade) && /from "@\/components\/marketing\/faq-section"/.test(upgrade))
   check("/pricing draws the same three", /<PricingSection\b/.test(pricing) && /<ComparePlans actions=/.test(pricing) && /cardsAside=\{<CompareLink \/>\}/.test(pricing) && /<FaqSection editorial \/>/.test(pricing) && /import \{ ComparePlans, CompareLink \} from "\.\/compare-plans"/.test(pricing))
   check("the upgrade page's own table and questions are gone", !existsSync("components/billing/compare-plans.tsx") && !existsSync("components/billing/plan-faq.tsx") && !/PlanFaq|billing\/compare-plans/.test(upgrade))
-  /* Changed on purpose (wave 19): the price is formatted in the checkout's currency (USD, EUR or GBP). */
-  check("no price or rate typed in the upgrade page (one comes from formatPlanPrice)", !/\$\d|\d+(\.\d+)?%/.test(upgrade) && /formatPlanPrice\(PRO_PRICE_CENTS, currency\)/.test(upgrade))
+  /* Changed on purpose (the owner, 2026-12): no line under "Choose a plan", so the page names no price of its own at all. */
+  check("no price or rate typed in the upgrade page, and no line under its heading", !/\$\d|\d+(\.\d+)?%/.test(upgrade) && /\bhideSubtitle\b/.test(upgrade) && !/subtitleOverride=/.test(upgrade))
   check("PricingSection hands the page's actions and lead to the same PlanCards", /actions: actionsGiven/.test(readCode(SECTION)) && /= actionsGiven \?\? \{/.test(readCode(SECTION)) && /<PlanCards actions=\{actions\} lead=\{lead\}/.test(readCode(SECTION)))
 
   /* The app's actions, as the upgrade page builds them for somebody on Grow. */
@@ -114,7 +114,8 @@ section("3. The bar: Billing, the mark, X")
 {
   check("a back link that says Billing", /data-upgrade-back=""/.test(upgrade) && /data-upgrade-back=""[\s\S]{0,800}<ArrowLeft[^>]*\/>\s*\{?(tt\()?"?Billing/.test(upgrade))
   check("an X, named Close, 44px", /data-upgrade-close=""/.test(upgrade) && /aria-label=\{?(tt\()?"Close"/.test(upgrade) && /h-11 w-11/.test(upgrade) && /<X className=/.test(upgrade))
-  check("both go back the same way, to the Billing tab", (upgrade.match(/href=\{BILLING_HREF\}\s*onClick=\{goBack\}/g) ?? []).length === 2 && /const BILLING_HREF = "\/app\/settings\?tab=billing"/.test(upgrade))
+  /* Changed on purpose (the owner, 2026-12: "when I click the X it should not open back the settings"): Billing goes to Billing, X to the page the plans and Settings were opened from. */
+  check("Billing goes to the Billing tab, X to where the visitor came from", (upgrade.match(/href=\{BILLING_HREF\}\s*onClick=\{goBack\}/g) ?? []).length === 1 && /href="\/app"\s*onClick=\{close\}/.test(upgrade) && /const target = settingsReturnHref\(\)/.test(upgrade) && /const BILLING_HREF = "\/app\/settings\?tab=billing"/.test(upgrade))
   check("the back stays the browser's back with a fallback (backThen), dropped as a layer", /moveLayer\("leave", \(\) => backThen\(\(\) => router\.replace\(BILLING_HREF\)\), false\)/.test(upgrade))
   check("sticky at the top, its sides clear of the safe areas, the foot too", /data-upgrade-bar="" className="sticky top-0/.test(upgrade) && /env\(safe-area-inset-left, 0px\)/.test(upgrade) && /env\(safe-area-inset-right, 0px\)/.test(upgrade) && /pb-\[env\(safe-area-inset-bottom,0px\)\]/.test(upgrade))
   check("one number for the bar's height, shared with the table's sticky plan row", /\[--upgrade-bar:56px\] \[--pz-head:var\(--upgrade-bar\)\] sm:\[--upgrade-bar:64px\]/.test(upgrade) && /h-\[var\(--upgrade-bar\)\]/.test(upgrade) && /top:var\(--pz-head,0px\)/.test(COMPARE_CSS))

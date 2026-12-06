@@ -862,6 +862,8 @@ const SUITES = [
   "tests/native-feel.test.ts",
   "tests/theme-media.test.ts",
   "tests/settings-flow.test.ts",
+  /* The owner, 2026-12: the X of the plans page and the close of Settings go back to the page of the app they were opened from, never to Settings or the plans again. */
+  "tests/settings-return-r32.test.ts",
   "tests/sheet-rest.test.ts",
   "tests/control-frames.test.ts",
   "tests/builder-sidebar.test.ts",
